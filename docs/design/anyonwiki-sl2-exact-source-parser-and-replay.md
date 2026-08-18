@@ -1,0 +1,353 @@
+# AnyonWiki exact `S+h` source parser and independent replay design
+
+**Audience:** external-validation implementers and scientific reviewers
+
+**Status:** accepted implementation design after source-grammar and science-
+boundary audit on 2026-08-18; neither parser, an exact source-value result, nor
+either scientific proposition is implemented by this document
+
+**Purpose:** specify how the 46 inventoried AnyonWiki `S+h` records may acquire
+exact mathematical source values without guessing syntax, using a numeric
+fallback, or confusing source self-consistency with blind-product reproduction
+
+## 1. Scientific objective and non-objectives
+
+The [accepted source-semantics decision](../reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md)
+fixes the comparison convention
+
+\[
+  \theta_a=\exp(2\pi i h_a),\qquad
+  S_{\mathrm{AW}}(a,b)=s_{\mathrm{EGNO}}(a^*,b)/\mathcal D.
+\]
+
+The versioned
+[`anyonwiki-sl2-source-semantics@v1-candidate`](../../sources/anyonwiki_sl2_source_semantics_v1_candidate.json)
+profile binds that decision, the exact source evidence, thirteen source-datum
+equations, two separate scientific propositions, the complete comparison
+quantifier, and an all-false authority ceiling. The existing primary and
+independent
+[`S+h` source-occurrence inventory](../../prototype/anyonwiki_sl2_source_occurrence_inventory.py)
+already proves lossless physical accounting for the current 46 records, 97
+physical `S` blocks, and 410 associated `h` rows. It deliberately leaves every
+mathematical value unresolved.
+
+This design closes only the interface needed to turn supported page expressions
+into exact mathematical values with a distinct replay. It does not itself:
+
+- prove that a parsed source datum satisfies the required equations;
+- prove that the source is correct or that any source record is wrong;
+- reconstruct a category from source data;
+- reproduce a source occurrence from the frozen source-blind product;
+- establish a category mapping, equivalence, or unique compatible map;
+- assign an external-record disposition; or
+- grant admission, release, writer, product, census, novelty, or union authority.
+
+The parser therefore precedes two different consumers. The source-datum
+validity consumer checks the complete exact source pair against the thirteen
+equations. The ADR-0031 reproduction consumer separately derives the same pair
+from one complete verified pseudo-unitary ribbon/modular product child and
+compares over the complete exact dual-preserving based-ring-isomorphism fibre.
+Neither consumer may substitute for the other.
+
+## 2. Audited source-language surface
+
+The census below is a current-snapshot integration sentinel, not a parser cap,
+rank bound, whitelist, or claim of future source stability. The parser grammar
+is defined by token classes and exact semantics, never by these counts or by a
+list of record IDs.
+
+The 46 data-present records contain 97 physical `S` blocks and 410 rational
+`h` rows. Their page matrices contain 5,298 scalar occurrences and 233 distinct
+source tokens. The `h` rows contain 3,048 scalar occurrences and 204 distinct
+tokens. Every current `h` token is an integer or a signed rational written with
+an integer numerator and positive integer denominator.
+
+The current `S` tokens use only the following audited semantic constructs:
+
+- integers, rational arithmetic, parentheses, signs, and implicit products;
+- integer powers and 324 occurrences of the rational exponent `2/3`;
+- `sqrt`, rational-angle trigonometric values, `exp(i*pi*q)`, and explicit `i`;
+- the golden-ratio token `phi`;
+- Frobenius--Perron dimension aliases explicitly defined on the same page; and
+- 4,824 `Root[p,k]` occurrences drawn from 62 distinct primitive, irreducible,
+  square-free integer polynomials.
+
+Fifty-nine of those polynomials have only real roots. Three have only complex
+roots and more than one conjugate pair. Consequently, a generic computer-
+algebra-system root index is not the source index: the source's documented
+ordering must be interpreted explicitly and verified. A primary and an
+independent implementation that both call the same library root sorter would
+not constitute independent replay of this semantic step.
+
+Two known source residuals remain outside the exact matrix proposition:
+
+- `FR_5_1_0_10` contains `d2`, although the page defines only `D_i`; and
+- `FR_6_1_0_6` declares five LaTeX columns while its physical rows contain six
+  coordinates.
+
+Neither residual may be autocorrected. Lossless source-token inventory remains
+valid, but the affected whole mathematical block is typed unresolved until a
+separate accepted source rule or correction binds an unambiguous meaning.
+
+## 3. Closed exact expression language
+
+The parser accepts a versioned closed language. Unknown commands, identifiers,
+operators, delimiters, or layout productions are not delegated to a general
+LaTeX interpreter. They produce `TYPED_UNRESOLVED` for the containing
+mathematical proposition while preserving the exact token and physical span.
+
+### 3.1 Lexical and syntactic contract
+
+The grammar admits only:
+
+1. signed base-10 integers and exact rational literals;
+2. `+`, `-`, explicit or admitted implicit multiplication, exact division,
+   parentheses, and braces in the audited source forms;
+3. integer powers;
+4. the rational power `2/3` under the branch rule below;
+5. `sqrt(x)`, `sin(pi*q)`, `cos(pi*q)`, and `exp(i*pi*q)` with exact rational
+   `q`;
+6. the constants `i`, `pi`, and `phi=(1+sqrt(5))/2` in their audited roles;
+7. `Root[p,k]`, where `p` is a primitive square-free integer polynomial and
+   `k` is an in-range source-order index; and
+8. an explicitly page-bound FP-dimension alias with a mechanically established
+   object ordinal.
+
+Whitespace and LaTeX layout tokens are accepted only through enumerated
+productions that preserve the original byte span. Normalization creates an
+exact abstract syntax tree but never discards the source-token occurrence or
+reconstructs a different source spelling.
+
+### 3.2 Branch and alias proof obligations
+
+`sqrt(x)` denotes the unique nonnegative real square root only after exact
+proof that `x` is real and nonnegative. Likewise, `x^(2/3)` is admitted only
+after exact proof that the source branch is unambiguous and `x` is a
+nonnegative real algebraic number; it then denotes the unique nonnegative real
+solution of `y^3=x^2`. Otherwise the expression is typed unresolved. A
+floating approximation, a principal-complex-power library default, or a match
+to the CSV decimal is not a proof of the branch.
+
+An FP-dimension alias is resolved only from the authenticated same-record page
+definition and exact label ordinal. The parser must distinguish the source's
+explicit lowercase aliases from uppercase indexed aliases. Similar spelling,
+nearby prose, and a numerically compatible value do not authorize a repair.
+
+### 3.3 Source `Root[p,k]` ordering
+
+The source root-order contract is part of the input semantics. Each
+implementation must independently:
+
+- parse and normalize the integer polynomial;
+- prove primitivity, square-freeness, and the root count;
+- isolate all roots exactly;
+- place real roots in the source-defined increasing order;
+- form every complex conjugate pair and apply the source-defined pair/member
+  ordering, including the negative-imaginary member first; and
+- reject an index whose order is not uniquely proved by that contract.
+
+If two pairs cannot be ordered uniquely from exact isolating data and the
+pinned source rule, the token is unresolved. Numerical sorting is permitted as
+diagnostic telemetry only and never breaks an exact tie or selects a root.
+
+The evaluated value may later be serialized using the repository's exact
+algebraic-number representation, such as a minimal polynomial plus a separately
+defined canonical root order. That serialization order is not the AnyonWiki
+source order. The source-index-to-canonical-value translation remains explicit
+evidence in the parser receipt.
+
+## 4. Primary and independent interfaces
+
+The two implementations consume the same authenticated predecessor occurrence
+and semantic-profile bytes but interpret every mathematical token separately.
+They may share generic content-addressing, canonical JSON, snapshot validation,
+and raw-byte transport primitives. They must not share a scanner, grammar
+table, abstract syntax tree, alias resolver, root-order implementation,
+algebraic evaluator, or result constructed by the other path.
+
+### 4.1 Primary path
+
+The primary path is a Python implementation with a closed recursive-descent
+scanner/parser and exact algebraic evaluation. SymPy may supply exact
+polynomial factorization, root isolation, and algebraic-number primitives only
+behind repository checks that establish every branch and source-order
+obligation. No `sympify`, unrestricted LaTeX conversion, `eval`, floating
+fallback, or tolerance-selected algebraic value is allowed.
+
+For each physical `S+h` occurrence, it emits a content-bound candidate receipt
+containing:
+
+- the exact predecessor inventory profile and closure references;
+- the exact semantic/equation-profile reference;
+- every source token, byte span, physical row/column ordinal, and normalized
+  AST node;
+- every alias definition and resolved object ordinal;
+- every root polynomial, source index, exact isolating evidence, and translated
+  canonical algebraic value;
+- the complete exact `S` matrix and `[h] in (Q/Z)^r` only when every required
+  coordinate and structural check is exact;
+- typed per-coordinate and whole-block residuals; and
+- exact implementation, dependency, and runtime references with every
+  scientific/release authority false.
+
+### 4.2 Independent path
+
+The independent path is a separately written Julia/Nemo implementation. It
+restarts from raw predecessor bytes and the accepted semantic profile; it does
+not import, deserialize, or trust the primary AST or exact values. It uses an
+independent scanner, parser control flow, alias reconstruction, polynomial/root
+ordering procedure, and exact evaluator, then reconstructs the complete
+candidate receipt and compares canonical mathematical outputs and residual
+states.
+
+A single long-lived Julia process may serve a streamed source lane so that
+startup is amortized. This changes no proof obligation. A process cache is
+keyed by the complete exact polynomial or page-definition identity and may
+reuse only already independently proved exact results. Cache eviction, retry,
+or resource exhaustion is operational and cannot change a verdict.
+
+### 4.3 Exact join and disagreement
+
+The join requires equality of the selected source occurrence, token/span
+partition, exact resolved values, aliases, root translations, block shape,
+residual classification, and complete item accounting. Primary and independent
+agreement is necessary but not source truth.
+
+Parser disagreement is a separate nonterminal state. It is not silently
+converted to source false, mathematical contradiction, external error, or a
+record disposition. The raw occurrence remains preserved for diagnosis and a
+later corrected replay.
+
+## 5. State and authority taxonomy
+
+The source-value layer uses disjoint states:
+
+| state | meaning | permitted consequence |
+|---|---|---|
+| `PARSED_EXACT` | both implementations independently reconstructed the same exact value and provenance | eligible input to a separately implemented scientific proposition |
+| `TYPED_UNRESOLVED` | source bytes are present, but syntax, branch, alias, layout, or accepted semantics do not determine an exact value | retain bytes and residual; no negative conclusion |
+| `OPERATIONAL_UNAVAILABLE` | required bytes, runtime, dependency, or process are unavailable | retry or diagnose; no scientific verdict |
+| `REJECTED` | the supplied envelope, snapshot binding, shape, or content-address contract is malformed | reject that artifact; do not judge the source proposition |
+| `PRIMARY_INDEPENDENT_DISAGREEMENT` | both paths ran but did not reconstruct the same exact result | preserve both diagnostics; no source/error/disposition verdict |
+
+An individual coordinate may be `PARSED_EXACT` and retained as assertion-level
+evidence while its whole row or block remains unresolved. A whole exact matrix
+receipt exists only when every coordinate, declared/physical shape, alias,
+and source-order obligation closes. Partial values must not be padded,
+autocorrected, or used as if they formed a complete source datum.
+
+Every parser artifact keeps source-value truth, source correctness,
+source-datum validity result, blind-product reproduction, mapping, equivalence,
+compatible-fibre, external-error, record-disposition, admission, release,
+writer, product, novelty, census, genesis, and union authority false.
+
+## 6. Separation from the two scientific replays
+
+Exact parsing supplies values; it does not validate them. After parser closure:
+
+1. a source-datum validity primary checker and a genuinely distinct checker
+   consume exact source `N`, `S_AW`, and `[h]` and independently verify all
+   thirteen equations named by the semantic profile; and
+2. a blind-product projection primary and distinct replayer start from the
+   same complete verified pseudo-unitary ribbon/modular product child, rederive
+   exact labelled `s_EGNO`, `theta`, `S_AW`, and `[h]`, and compare through
+   every exact dual-preserving based-ring isomorphism.
+
+The exact product projection must extend the current verifier path with a
+content-bound labelled exact `s_EGNO`/`S_AW` artifact. Scraping logs or using
+floating display output is inadmissible. Source bytes and source values never
+enter that derivation. The source comparison occurs only after the source-blind
+product is frozen.
+
+A failed source-datum equation is an assertion-level exact mathematical
+contradiction under the accepted convention. It is not, by itself, source
+incorrectness, an external-error dossier admission, or a complete-record
+disposition. Likewise, a valid source datum without a complete matching
+product category is not false and is not reproduced.
+
+## 7. Precision and secondary CSV policy
+
+The linked `smat` and twist CSV files remain separately inventoried finite-
+precision source occurrences. They may check physical association and provide
+diagnostic comparisons, but they do not:
+
+- choose among exact parses or algebraic roots;
+- repair an unsupported page token or matrix shape;
+- certify equality without a separately bound generator/printing and rounding
+  interval contract; or
+- turn a decimal mismatch into an exact contradiction or external error.
+
+If a future certified decimal route is added, it is a separate proposition
+with an explicit rounding/preimage interval and distinct replay. It does not
+weaken or replace the page-exact route.
+
+## 8. Efficiency contract subordinate to science
+
+The implementation streams records and keeps one primary and one independent
+source session per lane. Page definitions and exact FP aliases are parsed once
+per record; exact polynomial/root enumeration is cached by complete polynomial
+identity; Julia startup is amortized across records. Full profile/closure
+objects are released after their exact join and downstream handoff.
+
+These choices avoid redundant algebra without trading time for lossy state.
+The implementation must not introduce a record-count, rank, token-count,
+polynomial-degree, time, RAM, retry, or cache-size limit into scientific
+semantics. The 46/97/410 and grammar counts above are current regression
+sentinels only. Resource exhaustion remains operational, and every selected
+record remains owed.
+
+## 9. Mandatory adversarial and integration evidence
+
+Focused one-fault tests must independently reject or classify at least:
+
+- token, delimiter, span, row/column ordinal, and declared-shape mutation;
+- unsupported command/identifier and the known `d2` alias residual;
+- alias definition, object ordinal, and uppercase/lowercase substitution;
+- root polynomial, coefficient, index, source ordering, conjugate-pair order,
+  and canonical-translation mutation;
+- a rational-power input whose real/nonnegative branch is not exactly proved;
+- a nonrational `h`, a nonzero unit `h`, and an out-of-range source root index;
+- a missing source/runtime dependency as operational rather than rejected or
+  false;
+- primary/independent parser disagreement without verdict collapse;
+- any attempt to use a CSV decimal to select or repair an exact page value;
+- omitted, duplicated, reordered, or cross-record-reused source occurrence,
+  raw field, item, or receipt identity while permitting shared content
+  artifacts and identical bytes; and
+- every attempted authority escalation.
+
+Positive controls must cover every grammar production and branch, including
+all-real and multi-conjugate-pair root polynomials, explicit page-bound aliases,
+the `2/3` power rule, exact rational `h mod 1`, and source-to-canonical root
+translation.
+
+The real integration streams the complete selected source domain derived from
+the authenticated inventory; it does not loop to a hard-coded count. It must
+show exact selected-set equality, one primary parse and one real independent
+parse per occurrence, exact global occurrence accounting, zero swallowed
+operational failures, and no partial sealed result. Snapshot counts and timing/
+memory observations are reported but never used as admission thresholds.
+
+## 10. Implementation order and stop conditions
+
+Implement in this order:
+
+1. freeze candidate schemas for the exact AST, algebraic value, per-coordinate
+   result, whole-block receipt, and disjoint failure states;
+2. implement the Python parser/evaluator and focused grammar/branch controls;
+3. implement the Julia/Nemo parser/evaluator without importing the primary
+   grammar or AST;
+4. close exact primary/independent joins and the real complete-source streamed
+   integration;
+5. implement the two separate source-datum-validity checkers;
+6. add the labelled exact product `s_EGNO`/`S_AW` projection and distinct
+   replay;
+7. implement the complete dual-preserving relabelling-fibre comparator; and
+8. only then build assertion-level applicability/admission artifacts for the
+   deterministic complete-record assembler.
+
+Pause for a new human rule decision if the source grammar requires a construct,
+alias, branch, root order, or matrix interpretation not defined here or in the
+accepted semantic profile. A new source token is not evidence that the nearest
+computer-algebra interpretation was intended. The correct state before a
+reviewed extension is `TYPED_UNRESOLVED`.

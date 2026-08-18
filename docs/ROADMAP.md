@@ -114,7 +114,8 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > passes for 97 physical S blocks and 410 S+h ordinal pairings. The
 > dual-first-index S/h source convention is accepted after scientific audit;
 > its versioned all-false semantic/equation profile and exact source-evidence
-> binding pass focused and pinned-source checks. Exact parsing, both distinct
+> binding pass focused and pinned-source checks. The separate exact-parser and
+> independent-replay design is now science-audited. Exact parsing, both distinct
 > scientific replays, blind-product projection/comparison, and every result
 > authority remain open. Five manual
 > categorification claims and seven multiline character grids' numeric semantics remain unresolved, and no
@@ -1168,7 +1169,12 @@ Acceptance fixes the interpretation only: parser, validity/reproduction
 receipts, comparison results, and release authority remain open. The first
 machine profile now binds the complete equation list, two propositions,
 relabelling quantifier, six pinned evidence files, and all-false authority
-ceiling; it produces no scientific result.
+ceiling; it produces no scientific result. The
+[exact source-parser and independent-replay design](design/anyonwiki-sl2-exact-source-parser-and-replay.md)
+fixes a closed expression language, source-root/branch/alias proof obligations,
+two genuinely separate implementations, disjoint unresolved/operational/
+rejected/disagreement states, and the required adversarial evidence. That
+design is not an implemented parser or value receipt.
 Categorification content partitions into 214 absent,
 134 source criterion-negative, and five manual/positive residuals. The exact
 raw partition is 351 records with five attachments and two with six. This is a
@@ -1331,7 +1337,9 @@ below refine that sequence without changing it.
    Retain the passing 46-record lossless SL2 source-occurrence replay and the
    [accepted S/h source-semantics decision](reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md).
    Retain its passing versioned exact equation profile and source-evidence
-   binding. Implement two independent source parsers, exact standard-EGNO plus
+   binding. Implement two independent source parsers according to the
+   [science-audited exact-parser design](design/anyonwiki-sl2-exact-source-parser-and-replay.md),
+   then exact standard-EGNO plus
    dual-first-index product projection,
    independent product replay, and complete relabelling-fibre comparator in
    that order. Keep every mathematical-value item unresolved until the

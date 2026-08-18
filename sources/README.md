@@ -261,6 +261,12 @@ decision, the full equation and comparison policy, six exact source-evidence
 files, and the all-false authority boundary; its focused and configured pinned-
 source binding checks pass. It is not an exact parser or a value result. It also records 214 absent, 134
 source criterion-negative, and five manual/positive categorification states.
+The separate
+[exact source-parser and independent-replay design](../docs/design/anyonwiki-sl2-exact-source-parser-and-replay.md)
+defines the closed source language and two independent implementations without
+promoting CSV decimals, guessed aliases, ambiguous branches, or computer-
+algebra root ordering into source semantics. The design is complete; both
+parser implementations and all value/scientific receipts remain open.
 The raw attachment partition is exact: 351 records have five occurrences and
 two have six. This is source-local token/availability/polarity inventory, not
 character or SL2 truth, source correctness, reproduction, or disposition. The

@@ -2042,13 +2042,19 @@ are separate propositions.
   source-evidence files, two distinct propositions, complete relabelling fibre,
   and every false authority boundary. Focused mutations and the configured
   pinned-source binding pass; neither test interprets a detail-page value.
+  The separate
+  [exact source-parser and independent-replay design](../docs/design/anyonwiki-sl2-exact-source-parser-and-replay.md)
+  now fixes the closed expression grammar, exact root/branch/alias proof
+  obligations, Python-versus-Julia/Nemo independence boundary, disjoint failure
+  states, streaming contract, and mandatory one-fault evidence. It is an
+  implementation specification, not a parser pass or mathematical-value result.
   Categorification content splits into
   214 absent, 134 source criterion-negative, and five manual/positive
   residuals. The exact raw partition is 351 records with five attachments and
   two with six. This candidate records tokens, availability, and source
   polarity only. It grants no character/SL2 truth, source correctness,
   native-profile reproduction, record disposition, writer, product, or union
-  authority; S/h exact parsing/replay/comparison/results, five manual claims, and the seven
+  authority; S/h exact parser implementations, scientific replay/comparison/results, five manual claims, and the seven
   multiline grids' numeric/character semantics stay open.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
   adversarial synthetic coverage. A real integration now reconstructs and

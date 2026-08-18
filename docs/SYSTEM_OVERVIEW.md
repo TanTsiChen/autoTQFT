@@ -106,8 +106,10 @@ The 353-page AnyonWiki science profile likewise closes only source-local token,
 availability, and polarity inventory. Seven multiline character tables now
 have lossless token-grid reconstruction but unresolved numeric semantics. The
 46 data-present SL2 records separately pass lossless source-occurrence replay
-for 97 physical S blocks and 410 S+h ordinal pairings, while S/h mathematical
-semantics remain unresolved. Five manual categorification claims stay open,
+for 97 physical S blocks and 410 S+h ordinal pairings. Their dual-first-index
+source convention is accepted, while exact parsing, independently replayed
+validity/reproduction propositions, comparison, and mathematical-value results
+remain open. Five manual categorification claims stay open,
 with source truth, reproduction, and disposition authority false.
 
 The legacy all-entry theory-boundary v1 validator is restored. A separate

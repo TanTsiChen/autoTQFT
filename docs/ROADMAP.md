@@ -111,8 +111,10 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > Released admission and record-level assembly remain open. A successor full page-science inventory candidate now
 > passes all 353 pages, but it is limited to source-local token/availability/
 > polarity accounting. A separate 46-record lossless source-occurrence replay
-> passes for 97 physical S blocks and 410 S+h ordinal pairings, but S/h
-> convention and mathematical-value semantics remain unresolved. Five manual
+> passes for 97 physical S blocks and 410 S+h ordinal pairings. The
+> dual-first-index S/h source convention is accepted after scientific audit;
+> exact parsing, source-datum validity, blind-product projection/comparison,
+> and every result authority remain open. Five manual
 > categorification claims and seven multiline character grids' numeric semantics remain unresolved, and no
 > source truth, reproduction, or disposition authority follows. Remaining exact
 > detail-page comparisons and successor full-union validation remain open.
@@ -1155,13 +1157,19 @@ contains 1,500 assertion items and 5,071 nonassertion items; 353 symbolic and
 seven unique lossless multiline token grids with zero lexical residual and
 unresolved numeric/character semantics; and 307 source SL2-unavailable states.
 A separate 46-record source-occurrence replay passes for 97 physical S blocks
-and 410 S+h ordinal pairings, while S/h convention and mathematical-value
-semantics remain unresolved. Categorification content partitions into 214 absent,
+and 410 S+h ordinal pairings. Their exact source evidence, accepted
+dual-first-index category convention, complete comparison quantifier,
+authority ceiling, rejected shortcuts, and implementation order are isolated
+in the
+[accepted S/h semantics decision](reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md).
+Acceptance fixes the interpretation only: parser, validity/reproduction
+receipts, comparison results, and release authority remain open.
+Categorification content partitions into 214 absent,
 134 source criterion-negative, and five manual/positive residuals. The exact
 raw partition is 351 records with five attachments and two with six. This is a
 source-local token/availability/polarity inventory, not character or SL2 truth,
 source correctness, native-profile reproduction, or record disposition. The
-S/h mathematical semantics, five manual claims, seven multiline-grid numeric interpretations, remaining exact
+S/h implementation/results, five manual claims, seven multiline-grid numeric interpretations, remaining exact
 page comparisons, and successor full-union replay stay open.
 
 These algorithms isolate the structural/FP derivations from the remaining page
@@ -1315,8 +1323,14 @@ below refine that sequence without changing it.
    assertion-scoped human review and the passing exact-document-bound successor
    events, reminted dossiers, and ten `OPEN` receipts without assigning record
    disposition. Release the still-blocked closures only through separate review.
-   Retain the passing 46-record lossless SL2 source-occurrence replay, then
-   close its still-unresolved S/h convention and mathematical-value semantics.
+   Retain the passing 46-record lossless SL2 source-occurrence replay and the
+   [accepted S/h source-semantics decision](reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md).
+   Implement its versioned exact equation profile, two independent source
+   parsers, exact standard-EGNO plus dual-first-index product projection,
+   independent product replay, and complete relabelling-fibre comparator in
+   that order. Keep every mathematical-value item unresolved until the
+   applicable implementation and evidence gates pass; decision acceptance is
+   not a comparison result.
    Complete five manual/positive categorification claims, seven multiline
    character grids' numeric semantics, and every
    remaining exact page comparison. The

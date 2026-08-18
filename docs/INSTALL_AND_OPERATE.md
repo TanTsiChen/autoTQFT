@@ -994,8 +994,10 @@ native-profile reproduction, dispositions, and those semantic residuals remain o
 
 The separate lossless SL2 source-occurrence inventory has also passed all 46
 data-present records, 97 physical S blocks, and 410 S+h ordinal pairings under
-primary and independent replay. It does not interpret or compare the S/h
-mathematical values and grants no stronger authority:
+primary and independent replay. The source convention is now accepted as
+`theta=exp(2*pi*i*h)` with `S_AW(a,b)=s_EGNO(dual(a),b)/D`, but this command
+does not implement that interpretation, compare mathematical values, or grant
+stronger authority:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 \

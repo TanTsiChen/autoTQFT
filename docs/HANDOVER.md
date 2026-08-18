@@ -95,8 +95,9 @@ only the narrative and the working-style distillation.
 > lossless multiline token grids with zero lexical residual and unresolved
 > numeric/character semantics; and 307 source SL2-unavailable states. A
 > separate 46-record lossless source-occurrence replay passes for 97 physical S
-> blocks and 410 S+h ordinal pairings, while S/h convention and mathematical-
-> value semantics remain unresolved. The inventory also has 214 absent, 134 source criterion-negative, and five manual/positive
+> blocks and 410 S+h ordinal pairings. The exact dual-first-index S/h convention
+> is accepted, but its parser, validity/reproduction propositions, comparison,
+> and mathematical-value results remain open. The inventory also has 214 absent, 134 source criterion-negative, and five manual/positive
 > categorification states. Exact raw accounting is 351 records with five
 > attachments and two with six. This is source-local token/availability/
 > polarity inventory only, not source truth, reproduction, or disposition.

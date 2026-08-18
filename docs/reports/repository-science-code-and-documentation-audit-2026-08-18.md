@@ -13,8 +13,10 @@
 > now passes. Its seven multiline character files have since gained unique
 > lossless token-grid reconstruction with zero lexical residual, while numeric/
 > character semantics remain unresolved. A separate 46-record SL2 source-
-> occurrence inventory now passes primary and independent replay, but S/h
-> mathematical semantics remain unresolved. The ten FP equality conflicts have
+> occurrence inventory now passes primary and independent replay. A successor
+> human decision accepts the exact dual-first-index source convention, while
+> its parser, two independently replayed propositions, comparison, and all
+> mathematical-value results remain open. The ten FP equality conflicts have
 > also received a separate
 > [accepted assertion-scoped human scientific review](anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md);
 > the historical predecessor bytes remain immutable `PENDING` evidence, while

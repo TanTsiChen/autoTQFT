@@ -38,7 +38,10 @@ primary and independent replay with 1,500 assertion and 5,071 nonassertion
 items. Its seven multiline character tables have lossless token-grid
 reconstruction with unresolved numeric semantics. A separate 46-record
 source-occurrence replay closes 97 physical S blocks and 410 S+h ordinal
-pairings while S/h mathematical semantics remain unresolved. Five manual
+pairings. A separate accepted decision freezes the source convention as
+`theta=exp(2*pi*i*h)` and `S_AW(a,b)=s_EGNO(dual(a),b)/D`; exact source-datum
+validity, blind-product reproduction, comparison, and result authority remain
+open. Five manual
 categorification claims remain open, and the candidates grant no source-truth,
 reproduction, mapping, or disposition authority.
 

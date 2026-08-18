@@ -197,8 +197,10 @@ and seven unique lossless multiline token grids with zero lexical residual;
 the seven grids retain unresolved numeric/character semantics. It preserves 307 source-declared SL2-
 unavailable states. For the 46 data-present pages, a separate lossless primary/
 independent source-occurrence inventory now passes for 97 physical S blocks
-and 410 S+h ordinal pairings; S/h convention and mathematical-value semantics
-remain unresolved.
+and 410 S+h ordinal pairings. The source convention is now accepted as
+`theta=exp(2*pi*i*h)` with `S_AW(a,b)=s_EGNO(dual(a),b)/D`; exact parsing,
+source-datum validation, blind-product projection/comparison, and every
+mathematical-value result remain unimplemented or unresolved.
 Categorification content is partitioned as 214 absent fields, 134 source
 criterion-negative assertions, and five manual/positive prose residuals.
 Every record occurrence is exact-once accounted (351 records with five raw

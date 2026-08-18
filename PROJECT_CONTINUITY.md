@@ -281,13 +281,16 @@ nonassertion items, 353 symbolic plus 353 numeric page character-token
 sections, 346 standard `chars.csv` tables plus seven unique lossless multiline
 token grids with zero lexical residual and unresolved numeric/character semantics, and 307 source SL2-
 unavailable states. A separate 46-record lossless source-occurrence replay
-passes for 97 physical S blocks and 410 S+h ordinal pairings, while S/h
-convention and mathematical-value semantics remain unresolved. Categorification
+passes for 97 physical S blocks and 410 S+h ordinal pairings. Its exact
+dual-first-index convention is accepted, but every parser, validity/
+reproduction result, and comparison remains open. Categorification
 content split into 214 absent, 134 source criterion-negative, and five manual/
 positive residuals. Its raw partition is exactly 351 records with five
 attachments and two with six. These are source-local token/availability/
 polarity facts, not character/SL2 truth, source correctness, reproduction, or
-disposition. S/h mathematical semantics, five manual claims, and the seven
+disposition. The S/h convention is accepted, while exact source-datum validity,
+blind-product comparison and all result authority remain open. Five manual
+claims and the seven
 multiline grids' numeric interpretations,
 successor profiles, and final zero-unresolved union validation remain ahead of
 renewed unknown-category search as the primary development objective.

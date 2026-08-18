@@ -118,8 +118,10 @@
 > unique lossless multiline token grids with zero lexical residual but
 > unresolved numeric/character semantics; 307 source SL2-unavailable states.
 > A separate 46-record lossless source-occurrence replay passes for 97 physical
-> S blocks and 410 S+h ordinal pairings, while S/h convention and mathematical-
-> value semantics remain unresolved. Categorification states partition into 214 absent, 134 source
+> S blocks and 410 S+h ordinal pairings. Human review has accepted the explicit
+> dual-first-index source convention, but its exact parsers, two independently
+> replayed propositions, product comparison, and every mathematical-value
+> result remain open. Categorification states partition into 214 absent, 134 source
 > criterion-negative, and five manual/positive residuals. Exact raw accounting
 > is 351 records with five attachments and two with six. This closes source-
 > local token/availability/polarity inventory only: character or SL2 truth,

@@ -252,12 +252,15 @@ nonassertion items; 353 symbolic and 353 numeric page character-token sections;
 with zero lexical residual and unresolved numeric/character semantics; and 307 source SL2-
 unavailable states. A separate 46-record lossless source-occurrence replay
 passes for 97 physical S blocks and 410 S+h ordinal pairings, while S/h
-convention and mathematical-value semantics remain unresolved. It also records 214 absent, 134
+mathematical values remain unresolved. The separate
+[accepted semantics decision](../docs/reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md)
+freezes the dual-first-index convention and comparison proposition, but grants
+no source-value, comparison-result, or release authority. It also records 214 absent, 134
 source criterion-negative, and five manual/positive categorification states.
 The raw attachment partition is exact: 351 records have five occurrences and
 two have six. This is source-local token/availability/polarity inventory, not
 character or SL2 truth, source correctness, reproduction, or disposition. The
-S/h mathematical semantics, five manual claims, seven multiline grids' numeric semantics, remaining profile
+S/h implementation/results, five manual claims, seven multiline grids' numeric semantics, remaining profile
 science, and complete post-freeze comparison remain open.
 
 An explicit source `false` remains a source-negative scientific assertion with

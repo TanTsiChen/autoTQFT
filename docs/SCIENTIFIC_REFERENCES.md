@@ -49,6 +49,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies the categorical braiding definition, its two hexagon identities, and the strict-unit braiding identities used by the exact R local-validity slice.
 - **Applicability:** the repository's ordered `Hom(c,a tensor b)` source rows, `Hom(c,b tensor a)` target columns, matrix multiplication direction, strict-unit reconstruction, and vertex-gauge formula are an explicit local coordinate translation and are checked independently. The source does not validate that translation, prove completeness of an incoming table, compute joint F/R equivalence, or imply ribbon, modular, unitary, novelty, census, admission, or product claims.
 
+### `EGNO_modular_S_twist_projective_data@tensor_categories_2015_sections_8_13_8_17`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.
+- **Pin:** published first edition, DOI 10.1090/surv/205; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf), 3,067,397 bytes, SHA-256 `a40d076197b666d8b3b231ac59748a95f9b311d49ce57f4024c0da8308796db3`.
+- **Locator:** Definitions 8.13.1--8.13.4 and Proposition 8.13.8, printed pages 224--225; Theorem 8.16.1 and Remarks 8.16.2--8.16.4, printed page 231; Definitions 8.17.1 and 8.17.3 plus Proposition 8.17.2, printed page 232.
+- **Repository role:** fixes the categorical `S` trace and balancing conventions, the twist scalar, the inverse-twist diagonal modular-group generator, the projective normalization boundary, and the distinction between a modular datum and its categorical realization.
+- **Applicability:** the repository must first verify the exact premodular/modular child and its spherical/ribbon hypotheses, translate its stored `F/R` convention to the cited trace and balancing equations, and then apply the separately accepted AnyonWiki translation `theta=exp(2*pi*i*h)` and `S_AW(a,b)=s_EGNO(dual(a),b)/D`. It must serialize the complete label-indexed standard and source-facing exact results and replay that derivation independently. The citation does not define AnyonWiki's otherwise blank global twist-factor page, authenticate an external value, prove categorifiability of a ring-level datum, make modular data a complete category invariant, or grant source-correctness, mapping, external-error, disposition, release, writer, product, novelty, census, or union authority.
+
 ### `EGNO_braided_implies_commutative_grothendieck_ring@tensor_categories_2015_remark_4_14_9`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.

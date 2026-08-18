@@ -2030,14 +2030,20 @@ are separate propositions.
   307 source SL2-unavailable states. The separate
   `anyonwiki_sl2_source_occurrence_inventory.py` primary and independently
   implemented replayer pass all 46 data-present records, 97 physical S blocks,
-  and 410 S+h ordinal pairings; S/h convention and mathematical-value
-  semantics remain unresolved. Categorification content splits into
+  and 410 S+h ordinal pairings. The exact source evidence, accepted
+  `theta=exp(2*pi*i*h)` plus dual-first-index `S_AW` proposition, complete
+  relabelling quantifier, and
+  authority ceiling are recorded in the
+  [separate accepted decision](../docs/reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md).
+  That decision authorizes implementation but is not itself a parser,
+  comparison result, source-truth statement, or release artifact.
+  Categorification content splits into
   214 absent, 134 source criterion-negative, and five manual/positive
   residuals. The exact raw partition is 351 records with five attachments and
   two with six. This candidate records tokens, availability, and source
   polarity only. It grants no character/SL2 truth, source correctness,
   native-profile reproduction, record disposition, writer, product, or union
-  authority; S/h mathematical semantics, five manual claims, and the seven
+  authority; S/h implementation/results, five manual claims, and the seven
   multiline grids' numeric/character semantics stay open.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
   adversarial synthetic coverage. A real integration now reconstructs and

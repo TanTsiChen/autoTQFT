@@ -1,4 +1,4 @@
-"""Exact phase gate over the theory boundary and truncation registry.
+"""Exact phase gates over the theory boundary and truncation registry.
 
 The registry describes repository-wide scientific windows, capability gaps,
 proposal controls, exact route switches, operational stops, and diagnostic
@@ -11,9 +11,16 @@ may therefore be deferred to post-product validation, but it has no product
 authority. Every other open non-retired entry blocks blind product generation.
 Every open non-retired entry blocks genesis release.
 
-This is a necessary launch-consistency gate, not a substitute for the
-entry-specific theorem, campaign, replay, or human rule-evolution evidence
-required to change an ``open_gap`` status.
+The v1 all-entry surface below is retained as a historical validator.  New
+claim-scoped structural candidates are built through
+``theory_boundary_claim_applicability_candidate``.  Until typed subject
+schemas and deterministic scope compilers are frozen, they bind only
+caller-declared roots and their registry-relative closure and remain
+unconditionally non-launch-ready.  They never infer relevance from paths,
+names, semantic classes, or learned routing.
+
+Neither surface substitutes for the entry-specific theorem, campaign, replay,
+or human rule-evolution evidence required to change an ``open_gap`` status.
 """
 
 import argparse
@@ -182,6 +189,24 @@ def validate_disposition(
     return document
 
 
+def build_claim_scoped_disposition(
+        phase, claim_manifest, registry_path=DEFAULT_REGISTRY):
+    """Build the fail-closed structural successor diagnostic."""
+    import theory_boundary_claim_applicability_candidate as candidate
+
+    return candidate.build_phase_applicability(
+        phase, claim_manifest, registry_path)
+
+
+def validate_claim_scoped_disposition(
+        document, registry_path=DEFAULT_REGISTRY, *, require_ready=False):
+    """Replay the structural candidate without changing v1 compatibility."""
+    import theory_boundary_claim_applicability_candidate as candidate
+
+    return candidate.validate_phase_applicability(
+        document, registry_path, require_ready=require_ready)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="build or validate an exact theory-boundary phase disposition")
@@ -193,6 +218,14 @@ def main(argv=None):
     check.add_argument("document")
     check.add_argument("--registry", default=DEFAULT_REGISTRY)
     check.add_argument("--require-ready", action="store_true")
+    claim_build = sub.add_parser("build-claim-candidate")
+    claim_build.add_argument("phase", choices=PHASES)
+    claim_build.add_argument("claim_manifest")
+    claim_build.add_argument("--registry", default=DEFAULT_REGISTRY)
+    claim_check = sub.add_parser("validate-claim-candidate")
+    claim_check.add_argument("document")
+    claim_check.add_argument("--registry", default=DEFAULT_REGISTRY)
+    claim_check.add_argument("--require-ready", action="store_true")
     args = parser.parse_args(argv)
 
     if args.command == "build":
@@ -200,10 +233,34 @@ def main(argv=None):
             build_disposition(args.phase, args.registry),
             indent=1, sort_keys=True))
         return 0
+    if args.command == "build-claim-candidate":
+        manifest_raw = open(args.claim_manifest, "rb").read()
+        manifest = _load_exact_json_bytes(
+            manifest_raw, "theory boundary claim manifest")
+        print(json.dumps(
+            build_claim_scoped_disposition(
+                args.phase, manifest, args.registry),
+            indent=1, sort_keys=True))
+        return 0
+
     raw = open(args.document, "rb").read()
     document = _load_exact_json_bytes(raw, "theory boundary disposition")
-    validate_disposition(
-        document, args.registry, require_ready=args.require_ready)
+    if args.command == "validate-claim-candidate":
+        validate_claim_scoped_disposition(
+            document, args.registry, require_ready=args.require_ready)
+        body = document["body"]
+        print(
+            "theory boundary structural declaration: %s "
+            "(%d selected entries, %d blockers)" %
+            (
+                body["phase"],
+                len(body["entries"]),
+                len(body["blockers"]),
+            ))
+        return 0
+    else:
+        validate_disposition(
+            document, args.registry, require_ready=args.require_ready)
     print(
         "theory boundary disposition: %s (%d entries, %d blockers)" %
         (

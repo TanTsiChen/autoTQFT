@@ -49,8 +49,8 @@
     "Operational budgets are disabled or relaxed for the final clean-room validation campaign, while host safety and telemetry remain available. Release requires zero current resource exits.",
     "External finite decimals are observations, not exact algebraic truth. Increasing a recognition bound cannot by itself prove the source's intended exact value.",
     "Authoritative scientific identities use versioned domain-separated canonical content, preserve enough information to detect an equal-digest/different-content collision, and fail closed; shortened hashes are display-only.",
-    "Before autonomous database generation, all open capability boundaries on the declared window must close and threshold-differential tests must show route-invariant terminal results.",
-    "Every autonomous product manifest must bind the exact boundary-registry digest and carry one explicit disposition for every non-retired entry. A missing, stale, or newly unclassified entry blocks launch rather than inheriting a default."
+    "Before autonomous database generation, all open capability boundaries in the exact transitive dependency closure selected by the declared product manifest must close and threshold-differential tests must show route-invariant terminal results.",
+    "The historical v1 broad diagnostic binds the boundary-registry digest and every non-retired entry. Its candidate successor binds the same exact registry bytes plus explicit clean-product and external-validation propositions, their selected boundary IDs, and their complete declared transitive dependency edges; an unrelated entry receives no claim authority."
   ],
   "audited_environment_surfaces": [
     "prototype/jl/src/*.jl",
@@ -58,6 +58,28 @@
     "prototype/jl/s2_certify.jl",
     "prototype/jl/c4_candidate_profile.jl",
     "prototype/jl/witness_replay.jl"
+  ],
+  "claim_dependency_edges": [
+    {
+      "parent_boundary_id": "a1_levels_1_4_released_family_window",
+      "dependency_boundary_id": "artifact_identity_and_replay_controls"
+    },
+    {
+      "parent_boundary_id": "a1_levels_1_4_released_family_window",
+      "dependency_boundary_id": "categorical_rank_release_window"
+    },
+    {
+      "parent_boundary_id": "categorical_rank_release_window",
+      "dependency_boundary_id": "l0_exhaustion_artifact_boundary"
+    },
+    {
+      "parent_boundary_id": "l0_exhaustion_artifact_boundary",
+      "dependency_boundary_id": "l0_operational_subtree_stop"
+    },
+    {
+      "parent_boundary_id": "l0_exhaustion_artifact_boundary",
+      "dependency_boundary_id": "l0_prefix_partition_depth"
+    }
   ],
   "entries": [
     {
@@ -186,28 +208,10 @@
       "id": "symmetry_family_parameter_windows",
       "semantic_class": "scientific_window",
       "status": "open_gap",
-      "summary": "The symmetry-coordinate lane requires separate versioned coverage in root datum, level, global form, and closure operations. The proposal-only A1 WZW S0 pilot is preserved, and the first released finite S1 manifest gives complete exact N/F/R plus independent formula and general pentagon/both-hexagon replay for simply connected positive-chiral levels 1--4. Clean snapshot 613ebcf completed the governed no-ingest family set, durable exact resume, real released-L0 leaf matching, ordinary scalar F/joint-FR spine integration, and a second fresh replay before writer-only promotion. Clean snapshot 56b25b5 then closed one concrete category-solver F/R cross-path at level 1 through a phase-separated N-only solve, complete 2-orbit F and 4-orbit joint-F/R quotients, independent replay, one unique exact match, and a second fresh solve before writer promotion. Scalable identity before high-level expansion and every broader family manifest remain open.",
-      "current_scope": "proposal-only exact A1 S0 N/S/theta plus a released finite A1 S1 COMPLETE_EXACT_N_F_R manifest at levels 1--4; the S1 primary and independent Julia/Nemo implementations use separate q-integer/q-6j reconstructions, compare every compact exact N/F/R key and value, and invoke the general exact fusion, braided, and modular verifiers under an external-source firewall; the family campaign requires every listed member exactly once, byte-identical resume, one unique released category-L0 leaf, and cross-language ordinary equivalence@v1/equivalence@v1-joint-fr-gauge@2 spine identities; an L0 leaf match alone is only a based-ring origin, while the released level-1 cross-path supplies the required independently generated category-coordinate F/R presentation and unique complete ordinary joint identity match; compatible unitarity, microscopic realization, unlisted levels, other global forms/root data, and closure operations are not claimed; the shared exact based-ring relabeling minimum remains factorial on this all-self-dual family, so high-level expansion still needs lossless scalable canonicalization; named finite-group controls and Kac-backed validation remain non-product inputs",
+      "summary": "Future symmetry-coordinate release scopes beyond the separately registered A1 levels-1--4 finite window require their own versioned root-datum, level, global-form, and closure-operation manifests. No existing A1 endpoint proves broader family coverage or creates a permanent level boundary.",
+      "current_scope": "unlisted A1 levels, other root data and global forms, extensions, condensations, cosets, gaugings, and additional complete-category cross-paths remain unselected or open; the released A1 levels-1--4 facts live in a separate active registry entry and do not close this broader scope",
       "locations": [
         "prototype/fusion_realization.py",
-        "prototype/symmetry_a1_s0.py",
-        "prototype/campaigns/symmetry_a1_s0_pilot_v1.json",
-        "prototype/schemas/symmetry_a1_s0_artifact_proposal_v1.schema.json",
-        "prototype/jl/symmetry_a1_s0_replay.jl",
-        "prototype/symmetry_a1_s1.py",
-        "prototype/campaigns/symmetry_a1_s1_release_v1.json",
-        "prototype/schemas/symmetry_a1_s1_artifact_v1.schema.json",
-        "prototype/jl/src/A1WZW.jl",
-        "prototype/jl/symmetry_a1_s1_generate.jl",
-        "prototype/jl/symmetry_a1_s1_replay.jl",
-        "prototype/jl/symmetry_a1_s1_spine_identity.jl",
-        "prototype/symmetry_a1_s1_campaign.py",
-        "prototype/symmetry_a1_s1_test.py",
-        "symmetry/a1_s1_levels_1_4_release_v1/family_replay.json",
-        "prototype/symmetry_a1_s1_crosspath.py",
-        "prototype/campaigns/symmetry_a1_s1_category_crosspath_level_1_v1.json",
-        "prototype/symmetry_a1_s1_crosspath_test.py",
-        "symmetry/a1_s1_category_crosspath_level_1_release_v1/release.json",
         "docs/design/symmetry-native-proposal-lane.md",
         "docs/ROADMAP.md"
       ],
@@ -217,21 +221,46 @@
           "token": "unsupported constructive realization family"
         },
         {
-          "path": "prototype/symmetry_a1_s0.py",
-          "token": "RULESET = \"a1-wzw-s0@proposal-v1\""
+          "path": "docs/design/symmetry-native-proposal-lane.md",
+          "token": "root datum"
         },
         {
-          "path": "prototype/campaigns/symmetry_a1_s0_pilot_v1.json",
-          "token": "\"scope_role\": \"structural_pilot_not_permanent_window\""
-        },
-        {
-          "path": "prototype/schemas/symmetry_a1_s0_artifact_proposal_v1.schema.json",
-          "token": "\"const\": \"EXACT_N_ST_PRESENT\""
-        },
-        {
-          "path": "prototype/jl/symmetry_a1_s0_replay.jl",
-          "token": "const GRADE = \"EXACT_N_ST_PRESENT\""
-        },
+          "path": "docs/design/symmetry-native-proposal-lane.md",
+          "token": "family-parameter"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A family outside a frozen family manifest is unenumerated, not nonexistent; family coverage never substitutes for category-coordinate L0 coverage.",
+      "terminal_verdict_allowed": true,
+      "autonomous_db_action": "Select this boundary only when a frozen union, released broader symmetry manifest, or discovery claim actually requires coordinates beyond the released A1 levels-1--4 window. Add exactly those levels, root data, global forms, or operations under a new versioned manifest; level 4 is not a capability boundary and Kac remains validation-only.",
+      "required_tests": [
+        "every successor manifest states its finite family parameters and preserves all earlier member bytes",
+        "each newly selected member receives complete exact construction, local verification, identity, family-cover accounting, and independent replay",
+        "a miss outside the selected successor manifest remains unenumerated rather than false",
+        "external Kac or other database records never enter product construction or family scheduling"
+      ]
+    },
+    {
+      "id": "a1_levels_1_4_released_family_window",
+      "semantic_class": "scientific_window",
+      "status": "active",
+      "summary": "The first finite simply connected positive-chiral A1 S1 manifest releases complete exact N/F/R for levels 1--4, independent formula reconstruction, general pentagon and both-hexagon replay, complete manifest accounting, and one separately generated full-category cross-path at level 1. This is one finite released family window, not broader A1 or symmetry-family coverage.",
+      "current_scope": "A1 levels 1--4 only, with ranks 2--5 and exactly four released family members; clean governed family replay establishes FAMILY_PARAMETER_COVER_REPLAYED, and the independent N-only category solve establishes one FULL_CATEGORY_CROSSPATH_REPLAYED match at level 1. Newer C6/C7 assurance and identity candidates do not enlarge this released family scope or grant transitive product admission. Compatible unitarity, microscopic realization, unlisted levels, other root data/global forms, and closure operations are excluded.",
+      "locations": [
+        "prototype/symmetry_a1_s1.py",
+        "prototype/campaigns/symmetry_a1_s1_release_v1.json",
+        "prototype/schemas/symmetry_a1_s1_artifact_v1.schema.json",
+        "prototype/jl/src/A1WZW.jl",
+        "prototype/jl/symmetry_a1_s1_replay.jl",
+        "prototype/jl/symmetry_a1_s1_spine_identity.jl",
+        "prototype/symmetry_a1_s1_campaign.py",
+        "symmetry/a1_s1_levels_1_4_release_v1/family_replay.json",
+        "prototype/symmetry_a1_s1_crosspath.py",
+        "prototype/campaigns/symmetry_a1_s1_category_crosspath_level_1_v1.json",
+        "symmetry/a1_s1_category_crosspath_level_1_release_v1/release.json",
+        "docs/ROADMAP.md"
+      ],
+      "source_tokens": [
         {
           "path": "prototype/symmetry_a1_s1.py",
           "token": "RULESET = \"a1-wzw-q6j-fr@v1\""
@@ -275,34 +304,18 @@
         {
           "path": "symmetry/a1_s1_category_crosspath_level_1_release_v1/release.json",
           "token": "\"claim_grade\":\"FULL_CATEGORY_CROSSPATH_REPLAYED\""
-        },
-        {
-          "path": "docs/design/symmetry-native-proposal-lane.md",
-          "token": "root datum"
-        },
-        {
-          "path": "docs/design/symmetry-native-proposal-lane.md",
-          "token": "family-parameter"
         }
       ],
       "controls": [],
-      "miss_semantics": "A family outside a frozen family manifest is unenumerated, not nonexistent; family coverage never substitutes for category-coordinate L0 coverage.",
+      "miss_semantics": "A level, root datum, global form, or construction outside this exact four-member manifest is outside this released proposition and remains unenumerated, never absent or disproved.",
       "terminal_verdict_allowed": true,
-      "autonomous_db_action": "Preserve and freshly replay the released finite A1 S1 family and its level-1 complete-category cross-path control. Replace the factorial generic based-ring relabeling minimum with a lossless scalable canonicalization before high-level A1 expansion. Add further cross-paths, levels, root data, global forms, or operations only under a new versioned manifest selected by the frozen union or a discovery claim. Level 4 is not a capability boundary, and Kac remains validation-only.",
+      "autonomous_db_action": "Replay exactly the four released members and the level-1 cross-path under their bound manifests when this finite family is selected. Do not infer broader family coverage, compatible unitarity, transitive admission, or a permanent level cap.",
       "required_tests": [
-        "exact reconstruction and verifier admission of every generated family member",
-        "byte-identical intrinsic member data when the finite level manifest is expanded",
-        "byte-identical construction with every external-source environment variable absent or poisoned",
-        "independent Julia/Nemo replay of N, S, theta, dimensions, Gauss sums, the positive total quantum dimension, and the WZW central-charge phase",
-        "typed product-origin rejection of every S0 artifact that lacks complete F/R",
-        "independent q-integer quotient and q-6j reconstruction of every S1 N/F/R key and value",
-        "general exact pentagon, both-hexagon, rigidity/invertibility, and modular replay for every listed S1 member",
-        "a primary construction beyond the listed maximum proves that the released endpoint is not a coded capability cap without extending the release claim",
-        "mutated S1 data are rejected and FULL_CATEGORY_REPLAYED requires a fresh independent replay",
-        "exact identity equivalence between generic relabeling minimization and its scalable replacement across adversarial based-ring presentations",
-        "family-manifest exhaustion and resume replay",
-        "phase-separated N-only category solve with complete F and joint-F/R quotient replay before any symmetry-release read",
-        "unique exact equivalence merge with category-coordinate output without using Kac as product input"
+        "independent q-integer quotient and q-6j reconstruction of every released N/F/R key and value",
+        "general exact pentagon, both-hexagon, rigidity/invertibility, and modular replay for all four members",
+        "complete four-member family-manifest exhaustion and byte-identical resume replay",
+        "external-source firewall and level-5 primary control without extending the released claim",
+        "phase-separated N-only level-1 category solve and unique exact joint F/R cross-path replay"
       ]
     },
     {
@@ -855,9 +868,9 @@
     {
       "id": "l0_exhaustion_artifact_boundary",
       "semantic_class": "capability_boundary",
-      "status": "open_gap",
-      "summary": "Canonical immutable per-subtree artifacts, lossless resume, accepted-leaf digests, a fresh full-cover replay, and a cross-rank release contract now exist. The persisted empty-prefix defect that broke fresh rank-one replay was corrected with an explicit typed decoder and a disk-roundtrip regression. The released ranks-1--7 manifest still lacks its governed clean-snapshot campaign evidence and therefore has no released exhaustion authority yet.",
-      "current_scope": "durable plan/subtree/index/replay plus category-coordinate-window-release contracts; exact interruption, tamper, prefix-invariance, persisted rank-one empty-prefix, source-firewall, cross-rank accounting, independent Python based-ring/identity, and mutation controls pass locally; governed clean-snapshot ranks-1--7 generation and replay remain pending",
+      "status": "active",
+      "summary": "Canonical immutable per-subtree artifacts, lossless resume, accepted-leaf digests, fresh full-cover replay, and the cross-rank release contract are closed for the exact multiplicity-free ranks-1--7 manifest. Clean snapshot 703d0b8 generated and freshly replayed all seven ranks, three replay paths agreed on the 115-ring release, and the release-only writer promoted the complete rings@v2 canon. This closure does not cover multiplicity above one or any unlisted rank.",
+      "current_scope": "category-l0-multiplicity-free-ranks-1-through-7-v1 only: durable plan/subtree/index/replay, exact interruption and prefix invariance, typed persisted empty prefixes, source firewall, cross-rank accounting, independent based-ring/identity replay, three agreeing complete release paths, and release-only rings@v2 promotion are complete",
       "locations": [
         "prototype/jl/src/Enumerate.jl",
         "prototype/jl/src/L0Exhaustion.jl",
@@ -913,7 +926,7 @@
       "controls": [],
       "miss_semantics": "A partial index, an unreplayed complete index, or an interrupted subtree set remains nonterminal. Only a fresh reconstruction of the exact planned cover and every accepted leaf may support the named finite-rank exhaustion claim.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Commit the reviewed contract, run it with external-source variables absent from that clean snapshot, freshly replay every subtree at ranks 1--7, independently reconstruct every accepted based ring and collision-safe identity, and retain the complete plan, subtree, index, accepted-leaf, replay, and cross-rank release identities before product integration or window expansion.",
+      "autonomous_db_action": "When the exact multiplicity-free ranks-1--7 window is selected, bind and freshly replay its released plan, subtree, index, accepted-leaf, cross-rank release, and rings@v2 canon identities. Select multiplicity-above-one or any additional rank only through a separate versioned window; this entry grants no broader closure.",
       "required_tests": [
         "interruption/resume equals uninterrupted byte-for-byte leaf set",
         "independent disjoint-cover replay",

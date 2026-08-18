@@ -165,9 +165,17 @@ candidate-certificate replay over all 353 sibling records, exhaustive
 group-name/Cayley-table checks, relabeling exclusion, and generation of three
 strictly `PENDING` dossiers.
 They remain candidate residuals, not external-error verdicts; human review and
-the later record assembler remain open. Frobenius--Perron
-dimensions, characters, modular data, and categorification assertions remain
-pending, so the predecessor 2,745/3,848
+the later record assembler remain open. Frobenius--Perron dimensions now have
+a separate two-engine source-blind comparison over all 353 pages. Both paths
+first prove that the page fusion table equals the pinned `multtab.csv` tensor,
+derive every exact Perron root from that tensor, and compare the page and
+`qdims.csv` fields. They agree on 3,061 exact symbolic equalities, all 3,071
+page and all 3,071 CSV unique-nearest decimal comparisons, five exact
+golden-ratio definitions, and the same ten exact symbolic conflict candidates
+(four total-dimension formulas and six object formulas). Those ten are not
+external-error verdicts: released source/certificate closure, strict dossiers,
+human review, and record assembly remain open. Characters, modular data, and
+categorification assertions remain pending, so the predecessor 2,745/3,848
 executions are not complete external scientific validation and must be rerun
 only after the successor profiles freeze.
 A first ADR-0045 candidate exact-negative route now also passes focused and

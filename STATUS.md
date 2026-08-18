@@ -89,8 +89,17 @@
 > and independent exact replay, 350 same-theorem sibling controls, exhaustive
 > named-group/Cayley-table and relabeling checks, and strictly `PENDING`
 > dossier candidates. Human review and record assembly remain open, with zero
-> external-error verdicts. The
-> remaining page science is pending. Therefore the predecessor 2,745/3,848
+> external-error verdicts. A separate Python/SymPy primary and Julia/Nemo
+> replayer now close the candidate-level Frobenius--Perron comparison for all
+> 353 pages: both bind the page fusion table to exact `multtab.csv` N, derive
+> exact Perron roots, agree on 3,061 symbolic equalities, accept all 3,071 page
+> and 3,071 CSV decimals only by strict unique-nearest half-ULP comparison, and
+> retain the same ten exact symbolic conflict candidates. The candidates grant
+> no external-error, source-correctness, disposition, reproduction, release,
+> writer, or product authority; released certificate/dossier closure and human
+> review remain open. Characters, modular data, categorification assertions,
+> and successor-profile assembly are pending. Therefore the predecessor
+> 2,745/3,848
 > passes are not complete external scientific validation.
 > A first ADR-0045 candidate exact-negative theorem route now independently
 > replays complete exact N noncommutativity and passes one real AnyonWiki

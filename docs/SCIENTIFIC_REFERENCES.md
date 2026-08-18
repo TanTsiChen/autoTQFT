@@ -57,6 +57,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies the exact-negative route premise that a braided tensor category has commutative Grothendieck ring.
 - **Applicability:** for a complete exact fusion tensor of a proposed complex braided fusion category, the local checker expands `[a][b]` and `[b][a]` in the simple-class `Z`-basis and mechanically compares every coefficient, deriving the required equations `N_ab^c = N_ba^c`; one exact violation is an existence obstruction for that tensor. The citation does not authenticate an external source Boolean, prove that source data are correct, establish source or union completeness, choose an external-error disposition, or grant release, admission, writer, or product authority.
 
+### `EGNO_frobenius_perron_dimension@tensor_categories_2015_section_3_3`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.
+- **Pin:** published first edition, DOI 10.1090/surv/205; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf), 3,067,397 bytes, SHA-256 `a40d076197b666d8b3b231ac59748a95f9b311d49ce57f4024c0da8308796db3`.
+- **Locator:** Section 3.3, Definition 3.3.3, Proposition 3.3.6, and Definition 3.3.12, printed pages 53--55.
+- **Repository role:** supplies the exact definition of the Frobenius--Perron value of a basis element as the largest nonnegative eigenvalue of its nonnegative multiplication matrix, the unique positive ring character theorem, and the total fusion-ring dimension `sum_X FPdim(X)^2`.
+- **Applicability:** both implementations first prove that the complete labelled nonnegative-integer tensor is a unital based ring. They then reconstruct every integer multiplication matrix and its exact Perron root; the independent Julia path also works directly in `QQBar`. Page symbolic expressions are parsed under a closed source grammar and compared as exact algebraic numbers. Finite decimals are checked only as unique-nearest approximations in strict half-last-place intervals and are never promoted to exact values. The citation does not authenticate AnyonWiki, validate a source formula by itself, turn a mismatch into an external-error verdict, or grant record-disposition, reproduction, release, writer, product, novelty, or census authority.
+
 ### `EGNO_based_ring_adjoint_universal_grading@tensor_categories_2015_section_3_6`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.

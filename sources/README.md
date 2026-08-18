@@ -224,8 +224,16 @@ implemented exact replay across all 353 rings, exhaustive relabeling exclusion,
 exact named-group/Cayley-table checks, and strictly `PENDING` dossier
 candidates. They are still not external-error
 verdicts; human review and record assembly remain open. Frobenius--Perron
-dimensions, characters, modular data, categorification assertions, successor
-profile assembly, and the complete post-freeze comparison remain open.
+dimensions now have a separate source-blind primary and independent replay for
+all 353 pages. Both bind the page fusion table to exact `multtab.csv` N, derive
+the exact Perron values, agree on 3,061 symbolic equalities, and accept all
+3,071 page plus 3,071 CSV decimals only under strict unique-nearest half-ULP
+comparison. They retain the same ten exact symbolic conflict candidates; no
+source correctness, external-error, disposition, reproduction, release,
+writer, or product authority follows. Released certificate/dossier closure and
+human review remain open. Characters, modular data, categorification
+assertions, successor-profile assembly, and the complete post-freeze
+comparison remain open.
 
 An explicit source `false` remains a source-negative scientific assertion with
 no theorem or source-correctness authority. Blank or absent content is not

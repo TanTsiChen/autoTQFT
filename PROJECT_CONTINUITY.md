@@ -249,11 +249,15 @@ passing sibling controls, exhaustive group-relabeling exclusion, and three
 strictly `PENDING` dossiers; all 353 displayed group-name tokens also match
 exact named Cayley tables. They remain candidate residuals with no
 external-error verdict until human review and record assembly close.
-Frobenius--Perron
-dimensions, characters, modular data,
-categorification assertions, successor profiles, and the final zero-unresolved
-union validation remain ahead of renewed unknown-category search as the primary
-development objective.
+A Python/SymPy primary and separately written Julia/Nemo implementation now
+also derive every exact Frobenius--Perron value from N and compare all 353 page
+and CSV fields. They agree on 3,061 symbolic equalities, all 6,142 strict
+unique-nearest decimal checks, and ten exact symbolic conflict candidates.
+Those candidates still require released source/certificate closure, strict
+dossiers, human review, and record assembly and therefore are not external-
+error verdicts. Characters, modular data, categorification assertions,
+successor profiles, and the final zero-unresolved union validation remain
+ahead of renewed unknown-category search as the primary development objective.
 The candidate-bound literature audit is a separate open-world scientific
 review performed only after a candidate is frozen. It uses available general
 search tools, citation chains, domain knowledge, and human review; the

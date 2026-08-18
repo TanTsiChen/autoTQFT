@@ -94,7 +94,11 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > sibling controls, exact named-group/Cayley-table checks, exhaustive
 > relabeling exclusion, and `PENDING` dossier
 > generation. Human review and record assembly remain open; they are not
-> external-error verdicts. All
+> external-error verdicts. The Frobenius--Perron field now has a separate
+> two-engine exact comparison over all 353 pages. It derives the Perron values
+> from N, closes all 6,142 precision-declared decimal comparisons, and retains
+> ten exact symbolic conflict candidates without granting an error verdict.
+> Released certificate/dossier closure and human review remain open. All other
 > remaining detail-page science and the successor
 > 2,745/3,848 full reruns remain open.
 
@@ -1095,9 +1099,15 @@ and CSV, rederive the exact grading theorem across all 353 rings, retain 350
 passing sibling controls, prove every displayed group-name token against an
 exact named Cayley table, and exhaust every abstract group isomorphism. They
 generate three strictly `PENDING` dossiers. No external-error verdict follows:
-human review and the record assembler remain open. Frobenius--Perron
-dimensions, characters, modular data or typed unavailability, categorification
-assertions, and the successor native/full-union replay remain open.
+human review and the record assembler remain open. The Frobenius--Perron
+comparison now independently derives exact Perron roots from each complete N
+tensor and checks every page and `qdims.csv` occurrence. Two implementations
+agree on 3,061 exact symbolic equalities and all 6,142 strict unique-nearest
+decimal comparisons, while retaining ten exact symbolic conflict candidates.
+Those candidates still need released source/certificate closure, strict
+dossiers, human review, and record assembly. Characters, modular data or typed
+unavailability, categorification assertions, and the successor native/full-
+union replay remain open.
 
 Source correctness, released exact-negative certificate/record assembly, 22 GHY
 mapping/adjudication residuals, the external rank-at-most-6 multiplicity
@@ -1202,8 +1212,13 @@ product, and union authority all false.
    exhaustive relabeling census, and `PENDING` dossiers for the 3 grading-table
    candidates; perform human review together before any external-error verdict,
    then pass any reviewed result through the still-open record assembler.
-   Frobenius--Perron dimensions, characters, modular data, categorification
-   assertions, and all other remaining page science stay explicitly pending.
+   Retain the passing two-engine Frobenius--Perron comparison over every page:
+   3,061 exact symbolic matches, 6,142 strict unique-nearest decimal matches,
+   and ten exact symbolic conflict candidates. Close those candidates through
+   released source/certificate bindings, strict dossiers, joint human review,
+   and record assembly before assigning any verdict. Characters, modular data,
+   categorification assertions, and all other remaining page science stay
+   explicitly pending.
 2. Implement and independently verify every exact derivation, precision model,
    identity/equivalence decision, compatible fibre, multiplicity/refinement
    route, and source-shaped comparison demanded by the complete profiles.

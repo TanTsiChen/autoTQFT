@@ -173,7 +173,11 @@ strictly `PENDING` v2 dossier candidates are generated; human review and the
 record assembler remain open.
 
 This is one benchmark-required scientific capability layer, not complete
-AnyonWiki reproduction. Exact/numerical Frobenius--Perron dimensions,
+AnyonWiki reproduction. A successor checkpoint now closes candidate-level
+exact/numerical Frobenius--Perron comparison under two implementations for all
+353 pages: 3,061 symbolic equalities and all 6,142 strict unique-nearest decimal
+comparisons pass, while ten exact symbolic conflict candidates remain without
+an error verdict. Released source/certificate closure, dossiers, human review,
 characters, modular data or typed source unavailability, categorification
 assertions, and successor native-profile assembly remain open. The predecessor
 2,745/3,848 source-local executions therefore remain valid infrastructure
@@ -244,10 +248,13 @@ infrastructure:
    scientific assertion and every source occurrence in AnyonWiki, GHY, and
    Kac. The 3,848-record stream proves dispatch and source-local replay, not
    complete scientific reproduction. AnyonWiki detail-page completion is the
-   first active vertical. Its exact-N structural layer now passes twice, while
-   Frobenius--Perron dimensions, characters, modular data, categorification
-   assertions, and 14 strictly unresolved structural comparisons remain. No
-   difficult field may be silently called metadata.
+   first active vertical. Its exact-N structural layer now passes twice. Its
+   two-engine FP comparison closes 3,061 symbolic equalities and 6,142 decimal
+   comparisons while retaining ten exact symbolic conflict candidates; those
+   candidates still need released certificates, dossiers, human review, and
+   record assembly. Characters, modular data, categorification assertions,
+   and the pre-existing unresolved structural comparisons remain. No difficult
+   field may be silently called metadata.
 2. **Close every benchmark-required mathematical capability.** Derive shared
    consequences once from exact product subjects, independently verify them,
    and implement exact or precision-certified comparison. This includes the

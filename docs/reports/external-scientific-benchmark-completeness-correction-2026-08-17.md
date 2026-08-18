@@ -96,8 +96,10 @@ implementations replay it completely. The based-ring native profile has also
 added the exact integer `multtab.csv` fusion tensor under separate primary and
 independent parsers. Its semantic scope explicitly says that the remaining
 detail-page science is pending; no native-profile completeness, source truth,
-mapping, reproduction, or product authority follows. A new full 2,745-record
-run is required only after the successor profile bytes are frozen.
+mapping, reproduction, or product authority follows. Candidate-level FP
+comparison is now implemented separately from that predecessor native profile,
+as described below. A new full 2,745-record run is required only after the
+successor profile bytes are frozen.
 
 ## Exact-N structural checkpoint and retained residuals
 
@@ -175,10 +177,42 @@ receive a terminal disposition. Until then the three rows remain unresolved
 benchmark obligations and every source-correctness, error, disposition,
 release, writer, and product authority remains false.
 
-This checkpoint does not complete the AnyonWiki pages. Exact and numerical
-Frobenius--Perron dimensions, complete character semantics, every displayed
-modular datum or typed unavailability assertion, and every categorification
-assertion still need their own source-blind derivation or rigorous disposition.
+## Frobenius--Perron comparison checkpoint
+
+The FP field now has two separately written scientific implementations. The
+Python/SymPy primary and Julia/Nemo replayer each parse the page fusion table
+and `multtab.csv`, require their complete exact N tensors to agree, prove the
+based-ring premise, and derive each simple object's exact Perron root from its
+integer multiplication matrix. They derive the total as
+`sum_a FPdim(a)^2`; the page is never an input to that calculation. Each path
+uses its own closed TeX parser. The comparison is grounded in the exact
+Perron--Frobenius characterization and unique positive character theorem
+registered under
+`EGNO_frobenius_perron_dimension@tensor_categories_2015_section_3_3`.
+
+The real pinned run covers all 353 pages and 2,718 simple-object rows. The two
+implementations agree on 3,061 exact symbolic equalities out of 3,071 symbolic
+rows and all five registered golden-ratio definitions. Every one of 3,071 page
+decimal tokens and 3,071 `qdims.csv` tokens lies strictly inside the unique
+half-last-place interval around the independently derived exact value. The
+interval is open: an undeclared rounding tie remains unresolved rather than
+being guessed, and no decimal token is promoted to an exact algebraic value.
+
+Both implementations independently retain the same ten exact symbolic
+conflict candidates. Four are total-dimension formulas on `FR_3_1_0_3`,
+`FR_5_1_0_10`, `FR_6_1_0_14`, and `FR_8_1_0_36`; six are the object formulas
+for labels 2, 3, 4, 5, 7, and 8 on `FR_8_1_0_36`. This is strong mathematical
+candidate evidence, not an external-error verdict. Before adjudication, each
+candidate still needs content-addressed source and certificate closure,
+independent released replay, a strict `PENDING` dossier, joint human review,
+and the deterministic record assembler. Source correctness, record
+disposition, reproduction, release, writer, product, novelty, and census
+authority remain false.
+
+This checkpoint does not complete the AnyonWiki pages. Complete character
+semantics, every displayed modular datum or typed unavailability assertion,
+and every categorification assertion still need their own source-blind
+derivation or rigorous disposition.
 The successor native profile and the full 2,745/3,848 reruns remain deferred
 until those semantics freeze.
 

@@ -1986,6 +1986,19 @@ are separate propositions.
   dossier candidates.
   Human review and record assembly remain open, and no external-error or
   reproduction authority is granted.
+- `anyonwiki_fp_dimensions.py` and
+  `jl/anyonwiki_fp_dimensions_independent.jl` separately parse all 353 page
+  FP tables, reconstruct their page fusion tables and exact `multtab.csv`
+  tensors, prove the based-ring premise, derive every exact Perron root, and
+  compare the symbolic and numeric source fields. The real two-engine run
+  covers 2,718 object rows plus 353 total rows. It proves 3,061 symbolic
+  equalities, five registered golden-ratio definitions, and all 3,071 page and
+  3,071 CSV decimals as strict unique-nearest approximations at the token's own
+  precision. Both implementations retain the same ten symbolic conflict
+  candidates: four total-dimension formulas and six object formulas. Decimal
+  tokens are never promoted to exact values, a half-ULP tie fails closed, and
+  no candidate becomes an external-error verdict without released source and
+  certificate closure, a strict dossier, human review, and record assembly.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
   adversarial synthetic coverage. A real integration now reconstructs and
   independently replays the three pinned universes, then checks the exact

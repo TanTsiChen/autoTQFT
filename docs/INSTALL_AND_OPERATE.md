@@ -922,8 +922,12 @@ candidate replay, all 350 sibling controls, exhaustive group-relabeling
 exclusion, exact checks of every displayed group-name token against its named
 Cayley table, and strictly `PENDING` dossier generation. They remain candidate
 residuals rather than external-error verdicts until human review and record
-assembly close. Complete page science and the successor full replay remain
-open. The claim-scoped real-source checks are:
+assembly close. A separate Python/SymPy and Julia/Nemo pair now derives exact
+Frobenius--Perron values from every exact N tensor and closes 3,061 symbolic
+equalities plus all 6,142 strict unique-nearest decimal comparisons. Their ten
+exact symbolic conflicts remain candidate residuals pending released
+certificate/dossier closure and human review. Complete page science and the
+successor full replay remain open. The claim-scoped real-source checks are:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 \
@@ -937,6 +941,10 @@ PYTHONDONTWRITEBYTECODE=1 \
 PYTHONDONTWRITEBYTECODE=1 \
   "$AUTOTQFT_PYTHON" \
   prototype/based_ring_exact_structure_anyonwiki_integration_test.py
+
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_fp_dimensions_integration_test.py
 ```
 
 None of these commands has an elapsed-time, memory, rank, or multiplicity cutoff.

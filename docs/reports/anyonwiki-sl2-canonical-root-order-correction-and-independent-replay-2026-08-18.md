@@ -139,14 +139,16 @@ domain and passed:
 - exact global mathematical-occurrence uniqueness, while permitting shared
   content-addressed artifacts and identical source bytes.
 
-The ordered process-local join digest was
-`162931ecf68d6394d086644cad3bed6ed698d44420810161bac9f1753e2964e0`.
+After synchronizing the semantic profile's exact accepted-decision binding and
+current implementation status, the current-byte ordered process-local join
+digest was
+`e40cd09b4de405630e239b72a6d7767d9b6fb87b6d72c318bd6a54b92bf3f9db`.
 It is diagnostic evidence for this pinned run, not a permanent expected hash or
 a database identity.
 
-The full run took approximately 639.7 seconds. The Python process reported an
-observed peak of about 355 MB in its platform units; the enclosing process-tree
-measurement observed about 833 MB, with zero swaps. These are telemetry only.
+The current-byte full run took approximately 649.3 seconds. The Python process
+reported an observed peak of about 339 MB in its platform units; the enclosing
+process-tree measurement observed about 831 MB, with zero swaps. These are telemetry only.
 They neither define a resource gate nor limit future rank, source, token,
 polynomial, or database scope.
 

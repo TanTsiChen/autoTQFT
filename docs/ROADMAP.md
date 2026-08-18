@@ -101,11 +101,17 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > ten exact symbolic conflict candidates without granting an error verdict.
 > Two source-bound candidate certificates retain the complete 353-record
 > projections; fresh replay generates ten strictly `PENDING` dossiers with all
-> passing controls retained. Joint human review and released record-level
-> assembly remain open. A successor full page-science inventory candidate now
+> passing controls retained. A separate
+> [human scientific review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+> confirms the ten exact equalities false at assertion scope without rejecting
+> any complete record or the database. The historical dossier bytes remain
+> `PENDING` until content-bound successor remint; released admission and record-
+> level assembly remain open. A successor full page-science inventory candidate now
 > passes all 353 pages, but it is limited to source-local token/availability/
-> polarity accounting: 46 displayed SL2 values, five manual categorification
-> claims, and seven character-table reconstructions remain unresolved, and no
+> polarity accounting. A separate 46-record lossless source-occurrence replay
+> passes for 97 physical S blocks and 410 S+h ordinal pairings, but S/h
+> convention and mathematical-value semantics remain unresolved. Five manual
+> categorification claims and seven multiline character grids' numeric semantics remain unresolved, and no
 > source truth, reproduction, or disposition authority follows. Remaining exact
 > detail-page comparisons and successor full-union validation remain open.
 
@@ -1133,18 +1139,24 @@ agree on 3,061 exact symbolic equalities and all 6,142 strict unique-nearest
 decimal comparisons, while retaining ten exact symbolic conflict candidates.
 Separate source-bound candidate certificates retain the complete 353-record
 projections and freshly replay into ten strictly `PENDING` dossiers, with all
-matching symbolic and decimal controls retained. Joint human review and
-released record-level assembly remain open. The first complete page-science
+matching symbolic and decimal controls retained. The separate
+[human scientific review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+confirms all ten equality contradictions at assertion scope only. Historical
+dossier bytes remain `PENDING` pending content-bound successor review events
+and remint; released admission and record-level assembly remain open. The first complete page-science
 candidate also passes primary and independent replay for all 353 pages. It
-contains 1,493 assertion items and 5,078 nonassertion items; 353 symbolic and
-353 numeric page character-token sections; 346 parsed `chars.csv` tables plus
-seven parse-reconstruction residuals; 307 source SL2-unavailable states plus 46 unresolved
-displayed SL2 values; and categorification content partitioned into 214 absent,
+contains 1,500 assertion items and 5,071 nonassertion items; 353 symbolic and
+353 numeric page character-token sections; 346 standard `chars.csv` tables plus
+seven unique lossless multiline token grids with zero lexical residual and
+unresolved numeric/character semantics; and 307 source SL2-unavailable states.
+A separate 46-record source-occurrence replay passes for 97 physical S blocks
+and 410 S+h ordinal pairings, while S/h convention and mathematical-value
+semantics remain unresolved. Categorification content partitions into 214 absent,
 134 source criterion-negative, and five manual/positive residuals. The exact
 raw partition is 351 records with five attachments and two with six. This is a
 source-local token/availability/polarity inventory, not character or SL2 truth,
 source correctness, native-profile reproduction, or record disposition. The
-46 SL2 values, five manual claims, seven parse reconstructions, remaining exact
+S/h mathematical semantics, five manual claims, seven multiline-grid numeric interpretations, remaining exact
 page comparisons, and successor full-union replay stay open.
 
 These algorithms isolate the structural/FP derivations from the remaining page
@@ -1172,8 +1184,10 @@ proof and source-applicability byte closure. Real AnyonWiki record
 `N[2,3,5]=0 != N[3,2,5]=1`. Its raw `F` token only selects the source
 assertion; it is not proof. The v2 application item is `OPEN` and contains no
 record disposition. A typed external-error admission candidate separately
-passes one synthetic route, but all real grading and Frobenius--Perron dossiers
-remain `PENDING` and cannot feed the assembler. Its six explicit blockers are
+passes one synthetic route, but no real grading or Frobenius--Perron dossier
+is admitted or assembler-eligible. The grading dossiers and historical FP dossier
+bytes remain `PENDING`; the separately accepted FP assertion review still
+requires content-bound successor remint and admission. Its six explicit blockers are
 `AUTHENTICATED_HUMAN_REVIEW_IDENTITY`,
 `RELEASED_EXTERNAL_ERROR_ADMISSION`,
 `RELEASED_PRIMARY_AND_INDEPENDENT_PROOF_IMPLEMENTATION_EXECUTION`,
@@ -1291,9 +1305,14 @@ below refine that sequence without changing it.
    3,061 exact symbolic matches, 6,142 strict unique-nearest decimal matches,
    and ten exact symbolic conflict candidates. Retain the passing source-bound
    primary and independent candidate certificates, their complete 353-record
-   projections, and ten strictly `PENDING` dossiers. Complete the 46 displayed
-   SL2 values, five manual/positive categorification claims, seven character-
-   CSV parse reconstructions, and every remaining exact page comparison. The
+   projections, and ten historical `PENDING` dossier bytes. Retain the accepted
+   assertion-scoped human review and bind its exact document into successor
+   review events and reminted dossiers without assigning record disposition.
+   Retain the passing 46-record lossless SL2 source-occurrence replay, then
+   close its still-unresolved S/h convention and mathematical-value semantics.
+   Complete five manual/positive categorification claims, seven multiline
+   character grids' numeric semantics, and every
+   remaining exact page comparison. The
    passing 353-page candidate is an inventory boundary, not source truth.
 2. Implement and independently verify every exact derivation, precision model,
    identity/equivalence decision, compatible fibre, multiplicity/refinement

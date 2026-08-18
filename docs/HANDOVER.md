@@ -79,13 +79,20 @@ only the narrative and the working-style distillation.
 > unique-nearest decimal checks close, while ten symbolic conflicts remain
 > candidate residuals. Separate source-bound certificates retain the complete
 > 353-record projections, and fresh replay generates ten strictly `PENDING`
-> dossiers with every passing control retained. Joint human review and
-> released record-level assembly remain open; no external-error verdict exists.
+> dossiers with every passing control retained. A separate
+> [human scientific review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+> confirms the ten equality contradictions at assertion scope only. It rejects
+> neither a complete record nor the database. The historical dossier bytes
+> remain `PENDING` until content-bound successor remint; admission and released
+> record-level assembly remain open.
 > The first full page-science inventory candidate also passes all 353 pages:
-> 1,493 assertion plus 5,078 nonassertion items; 353 symbolic plus 353 numeric
-> page character-token sections; 346 parsed CSV tables with seven reconstruction
-> residuals; 307 source SL2-unavailable states with 46 displayed values unresolved; and
-> 214 absent, 134 source criterion-negative, and five manual/positive
+> 1,500 assertion plus 5,071 nonassertion items; 353 symbolic plus 353 numeric
+> page character-token sections; 346 standard CSV tables plus seven unique
+> lossless multiline token grids with zero lexical residual and unresolved
+> numeric/character semantics; and 307 source SL2-unavailable states. A
+> separate 46-record lossless source-occurrence replay passes for 97 physical S
+> blocks and 410 S+h ordinal pairings, while S/h convention and mathematical-
+> value semantics remain unresolved. The inventory also has 214 absent, 134 source criterion-negative, and five manual/positive
 > categorification states. Exact raw accounting is 351 records with five
 > attachments and two with six. This is source-local token/availability/
 > polarity inventory only, not source truth, reproduction, or disposition.

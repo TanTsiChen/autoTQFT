@@ -941,7 +941,11 @@ Frobenius--Perron values from every exact N tensor and closes 3,061 symbolic
 equalities plus all 6,142 strict unique-nearest decimal comparisons. Their ten
 exact symbolic conflicts now have separate source-bound candidate certificates
 and ten strictly `PENDING` dossiers under complete-projection fresh replay.
-Joint human review and released record-level assembly remain open. The full
+The separate
+[human scientific review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+confirms the ten equality contradictions at assertion scope only. Historical
+dossier bytes remain `PENDING` until content-bound successor review events and
+remint; admission and released record-level assembly remain open. The full
 page-science inventory candidate passes, but its explicitly typed residuals
 and the successor full replay remain open. The claim-scoped real-source checks
 are:
@@ -972,18 +976,30 @@ PYTHONDONTWRITEBYTECODE=1 \
   prototype/anyonwiki_based_ring_page_science_profile_integration_test.py
 ```
 
-The final command has passed all 353 pages: 1,493 assertion plus 5,078
+The final command has passed all 353 pages: 1,500 assertion plus 5,071
 nonassertion items, 353 symbolic plus 353 numeric page character-token sections,
-346 parsed `chars.csv` tables with seven reconstruction residuals, 307 source SL2-
-unavailable states with 46 displayed values unresolved, and 214 absent, 134
+346 standard `chars.csv` tables plus seven unique lossless multiline token
+grids with zero lexical residual and unresolved numeric/character semantics,
+307 source SL2-unavailable states, and 214 absent, 134
 source criterion-negative, and five manual/positive categorification states.
 The exact raw partition is 351 records with five attachments and two with six.
 It is source-local token/availability/polarity inventory only; source truth,
-native-profile reproduction, dispositions, and those residuals remain open.
+native-profile reproduction, dispositions, and those semantic residuals remain open.
+
+The separate lossless SL2 source-occurrence inventory has also passed all 46
+data-present records, 97 physical S blocks, and 410 S+h ordinal pairings under
+primary and independent replay. It does not interpret or compare the S/h
+mathematical values and grants no stronger authority:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_sl2_source_occurrence_inventory_integration_test.py
+```
 
 None of these commands has an elapsed-time, memory, rank, or multiplicity cutoff.
-Their pinned 353-record census is a snapshot regression fact, not a capability
-boundary.
+Their pinned record counts are snapshot regression facts, not capability
+boundaries.
 
 After the external profile is green, rerun the current process-local selected-
 native scientific milestone explicitly with:

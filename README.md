@@ -177,22 +177,30 @@ golden-ratio definitions, and the same ten exact symbolic conflict candidates
 candidate certificates now retain the complete 353-record projections under
 separate Python/SymPy and Julia/Nemo implementations; fresh replay composes
 the ten conflicts into strictly `PENDING` dossiers while retaining all 3,061
-symbolic siblings and 6,142 decimal controls. Those ten are not external-error
-verdicts: joint human review, released record-level assembly, and every
-source-correctness or error authority remain open. These checks validate
+symbolic siblings and 6,142 decimal controls. A separate
+[human scientific review](docs/reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+confirms all ten exact equality contradictions at assertion scope. This does
+not reject any complete record or the database. The historical candidate
+dossier bytes remain `PENDING` until content-bound successor review events and
+dossiers are reminted; released admission, record assembly, and every source-
+correctness or error authority remain open. These checks validate
 derivations after an external exact-N input; they do not establish blind-product
 generation of that N. The first full page-science candidate also passes all
 353 pages under primary and independently implemented replay. It inventories
-1,493 assertion items and 5,078 nonassertion items; binds 353 symbolic and 353
-numeric page character-token sections; parses 346 `chars.csv` tables while
-retaining seven parse-reconstruction residuals; and preserves 307 source-declared SL2-
-unavailable states while leaving 46 displayed SL2 values unresolved.
+1,500 assertion items and 5,071 nonassertion items; binds 353 symbolic and 353
+numeric page character-token sections; parses 346 standard `chars.csv` tables
+and seven unique lossless multiline token grids with zero lexical residual;
+the seven grids retain unresolved numeric/character semantics. It preserves 307 source-declared SL2-
+unavailable states. For the 46 data-present pages, a separate lossless primary/
+independent source-occurrence inventory now passes for 97 physical S blocks
+and 410 S+h ordinal pairings; S/h convention and mathematical-value semantics
+remain unresolved.
 Categorification content is partitioned as 214 absent fields, 134 source
 criterion-negative assertions, and five manual/positive prose residuals.
 Every record occurrence is exact-once accounted (351 records with five raw
 attachments and two with six). This is only source-local token/availability/
 polarity inventory: character and SL2 truth, the five manual claims, the seven
-parse reconstructions, source correctness, native-profile reproduction, and
+multiline grids' numeric semantics, source correctness, native-profile reproduction, and
 record disposition remain open. Therefore the predecessor 2,745/3,848
 executions are not complete external scientific validation.
 
@@ -202,8 +210,10 @@ Grothendieck multiplication of a complex braided fusion category. The real
 AnyonWiki `FR_6_1_2_1` item result is `OPEN`, carries no record disposition,
 and uses the source token only to select the proposition, never as proof. A
 separate typed external-error admission candidate passes its synthetic route,
-but no real dossier is admitted: the grading and Frobenius--Perron dossiers
-remain `PENDING`, and released human identity, external-error admission,
+but no real dossier is admitted: the grading dossiers remain `PENDING`; the FP
+assertions have a separate accepted human scientific review, while their
+machine dossiers remain historical `PENDING` bytes pending content-bound
+successor remint. Released human-review binding, external-error admission,
 primary/independent execution, route/runtime closure, source inventory/profile,
 and five-disposition assembly are all still blockers. Candidate receipts
 cannot enter the assembler.

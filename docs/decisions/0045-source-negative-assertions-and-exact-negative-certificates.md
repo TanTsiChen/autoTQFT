@@ -15,8 +15,12 @@ dossier. Its six blockers are `AUTHENTICATED_HUMAN_REVIEW_IDENTITY`,
 `RELEASED_PRIMARY_AND_INDEPENDENT_PROOF_IMPLEMENTATION_EXECUTION`,
 `RELEASED_ROUTE_SPECIFIC_VALIDATOR_AND_TRANSITIVE_RUNTIME_CLOSURE`,
 `RELEASED_SOURCE_INVENTORY_AND_SEMANTIC_PROFILE`, and
-`RELEASED_FIVE_DISPOSITION_ASSEMBLER`. Real grading and Frobenius--Perron
-dossiers remain `PENDING`. This does not alter the normative decision below: exact-negative
+`RELEASED_FIVE_DISPOSITION_ASSEMBLER`. Real grading dossiers and the historical
+Frobenius--Perron dossier bytes remain `PENDING`. A separate accepted
+[FP assertion review](../reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+confirms ten local exact equality contradictions but does not reject a complete
+record or database; content-bound successor review events, dossier remint, and
+admission remain open. This does not alter the normative decision below: exact-negative
 evidence is item support, and only the complete-record assembler mints an
 ADR-0031 disposition.
 

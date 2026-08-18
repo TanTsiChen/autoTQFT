@@ -9,8 +9,17 @@
 > scope candidate whose `scope_policy` remains unresolved and which is never
 > launch-ready pending human freeze of typed subjects and deterministic scope
 > compilers. The full 353-page source-local science-inventory candidate also
-> now passes; source truth, reproduction, dispositions, and the listed
-> residual science remain open. Read the body below as historical audit
+> now passes. Its seven multiline character files have since gained unique
+> lossless token-grid reconstruction with zero lexical residual, while numeric/
+> character semantics remain unresolved. A separate 46-record SL2 source-
+> occurrence inventory now passes primary and independent replay, but S/h
+> mathematical semantics remain unresolved. The ten FP equality conflicts have
+> also received a separate
+> [accepted assertion-scoped human scientific review](anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md);
+> the historical dossier bytes remain `PENDING` until content-bound successor
+> events and remint, and no complete record or database is rejected. Source
+> truth, reproduction, dispositions, admission, and the listed residual science
+> remain open. Read the body below as historical audit
 > evidence, not the current defect or launch-readiness verdict.
 
 **Status:** point-in-time repository-wide audit and theory execution handoff;

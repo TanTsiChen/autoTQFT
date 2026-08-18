@@ -101,9 +101,12 @@ item is `OPEN` and owns no record disposition. The typed admission replayer
 passes only a synthetic fixture; no real `PENDING` dossier is admitted, its
 six release blockers remain, and no candidate receipt may feed the assembler.
 The 353-page AnyonWiki science profile likewise closes only source-local token,
-availability, and polarity inventory. Its 46 displayed SL2 values, five manual
-categorification claims, and seven character-table reconstructions remain
-open, with source truth, reproduction, and disposition authority false.
+availability, and polarity inventory. Seven multiline character tables now
+have lossless token-grid reconstruction but unresolved numeric semantics. The
+46 data-present SL2 records separately pass lossless source-occurrence replay
+for 97 physical S blocks and 410 S+h ordinal pairings, while S/h mathematical
+semantics remain unresolved. Five manual categorification claims stay open,
+with source truth, reproduction, and disposition authority false.
 
 The legacy all-entry theory-boundary v1 validator is restored. A separate
 claim-scope candidate validates caller-declared selected graphs, but has no

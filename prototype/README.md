@@ -2009,22 +2009,32 @@ are separate propositions.
   replays each certificate exactly once and generates ten
   `external-error-dossier@v2` documents with review strictly `PENDING`, while
   retaining all 3,061 matching symbolic rows and 6,142 decimal controls.
-  No candidate becomes an external-error verdict without joint human review
-  and released record-level assembly; every source-correctness, disposition,
-  reproduction, release, writer, and product authority remains false.
+  A separate
+  [human scientific review](../docs/reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+  confirms all ten equality contradictions at assertion scope without
+  rejecting any complete record or the database. These historical dossier
+  bytes remain `PENDING` until content-bound successor review events and
+  dossiers are reminted. Admission and released record-level assembly remain
+  open; every source-correctness, disposition, reproduction, release, writer,
+  and product authority remains false.
 - `anyonwiki_based_ring_page_science_profile.py` and its separately implemented
   replayer stream all 353 detail pages into a source-local science inventory.
-  The real full run passes with 1,493 assertion and 5,078 nonassertion items;
+  The real full run passes with 1,500 assertion and 5,071 nonassertion items;
   353 symbolic and 353 numeric page character-token sections; 346 parsed
-  `chars.csv` tables plus seven parse-reconstruction residuals; 307 source SL2-unavailable states
-  plus 46 unresolved displayed values; and categorification content split into
+  single-line `chars.csv` tables plus seven unique lossless multiline token
+  grids with zero lexical residual and unresolved numeric/character semantics;
+  307 source SL2-unavailable states. The separate
+  `anyonwiki_sl2_source_occurrence_inventory.py` primary and independently
+  implemented replayer pass all 46 data-present records, 97 physical S blocks,
+  and 410 S+h ordinal pairings; S/h convention and mathematical-value
+  semantics remain unresolved. Categorification content splits into
   214 absent, 134 source criterion-negative, and five manual/positive
   residuals. The exact raw partition is 351 records with five attachments and
   two with six. This candidate records tokens, availability, and source
   polarity only. It grants no character/SL2 truth, source correctness,
   native-profile reproduction, record disposition, writer, product, or union
-  authority; the 46 values, five manual claims, and seven reconstructions stay
-  open.
+  authority; S/h mathematical semantics, five manual claims, and the seven
+  multiline grids' numeric/character semantics stay open.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
   adversarial synthetic coverage. A real integration now reconstructs and
   independently replays the three pinned universes, then checks the exact
@@ -2101,7 +2111,9 @@ a typed content-bound synthetic route, but no real dossier is admitted and its
 receipt cannot feed the assembler. Released human identity, external-error
 admission, primary/independent execution, route/runtime closure, source
 inventory/profile, and the five-disposition assembler remain blockers; every
-real grading and Frobenius--Perron dossier is still `PENDING`.
+real grading dossier and every historical Frobenius--Perron dossier byte is
+still `PENDING`; the FP assertion review exists separately and has not yet
+been content-bound into successor machine artifacts.
 
 The positive solver still consumes the complete solution lists returned by
 the current exact solver APIs before selecting the first verified witness;

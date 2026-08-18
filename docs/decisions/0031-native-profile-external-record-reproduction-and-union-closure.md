@@ -24,15 +24,20 @@ it is not a released route and admits no real dossier. The exact blockers are
 `RELEASED_PRIMARY_AND_INDEPENDENT_PROOF_IMPLEMENTATION_EXECUTION`,
 `RELEASED_ROUTE_SPECIFIC_VALIDATOR_AND_TRANSITIVE_RUNTIME_CLOSURE`,
 `RELEASED_SOURCE_INVENTORY_AND_SEMANTIC_PROFILE`, and
-`RELEASED_FIVE_DISPOSITION_ASSEMBLER`. The grading and Frobenius--Perron
-dossiers remain `PENDING`, and no
+`RELEASED_FIVE_DISPOSITION_ASSEMBLER`. The grading dossiers and the historical
+Frobenius--Perron dossier bytes remain `PENDING`. A separate accepted
+[FP assertion review](../reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+confirms ten exact equality contradictions, but no complete record or database;
+content-bound successor events and dossier remint remain open. No
 candidate receipt may be consumed by the assembler. The normative D6 rule
 below is unchanged: only the complete-record assembler mints one disposition.
 Separately, the full 353-page AnyonWiki science-inventory candidate passes
-primary and independent replay with 1,493 assertion and 5,078 nonassertion
-items. It remains source-local token/availability/polarity accounting: 46
-displayed SL2 values, five manual categorification claims, and seven character-
-table reconstructions remain open, and it grants no source-truth,
+primary and independent replay with 1,500 assertion and 5,071 nonassertion
+items. Its seven multiline character tables have lossless token-grid
+reconstruction with unresolved numeric semantics. A separate 46-record
+source-occurrence replay closes 97 physical S blocks and 410 S+h ordinal
+pairings while S/h mathematical semantics remain unresolved. Five manual
+categorification claims remain open, and the candidates grant no source-truth,
 reproduction, mapping, or disposition authority.
 
 **Successor clarification:**

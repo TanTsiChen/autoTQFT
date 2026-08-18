@@ -268,17 +268,25 @@ unique-nearest decimal checks, and ten exact symbolic conflict candidates.
 Two source-bound candidate certificates retain the complete 353-record
 projections and are freshly replayed into ten strictly `PENDING` dossiers,
 with all 3,061 matching symbolic rows and 6,142 decimal controls preserved.
-Joint human review and released record-level assembly remain open, so these
-are not external-error verdicts. A full 353-page science-inventory candidate
-now passes primary and independent replay: 1,493 assertion plus 5,078
+The separate
+[human scientific review](docs/reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+confirms all ten exact equalities false at assertion scope, without rejecting
+any complete record or the database. Historical dossier bytes remain
+`PENDING` pending content-bound successor events and remint; admission and
+released record assembly remain open. A full 353-page science-inventory candidate
+now passes primary and independent replay: 1,500 assertion plus 5,071
 nonassertion items, 353 symbolic plus 353 numeric page character-token
-sections, 346 parsed `chars.csv` tables with seven reconstruction residuals, 307 source SL2-
-unavailable states with 46 displayed values unresolved, and categorification
+sections, 346 standard `chars.csv` tables plus seven unique lossless multiline
+token grids with zero lexical residual and unresolved numeric/character semantics, and 307 source SL2-
+unavailable states. A separate 46-record lossless source-occurrence replay
+passes for 97 physical S blocks and 410 S+h ordinal pairings, while S/h
+convention and mathematical-value semantics remain unresolved. Categorification
 content split into 214 absent, 134 source criterion-negative, and five manual/
 positive residuals. Its raw partition is exactly 351 records with five
 attachments and two with six. These are source-local token/availability/
 polarity facts, not character/SL2 truth, source correctness, reproduction, or
-disposition. The 46 SL2 values, five manual claims, seven reconstructions,
+disposition. S/h mathematical semantics, five manual claims, and the seven
+multiline grids' numeric interpretations,
 successor profiles, and final zero-unresolved union validation remain ahead of
 renewed unknown-category search as the primary development objective.
 The candidate-bound literature audit is a separate open-world scientific

@@ -229,7 +229,7 @@ implemented exact replay across all 353 rings, exhaustive relabeling exclusion,
 exact named-group/Cayley-table checks, and strictly `PENDING` dossier
 candidates. They are still not external-error
 verdicts; human review and record assembly remain open. Frobenius--Perron
-dimensions now have a separate source-blind primary and independent replay for
+dimensions now have separate primary and independent source-bound replay for
 all 353 pages. Both bind the page fusion table to exact `multtab.csv` N, derive
 the exact Perron values, agree on 3,061 symbolic equalities, and accept all
 3,071 page plus 3,071 CSV decimals only under strict unique-nearest half-ULP
@@ -238,17 +238,24 @@ source correctness, external-error, disposition, reproduction, release,
 writer, or product authority follows. Two source-bound candidate certificates
 retain the complete 353-record projections, and fresh replay composes the ten
 conflicts into strictly `PENDING` dossiers while preserving all passing
-symbolic and decimal controls. Joint human review and released record-level
-assembly remain open. A full 353-page science-inventory candidate now passes
-primary and independent replay. It accounts 1,493 assertion and 5,078
+symbolic and decimal controls. A separate
+[human scientific review](../docs/reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+confirms the ten equality contradictions at assertion scope only; no complete
+record or database is rejected. Historical dossier bytes remain `PENDING`
+until content-bound successor events and remint; admission and released record-
+level assembly remain open. A full 353-page science-inventory candidate now passes
+primary and independent replay. It accounts 1,500 assertion and 5,071
 nonassertion items; 353 symbolic and 353 numeric page character-token sections;
-346 parsed `chars.csv` tables and seven parse-reconstruction residuals; 307 source SL2-
-unavailable states and 46 unresolved displayed SL2 values; and 214 absent, 134
+346 standard `chars.csv` tables and seven unique lossless multiline token grids
+with zero lexical residual and unresolved numeric/character semantics; and 307 source SL2-
+unavailable states. A separate 46-record lossless source-occurrence replay
+passes for 97 physical S blocks and 410 S+h ordinal pairings, while S/h
+convention and mathematical-value semantics remain unresolved. It also records 214 absent, 134
 source criterion-negative, and five manual/positive categorification states.
 The raw attachment partition is exact: 351 records have five occurrences and
 two have six. This is source-local token/availability/polarity inventory, not
 character or SL2 truth, source correctness, reproduction, or disposition. The
-46 SL2 values, five manual claims, seven reconstructions, remaining profile
+S/h mathematical semantics, five manual claims, seven multiline grids' numeric semantics, remaining profile
 science, and complete post-freeze comparison remain open.
 
 An explicit source `false` remains a source-negative scientific assertion with
@@ -263,8 +270,10 @@ The item is `OPEN` and carries no record disposition; it neither treats the
 source token as proof nor grants source correctness, external-error, blind-
 product reproduction, or union authority. A separately typed, content-bound
 external-error admission candidate passes only a synthetic route. No real
-grading or Frobenius--Perron dossier is admitted: all remain `PENDING`, and
-released human identity, external-error admission, primary/independent
+dossier is admitted: grading remains `PENDING`; the FP assertions have an
+accepted separate human review but their machine dossiers remain historical
+`PENDING` bytes pending content-bound successor remint. Released human-review
+binding, external-error admission, primary/independent
 execution, route/runtime closure, source inventory/profile, and five-
 disposition assembly are still blockers. Candidate receipts cannot be used by
 the assembler.

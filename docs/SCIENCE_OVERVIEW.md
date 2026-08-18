@@ -38,6 +38,10 @@ against the complete scientific content of the selected three-database
 benchmark; improved unknown-category proposal coverage and efficiency become
 the primary objective only after that gate passes. See the
 [external benchmark correction](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md).
+The ten accepted AnyonWiki FP equality contradictions and their deliberately
+narrow nonclaims are recorded in a separate
+[human scientific review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md);
+that review is not a record disposition or database-wide source verdict.
 
 ## From fusion rules to TQFT claims
 

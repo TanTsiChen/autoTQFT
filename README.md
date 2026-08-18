@@ -199,7 +199,8 @@ unavailable states. For the 46 data-present pages, a separate lossless primary/
 independent source-occurrence inventory now passes for 97 physical S blocks
 and 410 S+h ordinal pairings. The source convention is now accepted as
 `theta=exp(2*pi*i*h)` with `S_AW(a,b)=s_EGNO(dual(a),b)/D`. Its versioned
-machine profile now binds the accepted decision, complete equation list, six
+machine profile now binds the accepted decision, the separately audited
+fourteen-condition equation list, six
 pinned source-evidence files, two distinct propositions, complete relabelling
 quantifier, and all-false authority ceiling. The corrected Python/SymPy primary
 and separately written Julia/Nemo path now exact-join source-value projections

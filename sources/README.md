@@ -258,7 +258,9 @@ source-value projection, retaining 361 typed-unresolved S coordinates. The separ
 freezes the dual-first-index convention and comparison proposition, but grants
 no source-value, comparison-result, or release authority. The versioned
 `anyonwiki_sl2_source_semantics_v1_candidate.json` contract now binds that
-decision, the full equation and comparison policy, six exact source-evidence
+decision, the separate
+[fourteen-condition source-datum equation audit](../docs/reports/anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md),
+the full equation and comparison policy, six exact source-evidence
 files, and the all-false authority boundary; its focused and configured pinned-
 source binding checks pass. It is not an exact parser or a value result. It also records 214 absent, 134
 source criterion-negative, and five manual/positive categorification states.

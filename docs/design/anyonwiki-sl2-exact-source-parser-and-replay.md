@@ -27,8 +27,8 @@ fixes the comparison convention
 
 The versioned
 [`anyonwiki-sl2-source-semantics@v1-candidate`](../../sources/anyonwiki_sl2_source_semantics_v1_candidate.json)
-profile binds that decision, the exact source evidence, thirteen source-datum
-equations, two separate scientific propositions, the complete comparison
+profile binds that decision, the exact source evidence, the separately audited
+fourteen-condition source-datum profile, two separate scientific propositions, the complete comparison
 quantifier, and an all-false authority ceiling. The existing primary and
 independent
 [`S+h` source-occurrence inventory](../../prototype/anyonwiki_sl2_source_occurrence_inventory.py)
@@ -48,8 +48,10 @@ into exact mathematical values with a distinct replay. It does not itself:
 - grant admission, release, writer, product, census, novelty, or union authority.
 
 The parser therefore precedes two different consumers. The source-datum
-validity consumer checks the complete exact source pair against the thirteen
-equations. The ADR-0031 reproduction consumer separately derives the same pair
+validity consumer checks the complete exact source pair against the corrected
+fourteen conditions in the separate
+[source-datum validity equation audit](../reports/anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md).
+The ADR-0031 reproduction consumer separately derives the same pair
 from one complete verified pseudo-unitary ribbon/modular product child and
 compares over the complete exact dual-preserving based-ring-isomorphism fibre.
 Neither consumer may substitute for the other.
@@ -375,7 +377,7 @@ Exact parsing supplies values; it does not validate them. After parser closure:
 
 1. a source-datum validity primary checker and a genuinely distinct checker
    consume exact source `N`, `S_AW`, and `[h]` and independently verify all
-   thirteen equations named by the semantic profile; and
+   fourteen conditions named by the corrected semantic profile; and
 2. a blind-product projection primary and distinct replayer start from the
    same complete verified pseudo-unitary ribbon/modular product child, rederive
    exact labelled `s_EGNO`, `theta`, `S_AW`, and `[h]`, and compare through

@@ -48,6 +48,29 @@ def main() -> None:
     ].remove("DUAL_FIRST_INDEX_SOURCE_BALANCING")
     _must_reject(omitted_equation)
 
+    ambiguous_shape_name = copy.deepcopy(profile)
+    equations = ambiguous_shape_name["source_datum_validity_proposition"][
+        "required_equations"
+    ]
+    equations[equations.index("S_AW_COMPLETE_RANK_BY_RANK_MATRIX")] = (
+        "S_AW_SQUARE"
+    )
+    _must_reject(ambiguous_shape_name)
+
+    omitted_source_diagonalization = copy.deepcopy(profile)
+    omitted_source_diagonalization["source_datum_validity_proposition"][
+        "required_equations"
+    ].remove(
+        "S_AW_SIMULTANEOUSLY_DIAGONALIZES_ALL_LABELLED_FUSION_MATRICES"
+    )
+    _must_reject(omitted_source_diagonalization)
+
+    wrong_gauss_translation = copy.deepcopy(profile)
+    wrong_gauss_translation["accepted_convention"]["positive_gauss_anomaly"] = (
+        "xi_minus=sum_a(d[a]^2*theta[a]^-1)/D"
+    )
+    _must_reject(wrong_gauss_translation)
+
     weaker_subject = copy.deepcopy(profile)
     weaker_subject["blind_product_reproduction_proposition"][
         "required_product_subject"
@@ -85,6 +108,10 @@ def main() -> None:
     decision_drift["accepted_decision"]["sha256"] = "0" * 64
     _must_reject_repository_binding(decision_drift)
 
+    equation_audit_drift = copy.deepcopy(profile)
+    equation_audit_drift["scientific_equation_audit"]["sha256"] = "0" * 64
+    _must_reject_repository_binding(equation_audit_drift)
+
     with tempfile.TemporaryDirectory() as directory:
         missing = Path(directory) / "missing-source-root"
         try:
@@ -96,7 +123,7 @@ def main() -> None:
 
     print(
         "anyonwiki_sl2_source_semantics_test=PASS "
-        "accepted_dual_first_index_complete_equations_distinct_propositions_"
+        "accepted_dual_first_index_corrected_fourteen_equations_distinct_propositions_"
         "complete_fibre_all_authorities_false"
     )
 

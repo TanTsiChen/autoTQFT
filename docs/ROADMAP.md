@@ -1169,10 +1169,17 @@ dual-first-index category convention, complete comparison quantifier,
 authority ceiling, rejected shortcuts, and implementation order are isolated
 in the
 [accepted S/h semantics decision](reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md).
+The separate
+[source-datum validity equation audit](reports/anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md)
+corrects the provisional shape token, restores direct simultaneous
+diagonalization of every labelled fusion matrix, and derives the dual-first
+balancing and positive-Gauss projective conventions exactly. Its fourteen
+conditions are mandatory and may not be reduced by rank, family, runtime, or
+resource routing.
 Acceptance by itself fixed the interpretation only; the later candidate parser
 replay below does not close validity/reproduction receipts, comparison results,
 or release authority. The first
-machine profile now binds the complete equation list, two propositions,
+machine profile now binds the corrected fourteen-condition equation list, two propositions,
 relabelling quantifier, six pinned evidence files, and all-false authority
 ceiling; it produces no scientific result. The
 [exact source-parser and independent-replay design](design/anyonwiki-sl2-exact-source-parser-and-replay.md)

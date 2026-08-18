@@ -120,7 +120,7 @@
 > A separate 46-record lossless source-occurrence replay passes for 97 physical
 > S blocks and 410 S+h ordinal pairings. Human review has accepted the explicit
 > dual-first-index source convention. A versioned candidate contract now binds
-> its complete equation list, source and reference evidence, two separate
+> its separately audited fourteen-condition equation list, source and reference evidence, two separate
 > propositions, full relabelling quantifier, and all-false authority ceiling.
 > Corrected Python/SymPy and separate Julia/Nemo implementations now exact-
 > join all 46 source-value projections; the replay exposed and repaired a

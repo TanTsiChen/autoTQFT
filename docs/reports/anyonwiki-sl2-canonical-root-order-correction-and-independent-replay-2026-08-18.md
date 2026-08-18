@@ -171,8 +171,9 @@ exact source-value projection or the same typed residual for every currently
 supported record. Agreement is necessary for scientific validation but is not
 source truth. In particular, this checkpoint does not prove that:
 
-- the reconstructed `S+h` data satisfy the accepted thirteen source-datum
-  equations;
+- the reconstructed `S+h` data satisfy the corrected fourteen-condition
+  source-datum profile in the later
+  [equation audit](anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md);
 - a verified autoTQFT product reproduces the source datum;
 - any based-ring isomorphism is compatible with the complete source/product
   data;

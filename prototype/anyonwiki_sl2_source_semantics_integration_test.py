@@ -20,7 +20,7 @@ def main() -> None:
     SUBJECT.validate_source_binding(profile, Path(root))
     print(
         "anyonwiki_sl2_source_semantics_integration_test=PASS "
-        "accepted_decision_and_six_pinned_source_evidence_files_bound "
+        "accepted_decision_equation_audit_and_six_pinned_source_evidence_files_bound "
         "no_value_or_release_authority"
     )
 

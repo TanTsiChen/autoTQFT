@@ -171,6 +171,7 @@ def validate_repository_binding(
 ) -> None:
     validate_profile_document(document)
     _bound_file_bytes(repository_root, document["accepted_decision"])
+    _bound_file_bytes(repository_root, document["scientific_equation_audit"])
 
 
 def _source_head(source_root: Path) -> str:

@@ -2035,10 +2035,15 @@ are separate propositions.
   relabelling quantifier, and
   authority ceiling are recorded in the
   [separate accepted decision](../docs/reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md).
+  The separately bound
+  [source-datum validity equation audit](../docs/reports/anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md)
+  fixes the complete fourteen-condition proposition, including direct
+  simultaneous diagonalization and the positive-Gauss source-facing projective
+  relation.
   That decision authorizes implementation but is not itself a parser,
   comparison result, source-truth statement, or release artifact. The
   `anyonwiki_sl2_source_semantics.py` loader plus candidate schema now bind the
-  complete equation list, accepted dual-first-index translation, six pinned
+  corrected fourteen-condition equation list, accepted dual-first-index translation, six pinned
   source-evidence files, two distinct propositions, complete relabelling fibre,
   and every false authority boundary. Focused mutations and the configured
   pinned-source binding pass; neither test interprets a detail-page value.

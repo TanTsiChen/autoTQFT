@@ -12,6 +12,12 @@ source-side part of step 6 now pass for the complete current 46-record domain
 through distinct Python/SymPy and Julia/Nemo implementations. The replay also
 found and corrected a primary canonical-root-order defect; see the
 [separate correction report](anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md).
+The pre-implementation scientific audit of the source-datum equations also
+found an ambiguous shape token and one omitted source-stated condition. The
+[separate equation audit](anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md)
+supersedes the provisional equation names below with a fourteen-condition
+profile, including an explicit all-fusion-matrix simultaneous-diagonalization
+check and an explicitly positive Gauss anomaly.
 Steps 3--5, the product-side part of step 6, and step 7 remain open, so no
 source-datum-validity, reproduction, mapping, disposition, or release authority
 follows.
@@ -213,14 +219,15 @@ plus a genuinely distinct independent replay:
 1. **Source-datum validity:** starting from the authenticated exact source
    fusion tensor and parsed page tokens, verify every source block/row against
    one fixed complete equation profile. The profile requires: a complete exact
-   based ring; square, symmetric, unitary `S_AW`; positive
+   based ring; complete rank-by-rank, symmetric, unitary `S_AW`; positive
    `S_AW[0,a]=FPdim(a)/D`; `S_AW^2=C`; exact Verlinde reconstruction of the
-   labelled fusion tensor; rational `h mod 1` with unit phase zero; dual-twist
+   labelled fusion tensor; direct exact simultaneous diagonalization of every
+   labelled fusion matrix; rational `h mod 1` with unit phase zero; dual-twist
    consistency; finite-order `theta`; the source-convention balancing equation
-   with `N[dual(a),b,c]`; and the exact projective `S_AW,T_AW` plus Gauss/anomaly
-   identities. The versioned profile may strengthen this list but may not
-   silently omit an accepted equation. Passing it does not prove
-   categorifiability.
+   with `N[dual(a),b,c]`; and the exact projective `S_AW,T_AW` relation with the
+   positive Gauss anomaly plus its exact unit-modulus identity. The versioned
+   profile may strengthen this list but may not silently omit an accepted
+   equation. Passing it does not prove categorifiability.
 2. **ADR-0031 reproduction:** starting only from a complete verified subject in
    the already frozen source-blind product, independently rederive exact
    `s_EGNO`, `theta`, the translated `S_AW`, and `[h]`, then compare them with
@@ -324,10 +331,11 @@ that record is closed.
 
 ## Implementation order authorized by this decision
 
-1. Freeze a versioned source-semantic profile containing R1--R5, the complete
-   equation list, and the exact `S_AW <-> s_EGNO` translation; bind the exact
-   source pages, generator evidence, reference entry, convention-differential
-   evidence, and known residuals.
+1. Freeze a versioned source-semantic profile containing R1--R5, the corrected
+   fourteen-condition equation list from the separate scientific audit, and the
+   exact `S_AW <-> s_EGNO` translation; bind the exact source pages, generator
+   evidence, reference entry, convention-differential evidence, and known
+   residuals.
 2. Add separate primary and independent exact parsers for page `S` and rational
    `h`; emit typed unresolved items for every unsupported or ambiguous token.
 3. Add a product-side exact modular-data projection over the complete verified

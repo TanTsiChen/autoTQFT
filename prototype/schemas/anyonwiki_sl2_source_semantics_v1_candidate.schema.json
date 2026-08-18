@@ -10,6 +10,7 @@
     "source_id",
     "source_commit_oid",
     "accepted_decision",
+    "scientific_equation_audit",
     "source_evidence",
     "scientific_reference",
     "source_occurrence_predecessor",
@@ -26,7 +27,7 @@
   "properties": {
     "schema": {"const": "anyonwiki-sl2-source-semantics@v1-candidate"},
     "authority": {"const": "accepted_source_interpretation_contract_only_no_value_result_no_source_correctness_no_reproduction_no_mapping_no_equivalence_no_external_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union"},
-    "implementation_status": {"const": "accepted_rule_primary_and_independent_exact_parse_candidates_current_domain_join_pass_both_scientific_propositions_open"},
+    "implementation_status": {"const": "accepted_rule_primary_and_independent_exact_parse_candidates_current_domain_join_pass_corrected_fourteen_condition_source_datum_profile_bound_both_scientific_propositions_open"},
     "source_id": {"const": "anyonwiki"},
     "source_commit_oid": {"const": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc"},
     "accepted_decision": {
@@ -35,6 +36,16 @@
       "additionalProperties": false,
       "properties": {
         "relative_path": {"const": "docs/reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md"},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "scientific_equation_audit": {
+      "type": "object",
+      "required": ["relative_path", "byte_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "relative_path": {"const": "docs/reports/anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md"},
         "byte_count": {"type": "integer", "minimum": 1},
         "sha256": {"$ref": "#/$defs/sha256"}
       }
@@ -75,6 +86,7 @@
         "dual_twist_identity": "theta[dual(a)]=theta[a]",
         "source_projective_generator": "T_AW=diag(theta)",
         "egno_projective_generator": "T_EGNO=diag(theta^-1)",
+        "positive_gauss_anomaly": "xi_plus=sum_a(d[a]^2*theta[a])/D",
         "linear_sl2_representation_claimed": false,
         "source_correctness_claimed": false,
         "category_identity_claimed": false
@@ -82,23 +94,24 @@
     },
     "source_datum_validity_proposition": {
       "const": {
-        "proposition_id": "anyonwiki-fusion-ring-s-h-datum-validity@v1-candidate",
+        "proposition_id": "anyonwiki-fusion-ring-s-h-datum-validity@v2-candidate",
         "requires_primary_and_distinct_independent_replay": true,
         "categorifiability_implied": false,
         "required_equations": [
           "COMPLETE_EXACT_UNITAL_BASED_RING_WITH_DUALITY",
-          "S_AW_SQUARE",
+          "S_AW_COMPLETE_RANK_BY_RANK_MATRIX",
           "S_AW_SYMMETRIC",
           "S_AW_UNITARY",
           "S_AW_POSITIVE_FP_FIRST_ROW",
           "S_AW_SQUARED_EQUALS_CHARGE_CONJUGATION",
+          "S_AW_SIMULTANEOUSLY_DIAGONALIZES_ALL_LABELLED_FUSION_MATRICES",
           "S_AW_EXACT_VERLINDE_REPRODUCES_LABELLED_N",
           "H_RATIONAL_MOD_ONE_WITH_UNIT_ZERO",
           "THETA_FINITE_ORDER",
           "THETA_DUAL_CONSISTENCY",
           "DUAL_FIRST_INDEX_SOURCE_BALANCING",
-          "SOURCE_PROJECTIVE_ST_CUBED_EQUALS_GAUSS_ANOMALY_TIMES_S_SQUARED",
-          "GAUSS_ANOMALY_EXACT_UNIT_MODULUS"
+          "SOURCE_PROJECTIVE_ST_CUBED_EQUALS_POSITIVE_GAUSS_ANOMALY_TIMES_S_SQUARED",
+          "POSITIVE_GAUSS_ANOMALY_EXACT_UNIT_MODULUS"
         ],
         "equation_omission_permitted": false
       }
@@ -159,6 +172,12 @@
           "record_id": "FR_6_1_0_6",
           "kind": "DECLARED_MATRIX_COLUMN_COUNT_MISMATCH",
           "detail": "LaTeX declares five columns while physical rows contain six coordinates",
+          "required_state": "TYPED_UNRESOLVED_NO_AUTOCORRECTION_NO_ERROR_VERDICT"
+        },
+        {
+          "record_id": "FR_6_1_4_5",
+          "kind": "EXTRA_MARKDOWN_MATRIX_DELIMITER",
+          "detail": "first S block has an extra Markdown $$ token after the closing matrix wrapper",
           "required_state": "TYPED_UNRESOLVED_NO_AUTOCORRECTION_NO_ERROR_VERDICT"
         }
       ]

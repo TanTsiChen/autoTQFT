@@ -36,7 +36,7 @@ PINNED_SOURCE_RECORD_COUNTS = {
 }
 PINNED_INDEPENDENT_REPLAY_SUMMARIES = {
     "anyonwiki": {
-        "source_item_count": 5040,
+        "source_item_count": 5393,
         "source_record_count": 2745,
         "based_ring_record_count": 353,
         "modular_data_record_count": 410,

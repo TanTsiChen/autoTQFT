@@ -60,6 +60,14 @@ only the narrative and the working-style distillation.
 > The source-negative token is not the proof, the applicability remains
 > `unresolved`, and all released certificate/disposition/source-error/product
 > authority remains open.
+> The external-science successor also binds all 353 AnyonWiki based-ring detail
+> pages and independently derives their complete exact-N structural profiles.
+> The displayed automorphisms, proper subrings, subring/adjoint links, adjoint
+> subsets, and grading partitions close; 11 upper-series and 3 grading-table
+> comparisons remain candidate residuals with no external-error verdict.
+> Complete page science, successor profiles, blind genesis, and zero-unresolved
+> three-source validation remain the active priority before improved unknown-
+> category search.
 > Treat all older “next step” and cardinality
 > prose below as point-in-time evidence.
 

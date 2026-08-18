@@ -2,6 +2,12 @@
 
 **Status:** current repository-wide audit and execution handoff
 
+> **External-validation priority correction:** the
+> [external scientific benchmark completeness correction](external-scientific-benchmark-completeness-correction-2026-08-17.md)
+> supersedes this report wherever source-local adapter coverage or discovery-
+> first ordering could be read as the complete three-database scientific gate.
+> The recorded transport/runtime evidence remains valid.
+
 **Scope:** Stage-I theory science, solver/verifier execution, category and
 symmetry discovery coordinates, external-validation qualification, product
 application routing, documentation, and the ordered path to autonomous database
@@ -19,8 +25,9 @@ records.
 ## Verdict
 
 The project remains on the correct scientific path, but it is not ready for
-autonomous database production or Stage-I activation. This checkpoint closes
-three concrete candidate-development gaps without upgrading their authority:
+autonomous database production or Stage-I activation. This checkpoint and its
+external-science successor close four concrete candidate-development gaps
+without upgrading their authority:
 
 1. all three pinned external databases now have source-local native-profile
    construction and separately implemented replay over their current record
@@ -30,7 +37,10 @@ three concrete candidate-development gaps without upgrading their authority:
    its current scalar F/R profile and a cheap, no-write nonterminal result for
    well-formed unsupported profiles; and
 3. the A1 levels 1--4 symmetry path now has an independently recomputed C7
-   identity partition after its C6 assurance join.
+   identity partition after its C6 assurance join; and
+4. the first AnyonWiki scientific successor derives and independently replays
+   the complete exact-N based-ring structural profile for all 353 rings while
+   retaining 14 source-comparison residuals for strict review.
 
 The governing order is unchanged:
 
@@ -125,6 +135,32 @@ Source correctness, blind-product reproduction, record disposition, exact
 mapping, compatibility-fibre exhaustion, external-error adjudication, union
 closure, release, writer, and product authority all remain false.
 
+### AnyonWiki exact-N structural successor
+
+The successor AnyonWiki universe now content-binds all 353 based-ring detail
+pages, and a lossless parser accounts for every one of their 3,531 field-family
+occurrences. The complete page fusion table and pinned `multtab.csv` tensor
+agree for every ring. A source-blind primary implementation and a separately
+written exact replayer then verify the based-ring axioms and reconstruct all
+basis-subset fusion subrings, the adjoint subring, upper central series, and
+possibly nonabelian universal grading from N alone.
+
+The real 353-ring comparison closes 723 displayed N-preserving permutations,
+the complete displayed inventory of 1,145 proper nontrivial subrings, 1,242
+subring/adjoint links by explicit coefficient-wise isomorphism witnesses, all
+353 adjoint subsets, and all 353 grading partitions. It retains 11 displayed
+upper-series and 3 displayed grading-table mismatches as exact candidate
+residuals. No external-error verdict was issued; those candidates still need
+content-bound certificates, fresh independent dossier replay, the complete
+audit sequence, and human review.
+
+This is one benchmark-required scientific capability layer, not complete
+AnyonWiki reproduction. Exact/numerical Frobenius--Perron dimensions,
+characters, modular data or typed source unavailability, categorification
+assertions, and successor native-profile assembly remain open. The predecessor
+2,745/3,848 source-local executions therefore remain valid infrastructure
+evidence but are not the final external scientific gate.
+
 ### Package-bound category application routing
 
 The category release package now contains a path-free, content-addressed
@@ -186,12 +222,21 @@ product authority. Those fields remain mechanically false.
 The next work is ordered by scientific dependency, not by accumulated software
 infrastructure:
 
-1. **Keep both source-blind discovery coordinates active.** Before launching
-   the next finite category campaign, human-review its exact domain and order;
-   external databases cannot choose proposals. Freeze any exact positive and
-   immediately begin independent validation, exact candidate-specific
-   equivalence, finite-database comparison, and scoped literature review.
-2. **Finish ADR 0045 and the five-disposition assembler.** Retain the passing
+1. **Complete the three external scientific profiles.** Inventory every
+   scientific assertion and every source occurrence in AnyonWiki, GHY, and
+   Kac. The 3,848-record stream proves dispatch and source-local replay, not
+   complete scientific reproduction. AnyonWiki detail-page completion is the
+   first active vertical. Its exact-N structural layer now passes twice, while
+   Frobenius--Perron dimensions, characters, modular data, categorification
+   assertions, and 14 strictly unresolved structural comparisons remain. No
+   difficult field may be silently called metadata.
+2. **Close every benchmark-required mathematical capability.** Derive shared
+   consequences once from exact product subjects, independently verify them,
+   and implement exact or precision-certified comparison. This includes the
+   identity/equivalence, compatible-fibre, multiplicity, and refinement work
+   actually demanded by the complete external profiles; no current endpoint is
+   a capability limit.
+3. **Finish ADR 0045 and the five-disposition assembler.** Retain the passing
    source-local replays, selector, and process-local selected-native stream as
    separate candidate evidence. Release the required
    source inventory, component/runtime, and applicability closures around the
@@ -200,36 +245,40 @@ infrastructure:
    0031 disposition without conflating reproduction, mapping, source
    correctness, or external error. Do not admit the 657-profile GHY annex or
    treat process-local composition as a persistent reproduction artifact.
-3. **Release the category product boundary.** Add release/bootstrap and
+4. **Release the category product boundary.** Add release/bootstrap and
    immutable activation while retaining the package-bound router. Human-review
    L0 category-census, L1 full-scientific-product, and L2 evidence-adequacy
    equality before implementing the lineage-independent repeated-genesis root.
    A weak category-only match is not equality of the full database.
-4. **Finish the A1 route to the same writer.** Add category/construction
+5. **Finish the A1 route to the same writer.** Add category/construction
    admission, C6/C7 transitive release closure, qualification, symmetry-package
    routing, and common-writer traversal. Preserve the category and symmetry
    origins as separate evidence even at the level-1 exact match.
-5. **Close multiplicity/refinement only when selected claims require it.** Resolve
-   the 116 compatible-N fibres and 22 rank memberships in the current external
-   preflight, determine its actual `m_external`, and implement general matrix or
-   refinement capabilities demanded by discoveries, released windows/families,
-   or native assertions. The observed value two is not a permanent bound.
-6. **Run complete source-shaped no-ingest qualification.** Exercise every route
+6. **Close multiplicity/refinement at every benchmark claim that requires
+   it.** Resolve the 116 compatible-N fibres and 22 rank memberships exposed by
+   the current diagnostic preflight, but do not use its rank-at-most-6 slice as
+   the benchmark domain. Derive multiplicity, matrix, and refinement
+   requirements from the complete scientific profiles across both category
+   and symmetry construction domains. The observed value two is not a
+   permanent bound.
+7. **Run complete source-shaped no-ingest qualification.** Exercise every route
    needed by the three-source native records without using those records as
    proposal answers. Operational stops remain nonterminal. This stage may
    deliberately relax the 8 GiB diagnostic boundary.
-7. **Close the discovery gate for a real positive.** Require fresh independent
-   exact verification, exact identity/equivalence, own-canon and three-source
-   comparison, and candidate-bound literature review. Database absence and a
-   search-engine miss are never novelty proofs.
 8. **Run blind genesis twice.** Start from empty state with external variables
    absent; require exactly-once coverage of every released window/family and
    exact agreement under the released human-reviewed L0/L1/L2 roots.
-9. **Freeze, then validate the external union.** Only after product freeze,
-    construct every supportable exact mapping edge, keep compatible fibres
-    separate, independently replay every record disposition, require zero
-    unresolved records, and subject any external-error claim to its strict
-    dossier and human review. Repeat before activation.
+9. **Freeze, then validate the complete external scientific union.** Only
+   after product freeze, construct every supportable exact mapping edge, keep
+   compatible fibres separate, independently replay every record disposition,
+   require zero unresolved records and zero unresolved scientific assertions,
+   and subject any external-error claim to its strict dossier and human review.
+   Repeat before activation.
+10. **Then improve unknown-category discovery.** Use the retained category and
+    symmetry lanes to pursue genuinely unknown categories, improve proposal
+    coverage, and optimize throughput without weakening the now-demonstrated
+    verifier, equivalence, or database semantics. Database absence and a
+    search-engine miss are never novelty proofs.
 
 Historical current88/predecessor migration, generalized defense, GAP expansion,
 AI proposer experiments, and E4 work remain available at their exact
@@ -257,6 +306,10 @@ time threshold creates a push obligation.
 
 The current-byte evidence includes:
 
+- the complete 353-page AnyonWiki scientific-field inventory, page/CSV exact-N
+  comparison, focused exact-structure controls, and the real two-implementation
+  353-ring structural run with 14 retained candidate residuals and zero
+  external-error verdicts;
 - AnyonWiki focused controls and the 2,745-record streamed full replay;
 - Kac focused adversaries and the 426-record streamed full replay;
 - the real 3,848-record selector replay and current-byte process-local

@@ -909,6 +909,26 @@ release, writer, or product authority. The
 portable capture and migration procedure and exact current boundaries are specified in
 `sources/README.md`.
 
+The AnyonWiki scientific successor additionally binds all 353 based-ring
+detail pages and passes the source field inventory, page/CSV exact-N
+correlation, and two source-blind exact-N structural derivations. Eleven upper-
+series and three grading-table comparisons remain candidate residuals rather
+than external-error verdicts. Complete page science and the successor full
+replay remain open. The claim-scoped real-source checks are:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_based_ring_scientific_inventory_integration_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/based_ring_exact_structure_anyonwiki_integration_test.py
+```
+
+Neither command has an elapsed-time, memory, rank, or multiplicity cutoff.
+Their pinned 353-record census is a snapshot regression fact, not a capability
+boundary.
+
 After the external profile is green, rerun the current process-local selected-
 native scientific milestone explicitly with:
 

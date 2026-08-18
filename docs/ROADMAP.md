@@ -76,6 +76,19 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > record or release authority. Section 5 owns the exact current state and
 > remaining order.
 
+> **External scientific benchmark priority correction (2026-08-17):** the
+> [complete benchmark correction](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md)
+> supersedes any reading of the preceding adapter-defined record runs as full
+> scientific reproduction. External scientific correctness is the active
+> priority before improved unknown-category search. The AnyonWiki successor
+> source universe now binds all 353 based-ring detail pages, a lossless census
+> covers 3,531 field-family occurrences, and exact integer N has independent
+> native reconstruction. Two source-blind implementations also agree on the
+> complete exact-N structural profile for all 353 rings. Eleven upper-series
+> and three grading-table comparisons remain candidate residuals, not external-
+> error verdicts. All remaining detail-page science and the successor
+> 2,745/3,848 full reruns remain open.
+
 ## 1. Ultimate scope and the three axes
 
 **Ceiling:** any well-defined topological theory of matter, plus its physical realizations. The
@@ -961,6 +974,9 @@ chronology in section 6 remains evidence and dependency history. When one of
 its older “next” statements conflicts with this section, this section and the
 task ledger control current ordering. The complete supporting audit is
 [repository science, code, and documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+The [external scientific benchmark completeness correction](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md)
+supersedes any discovery-first ordering or interpretation of source-local
+adapter replay as complete three-database scientific validation.
 
 ### 5.1 Scientific target and present node
 
@@ -1049,6 +1065,21 @@ observations, not limits. The result is a process-local candidate diagnostic,
 not a persistent artifact; no product reproduction, source correctness,
 mapping, record-disposition, external-error, release, writer, product, or
 union authority follows.
+
+The first AnyonWiki source-blind scientific derivation layer now reconstructs
+the exact based-ring structure twice from the complete integer N tensor. For
+all 353 pinned rings, both implementations verify the based-ring axioms and
+agree on every basis-subset fusion subring, the adjoint subring, the upper
+central series, and the possibly nonabelian universal grading. Exact source
+comparison closes all 723 displayed N-preserving permutations, all 1,145
+displayed proper nontrivial subrings, all 1,242 displayed subring/adjoint links
+through explicit coefficient-wise isomorphisms, all 353 adjoint subsets, and
+all 353 grading partitions. It retains 11 upper-series and 3 grading-table
+candidate residuals. No external-error verdict follows: each residual still
+requires a content-bound certificate, independent dossier replay, the full
+audit sequence, and human review. Frobenius--Perron dimensions, characters,
+modular data or typed unavailability, categorification assertions, and the
+successor native/full-union replay remain open.
 
 Source correctness, released exact-negative certificate/record assembly, 22 GHY
 mapping/adjudication residuals, the external rank-at-most-6 multiplicity
@@ -1140,12 +1171,22 @@ product, and union authority all false.
 
 ### 5.3 Full remaining order
 
-1. Continue source-blind positive search in both category and symmetry
-   coordinates while the deterministic product path closes. Archive every
-   complete normal return and verify each selected positive at its exact local
-   profile, but grant no novelty, census, writer, or product authority early.
-   Heuristic and AI proposals may add candidates but no coverage claim.
-2. Retain the passing source-local replays, exact 3,848-record selector, and
+1. Complete the scientific-field inventory and native profile for every record
+   in AnyonWiki, GHY, and Kac. Treat the existing 3,848-record stream as valid
+   dispatch/source-local evidence only. AnyonWiki's 353 based-ring detail pages
+   are the first active closure: their exact section inventory is finite, their
+   page tree is now source-bound, exact integer N is implemented, and the
+   complete N-derived structural layer now passes under two implementations.
+   Retain the 11 upper-series and 3 grading-table mismatches as candidate
+   residuals until strict external-error review closes them. Frobenius--Perron
+   dimensions, characters, modular data, categorification assertions, and all
+   other remaining page science stay explicitly pending.
+2. Implement and independently verify every exact derivation, precision model,
+   identity/equivalence decision, compatible fibre, multiplicity/refinement
+   route, and source-shaped comparison demanded by the complete profiles.
+   Share exact derivations across repeated source presentations; never shrink
+   the scientific denominator for runtime or memory.
+3. Retain the passing source-local replays, exact 3,848-record selector, and
    process-local selected-native composition without promoting them to native-
    profile reproduction. Complete ADR 0045's normalized negative
    proposition/certificate/applicability framework around the passing narrow
@@ -1154,7 +1195,7 @@ product, and union authority all false.
    implement the five-disposition assembler. Every assembler input must retain
    the exact selected occurrence, source-local replay, and authority ceilings;
    GHY's 657 current annex profiles never enter the union.
-3. Preserve both passing common-writer controls: the single-package Vec(Z2)
+4. Preserve both passing common-writer controls: the single-package Vec(Z2)
    baseline and real rank-one two-package generation-two extension. Add
    release/bootstrap while retaining the passing package-bound category
    unsupported-profile `INDETERMINATE` no-write route; symmetry package
@@ -1163,43 +1204,48 @@ product, and union authority all false.
    equality policy before implementing the read-only lineage-independent root
    for repeated clean-genesis comparison; never call a weak category-only match
    the same full DB. Rerun no category algebra in state.
-4. Retain the passing A1 primary, separately implemented local-validity, and
+5. Retain the passing A1 primary, separately implemented local-validity, and
    candidate two-path C6 assurance join plus independent C7 four-member
    identity partition. Add category/construction admission, transitive release
    closure, and release qualification. Route A1 levels 1--4 through the common writer and
    reproduce the level-1 cross-path without either lane serving as the other's
    answer key. Qualify each distinct based-ring/rank member; do not fabricate
    the category lane's one-shared-F-family quotient shape.
-5. Resolve the exact first-product scope: close the 116 compatible-N fibres and
-   22 rank memberships, determine `m_external` for the pinned rank-at-most-6
-   slice, and implement every matrix solve/equivalence/quotient/L0 capability
-   required by that finite proposition. Complete online-source authentication,
-   GHY residual adjudication, Kac construction/query links, claim-required
-   ribbon/compatible-unitary profiles, scientific references, and no-ingest
-   route qualification. No observed subset maximum becomes a permanent cap.
-6. Freeze the exact rule, profile, category-window, symmetry-family, source,
+6. Resolve the exact product domains needed to cover every benchmark
+   assertion. Close the currently exposed 116 compatible-N fibres and 22 rank
+   memberships, but treat the rank-at-most-6 census only as a diagnostic
+   subset. Determine multiplicity and solver/refinement requirements from the
+   complete scientific profiles, using category and symmetry construction
+   domains together where appropriate. Implement every matrix solve,
+   equivalence, quotient, and L0 capability those exact domains require.
+   Complete online-source authentication, GHY residual adjudication, Kac
+   construction/query links, claim-required ribbon/compatible-unitary
+   profiles, scientific references, and no-ingest route qualification. No
+   observed subset maximum becomes a permanent cap.
+7. Freeze the exact rule, profile, category-window, symmetry-family, source,
    and Kac-query scopes needed for the first Stage-I product slice. Perform the
    rule-evolution human decision only after code and adversarial evidence are
    ready.
-7. For a frozen positive, independently replay its complete exact profile,
-   decide every candidate-relevant equivalence, close the complete finite
-   database reference universes and mappings/fibres needed by novelty, and
-   perform a scoped literature audit with expert review. No dedicated paper
-   search engine and no exhaustive-literature claim are required.
 8. From an empty product state with every external source unavailable, run all
    released category windows and symmetry manifests through the common writer.
    Prove exactly-once uniqueness under the released equivalences and freeze the
    product before any external comparison.
 9. Against the frozen product, reproduce or rigorously disposition every
-   authenticated record in the complete three-source union at its native
-   profile. Positive/value assertions consume exact product subjects; logical
+   authenticated scientific assertion and record occurrence in the complete
+   three-source union at its native profile. Positive/value assertions consume
+   exact product subjects; logical
    negatives consume released exact-negative certificates for identical
    propositions. Report exact mappings, compatible fibres, scientific-error
    dossiers, and source-integrity outcomes as distinct stronger claims;
    external bytes cannot patch the product.
 10. Close every in-scope residual without lowering the evidence bar, repeat the
    complete clean genesis and post-freeze union validation, and activate only
-   after both this gate and the certified discovery gate close.
+   after this scientific benchmark gate closes.
+11. Then make unknown-category discovery the primary development target in
+   both category and symmetry coordinates. Require fresh independent exact
+   verification, exact identity/equivalence, own-canon and three-source
+   comparison, and candidate-bound literature review for any novelty claim.
+   Heuristic and AI proposals may add candidates but never coverage authority.
 
 The additive current88 reader remains a valid, explicitly scoped archive/
 current-provenance obligation. Finish its Layer80 successor only when a

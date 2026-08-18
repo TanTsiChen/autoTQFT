@@ -130,6 +130,7 @@ def _contract(path):
     snapshot = value.get("snapshot_membership", {})
     if snapshot != {
             "complete_tree": "data",
+            "complete_record_page_tree": "pages/FRPages",
             "membership_files": [
                 "pages/Lists/losmffc.md",
                 "pages/Lists/losmffr.md"],
@@ -152,6 +153,7 @@ def _contract(path):
 
 def _snapshot(root, contract):
     data_tree = _tree(os.path.join(root, "data"))
+    record_page_tree = _tree(os.path.join(root, "pages", "FRPages"))
     pages = []
     for relative in contract["snapshot_membership"]["membership_files"]:
         raw = _read(os.path.join(root, relative))
@@ -169,6 +171,12 @@ def _snapshot(root, contract):
             "n_files": data_tree[1],
             "file_suffix_counts": data_tree[2],
         },
+        "record_page_tree": {
+            "root": "pages/FRPages",
+            "tree_sha256": record_page_tree[0],
+            "n_files": record_page_tree[1],
+            "file_suffix_counts": record_page_tree[2],
+        },
         "membership_files": pages,
     }
     return components, _digest(_canonical(components))
@@ -176,14 +184,17 @@ def _snapshot(root, contract):
 
 def _paths(root):
     values = []
-    for directory, dirnames, filenames in os.walk(
-            os.path.join(root, "data"), topdown=True, followlinks=False):
-        dirnames.sort()
-        for filename in sorted(filenames):
-            path = os.path.join(directory, filename)
-            if os.path.islink(path) or not os.path.isfile(path):
-                raise ValueError("independent snapshot has a nonregular item")
-            values.append(_relative(root, path))
+    for tree in (os.path.join(root, "data"),
+                 os.path.join(root, "pages", "FRPages")):
+        for directory, dirnames, filenames in os.walk(
+                tree, topdown=True, followlinks=False):
+            dirnames.sort()
+            for filename in sorted(filenames):
+                path = os.path.join(directory, filename)
+                if os.path.islink(path) or not os.path.isfile(path):
+                    raise ValueError(
+                        "independent snapshot has a nonregular item")
+                values.append(_relative(root, path))
     values.extend([
         "pages/Lists/losmffc.md",
         "pages/Lists/losmffr.md",
@@ -458,6 +469,20 @@ def _expected_records(root):
     if category_text.count("data/NumericCategories.zip") != 1:
         raise ValueError("independent aggregate link count is not one")
 
+    page_root = os.path.join(root, "pages", "FRPages")
+    page_rings = []
+    for name in sorted(os.listdir(page_root)):
+        path = os.path.join(page_root, name)
+        match = re.fullmatch(
+            r"(FR_[0-9]+_[0-9]+_[0-9]+_[0-9]+)\.md", name)
+        if not match or not os.path.isfile(path) or os.path.islink(path):
+            raise ValueError(
+                "independent ring-detail tree contains an untyped entry")
+        page_rings.append(match.group(1))
+    if page_rings != sorted(rings):
+        raise ValueError(
+            "independent ring-detail pages and membership differ")
+
     payload_rings = {
         name for name in os.listdir(os.path.join(root, "data", "FusionRings"))
         if name.startswith("FR_") and os.path.isdir(os.path.join(
@@ -472,6 +497,7 @@ def _expected_records(root):
         base = "data/FusionRings/%s" % ring
         paths = [
             ring_page,
+            "pages/FRPages/%s.md" % ring,
             "%s/chars.csv" % base,
             "%s/multtab.csv" % base,
             "%s/qdims.csv" % base,
@@ -704,6 +730,7 @@ def replay(
         elif (
                 path in {
                     "pages/Lists/losmffc.md", "pages/Lists/losmffr.md"} or
+                path.startswith("pages/FRPages/") or
                 name.endswith("_structconst.txt") or
                 name.startswith("smat_") or
                 name.startswith("twistfactors_")):

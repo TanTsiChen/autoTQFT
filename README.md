@@ -76,7 +76,11 @@ generation from an empty product DB followed, after freezing, by complete
 record-level validation against the authenticated union of all three external
 databases. Both gates are required for activation; neither requires an
 unbounded census outside the released windows, family manifests, and frozen
-union. The [project
+union. The current priority is to prove the system against the complete
+scientific content of that three-database benchmark before making improved
+unknown-category proposal coverage or search efficiency the primary target;
+see the [external scientific benchmark correction](docs/reports/external-scientific-benchmark-completeness-correction-2026-08-17.md).
+The [project
 status](STATUS.md) retains finer phase history.
 
 As of the 2026-08-17 repository audit, the finite scalar category path already
@@ -111,18 +115,20 @@ candidate identity/equivalence evidence, not a family or category census;
 category admission, transitive release qualification, and common-writer
 admission remain open.
 
-The external lane now has a full streamed primary/independent native-profile
+The external lane has a full streamed primary/independent native-profile
 replay for all 677 pinned Gannon--Hoehn--Yamauchi legacy records plus 657
 current validation-support profiles. The latter are an annex, not a fourth
-database and not union membership. AnyonWiki now has streamed primary and
-independent source-local native replay for all 2,745 records, including the
+database and not union membership. AnyonWiki passed streamed primary and
+independent source-local native replay for all 2,745 records under the
+predecessor adapter-defined projection, including the
 993 aggregate F/pivotal/optional-R occurrences; absent optional R remains a
 typed source absence, never a mathematical negative. Kac likewise has a
 streamed primary/independent native replay for all 426 pinned query records,
 with its finite query and data-depth window explicitly non-capability bounds.
 The no-dedup three-source selector has replayed the real ordered
 2,745 + 677 + 426 = 3,848-record membership with an independent membership
-oracle. A process-local streamed composition now also drives that exact
+oracle. A process-local streamed composition on those predecessor profiles
+also drives that exact
 ordered selection through the corresponding source-specific primary and
 independent adapters one record at a time. The real current-byte run passed all
 3,848 records (AnyonWiki 2,745; GHY legacy 677; Kac 426), accounted 14,477 /
@@ -134,6 +140,22 @@ candidate selector-to-source-local-adapter composition check, not
 native-profile reproduction from a blind product, the record assembler,
 record dispositions, source correctness, external-error adjudication, exact
 cross-source mappings, union closure, release, writer, or product authority.
+A successor AnyonWiki source universe now additionally binds all 353
+based-ring detail pages: 5,393 source items and the same 2,745 records replay
+under two implementations. A lossless inventory covers all 3,531 page
+field-family occurrences, and the based-ring native profile now reconstructs
+exact integer \(N_{ab}^{c}\) independently. Two source-blind exact-structure
+implementations now agree for all 353 rings on the based-ring axioms, complete
+basis-subset subring census, adjoint subring, upper central series, and
+universal grading. They close all 723 displayed N-automorphisms, all 1,145
+displayed proper subrings, all 1,242 displayed subring/adjoint links, all 353
+adjoint subsets, and all 353 grading partitions. Eleven displayed upper-series
+steps and three displayed grading tables remain exact candidate residuals;
+they are not external-error verdicts and require the strict dossier plus human
+review. Frobenius--Perron dimensions, characters, modular data, and
+categorification assertions remain pending, so the predecessor 2,745/3,848
+executions are not complete external scientific validation and must be rerun
+only after the successor profiles freeze.
 A first ADR-0045 candidate exact-negative route now also passes focused and
 real-source replay: a complete exact noncommutative fusion tensor cannot be the
 Grothendieck multiplication of a complex braided fusion category. Its

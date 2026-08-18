@@ -1963,6 +1963,17 @@ are separate propositions.
   copy is source metadata, not a second scientific assertion. This is source-
   local candidate replay, not source correctness, category mapping,
   reproduction, writer, product, or union authority.
+- `anyonwiki_based_ring_scientific_inventory.py` losslessly partitions all
+  3,531 scientific/rendering field-family occurrences in the 353 ring-detail
+  pages and correlates each page fusion table with its exact CSV tensor.
+  `based_ring_exact_structure.py` and its separately written replayer derive
+  the complete exact-N based-ring structural profile without reading the page:
+  all basis-subset subrings, adjoint/upper-central structure, and universal
+  grading. The real comparison closes 723 displayed N-automorphisms, 1,145
+  proper subrings, 1,242 linked subring/adjoint claims, all adjoint subsets, and
+  all grading partitions. Eleven upper-series and three grading-table
+  mismatches remain candidate residuals under strict review; no external-error
+  or reproduction authority is granted.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
   adversarial synthetic coverage. A real integration now reconstructs and
   independently replays the three pinned universes, then checks the exact

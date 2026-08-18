@@ -155,8 +155,9 @@ A match proves byte identity with the configured snapshots and named capture
 artifacts. The current independently implemented source replayers additionally
 establish the declared source-local universes for all three external databases:
 
-- AnyonWiki: 5,040 source items and 2,745 source-local records, with terminal
-  exact rank and integer-fusion-tensor source adaptations;
+- AnyonWiki: 5,393 source items and 2,745 source-local records, including all
+  353 based-ring detail pages, with terminal exact rank and integer-fusion-
+  tensor source adaptations;
 - Gannon--Hoehn--Yamauchi: 2,038 source items and 677 listing records, of which
   655 have exact necessary-invariant adaptations while 21 field-absent records and
   one parse conflict remain explicit nonterminal obligations; and
@@ -202,6 +203,18 @@ local-adapter composition check, not the record assembler, blind-product
 native-profile reproduction, assertion dispositions, exact or precision-
 certified comparisons, source correctness, external-error adjudication,
 stronger mappings, release, writer, product, or union closure.
+
+The AnyonWiki scientific successor separately partitions all 3,531 detail-page
+field-family occurrences and checks each page fusion table against its exact
+`multtab.csv` tensor. Two source-blind implementations agree for all 353 rings
+on based-ring validity, exhaustive basis-subset fusion subrings, adjoint and
+upper-central structure, and universal grading. Exact comparison closes 723
+displayed N-automorphisms, 1,145 proper subrings, 1,242 linked subring/adjoint
+claims, every adjoint subset, and every grading partition. Eleven displayed
+upper-series steps and three displayed grading tables remain candidate
+residuals, not external-error verdicts. Frobenius--Perron dimensions,
+characters, modular data, categorification assertions, successor profile
+assembly, and the complete post-freeze comparison remain open.
 
 An explicit source `false` remains a source-negative scientific assertion with
 no theorem or source-correctness authority. Blank or absent content is not

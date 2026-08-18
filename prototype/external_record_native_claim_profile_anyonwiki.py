@@ -88,6 +88,7 @@ _AGGREGATE_SEMANTIC_TEXT = (
 _PROJECTION_RAW_KEYS = frozenset({
     "s_raw", "twist_row_raw", "category_path_raw", "structconst_raw",
     "pentsol_raw", "pivsol_raw", "hexsol_raw", "individual_zip_raw",
+    "multtab_raw",
 })
 
 _RING_COLUMNS = ["FC", "PFC", "UFC", "BFC", "MFC"]
@@ -470,7 +471,56 @@ def _rightmost_cells(line, count, label):
     return [value.strip() for value in pieces[-(count + 1):-1]]
 
 
-def _ring_projection(ring, semantic, source_bytes):
+def _fusion_tensor_projection(ring, raw):
+    try:
+        rank = int(ring.split("_")[1])
+    except (IndexError, ValueError) as exc:
+        raise AnyonWikiNativeClaimRejected(
+            "AnyonWiki ring key has no exact declared rank") from exc
+    coefficients = {}
+    for row_index, row in enumerate(
+            _csv_rows(raw, "AnyonWiki exact multiplication table"), 1):
+        if len(row) != 4:
+            raise AnyonWikiNativeClaimRejected(
+                "AnyonWiki multiplication row does not have four integers")
+        try:
+            a, b, c, multiplicity = (int(token) for token in row)
+        except ValueError as exc:
+            raise AnyonWikiNativeClaimRejected(
+                "AnyonWiki multiplication table contains a noninteger") \
+                from exc
+        if (
+                min(a, b, c, multiplicity) < 1 or
+                max(a, b, c) > rank):
+            raise AnyonWikiNativeClaimRejected(
+                "AnyonWiki multiplication coefficient is outside its rank")
+        coordinate = (a, b, c)
+        if coordinate in coefficients:
+            raise AnyonWikiNativeClaimRejected(
+                "AnyonWiki multiplication table repeats a coordinate")
+        coefficients[coordinate] = multiplicity
+    if not coefficients:
+        raise AnyonWikiNativeClaimRejected(
+            "AnyonWiki multiplication table is empty")
+    labels_seen = {
+        label for coordinate in coefficients for label in coordinate}
+    if labels_seen != set(range(1, rank + 1)):
+        raise AnyonWikiNativeClaimRejected(
+            "AnyonWiki multiplication table does not expose every label")
+    return {
+        "rank": rank,
+        "labels": [str(label) for label in range(1, rank + 1)],
+        "unit_label": "1",
+        "coefficients": [
+            [str(a), str(b), str(c), multiplicity]
+            for (a, b, c), multiplicity in sorted(coefficients.items())],
+        "zero_coefficients_implicit": True,
+    }
+
+
+def _ring_projection(
+        ring, semantic, source_bytes, record, root, items_by_path,
+        source_cache):
     marker = "pages/FRPages/%s.md" % ring
     line = _unique_matching_line(
         source_bytes["ring_list"], lambda row: marker in row,
@@ -481,9 +531,17 @@ def _ring_projection(ring, semantic, source_bytes):
     if any(cell not in allowed for cell in cells):
         raise AnyonWikiNativeClaimRejected(
             "AnyonWiki ring status table has an unknown token")
+    multtab_path = semantic["based_ring_exact_fusion_tensor"][
+        "source_path_template"].replace("{ring}", ring)
+    _multtab_item, multtab_raw = _bound_source_item(
+        record, items_by_path, root, multtab_path, source_cache)
     return {
-        "semantic_scope": "ring_categorifiability_status_cells_only",
+        "semantic_scope": (
+            "ring_status_and_exact_fusion_tensor_detail_science_pending"),
         "ring": ring,
+        "multtab_path": multtab_path,
+        "multtab_raw": multtab_raw,
+        "fusion_tensor": _fusion_tensor_projection(ring, multtab_raw),
         "fields": [
             {"column": column, "token": token}
             for column, token in zip(_RING_COLUMNS, cells)
@@ -858,7 +916,9 @@ def _record_projection(
     record_id = record["record_id"]
     match = _RING_RECORD.fullmatch(record_id)
     if match and record["record_kind"] == "based_ring_record":
-        return _ring_projection(match.group(1), semantic, source_bytes)
+        return _ring_projection(
+            match.group(1), semantic, source_bytes, record, root,
+            items_by_path, source_cache)
     match = _LISTED_RECORD.fullmatch(record_id)
     if match and record["record_kind"] == "categorification_record":
         return _category_projection(
@@ -1015,6 +1075,36 @@ def _ring_items(
             "ring_categorifiability_status_table"]["columns"]}
     raw_fields = []
     items = []
+    tensor_semantic = semantic["based_ring_exact_fusion_tensor"]
+    multtab_item, multtab_raw = _bound_source_item(
+        record, items_by_path, root, projection["multtab_path"], source_cache)
+    if multtab_raw != projection["multtab_raw"]:
+        raise AnyonWikiNativeClaimRejected(
+            "AnyonWiki multiplication bytes changed within one session")
+    fusion_field = _raw_field(
+        artifacts, source_occurrence, bindings,
+        key="based-ring/fusion-tensor", raw_item_id=multtab_item["item_id"],
+        locator="%s#whole-file" % projection["multtab_path"],
+        raw=multtab_raw, media_type="text/csv")
+    raw_fields.append(fusion_field)
+    fusion_payload = _payload(artifacts, {
+        "claim_kind": "exact_integer_fusion_tensor",
+        "based_ring_source_key": projection["ring"],
+        **projection["fusion_tensor"],
+        "source_integer_tokens_exact": True,
+        "based_ring_axioms_verified_by_this_source_projection": False,
+        "detail_page_scientific_fields_complete": False,
+    })
+    items.append(_assertion(
+        source_occurrence, bindings,
+        item_key="based-ring:fusion-tensor", field=fusion_field,
+        payload=fusion_payload,
+        assertion_profile=tensor_semantic["assertion_profile"],
+        subject_level=tensor_semantic["subject_level"],
+        source_subject_key=record["record_id"],
+        convention=tensor_semantic["coordinate_convention"],
+        comparison_mode=tensor_semantic["comparison_mode"],
+        coordinate_ordering=tensor_semantic["coordinate_ordering"]))
     for field in projection["fields"]:
         column = field["column"]
         token = field["token"]
@@ -1454,7 +1544,7 @@ def _build_validated_record_profile(
     }
 
     if projection["semantic_scope"] == (
-            "ring_categorifiability_status_cells_only"):
+            "ring_status_and_exact_fusion_tensor_detail_science_pending"):
         raw_fields, items = _ring_items(
             projection, semantic, source_occurrence, bindings, artifacts,
             record, items_by_path, root, source_cache)

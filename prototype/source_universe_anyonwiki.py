@@ -102,6 +102,10 @@ def _snapshot_components(root, contract, *, git_head_reader=_git_head):
         root, contract["snapshot_membership"]["complete_tree"])
     tree_sha, file_count, suffixes = SOURCE_MANIFEST.portable_tree_identity(
         data_root)
+    record_page_root = os.path.join(
+        root, contract["snapshot_membership"]["complete_record_page_tree"])
+    page_tree_sha, page_file_count, page_suffixes = (
+        SOURCE_MANIFEST.portable_tree_identity(record_page_root))
     membership_files = []
     for relative in contract["snapshot_membership"]["membership_files"]:
         raw = _read(os.path.join(root, relative))
@@ -120,6 +124,13 @@ def _snapshot_components(root, contract, *, git_head_reader=_git_head):
             "n_files": file_count,
             "file_suffix_counts": suffixes,
         },
+        "record_page_tree": {
+            "root": contract["snapshot_membership"][
+                "complete_record_page_tree"],
+            "tree_sha256": page_tree_sha,
+            "n_files": page_file_count,
+            "file_suffix_counts": page_suffixes,
+        },
         "membership_files": membership_files,
     }
     return body, _sha256(_canonical_bytes(body))
@@ -137,21 +148,25 @@ def _portable_path(relative):
 
 def _source_paths(root, contract):
     data_relative = contract["snapshot_membership"]["complete_tree"]
-    data_root = os.path.join(root, data_relative)
     paths = []
-    for directory, dirnames, filenames in os.walk(
-            data_root, topdown=True, followlinks=False):
-        dirnames.sort()
-        for dirname in dirnames:
-            if os.path.islink(os.path.join(directory, dirname)):
-                raise ValueError("AnyonWiki source tree contains a symlink")
-        for filename in sorted(filenames):
-            path = os.path.join(directory, filename)
-            if os.path.islink(path) or not os.path.isfile(path):
-                raise ValueError(
-                    "AnyonWiki source tree contains a non-regular file")
-            relative = os.path.relpath(path, root).replace(os.sep, "/")
-            paths.append(_portable_path(relative))
+    tree_relatives = [data_relative, contract["snapshot_membership"][
+        "complete_record_page_tree"]]
+    for tree_relative in tree_relatives:
+        tree_root = os.path.join(root, tree_relative)
+        for directory, dirnames, filenames in os.walk(
+                tree_root, topdown=True, followlinks=False):
+            dirnames.sort()
+            for dirname in dirnames:
+                if os.path.islink(os.path.join(directory, dirname)):
+                    raise ValueError(
+                        "AnyonWiki source tree contains a symlink")
+            for filename in sorted(filenames):
+                path = os.path.join(directory, filename)
+                if os.path.islink(path) or not os.path.isfile(path):
+                    raise ValueError(
+                        "AnyonWiki source tree contains a non-regular file")
+                relative = os.path.relpath(path, root).replace(os.sep, "/")
+                paths.append(_portable_path(relative))
     paths.extend(contract["snapshot_membership"]["membership_files"])
     if len(paths) != len(set(paths)):
         raise ValueError("AnyonWiki snapshot membership contains duplicates")
@@ -533,6 +548,20 @@ def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
     source_path_set = set(source_paths)
     ring_page, category_page, listed_rings, listed_categories = (
         _page_membership(root, contract))
+    record_page_root = os.path.join(
+        root, contract["snapshot_membership"]["complete_record_page_tree"])
+    record_page_names = []
+    for name in sorted(os.listdir(record_page_root)):
+        path = os.path.join(record_page_root, name)
+        match = re.fullmatch(
+            r"(FR_[0-9]+_[0-9]+_[0-9]+_[0-9]+)\.md", name)
+        if not match or not os.path.isfile(path) or os.path.islink(path):
+            raise ValueError(
+                "AnyonWiki ring-detail tree contains an untyped entry")
+        record_page_names.append(match.group(1))
+    if record_page_names != listed_rings:
+        raise ValueError(
+            "AnyonWiki ring-detail pages differ from listed rings")
 
     parsed_rings = {}
     errors = []
@@ -562,6 +591,7 @@ def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
         core_paths = [
             "%s/%s" % (ring_root, name)
             for name in ("chars.csv", "multtab.csv", "qdims.csv")]
+        ring_detail_page = "pages/FRPages/%s.md" % ring
         rank, coefficients = _fusion_from_ring(parsed)
         assertions = _assertions(ring_page, {
             "listed.ring_id": ring,
@@ -571,11 +601,12 @@ def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
             record_id=_ring_record_id(ring),
             record_kind="based_ring_record",
             source_locator="%s#%s" % (ring_page, ring),
-            raw_paths=[ring_page] + core_paths,
+            raw_paths=[ring_page, ring_detail_page] + core_paths,
             assertions=assertions,
             diagnostics=[], parent_record_ids=[], rank=rank,
             coefficients=coefficients, artifact_root=artifact_root)
-        append_record(ring_record, [ring_page] + core_paths)
+        append_record(
+            ring_record, [ring_page, ring_detail_page] + core_paths)
 
         multtab_path = "%s/multtab.csv" % ring_root
         for block_index, block_id in enumerate(parsed["modular_block_ids"]):
@@ -723,6 +754,7 @@ def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
             classification = "packaged_copy"
         elif (
                 relative in (ring_page, category_page) or
+                relative.startswith("pages/FRPages/") or
                 name.endswith("_structconst.txt") or
                 name.startswith("smat_") or
                 name.startswith("twistfactors_")):

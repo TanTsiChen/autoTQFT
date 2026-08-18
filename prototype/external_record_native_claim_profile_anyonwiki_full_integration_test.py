@@ -6,8 +6,9 @@ then streams all 2,745 records through one primary build
 and one independently implemented replay per source-local occurrence.  It
 never builds or retains a candidate batch.
 
-Passing this harness checks only the adapter-defined projection and its raw-
-occurrence accounting.  It grants no source-correctness, native-profile
+Passing this harness checks only the adapter-defined projection (including the
+exact integer fusion tensor but not yet every ring-detail scientific field)
+and its raw-occurrence accounting.  It grants no source-correctness, native-profile
 reproduction, exact-category-mapping, external-union, writer, or product
 authority.  Aggregate categorification occurrences remain distinct from the
 listed channel, and their finite-decimal data remain source tokens rather
@@ -31,7 +32,7 @@ import source_universe_anyonwiki_independent as UNIVERSE_INDEPENDENT
 # Exact facts about the currently pinned snapshot.  They are regression
 # expectations for this source version, never source-capability bounds,
 # category-search truncations, or permanent scientific limits.
-PINNED_SOURCE_ITEM_COUNT = 5040
+PINNED_SOURCE_ITEM_COUNT = 5393
 PINNED_SOURCE_RECORD_COUNTS = {
     "based_ring": 353,
     "listed_category": 989,
@@ -47,7 +48,7 @@ ADAPTER_PROFILE_COUNTS = {
 TOTAL_SOURCE_RECORD_COUNT = sum(PINNED_SOURCE_RECORD_COUNTS.values())
 TOTAL_ADAPTER_PROFILE_COUNT = sum(ADAPTER_PROFILE_COUNTS.values())
 PINNED_INDEPENDENT_UNIVERSE_SUMMARY = {
-    "source_item_count": 5040,
+    "source_item_count": 5393,
     "source_record_count": 2745,
     "based_ring_record_count": 353,
     "modular_data_record_count": 410,
@@ -63,14 +64,15 @@ _LANE_ORDER = (
 _EXPECTED_SEMANTIC_SCOPE = {
     "aggregate_category": (
         "aggregate_category_numeric_solution_occurrence"),
-    "based_ring": "ring_categorifiability_status_cells_only",
+    "based_ring": (
+        "ring_status_and_exact_fusion_tensor_detail_science_pending"),
     "listed_category": (
         "listed_category_existence_and_positive_properties_only"),
     "modular_data": "fusion_ring_associated_s_t_row_only",
 }
 _EXPECTED_NATIVE_ITEM_COUNT = {
     "aggregate_category": 6,
-    "based_ring": 5,
+    "based_ring": 6,
     "listed_category": 6,
     "modular_data": 2,
 }

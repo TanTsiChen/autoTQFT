@@ -85,6 +85,7 @@ _AGGREGATE_SEMANTIC_TEXT = (
 _PROJECTION_RAW_KEYS = frozenset({
     "s_raw", "twist_row_raw", "category_path_raw", "structconst_raw",
     "pentsol_raw", "pivsol_raw", "hexsol_raw", "individual_zip_raw",
+    "multtab_raw",
 })
 
 _RING_COLUMNS = ("FC", "PFC", "UFC", "BFC", "MFC")
@@ -508,7 +509,49 @@ def _nonblank_lines(raw, label):
     return selected
 
 
-def _ring_projection(ring, semantic, source_bytes):
+def _fusion_tensor_projection(ring, raw):
+    try:
+        rank = int(ring.split("_")[1])
+        text = raw.decode("utf-8")
+    except (IndexError, ValueError, UnicodeDecodeError) as exc:
+        raise AnyonWikiNativeClaimIndependentRejected(
+            "independent multiplication table has no exact rank/UTF-8") \
+            from exc
+    coefficients = {}
+    for line_number, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        tokens = [token.strip() for token in line.split(",")]
+        if len(tokens) != 4 or any(not re.fullmatch(r"[0-9]+", token)
+                                   for token in tokens):
+            raise AnyonWikiNativeClaimIndependentRejected(
+                "independent multiplication row is not four natural numbers")
+        a, b, c, multiplicity = map(int, tokens)
+        if (
+                min(a, b, c, multiplicity) < 1 or
+                max(a, b, c) > rank or (a, b, c) in coefficients):
+            raise AnyonWikiNativeClaimIndependentRejected(
+                "independent multiplication coordinate is invalid")
+        coefficients[(a, b, c)] = multiplicity
+    if not coefficients or {
+            label for coordinate in coefficients for label in coordinate
+    } != set(range(1, rank + 1)):
+        raise AnyonWikiNativeClaimIndependentRejected(
+            "independent multiplication table has incomplete label support")
+    return {
+        "rank": rank,
+        "labels": [str(value) for value in range(1, rank + 1)],
+        "unit_label": "1",
+        "coefficients": [
+            [str(a), str(b), str(c), value]
+            for (a, b, c), value in sorted(coefficients.items())],
+        "zero_coefficients_implicit": True,
+    }
+
+
+def _ring_projection(
+        ring, semantic, source_bytes, items_by_path, record, root,
+        source_cache):
     row = _matching_row(
         source_bytes["ring_list"], "pages/FRPages/%s.md" % ring,
         "AnyonWiki ring list")
@@ -518,9 +561,17 @@ def _ring_projection(ring, semantic, source_bytes):
     if any(token not in allowed for token in tokens):
         raise AnyonWikiNativeClaimIndependentRejected(
             "AnyonWiki ring row contains an unknown truth token")
+    multtab_path = semantic["based_ring_exact_fusion_tensor"][
+        "source_path_template"].replace("{ring}", ring)
+    _multtab_item, multtab_raw = _source_item(
+        items_by_path, record, root, multtab_path, source_cache)
     return {
-        "semantic_scope": "ring_categorifiability_status_cells_only",
+        "semantic_scope": (
+            "ring_status_and_exact_fusion_tensor_detail_science_pending"),
         "ring": ring,
+        "multtab_path": multtab_path,
+        "multtab_raw": multtab_raw,
+        "fusion_tensor": _fusion_tensor_projection(ring, multtab_raw),
         "fields": [
             {"column": column, "token": token}
             for column, token in zip(_RING_COLUMNS, tokens)],
@@ -870,7 +921,9 @@ def _projection(
     record_id = record["record_id"]
     match = _RING_RECORD.fullmatch(record_id)
     if match and record["record_kind"] == "based_ring_record":
-        return _ring_projection(match.group(1), semantic, source_bytes)
+        return _ring_projection(
+            match.group(1), semantic, source_bytes, items_by_path, record,
+            root, source_cache)
     match = _LISTED_RECORD.fullmatch(record_id)
     if match and record["record_kind"] == "categorification_record":
         return _category_projection(
@@ -960,6 +1013,35 @@ def _expected_ring(
             "ring_categorifiability_status_table"]["columns"]}
     raw_fields = []
     items = []
+    tensor_semantic = semantic["based_ring_exact_fusion_tensor"]
+    multtab_item, multtab_raw = _source_item(
+        items_by_path, record, root, projection["multtab_path"], source_cache)
+    if multtab_raw != projection["multtab_raw"]:
+        raise AnyonWikiNativeClaimIndependentRejected(
+            "multiplication bytes changed within independent replay")
+    fusion_field = _raw_field(
+        occurrence, bindings, artifacts,
+        field_key="based-ring/fusion-tensor",
+        item_id=multtab_item["item_id"],
+        locator="%s#whole-file" % projection["multtab_path"],
+        raw=multtab_raw, media_type="text/csv")
+    raw_fields.append(fusion_field)
+    fusion_payload = _payload(artifacts, {
+        "claim_kind": "exact_integer_fusion_tensor",
+        "based_ring_source_key": projection["ring"],
+        **projection["fusion_tensor"],
+        "source_integer_tokens_exact": True,
+        "based_ring_axioms_verified_by_this_source_projection": False,
+        "detail_page_scientific_fields_complete": False,
+    })
+    items.append(_assertion(
+        occurrence, bindings, fusion_field, fusion_payload,
+        key="based-ring:fusion-tensor",
+        profile=tensor_semantic["assertion_profile"],
+        subject=(tensor_semantic["subject_level"], record["record_id"]),
+        convention=tensor_semantic["coordinate_convention"],
+        ordering=tensor_semantic["coordinate_ordering"],
+        comparison=tensor_semantic["comparison_mode"]))
     subject = (
         semantic["ring_categorifiability_status_table"]["subject_level"],
         record["record_id"])
@@ -1356,7 +1438,7 @@ def _replay_validated(
             "parse envelope differs from independent source projection")
 
     if projection["semantic_scope"] == (
-            "ring_categorifiability_status_cells_only"):
+            "ring_status_and_exact_fusion_tensor_detail_science_pending"):
         raw_fields, items = _expected_ring(
             items_by_path, record, root, semantic, projection, occurrence,
             bindings, artifacts, source_cache)

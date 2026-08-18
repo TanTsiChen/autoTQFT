@@ -19,7 +19,10 @@ known rings -- Ising's 8 sectors, Z_3's two chiralities):
                      Block <t> is paired with smat_<t> (one S-matrix, several compatible T's).
                      These S/T rows do not by themselves assert that a realizing modular category
                      exists; that requires separate category-level evidence.
-  chars.csv          the r characters (common N-eigenvector rows); not needed downstream.
+  chars.csv          numeric irreducible-character rows of the fusion algebra;
+                     for a noncommutative based ring their count need not equal
+                     the rank, so they must not be treated as r common
+                     N-eigenvectors; not yet used downstream.
 
 The conformal weights h are finite decimal source tokens.  A bounded rational-reconstruction window
 may propose a unique small-denominator rational compatible with each token, but the token alone does

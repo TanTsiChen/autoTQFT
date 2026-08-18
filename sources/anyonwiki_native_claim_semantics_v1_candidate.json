@@ -192,6 +192,17 @@
     "quantifier_semantics": "one_independent_positive_existential_assertion_per_T_structure_cell_one_source_nonexistence_assertion_per_F_structure_cell_F_has_no_nonexistence_theorem_proof_or_source_correctness_authority_blank_is_absent_no_same_category_conjunction",
     "blank_semantics": "SOURCE_FIELD_ABSENT_NOT_FALSE"
   },
+  "based_ring_exact_fusion_tensor": {
+    "subject_level": "based-ring-presentation-source-occurrence@v1-candidate",
+    "assertion_profile": "exact-integer-fusion-tensor-assertion@v1-candidate",
+    "source_path_template": "data/FusionRings/{ring}/multtab.csv",
+    "coordinate_convention": "anyonwiki-multtab-one-indexed-nab-c@v1-candidate",
+    "coordinate_ordering": "anyonwiki-multtab-canonical-lexicographic@v1-candidate",
+    "unit_label": "1",
+    "zero_coefficients_implicit": true,
+    "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+    "detail_page_scientific_fields_complete": false
+  },
   "listed_category_table": {
     "subject_level": "listed-fusion-category-source-occurrence@v1-candidate",
     "row_existence_assertion_profile": "fusion-category-existence-assertion@v1-candidate",

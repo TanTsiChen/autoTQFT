@@ -9,6 +9,10 @@
 > **Repository-wide successor status (2026-08-17):** the current authoritative
 > position is [ROADMAP section 5](docs/ROADMAP.md) and the
 > [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+> The [external scientific benchmark completeness correction](docs/reports/external-scientific-benchmark-completeness-correction-2026-08-17.md)
+> supersedes its discovery-first ordering: complete three-database scientific
+> capability validation is the active priority, followed by improved unknown-
+> category search coverage and efficiency.
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free
@@ -48,8 +52,9 @@
 > The GHY native-profile candidate has now completed streamed primary and
 > independent replay for 677 legacy records plus 657 current validation-
 > support annex profiles. The annex is not a fourth external database and has
-> no union-membership authority. AnyonWiki now passes streamed primary/
-> independent source-local replay for all 2,745 records, including all 993
+> no union-membership authority. AnyonWiki passed streamed primary/
+> independent source-local replay for all 2,745 records under the predecessor
+> adapter-defined projection, including all 993
 > aggregate F/pivotal/optional-R occurrences; missing optional R is preserved
 > as source absence rather than a negative theorem. Kac now passes the same
 > streamed two-implementation boundary for all 426 pinned query records, with
@@ -65,6 +70,19 @@
 > record assembler and five dispositions, mapping, source correctness,
 > external-error adjudication, zero-unresolved union closure, release, writer,
 > product, and genesis remain open.
+> A successor source universe now binds all 353 AnyonWiki based-ring detail
+> pages (5,393 source items total), and two implementations replay that
+> universe. The lossless page inventory covers 3,531 field-family occurrences;
+> exact integer N now has primary/independent native reconstruction. Separate
+> source-blind structural implementations agree for all 353 rings on the
+> based-ring axioms, exhaustive basis-subset subrings, adjoint subring, upper
+> central series, and universal grading. Exact comparison closes 723 displayed
+> N-automorphisms, 1,145 proper subrings, 1,242 subring/adjoint links, all 353
+> adjoint subsets, and all 353 grading partitions. Eleven upper-series and
+> three grading-table mismatches remain candidate residuals with zero external-
+> error verdicts; strict dossiers and human review are still required. The
+> remaining page science is pending. Therefore the predecessor 2,745/3,848
+> passes are not complete external scientific validation.
 > A first ADR-0045 candidate exact-negative theorem route now independently
 > replays complete exact N noncommutativity and passes one real AnyonWiki
 > `BFC=F` applicability. That applicability remains `unresolved`; it grants no

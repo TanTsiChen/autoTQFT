@@ -32,6 +32,11 @@ symmetry-family manifest is exhaustive, but no unbounded all-rank category
 census is a Stage-I prerequisite. The current implementation status and full
 remaining order are in the
 [2026-08-17 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+The active implementation order first proves source-blind system correctness
+against the complete scientific content of the selected three-database
+benchmark; improved unknown-category proposal coverage and efficiency become
+the primary objective only after that gate passes. See the
+[external benchmark correction](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md).
 
 ## From fusion rules to TQFT claims
 

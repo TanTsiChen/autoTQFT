@@ -34,12 +34,12 @@
    "capture_implementation": {
     "independent_source_universe_replayer": {
      "path": "prototype/source_universe_anyonwiki_independent.py",
-     "sha256": "54d9ebe4c28b3bb90b0109d39301c81b9bf5b0293bb2dcb2322d82fce80cd22b"
+     "sha256": "e5bd05bb63a43c96c8b01f5b1137ae7ea53b64f1429ae23ffb114d7c39c3918a"
     },
-    "role": "Independent implementations replay the public list, data-tree, per-record archive, and aggregate-archive occurrence channels without pre-resolution deduplication.",
+    "role": "Independent implementations replay the public list, data-tree, ring-detail pages, per-record archive, and aggregate-archive occurrence channels without pre-resolution deduplication.",
     "source_universe_replayer": {
      "path": "prototype/source_universe_anyonwiki.py",
-     "sha256": "6d7924a7e27298fbc549ba2a1cb3aadcac9302833c5a7f857038238528ec721b"
+     "sha256": "768562bf3c02b0227d36ec8a63ba9029a6c491358cb892bb5a2deaee98bea1bf"
     }
    },
    "env": "ANYONWIKI_DIR",
@@ -52,7 +52,7 @@
    "kind": "online external database; local git snapshot",
    "n_fusion_ring_directories": 353,
    "n_hashed_files": 5038,
-   "note": "The public-membership snapshot binds every regular file below data plus both public record-list pages. The data-tree hash remains separately exposed for compatibility. Expanded/individual and aggregate category occurrences remain distinct until exact entity resolution.",
+   "note": "The public-membership snapshot binds every regular file below data, every ring-detail page, and both public record-list pages. The data-tree hash remains separately exposed for compatibility. Expanded/individual and aggregate category occurrences remain distinct until exact entity resolution.",
    "online_authentication": {
     "authentication_terminal_for_frozen_snapshot": true,
     "claim_scope": "The frozen local commit exactly matched the official online main and HEAD refs at the recorded observation time; this is not a timeless claim about later remote state.",
@@ -92,16 +92,24 @@
        "path": "pages/Lists/losmffr.md",
        "sha256": "d3dfb3c94b8f910a3181c60a5ec76576896407fab85c61e88838377f5355bcb7"
       }
-     ]
+     ],
+     "record_page_tree": {
+      "file_suffix_counts": {
+       ".md": 353
+      },
+      "n_files": 353,
+      "root": "pages/FRPages",
+      "tree_sha256": "6a2dcc51cb69b835ef7a8bda01991e2c7890045ffcdf1245b154821749239eca"
+     }
     },
     "identity": "anyonwiki-public-membership-snapshot@v1",
-    "sha256": "090a177f21a6ac6381523ded197e8fdf45dac6ef15c1028b64a848eae9b73fdf"
+    "sha256": "02f277a88244fb6759c71fcaefa3eba29c62d53f47454926a4be3bffe6913ee3"
    },
    "source_universe_contract": {
     "id": "anyonwiki-public-record-universe-v1",
     "path": "sources/anyonwiki_universe_manifest_v1.json",
     "schema": "anyonwiki-source-universe-manifest@v1",
-    "sha256": "e7bcb202a3a74057316c7e50a6808590f59c49bd588bf716e529401279b0413e"
+    "sha256": "3b24df0f922dc1f90c03e18eff206921f9e7984697745bb8d02e83b1df077f10"
    },
    "source_universe_replay": {
     "aggregate_categorification_record_count": 993,
@@ -119,17 +127,17 @@
     "schema": "source-local-universe@v1",
     "shared_categorification_locator_count": 723,
     "source_correctness_adjudication_complete": false,
-    "source_item_count": 5040,
+    "source_item_count": 5393,
     "source_record_count": 2745,
     "universe_definition_id": "anyonwiki-public-record-universe-v1",
     "universe_enumeration_complete": true,
-    "universe_id": "source-local-universe-sha256:836914ee65282e988deb9fc7c90ea3febcfecdf2a623f3b0a074ac17d9adc8aa",
+    "universe_id": "source-local-universe-sha256:111d6552633ed559fedadb449283815b6d065f93410d839c218a1dc9487854ff",
     "unresolved_source_record_count": 0,
     "validation_derived_file_suffix_counts": {
      ".json": 2746
     },
     "validation_derived_n_files": 2746,
-    "validation_derived_tree_sha256": "089996c77bc71f6277bdbf65a3097f12807715bb29dc4e5ba1aadea6d29197cd"
+    "validation_derived_tree_sha256": "ce531f88c3ce7b7d6325e502714f398384494723b1701ddee3298b4fe5dc70cf"
    },
    "tree_root_contract": {
     "id": "anyonwiki-data-root@v1",

@@ -22,10 +22,14 @@
     },
     "snapshot_membership": {
       "type": "object",
-      "required": ["complete_tree", "membership_files", "snapshot_identity"],
+      "required": [
+        "complete_tree", "complete_record_page_tree", "membership_files",
+        "snapshot_identity"
+      ],
       "additionalProperties": false,
       "properties": {
         "complete_tree": {"const": "data"},
+        "complete_record_page_tree": {"const": "pages/FRPages"},
         "membership_files": {
           "const": [
             "pages/Lists/losmffc.md",
@@ -78,6 +82,7 @@
     "basedRings": {
       "const": {
         "membership_file": "pages/Lists/losmffr.md",
+        "record_page_template": "pages/FRPages/{ring}.md",
         "payload_root": "data/FusionRings",
         "record_kind": "based_ring_record"
       }

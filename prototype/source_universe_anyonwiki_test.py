@@ -71,6 +71,9 @@ def _fixture(root):
 
     _write(os.path.join(root, "pages", "Lists", "losmffr.md"), (
         "| [ring]({%% link pages/FRPages/%s.md %%}) |\n" % ring))
+    _write(os.path.join(root, "pages", "FRPages", "%s.md" % ring), (
+        "---\ntitle: fixture\nlayout: default\nkeywords: Fusion Ring\n---\n"
+        "# fixture\n\n# Fusion Rules\n\nfixture\n"))
     _write(os.path.join(root, "pages", "Lists", "losmffc.md"), (
         "* [Numeric solutions]({%% link data/NumericCategories.zip%%})\n"
         "| [data]({%% link data/NumericCategories/%s/data_%s.zip %%}) |\n"
@@ -176,7 +179,7 @@ def main():
             universe_path, root=root, artifact_root=artifact_root,
             source_registry=registry)
         assert summary == {
-            "source_item_count": 13,
+            "source_item_count": 14,
             "source_record_count": 5,
             "based_ring_record_count": 1,
             "modular_data_record_count": 1,
@@ -239,11 +242,22 @@ def main():
             root, tempfile.mkdtemp(), duplicate_registry))
         _must_fail_integrity(lambda: INDEPENDENT._expected_records(root))
 
+    # A complete record-page tree is not a bag of optional rendering files:
+    # every page must correspond to exactly one listed based-ring record.
+    with tempfile.TemporaryDirectory() as root:
+        _fixture(root)
+        _write(os.path.join(
+            root, "pages", "FRPages", "FR_2_1_0_1.md"), b"# orphan\n")
+        orphan_registry = _registry(root)
+        _must_fail(lambda: ANYONWIKI.generate(
+            root, tempfile.mkdtemp(), orphan_registry))
+        _must_fail(lambda: INDEPENDENT._expected_records(root))
+
     print(
         "source_universe_anyonwiki_test=PASS public-list and aggregate "
         "occurrence preservation, exact-N mappings, complete item accounting, "
-        "independent replay, duplicate-support fail-closure, and mutation "
-        "fail-closure")
+        "exact ring-page membership, independent replay, duplicate-support "
+        "fail-closure, and mutation fail-closure")
 
 
 if __name__ == "__main__":

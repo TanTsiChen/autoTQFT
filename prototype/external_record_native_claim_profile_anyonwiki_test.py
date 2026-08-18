@@ -449,13 +449,78 @@ def main():
         ring_summary = _independent(
             ring, universe, root, artifact_root, registry, semantic)
         assert ring_summary["semantic_scope"] == (
-            "ring_categorifiability_status_cells_only")
-        assert ring_summary["assertion_item_count"] == 4
+            "ring_status_and_exact_fusion_tensor_detail_science_pending")
+        assert ring_summary["assertion_item_count"] == 5
         assert ring_summary["non_assertion_item_count"] == 1
-        assert ring_summary["raw_field_count"] == 4
+        assert ring_summary["raw_field_count"] == 5
         ring_items = {
             item["native_item_key"]: item
             for item in ring.profile["body"]["items"]}
+        fusion_payload = _payload(
+            ring, ring_items["based-ring:fusion-tensor"])
+        assert fusion_payload == {
+            "schema": PRIMARY.ASSERTION_PAYLOAD_SCHEMA,
+            "claim_kind": "exact_integer_fusion_tensor",
+            "based_ring_source_key": RING,
+            "rank": 1,
+            "labels": ["1"],
+            "unit_label": "1",
+            "coefficients": [["1", "1", "1", 1]],
+            "zero_coefficients_implicit": True,
+            "source_integer_tokens_exact": True,
+            "based_ring_axioms_verified_by_this_source_projection": False,
+            "detail_page_scientific_fields_complete": False,
+        }
+        fusion_assertion = ring_items[
+            "based-ring:fusion-tensor"]["assertion"]
+        assert fusion_assertion["comparison_mode"] == (
+            "EXACT_EQUALITY_REQUIRED")
+        assert fusion_assertion["coordinate_ordering"] == (
+            NATIVE.explicit_profiles("DECLARED", [
+                "anyonwiki-multtab-canonical-lexicographic@v1-candidate"]))
+
+        forged_fusion_raw = CI.canonical_bytes({
+            **fusion_payload,
+            "coefficients": [["1", "1", "1", 2]],
+        })
+        forged_fusion_reference = NATIVE.artifact_reference(
+            PRIMARY.ASSERTION_PAYLOAD_SCHEMA, forged_fusion_raw)
+        prior_fusion_item = ring_items["based-ring:fusion-tensor"]
+        forged_fusion_item = NATIVE.build_assertion_item(
+            ring.profile["body"]["source_occurrence"],
+            ring.profile["body"]["bindings"],
+            prior_fusion_item["native_item_key"],
+            prior_fusion_item["source_field_occurrence_keys"],
+            prior_fusion_item["raw_field_ids"],
+            assertion_profile=fusion_assertion["assertion_profile"],
+            assertion_payload=forged_fusion_reference,
+            subject_level=fusion_assertion["subject"]["subject_level"],
+            source_subject_key=fusion_assertion["subject"][
+                "source_subject_key"],
+            epistemic_qualifier=fusion_assertion["epistemic_qualifier"],
+            conventions=fusion_assertion["conventions"],
+            units=fusion_assertion["units"],
+            coordinate_ordering=fusion_assertion["coordinate_ordering"],
+            comparison_mode=fusion_assertion["comparison_mode"])
+        forged_fusion_profile = _profile_from_subset(
+            ring.profile, ring.profile["body"]["raw_fields"], [
+                forged_fusion_item
+                if item["native_item_key"] == "based-ring:fusion-tensor"
+                else item for item in ring.profile["body"]["items"]])
+        forged_fusion_available = ring.artifact_closure()
+        forged_fusion_available[forged_fusion_reference["artifact_id"]] = (
+            forged_fusion_raw)
+        forged_fusion_closure = _closure_for(
+            forged_fusion_profile, forged_fusion_available)
+        NATIVE.validate_artifact_closure(
+            forged_fusion_profile, forged_fusion_closure)
+        _must_fail(lambda: replay_session.replay(
+            forged_fusion_profile, forged_fusion_closure))
+
+        forged_multtab_profile, forged_multtab_closure = _replace_raw_field(
+            ring, "based-ring/fusion-tensor", b"1,1,1,2\n")
+        _must_fail(lambda: replay_session.replay(
+            forged_multtab_profile, forged_multtab_closure))
         expected_tokens = {
             "ring-categorifiability-status:fc": "T",
             "ring-categorifiability-status:bfc": "T",
@@ -868,6 +933,7 @@ def main():
         "external_record_native_claim_profile_anyonwiki_test=PASS "
         "T positive existential semantics, history-bound F source-negative "
         "Boolean semantics without theorem/source-correctness authority, "
+        "exact integer fusion-tensor reconstruction, "
         "blank-not-false, listed-occurrence-only "
         "properties, aggregate support/F/pivotal/optional-R exact raw "
         "preservation without algebraic/source-truth promotion, absent-R "

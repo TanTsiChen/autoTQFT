@@ -99,7 +99,7 @@ def main():
         native_summary = replay_session.replay(
             native.profile_raw, native.artifact_closure())
         assert native_summary["semantic_scope"] == (
-            "ring_categorifiability_status_cells_only")
+            "ring_status_and_exact_fusion_tensor_detail_science_pending")
 
         proposition = NEG.build_braided_nonexistence_proposition(invariant)
         primary = NEG.build_primary_theorem_obstruction(proposition)

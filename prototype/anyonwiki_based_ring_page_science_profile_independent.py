@@ -8,6 +8,7 @@ candidate source projection; all scientific/product authorities remain false.
 
 from collections import Counter
 import hashlib
+import itertools
 import os
 import re
 import unicodedata
@@ -82,7 +83,10 @@ _SEMANTIC_PROFILE = {
     "character_policy": {
         "page_symbolic_role": "exact_source_token_occurrence_only",
         "page_numeric_role": "finite_precision_source_token_occurrence",
-        "chars_csv_role": "finite_precision_source_token_occurrence",
+        "chars_csv_standard_role": "finite_precision_source_token_occurrence",
+        "chars_csv_multiline_role": (
+            "lossless_source_token_grid_no_numeric_interpretation"),
+        "multiline_chars_csv_numeric_interpretation": "unresolved",
         "complete_irreducible_table_claimed": False,
         "common_eigenvector_interpretation_claimed": False,
         "cross_occurrence_alignment_claimed": False,
@@ -426,6 +430,124 @@ def _csv_rows(raw, rank):
     return result or None
 
 
+def _independent_multiline_cell(raw):
+    """Independently recognize source layout, never a numeric value."""
+    if not raw or b"," in raw or b"\r" in raw or b"\t" in raw:
+        return None
+    try:
+        value = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    if (
+            unicodedata.normalize("NFC", value) != value or
+            any(ord(character) < 32 and character != "\n"
+                for character in value)):
+        return None
+    pieces = raw.split(b"\n")
+    if len(pieces) == 1:
+        return (
+            "SINGLE_PHYSICAL_LINE" if pieces[0] == pieces[0].strip(b" ")
+            else None)
+    if len(pieces) != 2:
+        return None
+    annotation, baseline = pieces
+    marker = annotation.lstrip(b" ")
+    if (
+            annotation == marker or not marker.startswith(b"-") or
+            not marker[1:].isdigit() or baseline != baseline.strip(b" ") or
+            b"10 " not in baseline or not baseline.endswith(b"I")):
+        return None
+    return "TWO_PHYSICAL_LINE_LEADING_NEGATIVE_INTEGER_LAYOUT"
+
+
+def _independent_multiline_row(raw, rank):
+    if raw.count(b",") != rank - 1:
+        return None
+    cells = raw.split(b", ")
+    if len(cells) != rank:
+        return None
+    layouts = [_independent_multiline_cell(cell) for cell in cells]
+    if any(layout is None for layout in layouts):
+        return None
+    return cells, layouts
+
+
+def _independent_reconstruct_multiline_grid(grid):
+    result = bytearray()
+    for row, terminator in zip(
+            grid["source_token_rows"], grid["row_terminators"]):
+        result.extend(b", ".join(token.encode("utf-8") for token in row))
+        if terminator == "LF":
+            result.extend(b"\n")
+        elif terminator != "NONE":
+            raise AnyonWikiPageScienceIndependentRejected(
+                "independent multiline terminator changed")
+    return bytes(result)
+
+
+def _lossless_multiline_grid(raw, rank):
+    """Enumerate physical row-boundary choices independently of primary DP."""
+    if (
+            type(rank) is not int or rank < 1 or
+            not isinstance(raw, bytes) or not raw or b"\r" in raw or
+            raw.count(b",") != rank * (rank - 1) or
+            raw.count(b", ") != rank * (rank - 1)):
+        return None
+    try:
+        _text(raw, "independent multiline chars occurrence")
+    except AnyonWikiPageScienceIndependentRejected:
+        return None
+    terminal_lf = raw.endswith(b"\n")
+    lines = raw[:-1].split(b"\n") if terminal_lf else raw.split(b"\n")
+    if len(lines) < rank or any(not line for line in lines):
+        return None
+
+    witnesses = []
+    # Combinations choose all rank-1 physical row boundaries in one pass;
+    # unlike the primary memoized row-extension parser, no primary partition
+    # or token helper is imported or replayed here.
+    for boundaries in itertools.combinations(range(1, len(lines)), rank - 1):
+        endpoints = (0,) + boundaries + (len(lines),)
+        parsed_rows = []
+        for ordinal in range(rank):
+            first, stop = endpoints[ordinal], endpoints[ordinal + 1]
+            parsed = _independent_multiline_row(
+                b"\n".join(lines[first:stop]), rank)
+            if parsed is None:
+                break
+            parsed_rows.append((first, stop - 1, parsed))
+        if len(parsed_rows) != rank or not any(
+                layout == "TWO_PHYSICAL_LINE_LEADING_NEGATIVE_INTEGER_LAYOUT"
+                for _first, _last, (_cells, layouts) in parsed_rows
+                for layout in layouts):
+            continue
+        witnesses.append(parsed_rows)
+        if len(witnesses) == 2:
+            return None
+    if len(witnesses) != 1:
+        return None
+    selected = witnesses[0]
+    grid = {
+        "source_token_rows": [[
+            _text(cell, "independent multiline chars token")
+            for cell in parsed[0]]
+            for _first, _last, parsed in selected],
+        "source_token_layout_rows": [parsed[1]
+                                     for _first, _last, parsed in selected],
+        "row_physical_line_spans": [{
+            "first_line": first + 1,
+            "last_line": last + 1,
+        } for first, last, _parsed in selected],
+        "row_terminators": [
+            "LF" if last + 1 < len(lines) or terminal_lf else "NONE"
+            for _first, last, _parsed in selected],
+    }
+    if _independent_reconstruct_multiline_grid(grid) != raw:
+        raise AnyonWikiPageScienceIndependentRejected(
+            "independent multiline grid did not reconstruct source bytes")
+    return grid
+
+
 def _normalized(raw):
     return " ".join(_text(raw, "source section body").split())
 
@@ -534,6 +656,9 @@ def _project(record, items_by_path, root):
         raise AnyonWikiPageScienceIndependentRejected(
             "expanded page pieces do not reconstruct the page")
     csv_rows = _csv_rows(source["chars"][1], rank)
+    csv_multiline_grid = (
+        None if csv_rows is not None else
+        _lossless_multiline_grid(source["chars"][1], rank))
     sl2z = _normalized(family_index[
         r"Representations of $SL_2(\mathbb{Z})$"]["body"])
     sl2z_branch = (
@@ -542,16 +667,32 @@ def _project(record, items_by_path, root):
     cat = _categorification(family_index["Categorifications"]["body"])
     links = [_text(value, "Data link target")
              for value in _LINK_TARGET.findall(family_index["Data"]["body"])]
+    character_links = []
+    for line in family_index["Data"]["body"].splitlines():
+        targets = _LINK_TARGET.findall(line)
+        if core["chars"].encode("utf-8") not in targets:
+            continue
+        left, right = line.find(b"["), line.find(b"]")
+        if (
+                len(targets) != 1 or left < 0 or right <= left or
+                b" ".join(line[left + 1:right].split()) != b"Character Table"):
+            raise AnyonWikiPageScienceIndependentRejected(
+                "chars link lost its exact Character Table label")
+        character_links.append(_text(targets[0], "Character Table link"))
     expected_links = [core[name] for name in ("chars", "multtab", "qdims")]
     if any(links.count(path) != 1 for path in expected_links):
         raise AnyonWikiPageScienceIndependentRejected(
             "Data section core-link occurrence count changed")
+    if character_links != [core["chars"]]:
+        raise AnyonWikiPageScienceIndependentRejected(
+            "chars occurrence lost its Character Table source designation")
     return {
         "ring": ring, "rank": rank, "record_id": record["record_id"],
         "core_paths": core, "source": source, "listing_row": listing,
         "page_pieces": expanded, "page_title_source_token": title,
         "keyword_metadata": keyword, "symbolic": symbolic,
         "numeric": numeric, "csv_rows": csv_rows,
+        "csv_multiline_grid": csv_multiline_grid,
         "sl2z_statement": sl2z, "sl2z_branch": sl2z_branch,
         "categorification": cat, "data_links": links,
     }
@@ -602,10 +743,17 @@ def _envelope(projected):
             "chars_csv_parse_state": (
                 "FINITE_PRECISION_TOKEN_TABLE_PARSED" if
                 projected["csv_rows"] is not None else
+                "LOSSLESS_MULTILINE_SOURCE_TOKEN_GRID_PARSED" if
+                projected["csv_multiline_grid"] is not None else
                 "SOURCE_PARSE_UNRESOLVED"),
             "chars_csv_row_count": (
                 len(projected["csv_rows"]) if projected["csv_rows"] is not None
-                else None),
+                else len(projected["csv_multiline_grid"]["source_token_rows"])
+                if projected["csv_multiline_grid"] is not None else None),
+            "chars_csv_numeric_interpretation_state": (
+                "UNRESOLVED" if
+                projected["csv_multiline_grid"] is not None else
+                "NOT_ASSERTED_BY_THIS_PROFILE"),
             "cross_occurrence_alignment_asserted": False,
         },
         "sl2z_branch": projected["sl2z_branch"],
@@ -657,6 +805,77 @@ def _character_payload(record_id, ring, role, rank, columns, rows):
         "common_fusion_matrix_eigenvector_interpretation_asserted": False,
         "cross_occurrence_row_alignment_asserted": False,
         "cross_occurrence_column_alignment_asserted": False,
+    })
+
+
+def _lossless_multiline_payload(record_id, ring, rank, grid, raw):
+    next_physical_line = 1
+    exact_spans = True
+    exact_layouts = True
+    for cells, layouts, span in zip(
+            grid["source_token_rows"],
+            grid["source_token_layout_rows"],
+            grid["row_physical_line_spans"]):
+        last_physical_line = next_physical_line + sum(
+            cell.count("\n") for cell in cells)
+        exact_spans = exact_spans and (
+            span.get("first_line") == next_physical_line and
+            span.get("last_line") == last_physical_line and
+            set(span) == {"first_line", "last_line"})
+        next_physical_line = last_physical_line + 1
+        exact_layouts = exact_layouts and all(
+            _independent_multiline_cell(cell.encode("utf-8")) == layout
+            for cell, layout in zip(cells, layouts))
+    if (
+            len(grid["source_token_rows"]) != rank or
+            any(len(row) != rank for row in grid["source_token_rows"]) or
+            len(grid["source_token_layout_rows"]) != rank or
+            any(len(row) != rank
+                for row in grid["source_token_layout_rows"]) or
+            len(grid["row_physical_line_spans"]) != rank or
+            len(grid["row_terminators"]) != rank or
+            not exact_spans or not exact_layouts or
+            _independent_reconstruct_multiline_grid(grid) != raw):
+        raise AnyonWikiPageScienceIndependentRejected(
+            "independent multiline payload is not exact and rank-shaped")
+    return _check_payload({
+        "schema": ASSERTION_SCHEMA,
+        "claim_kind": (
+            "source_designated_lossless_multiline_character_token_grid_"
+            "occurrence"),
+        "source_id": "anyonwiki",
+        "source_record_id": record_id,
+        "ring_source_key": ring,
+        "occurrence_role": "CHARS_CSV",
+        "source_token_semantics": (
+            "LOSSLESS_MULTILINE_SOURCE_TOKEN_GRID_NO_NUMERIC_"
+            "INTERPRETATION"),
+        "rank": rank,
+        "row_count": len(grid["source_token_rows"]),
+        "column_count": rank,
+        "row_order": ["source-row-%d" % (index + 1)
+                      for index in range(len(grid["source_token_rows"]))],
+        "column_order": ["csv-column-%d" % (index + 1)
+                         for index in range(rank)],
+        "column_order_semantics": (
+            "CSV_PHYSICAL_COLUMN_ORDINALS_NO_BASIS_MAPPING_ASSERTED"),
+        "source_token_rows": grid["source_token_rows"],
+        "source_token_layout_rows": grid["source_token_layout_rows"],
+        "row_physical_line_spans": grid["row_physical_line_spans"],
+        "row_terminators": grid["row_terminators"],
+        "source_raw_byte_count": len(raw),
+        "source_raw_sha256": _digest(raw),
+        "source_token_grid_reconstructs_exact_raw": True,
+        "partition_state": (
+            "UNIQUE_UNDER_STRICT_MULTILINE_SOURCE_TOKEN_GRAMMAR"),
+        "numeric_interpretation_state": "UNRESOLVED",
+        "source_designates_occurrence_as_character_table": True,
+        "mathematical_value_exactness_asserted": False,
+        "complete_irreducible_character_table_asserted": False,
+        "common_fusion_matrix_eigenvector_interpretation_asserted": False,
+        "cross_occurrence_row_alignment_asserted": False,
+        "cross_occurrence_column_alignment_asserted": False,
+        "source_correctness_authority": False,
     })
 
 
@@ -777,13 +996,14 @@ def _expected_items(projected, occurrence, bindings, fields):
                 "PRECISION_CERTIFIED_AGREEMENT_REQUIRED"),
             ordering=(
                 "anyonwiki-page-displayed-character-row-column-order@v1-candidate")))
-    if projected["csv_rows"] is None:
+    if projected["csv_rows"] is None and projected[
+            "csv_multiline_grid"] is None:
         result.append(_nonassertion(
             occurrence, bindings, [fields["csv/chars"]],
             key="page-science:character:chars-csv-parse",
             kind="SOURCE_PARSE_UNRESOLVED",
             detail="anyonwiki-chars-csv-two-dimensional-parse@v1-candidate"))
-    else:
+    elif projected["csv_rows"] is not None:
         result.append(_assertion(
             occurrence, bindings, fields["csv/chars"],
             key="page-science:character:chars-csv",
@@ -796,6 +1016,21 @@ def _expected_items(projected, occurrence, bindings, fields):
                 projected["csv_rows"]),
             comparison="PRECISION_CERTIFIED_AGREEMENT_REQUIRED",
             ordering="anyonwiki-chars-csv-physical-row-column-order@v1-candidate"))
+    else:
+        result.append(_assertion(
+            occurrence, bindings, fields["csv/chars"],
+            key="page-science:character:chars-csv",
+            profile=(
+                "anyonwiki-source-designated-lossless-multiline-character-"
+                "token-grid@v1-candidate"),
+            payload=_lossless_multiline_payload(
+                projected["record_id"], projected["ring"],
+                projected["rank"], projected["csv_multiline_grid"],
+                projected["source"]["chars"][1]),
+            comparison="EXACT_EQUALITY_REQUIRED",
+            ordering=(
+                "anyonwiki-chars-csv-lossless-physical-layout-order@v1-"
+                "candidate")))
     sl2z_key = "page/sl2z-representations"
     if projected["sl2z_branch"] == "SOURCE_DATA_AVAILABILITY_NEGATIVE":
         result.append(_assertion(

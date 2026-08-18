@@ -41,7 +41,7 @@ def main():
 
         branches = Counter()
         raw_item_counts = Counter()
-        csv_unresolved_rings = set()
+        csv_multiline_rings = set()
         assertion_count = 0
         nonassertion_count = 0
         identity_sets = {
@@ -54,8 +54,9 @@ def main():
         for record_id in record_ids:
             candidate = primary.build(record_id)
             profile = candidate.profile
+            closure = candidate.artifact_closure()
             summary = independent.replay(
-                candidate.profile_raw, candidate.artifact_closure())
+                candidate.profile_raw, closure)
             assert summary["source_local_occurrence_id"] == record_id
             assert all(
                 value is False for key, value in summary.items()
@@ -84,8 +85,45 @@ def main():
             branches[("sl2z", summary["sl2z_branch"])] += 1
             branches[("categorifications",
                       summary["categorification_branch"])] += 1
-            if summary["chars_csv_parse_state"] == "SOURCE_PARSE_UNRESOLVED":
-                csv_unresolved_rings.add(ring)
+            if summary["chars_csv_parse_state"] == (
+                    "LOSSLESS_MULTILINE_SOURCE_TOKEN_GRID_PARSED"):
+                csv_multiline_rings.add(ring)
+                item = next(
+                    row for row in profile["body"]["items"]
+                    if row["native_item_key"] ==
+                    "page-science:character:chars-csv")
+                assert item["assertion"]["assertion_profile"] == (
+                    "anyonwiki-source-designated-lossless-multiline-"
+                    "character-token-grid@v1-candidate")
+                assert item["assertion"]["comparison_mode"] == (
+                    "EXACT_EQUALITY_REQUIRED")
+                payload_ref = item["assertion"]["assertion_payload"]
+                payload = CI.loads_exact_json(
+                    closure[payload_ref["artifact_id"]].decode("utf-8"))
+                assert payload["numeric_interpretation_state"] == "UNRESOLVED"
+                assert payload["source_token_grid_reconstructs_exact_raw"] is True
+                assert payload["mathematical_value_exactness_asserted"] is False
+                assert payload[
+                    "complete_irreducible_character_table_asserted"] is False
+                assert payload[
+                    "common_fusion_matrix_eigenvector_"
+                    "interpretation_asserted"] is False
+                assert payload["cross_occurrence_row_alignment_asserted"] is False
+                assert payload[
+                    "cross_occurrence_column_alignment_asserted"] is False
+                assert payload["source_correctness_authority"] is False
+                raw_field = next(
+                    field for field in profile["body"]["raw_fields"]
+                    if field["raw_field_id"] in item["raw_field_ids"])
+                chars_raw = closure[
+                    raw_field["raw_field_artifact"]["artifact_id"]]
+                reconstructed = b"".join(
+                    b", ".join(token.encode("utf-8") for token in row) +
+                    (b"\n" if terminator == "LF" else b"")
+                    for row, terminator in zip(
+                        payload["source_token_rows"],
+                        payload["row_terminators"]))
+                assert reconstructed == chars_raw
             assertion_count += summary["assertion_item_count"]
             nonassertion_count += summary["non_assertion_item_count"]
 
@@ -110,7 +148,7 @@ def main():
         assert raw_item_counts == {5: 351, 6: 2}
         assert branches == {
             ("chars", "FINITE_PRECISION_TOKEN_TABLE_PARSED"): 346,
-            ("chars", "SOURCE_PARSE_UNRESOLVED"): 7,
+            ("chars", "LOSSLESS_MULTILINE_SOURCE_TOKEN_GRID_PARSED"): 7,
             ("sl2z", "SOURCE_DATA_AVAILABILITY_NEGATIVE"): 307,
             ("sl2z", "SOURCE_ASSOCIATED_DATA_PRESENT_VALUES_UNRESOLVED"): 46,
             ("categorifications", "SOURCE_FIELD_ABSENT"): 214,
@@ -118,7 +156,7 @@ def main():
             ("categorifications",
              "POSITIVE_OR_MANUAL_SCIENTIFIC_ASSERTIONS"): 5,
         }
-        assert csv_unresolved_rings == {
+        assert csv_multiline_rings == {
             "FR_8_1_2_27", "FR_8_1_4_10", "FR_8_1_4_14",
             "FR_8_1_4_15", "FR_9_1_4_7", "FR_9_1_4_25",
             "FR_9_1_4_30",
@@ -131,7 +169,8 @@ def main():
         print(
             "anyonwiki_based_ring_page_science_profile_integration_test=PASS "
             "pages=353 chars_page_symbolic=353 chars_page_numeric=353 "
-            "chars_csv_parsed=346 chars_csv_parse_unresolved=7 "
+            "chars_csv_single_line_parsed=346 "
+            "chars_csv_lossless_multiline_parsed_numeric_unresolved=7 "
             "sl2z_availability_negative=307 sl2z_values_unresolved=46 "
             "categorifications_absent=214 criterion_negative=134 "
             "manual_unresolved=5 assertion_items=%d nonassertion_items=%d "

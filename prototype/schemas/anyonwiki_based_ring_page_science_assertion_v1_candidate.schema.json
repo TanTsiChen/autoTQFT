@@ -3,6 +3,7 @@
   "$id": "https://example.invalid/autotqft/anyonwiki-based-ring-page-science-assertion-v1-candidate.schema.json",
   "oneOf": [
     {"$ref": "#/$defs/characterOccurrence"},
+    {"$ref": "#/$defs/losslessMultilineCharacterOccurrence"},
     {"$ref": "#/$defs/sl2zAvailability"},
     {"$ref": "#/$defs/categorificationNegative"}
   ],
@@ -101,6 +102,117 @@
             "common_fusion_matrix_eigenvector_interpretation_asserted": {"const": false},
             "cross_occurrence_row_alignment_asserted": {"const": false},
             "cross_occurrence_column_alignment_asserted": {"const": false}
+          }
+        }
+      ]
+    },
+    "losslessMultilineCharacterOccurrence": {
+      "allOf": [
+        {"$ref": "#/$defs/common"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema", "claim_kind", "source_id", "source_record_id",
+            "ring_source_key", "occurrence_role", "source_token_semantics",
+            "rank", "row_count", "column_count", "row_order",
+            "column_order", "column_order_semantics", "source_token_rows",
+            "source_token_layout_rows", "row_physical_line_spans",
+            "row_terminators", "source_raw_byte_count", "source_raw_sha256",
+            "source_token_grid_reconstructs_exact_raw", "partition_state",
+            "numeric_interpretation_state",
+            "source_designates_occurrence_as_character_table",
+            "mathematical_value_exactness_asserted",
+            "complete_irreducible_character_table_asserted",
+            "common_fusion_matrix_eigenvector_interpretation_asserted",
+            "cross_occurrence_row_alignment_asserted",
+            "cross_occurrence_column_alignment_asserted",
+            "source_correctness_authority"
+          ],
+          "properties": {
+            "schema": {
+              "const": "anyonwiki-based-ring-page-science-assertion@v1-candidate"
+            },
+            "claim_kind": {
+              "const": "source_designated_lossless_multiline_character_token_grid_occurrence"
+            },
+            "source_id": {"const": "anyonwiki"},
+            "source_record_id": {
+              "type": "string",
+              "pattern": "^anyonwiki:based-ring:FR_[0-9]+_[0-9]+_[0-9]+_[0-9]+$"
+            },
+            "ring_source_key": {
+              "type": "string",
+              "pattern": "^FR_[0-9]+_[0-9]+_[0-9]+_[0-9]+$"
+            },
+            "occurrence_role": {"const": "CHARS_CSV"},
+            "source_token_semantics": {
+              "const": "LOSSLESS_MULTILINE_SOURCE_TOKEN_GRID_NO_NUMERIC_INTERPRETATION"
+            },
+            "rank": {"type": "integer", "minimum": 1},
+            "row_count": {"type": "integer", "minimum": 1},
+            "column_count": {"type": "integer", "minimum": 1},
+            "row_order": {
+              "type": "array", "minItems": 1,
+              "items": {"type": "string", "pattern": "^source-row-[1-9][0-9]*$"}
+            },
+            "column_order": {
+              "type": "array", "minItems": 1,
+              "items": {"type": "string", "pattern": "^csv-column-[1-9][0-9]*$"}
+            },
+            "column_order_semantics": {
+              "const": "CSV_PHYSICAL_COLUMN_ORDINALS_NO_BASIS_MAPPING_ASSERTED"
+            },
+            "source_token_rows": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "array", "minItems": 1,
+                "items": {"type": "string", "minLength": 1}
+              }
+            },
+            "source_token_layout_rows": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "array", "minItems": 1,
+                "items": {
+                  "enum": [
+                    "SINGLE_PHYSICAL_LINE",
+                    "TWO_PHYSICAL_LINE_LEADING_NEGATIVE_INTEGER_LAYOUT"
+                  ]
+                }
+              }
+            },
+            "row_physical_line_spans": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false,
+                "required": ["first_line", "last_line"],
+                "properties": {
+                  "first_line": {"type": "integer", "minimum": 1},
+                  "last_line": {"type": "integer", "minimum": 1}
+                }
+              }
+            },
+            "row_terminators": {
+              "type": "array", "minItems": 1,
+              "items": {"enum": ["LF", "NONE"]}
+            },
+            "source_raw_byte_count": {"type": "integer", "minimum": 1},
+            "source_raw_sha256": {
+              "type": "string", "pattern": "^[0-9a-f]{64}$"
+            },
+            "source_token_grid_reconstructs_exact_raw": {"const": true},
+            "partition_state": {
+              "const": "UNIQUE_UNDER_STRICT_MULTILINE_SOURCE_TOKEN_GRAMMAR"
+            },
+            "numeric_interpretation_state": {"const": "UNRESOLVED"},
+            "source_designates_occurrence_as_character_table": {"const": true},
+            "mathematical_value_exactness_asserted": {"const": false},
+            "complete_irreducible_character_table_asserted": {"const": false},
+            "common_fusion_matrix_eigenvector_interpretation_asserted": {"const": false},
+            "cross_occurrence_row_alignment_asserted": {"const": false},
+            "cross_occurrence_column_alignment_asserted": {"const": false},
+            "source_correctness_authority": {"const": false}
           }
         }
       ]

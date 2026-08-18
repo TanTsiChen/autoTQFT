@@ -115,7 +115,9 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > dual-first-index S/h source convention is accepted after scientific audit;
 > its versioned all-false semantic/equation profile and exact source-evidence
 > binding pass focused and pinned-source checks. The separate exact-parser and
-> independent-replay design is now science-audited. Exact parsing, both distinct
+> independent-replay design is now science-audited; three polynomial families
+> with multiple complex-conjugate pairs remain typed unresolved because the
+> source does not order those pairs. Exact parsing, both distinct
 > scientific replays, blind-product projection/comparison, and every result
 > authority remain open. Five manual
 > categorification claims and seven multiline character grids' numeric semantics remain unresolved, and no
@@ -1174,7 +1176,9 @@ ceiling; it produces no scientific result. The
 fixes a closed expression language, source-root/branch/alias proof obligations,
 two genuinely separate implementations, disjoint unresolved/operational/
 rejected/disagreement states, and the required adversarial evidence. That
-design is not an implemented parser or value receipt.
+design is not an implemented parser or value receipt, and it explicitly leaves
+the three underdetermined multi-complex-pair root families unresolved pending a
+separate accepted ordering rule.
 Categorification content partitions into 214 absent,
 134 source criterion-negative, and five manual/positive residuals. The exact
 raw partition is 351 records with five attachments and two with six. This is a

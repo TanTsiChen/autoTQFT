@@ -73,11 +73,19 @@ The current `S` tokens use only the following audited semantic constructs:
   square-free integer polynomials.
 
 Fifty-nine of those polynomials have only real roots. Three have only complex
-roots and more than one conjugate pair. Consequently, a generic computer-
-algebra-system root index is not the source index: the source's documented
-ordering must be interpreted explicitly and verified. A primary and an
-independent implementation that both call the same library root sorter would
-not constitute independent replay of this semantic step.
+roots and more than one conjugate pair; they occur in `FR_7_1_6_1`,
+`FR_9_1_6_10`, and `FR_9_1_8_1`. The pinned `RootObjects` page says that real
+roots come first in increasing order and that complex conjugates are
+consecutive with the negative-imaginary member first. It does **not** specify
+the relative order of multiple complex-conjugate pairs. Distinct approximate
+real parts do not supply that missing rule. Those three source-root families
+therefore remain typed unresolved unless a later accepted decision binds an
+additional source-supported ordering rule.
+
+More generally, a generic computer-algebra-system root index is not the source
+index. A primary and an independent implementation that both call the same
+library root sorter would not constitute independent replay of this semantic
+step.
 
 Two known source residuals remain outside the exact matrix proposition:
 
@@ -108,8 +116,9 @@ The grammar admits only:
 5. `sqrt(x)`, `sin(pi*q)`, `cos(pi*q)`, and `exp(i*pi*q)` with exact rational
    `q`;
 6. the constants `i`, `pi`, and `phi=(1+sqrt(5))/2` in their audited roles;
-7. `Root[p,k]`, where `p` is a primitive square-free integer polynomial and
-   `k` is an in-range source-order index; and
+7. `Root[p,k]`, where `p` is a primitive square-free integer polynomial,
+   `k` is in range, and the accepted source rule uniquely determines that
+   index; and
 8. an explicitly page-bound FP-dimension alias with a mechanically established
    object ordinal.
 
@@ -142,13 +151,17 @@ implementation must independently:
 - prove primitivity, square-freeness, and the root count;
 - isolate all roots exactly;
 - place real roots in the source-defined increasing order;
-- form every complex conjugate pair and apply the source-defined pair/member
-  ordering, including the negative-imaginary member first; and
+- form every complex conjugate pair and put its negative-imaginary member
+  first, as the source requires;
+- refuse to invent an order among multiple complex-conjugate pairs when no
+  accepted source rule supplies one; and
 - reject an index whose order is not uniquely proved by that contract.
 
-If two pairs cannot be ordered uniquely from exact isolating data and the
-pinned source rule, the token is unresolved. Numerical sorting is permitted as
-diagnostic telemetry only and never breaks an exact tie or selects a root.
+If more than one conjugate pair remains after the real roots and no accepted
+source rule orders those pairs, every affected `Root[p,k]` token is unresolved,
+even if numerical approximations sort the pairs cleanly. Numerical sorting is
+permitted as diagnostic telemetry only and never supplies missing source
+semantics or selects a root.
 
 The evaluated value may later be serialized using the repository's exact
 algebraic-number representation, such as a minimal polynomial plus a separately
@@ -316,10 +329,11 @@ Focused one-fault tests must independently reject or classify at least:
   artifacts and identical bytes; and
 - every attempted authority escalation.
 
-Positive controls must cover every grammar production and branch, including
-all-real and multi-conjugate-pair root polynomials, explicit page-bound aliases,
-the `2/3` power rule, exact rational `h mod 1`, and source-to-canonical root
-translation.
+Positive controls must cover every supported grammar production and branch,
+including all-real root polynomials, explicit page-bound aliases, the `2/3`
+power rule, exact rational `h mod 1`, and source-to-canonical root translation.
+Separate residual controls must prove that each current multi-conjugate-pair
+polynomial remains unresolved without an accepted inter-pair ordering rule.
 
 The real integration streams the complete selected source domain derived from
 the authenticated inventory; it does not loop to a hard-coded count. It must
@@ -348,6 +362,8 @@ Implement in this order:
 
 Pause for a new human rule decision if the source grammar requires a construct,
 alias, branch, root order, or matrix interpretation not defined here or in the
-accepted semantic profile. A new source token is not evidence that the nearest
-computer-algebra interpretation was intended. The correct state before a
-reviewed extension is `TYPED_UNRESOLVED`.
+accepted semantic profile. This applies immediately to the relative ordering
+of the multiple complex-conjugate pairs in the three current polynomial
+families named in section 2. A new source token or a numerically clean ordering
+is not evidence that the nearest computer-algebra interpretation was intended.
+The correct state before a reviewed extension is `TYPED_UNRESOLVED`.

@@ -212,8 +212,13 @@ upper-central structure, and universal grading. Exact comparison closes 723
 displayed N-automorphisms, 1,145 proper subrings, 1,242 linked subring/adjoint
 claims, every adjoint subset, and every grading partition. Eleven displayed
 upper-series steps were rejected as spurious global-label comparisons: all 353
-upper-central rank sequences agree, while later labels in 47 multi-transition
-chains require exact inter-presentation maps and are not mismatch candidates.
+upper-central rank sequences agree. The 284 ring-display tokens are retained,
+and primary plus independent implementations construct complete factorized
+coordinate fibres for all 172 transitions. Fifty-three fibres are non-unique,
+but all compatible maps have the same exact original-presentation subring
+image. This closes all 47 multi-transition chains at the
+presentation-independent level, without reconstructing a unique generator
+presentation or validating display-name truth.
 The three displayed grading-table candidates now have primary and separately
 implemented exact replay across all 353 rings, exhaustive relabeling exclusion,
 exact named-group/Cayley-table checks, and strictly `PENDING` dossier

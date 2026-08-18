@@ -236,8 +236,14 @@ The active external-science successor now binds all 353 AnyonWiki based-ring
 detail pages and reconstructs the complete exact-N structural layer twice.
 Every displayed automorphism, proper subring, linked subring/adjoint claim,
 adjoint subset, upper-central rank sequence, and grading partition closes
-exactly. Later labels in 47 multi-transition upper-central chains remain exact
-inter-presentation-map obligations and are not mismatch candidates. Three
+exactly. The 284 upper-series ring-display tokens are accounted as normalized
+values over the losslessly retained page bytes, and
+two implementations reconcile all 172 transitions through complete
+factorized coordinate fibres. Fifty-three fibres are non-unique, while every
+compatible map gives the same exact original-presentation subring image. Thus
+all 47 multi-transition chains close at the presentation-independent
+scientific level; no unique generator presentation or display-name truth is
+claimed. Three
 grading-table comparisons now have two exact candidate certificates, all 350
 passing sibling controls, exhaustive group-relabeling exclusion, and three
 strictly `PENDING` dossiers; all 353 displayed group-name tokens also match

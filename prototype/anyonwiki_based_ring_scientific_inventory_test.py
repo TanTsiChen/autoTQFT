@@ -71,6 +71,7 @@ def main():
     assert structure["adjoint_subring"] == ["1"]
     assert structure["upper_central_series_display"] == {
         "transition_basis_labels": [],
+        "source_ring_display_tokens": [],
         "rank_sequence": [1],
         "transition_labels_are_local_to_each_parent_presentation": True,
         "inter_presentation_maps_supplied_by_source": False,
@@ -107,6 +108,27 @@ def main():
     _must_fail(lambda: INVENTORY.scientific_structure_assertions_from_page(
         raw.replace(b"The [ upper central series ]", b"The untyped series"),
         RING))
+    _must_fail(lambda: INVENTORY.scientific_structure_assertions_from_page(
+        raw.replace(
+            b"is trivial.",
+            b"is trivial. is the following: $$ invalid $$"),
+        RING))
+
+    adjoint, linked, upper = INVENTORY._source_adjoint_and_upper_series(
+        b"Elements $$ \\mathbf{1}, \\mathbf{2} $$, form the "
+        b"[ adjoint subring ]({% link concept %})"
+        b"[ $$ \\mathbb{Z}_2 $$ ]({% link "
+        b"pages/FRPages/FR_2_1_0_1.md %}).\n\n"
+        b"The [ upper central series ]({% link concept %}) is the following:\n"
+        b"$$\n\\text{Parent} \\underset{ \\mathbf{1}, \\mathbf{2} }"
+        b"{\\supset} \\mathbb{Z}_2 \\underset{ \\mathbf{1} }"
+        b"{\\supset} \\text{Trivial}\n$$\n",
+        ["1", "2"])
+    assert adjoint == ["1", "2"]
+    assert linked == "FR_2_1_0_1"
+    assert upper["transition_basis_labels"] == [["1", "2"], ["1"]]
+    assert upper["source_ring_display_tokens"] == [
+        r"\text{Parent}", r"\mathbb{Z}_2", r"\text{Trivial}"]
 
     with tempfile.TemporaryDirectory() as root:
         os.makedirs(os.path.join(root, "pages", "Lists"))

@@ -1971,9 +1971,13 @@ are separate propositions.
   all basis-subset subrings, adjoint/upper-central structure, and universal
   grading. The real comparison closes 723 displayed N-automorphisms, 1,145
   proper subrings, 1,242 linked subring/adjoint claims, all adjoint subsets, and
-  all upper-central rank sequences and grading partitions. Later labels in 47
-  multi-transition upper-central chains remain exact inter-presentation-map
-  obligations, not mismatches. `anyonwiki_grading_conflict.py` and its
+  all upper-central rank sequences and grading partitions. It also retains 284
+  upper-series ring-display tokens and independently reconstructs complete
+  factorized coordinate fibres for all 172 transitions. Fifty-three fibres
+  are non-unique; every map has the same original-presentation subring image,
+  so all 47 multi-transition chains close modulo relabelling without a unique
+  generator-presentation or display-name-truth claim.
+  `anyonwiki_grading_conflict.py` and its
   separately implemented replayer retain all 353 source records, recheck the
   page/CSV exact-N relation, replay the grading-homogeneity theorem, and
   construct and compare exact Cayley tables for every displayed group-name

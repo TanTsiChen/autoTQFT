@@ -11,6 +11,8 @@ does not itself grant database-reproduction, release, writer, or product
 authority.
 """
 from itertools import product
+from math import factorial
+import unicodedata
 
 import verify_based_ring as VBR
 
@@ -19,6 +21,8 @@ PROFILE = "exact-based-ring-structure@candidate-v1"
 REFERENCE_ID = (
     "EGNO_based_ring_adjoint_universal_grading@"
     "tensor_categories_2015_section_3_6")
+UPPER_PRESENTATION_PROFILE = (
+    "exact-upper-central-presentation-fibre@candidate-v1")
 
 
 class BasedRingExactStructureRejected(ValueError):
@@ -387,4 +391,202 @@ def induced_fusion_tensor(fusion_tensor, subset):
             if coefficients.get((a, b, c), 0) > 0
         ],
         "zero_coefficients_implicit": True,
+    }
+
+
+def _source_upper_inputs(transitions, ring_tokens, rank):
+    if not isinstance(transitions, list):
+        raise BasedRingExactStructureRejected(
+            "source upper-central transitions are not a list")
+    normalized = []
+    parent_rank = rank
+    for row in transitions:
+        parent_labels = [str(index) for index in range(1, parent_rank + 1)]
+        if (
+                not isinstance(row, list) or not row or
+                len(row) != len(set(row)) or "1" not in row or
+                any(label not in parent_labels for label in row) or
+                row != [label for label in parent_labels if label in row] or
+                len(row) >= parent_rank):
+            raise BasedRingExactStructureRejected(
+                "source upper-central row is not a strict ordered local subset")
+        normalized.append(list(row))
+        parent_rank = len(row)
+    if (
+            not isinstance(ring_tokens, list) or
+            len(ring_tokens) != (len(normalized) + 1 if normalized else 0)):
+        raise BasedRingExactStructureRejected(
+            "source upper-central ring-token lineage has the wrong length")
+    checked_tokens = []
+    for token in ring_tokens:
+        if (
+                not isinstance(token, str) or not token or
+                unicodedata.normalize("NFC", token) != token or
+                any(ord(character) < 32 for character in token)):
+            raise BasedRingExactStructureRejected(
+                "source upper-central ring token is not portable NFC text")
+        checked_tokens.append(token)
+    return normalized, checked_tokens
+
+
+def _canonical_induced_tensor(parent, subset):
+    normalized, labels, unit, coefficients, supports, _position = _parse_tensor(
+        parent)
+    del normalized
+    selected = frozenset(subset)
+    dual = _dual_map(labels, unit, coefficients)
+    if not _is_fusion_subring(selected, unit, dual, supports):
+        raise BasedRingExactStructureRejected(
+            "upper-central canonical child is not a fusion subring")
+    ordered = _ordered_subset(selected, labels)
+    names = [str(index) for index in range(1, len(ordered) + 1)]
+    rename = dict(zip(ordered, names))
+    if rename.get(unit) != "1":
+        raise BasedRingExactStructureRejected(
+            "upper-central canonical child did not retain the unit first")
+    return {
+        "rank": len(ordered),
+        "labels": names,
+        "unit_label": "1",
+        "coefficients": [
+            [rename[a], rename[b], rename[c], coefficients[a, b, c]]
+            for a in ordered for b in ordered for c in ordered
+            if coefficients.get((a, b, c), 0) > 0
+        ],
+        "zero_coefficients_implicit": True,
+    }, ordered
+
+
+def reconcile_upper_central_presentation_fibre(
+        fusion_tensor, source_transitions, source_ring_display_tokens):
+    """Reconcile unanchored source-local coordinates without choosing a map.
+
+    The first source transition is expressed in the external record's own
+    labelled presentation and must therefore agree literally.  Every later
+    transition is expressed in a new child presentation for which the source
+    supplies no inter-presentation map.  The exact complete fibre is retained
+    in factorized form: all unit-preserving bijections from the displayed
+    adjoint subset to the independently derived adjoint subset, independently
+    crossed with all complement bijections.  This loses no maps and does not
+    turn an arbitrary relabelling into scientific data.
+    """
+    result = derive(fusion_tensor)
+    normalized, labels, unit, _coefficients, _supports, position = _parse_tensor(
+        result["fusion_tensor"])
+    if unit != "1" or list(labels) != [
+            str(index) for index in range(1, len(labels) + 1)]:
+        raise BasedRingExactStructureRejected(
+            "AnyonWiki upper-central coordinates are not contiguous with unit 1")
+    transitions, ring_tokens = _source_upper_inputs(
+        source_transitions, source_ring_display_tokens, len(labels))
+    exact_series = result["upper_central_series"]
+    if len(transitions) != len(exact_series) - 1:
+        raise BasedRingExactStructureRejected(
+            "source upper-central transition count differs from exact N")
+
+    parent = normalized
+    parent_to_original = {label: label for label in labels}
+    rows = []
+    for ordinal, source_subset in enumerate(transitions, 1):
+        parent_result = derive(parent)
+        exact_subset = parent_result["adjoint_subring"]
+        parent_labels = parent_result["fusion_tensor"]["labels"]
+        if len(source_subset) != len(exact_subset):
+            raise BasedRingExactStructureRejected(
+                "source upper-central rank differs from exact N")
+        if ordinal == 1:
+            if source_subset != exact_subset:
+                raise BasedRingExactStructureRejected(
+                    "anchored first upper-central subset differs from exact N")
+            witness = [[label, label] for label in parent_labels]
+            fibre = {
+                "representation": "exact-singleton-explicit-map@v1",
+                "cardinality": 1,
+                "source_to_canonical_witness": witness,
+                "complete": True,
+            }
+        else:
+            source_adjoint_nonunit = [
+                label for label in source_subset if label != "1"]
+            canonical_adjoint_nonunit = [
+                label for label in exact_subset if label != "1"]
+            source_complement = [
+                label for label in parent_labels
+                if label not in source_subset]
+            canonical_complement = [
+                label for label in parent_labels
+                if label not in exact_subset]
+            if (
+                    len(source_adjoint_nonunit) !=
+                    len(canonical_adjoint_nonunit) or
+                    len(source_complement) != len(canonical_complement)):
+                raise AssertionError("upper-central fibre blocks changed size")
+            witness_map = {
+                "1": "1",
+                **dict(zip(
+                    source_adjoint_nonunit, canonical_adjoint_nonunit)),
+                **dict(zip(source_complement, canonical_complement)),
+            }
+            if (
+                    set(witness_map) != set(parent_labels) or
+                    set(witness_map.values()) != set(parent_labels) or
+                    {witness_map[label] for label in source_subset} !=
+                    set(exact_subset)):
+                raise AssertionError("upper-central fibre witness is invalid")
+            fibre = {
+                "representation": (
+                    "factorized-all-unit-preserving-bijections@v1"),
+                "fixed_pairs": [["1", "1"]],
+                "source_adjoint_nonunit_domain": source_adjoint_nonunit,
+                "canonical_adjoint_nonunit_codomain":
+                    canonical_adjoint_nonunit,
+                "source_complement_domain": source_complement,
+                "canonical_complement_codomain": canonical_complement,
+                "cardinality": (
+                    factorial(len(source_adjoint_nonunit)) *
+                    factorial(len(source_complement))),
+                "source_to_canonical_witness": [
+                    [label, witness_map[label]] for label in parent_labels],
+                "complete": True,
+            }
+        original_image = sorted(
+            {parent_to_original[label] for label in exact_subset},
+            key=position.__getitem__)
+        if original_image != exact_series[ordinal]:
+            raise BasedRingExactStructureRejected(
+                "presentation fibre changed the exact original-basis series")
+        child, ordered_subset = _canonical_induced_tensor(
+            parent, exact_subset)
+        child_to_original = {
+            str(index): parent_to_original[label]
+            for index, label in enumerate(ordered_subset, 1)}
+        rows.append({
+            "ordinal": ordinal,
+            "source_parent_presentation_anchored": ordinal == 1,
+            "source_transition_basis_labels": list(source_subset),
+            "canonical_parent_adjoint_basis_labels": list(exact_subset),
+            "image_in_original_presentation": original_image,
+            "canonical_child_fusion_tensor": child,
+            "coordinate_fibre": fibre,
+            "all_coordinate_maps_have_same_original_image": True,
+        })
+        parent = child
+        parent_to_original = child_to_original
+
+    return {
+        "profile": UPPER_PRESENTATION_PROFILE,
+        "source_ring_display_tokens": ring_tokens,
+        "transitions": rows,
+        "exact_original_presentation_upper_central_series": exact_series,
+        "presentation_independent_upper_central_science_reproduced": True,
+        "source_supplied_inter_presentation_map": False,
+        "unique_inter_presentation_map_claimed": False,
+        "generator_internal_presentation_reconstructed": False,
+        "source_ring_display_name_truth_validated": False,
+        "coordinate_fibres_complete": True,
+        "pinned_snapshot_counts_are_capability_limits": False,
+        "external_reproduction_authority_granted": False,
+        "release_authority_granted": False,
+        "writer_authority_granted": False,
+        "product_authority_granted": False,
     }

@@ -40,8 +40,9 @@ without upgrading their authority:
    identity partition after its C6 assurance join; and
 4. the first AnyonWiki scientific successor derives and independently replays
    the complete exact-N based-ring structural profile for all 353 rings while
-   closing all 353 upper-central rank sequences, retaining 47 exact
-   inter-presentation-map obligations for later transition-local labels, and
+   closing all 353 upper-central rank sequences and all 47 multi-transition
+   chains through complete factorized coordinate fibres without choosing a
+   unique generator presentation, and
    retaining 3 grading-table candidate residuals whose two-path exact replay,
    350 sibling controls, exhaustive relabeling exclusion, and `PENDING`
    dossiers now pass while human review remains open.
@@ -156,9 +157,13 @@ subring/adjoint links by explicit coefficient-wise isomorphism witnesses, all
 partitions. The 11 initially reported upper-series mismatches were subsequently
 rejected as a global-label misreading: every later transition is labelled in
 its immediate parent
-presentation. All 353 rank sequences agree; 47 multi-transition records still
-need exact inter-presentation maps before their later labels can be compared.
-Those are mapping obligations, not error candidates. Three displayed grading-
+presentation. All 353 rank sequences agree. The source parser retains all 284
+ring-display tokens, while primary and separate implementations construct the
+complete exact factorized coordinate fibre for every one of 172 transitions.
+Fifty-three fibres are non-unique, but every compatible map produces the same
+original-presentation exact subring image. The 47 multi-transition records
+therefore close at the presentation-independent scientific level, with no
+unique generator-presentation or display-name-truth claim. Three displayed grading-
 table mismatches remain exact candidate residuals. No external-error verdict
 was issued. Two content-bound implementations now independently parse the page
 and CSV, replay exact grading homogeneity over all 353 records, retain all 350
@@ -321,8 +326,9 @@ The current-byte evidence includes:
 
 - the complete 353-page AnyonWiki scientific-field inventory, page/CSV exact-N
   comparison, focused exact-structure controls, and the real two-implementation
-  353-ring structural run with all rank sequences closed, 47 transition-local
-  inter-presentation-map obligations, 3 retained grading-table candidate
+  353-ring structural run with all rank sequences and 47 transition-local
+  presentation-independent comparisons closed through 172 complete coordinate
+  fibres, 3 retained grading-table candidate
   residuals with two-path replay plus `PENDING` dossiers, and zero
   external-error verdicts;
 - AnyonWiki focused controls and the 2,745-record streamed full replay;

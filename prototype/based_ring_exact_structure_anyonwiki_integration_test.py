@@ -8,7 +8,9 @@ candidate residual for the stricter external-error review ladder.
 from itertools import permutations, product
 import os
 from pathlib import Path
+import re
 import sys
+import unicodedata
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -21,6 +23,86 @@ import based_ring_exact_structure_independent as INDEPENDENT
 EXPECTED_GRADING_TABLE_RESIDUAL_RECORDS = {
     "FR_9_1_4_3", "FR_9_1_4_4", "FR_9_1_6_5",
 }
+
+
+def _independent_upper_central_display(raw, ring):
+    """Parse the source display without calling the inventory parser."""
+    match = re.search(
+        rb"(?ms)^# Adjoint Subring\s*\n(.*?)(?=^# Universal grading\s*$)",
+        raw)
+    if match is None:
+        raise AssertionError("independent upper-central section is absent")
+    body = match.group(1)
+    divider = b"The [ upper central series ]"
+    if divider not in body:
+        raise AssertionError("independent upper-central divider is absent")
+    tail = body.split(divider, 1)[1]
+    rank = int(ring.split("_")[1])
+    trivial_branch = b"is trivial." in tail
+    displayed_branch_count = tail.count(b"is the following:")
+    if trivial_branch == (displayed_branch_count > 0) or displayed_branch_count > 1:
+        raise AssertionError("independent upper-central branch is ambiguous")
+    if trivial_branch:
+        transitions = []
+        tokens = []
+    elif displayed_branch_count == 1:
+        branches = tail.split(b"is the following:", 1)
+        if len(branches) != 2:
+            raise AssertionError("independent formula marker is not unique")
+        formula = re.fullmatch(
+            rb"\s*\$\$\s*(.*?)\s*\$\$\s*", branches[1], re.S)
+        if formula is None:
+            raise AssertionError("independent displayed formula is malformed")
+        formula = formula.group(1)
+        matches = list(re.finditer(
+            rb"\\underset\{(.*?)\}\{\\supset\}", formula, re.S))
+        if not matches:
+            raise AssertionError("independent formula has no transition")
+        raw_tokens = []
+        cursor = 0
+        for step in matches:
+            raw_tokens.append(formula[cursor:step.start()])
+            cursor = step.end()
+        raw_tokens.append(formula[cursor:])
+        tokens = []
+        for raw_token in raw_tokens:
+            token = b" ".join(raw_token.split()).decode("utf-8")
+            if (
+                    not token or unicodedata.normalize("NFC", token) != token or
+                    any(ord(character) < 32 for character in token)):
+                raise AssertionError(
+                    "independent ring display token is not portable")
+            tokens.append(token)
+        transitions = []
+        parent_rank = rank
+        for step in matches:
+            compact = re.sub(rb"\s+", b"", step.group(1))
+            labels = [
+                value.decode("ascii") for value in re.findall(
+                    rb"\\mathbf\{([0-9]+)\}", compact)]
+            expected = b",".join(
+                b"\\mathbf{" + value.encode("ascii") + b"}"
+                for value in labels)
+            local = [str(index) for index in range(1, parent_rank + 1)]
+            if (
+                    not labels or compact != expected or
+                    labels != [value for value in local if value in labels] or
+                    "1" not in labels or len(labels) >= parent_rank):
+                raise AssertionError(
+                    "independent upper-central local subset is invalid")
+            transitions.append(labels)
+            parent_rank = len(labels)
+        if len(tokens) != len(transitions) + 1:
+            raise AssertionError("independent lineage partition changed")
+    else:  # pragma: no cover - the exclusive branch check above is exhaustive.
+        raise AssertionError("independent upper-central branch partition failed")
+    return {
+        "transition_basis_labels": transitions,
+        "source_ring_display_tokens": tokens,
+        "rank_sequence": [rank] + [len(row) for row in transitions],
+        "transition_labels_are_local_to_each_parent_presentation": True,
+        "inter_presentation_maps_supplied_by_source": False,
+    }
 
 
 def _parts(fusion):
@@ -104,6 +186,12 @@ def main():
     adjoint_link_count = 0
     upper_transition_count = 0
     upper_multistep_record_count = 0
+    upper_nontrivial_record_count = 0
+    upper_ring_display_token_count = 0
+    upper_complete_coordinate_fibre_count = 0
+    upper_nonunique_coordinate_fibre_count = 0
+    upper_coordinate_fibre_cardinality_sum = 0
+    upper_coordinate_fibre_cardinality_max = 0
     grading_residuals = {}
 
     for ring in rings:
@@ -155,14 +243,41 @@ def main():
                 tensor, source_grading, exact_grading)
 
         source_upper = assertions["upper_central_series_display"]
+        if source_upper != _independent_upper_central_display(page_raw, ring):
+            raise AssertionError(
+                "primary and independent upper-central source parses differ")
         exact_rank_sequence = [
             len(subset) for subset in primary["upper_central_series"]]
         if source_upper["rank_sequence"] != exact_rank_sequence:
             raise AssertionError(
                 "source upper-central rank sequence differs from exact N")
         transitions = source_upper["transition_basis_labels"]
+        primary_fibre = PRIMARY.reconcile_upper_central_presentation_fibre(
+            tensor, transitions, source_upper["source_ring_display_tokens"])
+        independent_fibre = (
+            INDEPENDENT.reconcile_upper_central_presentation_fibre(
+                tensor, transitions,
+                source_upper["source_ring_display_tokens"]))
+        if independent_fibre != primary_fibre:
+            raise AssertionError(
+                "independent upper-central presentation fibre changed")
+        if not primary_fibre["coordinate_fibres_complete"]:
+            raise AssertionError("upper-central coordinate fibre is incomplete")
+        for row in primary_fibre["transitions"]:
+            cardinality = row["coordinate_fibre"]["cardinality"]
+            if type(cardinality) is not int or cardinality < 1:
+                raise AssertionError(
+                    "upper-central coordinate fibre cardinality is invalid")
+            upper_complete_coordinate_fibre_count += 1
+            upper_nonunique_coordinate_fibre_count += int(cardinality > 1)
+            upper_coordinate_fibre_cardinality_sum += cardinality
+            upper_coordinate_fibre_cardinality_max = max(
+                upper_coordinate_fibre_cardinality_max, cardinality)
         upper_transition_count += len(transitions)
         upper_multistep_record_count += int(len(transitions) > 1)
+        upper_nontrivial_record_count += int(bool(transitions))
+        upper_ring_display_token_count += len(
+            source_upper["source_ring_display_tokens"])
 
         tensors[ring] = tensor
         derived[ring] = primary
@@ -205,6 +320,12 @@ def main():
     assert nonidentity_link_witness_count > 0
     assert upper_transition_count == 172
     assert upper_multistep_record_count == 47
+    assert upper_ring_display_token_count == (
+        upper_transition_count + upper_nontrivial_record_count)
+    assert upper_complete_coordinate_fibre_count == upper_transition_count
+    assert upper_nonunique_coordinate_fibre_count > 0
+    assert upper_coordinate_fibre_cardinality_sum >= upper_transition_count
+    assert upper_coordinate_fibre_cardinality_max > 1
     assert len(grading_residuals) == 3
 
     print(
@@ -213,7 +334,14 @@ def main():
         "listed_N_automorphisms=723 exact_subfusion_inventory=1145 "
         "exact_subring_link_witnesses=1242 exact_adjoint=353 "
         "exact_grading_partitions=353 exact_upper_series_rank_sequences=353 "
-        "upper_series_transition_local_label_records=47 "
+        f"upper_series_ring_display_tokens={upper_ring_display_token_count} "
+        f"complete_coordinate_fibres={upper_complete_coordinate_fibre_count} "
+        f"nonunique_coordinate_fibres={upper_nonunique_coordinate_fibre_count} "
+        f"coordinate_fibre_cardinality_sum="
+        f"{upper_coordinate_fibre_cardinality_sum} "
+        f"coordinate_fibre_cardinality_max="
+        f"{upper_coordinate_fibre_cardinality_max} "
+        "upper_series_multistep_coordinate_fibres_reconciled=47 "
         "grading_table_candidate_residuals=3 external_error_verdicts=0 "
         "reproduction_authority=false")
 

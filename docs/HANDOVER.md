@@ -63,9 +63,12 @@ only the narrative and the working-style distillation.
 > The external-science successor also binds all 353 AnyonWiki based-ring detail
 > pages and independently derives their complete exact-N structural profiles.
 > The displayed automorphisms, proper subrings, subring/adjoint links, adjoint
-> subsets, upper-central rank sequences, and grading partitions close. Later
-> labels in 47 multi-transition upper-central chains remain exact-map
-> obligations, not mismatches. The 3 grading-table comparisons now pass two
+> subsets, upper-central rank sequences, and grading partitions close. The 284
+> upper-series ring-display tokens are retained; complete factorized
+> coordinate fibres close all 172 transitions and all 47 multi-transition
+> chains modulo presentation relabelling. Fifty-three fibres are non-unique,
+> and no unique generator presentation or display-name truth is claimed. The 3
+> grading-table comparisons now pass two
 > content-bound exact candidate replays, all 350 sibling controls, exhaustive
 > named-group/Cayley-table and relabeling checks, and `PENDING` dossier
 > generation; human review and record assembly remain open, with no

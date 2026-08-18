@@ -131,9 +131,19 @@ labels local to the immediately preceding child presentation rather than the
 original parent basis. An initial global-label comparison therefore produced
 11 spurious mismatches and is rejected. Under the correct semantics, all 353
 displayed rank sequences equal the exact derivation. Forty-seven pages contain
-more than one transition; their later label-level comparisons remain open
-until exact inter-presentation maps are supplied. They are not error
-candidates.
+more than one transition. The successor parser accounts for all 284 normalized
+formula ring-display tokens while the exact formula bytes remain in the
+lossless page field, and primary plus separately implemented replayers build
+the complete coordinate-identification fibre for every one of the 172
+transitions. The fibres are represented exactly as the product of all
+unit-preserving adjoint-block and complement bijections, rather than by an
+arbitrary chosen map; 53 are non-unique, their total cardinality is 26,783,
+and the largest has cardinality 5,040. Every compatible map sends the local
+displayed subset to the same exact source-blind subring in the original
+presentation. This closes the presentation-independent comparison for all 47
+multi-transition pages. It neither reconstructs one generator-internal
+presentation nor validates the scientific truth of a display-name token; those
+claims remain false rather than being inferred from coordinate freedom.
 
 Three exact mismatches remain candidate residuals under the strict external-
 error procedure. They concern a displayed universal-grading multiplication

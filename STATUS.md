@@ -79,9 +79,13 @@
 > central series, and universal grading. Exact comparison closes 723 displayed
 > N-automorphisms, 1,145 proper subrings, 1,242 subring/adjoint links, all 353
 > adjoint subsets, all 353 upper-central rank sequences, and all 353 grading
-> partitions. Later labels in 47 multi-transition upper-central chains are
-> local to successive presentations and remain exact-map obligations, not
-> mismatches. The three grading-table candidates now have content-bound primary
+> partitions. All 284 upper-series ring-display tokens are retained, and two
+> implementations construct complete exact factorized coordinate fibres for
+> all 172 transitions. Fifty-three fibres are non-unique, but every compatible
+> map has the same original-presentation subring image. This closes the
+> presentation-independent comparison for all 47 multi-transition chains
+> without claiming a unique generator presentation or display-name truth. The
+> three grading-table candidates now have content-bound primary
 > and independent exact replay, 350 same-theorem sibling controls, exhaustive
 > named-group/Cayley-table and relabeling checks, and strictly `PENDING`
 > dossier candidates. Human review and record assembly remain open, with zero

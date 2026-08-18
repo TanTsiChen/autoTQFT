@@ -378,19 +378,57 @@ def _source_adjoint_and_upper_series(body, labels):
     if any(value not in labels for value in adjoint) or "1" not in adjoint:
         raise AnyonWikiBasedRingInventoryRejected(
             "adjoint-subring assertion leaves the ring basis")
-    if b"is trivial." in upper_tail:
+    trivial_branch = b"is trivial." in upper_tail
+    displayed_branch_count = upper_tail.count(b"is the following:")
+    if trivial_branch == (displayed_branch_count > 0) or displayed_branch_count > 1:
+        raise AnyonWikiBasedRingInventoryRejected(
+            "upper central series branch is absent or ambiguous")
+    if trivial_branch:
         transitions = []
-    elif b"is the following:" in upper_tail:
-        steps = re.findall(
-            rb"\\underset\{(.*?)\}\{\\supset\}", upper_tail, re.S)
-        if not steps:
+        ring_display_tokens = []
+    elif displayed_branch_count == 1:
+        branches = upper_tail.split(b"is the following:", 1)
+        if len(branches) != 2:
+            raise AnyonWikiBasedRingInventoryRejected(
+                "upper central series has no unique displayed formula")
+        formula_match = re.fullmatch(
+            rb"\s*\$\$\s*(.*?)\s*\$\$\s*", branches[1], re.S)
+        if formula_match is None:
+            raise AnyonWikiBasedRingInventoryRejected(
+                "upper central series formula escaped its display grammar")
+        formula = formula_match.group(1)
+        step_matches = list(re.finditer(
+            rb"\\underset\{(.*?)\}\{\\supset\}", formula, re.S))
+        if not step_matches:
             raise AnyonWikiBasedRingInventoryRejected(
                 "upper central series has no displayed transition")
+        raw_ring_tokens = []
+        cursor = 0
+        for match in step_matches:
+            raw_ring_tokens.append(formula[cursor:match.start()])
+            cursor = match.end()
+        raw_ring_tokens.append(formula[cursor:])
+        ring_display_tokens = []
+        for raw_token in raw_ring_tokens:
+            token = b" ".join(raw_token.split())
+            try:
+                decoded = token.decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise AnyonWikiBasedRingInventoryRejected(
+                    "upper-central ring display token is not UTF-8") from exc
+            if (
+                    not decoded or unicodedata.normalize("NFC", decoded) !=
+                    decoded or any(ord(character) < 32 for character in decoded)):
+                raise AnyonWikiBasedRingInventoryRejected(
+                    "upper-central ring display token is not portable text")
+            ring_display_tokens.append(decoded)
+        if len(ring_display_tokens) != len(step_matches) + 1:
+            raise AssertionError("upper-central lineage partition failed")
         transitions = []
         parent_rank = len(labels)
-        for step in steps:
+        for match in step_matches:
             subset = _displayed_object_labels(
-                step, label="upper-central-series transition")
+                match.group(1), label="upper-central-series transition")
             local_labels = {
                 str(value) for value in range(1, parent_rank + 1)}
             if (
@@ -401,15 +439,15 @@ def _source_adjoint_and_upper_series(body, labels):
                     "presentation")
             transitions.append(subset)
             parent_rank = len(subset)
-    else:
-        raise AnyonWikiBasedRingInventoryRejected(
-            "upper central series escaped its registered branch grammar")
+    else:  # pragma: no cover - the exclusive branch check above is exhaustive.
+        raise AssertionError("upper-central branch partition failed")
     if transitions and transitions[0] != adjoint:
         raise AnyonWikiBasedRingInventoryRejected(
             "first upper-central transition differs from the displayed "
             "adjoint subset")
     return adjoint, adjoint_link, {
         "transition_basis_labels": transitions,
+        "source_ring_display_tokens": ring_display_tokens,
         "rank_sequence": [len(labels)] + [
             len(subset) for subset in transitions],
         "transition_labels_are_local_to_each_parent_presentation": True,

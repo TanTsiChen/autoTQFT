@@ -85,8 +85,11 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > covers 3,531 field-family occurrences, and exact integer N has independent
 > native reconstruction. Two source-blind implementations also agree on the
 > complete exact-N structural profile for all 353 rings. All 353 upper-central
-> rank sequences agree; later labels in 47 multi-transition chains remain
-> exact inter-presentation-map obligations, not mismatches. The three
+> rank sequences agree. All 284 upper-series ring-display tokens are retained,
+> and complete factorized coordinate fibres for all 172 transitions close the
+> presentation-independent comparison of all 47 multi-transition chains;
+> 53 fibres are non-unique, and no unique generator presentation or
+> display-name truth is claimed. The three
 > grading-table comparisons now pass two content-bound exact candidate replays, 350
 > sibling controls, exact named-group/Cayley-table checks, exhaustive
 > relabeling exclusion, and `PENDING` dossier
@@ -1080,9 +1083,13 @@ central series, and the possibly nonabelian universal grading. Exact source
 comparison closes all 723 displayed N-preserving permutations, all 1,145
 displayed proper nontrivial subrings, all 1,242 displayed subring/adjoint links
 through explicit coefficient-wise isomorphisms, all 353 adjoint subsets, and
-all 353 upper-central rank sequences and grading partitions. Later labels in
-47 multi-transition upper-central chains remain exact inter-presentation-map
-obligations and are not mismatch candidates. It retains 3 grading-table
+all 353 upper-central rank sequences and grading partitions. Both
+implementations retain all 284 upper-series ring-display tokens and construct
+complete factorized coordinate fibres for all 172 transitions. Fifty-three
+fibres are non-unique, but every compatible map sends the local subset to the
+same exact original-presentation subring. This closes all 47 multi-transition
+chains modulo relabelling while leaving unique generator presentation and
+display-name truth false. It retains 3 grading-table
 candidate residuals. Two content-bound implementations now freshly parse page
 and CSV, rederive the exact grading theorem across all 353 rings, retain 350
 passing sibling controls, prove every displayed group-name token against an
@@ -1188,9 +1195,10 @@ product, and union authority all false.
    are the first active closure: their exact section inventory is finite, their
    page tree is now source-bound, exact integer N is implemented, and the
    complete N-derived structural layer now passes under two implementations.
-   Build exact inter-presentation maps for the later local labels in all 47
-   multi-transition upper-central chains; do not classify those obligations as
-   mismatches. Retain the passing two-path certificates, 350 sibling controls,
+   Retain the now-passing complete factorized coordinate fibres for all 172
+   upper-central transitions and their 47 multi-transition chains; do not
+   choose a unique map or promote ring-display tokens to name truth. Retain the
+   passing two-path certificates, 350 sibling controls,
    exhaustive relabeling census, and `PENDING` dossiers for the 3 grading-table
    candidates; perform human review together before any external-error verdict,
    then pass any reviewed result through the still-open record assembler.

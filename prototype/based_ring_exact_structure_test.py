@@ -70,6 +70,57 @@ def main():
     assert ising_result["upper_central_series"] == [
         ["1", "psi", "sigma"], ["1", "psi"], ["1"]]
 
+    # A Tambara--Yamagami C4 ring supplies a genuinely non-unique local
+    # coordinate fibre at the second transition.  The factorized result is
+    # the complete six-element set of complement bijections, not one chosen
+    # relabelling and not a rank-only shortcut.
+    group = ["1", "2", "3", "4"]
+    ty_multiplication = {}
+    for left in group:
+        for right in group:
+            ty_multiplication[left, right] = [
+                str((int(left) + int(right) - 2) % 4 + 1)]
+    for element in group:
+        ty_multiplication[element, "5"] = ["5"]
+        ty_multiplication["5", element] = ["5"]
+    ty_multiplication["5", "5"] = list(group)
+    ty_c4 = _tensor(
+        ["1", "2", "3", "4", "5"], "1", ty_multiplication)
+    transitions = [["1", "2", "3", "4"], ["1"]]
+    tokens = [r"\mathrm{TY}(C_4)", r"C_4", r"1"]
+    primary_fibre = PRIMARY.reconcile_upper_central_presentation_fibre(
+        ty_c4, transitions, tokens)
+    independent_fibre = (
+        INDEPENDENT.reconcile_upper_central_presentation_fibre(
+            ty_c4, transitions, tokens))
+    assert independent_fibre == primary_fibre
+    assert primary_fibre["coordinate_fibres_complete"] is True
+    assert primary_fibre["unique_inter_presentation_map_claimed"] is False
+    assert primary_fibre["transitions"][1]["coordinate_fibre"] == {
+        "representation": "factorized-all-unit-preserving-bijections@v1",
+        "fixed_pairs": [["1", "1"]],
+        "source_adjoint_nonunit_domain": [],
+        "canonical_adjoint_nonunit_codomain": [],
+        "source_complement_domain": ["2", "3", "4"],
+        "canonical_complement_codomain": ["2", "3", "4"],
+        "cardinality": 6,
+        "source_to_canonical_witness": [
+            ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]],
+        "complete": True,
+    }
+    _must_fail(
+        lambda: PRIMARY.reconcile_upper_central_presentation_fibre(
+            ty_c4, [["1", "2", "3", "5"], ["1"]], tokens),
+        PRIMARY.BasedRingExactStructureRejected)
+    _must_fail(
+        lambda: INDEPENDENT.reconcile_upper_central_presentation_fibre(
+            ty_c4, [["1", "2", "3", "5"], ["1"]], tokens),
+        INDEPENDENT.BasedRingExactStructureIndependentRejected)
+    _must_fail(
+        lambda: PRIMARY.reconcile_upper_central_presentation_fibre(
+            ty_c4, transitions, tokens[:-1]),
+        PRIMARY.BasedRingExactStructureRejected)
+
     # A noncommutative group ring checks that the universal grading is not
     # silently abelianized.  Elements are permutations of three points.
     permutations = [
@@ -151,8 +202,8 @@ def main():
     print(
         "based_ring_exact_structure_test=PASS exact based-ring axioms, "
         "exhaustive subrings, adjoint/upper series, nonabelian universal "
-        "grading, independent replay, listed-automorphism and authority "
-        "one-fault controls")
+        "grading, complete factorized presentation fibres, independent "
+        "replay, listed-automorphism and authority one-fault controls")
 
 
 if __name__ == "__main__":

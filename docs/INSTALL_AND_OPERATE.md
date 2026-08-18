@@ -912,8 +912,11 @@ portable capture and migration procedure and exact current boundaries are specif
 The AnyonWiki scientific successor additionally binds all 353 based-ring
 detail pages and passes the source field inventory, page/CSV exact-N
 correlation, and two source-blind exact-N structural derivations. All 353
-upper-central rank sequences agree; later labels in 47 multi-transition chains
-remain exact inter-presentation-map obligations rather than mismatches. Three
+upper-central rank sequences agree. Two implementations retain all 284 ring
+display tokens and construct complete exact factorized coordinate fibres for
+all 172 transitions; this closes all 47 multi-transition chains modulo
+presentation relabelling while leaving unique generator presentation and
+display-name truth unclaimed. Three
 grading-table comparisons now pass primary and separately implemented exact
 candidate replay, all 350 sibling controls, exhaustive group-relabeling
 exclusion, exact checks of every displayed group-name token against its named

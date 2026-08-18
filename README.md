@@ -150,9 +150,16 @@ basis-subset subring census, adjoint subring, upper central series, and
 universal grading. They close all 723 displayed N-automorphisms, all 1,145
 displayed proper subrings, all 1,242 displayed subring/adjoint links, all 353
 adjoint subsets, all 353 upper-central rank sequences, and all 353 grading
-partitions. Forty-seven multi-transition upper-central chains still require
-exact inter-presentation maps before their later local labels can be compared;
-they are mapping obligations, not mismatch candidates. Three displayed
+partitions. The source's 284 upper-series ring-display tokens are now accounted
+as normalized values while their exact bytes remain in the lossless page
+field. For all 172 transitions, primary and independent implementations
+construct the complete coordinate-identification fibre in exact factorized
+form; 53 fibres are non-unique, and every map in every fibre carries the local
+subset to the same source-blind subring in the original presentation. This
+closes the presentation-independent structural comparison for all 47
+multi-transition chains without choosing an arbitrary map. It does not
+reconstruct a unique generator-internal presentation or validate display-name
+truth. Three displayed
 grading tables now pass content-bound primary and separately implemented
 candidate-certificate replay over all 353 sibling records, exhaustive
 group-name/Cayley-table checks, relabeling exclusion, and generation of three

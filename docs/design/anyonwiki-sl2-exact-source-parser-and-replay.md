@@ -8,9 +8,10 @@ authenticated primary candidate-receipt path are implemented and focused-
 tested, and the complete current-snapshot primary stream has passed; the
 separately written Julia/Nemo exact-expression kernel and its process-local
 transport adapter are focused-tested against representative exact and typed-
-unresolved cases; independent physical-inventory reconstruction, the complete
-independent receipt, exact join, and both later scientific propositions remain
-open
+unresolved cases; a separately invoked Julia/Nemo complete-`N`/FP derivation
+also remints the same primary artifact for nontrivial focused controls;
+independent physical-inventory reconstruction, the complete independent
+receipt, exact join, and both later scientific propositions remain open
 
 **Purpose:** specify how the 46 inventoried AnyonWiki `S+h` records may acquire
 exact mathematical source values without guessing syntax, using a numeric
@@ -305,11 +306,20 @@ typed residual classes. Branch-proof artifacts are independently reminted and
 agree by content identity. Missing Julia/runtime inputs remain operational,
 not scientific rejections.
 
+The independent alias predecessor is also implemented at focused scope. It
+reparses the page fusion table and `multtab.csv`, requires their complete exact
+tensors to agree, proves the based-ring axioms, and derives the Perron roots in
+Julia/Nemo. Rank-one and nontrivial rank-two controls remint the primary
+`anyonwiki-exact-based-ring-fp-derivation@v1-candidate` bytes exactly. The
+adapter does not import the Python derivation implementation. This proves an
+independent candidate derivation route, not source truth or category
+existence.
+
 That slice is not yet an independent record replay. It has not independently
-reconstructed the physical block/span inventory, the complete source-derived
-`N`/FP-alias derivation, the whole candidate receipt, or its recursive runtime
+reconstructed the physical block/span inventory, the page-bound alias
+definition spans, the whole candidate receipt, or its recursive runtime
 closure. Consequently it cannot yet satisfy the primary/independent join or
-upgrade any 46-record result. Calling this focused kernel evidence a complete
+upgrade any 46-record result. Calling these focused kernel results a complete
 independent replay would be a scientific overclaim.
 
 A single long-lived Julia process may serve a streamed source lane so that
@@ -461,8 +471,9 @@ Implement in this order:
    boundary**);
 3. implement the Julia/Nemo parser/evaluator without importing the primary
    grammar or AST (**exact-expression kernel and process-local adapter
-   implemented and focused-tested; independent source inventory, exact
-   `N`/FP-alias derivation, and whole-receipt reconstruction remain open**);
+   implemented and focused-tested; independent exact `N`/FP remint is also
+   focused-tested; physical source-span/alias reconstruction and whole-receipt
+   reconstruction remain open**);
 4. reconstruct the complete independent receipt, close exact primary/
    independent joins, and run the real complete-source streamed integration;
 5. implement the two separate source-datum-validity checkers;

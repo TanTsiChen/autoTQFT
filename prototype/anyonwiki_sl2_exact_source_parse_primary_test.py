@@ -73,6 +73,12 @@ def main() -> None:
 
     fraction, _ = _parse(r"\frac{3}{4}")
     assert fraction["exact_value"] == {"rat": [3, 4]}
+    evaluated_fraction, evaluated_artifacts, process_value = (
+        PRIMARY.parse_source_expression_evaluated(
+            r"\frac{3}{4}", _span(r"\frac{3}{4}")))
+    assert evaluated_fraction == fraction
+    assert evaluated_artifacts == {}
+    assert process_value == sympy.Rational(3, 4)
 
     radical, radical_artifacts = _parse(r"\sqrt{2}")
     assert radical["exact_value"] == {
@@ -184,6 +190,13 @@ def main() -> None:
     assert unsupported_layout["parse_state"] == "TYPED_UNRESOLVED"
     assert unsupported_layout["residuals"][0]["code"] == (
         "UNSUPPORTED_SOURCE_TOKEN")
+    unresolved_document, unresolved_artifacts, unresolved_value = (
+        PRIMARY.parse_source_expression_evaluated(
+            r"\left(1\middle|2\right)",
+            _span(r"\left(1\middle|2\right)")))
+    assert unresolved_document == unsupported_layout
+    assert unresolved_artifacts == {}
+    assert unresolved_value is None
     malformed_root, _ = _parse(r"\text{Root}\left[x^{},1\right]")
     assert malformed_root["parse_state"] == "TYPED_UNRESOLVED"
     assert malformed_root["residuals"][0]["code"] == (

@@ -860,6 +860,21 @@ def parse_source_expression(
         aliases: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, bytes]]:
     """Parse one exact source expression or return one typed residual."""
+    expression, artifacts, _exact_value = parse_source_expression_evaluated(
+        token, source_span, aliases=aliases)
+    return expression, artifacts
+
+
+def parse_source_expression_evaluated(
+        token: str, source_span: dict[str, Any], *,
+        aliases: dict[str, dict[str, Any]] | None = None,
+) -> tuple[dict[str, Any], dict[str, bytes], Any | None]:
+    """Parse once and also return the process-local exact value when proved.
+
+    The third return value is never a persisted identity or authority-bearing
+    result.  It exists so the primary block assembler can compose the explicit
+    source prefactor with each physical cell without reparsing either token.
+    """
     _validate_span_for_token(token, source_span)
     try:
         node = _ExactTeXParser(token, aliases or {}).parse()
@@ -870,14 +885,14 @@ def parse_source_expression(
             "source_span": source_span,
             "parse_state": "TYPED_UNRESOLVED",
             "residuals": [_residual(exc.code, exc.detail)],
-        }, {})
+        }, {}, None)
     return ({
         "source_token": token,
         "source_span": source_span,
         "parse_state": "PARSED_EXACT",
         "postfix_instructions": list(node.instructions),
         "exact_value": exact_value,
-    }, dict(node.artifacts))
+    }, dict(node.artifacts), node.value)
 
 
 def parse_h_coordinate(

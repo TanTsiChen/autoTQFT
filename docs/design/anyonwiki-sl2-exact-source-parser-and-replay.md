@@ -3,8 +3,11 @@
 **Audience:** external-validation implementers and scientific reviewers
 
 **Status:** accepted implementation design after source-grammar and science-
-boundary audit on 2026-08-18; neither parser, an exact source-value result, nor
-either scientific proposition is implemented by this document
+boundary audit on 2026-08-18; the closed Python exact-expression parser and
+authenticated primary candidate-receipt path are implemented and focused-
+tested, and the complete current-snapshot primary stream has passed; the
+independent Julia/Nemo replay, exact join, and both later scientific
+propositions remain open
 
 **Purpose:** specify how the 46 inventoried AnyonWiki `S+h` records may acquire
 exact mathematical source values without guessing syntax, using a numeric
@@ -104,11 +107,16 @@ index. A primary and an independent implementation that both call the same
 library root sorter would not constitute independent replay of this semantic
 step.
 
-Two known source residuals remain outside the exact matrix proposition:
+Three known source residuals remain outside the exact matrix proposition:
 
 - `FR_5_1_0_10` contains `d2`, although the page defines only `D_i`; and
 - `FR_6_1_0_6` declares five LaTeX columns while its physical rows contain six
-  coordinates.
+  coordinates; and
+- the first `FR_6_1_4_5` `S` table row contains an additional Markdown `$$`
+  token after the closing matrix wrapper. The prefactor, physical cell tokens,
+  and associated `h` coordinates remain losslessly separable, but the complete
+  block layout is typed unresolved rather than silently deleting the extra
+  delimiter.
 
 Neither residual may be autocorrected. Lossless source-token inventory remains
 valid, but the affected whole mathematical block is typed unresolved until a
@@ -260,6 +268,19 @@ containing:
 - typed per-coordinate and whole-block residuals; and
 - exact implementation, dependency, and runtime references with every
   scientific/release authority false.
+
+The current-snapshot primary integration streamed all 46 inventory-selected
+records and reconstructed 97 blocks, 5,298 physical `S` coordinates, 410
+`h` vectors, and 3,048 `h` coordinates. It produced 4,937 exact `S`
+coordinates, 360 typed-unresolved coordinates from the three underdetermined
+multi-conjugate-pair root families, and one typed-unresolved `d2` coordinate.
+All `h` coordinates and all 97 global prefactors parsed exactly. The independent
+block-level shape and layout checks left 84 blocks exact and 13 unresolved:
+the coordinate residuals above, the six-versus-five column declaration, and
+the extra Markdown delimiter all remain visible rather than being repaired.
+These counts are current pinned-snapshot evidence only; they do not define the
+parser's domain or grant any source-datum, reproduction, or downstream
+authority.
 
 ### 4.2 Independent path
 
@@ -413,8 +434,11 @@ memory observations are reported but never used as admission thresholds.
 Implement in this order:
 
 1. freeze candidate schemas for the exact AST, algebraic value, per-coordinate
-   result, whole-block receipt, and disjoint failure states;
-2. implement the Python parser/evaluator and focused grammar/branch controls;
+   result, whole-block receipt, and disjoint failure states (**implemented**);
+2. implement the Python parser/evaluator, authenticated primary-receipt path,
+   and focused grammar/branch/source-binding controls (**implemented; complete
+   current-snapshot primary integration passed at the stated candidate-only
+   boundary**);
 3. implement the Julia/Nemo parser/evaluator without importing the primary
    grammar or AST;
 4. close exact primary/independent joins and the real complete-source streamed

@@ -1,13 +1,13 @@
 {
   "schema": "anyonwiki-sl2-source-semantics@v1-candidate",
   "authority": "accepted_source_interpretation_contract_only_no_value_result_no_source_correctness_no_reproduction_no_mapping_no_equivalence_no_external_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union",
-  "implementation_status": "accepted_rule_exact_parsing_and_both_independent_propositions_not_yet_implemented",
+  "implementation_status": "accepted_rule_primary_exact_parse_candidate_implemented_independent_parse_and_both_scientific_propositions_open",
   "source_id": "anyonwiki",
   "source_commit_oid": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
   "accepted_decision": {
     "relative_path": "docs/reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md",
-    "byte_count": 18843,
-    "sha256": "6d614de9e33451f7e26087506597ff4a174c2da775dd9b75103e84bebfd1d65b"
+    "byte_count": 19158,
+    "sha256": "c49db15027d633ba68b12e737e3ad72b8959452534e958bb7de7d6b02a1b5335"
   },
   "source_evidence": [
     {

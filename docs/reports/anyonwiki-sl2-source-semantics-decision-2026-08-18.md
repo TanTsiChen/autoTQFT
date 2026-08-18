@@ -72,12 +72,16 @@ rule, the explicit fusion-ring definition and generator normalization determine
 the compared page matrix, while the conflicting prose is retained as a
 source-semantic integrity residual with no external-error verdict.
 
-The source inventory also contains two known syntax residuals that must not be
+The source inventory also contains three known syntax residuals that must not be
 guessed away: `FR_5_1_0_10` uses an undefined `d2` token where nearby prose
 defines `D_i`, and `FR_6_1_0_6` declares five LaTeX columns while presenting
-six coordinates per matrix row. Other source tokens remain source values even
-when they look suspicious. A parser may resolve them only through a separately
-reviewed exact rule or source correction.
+six coordinates per matrix row. In addition, the first `FR_6_1_4_5` row has an
+extra Markdown `$$` token after the closing matrix wrapper. Its prefactor,
+cells, and associated `h` coordinates remain separately recoverable, but the
+complete block layout is unresolved; the implementation must preserve rather
+than silently remove that delimiter. Other source tokens remain source values
+even when they look suspicious. A parser may resolve them only through a
+separately reviewed exact rule or source correction.
 
 ## Convention differential that forced the decision
 

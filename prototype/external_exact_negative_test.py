@@ -1,5 +1,6 @@
 """Focused scientific and adversarial tests for the ADR-0045 first vertical."""
 
+import builtins
 import hashlib
 import json
 
@@ -227,6 +228,22 @@ def _must_fail(action, exception=ValueError):
     raise AssertionError("invalid exact-negative candidate was accepted")
 
 
+def _must_be_operational_when_independent_import_is_unavailable(action):
+    original_import = builtins.__import__
+
+    def unavailable_import(name, globals=None, locals=None, fromlist=(),
+                           level=0):
+        if level == 0 and name == "external_exact_negative_independent":
+            raise ImportError("simulated independent replay import failure")
+        return original_import(name, globals, locals, fromlist, level)
+
+    builtins.__import__ = unavailable_import
+    try:
+        _must_fail(action, NEG.ExactNegativeOperationalUnavailable)
+    finally:
+        builtins.__import__ = original_import
+
+
 def _reseal_component(component):
     body = {
         key: value for key, value in component.items()
@@ -245,6 +262,41 @@ def _reseal_applicability(document):
     document["applicability_id"] = NEG._identifier(
         "external-record-assertion-certificate-applicability-sha256-",
         NEG._APPLICABILITY_PROTOCOL, document["body"])
+
+
+def _legacy_v1_applicability(document):
+    legacy = _copy(document)
+    legacy["schema"] = NEG.V1_APPLICABILITY_SCHEMA
+    legacy["body"]["authority"] = NEG.V1_APPLICABILITY_AUTHORITY
+    current = legacy["body"].pop("item_assessment")
+    legacy["body"]["assessment"] = {
+        "source_assertion_polarity_preserved": current[
+            "source_assertion_polarity_preserved"],
+        "exact_negative_candidate_evidence_replayed": current[
+            "exact_negative_candidate_evidence_replayed"],
+        "released_terminal_assertion_support": current[
+            "released_terminal_item_support"],
+        "record_disposition": "unresolved",
+        "external_error_claimed": current["external_error_claimed"],
+        "source_correctness_claimed": current[
+            "source_correctness_claimed"],
+        "blocking_requirements": current["blocking_requirements"],
+    }
+    legacy["applicability_id"] = NEG._identifier(
+        "external-record-assertion-certificate-applicability-sha256-",
+        NEG._V1_APPLICABILITY_PROTOCOL, legacy["body"])
+    return legacy
+
+
+def _walk_exact_json(value):
+    yield value
+    if isinstance(value, dict):
+        for key, child in value.items():
+            yield key
+            yield from _walk_exact_json(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _walk_exact_json(child)
 
 
 def _certificate(invariant):
@@ -276,6 +328,10 @@ def main():
     assert proposition["body"]["quantifiers"]["operational_bound"] is None
     assert not issubclass(
         NEG.ExactNegativeUnresolved, NEG.ExactNegativeRejected)
+    assert issubclass(NEG.ExactNegativeOperationalUnavailable, RuntimeError)
+    assert not issubclass(
+        NEG.ExactNegativeOperationalUnavailable, NEG.ExactNegativeRejected)
+    assert not issubclass(NEG.ExactNegativeOperationalUnavailable, ValueError)
     theorem = primary["body"]["theorem"]
     assert theorem["reference_binding"]["locator"]["numbered_result"] == (
         "Remark 4.14.9")
@@ -345,6 +401,9 @@ def main():
         NEG._INDEPENDENT_REPLAY_PROTOCOL, aliased_replay["body"])
     _must_fail(lambda: NEG.build_certificate(
         proposition, primary, aliased_replay))
+    _must_be_operational_when_independent_import_is_unavailable(
+        lambda: NEG.build_certificate(
+            proposition, primary, independent))
 
     profile, artifacts = _native_profile(invariant_raw)
     application = NEG.build_anyonwiki_bfc_applicability(
@@ -353,9 +412,9 @@ def main():
     application_closure = application.artifact_closure()
     assert NEG.validate_applicability(
         application_document, application_closure) == application_document
-    assessment = application["body"]["assessment"]
-    assert assessment["record_disposition"] == "unresolved"
-    assert assessment["released_terminal_assertion_support"] is False
+    assessment = application["body"]["item_assessment"]
+    assert assessment["item_support_state"] == "OPEN"
+    assert assessment["released_terminal_item_support"] is False
     assert assessment["external_error_claimed"] is False
     assert assessment["source_correctness_claimed"] is False
     assert application["body"]["translation"][
@@ -363,6 +422,14 @@ def main():
     assert all(
         value is False
         for value in application["body"]["claim_boundaries"].values())
+    forbidden_record_values = {
+        "native_profile_reproduced", "scientific_error_disposition",
+        "metadata_only", "source_integrity_disposition", "unresolved",
+    }
+    flattened_application = tuple(_walk_exact_json(application_document))
+    assert "record_disposition" not in flattened_application
+    assert forbidden_record_values.isdisjoint(
+        value for value in flattened_application if isinstance(value, str))
     assert NEG.loads_exact_document(
         CI.canonical_bytes(certificate), NEG.validate_certificate
     ) == certificate
@@ -373,6 +440,28 @@ def main():
         application_closure) == application_document
     _must_fail(lambda: NEG.loads_exact_applicability(
         application.document_raw + b" ", application_closure))
+
+    # v1 is never a current item interface.  Only the explicit migration path
+    # may replay its complete closure and remint the identical v2 OPEN item.
+    legacy_v1 = _legacy_v1_applicability(application_document)
+    _must_fail(lambda: NEG.validate_applicability(
+        legacy_v1, application_closure))
+    _must_fail(lambda: NEG.loads_exact_applicability(
+        CI.canonical_bytes(legacy_v1), application_closure))
+    migrated = NEG.migrate_v1_applicability_to_item_open(
+        legacy_v1, application_closure)
+    assert migrated.document == application_document
+    _must_be_operational_when_independent_import_is_unavailable(
+        lambda: NEG.migrate_v1_applicability_to_item_open(
+            legacy_v1, application_closure))
+    forged_legacy = _copy(legacy_v1)
+    forged_legacy["body"]["assessment"]["record_disposition"] = (
+        "native_profile_reproduced")
+    forged_legacy["applicability_id"] = NEG._identifier(
+        "external-record-assertion-certificate-applicability-sha256-",
+        NEG._V1_APPLICABILITY_PROTOCOL, forged_legacy["body"])
+    _must_fail(lambda: NEG.migrate_v1_applicability_to_item_open(
+        forged_legacy, application_closure))
 
     # The persisted validator consumes every named exact input.  Mutating one
     # byte of profile, selected item, source record, mapping, invariant, or
@@ -540,20 +629,18 @@ def main():
         profile, artifacts, invariant_raw, changed_proposition, certificate))
 
     # Even an exact contradiction cannot promote itself to source correctness,
-    # an external-error disposition, a sixth disposition, or product authority.
-    allowed_dispositions = {
-        "native_profile_reproduced", "scientific_error_disposition",
-        "metadata_only", "source_integrity_disposition", "unresolved",
-    }
-    assert assessment["record_disposition"] in allowed_dispositions
+    # external error, terminal item support, or product authority.  No record
+    # disposition is carried by this item-level artifact.
     assert set(assessment).isdisjoint({
-        "exact_negative", "source_false", "product_authority"})
+        "exact_negative", "source_false", "product_authority",
+        "record_disposition"})
 
     print(
         "external_exact_negative_test=PASS normalized complete-N proposition, "
         "exact noncommutativity theorem obstruction, distinct product-vector "
         "replay, AnyonWiki BFC-F applicability, blank/profile/tensor/operational "
-        "adversaries, and forced unresolved no-authority disposition")
+        "adversaries, explicit v1-to-OPEN migration, and no-authority "
+        "item-level applicability")
 
 
 def _copy(value):

@@ -12,11 +12,11 @@ source assertion or the citation alone, expands both products in the simple
 class basis and derives ``N_ab^c = N_ba^c`` coefficient by coefficient.
 
 The documents built here are candidates.  They are validation-derived and
-content addressed, but they grant no released source authentication, record
-disposition, source-correctness, external-error, Atlas, admission, writer, or
-product authority.  In particular, the AnyonWiki applicability edge below
-always leaves the existing ADR-0031 record disposition ``unresolved``.  It is
-not a sixth disposition and it cannot enter source-blind generation.
+content addressed, but they grant no released source authentication,
+record-disposition, source-correctness, external-error, Atlas, admission,
+writer, or product authority.  In particular, the AnyonWiki applicability
+edge below is item-level OPEN evidence only.  It cannot select or carry any
+ADR-0031 record disposition and it cannot enter source-blind generation.
 """
 
 import hashlib
@@ -37,8 +37,10 @@ PRIMARY_PROOF_SCHEMA = "exact-negative-theorem-obstruction-proof@v1-candidate"
 INDEPENDENT_REPLAY_SCHEMA = "exact-negative-independent-replay@v1-candidate"
 CERTIFICATE_SCHEMA = (
     "validation-derived-exact-negative-certificate@v1-candidate")
-APPLICABILITY_SCHEMA = (
+V1_APPLICABILITY_SCHEMA = (
     "external-record-assertion-certificate-applicability@v1-candidate")
+APPLICABILITY_SCHEMA = (
+    "external-record-assertion-certificate-applicability@v2-candidate")
 
 PROPOSITION_AUTHORITY = (
     "normalized_candidate_proposition_only_no_truth_no_source_correctness_"
@@ -47,10 +49,13 @@ CERTIFICATE_AUTHORITY = (
     "validation_derived_candidate_exact_negative_evidence_no_released_"
     "certificate_no_source_correctness_no_external_error_no_admission_no_"
     "writer_no_product")
-APPLICABILITY_AUTHORITY = (
+V1_APPLICABILITY_AUTHORITY = (
     "candidate_source_item_applicability_only_record_disposition_unresolved_"
     "no_source_correctness_no_external_error_no_admission_no_writer_no_"
     "product")
+APPLICABILITY_AUTHORITY = (
+    "candidate_source_item_applicability_only_open_item_support_no_source_"
+    "correctness_no_external_error_no_admission_no_writer_no_product")
 
 ROUTE_PROFILE = (
     "braided-grothendieck-ring-noncommutativity-obstruction@v1-candidate")
@@ -73,9 +78,12 @@ _SCHEMA_PATHS = {
     CERTIFICATE_SCHEMA: os.path.join(
         _HERE, "schemas",
         "validation_derived_exact_negative_certificate_v1_candidate.schema.json"),
-    APPLICABILITY_SCHEMA: os.path.join(
+    V1_APPLICABILITY_SCHEMA: os.path.join(
         _HERE, "schemas",
         "external_record_assertion_certificate_applicability_v1_candidate.schema.json"),
+    APPLICABILITY_SCHEMA: os.path.join(
+        _HERE, "schemas",
+        "external_record_assertion_certificate_applicability_v2_candidate.schema.json"),
 }
 
 _PROPOSITION_PROTOCOL = "autotqft-normalized-exact-negative-proposition@v1"
@@ -83,7 +91,8 @@ _SUBJECT_PROTOCOL = "autotqft-complete-labelled-fusion-tensor-subject@v1"
 _PRIMARY_PROOF_PROTOCOL = "autotqft-exact-negative-primary-proof@v1"
 _INDEPENDENT_REPLAY_PROTOCOL = "autotqft-exact-negative-independent-replay@v1"
 _CERTIFICATE_PROTOCOL = "autotqft-validation-derived-exact-negative-certificate@v1"
-_APPLICABILITY_PROTOCOL = "autotqft-external-negative-applicability@v1"
+_V1_APPLICABILITY_PROTOCOL = "autotqft-external-negative-applicability@v1"
+_APPLICABILITY_PROTOCOL = "autotqft-external-negative-applicability@v2"
 _COMPONENT_PROTOCOL = "autotqft-exact-negative-component@v1"
 _INPUT_ARTIFACT_PROTOCOL = "autotqft-exact-negative-input-artifact@v1"
 
@@ -116,6 +125,10 @@ class ExactNegativeRejected(ValueError):
 
 class ExactNegativeUnresolved(RuntimeError):
     """The selected exact route does not prove the normalized proposition."""
+
+
+class ExactNegativeOperationalUnavailable(RuntimeError):
+    """An independent replay could not execute; no evidence verdict follows."""
 
 
 def _copy(value):
@@ -699,11 +712,20 @@ def _require_distinct_implementation_replay(
     """Execute, rather than trust, the separately implemented reconstruction."""
     try:
         import external_exact_negative_independent as independent
-
+    except (ImportError, OSError) as exc:
+        raise ExactNegativeOperationalUnavailable(
+            "distinct exact-negative reconstruction is unavailable") from exc
+    try:
         reconstructed = independent.replay(proposition, primary_proof)
-    except (ImportError, TypeError, ValueError) as exc:
+    except (ImportError, OSError) as exc:
+        raise ExactNegativeOperationalUnavailable(
+            "distinct exact-negative reconstruction is unavailable") from exc
+    except (TypeError, ValueError) as exc:
         raise ExactNegativeRejected(
             "distinct exact-negative reconstruction did not replay") from exc
+    except Exception as exc:
+        raise ExactNegativeOperationalUnavailable(
+            "distinct exact-negative reconstruction failed internally") from exc
     if reconstructed != receipt:
         raise ExactNegativeRejected(
             "independent receipt differs from fresh distinct reconstruction")
@@ -1078,11 +1100,11 @@ def _applicability_body(
             "state": "PRE_RELEASE_VALIDATION_CANDIDATE",
             "frozen_product_snapshot_id": None,
         },
-        "assessment": {
+        "item_assessment": {
+            "item_support_state": "OPEN",
             "source_assertion_polarity_preserved": True,
             "exact_negative_candidate_evidence_replayed": True,
-            "released_terminal_assertion_support": False,
-            "record_disposition": "unresolved",
+            "released_terminal_item_support": False,
             "external_error_claimed": False,
             "source_correctness_claimed": False,
             "blocking_requirements": [
@@ -1139,9 +1161,8 @@ def build_anyonwiki_bfc_applicability(
     """Bind one AnyonWiki F cell to exact candidate evidence, fail closed.
 
     The returned in-memory candidate retains the exact persisted document and
-    the complete byte closure required for independent replay.  Its assessment
-    is intentionally nonterminal and always uses the existing ``unresolved``
-    disposition.
+    the complete byte closure required for independent replay.  Its item
+    assessment is intentionally OPEN and owns no record-level disposition.
     """
     profile, profile_raw = _native_profile_and_raw(profile_or_raw)
     if not isinstance(artifacts, dict):
@@ -1405,6 +1426,185 @@ def validate_applicability(document, artifact_bytes_by_id):
     if value["applicability_id"] != expected:
         raise ExactNegativeRejected("exact-negative applicability identity is stale")
     return value
+
+
+def migrate_v1_applicability_to_item_open(
+        document, artifact_bytes_by_id):
+    """Explicitly remint one legacy v1 candidate as item-level OPEN v2.
+
+    The old candidate is never accepted by ``validate_applicability``.  This
+    migration validates its frozen v1 structural contract, address, source
+    profile, and complete input closure.  It does not inherit the old proof's
+    authority or require old implementation bytes to equal current bytes.
+    Instead it rebuilds the proposition, both proof paths, certificate, and
+    v2 application under the current exact components, then requires every
+    stable source/item endpoint to equal v1.  It grants no compatibility or
+    admission authority.
+    """
+    legacy = _copy(document)
+    _schema_validate(
+        legacy, V1_APPLICABILITY_SCHEMA,
+        "legacy exact-negative applicability migration input")
+    body = legacy["body"]
+    assessment = body["assessment"]
+    if (
+            body["authority"] != V1_APPLICABILITY_AUTHORITY or
+            assessment != {
+                "source_assertion_polarity_preserved": True,
+                "exact_negative_candidate_evidence_replayed": True,
+                "released_terminal_assertion_support": False,
+                "record_disposition": "unresolved",
+                "external_error_claimed": False,
+                "source_correctness_claimed": False,
+                "blocking_requirements": [
+                    "FINAL_FROZEN_PRODUCT_COMPARISON_CONTEXT",
+                    "INDEPENDENT_SOURCE_ITEM_INVENTORY_RECEIPT",
+                    "RELEASED_APPLICABILITY_AND_FIVE_DISPOSITION_ASSEMBLER",
+                    "RELEASED_EXACT_NEGATIVE_COMPONENT_AND_RUNTIME_CLOSURE",
+                    "RELEASED_SOURCE_SCHEMA_AND_SEMANTIC_PROFILE",
+                ],
+            }):
+        raise ExactNegativeRejected(
+            "legacy applicability carries unexpected record-level semantics")
+    expected_legacy_id = _identifier(
+        "external-record-assertion-certificate-applicability-sha256-",
+        _V1_APPLICABILITY_PROTOCOL, body)
+    if legacy["applicability_id"] != expected_legacy_id:
+        raise ExactNegativeRejected("legacy applicability identity is stale")
+
+    if not isinstance(artifact_bytes_by_id, dict):
+        raise ExactNegativeRejected(
+            "legacy applicability replay closure is not an exact byte map")
+    inputs = body["validation_inputs"]
+    profile_raw = _resolve_input_artifact(
+        inputs["native_profile"], artifact_bytes_by_id,
+        "legacy native profile")
+    if (
+            inputs["native_profile"]["role"] != "native_profile" or
+            inputs["native_profile"]["artifact_schema"] != NATIVE.SCHEMA):
+        raise ExactNegativeRejected("legacy native-profile role changed")
+    try:
+        profile = NATIVE.loads_exact_profile(profile_raw)
+    except (KeyError, TypeError, ValueError, jsonschema.ValidationError) as exc:
+        raise ExactNegativeRejected(
+            "legacy native profile did not replay") from exc
+    native_references = _native_artifact_references(profile)
+    if inputs["native_artifact_closure"] != native_references:
+        raise ExactNegativeRejected(
+            "legacy native closure references changed")
+    native_ids = {row["artifact_id"] for row in native_references}
+    try:
+        native_closure = {
+            artifact_id: artifact_bytes_by_id[artifact_id]
+            for artifact_id in native_ids}
+        NATIVE.validate_artifact_closure(profile, native_closure)
+    except (KeyError, TypeError, ValueError, jsonschema.ValidationError) as exc:
+        raise ExactNegativeRejected(
+            "legacy native closure did not replay") from exc
+
+    # Every legacy auxiliary reference must still resolve exactly, including
+    # the old proof bytes.  Those bytes are retained as migration input but do
+    # not become current proof authority.
+    auxiliary_raw = {}
+    for key, label in (
+            ("selected_item", "legacy selected item"),
+            ("source_mapping", "legacy source mapping"),
+            ("certificate", "legacy certificate")):
+        auxiliary_raw[key] = _resolve_input_artifact(
+            inputs[key], artifact_bytes_by_id, label)
+    legacy_certificate = _load_exact_bytes(
+        auxiliary_raw["certificate"], "legacy certificate")
+    if CI.canonical_bytes(legacy_certificate) != auxiliary_raw["certificate"]:
+        raise ExactNegativeRejected("legacy certificate is not canonical")
+    if (
+            inputs["certificate"]["role"] != "exact_negative_certificate" or
+            inputs["certificate"]["artifact_schema"] != CERTIFICATE_SCHEMA or
+            not isinstance(legacy_certificate, dict) or
+            set(legacy_certificate) != {
+                "schema", "canonicalizer", "digest_algorithm",
+                "certificate_id", "body"} or
+            legacy_certificate["schema"] != CERTIFICATE_SCHEMA or
+            legacy_certificate["canonicalizer"] !=
+                "autotqft-exact-json@v1" or
+            legacy_certificate["digest_algorithm"] != "sha256" or
+            legacy_certificate["certificate_id"] != _identifier(
+                "validation-derived-exact-negative-certificate-sha256-",
+                _CERTIFICATE_PROTOCOL, legacy_certificate["body"]) or
+            legacy_certificate["certificate_id"] != body["certificate_id"]):
+        raise ExactNegativeRejected(
+            "legacy certificate envelope or identity is stale")
+    legacy_replay = legacy_certificate["body"].get("independent_replay")
+    if (
+            not isinstance(legacy_replay, dict) or
+            set(legacy_replay) != {"schema", "replay_id", "body"} or
+            legacy_replay["schema"] != INDEPENDENT_REPLAY_SCHEMA or
+            legacy_replay["replay_id"] != _identifier(
+                "exact-negative-independent-replay-sha256-",
+                _INDEPENDENT_REPLAY_PROTOCOL, legacy_replay["body"]) or
+            legacy_replay["replay_id"] != body["independent_replay_id"]):
+        raise ExactNegativeRejected(
+            "legacy independent replay envelope or identity is stale")
+    invariant_raw = _resolve_input_artifact(
+        inputs["exact_invariant"]["content"], artifact_bytes_by_id,
+        "legacy exact invariant")
+    expected_artifact_ids = native_ids | {
+        inputs[key]["artifact_id"]
+        for key in ("native_profile", "selected_item", "source_mapping",
+                    "certificate")}
+    expected_artifact_ids.add(
+        inputs["exact_invariant"]["content"]["artifact_id"])
+    if set(artifact_bytes_by_id) != expected_artifact_ids:
+        raise ExactNegativeRejected(
+            "legacy applicability closure omits or adds an exact input")
+
+    invariant = _exact_invariant(_load_exact_bytes(
+        invariant_raw, "legacy exact invariant"))
+    proposition = build_braided_nonexistence_proposition(invariant)
+    primary = build_primary_theorem_obstruction(proposition)
+    try:
+        import external_exact_negative_independent as independent
+    except (ImportError, OSError) as exc:
+        raise ExactNegativeOperationalUnavailable(
+            "legacy migration independent proof rebuild is unavailable") from exc
+    try:
+        replay = independent.replay(proposition, primary)
+    except (ImportError, OSError) as exc:
+        raise ExactNegativeOperationalUnavailable(
+            "legacy migration independent proof rebuild is unavailable") from exc
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ExactNegativeRejected(
+            "legacy migration independent proof rebuild failed") from exc
+    except Exception as exc:
+        raise ExactNegativeOperationalUnavailable(
+            "legacy migration independent proof rebuild failed internally") \
+            from exc
+    certificate = build_certificate(proposition, primary, replay)
+    current = build_anyonwiki_bfc_applicability(
+        profile_raw, native_closure, invariant_raw, proposition, certificate,
+        native_item_key=body["source_item"]["native_item_key"])
+
+    def stable_projection(candidate_body, *, legacy_body):
+        validation_inputs = _copy(candidate_body["validation_inputs"])
+        del validation_inputs["certificate"]
+        return {
+            "source_item": _copy(candidate_body["source_item"]),
+            "translation": _copy(candidate_body["translation"]),
+            "validation_inputs": validation_inputs,
+            "comparison_context": _copy(candidate_body["comparison_context"]),
+            "claim_boundaries": _copy(candidate_body["claim_boundaries"]),
+            "item_open": (
+                legacy_body["assessment"]["record_disposition"] ==
+                "unresolved"
+                if legacy_body is not None else
+                candidate_body["item_assessment"]["item_support_state"] ==
+                "OPEN"),
+        }
+
+    if stable_projection(body, legacy_body=body) != stable_projection(
+            current.document["body"], legacy_body=None):
+        raise ExactNegativeRejected(
+            "legacy migration changed a stable source/item endpoint")
+    return current
 
 
 def loads_exact_applicability(raw, artifact_bytes_by_id):

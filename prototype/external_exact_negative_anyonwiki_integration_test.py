@@ -6,8 +6,8 @@ native profile, checks the exact validation-derived N tensor directly against
 ``multtab.csv``, and runs the theorem-obstruction certificate vertical.
 
 Passing remains candidate evidence.  The resulting source-item application is
-forced to the existing ``unresolved`` disposition until the release and final
-comparison blockers recorded in that artifact close.
+item-level OPEN evidence until the release and final comparison blockers
+recorded in that artifact close; it carries no record disposition.
 """
 
 import csv
@@ -119,15 +119,15 @@ def main():
             "a": "2", "b": "3", "c": "5",
             "n_ab_to_c": 0, "n_ba_to_c": 1,
         }
-        assessment = applicability["body"]["assessment"]
+        assessment = applicability["body"]["item_assessment"]
         assert applicability["body"]["translation"]["mapping_id"] == (
             invariant["body"]["mapping_id"])
         assert applicability["body"]["translation"][
             "exact_invariant_reference"] == next(
                 row["artifact"] for row in record["comparison_mappings"]
                 if row["mapping_id"] == invariant["body"]["mapping_id"])
-        assert assessment["record_disposition"] == "unresolved"
-        assert assessment["released_terminal_assertion_support"] is False
+        assert assessment["item_support_state"] == "OPEN"
+        assert assessment["released_terminal_item_support"] is False
         assert assessment["external_error_claimed"] is False
         assert assessment["source_correctness_claimed"] is False
 
@@ -135,7 +135,7 @@ def main():
         "external_exact_negative_anyonwiki_integration_test=PASS "
         "real FR_6_1_2_1 BFC=F source item, direct exact multtab binding, "
         "N[2,3,5]=0 != N[3,2,5]=1 theorem obstruction, distinct replay, "
-        "and forced unresolved no-authority applicability")
+        "and OPEN no-authority item-level applicability")
 
 
 if __name__ == "__main__":

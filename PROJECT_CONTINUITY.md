@@ -272,8 +272,10 @@ The separate
 [human scientific review](docs/reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
 confirms all ten exact equalities false at assertion scope, without rejecting
 any complete record or the database. Historical dossier bytes remain
-`PENDING` pending content-bound successor events and remint; admission and
-released record assembly remain open. A full 353-page science-inventory candidate
+immutable `PENDING` evidence. Ten distinct successors now bind each predecessor
+and the exact review report, carry content-derived review events, and pass a
+real 353-record fresh-child route into ten `OPEN` candidate receipts. Released
+admission and record assembly remain open. A full 353-page science-inventory candidate
 now passes primary and independent replay: 1,500 assertion plus 5,071
 nonassertion items, 353 symbolic plus 353 numeric page character-token
 sections, 346 standard `chars.csv` tables plus seven unique lossless multiline
@@ -738,10 +740,12 @@ its real `FR_6_1_2_1` item is `OPEN` and has no disposition. The deterministic
 record assembler alone may issue exactly one of the five dispositions after
 consuming every scientific item and typed absence for the record. A typed
 content-bound external-error admission candidate passes one synthetic route,
-but its receipt has no assembler authority and no real dossier is admitted.
-Released human identity, external-error admission, primary/independent
+and the real FP assertion-successor route also passes. The ten FP receipts are
+`OPEN`, have no assembler authority, and grant no released dossier admission.
+Released human authentication, external-error admission, primary/independent
 execution, route/runtime closure, source inventory/profile, and the assembler
-remain blockers; all real dossiers remain `PENDING`.
+remain blockers; grading and historical FP predecessor dossiers remain
+`PENDING`.
 
 Native-profile reproduction does not by itself prove an exact category
 mapping: partial data,

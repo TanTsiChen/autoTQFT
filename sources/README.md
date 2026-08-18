@@ -242,8 +242,10 @@ symbolic and decimal controls. A separate
 [human scientific review](../docs/reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
 confirms the ten equality contradictions at assertion scope only; no complete
 record or database is rejected. Historical dossier bytes remain `PENDING`
-until content-bound successor events and remint; admission and released record-
-level assembly remain open. A full 353-page science-inventory candidate now passes
+as immutable predecessors. Ten distinct successors now bind each predecessor
+and the exact report, derive content-bound review events, and pass the real
+353-record fresh-child route into ten `OPEN` candidate receipts. Released
+admission and record-level assembly remain open. A full 353-page science-inventory candidate now passes
 primary and independent replay. It accounts 1,500 assertion and 5,071
 nonassertion items; 353 symbolic and 353 numeric page character-token sections;
 346 standard `chars.csv` tables and seven unique lossless multiline token grids
@@ -269,11 +271,11 @@ applicability independently binds the unique raw `F` token and exact N tensor.
 The item is `OPEN` and carries no record disposition; it neither treats the
 source token as proof nor grants source correctness, external-error, blind-
 product reproduction, or union authority. A separately typed, content-bound
-external-error admission candidate passes only a synthetic route. No real
-dossier is admitted: grading remains `PENDING`; the FP assertions have an
-accepted separate human review but their machine dossiers remain historical
-`PENDING` bytes pending content-bound successor remint. Released human-review
-binding, external-error admission, primary/independent
+external-error admission candidate passes its synthetic route and the real FP
+assertion-scoped successor route. No dossier has released admission: grading
+remains `PENDING`; the FP historical predecessors remain `PENDING`, while ten
+different-ID review-confirmed successors yield only `OPEN` receipts. Released
+human authentication, external-error admission, primary/independent
 execution, route/runtime closure, source inventory/profile, and five-
 disposition assembly are still blockers. Candidate receipts cannot be used by
 the assembler.

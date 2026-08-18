@@ -944,8 +944,10 @@ and ten strictly `PENDING` dossiers under complete-projection fresh replay.
 The separate
 [human scientific review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
 confirms the ten equality contradictions at assertion scope only. Historical
-dossier bytes remain `PENDING` until content-bound successor review events and
-remint; admission and released record-level assembly remain open. The full
+dossier bytes remain immutable `PENDING` predecessors. Ten different-ID
+successors now bind those bytes and the exact report, and the real 353-record
+fresh-child route produces ten `OPEN` candidate receipts. Released admission
+and record-level assembly remain open. The full
 page-science inventory candidate passes, but its explicitly typed residuals
 and the successor full replay remain open. The claim-scoped real-source checks
 are:
@@ -954,6 +956,10 @@ are:
 PYTHONDONTWRITEBYTECODE=1 \
   "$AUTOTQFT_PYTHON" \
   prototype/anyonwiki_based_ring_scientific_inventory_integration_test.py
+
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_fp_dimension_conflict_review_integration_test.py
 
 PYTHONDONTWRITEBYTECODE=1 \
   "$AUTOTQFT_PYTHON" \
@@ -1035,8 +1041,9 @@ candidate route covers only the theorem obstruction from a complete exact
 noncommutative fusion tensor to braided categorification. Its real
 `FR_6_1_2_1` v2 item is `OPEN`, carries no record disposition, and has no
 released record or product authority. A typed, content-bound external-error
-admission candidate passes only a synthetic route. It admits no real dossier
-and is not an assembler input: released human identity, external-error
+admission candidate passes a synthetic route and the real FP assertion-
+successor route. Its ten receipts are `OPEN`, grant no released dossier
+admission, and are not assembler inputs: released human authentication, external-error
 admission, primary/independent execution, route/runtime closure, source
 inventory/profile, and five-disposition assembly remain blockers. Exactly one
 record disposition is minted only after the assembler consumes the complete

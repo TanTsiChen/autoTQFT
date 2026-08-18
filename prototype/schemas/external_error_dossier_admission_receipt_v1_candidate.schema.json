@@ -48,7 +48,7 @@
         "human_review_event": {"$ref": "#/$defs/humanReviewEvent"},
         "evidence_occurrences": {
           "type": "array",
-          "minItems": 11,
+          "minItems": 5,
           "uniqueItems": true,
           "items": {"$ref": "#/$defs/evidenceOccurrence"}
         },
@@ -337,7 +337,7 @@
         "source_scope": {"$ref": "#/$defs/sourceScope"},
         "evidence_replays": {
           "type": "array",
-          "minItems": 11,
+          "minItems": 5,
           "uniqueItems": true,
           "items": {"$ref": "#/$defs/evidenceReplay"}
         },

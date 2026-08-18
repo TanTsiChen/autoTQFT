@@ -35,8 +35,9 @@
 > before minting exactly one of the five dispositions.
 > Current candidates respect only the first interface boundary: exact-negative
 > v2 items are `OPEN` with no disposition. The typed admission route has passed
-> a synthetic fixture only; no real dossier is admitted, six release blockers
-> remain, and no candidate receipt is an assembler input.
+> a synthetic fixture and the real FP assertion-successor route. The latter's
+> ten receipts remain `OPEN`; no dossier has released admission, six release
+> blockers remain, and no candidate receipt is an assembler input.
 
 **Audience:** scientific-data, API and storage contributors
 **Status:** draft exploratory governance and reference design

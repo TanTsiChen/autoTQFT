@@ -191,9 +191,11 @@ release, writer, and product authority remains false.
 > [assertion-scoped human scientific review](anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
 > confirms all ten exact equality contradictions described below. It rejects
 > neither a complete record nor the database. The candidate dossier bytes
-> described in this point-in-time checkpoint remain `PENDING` until content-
-> bound successor review events and dossiers are reminted; admission, record
-> disposition, release, writer, and product authority remain open.
+> described in this point-in-time checkpoint remain immutable `PENDING`
+> predecessors. Ten different-ID successors now bind those bytes and the exact
+> report, and the real 353-record fresh-child route yields ten `OPEN` candidate
+> receipts. Released admission, record disposition, release, writer, and
+> product authority remain open.
 
 The FP field now has two separately written scientific implementations. The
 Python/SymPy primary and Julia/Nemo replayer each parse the page fusion table

@@ -105,8 +105,10 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > [human scientific review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
 > confirms the ten exact equalities false at assertion scope without rejecting
 > any complete record or the database. The historical dossier bytes remain
-> `PENDING` until content-bound successor remint; released admission and record-
-> level assembly remain open. A successor full page-science inventory candidate now
+> immutable `PENDING` evidence. Ten distinct successor dossiers now bind those
+> predecessors and the exact report, produce content-derived review events,
+> and pass a real 353-record fresh-child route into ten `OPEN` receipts.
+> Released admission and record-level assembly remain open. A successor full page-science inventory candidate now
 > passes all 353 pages, but it is limited to source-local token/availability/
 > polarity accounting. A separate 46-record lossless source-occurrence replay
 > passes for 97 physical S blocks and 410 S+h ordinal pairings, but S/h
@@ -121,8 +123,9 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > supersedes all earlier defect lists and todo ordering, but its P1-A/P1-B
 > implementation findings are point-in-time. The current v2 exact-negative
 > item interface owns no record disposition, and a typed external-error
-> admission candidate closes only a synthetic fixture; no real dossier is
-> admitted. The legacy v1 boundary validator is restored, while the separate
+> admission candidate closes a synthetic fixture and the real FP assertion-
+> successor route; its receipts stay `OPEN` and no released admission exists.
+> The legacy v1 boundary validator is restored, while the separate
 > claim-scope candidate remains non-launchable until humans freeze typed
 > subjects and deterministic dependency compilers. Section 5 gives the exact
 > current boundaries and remaining order.
@@ -1142,8 +1145,10 @@ projections and freshly replay into ten strictly `PENDING` dossiers, with all
 matching symbolic and decimal controls retained. The separate
 [human scientific review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
 confirms all ten equality contradictions at assertion scope only. Historical
-dossier bytes remain `PENDING` pending content-bound successor review events
-and remint; released admission and record-level assembly remain open. The first complete page-science
+dossier bytes remain immutable `PENDING` evidence. Ten distinct successors now
+bind each predecessor and the exact report, and the real 353-record route emits
+ten `OPEN` candidate receipts with no authority. Released admission and record-
+level assembly remain open. The first complete page-science
 candidate also passes primary and independent replay for all 353 pages. It
 contains 1,500 assertion items and 5,071 nonassertion items; 353 symbolic and
 353 numeric page character-token sections; 346 standard `chars.csv` tables plus
@@ -1184,10 +1189,10 @@ proof and source-applicability byte closure. Real AnyonWiki record
 `N[2,3,5]=0 != N[3,2,5]=1`. Its raw `F` token only selects the source
 assertion; it is not proof. The v2 application item is `OPEN` and contains no
 record disposition. A typed external-error admission candidate separately
-passes one synthetic route, but no real grading or Frobenius--Perron dossier
-is admitted or assembler-eligible. The grading dossiers and historical FP dossier
-bytes remain `PENDING`; the separately accepted FP assertion review still
-requires content-bound successor remint and admission. Its six explicit blockers are
+passes one synthetic route and the real FP assertion-scoped successor route.
+No grading dossier is admitted or assembler-eligible. The grading dossiers and
+historical FP predecessor bytes remain `PENDING`; ten distinct FP successors
+now produce only `OPEN` candidate receipts. Its six explicit blockers are
 `AUTHENTICATED_HUMAN_REVIEW_IDENTITY`,
 `RELEASED_EXTERNAL_ERROR_ADMISSION`,
 `RELEASED_PRIMARY_AND_INDEPENDENT_PROOF_IMPLEMENTATION_EXECUTION`,
@@ -1201,9 +1206,10 @@ correctness, external-error, writer, product, and union authority remain false.
 - **Record disposition remains assembler-owned:** v2 exact-negative
   applicability now reports only item support (`OPEN`) and carries no record
   disposition. A content-bound typed admission candidate also replaces the
-  dossier helper Boolean for its synthetic test route. This closes the two
-  candidate-interface defects, not release: its six blockers above remain,
-  every real dossier stays `PENDING`, and no admission receipt is currently an
+  dossier helper Boolean for its synthetic and real FP candidate routes. This
+  closes the two candidate-interface defects, not release: its six blockers
+  above remain, grading dossiers and historical FP predecessors stay
+  `PENDING`, FP successor receipts stay `OPEN`, and no admission receipt is an
   assembler input. The deterministic assembler alone may emit exactly one of
   the five ADR-0031 dispositions after consuming every item and typed absence.
 - **Claim-scope policy requires a human freeze:** the legacy v1 all-entry
@@ -1306,8 +1312,9 @@ below refine that sequence without changing it.
    and ten exact symbolic conflict candidates. Retain the passing source-bound
    primary and independent candidate certificates, their complete 353-record
    projections, and ten historical `PENDING` dossier bytes. Retain the accepted
-   assertion-scoped human review and bind its exact document into successor
-   review events and reminted dossiers without assigning record disposition.
+   assertion-scoped human review and the passing exact-document-bound successor
+   events, reminted dossiers, and ten `OPEN` receipts without assigning record
+   disposition. Release the still-blocked closures only through separate review.
    Retain the passing 46-record lossless SL2 source-occurrence replay, then
    close its still-unresolved S/h convention and mathematical-value semantics.
    Complete five manual/positive categorification claims, seven multiline

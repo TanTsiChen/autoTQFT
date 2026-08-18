@@ -167,6 +167,8 @@ def exact_test_route_validator(
             primary["difference"] != independent["reconstructed_difference"]):
         raise ValueError("exact source/proof fixture replay changed")
     for name, audit in sorted(claim["our_side_audits"].items()):
+        if audit["status"] == "NOT_APPLICABLE":
+            continue
         value = CI.loads_exact_json(
             artifacts[audit["artifact"]["path"]].decode("utf-8"))
         if value != {"audit": name}:
@@ -349,6 +351,22 @@ def main():
     assert len(control_rows) == 2
     assert control_rows[0]["sha256"] == control_rows[1]["sha256"]
     assert control_rows[0]["occurrence_id"] != control_rows[1]["occurrence_id"]
+
+    mixed_audits = copy.deepcopy(dossier)
+    mixed_artifacts = dict(artifacts)
+    solver_audit = mixed_audits["claim"]["our_side_audits"]["solver"]
+    mixed_artifacts.pop(solver_audit["artifact"]["path"])
+    mixed_audits["claim"]["our_side_audits"]["solver"] = {
+        "status": "NOT_APPLICABLE",
+        "reason": "the exact finite derivation has no proposal solver stage",
+    }
+    mixed_raw, mixed_review_raw = _rebound_review(mixed_audits)
+    mixed_receipt = ADMISSION.build_admission_receipt(
+        mixed_raw, mixed_artifacts, mixed_review_raw, registry=registry,
+        route_profile=ROUTE_PROFILE)
+    assert len(mixed_receipt["body"]["evidence_occurrences"]) == 11
+    assert not any(row["role"] == "audit/solver" for row in
+                   mixed_receipt["body"]["evidence_occurrences"])
 
     original_run = ADMISSION.subprocess.run
 
@@ -580,7 +598,7 @@ def main():
     print(
         "external_error_dossier_admission_test=PASS typed per-occurrence "
         "route replay, route-specific fixture validation, content-bound review "
-        "event, all-seven-audit requirement, one-fault tunnels/cross-bindings, "
+        "event, typed PASSED/NOT_APPLICABLE audits, one-fault cross-bindings, "
         "explicit blockers, and all release/product authorities false")
 
 

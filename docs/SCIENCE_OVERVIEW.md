@@ -73,8 +73,9 @@ The v2 candidate route independently replays the exact obstruction from a
 complete noncommutative fusion tensor to complex braided categorification. Its
 real `FR_6_1_2_1` source-item applicability is `OPEN`, carries no record
 disposition, and does not turn the source token into proof. A typed external-
-error admission candidate passes only a synthetic route; no real dossier is
-admitted or eligible for assembly, and all six release blockers remain.
+error admission candidate passes a synthetic route and the real FP assertion-
+successor route. Its ten receipts remain `OPEN`; no dossier has released
+admission or is eligible for assembly, and all six release blockers remain.
 Assertion-level support never owns a record disposition. The deterministic
 assembler may issue one of the five record dispositions only after consuming
 the complete scientific-item and typed-absence inventory for that record.

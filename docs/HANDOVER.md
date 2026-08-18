@@ -58,9 +58,12 @@ only the narrative and the working-style distillation.
 > noncommutativity obstruction and passes the real AnyonWiki `FR_6_1_2_1`
 > item. The source-negative token is not the proof; the item is `OPEN`, carries
 > no record disposition, and grants no released certificate/source-error/
-> product authority. A typed external-error admission candidate passes only a
-> synthetic route. No real dossier is admitted or assembler-eligible; six
-> release blockers remain.
+> product authority. A typed external-error admission candidate passes its
+> synthetic route and the real FP assertion-scoped successor route. The latter
+> remints ten historical `PENDING` predecessors as ten different-ID review-
+> confirmed successors bound to the accepted report, but emits only `OPEN`
+> candidate receipts. No dossier has released admission or is assembler-
+> eligible; six release blockers remain.
 > The external-science successor also binds all 353 AnyonWiki based-ring detail
 > pages and independently derives their complete exact-N structural profiles.
 > The displayed automorphisms, proper subrings, subring/adjoint links, adjoint
@@ -83,8 +86,9 @@ only the narrative and the working-style distillation.
 > [human scientific review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
 > confirms the ten equality contradictions at assertion scope only. It rejects
 > neither a complete record nor the database. The historical dossier bytes
-> remain `PENDING` until content-bound successor remint; admission and released
-> record-level assembly remain open.
+> remain immutable `PENDING` evidence; ten distinct successor dossiers, exact
+> review events, and fresh-child `OPEN` receipts now pass the real 353-record
+> route. Released admission and record-level assembly remain open.
 > The first full page-science inventory candidate also passes all 353 pages:
 > 1,500 assertion plus 5,071 nonassertion items; 353 symbolic plus 353 numeric
 > page character-token sections; 346 standard CSV tables plus seven unique

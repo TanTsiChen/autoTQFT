@@ -1,7 +1,8 @@
 # AnyonWiki Frobenius--Perron symbolic-assertion human review — 2026-08-18
 
-**Status:** accepted human-expert scientific review at assertion scope; machine
-admission, record disposition, release, and product authority remain open
+**Status:** accepted human-expert scientific review at assertion scope;
+candidate machine successor/replay complete; authenticated/released admission,
+record disposition, release, and product authority remain open
 
 **Decision:** confirm ten exact symbolic-equality contradictions in four
 versioned AnyonWiki based-ring records
@@ -208,23 +209,38 @@ This decision confirms ten local source assertions and nothing broader:
   novelty, census, genesis, or external-union authority.
 
 The scientific human review is complete at the ten assertion scopes. Existing
-candidate dossier bytes remain `PENDING` artifacts until a successor remints
-them with a content-bound reference to this document, replays the complete
-source/proof/component/runtime closure, and produces the candidate review and
-admission receipts. Even then, assertion-level evidence cannot assign a record
-disposition. The deterministic five-disposition assembler must first consume
-every scientific item and typed absence of each record.
+candidate dossier bytes remain immutable `PENDING` predecessors. A distinct
+machine successor now remints all ten with new identities binding both the
+predecessor bytes and this document, builds content-derived review events, and
+passes the real 353-record primary/independent evidence through fresh-child
+replay into ten `OPEN` candidate receipts. This does not authenticate a human
+identity or release an external-error admission. Assertion-level evidence
+cannot assign a record disposition; the deterministic five-disposition
+assembler must first consume every scientific item and typed absence of each
+record.
 
-## Required machine follow-up
+## Machine follow-up checkpoint
 
-1. Bind this document's exact bytes and repository-relative path into ten
-   candidate human-review events, one per dossier and assertion scope.
-2. Remint the ten dossiers as human-confirmed successors without inheriting
-   authority from the earlier `PENDING` bytes.
-3. Freshly replay the two exact FP implementations, the complete source
-   inventory, controls, components, runtime, and review binding through the
-   external-error admission candidate.
+1. **Candidate complete:** bind this document's exact bytes and repository-
+   relative path into ten content-derived human-review events.
+2. **Candidate complete:** remint ten different-ID human-confirmed successors
+   without inheriting authority from the earlier `PENDING` bytes.
+3. **Candidate complete:** freshly replay the two exact FP implementations,
+   complete source inventory, controls, components, runtime, and review binding
+   through ten `OPEN` external-error admission candidates.
 4. Keep every admission and release authority false until the separately
    reviewed released admission profile exists.
 5. Let only the complete-record assembler choose the final disposition after
    all other record items have terminal evidence or typed absence.
+
+## Machine-readable decision manifest
+
+This manifest is part of the human-reviewed document. It names the complete
+assertion scope of this decision, but it is not a record disposition, release
+receipt, or source-correction instruction.
+
+<!-- autotqft-machine-review-manifest:begin -->
+```json
+{"assertion_keys":["anyonwiki:based-ring:FR_3_1_0_3#total","anyonwiki:based-ring:FR_5_1_0_10#total","anyonwiki:based-ring:FR_6_1_0_14#total","anyonwiki:based-ring:FR_8_1_0_36#object:2","anyonwiki:based-ring:FR_8_1_0_36#object:3","anyonwiki:based-ring:FR_8_1_0_36#object:4","anyonwiki:based-ring:FR_8_1_0_36#object:5","anyonwiki:based-ring:FR_8_1_0_36#object:7","anyonwiki:based-ring:FR_8_1_0_36#object:8","anyonwiki:based-ring:FR_8_1_0_36#total"],"database_wide":false,"decision":"CONFIRMED_FALSE_AT_ASSERTION_SCOPE","external_error_admission_authority":false,"record_disposition_granted":false,"schema":"anyonwiki-fp-symbolic-assertion-human-review-manifest@v1","source_database":"anyonwiki","source_version":"a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc"}
+```
+<!-- autotqft-machine-review-manifest:end -->

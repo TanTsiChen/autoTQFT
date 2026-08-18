@@ -9,18 +9,20 @@ disposition record assembly, public view, and product activation remain
 deferred
 
 **Current successor checkpoint (2026-08-18):** a typed content-bound external-
-error admission candidate passes only a synthetic route and admits no real
-dossier. Its six blockers are `AUTHENTICATED_HUMAN_REVIEW_IDENTITY`,
+error admission candidate passes its synthetic route and the real FP assertion-
+scoped successor route, but grants no released dossier admission. Its six
+blockers are `AUTHENTICATED_HUMAN_REVIEW_IDENTITY`,
 `RELEASED_EXTERNAL_ERROR_ADMISSION`,
 `RELEASED_PRIMARY_AND_INDEPENDENT_PROOF_IMPLEMENTATION_EXECUTION`,
 `RELEASED_ROUTE_SPECIFIC_VALIDATOR_AND_TRANSITIVE_RUNTIME_CLOSURE`,
 `RELEASED_SOURCE_INVENTORY_AND_SEMANTIC_PROFILE`, and
 `RELEASED_FIVE_DISPOSITION_ASSEMBLER`. Real grading dossiers and the historical
-Frobenius--Perron dossier bytes remain `PENDING`. A separate accepted
+Frobenius--Perron predecessor bytes remain `PENDING`. A separate accepted
 [FP assertion review](../reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
 confirms ten local exact equality contradictions but does not reject a complete
-record or database; content-bound successor review events, dossier remint, and
-admission remain open. This does not alter the normative decision below: exact-negative
+record or database. Ten new-ID successors, review events, and `OPEN` receipts
+now bind it exactly; released admission remains open. This does not alter the
+normative decision below: exact-negative
 evidence is item support, and only the complete-record assembler mints an
 ADR-0031 disposition.
 

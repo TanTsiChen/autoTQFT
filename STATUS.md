@@ -106,9 +106,12 @@
 > separate [human scientific review](docs/reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
 > confirms all ten exact equalities false at assertion scope without rejecting
 > any complete record or the database. The historical dossier bytes remain
-> `PENDING` until content-bound successor review events and dossiers are
-> reminted; no external-error, source-correctness, disposition, reproduction,
-> release, writer, or product authority follows. The first page-science
+> immutable `PENDING` evidence. Ten distinct successors now bind those bytes
+> and the report's exact assertion manifest, carry new identities and review-
+> confirmed events, and pass a real 353-record fresh-child route into ten
+> `OPEN` candidate receipts. No external-error, source-correctness,
+> disposition, reproduction, release, writer, or product authority follows.
+> The first page-science
 > candidate now passes primary and independent replay across all 353 pages:
 > 1,500 assertion and 5,071 nonassertion items; 353 symbolic and 353 numeric
 > page character-token sections; 346 standard `chars.csv` tables and seven
@@ -124,10 +127,11 @@
 > disposition remain open.
 > ADR 0045's v2 item candidate returns `OPEN` without any record disposition,
 > and its real `FR_6_1_2_1` complete-N noncommutativity replay passes. The typed
-> external-error admission route passes only a synthetic fixture. All real
-> grading dossiers and the historical FP dossier bytes remain `PENDING` and
-> cannot enter the assembler; the FP assertion review is accepted separately.
-> Released content-bound human-review identity, external-error admission, primary/
+> external-error admission route passes its synthetic fixture and the real FP
+> assertion-scoped successor route. All grading dossiers and the historical FP
+> predecessor bytes remain `PENDING`; ten distinct FP successors produce only
+> `OPEN` candidate receipts and cannot enter the assembler. Released
+> authenticated human-review identity, external-error admission, primary/
 > independent execution, route/runtime closure, source inventory/profile, and
 > five-disposition assembly remain six explicit blockers.
 > The legacy all-entry boundary gate is restored. Its claim-scope successor is

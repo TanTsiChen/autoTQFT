@@ -3,8 +3,9 @@
 > **Current-byte successor notice:** this report remains the point-in-time
 > audit of its stated base. Its P1-A implementation findings are superseded by
 > the v2 exact-negative item interface (`OPEN`, no record disposition) and the
-> typed external-error admission candidate, which has passed only a synthetic
-> route and admits no real dossier. Its P1-B implementation finding is
+> typed external-error admission candidate, which has passed a synthetic route
+> plus the real FP assertion-scoped successor route while granting no released
+> admission. Its P1-B implementation finding is
 > superseded by restoration of legacy v1 plus a separate structural claim-
 > scope candidate whose `scope_policy` remains unresolved and which is never
 > launch-ready pending human freeze of typed subjects and deterministic scope
@@ -16,8 +17,9 @@
 > mathematical semantics remain unresolved. The ten FP equality conflicts have
 > also received a separate
 > [accepted assertion-scoped human scientific review](anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md);
-> the historical dossier bytes remain `PENDING` until content-bound successor
-> events and remint, and no complete record or database is rejected. Source
+> the historical predecessor bytes remain immutable `PENDING` evidence, while
+> ten different-ID successors, review events, and fresh-child `OPEN` receipts
+> now pass. No complete record or database is rejected. Source
 > truth, reproduction, dispositions, admission, and the listed residual science
 > remain open. Read the body below as historical audit
 > evidence, not the current defect or launch-readiness verdict.

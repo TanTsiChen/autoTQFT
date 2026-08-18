@@ -2013,10 +2013,14 @@ are separate propositions.
   [human scientific review](../docs/reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
   confirms all ten equality contradictions at assertion scope without
   rejecting any complete record or the database. These historical dossier
-  bytes remain `PENDING` until content-bound successor review events and
-  dossiers are reminted. Admission and released record-level assembly remain
-  open; every source-correctness, disposition, reproduction, release, writer,
-  and product authority remains false.
+  bytes remain immutable `PENDING` predecessors.
+  `anyonwiki_fp_dimension_conflict_review.py` remints ten different-ID
+  review-confirmed successors bound to both predecessor and exact report bytes;
+  `anyonwiki_fp_dimension_conflict_admission_route.py` passes the real
+  353-record evidence through ten fresh-child `OPEN` candidate receipts.
+  Admission and released record-level assembly remain open; every source-
+  correctness, disposition, reproduction, release, writer, and product
+  authority remains false.
 - `anyonwiki_based_ring_page_science_profile.py` and its separately implemented
   replayer stream all 353 detail pages into a source-local science inventory.
   The real full run passes with 1,500 assertion and 5,071 nonassertion items;
@@ -2107,13 +2111,14 @@ whole proposition/certificate closure. Focused adversaries and the real
 AnyonWiki `FR_6_1_2_1` `BFC=F` item pass. The raw source token is used only to
 select applicability, never as proof. The v2 item is `OPEN` and carries no
 record disposition. `external_error_dossier_admission.py` separately validates
-a typed content-bound synthetic route, but no real dossier is admitted and its
-receipt cannot feed the assembler. Released human identity, external-error
+a typed content-bound synthetic route and the real FP assertion successor
+route, but no dossier has released admission and no receipt can feed the
+assembler. Released authenticated human identity, external-error
 admission, primary/independent execution, route/runtime closure, source
 inventory/profile, and the five-disposition assembler remain blockers; every
-real grading dossier and every historical Frobenius--Perron dossier byte is
-still `PENDING`; the FP assertion review exists separately and has not yet
-been content-bound into successor machine artifacts.
+real grading dossier and every historical Frobenius--Perron predecessor byte is
+still `PENDING`; ten new-ID FP successors bind the review exactly but remain
+`OPEN` no-authority candidate evidence.
 
 The positive solver still consumes the complete solution lists returned by
 the current exact solver APIs before selecting the first verified witness;

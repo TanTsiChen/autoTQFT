@@ -181,9 +181,13 @@ symbolic siblings and 6,142 decimal controls. A separate
 [human scientific review](docs/reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
 confirms all ten exact equality contradictions at assertion scope. This does
 not reject any complete record or the database. The historical candidate
-dossier bytes remain `PENDING` until content-bound successor review events and
-dossiers are reminted; released admission, record assembly, and every source-
-correctness or error authority remain open. These checks validate
+dossier bytes remain immutable `PENDING` evidence. A distinct successor path
+now binds the report's exact bytes and assertion manifest plus each predecessor
+into ten new-ID `CONFIRMED` dossiers and review events, then passes the real
+353-record Python/SymPy and Julia/Nemo evidence through ten fresh-child `OPEN`
+candidate receipts. This is not authenticated or released admission: record
+assembly and every source-correctness, error, release, writer, and product
+authority remain open. These checks validate
 derivations after an external exact-N input; they do not establish blind-product
 generation of that N. The first full page-science candidate also passes all
 353 pages under primary and independently implemented replay. It inventories
@@ -209,11 +213,12 @@ source replay: a complete exact noncommutative fusion tensor cannot be the
 Grothendieck multiplication of a complex braided fusion category. The real
 AnyonWiki `FR_6_1_2_1` item result is `OPEN`, carries no record disposition,
 and uses the source token only to select the proposition, never as proof. A
-separate typed external-error admission candidate passes its synthetic route,
-but no real dossier is admitted: the grading dossiers remain `PENDING`; the FP
-assertions have a separate accepted human scientific review, while their
-machine dossiers remain historical `PENDING` bytes pending content-bound
-successor remint. Released human-review binding, external-error admission,
+separate typed external-error admission candidate passes its synthetic route
+and the real FP assertion-scoped successor route. The grading dossiers remain
+`PENDING`; the FP predecessors remain historical `PENDING` bytes, while ten
+distinct review-confirmed successors and `OPEN` candidate receipts now pass
+without record disposition or authority. Released human authentication,
+external-error admission,
 primary/independent execution, route/runtime closure, source inventory/profile,
 and five-disposition assembly are all still blockers. Candidate receipts
 cannot enter the assembler.

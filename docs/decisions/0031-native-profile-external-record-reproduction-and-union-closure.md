@@ -17,18 +17,20 @@ remain deferred
 
 **Current successor checkpoint (2026-08-18):** the v2 exact-negative
 applicability item now reports `OPEN` and owns no record disposition. A typed,
-content-bound external-error admission candidate passes one synthetic route;
-it is not a released route and admits no real dossier. The exact blockers are
+content-bound external-error admission candidate passes one synthetic route
+and the real FP assertion-scoped successor route; it is not a released route
+and grants no dossier admission authority. The exact blockers are
 `AUTHENTICATED_HUMAN_REVIEW_IDENTITY`,
 `RELEASED_EXTERNAL_ERROR_ADMISSION`,
 `RELEASED_PRIMARY_AND_INDEPENDENT_PROOF_IMPLEMENTATION_EXECUTION`,
 `RELEASED_ROUTE_SPECIFIC_VALIDATOR_AND_TRANSITIVE_RUNTIME_CLOSURE`,
 `RELEASED_SOURCE_INVENTORY_AND_SEMANTIC_PROFILE`, and
 `RELEASED_FIVE_DISPOSITION_ASSEMBLER`. The grading dossiers and the historical
-Frobenius--Perron dossier bytes remain `PENDING`. A separate accepted
+Frobenius--Perron predecessor bytes remain `PENDING`. A separate accepted
 [FP assertion review](../reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
-confirms ten exact equality contradictions, but no complete record or database;
-content-bound successor events and dossier remint remain open. No
+confirms ten exact equality contradictions, but no complete record or database.
+Ten different-ID review-confirmed successors and `OPEN` receipts now bind that
+report exactly; released admission and assembly remain open. No
 candidate receipt may be consumed by the assembler. The normative D6 rule
 below is unchanged: only the complete-record assembler mints one disposition.
 Separately, the full 353-page AnyonWiki science-inventory candidate passes

@@ -98,8 +98,10 @@ replayed content-bound admission receipt.
 
 At the current candidate boundary, the real `FR_6_1_2_1` exact-negative v2
 item is `OPEN` and owns no record disposition. The typed admission replayer
-passes only a synthetic fixture; no real `PENDING` dossier is admitted, its
-six release blockers remain, and no candidate receipt may feed the assembler.
+passes a synthetic fixture and the real FP assertion-scoped successor route.
+Ten historical `PENDING` predecessors remint to different-ID review-confirmed
+successors, but their receipts remain `OPEN`; six release blockers remain and
+no candidate receipt may feed the assembler.
 The 353-page AnyonWiki science profile likewise closes only source-local token,
 availability, and polarity inventory. Seven multiline character tables now
 have lossless token-grid reconstruction but unresolved numeric semantics. The

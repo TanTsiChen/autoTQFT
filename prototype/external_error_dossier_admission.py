@@ -445,10 +445,13 @@ def _load_dossier(raw):
             "dossier lacks exact confirmed human review for a strong claim")
     if (
             not isinstance(audits, dict) or
-            any(not isinstance(row, dict) or row.get("status") != "PASSED"
-                for row in audits.values())):
+            any(not isinstance(row, dict) or row.get("status") not in {
+                    "PASSED", "NOT_APPLICABLE"}
+                for row in audits.values()) or
+            not any(row.get("status") == "PASSED" for row in audits.values())):
         raise ExternalErrorDossierAdmissionRejected(
-            "external-error admission requires all seven own-side audits PASSED")
+            "external-error admission requires typed own-side audits and at "
+            "least one exact PASSED station")
     if (
             not isinstance(primary, dict) or
             not isinstance(independent, dict) or
@@ -608,7 +611,8 @@ def _evidence_specs(dossier):
     ]
     for name in sorted(claim["our_side_audits"]):
         audit = claim["our_side_audits"][name]
-        rows.append(("audit/%s" % name, audit["artifact"]))
+        if audit["status"] == "PASSED":
+            rows.append(("audit/%s" % name, audit["artifact"]))
     rows.extend(
         ("control/%08d" % index, control["artifact"])
         for index, control in enumerate(claim["controls"])

@@ -1,5 +1,4 @@
 * text=auto
-.gitattributes text eol=lf
 
 # Stable checkout representation for source, schemas, manifests, and fixtures
 *.md text eol=lf
@@ -15,8 +14,6 @@
 *.jl text eol=lf
 *.rs text eol=lf
 *.sh text eol=lf
-*.slurm text eol=lf
-*.sub text eol=lf
 
 # Binary reference and generated-media formats
 *.pdf binary
@@ -29,4 +26,3 @@
 *.npz binary
 *.h5 binary
 *.hdf5 binary
-*.mat binary

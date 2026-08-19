@@ -22,3 +22,10 @@ New metadata records the selected implementation and environment, model hash,
 parent artifact IDs, numerical controls, status, and limitations through
 `artifact-base-v1`. Identity, credentials, absolute paths, full Krylov bases,
 and full Hamiltonian matrices are forbidden.
+
+Multi-size ED diagnosis uses the method-neutral `ed-size-campaign-v1`,
+`symmetry-fingerprint-v1`, `ground-space-series-v1`,
+`finite-size-scaling-v1`, `local-indistinguishability-v1`,
+`boundary-twist-flow-v1`, `modular-route-v1`, and
+`topological-order-diagnosis-v1` schemas. Dynamic branch structure belongs to
+`workflow-manifest-v2`, not to the ED run-config schema.

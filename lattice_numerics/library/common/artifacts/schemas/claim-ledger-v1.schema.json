@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/claim-ledger-v1.schema.json",
+  "title": "Claim Ledger Artifact v1",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "claim-ledger-v1"},
+        "artifact_type": {"const": "claim-ledger-v1"},
+        "status": {"const": "COMPLETED"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["registry_version", "claims", "claim_counts"],
+          "properties": {
+            "registry_version": {"type": "string", "pattern": "^[0-9]+$"},
+            "claims": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/claim"}
+            },
+            "claim_counts": {"$ref": "#/$defs/claimCounts"}
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "claimId": {
+      "type": "string",
+      "pattern": "^claim(?:\\.[a-z][a-z0-9_]*)+$"
+    },
+    "claimStatus": {
+      "enum": [
+        "ESTABLISHED",
+        "CONTRADICTED",
+        "INSUFFICIENT_EVIDENCE",
+        "NOT_EVALUATED",
+        "NOT_APPLICABLE",
+        "UNRESOLVED"
+      ]
+    },
+    "criterionSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterion_id",
+        "status",
+        "evaluation_phase",
+        "observable_diagnostic_artifact_id"
+      ],
+      "properties": {
+        "criterion_id": {
+          "$ref": "criterion-record-v1.schema.json#/$defs/criterionId"
+        },
+        "status": {
+          "$ref": "criterion-record-v1.schema.json#/$defs/criterionStatus"
+        },
+        "evaluation_phase": {
+          "$ref": "criterion-record-v1.schema.json#/$defs/evaluationPhase"
+        },
+        "observable_diagnostic_artifact_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "scope": {"type": "string", "minLength": 1}
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "claim_text",
+        "decision_rule_id",
+        "required_criteria",
+        "optional_criteria",
+        "criterion_status_snapshot",
+        "status",
+        "status_reason"
+      ],
+      "properties": {
+        "claim_id": {"$ref": "#/$defs/claimId"},
+        "claim_text": {"type": "string", "minLength": 1},
+        "scope": {"type": "string", "minLength": 1},
+        "decision_rule_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "required_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "criterion-record-v1.schema.json#/$defs/criterionId"
+          },
+          "uniqueItems": true
+        },
+        "optional_criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "criterion-record-v1.schema.json#/$defs/criterionId"
+          },
+          "uniqueItems": true
+        },
+        "criterion_status_snapshot": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/criterionSnapshot"}
+        },
+        "status": {"$ref": "#/$defs/claimStatus"},
+        "status_reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "claimCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ESTABLISHED",
+        "CONTRADICTED",
+        "INSUFFICIENT_EVIDENCE",
+        "NOT_EVALUATED",
+        "NOT_APPLICABLE",
+        "UNRESOLVED",
+        "total"
+      ],
+      "properties": {
+        "ESTABLISHED": {"type": "integer", "minimum": 0},
+        "CONTRADICTED": {"type": "integer", "minimum": 0},
+        "INSUFFICIENT_EVIDENCE": {"type": "integer", "minimum": 0},
+        "NOT_EVALUATED": {"type": "integer", "minimum": 0},
+        "NOT_APPLICABLE": {"type": "integer", "minimum": 0},
+        "UNRESOLVED": {"type": "integer", "minimum": 0},
+        "total": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

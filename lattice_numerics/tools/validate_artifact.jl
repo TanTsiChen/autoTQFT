@@ -8,6 +8,8 @@ Base.find_package("JSON3") === nothing && error(
 )
 import JSON3
 
+include(joinpath(@__DIR__, "validate_diagnostic_report.jl"))
+
 if Base.find_package("HDF5") !== nothing
   import HDF5
 end
@@ -427,7 +429,23 @@ function validate_registered_schema(artifact, schema_path)
   return nothing
 end
 
+function approximately_equal(left, right; atol = 1.0e-10, rtol = 1.0e-10)
+  return isapprox(Float64(left), Float64(right); atol = atol, rtol = rtol)
+end
+
+function integer_matrix2(matrix)
+  length(matrix) == 2 && all(row -> length(row) == 2, matrix) ||
+    error("Expected a two-by-two integer matrix.")
+  return [Int(matrix[row][column]) for row in 1:2, column in 1:2]
+end
+
+function determinant2(matrix)
+  parsed = integer_matrix2(matrix)
+  return parsed[1, 1] * parsed[2, 2] - parsed[1, 2] * parsed[2, 1]
+end
+
 function validate_artifact_semantics(artifact)
+  diagnostic_validate_artifact_semantics(artifact)
   artifact_type = String(artifact["artifact_type"])
   data = artifact["data"]
 
@@ -509,6 +527,575 @@ function validate_artifact_semantics(artifact)
       error("Ground-space ambiguity or unresolved status must propagate to the envelope.")
     outcome == "PASS" && Int(data["dimension"]) < 1 &&
       error("A passing ground space must contain at least one state.")
+  elseif artifact_type == "ed-size-campaign-v1"
+    String(data["model_snapshot_sha256"]) == String(artifact["model_snapshot_sha256"]) ||
+      error("Campaign model hash must match the artifact envelope.")
+    model_parents = filter(
+      parent -> String(parent["artifact_type"]) == "model-snapshot-v1",
+      artifact["parent_artifacts"],
+    )
+    length(model_parents) == 1 ||
+      error("An ED size campaign requires exactly one model-snapshot parent.")
+    String(only(model_parents)["sha256"]) == String(data["model_snapshot_sha256"]) ||
+      error("Campaign model hash does not match its model-snapshot parent.")
+    entries = data["entries"]
+    size_ids = String.(entry["size_id"] for entry in entries)
+    run_ids = String.(entry["run_id"] for entry in entries)
+    length(unique(size_ids)) == length(size_ids) ||
+      error("Campaign size identifiers must be unique.")
+    length(unique(run_ids)) == length(run_ids) ||
+      error("Campaign run identifiers must be unique.")
+    known_sizes = Set(size_ids)
+    spectrum_sizes = Set(String.(data["spectrum_size_set"]))
+    modular_sizes = Set(String.(data["modular_size_set"]))
+    for field in ("spectrum_size_set", "modular_size_set")
+      declared = Set(String.(data[field]))
+      issubset(declared, known_sizes) ||
+        error("Campaign $(field) contains an unknown size identifier.")
+    end
+    issubset(modular_sizes, spectrum_sizes) ||
+      error("Every modular campaign size must also belong to the spectrum size set.")
+    campaign_family = String(data["implementation_family_id"])
+    campaign_source = String(data["implementation_source_sha256"])
+    physical_metric_available = Bool(data["size_metric_definition"]["physical_metric_available"])
+    selected_metric = String(data["size_metric_definition"]["selected_metric"])
+    selected_metric == (
+      physical_metric_available ? "shortest_noncontractible_cycle" : "sqrt_N_cells"
+    ) || error("Campaign selected size metric disagrees with physical-metric availability.")
+    for entry in entries
+      Int(entry["estimated_largest_sector_dimension"]) <=
+        Int(entry["full_hilbert_dimension"]) ||
+        error("Estimated sector dimension exceeds the full Hilbert dimension.")
+      if physical_metric_available
+        entry["shortest_noncontractible_cycle"] !== nothing &&
+          entry["second_noncontractible_cycle"] !== nothing ||
+          error("A campaign with a physical size metric must record both torus cycles.")
+      else
+        entry["shortest_noncontractible_cycle"] === nothing &&
+          entry["second_noncontractible_cycle"] === nothing ||
+          error("Unavailable physical torus cycles must be null so sqrt_N_cells is an explicit fallback.")
+      end
+      if String(entry["implementation_family_id"]) == campaign_family
+        String(entry["implementation_source_sha256"]) == campaign_source ||
+          error("One campaign implementation family has multiple source hashes.")
+      end
+      role = String(entry["role"])
+      size_id = String(entry["size_id"])
+      (role in ("spectrum", "both")) == (size_id in spectrum_sizes) ||
+        error("Campaign spectrum role and spectrum_size_set disagree.")
+      (role in ("modular", "both")) == (size_id in modular_sizes) ||
+        error("Campaign modular role and modular_size_set disagree.")
+      if String(entry["terminal_status"]) == "COMPLETED" &&
+         String(entry["role"]) != "smoke"
+        entry["low_energy_spectrum_artifact_id"] !== nothing ||
+          error("A completed non-smoke campaign entry lacks a spectrum artifact.")
+        entry["ground_space_artifact_id"] !== nothing ||
+          error("A completed non-smoke campaign entry lacks a ground-space artifact.")
+      end
+    end
+  elseif artifact_type == "symmetry-fingerprint-v1"
+    generators = data["verified_generators"]
+    generator_ids = String.(generator["generator_id"] for generator in generators)
+    length(unique(generator_ids)) == length(generator_ids) ||
+      error("Symmetry generator identifiers must be unique.")
+    expected_generators = Set(generator_ids)
+    state_indices = Int[]
+    for state in data["state_fingerprints"]
+      push!(state_indices, Int(state["sorted_state_index"]))
+      eigenvalues = state["generator_eigenvalues"]
+      state_generators = String.(entry["generator_id"] for entry in eigenvalues)
+      length(unique(state_generators)) == length(state_generators) ||
+        error("A state fingerprint repeats a generator eigenvalue.")
+      Set(state_generators) == expected_generators ||
+        error("Every state fingerprint must address every verified generator exactly once.")
+    end
+    length(unique(state_indices)) == length(state_indices) ||
+      error("Symmetry state indices must be unique.")
+    sort(state_indices) == collect(0:(length(state_indices) - 1)) ||
+      error("Symmetry state indices must be complete and zero-based.")
+  elseif artifact_type == "ground-space-series-v1"
+    parent_by_id = Dict(
+      String(parent["artifact_id"]) => parent
+      for parent in artifact["parent_artifacts"]
+    )
+    Base.count(
+      parent -> String(parent["artifact_type"]) == "ed-size-campaign-v1",
+      artifact["parent_artifacts"],
+    ) == 1 || error("A ground-space series requires one campaign parent.")
+    size_points = data["size_points"]
+    size_ids = String.(point["size_id"] for point in size_points)
+    length(unique(size_ids)) == length(size_ids) ||
+      error("Ground-space series size identifiers must be unique.")
+    known_sizes = Set(size_ids)
+    commensurability = data["commensurability_analysis"]
+    supporting_sizes = Set(String.(commensurability["supporting_size_ids"]))
+    issubset(supporting_sizes, known_sizes) ||
+      error("Commensurability evidence references an unknown size.")
+    selected_period = commensurability["selected_period"]
+    selected_period !== nothing &&
+      Int(selected_period) in Int.(commensurability["competing_periods"]) &&
+      error("The selected commensurability period cannot remain a competing period.")
+    if String(data["dimension_consistency"]) == "VALIDATED_COMMENSURABILITY_PATTERN"
+      String(commensurability["status"]) == "VALIDATED" ||
+        error("Validated dimension periodicity requires validated commensurability evidence.")
+    end
+    selected_dimension = data["selected_dimension"]
+    selected_dimension === nothing ||
+      Int(selected_dimension) in Int.(data["candidate_dimensions"]) ||
+      error("Selected ground-space dimension is not a recorded candidate.")
+    for point in size_points
+      for (field, expected_type) in (
+        ("low_energy_spectrum_artifact_id", "low-energy-spectrum-v1"),
+        ("ground_space_artifact_id", "ground-space-v1"),
+        ("symmetry_fingerprint_artifact_id", "symmetry-fingerprint-v1"),
+      )
+        parent_id = String(point[field])
+        haskey(parent_by_id, parent_id) ||
+          error("Ground-space series references a non-parent artifact.")
+        String(parent_by_id[parent_id]["artifact_type"]) == expected_type ||
+          error("Ground-space series parent type does not match its size-point role.")
+      end
+    end
+    scaling_id = data["finite_size_scaling_artifact_id"]
+    if scaling_id !== nothing
+      haskey(parent_by_id, String(scaling_id)) ||
+        error("Ground-space series scaling artifact is not a direct parent.")
+      String(parent_by_id[String(scaling_id)]["artifact_type"]) ==
+        "finite-size-scaling-v1" ||
+        error("Ground-space series scaling parent has the wrong artifact type.")
+    end
+    metric_sizes = String[]
+    for metric in data["per_size_metrics"]
+      size_id = String(metric["size_id"])
+      push!(metric_sizes, size_id)
+      size_id in known_sizes || error("Ground-space metric references an unknown size.")
+      dimension = Int(metric["candidate_dimension"])
+      dimension in Int.(data["candidate_dimensions"]) ||
+        error("A per-size dimension is absent from the recorded candidates.")
+      dimension < Int(metric["spectrum_state_count"]) ||
+        error("A candidate ground group requires an explicitly computed excluded state.")
+      width = Float64(metric["multiplet_width"])
+      gap = Float64(metric["edge_excitation_gap"])
+      separation = Float64(metric["ground_to_excited_gap"])
+      approximately_equal(separation, width + gap) ||
+        error("Ground-to-excited gap must equal multiplet width plus edge gap.")
+      ratio = metric["width_to_gap_ratio"]
+      if gap > 0
+        ratio !== nothing && approximately_equal(ratio, width / gap) ||
+          error("Width-to-gap ratio is inconsistent with per-size energies.")
+      else
+        ratio === nothing ||
+          error("Width-to-gap ratio must be unresolved when the edge gap is nonpositive.")
+      end
+      width_upper = Float64(metric["multiplet_width_upper"])
+      gap_lower = Float64(metric["edge_excitation_gap_lower"])
+      ratio_upper = metric["width_to_gap_ratio_upper"]
+      width_upper + 1.0e-12 >= width ||
+        error("Conservative multiplet-width upper bound is below the central value.")
+      gap_lower <= gap + 1.0e-12 ||
+        error("Conservative edge-gap lower bound exceeds the central value.")
+      if gap_lower > 0
+        ratio_upper !== nothing && approximately_equal(ratio_upper, width_upper / gap_lower) ||
+          error("Conservative width-to-gap ratio is inconsistent with its bounds.")
+      else
+        ratio_upper === nothing ||
+          error("Conservative ratio must be unresolved when the gap lower bound is nonpositive.")
+      end
+    end
+    length(unique(metric_sizes)) == length(metric_sizes) ||
+      error("Ground-space series contains duplicate per-size metrics.")
+    Set(metric_sizes) == known_sizes ||
+      error("Ground-space series must contain one metric for every size point.")
+    grade = String(data["evidence_grade"])
+    point_count = length(size_points)
+    grade == "STRONG" && point_count < 4 &&
+      error("Strong finite-size evidence requires at least four comparable sizes.")
+    grade == "MODERATE" && point_count < 3 &&
+      error("Moderate finite-size evidence requires at least three comparable sizes.")
+    grade == "WEAK" && point_count < 2 &&
+      error("Weak finite-size evidence requires at least two comparable sizes.")
+    if any(
+      metric -> !Bool(metric["excluded_state_evidence"]) ||
+                String(metric["sector_coverage_status"]) in ("INCOMPLETE", "UNRESOLVED"),
+      data["per_size_metrics"],
+    )
+      grade == "INCONCLUSIVE" ||
+        error("Missing excluded-state or sector-coverage evidence must be inconclusive.")
+    end
+    for correspondence in data["sector_correspondence"]
+      String(correspondence["from_size_id"]) in known_sizes ||
+        error("Sector correspondence has an unknown source size.")
+      String(correspondence["to_size_id"]) in known_sizes ||
+        error("Sector correspondence has an unknown destination size.")
+      if String(correspondence["mapping_kind"]) == "derived_affine_momentum_shift"
+        any(value -> value !== nothing, correspondence["derived_shift"]) ||
+          error("An affine momentum mapping must record its derived shift.")
+        String(correspondence["status"]) == "PASS" &&
+          correspondence["residual"] === nothing &&
+          error("A passing affine momentum mapping must record a residual.")
+      end
+      String(correspondence["status"]) == "PASS" &&
+        correspondence["residual"] === nothing &&
+        error("Every passing sector correspondence must record a residual.")
+      String(correspondence["mapping_kind"]) == "unresolved" &&
+        String(correspondence["status"]) == "PASS" &&
+        error("An unresolved sector mapping cannot pass.")
+    end
+  elseif artifact_type == "finite-size-scaling-v1"
+    parent_by_id = Dict(
+      String(parent["artifact_id"]) => parent
+      for parent in artifact["parent_artifacts"]
+    )
+    Base.count(
+      parent -> String(parent["artifact_type"]) == "ed-size-campaign-v1",
+      artifact["parent_artifacts"],
+    ) == 1 || error("Finite-size scaling requires one campaign parent.")
+    shape_family_modeling = String(data["shape_family_modeling"])
+    quantities = data["quantities"]
+    quantity_ids = String.(quantity["quantity_id"] for quantity in quantities)
+    length(unique(quantity_ids)) == length(quantity_ids) ||
+      error("Finite-size scaling quantity identifiers must be unique.")
+    quantities_by_id = Dict(String(quantity["quantity_id"]) => quantity for quantity in quantities)
+    for quantity in quantities
+      points = quantity["data_points"]
+      point_ids = String.(point["size_id"] for point in points)
+      length(unique(point_ids)) == length(point_ids) ||
+        error("Finite-size data points must have unique size identifiers per quantity.")
+      shape_families = Set(String(point["shape_family_id"]) for point in points)
+      commensurability_classes = Set(
+        String(point["commensurability_class"]) for point in points
+      )
+      length(shape_families) > 1 && shape_family_modeling != "JOINT_EXPLICIT_MODEL" &&
+        error("Mixed shape families require an explicit joint fit model.")
+      length(commensurability_classes) == 1 ||
+        error("Each finite-size quantity must fit one commensurability class.")
+      for point in points
+        for (field, expected_type) in (
+          ("low_energy_spectrum_artifact_id", "low-energy-spectrum-v1"),
+          ("ground_space_artifact_id", "ground-space-v1"),
+        )
+          parent_id = String(point[field])
+          haskey(parent_by_id, parent_id) ||
+            error("Finite-size data point references a non-parent artifact.")
+          String(parent_by_id[parent_id]["artifact_type"]) == expected_type ||
+            error("Finite-size data-point parent has the wrong artifact type.")
+        end
+      end
+      fits = quantity["fit_candidates"]
+      fit_ids = String.(fit["fit_id"] for fit in fits)
+      length(unique(fit_ids)) == length(fit_ids) ||
+        error("Finite-size fit identifiers must be unique per quantity.")
+      for fit in fits
+        if Bool(fit["accepted"])
+          Int(fit["parameter_count"]) + 1 < length(points) ||
+            error("An accepted finite-size fit requires at least two residual degrees of freedom.")
+          fit["exclusion_reason"] === nothing ||
+            error("An accepted finite-size fit cannot carry an exclusion reason.")
+        else
+          fit["exclusion_reason"] !== nothing ||
+            error("A rejected finite-size fit must record its exclusion reason.")
+        end
+      end
+      accepted_fits = filter(fit -> Bool(fit["accepted"]), fits)
+      length(accepted_fits) > 1 && quantity["model_spread"] === nothing &&
+        error("Multiple accepted finite-size fits require model-spread reporting.")
+      selected_fit = quantity["selected_fit"]
+      if selected_fit !== nothing
+        matching = filter(fit -> String(fit["fit_id"]) == String(selected_fit), fits)
+        length(matching) == 1 && Bool(only(matching)["accepted"]) ||
+          error("Selected finite-size fit must name one accepted candidate.")
+      end
+      interval = quantity["confidence_interval"]
+      interval === nothing || Float64(interval[1]) <= Float64(interval[2]) ||
+        error("Finite-size confidence interval is reversed.")
+      status = String(quantity["extrapolation_status"])
+      status == "QUANTITATIVE" && length(points) < 4 &&
+        error("Quantitative finite-size extrapolation requires at least four sizes.")
+      status == "LOW_CONFIDENCE" && length(points) < 3 &&
+        error("Low-confidence finite-size extrapolation requires at least three sizes.")
+      status == "TREND_ONLY" && length(points) > 2 &&
+        error("TREND_ONLY is reserved for one- or two-size evidence.")
+    end
+    if haskey(quantities_by_id, "edge_excitation_gap") &&
+       haskey(quantities_by_id, "width_to_gap_ratio")
+      gap_interval = quantities_by_id["edge_excitation_gap"]["confidence_interval"]
+      ratio = quantities_by_id["width_to_gap_ratio"]
+      if gap_interval !== nothing &&
+         Float64(gap_interval[1]) <= 0 <= Float64(gap_interval[2])
+        ratio["thermodynamic_estimate"] === nothing ||
+          error("Thermodynamic ratio must be unresolved when the gap interval contains zero.")
+        String(ratio["extrapolation_status"]) != "QUANTITATIVE" ||
+          error("A denominator interval containing zero cannot yield a quantitative ratio.")
+      end
+    end
+  elseif artifact_type == "local-indistinguishability-v1"
+    family_ids = String.(family["family_id"] for family in data["operator_family"])
+    length(unique(family_ids)) == length(family_ids) ||
+      error("Local-operator family identifiers must be unique.")
+    size_ids = String.(point["size_id"] for point in data["size_dependence"])
+    length(unique(size_ids)) == length(size_ids) ||
+      error("Local-indistinguishability size points must be unique.")
+    outcome = String(data["outcome"])
+    outcome in ("AMBIGUOUS", "UNRESOLVED") && String(artifact["status"]) != outcome &&
+      error("Local-indistinguishability ambiguity must propagate to the envelope.")
+  elseif artifact_type == "boundary-twist-flow-v1"
+    point_count = length(data["theta_path"])
+    length(data["multiplet_isolation_gap_along_path"]) == point_count ||
+      error("Boundary-twist gaps must have one value per path point.")
+    length(data["subspace_overlap_tracking"]) == point_count - 1 ||
+      error("Boundary-twist overlap tracking must connect every adjacent path point.")
+    for (index, step) in enumerate(data["subspace_overlap_tracking"])
+      Int(step["from_index"]) == index - 1 && Int(step["to_index"]) == index ||
+        error("Boundary-twist overlap records must follow adjacent path indices.")
+    end
+    dimension = Int(data["tracked_subspace_dimension"])
+    permutation = Int.(data["spectral_permutation"])
+    sort(permutation) == collect(0:(dimension - 1)) ||
+      error("Boundary-twist spectral permutation must cover the tracked subspace.")
+    visited = falses(dimension)
+    permutation_order = 1
+    for start in 0:(dimension - 1)
+      visited[start + 1] && continue
+      cycle_length = 0
+      current = start
+      while !visited[current + 1]
+        visited[current + 1] = true
+        current = permutation[current + 1]
+        cycle_length += 1
+      end
+      permutation_order = lcm(permutation_order, cycle_length)
+    end
+    data["return_period"] === nothing ||
+      Int(data["return_period"]) == permutation_order ||
+      error("Boundary-twist return period is inconsistent with the spectral permutation.")
+    approximately_equal(
+      data["minimum_gap"],
+      minimum(Float64.(data["multiplet_isolation_gap_along_path"])),
+    ) || error("Boundary-twist minimum gap is inconsistent with the path.")
+    outcome = String(data["outcome"])
+    outcome in ("AMBIGUOUS", "UNRESOLVED") && String(artifact["status"]) != outcome &&
+      error("Boundary-twist ambiguity must propagate to the envelope.")
+    outcome == "ROBUST_FLOW" && Float64(data["minimum_gap"]) <= 0 &&
+      error("A robust boundary-twist flow requires a positive isolation gap.")
+  elseif artifact_type == "modular-route-v1"
+    parent_by_id = Dict(String(parent["artifact_id"]) => parent for parent in artifact["parent_artifacts"])
+    required_parent_types = Set(String(parent["artifact_type"]) for parent in data["required_parent_artifacts"])
+    Set(("model-snapshot-v1", "lattice-mapping-v1", "ground-space-series-v1")) ⊆
+      required_parent_types ||
+      error("Modular route requires model, lattice, and ground-space-series parents.")
+    required_parent_ids = String.(parent["artifact_id"] for parent in data["required_parent_artifacts"])
+    length(unique(required_parent_ids)) == length(required_parent_ids) ||
+      error("Modular route repeats a required parent artifact.")
+    for required_parent in data["required_parent_artifacts"]
+      artifact_id = String(required_parent["artifact_id"])
+      haskey(parent_by_id, artifact_id) ||
+        error("Modular route requires a parent absent from the envelope.")
+      parent = parent_by_id[artifact_id]
+      String(parent["artifact_type"]) == String(required_parent["artifact_type"]) ||
+        error("Modular-route parent type does not match the envelope.")
+      String(parent["sha256"]) == String(required_parent["sha256"]) ||
+        error("Modular-route parent hash does not match the envelope.")
+    end
+    actions = data["candidate_microscopic_actions"]
+    action_ids = String.(action["action_id"] for action in actions)
+    length(unique(action_ids)) == length(action_ids) ||
+      error("Microscopic action identifiers must be unique.")
+    for action in actions
+      determinant = determinant2(action["homology_matrix"])
+      determinant == Int(action["determinant"]) ||
+        error("Microscopic action determinant is inconsistent with its homology matrix.")
+      if String(action["status"]) == "PASS"
+        Bool(action["exact_site_permutation"]) &&
+          Bool(action["local_dof_compatible"]) &&
+          Bool(action["boundary_compatible"]) ||
+          error("A passing microscopic action must pass exact geometry compatibility.")
+        determinant == 1 && String(action["orientation"]) == "preserving" ||
+          error("A passing torus modular action must induce an orientation-preserving SL(2,Z) matrix.")
+        Float64(action["power_identity_error"]) <=
+          Float64(action["power_identity_tolerance"]) ||
+          error("A passing microscopic action exceeds its identity-power tolerance.")
+        Float64(action["coefficient_invariance_error"]) <=
+          Float64(action["coefficient_invariance_tolerance"]) ||
+          error("A passing microscopic action exceeds its coefficient-invariance tolerance.")
+        Float64(action["subspace_leakage"]) <=
+          Float64(action["subspace_leakage_tolerance"]) ||
+          error("A passing microscopic action exceeds its subspace-leakage tolerance.")
+        String(action["cut_mapping_status"]) in ("PASS", "NOT_REQUIRED") ||
+          error("A passing microscopic action has unresolved cut mapping.")
+        String(action["mes_alignment_status"]) in ("PASS", "NOT_REQUIRED") ||
+          error("A passing microscopic action has unresolved MES alignment.")
+      end
+    end
+    route = String(data["route"])
+    outcome = String(data["outcome"])
+    outcome in ("AMBIGUOUS", "UNRESOLVED") && String(artifact["status"]) != outcome &&
+      error("Modular-route ambiguity must propagate to the envelope.")
+    if route == "UNRESOLVED"
+      isempty(data["missing_requirements"]) &&
+        error("An unresolved modular route must list missing requirements.")
+      outcome in ("AMBIGUOUS", "UNRESOLVED") ||
+        error("An unresolved route cannot be marked selected.")
+      all(
+        field -> data[field] === nothing,
+        ("selected_action_id", "selected_homology_matrix", "modular_word", "modular_word_matrix"),
+      ) || error("An unresolved modular route cannot retain selected action or word fields.")
+      isempty(data["expected_outputs"]) ||
+        error("An unresolved modular route cannot declare conditional outputs.")
+    else
+      outcome == "SELECTED" ||
+        error("A concrete modular route must have SELECTED outcome.")
+      isempty(data["missing_requirements"]) ||
+        error("A selected modular route cannot retain missing requirements.")
+      word_matrix = integer_matrix2(data["modular_word_matrix"])
+      determinant2(data["modular_word_matrix"]) == 1 ||
+        error("A selected Modular word must represent an SL(2,Z) matrix.")
+    end
+    if route in (
+      "ORDER_6_MAPPING_CLASS_COMPOSITE",
+      "ORDER_4_MODULAR_S",
+      "MAPPING_CLASS_WITHOUT_MES",
+    )
+      selected_id = String(data["selected_action_id"])
+      matching = filter(action -> String(action["action_id"]) == selected_id, actions)
+      length(matching) == 1 && String(only(matching)["status"]) == "PASS" ||
+        error("A mapping-class route must select one passing microscopic action.")
+      selected_matrix = integer_matrix2(data["selected_homology_matrix"])
+      selected_matrix == integer_matrix2(only(matching)["homology_matrix"]) ||
+        error("Selected homology matrix does not match the selected microscopic action.")
+      selected_matrix == integer_matrix2(data["modular_word_matrix"]) ||
+        error("The mechanically decomposed Modular word does not reproduce the homology action.")
+      if route == "ORDER_4_MODULAR_S"
+        Int(only(matching)["order"]) == 4 ||
+          error("ORDER_4_MODULAR_S requires an exact order-four action.")
+        selected_matrix in (
+          [0 -1; 1 0],
+          [0 1; -1 0],
+        ) || error("Order-four route must induce S or its inverse.")
+      elseif route == "ORDER_6_MAPPING_CLASS_COMPOSITE"
+        Int(only(matching)["order"]) == 6 ||
+          error("ORDER_6_MAPPING_CLASS_COMPOSITE requires an exact order-six action.")
+      end
+    elseif route == "TWO_CUT_MODULAR_S"
+      length(data["cut_artifact_ids"]) >= 2 ||
+        error("Two-cut Modular-S requires two cut artifacts.")
+    elseif route == "THREE_CUT_MODULAR_S"
+      length(data["cut_artifact_ids"]) >= 3 ||
+        error("Three-cut Modular-S requires three cut artifacts.")
+    end
+    if route in ("ORDER_4_MODULAR_S", "TWO_CUT_MODULAR_S", "THREE_CUT_MODULAR_S")
+      word_matrix = integer_matrix2(data["modular_word_matrix"])
+      word_matrix in ([0 -1; 1 0], [0 1; -1 0]) ||
+        error("A Modular-S route must record S or its inverse as the decomposed word matrix.")
+    end
+    expected_outputs = Set(String.(data["expected_outputs"]))
+    route in ("ORDER_4_MODULAR_S", "TWO_CUT_MODULAR_S", "THREE_CUT_MODULAR_S") &&
+      !("modular-s-v1" in expected_outputs) &&
+      error("Selected Modular-S route does not declare a Modular-S output.")
+    route in ("ORDER_6_MAPPING_CLASS_COMPOSITE", "MAPPING_CLASS_WITHOUT_MES") &&
+      !("mapping-class-operator-v1" in expected_outputs) &&
+      error("Selected mapping-class route does not declare its operator artifact.")
+  elseif artifact_type == "topological-order-diagnosis-v1"
+    parent_ids = Set(String(parent["artifact_id"]) for parent in artifact["parent_artifacts"])
+    parent_types = Set(String(parent["artifact_type"]) for parent in artifact["parent_artifacts"])
+    Set(("ground-space-series-v1", "modular-route-v1", "validation-report-v1")) ⊆
+      parent_types ||
+      error("A diagnosis requires ground-space-series, modular-route, and validation parents.")
+    any(parent -> String(parent["artifact_type"]) == "benchmark-report-v1", artifact["parent_artifacts"]) &&
+      error("A blind topological diagnosis cannot depend on a benchmark report.")
+    evidence_fields = (
+      "spectral_evidence",
+      "finite_size_evidence",
+      "sector_evidence",
+      "local_indistinguishability_evidence",
+      "boundary_twist_evidence",
+      "modular_s_evidence",
+      "modular_t_evidence",
+      "fusion_evidence",
+    )
+    for field in evidence_fields
+      issubset(Set(String.(data[field]["artifact_ids"])), parent_ids) ||
+        error("Diagnosis evidence $(field) references a non-parent artifact.")
+      String(data[field]["status"]) in ("PASS", "FAIL", "AMBIGUOUS") &&
+        isempty(data[field]["artifact_ids"]) &&
+        error("Resolved diagnosis evidence $(field) must cite a direct parent.")
+    end
+    for explanation in data["competing_explanations"]
+      issubset(Set(String.(explanation["artifact_ids"])), parent_ids) ||
+        error("A competing explanation references a non-parent artifact.")
+      String(explanation["status"]) in ("CONTROLLED", "SUPPORTED", "AMBIGUOUS") &&
+        isempty(explanation["artifact_ids"]) &&
+        error("A resolved competing explanation must cite a direct parent.")
+    end
+    outcome = String(data["outcome"])
+    outcome == "INCONCLUSIVE" && String(artifact["status"]) != "UNRESOLVED" &&
+      error("An inconclusive diagnosis must propagate UNRESOLVED to the envelope.")
+    outcome != "INCONCLUSIVE" && String(artifact["status"]) != "PASS" &&
+      error("A completed scientific diagnosis must use a passing envelope.")
+    spectral_pass = String(data["spectral_evidence"]["status"]) == "PASS"
+    finite_size_pass = String(data["finite_size_evidence"]["status"]) == "PASS"
+    local_pass = String(data["local_indistinguishability_evidence"]["status"]) == "PASS"
+    twist_pass = String(data["boundary_twist_evidence"]["status"]) == "PASS"
+    modular_s_pass = String(data["modular_s_evidence"]["status"]) == "PASS"
+    modular_t_pass = String(data["modular_t_evidence"]["status"]) == "PASS"
+    fusion_pass = String(data["fusion_evidence"]["status"]) == "PASS"
+    decisive_failure = any(
+      field -> String(data[field]["status"]) == "FAIL",
+      (
+        "spectral_evidence",
+        "finite_size_evidence",
+        "local_indistinguishability_evidence",
+        "boundary_twist_evidence",
+      ),
+    )
+    competing_supported = any(
+      explanation -> String(explanation["status"]) == "SUPPORTED",
+      data["competing_explanations"],
+    )
+    competing_controlled = all(
+      explanation -> String(explanation["status"]) == "CONTROLLED",
+      data["competing_explanations"],
+    )
+    if outcome == "TOPOLOGICAL_ORDER_IDENTIFIED"
+      spectral_pass && (local_pass || twist_pass) && modular_s_pass &&
+        modular_t_pass && fusion_pass && competing_controlled ||
+        error("Identified topological order requires stable, competing-order, S, T, and fusion evidence.")
+      isempty(data["missing_evidence"]) ||
+        error("Identified topological order cannot retain missing required evidence.")
+      identified = data["identified_topological_data"]
+      all(
+        field -> identified[field] !== nothing,
+        (
+          "ground_space_dimension",
+          "anyon_count_candidate",
+          "quantum_dimensions",
+          "total_quantum_dimension",
+          "fusion_coefficients",
+          "topological_spins",
+          "central_charge_mod_8",
+        ),
+      ) || error("Identified topological order must retain the identified topological data.")
+      String(identified["vacuum_label_status"]) == "IDENTIFIED" &&
+        String(identified["chirality_status"]) == "IDENTIFIED" ||
+        error("Identified topological order requires resolved vacuum and chirality labels.")
+    elseif outcome == "TOPOLOGICAL_ORDER_SUPPORTED"
+      spectral_pass && (local_pass || twist_pass) && modular_s_pass && fusion_pass ||
+        error("Supported topological order requires spectrum, competing-order, S, and fusion evidence.")
+    elseif outcome == "TOPOLOGICAL_ORDER_SUPPORTED_CLASS_AMBIGUOUS"
+      spectral_pass && (local_pass || twist_pass) && modular_s_pass && fusion_pass &&
+        String(data["modular_t_evidence"]["status"]) in ("AMBIGUOUS", "UNRESOLVED") ||
+        error("Class-ambiguous support requires strong evidence with unresolved Modular-T data.")
+    elseif outcome == "ISOLATED_GROUND_MULTIPLET"
+      spectral_pass || error("An isolated ground multiplet requires passing spectral evidence.")
+    elseif outcome == "TOPOLOGICAL_ORDER_CANDIDATE"
+      spectral_pass && finite_size_pass && !decisive_failure && !competing_supported ||
+        error("A topological-order candidate requires stable finite-size evidence without a supported competing order.")
+    elseif outcome == "TOPOLOGICAL_ORDER_NOT_SUPPORTED_BY_THIS_WORKFLOW"
+      decisive_failure || competing_supported ||
+        error("A negative workflow diagnosis requires failed evidence or a supported competing explanation.")
+    elseif outcome == "INCONCLUSIVE"
+      isempty(data["missing_evidence"]) &&
+        error("An inconclusive diagnosis must enumerate missing evidence.")
+    end
   elseif artifact_type == "cut-spec-v1"
     a_sites = Set(Int.(data["a_sites"]))
     b_sites = Set(Int.(data["b_sites"]))

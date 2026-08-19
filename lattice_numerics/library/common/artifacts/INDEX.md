@@ -13,6 +13,19 @@ object without copying large state payloads into JSON.
 | `single-particle-band-v1` | `lattice_numerics/library/common/artifacts/schemas/single-particle-band-v1.schema.json` |
 | `low-energy-spectrum-v1` | `lattice_numerics/library/common/artifacts/schemas/low-energy-spectrum-v1.schema.json` |
 | `ground-space-v1` | `lattice_numerics/library/common/artifacts/schemas/ground-space-v1.schema.json` |
+| `ed-size-campaign-v1` | `lattice_numerics/library/common/artifacts/schemas/ed-size-campaign-v1.schema.json` |
+| `symmetry-fingerprint-v1` | `lattice_numerics/library/common/artifacts/schemas/symmetry-fingerprint-v1.schema.json` |
+| `ground-space-series-v1` | `lattice_numerics/library/common/artifacts/schemas/ground-space-series-v1.schema.json` |
+| `finite-size-scaling-v1` | `lattice_numerics/library/common/artifacts/schemas/finite-size-scaling-v1.schema.json` |
+| `local-indistinguishability-v1` | `lattice_numerics/library/common/artifacts/schemas/local-indistinguishability-v1.schema.json` |
+| `boundary-twist-flow-v1` | `lattice_numerics/library/common/artifacts/schemas/boundary-twist-flow-v1.schema.json` |
+| `modular-route-v1` | `lattice_numerics/library/common/artifacts/schemas/modular-route-v1.schema.json` |
+| `topological-order-diagnosis-v1` | `lattice_numerics/library/common/artifacts/schemas/topological-order-diagnosis-v1.schema.json` |
+| Reusable `criterion-record-v1` data schema | `lattice_numerics/library/common/artifacts/schemas/criterion-record-v1.schema.json` |
+| `observable-diagnostic-v1` | `lattice_numerics/library/common/artifacts/schemas/observable-diagnostic-v1.schema.json` |
+| `claim-ledger-v1` | `lattice_numerics/library/common/artifacts/schemas/claim-ledger-v1.schema.json` |
+| `comprehensive-topology-report-v1` | `lattice_numerics/library/common/artifacts/schemas/comprehensive-topology-report-v1.schema.json` |
+| `report-rendering-receipt-v1` | `lattice_numerics/library/common/artifacts/schemas/report-rendering-receipt-v1.schema.json` |
 | `cut-spec-v1` | `lattice_numerics/library/common/artifacts/schemas/cut-spec-v1.schema.json` |
 | `purity-evaluator-v1` | `lattice_numerics/library/common/artifacts/schemas/purity-evaluator-v1.schema.json` |
 | `renyi-entropy-v1` | `lattice_numerics/library/common/artifacts/schemas/renyi-entropy-v1.schema.json` |
@@ -31,3 +44,8 @@ locator. Each declared dataset includes its path, shape, element type, and
 ordering. A compact field duplicated in JSON also declares `json_pointer`;
 `lattice_numerics/tools/validate_artifact.jl` verifies payload hashes, reads
 HDF5 declarations back, and compares every bound element before sealing.
+
+`criterion-record-v1` is embedded data rather than an artifact envelope and
+is therefore not registered as an artifact type. The four diagnostic artifact
+types are immutable children: they preserve legacy raw artifact bytes and keep
+criterion, claim, report-generation, and rendering-receipt status separate.

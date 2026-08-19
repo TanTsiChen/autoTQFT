@@ -29,3 +29,27 @@ charge_conjugation_frobenius_tolerance = 0.00001
 vacuum_phase_tolerance = 0.000001
 vacuum_denominator_tolerance = 0.0000000001
 verlinde_integer_tolerance = 0.0001
+
+[policies.spectrum_ratio_reference_grade_v1]
+policy_kind = "diagnostic_screen"
+policy_origin = "generic_policy"
+maximum_width_to_gap_ratio = 0.02
+scientific_role = "Finite-size reference-grade screen, not a theorem of topological order"
+
+[policies.spectrum_ratio_finite_size_screen_v1]
+policy_kind = "diagnostic_screen"
+policy_origin = "generic_policy"
+maximum_width_to_gap_ratio = 0.10
+scientific_role = "Finite-size acceptance screen, not a theorem of topological order"
+
+[policies.modular_s_reference_grade_v1]
+policy_kind = "diagnostic_screen"
+policy_origin = "generic_policy"
+maximum_nearest_integer_error = 0.02
+scientific_role = "Reference-grade numerical screen, not an exact fusion-ring verdict"
+
+[policies.modular_s_finite_size_screen_v1]
+policy_kind = "diagnostic_screen"
+policy_origin = "generic_policy"
+maximum_nearest_integer_error = 0.10
+scientific_role = "Finite-size numerical screen, not an exact fusion-ring verdict"

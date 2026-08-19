@@ -29,6 +29,7 @@ contract is `lattice_numerics/models/MODEL_SPEC.md`.
 | --- | --- | --- |
 | `models/` | Canonical physics, geometry, conditional symmetries, optional candidate topology and benchmark entry points | Built-in knowledge |
 | `library/common/observables/` | Method-independent scientific workflows such as ground-space grouping, spatial Renyi-2, MES, modular data, and TEE | Contracts and manifests |
+| `library/common/diagnostics/` | Stable criterion suites, mechanical claim rules, and objective comprehensive-report contracts | Contracts and registries |
 | `library/common/implementations/` | Callable common post-processing capability registry | Truthful promotion status and smoke gates |
 | `library/ed/` and `library/dmrg/` | Method stages, representation adapters, composite workflows, schemas, and implementation registries | Contracts; status is explicit |
 | `library/common/geometries/` | Geometry-specific cuts, homology frames, and microscopic operators | Applicability-scoped adapters |
@@ -73,6 +74,10 @@ The common observable registry includes:
 - single-particle band identity and Chern-sign checks reconstructed from the
   canonical real-space bond map;
 - torus ground-space degeneracy from a validated low-energy artifact;
+- multi-size ground-space stability, shape-aware finite-size scaling, measured
+  symmetry correspondence, and local-indistinguishability diagnostics;
+- homology-driven routing among order-four, order-six, two-cut, three-cut, and
+  unresolved Modular paths;
 - spatial Renyi-2 entropy;
 - minimum-entangled-state search;
 - Modular-S from two or three MES bases;
@@ -80,6 +85,49 @@ The common observable registry includes:
 - direct TEE from scaling or reviewed region combinations;
 - TEE inferred from a validated Modular-S vacuum entry; and
 - modular-matrix quality and fusion diagnostics.
+
+The ED-first global composite is
+`lattice_numerics/library/ed/workflows/topological_order_diagnosis/manifest.toml`.
+It integrates these artifacts into a seven-level diagnosis rather than a
+Boolean. Spectral quasi-degeneracy alone is never sufficient, and a unique
+finite-size ground state is not a general no-go theorem.
+
+## Criterion-based diagnostic reports
+
+A diagnostic report lists every registered criterion for every observable.
+Missing evidence is reported on the affected criterion and does not erase
+independent observations. Raw results, derived metrics,
+uncertainty, thresholds, comparison results, source-artifact hashes, and
+limitations remain distinct fields. Descriptive quantities use `REPORTED`
+instead of an invented threshold; missing sizes, omitted calculations,
+inapplicable measurements, and unresolved branches keep their separate
+statuses.
+
+The comprehensive report contains criterion tables, status counts, a
+mechanically evaluated claim ledger, a missing-data ledger, and an artifact
+ledger. It has no physical master Boolean. Candidate-topology and benchmark
+comparisons are excluded from the blind parent chain and may appear only as a
+separate numeric post-seal appendix. The report validator and deterministic
+rendering contract are indexed from
+`lattice_numerics/library/common/diagnostics/INDEX.md`.
+
+## Default topological-order request
+
+The default user intent is:
+
+```text
+Determine whether the selected model supports intrinsic topological order.
+Use ED first, construct a resource-feasible multi-size torus campaign, analyze
+ground-multiplet stability and finite-size scaling, then route to the strongest
+valid Modular workflow. Do not read candidate topology or benchmark oracles
+until raw results are sealed.
+```
+
+This request routes to `ed_topological_order_diagnosis`. The primary size
+metric is the shortest physical noncontractible cycle; `sqrt(N_cells)` is an
+explicit fallback. One size is observational, two establish only a trend,
+three allow at most low-confidence simple extrapolation, and four comparable
+sizes are required before quantitative extrapolation may be attempted.
 
 ED and DMRG composite workflows produce or consume these shared typed
 artifacts. Geometry adapters own only the site-layout-dependent cuts and
@@ -98,6 +146,11 @@ operators.
 - Common post-processing has its own implementation registry. Every current
   common capability is also `specification_only`; a workflow document alone is
   never a callable implementation.
+- The global ED diagnosis, multi-size campaign, finite-size fitting,
+  competing-order checks, and conditional Modular router are likewise
+  `specification_only`. With the current registries, a real calculation stops
+  at implementation resolution as `UNRESOLVED` unless a run-local
+  implementation passes every required property, artifact, and smoke gate.
 
 Always consult the implementation registry rather than inferring availability
 from a file, old run, environment, model, or branch.
@@ -170,6 +223,8 @@ Validate a produced artifact from its selected environment with
 `julia --project=<ignored-environment> lattice_numerics/tools/validate_artifact.jl <artifact.json>`.
 Focused validator regression tests run with
 `julia lattice_numerics/tools/tests/runtests.jl`.
+Cross-file diagnostic reports and rendering receipts are checked with
+`julia lattice_numerics/tools/validate_diagnostic_report.jl <report.json> <receipt.json>`.
 
 ## Privacy and promotion
 

@@ -26,6 +26,10 @@ The reusable `two_cut_torus_fci_topology` composite binds these stages to
 statistics-aware occupation, translation, and purity adapters for hard-core
 bosons or spinless fermions; model-specific workflows remain thin geometry
 and species bindings.
+The `ed_topological_order_diagnosis` composite adds smoke-first feasibility,
+multi-size spectra, measured quantum-number correspondence, finite-size
+stability, competing-order checks, and a `workflow-manifest-v2` conditional
+Modular route before evidence synthesis.
 
 ## Implementation status
 

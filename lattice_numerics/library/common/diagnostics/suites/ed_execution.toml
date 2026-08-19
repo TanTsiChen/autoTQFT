@@ -1,0 +1,126 @@
+schema_version = "criterion-suite-v1"
+suite_id = "ed_execution"
+suite_version = "1"
+observable_id = "ed_execution"
+phase = "blind"
+description = "ED basis, action, symmetry, sector, residual, coverage, mapping, and readback diagnostics."
+criterion_count = 10
+
+[[criteria]]
+criterion_id = "ed.basis_dimension"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for basis dimension."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]
+[[criteria]]
+criterion_id = "ed.matrix_free_dense_reference"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare matrix free dense reference with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "ed.hermiticity"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare hermiticity with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "ed.translation_covariance"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare translation covariance with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "ed.sector_dimension_sum"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify sector dimension sum."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "ed.all_allowed_sectors_enumerated"
+criterion_version = "1"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Determine whether sufficient evidence exists for all allowed sectors enumerated."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_policy_id = "data_requirement"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "ed.residual_maximum"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare residual maximum with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "ed.global_low_energy_coverage"
+criterion_version = "1"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Determine whether sufficient evidence exists for global low energy coverage."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_policy_id = "data_requirement"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "ed.state_mapping_bijective"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify state mapping bijective."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "ed.artifact_readback"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify artifact readback."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]

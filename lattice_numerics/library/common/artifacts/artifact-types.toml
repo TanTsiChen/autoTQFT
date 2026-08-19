@@ -25,6 +25,38 @@ type = "ground-space-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/ground-space-v1.schema.json"
 
 [[artifacts]]
+type = "ed-size-campaign-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/ed-size-campaign-v1.schema.json"
+
+[[artifacts]]
+type = "symmetry-fingerprint-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/symmetry-fingerprint-v1.schema.json"
+
+[[artifacts]]
+type = "ground-space-series-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/ground-space-series-v1.schema.json"
+
+[[artifacts]]
+type = "finite-size-scaling-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/finite-size-scaling-v1.schema.json"
+
+[[artifacts]]
+type = "local-indistinguishability-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/local-indistinguishability-v1.schema.json"
+
+[[artifacts]]
+type = "boundary-twist-flow-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/boundary-twist-flow-v1.schema.json"
+
+[[artifacts]]
+type = "modular-route-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/modular-route-v1.schema.json"
+
+[[artifacts]]
+type = "topological-order-diagnosis-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/topological-order-diagnosis-v1.schema.json"
+
+[[artifacts]]
 type = "cut-spec-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/cut-spec-v1.schema.json"
 
@@ -67,3 +99,19 @@ schema = "lattice_numerics/library/common/artifacts/schemas/validation-report-v1
 [[artifacts]]
 type = "benchmark-report-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/benchmark-report-v1.schema.json"
+
+[[artifacts]]
+type = "observable-diagnostic-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/observable-diagnostic-v1.schema.json"
+
+[[artifacts]]
+type = "claim-ledger-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/claim-ledger-v1.schema.json"
+
+[[artifacts]]
+type = "comprehensive-topology-report-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/comprehensive-topology-report-v1.schema.json"
+
+[[artifacts]]
+type = "report-rendering-receipt-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/report-rendering-receipt-v1.schema.json"

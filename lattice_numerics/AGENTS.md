@@ -95,6 +95,43 @@ profile and probe identifiers plus a sanitized capability summary.
 
 ## 5. End-to-end lifecycle
 
+The intent "determine whether this model has topological order" defaults to
+`ed_topological_order_diagnosis`. It means gapped intrinsic topological order
+on a two-dimensional torus, not every topological phase. The route is ED-first;
+insufficient ED evidence remains `INCONCLUSIVE` or `RESOURCE_UNAVAILABLE`, and
+a DMRG continuation is a separately authorized workflow.
+
+For this diagnosis:
+
+- spectrum quasi-degeneracy and a finite-size gap are necessary evidence in
+  the applicable path but are not sufficient by themselves;
+- one size is observational, two sizes support only a trend, three permit only
+  low-confidence simple extrapolation, and at least four comparable sizes are
+  required before quantitative extrapolation may be attempted;
+- shortest physical noncontractible cycle is the preferred scaling variable,
+  with `sqrt(N_cells)` only as an explicit fallback;
+- a Modular branch is selected from the verified integer action on oriented
+  torus homology and cut conventions, never from a lattice name, model ID, or
+  angle label;
+- a unique finite-size ground state is not a general theorem excluding
+  topological order; unresolved commensurability or anyon-permuting
+  translation remains explicit; and
+- final outcomes preserve
+  `TOPOLOGICAL_ORDER_NOT_SUPPORTED_BY_THIS_WORKFLOW`, `INCONCLUSIVE`,
+  `ISOLATED_GROUND_MULTIPLET`, `TOPOLOGICAL_ORDER_CANDIDATE`,
+  `TOPOLOGICAL_ORDER_SUPPORTED`,
+  `TOPOLOGICAL_ORDER_SUPPORTED_CLASS_AMBIGUOUS`, and
+  `TOPOLOGICAL_ORDER_IDENTIFIED` without Boolean collapse.
+
+Criterion-based diagnostic reports preserve this evidence separation at the
+individual observable-check level. Emit every criterion registered for every
+observable suite, including criteria that are not evaluated, not applicable,
+data-limited, or unresolved. Do not replace criterion tables with one
+narrative conclusion. Do not infer a phase from candidate topology,
+filenames, benchmark proximity, or incomplete data. A report may state only
+claims produced by a registered mechanical decision rule, and benchmark
+criteria remain in a separate post-seal appendix.
+
 After an explicit calculation request, continue through the applicable steps:
 
 1. resolve the request and requested observables;

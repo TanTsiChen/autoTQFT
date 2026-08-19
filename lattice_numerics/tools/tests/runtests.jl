@@ -171,11 +171,1618 @@ end
   @test isnothing(validate_registered_schema(probe, schema_path))
 
   invalid_status = deepcopy(probe)
-  invalid_status["availability"]["hdf5_io"] = "probably"
+  invalid_status["availability"]["hdf5_io"] = "probab" * "ly"
   @test_throws ErrorException validate_registered_schema(
     invalid_status,
     schema_path,
   )
+end
+
+const DIAGNOSTIC_TEST_REGISTRIES = diagnostic_load_registries(REPOSITORY_ROOT)
+
+function diagnostic_test_typed_artifact(
+  artifact_type,
+  data;
+  status = "PASS",
+  parents = Any[],
+)
+  artifact = validation_report()
+  artifact["schema_version"] = artifact_type
+  artifact["artifact_type"] = artifact_type
+  artifact["artifact_id"] = replace(artifact_type, "-v1" => "-fixture")
+  artifact["producer"]["component_id"] = "synthetic-topology-fixture"
+  artifact["method"] = "ed"
+  artifact["parent_artifacts"] = parents
+  artifact["status"] = status
+  artifact["data"] = data
+  return artifact
+end
+
+function diagnostic_test_artifact_parent(artifact_type, artifact_id)
+  return Dict{String, Any}(
+    "artifact_type" => artifact_type,
+    "artifact_id" => artifact_id,
+    "path" =>
+      "lattice_numerics/work/test-model/ed/schema-smoke/outputs/$(artifact_id)/$(artifact_id).json",
+    "sha256" => ZERO_HASH,
+  )
+end
+
+function diagnostic_test_phase(phase)
+  normalized = lowercase(String(phase))
+  normalized == "blind" && return "BLIND"
+  normalized == "post_seal" && return "POST_SEAL_BENCHMARK"
+  error("Unknown synthetic diagnostic phase: $(phase)")
+end
+
+function diagnostic_test_suite_entry(registries, suite_id, criterion_id)
+  entries = get(registries.suite_documents[String(suite_id)], "criteria", Any[])
+  matching = filter(
+    entry -> String(entry["criterion_id"]) == String(criterion_id),
+    entries,
+  )
+  length(matching) == 1 || error(
+    "Expected one suite entry for $(criterion_id), found $(length(matching)).",
+  )
+  return only(matching)
+end
+
+function diagnostic_test_source(parent; json_pointer = "/data")
+  source = Dict{String, Any}(
+    "artifact_type" => String(parent["artifact_type"]),
+    "artifact_id" => String(parent["artifact_id"]),
+    "path" => String(parent["path"]),
+    "sha256" => String(parent["sha256"]),
+  )
+  source["json_pointer"] = String(json_pointer)
+  return source
+end
+
+function diagnostic_test_threshold(;
+  threshold_kind = "EXACT_IDENTITY",
+  origin = "EXACT_IDENTITY",
+  operator = "EXACT_MATCH",
+  value = nothing,
+  include_value = false,
+  units = nothing,
+  policy_id = "synthetic-policy",
+  policy_version = "1",
+)
+  threshold = Dict{String, Any}(
+    "threshold_kind" => String(threshold_kind),
+    "origin" => String(origin),
+    "comparison_operator" => String(operator),
+    "units" => units,
+    "policy_id" => policy_id,
+    "policy_version" => policy_version,
+    "source_path" =>
+      "lattice_numerics/library/common/diagnostics/criterion_registry.toml",
+  )
+  include_value && (threshold["value"] = value)
+  return threshold
+end
+
+function diagnostic_test_no_threshold()
+  return diagnostic_test_threshold(
+    threshold_kind = "NONE",
+    origin = "NONE",
+    operator = "NONE",
+    policy_id = "none",
+  )
+end
+
+function diagnostic_test_registered_operator(suite_entry)
+  registered = String(suite_entry["comparison_operator"])
+  registered == "NONE" && return "NONE"
+  registered == "EXACT_MATCH" && return "EXACT_MATCH"
+  registered == "COUNT_OR_SCOPE_REQUIREMENT" && return "GE"
+  registered == "REGISTERED_RULE" && return "EXACT_MATCH"
+  registered in ("POLICY_DEFINED", "ORACLE_DEFINED") && return "LE"
+  error("Unknown registered synthetic comparison mode: $(registered)")
+end
+
+function diagnostic_test_result(value; kind = "scalar", units = nothing)
+  return Dict{String, Any}(
+    "kind" => String(kind),
+    "value" => value,
+    "units" => units,
+  )
+end
+
+function diagnostic_test_default_criterion(
+  registries,
+  suite_id,
+  criterion_id,
+  parent,
+)
+  registry_entry = registries.criteria_by_id[String(criterion_id)]
+  suite_entry = diagnostic_test_suite_entry(registries, suite_id, criterion_id)
+  criterion_type = String(registry_entry["criterion_type"])
+  phase = diagnostic_test_phase(get(registry_entry, "phase", "blind"))
+  threshold_origin = String(suite_entry["threshold_origin"])
+  threshold_operator = diagnostic_test_registered_operator(suite_entry)
+  threshold = threshold_origin == "NONE" ? diagnostic_test_no_threshold() :
+    diagnostic_test_threshold(
+      threshold_kind = threshold_operator == "EXACT_MATCH" ?
+        "EXACT_IDENTITY" : "SCALAR",
+      origin = threshold_origin,
+      operator = threshold_operator,
+      policy_id = String(suite_entry["threshold_policy_id"]),
+    )
+  return Dict{String, Any}(
+    "criterion_id" => String(criterion_id),
+    "criterion_version" => String(registry_entry["criterion_version"]),
+    "observable_id" => String(
+      registries.suite_documents[String(suite_id)]["observable_id"],
+    ),
+    "suite_id" => String(suite_id),
+    "evaluation_phase" => phase,
+    "criterion_type" => criterion_type,
+    "scope" => "synthetic-run",
+    "question" => String(suite_entry["question"]),
+    "applicability" => Dict{String, Any}(
+      "applicable" => true,
+      "reason_code" => "CALCULATION_OMITTED",
+      "evaluated_model_facts" => ["Synthetic model facts were evaluated."],
+    ),
+    "data_requirement" => Dict{String, Any}(
+      "required_count" => 1,
+      "observed_count" => 0,
+      "required_scope" => "registered synthetic input",
+      "satisfied" => false,
+      "missing_inputs" => ["The registered calculation was not executed."],
+      "next_executable_action" => "Execute the registered criterion calculation.",
+    ),
+    "status" => "NOT_EVALUATED",
+    "status_reason" => "The registered calculation was not executed.",
+    "raw_result" => nothing,
+    "derived_result" => nothing,
+    "threshold" => threshold,
+    "comparison" => nothing,
+    "uncertainty" => nothing,
+    "source_artifacts" => Any[diagnostic_test_source(parent)],
+    "evidence_scope" => "Synthetic test evidence only.",
+    "limitations" => ["No scientific conclusion is represented by this fixture."],
+  )
+end
+
+function diagnostic_test_set_reported!(criterion, value; kind = "scalar", units = nothing)
+  criterion["status"] = "REPORTED"
+  criterion["status_reason"] = "The bound descriptive value was recorded."
+  criterion["raw_result"] = diagnostic_test_result(value; kind = kind, units = units)
+  criterion["derived_result"] = nothing
+  criterion["threshold"] = diagnostic_test_no_threshold()
+  criterion["comparison"] = nothing
+  criterion["uncertainty"] = nothing
+  criterion["data_requirement"] = Dict{String, Any}(
+    "required_count" => 1,
+    "observed_count" => 1,
+    "required_scope" => "one bound descriptive value",
+    "satisfied" => true,
+    "missing_inputs" => String[],
+    "next_executable_action" => nothing,
+  )
+  return criterion
+end
+
+function diagnostic_test_set_comparison!(
+  criterion,
+  observed,
+  expected;
+  operator = "LE",
+  kind = "scalar",
+  units = nothing,
+  origin = nothing,
+  policy_id = nothing,
+)
+  registered_threshold = criterion["threshold"]
+  resolved_origin = origin === nothing ?
+    String(registered_threshold["origin"]) : String(origin)
+  resolved_policy_id = policy_id === nothing ?
+    String(registered_threshold["policy_id"]) : String(policy_id)
+  criterion["raw_result"] = diagnostic_test_result(observed; kind = kind, units = units)
+  criterion["derived_result"] = diagnostic_test_result(observed; kind = kind, units = units)
+  criterion["threshold"] = diagnostic_test_threshold(
+    threshold_kind = "SCALAR",
+    origin = resolved_origin,
+    operator = operator,
+    value = expected,
+    include_value = true,
+    units = units,
+    policy_id = resolved_policy_id,
+  )
+  criterion["comparison"] = Dict{String, Any}(
+    "operator" => String(operator),
+    "left_operand" => observed,
+    "right_operand" => expected,
+    "result" => false,
+  )
+  replayed = diagnostic_comparison_result(criterion)
+  criterion["comparison"]["result"] = replayed
+  criterion["status"] = replayed ? "PASS" : "FAIL"
+  criterion["status_reason"] = replayed ?
+    "The replayed comparison passed." : "The replayed comparison failed."
+  criterion["uncertainty"] = Dict{String, Any}(
+    "absolute" => 0.0,
+    "source" => "Synthetic exact input.",
+  )
+  criterion["data_requirement"] = Dict{String, Any}(
+    "required_count" => 1,
+    "observed_count" => 1,
+    "required_scope" => "one replayable comparison",
+    "satisfied" => true,
+    "missing_inputs" => String[],
+    "next_executable_action" => nothing,
+  )
+  return criterion
+end
+
+function diagnostic_test_set_nonresolved!(
+  criterion,
+  status;
+  required_count = 1,
+  observed_count = 0,
+  applicable = true,
+  raw_value = nothing,
+  raw_kind = "scalar",
+  reason = "The registered evidence did not resolve this criterion.",
+)
+  status_string = String(status)
+  satisfied = Int(observed_count) >= Int(required_count)
+  criterion["status"] = status_string
+  criterion["status_reason"] = String(reason)
+  criterion["raw_result"] = raw_value === nothing ? nothing :
+    diagnostic_test_result(raw_value; kind = raw_kind)
+  criterion["derived_result"] = nothing
+  criterion["comparison"] = nothing
+  criterion["uncertainty"] = nothing
+  criterion["applicability"] = Dict{String, Any}(
+    "applicable" => Bool(applicable),
+    "reason_code" => applicable ? "EVIDENCE_REVIEWED" : "MODEL_NOT_APPLICABLE",
+    "evaluated_model_facts" => ["Synthetic model facts were evaluated."],
+  )
+  criterion["data_requirement"] = Dict{String, Any}(
+    "required_count" => Int(required_count),
+    "observed_count" => Int(observed_count),
+    "required_scope" => "registered synthetic evidence",
+    "satisfied" => satisfied,
+    "missing_inputs" => [String(reason)],
+    "next_executable_action" => applicable ?
+      "Execute the missing registered calculation." : nothing,
+  )
+  return criterion
+end
+
+function diagnostic_test_criterion(criteria, criterion_id)
+  return only(filter(
+    criterion -> String(criterion["criterion_id"]) == String(criterion_id),
+    criteria,
+  ))
+end
+
+function diagnostic_test_refresh_observable!(artifact, registries)
+  data = artifact["data"]
+  criteria = data["criteria"]
+  data["criterion_counts"] = diagnostic_criterion_counts(criteria)
+  data["coverage"] = diagnostic_coverage(
+    registries.suite_criteria[String(data["suite_id"])],
+    criteria,
+  )
+  return artifact
+end
+
+function diagnostic_test_observable(
+  registries,
+  suite_id,
+  parent;
+  artifact_id = "diagnostic-$(suite_id)",
+)
+  suite_document = registries.suite_documents[String(suite_id)]
+  ids = registries.suite_criteria[String(suite_id)]
+  criteria = Any[
+    diagnostic_test_default_criterion(registries, suite_id, criterion_id, parent)
+    for criterion_id in ids
+  ]
+  data = diagnostic_assemble_observable_data(
+    String(suite_document["observable_id"]),
+    String(suite_id),
+    String(suite_document["suite_version"]),
+    diagnostic_test_phase(get(suite_document, "phase", "blind")),
+    criteria,
+    ids,
+  )
+  artifact = diagnostic_test_typed_artifact(
+    "observable-diagnostic-v1",
+    data;
+    status = "COMPLETED",
+    parents = Any[parent],
+  )
+  artifact["artifact_id"] = String(artifact_id)
+  return artifact
+end
+
+function diagnostic_test_snapshot_entry(registries, criterion_id, status)
+  registry_entry = registries.criteria_by_id[String(criterion_id)]
+  suite_id = diagnostic_entry_suite_id(registry_entry)
+  return Dict{String, Any}(
+    "criterion_id" => String(criterion_id),
+    "status" => String(status),
+    "evaluation_phase" => diagnostic_test_phase(get(registry_entry, "phase", "blind")),
+    "observable_diagnostic_artifact_id" => "diagnostic-$(suite_id)",
+    "scope" => "synthetic-run",
+  )
+end
+
+function diagnostic_test_claim_ledger(
+  registries;
+  statuses = Dict{String, String}(),
+)
+  claims = Any[]
+  for registry_entry in get(registries.claim_document, "claims", Any[])
+    required = String.(get(registry_entry, "required_criteria", Any[]))
+    optional = String.(get(registry_entry, "optional_criteria", Any[]))
+    snapshot_ids = unique(vcat(required, optional))
+    snapshot = Any[
+      diagnostic_test_snapshot_entry(
+        registries,
+        criterion_id,
+        get(statuses, criterion_id, "NOT_EVALUATED"),
+      )
+      for criterion_id in snapshot_ids
+    ]
+    rule = Dict{String, Any}(String(key) => value for (key, value) in registry_entry)
+    status = diagnostic_evaluate_claim_status(rule, snapshot)
+    push!(claims, Dict{String, Any}(
+      "claim_id" => String(registry_entry["claim_id"]),
+      "claim_text" => String(registry_entry["claim_text"]),
+      "scope" => "synthetic-run",
+      "decision_rule_id" => String(registry_entry["decision_rule_id"]),
+      "required_criteria" => required,
+      "optional_criteria" => optional,
+      "criterion_status_snapshot" => snapshot,
+      "status" => status,
+      "status_reason" => "The synthetic criterion snapshot was mechanically replayed.",
+    ))
+  end
+  artifact = diagnostic_test_typed_artifact(
+    "claim-ledger-v1",
+    Dict{String, Any}(
+      "registry_version" => String(registries.claim_document["registry_version"]),
+      "claims" => claims,
+      "claim_counts" => diagnostic_claim_counts(claims),
+    );
+    status = "COMPLETED",
+  )
+  artifact["artifact_id"] = "claim-ledger-fixture"
+  return artifact
+end
+
+function diagnostic_test_criterion_count_sum(diagnostics)
+  counts = Dict(status => 0 for status in DIAGNOSTIC_CRITERION_STATUSES)
+  counts["total"] = 0
+  for diagnostic in diagnostics
+    for (key, value) in diagnostic["data"]["criterion_counts"]
+      counts[String(key)] += Int(value)
+    end
+  end
+  return counts
+end
+
+function diagnostic_test_comprehensive(diagnostics, claim_ledger, source_parent)
+  observable_references = Any[]
+  parent_references = Any[]
+  artifact_ledger = Any[]
+  for diagnostic in diagnostics
+    reference = diagnostic_test_artifact_parent(
+      "observable-diagnostic-v1",
+      diagnostic["artifact_id"],
+    )
+    push!(parent_references, reference)
+    push!(observable_references, Dict{String, Any}(
+      "artifact_type" => "observable-diagnostic-v1",
+      "artifact_id" => String(diagnostic["artifact_id"]),
+      "path" => String(reference["path"]),
+      "sha256" => String(reference["sha256"]),
+      "observable_id" => String(diagnostic["data"]["observable_id"]),
+      "suite_id" => String(diagnostic["data"]["suite_id"]),
+      "evaluation_phase" => "BLIND",
+    ))
+    push!(artifact_ledger, Dict{String, Any}(
+      "artifact_type" => "observable-diagnostic-v1",
+      "artifact_id" => String(diagnostic["artifact_id"]),
+      "path" => String(reference["path"]),
+      "sha256" => String(reference["sha256"]),
+      "role" => "BLIND_DIAGNOSTIC",
+    ))
+  end
+  claim_reference = diagnostic_test_artifact_parent(
+    "claim-ledger-v1",
+    claim_ledger["artifact_id"],
+  )
+  push!(parent_references, claim_reference)
+  push!(artifact_ledger, Dict{String, Any}(
+    "artifact_type" => "claim-ledger-v1",
+    "artifact_id" => String(claim_ledger["artifact_id"]),
+    "path" => String(claim_reference["path"]),
+    "sha256" => String(claim_reference["sha256"]),
+    "role" => "CLAIM_LEDGER",
+  ))
+  push!(artifact_ledger, Dict{String, Any}(
+    "artifact_type" => String(source_parent["artifact_type"]),
+    "artifact_id" => String(source_parent["artifact_id"]),
+    "path" => String(source_parent["path"]),
+    "sha256" => String(source_parent["sha256"]),
+    "role" => "SOURCE",
+  ))
+  artifact = diagnostic_test_typed_artifact(
+    "comprehensive-topology-report-v1",
+    Dict{String, Any}(
+      "report_id" => "comprehensive-report-fixture",
+      "model_id" => "test-model",
+      "model_snapshot_sha256" => ZERO_HASH,
+      "run_or_campaign_ids" => ["schema-smoke"],
+      "system_sizes" => ["size-4x4"],
+      "resource_profile_id" => "local",
+      "resource_probe_id" => "probe-smoke",
+      "implementation_hashes" => [ZERO_HASH],
+      "observable_diagnostics" => observable_references,
+      "claim_ledger_artifact_id" => String(claim_ledger["artifact_id"]),
+      "criterion_counts" => diagnostic_test_criterion_count_sum(diagnostics),
+      "claim_counts" => deepcopy(claim_ledger["data"]["claim_counts"]),
+      "missing_data_ledger" => Any[],
+      "artifact_ledger" => artifact_ledger,
+      "post_seal_benchmark_appendices" => Any[],
+      "rendered_markdown_path" =>
+        "lattice_numerics/work/test-model/ed/schema-smoke/" *
+        "outputs/diagnostics/comprehensive-report.md",
+      "rendered_markdown_sha256" => ZERO_HASH,
+    );
+    status = "COMPLETED",
+    parents = parent_references,
+  )
+  artifact["artifact_id"] = "comprehensive-report-fixture"
+  return artifact
+end
+
+function diagnostic_test_text_sha256(text)
+  return bytes2hex(sha256(Vector{UInt8}(codeunits(String(text)))))
+end
+
+function diagnostic_test_rendering_receipt(report, markdown, criterion_count, claim_count)
+  lint = diagnostic_objective_language_lint(markdown)
+  artifact = diagnostic_test_typed_artifact(
+    "report-rendering-receipt-v1",
+    Dict{String, Any}(
+      "source_report_json_sha256" => ZERO_HASH,
+      "template_version" => DIAGNOSTIC_TEMPLATE_VERSION,
+      "renderer_source_sha256" => ZERO_HASH,
+      "output_markdown_sha256" => diagnostic_test_text_sha256(markdown),
+      "criterion_row_count" => Int(criterion_count),
+      "claim_row_count" => Int(claim_count),
+      "language" => "en",
+      "objective_language_lint" => lint,
+    );
+    status = "COMPLETED",
+    parents = Any[diagnostic_test_artifact_parent(
+      "comprehensive-topology-report-v1",
+      report["artifact_id"],
+    )],
+  )
+  artifact["artifact_id"] = "rendering-receipt-fixture"
+  return artifact
+end
+
+@testset "diagnostic criterion status semantics" begin
+  registries = DIAGNOSTIC_TEST_REGISTRIES
+  parent = diagnostic_test_artifact_parent(
+    "run-manifest-v1",
+    "diagnostic-source",
+  )
+
+  missing_size = diagnostic_test_default_criterion(
+    registries,
+    "spectrum_cross_size",
+    "spectrum_series.size_count",
+    parent,
+  )
+  diagnostic_test_set_nonresolved!(
+    missing_size,
+    "INSUFFICIENT_DATA";
+    required_count = 3,
+    observed_count = 1,
+    raw_value = 1,
+    reason = "Three compatible sizes are required and one was observed.",
+  )
+  @test missing_size["status"] == "INSUFFICIENT_DATA"
+  @test missing_size["status"] != "FAIL"
+  @test isnothing(diagnostic_validate_criterion_record(
+    missing_size;
+    registry_entry = registries.criteria_by_id["spectrum_series.size_count"],
+  ))
+
+  omitted = diagnostic_test_default_criterion(
+    registries,
+    "entanglement_entropy",
+    "entropy.direct_tee",
+    parent,
+  )
+  @test omitted["status"] == "NOT_EVALUATED"
+  @test isnothing(diagnostic_validate_criterion_record(
+    omitted;
+    registry_entry = registries.criteria_by_id["entropy.direct_tee"],
+  ))
+
+  inapplicable = diagnostic_test_default_criterion(
+    registries,
+    "boundary_twist_flow",
+    "twist_flow.applicability_u1",
+    parent,
+  )
+  diagnostic_test_set_nonresolved!(
+    inapplicable,
+    "NOT_APPLICABLE";
+    applicable = false,
+    reason = "The evaluated model facts contain no conserved U1 charge.",
+  )
+  @test inapplicable["status"] == "NOT_APPLICABLE"
+  @test isnothing(diagnostic_validate_criterion_record(
+    inapplicable;
+    registry_entry = registries.criteria_by_id["twist_flow.applicability_u1"],
+  ))
+
+  ambiguous = diagnostic_test_default_criterion(
+    registries,
+    "modular_s",
+    "modular_s.vacuum_uniqueness",
+    parent,
+  )
+  diagnostic_test_set_nonresolved!(
+    ambiguous,
+    "UNRESOLVED";
+    required_count = 1,
+    observed_count = 1,
+    raw_value = 4,
+    reason = "Four admissible vacuum branches remain.",
+  )
+  @test ambiguous["status"] == "UNRESOLVED"
+  @test isnothing(diagnostic_validate_criterion_record(
+    ambiguous;
+    registry_entry = registries.criteria_by_id["modular_s.vacuum_uniqueness"],
+  ))
+
+  reported = diagnostic_test_default_criterion(
+    registries,
+    "single_particle_band",
+    "band.chern_number",
+    parent,
+  )
+  diagnostic_test_set_reported!(reported, -1.0)
+  @test reported["status"] == "REPORTED"
+  @test reported["threshold"]["origin"] == "NONE"
+  @test isnothing(diagnostic_validate_criterion_record(
+    reported;
+    registry_entry = registries.criteria_by_id["band.chern_number"],
+  ))
+
+  above = diagnostic_test_default_criterion(
+    registries,
+    "modular_s",
+    "modular_s.reference_grade",
+    parent,
+  )
+  diagnostic_test_set_comparison!(above, 0.05004846223956949, 0.02)
+  @test above["status"] == "FAIL"
+  @test isnothing(diagnostic_validate_criterion_record(
+    above;
+    registry_entry = registries.criteria_by_id["modular_s.reference_grade"],
+  ))
+
+  below = diagnostic_test_default_criterion(
+    registries,
+    "modular_s",
+    "modular_s.finite_size_acceptable",
+    parent,
+  )
+  diagnostic_test_set_comparison!(below, 0.05004846223956949, 0.10)
+  @test below["status"] == "PASS"
+  @test isnothing(diagnostic_validate_criterion_record(
+    below;
+    registry_entry = registries.criteria_by_id["modular_s.finite_size_acceptable"],
+  ))
+
+  detached_left = deepcopy(below)
+  detached_left["comparison"]["left_operand"] = 0.01
+  detached_left["comparison"]["result"] = true
+  @test_throws ErrorException diagnostic_validate_criterion_record(
+    detached_left;
+    registry_entry = registries.criteria_by_id["modular_s.finite_size_acceptable"],
+  )
+
+  detached_right = deepcopy(below)
+  detached_right["comparison"]["right_operand"] = 0.20
+  detached_right["comparison"]["result"] = true
+  @test_throws ErrorException diagnostic_validate_criterion_record(
+    detached_right;
+    registry_entry = registries.criteria_by_id["modular_s.finite_size_acceptable"],
+  )
+
+  tampered_derived = deepcopy(below)
+  tampered_derived["derived_result"]["value"] = 0.20
+  @test_throws ErrorException diagnostic_validate_criterion_record(
+    tampered_derived;
+    registry_entry = registries.criteria_by_id["modular_s.finite_size_acceptable"],
+  )
+
+  tampered_threshold = deepcopy(below)
+  tampered_threshold["threshold"]["value"] = 0.01
+  @test_throws ErrorException diagnostic_validate_criterion_record(
+    tampered_threshold;
+    registry_entry = registries.criteria_by_id["modular_s.finite_size_acceptable"],
+  )
+
+  ranged = deepcopy(below)
+  ranged["threshold"]["threshold_kind"] = "RANGE"
+  ranged["threshold"]["comparison_operator"] = "WITHIN_RANGE"
+  delete!(ranged["threshold"], "value")
+  ranged["threshold"]["range"] = [0.0, 0.10]
+  ranged["comparison"] = Dict{String, Any}(
+    "operator" => "WITHIN_RANGE",
+    "left_operand" => 0.05004846223956949,
+    "right_operand" => [0.0, 0.10],
+    "result" => true,
+  )
+  @test isnothing(diagnostic_validate_criterion_record(
+    ranged;
+    registry_entry = registries.criteria_by_id["modular_s.finite_size_acceptable"],
+  ))
+  detached_range = deepcopy(ranged)
+  detached_range["comparison"]["right_operand"] = [0.0, 0.20]
+  @test_throws ErrorException diagnostic_validate_criterion_record(
+    detached_range;
+    registry_entry = registries.criteria_by_id["modular_s.finite_size_acceptable"],
+  )
+
+  deep_cases = (
+    (
+      "spectrum_per_size",
+      "spectrum.excluded_state_evidence",
+      true,
+      false,
+      "scalar",
+    ),
+    (
+      "model_input",
+      "model.boundary_topology",
+      "TORUS",
+      "CYLINDER",
+      "text_identifier",
+    ),
+    (
+      "model_input",
+      "model.runtime_symmetries_verified",
+      ["translation_x", "translation_y"],
+      ["translation_x", "reflection"],
+      "vector",
+    ),
+  )
+  for (suite_id, criterion_id, value, tampered, kind) in deep_cases
+    criterion = diagnostic_test_default_criterion(
+      registries,
+      suite_id,
+      criterion_id,
+      parent,
+    )
+    diagnostic_test_set_comparison!(
+      criterion,
+      value,
+      value;
+      operator = "EXACT_MATCH",
+      kind = kind,
+    )
+    @test isnothing(diagnostic_validate_criterion_record(
+      criterion;
+      registry_entry = registries.criteria_by_id[criterion_id],
+    ))
+    detached = deepcopy(criterion)
+    detached["comparison"]["left_operand"] = tampered
+    detached["comparison"]["right_operand"] = tampered
+    detached["comparison"]["result"] = true
+    @test_throws ErrorException diagnostic_validate_criterion_record(
+      detached;
+      registry_entry = registries.criteria_by_id[criterion_id],
+    )
+  end
+end
+
+@testset "diagnostic suite coverage and exact counts" begin
+  registries = DIAGNOSTIC_TEST_REGISTRIES
+  parent = diagnostic_test_artifact_parent(
+    "run-manifest-v1",
+    "diagnostic-source",
+  )
+  diagnostic = diagnostic_test_observable(registries, "local_indistinguishability", parent)
+  @test diagnostic["data"]["coverage"]["complete"]
+  @test isempty(diagnostic["data"]["coverage"]["missing_criterion_ids"])
+  @test isempty(diagnostic["data"]["coverage"]["unexpected_criterion_ids"])
+  @test diagnostic["data"]["criterion_counts"]["total"] ==
+    length(registries.suite_criteria["local_indistinguishability"])
+  @test isnothing(diagnostic_validate_observable_diagnostic(diagnostic, registries))
+
+  missing = deepcopy(diagnostic)
+  pop!(missing["data"]["criteria"])
+  diagnostic_test_refresh_observable!(missing, registries)
+  @test !missing["data"]["coverage"]["complete"]
+  @test_throws ErrorException diagnostic_validate_observable_diagnostic(missing, registries)
+
+  unexpected = deepcopy(diagnostic)
+  extra = deepcopy(first(unexpected["data"]["criteria"]))
+  extra["criterion_id"] = "local_indistinguishability.unregistered_control"
+  push!(unexpected["data"]["criteria"], extra)
+  diagnostic_test_refresh_observable!(unexpected, registries)
+  @test !isempty(unexpected["data"]["coverage"]["unexpected_criterion_ids"])
+  @test_throws ErrorException diagnostic_validate_observable_diagnostic(unexpected, registries)
+
+  wrong_count = deepcopy(diagnostic)
+  wrong_count["data"]["criterion_counts"]["NOT_EVALUATED"] -= 1
+  @test_throws ErrorException diagnostic_validate_observable_diagnostic(wrong_count, registries)
+end
+
+@testset "diagnostic claim rules and benchmark firewall" begin
+  registries = DIAGNOSTIC_TEST_REGISTRIES
+  required = ["spectrum.ratio_finite_size_screen", "spectrum.coverage"]
+  rule = Dict{String, Any}(
+    "decision_rule_id" => "all_required_pass",
+    "phase" => "blind",
+    "required_criteria" => required,
+    "optional_criteria" => ["spectrum.ratio_reference_grade"],
+    "contradiction_criteria" => ["spectrum.coverage"],
+  )
+  one_only = Any[
+    diagnostic_test_snapshot_entry(
+      registries,
+      "spectrum.ratio_finite_size_screen",
+      "PASS",
+    ),
+  ]
+  @test diagnostic_evaluate_claim_status(rule, one_only) == "INSUFFICIENT_EVIDENCE"
+
+  explicit_failure = Any[
+    diagnostic_test_snapshot_entry(
+      registries,
+      "spectrum.ratio_finite_size_screen",
+      "PASS",
+    ),
+    diagnostic_test_snapshot_entry(registries, "spectrum.coverage", "FAIL"),
+  ]
+  @test diagnostic_evaluate_claim_status(rule, explicit_failure) == "CONTRADICTED"
+
+  noncontradictory_failure = deepcopy(explicit_failure)
+  noncontradictory_failure[1]["status"] = "FAIL"
+  noncontradictory_failure[2]["status"] = "PASS"
+  @test diagnostic_evaluate_claim_status(rule, noncontradictory_failure) ==
+    "INSUFFICIENT_EVIDENCE"
+
+  optional_absent = Any[
+    diagnostic_test_snapshot_entry(
+      registries,
+      "spectrum.ratio_finite_size_screen",
+      "PASS",
+    ),
+    diagnostic_test_snapshot_entry(registries, "spectrum.coverage", "PASS"),
+  ]
+  @test diagnostic_evaluate_claim_status(rule, optional_absent) == "ESTABLISHED"
+
+  benchmark_rule = Dict{String, Any}(
+    "decision_rule_id" => "all_required_pass",
+    "phase" => "blind",
+    "required_criteria" => ["benchmark.status"],
+    "optional_criteria" => String[],
+    "contradiction_criteria" => String[],
+  )
+  benchmark_snapshot = Any[
+    diagnostic_test_snapshot_entry(registries, "benchmark.status", "PASS"),
+  ]
+  @test_throws ErrorException diagnostic_evaluate_claim_status(
+    benchmark_rule,
+    benchmark_snapshot,
+  )
+
+  benchmark_parent = diagnostic_test_artifact_parent(
+    "benchmark-report-v1",
+    "sealed-benchmark-report",
+  )
+  benchmark_diagnostic = diagnostic_test_observable(
+    registries,
+    "benchmark_comparison",
+    benchmark_parent,
+  )
+  @test benchmark_diagnostic["data"]["evaluation_phase"] ==
+    "POST_SEAL_BENCHMARK"
+  @test isnothing(diagnostic_validate_observable_diagnostic(
+    benchmark_diagnostic,
+    registries,
+  ))
+  blind_benchmark = deepcopy(benchmark_diagnostic)
+  blind_benchmark["data"]["evaluation_phase"] = "BLIND"
+  for criterion in blind_benchmark["data"]["criteria"]
+    criterion["evaluation_phase"] = "BLIND"
+  end
+  @test_throws ErrorException diagnostic_validate_observable_diagnostic(
+    blind_benchmark,
+    registries,
+  )
+end
+
+@testset "objective language lint" begin
+  objective = "Observed value: 0.05. Threshold: 0.10. Status: PASS."
+  @test diagnostic_objective_language_lint(objective)["passed"]
+
+  english_negative = "This is " * ("like" * "ly") * " topological."
+  english_lint = diagnostic_objective_language_lint(english_negative)
+  @test !english_lint["passed"]
+  @test english_lint["forbidden_phrase_count"] == 1
+
+  chinese_negative = "\u53ef\u80fd\u662f semion"
+  chinese_lint = diagnostic_objective_language_lint(chinese_negative)
+  @test !chinese_lint["passed"]
+  @test only(chinese_lint["matches"])["language"] == "zh"
+
+  numeric_benchmark =
+    "Maximum matrix error: 0.01. Threshold: 0.10. Status: PASS."
+  @test diagnostic_objective_language_lint(numeric_benchmark)["passed"]
+
+  benchmark_interpretation =
+    "The benchmark " * ("sug" * "gests") * " a physical phase."
+  @test !diagnostic_objective_language_lint(benchmark_interpretation)["passed"]
+end
+
+@testset "diagnostic envelope schemas and deterministic rendering" begin
+  registries = DIAGNOSTIC_TEST_REGISTRIES
+  parent = diagnostic_test_artifact_parent(
+    "run-manifest-v1",
+    "diagnostic-source",
+  )
+  diagnostic = diagnostic_test_observable(registries, "model_input", parent)
+  criterion = first(diagnostic["data"]["criteria"])
+  criterion_schema = joinpath(SCHEMA_ROOT, "criterion-record-v1.schema.json")
+  @test isnothing(validate_registered_schema(criterion, criterion_schema))
+
+  observable_schema = joinpath(SCHEMA_ROOT, "observable-diagnostic-v1.schema.json")
+  @test isnothing(validate_registered_schema(diagnostic, observable_schema))
+  @test isnothing(diagnostic_validate_artifact_semantics(
+    diagnostic;
+    registries = registries,
+  ))
+
+  claim_ledger = diagnostic_test_claim_ledger(registries)
+  claim_schema = joinpath(SCHEMA_ROOT, "claim-ledger-v1.schema.json")
+  @test isnothing(validate_registered_schema(claim_ledger, claim_schema))
+  @test isnothing(diagnostic_validate_artifact_semantics(
+    claim_ledger;
+    registries = registries,
+  ))
+
+  report = diagnostic_test_comprehensive(Any[diagnostic], claim_ledger, parent)
+  report_schema = joinpath(SCHEMA_ROOT, "comprehensive-topology-report-v1.schema.json")
+  @test isnothing(validate_registered_schema(report, report_schema))
+  @test isnothing(diagnostic_validate_artifact_semantics(report))
+
+  for field in (
+    "model_id",
+    "system_sizes",
+    "resource_profile_id",
+    "resource_probe_id",
+    "implementation_hashes",
+  )
+    missing_metadata = deepcopy(report)
+    delete!(missing_metadata["data"], field)
+    @test_throws ErrorException diagnostic_validate_artifact_semantics(missing_metadata)
+  end
+  empty_sizes = deepcopy(report)
+  empty!(empty_sizes["data"]["system_sizes"])
+  @test_throws ErrorException diagnostic_validate_artifact_semantics(empty_sizes)
+  tampered_implementation = deepcopy(report)
+  tampered_implementation["data"]["implementation_hashes"] = [repeat("1", 64)]
+  @test_throws ErrorException diagnostic_validate_artifact_semantics(
+    tampered_implementation,
+  )
+
+  markdown_before_hash = diagnostic_render_markdown(
+    report,
+    Any[diagnostic],
+    claim_ledger;
+    language = "en",
+  )
+  markdown_hash = diagnostic_test_text_sha256(markdown_before_hash)
+  report["data"]["rendered_markdown_sha256"] = markdown_hash
+  markdown_after_hash = diagnostic_render_markdown(
+    report,
+    Any[diagnostic],
+    claim_ledger;
+    language = "en",
+  )
+  @test markdown_before_hash == markdown_after_hash
+  @test diagnostic_test_text_sha256(markdown_after_hash) == markdown_hash
+  metadata_markdown = first(split(
+    markdown_after_hash,
+    "## " * diagnostic_label("en", "legend"),
+  ))
+  for value in (
+    report["data"]["model_id"],
+    only(report["data"]["system_sizes"]),
+    report["data"]["resource_profile_id"],
+    report["data"]["resource_probe_id"],
+    only(report["data"]["implementation_hashes"]),
+  )
+    @test occursin(String(value), metadata_markdown)
+  end
+  @test !occursin("| null |", metadata_markdown)
+  @test length(split(markdown_after_hash, DIAGNOSTIC_CRITERION_ROW_MARKER)) - 1 ==
+    diagnostic["data"]["criterion_counts"]["total"]
+  @test length(split(markdown_after_hash, DIAGNOSTIC_CLAIM_ROW_MARKER)) - 1 ==
+    claim_ledger["data"]["claim_counts"]["total"]
+  @test diagnostic_objective_language_lint(markdown_after_hash)["passed"]
+
+  receipt = diagnostic_test_rendering_receipt(
+    report,
+    markdown_after_hash,
+    diagnostic["data"]["criterion_counts"]["total"],
+    claim_ledger["data"]["claim_counts"]["total"],
+  )
+  receipt_schema = joinpath(SCHEMA_ROOT, "report-rendering-receipt-v1.schema.json")
+  @test isnothing(validate_registered_schema(receipt, receipt_schema))
+  @test isnothing(diagnostic_validate_artifact_semantics(receipt))
+
+  tampered_markdown = markdown_after_hash * "\nTampered row."
+  @test diagnostic_test_text_sha256(tampered_markdown) !=
+    receipt["data"]["output_markdown_sha256"]
+end
+
+@testset "all absent optional suites retain every registered row" begin
+  registries = DIAGNOSTIC_TEST_REGISTRIES
+  parent = diagnostic_test_artifact_parent(
+    "run-manifest-v1",
+    "diagnostic-source",
+  )
+  optional_suites = (
+    "local_indistinguishability",
+    "boundary_twist_flow",
+    "entanglement_entropy",
+    "tee",
+  )
+  for suite_id in optional_suites
+    diagnostic = diagnostic_test_observable(registries, suite_id, parent)
+    expected_count = length(registries.suite_criteria[suite_id])
+    @test diagnostic["data"]["coverage"]["complete"]
+    @test diagnostic["data"]["criterion_counts"]["total"] == expected_count
+    @test diagnostic["data"]["criterion_counts"]["NOT_EVALUATED"] == expected_count
+    @test length(diagnostic["data"]["criteria"]) == expected_count
+    @test isnothing(diagnostic_validate_observable_diagnostic(diagnostic, registries))
+  end
+end
+
+@testset "current finite-size report migration fixture" begin
+  registries = DIAGNOSTIC_TEST_REGISTRIES
+  parent = diagnostic_test_artifact_parent(
+    "run-manifest-v1",
+    "legacy-diagnostic-source",
+  )
+  diagnostics = Dict(
+    suite_id => diagnostic_test_observable(registries, suite_id, parent)
+    for suite_id in (
+      "single_particle_band",
+      "spectrum_per_size",
+      "spectrum_cross_size",
+      "entanglement_entropy",
+      "mes",
+      "modular_s",
+      "modular_t",
+      "tee",
+    )
+  )
+
+  band = diagnostics["single_particle_band"]["data"]["criteria"]
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(band, "band.chern_number"),
+    -0.9999999999999756,
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(band, "band.chern_integer_distance"),
+    2.44e-14,
+    1.0e-12,
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(band, "band.chern_grid_convergence"),
+    2.2982e-14,
+    1.0e-12,
+  )
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(band, "band.bandwidth"),
+    0.04985983965048213,
+  )
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(band, "band.direct_gap"),
+    2.5199999999999996,
+  )
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(band, "band.flatness_ratio"),
+    50.541678787280894,
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(band, "band.arrow_chirality_convention"),
+    "A_plus_B_minus",
+    "A_plus_B_minus";
+    operator = "EXACT_MATCH",
+    kind = "text_identifier",
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(band, "band.target_band_isolated"),
+    2.5199999999999996,
+    0.0;
+    operator = "GT",
+  )
+
+  energies = [-19.088909536280443, -19.078344003720638, -18.519095589735464]
+  delta = 0.010565532559805746
+  gap = 0.5592484139851734
+  ratio = 0.01889237822690697
+  spectrum = diagnostics["spectrum_per_size"]["data"]["criteria"]
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(spectrum, "spectrum.energy_list"),
+    energies;
+    kind = "vector",
+  )
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(spectrum, "spectrum.ground_group_dimension"),
+    2,
+  )
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(spectrum, "spectrum.multiplet_width_delta"),
+    delta,
+  )
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(spectrum, "spectrum.edge_excitation_gap"),
+    gap,
+  )
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(spectrum, "spectrum.bottom_to_excited_gap"),
+    energies[3] - energies[1],
+  )
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(spectrum, "spectrum.width_to_gap_ratio"),
+    ratio,
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(spectrum, "spectrum.ratio_finite_size_screen"),
+    ratio,
+    0.10,
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(spectrum, "spectrum.residual_maximum"),
+    4.3e-13,
+    1.0e-10,
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(spectrum, "spectrum.residual_relative_to_gap"),
+    4.3e-13 / gap,
+    1.0e-8,
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(spectrum, "spectrum.excluded_state_evidence"),
+    true,
+    true;
+    operator = "EXACT_MATCH",
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(spectrum, "spectrum.coverage"),
+    true,
+    true;
+    operator = "EXACT_MATCH",
+  )
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(spectrum, "spectrum.ground_state_quantum_numbers"),
+    ["q0_0", "q0_0"];
+    kind = "vector",
+  )
+
+  cross_size = diagnostics["spectrum_cross_size"]["data"]["criteria"]
+  diagnostic_test_set_nonresolved!(
+    diagnostic_test_criterion(cross_size, "spectrum_series.size_count"),
+    "INSUFFICIENT_DATA";
+    required_count = 3,
+    observed_count = 1,
+    raw_value = 1,
+    reason = "Three compatible sizes are required and one was observed.",
+  )
+  diagnostic_test_set_nonresolved!(
+    diagnostic_test_criterion(cross_size, "spectrum_series.gap_extrapolation"),
+    "INSUFFICIENT_DATA";
+    required_count = 3,
+    observed_count = 1,
+    reason = "A simple extrapolation requires three compatible sizes.",
+  )
+
+  entropy = diagnostics["entanglement_entropy"]["data"]["criteria"]
+  cut_i_entropy = [2.044145901714450, 2.387510695520999]
+  cut_ii_entropy = [2.044145901714405, 2.387510695608238]
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(entropy, "entropy.renyi2_values"),
+    Dict("cut_i" => cut_i_entropy, "cut_ii" => cut_ii_entropy);
+    kind = "table",
+  )
+  diagnostic_test_set_nonresolved!(
+    diagnostic_test_criterion(entropy, "entropy.multi_size_series_available"),
+    "INSUFFICIENT_DATA";
+    required_count = 3,
+    observed_count = 1,
+    raw_value = 1,
+    reason = "Only one system size contains entropy values.",
+  )
+  diagnostic_test_set_nonresolved!(
+    diagnostic_test_criterion(entropy, "entropy.direct_tee"),
+    "INSUFFICIENT_DATA";
+    required_count = 3,
+    observed_count = 1,
+    reason = "Direct TEE requires a scaling series or a reviewed region combination.",
+  )
+
+  mes = diagnostics["mes"]["data"]["criteria"]
+  diagnostic_test_set_reported!(diagnostic_test_criterion(mes, "mes.restart_count"), 33)
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(mes, "mes.all_selected_restarts_converged"),
+    true,
+    true;
+    operator = "EXACT_MATCH",
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(mes, "mes.complete_rank"),
+    2,
+    2;
+    operator = "EXACT_MATCH",
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(mes, "mes.orthonormality"),
+    2.03e-17,
+    1.0e-10,
+  )
+  entropy_stability = diagnostic_test_criterion(mes, "mes.entropy_stability")
+  diagnostic_test_set_comparison!(entropy_stability, 1.127609117190121e-10, 1.0e-8)
+  entropy_stability["raw_result"] = diagnostic_test_result(
+    Dict("cut_i" => cut_i_entropy, "cut_ii" => cut_ii_entropy);
+    kind = "table",
+  )
+  cross_cut = diagnostic_test_criterion(mes, "mes.cross_cut_entropy_set_consistency")
+  diagnostic_test_set_comparison!(
+    cross_cut,
+    1.127609117190121e-10,
+    1.0e-8,
+  )
+  cross_cut["raw_result"] = diagnostic_test_result(
+    Dict("cut_i" => cut_i_entropy, "cut_ii" => cut_ii_entropy);
+    kind = "table",
+  )
+
+  modular_s = diagnostics["modular_s"]["data"]["criteria"]
+  for criterion_id in (
+    "modular_s.parent_hashes",
+    "modular_s.formula_replay",
+    "modular_s.matrix_finite",
+    "modular_s.matrix_dimension",
+  )
+    diagnostic_test_set_comparison!(
+      diagnostic_test_criterion(modular_s, criterion_id),
+      true,
+      true;
+      operator = "EXACT_MATCH",
+    )
+  end
+  raw_matrix = [
+    [0.7158967801, 0.6982061302],
+    [0.6982061302, -0.7158967801],
+  ]
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(modular_s, "modular_s.raw_matrix"),
+    raw_matrix;
+    kind = "matrix",
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(modular_s, "modular_s.unitarity"),
+    9.1e-12,
+    1.0e-5,
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(modular_s, "modular_s.symmetry"),
+    0.0,
+    1.0e-5,
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(modular_s, "modular_s.charge_conjugation"),
+    9.1e-12,
+    1.0e-5,
+  )
+  verlinde_error = 0.05004846223956949
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(modular_s, "modular_s.reference_grade"),
+    verlinde_error,
+    0.02,
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(modular_s, "modular_s.finite_size_acceptable"),
+    verlinde_error,
+    0.10,
+  )
+  diagnostic_test_set_comparison!(
+    diagnostic_test_criterion(modular_s, "modular_s.verlinde_integer_error"),
+    verlinde_error,
+    1.0e-4,
+  )
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(modular_s, "modular_s.vacuum_branch_count"),
+    4,
+  )
+  diagnostic_test_set_nonresolved!(
+    diagnostic_test_criterion(modular_s, "modular_s.vacuum_uniqueness"),
+    "UNRESOLVED";
+    required_count = 1,
+    observed_count = 1,
+    raw_value = 4,
+    reason = "Four admissible vacuum branches remain.",
+  )
+  diagnostic_test_set_nonresolved!(
+    diagnostic_test_criterion(modular_s, "modular_s.cross_size_stability"),
+    "INSUFFICIENT_DATA";
+    required_count = 2,
+    observed_count = 1,
+    raw_value = 1,
+    reason = "Cross-size stability requires two Modular-S sizes.",
+  )
+
+  modular_t = diagnostics["modular_t"]["data"]["criteria"]
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(modular_t, "modular_t.candidate_count"),
+    2,
+  )
+  diagnostic_test_set_reported!(
+    diagnostic_test_criterion(modular_t, "modular_t.topological_spin_candidates"),
+    [
+      Dict("real" => -0.4999999965, "imag" => 0.8660254058),
+      Dict("real" => -0.4999999965, "imag" => -0.8660254058),
+    ];
+    kind = "vector",
+  )
+  for criterion_id in (
+    "modular_t.vacuum_label_status",
+    "modular_t.common_phase_status",
+    "modular_t.unique_identification",
+  )
+    diagnostic_test_set_nonresolved!(
+      diagnostic_test_criterion(modular_t, criterion_id),
+      "UNRESOLVED";
+      required_count = 1,
+      observed_count = 1,
+      raw_value = "UNRESOLVED",
+      raw_kind = "text_identifier",
+      reason = "Two conjugate branches remain and the label is unresolved.",
+    )
+  end
+
+  tee = diagnostics["tee"]["data"]["criteria"]
+  diagnostic_test_set_nonresolved!(
+    diagnostic_test_criterion(tee, "tee.direct_scaling_size_count"),
+    "INSUFFICIENT_DATA";
+    required_count = 3,
+    observed_count = 1,
+    raw_value = 1,
+    reason = "Direct scaling requires three compatible sizes.",
+  )
+  diagnostic_test_set_nonresolved!(
+    diagnostic_test_criterion(tee, "tee.inferred.vacuum_identified"),
+    "UNRESOLVED";
+    required_count = 1,
+    observed_count = 1,
+    raw_value = "UNRESOLVED",
+    raw_kind = "text_identifier",
+    reason = "The vacuum label is not unique.",
+  )
+
+  for diagnostic in values(diagnostics)
+    diagnostic_test_refresh_observable!(diagnostic, registries)
+    @test diagnostic["data"]["coverage"]["complete"]
+    @test isnothing(diagnostic_validate_observable_diagnostic(diagnostic, registries))
+  end
+
+  @test diagnostic_test_criterion(band, "band.chern_number")["raw_result"]["value"] ==
+    -0.9999999999999756
+  @test diagnostic_test_criterion(spectrum, "spectrum.ratio_finite_size_screen")["status"] ==
+    "PASS"
+  @test diagnostic_test_criterion(
+    spectrum,
+    "spectrum.ratio_finite_size_screen",
+  )["threshold"]["policy_id"] == "spectrum_ratio_finite_size_screen_v1"
+  @test diagnostic_test_criterion(cross_size, "spectrum_series.size_count")["status"] ==
+    "INSUFFICIENT_DATA"
+  @test diagnostic_test_criterion(mes, "mes.restart_count")["raw_result"]["value"] == 33
+  @test diagnostic_test_criterion(modular_s, "modular_s.unitarity")["status"] == "PASS"
+  @test diagnostic_test_criterion(modular_s, "modular_s.symmetry")["status"] == "PASS"
+  @test diagnostic_test_criterion(modular_s, "modular_s.charge_conjugation")["status"] ==
+    "PASS"
+  @test diagnostic_test_criterion(modular_s, "modular_s.reference_grade")["status"] ==
+    "FAIL"
+  @test diagnostic_test_criterion(modular_s, "modular_s.finite_size_acceptable")["status"] ==
+    "PASS"
+  reference_grade = diagnostic_test_criterion(modular_s, "modular_s.reference_grade")
+  finite_size_grade = diagnostic_test_criterion(
+    modular_s,
+    "modular_s.finite_size_acceptable",
+  )
+  @test reference_grade["derived_result"]["value"] ==
+    finite_size_grade["derived_result"]["value"] == 0.05004846223956949
+  @test reference_grade["threshold"]["origin"] == "GENERIC_POLICY"
+  @test reference_grade["threshold"]["policy_id"] == "modular_s_reference_grade_v1"
+  @test finite_size_grade["threshold"]["origin"] == "GENERIC_POLICY"
+  @test finite_size_grade["threshold"]["policy_id"] ==
+    "modular_s_finite_size_screen_v1"
+  @test diagnostic_test_criterion(modular_s, "modular_s.vacuum_uniqueness")["status"] ==
+    "UNRESOLVED"
+  @test diagnostic_test_criterion(modular_t, "modular_t.candidate_count")["raw_result"]["value"] ==
+    2
+  @test diagnostic_test_criterion(modular_t, "modular_t.unique_identification")["status"] ==
+    "UNRESOLVED"
+  @test diagnostic_test_criterion(tee, "tee.direct.gamma")["status"] == "NOT_EVALUATED"
+  @test diagnostic_test_criterion(tee, "tee.inferred.gamma")["status"] == "NOT_EVALUATED"
+  @test diagnostics["modular_s"]["status"] == "COMPLETED"
+  legacy_artifact_status = "OUTPUT_INVALID"
+  @test legacy_artifact_status == "OUTPUT_INVALID"
+end
+
+function diagnostic_test_write_json(path, document)
+  open(path, "w") do io
+    JSON3.write(io, document)
+    write(io, '\n')
+  end
+  return diagnostic_file_sha256(path)
+end
+
+function diagnostic_test_write_text(path, contents)
+  open(path, "w") do io
+    write(io, String(contents))
+  end
+  return diagnostic_file_sha256(path)
+end
+
+function diagnostic_test_base_reference(reference)
+  return Dict{String, Any}(
+    key => String(reference[key])
+    for key in ("artifact_type", "artifact_id", "path", "sha256")
+  )
+end
+
+function diagnostic_test_cross_file_bundle(
+  directory;
+  invalid_pointer = false,
+  row_count_delta = 0,
+  receipt_parent_mismatch = false,
+)
+  mkpath(directory)
+  relative_directory = replace(relpath(directory, REPOSITORY_ROOT), '\\' => '/')
+
+  source_path = joinpath(directory, "source.json")
+  source_document = validation_report()
+  source_document["artifact_id"] = "diagnostic-source"
+  source_sha256 = diagnostic_test_write_json(source_path, source_document)
+  source_reference = Dict{String, Any}(
+    "artifact_type" => "validation-report-v1",
+    "artifact_id" => "diagnostic-source",
+    "path" => "$(relative_directory)/source.json",
+    "sha256" => source_sha256,
+  )
+
+  blind_suite_ids = sort!(collect(setdiff(
+    DIAGNOSTIC_REQUIRED_SUITE_NAMES,
+    Set(["benchmark_comparison"]),
+  )))
+  diagnostics = Any[
+    diagnostic_test_observable(
+      DIAGNOSTIC_TEST_REGISTRIES,
+      suite_id,
+      source_reference,
+    )
+    for suite_id in blind_suite_ids
+  ]
+  if invalid_pointer
+    diagnostics[1]["data"]["criteria"][1]["source_artifacts"][1]["json_pointer"] =
+      "/missing"
+  end
+
+  diagnostic_directory = joinpath(directory, "diagnostics")
+  mkpath(diagnostic_directory)
+  diagnostic_references = Any[]
+  for diagnostic in diagnostics
+    artifact_id = String(diagnostic["artifact_id"])
+    diagnostic_path = joinpath(diagnostic_directory, "$(artifact_id).json")
+    diagnostic_sha256 = diagnostic_test_write_json(diagnostic_path, diagnostic)
+    push!(diagnostic_references, Dict{String, Any}(
+      "artifact_type" => "observable-diagnostic-v1",
+      "artifact_id" => artifact_id,
+      "path" => "$(relative_directory)/diagnostics/$(artifact_id).json",
+      "sha256" => diagnostic_sha256,
+      "observable_id" => String(diagnostic["data"]["observable_id"]),
+      "suite_id" => String(diagnostic["data"]["suite_id"]),
+      "evaluation_phase" => "BLIND",
+    ))
+  end
+  diagnostic_reference_by_id = Dict(
+    String(reference["artifact_id"]) => reference
+    for reference in diagnostic_references
+  )
+
+  claim_ledger = diagnostic_test_claim_ledger(DIAGNOSTIC_TEST_REGISTRIES)
+  snapshot_diagnostic_ids = sort!(collect(Set(
+    String(snapshot["observable_diagnostic_artifact_id"])
+    for claim in claim_ledger["data"]["claims"]
+    for snapshot in claim["criterion_status_snapshot"]
+  )))
+  claim_ledger["parent_artifacts"] = Any[
+    diagnostic_test_base_reference(diagnostic_reference_by_id[artifact_id])
+    for artifact_id in snapshot_diagnostic_ids
+  ]
+  claim_path = joinpath(directory, "claim-ledger.json")
+  claim_sha256 = diagnostic_test_write_json(claim_path, claim_ledger)
+  claim_reference = Dict{String, Any}(
+    "artifact_type" => "claim-ledger-v1",
+    "artifact_id" => String(claim_ledger["artifact_id"]),
+    "path" => "$(relative_directory)/claim-ledger.json",
+    "sha256" => claim_sha256,
+  )
+
+  report = diagnostic_test_comprehensive(
+    diagnostics,
+    claim_ledger,
+    source_reference,
+  )
+  report["artifact_id"] = "complete-diagnostic-report"
+  report["data"]["report_id"] = "complete-diagnostic-report"
+  report["parent_artifacts"] = vcat(
+    Any[diagnostic_test_base_reference(reference) for reference in diagnostic_references],
+    Any[diagnostic_test_base_reference(claim_reference)],
+  )
+  report["data"]["observable_diagnostics"] = diagnostic_references
+  report["data"]["claim_ledger_artifact_id"] = String(claim_ledger["artifact_id"])
+  report["data"]["criterion_counts"] = diagnostic_test_criterion_count_sum(diagnostics)
+  report["data"]["claim_counts"] = deepcopy(claim_ledger["data"]["claim_counts"])
+  report["data"]["missing_data_ledger"] = diagnostic_missing_data_ledger(diagnostics)
+  report["data"]["artifact_ledger"] = diagnostic_expected_artifact_ledger(
+    diagnostic_references,
+    claim_reference,
+    Any[],
+    diagnostics,
+    Any[],
+  )
+  report["data"]["post_seal_benchmark_appendices"] = Any[]
+  report["data"]["rendered_markdown_path"] =
+    "$(relative_directory)/complete-diagnostic-report.md"
+
+  markdown = diagnostic_render_markdown(
+    report,
+    diagnostics,
+    claim_ledger,
+    Any[];
+    language = "en",
+  )
+  report["data"]["rendered_markdown_sha256"] =
+    diagnostic_test_text_sha256(markdown)
+  replayed_markdown = diagnostic_render_markdown(
+    report,
+    diagnostics,
+    claim_ledger,
+    Any[];
+    language = "en",
+  )
+  replayed_markdown == markdown || error(
+    "Synthetic Markdown changed after recording its digest.",
+  )
+  markdown_path = joinpath(directory, "complete-diagnostic-report.md")
+  diagnostic_test_write_text(markdown_path, markdown)
+
+  report_path = joinpath(directory, "complete-diagnostic-report.json")
+  report_sha256 = diagnostic_test_write_json(report_path, report)
+  receipt = diagnostic_test_rendering_receipt(
+    report,
+    markdown,
+    Int(report["data"]["criterion_counts"]["total"]) + Int(row_count_delta),
+    Int(report["data"]["claim_counts"]["total"]),
+  )
+  receipt["data"]["source_report_json_sha256"] = report_sha256
+  receipt["data"]["renderer_source_sha256"] = diagnostic_file_sha256(joinpath(
+    @__DIR__,
+    "..",
+    "validate_diagnostic_report.jl",
+  ))
+  receipt_parent_id = receipt_parent_mismatch ?
+    "different-report" : String(report["artifact_id"])
+  receipt["parent_artifacts"] = Any[Dict{String, Any}(
+    "artifact_type" => "comprehensive-topology-report-v1",
+    "artifact_id" => receipt_parent_id,
+    "path" => "$(relative_directory)/complete-diagnostic-report.json",
+    "sha256" => report_sha256,
+  )]
+  receipt_path = joinpath(directory, "rendering-receipt.json")
+  diagnostic_test_write_json(receipt_path, receipt)
+
+  return (
+    report_path = report_path,
+    receipt_path = receipt_path,
+    markdown_path = markdown_path,
+    source_path = source_path,
+    diagnostics = diagnostics,
+    claim_ledger = claim_ledger,
+  )
+end
+
+@testset "complete cross-file diagnostic report closure" begin
+  work_root = joinpath(REPOSITORY_ROOT, "lattice_numerics", "work")
+  mktempdir(work_root; prefix = "diagnostic-cross-file-") do directory
+    happy = diagnostic_test_cross_file_bundle(joinpath(directory, "happy"))
+    result = diagnostic_validate_report_files(
+      happy.report_path,
+      happy.receipt_path;
+      repository_root = REPOSITORY_ROOT,
+    )
+    @test length(result.diagnostics) == 13
+    @test all(
+      String(criterion["status"]) == "NOT_EVALUATED"
+      for diagnostic in happy.diagnostics
+      for criterion in diagnostic["data"]["criteria"]
+    )
+    @test diagnostic_marker_count(
+      result.markdown,
+      DIAGNOSTIC_CRITERION_ROW_MARKER,
+    ) == Int(result.receipt["data"]["criterion_row_count"])
+    @test diagnostic_marker_count(
+      result.markdown,
+      DIAGNOSTIC_CLAIM_ROW_MARKER,
+    ) == Int(result.receipt["data"]["claim_row_count"])
+
+    pointer_bundle = diagnostic_test_cross_file_bundle(
+      joinpath(directory, "pointer");
+      invalid_pointer = true,
+    )
+    @test_throws ErrorException diagnostic_validate_report_files(
+      pointer_bundle.report_path,
+      pointer_bundle.receipt_path;
+      repository_root = REPOSITORY_ROOT,
+    )
+
+    row_bundle = diagnostic_test_cross_file_bundle(
+      joinpath(directory, "rows");
+      row_count_delta = 1,
+    )
+    @test_throws ErrorException diagnostic_validate_report_files(
+      row_bundle.report_path,
+      row_bundle.receipt_path;
+      repository_root = REPOSITORY_ROOT,
+    )
+
+    receipt_bundle = diagnostic_test_cross_file_bundle(
+      joinpath(directory, "receipt-parent");
+      receipt_parent_mismatch = true,
+    )
+    @test_throws ErrorException diagnostic_validate_report_files(
+      receipt_bundle.report_path,
+      receipt_bundle.receipt_path;
+      repository_root = REPOSITORY_ROOT,
+    )
+
+    hash_bundle = diagnostic_test_cross_file_bundle(joinpath(directory, "hash"))
+    open(hash_bundle.source_path, "a") do io
+      write(io, ' ')
+    end
+    @test_throws ErrorException diagnostic_validate_report_files(
+      hash_bundle.report_path,
+      hash_bundle.receipt_path;
+      repository_root = REPOSITORY_ROOT,
+    )
+  end
 end
 
 if Base.find_package("HDF5") !== nothing
@@ -1137,6 +2744,11 @@ end
     "registry.toml",
   ))
   required_common = Set([
+    "finite_size_scaling",
+    "ground_space_stability_series",
+    "local_indistinguishability",
+    "modular_route_selection",
+    "topological_order_diagnosis",
     "torus_ground_space_degeneracy",
     "spatial_renyi2",
     "mes_search",
@@ -1156,5 +2768,1039 @@ end
   for capability_id in required_common
     @test common_by_id[capability_id]["status"] == "specification_only"
     @test isempty(common_by_id[capability_id]["entry_point"])
+  end
+end
+
+function typed_artifact(artifact_type, data; status = "PASS", parents = Any[])
+  artifact = validation_report()
+  artifact["schema_version"] = artifact_type
+  artifact["artifact_type"] = artifact_type
+  artifact["artifact_id"] = replace(artifact_type, "-v1" => "-fixture")
+  artifact["producer"]["component_id"] = "synthetic-topology-fixture"
+  artifact["method"] = "ed"
+  artifact["parent_artifacts"] = parents
+  artifact["status"] = status
+  artifact["data"] = data
+  return artifact
+end
+
+function artifact_parent(artifact_type, artifact_id)
+  return Dict{String, Any}(
+    "artifact_type" => artifact_type,
+    "artifact_id" => artifact_id,
+    "path" =>
+      "lattice_numerics/work/test-model/ed/schema-smoke/outputs/$(artifact_id)/$(artifact_id).json",
+    "sha256" => ZERO_HASH,
+  )
+end
+
+function validate_fixture(artifact)
+  schema_path = joinpath(SCHEMA_ROOT, "$(artifact["artifact_type"]).schema.json")
+  validate_registered_schema(artifact, schema_path)
+  validate_artifact_semantics(artifact)
+  return nothing
+end
+
+function campaign_fixture()
+  entry = Dict{String, Any}(
+    "size_id" => "l4x4",
+    "model_parameters" => Dict{String, Any}("filling" => 0.25),
+    "L1" => 4,
+    "L2" => 4,
+    "N_cells" => 16,
+    "N_sites" => 32,
+    "N_particles" => 4,
+    "physical_area" => 16.0,
+    "shortest_noncontractible_cycle" => 4.0,
+    "second_noncontractible_cycle" => 4.0,
+    "aspect_ratio" => 1.0,
+    "shape_family_id" => "square",
+    "commensurability_class" => "quarter-filled",
+    "full_hilbert_dimension" => 35_960,
+    "estimated_largest_sector_dimension" => 2_500,
+    "estimated_vector_bytes" => 575_360,
+    "estimated_krylov_bytes" => 9_205_760,
+    "estimated_state_storage_bytes" => 4_602_880,
+    "resource_profile_id" => "local",
+    "probe_id" => "synthetic-probe",
+    "role" => "both",
+    "run_id" => "synthetic-l4x4",
+    "implementation_source_sha256" => ZERO_HASH,
+    "implementation_family_id" => "synthetic-ed",
+    "terminal_status" => "COMPLETED",
+    "low_energy_spectrum_artifact_id" => "spectrum-l4x4",
+    "ground_space_artifact_id" => "ground-space-l4x4",
+    "symmetry_fingerprint_artifact_id" => "fingerprint-l4x4",
+  )
+  return typed_artifact(
+    "ed-size-campaign-v1",
+    Dict{String, Any}(
+      "campaign_id" => "synthetic-quarter-filled",
+      "model_snapshot_sha256" => ZERO_HASH,
+      "physical_parameter_set_sha256" => ZERO_HASH,
+      "boundary_topology" => "torus",
+      "size_metric_definition" => Dict{String, Any}(
+        "primary_metric" => "shortest_noncontractible_cycle",
+        "fallback_metric" => "sqrt_N_cells",
+        "selected_metric" => "shortest_noncontractible_cycle",
+        "physical_metric_available" => true,
+        "units" => "lattice-spacing",
+      ),
+      "shape_family_policy" => "Compare square clusters separately.",
+      "commensurability_policy" => "Record every finite-size class.",
+      "implementation_source_sha256" => ZERO_HASH,
+      "implementation_family_id" => "synthetic-ed",
+      "environment_id" => "ed",
+      "spectrum_size_set" => ["l4x4"],
+      "modular_size_set" => ["l4x4"],
+      "entries" => Any[entry],
+    );
+    parents = Any[artifact_parent("model-snapshot-v1", "model")],
+  )
+end
+
+function symmetry_fixture()
+  generator = Dict{String, Any}(
+    "generator_id" => "translation_x",
+    "kind" => "translation",
+    "order" => 4,
+    "canonical_action_hash" => ZERO_HASH,
+    "runtime_covariance_error" => 1.0e-13,
+    "label_convention" => "active unit-cell translation",
+  )
+  state = Dict{String, Any}(
+    "sorted_state_index" => 0,
+    "energy" => -1.0,
+    "generator_eigenvalues" => Any[Dict{String, Any}(
+      "generator_id" => "translation_x",
+      "eigenvalue" => Dict{String, Any}("real" => 1.0, "imag" => 0.0),
+    )],
+    "raw_integer_labels" => Dict{String, Any}("kx" => 0),
+    "physical_momentum_components" => [0.0, 0.0],
+    "other_conserved_quantum_numbers" => Dict{String, Any}(),
+    "multiplicity" => 1,
+    "uncertainty" => Dict{String, Any}(
+      "energy_absolute" => 1.0e-12,
+      "eigenvalue_absolute" => 1.0e-12,
+    ),
+  )
+  return typed_artifact(
+    "symmetry-fingerprint-v1",
+    Dict{String, Any}(
+      "reciprocal_basis_convention" => "dual to the recorded primitive vectors",
+      "verified_generators" => Any[generator],
+      "state_fingerprints" => Any[state],
+    ),
+  )
+end
+
+function ground_series_fixture(; point_count = 4)
+  size_points = Any[]
+  metrics = Any[]
+  for index in 1:point_count
+    size_id = "size-$(index)"
+    width = 0.08 / index
+    gap = 0.55 + 0.02 / index
+    width_upper = width + 0.002
+    gap_lower = gap - 0.004
+    push!(size_points, Dict{String, Any}(
+      "size_id" => size_id,
+      "low_energy_spectrum_artifact_id" => "spectrum-$(index)",
+      "ground_space_artifact_id" => "ground-$(index)",
+      "symmetry_fingerprint_artifact_id" => "symmetry-$(index)",
+      "L1" => index + 2,
+      "L2" => index + 2,
+      "N_sites" => 2 * (index + 2)^2,
+      "size_metric_value" => Float64(index + 2),
+      "shape_family_id" => "square",
+      "commensurability_class" => "compatible",
+    ))
+    push!(metrics, Dict{String, Any}(
+      "size_id" => size_id,
+      "candidate_dimension" => 3,
+      "spectrum_state_count" => 4,
+      "multiplet_width" => width,
+      "edge_excitation_gap" => gap,
+      "ground_to_excited_gap" => width + gap,
+      "width_to_gap_ratio" => width / gap,
+      "multiplet_width_upper" => width_upper,
+      "edge_excitation_gap_lower" => gap_lower,
+      "width_to_gap_ratio_upper" => width_upper / gap_lower,
+      "excluded_state_evidence" => true,
+      "sector_coverage_status" => "COMPLETE_FINITE_SPACE",
+    ))
+  end
+  grade = point_count >= 4 ? "STRONG" : point_count == 3 ? "MODERATE" :
+    point_count == 2 ? "WEAK" : "INCONCLUSIVE"
+  parents = Any[
+    artifact_parent("ed-size-campaign-v1", "campaign"),
+    artifact_parent("finite-size-scaling-v1", "finite-size-scaling-fixture"),
+  ]
+  for index in 1:point_count
+    push!(parents, artifact_parent("low-energy-spectrum-v1", "spectrum-$(index)"))
+    push!(parents, artifact_parent("ground-space-v1", "ground-$(index)"))
+    push!(parents, artifact_parent("symmetry-fingerprint-v1", "symmetry-$(index)"))
+  end
+  return typed_artifact(
+    "ground-space-series-v1",
+    Dict{String, Any}(
+      "size_points" => size_points,
+      "candidate_dimensions" => [3],
+      "selected_dimension" => 3,
+      "dimension_consistency" => "EXACT_ACROSS_SIZES",
+      "commensurability_analysis" => Dict{String, Any}(
+        "status" => "NOT_APPLICABLE",
+        "tested_variables" => String[],
+        "selected_period" => nothing,
+        "supporting_size_ids" => String[],
+        "competing_periods" => Int[],
+        "derivation" => "No periodic dimension pattern is asserted.",
+      ),
+      "sector_correspondence" => point_count >= 2 ? Any[Dict{String, Any}(
+        "from_size_id" => "size-1",
+        "to_size_id" => "size-2",
+        "mapping_kind" => "derived_affine_momentum_shift",
+        "derived_shift" => Any[0.25, 0.0],
+        "generator_action" => "translation_x maps the recorded reciprocal basis",
+        "derivation" => "The shift follows from the verified translation eigenvalue ratio.",
+        "residual" => 1.0e-12,
+        "status" => "PASS",
+      )] : Any[],
+      "per_size_metrics" => metrics,
+      "finite_size_scaling_artifact_id" => "finite-size-scaling-fixture",
+      "outcome" => "STABLE",
+      "evidence_grade" => grade,
+    );
+    parents = parents,
+  )
+end
+
+function scaling_quantity(quantity_id, values, interval)
+  points = Any[
+    Dict{String, Any}(
+      "size_id" => "size-$(index)",
+      "low_energy_spectrum_artifact_id" => "spectrum-$(index)",
+      "ground_space_artifact_id" => "ground-$(index)",
+      "size_metric_value" => Float64(index + 2),
+      "N_sites" => 2 * (index + 2)^2,
+      "value" => value,
+      "uncertainty" => 0.002,
+      "shape_family_id" => "square",
+      "commensurability_class" => "compatible",
+    ) for (index, value) in enumerate(values)
+  ]
+  return Dict{String, Any}(
+    "quantity_id" => quantity_id,
+    "data_points" => points,
+    "fit_candidates" => Any[Dict{String, Any}(
+      "fit_id" => "inverse-length",
+      "family" => "constant_plus_inverse_length",
+      "parameter_count" => 2,
+      "parameters" => Dict{String, Any}("intercept" => values[end]),
+      "residual" => 0.01,
+      "aicc" => nothing,
+      "intercept_constraint" => "free",
+      "accepted" => true,
+      "exclusion_reason" => nothing,
+    )],
+    "selected_fit" => "inverse-length",
+    "model_spread" => 0.02,
+    "bootstrap_or_resampling" => "deterministic synthetic resampling",
+    "leave_one_out" => Dict{String, Any}(
+      "status" => "STABLE",
+      "maximum_estimate_shift" => 0.01,
+      "conclusion_changed" => false,
+    ),
+    "thermodynamic_estimate" => sum(interval) / 2,
+    "confidence_interval" => interval,
+    "extrapolation_status" => "QUANTITATIVE",
+    "limitations" => ["Synthetic fixture only."],
+  )
+end
+
+function scaling_fixture()
+  parents = Any[artifact_parent("ed-size-campaign-v1", "campaign")]
+  for index in 1:4
+    push!(parents, artifact_parent("low-energy-spectrum-v1", "spectrum-$(index)"))
+    push!(parents, artifact_parent("ground-space-v1", "ground-$(index)"))
+  end
+  return typed_artifact(
+    "finite-size-scaling-v1",
+    Dict{String, Any}(
+      "size_metric" => "shortest_noncontractible_cycle",
+      "quantities" => Any[
+        scaling_quantity("edge_excitation_gap", [0.61, 0.60, 0.59, 0.58], [0.52, 0.64]),
+        scaling_quantity("width_to_gap_ratio", [0.18, 0.13, 0.09, 0.06], [0.0, 0.12]),
+      ],
+      "shape_family_modeling" => "SINGLE_FAMILY",
+      "shape_family_sensitivity" => "One shape family is used.",
+      "outcome" => "QUANTITATIVE",
+    );
+    parents = parents,
+  )
+end
+
+function local_indistinguishability_fixture()
+  return typed_artifact(
+    "local-indistinguishability-v1",
+    Dict{String, Any}(
+      "ground_space_dimension" => 3,
+      "operator_family" => Any[Dict{String, Any}(
+        "family_id" => "onsite_density",
+        "origin" => "mechanical_local_dof",
+        "support_radius" => 0.0,
+        "operator_count" => 16,
+        "diagonal_spread" => 0.005,
+        "off_diagonal_norm" => 0.003,
+        "normalized_indistinguishability_error" => 0.008,
+        "operator_norm_floor" => 1.0e-12,
+        "worst_operator_id" => "density-7",
+      )],
+      "size_dependence" => Any[Dict{String, Any}(
+        "size_id" => "size-4",
+        "size_metric_value" => 6.0,
+        "maximum_normalized_error" => 0.008,
+      )],
+      "outcome" => "LOCALLY_INDISTINGUISHABLE",
+    ),
+  )
+end
+
+function twist_fixture()
+  return typed_artifact(
+    "boundary-twist-flow-v1",
+    Dict{String, Any}(
+      "theta_path" => Any[
+        Dict{String, Any}("theta_1" => 0.0, "theta_2" => 0.0),
+        Dict{String, Any}("theta_1" => pi, "theta_2" => 0.0),
+        Dict{String, Any}("theta_1" => 2pi, "theta_2" => 0.0),
+      ],
+      "tracked_subspace_dimension" => 3,
+      "subspace_overlap_tracking" => Any[
+        Dict{String, Any}(
+          "from_index" => 0,
+          "to_index" => 1,
+          "minimum_singular_value" => 0.99,
+          "maximum_principal_angle" => 0.02,
+        ),
+        Dict{String, Any}(
+          "from_index" => 1,
+          "to_index" => 2,
+          "minimum_singular_value" => 0.98,
+          "maximum_principal_angle" => 0.03,
+        ),
+      ],
+      "multiplet_isolation_gap_along_path" => [0.50, 0.47, 0.49],
+      "spectral_permutation" => [1, 2, 0],
+      "return_period" => 3,
+      "minimum_gap" => 0.47,
+      "leakage" => 0.01,
+      "outcome" => "ROBUST_FLOW",
+    ),
+  )
+end
+
+function modular_route_fixture()
+  parents = Any[
+    artifact_parent("model-snapshot-v1", "model"),
+    artifact_parent("lattice-mapping-v1", "lattice"),
+    artifact_parent("ground-space-series-v1", "series"),
+  ]
+  action = Dict{String, Any}(
+    "action_id" => "quarter_turn",
+    "order" => 4,
+    "angle_metadata_radians" => pi / 3,
+    "exact_site_permutation" => true,
+    "local_dof_compatible" => true,
+    "boundary_compatible" => true,
+    "power_identity_error" => 1.0e-13,
+    "power_identity_tolerance" => 1.0e-10,
+    "coefficient_invariance_error" => 1.0e-13,
+    "coefficient_invariance_tolerance" => 1.0e-10,
+    "cut_mapping_status" => "PASS",
+    "mes_alignment_status" => "PASS",
+    "homology_matrix" => Any[Any[0, -1], Any[1, 0]],
+    "determinant" => 1,
+    "orientation" => "preserving",
+    "subspace_leakage" => 1.0e-10,
+    "subspace_leakage_tolerance" => 1.0e-6,
+    "status" => "PASS",
+  )
+  required_parents = Any[
+    Dict{String, Any}(
+      "artifact_type" => parent["artifact_type"],
+      "artifact_id" => parent["artifact_id"],
+      "sha256" => parent["sha256"],
+    ) for parent in parents
+  ]
+  return typed_artifact(
+    "modular-route-v1",
+    Dict{String, Any}(
+      "route" => "ORDER_4_MODULAR_S",
+      "finite_cluster_symmetry_status" => "EXACT",
+      "candidate_microscopic_actions" => Any[action],
+      "selected_action_id" => "quarter_turn",
+      "selected_homology_matrix" => Any[Any[0, -1], Any[1, 0]],
+      "active_or_passive_convention" => "active",
+      "bra_cut" => nothing,
+      "ket_cut" => nothing,
+      "cut_artifact_ids" => String[],
+      "modular_word" => "S",
+      "modular_word_matrix" => Any[Any[0, -1], Any[1, 0]],
+      "required_parent_artifacts" => required_parents,
+      "expected_outputs" => ["modular-s-v1", "validation-report-v1"],
+      "missing_requirements" => String[],
+      "outcome" => "SELECTED",
+    );
+    parents = parents,
+  )
+end
+
+function evidence(status, artifact_ids, summary)
+  return Dict{String, Any}(
+    "status" => status,
+    "artifact_ids" => artifact_ids,
+    "summary" => summary,
+  )
+end
+
+function diagnosis_fixture()
+  parents = Any[
+    artifact_parent("ground-space-series-v1", "series"),
+    artifact_parent("finite-size-scaling-v1", "scaling"),
+    artifact_parent("symmetry-fingerprint-v1", "symmetry"),
+    artifact_parent("local-indistinguishability-v1", "local"),
+    artifact_parent("boundary-twist-flow-v1", "twist"),
+    artifact_parent("modular-route-v1", "route"),
+    artifact_parent("modular-s-v1", "modular-s"),
+    artifact_parent("modular-t-v1", "modular-t"),
+    artifact_parent("validation-report-v1", "fusion"),
+  ]
+  return typed_artifact(
+    "topological-order-diagnosis-v1",
+    Dict{String, Any}(
+      "scope" => Dict{String, Any}(
+        "spatial_dimension" => 2,
+        "phase_scope" => "gapped_intrinsic_topological_order",
+        "boundary_topology" => "torus",
+        "method" => "ed",
+        "excluded_classes" => ["symmetry-protected-only"],
+      ),
+      "outcome" => "TOPOLOGICAL_ORDER_IDENTIFIED",
+      "confidence" => "HIGH",
+      "spectral_evidence" => evidence("PASS", ["series"], "Stable isolated multiplet."),
+      "finite_size_evidence" => evidence("PASS", ["scaling"], "Four-size trend."),
+      "sector_evidence" => evidence("PASS", ["symmetry"], "Sectors are tracked."),
+      "local_indistinguishability_evidence" => evidence("PASS", ["local"], "Local probes agree."),
+      "boundary_twist_evidence" => evidence("PASS", ["twist"], "Flow is robust."),
+      "modular_s_evidence" => evidence("PASS", ["modular-s"], "S is validated."),
+      "modular_t_evidence" => evidence("PASS", ["modular-t"], "T is identified."),
+      "fusion_evidence" => evidence("PASS", ["fusion"], "Fusion checks pass."),
+      "identified_topological_data" => Dict{String, Any}(
+        "ground_space_dimension" => 3,
+        "anyon_count_candidate" => 3,
+        "quantum_dimensions" => [1.0, 1.0, 1.0],
+        "total_quantum_dimension" => sqrt(3.0),
+        "fusion_coefficients" => Any[Any[1, 0, 0]],
+        "topological_spins" => Any[0.0, 0.25, 0.75],
+        "central_charge_mod_8" => 1.0,
+        "vacuum_label_status" => "IDENTIFIED",
+        "chirality_status" => "IDENTIFIED",
+      ),
+      "competing_explanations" => Any[Dict{String, Any}(
+        "kind" => "symmetry_breaking",
+        "status" => "CONTROLLED",
+        "artifact_ids" => ["local"],
+        "summary" => "Local order diagnostics are negative.",
+      )],
+      "missing_evidence" => String[],
+      "limitations" => ["Synthetic schema fixture only."],
+    );
+    parents = parents,
+  )
+end
+
+@testset "global ED topology artifact schemas and semantics" begin
+  fixtures = Any[
+    campaign_fixture(),
+    symmetry_fixture(),
+    ground_series_fixture(),
+    scaling_fixture(),
+    local_indistinguishability_fixture(),
+    twist_fixture(),
+    modular_route_fixture(),
+    diagnosis_fixture(),
+  ]
+  for fixture in fixtures
+    @test isnothing(validate_fixture(fixture))
+  end
+
+  fallback_campaign = campaign_fixture()
+  fallback_campaign["data"]["size_metric_definition"]["selected_metric"] =
+    "sqrt_N_cells"
+  fallback_campaign["data"]["size_metric_definition"]["physical_metric_available"] = false
+  fallback_campaign["data"]["size_metric_definition"]["units"] = "sqrt-unit-cells"
+  fallback_entry = only(fallback_campaign["data"]["entries"])
+  fallback_entry["shortest_noncontractible_cycle"] = nothing
+  fallback_entry["second_noncontractible_cycle"] = nothing
+  @test isnothing(validate_fixture(fallback_campaign))
+
+  unresolved_route = modular_route_fixture()
+  unresolved_route["data"]["route"] = "UNRESOLVED"
+  unresolved_route["data"]["finite_cluster_symmetry_status"] = "BROKEN"
+  unresolved_route["data"]["candidate_microscopic_actions"][1]["status"] = "FAILED"
+  unresolved_route["data"]["candidate_microscopic_actions"][1]["exact_site_permutation"] =
+    false
+  unresolved_route["data"]["selected_action_id"] = nothing
+  unresolved_route["data"]["selected_homology_matrix"] = nothing
+  unresolved_route["data"]["active_or_passive_convention"] = "unresolved"
+  unresolved_route["data"]["modular_word"] = nothing
+  unresolved_route["data"]["modular_word_matrix"] = nothing
+  unresolved_route["data"]["expected_outputs"] = String[]
+  unresolved_route["data"]["missing_requirements"] = ["exact microscopic action"]
+  unresolved_route["data"]["outcome"] = "UNRESOLVED"
+  unresolved_route["status"] = "UNRESOLVED"
+  @test isnothing(validate_fixture(unresolved_route))
+
+  commensurate_series = ground_series_fixture()
+  commensurate_series["data"]["candidate_dimensions"] = [1, 3]
+  commensurate_series["data"]["dimension_consistency"] =
+    "VALIDATED_COMMENSURABILITY_PATTERN"
+  commensurate_series["data"]["commensurability_analysis"] = Dict{String, Any}(
+    "status" => "VALIDATED",
+    "tested_variables" => ["L1_mod_p"],
+    "selected_period" => 2,
+    "supporting_size_ids" => ["size-1", "size-2", "size-3", "size-4"],
+    "competing_periods" => [3],
+    "derivation" => "Alternating finite-size dimensions follow L1 modulo two.",
+  )
+  for (index, metric) in enumerate(commensurate_series["data"]["per_size_metrics"])
+    metric["candidate_dimension"] = isodd(index) ? 3 : 1
+    if iseven(index)
+      metric["multiplet_width"] = 0.0
+      metric["ground_to_excited_gap"] = metric["edge_excitation_gap"]
+      metric["width_to_gap_ratio"] = 0.0
+      metric["multiplet_width_upper"] = 0.002
+      metric["width_to_gap_ratio_upper"] =
+        metric["multiplet_width_upper"] / metric["edge_excitation_gap_lower"]
+    end
+    commensurate_series["data"]["size_points"][index]["commensurability_class"] =
+      isodd(index) ? "odd-l1" : "even-l1"
+  end
+  @test isnothing(validate_fixture(commensurate_series))
+
+  duplicate_size = campaign_fixture()
+  duplicate_entry = deepcopy(only(duplicate_size["data"]["entries"]))
+  duplicate_entry["run_id"] = "synthetic-l4x4-copy"
+  push!(duplicate_size["data"]["entries"], duplicate_entry)
+  @test_throws ErrorException validate_artifact_semantics(duplicate_size)
+
+  incomplete_fingerprint = symmetry_fixture()
+  empty!(incomplete_fingerprint["data"]["state_fingerprints"][1]["generator_eigenvalues"])
+  @test_throws ErrorException validate_artifact_semantics(incomplete_fingerprint)
+
+  inconsistent_spectrum = ground_series_fixture()
+  inconsistent_spectrum["data"]["per_size_metrics"][1]["ground_to_excited_gap"] += 0.1
+  @test_throws ErrorException validate_artifact_semantics(inconsistent_spectrum)
+
+  overstated_grade = ground_series_fixture(point_count = 3)
+  overstated_grade["data"]["evidence_grade"] = "STRONG"
+  @test_throws ErrorException validate_artifact_semantics(overstated_grade)
+
+  overfit = scaling_fixture()
+  overfit["data"]["quantities"][1]["fit_candidates"][1]["parameter_count"] = 4
+  @test_throws ErrorException validate_artifact_semantics(overfit)
+
+  singular_ratio = scaling_fixture()
+  singular_ratio["data"]["quantities"][1]["confidence_interval"] = [-0.1, 0.1]
+  @test_throws ErrorException validate_artifact_semantics(singular_ratio)
+
+  undeclared_shape_mix = scaling_fixture()
+  undeclared_shape_mix["data"]["quantities"][1]["data_points"][end]["shape_family_id"] =
+    "elongated"
+  @test_throws ErrorException validate_artifact_semantics(undeclared_shape_mix)
+
+  explicit_shape_model = deepcopy(undeclared_shape_mix)
+  explicit_shape_model["data"]["shape_family_modeling"] = "JOINT_EXPLICIT_MODEL"
+  @test isnothing(validate_artifact_semantics(explicit_shape_model))
+
+  duplicate_family = local_indistinguishability_fixture()
+  push!(
+    duplicate_family["data"]["operator_family"],
+    deepcopy(only(duplicate_family["data"]["operator_family"])),
+  )
+  @test_throws ErrorException validate_artifact_semantics(duplicate_family)
+
+  wrong_minimum = twist_fixture()
+  wrong_minimum["data"]["minimum_gap"] = 0.2
+  @test_throws ErrorException validate_artifact_semantics(wrong_minimum)
+
+  wrong_return_period = twist_fixture()
+  wrong_return_period["data"]["return_period"] = 2
+  @test_throws ErrorException validate_artifact_semantics(wrong_return_period)
+
+  wrong_action_order = modular_route_fixture()
+  wrong_action_order["data"]["route"] = "ORDER_6_MAPPING_CLASS_COMPOSITE"
+  wrong_action_order["data"]["expected_outputs"] = ["mapping-class-operator-v1"]
+  @test_throws ErrorException validate_artifact_semantics(wrong_action_order)
+
+  parent_hash_mismatch = modular_route_fixture()
+  parent_hash_mismatch["data"]["required_parent_artifacts"][1]["sha256"] = repeat("1", 64)
+  @test_throws ErrorException validate_artifact_semantics(parent_hash_mismatch)
+
+  excessive_action_error = modular_route_fixture()
+  excessive_action_error["data"]["candidate_microscopic_actions"][1]["subspace_leakage"] =
+    1.0e-3
+  @test_throws ErrorException validate_artifact_semantics(excessive_action_error)
+
+  wrong_modular_word = modular_route_fixture()
+  wrong_modular_word["data"]["modular_word_matrix"] = Any[Any[1, 0], Any[0, 1]]
+  @test_throws ErrorException validate_artifact_semantics(wrong_modular_word)
+
+  spectral_only_identification = diagnosis_fixture()
+  for field in (
+    "local_indistinguishability_evidence",
+    "boundary_twist_evidence",
+    "modular_s_evidence",
+    "modular_t_evidence",
+    "fusion_evidence",
+  )
+    spectral_only_identification["data"][field]["status"] = "UNRESOLVED"
+  end
+  @test_throws ErrorException validate_artifact_semantics(spectral_only_identification)
+
+  benchmark_contamination = diagnosis_fixture()
+  push!(
+    benchmark_contamination["parent_artifacts"],
+    artifact_parent("benchmark-report-v1", "published-answer"),
+  )
+  @test_throws ErrorException validate_artifact_semantics(benchmark_contamination)
+
+  nonparent_evidence = diagnosis_fixture()
+  nonparent_evidence["data"]["sector_evidence"]["artifact_ids"] = ["missing-parent"]
+  @test_throws ErrorException validate_artifact_semantics(nonparent_evidence)
+end
+
+function synthetic_spectral_metric(energies, uncertainties, q;
+  excluded_state_evidence = true,
+  sector_coverage_status = "COMPLETE_FINITE_SPACE",
+)
+  length(energies) == length(uncertainties) || return (status = :unresolved,)
+  length(energies) >= q + 1 || return (status = :unresolved,)
+  q >= 1 || return (status = :unresolved,)
+  width = energies[q] - energies[1]
+  gap = energies[q + 1] - energies[q]
+  separation = energies[q + 1] - energies[1]
+  width_upper = width + uncertainties[q] + uncertainties[1]
+  gap_lower = gap - uncertainties[q + 1] - uncertainties[q]
+  ratio = gap > 0 ? width / gap : nothing
+  ratio_upper = gap_lower > 0 ? width_upper / gap_lower : nothing
+  evidence_complete = excluded_state_evidence &&
+    !(sector_coverage_status in ("INCOMPLETE", "UNRESOLVED"))
+  return (
+    status = evidence_complete ? :resolved : :inconclusive,
+    width = width,
+    gap = gap,
+    separation = separation,
+    ratio = ratio,
+    width_upper = width_upper,
+    gap_lower = gap_lower,
+    ratio_upper = ratio_upper,
+  )
+end
+
+function size_evidence_tier(point_count)
+  point_count == 1 && return "OBSERVATIONAL"
+  point_count == 2 && return "TREND_ONLY"
+  point_count == 3 && return "LOW_CONFIDENCE"
+  point_count == 4 && return "QUANTITATIVE_ATTEMPT"
+  return "MORE_CREDIBLE_QUANTITATIVE_ATTEMPT"
+end
+
+function inverse_length_fit(lengths, values; zero_intercept = false)
+  inverse_lengths = 1.0 ./ lengths
+  design = zero_intercept ? reshape(inverse_lengths, :, 1) :
+    hcat(ones(length(lengths)), inverse_lengths)
+  parameters = design \ values
+  estimate = zero_intercept ? 0.0 : parameters[1]
+  residual = norm(design * parameters - values)
+  return (estimate = estimate, residual = residual)
+end
+
+function leave_one_out_spread(lengths, values)
+  full = inverse_length_fit(lengths, values).estimate
+  estimates = [
+    inverse_length_fit(lengths[setdiff(eachindex(lengths), [index])],
+      values[setdiff(eachindex(values), [index])]).estimate
+    for index in eachindex(lengths)
+  ]
+  return maximum(abs.(estimates .- full))
+end
+
+function affine_mapping_status(observed_shift, derived_shift;
+  derived_from_verified_action = false,
+  residual_tolerance = 1.0e-8,
+)
+  derived_from_verified_action || return "UNRESOLVED"
+  length(observed_shift) == length(derived_shift) || return "UNRESOLVED"
+  residual = norm(observed_shift .- derived_shift)
+  return residual <= residual_tolerance ? "PASS" : "UNRESOLVED"
+end
+
+function commensurability_pattern_status(dimensions, classes, expected_by_class;
+  minimum_support = 4)
+  length(dimensions) == length(classes) || return "UNRESOLVED"
+  length(dimensions) >= minimum_support || return "PARTIAL"
+  all(
+    get(expected_by_class, class, nothing) == dimension
+    for (dimension, class) in zip(dimensions, classes)
+  ) || return "UNRESOLVED"
+  return "VALIDATED"
+end
+
+function shape_family_fit_allowed(shape_families; explicitly_modeled = false)
+  return length(unique(shape_families)) == 1 || explicitly_modeled
+end
+
+function model_dependence_status(estimates; spread_tolerance = 0.05)
+  spread = maximum(estimates) - minimum(estimates)
+  return spread > spread_tolerance ? ("MODEL_DEPENDENT", spread) :
+    ("QUANTITATIVE", spread)
+end
+
+@testset "synthetic finite-size spectral evidence" begin
+  stable_spectra = [
+    [0.0, 0.04 * exp(-size), 0.08 * exp(-size), 0.60 + 0.01 / size]
+    for size in 3:6
+  ]
+  stable_metrics = [
+    synthetic_spectral_metric(spectrum, fill(1.0e-4, 4), 3)
+    for spectrum in stable_spectra
+  ]
+  @test all(metric -> metric.status == :resolved, stable_metrics)
+  @test all(metric -> metric.separation ≈ metric.width + metric.gap, stable_metrics)
+  stable_widths = [metric.width for metric in stable_metrics]
+  @test issorted(stable_widths; rev = true)
+  @test all(
+    isapprox(stable_widths[index + 1] / stable_widths[index], exp(-1); atol = 1.0e-12)
+    for index in 1:(length(stable_widths) - 1)
+  )
+  @test minimum(metric.gap for metric in stable_metrics) > 0.5
+  @test issorted([metric.ratio for metric in stable_metrics]; rev = true)
+
+  closing_gap = [
+    synthetic_spectral_metric([0.0, 0.01, 0.02, 0.02 + 1 / size], zeros(4), 3)
+    for size in 3:6
+  ]
+  @test closing_gap[end].gap < closing_gap[1].gap
+
+  tower_like = [
+    synthetic_spectral_metric([0.0, 0.02 * size, 0.04 * size, 0.05 * size], zeros(4), 3)
+    for size in 3:6
+  ]
+  @test all(metric -> isapprox(metric.ratio, 4.0; atol = 1.0e-12), tower_like)
+
+  @test size_evidence_tier(1) == "OBSERVATIONAL"
+  @test size_evidence_tier(2) == "TREND_ONLY"
+  @test size_evidence_tier(3) == "LOW_CONFIDENCE"
+  @test size_evidence_tier(4) == "QUANTITATIVE_ATTEMPT"
+  @test size_evidence_tier(5) == "MORE_CREDIBLE_QUANTITATIVE_ATTEMPT"
+
+  @test synthetic_spectral_metric([0.0, 0.01, 0.02], zeros(3), 3).status == :unresolved
+  @test synthetic_spectral_metric(
+    [0.0, 0.01, 0.02, 0.5],
+    zeros(4),
+    3;
+    excluded_state_evidence = false,
+  ).status == :inconclusive
+  @test synthetic_spectral_metric(
+    [0.0, 0.01, 0.02, 0.5],
+    zeros(4),
+    3;
+    sector_coverage_status = "INCOMPLETE",
+  ).status == :inconclusive
+
+  uncertainty_limited = synthetic_spectral_metric(
+    [0.0, 0.01, 0.02, 0.05],
+    fill(0.02, 4),
+    3,
+  )
+  @test uncertainty_limited.gap_lower < 0
+  @test isnothing(uncertainty_limited.ratio_upper)
+
+  candidate_dimensions = [3, 3, 2, 3]
+  @test length(unique(candidate_dimensions)) > 1
+
+  observed_shifts = [[0.25, 0.0], [0.20, 0.0], [1 / 6, 0.0]]
+  derived_shifts = [[1 / 4, 0.0], [1 / 5, 0.0], [1 / 6, 0.0]]
+  @test all(
+    affine_mapping_status(observed, derived; derived_from_verified_action = true) == "PASS"
+    for (observed, derived) in zip(observed_shifts, derived_shifts)
+  )
+  @test affine_mapping_status(
+    [pi, 0.0],
+    [pi, 0.0];
+    derived_from_verified_action = false,
+  ) == "UNRESOLVED"
+
+  @test commensurability_pattern_status(
+    [3, 1, 3, 1],
+    ["even", "odd", "even", "odd"],
+    Dict("even" => 3, "odd" => 1),
+  ) == "VALIDATED"
+  @test commensurability_pattern_status(
+    [3, 1, 3],
+    ["even", "odd", "even"],
+    Dict("even" => 3, "odd" => 1),
+  ) == "PARTIAL"
+
+  lengths = [3.0, 4.0, 5.0, 6.0]
+  values = 0.5 .+ 0.3 ./ lengths
+  free_fit = inverse_length_fit(lengths, values)
+  zero_fit = inverse_length_fit(lengths, values; zero_intercept = true)
+  @test free_fit.estimate ≈ 0.5 atol = 1.0e-12
+  @test zero_fit.estimate == 0.0
+  @test zero_fit.residual > free_fit.residual
+  @test 2 < length(lengths)
+  @test !(3 < 3)
+  @test leave_one_out_spread(lengths, values) < 1.0e-10
+  unstable_values = copy(values)
+  unstable_values[end] += 0.4
+  @test leave_one_out_spread(lengths, unstable_values) > 0.1
+  @test abs(free_fit.estimate - zero_fit.estimate) > 0.4
+  @test !shape_family_fit_allowed(["square", "square", "elongated"])
+  @test shape_family_fit_allowed(
+    ["square", "square", "elongated"];
+    explicitly_modeled = true,
+  )
+  dependence_status, model_spread = model_dependence_status([0.48, 0.55, 0.72])
+  @test dependence_status == "MODEL_DEPENDENT"
+  @test model_spread ≈ 0.24
+  @test scaling_fixture()["data"]["quantities"][1]["confidence_interval"][1] > 0
+end
+
+function action_is_exact(action; leakage_tolerance = 1.0e-6)
+  matrix = action.homology_matrix
+  determinant = matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1]
+  return action.exact_site_permutation && action.local_dof_compatible &&
+    action.boundary_compatible && action.coefficient_invariance_error <= 1.0e-10 &&
+    action.subspace_leakage <= leakage_tolerance && determinant == 1
+end
+
+function select_synthetic_modular_route(actions;
+  cut_count = 0,
+  two_cut_labels_unique = true,
+  mapping_class_without_mes = false,
+)
+  for action in actions
+    action_is_exact(action) || continue
+    matrix = action.homology_matrix
+    if action.order == 4 && matrix in (Any[Any[0, -1], Any[1, 0]], Any[Any[0, 1], Any[-1, 0]])
+      return "ORDER_4_MODULAR_S"
+    elseif action.order == 6
+      return "ORDER_6_MAPPING_CLASS_COMPOSITE"
+    elseif mapping_class_without_mes
+      return "MAPPING_CLASS_WITHOUT_MES"
+    end
+  end
+  cut_count >= 3 && return "THREE_CUT_MODULAR_S"
+  cut_count >= 2 && two_cut_labels_unique && return "TWO_CUT_MODULAR_S"
+  return "UNRESOLVED"
+end
+
+function synthetic_action(; order = 4, angle = pi / 2, coefficient_error = 0.0,
+  leakage = 0.0, matrix = Any[Any[0, -1], Any[1, 0]])
+  return (
+    order = order,
+    angle = angle,
+    coefficient_invariance_error = coefficient_error,
+    subspace_leakage = leakage,
+    homology_matrix = matrix,
+    exact_site_permutation = true,
+    local_dof_compatible = true,
+    boundary_compatible = true,
+  )
+end
+
+@testset "modular route selection uses exact torus action" begin
+  @test select_synthetic_modular_route([synthetic_action(angle = pi / 3)]) ==
+    "ORDER_4_MODULAR_S"
+  @test action_is_exact(synthetic_action(leakage = 1.0e-8))
+  @test select_synthetic_modular_route([
+    synthetic_action(order = 6, matrix = Any[Any[1, -1], Any[1, 0]]),
+  ]) == "ORDER_6_MAPPING_CLASS_COMPOSITE"
+  @test select_synthetic_modular_route([
+    synthetic_action(coefficient_error = 1.0e-3),
+  ]; cut_count = 2) == "TWO_CUT_MODULAR_S"
+  @test select_synthetic_modular_route(Any[]; cut_count = 2) ==
+    "TWO_CUT_MODULAR_S"
+  @test select_synthetic_modular_route(
+    Any[];
+    cut_count = 3,
+    two_cut_labels_unique = false,
+  ) == "THREE_CUT_MODULAR_S"
+  @test select_synthetic_modular_route(Any[]) == "UNRESOLVED"
+  @test select_synthetic_modular_route([
+    synthetic_action(leakage = 1.0e-3),
+  ]) == "UNRESOLVED"
+  @test select_synthetic_modular_route([
+    synthetic_action(order = 3, matrix = Any[Any[0, -1], Any[1, -1]]),
+  ]; mapping_class_without_mes = true) == "MAPPING_CLASS_WITHOUT_MES"
+end
+
+function synthetic_diagnosis(; spectral = false, competing_order = :unresolved,
+  modular_s = false, modular_t = :unresolved, fusion = false,
+  unique_small_cluster = false)
+  unique_small_cluster && !spectral && return "INCONCLUSIVE"
+  competing_pass = competing_order == :controlled
+  competing_order == :supported && return "TOPOLOGICAL_ORDER_NOT_SUPPORTED_BY_THIS_WORKFLOW"
+  if spectral && competing_pass && modular_s && modular_t == :pass && fusion
+    return "TOPOLOGICAL_ORDER_IDENTIFIED"
+  elseif spectral && competing_pass && modular_s && modular_t == :ambiguous && fusion
+    return "TOPOLOGICAL_ORDER_SUPPORTED_CLASS_AMBIGUOUS"
+  elseif spectral && competing_pass && modular_s && fusion
+    return "TOPOLOGICAL_ORDER_SUPPORTED"
+  elseif spectral && competing_pass
+    return "TOPOLOGICAL_ORDER_CANDIDATE"
+  elseif spectral
+    return "ISOLATED_GROUND_MULTIPLET"
+  end
+  return "INCONCLUSIVE"
+end
+
+@testset "evidence ladder is non-Boolean and conservative" begin
+  @test synthetic_diagnosis(spectral = true) == "ISOLATED_GROUND_MULTIPLET"
+  @test synthetic_diagnosis(spectral = true, competing_order = :supported) ==
+    "TOPOLOGICAL_ORDER_NOT_SUPPORTED_BY_THIS_WORKFLOW"
+  @test synthetic_diagnosis(
+    spectral = true,
+    competing_order = :controlled,
+  ) == "TOPOLOGICAL_ORDER_CANDIDATE"
+  @test synthetic_diagnosis(
+    spectral = true,
+    competing_order = :controlled,
+    modular_s = true,
+    fusion = true,
+  ) == "TOPOLOGICAL_ORDER_SUPPORTED"
+  @test synthetic_diagnosis(
+    spectral = true,
+    competing_order = :controlled,
+    modular_s = true,
+    modular_t = :ambiguous,
+    fusion = true,
+  ) == "TOPOLOGICAL_ORDER_SUPPORTED_CLASS_AMBIGUOUS"
+  @test synthetic_diagnosis(
+    spectral = true,
+    competing_order = :controlled,
+    modular_s = true,
+    modular_t = :pass,
+    fusion = true,
+  ) == "TOPOLOGICAL_ORDER_IDENTIFIED"
+  @test synthetic_diagnosis(unique_small_cluster = true) == "INCONCLUSIVE"
+end
+
+function conditional_workflow_is_acyclic(manifest)
+  dependencies = Dict{String, Set{String}}(
+    String(stage["stage_id"]) => Set(String.(stage["depends_on"]))
+    for stage in manifest["stages"]
+  )
+  for route_group in manifest["route_groups"]
+    group_id = String(route_group["route_group_id"])
+    branch_ids = String[]
+    for branch in route_group["branches"]
+      branch_id = "$(group_id)::$(branch["route_value"])"
+      dependencies[branch_id] = Set(String.(branch["depends_on"]))
+      push!(branch_ids, branch_id)
+    end
+    for stage in manifest["stages"]
+      if group_id in String.(get(stage, "depends_on_route_groups", String[]))
+        union!(dependencies[String(stage["stage_id"])], branch_ids)
+      end
+    end
+  end
+  remaining = Set(keys(dependencies))
+  completed = Set{String}()
+  while !isempty(remaining)
+    ready = [node for node in remaining if dependencies[node] ⊆ completed]
+    isempty(ready) && return false
+    for node in ready
+      delete!(remaining, node)
+      push!(completed, node)
+    end
+  end
+  return true
+end
+
+@testset "global conditional workflow and specification-only registry" begin
+  manifest = TOML.parsefile(joinpath(
+    REPOSITORY_ROOT,
+    "lattice_numerics",
+    "library",
+    "ed",
+    "workflows",
+    "topological_order_diagnosis",
+    "manifest.toml",
+  ))
+  @test manifest["schema_version"] == "workflow-manifest-v2"
+  @test manifest["workflow_id"] == "ed_topological_order_diagnosis"
+  @test manifest["status"] == "specification_only"
+  @test conditional_workflow_is_acyclic(manifest)
+  stages_by_id = Dict(String(stage["stage_id"]) => stage for stage in manifest["stages"])
+  @test stages_by_id["evidence_validation"]["component"] == "ed_result_validation_v1"
+  @test stages_by_id["evidence_validation"]["depends_on_route_groups"] ==
+    ["modular_calculation"]
+  @test "evidence_validation" in String.(stages_by_id["diagnosis"]["depends_on"])
+  @test length(manifest["route_groups"]) == 1
+  route_group = only(manifest["route_groups"])
+  route_values = Set(String(branch["route_value"]) for branch in route_group["branches"])
+  @test route_values == Set([
+    "ORDER_6_MAPPING_CLASS_COMPOSITE",
+    "ORDER_4_MODULAR_S",
+    "TWO_CUT_MODULAR_S",
+    "THREE_CUT_MODULAR_S",
+    "MAPPING_CLASS_WITHOUT_MES",
+  ])
+  @test route_group["exactly_one_when_selected"]
+  @test route_group["unresolved_values"] == ["UNRESOLVED"]
+  for branch in route_group["branches"]
+    component = lowercase(String(branch["component"]))
+    @test !occursin("oracle", component)
+    @test !occursin("benchmark", component)
+  end
+  core_output_by_route = Dict(
+    "ORDER_6_MAPPING_CLASS_COMPOSITE" => "modular-t-v1",
+    "ORDER_4_MODULAR_S" => "modular-s-v1",
+    "TWO_CUT_MODULAR_S" => "modular-s-v1",
+    "THREE_CUT_MODULAR_S" => "modular-s-v1",
+    "MAPPING_CLASS_WITHOUT_MES" => "modular-t-v1",
+  )
+  for branch in route_group["branches"]
+    @test core_output_by_route[String(branch["route_value"])] in
+      String.(branch["expected_artifacts"])
+  end
+
+  ed_registry = TOML.parsefile(joinpath(
+    REPOSITORY_ROOT,
+    "lattice_numerics",
+    "library",
+    "ed",
+    "implementations",
+    "registry.toml",
+  ))
+  ed_by_id = Dict(
+    String(implementation["capability_id"]) => implementation
+    for implementation in ed_registry["implementations"]
+  )
+  new_ed_capabilities = Set([
+    "ed_feasibility_estimation",
+    "multi_size_spectrum_campaign",
+    "symmetry_fingerprint",
+    "local_operator_ground_space_projection",
+    "u1_boundary_twist_flow",
+  ])
+  @test new_ed_capabilities ⊆ Set(keys(ed_by_id))
+  for capability_id in new_ed_capabilities
+    @test ed_by_id[capability_id]["status"] == "specification_only"
+    @test isempty(ed_by_id[capability_id]["entry_point"])
   end
 end

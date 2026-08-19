@@ -1,0 +1,162 @@
+schema_version = "criterion-suite-v1"
+suite_id = "mes"
+suite_version = "1"
+observable_id = "mes"
+phase = "blind"
+description = "MES ground-space, cut, restart, convergence, reproduction, rank, orthogonality, phase, entropy, and branch diagnostics."
+criterion_count = 13
+
+[[criteria]]
+criterion_id = "mes.ground_space_dimension_match"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify ground space dimension match."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]
+[[criteria]]
+criterion_id = "mes.cut_geometry_valid"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify cut geometry valid."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]
+
+[[criteria]]
+criterion_id = "mes.restart_count"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for restart count."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]
+
+[[criteria]]
+criterion_id = "mes.all_selected_restarts_converged"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare all selected restarts converged with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]
+
+[[criteria]]
+criterion_id = "mes.reproduction_error"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare reproduction error with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]
+
+[[criteria]]
+criterion_id = "mes.independent_minima_count"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for independent minima count."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]
+
+[[criteria]]
+criterion_id = "mes.complete_rank"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify complete rank."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]
+
+[[criteria]]
+criterion_id = "mes.orthonormality"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare orthonormality with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]
+
+[[criteria]]
+criterion_id = "mes.phase_fixing_replay"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify phase fixing replay."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]
+
+[[criteria]]
+criterion_id = "mes.entropy_stability"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare entropy stability with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]
+
+[[criteria]]
+criterion_id = "mes.cross_cut_entropy_set_consistency"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare cross cut entropy set consistency with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]
+
+[[criteria]]
+criterion_id = "mes.branch_count"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for branch count."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]
+
+[[criteria]]
+criterion_id = "mes.branch_uniqueness"
+criterion_version = "1"
+criterion_type = "INTERPRETATION"
+question = "Resolve branch uniqueness using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "REGISTERED_RULE"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1"]

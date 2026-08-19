@@ -72,3 +72,33 @@ capability_id = "two_oriented_noncontractible_cuts"
 status = "specification_only"
 entry_point = ""
 smoke_gate = "Selected concrete cut adapter emits complete oriented site partitions"
+
+[[implementations]]
+capability_id = "ed_feasibility_estimation"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Exact dimensions and conservative vector, Krylov, and state-storage estimates replay"
+
+[[implementations]]
+capability_id = "multi_size_spectrum_campaign"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Smoke-first campaign preserves parameter, implementation-family, and per-size provenance"
+
+[[implementations]]
+capability_id = "symmetry_fingerprint"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Measured generator eigenvalues, raw labels, and physical momenta match dense controls"
+
+[[implementations]]
+capability_id = "local_operator_ground_space_projection"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Matrix-free projected local operators match independent dense projections"
+
+[[implementations]]
+capability_id = "u1_boundary_twist_flow"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Subspace-overlap tracking, gap, leakage, permutation, and return-period controls pass"

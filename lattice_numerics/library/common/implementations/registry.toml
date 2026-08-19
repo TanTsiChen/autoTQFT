@@ -8,6 +8,36 @@ entry_point = ""
 smoke_gate = "Ground grouping agrees with independent covered-spectrum controls"
 
 [[implementations]]
+capability_id = "finite_size_scaling"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Synthetic finite-gap, closing-gap, overfit, model-spread, and leave-one-out controls pass"
+
+[[implementations]]
+capability_id = "ground_space_stability_series"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Candidate dimensions, conservative gaps, commensurability, and sector maps replay"
+
+[[implementations]]
+capability_id = "local_indistinguishability"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Projected local operators agree with direct dense controls and retain worst offenders"
+
+[[implementations]]
+capability_id = "modular_route_selection"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Every homology, cut, broken-symmetry, and leakage route control passes"
+
+[[implementations]]
+capability_id = "topological_order_diagnosis"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Evidence ladders replay and spectral evidence alone never identifies topology"
+
+[[implementations]]
 capability_id = "spatial_renyi2"
 status = "specification_only"
 entry_point = ""
@@ -60,3 +90,33 @@ capability_id = "single_particle_band_geometry"
 status = "specification_only"
 entry_point = ""
 smoke_gate = "Real-space/Bloch, Hermiticity, gap, and Chern controls pass"
+
+[[implementations]]
+capability_id = "criterion_evaluator"
+status = "experimental"
+entry_point = "lattice_numerics/tools/validate_diagnostic_report.jl"
+smoke_gate = "Seven-status criterion semantics and comparison replay pass synthetic controls"
+
+[[implementations]]
+capability_id = "observable_diagnostic_assembler"
+status = "experimental"
+entry_point = "lattice_numerics/tools/validate_diagnostic_report.jl"
+smoke_gate = "Every registered suite criterion is emitted exactly once with exact counts"
+
+[[implementations]]
+capability_id = "claim_ledger_evaluator"
+status = "experimental"
+entry_point = "lattice_numerics/tools/validate_diagnostic_report.jl"
+smoke_gate = "Registered decision rules replay without benchmark authority or verdict collapse"
+
+[[implementations]]
+capability_id = "comprehensive_report_renderer"
+status = "experimental"
+entry_point = "lattice_numerics/tools/validate_diagnostic_report.jl"
+smoke_gate = "Repeated rendering is byte-identical and row-complete"
+
+[[implementations]]
+capability_id = "diagnostic_report_validator"
+status = "experimental"
+entry_point = "lattice_numerics/tools/validate_diagnostic_report.jl"
+smoke_gate = "Schema, source closure, benchmark firewall, objective language, and receipt checks pass"

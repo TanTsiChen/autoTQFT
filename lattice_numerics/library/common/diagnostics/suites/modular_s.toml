@@ -1,0 +1,307 @@
+schema_version = "criterion-suite-v1"
+suite_id = "modular_s"
+suite_version = "1"
+observable_id = "modular_s"
+phase = "blind"
+description = "Modular-S provenance, replay, raw matrix, branches, matrix quality, vacuum, Verlinde, fusion, and cross-size diagnostics."
+criterion_count = 25
+
+[[criteria]]
+criterion_id = "modular_s.parent_hashes"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify parent hashes."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.formula_replay"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify formula replay."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.matrix_finite"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify matrix finite."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.matrix_dimension"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify matrix dimension."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.raw_matrix"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for raw matrix."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.singular_value_defect"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare singular value defect with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.unitarity"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare unitarity with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.symmetry"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare symmetry with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.charge_conjugation"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare charge conjugation with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.lowdin_branch"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for lowdin branch."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.polar_branch"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for polar branch."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.homology_word"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify homology word."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.reference_grade"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare reference grade with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "GENERIC_POLICY"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "modular_s_reference_grade_v1"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.finite_size_acceptable"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare finite size acceptable with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "GENERIC_POLICY"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "modular_s_finite_size_screen_v1"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.vacuum_denominator_safety"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare vacuum denominator safety with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.vacuum_branch_count"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for vacuum branch count."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.vacuum_uniqueness"
+criterion_version = "1"
+criterion_type = "INTERPRETATION"
+question = "Resolve vacuum uniqueness using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "REGISTERED_RULE"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.verlinde_integer_error"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare verlinde integer error with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.verlinde_imaginary_residual"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare verlinde imaginary residual with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.verlinde_negative_leakage"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare verlinde negative leakage with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.rounded_fusion_nonnegative"
+criterion_version = "1"
+criterion_type = "INTERPRETATION"
+question = "Resolve rounded fusion nonnegative using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "REGISTERED_RULE"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.fusion_associativity"
+criterion_version = "1"
+criterion_type = "INTERPRETATION"
+question = "Resolve fusion associativity using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "REGISTERED_RULE"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.fusion_commutativity"
+criterion_version = "1"
+criterion_type = "INTERPRETATION"
+question = "Resolve fusion commutativity using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "REGISTERED_RULE"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.branch_isomorphism"
+criterion_version = "1"
+criterion_type = "INTERPRETATION"
+question = "Resolve branch isomorphism using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "REGISTERED_RULE"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.cross_size_stability"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare cross size stability with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "INSUFFICIENT_DATA"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["mes-basis-v1", "cut-spec-v1", "modular-s-v1", "validation-report-v1"]

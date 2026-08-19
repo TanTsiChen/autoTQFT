@@ -1,0 +1,19 @@
+schema_version = "workflow-manifest-v1"
+workflow_id = "finite_size_scaling"
+workflow_version = "1"
+kind = "observable"
+status = "specification_only"
+methods = ["ed"]
+observables = ["ground_multiplet_width_scaling", "edge_excitation_gap_scaling", "width_to_gap_ratio_scaling"]
+
+[applies_when]
+boundary_topologies = ["torus"]
+lattice_families = ["*"]
+local_dof = ["*"]
+required_capabilities = []
+
+[requires_artifacts]
+types = ["ed-size-campaign-v1", "low-energy-spectrum-v1", "ground-space-v1"]
+
+[produces_artifacts]
+types = ["finite-size-scaling-v1"]

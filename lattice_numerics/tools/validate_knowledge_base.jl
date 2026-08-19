@@ -38,6 +38,94 @@ const ALLOWED_WORKFLOW_STATUSES = Set([
   "educational",
 ])
 
+const ALLOWED_WORKFLOW_MANIFEST_SCHEMAS = Set([
+  "workflow-manifest-v1",
+  "workflow-manifest-v2",
+])
+
+const ALLOWED_MODULAR_ROUTES = Set([
+  "ORDER_6_MAPPING_CLASS_COMPOSITE",
+  "ORDER_4_MODULAR_S",
+  "TWO_CUT_MODULAR_S",
+  "THREE_CUT_MODULAR_S",
+  "MAPPING_CLASS_WITHOUT_MES",
+  "UNRESOLVED",
+])
+
+const DIAGNOSTIC_CRITERION_STATUSES = Set([
+  "PASS",
+  "FAIL",
+  "REPORTED",
+  "INSUFFICIENT_DATA",
+  "NOT_EVALUATED",
+  "NOT_APPLICABLE",
+  "UNRESOLVED",
+])
+
+const DIAGNOSTIC_CRITERION_TYPES = Set([
+  "STRUCTURAL",
+  "NUMERICAL_QUALITY",
+  "EVIDENCE_AVAILABILITY",
+  "DESCRIPTIVE",
+  "INTERPRETATION",
+  "BENCHMARK",
+  "REPRODUCIBILITY",
+])
+
+const DIAGNOSTIC_THRESHOLD_ORIGINS = Set([
+  "GENERIC_POLICY",
+  "WORKFLOW_CONFIGURATION",
+  "USER_REQUEST",
+  "DERIVED_FROM_UNCERTAINTY",
+  "MODEL_BENCHMARK_ORACLE",
+  "EXACT_IDENTITY",
+  "NONE",
+])
+
+const DIAGNOSTIC_SUITE_COMPARISON_MODES = Set([
+  "POLICY_DEFINED",
+  "COUNT_OR_SCOPE_REQUIREMENT",
+  "REGISTERED_RULE",
+  "ORACLE_DEFINED",
+  "EXACT_MATCH",
+  "NONE",
+])
+
+const REQUIRED_DIAGNOSTIC_SUITES = Set([
+  "model_input",
+  "single_particle_band",
+  "ed_execution",
+  "spectrum_per_size",
+  "spectrum_cross_size",
+  "local_indistinguishability",
+  "boundary_twist_flow",
+  "entanglement_entropy",
+  "mes",
+  "modular_s",
+  "modular_t",
+  "tee",
+  "benchmark_comparison",
+  "reproducibility",
+])
+
+const REQUIRED_DIAGNOSTIC_CLAIMS = Set([
+  "claim.finite_size_isolated_ground_multiplet",
+  "claim.cross_size_ground_space_stable",
+  "claim.thermodynamic_splitting_vanishes",
+  "claim.thermodynamic_gap_nonzero",
+  "claim.local_indistinguishability_established",
+  "claim.boundary_twist_multiplet_isolated",
+  "claim.mes_complete",
+  "claim.modular_s_constructed",
+  "claim.modular_s_finite_size_acceptable",
+  "claim.fusion_ring_numerically_supported",
+  "claim.modular_t_uniquely_identified",
+  "claim.tee_directly_measured",
+  "claim.tee_inferred",
+  "claim.intrinsic_topological_order_supported",
+  "claim.topological_order_uniquely_identified",
+])
+
 const ROOT_REFERENCE_PATTERN =
   r"lattice_numerics/[A-Za-z0-9_./<>*-]+"
 
@@ -644,7 +732,8 @@ function validate_workflows!(
       haskey(document, field) ||
         add_error!(errors, relative_path, "missing manifest field: $(field)")
     end
-    get(document, "schema_version", nothing) == "workflow-manifest-v1" ||
+    schema_version = String(get(document, "schema_version", ""))
+    schema_version in ALLOWED_WORKFLOW_MANIFEST_SCHEMAS ||
       add_error!(errors, relative_path, "unsupported workflow manifest schema")
     workflow_id = String(get(document, "workflow_id", ""))
     occursin(r"^[a-z][a-z0-9_]*$", workflow_id) ||
@@ -666,6 +755,10 @@ function validate_workflows!(
     applies_when = get(document, "applies_when", Dict{String, Any}())
     (haskey(applies_when, "model_id") || haskey(applies_when, "model_ids")) &&
       add_error!(errors, relative_path, "workflow applicability must not be selected by a model identifier")
+    schema_version == "workflow-manifest-v1" && haskey(document, "route_groups") &&
+      add_error!(errors, relative_path, "conditional route groups require workflow-manifest-v2")
+    schema_version == "workflow-manifest-v2" && kind != "composite" &&
+      add_error!(errors, relative_path, "workflow-manifest-v2 is reserved for conditional composites")
     if kind == "composite"
       methods = String.(get(document, "methods", Any[]))
       for method in methods
@@ -691,12 +784,30 @@ function validate_workflows!(
     end
     for artifact_type in vcat(
       manifest_artifact_types(document, "requires_artifacts"),
+      manifest_artifact_types(document, "optional_requires_artifacts"),
       manifest_artifact_types(document, "produces_artifacts"),
       manifest_artifact_types(document, "optional_produces_artifacts"),
       optional_input_types,
     )
       artifact_type in artifact_types ||
         add_error!(errors, relative_path, "unknown artifact type: $(artifact_type)")
+    end
+    for route_group in get(document, "route_groups", Any[])
+      selector_artifact_type = String(get(route_group, "selector_artifact_type", ""))
+      selector_artifact_type in artifact_types || add_error!(
+        errors,
+        relative_path,
+        "unknown route selector artifact type: $(selector_artifact_type)",
+      )
+      for branch in get(route_group, "branches", Any[])
+        for artifact_type in String.(get(branch, "expected_artifacts", Any[]))
+          artifact_type in artifact_types || add_error!(
+            errors,
+            relative_path,
+            "unknown conditional artifact type: $(artifact_type)",
+          )
+        end
+      end
     end
 
     workflow_path = replace(joinpath(dirname(relative_path), "workflow.md"), '\\' => '/')
@@ -718,6 +829,7 @@ function validate_workflows!(
     haskey(toml_documents, relative_path) || continue
     document = toml_documents[relative_path]
     String(get(document, "kind", "")) == "composite" || continue
+    schema_version = String(get(document, "schema_version", ""))
     stages = get(document, "stages", Any[])
     isempty(stages) && add_error!(errors, relative_path, "composite workflow has no stages")
     stage_ids = String[]
@@ -737,6 +849,148 @@ function validate_workflows!(
       String(get(stage, "stage_id", "")) for stage in stages
       if get(stage, "optional", false) === true
     )
+    route_groups = get(document, "route_groups", Any[])
+    schema_version == "workflow-manifest-v2" && isempty(route_groups) &&
+      add_error!(errors, relative_path, "workflow-manifest-v2 composite has no route groups")
+    route_group_ids = String[]
+    conditional_outputs = union(
+      Set(manifest_artifact_types(document, "produces_artifacts")),
+      Set(manifest_artifact_types(document, "optional_produces_artifacts")),
+    )
+    augmented_dependencies = Dict{String, Vector{String}}(
+      stage_id => copy(stage_dependencies)
+      for (stage_id, stage_dependencies) in dependencies
+    )
+    for route_group in route_groups
+      route_group_id = String(get(route_group, "route_group_id", ""))
+      occursin(r"^[a-z][a-z0-9_]*$", route_group_id) ||
+        add_error!(errors, relative_path, "invalid route_group_id: $(route_group_id)")
+      route_group_id in route_group_ids &&
+        add_error!(errors, relative_path, "duplicate route_group_id: $(route_group_id)")
+      route_group_id in stage_ids &&
+        add_error!(errors, relative_path, "route_group_id conflicts with a stage_id: $(route_group_id)")
+      push!(route_group_ids, route_group_id)
+      selector_stage_id = String(get(route_group, "selector_stage_id", ""))
+      selector_stage_id in known_stage_ids || add_error!(
+        errors,
+        relative_path,
+        "route group $(route_group_id) has an unknown selector stage: $(selector_stage_id)",
+      )
+      String(get(route_group, "selector_artifact_type", "")) == "modular-route-v1" ||
+        add_error!(errors, relative_path, "route group $(route_group_id) must select from modular-route-v1")
+      selector_artifact_type = String(get(route_group, "selector_artifact_type", ""))
+      matching_selector_stages = filter(
+        stage -> String(get(stage, "stage_id", "")) == selector_stage_id,
+        stages,
+      )
+      if length(matching_selector_stages) == 1
+        selector_component = String(get(only(matching_selector_stages), "component", ""))
+        if haskey(workflow_ids, selector_component)
+          selector_document = toml_documents[workflow_ids[selector_component]]
+          selector_outputs = union(
+            Set(manifest_artifact_types(selector_document, "produces_artifacts")),
+            Set(manifest_artifact_types(selector_document, "optional_produces_artifacts")),
+          )
+          selector_artifact_type in selector_outputs || add_error!(
+            errors,
+            relative_path,
+            "route selector component $(selector_component) does not produce $(selector_artifact_type)",
+          )
+        end
+      end
+      String(get(route_group, "selector_field", "")) == "route" ||
+        add_error!(errors, relative_path, "route group $(route_group_id) must select the route field")
+      get(route_group, "exactly_one_when_selected", false) === true ||
+        add_error!(errors, relative_path, "route group $(route_group_id) must be mutually exclusive")
+      unresolved_values = String.(get(route_group, "unresolved_values", Any[]))
+      isempty(unresolved_values) &&
+        add_error!(errors, relative_path, "route group $(route_group_id) declares no unresolved value")
+      length(unique(unresolved_values)) == length(unresolved_values) ||
+        add_error!(errors, relative_path, "route group $(route_group_id) repeats an unresolved value")
+      for route_value in unresolved_values
+        route_value in ALLOWED_MODULAR_ROUTES ||
+          add_error!(errors, relative_path, "unknown unresolved route value: $(route_value)")
+      end
+      Set(unresolved_values) == Set(["UNRESOLVED"]) ||
+        add_error!(errors, relative_path, "Modular route groups must reserve only UNRESOLVED as branchless")
+      branches = get(route_group, "branches", Any[])
+      isempty(branches) &&
+        add_error!(errors, relative_path, "route group $(route_group_id) has no branches")
+      branch_values = String[]
+      branch_dependencies = Set{String}()
+      for branch in branches
+        route_value = String(get(branch, "route_value", ""))
+        route_value in branch_values &&
+          add_error!(errors, relative_path, "route group $(route_group_id) repeats route $(route_value)")
+        push!(branch_values, route_value)
+        route_value in ALLOWED_MODULAR_ROUTES ||
+          add_error!(errors, relative_path, "unknown modular route value: $(route_value)")
+        route_value in unresolved_values &&
+          add_error!(errors, relative_path, "unresolved route $(route_value) cannot have a branch")
+        component = String(get(branch, "component", ""))
+        component in components || add_error!(
+          errors,
+          relative_path,
+          "unindexed route component: $(component)",
+        )
+        expected_artifacts = Set(String.(get(branch, "expected_artifacts", Any[])))
+        isempty(expected_artifacts) &&
+          add_error!(errors, relative_path, "route $(route_value) declares no expected artifacts")
+        issubset(expected_artifacts, conditional_outputs) || add_error!(
+          errors,
+          relative_path,
+          "route $(route_value) expects undeclared output artifacts",
+        )
+        if haskey(workflow_ids, component)
+          component_document = toml_documents[workflow_ids[component]]
+          component_outputs = union(
+            Set(manifest_artifact_types(component_document, "produces_artifacts")),
+            Set(manifest_artifact_types(component_document, "optional_produces_artifacts")),
+          )
+          isempty(intersect(expected_artifacts, component_outputs)) && add_error!(
+            errors,
+            relative_path,
+            "route $(route_value) expected artifacts do not include an output of $(component)",
+          )
+        end
+        route_value in ("ORDER_4_MODULAR_S", "TWO_CUT_MODULAR_S", "THREE_CUT_MODULAR_S") &&
+          !("modular-s-v1" in expected_artifacts) &&
+          add_error!(errors, relative_path, "route $(route_value) omits modular-s-v1")
+        route_value in ("ORDER_6_MAPPING_CLASS_COMPOSITE", "MAPPING_CLASS_WITHOUT_MES") &&
+          !("mapping-class-operator-v1" in expected_artifacts) &&
+          add_error!(errors, relative_path, "route $(route_value) omits mapping-class-operator-v1")
+        for dependency in String.(get(branch, "depends_on", Any[]))
+          dependency in known_stage_ids || add_error!(
+            errors,
+            relative_path,
+            "route $(route_value) depends on unknown stage $(dependency)",
+          )
+          push!(branch_dependencies, dependency)
+        end
+        selector_stage_id in String.(get(branch, "depends_on", Any[])) ||
+          add_error!(errors, relative_path, "route $(route_value) does not depend on its selector stage")
+      end
+      length(unique(branch_values)) == length(branch_values) ||
+        add_error!(errors, relative_path, "route group $(route_group_id) has duplicate branch values")
+      Set(branch_values) == setdiff(ALLOWED_MODULAR_ROUTES, Set(unresolved_values)) ||
+        add_error!(errors, relative_path, "route group $(route_group_id) does not cover every selected route")
+      augmented_dependencies[route_group_id] = sort!(collect(branch_dependencies))
+    end
+    known_route_groups = Set(route_group_ids)
+    for stage in stages
+      stage_id = String(get(stage, "stage_id", ""))
+      route_dependencies = String.(get(stage, "depends_on_route_groups", Any[]))
+      schema_version == "workflow-manifest-v1" && !isempty(route_dependencies) &&
+        add_error!(errors, relative_path, "route dependencies require workflow-manifest-v2")
+      for route_group_id in route_dependencies
+        route_group_id in known_route_groups || add_error!(
+          errors,
+          relative_path,
+          "stage $(stage_id) depends on unknown route group $(route_group_id)",
+        )
+        push!(augmented_dependencies[stage_id], route_group_id)
+      end
+    end
     for optional_input in get(document, "optional_inputs", Any[])
       input_stage = String(get(optional_input, "stage_id", ""))
       input_stage in optional_stage_ids || add_error!(
@@ -760,6 +1014,9 @@ function validate_workflows!(
     end
     dag_has_cycle(stage_ids, dependencies) &&
       add_error!(errors, relative_path, "workflow stage graph contains a cycle")
+    augmented_ids = vcat(stage_ids, route_group_ids)
+    dag_has_cycle(augmented_ids, augmented_dependencies) &&
+      add_error!(errors, relative_path, "workflow conditional graph contains a cycle")
   end
 end
 
@@ -937,6 +1194,327 @@ function validate_implementation_registries!(toml_documents, errors)
   return capabilities_by_method
 end
 
+function diagnostic_field(document, names, default = nothing)
+  for name in names
+    haskey(document, name) && return document[name]
+  end
+  return default
+end
+
+function validate_diagnostic_registries!(
+  files,
+  toml_documents,
+  artifact_types,
+  errors,
+)
+  diagnostics_root = "lattice_numerics/library/common/diagnostics"
+  registry_path = "$(diagnostics_root)/criterion_registry.toml"
+  claim_registry_path = "$(diagnostics_root)/claim_registry.toml"
+  required_contracts = (
+    "$(diagnostics_root)/INDEX.md",
+    "$(diagnostics_root)/criterion_contract.md",
+    "$(diagnostics_root)/report_contract.md",
+    registry_path,
+    claim_registry_path,
+  )
+  for path in required_contracts
+    path in files || add_error!(errors, path, "required diagnostic contract is missing")
+  end
+  haskey(toml_documents, registry_path) || begin
+    add_error!(errors, registry_path, "criterion registry is missing or invalid")
+    return
+  end
+
+  registry = toml_documents[registry_path]
+  get(registry, "schema_version", nothing) == "criterion-registry-v1" ||
+    add_error!(errors, registry_path, "unsupported criterion registry schema")
+  declared_statuses = Set(String.(get(registry, "statuses", get(registry, "status_values", Any[]))))
+  declared_statuses == DIAGNOSTIC_CRITERION_STATUSES || add_error!(
+    errors,
+    registry_path,
+    "criterion registry must declare the complete seven-status vocabulary",
+  )
+  declared_types = Set(String.(get(registry, "criterion_types", Any[])))
+  declared_types == DIAGNOSTIC_CRITERION_TYPES || add_error!(
+    errors,
+    registry_path,
+    "criterion registry must declare the complete criterion-type vocabulary",
+  )
+
+  criteria_by_id = Dict{String, Any}()
+  registry_suite_members = Dict{String, Set{String}}()
+  for entry in get(registry, "criteria", Any[])
+    criterion_id = String(get(entry, "criterion_id", ""))
+    occursin(r"^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$", criterion_id) ||
+      add_error!(errors, registry_path, "invalid criterion_id: $(criterion_id)")
+    haskey(criteria_by_id, criterion_id) &&
+      add_error!(errors, registry_path, "duplicate criterion_id: $(criterion_id)")
+    criteria_by_id[criterion_id] = entry
+    version = String(diagnostic_field(entry, ("criterion_version", "version"), ""))
+    isempty(version) && add_error!(errors, registry_path, "criterion $(criterion_id) lacks a version")
+    suite_id = String(get(entry, "suite_id", ""))
+    suite_id in REQUIRED_DIAGNOSTIC_SUITES ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has an unknown suite")
+    push!(get!(registry_suite_members, suite_id, Set{String}()), criterion_id)
+    criterion_type = String(get(entry, "criterion_type", ""))
+    criterion_type in DIAGNOSTIC_CRITERION_TYPES ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has an invalid type")
+    phase = String(diagnostic_field(entry, ("evaluation_phase", "phase"), ""))
+    phase in ("blind", "post_seal") ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has an invalid phase")
+    suite_id == "benchmark_comparison" && phase != "post_seal" &&
+      add_error!(errors, registry_path, "benchmark criterion $(criterion_id) is not post-seal")
+    suite_id != "benchmark_comparison" && phase != "blind" &&
+      add_error!(errors, registry_path, "blind criterion $(criterion_id) is not in the blind phase")
+  end
+  isempty(criteria_by_id) && add_error!(errors, registry_path, "criterion registry is empty")
+
+  registered_suite_metadata = Dict{String, Any}()
+  for suite in get(registry, "suites", Any[])
+    suite_id = String(get(suite, "suite_id", ""))
+    haskey(registered_suite_metadata, suite_id) &&
+      add_error!(errors, registry_path, "duplicate suite metadata: $(suite_id)")
+    registered_suite_metadata[suite_id] = suite
+    expected_path = "$(diagnostics_root)/suites/$(suite_id).toml"
+    String(get(suite, "path", "")) == expected_path ||
+      add_error!(errors, registry_path, "suite $(suite_id) has an incorrect path")
+    expected_path in files ||
+      add_error!(errors, registry_path, "suite $(suite_id) path does not resolve")
+    isempty(String(get(suite, "suite_version", ""))) &&
+      add_error!(errors, registry_path, "suite $(suite_id) lacks a version")
+    occursin(r"^[a-z][a-z0-9_]*$", String(get(suite, "observable_id", ""))) ||
+      add_error!(errors, registry_path, "suite $(suite_id) has an invalid observable_id")
+    String(get(suite, "phase", "")) in ("blind", "post_seal") ||
+      add_error!(errors, registry_path, "suite $(suite_id) has an invalid phase")
+    Int(get(suite, "criterion_count", -1)) ==
+      length(get(registry_suite_members, suite_id, Set{String}())) ||
+      add_error!(errors, registry_path, "suite $(suite_id) metadata count is incorrect")
+  end
+  Set(keys(registered_suite_metadata)) == REQUIRED_DIAGNOSTIC_SUITES ||
+    add_error!(errors, registry_path, "central suite metadata is incomplete")
+
+  policy_registry_path =
+    "lattice_numerics/library/common/conventions/numerical-policies.toml"
+  policy_ids = haskey(toml_documents, policy_registry_path) ?
+    Set(String.(keys(get(toml_documents[policy_registry_path], "policies", Dict{String, Any}())))) :
+    Set{String}()
+  reserved_policy_ids = Set([
+    "none",
+    "exact_identity",
+    "workflow_configuration",
+    "user_request",
+    "derived_from_uncertainty",
+    "model_benchmark_oracle",
+    "selected_oracle",
+    "benchmark_firewall_v1",
+    "data_requirement",
+    "reproducibility_contract_v1",
+  ])
+
+  suite_paths = sort!(filter(
+    path -> startswith(path, "$(diagnostics_root)/suites/") && endswith(path, ".toml"),
+    files,
+  ))
+  discovered_suite_ids = Set{String}()
+  seen_suite_criteria = Dict{String, String}()
+  for suite_path in suite_paths
+    haskey(toml_documents, suite_path) || continue
+    suite = toml_documents[suite_path]
+    get(suite, "schema_version", nothing) == "criterion-suite-v1" ||
+      add_error!(errors, suite_path, "unsupported criterion suite schema")
+    suite_id = String(get(suite, "suite_id", ""))
+    push!(discovered_suite_ids, suite_id)
+    basename(suite_path) == "$(suite_id).toml" ||
+      add_error!(errors, suite_path, "suite filename does not match suite_id")
+    suite_id in REQUIRED_DIAGNOSTIC_SUITES ||
+      add_error!(errors, suite_path, "unknown diagnostic suite")
+    suite_phase = String(diagnostic_field(suite, ("evaluation_phase", "phase"), ""))
+    suite_phase in ("blind", "post_seal") ||
+      add_error!(errors, suite_path, "invalid suite phase")
+    entries = get(suite, "criteria", Any[])
+    Int(get(suite, "criterion_count", -1)) == length(entries) ||
+      add_error!(errors, suite_path, "criterion_count does not match emitted entries")
+    local_ids = Set{String}()
+    if haskey(registered_suite_metadata, suite_id)
+      metadata = registered_suite_metadata[suite_id]
+      for key in ("suite_version", "observable_id", "phase", "criterion_count")
+        string(get(suite, key, "")) == string(get(metadata, key, "")) ||
+          add_error!(errors, suite_path, "suite $(suite_id) metadata differs at $(key)")
+      end
+    end
+    suite_id == "benchmark_comparison" && suite_phase != "post_seal" &&
+      add_error!(errors, suite_path, "benchmark suite must be post-seal")
+    suite_id != "benchmark_comparison" && suite_phase != "blind" &&
+      add_error!(errors, suite_path, "non-benchmark suite must be blind")
+    for entry in entries
+      criterion_id = entry isa AbstractString ? String(entry) : String(get(entry, "criterion_id", ""))
+      criterion_id in local_ids &&
+        add_error!(errors, suite_path, "duplicate suite criterion: $(criterion_id)")
+      push!(local_ids, criterion_id)
+      if haskey(seen_suite_criteria, criterion_id)
+        add_error!(
+          errors,
+          suite_path,
+          "criterion $(criterion_id) also appears in $(seen_suite_criteria[criterion_id])",
+        )
+      else
+        seen_suite_criteria[criterion_id] = suite_path
+      end
+      haskey(criteria_by_id, criterion_id) || begin
+        add_error!(errors, suite_path, "unregistered criterion: $(criterion_id)")
+        continue
+      end
+      registered = criteria_by_id[criterion_id]
+      String(get(registered, "suite_id", "")) == suite_id ||
+        add_error!(errors, suite_path, "criterion $(criterion_id) is assigned to another suite")
+      if entry isa AbstractDict
+        String(get(entry, "criterion_type", "")) == String(get(registered, "criterion_type", "")) ||
+          add_error!(errors, suite_path, "criterion $(criterion_id) type differs from the registry")
+        entry_version = String(diagnostic_field(entry, ("criterion_version", "version"), ""))
+        registered_version = String(diagnostic_field(registered, ("criterion_version", "version"), ""))
+        entry_version == registered_version ||
+          add_error!(errors, suite_path, "criterion $(criterion_id) version differs from the registry")
+        default_status = String(get(entry, "default_missing_status", "NOT_EVALUATED"))
+        default_status in DIAGNOSTIC_CRITERION_STATUSES ||
+          add_error!(errors, suite_path, "criterion $(criterion_id) has an invalid default status")
+        default_status == "FAIL" &&
+          add_error!(errors, suite_path, "missing data cannot default to FAIL")
+        question = String(get(entry, "question", ""))
+        isempty(strip(question)) &&
+          add_error!(errors, suite_path, "criterion $(criterion_id) lacks a question")
+        isempty(String(get(entry, "evaluation_mode", ""))) &&
+          add_error!(errors, suite_path, "criterion $(criterion_id) lacks an evaluation mode")
+        threshold_origin = String(get(entry, "threshold_origin", ""))
+        threshold_origin in DIAGNOSTIC_THRESHOLD_ORIGINS ||
+          add_error!(errors, suite_path, "criterion $(criterion_id) has an invalid threshold origin")
+        comparison_mode = String(get(entry, "comparison_operator", ""))
+        comparison_mode in DIAGNOSTIC_SUITE_COMPARISON_MODES ||
+          add_error!(errors, suite_path, "criterion $(criterion_id) has an invalid comparison mode")
+        source_types = String.(get(entry, "source_artifact_types", Any[]))
+        isempty(source_types) &&
+          add_error!(errors, suite_path, "criterion $(criterion_id) has no source artifact types")
+        for source_type in source_types
+          source_type in artifact_types || add_error!(
+            errors,
+            suite_path,
+            "criterion $(criterion_id) references unknown artifact type $(source_type)",
+          )
+        end
+        policy_id = String(get(entry, "threshold_policy_id", "none"))
+        policy_id in union(policy_ids, reserved_policy_ids) || add_error!(
+          errors,
+          suite_path,
+          "criterion $(criterion_id) references unknown threshold policy $(policy_id)",
+        )
+        policy_id in policy_ids && threshold_origin != "GENERIC_POLICY" && add_error!(
+          errors,
+          suite_path,
+          "criterion $(criterion_id) does not mark its registered policy as GENERIC_POLICY",
+        )
+        threshold_origin == "NONE" &&
+          !(policy_id == "none" && comparison_mode == "NONE") && add_error!(
+            errors,
+            suite_path,
+            "criterion $(criterion_id) has inconsistent no-threshold metadata",
+          )
+        criterion_type = String(get(entry, "criterion_type", ""))
+        criterion_type == "DESCRIPTIVE" && threshold_origin != "NONE" && add_error!(
+          errors,
+          suite_path,
+          "descriptive criterion $(criterion_id) cannot declare a verdict threshold",
+        )
+        criterion_type == "BENCHMARK" && suite_id != "benchmark_comparison" &&
+          add_error!(errors, suite_path, "benchmark criterion $(criterion_id) is outside its suite")
+        criterion_type != "BENCHMARK" && suite_id == "benchmark_comparison" &&
+          add_error!(errors, suite_path, "benchmark suite criterion $(criterion_id) has the wrong type")
+      end
+    end
+    expected = get(registry_suite_members, suite_id, Set{String}())
+    local_ids == expected || add_error!(
+      errors,
+      suite_path,
+      "suite criterion set does not exactly match the central registry",
+    )
+  end
+  discovered_suite_ids == REQUIRED_DIAGNOSTIC_SUITES || add_error!(
+    errors,
+    diagnostics_root,
+    "diagnostic suite files do not match the required fourteen-suite set",
+  )
+  Set(keys(seen_suite_criteria)) == Set(keys(criteria_by_id)) || add_error!(
+    errors,
+    registry_path,
+    "criterion registry and suite files are not a complete bijection",
+  )
+
+  haskey(toml_documents, claim_registry_path) || begin
+    add_error!(errors, claim_registry_path, "claim registry is missing or invalid")
+    return
+  end
+  claim_registry = toml_documents[claim_registry_path]
+  get(claim_registry, "schema_version", nothing) == "claim-registry-v1" ||
+    add_error!(errors, claim_registry_path, "unsupported claim registry schema")
+  claim_ids = Set{String}()
+  decision_rule_ids = Set(
+    String(get(rule, "decision_rule_id", ""))
+    for rule in get(claim_registry, "decision_rules", Any[])
+  )
+  contradiction_rule_ids = Set(
+    String(get(rule, "contradiction_rule_id", ""))
+    for rule in get(claim_registry, "contradiction_rules", Any[])
+  )
+  for claim in get(claim_registry, "claims", Any[])
+    claim_id = String(get(claim, "claim_id", ""))
+    occursin(r"^claim\.[a-z][a-z0-9_]*$", claim_id) ||
+      add_error!(errors, claim_registry_path, "invalid claim_id: $(claim_id)")
+    claim_id in claim_ids &&
+      add_error!(errors, claim_registry_path, "duplicate claim_id: $(claim_id)")
+    push!(claim_ids, claim_id)
+    String(diagnostic_field(claim, ("evaluation_phase", "phase"), "blind")) == "blind" ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) is not blind")
+    required_list = String.(get(claim, "required_criteria", Any[]))
+    optional_list = String.(get(claim, "optional_criteria", Any[]))
+    contradiction_list = String.(get(claim, "contradiction_criteria", Any[]))
+    length(unique(required_list)) == length(required_list) ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) repeats a required criterion")
+    length(unique(optional_list)) == length(optional_list) ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) repeats an optional criterion")
+    length(unique(contradiction_list)) == length(contradiction_list) ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) repeats a contradiction criterion")
+    required = Set(required_list)
+    optional = Set(optional_list)
+    contradiction = Set(contradiction_list)
+    isempty(required) && add_error!(errors, claim_registry_path, "claim $(claim_id) has no required criteria")
+    isempty(intersect(required, optional)) ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) repeats required criteria as optional")
+    issubset(contradiction, required) ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) has a non-required contradiction criterion")
+    for criterion_id in union(required, optional, contradiction)
+      haskey(criteria_by_id, criterion_id) || begin
+        add_error!(errors, claim_registry_path, "claim $(claim_id) uses unknown criterion $(criterion_id)")
+        continue
+      end
+      criterion = criteria_by_id[criterion_id]
+      String(get(criterion, "criterion_type", "")) == "BENCHMARK" &&
+        add_error!(errors, claim_registry_path, "blind claim $(claim_id) depends on a benchmark")
+      String(diagnostic_field(criterion, ("evaluation_phase", "phase"), "")) == "post_seal" &&
+        add_error!(errors, claim_registry_path, "blind claim $(claim_id) depends on post-seal evidence")
+    end
+    contradiction_rule = String(get(claim, "contradiction_rule_id", "none"))
+    String(get(claim, "decision_rule_id", "")) in decision_rule_ids ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) names an unknown decision rule")
+    contradiction_rule in contradiction_rule_ids ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) names an unknown contradiction rule")
+    isempty(contradiction) && contradiction_rule != "none" &&
+      add_error!(errors, claim_registry_path, "claim $(claim_id) has a contradiction rule without criteria")
+    !isempty(contradiction) && contradiction_rule == "none" &&
+      add_error!(errors, claim_registry_path, "claim $(claim_id) lacks an explicit contradiction rule")
+  end
+  REQUIRED_DIAGNOSTIC_CLAIMS ⊆ claim_ids ||
+    add_error!(errors, claim_registry_path, "claim registry omits a required scientific claim")
+  isempty(claim_ids) && add_error!(errors, claim_registry_path, "claim registry is empty")
+end
+
 function validate_environment_and_resources!(
   repository_root,
   files,
@@ -1088,6 +1666,12 @@ function run_validator()
   )
   implementation_capabilities =
     validate_implementation_registries!(toml_documents, errors)
+  validate_diagnostic_registries!(
+    files,
+    toml_documents,
+    artifact_types,
+    errors,
+  )
   validate_workflows!(
     repository_root,
     files,

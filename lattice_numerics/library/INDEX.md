@@ -1,22 +1,15 @@
 # Numerical Method Library
 
-This directory contains reusable, reviewed knowledge for numerical methods. It
-does not contain model definitions or run artifacts.
+Reusable numerical knowledge is layered by responsibility rather than by a
+model-to-method pairing.
 
-## Method index
-
-| Method | Entry point | Current state |
+| Layer | Entry point | Owns |
 | --- | --- | --- |
-| Density-matrix renormalization group (DMRG) | `lattice_numerics/library/dmrg/INDEX.md` | Workflow contract and one runnable educational example |
-| Exact diagonalization (ED) | `lattice_numerics/library/ed/INDEX.md` | Workflow contract; no promoted implementation yet |
+| Common | `lattice_numerics/library/common/INDEX.md` | Conventions, execution, typed artifacts, geometries, observables, and benchmark comparison |
+| ED | `lattice_numerics/library/ed/INDEX.md` | Matrix-free finite-Hilbert-space stages, adapters, composite workflows, and implementation status |
+| DMRG | `lattice_numerics/library/dmrg/INDEX.md` | MPS/MPO stages, mappings, composite workflows, and implementation status |
 
-## Selection rule
-
-Read only the method index selected for the task. From that index, load the
-relevant workflow, configuration contract, schema contract, and at most one
-closest example. Model definitions are loaded separately from
-`lattice_numerics/models/INDEX.md`.
-
-All generated source, inputs, checkpoints, logs, and outputs belong below
-`lattice_numerics/work/<model>/<method>/<run_id>/`. Nothing in this library is a
-run directory.
+Read the common conventions first, then only the selected method and workflow
+manifests. Models supply physics; adapters translate representation; workflows
+compose capabilities; implementations supply callable code. Generated code and
+all run artifacts belong below the ignored `lattice_numerics/work/` tree.

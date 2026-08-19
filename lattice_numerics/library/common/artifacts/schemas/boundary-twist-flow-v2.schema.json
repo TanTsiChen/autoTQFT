@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/boundary-twist-flow-v2.schema.json",
+  "title": "Adaptively Refined Boundary-Twist Subspace Flow Artifact v2",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "boundary-twist-flow-v2"},
+        "artifact_type": {"const": "boundary-twist-flow-v2"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "size_id",
+            "charge_label",
+            "ground_space_artifact_id",
+            "tracked_subspace_dimension",
+            "initial_path",
+            "refined_path",
+            "refinement_policy",
+            "refinement_decisions",
+            "transport_steps",
+            "multiplet_isolation_gap_along_refined_path",
+            "spectral_permutation",
+            "permutation_status",
+            "return_period",
+            "minimum_gap",
+            "maximum_subspace_leakage",
+            "convergence_receipt",
+            "outcome"
+          ],
+          "properties": {
+            "size_id": {"$ref": "#/$defs/identifier"},
+            "charge_label": {"type": "string", "minLength": 1},
+            "ground_space_artifact_id": {"$ref": "#/$defs/identifier"},
+            "tracked_subspace_dimension": {"type": "integer", "minimum": 1},
+            "initial_path": {
+              "type": "array",
+              "minItems": 2,
+              "items": {"$ref": "#/$defs/thetaPoint"}
+            },
+            "refined_path": {
+              "type": "array",
+              "minItems": 2,
+              "items": {"$ref": "#/$defs/refinedThetaPoint"}
+            },
+            "refinement_policy": {"$ref": "#/$defs/refinementPolicy"},
+            "refinement_decisions": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/refinementDecision"}
+            },
+            "transport_steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/transportStep"}
+            },
+            "multiplet_isolation_gap_along_refined_path": {
+              "type": "array",
+              "minItems": 2,
+              "items": {"$ref": "#/$defs/gapSample"}
+            },
+            "spectral_permutation": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"type": "integer", "minimum": 0},
+              "uniqueItems": true
+            },
+            "permutation_status": {
+              "enum": ["UNIQUE", "AMBIGUOUS", "NOT_CLOSED", "UNRESOLVED"]
+            },
+            "return_period": {"type": ["integer", "null"], "minimum": 1},
+            "minimum_gap": {"type": ["number", "null"]},
+            "maximum_subspace_leakage": {"type": ["number", "null"], "minimum": 0},
+            "convergence_receipt": {"$ref": "#/$defs/convergenceReceipt"},
+            "outcome": {
+              "enum": [
+                "ROBUST_FLOW",
+                "GAP_CLOSED",
+                "EXCESSIVE_LEAKAGE",
+                "PATH_NOT_CONVERGED",
+                "AMBIGUOUS",
+                "UNRESOLVED"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "thetaPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["point_id", "theta_1", "theta_2"],
+      "properties": {
+        "point_id": {"$ref": "#/$defs/identifier"},
+        "theta_1": {"type": "number"},
+        "theta_2": {"type": "number"}
+      }
+    },
+    "refinedThetaPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["point_id", "theta_1", "theta_2", "origin", "refinement_depth"],
+      "properties": {
+        "point_id": {"$ref": "#/$defs/identifier"},
+        "theta_1": {"type": "number"},
+        "theta_2": {"type": "number"},
+        "origin": {"enum": ["INITIAL", "ADAPTIVELY_INSERTED"]},
+        "refinement_depth": {"type": "integer", "minimum": 0}
+      }
+    },
+    "refinementPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_id",
+        "policy_version",
+        "policy_source_sha256",
+        "minimum_overlap_singular_value",
+        "maximum_subspace_leakage",
+        "maximum_principal_angle",
+        "maximum_isolation_gap_relative_change",
+        "operational_stops"
+      ],
+      "properties": {
+        "policy_id": {"$ref": "#/$defs/identifier"},
+        "policy_version": {"type": "string", "minLength": 1},
+        "policy_source_sha256": {
+          "$ref": "artifact-base-v1.schema.json#/$defs/sha256"
+        },
+        "minimum_overlap_singular_value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "maximum_subspace_leakage": {"type": "number", "minimum": 0},
+        "maximum_principal_angle": {"type": "number", "minimum": 0},
+        "maximum_isolation_gap_relative_change": {"type": "number", "minimum": 0},
+        "operational_stops": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maximum_refinement_depth", "minimum_parameter_step"],
+          "properties": {
+            "maximum_refinement_depth": {"type": "integer", "minimum": 0},
+            "minimum_parameter_step": {"type": "number", "exclusiveMinimum": 0}
+          }
+        }
+      }
+    },
+    "refinementDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "iteration",
+        "from_point_id",
+        "to_point_id",
+        "decision",
+        "reasons",
+        "observed_metrics",
+        "inserted_point_ids"
+      ],
+      "properties": {
+        "decision_id": {"$ref": "#/$defs/identifier"},
+        "iteration": {"type": "integer", "minimum": 0},
+        "from_point_id": {"$ref": "#/$defs/identifier"},
+        "to_point_id": {"$ref": "#/$defs/identifier"},
+        "decision": {"enum": ["ACCEPT_SEGMENT", "REFINE_SEGMENT", "STOP_UNRESOLVED"]},
+        "reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "OVERLAP_SINGULAR_VALUE_TOO_SMALL",
+              "SUBSPACE_LEAKAGE_TOO_LARGE",
+              "ISOLATION_GAP_CHANGES_TOO_RAPIDLY",
+              "STATE_PERMUTATION_AMBIGUOUS",
+              "SCIENTIFIC_THRESHOLDS_SATISFIED",
+              "OPERATIONAL_STOP_REACHED"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "observed_metrics": {"$ref": "#/$defs/segmentMetrics"},
+        "inserted_point_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        }
+      }
+    },
+    "segmentMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum_overlap_singular_value",
+        "maximum_principal_angle",
+        "subspace_leakage",
+        "isolation_gap_relative_change",
+        "permutation_ambiguous"
+      ],
+      "properties": {
+        "minimum_overlap_singular_value": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "maximum_principal_angle": {"type": ["number", "null"], "minimum": 0},
+        "subspace_leakage": {"type": ["number", "null"], "minimum": 0},
+        "isolation_gap_relative_change": {"type": ["number", "null"], "minimum": 0},
+        "permutation_ambiguous": {"type": "boolean"}
+      }
+    },
+    "transportStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step_id",
+        "from_point_id",
+        "to_point_id",
+        "alignment_method",
+        "subspace_overlap_matrix",
+        "overlap_singular_values",
+        "principal_angles",
+        "parallel_transport_matrix",
+        "subspace_leakage",
+        "isolation_gap",
+        "transported_permutation",
+        "permutation_status",
+        "replay_status"
+      ],
+      "properties": {
+        "step_id": {"$ref": "#/$defs/identifier"},
+        "from_point_id": {"$ref": "#/$defs/identifier"},
+        "to_point_id": {"$ref": "#/$defs/identifier"},
+        "alignment_method": {"const": "svd_polar_parallel_transport"},
+        "subspace_overlap_matrix": {"$ref": "complex-matrix-v1.schema.json"},
+        "overlap_singular_values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "number", "minimum": 0, "maximum": 1}
+        },
+        "principal_angles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "number", "minimum": 0}
+        },
+        "parallel_transport_matrix": {"$ref": "complex-matrix-v1.schema.json"},
+        "subspace_leakage": {"type": "number", "minimum": 0},
+        "isolation_gap": {"type": "number"},
+        "transported_permutation": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 0},
+          "uniqueItems": true
+        },
+        "permutation_status": {"enum": ["UNIQUE", "AMBIGUOUS", "UNRESOLVED"]},
+        "replay_status": {"enum": ["PASS", "FAIL", "UNRESOLVED"]}
+      }
+    },
+    "gapSample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["point_id", "central", "lower_bound", "upper_bound", "uncertainty_semantics"],
+      "properties": {
+        "point_id": {"$ref": "#/$defs/identifier"},
+        "central": {"type": "number"},
+        "lower_bound": {"type": "number"},
+        "upper_bound": {"type": "number"},
+        "uncertainty_semantics": {"type": "string", "minLength": 1}
+      }
+    },
+    "convergenceReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_id",
+        "tracker_source_sha256",
+        "policy_id",
+        "policy_version",
+        "initial_point_count",
+        "refined_point_count",
+        "refinement_iterations",
+        "scientific_thresholds_satisfied",
+        "path_closed",
+        "transport_replay_passed",
+        "operational_stop_reached",
+        "unresolved_segment_ids",
+        "status"
+      ],
+      "properties": {
+        "receipt_id": {"$ref": "#/$defs/identifier"},
+        "tracker_source_sha256": {
+          "$ref": "artifact-base-v1.schema.json#/$defs/sha256"
+        },
+        "policy_id": {"$ref": "#/$defs/identifier"},
+        "policy_version": {"type": "string", "minLength": 1},
+        "initial_point_count": {"type": "integer", "minimum": 2},
+        "refined_point_count": {"type": "integer", "minimum": 2},
+        "refinement_iterations": {"type": "integer", "minimum": 0},
+        "scientific_thresholds_satisfied": {"type": "boolean"},
+        "path_closed": {"type": "boolean"},
+        "transport_replay_passed": {"type": "boolean"},
+        "operational_stop_reached": {"type": "boolean"},
+        "unresolved_segment_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "status": {
+          "enum": ["CONVERGED", "NOT_CONVERGED", "OPERATIONAL_STOP", "UNRESOLVED"]
+        }
+      }
+    }
+  }
+}

@@ -1,13 +1,9 @@
-# DMRG Task-Specific Workflow Index
+# DMRG Composite Workflow Index
 
-| Workflow | Core contract | Mandatory validation contract | Implementation status |
+| Workflow ID | Objective | Manifest | Status |
 | --- | --- | --- | --- |
-| Modular-S extraction from a numerical ground-state subspace | `lattice_numerics/library/dmrg/workflows/modular_s.md` | `lattice_numerics/library/dmrg/workflows/modular_s_validation.md` | Specification only |
+| `dmrg_torus_ground_space_degeneracy` | DMRG candidate search followed by the common torus ground-space workflow | `lattice_numerics/library/dmrg/workflows/torus_ground_space_degeneracy/manifest.toml` | `specification_only` |
+| `square_torus_three_cut_modular_s` | Square-edge MPS mapping, DMRG states, three cuts, SWAP purity, MES, Modular-S, and quality | `lattice_numerics/library/dmrg/workflows/square_torus_three_cut_modular_s/manifest.toml` | `specification_only` |
 
-Load a task-specific workflow only when the user explicitly requests that
-analysis. Completing ordinary DMRG does not implicitly authorize or require
-Modular-S post-processing.
-
-For Modular-S, both listed contracts are normative. The validation contract
-supersedes the single-start initialization rule in Stage 7 of the core contract
-and adds optimizer-robustness, matrix-quality, and optional benchmark gates.
+Composite manifests declare DAGs and do not duplicate stage or observable
+algorithms. No ordinary DMRG request implicitly runs topology post-processing.

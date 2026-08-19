@@ -1,0 +1,292 @@
+schema_version = "implementation-registry-v1"
+method = "common"
+
+[[implementations]]
+capability_id = "torus_ground_space_degeneracy"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Ground grouping agrees with independent covered-spectrum controls"
+
+[[implementations]]
+capability_id = "finite_size_scaling"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/campaign/FiniteSizeScaling.jl"
+entry_kind = "module"
+source_sha256 = "a9955bcc3cacea0ac079182cc41ba8eb76cf231466f7e0e1cc418a6f6c326418"
+smoke_gate = "Synthetic finite-gap, closing-gap, overfit, model-spread, and leave-one-out controls pass"
+
+[[implementations]]
+capability_id = "ground_space_stability_series"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/campaign/SpectrumSeries.jl"
+entry_kind = "module"
+source_sha256 = "67e76d0fb1c2757061e8c36a61a21fb16a09f21a8444eeaf8455d49356cb58c4"
+smoke_gate = "Candidate dimensions, conservative gaps, commensurability, and sector maps replay"
+
+[[implementations]]
+capability_id = "local_indistinguishability"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/topology/LocalIndistinguishability.jl"
+entry_kind = "module"
+source_sha256 = "b47921f9c4453a40f111ac5c406d221a4e0893f9853f6dd801a4261f4a724354"
+smoke_gate = "Projected local operators agree with direct dense controls and retain worst offenders"
+
+[[implementations]]
+capability_id = "modular_route_selection"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Every homology, cut, broken-symmetry, and leakage route control passes"
+
+[[implementations]]
+capability_id = "topological_order_diagnosis"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Evidence ladders replay and spectral evidence alone never identifies topology"
+
+[[implementations]]
+capability_id = "spatial_renyi2"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Purity and entropy agree with direct small-system contraction"
+
+[[implementations]]
+capability_id = "mes_search"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Complete stable minima are recovered from independent starts"
+
+[[implementations]]
+capability_id = "modular_s_two_basis"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Raw overlap and reported gauge alignment replay"
+
+[[implementations]]
+capability_id = "modular_s_three_basis"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Three-basis consistency and orientation checks pass"
+
+[[implementations]]
+capability_id = "modular_quality"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/topology/ModularQuality.jl"
+entry_kind = "module"
+source_sha256 = "41643b5e3fa53bcb6cb5c0eb42199bfe2b45ab9ed95e1bf91b91e7474ce69d13"
+smoke_gate = "Raw unitarity and aligned symmetry, charge-conjugation, and Modular-word checks replay"
+
+[[implementations]]
+capability_id = "modular_t_mapping_class"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Mapping-class parent and ambiguity retention replay"
+
+[[implementations]]
+capability_id = "tee_from_scaling"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Scaling or region-combination estimator passes synthetic controls"
+
+[[implementations]]
+capability_id = "tee_from_modular_s"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Vacuum-dependent inference preserves label ambiguity"
+
+[[implementations]]
+capability_id = "single_particle_band_geometry"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Real-space/Bloch, Hermiticity, gap, and Chern controls pass"
+
+[[implementations]]
+capability_id = "campaign_index_builder"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/campaign/CampaignIndex.jl"
+entry_kind = "module"
+source_sha256 = "b065ff7e90a252493a68f8d315726a07e4e522e469d5e567ceebfc1fe331fc08"
+smoke_gate = "Campaign entries and shape-role selections replay under input reversal"
+
+[[implementations]]
+capability_id = "campaign_size_role_selector"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/campaign/SizeRoles.jl"
+entry_kind = "module"
+source_sha256 = "a0723685453a8ebed5c107c606bf916e393acccf7818ba5b59f1c6015a3e72f7"
+smoke_gate = "Role-specific structural prerequisites fail closed and emit deterministic receipts"
+
+[[implementations]]
+capability_id = "spectrum_metrics_postprocessor"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/campaign/SpectrumMetrics.jl"
+entry_kind = "module"
+source_sha256 = "406cbb854eb91bce98529637b97792e922377614ae364da848e39de8e2019ce6"
+smoke_gate = "q=1 applicability, residual roles, conservative bounds, and coverage replay"
+
+[[implementations]]
+capability_id = "sector_correspondence_resolver"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/campaign/SectorCorrespondence.jl"
+entry_kind = "module"
+source_sha256 = "9e1ad82c53a7470af0ac40a7c1007279e86bd0ebe61c515f9448ed10bf359377"
+smoke_gate = "Only allowlisted measured-fingerprint transformations survive correspondence replay"
+
+[[implementations]]
+capability_id = "twist_subspace_tracker"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/topology/TwistSubspaceTracking.jl"
+entry_kind = "module"
+source_sha256 = "6e8a7d7ceaba14c95fb388e747b25001e2752976a26da6359423b4a202f6599f"
+smoke_gate = "Parallel transport and every scientific refinement trigger replay with bounded stops"
+
+[[implementations]]
+capability_id = "mes_minima_clusterer"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/topology/MESMinimaClustering.jl"
+entry_kind = "module"
+source_sha256 = "56a8c56b2ce89e4a43f2d7305d00765676f971918d5a357144294da1215fec15"
+smoke_gate = "Full-feature blind minima clustering is deterministic and payload-backed"
+
+[[implementations]]
+capability_id = "mes_branch_enumerator"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/topology/MESBranchEnumeration.jl"
+entry_kind = "module"
+source_sha256 = "3de481827047a1c319d4d6946e5b3b23a63589fe55e6d9ae65645dc609710673"
+smoke_gate = "Every normalized orthogonal converged reproducible blind branch and cross-cut pair is retained"
+
+[[implementations]]
+capability_id = "modular_alignment_postprocessor"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/topology/ModularAlignment.jl"
+entry_kind = "module"
+source_sha256 = "274e1ff050c1b7c82fcc96ec47520546394b2df25ac0668f65cf065371b24fec"
+smoke_gate = "Blind label and phase alignment replays without target or post-seal input"
+
+[[implementations]]
+capability_id = "verlinde_branch_evaluator"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/topology/VerlindeBranches.jl"
+entry_kind = "module"
+source_sha256 = "00b918fbfb9dd86d3f292cad2f94fce031411cdade100991ccc6e21248993ce6"
+smoke_gate = "Every denominator-safe vacuum branch retains integer and fusion-ring checks"
+
+[[implementations]]
+capability_id = "criterion_state_projector"
+status = "experimental"
+entry_point = "lattice_numerics/tools/project_criterion_state.jl"
+entry_kind = "cli"
+source_sha256 = "1366316c66d7e6575a030fc2b8d2a6566a5d027c20e6df674e52e685f2aebe00"
+smoke_gate = "Every valid v2 state tuple projects deterministically without verdict collapse"
+
+[[implementations]]
+capability_id = "applicability_resolver"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/diagnostics/ApplicabilityResolver.jl"
+entry_kind = "module"
+source_sha256 = "b6ee2f1908884084e61c7400a7d12da5116c8305a17cd5e9ffc756894b31c80a"
+smoke_gate = "Registered applicability rules replay from verified facts and reject unsupported rule IDs"
+
+[[implementations]]
+capability_id = "policy_resolver"
+status = "experimental"
+entry_point = "lattice_numerics/tools/resolve_diagnostic_policy.jl"
+entry_kind = "cli"
+source_sha256 = "1be70abd21f27ccf3c16fd368a492046f69551b8cafcad22cc8409d5f6764e86"
+smoke_gate = "Origin priority, override authority, exact policy paths, operators, and units replay"
+
+[[implementations]]
+capability_id = "source_resolver"
+status = "experimental"
+entry_point = "lattice_numerics/tools/resolve_diagnostic_sources.jl"
+entry_kind = "cli"
+source_sha256 = "20d5ca7516672907df9252063c9ff0ef53816311984b8a5f6aa68eb4a411f9f8"
+smoke_gate = "Registered adapters resolve typed operands and preserve explicit missing-source receipts"
+
+[[implementations]]
+capability_id = "criterion_evaluator"
+status = "experimental"
+entry_point = "lattice_numerics/tools/evaluate_criterion.jl"
+entry_kind = "cli"
+source_sha256 = "bd5f439c4bb0db9fc3f4aa7b4f16d4da08e849bfb5de75a1aedfe16f5526b71f"
+smoke_gate = "V2 state, source, threshold, uncertainty, and comparison replay pass synthetic controls"
+
+[[implementations]]
+capability_id = "observable_diagnostic_assembler"
+status = "experimental"
+entry_point = "lattice_numerics/tools/assemble_diagnostics.jl"
+entry_kind = "cli"
+source_sha256 = "cceb9aa63b1b5bcbd4ab88828c72031e7a97048939b6054e05b68d9d4928a0b8"
+smoke_gate = "Every v2 suite criterion is emitted exactly once per scope with exact counts"
+
+[[implementations]]
+capability_id = "missing_data_assembler"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/diagnostics/MissingDataAssembler.jl"
+entry_kind = "module"
+source_sha256 = "b13d1a2a40c5ab4034ac1c77469271a773f97e3835388e299acf9765eecccbd0"
+smoke_gate = "Missing inputs produce deterministic actions without fabricating failures"
+
+[[implementations]]
+capability_id = "scope_resolver"
+status = "experimental"
+entry_point = "lattice_numerics/tools/resolve_diagnostic_scope.jl"
+entry_kind = "cli"
+source_sha256 = "e4c935777cbf18b6cce10431ec852767c6563ea8b206cd721bb95f6a5b5ca31e"
+smoke_gate = "Registered selectors, filters, and quantifiers preserve every repeated criterion scope"
+
+[[implementations]]
+capability_id = "claim_ledger_evaluator"
+status = "experimental"
+entry_point = "lattice_numerics/tools/evaluate_claims.jl"
+entry_kind = "cli"
+source_sha256 = "c0b9f7d5843af9da75782c529487b80fceed46030046d4d337e18272f3a6a90f"
+smoke_gate = "Scoped aggregation and contradiction rules replay without benchmark authority"
+
+[[implementations]]
+capability_id = "comprehensive_report_assembler"
+status = "experimental"
+entry_point = "lattice_numerics/tools/assemble_comprehensive_report.jl"
+entry_kind = "cli"
+source_sha256 = "f4b9edec9b124d462a6e9448dd603cdca2cff25759cbafcf6dd0d38d339a17f6"
+smoke_gate = "V2 report envelopes bind diagnostics, scoped claims, missing-data actions, and artifact closure"
+
+[[implementations]]
+capability_id = "comprehensive_report_renderer"
+status = "experimental"
+entry_point = "lattice_numerics/tools/render_diagnostic_report.jl"
+entry_kind = "cli"
+source_sha256 = "edecba3000daccdfe356bec49f18b064c9a3d7276bee5b6ee768deef592ae5f9"
+smoke_gate = "Bounded repeated rendering is byte-identical, reference-preserving, and row-complete"
+
+[[implementations]]
+capability_id = "diagnostic_report_validator"
+status = "experimental"
+entry_point = "lattice_numerics/tools/validate_diagnostic_report.jl"
+entry_kind = "cli"
+source_sha256 = "78e35e8b45ee3213ac91efb6404afc11ba668ad783b3b9f719c24f0196a28f54"
+smoke_gate = "Schema, source closure, benchmark firewall, objective language, and receipt checks pass"
+
+[[implementations]]
+capability_id = "diagnostic_exporter"
+status = "experimental"
+entry_point = "lattice_numerics/tools/export_diagnostics.jl"
+entry_kind = "cli"
+source_sha256 = "7deb5e052b51de1b2b726c5f94c36a8d359980a558aac464c149be4b34edc0c2"
+smoke_gate = "Allowlisted archives are link-safe, sealed-only, normalized, and byte-identical"
+
+[[implementations]]
+capability_id = "benchmark_eligibility_evaluator"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/validation/BenchmarkEligibility.jl"
+entry_kind = "module"
+source_sha256 = "080c019ca394ee4a6ab686bac38d75e6a7e5522c0c661aa933a380f50fb38b75"
+smoke_gate = "Scientific-role requirements fail closed before any post-seal oracle comparison"
+
+[[implementations]]
+capability_id = "diagnostic_schema_compatibility_validator"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/validation/SchemaCompatibility.jl"
+entry_kind = "module"
+source_sha256 = "a0d2d686c761185262fe690c6ce421f109cceb24147b4c7598d25cecebed7c6e"
+smoke_gate = "Locked schema families and the immutable legacy renderer hash replay exactly"

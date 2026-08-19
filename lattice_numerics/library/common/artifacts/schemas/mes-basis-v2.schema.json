@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/mes-basis-v2.schema.json",
+  "title": "Payload-Backed Minimum-Entropy-State Branch Set Artifact v2",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "mes-basis-v2"},
+        "artifact_type": {"const": "mes-basis-v2"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cut_artifact_id",
+            "ground_space_artifact_id",
+            "dimension",
+            "restart_policy",
+            "restart_payload",
+            "restart_summary",
+            "clustering_receipt",
+            "minima_clusters",
+            "branch_enumeration_receipt",
+            "basis_branches"
+          ],
+          "properties": {
+            "cut_artifact_id": {"$ref": "#/$defs/identifier"},
+            "ground_space_artifact_id": {"$ref": "#/$defs/identifier"},
+            "dimension": {"type": "integer", "minimum": 1},
+            "restart_policy": {"const": "deterministic_mes_multistart_v1"},
+            "restart_payload": {"$ref": "#/$defs/restartPayload"},
+            "restart_summary": {"$ref": "#/$defs/restartSummary"},
+            "clustering_receipt": {"$ref": "#/$defs/clusteringReceipt"},
+            "minima_clusters": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/minimaCluster"}
+            },
+            "branch_enumeration_receipt": {"$ref": "#/$defs/branchEnumerationReceipt"},
+            "basis_branches": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/basisBranch"}
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "restartPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_role",
+        "path",
+        "media_type",
+        "sha256",
+        "record_count",
+        "datasets",
+        "ordering"
+      ],
+      "properties": {
+        "payload_role": {"const": "mes_restart_records"},
+        "path": {"$ref": "artifact-base-v1.schema.json#/$defs/runPayloadPath"},
+        "media_type": {"const": "application/x-hdf5"},
+        "sha256": {"$ref": "artifact-base-v1.schema.json#/$defs/sha256"},
+        "record_count": {"type": "integer", "minimum": 1},
+        "datasets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/payloadDataset"}
+        },
+        "ordering": {"const": "restart_id_ascending"}
+      }
+    },
+    "payloadDataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "shape", "element_type", "semantic_role"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^/[A-Za-z0-9][A-Za-z0-9._/-]*$"},
+        "shape": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "element_type": {"type": "string", "minLength": 1},
+        "semantic_role": {
+          "enum": [
+            "restart_identifiers",
+            "seed_metadata",
+            "optimizer_diagnostics",
+            "phase_fixed_coefficients",
+            "purities",
+            "entropies",
+            "local_curvature",
+            "reproduction_errors",
+            "termination_reasons"
+          ]
+        }
+      }
+    },
+    "restartSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "restart_count",
+        "converged_count",
+        "selected_restart_ids",
+        "maximum_reproduction_coefficient_error",
+        "maximum_reproduction_purity_error",
+        "maximum_selected_gradient_norm",
+        "termination_reason_histogram",
+        "summary_status"
+      ],
+      "properties": {
+        "restart_count": {"type": "integer", "minimum": 1},
+        "converged_count": {"type": "integer", "minimum": 0},
+        "selected_restart_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "maximum_reproduction_coefficient_error": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "maximum_reproduction_purity_error": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "maximum_selected_gradient_norm": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "termination_reason_histogram": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/histogramBin"}
+        },
+        "summary_status": {
+          "enum": ["COMPLETE", "NO_CONVERGED_RESTART", "PARTIAL", "UNRESOLVED"]
+        }
+      }
+    },
+    "histogramBin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["termination_reason", "count"],
+      "properties": {
+        "termination_reason": {"type": "string", "minLength": 1},
+        "count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "clusteringReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clustering_id",
+        "algorithm_id",
+        "algorithm_version",
+        "algorithm_source_sha256",
+        "restart_payload_sha256",
+        "phase_fixing_convention",
+        "distance_components",
+        "representative_selection_rule",
+        "deterministic_ordering",
+        "cluster_count",
+        "unassigned_restart_ids",
+        "status"
+      ],
+      "properties": {
+        "clustering_id": {"$ref": "#/$defs/identifier"},
+        "algorithm_id": {"$ref": "#/$defs/identifier"},
+        "algorithm_version": {"type": "string", "minLength": 1},
+        "algorithm_source_sha256": {
+          "$ref": "artifact-base-v1.schema.json#/$defs/sha256"
+        },
+        "restart_payload_sha256": {
+          "$ref": "artifact-base-v1.schema.json#/$defs/sha256"
+        },
+        "phase_fixing_convention": {"type": "string", "minLength": 1},
+        "distance_components": {
+          "type": "array",
+          "minItems": 5,
+          "items": {"$ref": "#/$defs/distanceComponent"}
+        },
+        "representative_selection_rule": {"type": "string", "minLength": 1},
+        "deterministic_ordering": {"type": "string", "minLength": 1},
+        "cluster_count": {"type": "integer", "minimum": 0},
+        "unassigned_restart_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "status": {"enum": ["COMPLETE", "PARTIAL", "UNRESOLVED"]}
+      }
+    },
+    "distanceComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["component", "weight", "maximum_within_cluster_distance"],
+      "properties": {
+        "component": {
+          "enum": [
+            "phase_fixed_coefficients",
+            "entropy_or_purity",
+            "mutual_overlap",
+            "local_curvature",
+            "reproduction_error"
+          ]
+        },
+        "weight": {"type": "number", "minimum": 0},
+        "maximum_within_cluster_distance": {"type": "number", "minimum": 0}
+      }
+    },
+    "minimaCluster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cluster_id",
+        "member_restart_ids",
+        "representative_restart_id",
+        "phase_fixed_coefficients",
+        "purity",
+        "entropy",
+        "local_curvature_eigenvalues",
+        "maximum_reproduction_coefficient_error",
+        "maximum_reproduction_purity_error",
+        "all_members_converged",
+        "phase_duplicate_free",
+        "cluster_status"
+      ],
+      "properties": {
+        "cluster_id": {"$ref": "#/$defs/identifier"},
+        "member_restart_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "representative_restart_id": {"$ref": "#/$defs/identifier"},
+        "phase_fixed_coefficients": {"$ref": "#/$defs/complexVector"},
+        "purity": {"type": "number", "minimum": 0, "maximum": 1},
+        "entropy": {"type": "number", "minimum": 0},
+        "local_curvature_eigenvalues": {
+          "type": "array",
+          "items": {"type": "number"}
+        },
+        "maximum_reproduction_coefficient_error": {"type": "number", "minimum": 0},
+        "maximum_reproduction_purity_error": {"type": "number", "minimum": 0},
+        "all_members_converged": {"type": "boolean"},
+        "phase_duplicate_free": {"type": "boolean"},
+        "cluster_status": {"enum": ["VALID", "INVALID", "AMBIGUOUS", "UNRESOLVED"]}
+      }
+    },
+    "complexVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["real", "imag"],
+      "properties": {
+        "real": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "number"}
+        },
+        "imag": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "number"}
+        }
+      }
+    },
+    "branchEnumerationReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enumerator_id",
+        "enumerator_version",
+        "enumerator_source_sha256",
+        "required_basis_rank",
+        "candidate_cluster_ids",
+        "candidate_combinations_examined",
+        "valid_branch_ids",
+        "rejected_combinations",
+        "constraints",
+        "oracle_used",
+        "enumeration_complete",
+        "status"
+      ],
+      "properties": {
+        "enumerator_id": {"$ref": "#/$defs/identifier"},
+        "enumerator_version": {"type": "string", "minLength": 1},
+        "enumerator_source_sha256": {
+          "$ref": "artifact-base-v1.schema.json#/$defs/sha256"
+        },
+        "required_basis_rank": {"type": "integer", "minimum": 1},
+        "candidate_cluster_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "candidate_combinations_examined": {"type": "integer", "minimum": 0},
+        "valid_branch_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "rejected_combinations": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/rejectedCombination"}
+        },
+        "constraints": {
+          "type": "array",
+          "minItems": 6,
+          "items": {"$ref": "#/$defs/branchConstraint"}
+        },
+        "oracle_used": {"const": false},
+        "enumeration_complete": {"type": "boolean"},
+        "status": {"enum": ["COMPLETE", "PARTIAL", "UNRESOLVED"]}
+      }
+    },
+    "branchConstraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["constraint", "policy_id", "policy_version", "threshold"],
+      "properties": {
+        "constraint": {
+          "enum": [
+            "normalization",
+            "linear_independence",
+            "orthogonality",
+            "convergence",
+            "reproducibility",
+            "no_phase_duplicates"
+          ]
+        },
+        "policy_id": {"$ref": "#/$defs/identifier"},
+        "policy_version": {"type": "string", "minLength": 1},
+        "threshold": {"type": ["number", "integer", "boolean", "string"]}
+      }
+    },
+    "rejectedCombination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cluster_ids", "failed_constraints"],
+      "properties": {
+        "cluster_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "failed_constraints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "normalization",
+              "linear_independence",
+              "orthogonality",
+              "convergence",
+              "reproducibility",
+              "no_phase_duplicates"
+            ]
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "basisBranch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id",
+        "ordered_cluster_ids",
+        "representative_restart_ids",
+        "coefficient_matrix",
+        "purities",
+        "entropies",
+        "phase_fixing_indices",
+        "normalization_errors",
+        "matrix_rank",
+        "condition_number",
+        "maximum_mutual_overlap",
+        "maximum_reproduction_coefficient_error",
+        "maximum_reproduction_purity_error",
+        "maximum_selected_gradient_norm",
+        "all_columns_converged",
+        "phase_duplicate_free",
+        "validity_status"
+      ],
+      "properties": {
+        "branch_id": {"$ref": "#/$defs/identifier"},
+        "ordered_cluster_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "representative_restart_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "coefficient_matrix": {"$ref": "complex-matrix-v1.schema.json"},
+        "purities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "number", "minimum": 0, "maximum": 1}
+        },
+        "entropies": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "number", "minimum": 0}
+        },
+        "phase_fixing_indices": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "normalization_errors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "number", "minimum": 0}
+        },
+        "matrix_rank": {"type": "integer", "minimum": 1},
+        "condition_number": {"type": "number", "minimum": 1},
+        "maximum_mutual_overlap": {"type": "number", "minimum": 0},
+        "maximum_reproduction_coefficient_error": {"type": "number", "minimum": 0},
+        "maximum_reproduction_purity_error": {"type": "number", "minimum": 0},
+        "maximum_selected_gradient_norm": {"type": "number", "minimum": 0},
+        "all_columns_converged": {"type": "boolean"},
+        "phase_duplicate_free": {"type": "boolean"},
+        "validity_status": {"enum": ["VALID", "INVALID", "AMBIGUOUS", "UNRESOLVED"]}
+      }
+    }
+  }
+}

@@ -1,0 +1,102 @@
+schema_version = "criterion-suite-v1"
+suite_id = "boundary_twist_flow"
+suite_version = "1"
+observable_id = "boundary_twist_flow"
+phase = "blind"
+description = "U(1) applicability, path coverage, subspace tracking, isolation, permutation, leakage, and size diagnostics."
+criterion_count = 8
+
+[[criteria]]
+criterion_id = "twist_flow.applicability_u1"
+criterion_version = "1"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Determine whether sufficient evidence exists for applicability u1."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_policy_id = "data_requirement"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v1"]
+[[criteria]]
+criterion_id = "twist_flow.path_coverage"
+criterion_version = "1"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Determine whether sufficient evidence exists for path coverage."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_policy_id = "data_requirement"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v1"]
+
+[[criteria]]
+criterion_id = "twist_flow.subspace_tracking"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare subspace tracking with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v1"]
+
+[[criteria]]
+criterion_id = "twist_flow.minimum_isolation_gap"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare minimum isolation gap with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v1"]
+
+[[criteria]]
+criterion_id = "twist_flow.multiplet_permutation"
+criterion_version = "1"
+criterion_type = "INTERPRETATION"
+question = "Resolve multiplet permutation using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "REGISTERED_RULE"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v1"]
+
+[[criteria]]
+criterion_id = "twist_flow.return_period"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for return period."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v1"]
+
+[[criteria]]
+criterion_id = "twist_flow.maximum_leakage"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare maximum leakage with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v1"]
+
+[[criteria]]
+criterion_id = "twist_flow.size_stability"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare size stability with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v1"]

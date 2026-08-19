@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/run-manifest-v1.schema.json",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "run-manifest-v1"},
+        "artifact_type": {"const": "run-manifest-v1"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["model_source", "workflow_plan_path", "resource_profile_id", "probe_id", "execution_stage"],
+          "properties": {
+            "model_source": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "snapshot_path", "sha256"],
+              "properties": {
+                "kind": {"enum": ["builtin", "repository", "external"]},
+                "model_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+                "source_uri": {"type": "string", "pattern": "^repo://[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*$"},
+                "opaque_source_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+                "snapshot_path": {
+                  "type": "string",
+                  "pattern": "^lattice_numerics/work/[a-z0-9][a-z0-9._-]*/(?:ed|dmrg)/[a-z0-9][a-z0-9._-]*/inputs/model/[A-Za-z0-9][A-Za-z0-9._-]*$"
+                },
+                "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+              },
+              "allOf": [
+                {
+                  "if": {"properties": {"kind": {"const": "builtin"}}, "required": ["kind"]},
+                  "then": {"required": ["model_id"], "not": {"anyOf": [{"required": ["source_uri"]}, {"required": ["opaque_source_id"]}]}}
+                },
+                {
+                  "if": {"properties": {"kind": {"const": "repository"}}, "required": ["kind"]},
+                  "then": {"required": ["source_uri"], "not": {"required": ["opaque_source_id"]}}
+                },
+                {
+                  "if": {"properties": {"kind": {"const": "external"}}, "required": ["kind"]},
+                  "then": {"not": {"required": ["source_uri"]}}
+                }
+              ]
+            },
+            "workflow_plan_path": {
+              "type": "string",
+              "pattern": "^lattice_numerics/work/[a-z0-9][a-z0-9._-]*/(?:ed|dmrg)/[a-z0-9][a-z0-9._-]*/inputs/[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*$"
+            },
+            "resource_profile_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+            "probe_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+            "execution_stage": {"enum": ["smoke", "production"]}
+          }
+        }
+      }
+    }
+  ]
+}

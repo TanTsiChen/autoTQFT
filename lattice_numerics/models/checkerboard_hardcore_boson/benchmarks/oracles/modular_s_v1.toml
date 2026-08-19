@@ -1,0 +1,60 @@
+schema_version = "benchmark-oracle-v1"
+oracle_id = "checkerboard_hardcore_boson_modular_s_v1"
+model_id = "checkerboard_hardcore_boson"
+profile_id = "checkerboard_4x5_nu_quarter_reference"
+observable = "modular_s"
+load_policy = "post_seal_only"
+reference_kind = "published_finite_size_reference"
+reference_url = "https://arxiv.org/abs/1305.2255"
+source_locator = "Supplement Eq. (9)"
+expected_matrix_dimension = 4
+
+[homology]
+orientation_basis = ["T1", "T2"]
+cut_I_winding = [1, 0]
+cut_I_dual = [0, 1]
+cut_II_winding = [0, 1]
+cut_II_dual = [-1, 0]
+bra_cut = "cut_II"
+ket_cut = "cut_I"
+paper_overlap = "<Xi^II|Xi^I>"
+
+[published_finite_size_reference]
+representation = "base_matrix_plus_complex_correction"
+base_real = [[0.5, 0.5, 0.5, 0.5], [0.5, 0.0, -0.5, 0.0], [0.5, -0.5, 0.5, -0.5], [0.5, 0.0, -0.5, 0.0]]
+base_imag = [[0.0, 0.0, 0.0, 0.0], [0.0, -0.5, 0.0, 0.5], [0.0, 0.0, 0.0, 0.0], [0.0, 0.5, 0.0, -0.5]]
+correction_magnitude = 0.01
+correction_phase_over_pi = 0.49
+correction_mask = [[0, 0, 0, 0], [0, 1, 1, 0], [0, 0, 0, 0], [0, 1, 1, 0]]
+
+[candidate_theory_class]
+stored_in = "lattice_numerics/models/checkerboard_hardcore_boson/topology_candidates.md"
+is_not_the_finite_size_oracle = true
+
+[equivalence]
+independent_row_permutation = true
+independent_column_permutation = true
+row_phase_gauge = true
+column_phase_gauge = true
+complex_conjugation = false
+transpose = false
+normalization_rescaling = false
+vacuum_label_preselection = false
+
+[acceptance]
+matrix_max_abs_error_after_equivalence = 0.04
+matrix_frobenius_error_after_equivalence = 0.08
+unitarity_frobenius_error = 0.08
+maximum_gram_condition_number = 1.4
+
+[interpretation]
+retain_raw_overlap = true
+retain_conditioned_matrix_separately = true
+do_not_replace_raw_matrix = true
+modular_t_obtained = false
+self_statistics_obtained = false
+
+[firewall]
+may_repair_raw_s = false
+may_select_vacuum = false
+may_reverse_arrows = false

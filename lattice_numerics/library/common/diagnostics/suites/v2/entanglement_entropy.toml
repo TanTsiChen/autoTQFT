@@ -1,0 +1,198 @@
+schema_version = "criterion-suite-v2"
+suite_id = "entanglement_entropy"
+suite_version = "2"
+observable_id = "entanglement_entropy"
+phase = "blind"
+description = "Partition, purity, normalization, entropy, complement, cut, area-law, and direct-TEE diagnostics."
+source_adapter_id = "EntanglementEntropySourceAdapter"
+criterion_count = 10
+
+[[criteria]]
+criterion_id = "entropy.partition_valid"
+criterion_version = "2"
+criterion_type = "STRUCTURAL"
+question = "Verify partition valid."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.purity_direct_validation"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare purity direct validation with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "purity_direct_validation_v1"
+policy_value_path = "policies.purity_direct_validation_v1.maximum_absolute_error"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.schmidt_or_charge_block_normalization"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare schmidt or charge block normalization with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.entropy.schmidt_or_charge_block_normalization.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.renyi2_values"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for renyi2 values."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.complement_equality"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare complement equality with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.entropy.complement_equality.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "entropy_units_declared_by_source"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.cross_cut_consistency"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare cross cut consistency with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.entropy.cross_cut_consistency.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "entropy_units_declared_by_source"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.multi_size_series_available"
+criterion_version = "2"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Determine whether sufficient evidence exists for multi size series available."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.area_law_fit"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare area law fit with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.entropy.area_law_fit.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "entropy_units_declared_by_source"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "direct_tee_route_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.direct_tee"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for direct tee."
+evaluation_mode = "report"
+default_missing_status = "INSUFFICIENT_DATA"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.purity_imaginary_residual"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare the maximum imaginary residual of the purity contraction with the deterministic purity policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "deterministic_mes_multistart_v1"
+policy_value_path = "policies.deterministic_mes_multistart_v1.purity_imaginary_residual_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]

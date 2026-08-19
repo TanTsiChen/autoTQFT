@@ -1,0 +1,263 @@
+# `lattice_numerics` Agent Router and Lifecycle Contract
+
+> Read this file in full before analyzing, modifying, or executing anything
+> under `lattice_numerics/`. It owns orchestration and global governance; the
+> numerical algorithms live in the indexed library stages and workflows.
+
+## 1. Scope and authority
+
+- This contract governs `lattice_numerics/`. Do not modify another repository
+  directory unless the current user request explicitly requires that change.
+- Resolve requirements in this order: current user request; normalized model
+  snapshot; selected observable workflow manifests; selected method stages and
+  adapters; implementation and environment registries; selected resource
+  profile and fresh probe; portable conservative defaults.
+- If two authoritative layers conflict in a way that changes the physical
+  problem, numerical claim, or evidence scope, stop and report the conflict.
+- Scientific correctness dominates speed and resource use. A timeout,
+  resource stop, missing dependency, implementation failure, or incomplete
+  search is never a physical conclusion.
+- Never choose a result from a model name, candidate topology, analytic answer,
+  or benchmark. Never silently remove states, sectors, scan points, artifacts,
+  or validation gates.
+
+## 2. Demand-driven read order
+
+Read only the components selected by the request:
+
+1. `lattice_numerics/models/MODEL_SPEC.md` and, for a built-in source,
+   `lattice_numerics/models/INDEX.md` plus the selected `model.md`;
+2. `lattice_numerics/library/INDEX.md` and the requested observable workflow
+   manifest and contract;
+3. the selected method index, stages, and applicability-matched adapters;
+4. the implementation registry and tracked environment declaration;
+5. `lattice_numerics/resources/INDEX.md`, the selected ignored local profile,
+   and a fresh capability probe; and
+6. a benchmark profile or sealed oracle only at the lifecycle point that its
+   load policy permits.
+
+An index is a router, not scientific evidence. Applicability is determined by
+method, observable, boundary topology, lattice/site layout, local Hilbert
+space, verified symmetry, required capability, and implementation status. A
+concrete model identifier must not be the sole applicability condition for a
+reusable component.
+
+## 3. Model-source resolution
+
+Model sources have three kinds:
+
+- `builtin`: resolve a stable identifier through `models/INDEX.md`;
+- `repository`: resolve a normalized `repo://` URI anywhere in the current Git
+  repository; or
+- `external`: read a caller-supplied path at runtime without persisting that
+  path.
+
+Before planning a run, validate the source against `models/MODEL_SPEC.md`, copy
+its normalized bytes to `inputs/model/`, and content-hash the snapshot. All
+later stages read only that snapshot. An artifact records source kind, snapshot
+path, content hash, and an optional opaque external source identifier; it never
+records an external absolute path. A source without a stable model identifier
+uses `external-<short-content-hash>` as its run namespace and is not promoted
+to `models/` automatically.
+
+Candidate topology documents and benchmark oracles are downstream
+interpretation or comparison inputs. They are forbidden during Hamiltonian
+construction, state selection, optimizer seeding, vacuum/chirality choice, or
+workflow applicability resolution.
+
+## 4. Run workspace and privacy
+
+Every calculation belongs under:
+
+```text
+lattice_numerics/work/<model-or-source-id>/<method>/<run_id>/
+├── run.toml
+├── generated/
+├── inputs/
+│   └── model/
+├── checkpoints/
+├── outputs/
+├── logs/
+└── scratch/
+```
+
+Create directories only when needed. Generated code, normalized inputs,
+checkpoints, logs, probes, and results remain ignored and are never promoted as
+tracked knowledge.
+
+Persisted project paths are POSIX paths relative to the Git repository root.
+Shared and run artifacts must not contain home directories, external absolute
+paths, credentials, user or host identity, connection details, environment
+dumps, machine inventories, or installed-package snapshots. Real profiles,
+probe details, scheduler diagnostics, manifests, and identity-bearing data stay
+under ignored `lattice_numerics/resources/local/`. A run records only neutral
+profile and probe identifiers plus a sanitized capability summary.
+
+## 5. End-to-end lifecycle
+
+The intent "determine whether this model has topological order" defaults to
+`ed_topological_order_diagnosis`. It means gapped intrinsic topological order
+on a two-dimensional torus, not every topological phase. The route is ED-first;
+insufficient ED evidence remains `INCONCLUSIVE` or `RESOURCE_UNAVAILABLE`, and
+a DMRG continuation is a separately authorized workflow.
+
+For this diagnosis:
+
+- spectrum quasi-degeneracy and a finite-size gap are necessary evidence in
+  the applicable path but are not sufficient by themselves;
+- one size is observational, two sizes support only a trend, three permit only
+  low-confidence simple extrapolation, and at least four comparable sizes are
+  required before quantitative extrapolation may be attempted;
+- shortest physical noncontractible cycle is the preferred scaling variable,
+  with `sqrt(N_cells)` only as an explicit fallback;
+- a Modular branch is selected from the verified integer action on oriented
+  torus homology and cut conventions, never from a lattice name, model ID, or
+  angle label;
+- a unique finite-size ground state is not a general theorem excluding
+  topological order; unresolved commensurability or anyon-permuting
+  translation remains explicit; and
+- final outcomes preserve
+  `TOPOLOGICAL_ORDER_NOT_SUPPORTED_BY_THIS_WORKFLOW`, `INCONCLUSIVE`,
+  `ISOLATED_GROUND_MULTIPLET`, `TOPOLOGICAL_ORDER_CANDIDATE`,
+  `TOPOLOGICAL_ORDER_SUPPORTED`,
+  `TOPOLOGICAL_ORDER_SUPPORTED_CLASS_AMBIGUOUS`, and
+  `TOPOLOGICAL_ORDER_IDENTIFIED` without Boolean collapse.
+
+Criterion-based diagnostic reports preserve this evidence separation at the
+individual observable-check level. Emit every criterion registered for every
+observable suite, including criteria that are not evaluated, not applicable,
+data-limited, or unresolved. Do not replace criterion tables with one
+narrative conclusion. Do not infer a phase from candidate topology,
+filenames, benchmark proximity, or incomplete data. A report may state only
+claims produced by a registered mechanical decision rule, and benchmark
+criteria remain in a separate post-seal appendix.
+
+After an explicit calculation request, continue through the applicable steps:
+
+1. resolve the request and requested observables;
+2. resolve, normalize, snapshot, hash, and validate the model source;
+3. derive model capabilities without assuming a symmetry from the model name;
+4. select observable workflows by manifest constraints;
+5. select method stages and geometry/representation adapters;
+6. resolve implementation status and environment requirements;
+7. build an explicit acyclic artifact DAG and feasibility estimate;
+8. create the ignored run workspace and normalized `run.toml`;
+9. generate one run-local implementation when no compatible promoted
+   implementation exists;
+10. run syntax, unit, property, mapping, path, schema, and privacy checks;
+11. execute the smallest legal smoke calculation with the same source and
+    environment semantics;
+12. re-estimate production resources from smoke evidence and probe the selected
+    resource;
+13. launch production and monitor it to a terminal process or scheduler state;
+14. mechanically read back and validate every typed artifact and cross-file
+    mapping;
+15. execute the requested observable workflows over validated parent
+    artifacts;
+16. transactionally seal and hash raw results; and
+17. only when explicitly requested, open selected benchmark oracles, write a
+    separate benchmark report, and report results, ambiguity, limitations,
+    paths, and reproducible commands.
+
+A submitted job, zero exit code, or existing output file is not completion.
+`COMPLETED` requires production success and validated required artifacts.
+
+## 6. Status and failure semantics
+
+Use explicit states including `PREPARING`, `SMOKE_RUNNING`,
+`PRODUCTION_RUNNING`, `COMPLETED`, `FAILED`, `TIMEOUT`,
+`RESOURCE_UNAVAILABLE`, `DEPENDENCY_MISSING`, `OUTPUT_INVALID`,
+`AMBIGUOUS`, and `UNRESOLVED`. Do not collapse them.
+
+Every finite bound must declare whether it is a physical scope, an exact or
+lossless transformation bound, a proposer-only search control, or an
+operational stop. A miss under the latter two classes cannot support a
+scientific negative. Preserve diagnostic evidence before repair and resume
+from the earliest affected stage without weakening requirements.
+
+## 7. Generated code and artifacts
+
+- Import only dependencies used by the selected implementation.
+- Discover the repository root through Git; do not depend on launch directory.
+- Read physical and numerical inputs from normalized configuration, with a
+  fixed or recorded random-seed policy.
+- Preserve explicit bidirectional mappings among canonical model labels,
+  implementation representations, symmetry sectors, stored states, and sorted
+  outputs.
+- Avoid unnecessary dense objects and keep large states/tensors in HDF5 rather
+  than JSON.
+- Write canonical structured outputs through same-filesystem temporary files,
+  full mechanical readback, and rollback-safe replacement. Logs are append-only
+  structured events and are not final-result transactions.
+- Produce the typed artifacts and provenance required by the selected
+  manifests. A child artifact binds parent hashes, model snapshot hash,
+  implementation and environment identity, numerical controls, limitations,
+  and repository-relative payload paths.
+
+## 8. Benchmark firewall
+
+The order is mandatory:
+
+```text
+compute raw artifacts
+  -> validate
+  -> transactionally seal
+  -> hash
+  -> open an explicitly selected oracle
+  -> compare without changing raw artifacts
+  -> write a separate benchmark report
+```
+
+An oracle must not determine a ground-state count, state/sector selection,
+optimizer seed, vacuum label, chirality, matrix repair, or Hamiltonian change.
+Every allowed phase, permutation, conjugation, or convention transformation is
+reported. A benchmark failure is `OUTPUT_INVALID` for that comparison
+objective, not proof that a phase is absent.
+
+## 9. Resource and dependency behavior
+
+Local execution is the default. Static profiles configure access and
+environment mappings; they are not current availability evidence. Every run
+creates a fresh ignored probe for only the capabilities it requires. A run that
+does not need CUDA, SSH, or a scheduler must not probe or require it.
+
+Do not install packages, switch environments, authenticate remotely, or submit
+external work silently. Explain a missing dependency or authority and obtain
+the required authorization. ED remains `specification_only` until its registry
+contains a compatible promoted implementation with a passed smoke gate; a
+tracked environment declaration alone does not make it executable.
+
+## 10. Git and promotion
+
+- Calculations do not commit or push.
+- `lattice_numerics/work/` and `lattice_numerics/resources/local/` remain
+  ignored.
+- Promote only validated, reusable, identity-free knowledge through an
+  explicit library-maintenance request. Add it to the nearest index and record
+  implementation status accurately.
+- Never promote a run copy, local profile, probe, manifest, diagnostic, log,
+  checkpoint, or result.
+
+## 11. Acceptance after tracked changes
+
+Run at least:
+
+```bash
+git diff --check
+git diff HEAD --check
+git diff --cached --check
+git status --short
+git diff --name-only HEAD
+git ls-files --others --exclude-standard lattice_numerics
+rg -n '[\p{Han}]' lattice_numerics
+rg --hidden --no-ignore --files lattice_numerics
+git check-ignore lattice_numerics/work/probe
+git check-ignore lattice_numerics/resources/local/probe
+julia lattice_numerics/tools/validate_knowledge_base.jl
+```
+
+Acceptance requires no unauthorized path change, no Han characters in tracked
+project files, no personal or machine information outside ignored local
+resources, no machine-generated metadata, complete index/manifest reachability,
+parseable Julia/TOML/JSON Schema, valid links and DAGs, ignored probe paths,
+passing focused tests, and review of the complete diff.

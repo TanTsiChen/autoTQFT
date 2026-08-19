@@ -1,0 +1,3524 @@
+schema_version = "criterion-registry-v2"
+registry_version = "2"
+criterion_status_model = "criterion-state-v2"
+criterion_record_schema_path = "lattice_numerics/library/common/artifacts/schemas/criterion-record-v2.schema.json"
+policy_value_path_semantics = "GENERIC_POLICY uses an absolute TOML dotted path policies.<policy_id>.<field>; WORKFLOW_CONFIGURATION uses diagnostics.criteria.<criterion_id>.threshold; exact, availability, and descriptive criteria use none."
+criterion_types = ["STRUCTURAL", "NUMERICAL_QUALITY", "EVIDENCE_AVAILABILITY", "DESCRIPTIVE", "INTERPRETATION", "BENCHMARK", "REPRODUCIBILITY"]
+statuses = ["PASS", "FAIL", "REPORTED", "INSUFFICIENT_DATA", "NOT_EVALUATED", "NOT_APPLICABLE", "UNRESOLVED"]
+applicability_states = ["APPLICABLE", "NOT_APPLICABLE"]
+execution_states = ["EXECUTED", "NOT_EXECUTED", "ATTEMPTED"]
+data_sufficiency_states = ["SUFFICIENT", "INSUFFICIENT", "NOT_REQUIRED"]
+evaluation_states = ["EVALUATED", "UNRESOLVED", "NOT_REQUESTED"]
+threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY", "DERIVED_FROM_UNCERTAINTY", "MODEL_BENCHMARK_ORACLE", "EXACT_IDENTITY", "NONE"]
+allowed_phases = ["blind", "post_seal"]
+criterion_count = 188
+
+[[suites]]
+suite_id = "model_input"
+suite_version = "2"
+observable_id = "model_input"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/model_input.toml"
+source_adapter_id = "ModelInputSourceAdapter"
+criterion_count = 10
+
+[[suites]]
+suite_id = "single_particle_band"
+suite_version = "2"
+observable_id = "single_particle_band"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/single_particle_band.toml"
+source_adapter_id = "BandSourceAdapter"
+criterion_count = 10
+
+[[suites]]
+suite_id = "ed_execution"
+suite_version = "2"
+observable_id = "ed_execution"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/ed_execution.toml"
+source_adapter_id = "EDValidationSourceAdapter"
+criterion_count = 13
+
+[[suites]]
+suite_id = "spectrum_per_size"
+suite_version = "2"
+observable_id = "spectrum_per_size"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/spectrum_per_size.toml"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+criterion_count = 22
+
+[[suites]]
+suite_id = "spectrum_cross_size"
+suite_version = "2"
+observable_id = "spectrum_cross_size"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/spectrum_cross_size.toml"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+criterion_count = 13
+
+[[suites]]
+suite_id = "local_indistinguishability"
+suite_version = "2"
+observable_id = "local_indistinguishability"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/local_indistinguishability.toml"
+source_adapter_id = "LocalIndistinguishabilitySourceAdapter"
+criterion_count = 7
+
+[[suites]]
+suite_id = "boundary_twist_flow"
+suite_version = "2"
+observable_id = "boundary_twist_flow"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/boundary_twist_flow.toml"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+criterion_count = 8
+
+[[suites]]
+suite_id = "entanglement_entropy"
+suite_version = "2"
+observable_id = "entanglement_entropy"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/entanglement_entropy.toml"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+criterion_count = 10
+
+[[suites]]
+suite_id = "mes"
+suite_version = "2"
+observable_id = "mes"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/mes.toml"
+source_adapter_id = "MESSourceAdapter"
+criterion_count = 19
+
+[[suites]]
+suite_id = "modular_s"
+suite_version = "2"
+observable_id = "modular_s"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/modular_s.toml"
+source_adapter_id = "ModularSourceAdapter"
+criterion_count = 37
+
+[[suites]]
+suite_id = "modular_t"
+suite_version = "2"
+observable_id = "modular_t"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/modular_t.toml"
+source_adapter_id = "ModularTSourceAdapter"
+criterion_count = 13
+
+[[suites]]
+suite_id = "tee"
+suite_version = "2"
+observable_id = "tee"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/tee.toml"
+source_adapter_id = "TEESourceAdapter"
+criterion_count = 9
+
+[[suites]]
+suite_id = "benchmark_comparison"
+suite_version = "2"
+observable_id = "benchmark_comparison"
+phase = "post_seal"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/benchmark_comparison.toml"
+source_adapter_id = "BenchmarkSourceAdapter"
+criterion_count = 8
+
+[[suites]]
+suite_id = "reproducibility"
+suite_version = "2"
+observable_id = "reproducibility"
+phase = "blind"
+path = "lattice_numerics/library/common/diagnostics/suites/v2/reproducibility.toml"
+source_adapter_id = "ReproducibilitySourceAdapter"
+criterion_count = 9
+
+[[criteria]]
+criterion_id = "model.source_resolved"
+criterion_version = "2"
+suite_id = "model_input"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModelInputSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.snapshot_hash_recorded"
+criterion_version = "2"
+suite_id = "model_input"
+criterion_type = "REPRODUCIBILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "reproducibility_contract_v1"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModelInputSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.index_mapping_bijective"
+criterion_version = "2"
+suite_id = "model_input"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModelInputSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.parameter_constraints"
+criterion_version = "2"
+suite_id = "model_input"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModelInputSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.filling_constraint"
+criterion_version = "2"
+suite_id = "model_input"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModelInputSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.boundary_topology"
+criterion_version = "2"
+suite_id = "model_input"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModelInputSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.hamiltonian_hermiticity"
+criterion_version = "2"
+suite_id = "model_input"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.model.hamiltonian_hermiticity.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "ModelInputSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.periodic_multiplicity"
+criterion_version = "2"
+suite_id = "model_input"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModelInputSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.symmetry_candidates_declared"
+criterion_version = "2"
+suite_id = "model_input"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModelInputSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.runtime_symmetries_verified"
+criterion_version = "2"
+suite_id = "model_input"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModelInputSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "band.bloch_hermiticity"
+criterion_version = "2"
+suite_id = "single_particle_band"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.band.bloch_hermiticity.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.real_space_bloch_agreement"
+criterion_version = "2"
+suite_id = "single_particle_band"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.band.real_space_bloch_agreement.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.target_band_isolated"
+criterion_version = "2"
+suite_id = "single_particle_band"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.band.target_band_isolated.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "GE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.chern_number"
+criterion_version = "2"
+suite_id = "single_particle_band"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.chern_integer_distance"
+criterion_version = "2"
+suite_id = "single_particle_band"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.band.chern_integer_distance.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.chern_grid_convergence"
+criterion_version = "2"
+suite_id = "single_particle_band"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.band.chern_grid_convergence.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.bandwidth"
+criterion_version = "2"
+suite_id = "single_particle_band"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.direct_gap"
+criterion_version = "2"
+suite_id = "single_particle_band"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.flatness_ratio"
+criterion_version = "2"
+suite_id = "single_particle_band"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.arrow_chirality_convention"
+criterion_version = "2"
+suite_id = "single_particle_band"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "ed.basis_dimension"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1", "ed-size-campaign-v2"]
+
+[[criteria]]
+criterion_id = "ed.matrix_free_dense_reference"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.ed.matrix_free_dense_reference.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1", "ed-size-campaign-v2"]
+
+[[criteria]]
+criterion_id = "ed.hermiticity"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.ed.hermiticity.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1", "ed-size-campaign-v2"]
+
+[[criteria]]
+criterion_id = "ed.translation_covariance"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.ed.translation_covariance.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1", "ed-size-campaign-v2"]
+
+[[criteria]]
+criterion_id = "ed.sector_dimension_sum"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1", "ed-size-campaign-v2"]
+
+[[criteria]]
+criterion_id = "ed.all_allowed_sectors_enumerated"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1", "ed-size-campaign-v2"]
+
+[[criteria]]
+criterion_id = "ed.residual_maximum"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.ed.residual_maximum.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1", "ed-size-campaign-v2"]
+
+[[criteria]]
+criterion_id = "ed.global_low_energy_coverage"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1", "ed-size-campaign-v2"]
+
+[[criteria]]
+criterion_id = "ed.state_mapping_bijective"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1", "ed-size-campaign-v2"]
+
+[[criteria]]
+criterion_id = "ed.artifact_readback"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1", "ed-size-campaign-v2"]
+
+[[criteria]]
+criterion_id = "ed.all_required_sizes_read_back"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "ed.all_modular_parent_sizes_valid"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "ed.all_spectrum_sizes_have_sector_coverage"
+criterion_version = "2"
+suite_id = "ed_execution"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "EDValidationSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "lattice-mapping-v1", "low-energy-spectrum-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.energy_list"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ground_group_dimension"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.multiplet_width_delta"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.edge_excitation_gap"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.bottom_to_excited_gap"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.width_to_gap_ratio"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ratio_reference_grade"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "spectrum_ratio_reference_grade_v1"
+policy_value_path = "policies.spectrum_ratio_reference_grade_v1.maximum_width_to_gap_ratio"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "ground_group_dimension_gt_one_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ratio_finite_size_screen"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "spectrum_ratio_finite_size_screen_v1"
+policy_value_path = "policies.spectrum_ratio_finite_size_screen_v1.maximum_width_to_gap_ratio"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "ground_group_dimension_gt_one_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.residual_maximum"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ground_state_quantum_numbers"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.unique_ground_state_isolation"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "ground_group_dimension_eq_one_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ground_group_residual_maximum"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum.ground_group_residual_maximum.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.first_excluded_state_residual"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum.first_excluded_state_residual.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.auxiliary_tail_residual_maximum"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ground_group_residual_relative_to_splitting"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum.ground_group_residual_relative_to_splitting.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "ground_group_dimension_gt_one_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.first_excluded_residual_relative_to_gap"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum.first_excluded_residual_relative_to_gap.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.all_allowed_sectors_enumerated"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.global_low_energy_guard"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.first_excluded_state_present"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.first_excluded_state_converged"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.requested_state_count_complete"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.coverage_role"
+criterion_version = "2"
+suite_id = "spectrum_per_size"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.size_count"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.shape_compatibility"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.dimension_consistency"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum_series.dimension_consistency.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.quantum_number_correspondence"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum_series.quantum_number_correspondence.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.commensurability_pattern"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum_series.commensurability_pattern.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.splitting_trend"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum_series.splitting_trend.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.gap_trend"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum_series.gap_trend.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.ratio_trend"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum_series.ratio_trend.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.splitting_extrapolation"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum_series.splitting_extrapolation.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.gap_extrapolation"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum_series.gap_extrapolation.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "GE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.ratio_extrapolation"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum_series.ratio_extrapolation.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.leave_one_out_stability"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum_series.leave_one_out_stability.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.fit_model_spread"
+criterion_version = "2"
+suite_id = "spectrum_cross_size"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum_series.fit_model_spread.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "SpectrumSeriesSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "local_indistinguishability.operator_family_defined"
+criterion_version = "2"
+suite_id = "local_indistinguishability"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "LocalIndistinguishabilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "local-indistinguishability-v1"]
+
+[[criteria]]
+criterion_id = "local_indistinguishability.projected_matrix_available"
+criterion_version = "2"
+suite_id = "local_indistinguishability"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "LocalIndistinguishabilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "local-indistinguishability-v1"]
+
+[[criteria]]
+criterion_id = "local_indistinguishability.diagonal_spread"
+criterion_version = "2"
+suite_id = "local_indistinguishability"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.local_indistinguishability.diagonal_spread.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "LocalIndistinguishabilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "local-indistinguishability-v1"]
+
+[[criteria]]
+criterion_id = "local_indistinguishability.off_diagonal_norm"
+criterion_version = "2"
+suite_id = "local_indistinguishability"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.local_indistinguishability.off_diagonal_norm.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "LocalIndistinguishabilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "local-indistinguishability-v1"]
+
+[[criteria]]
+criterion_id = "local_indistinguishability.maximum_normalized_error"
+criterion_version = "2"
+suite_id = "local_indistinguishability"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.local_indistinguishability.maximum_normalized_error.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "LocalIndistinguishabilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "local-indistinguishability-v1"]
+
+[[criteria]]
+criterion_id = "local_indistinguishability.size_trend"
+criterion_version = "2"
+suite_id = "local_indistinguishability"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.local_indistinguishability.size_trend.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "LocalIndistinguishabilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "local-indistinguishability-v1"]
+
+[[criteria]]
+criterion_id = "local_indistinguishability.order_parameter_screen"
+criterion_version = "2"
+suite_id = "local_indistinguishability"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.local_indistinguishability.order_parameter_screen.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "LocalIndistinguishabilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "local-indistinguishability-v1"]
+
+[[criteria]]
+criterion_id = "twist_flow.applicability_u1"
+criterion_version = "2"
+suite_id = "boundary_twist_flow"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.path_coverage"
+criterion_version = "2"
+suite_id = "boundary_twist_flow"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.subspace_tracking"
+criterion_version = "2"
+suite_id = "boundary_twist_flow"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.twist_flow.subspace_tracking.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "GE"
+threshold_units = "dimensionless"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.minimum_isolation_gap"
+criterion_version = "2"
+suite_id = "boundary_twist_flow"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.twist_flow.minimum_isolation_gap.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "GE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.multiplet_permutation"
+criterion_version = "2"
+suite_id = "boundary_twist_flow"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.twist_flow.multiplet_permutation.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.return_period"
+criterion_version = "2"
+suite_id = "boundary_twist_flow"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.maximum_leakage"
+criterion_version = "2"
+suite_id = "boundary_twist_flow"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.twist_flow.maximum_leakage.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.size_stability"
+criterion_version = "2"
+suite_id = "boundary_twist_flow"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.twist_flow.size_stability.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "entropy.partition_valid"
+criterion_version = "2"
+suite_id = "entanglement_entropy"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.purity_direct_validation"
+criterion_version = "2"
+suite_id = "entanglement_entropy"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "purity_direct_validation_v1"
+policy_value_path = "policies.purity_direct_validation_v1.maximum_absolute_error"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.schmidt_or_charge_block_normalization"
+criterion_version = "2"
+suite_id = "entanglement_entropy"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.entropy.schmidt_or_charge_block_normalization.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.renyi2_values"
+criterion_version = "2"
+suite_id = "entanglement_entropy"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.complement_equality"
+criterion_version = "2"
+suite_id = "entanglement_entropy"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.entropy.complement_equality.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "entropy_units_declared_by_source"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.cross_cut_consistency"
+criterion_version = "2"
+suite_id = "entanglement_entropy"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.entropy.cross_cut_consistency.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "entropy_units_declared_by_source"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.multi_size_series_available"
+criterion_version = "2"
+suite_id = "entanglement_entropy"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.area_law_fit"
+criterion_version = "2"
+suite_id = "entanglement_entropy"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.entropy.area_law_fit.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "entropy_units_declared_by_source"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "direct_tee_route_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.direct_tee"
+criterion_version = "2"
+suite_id = "entanglement_entropy"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.purity_imaginary_residual"
+criterion_version = "2"
+suite_id = "entanglement_entropy"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "deterministic_mes_multistart_v1"
+policy_value_path = "policies.deterministic_mes_multistart_v1.purity_imaginary_residual_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "EntanglementEntropySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "mes.ground_space_dimension_match"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.cut_geometry_valid"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.restart_count"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.all_selected_restarts_converged"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.reproduction_error"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "deterministic_mes_multistart_v1"
+policy_value_path = "policies.deterministic_mes_multistart_v1.selected_restart_reproducibility_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.independent_minima_count"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.complete_rank"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.orthonormality"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "deterministic_mes_multistart_v1"
+policy_value_path = "policies.deterministic_mes_multistart_v1.mes_orthonormality_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.phase_fixing_replay"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.entropy_stability"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.mes.entropy_stability.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "entropy_units_declared_by_source"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.cross_cut_entropy_set_consistency"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.mes.cross_cut_entropy_set_consistency.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "entropy_units_declared_by_source"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.branch_count"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.branch_uniqueness"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.mes.branch_uniqueness.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.restart_payload_integrity"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.minima_cluster_count"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.minima_clustering_replay"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.complete_branch_count"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.complete_branch_enumeration"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "mes.phase_duplicate_exclusion"
+criterion_version = "2"
+suite_id = "mes"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "MESSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]
+
+[[criteria]]
+criterion_id = "modular_s.parent_hashes"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.formula_replay"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.matrix_finite"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.matrix_dimension"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.raw_matrix"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.lowdin_branch"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.polar_branch"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.homology_word"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.reference_grade"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "modular_s_reference_grade_v1"
+policy_value_path = "policies.modular_s_reference_grade_v1.maximum_nearest_integer_error"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.finite_size_acceptable"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "modular_s_finite_size_screen_v1"
+policy_value_path = "policies.modular_s_finite_size_screen_v1.maximum_nearest_integer_error"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.vacuum_denominator_safety"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "generic_modular_s_quality_v1"
+policy_value_path = "policies.generic_modular_s_quality_v1.vacuum_denominator_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "GE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.vacuum_branch_count"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.vacuum_uniqueness"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.vacuum_uniqueness.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.verlinde_integer_error"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "generic_modular_s_quality_v1"
+policy_value_path = "policies.generic_modular_s_quality_v1.verlinde_integer_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.verlinde_imaginary_residual"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.verlinde_imaginary_residual.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.verlinde_negative_leakage"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.verlinde_negative_leakage.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.rounded_fusion_nonnegative"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.rounded_fusion_nonnegative.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.fusion_associativity"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.fusion_associativity.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.fusion_commutativity"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.fusion_commutativity.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.branch_isomorphism"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.branch_isomorphism.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.raw_singular_value_defect"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.raw_singular_value_defect.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.raw_overlap_unitarity"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "generic_modular_s_quality_v1"
+policy_value_path = "policies.generic_modular_s_quality_v1.unitarity_frobenius_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.branch_pair_count"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.branch_pair_provenance"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.alignment_replay"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.blind_aligned_matrix"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.aligned_unitarity"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "generic_modular_s_quality_v1"
+policy_value_path = "policies.generic_modular_s_quality_v1.unitarity_frobenius_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.aligned_symmetry"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "generic_modular_s_quality_v1"
+policy_value_path = "policies.generic_modular_s_quality_v1.symmetry_frobenius_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.aligned_charge_conjugation"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "generic_modular_s_quality_v1"
+policy_value_path = "policies.generic_modular_s_quality_v1.charge_conjugation_frobenius_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.aligned_modular_word"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.aligned_modular_word.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.verlinde_branch_count"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.identity_object"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.fusion_conjugation_consistency"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.fusion_conjugation_consistency.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.fusion_isomorphism_class"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.quality_grade"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.raw_cross_size_stability"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.raw_cross_size_stability.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.conditioned_cross_size_stability"
+criterion_version = "2"
+suite_id = "modular_s"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.conditioned_cross_size_stability.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.mapping_class_parent_available"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.geometry_action_bijective"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.hamiltonian_invariance"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_t.hamiltonian_invariance.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.operator_order"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.homology_matrix"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "STRUCTURAL"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.subspace_leakage"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_t.subspace_leakage.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.mes_alignment"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_t.mes_alignment.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.candidate_count"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.vacuum_label_status"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_t.vacuum_label_status.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.common_phase_status"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_t.common_phase_status.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.topological_spin_candidates"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.modular_relation_residual"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_t.modular_relation_residual.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_t.unique_identification"
+criterion_version = "2"
+suite_id = "modular_t"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_t.unique_identification.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularTSourceAdapter"
+applicability_rule_id = "modular_t_route_applicable_v1"
+source_artifact_types = ["ground-space-v1", "mapping-class-operator-v1", "mes-basis-v2", "modular-s-v2", "modular-t-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "tee.direct_scaling_size_count"
+criterion_version = "2"
+suite_id = "tee"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "TEESourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["entropy-scaling-series-v1", "modular-s-v2", "validation-report-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "tee.direct.fit_model"
+criterion_version = "2"
+suite_id = "tee"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.tee.direct.fit_model.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "TEESourceAdapter"
+applicability_rule_id = "direct_tee_route_applicable_v1"
+source_artifact_types = ["entropy-scaling-series-v1", "modular-s-v2", "validation-report-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "tee.direct.fit_uncertainty"
+criterion_version = "2"
+suite_id = "tee"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "TEESourceAdapter"
+applicability_rule_id = "direct_tee_route_applicable_v1"
+source_artifact_types = ["entropy-scaling-series-v1", "modular-s-v2", "validation-report-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "tee.direct.gamma"
+criterion_version = "2"
+suite_id = "tee"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "TEESourceAdapter"
+applicability_rule_id = "direct_tee_route_applicable_v1"
+source_artifact_types = ["entropy-scaling-series-v1", "modular-s-v2", "validation-report-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "tee.inferred.modular_s_available"
+criterion_version = "2"
+suite_id = "tee"
+criterion_type = "EVIDENCE_AVAILABILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "TEESourceAdapter"
+applicability_rule_id = "modular_tee_route_applicable_v1"
+source_artifact_types = ["entropy-scaling-series-v1", "modular-s-v2", "validation-report-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "tee.inferred.vacuum_identified"
+criterion_version = "2"
+suite_id = "tee"
+criterion_type = "INTERPRETATION"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.tee.inferred.vacuum_identified.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "TEESourceAdapter"
+applicability_rule_id = "modular_tee_route_applicable_v1"
+source_artifact_types = ["entropy-scaling-series-v1", "modular-s-v2", "validation-report-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "tee.inferred.total_quantum_dimension"
+criterion_version = "2"
+suite_id = "tee"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "TEESourceAdapter"
+applicability_rule_id = "modular_tee_route_applicable_v1"
+source_artifact_types = ["entropy-scaling-series-v1", "modular-s-v2", "validation-report-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "tee.inferred.gamma"
+criterion_version = "2"
+suite_id = "tee"
+criterion_type = "DESCRIPTIVE"
+phase = "blind"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "TEESourceAdapter"
+applicability_rule_id = "modular_tee_route_applicable_v1"
+source_artifact_types = ["entropy-scaling-series-v1", "modular-s-v2", "validation-report-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "tee.direct_vs_inferred_consistency"
+criterion_version = "2"
+suite_id = "tee"
+criterion_type = "NUMERICAL_QUALITY"
+phase = "blind"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.tee.direct_vs_inferred_consistency.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "entropy_units_declared_by_source"
+source_adapter_id = "TEESourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["entropy-scaling-series-v1", "modular-s-v2", "validation-report-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "benchmark.raw_artifact_sealed"
+criterion_version = "2"
+suite_id = "benchmark_comparison"
+criterion_type = "BENCHMARK"
+phase = "post_seal"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "benchmark_firewall_v1"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "BenchmarkSourceAdapter"
+applicability_rule_id = "post_seal_benchmark_phase_v1"
+source_artifact_types = ["benchmark-report-v1", "benchmark-eligibility-receipt-v1"]
+
+[[criteria]]
+criterion_id = "benchmark.oracle_loaded_post_seal"
+criterion_version = "2"
+suite_id = "benchmark_comparison"
+criterion_type = "BENCHMARK"
+phase = "post_seal"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "benchmark_firewall_v1"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "BenchmarkSourceAdapter"
+applicability_rule_id = "post_seal_benchmark_phase_v1"
+source_artifact_types = ["benchmark-report-v1", "benchmark-eligibility-receipt-v1"]
+
+[[criteria]]
+criterion_id = "benchmark.allowed_equivalence"
+criterion_version = "2"
+suite_id = "benchmark_comparison"
+criterion_type = "BENCHMARK"
+phase = "post_seal"
+allowed_threshold_origins = ["MODEL_BENCHMARK_ORACLE"]
+priority_order = ["MODEL_BENCHMARK_ORACLE"]
+override_allowed = false
+policy_id = "selected_oracle"
+policy_value_path = "benchmark.benchmark.allowed_equivalence"
+comparison_operator = "ORACLE_DEFINED"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "BenchmarkSourceAdapter"
+applicability_rule_id = "post_seal_benchmark_phase_v1"
+source_artifact_types = ["benchmark-report-v1", "benchmark-eligibility-receipt-v1"]
+
+[[criteria]]
+criterion_id = "benchmark.matrix_max_error"
+criterion_version = "2"
+suite_id = "benchmark_comparison"
+criterion_type = "BENCHMARK"
+phase = "post_seal"
+allowed_threshold_origins = ["MODEL_BENCHMARK_ORACLE"]
+priority_order = ["MODEL_BENCHMARK_ORACLE"]
+override_allowed = false
+policy_id = "selected_oracle"
+policy_value_path = "benchmark.benchmark.matrix_max_error"
+comparison_operator = "ORACLE_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "BenchmarkSourceAdapter"
+applicability_rule_id = "post_seal_benchmark_phase_v1"
+source_artifact_types = ["benchmark-report-v1", "benchmark-eligibility-receipt-v1"]
+
+[[criteria]]
+criterion_id = "benchmark.matrix_frobenius_error"
+criterion_version = "2"
+suite_id = "benchmark_comparison"
+criterion_type = "BENCHMARK"
+phase = "post_seal"
+allowed_threshold_origins = ["MODEL_BENCHMARK_ORACLE"]
+priority_order = ["MODEL_BENCHMARK_ORACLE"]
+override_allowed = false
+policy_id = "selected_oracle"
+policy_value_path = "benchmark.benchmark.matrix_frobenius_error"
+comparison_operator = "ORACLE_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "BenchmarkSourceAdapter"
+applicability_rule_id = "post_seal_benchmark_phase_v1"
+source_artifact_types = ["benchmark-report-v1", "benchmark-eligibility-receipt-v1"]
+
+[[criteria]]
+criterion_id = "benchmark.entropy_error"
+criterion_version = "2"
+suite_id = "benchmark_comparison"
+criterion_type = "BENCHMARK"
+phase = "post_seal"
+allowed_threshold_origins = ["MODEL_BENCHMARK_ORACLE"]
+priority_order = ["MODEL_BENCHMARK_ORACLE"]
+override_allowed = false
+policy_id = "selected_oracle"
+policy_value_path = "benchmark.benchmark.entropy_error"
+comparison_operator = "ORACLE_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "entropy_units_declared_by_source"
+source_adapter_id = "BenchmarkSourceAdapter"
+applicability_rule_id = "post_seal_benchmark_phase_v1"
+source_artifact_types = ["benchmark-report-v1", "benchmark-eligibility-receipt-v1"]
+
+[[criteria]]
+criterion_id = "benchmark.spectrum_error"
+criterion_version = "2"
+suite_id = "benchmark_comparison"
+criterion_type = "BENCHMARK"
+phase = "post_seal"
+allowed_threshold_origins = ["MODEL_BENCHMARK_ORACLE"]
+priority_order = ["MODEL_BENCHMARK_ORACLE"]
+override_allowed = false
+policy_id = "selected_oracle"
+policy_value_path = "benchmark.benchmark.spectrum_error"
+comparison_operator = "ORACLE_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "BenchmarkSourceAdapter"
+applicability_rule_id = "post_seal_benchmark_phase_v1"
+source_artifact_types = ["benchmark-report-v1", "benchmark-eligibility-receipt-v1"]
+
+[[criteria]]
+criterion_id = "benchmark.status"
+criterion_version = "2"
+suite_id = "benchmark_comparison"
+criterion_type = "BENCHMARK"
+phase = "post_seal"
+allowed_threshold_origins = ["MODEL_BENCHMARK_ORACLE"]
+priority_order = ["MODEL_BENCHMARK_ORACLE"]
+override_allowed = false
+policy_id = "selected_oracle"
+policy_value_path = "benchmark.benchmark.status"
+comparison_operator = "ORACLE_DEFINED"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "BenchmarkSourceAdapter"
+applicability_rule_id = "post_seal_benchmark_phase_v1"
+source_artifact_types = ["benchmark-report-v1", "benchmark-eligibility-receipt-v1"]
+
+[[criteria]]
+criterion_id = "reproducibility.source_hash"
+criterion_version = "2"
+suite_id = "reproducibility"
+criterion_type = "REPRODUCIBILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "reproducibility_contract_v1"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ReproducibilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["run-manifest-v1", "model-snapshot-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "reproducibility.environment_declaration"
+criterion_version = "2"
+suite_id = "reproducibility"
+criterion_type = "REPRODUCIBILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "reproducibility_contract_v1"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ReproducibilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["run-manifest-v1", "model-snapshot-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "reproducibility.implementation_hash"
+criterion_version = "2"
+suite_id = "reproducibility"
+criterion_type = "REPRODUCIBILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "reproducibility_contract_v1"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ReproducibilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["run-manifest-v1", "model-snapshot-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "reproducibility.payload_hashes"
+criterion_version = "2"
+suite_id = "reproducibility"
+criterion_type = "REPRODUCIBILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "reproducibility_contract_v1"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ReproducibilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["run-manifest-v1", "model-snapshot-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "reproducibility.seal_completeness"
+criterion_version = "2"
+suite_id = "reproducibility"
+criterion_type = "REPRODUCIBILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "reproducibility_contract_v1"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ReproducibilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["run-manifest-v1", "model-snapshot-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "reproducibility.schema_version"
+criterion_version = "2"
+suite_id = "reproducibility"
+criterion_type = "REPRODUCIBILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "reproducibility_contract_v1"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ReproducibilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["run-manifest-v1", "model-snapshot-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "reproducibility.current_schema_compatibility"
+criterion_version = "2"
+suite_id = "reproducibility"
+criterion_type = "REPRODUCIBILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "reproducibility_contract_v1"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ReproducibilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["run-manifest-v1", "model-snapshot-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "reproducibility.validator_receipt"
+criterion_version = "2"
+suite_id = "reproducibility"
+criterion_type = "REPRODUCIBILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "reproducibility_contract_v1"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ReproducibilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["run-manifest-v1", "model-snapshot-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "reproducibility.rerun_status"
+criterion_version = "2"
+suite_id = "reproducibility"
+criterion_type = "REPRODUCIBILITY"
+phase = "blind"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "reproducibility_contract_v1"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ReproducibilitySourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["run-manifest-v1", "model-snapshot-v1", "validation-report-v1"]

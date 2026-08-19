@@ -1,0 +1,39 @@
+schema_version = "benchmark-oracle-v1"
+oracle_id = "toric_code_modular_s_v1"
+model_id = "toric_code"
+observable = "modular_s"
+load_policy = "post_seal_only"
+reference_order = ["1", "e", "m", "epsilon"]
+expected_matrix_dimension = 4
+expected_ground_subspace_dimension = 4
+
+[equivalence]
+independent_row_permutation = true
+independent_column_permutation = true
+row_phase_gauge = true
+column_phase_gauge = true
+complex_conjugation = false
+transpose = false
+normalization_rescaling = false
+
+[expected_matrix]
+real = [
+  [0.5, 0.5, 0.5, 0.5],
+  [0.5, 0.5, -0.5, -0.5],
+  [0.5, -0.5, 0.5, -0.5],
+  [0.5, -0.5, -0.5, 0.5],
+]
+imag = [
+  [0.0, 0.0, 0.0, 0.0],
+  [0.0, 0.0, 0.0, 0.0],
+  [0.0, 0.0, 0.0, 0.0],
+  [0.0, 0.0, 0.0, 0.0],
+]
+
+[acceptance]
+matrix_max_abs_error = 0.005
+matrix_frobenius_error = 0.01
+unitarity_frobenius_error = 0.01
+symmetry_frobenius_error = 0.01
+charge_conjugation_frobenius_error = 0.01
+verlinde_max_integer_error = 0.05

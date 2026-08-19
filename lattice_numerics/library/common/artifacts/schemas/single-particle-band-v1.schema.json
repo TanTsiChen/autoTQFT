@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/single-particle-band-v1.schema.json",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "single-particle-band-v1"},
+        "artifact_type": {"const": "single-particle-band-v1"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonical_bond_map_sha256",
+            "bloch_convention",
+            "evaluation_specification",
+            "band_count",
+            "band_ordering",
+            "target_band_index",
+            "target_band_bandwidth",
+            "minimum_direct_gap",
+            "flatness_ratio",
+            "chern_number",
+            "chern_evaluation",
+            "bloch_hermiticity_max_error",
+            "arrow_chirality_convention",
+            "numerical_uncertainty"
+          ],
+          "properties": {
+            "canonical_bond_map_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "bloch_convention": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evaluation_specification": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "momentum_domain", "endpoint_policy"],
+              "properties": {
+                "kind": {"enum": ["analytic", "uniform_grid", "hybrid"]},
+                "momentum_domain": {"type": "string", "minLength": 1},
+                "endpoint_policy": {"type": "string", "minLength": 1},
+                "grid_shape": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {"type": "integer", "minimum": 2}
+                },
+                "orbital_sewing_convention": {"type": "string", "minLength": 1}
+              }
+            },
+            "band_count": {"type": "integer", "minimum": 1},
+            "band_ordering": {"enum": ["ascending_energy_at_each_momentum"]},
+            "target_band_index": {"type": "integer", "minimum": 0},
+            "ordered_band_energies": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {"type": "number"}
+              }
+            },
+            "band_energy_payload_role": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "target_band_bandwidth": {"type": "number", "minimum": 0},
+            "minimum_direct_gap": {"type": "number", "minimum": 0},
+            "flatness_ratio": {"type": "number", "minimum": 0},
+            "chern_number": {"type": "number"},
+            "chern_evaluation": {"type": "string", "minLength": 1},
+            "bloch_hermiticity_max_error": {"type": "number", "minimum": 0},
+            "arrow_chirality_convention": {"type": "string", "minLength": 1},
+            "numerical_uncertainty": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "energy_absolute",
+                "chern_absolute",
+                "hermiticity_absolute"
+              ],
+              "properties": {
+                "energy_absolute": {"type": "number", "minimum": 0},
+                "chern_absolute": {"type": "number", "minimum": 0},
+                "hermiticity_absolute": {"type": "number", "minimum": 0}
+              }
+            }
+          },
+          "oneOf": [
+            {"required": ["ordered_band_energies"]},
+            {"required": ["band_energy_payload_role"]}
+          ]
+        }
+      }
+    }
+  ]
+}

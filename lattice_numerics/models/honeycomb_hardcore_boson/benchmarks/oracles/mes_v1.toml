@@ -1,0 +1,60 @@
+schema_version = "benchmark-oracle-v1"
+oracle_id = "honeycomb_hardcore_boson_mes_v1"
+model_id = "honeycomb_hardcore_boson"
+profile_id = "honeycomb_4x4_nu_half_reference"
+observable = "spatial_renyi2_mes"
+load_policy = "post_seal_only"
+reference_kind = "published_target_and_cross_implementation_reference"
+reference_url = "https://arxiv.org/abs/1305.2255"
+
+[entanglement_contract]
+partition = "spatial_site_partition"
+renyi_index = 2
+logarithm_base = "e"
+ground_subspace_dimension = 2
+cut_geometry_id = "honeycomb_torus_two_half_cuts_v1"
+cut_I_sites = [
+  0, 1, 2, 3, 8, 9, 10, 11,
+  16, 17, 18, 19, 24, 25, 26, 27,
+]
+cut_II_sites = [
+  0, 1, 2, 3, 4, 5, 6, 7,
+  8, 9, 10, 11, 12, 13, 14, 15,
+]
+
+[published_mes_target]
+entropy_set = [2.044, 2.388]
+mutual_overlap = 0.005
+entropy_absolute_error_for_pass = 0.05
+entropy_absolute_error_for_diagnostic = 0.10
+
+[finite_size_mes_reference]
+cut_I_entropy_set = [2.044145901714, 2.387417162088]
+cut_II_entropy_set = [2.044145901715, 2.387417162087]
+cut_I_mutual_overlap = 0.006963521543
+cut_II_mutual_overlap = 0.006963512576
+cross_cut_max_entropy_set_difference = 0.0000000000003491
+
+[acceptance]
+finite_size_entropy_absolute_error = 0.002
+finite_size_overlap_absolute_error = 0.005
+maximum_mutual_overlap = 0.10
+cross_cut_max_entropy_set_difference = 0.000001
+minimum_tensor_direct_validation_points = 20
+maximum_tensor_direct_relative_error = 0.0000000001
+require_two_independent_minima = true
+require_positive_local_curvature = true
+require_fixed_particle_schmidt_blocks = true
+
+[equivalence]
+ground_space_u2_basis = true
+individual_state_phase = true
+mes_pair_permutation = true
+mes_phase_gauge = true
+cut_label_swap = false
+particle_or_orbital_partition = false
+
+[interpretation]
+compare_entropy_sets_before_mes_coordinates = true
+mes_coordinates_are_not_benchmark_observables = true
+published_values_must_not_select_the_ground_subspace = true

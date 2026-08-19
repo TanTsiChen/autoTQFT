@@ -1,0 +1,23 @@
+[deps]
+HDF5 = "f67ccb44-e63f-5c2f-98bd-6dc0ccc4ba2f"
+JSON3 = "0f8b85d8-7281-11e9-16c2-39a750bddbf1"
+KrylovKit = "0b1a1467-8014-51b9-945f-bf0ae24f4b77"
+LinearMaps = "7a12625a-238d-50fd-b39a-03d52299707e"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+
+[compat]
+CUDA = "5"
+HDF5 = "0.17"
+JSON3 = "1"
+KrylovKit = "0.8, 0.9, 0.10"
+LinearMaps = "3"
+MAT = "0.10"
+TOML = "1"
+julia = "1.10"
+
+[extras]
+CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
+MAT = "23992714-dd62-5051-b70f-ba57cb901cac"
+
+[targets]
+optional = ["CUDA", "MAT"]

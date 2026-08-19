@@ -1,0 +1,64 @@
+schema_version = "environment-registry-v1"
+
+[[environments]]
+id = "diagnostics"
+project = "lattice_numerics/environments/diagnostics/Project.toml"
+methods = ["common"]
+capabilities = [
+  "diagnostic_json_io",
+  "structured_toml",
+  "deterministic_hashing",
+  "postprocessing_linear_algebra",
+]
+smoke_imports = ["JSON3", "TOML", "SHA", "LinearAlgebra", "Statistics"]
+implementation_status = "experimental"
+
+[environments.capability_probes]
+diagnostic_json_io = ["JSON3"]
+structured_toml = ["TOML"]
+deterministic_hashing = ["SHA"]
+postprocessing_linear_algebra = ["LinearAlgebra", "Statistics"]
+
+[[environments]]
+id = "ed"
+project = "lattice_numerics/environments/ed/Project.toml"
+methods = ["ed"]
+capabilities = [
+  "generic_linear_map",
+  "matrix_free_eigensolve",
+  "structured_toml",
+  "hdf5_artifact",
+  "json_artifact",
+  "optional_cuda",
+  "optional_mat_v7_3",
+]
+smoke_imports = ["LinearMaps", "KrylovKit", "HDF5", "JSON3"]
+implementation_status = "specification_only"
+
+[environments.capability_probes]
+generic_linear_map = ["LinearMaps"]
+matrix_free_eigensolve = ["KrylovKit"]
+structured_toml = ["TOML"]
+hdf5_artifact = ["HDF5"]
+json_artifact = ["JSON3"]
+optional_cuda = ["CUDA"]
+optional_mat_v7_3 = ["MAT"]
+
+[[environments]]
+id = "dmrg"
+project = "lattice_numerics/environments/dmrg/Project.toml"
+methods = ["dmrg"]
+capabilities = [
+  "itensor_operator_construction",
+  "itensor_mps",
+  "hdf5_artifact",
+  "json_artifact",
+]
+smoke_imports = ["ITensors", "ITensorMPS", "HDF5", "JSON3"]
+implementation_status = "specification_only"
+
+[environments.capability_probes]
+itensor_operator_construction = ["ITensors"]
+itensor_mps = ["ITensorMPS"]
+hdf5_artifact = ["HDF5"]
+json_artifact = ["JSON3"]

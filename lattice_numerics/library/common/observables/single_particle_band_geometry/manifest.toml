@@ -1,0 +1,19 @@
+schema_version = "workflow-manifest-v1"
+workflow_id = "single_particle_band_geometry"
+workflow_version = "1"
+kind = "observable"
+status = "specification_only"
+methods = ["common", "ed", "dmrg"]
+observables = ["single_particle_band_geometry", "chern_band_identity"]
+
+[applies_when]
+boundary_topologies = ["torus"]
+lattice_families = ["*"]
+local_dof = ["*"]
+required_capabilities = ["canonical_one_body_bond_map", "bloch_hamiltonian", "chern_evaluation"]
+
+[requires_artifacts]
+types = ["model-snapshot-v1"]
+
+[produces_artifacts]
+types = ["single-particle-band-v1"]

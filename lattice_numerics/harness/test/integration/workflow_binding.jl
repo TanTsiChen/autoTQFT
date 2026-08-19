@@ -1,0 +1,144 @@
+using SHA
+using TOML
+
+@testset "ED workflow binds callable v2 post-processing without solver promotion" begin
+  repository_root = LatticeNumericsHarness.find_repository_root()
+  manifest_path = joinpath(
+    repository_root,
+    "lattice_numerics",
+    "library",
+    "ed",
+    "workflows",
+    "topological_order_diagnosis",
+    "manifest.toml",
+  )
+  common_registry_path = joinpath(
+    repository_root,
+    "lattice_numerics",
+    "library",
+    "common",
+    "implementations",
+    "registry.toml",
+  )
+  ed_registry_path = joinpath(
+    repository_root,
+    "lattice_numerics",
+    "library",
+    "ed",
+    "implementations",
+    "registry.toml",
+  )
+  manifest = TOML.parsefile(manifest_path)
+  common_registry = TOML.parsefile(common_registry_path)
+  ed_registry = TOML.parsefile(ed_registry_path)
+  common = Dict(
+    String(entry["capability_id"]) => entry
+    for entry in common_registry["implementations"]
+  )
+  ed = Dict(
+    String(entry["capability_id"]) => entry
+    for entry in ed_registry["implementations"]
+  )
+  stages = Dict(
+    String(stage["stage_id"]) => stage
+    for stage in manifest["stages"]
+  )
+
+  @test manifest["workflow_version"] == "2"
+  @test manifest["status"] == "specification_only"
+  @test issubset(Set([
+    "observable-diagnostic-v2",
+    "claim-ledger-v2",
+    "comprehensive-topology-report-v2",
+    "report-rendering-receipt-v2",
+  ]), Set(String.(manifest["produces_artifacts"]["types"])))
+  @test issubset(Set([
+    "ed-size-campaign-v2",
+    "boundary-twist-flow-v2",
+    "mes-basis-v2",
+    "modular-s-v2",
+    "diagnostic-export-manifest-v1",
+  ]), Set(String.(manifest["optional_produces_artifacts"]["types"])))
+
+  callable_common = [
+    "campaign_index_builder",
+    "campaign_size_role_selector",
+    "spectrum_metrics_postprocessor",
+    "sector_correspondence_resolver",
+    "finite_size_scaling",
+    "ground_space_stability_series",
+    "local_indistinguishability",
+    "twist_subspace_tracker",
+    "mes_minima_clusterer",
+    "mes_branch_enumerator",
+    "modular_alignment_postprocessor",
+    "modular_quality",
+    "verlinde_branch_evaluator",
+    "observable_diagnostic_assembler",
+    "claim_ledger_evaluator",
+    "comprehensive_report_assembler",
+    "comprehensive_report_renderer",
+    "diagnostic_exporter",
+  ]
+  callable_paths = String[]
+  for capability_id in callable_common
+    @test haskey(common, capability_id)
+    entry = common[capability_id]
+    @test entry["status"] == "experimental"
+    entry_point = String(entry["entry_point"])
+    @test !isempty(entry_point)
+    push!(callable_paths, entry_point)
+    source_path = joinpath(repository_root, split(entry_point, '/')...)
+    @test isfile(source_path)
+    @test String(entry["source_sha256"]) == bytes2hex(sha256(read(source_path)))
+  end
+  @test length(callable_paths) == length(unique(callable_paths))
+
+  @test ed["ed_feasibility_estimation"]["status"] == "experimental"
+  feasibility_path = String(ed["ed_feasibility_estimation"]["entry_point"])
+  @test isfile(joinpath(repository_root, split(feasibility_path, '/')...))
+  @test String(ed["ed_feasibility_estimation"]["source_sha256"]) == bytes2hex(sha256(
+    read(joinpath(repository_root, split(feasibility_path, '/')...)),
+  ))
+
+  for capability_id in (
+    "finite_hilbert_matrix_free",
+    "multi_size_spectrum_campaign",
+    "sectorwise_lanczos",
+    "state_reconstruction",
+    "local_operator_ground_space_projection",
+    "u1_boundary_twist_flow",
+  )
+    @test ed[capability_id]["status"] == "specification_only"
+    @test isempty(String(ed[capability_id]["entry_point"]))
+  end
+  for capability_id in (
+    "mes_search",
+    "modular_route_selection",
+    "modular_s_two_basis",
+    "modular_s_three_basis",
+    "modular_t_mapping_class",
+    "topological_order_diagnosis",
+  )
+    @test common[capability_id]["status"] == "specification_only"
+    @test isempty(String(common[capability_id]["entry_point"]))
+  end
+
+  @test stages["feasibility"]["component"] == "ed_feasibility_estimation"
+  @test stages["campaign_index"]["component"] == "campaign_index_builder"
+  @test stages["size_role_selection"]["component"] == "campaign_size_role_selector"
+  @test stages["ground_space_series"]["component"] == "ground_space_stability_series"
+  @test stages["twist_subspace_tracking_optional"]["component"] ==
+    "twist_subspace_tracker"
+  @test stages["mes_branch_enumeration_optional"]["component"] ==
+    "mes_branch_enumerator"
+  @test stages["modular_quality_optional"]["component"] == "modular_quality"
+  @test stages["diagnostic_assembly"]["component"] ==
+    "observable_diagnostic_assembler"
+  @test stages["claim_evaluation"]["component"] == "claim_ledger_evaluator"
+  @test stages["comprehensive_report"]["component"] ==
+    "comprehensive_report_assembler"
+  @test stages["report_rendering"]["component"] ==
+    "comprehensive_report_renderer"
+  @test Bool(stages["diagnostic_export_optional"]["optional"])
+end

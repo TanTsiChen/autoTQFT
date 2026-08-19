@@ -1,0 +1,126 @@
+schema_version = "criterion-suite-v1"
+suite_id = "model_input"
+suite_version = "1"
+observable_id = "model_input"
+phase = "blind"
+description = "Normalized model-source, mapping, parameter, boundary, Hamiltonian, and runtime-symmetry diagnostics."
+criterion_count = 10
+
+[[criteria]]
+criterion_id = "model.source_resolved"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify source resolved."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+[[criteria]]
+criterion_id = "model.snapshot_hash_recorded"
+criterion_version = "1"
+criterion_type = "REPRODUCIBILITY"
+question = "Verify reproducibility evidence for snapshot hash recorded."
+evaluation_mode = "reproducibility_check"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "reproducibility_contract_v1"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.index_mapping_bijective"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify index mapping bijective."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.parameter_constraints"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify parameter constraints."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.filling_constraint"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify filling constraint."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.boundary_topology"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify boundary topology."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.hamiltonian_hermiticity"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare hamiltonian hermiticity with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.periodic_multiplicity"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify periodic multiplicity."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.symmetry_candidates_declared"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for symmetry candidates declared."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]
+
+[[criteria]]
+criterion_id = "model.runtime_symmetries_verified"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify runtime symmetries verified."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["model-snapshot-v1", "lattice-mapping-v1"]

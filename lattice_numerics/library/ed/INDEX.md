@@ -1,29 +1,40 @@
-# Exact Diagonalization Method Index
+# Exact Diagonalization Library
 
-## Read order
+## Routing
 
-1. `lattice_numerics/library/ed/WORKFLOW.md`
-2. `lattice_numerics/library/ed/configs/INDEX.md`
-3. `lattice_numerics/library/ed/schemas/INDEX.md`
-4. At most one reviewed artifact from
-   `lattice_numerics/library/ed/examples/INDEX.md` or
-   `lattice_numerics/library/ed/templates/INDEX.md`
+| Area | Index |
+| --- | --- |
+| Stages | `lattice_numerics/library/ed/stages/INDEX.md` |
+| Representation and operator adapters | `lattice_numerics/library/ed/adapters/INDEX.md` |
+| Composite workflows | `lattice_numerics/library/ed/workflows/INDEX.md` |
+| Implementations | `lattice_numerics/library/ed/implementations/INDEX.md` |
+| Configurations | `lattice_numerics/library/ed/configs/INDEX.md` |
+| Schemas | `lattice_numerics/library/ed/schemas/INDEX.md` |
+| Examples and templates | `lattice_numerics/library/ed/examples/INDEX.md`, `lattice_numerics/library/ed/templates/INDEX.md` |
+
+Select adapters from local Hilbert space, operator form, geometry, verified
+symmetries, and required observables. A model ID is not an implementation
+selector.
 
 ## Scope
 
-This method library covers finite-Hilbert-space, matrix-free Lanczos
-calculations with optional translation-symmetry decomposition. It does not
-define a model, require a particular accelerator, or assert that a configured
-resource is currently available.
+ED uses a backend-neutral, matrix-free operator interface over a deterministic
+finite basis. It may exploit only symmetries validated from the resolved
+Hamiltonian, enumerates every allowed sector, retains residual and coverage
+evidence, and reconstructs selected states into one recorded common basis.
+The reusable `two_cut_torus_fci_topology` composite binds these stages to
+statistics-aware occupation, translation, and purity adapters for hard-core
+bosons or spinless fermions; model-specific workflows remain thin geometry
+and species bindings.
+The `ed_topological_order_diagnosis` composite adds smoke-first feasibility,
+multi-size spectra, measured quantum-number correspondence, finite-size
+stability, competing-order checks, and a `workflow-manifest-v2` conditional
+Modular route before evidence synthesis.
 
 ## Implementation status
 
-The workflow, configuration, and result semantics are specified. No ED
-implementation, template, or example has passed promotion review in the
-current library, and no tracked ED execution environment is declared.
-
-Consequently ED is specification-only in the current release. The entry agent
-must not generate a production run, select an unrelated environment, or claim
-ED completion from this contract alone. It reports the missing promoted
-implementation and environment as an `UNRESOLVED` capability gap. ED becomes
-executable only after both are added, indexed, smoke-tested, and reviewed.
+A dedicated ED environment declaration now exists, but every implementation
+capability remains `specification_only`. No ED production run may be launched
+or reported complete from contracts or environment availability alone. The
+capability gap is `UNRESOLVED` until a compatible implementation is promoted,
+registered, and passes its smoke gate.

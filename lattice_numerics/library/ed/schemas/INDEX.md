@@ -1,33 +1,31 @@
 # ED Schema Index
 
-## Run configuration
+New workflows use the method-neutral artifact schemas registered in
+`lattice_numerics/library/common/artifacts/artifact-types.toml`. The
+`run-manifest-v1` and `model-snapshot-v1` contracts accept built-in, repository,
+and external model sources after snapshotting and hashing.
 
-The semantic fields are defined in
-`lattice_numerics/library/ed/configs/INDEX.md`.
-After parsing TOML, validate the resulting object against
-`lattice_numerics/library/ed/schemas/ed-run-config-v1.schema.json`.
+The current run-configuration contract is
+`lattice_numerics/library/ed/schemas/ed-run-config-v2.schema.json`; it composes
+the shared `run-config-base-v2` with ED adapters, eigensolver controls, backend,
+workflow plan, resource probe, and typed outputs.
 
-## Canonical result
+`lattice_numerics/library/ed/schemas/ed-run-config-v1.schema.json` and
+`lattice_numerics/library/ed/schemas/ed-result-v1.schema.json` are frozen
+legacy contracts retained for historical sidecars; they are not the
+composition interface for new workflows. HDF5 or genuine MAT-v7.3 numerical
+payloads and JSON metadata share an artifact ID and must agree on requested
+coverage, ordered energies, sector identifiers, sector-local indices, and
+checksums.
 
-The current result contract is `ed-result-v1`.
+New metadata records the selected implementation and environment, model hash,
+parent artifact IDs, numerical controls, status, and limitations through
+`artifact-base-v1`. Identity, credentials, absolute paths, full Krylov bases,
+and full Hamiltonian matrices are forbidden.
 
-The machine-readable sidecar contract is
-`lattice_numerics/library/ed/schemas/ed-result-v1.schema.json`.
-
-The JSON sidecar contains inputs, resolved symmetry decisions, complete sector
-inventory, sector-local energies and residuals, global ordering, solver
-settings, coverage evidence, timing, and validation results. It records the
-selected resource-profile identifier but does not copy machine capacity,
-installed-package snapshots, or identity.
-
-The paired numerical artifact is either:
-
-- HDF5 under the portable default; or
-- genuine MAT-file v7.3 when explicitly requested.
-
-The two artifacts share a run stem and must agree on `E_cut`, ordered energies,
-sector identifiers, and sector-local indices.
-
-User names, host names, credentials, personal directory names, and absolute
-paths are forbidden. Krylov bases, full basis-state lists, and full
-Hamiltonian matrices are not canonical fields.
+Multi-size ED diagnosis uses the method-neutral `ed-size-campaign-v1`,
+`symmetry-fingerprint-v1`, `ground-space-series-v1`,
+`finite-size-scaling-v1`, `local-indistinguishability-v1`,
+`boundary-twist-flow-v1`, `modular-route-v1`, and
+`topological-order-diagnosis-v1` schemas. Dynamic branch structure belongs to
+`workflow-manifest-v2`, not to the ED run-config schema.

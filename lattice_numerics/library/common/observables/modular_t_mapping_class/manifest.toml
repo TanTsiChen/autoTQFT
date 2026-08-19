@@ -1,0 +1,19 @@
+schema_version = "workflow-manifest-v1"
+workflow_id = "modular_t_mapping_class"
+workflow_version = "1"
+kind = "observable"
+status = "specification_only"
+methods = ["ed", "dmrg"]
+observables = ["modular_t", "topological_spins"]
+
+[applies_when]
+boundary_topologies = ["torus"]
+lattice_families = ["*"]
+local_dof = ["*"]
+required_capabilities = ["validated_mapping_class_realization"]
+
+[requires_artifacts]
+types = ["ground-space-v1", "mapping-class-operator-v1"]
+
+[produces_artifacts]
+types = ["modular-t-v1"]

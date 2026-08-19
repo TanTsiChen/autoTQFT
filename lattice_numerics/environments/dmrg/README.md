@@ -6,7 +6,7 @@ The numerical core of the current DMRG workflow requires:
 - ITensors.jl for tensor and operator construction;
 - ITensorMPS.jl for MPS and DMRG algorithms.
 
-The current production artifact contract additionally requires:
+The current artifact contract additionally requires:
 
 - HDF5.jl for wavefunctions and numerical arrays; and
 - JSON3.jl for the compact structured sidecar.
@@ -23,7 +23,7 @@ not by a machine-specific installation snapshot.
 From the Git repository root, run:
 
 ```bash
-julia lattice_numerics/tools/init_resources.jl
+julia lattice_numerics/tools/init_resources.jl --environment dmrg
 julia --project=lattice_numerics/resources/local/default/environments/dmrg \
   -e 'using Pkg; Pkg.instantiate()'
 ```

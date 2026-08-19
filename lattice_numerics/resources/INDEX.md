@@ -1,94 +1,88 @@
-# Compute Resource Profiles
+# Compute Resource Profiles and Probes
 
-This directory defines how numerical workflows describe available compute
-resources without embedding collaborator or workstation details in tracked
-project files.
+Tracked files define generic schemas and fictitious examples. Real profiles,
+package resolutions, connection details, probes, and diagnostics remain under
+the ignored `lattice_numerics/resources/local/` tree.
 
-## Default behavior
+## Static initialization
 
-Local execution is the default. From the Git repository root, initialize the
-local profile with:
-
-```bash
-julia lattice_numerics/tools/init_resources.jl
-```
-
-If initialization is required but Julia is not callable, report the missing
-dependency and obtain authorization for the proposed installation action. Do
-not fabricate a profile or report successful discovery.
-
-The initializer creates
-`lattice_numerics/resources/local/default/profile.toml` and a local copy of
-`lattice_numerics/environments/dmrg/Project.toml` under
-`lattice_numerics/resources/local/default/environments/dmrg/` when they are
-missing. Use `--force` to refresh both deliberately:
+Initialize all registered environments for the default local profile:
 
 ```bash
-julia lattice_numerics/tools/init_resources.jl --force
+julia lattice_numerics/tools/init_resources.jl --all-environments
 ```
 
-The generated profile is a capability snapshot, and the copied Project file is
-the local target for any later package resolution. Initialization does not
-install packages, connect to a remote system, or submit work.
+Select a profile and one or more environments explicitly when needed:
 
-The local probe reports a Julia package as `available` when it is discoverable
-on the active Julia load path. It reports `cuda_cli` from the presence of
-`nvidia-smi`, and reports `slurm_cli` as available only when `sbatch`, `squeue`,
-`sacct`, and `scancel` are all present. A production run must still load its
-packages and perform a method-specific smoke test.
+```bash
+julia lattice_numerics/tools/init_resources.jl \
+  --profile default \
+  --environment ed \
+  --environment dmrg
+```
 
-Resource schema `1.1` adds the ignored local Julia Project reference. An older
-preserved profile can be refreshed explicitly with `--force`; the initializer
-never overwrites it silently.
+With no environment option, all entries in
+`lattice_numerics/environments/registry.toml` are selected. `--force` refreshes
+the selected ignored Project copies and explicitly migrates an older static
+profile. Initialization never installs packages, connects remotely, or probes
+current capacity.
 
-## Directory contract
+The static `resource-profile-v2` contains only a profile ID, backend, command
+adapters, extensible environment map, optional connection/scheduler defaults,
+optional declared limits, and policy. It does not contain package visibility,
+current CPU/memory, identity, or a durable claim of availability.
 
-- `lattice_numerics/resources/schemas/resource-profile.schema.json` defines the
-  logical profile shape.
-- `lattice_numerics/resources/examples/local.profile.toml` is a generic local
-  profile example.
-- `lattice_numerics/resources/examples/slurm.profile.toml` is a disabled,
-  generic remote Slurm example.
-- `lattice_numerics/resources/local/` contains collaborator-specific profiles
-  and is ignored by Git.
+## Dynamic probe
 
-All paths stored in profiles must be POSIX paths relative to the Git repository
-root. Command fields contain executable names or repository-relative
-executables, never personal absolute paths.
+Run a fresh probe immediately before smoke or production execution:
 
-Profile identifiers are opaque role labels. Do not encode a collaborator,
-account, host, cluster, institution, or device name in an identifier. When a
-run records a resource reference, it uses this non-identifying identifier and
-backend only.
+```bash
+julia lattice_numerics/tools/probe_resources.jl \
+  --profile default \
+  --environment ed \
+  --require matrix_free_eigensolve
+```
 
-Concrete Julia resolution state, including a generated `Manifest.toml`, stays
-beside the copied Project file under `lattice_numerics/resources/local/`.
-Tracked environment declarations remain machine-independent and are never
-instantiated in place.
+The probe writes an immutable file at
+`lattice_numerics/resources/local/<profile-id>/probes/<probe-id>.json`. It
+checks current command presence, the core environment, and each explicitly
+required capability through its own registry imports. It records availability
+and capacity hints, and leaves scheduler reachability
+explicitly `unknown` until the backend adapter performs its authenticated
+check. A run artifact records only profile ID, probe ID, profile hash, and a
+compact outcome summary. Saving a profile is never evidence of reachability.
 
-## Remote resources
+## Tracked contracts
 
-Remote execution is opt-in. To configure it, copy the Slurm example to
-`lattice_numerics/resources/local/<profile-id>/profile.toml`, replace the
-placeholder values, copy the tracked DMRG Project declaration to
-`lattice_numerics/resources/local/<profile-id>/environments/dmrg/Project.toml`,
-and select that profile explicitly for a run. Resolve packages only in this
-ignored local copy.
+- `resources/schemas/resource-profile.schema.json`: static profile schema;
+- `resources/schemas/resource-probe.schema.json`: dynamic probe schema;
+- `resources/examples/local.profile.toml`: generic local example;
+- `resources/examples/slurm.profile.toml`: disabled generic remote example;
+- `environments/registry.toml`: expandable environment registry.
 
-A saved profile is not evidence that a remote resource is currently reachable.
-Before each remote run, verify the connection, scheduler commands, requested
-partition, package environment, and requested capacity. A failed probe is an
-operational state and must not be interpreted as a scientific result.
+All stored paths are POSIX repository-relative paths. Command fields contain
+an executable name or repository-relative executable, without arguments.
+Profile IDs are opaque roles and never encode a person, account, institution,
+host, cluster, or device. Credentials and credential paths are forbidden.
 
-Profiles must never contain passwords, tokens, private keys, credential paths,
-personal email addresses, or personal filesystem paths. Authentication remains
-the responsibility of external SSH and credential tooling.
+## Remote lifecycle
 
-## Selection order
+Remote execution is opt-in and follows one transaction:
 
-1. Use `lattice_numerics/resources/local/default/profile.toml` unless the run
-   explicitly selects another profile.
-2. Resolve every selected profile under `lattice_numerics/resources/local/`.
-3. Probe the selected resource immediately before execution.
-4. Fall back to local execution only when that fallback is scientifically valid
-   and the user has not required the selected remote resource.
+```text
+resolve static profile
+  -> probe configured connection alias
+  -> locate the repository through Git
+  -> verify authorized branch and commit
+  -> prepare ignored environment
+  -> verify scheduler reachability and requested capacity
+  -> sync only authorized run inputs and generated code
+  -> submit
+  -> monitor to a terminal state
+  -> collect typed artifacts
+  -> validate locally or remotely
+```
+
+Real aliases, usernames, hosts, partitions, accounts, modules, and paths stay
+only in the ignored profile. Local fallback is allowed only when scientifically
+valid and not contrary to an explicit resource request.

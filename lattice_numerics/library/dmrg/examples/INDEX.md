@@ -7,5 +7,5 @@
 The example writes no artifacts and intentionally omits the production
 transaction, complete geometry sidecar, recorded convergence evidence,
 resource integration, and monitoring logic. Generate production code under
-`lattice_numerics/work/` and enforce
-`lattice_numerics/library/dmrg/WORKFLOW.md`.
+`lattice_numerics/work/` and enforce the selected workflow manifest plus the
+common execution and artifact contracts.

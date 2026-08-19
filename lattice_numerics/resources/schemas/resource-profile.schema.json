@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "lattice_numerics/resources/schemas/resource-profile.schema.json",
-  "title": "Lattice Numerics Compute Resource Profile",
-  "description": "Logical schema for TOML compute resource profiles.",
+  "title": "Static Compute Resource Profile",
+  "description": "Method-neutral static configuration. Runtime availability and capacity belong to a separate probe artifact.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,298 +13,85 @@
     "default",
     "commands",
     "environments",
-    "hardware",
-    "capabilities",
     "policy"
   ],
   "properties": {
-    "schema_version": {
-      "const": "1.1"
+    "schema_version": { "const": "resource-profile-v2" },
+    "id": { "$ref": "#/$defs/identifier" },
+    "backend": { "$ref": "#/$defs/identifier" },
+    "enabled": { "type": "boolean" },
+    "default": { "type": "boolean" },
+    "commands": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/command" }
     },
-    "id": {
+    "environments": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/localProjectPath" }
+    },
+    "connection": {
+      "type": "object",
+      "required": ["transport", "alias"],
+      "properties": {
+        "transport": { "$ref": "#/$defs/identifier" },
+        "alias": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "scheduler": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/identifier" },
+        "defaults": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/scalarOrArray" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "declared_limits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auto_install_packages", "auto_connect_remote"],
+      "properties": {
+        "auto_install_packages": { "const": false },
+        "auto_connect_remote": { "const": false }
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9_-]*$"
     },
-    "backend": {
-      "enum": [
-        "local",
-        "slurm"
-      ]
-    },
-    "enabled": {
-      "type": "boolean"
-    },
-    "default": {
-      "type": "boolean"
-    },
-    "commands": {
-      "$ref": "#/$defs/commands"
-    },
-    "environments": {
-      "$ref": "#/$defs/environments"
-    },
-    "hardware": {
-      "$ref": "#/$defs/hardware"
-    },
-    "capabilities": {
-      "$ref": "#/$defs/capabilities"
-    },
-    "policy": {
-      "$ref": "#/$defs/policy"
-    },
-    "connection": {
-      "$ref": "#/$defs/connection"
-    },
-    "scheduler": {
-      "$ref": "#/$defs/scheduler"
-    },
-    "provenance": {
-      "$ref": "#/$defs/provenance"
-    }
-  },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "backend": {
-            "const": "slurm"
-          }
-        },
-        "required": [
-          "backend"
-        ]
-      },
-      "then": {
-        "required": [
-          "scheduler"
-        ]
-      }
-    }
-  ],
-  "$defs": {
     "command": {
       "type": "string",
-      "description": "Executable name or POSIX repository-root-relative executable path.",
+      "description": "Executable name or repository-relative executable path without arguments.",
       "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._+-]*|lattice_numerics(?:/[A-Za-z0-9][A-Za-z0-9._+-]*)+)$"
-    },
-    "commands": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "julia"
-      ],
-      "properties": {
-        "julia": {
-          "$ref": "#/$defs/command"
-        },
-        "cuda_probe": {
-          "$ref": "#/$defs/command"
-        },
-        "ssh": {
-          "$ref": "#/$defs/command"
-        },
-        "slurm_submit": {
-          "$ref": "#/$defs/command"
-        },
-        "slurm_queue": {
-          "$ref": "#/$defs/command"
-        },
-        "slurm_accounting": {
-          "$ref": "#/$defs/command"
-        },
-        "slurm_cancel": {
-          "$ref": "#/$defs/command"
-        }
-      }
-    },
-    "environments": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "dmrg_project": {
-          "$ref": "#/$defs/localProjectPath"
-        }
-      }
     },
     "localProjectPath": {
       "type": "string",
-      "description": "POSIX repository-root-relative project path inside the ignored resource tree.",
       "pattern": "^lattice_numerics/resources/local/[a-z0-9][a-z0-9_-]*/environments/[a-z0-9][a-z0-9_-]*/Project\\.toml$"
     },
-    "hardware": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "source",
-        "os",
-        "architecture",
-        "cpu_threads",
-        "memory_bytes"
-      ],
-      "properties": {
-        "source": {
-          "enum": [
-            "probe",
-            "declared",
-            "unknown"
-          ]
-        },
-        "os": {
-          "type": "string",
-          "minLength": 1
-        },
-        "architecture": {
-          "type": "string",
-          "minLength": 1
-        },
-        "cpu_threads": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "memory_bytes": {
-          "type": "integer",
-          "minimum": 0
-        }
-      }
-    },
-    "status": {
-      "enum": [
-        "available",
-        "unavailable",
-        "unknown"
-      ]
-    },
-    "capabilities": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "julia",
-        "julia_version",
-        "itensors",
-        "itensor_mps",
-        "hdf5",
-        "json3",
-        "cuda_cli",
-        "slurm_cli"
-      ],
-      "properties": {
-        "julia": {
-          "$ref": "#/$defs/status"
-        },
-        "julia_version": {
-          "type": "string",
-          "minLength": 1
-        },
-        "itensors": {
-          "$ref": "#/$defs/status"
-        },
-        "itensor_mps": {
-          "$ref": "#/$defs/status"
-        },
-        "hdf5": {
-          "$ref": "#/$defs/status"
-        },
-        "json3": {
-          "$ref": "#/$defs/status"
-        },
-        "cuda_cli": {
-          "$ref": "#/$defs/status"
-        },
-        "slurm_cli": {
-          "$ref": "#/$defs/status"
-        }
-      }
-    },
-    "policy": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "auto_install_packages",
-        "auto_connect_remote"
-      ],
-      "properties": {
-        "auto_install_packages": {
-          "const": false
-        },
-        "auto_connect_remote": {
-          "const": false
-        }
-      }
-    },
-    "connection": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "transport",
-        "alias"
-      ],
-      "properties": {
-        "transport": {
-          "const": "ssh"
-        },
-        "alias": {
-          "type": "string",
-          "minLength": 1
-        }
-      }
-    },
-    "scheduler": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "kind",
-        "partition",
-        "cpus_per_task",
-        "memory_bytes",
-        "time_limit",
-        "modules"
-      ],
-      "properties": {
-        "kind": {
-          "const": "slurm"
-        },
-        "partition": {
-          "type": "string",
-          "minLength": 1
-        },
-        "account": {
-          "type": "string",
-          "minLength": 1
-        },
-        "cpus_per_task": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "memory_bytes": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "time_limit": {
-          "type": "string",
-          "pattern": "^[0-9]{1,3}:[0-5][0-9]:[0-5][0-9]$"
-        },
-        "modules": {
+    "scalarOrArray": {
+      "oneOf": [
+        { "type": ["string", "number", "boolean"] },
+        {
           "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "uniqueItems": true
+          "items": { "type": ["string", "number", "boolean"] }
         }
-      }
-    },
-    "provenance": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "source"
-      ],
-      "properties": {
-        "source": {
-          "type": "string",
-          "minLength": 1
-        }
-      }
+      ]
     }
   }
 }

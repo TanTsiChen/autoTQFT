@@ -1,0 +1,162 @@
+schema_version = "criterion-suite-v1"
+suite_id = "spectrum_cross_size"
+suite_version = "1"
+observable_id = "spectrum_cross_size"
+phase = "blind"
+description = "Shape-compatible size count, correspondence, trend, extrapolation, and stability diagnostics."
+criterion_count = 13
+
+[[criteria]]
+criterion_id = "spectrum_series.size_count"
+criterion_version = "1"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Determine whether sufficient evidence exists for size count."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_policy_id = "data_requirement"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]
+[[criteria]]
+criterion_id = "spectrum_series.shape_compatibility"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify shape compatibility."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.dimension_consistency"
+criterion_version = "1"
+criterion_type = "INTERPRETATION"
+question = "Resolve dimension consistency using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "REGISTERED_RULE"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.quantum_number_correspondence"
+criterion_version = "1"
+criterion_type = "INTERPRETATION"
+question = "Resolve quantum number correspondence using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "REGISTERED_RULE"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.commensurability_pattern"
+criterion_version = "1"
+criterion_type = "INTERPRETATION"
+question = "Resolve commensurability pattern using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "REGISTERED_RULE"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.splitting_trend"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare splitting trend with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.gap_trend"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare gap trend with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.ratio_trend"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare ratio trend with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.splitting_extrapolation"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare splitting extrapolation with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.gap_extrapolation"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare gap extrapolation with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.ratio_extrapolation"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare ratio extrapolation with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.leave_one_out_stability"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare leave one out stability with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]
+
+[[criteria]]
+criterion_id = "spectrum_series.fit_model_spread"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare fit model spread with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["ed-size-campaign-v1", "ground-space-series-v1", "finite-size-scaling-v1"]

@@ -1,0 +1,19 @@
+schema_version = "workflow-manifest-v1"
+workflow_id = "modular_s_two_basis"
+workflow_version = "1"
+kind = "observable"
+status = "specification_only"
+methods = ["ed", "dmrg"]
+observables = ["modular_s"]
+
+[applies_when]
+boundary_topologies = ["torus"]
+lattice_families = ["*"]
+local_dof = ["*"]
+required_capabilities = ["two_oriented_mes_bases"]
+
+[requires_artifacts]
+types = ["mes-basis-v1", "cut-spec-v1"]
+
+[produces_artifacts]
+types = ["modular-s-v1"]

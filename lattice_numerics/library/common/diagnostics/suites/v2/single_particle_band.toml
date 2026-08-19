@@ -1,0 +1,198 @@
+schema_version = "criterion-suite-v2"
+suite_id = "single_particle_band"
+suite_version = "2"
+observable_id = "single_particle_band"
+phase = "blind"
+description = "Single-particle band construction, isolation, Chern, convergence, and descriptive band diagnostics."
+source_adapter_id = "BandSourceAdapter"
+criterion_count = 10
+
+[[criteria]]
+criterion_id = "band.bloch_hermiticity"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare bloch hermiticity with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.band.bloch_hermiticity.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.real_space_bloch_agreement"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare real space bloch agreement with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.band.real_space_bloch_agreement.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.target_band_isolated"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare target band isolated with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.band.target_band_isolated.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "GE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.chern_number"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for chern number."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.chern_integer_distance"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare chern integer distance with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.band.chern_integer_distance.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.chern_grid_convergence"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare chern grid convergence with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.band.chern_grid_convergence.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.bandwidth"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for bandwidth."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.direct_gap"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for direct gap."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.flatness_ratio"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for flatness ratio."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]
+
+[[criteria]]
+criterion_id = "band.arrow_chirality_convention"
+criterion_version = "2"
+criterion_type = "STRUCTURAL"
+question = "Verify arrow chirality convention."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "BandSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["single-particle-band-v1"]

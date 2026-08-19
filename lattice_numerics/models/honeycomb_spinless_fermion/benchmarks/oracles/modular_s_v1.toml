@@ -1,0 +1,57 @@
+schema_version = "benchmark-oracle-v1"
+oracle_id = "honeycomb_spinless_fermion_modular_s_v1"
+model_id = "honeycomb_spinless_fermion"
+profile_id = "honeycomb_4x6_nu_third_reference"
+observable = "modular_s"
+load_policy = "post_seal_only"
+reference_kind = "published_finite_size_reference"
+reference_url = "https://arxiv.org/abs/1305.2255"
+source_locator = "Eq. (5)"
+expected_matrix_dimension = 3
+
+[homology]
+orientation_basis = ["T1", "T2"]
+cut_I_winding = [0, 1]
+cut_I_dual = [-1, 0]
+cut_II_winding = [1, 0]
+cut_II_dual = [0, 1]
+bra_cut = "cut_II"
+ket_cut = "cut_I"
+paper_overlap = "<Xi^II|Xi^I>"
+
+[published_finite_size_reference]
+representation = "uniform_magnitude_phase_cycles"
+uniform_magnitude = 0.5773502691896258
+phase_cycles = [[0.0, 0.0, 0.0], [0.0, 0.337, 0.683], [0.0, 0.667, 0.344]]
+phase_cycle_source_resolution = 0.001
+
+[candidate_theory_class]
+stored_in = "lattice_numerics/models/honeycomb_spinless_fermion/topology_candidates.md"
+is_not_the_finite_size_oracle = true
+
+[equivalence]
+independent_row_permutation = true
+independent_column_permutation = true
+row_phase_gauge = true
+column_phase_gauge = true
+complex_conjugation = false
+transpose = false
+normalization_rescaling = false
+vacuum_label_preselection = false
+
+[acceptance]
+phase_cycle_absolute_error_after_equivalence = 0.025
+matrix_max_abs_error_after_equivalence = 0.09
+unitarity_frobenius_error = 0.12
+maximum_gram_condition_number = 1.5
+
+[interpretation]
+retain_raw_overlap = true
+retain_conditioned_matrix_separately = true
+do_not_replace_raw_matrix = true
+modular_t_obtained = false
+
+[firewall]
+may_repair_raw_s = false
+may_select_vacuum = false
+may_reverse_arrows = false

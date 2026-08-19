@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/ground-space-series-v1.schema.json",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "ground-space-series-v1"},
+        "artifact_type": {"const": "ground-space-series-v1"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "size_points",
+            "candidate_dimensions",
+            "selected_dimension",
+            "dimension_consistency",
+            "commensurability_analysis",
+            "sector_correspondence",
+            "per_size_metrics",
+            "finite_size_scaling_artifact_id",
+            "outcome",
+            "evidence_grade"
+          ],
+          "properties": {
+            "size_points": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/sizePoint"}
+            },
+            "candidate_dimensions": {
+              "type": "array",
+              "items": {"type": "integer", "minimum": 1},
+              "uniqueItems": true
+            },
+            "selected_dimension": {"type": ["integer", "null"], "minimum": 1},
+            "dimension_consistency": {
+              "enum": [
+                "EXACT_ACROSS_SIZES",
+                "VALIDATED_COMMENSURABILITY_PATTERN",
+                "PARTIALLY_CONSISTENT",
+                "INCONSISTENT",
+                "UNRESOLVED"
+              ]
+            },
+            "commensurability_analysis": {
+              "$ref": "#/$defs/commensurabilityAnalysis"
+            },
+            "sector_correspondence": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/sectorCorrespondence"}
+            },
+            "per_size_metrics": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/perSizeMetric"}
+            },
+            "finite_size_scaling_artifact_id": {"type": ["string", "null"]},
+            "outcome": {"enum": ["STABLE", "AMBIGUOUS", "INCONSISTENT", "UNRESOLVED"]},
+            "evidence_grade": {"enum": ["STRONG", "MODERATE", "WEAK", "INCONCLUSIVE"]}
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sizePoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size_id",
+        "low_energy_spectrum_artifact_id",
+        "ground_space_artifact_id",
+        "symmetry_fingerprint_artifact_id",
+        "L1",
+        "L2",
+        "N_sites",
+        "size_metric_value",
+        "shape_family_id",
+        "commensurability_class"
+      ],
+      "properties": {
+        "size_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+        "low_energy_spectrum_artifact_id": {"type": "string", "minLength": 1},
+        "ground_space_artifact_id": {"type": "string", "minLength": 1},
+        "symmetry_fingerprint_artifact_id": {"type": "string", "minLength": 1},
+        "L1": {"type": "integer", "minimum": 1},
+        "L2": {"type": "integer", "minimum": 1},
+        "N_sites": {"type": "integer", "minimum": 1},
+        "size_metric_value": {"type": "number", "exclusiveMinimum": 0},
+        "shape_family_id": {"type": "string", "minLength": 1},
+        "commensurability_class": {"type": "string", "minLength": 1}
+      }
+    },
+    "sectorCorrespondence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_size_id",
+        "to_size_id",
+        "mapping_kind",
+        "derived_shift",
+        "generator_action",
+        "derivation",
+        "residual",
+        "status"
+      ],
+      "properties": {
+        "from_size_id": {"type": "string", "minLength": 1},
+        "to_size_id": {"type": "string", "minLength": 1},
+        "mapping_kind": {
+          "enum": [
+            "reciprocal_basis_change",
+            "exact_point_group_action",
+            "boundary_convention",
+            "derived_affine_momentum_shift",
+            "reviewed_commensurability_rule",
+            "verified_anyon_permuting_translation",
+            "unresolved"
+          ]
+        },
+        "derived_shift": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": ["number", "null"]}
+        },
+        "generator_action": {"type": "string", "minLength": 1},
+        "derivation": {"type": "string", "minLength": 1},
+        "residual": {"type": ["number", "null"], "minimum": 0},
+        "status": {"enum": ["PASS", "AMBIGUOUS", "UNRESOLVED"]}
+      }
+    },
+    "commensurabilityAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "tested_variables",
+        "selected_period",
+        "supporting_size_ids",
+        "competing_periods",
+        "derivation"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["VALIDATED", "PARTIAL", "UNRESOLVED", "NOT_APPLICABLE"]
+        },
+        "tested_variables": {
+          "type": "array",
+          "items": {
+            "enum": ["L1_mod_p", "L2_mod_p", "N_particles_mod_p", "gcd_L1_L2"]
+          },
+          "uniqueItems": true
+        },
+        "selected_period": {"type": ["integer", "null"], "minimum": 2},
+        "supporting_size_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "competing_periods": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 2},
+          "uniqueItems": true
+        },
+        "derivation": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"status": {"const": "VALIDATED"}},
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "selected_period": {"type": "integer"},
+              "supporting_size_ids": {"minItems": 4},
+              "tested_variables": {"minItems": 1}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"status": {"const": "NOT_APPLICABLE"}},
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "selected_period": {"type": "null"},
+              "supporting_size_ids": {"maxItems": 0},
+              "competing_periods": {"maxItems": 0}
+            }
+          }
+        }
+      ]
+    },
+    "perSizeMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size_id",
+        "candidate_dimension",
+        "spectrum_state_count",
+        "multiplet_width",
+        "edge_excitation_gap",
+        "ground_to_excited_gap",
+        "width_to_gap_ratio",
+        "multiplet_width_upper",
+        "edge_excitation_gap_lower",
+        "width_to_gap_ratio_upper",
+        "excluded_state_evidence",
+        "sector_coverage_status"
+      ],
+      "properties": {
+        "size_id": {"type": "string", "minLength": 1},
+        "candidate_dimension": {"type": "integer", "minimum": 1},
+        "spectrum_state_count": {"type": "integer", "minimum": 2},
+        "multiplet_width": {"type": "number", "minimum": 0},
+        "edge_excitation_gap": {"type": "number"},
+        "ground_to_excited_gap": {"type": "number"},
+        "width_to_gap_ratio": {"type": ["number", "null"], "minimum": 0},
+        "multiplet_width_upper": {"type": "number", "minimum": 0},
+        "edge_excitation_gap_lower": {"type": "number"},
+        "width_to_gap_ratio_upper": {"type": ["number", "null"], "minimum": 0},
+        "excluded_state_evidence": {"type": "boolean"},
+        "sector_coverage_status": {
+          "enum": ["COMPLETE_FINITE_SPACE", "LOW_ENERGY_COVERED", "INCOMPLETE", "UNRESOLVED"]
+        }
+      }
+    }
+  }
+}

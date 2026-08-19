@@ -1,0 +1,175 @@
+schema_version = "criterion-suite-v1"
+suite_id = "spectrum_per_size"
+suite_version = "1"
+observable_id = "spectrum_per_size"
+phase = "blind"
+description = "Per-size spectrum, ground-group, uncertainty-aware gap, residual, and coverage diagnostics."
+criterion_count = 14
+
+[[criteria]]
+criterion_id = "spectrum.energy_list"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for energy list."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ground_group_dimension"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for ground group dimension."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.multiplet_width_delta"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for multiplet width delta."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.edge_excitation_gap"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for edge excitation gap."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.bottom_to_excited_gap"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for bottom to excited gap."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.width_to_gap_ratio"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for width to gap ratio."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ratio_reference_grade"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare ratio reference grade with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "GENERIC_POLICY"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "spectrum_ratio_reference_grade_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ratio_finite_size_screen"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare ratio finite size screen with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "GENERIC_POLICY"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "spectrum_ratio_finite_size_screen_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.residual_maximum"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare residual maximum with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.residual_relative_to_splitting"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare residual relative to splitting with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.residual_relative_to_gap"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare residual relative to gap with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.excluded_state_evidence"
+criterion_version = "1"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Determine whether sufficient evidence exists for excluded state evidence."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_policy_id = "data_requirement"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ground_state_quantum_numbers"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for ground state quantum numbers."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.coverage"
+criterion_version = "1"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Determine whether sufficient evidence exists for coverage."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_policy_id = "data_requirement"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1"]

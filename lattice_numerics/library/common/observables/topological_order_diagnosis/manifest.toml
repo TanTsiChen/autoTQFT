@@ -1,0 +1,22 @@
+schema_version = "workflow-manifest-v1"
+workflow_id = "topological_order_diagnosis"
+workflow_version = "1"
+kind = "observable"
+status = "specification_only"
+methods = ["ed"]
+observables = ["intrinsic_topological_order_diagnosis"]
+
+[applies_when]
+boundary_topologies = ["torus"]
+lattice_families = ["*"]
+local_dof = ["*"]
+required_capabilities = []
+
+[requires_artifacts]
+types = ["ground-space-series-v1", "modular-route-v1", "validation-report-v1"]
+
+[optional_requires_artifacts]
+types = ["local-indistinguishability-v1", "boundary-twist-flow-v1", "modular-s-v1", "modular-t-v1"]
+
+[produces_artifacts]
+types = ["topological-order-diagnosis-v1"]

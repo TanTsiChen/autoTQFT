@@ -1,0 +1,22 @@
+schema_version = "workflow-manifest-v1"
+workflow_id = "modular_route_selection"
+workflow_version = "1"
+kind = "observable"
+status = "specification_only"
+methods = ["ed", "dmrg"]
+observables = ["modular_route"]
+
+[applies_when]
+boundary_topologies = ["torus"]
+lattice_families = ["*"]
+local_dof = ["*"]
+required_capabilities = []
+
+[requires_artifacts]
+types = ["model-snapshot-v1", "lattice-mapping-v1", "ground-space-series-v1"]
+
+[optional_requires_artifacts]
+types = ["mapping-class-operator-v1", "cut-spec-v1", "mes-basis-v1"]
+
+[produces_artifacts]
+types = ["modular-route-v1"]

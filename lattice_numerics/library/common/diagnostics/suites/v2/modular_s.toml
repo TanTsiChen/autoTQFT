@@ -1,0 +1,711 @@
+schema_version = "criterion-suite-v2"
+suite_id = "modular_s"
+suite_version = "2"
+observable_id = "modular_s"
+phase = "blind"
+description = "Modular-S provenance, replay, raw matrix, branches, matrix quality, vacuum, Verlinde, fusion, and cross-size diagnostics."
+source_adapter_id = "ModularSourceAdapter"
+criterion_count = 37
+
+[[criteria]]
+criterion_id = "modular_s.parent_hashes"
+criterion_version = "2"
+criterion_type = "STRUCTURAL"
+question = "Verify parent hashes."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.formula_replay"
+criterion_version = "2"
+criterion_type = "STRUCTURAL"
+question = "Verify formula replay."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.matrix_finite"
+criterion_version = "2"
+criterion_type = "STRUCTURAL"
+question = "Verify matrix finite."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.matrix_dimension"
+criterion_version = "2"
+criterion_type = "STRUCTURAL"
+question = "Verify matrix dimension."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.raw_matrix"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for raw matrix."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.lowdin_branch"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for lowdin branch."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.polar_branch"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for polar branch."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.homology_word"
+criterion_version = "2"
+criterion_type = "STRUCTURAL"
+question = "Verify homology word."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.reference_grade"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare reference grade with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "modular_s_reference_grade_v1"
+policy_value_path = "policies.modular_s_reference_grade_v1.maximum_nearest_integer_error"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.finite_size_acceptable"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare finite size acceptable with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "modular_s_finite_size_screen_v1"
+policy_value_path = "policies.modular_s_finite_size_screen_v1.maximum_nearest_integer_error"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.vacuum_denominator_safety"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare vacuum denominator safety with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "generic_modular_s_quality_v1"
+policy_value_path = "policies.generic_modular_s_quality_v1.vacuum_denominator_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "GE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.vacuum_branch_count"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for vacuum branch count."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.vacuum_uniqueness"
+criterion_version = "2"
+criterion_type = "INTERPRETATION"
+question = "Resolve vacuum uniqueness using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.vacuum_uniqueness.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.verlinde_integer_error"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare verlinde integer error with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "generic_modular_s_quality_v1"
+policy_value_path = "policies.generic_modular_s_quality_v1.verlinde_integer_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.verlinde_imaginary_residual"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare verlinde imaginary residual with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.verlinde_imaginary_residual.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.verlinde_negative_leakage"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare verlinde negative leakage with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.verlinde_negative_leakage.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.rounded_fusion_nonnegative"
+criterion_version = "2"
+criterion_type = "INTERPRETATION"
+question = "Resolve rounded fusion nonnegative using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.rounded_fusion_nonnegative.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.fusion_associativity"
+criterion_version = "2"
+criterion_type = "INTERPRETATION"
+question = "Resolve fusion associativity using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.fusion_associativity.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.fusion_commutativity"
+criterion_version = "2"
+criterion_type = "INTERPRETATION"
+question = "Resolve fusion commutativity using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.fusion_commutativity.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.branch_isomorphism"
+criterion_version = "2"
+criterion_type = "INTERPRETATION"
+question = "Resolve branch isomorphism using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.branch_isomorphism.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.raw_singular_value_defect"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare raw-overlap singular-value defects with the registered conditioning policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.raw_singular_value_defect.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.raw_overlap_unitarity"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare unitarity on the raw overlap branch only."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "generic_modular_s_quality_v1"
+policy_value_path = "policies.generic_modular_s_quality_v1.unitarity_frobenius_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.branch_pair_count"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the number of blind-valid cross-cut MES branch pairs."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.branch_pair_provenance"
+criterion_version = "2"
+criterion_type = "STRUCTURAL"
+question = "Verify the complete cut and MES-branch provenance of each raw Modular child."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.alignment_replay"
+criterion_version = "2"
+criterion_type = "STRUCTURAL"
+question = "Replay blind row/column label alignment using only registered non-oracle evidence."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "exact_identity"
+policy_value_path = "none"
+comparison_operator = "EXACT_MATCH"
+resolved_comparison_operator = "EXACT_MATCH"
+threshold_units = "boolean_or_identity"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.blind_aligned_matrix"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the blind convention-aligned Modular-S matrix as a distinct matrix role."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.aligned_unitarity"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare unitarity on the blind convention-aligned matrix."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "generic_modular_s_quality_v1"
+policy_value_path = "policies.generic_modular_s_quality_v1.unitarity_frobenius_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.aligned_symmetry"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare symmetry only after blind row/column label alignment."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "generic_modular_s_quality_v1"
+policy_value_path = "policies.generic_modular_s_quality_v1.symmetry_frobenius_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.aligned_charge_conjugation"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare charge conjugation only after blind row/column label alignment."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "generic_modular_s_quality_v1"
+policy_value_path = "policies.generic_modular_s_quality_v1.charge_conjugation_frobenius_tolerance"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.aligned_modular_word"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare the registered Modular word on the blind-aligned branch."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.aligned_modular_word.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.verlinde_branch_count"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report every denominator-safe vacuum branch evaluated by Verlinde analysis."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.identity_object"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the identity-object candidate for each surviving Verlinde branch."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.fusion_conjugation_consistency"
+criterion_version = "2"
+criterion_type = "INTERPRETATION"
+question = "Evaluate conjugation consistency for each surviving fusion branch."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.fusion_conjugation_consistency.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.fusion_isomorphism_class"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the deterministic fusion-ring isomorphism class of each surviving branch."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.quality_grade"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report reference-grade, finite-size-acceptable, or diagnostic-only quality without changing the raw artifact."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.raw_cross_size_stability"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare raw Modular branches across sizes using only allowed reversible gauges."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.raw_cross_size_stability.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]
+
+[[criteria]]
+criterion_id = "modular_s.conditioned_cross_size_stability"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare conditioned Modular branches across sizes separately from raw branches."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.modular_s.conditioned_cross_size_stability.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "ModularSourceAdapter"
+applicability_rule_id = "modular_s_route_applicable_v1"
+source_artifact_types = ["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]

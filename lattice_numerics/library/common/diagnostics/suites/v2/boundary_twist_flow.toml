@@ -1,0 +1,160 @@
+schema_version = "criterion-suite-v2"
+suite_id = "boundary_twist_flow"
+suite_version = "2"
+observable_id = "boundary_twist_flow"
+phase = "blind"
+description = "U(1) applicability, path coverage, subspace tracking, isolation, permutation, leakage, and size diagnostics."
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+criterion_count = 8
+
+[[criteria]]
+criterion_id = "twist_flow.applicability_u1"
+criterion_version = "2"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Determine whether sufficient evidence exists for applicability u1."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.path_coverage"
+criterion_version = "2"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Determine whether sufficient evidence exists for path coverage."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.subspace_tracking"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare subspace tracking with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.twist_flow.subspace_tracking.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "GE"
+threshold_units = "dimensionless"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.minimum_isolation_gap"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare minimum isolation gap with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.twist_flow.minimum_isolation_gap.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "GE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.multiplet_permutation"
+criterion_version = "2"
+criterion_type = "INTERPRETATION"
+question = "Resolve multiplet permutation using the registered rule."
+evaluation_mode = "registered_rule"
+default_missing_status = "UNRESOLVED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.twist_flow.multiplet_permutation.threshold"
+comparison_operator = "REGISTERED_RULE"
+resolved_comparison_operator = "REGISTERED_RULE"
+threshold_units = "rule_defined"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.return_period"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for return period."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.maximum_leakage"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare maximum leakage with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.twist_flow.maximum_leakage.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]
+
+[[criteria]]
+criterion_id = "twist_flow.size_stability"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare size stability with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.twist_flow.size_stability.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "BoundaryTwistFlowSourceAdapter"
+applicability_rule_id = "conserved_u1_available_v1"
+source_artifact_types = ["ground-space-series-v1", "boundary-twist-flow-v2"]

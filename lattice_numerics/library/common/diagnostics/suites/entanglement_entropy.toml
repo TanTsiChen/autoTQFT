@@ -1,0 +1,114 @@
+schema_version = "criterion-suite-v1"
+suite_id = "entanglement_entropy"
+suite_version = "1"
+observable_id = "entanglement_entropy"
+phase = "blind"
+description = "Partition, purity, normalization, entropy, complement, cut, area-law, and direct-TEE diagnostics."
+criterion_count = 9
+
+[[criteria]]
+criterion_id = "entropy.partition_valid"
+criterion_version = "1"
+criterion_type = "STRUCTURAL"
+question = "Verify partition valid."
+evaluation_mode = "exact_or_structural"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "EXACT_MATCH"
+threshold_policy_id = "exact_identity"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+[[criteria]]
+criterion_id = "entropy.purity_direct_validation"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare purity direct validation with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.schmidt_or_charge_block_normalization"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare schmidt or charge block normalization with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.renyi2_values"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for renyi2 values."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.complement_equality"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare complement equality with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.cross_cut_consistency"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare cross cut consistency with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.multi_size_series_available"
+criterion_version = "1"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Determine whether sufficient evidence exists for multi size series available."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+threshold_origin = "EXACT_IDENTITY"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_policy_id = "data_requirement"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.area_law_fit"
+criterion_version = "1"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare area law fit with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+threshold_origin = "WORKFLOW_CONFIGURATION"
+comparison_operator = "POLICY_DEFINED"
+threshold_policy_id = "workflow_configuration"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]
+
+[[criteria]]
+criterion_id = "entropy.direct_tee"
+criterion_version = "1"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for direct tee."
+evaluation_mode = "report"
+default_missing_status = "INSUFFICIENT_DATA"
+threshold_origin = "NONE"
+comparison_operator = "NONE"
+threshold_policy_id = "none"
+source_artifact_types = ["cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "entropy-scaling-series-v1", "tee-v1"]

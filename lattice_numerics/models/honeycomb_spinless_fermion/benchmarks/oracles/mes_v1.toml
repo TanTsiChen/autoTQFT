@@ -1,0 +1,52 @@
+schema_version = "benchmark-oracle-v1"
+oracle_id = "honeycomb_spinless_fermion_mes_v1"
+model_id = "honeycomb_spinless_fermion"
+profile_id = "honeycomb_4x6_nu_third_reference"
+observable = "spatial_renyi2_mes"
+load_policy = "post_seal_only"
+reference_kind = "published_finite_size_reference"
+reference_url = "https://arxiv.org/abs/1305.2255"
+source_locator = "Eqs. (3)-(4) and the surrounding cut-I/cut-II discussion"
+
+[entanglement_contract]
+partition = "spatial_site_partition"
+renyi_index = 2
+logarithm_base = "e"
+ground_subspace_dimension = 3
+cut_geometry_id = "honeycomb_torus_two_half_cuts_v1"
+cut_I_sites = [0, 1, 2, 3, 8, 9, 10, 11, 16, 17, 18, 19, 24, 25, 26, 27, 32, 33, 34, 35, 40, 41, 42, 43]
+cut_II_sites = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+
+[published_finite_size_reference]
+cut_I_equal_magnitude = 0.5773502691896258
+cut_I_phase_pairs_over_pi = [[0.546, 0.286], [1.220, 1.620], [1.854, 0.930]]
+cut_I_entropy_set = [2.309, 2.309, 2.464]
+cut_I_pairwise_overlap_magnitudes = [0.007, 0.030, 0.025]
+cut_II_ground_basis_is_mes = true
+complete_mes_rank = 3
+
+[diagnostic_only]
+coefficient_coordinates = true
+ground_basis_phase_dependent = true
+ground_basis_u3_dependent = true
+may_initialize_optimizer = false
+may_be_required_acceptance_coordinates = false
+
+[acceptance]
+entropy_set_absolute_error = 0.06
+pairwise_overlap_absolute_error = 0.04
+maximum_mutual_overlap = 0.10
+require_complete_mes_rank = true
+require_stability_under_independent_starts = true
+require_statistics_aware_purity = true
+
+[equivalence]
+ground_space_u3_basis = true
+individual_state_phase = true
+mes_permutation = true
+mes_phase_gauge = true
+cut_label_swap = false
+
+[firewall]
+may_supply_mes_seed = false
+may_select_ground_space = false

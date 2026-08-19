@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/criterion-record-v1.schema.json",
+  "title": "Criterion Record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "criterion_id",
+    "criterion_version",
+    "observable_id",
+    "suite_id",
+    "evaluation_phase",
+    "criterion_type",
+    "scope",
+    "question",
+    "applicability",
+    "data_requirement",
+    "status",
+    "status_reason",
+    "raw_result",
+    "derived_result",
+    "threshold",
+    "comparison",
+    "uncertainty",
+    "source_artifacts",
+    "evidence_scope",
+    "limitations"
+  ],
+  "properties": {
+    "criterion_id": {"$ref": "#/$defs/criterionId"},
+    "criterion_version": {"type": "string", "pattern": "^[0-9]+$"},
+    "observable_id": {"$ref": "#/$defs/stableId"},
+    "suite_id": {"$ref": "#/$defs/stableId"},
+    "evaluation_phase": {"$ref": "#/$defs/evaluationPhase"},
+    "criterion_type": {"$ref": "#/$defs/criterionType"},
+    "scope": {"type": "string", "minLength": 1},
+    "question": {"type": "string", "minLength": 1},
+    "applicability": {"$ref": "#/$defs/applicability"},
+    "data_requirement": {"$ref": "#/$defs/dataRequirement"},
+    "status": {"$ref": "#/$defs/criterionStatus"},
+    "status_reason": {"type": "string", "minLength": 1},
+    "raw_result": {"$ref": "#/$defs/nullableResult"},
+    "derived_result": {"$ref": "#/$defs/nullableResult"},
+    "threshold": {"$ref": "#/$defs/threshold"},
+    "comparison": {"$ref": "#/$defs/nullableComparison"},
+    "uncertainty": {"$ref": "#/$defs/nullableUncertainty"},
+    "source_artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/sourceArtifactReference"}
+    },
+    "evidence_scope": {"type": "string", "minLength": 1},
+    "limitations": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "stableId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "criterionId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+$"
+    },
+    "evaluationPhase": {
+      "enum": ["BLIND", "POST_SEAL_BENCHMARK"]
+    },
+    "criterionType": {
+      "enum": [
+        "STRUCTURAL",
+        "NUMERICAL_QUALITY",
+        "EVIDENCE_AVAILABILITY",
+        "DESCRIPTIVE",
+        "INTERPRETATION",
+        "BENCHMARK",
+        "REPRODUCIBILITY"
+      ]
+    },
+    "criterionStatus": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "REPORTED",
+        "INSUFFICIENT_DATA",
+        "NOT_EVALUATED",
+        "NOT_APPLICABLE",
+        "UNRESOLVED"
+      ]
+    },
+    "applicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["applicable", "reason_code", "evaluated_model_facts"],
+      "properties": {
+        "applicable": {"type": "boolean"},
+        "reason_code": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
+        "evaluated_model_facts": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      }
+    },
+    "dataRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_count",
+        "observed_count",
+        "required_scope",
+        "satisfied",
+        "missing_inputs",
+        "next_executable_action"
+      ],
+      "properties": {
+        "required_count": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "observed_count": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "required_scope": {"type": "string", "minLength": 1},
+        "satisfied": {"type": "boolean"},
+        "missing_inputs": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "next_executable_action": {
+          "type": ["string", "null"],
+          "minLength": 1
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "scalar",
+            "complex_scalar",
+            "vector",
+            "matrix",
+            "table",
+            "artifact_reference",
+            "text_identifier"
+          ]
+        },
+        "value": {},
+        "units": {"type": ["string", "null"], "minLength": 1}
+      }
+    },
+    "nullableResult": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/result"}
+      ]
+    },
+    "comparisonOperator": {
+      "enum": [
+        "LT",
+        "LE",
+        "EQ",
+        "GE",
+        "GT",
+        "WITHIN_RANGE",
+        "APPROX_EQUAL",
+        "IS_TRUE",
+        "IS_FALSE",
+        "EXACT_MATCH",
+        "NONE"
+      ]
+    },
+    "threshold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "threshold_kind",
+        "origin",
+        "comparison_operator",
+        "units",
+        "policy_id",
+        "policy_version",
+        "source_path"
+      ],
+      "properties": {
+        "threshold_kind": {
+          "enum": ["SCALAR", "RANGE", "EXPRESSION", "EXACT_IDENTITY", "NONE"]
+        },
+        "value": {},
+        "range": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "number"}
+        },
+        "expression": {"type": ["string", "null"], "minLength": 1},
+        "units": {"type": ["string", "null"], "minLength": 1},
+        "comparison_operator": {"$ref": "#/$defs/comparisonOperator"},
+        "origin": {
+          "enum": [
+            "GENERIC_POLICY",
+            "WORKFLOW_CONFIGURATION",
+            "USER_REQUEST",
+            "DERIVED_FROM_UNCERTAINTY",
+            "MODEL_BENCHMARK_ORACLE",
+            "EXACT_IDENTITY",
+            "NONE"
+          ]
+        },
+        "policy_id": {"type": ["string", "null"], "minLength": 1},
+        "policy_version": {"type": ["string", "null"], "minLength": 1},
+        "source_path": {
+          "type": ["string", "null"],
+          "pattern": "^lattice_numerics/[A-Za-z0-9][A-Za-z0-9._/-]*$"
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operator", "left_operand", "right_operand", "result"],
+      "properties": {
+        "operator": {"$ref": "#/$defs/comparisonOperator"},
+        "left_operand": {},
+        "right_operand": {},
+        "result": {"type": "boolean"},
+        "uncertainty_adjustment": {}
+      }
+    },
+    "nullableComparison": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/comparison"}
+      ]
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "absolute": {"type": ["number", "null"], "minimum": 0},
+        "relative": {"type": ["number", "null"], "minimum": 0},
+        "lower_bound": {"type": ["number", "null"]},
+        "upper_bound": {"type": ["number", "null"]},
+        "confidence_level": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "source": {"type": "string", "minLength": 1}
+      }
+    },
+    "nullableUncertainty": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/uncertainty"}
+      ]
+    },
+    "sourceArtifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "artifact_id", "path", "sha256"],
+      "properties": {
+        "artifact_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*-v[0-9]+$"
+        },
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "path": {
+          "$ref": "artifact-base-v1.schema.json#/$defs/runPayloadPath"
+        },
+        "sha256": {
+          "$ref": "artifact-base-v1.schema.json#/$defs/sha256"
+        },
+        "json_pointer": {
+          "type": "string",
+          "pattern": "^(?:|/(?:[^~/]|~0|~1)+(?:/(?:[^~/]|~0|~1)+)*)$"
+        },
+        "payload_dataset": {"type": "string", "minLength": 1}
+      },
+      "oneOf": [
+        {
+          "required": ["json_pointer"],
+          "not": {"required": ["payload_dataset"]}
+        },
+        {
+          "required": ["payload_dataset"],
+          "not": {"required": ["json_pointer"]}
+        }
+      ]
+    }
+  }
+}

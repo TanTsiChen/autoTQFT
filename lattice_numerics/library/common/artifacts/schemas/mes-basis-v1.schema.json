@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/mes-basis-v1.schema.json",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "mes-basis-v1"},
+        "artifact_type": {"const": "mes-basis-v1"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cut_artifact_id", "dimension", "coefficient_matrix", "purities", "entropies", "phase_fixing_indices", "restart_policy", "restart_count", "selected_restarts", "restart_records", "all_columns_converged"],
+          "properties": {
+            "cut_artifact_id": {"type": "string", "minLength": 1},
+            "dimension": {"type": "integer", "minimum": 1},
+            "coefficient_matrix": {"$ref": "complex-matrix-v1.schema.json"},
+            "purities": {"type": "array", "minItems": 1, "items": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}},
+            "entropies": {"type": "array", "minItems": 1, "items": {"type": "number", "minimum": 0}},
+            "phase_fixing_indices": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0}},
+            "restart_policy": {"const": "deterministic_mes_multistart_v1"},
+            "restart_count": {"type": "integer", "minimum": 1},
+            "selected_restarts": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"type": "integer", "minimum": 0},
+              "uniqueItems": true
+            },
+            "restart_records": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["restart_index", "column_search_index", "seed_kind", "seed_index", "initial_purity", "final_purity", "iterations", "accepted_steps", "termination_reason", "gradient_norm", "converged", "final_objective_change", "phase_fixed_coefficients"],
+                "properties": {
+                  "restart_index": {"type": "integer", "minimum": 0},
+                  "column_search_index": {"type": "integer", "minimum": 0},
+                  "sorted_column_index": {"type": ["integer", "null"], "minimum": 0},
+                  "seed_kind": {"enum": ["projected_coefficient_basis", "dense_complex_v1"]},
+                  "seed_index": {"type": "integer", "minimum": 0},
+                  "initial_purity": {"type": "number", "minimum": 0, "maximum": 1},
+                  "final_purity": {"type": "number", "minimum": 0, "maximum": 1},
+                  "iterations": {"type": "integer", "minimum": 0},
+                  "accepted_steps": {"type": "integer", "minimum": 0},
+                  "termination_reason": {"type": "string", "minLength": 1},
+                  "gradient_norm": {"type": "number", "minimum": 0},
+                  "converged": {"type": "boolean"},
+                  "final_objective_change": {"type": "number", "minimum": 0},
+                  "phase_fixed_coefficients": {"type": "array", "minItems": 1, "items": {"type": "number"}},
+                  "reproduction_coefficient_error": {"type": "number", "minimum": 0},
+                  "reproduction_purity_error": {"type": "number", "minimum": 0}
+                }
+              }
+            },
+            "all_columns_converged": {"type": "boolean"},
+            "maximum_mutual_overlap": {"type": "number", "minimum": 0}
+          }
+        }
+      }
+    }
+  ]
+}

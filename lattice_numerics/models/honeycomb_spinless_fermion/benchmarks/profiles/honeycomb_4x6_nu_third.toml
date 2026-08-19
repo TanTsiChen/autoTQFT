@@ -1,0 +1,51 @@
+schema_version = "benchmark-profile-v1"
+profile_id = "honeycomb_4x6_nu_third_reference"
+model_id = "honeycomb_spinless_fermion"
+purpose = "published_large_scale_reference_input"
+workflow_id = "two_cut_torus_fci_topology"
+source_url = "https://arxiv.org/abs/1305.2255"
+source_locator = "Eq. (1), Fig. 1, and the 2x4x6 fermion discussion"
+
+[model_parameters]
+Lx = 4
+Ly = 6
+Nc = 24
+Ns = 48
+Nf = 8
+nu_numerator = 1
+nu_denominator = 3
+nu_per_unit_cell = 0.3333333333333333
+filling_constraint = "3*Nf=Lx*Ly"
+t = 1.0
+t_prime = 0.60
+t_double_prime = -0.58
+phi_over_pi = 0.4
+V1 = 1.0
+onsite_potential = 0.0
+boundary_1 = "periodic"
+boundary_2 = "periodic"
+nnn_arrow_convention = "A_plus_B_minus"
+
+[adapter_bindings]
+local_dof = "spinless_fermion_occupation_v1"
+operator = "number_conserving_fermion_operator_v1"
+translation = "fermionic_translation_action_v1"
+geometry = "honeycomb_torus_two_half_cuts_v1"
+
+[requested_observables]
+ground_space_dimension = true
+spatial_renyi2 = true
+minimum_entangled_states = true
+modular_s = true
+modular_t = false
+
+[feasibility]
+fixed_particle_dimension = 377348994
+dimension_identity = "binomial(48,8)"
+paper_scale_production_reference = true
+ordinary_acceptance_must_not_launch_diagonalization = true
+
+[single_particle_identity]
+construct_from_canonical_real_space_bonds = true
+compare_to_honeycomb_hardcore_boson_one_body_map = true
+record_canonical_arrow_chern_sign = true

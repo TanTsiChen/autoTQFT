@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/resources/schemas/resource-profile.schema.json",
+  "title": "Static Compute Resource Profile",
+  "description": "Method-neutral static configuration. Runtime availability and capacity belong to a separate probe artifact.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "backend",
+    "enabled",
+    "default",
+    "commands",
+    "environments",
+    "policy"
+  ],
+  "properties": {
+    "schema_version": { "const": "resource-profile-v2" },
+    "id": { "$ref": "#/$defs/identifier" },
+    "backend": { "$ref": "#/$defs/identifier" },
+    "enabled": { "type": "boolean" },
+    "default": { "type": "boolean" },
+    "commands": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/command" }
+    },
+    "environments": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/localProjectPath" }
+    },
+    "connection": {
+      "type": "object",
+      "required": ["transport", "alias"],
+      "properties": {
+        "transport": { "$ref": "#/$defs/identifier" },
+        "alias": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "scheduler": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/identifier" },
+        "defaults": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/scalarOrArray" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "declared_limits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auto_install_packages", "auto_connect_remote"],
+      "properties": {
+        "auto_install_packages": { "const": false },
+        "auto_connect_remote": { "const": false }
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "command": {
+      "type": "string",
+      "description": "Executable name or repository-relative executable path without arguments.",
+      "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._+-]*|lattice_numerics(?:/[A-Za-z0-9][A-Za-z0-9._+-]*)+)$"
+    },
+    "localProjectPath": {
+      "type": "string",
+      "pattern": "^lattice_numerics/resources/local/[a-z0-9][a-z0-9_-]*/environments/[a-z0-9][a-z0-9_-]*/Project\\.toml$"
+    },
+    "scalarOrArray": {
+      "oneOf": [
+        { "type": ["string", "number", "boolean"] },
+        {
+          "type": "array",
+          "items": { "type": ["string", "number", "boolean"] }
+        }
+      ]
+    }
+  }
+}

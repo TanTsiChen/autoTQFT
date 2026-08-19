@@ -1,0 +1,311 @@
+schema_version = "scientific-regression-fixture-v1"
+fixture_id = "checkerboard_boson_nu_quarter_regression_v1"
+model_family = "checkerboard_hardcore_boson"
+particle_statistics = "boson"
+filling_numerator = 1
+filling_denominator = 4
+legacy = false
+
+[provenance]
+source_package_basename = "fci-nu-quarter-diagnosis-20260819t032745z"
+source_package_sha256 = "6c4f7e4151332c180b77b833e496d1e787a8533919bdf1779c1992af6c2b51e5"
+source_package_hash_role = "raw_seal_file_sha256"
+identity_free = true
+
+[[provenance.sources]]
+basename = "low_energy_spectrum.json"
+sha256 = "636509b07c1a1526220508cb6b40941f95f21e8d09c5f9045b44a3c95bf40ab5"
+role = "one_particle_2x2_smoke_spectrum"
+scope = "2x2"
+
+[[provenance.sources]]
+basename = "low_energy_spectrum.json"
+sha256 = "6c48e8aab90579a76760d7067f5020459262325ebc938d2504883eaecb2747b9"
+role = "many_body_4x5_spectrum"
+scope = "4x5"
+
+[[provenance.sources]]
+basename = "local_indistinguishability.json"
+sha256 = "e3727f914feaddd7f5dd0d72a269528cfcfdfc121bcfd6dc00b735d2bd3e6052"
+role = "many_body_4x4_local_summary"
+
+[[provenance.sources]]
+basename = "boundary_twist_flow.json"
+sha256 = "8d0609f896dcf38e82ec106d55785ecbe2927e40eaa31e4174e20e15b57282bc"
+role = "many_body_4x4_twist_summary"
+
+[[provenance.sources]]
+basename = "mes_cut_i_branch_0.json"
+sha256 = "6a98fe09ecb83853b74c0885de937fae1eba45b3bba930fe3d83fac0bad77bf5"
+role = "mes_restart_payload_and_representative_cut_i_branch"
+
+[[provenance.sources]]
+basename = "mes_cut_ii_branch_0.json"
+sha256 = "5d6a62bd2e5a78416e00090dc037262a92f6a3029607316bbe825b89b632ebef"
+role = "representative_cut_ii_branch"
+
+[[provenance.sources]]
+basename = "modular_s_branch_0.json"
+sha256 = "123c60a5ceee268f3bfb88b599aace1299f29109f718b28e336002c354dd7bef"
+role = "representative_raw_modular_branch"
+
+[[provenance.sources]]
+basename = "benchmark_comparison.json"
+sha256 = "3b06297d6856324acaf066af6d6dcb6ff355c794d10d9e96d85f5912d56899d2"
+role = "post_seal_benchmark_receipt"
+
+[[provenance.sources]]
+basename = "modular_s_v1.toml"
+sha256 = "ebe38d6f412d6e383ca34409df3872f5420cc0cd2168c3d89e9e6602dd676d9e"
+role = "published_modular_reference"
+
+[[criteria]]
+criterion_id = "spectrum.residual_ground_group"
+scope = "4x5"
+criterion_type = "NUMERICAL_QUALITY"
+expected_status = "PASS"
+reason_code = "GROUND_ROLE_BELOW_TOLERANCE"
+
+[[criteria]]
+criterion_id = "spectrum.residual_first_excluded"
+scope = "4x5"
+criterion_type = "NUMERICAL_QUALITY"
+expected_status = "FAIL"
+reason_code = "FIRST_EXCLUDED_ROLE_ABOVE_TOLERANCE"
+
+[[criteria]]
+criterion_id = "spectrum.residual_auxiliary_tail"
+scope = "4x5"
+criterion_type = "NUMERICAL_QUALITY"
+expected_status = "FAIL"
+reason_code = "TAIL_ROLE_ABOVE_TOLERANCE"
+
+[[criteria]]
+criterion_id = "benchmark.spectrum_parent_eligibility"
+scope = "4x5"
+criterion_type = "EVIDENCE_AVAILABILITY"
+expected_status = "NOT_EVALUATED"
+reason_code = "LOW_ENERGY_PARENT_ROLE_FAILURE"
+
+[[criteria]]
+criterion_id = "mes.restart_count"
+scope = "4x4_cut_i"
+criterion_type = "DESCRIPTIVE"
+expected_status = "REPORTED"
+reason_code = "EXTERNAL_PAYLOAD_SUMMARY"
+
+[[criteria]]
+criterion_id = "modular_s.raw_matrix"
+scope = "4x4_branch_0"
+criterion_type = "DESCRIPTIVE"
+expected_status = "REPORTED"
+reason_code = "RAW_MATRIX_RETAINED"
+
+[[spectra]]
+size_id = "4x5"
+q = 4
+energies = [-10.180120200607595, -10.179956749343912, -10.17886226028889, -10.178862260288863, -10.095620997163707, -10.095615373749382, -10.09551846615653, -10.095508169519569, -10.084854112018503, -10.084553926174951, -10.084274892369816, -10.083941191332984]
+residuals = [1.59991262924263e-9, 1.7183849216124823e-9, 1.5722576871148176e-9, 1.6918956572475818e-9, 0.0005696259465122895, 0.0010195150731312592, 0.0005321967726215461, 0.00141129370282736, 0.0031780325379294505, 0.004161158094683948, 0.005929955604061984, 0.00476865859468437]
+coverage_status = "UNRESOLVED"
+global_guard_passed = false
+requested_state_count = 12
+converged_state_count = 12
+expected_ratio_applicable = true
+expected_first_excluded_present = true
+expected_ground_residual_maximum = 1.7183849216124823e-9
+expected_first_excluded_residual = 0.0005696259465122895
+expected_tail_residual_maximum = 0.005929955604061984
+
+[[size_series]]
+size_id = "2x2"
+completed_validation_ready = true
+q = 4
+splitting = 8.881784197001252e-15
+gap = 2.343145750507612
+ratio = 3.790538507934101e-15
+particle_count = 1
+one_particle_smoke = true
+default_local_role = false
+
+[[size_series]]
+size_id = "2x4"
+completed_validation_ready = true
+q = 4
+splitting = 0.008825264941375366
+gap = 0.06030577446710339
+ratio = 0.1463419551338242
+particle_count = 2
+one_particle_smoke = false
+default_local_role = true
+
+[[size_series]]
+size_id = "3x4"
+completed_validation_ready = true
+q = 4
+splitting = 0.010205105958860372
+gap = 0.144675800027108
+ratio = 0.07053775377048707
+particle_count = 3
+one_particle_smoke = false
+default_local_role = true
+
+[[size_series]]
+size_id = "4x4"
+completed_validation_ready = true
+q = 4
+splitting = 0.024603012674347724
+gap = 0.05627399388085941
+ratio = 0.43720040071149097
+particle_count = 4
+one_particle_smoke = false
+default_local_role = true
+
+[[size_series]]
+size_id = "4x5"
+completed_validation_ready = true
+q = 4
+splitting = 0.0012579403187320537
+gap = 0.08324126312515645
+ratio = 0.0151119801827213
+particle_count = 5
+one_particle_smoke = false
+default_local_role = true
+
+[size_series_policy]
+dimension_consistency_expected = "exact_across_sizes"
+monotonic_ratio_fit_supported = false
+ratio_sequence_is_nonmonotonic = true
+
+[local_indistinguishability]
+available = true
+artifact_basename = "local_indistinguishability.json"
+size_id = "4x4"
+ground_dimension = 4
+operator_family = "site_density"
+operator_count = 32
+maximum_normalized_error = 0.0010998985669251735
+diagonal_spread = 2.2062907056863423e-13
+off_diagonal_norm = 0.0010998985669251735
+outcome = "UNRESOLVED"
+summary_only = true
+excluded_smoke_size_id = "2x2"
+excluded_smoke_reason = "one_particle_smoke_not_many_body_local_role"
+
+[twist_flow]
+available = true
+artifact_basename = "boundary_twist_flow.json"
+size_id = "4x4"
+tracked_subspace_dimension = 4
+theta_parameters = [0.0, 1.5707963267948966, 3.141592653589793, 4.71238898038469, 6.283185307179586]
+minimum_gap = 0.053392776048312385
+minimum_singular_values = [0.7054839760386963, 0.7061356648904402, 0.7061356648907943, 0.7054839760390071]
+maximum_principal_angles = [0.7876905309809221, 0.7867705878905361, 0.7867705878900361, 0.7876905309804835]
+maximum_leakage = 0.5022923595526323
+spectral_permutation_zero_based = [1, 0, 3, 2]
+return_period = 2
+outcome = "UNRESOLVED"
+summary_only = true
+
+[mes]
+restart_count = 18073
+restart_count_scope = "cut_i"
+restart_policy = "deterministic_mes_multistart_v1"
+restart_payload_basename = "mes_cut_i_branch_0.json"
+restart_payload_sha256 = "6a98fe09ecb83853b74c0885de937fae1eba45b3bba930fe3d83fac0bad77bf5"
+cut_i_observed_branch_count = 2
+cut_ii_observed_branch_count = 2
+blind_cross_cut_pair_count = 4
+representative_branch_only = true
+
+[mes.cut_i]
+cut_id = "cut_i"
+entropies = [1.5554035111841027, 1.611307778543625, 1.6114301174126036, 1.7211644733839293]
+selected_restarts = [115, 258, 328, 396]
+coefficient_matrix_real = [[0.0000013756058565017604, 0.49766835793083325, -0.5015897023475014, -0.000001228989158227679], [5.911778869825331e-7, 0.7098786338643879, 0.7043240199959351, -0.000002438968855306578], [0.699937346314643, 8.576760653627725e-7, 0.000001021246366721148, 0.714204175903464], [0.000001302628247851212, -0.4983959033056418, 0.5023299645239572, -0.0000013959405173058968]]
+coefficient_matrix_imag = [[-0.5055504238019526, 3.639068365535181e-7, 0.000001772125862969931, 0.4951290185399803], [-7.416105314958173e-7, 0.0, 0.0, -0.000005722599038779229], [0.0, -0.00023294110852825397, 0.00022823831970932669, 0.0], [-0.5044863528611983, 0.0000017272652175492897, 3.9574855684176846e-7, 0.4947318971721291]]
+
+[mes.cut_ii]
+cut_id = "cut_ii"
+entropies = [1.5554035111841533, 1.611307787783304, 1.611430102910893, 1.7211644837505276]
+selected_restarts = [108, 207, 297, 396]
+coefficient_matrix_real = [[-0.5055501634851388, -0.49766884647074117, 0.5015894550910824, 0.4951290437741102], [5.7842480090225e-8, 0.709878358847899, 0.7043242971859298, 0.000005519349022273098], [0.6999373114384753, -0.00023226425085091468, 0.00022844155375082212, 0.7142042102363089], [0.5044866621161541, -0.4983958075061016, 0.5023298226654442, -0.494731822361008]]
+coefficient_matrix_imag = [[0.0000013391643359228489, 0.0000012941673721844626, -0.0000013762837132239025, 1.8733241423038223e-7], [0.0000011548012551686743, 0.0, 0.0, 0.0000010768150902416245], [0.0, 5.264501621520901e-8, 0.000002186468371639276, 0.0], [-4.465659808744471e-7, 0.0000019689182137738737, -0.000001913686605285736, 0.0000019399953977874533]]
+
+[modular]
+artifact_basename = "modular_s_branch_0.json"
+dimension = 4
+observed_raw_branch_count = 4
+representative_branch_index = 0
+raw_matrix_real = [[0.4899117743461865, -0.503029764004006, 0.5069982786583395, 0.49989850990423906], [-0.0001651321388656484, 0.5046518704505639, 0.49925079945521283, -0.00016469324209695247], [0.0001633167038693421, 0.4992508443125406, 0.49681573762301723, 0.00015849021625015551], [0.49989716288559294, 0.49298690230580566, -0.4968656316760911, 0.5100887640182709]]
+raw_matrix_imag = [[0.001074463162974107, -0.00016406555923217212, 0.0001591389474649624, -0.0007269128188556215], [0.5030300161505522, -6.506283708497025e-7, -0.00000147208850116178, -0.4929866908452766], [-0.5069993544865898, 7.281326495540978e-7, 0.0000014107852182767924, 0.4968644886279152], [-0.0007272452168924213, -0.00016693262435423878, 0.0001620514299103138, 0.00039314440040755027]]
+source_singular_values = [1.0000000000000002, 1.0000000000000002, 1.0, 0.9999999999999993]
+candidate_labels = ["state-1", "state-2", "state-3", "state-4"]
+vacuum_status = "UNRESOLVED"
+quality_status = "UNRESOLVED"
+target_input_present = false
+raw_matrix_retained = true
+
+[benchmark]
+raw_artifact_sealed = true
+oracle_opened_after_seal = true
+allowed_equivalence_only = true
+target_correction_applied = false
+official_reference_scope = "4x5"
+official_comparison_executed = false
+official_outcome = "UNRESOLVED"
+official_reason_code = "REFERENCE_SIZE_OUTPUT_INVALID"
+eligibility_expected = "ineligible"
+published_reference_mismatch_recorded = false
+allowed_transformations = ["independent_row_permutation", "independent_column_permutation", "row_phase_gauge", "column_phase_gauge"]
+
+[[benchmark.role_checks]]
+check_id = "model_identity_reference"
+role = "MODEL_IDENTITY"
+artifact_id = "model_snapshot_reference"
+status = "pass"
+
+[[benchmark.role_checks]]
+check_id = "ground_group_low_energy_role"
+role = "GROUND_GROUP"
+artifact_id = "spectrum_4x5"
+status = "pass"
+
+[[benchmark.role_checks]]
+check_id = "isolation_first_excluded_role"
+role = "ISOLATION_GAP"
+artifact_id = "spectrum_4x5"
+status = "fail"
+detail = "first excluded residual exceeds the low-energy tolerance"
+
+[[benchmark.role_checks]]
+check_id = "auxiliary_tail_role"
+role = "SPECTRUM_TAIL"
+artifact_id = "spectrum_4x5"
+status = "fail"
+detail = "auxiliary tail residual exceeds the low-energy tolerance"
+
+[[benchmark.role_checks]]
+check_id = "benchmark_firewall"
+role = "BENCHMARK_SPECTRUM"
+artifact_id = "benchmark_comparison"
+status = "pass"
+
+[[claim_scopes]]
+claim_id = "evidence.dimension_consistency"
+scope = "completed_validation_ready_sizes"
+status = "EXACT_Q4"
+
+[[claim_scopes]]
+claim_id = "evidence.ratio_sequence"
+scope = "completed_validation_ready_sizes"
+status = "NONMONOTONIC_NO_FIT"
+
+[[claim_scopes]]
+claim_id = "benchmark.reference_size_comparison"
+scope = "4x5"
+status = "NOT_EVALUATED_PARENT_ROLE_FAILURE"
+
+[[claim_scopes]]
+claim_id = "evidence.local_indistinguishability"
+scope = "4x4"
+status = "UNRESOLVED"

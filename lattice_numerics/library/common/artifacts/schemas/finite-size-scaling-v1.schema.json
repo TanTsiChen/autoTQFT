@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/finite-size-scaling-v1.schema.json",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "finite-size-scaling-v1"},
+        "artifact_type": {"const": "finite-size-scaling-v1"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["size_metric", "quantities", "shape_family_modeling", "shape_family_sensitivity", "outcome"],
+          "properties": {
+            "size_metric": {
+              "enum": ["shortest_noncontractible_cycle", "sqrt_N_cells"]
+            },
+            "quantities": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/quantity"}
+            },
+            "shape_family_modeling": {
+              "enum": ["SINGLE_FAMILY", "SEPARATE_FITS", "JOINT_EXPLICIT_MODEL"]
+            },
+            "shape_family_sensitivity": {"type": "string", "minLength": 1},
+            "outcome": {
+              "enum": ["QUANTITATIVE", "LOW_CONFIDENCE", "TREND_ONLY", "INSUFFICIENT_DATA", "MODEL_DEPENDENT"]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "interval": {
+      "type": ["array", "null"],
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"type": "number"}
+    },
+    "dataPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size_id",
+        "low_energy_spectrum_artifact_id",
+        "ground_space_artifact_id",
+        "size_metric_value",
+        "N_sites",
+        "value",
+        "uncertainty",
+        "shape_family_id",
+        "commensurability_class"
+      ],
+      "properties": {
+        "size_id": {"type": "string", "minLength": 1},
+        "low_energy_spectrum_artifact_id": {"type": "string", "minLength": 1},
+        "ground_space_artifact_id": {"type": "string", "minLength": 1},
+        "size_metric_value": {"type": "number", "exclusiveMinimum": 0},
+        "N_sites": {"type": "integer", "minimum": 1},
+        "value": {"type": "number"},
+        "uncertainty": {"type": "number", "minimum": 0},
+        "shape_family_id": {"type": "string", "minLength": 1},
+        "commensurability_class": {"type": "string", "minLength": 1}
+      }
+    },
+    "fitCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fit_id",
+        "family",
+        "parameter_count",
+        "parameters",
+        "residual",
+        "aicc",
+        "intercept_constraint",
+        "accepted",
+        "exclusion_reason"
+      ],
+      "properties": {
+        "fit_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+        "family": {
+          "enum": [
+            "constant_plus_exponential",
+            "zero_intercept_exponential",
+            "constant_plus_power",
+            "constant_plus_inverse_length",
+            "constant_plus_inverse_length_quadratic"
+          ]
+        },
+        "parameter_count": {"type": "integer", "minimum": 1},
+        "parameters": {"type": "object", "minProperties": 1},
+        "residual": {"type": "number", "minimum": 0},
+        "aicc": {"type": ["number", "null"]},
+        "intercept_constraint": {"enum": ["free", "zero", "not_applicable"]},
+        "accepted": {"type": "boolean"},
+        "exclusion_reason": {"type": ["string", "null"]}
+      }
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quantity_id",
+        "data_points",
+        "fit_candidates",
+        "selected_fit",
+        "model_spread",
+        "bootstrap_or_resampling",
+        "leave_one_out",
+        "thermodynamic_estimate",
+        "confidence_interval",
+        "extrapolation_status",
+        "limitations"
+      ],
+      "properties": {
+        "quantity_id": {
+          "enum": [
+            "ground_multiplet_width",
+            "edge_excitation_gap",
+            "ground_to_excited_gap",
+            "width_to_gap_ratio"
+          ]
+        },
+        "data_points": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/dataPoint"}
+        },
+        "fit_candidates": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/fitCandidate"}
+        },
+        "selected_fit": {"type": ["string", "null"]},
+        "model_spread": {"type": ["number", "null"], "minimum": 0},
+        "bootstrap_or_resampling": {"type": "string", "minLength": 1},
+        "leave_one_out": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "maximum_estimate_shift", "conclusion_changed"],
+          "properties": {
+            "status": {"enum": ["STABLE", "UNSTABLE", "NOT_APPLICABLE", "UNRESOLVED"]},
+            "maximum_estimate_shift": {"type": ["number", "null"], "minimum": 0},
+            "conclusion_changed": {"type": ["boolean", "null"]}
+          }
+        },
+        "thermodynamic_estimate": {"type": ["number", "null"]},
+        "confidence_interval": {"$ref": "#/$defs/interval"},
+        "extrapolation_status": {
+          "enum": ["QUANTITATIVE", "LOW_CONFIDENCE", "TREND_ONLY", "INSUFFICIENT_DATA", "MODEL_DEPENDENT"]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/purity-evaluator-v1.schema.json",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "purity-evaluator-v1"},
+        "artifact_type": {"const": "purity-evaluator-v1"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["evaluator_kind", "particle_statistics", "ground_space_dimension", "cut_artifact_id", "global_mode_order_sha256", "subsystem_mode_order", "fermionic_reordering_parity", "validation_points", "maximum_relative_error"],
+          "properties": {
+            "evaluator_kind": {"enum": ["fixed_charge_coefficient_blocks", "replica_swap"]},
+            "particle_statistics": {"enum": ["hardcore_boson", "spinless_fermion", "not_applicable"]},
+            "ground_space_dimension": {"type": "integer", "minimum": 1},
+            "cut_artifact_id": {"type": "string", "minLength": 1},
+            "global_mode_order_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "subsystem_mode_order": {"enum": ["canonical_a_then_canonical_b", "not_applicable"]},
+            "fermionic_reordering_parity": {"enum": ["included", "not_applicable"]},
+            "validation_points": {"type": "integer", "minimum": 1},
+            "maximum_relative_error": {"type": "number", "minimum": 0}
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {"particle_statistics": {"const": "spinless_fermion"}},
+                "required": ["particle_statistics"]
+              },
+              "then": {
+                "properties": {
+                  "subsystem_mode_order": {"const": "canonical_a_then_canonical_b"},
+                  "fermionic_reordering_parity": {"const": "included"}
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {"particle_statistics": {"const": "hardcore_boson"}},
+                "required": ["particle_statistics"]
+              },
+              "then": {
+                "properties": {
+                  "subsystem_mode_order": {"const": "canonical_a_then_canonical_b"},
+                  "fermionic_reordering_parity": {"const": "not_applicable"}
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {"particle_statistics": {"const": "not_applicable"}},
+                "required": ["particle_statistics"]
+              },
+              "then": {
+                "properties": {
+                  "subsystem_mode_order": {"const": "not_applicable"},
+                  "fermionic_reordering_parity": {"const": "not_applicable"}
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+schema_version = "resource-profile-v2"
+id = "slurm-example"
+backend = "slurm"
+enabled = false
+default = false
+
+[commands]
+julia = "julia"
+ssh = "ssh"
+scheduler_submit = "sbatch"
+scheduler_query = "squeue"
+scheduler_accounting = "sacct"
+scheduler_cancel = "scancel"
+
+[environments]
+ed = "lattice_numerics/resources/local/slurm-example/environments/ed/Project.toml"
+dmrg = "lattice_numerics/resources/local/slurm-example/environments/dmrg/Project.toml"
+
+[connection]
+transport = "ssh"
+alias = "replace-with-configured-alias"
+
+[scheduler]
+kind = "slurm"
+
+[scheduler.defaults]
+partition = "replace-in-ignored-profile"
+
+[policy]
+auto_install_packages = false
+auto_connect_remote = false

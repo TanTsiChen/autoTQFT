@@ -1,0 +1,59 @@
+schema_version = "workflow-manifest-v1"
+workflow_id = "two_cut_torus_fci_topology"
+workflow_version = "1"
+kind = "composite"
+status = "specification_only"
+methods = ["ed"]
+observables = ["ground_space_dimension", "spatial_renyi2", "minimum_entangled_states", "modular_s", "modular_quality"]
+
+[applies_when]
+boundary_topologies = ["torus"]
+lattice_families = ["two_sublattice_periodic", "*"]
+local_dof = ["hardcore_boson_occupation", "spinless_fermion_occupation"]
+required_capabilities = ["finite_hilbert_matrix_free", "fixed_particle_basis", "runtime_translation_validation", "statistics_aware_translation_sector_basis", "sectorwise_lanczos", "state_reconstruction", "statistics_aware_fixed_particle_renyi2", "two_oriented_noncontractible_cuts"]
+
+[requires_artifacts]
+types = ["model-snapshot-v1"]
+
+[produces_artifacts]
+types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1", "mes-basis-v1", "modular-s-v1", "validation-report-v1"]
+
+[[stages]]
+stage_id = "ground_space"
+component = "ed_torus_ground_space_degeneracy"
+depends_on = []
+
+[[stages]]
+stage_id = "reconstruct"
+component = "ed_state_reconstruction_v1"
+depends_on = ["ground_space"]
+
+[[stages]]
+stage_id = "cuts"
+component = "two_oriented_noncontractible_cuts_v1"
+depends_on = ["reconstruct"]
+
+[[stages]]
+stage_id = "purity"
+component = "ed_fixed_particle_purity_v1"
+depends_on = ["reconstruct", "cuts"]
+
+[[stages]]
+stage_id = "renyi2"
+component = "spatial_renyi2"
+depends_on = ["ground_space", "cuts", "purity"]
+
+[[stages]]
+stage_id = "mes"
+component = "mes_search"
+depends_on = ["ground_space", "cuts", "purity"]
+
+[[stages]]
+stage_id = "modular_s"
+component = "modular_s_two_basis"
+depends_on = ["mes"]
+
+[[stages]]
+stage_id = "modular_quality"
+component = "modular_quality"
+depends_on = ["modular_s"]

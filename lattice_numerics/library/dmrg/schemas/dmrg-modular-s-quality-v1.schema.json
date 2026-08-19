@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/dmrg/schemas/dmrg-modular-s-quality-v1.schema.json",
+  "title": "DMRG Modular-S Quality Report v1",
+  "description": "Post-computation MES robustness, matrix-quality, and optional blind-benchmark evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_run_id",
+    "source_artifacts",
+    "ground_subspace_dimension",
+    "optimizer_robustness",
+    "matrix_quality",
+    "benchmark",
+    "terminal_state",
+    "validation"
+  ],
+  "properties": {
+    "schema_version": {"const": "dmrg-modular-s-quality-v1"},
+    "source_run_id": {"$ref": "#/$defs/id"},
+    "source_artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["json_path", "hdf5_path", "json_sha256", "hdf5_sha256", "sealed_before_benchmark_load"],
+      "properties": {
+        "json_path": {"$ref": "#/$defs/path"},
+        "hdf5_path": {"$ref": "#/$defs/path"},
+        "json_sha256": {"$ref": "#/$defs/sha256"},
+        "hdf5_sha256": {"$ref": "#/$defs/sha256"},
+        "sealed_before_benchmark_load": {"type": "boolean"}
+      }
+    },
+    "ground_subspace_dimension": {"type": "integer", "minimum": 1},
+    "optimizer_robustness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dense_sequence_version",
+        "seed_norm_tolerance",
+        "phase_deduplication_tolerance",
+        "reproducibility_tolerance",
+        "columns",
+        "all_columns_converged",
+        "stationarity_guard_passed",
+        "orthonormality_passed",
+        "reproducibility_passed"
+      ],
+      "properties": {
+        "dense_sequence_version": {"const": "dense_complex_v1"},
+        "seed_norm_tolerance": {"const": 0.000000000001},
+        "phase_deduplication_tolerance": {"const": 0.0000000001},
+        "reproducibility_tolerance": {"const": 0.000000001},
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/column"}
+        },
+        "all_columns_converged": {"type": "boolean"},
+        "stationarity_guard_passed": {"type": "boolean"},
+        "orthonormality_passed": {"type": "boolean"},
+        "reproducibility_passed": {"type": "boolean"}
+      }
+    },
+    "matrix_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matrix_dimension",
+        "tolerances",
+        "unitarity_frobenius_error",
+        "unitarity_passed",
+        "symmetry_frobenius_error",
+        "symmetry_passed",
+        "charge_conjugation_permutation",
+        "charge_conjugation_frobenius_error",
+        "charge_conjugation_passed",
+        "vacuum_status",
+        "vacuum_row_index",
+        "vacuum_column_index",
+        "vacuum_criterion",
+        "verlinde_status",
+        "verlinde_max_integer_error",
+        "finite_values_passed",
+        "dimension_passed"
+      ],
+      "properties": {
+        "matrix_dimension": {"type": "integer", "minimum": 1},
+        "tolerances": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "policy_version",
+            "policy_origin",
+            "unitarity_frobenius_tolerance",
+            "symmetry_frobenius_tolerance",
+            "charge_conjugation_frobenius_tolerance",
+            "vacuum_phase_tolerance",
+            "vacuum_denominator_tolerance",
+            "verlinde_integer_tolerance",
+            "optimizer_objective_tolerance",
+            "optimizer_gradient_tolerance",
+            "optimizer_orthonormality_tolerance"
+          ],
+          "properties": {
+            "policy_version": {"const": "generic_modular_s_quality_v1"},
+            "policy_origin": {"const": "validator_local_fixed_no_benchmark"},
+            "unitarity_frobenius_tolerance": {"const": 0.00001},
+            "symmetry_frobenius_tolerance": {"const": 0.00001},
+            "charge_conjugation_frobenius_tolerance": {"const": 0.00001},
+            "vacuum_phase_tolerance": {"const": 0.000001},
+            "vacuum_denominator_tolerance": {"const": 0.0000000001},
+            "verlinde_integer_tolerance": {"const": 0.0001},
+            "optimizer_objective_tolerance": {"const": 0.000000000001},
+            "optimizer_gradient_tolerance": {"const": 0.000000001},
+            "optimizer_orthonormality_tolerance": {"const": 0.00000001}
+          }
+        },
+        "unitarity_frobenius_error": {"$ref": "#/$defs/nonnegative"},
+        "unitarity_passed": {"type": "boolean"},
+        "symmetry_frobenius_error": {"$ref": "#/$defs/nonnegative"},
+        "symmetry_passed": {"type": "boolean"},
+        "charge_conjugation_permutation": {"$ref": "#/$defs/permutation"},
+        "charge_conjugation_frobenius_error": {"$ref": "#/$defs/nonnegative"},
+        "charge_conjugation_passed": {"type": "boolean"},
+        "vacuum_status": {"$ref": "#/$defs/checkStatus"},
+        "vacuum_row_index": {"$ref": "#/$defs/nullableIndex"},
+        "vacuum_column_index": {"$ref": "#/$defs/nullableIndex"},
+        "vacuum_criterion": {"type": "string", "minLength": 1},
+        "verlinde_status": {"$ref": "#/$defs/checkStatus"},
+        "verlinde_max_integer_error": {"$ref": "#/$defs/nullableNumber"},
+        "finite_values_passed": {"type": "boolean"},
+        "dimension_passed": {"type": "boolean"}
+      }
+    },
+    "benchmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested",
+        "status",
+        "benchmark_id",
+        "oracle_path",
+        "oracle_sha256",
+        "profile_id",
+        "comparator_source_path",
+        "comparator_source_sha256",
+        "acceptance_thresholds",
+        "candidate_count",
+        "observed_ground_group_size",
+        "ground_energy_absolute_error",
+        "first_excited_energy_absolute_error",
+        "ground_group_spread",
+        "energy_checks_passed",
+        "best_row_permutation",
+        "best_column_permutation",
+        "row_phase_angles",
+        "column_phase_angles",
+        "matrix_max_abs_error",
+        "matrix_frobenius_error",
+        "passed"
+      ],
+      "properties": {
+        "requested": {"type": "boolean"},
+        "status": {
+          "enum": ["NOT_REQUESTED", "PASSED", "FAILED", "UNRESOLVED"]
+        },
+        "benchmark_id": {"$ref": "#/$defs/nullableString"},
+        "oracle_path": {
+          "anyOf": [
+            {"$ref": "#/$defs/path"},
+            {"type": "null"}
+          ]
+        },
+        "oracle_sha256": {
+          "anyOf": [
+            {"$ref": "#/$defs/sha256"},
+            {"type": "null"}
+          ]
+        },
+        "profile_id": {"$ref": "#/$defs/nullableString"},
+        "comparator_source_path": {
+          "anyOf": [
+            {"$ref": "#/$defs/path"},
+            {"type": "null"}
+          ]
+        },
+        "comparator_source_sha256": {
+          "anyOf": [
+            {"$ref": "#/$defs/sha256"},
+            {"type": "null"}
+          ]
+        },
+        "acceptance_thresholds": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ground_energy_absolute_error",
+                "first_excited_energy_absolute_error",
+                "ground_group_spread",
+                "matrix_max_abs_error",
+                "matrix_frobenius_error",
+                "unitarity_frobenius_error",
+                "symmetry_frobenius_error",
+                "charge_conjugation_frobenius_error",
+                "verlinde_max_integer_error"
+              ],
+              "properties": {
+                "ground_energy_absolute_error": {"$ref": "#/$defs/nonnegative"},
+                "first_excited_energy_absolute_error": {"$ref": "#/$defs/nonnegative"},
+                "ground_group_spread": {"$ref": "#/$defs/nonnegative"},
+                "matrix_max_abs_error": {"$ref": "#/$defs/nonnegative"},
+                "matrix_frobenius_error": {"$ref": "#/$defs/nonnegative"},
+                "unitarity_frobenius_error": {"$ref": "#/$defs/nonnegative"},
+                "symmetry_frobenius_error": {"$ref": "#/$defs/nonnegative"},
+                "charge_conjugation_frobenius_error": {"$ref": "#/$defs/nonnegative"},
+                "verlinde_max_integer_error": {"$ref": "#/$defs/nonnegative"}
+              }
+            },
+            {"type": "null"}
+          ]
+        },
+        "candidate_count": {"$ref": "#/$defs/nullableInteger"},
+        "observed_ground_group_size": {"$ref": "#/$defs/nullableInteger"},
+        "ground_energy_absolute_error": {"$ref": "#/$defs/nullableNumber"},
+        "first_excited_energy_absolute_error": {"$ref": "#/$defs/nullableNumber"},
+        "ground_group_spread": {"$ref": "#/$defs/nullableNumber"},
+        "energy_checks_passed": {"type": "boolean"},
+        "best_row_permutation": {"$ref": "#/$defs/nullablePermutation"},
+        "best_column_permutation": {"$ref": "#/$defs/nullablePermutation"},
+        "row_phase_angles": {"$ref": "#/$defs/nullableVector"},
+        "column_phase_angles": {"$ref": "#/$defs/nullableVector"},
+        "matrix_max_abs_error": {"$ref": "#/$defs/nullableNumber"},
+        "matrix_frobenius_error": {"$ref": "#/$defs/nullableNumber"},
+        "passed": {"type": "boolean"}
+      }
+    },
+    "terminal_state": {
+      "enum": ["COMPLETED", "OUTPUT_INVALID", "UNRESOLVED"]
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_passed",
+        "sealed_artifacts_passed",
+        "multistart_passed",
+        "generic_matrix_quality_passed",
+        "benchmark_gate_passed"
+      ],
+      "properties": {
+        "schema_passed": {"type": "boolean"},
+        "sealed_artifacts_passed": {"type": "boolean"},
+        "multistart_passed": {"type": "boolean"},
+        "generic_matrix_quality_passed": {"type": "boolean"},
+        "benchmark_gate_passed": {"type": "boolean"}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+    "path": {
+      "type": "string",
+      "pattern": "^lattice_numerics/(?!\\.{1,2}(?:/|$))(?:[A-Za-z0-9._-]+/(?!\\.{1,2}(?:/|$)))*[A-Za-z0-9._-]+$"
+    },
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nonnegative": {"type": "number", "minimum": 0},
+    "purity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1.00000001
+    },
+    "positivePurity": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1.00000001
+    },
+    "positive": {"type": "number", "exclusiveMinimum": 0},
+    "nullableNumber": {
+      "anyOf": [
+        {"$ref": "#/$defs/nonnegative"},
+        {"type": "null"}
+      ]
+    },
+    "nullableIndex": {
+      "anyOf": [
+        {"type": "integer", "minimum": 1},
+        {"type": "null"}
+      ]
+    },
+    "nullableInteger": {
+      "anyOf": [
+        {"type": "integer", "minimum": 0},
+        {"type": "null"}
+      ]
+    },
+    "nullableString": {
+      "anyOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "null"}
+      ]
+    },
+    "permutation": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "integer", "minimum": 1}
+    },
+    "nullablePermutation": {
+      "anyOf": [
+        {"$ref": "#/$defs/permutation"},
+        {"type": "null"}
+      ]
+    },
+    "nullableVector": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "number"}
+        },
+        {"type": "null"}
+      ]
+    },
+    "numberVector": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "number"}
+    },
+    "checkStatus": {
+      "enum": ["PASSED", "FAILED", "UNRESOLVED", "NOT_APPLICABLE"]
+    },
+    "restart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "restart_index",
+        "seed_kind",
+        "seed_index",
+        "initial_purity",
+        "final_purity",
+        "iterations",
+        "accepted_steps",
+        "termination_reason",
+        "gradient_norm",
+        "final_objective_change",
+        "converged",
+        "phase_fixed_coefficient_real_imag_sequence"
+      ],
+      "properties": {
+        "restart_index": {"type": "integer", "minimum": 1},
+        "seed_kind": {
+          "enum": ["projected_basis", "dense_complex_v1"]
+        },
+        "seed_index": {"type": "integer", "minimum": 1},
+        "initial_purity": {"$ref": "#/$defs/purity"},
+        "final_purity": {"$ref": "#/$defs/purity"},
+        "iterations": {"type": "integer", "minimum": 0},
+        "accepted_steps": {"type": "integer", "minimum": 0},
+        "termination_reason": {
+          "enum": [
+            "gradient_tolerance",
+            "objective_tolerance",
+            "both_tolerances",
+            "line_search_minimum_step",
+            "maximum_iterations"
+          ]
+        },
+        "gradient_norm": {"$ref": "#/$defs/nonnegative"},
+        "final_objective_change": {"$ref": "#/$defs/nonnegative"},
+        "converged": {"type": "boolean"},
+        "phase_fixed_coefficient_real_imag_sequence": {
+          "$ref": "#/$defs/numberVector"
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cut_id",
+        "column_index",
+        "search_column_index",
+        "projected_basis_seed_count",
+        "dense_seed_count",
+        "retained_restart_count",
+        "selected_restart_index",
+        "primary_seed_stationary",
+        "primary_seed_nonoptimal",
+        "selected_purity",
+        "orthogonality_error",
+        "reproduced_phase_fixed_coefficient_real_imag_sequence",
+        "reproduced_purity",
+        "coefficient_reproducibility_error",
+        "purity_reproducibility_error",
+        "reproducibility_error",
+        "reproducibility_passed",
+        "restarts"
+      ],
+      "properties": {
+        "cut_id": {
+          "enum": ["winding_1_0", "winding_0_1", "winding_1_1"]
+        },
+        "column_index": {"type": "integer", "minimum": 1},
+        "search_column_index": {"type": "integer", "minimum": 1},
+        "projected_basis_seed_count": {"type": "integer", "minimum": 1},
+        "dense_seed_count": {"type": "integer", "minimum": 32},
+        "retained_restart_count": {"type": "integer", "minimum": 1},
+        "selected_restart_index": {"type": "integer", "minimum": 1},
+        "primary_seed_stationary": {"type": "boolean"},
+        "primary_seed_nonoptimal": {"type": "boolean"},
+        "selected_purity": {"$ref": "#/$defs/positivePurity"},
+        "orthogonality_error": {"$ref": "#/$defs/nonnegative"},
+        "reproduced_phase_fixed_coefficient_real_imag_sequence": {
+          "$ref": "#/$defs/numberVector"
+        },
+        "reproduced_purity": {"$ref": "#/$defs/positivePurity"},
+        "coefficient_reproducibility_error": {"$ref": "#/$defs/nonnegative"},
+        "purity_reproducibility_error": {"$ref": "#/$defs/nonnegative"},
+        "reproducibility_error": {"$ref": "#/$defs/nonnegative"},
+        "reproducibility_passed": {"type": "boolean"},
+        "restarts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/restart"}
+        }
+      }
+    }
+  }
+}

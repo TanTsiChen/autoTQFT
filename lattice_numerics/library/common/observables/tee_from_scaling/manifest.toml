@@ -1,0 +1,19 @@
+schema_version = "workflow-manifest-v1"
+workflow_id = "tee_from_scaling"
+workflow_version = "1"
+kind = "observable"
+status = "specification_only"
+methods = ["ed", "dmrg"]
+observables = ["topological_entanglement_entropy_direct"]
+
+[applies_when]
+boundary_topologies = ["*"]
+lattice_families = ["*"]
+local_dof = ["*"]
+required_capabilities = ["multi_size_entropy_or_reviewed_region_combination"]
+
+[requires_artifacts]
+types = ["entropy-scaling-series-v1"]
+
+[produces_artifacts]
+types = ["tee-v1"]

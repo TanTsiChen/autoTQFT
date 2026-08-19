@@ -30,13 +30,18 @@ geometry-dependent multiplicities, and Hermiticity.
 
 ## Produced artifacts
 
-Unconditional outputs are `ed-size-campaign-v1`,
+Unconditional scientific outputs remain `ed-size-campaign-v1`,
 `finite-size-scaling-v1`, `ground-space-series-v1`, `modular-route-v1`,
-`topological-order-diagnosis-v1`, and `validation-report-v1`. Selected optional
-paths may add local-indistinguishability, twist-flow, cut, purity, MES,
-mapping-class, Modular-S, or Modular-T artifacts. Per-size spectra, ground
-spaces, symmetry fingerprints, and large states are bound through campaign
-entries and run-local payloads.
+`topological-order-diagnosis-v1`, and `validation-report-v1`. The callable
+post-processing path additionally emits `observable-diagnostic-v2`,
+`claim-ledger-v2`, `comprehensive-topology-report-v2`, and
+`report-rendering-receipt-v2`. Selected optional paths may add v1 raw
+local-indistinguishability, twist-flow, cut, purity, MES, mapping-class,
+Modular-S, or Modular-T artifacts together with their applicable v2 campaign,
+twist, MES, Modular, benchmark-eligibility, and export artifacts. Per-size
+spectra, ground spaces, symmetry fingerprints, and large states remain bound
+through campaign entries and run-local payloads; the v2 harness never rewrites
+those parents.
 
 ## Algorithm stages
 
@@ -51,27 +56,41 @@ entries and run-local payloads.
    sector orthonormality and dimension sum, residual, global coverage,
    artifact readback, and smallest-legal-smoke gates.
 4. Estimate exact dimensions and storage before proposing shape-compatible
-   `spectrum_size_set` and `modular_size_set` ladders. Prefer increasing
-   shortest physical noncontractible cycle and legal filling over raw site
-   count.
+   observable-specific size roles. Build a canonical campaign index and emit
+   replayable role-selection receipts for spectrum, Modular, competing-order,
+   twist, TEE, and smoke uses. Prefer increasing shortest physical
+   noncontractible cycle and legal filling over raw site count.
 5. Run each admitted size independently, retain all relevant sectors and at
    least one state above every candidate group, measure symmetry fingerprints,
-   and compute the per-size `delta`, edge `g`, bottom-to-excited `G`, and
-   uncertainty-bounded ratios.
-6. Assemble cross-size dimension and sector correspondence, test
+   and use the callable spectrum post-processor to compute per-size `delta`,
+   edge `g`, bottom-to-excited `G`, residual-role summaries, conservative
+   uncertainty bounds, and honest q=1 applicability.
+6. Use the callable correspondence, spectrum-series, and scaling modules to
+   assemble cross-size dimension and sector correspondence, test
    commensurability classes, fit finite-size trends without overfitting, and
    assign a calibrated evidence grade.
 7. When feasible, project mechanically generated local operators and/or track
-   the full low-energy subspace under U(1) twists. Spectral degeneracy alone
-   cannot identify topological order.
+   the full low-energy subspace under U(1) twists. The callable analysis layer
+   preserves projected matrices and worst operators, parallel-transports the
+   twist subspace, and adaptively refines failed path segments. Spectral
+   degeneracy alone cannot identify topological order.
 8. Emit `modular-route-v1` from exact microscopic homology action and cut/MES
    evidence. `workflow-manifest-v2` executes exactly one selected route branch,
    or no branch for `UNRESOLVED`, before diagnosis.
 9. After the selected route branch completes or explicitly resolves to no
-   branch, emit an ED validation report over every available raw artifact.
-   Validate Modular matrices, fusion diagnostics, and every retained gauge,
-   vacuum, chirality, or T/U branch, then synthesize the seven-level diagnosis
-   without benchmark input.
+   branch, run the callable MES minima/branch, blind Modular-alignment,
+   Modular-quality, and branchwise Verlinde post-processors wherever their
+   typed parents exist. Every absent parent remains explicit; no oracle can
+   select a branch.
+10. Emit an ED validation report over every available raw artifact. Validate
+    Modular matrices, fusion diagnostics, and every retained gauge, vacuum,
+    chirality, or T/U branch, then synthesize the seven-level diagnosis without
+    benchmark input.
+11. Assemble the complete v2 criterion suites, quantify claims over their
+    selected scopes, assemble and deterministically render the comprehensive
+    report, and perform an optional sealed allowlist export. Post-seal benchmark
+    appendices enter only through role-specific eligibility receipts and never
+    become blind-claim parents.
 
 The conditional route table is:
 
@@ -96,13 +115,16 @@ Modular quality policy. No control comes from candidate topology or an oracle.
 ## Validation gates
 
 Campaign parameter and implementation-family hashes agree; all size IDs and
-parent mappings replay; per-size formulas and conservative bounds recompute;
+parent mappings replay; per-size formulas, residual roles, and conservative
+bounds recompute; role selectors prove their scientific prerequisites;
 positive evidence has excluded states and complete sectors; fit parameter
 counts leave at least two residual degrees of freedom; sector mappings carry
 derivations and residuals; commensurability periods retain supporting sizes and
 competing periods; route branches are mutually exclusive and acyclic; branch
 outputs agree with both the selected route and component contract; no
-benchmark is a raw parent; and diagnosis evidence is a direct-parent closure.
+benchmark is a raw parent; diagnosis evidence is a direct-parent closure; and
+v2 diagnostic, rendering, and export receipts replay against registered source
+hashes and locked schemas.
 
 ## Ambiguity and failure semantics
 
@@ -148,9 +170,14 @@ benchmark oracle or a universal theorem outside its hypotheses.
 
 ## Implementation status
 
-The composite is `specification_only`. All required ED and common capabilities
-currently have empty entry points. Therefore an actual request first reaches
-implementation resolution and returns `UNRESOLVED` unless a run-local
-implementation is generated and passes every dense-reference, property,
-artifact, privacy, and smoke gate. This workflow does not promote ED, MES,
-finite-size fitting, routing, or diagnosis code merely by specifying it.
+The composite remains `specification_only` because the required ED eigensolver,
+state-reconstruction, and raw observable producers still have no promoted
+entry points. An actual calculation therefore reaches implementation
+resolution and returns `UNRESOLVED` unless a run-local scientific producer is
+generated and passes every dense-reference, property, artifact, privacy, and
+smoke gate. Once typed raw parents exist, the registered campaign,
+correspondence, scaling, role-selection, twist-transport, MES-branch, Modular,
+diagnostic, rendering, validation, and export modules are callable
+`experimental` post-processors with independent smoke evidence. This split
+does not promote ED diagonalization, MES optimization, Modular raw-data
+production, routing, or the final diagnosis.

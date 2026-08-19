@@ -1,0 +1,242 @@
+schema_version = "scientific-regression-fixture-v1"
+fixture_id = "honeycomb_boson_nu_half_legacy_regression_v1"
+model_family = "honeycomb_hardcore_boson"
+particle_statistics = "boson"
+filling_numerator = 1
+filling_denominator = 2
+legacy = true
+
+[provenance]
+source_package_basename = "honeycomb-4x4-ed-20260814"
+source_package_sha256 = "0bbbe430a8b0cbe32a900cd5298cc3bed88edf4fba6275649a9db58d77e2edaf"
+source_package_hash_role = "raw_seal_file_sha256"
+identity_free = true
+
+[[provenance.sources]]
+basename = "low_energy_spectrum.json"
+sha256 = "55a0e9b50da5ac3cc91c9b18b623f2f5836a494682165a20c0e32d3d5f6d5d2b"
+role = "single_size_spectrum"
+scope = "4x4"
+
+[[provenance.sources]]
+basename = "mes_cut_i.json"
+sha256 = "614b350ca482705e3e1c9aefb4dbb6eeb3e309638e6653765de0245421f87d4d"
+role = "cut_i_mes"
+
+[[provenance.sources]]
+basename = "mes_cut_ii.json"
+sha256 = "55980a13dd98aeba555d8e1545399bc62e3aceb66e28bd576ef34f2e941d0873"
+role = "cut_ii_mes"
+
+[[provenance.sources]]
+basename = "modular_s.json"
+sha256 = "dd4b1b101db97709d58dd888ae75ef32fd0bb68a68c47e9f23ba638ae0ab401b"
+role = "raw_modular_construction"
+
+[[provenance.sources]]
+basename = "modular_t.json"
+sha256 = "4d0b6a9b50634a8f81db0c70f098f50fb15711a8e6cb5661c07d2538eb2d7282"
+role = "ambiguous_modular_t"
+
+[[provenance.sources]]
+basename = "benchmark_summary.json"
+sha256 = "fd7c938db6919963a963133f2e46bfa8334f99fee3642bbe8dd6c690726bbf30"
+role = "historical_post_seal_benchmark_summary"
+
+[[provenance.sources]]
+basename = "report_artifact.json"
+sha256 = "911ec96491246050a983485358850a2c67271439e6cf4fc465fbbc6eac259b4c"
+role = "legacy_report_surface"
+
+[[provenance.sources]]
+basename = "reproducibility_summary.json"
+sha256 = "d30c717dd38a95bfd2e223dbe5b233b4733e187286c18896d59efbe299fa810d"
+role = "schema_and_replay_provenance"
+
+[[provenance.sources]]
+basename = "modular_s_v1.toml"
+sha256 = "bd48f133d32da17bafa653b112ab5f9fc5325aa612b1a1999e55e69523f73a61"
+role = "historical_modular_reference"
+
+[[criteria]]
+criterion_id = "spectrum.single_size_evidence"
+scope = "4x4"
+criterion_type = "EVIDENCE_AVAILABILITY"
+expected_status = "PASS"
+reason_code = "SINGLE_SIZE_ONLY"
+
+[[criteria]]
+criterion_id = "spectrum_series.size_count"
+scope = "legacy_run"
+criterion_type = "EVIDENCE_AVAILABILITY"
+expected_status = "INSUFFICIENT_DATA"
+reason_code = "CROSS_SIZE_EVIDENCE_ABSENT"
+
+[[criteria]]
+criterion_id = "modular_s.reference_grade"
+scope = "4x4"
+criterion_type = "BENCHMARK"
+expected_status = "PASS"
+reason_code = "HISTORICAL_POST_SEAL_RECEIPT"
+
+[[criteria]]
+criterion_id = "modular_s.finite_size_acceptable"
+scope = "4x4"
+criterion_type = "NUMERICAL_QUALITY"
+expected_status = "FAIL"
+reason_code = "VERLINDE_INTEGER_FAILURE"
+
+[[criteria]]
+criterion_id = "modular_s.vacuum_uniqueness"
+scope = "4x4"
+criterion_type = "EVIDENCE_AVAILABILITY"
+expected_status = "UNRESOLVED"
+reason_code = "VACUUM_LABEL_AMBIGUOUS"
+
+[[criteria]]
+criterion_id = "modular_t.status"
+scope = "4x4"
+criterion_type = "EVIDENCE_AVAILABILITY"
+expected_status = "UNRESOLVED"
+reason_code = "TWO_ADMISSIBLE_CANDIDATES"
+
+[[criteria]]
+criterion_id = "tee.available"
+scope = "legacy_run"
+criterion_type = "EVIDENCE_AVAILABILITY"
+expected_status = "NOT_EVALUATED"
+reason_code = "TEE_ARTIFACT_ABSENT"
+
+[[criteria]]
+criterion_id = "reproducibility.schema_version_drift"
+scope = "legacy_run"
+criterion_type = "REPRODUCIBILITY"
+expected_status = "REPORTED"
+reason_code = "LEGACY_V1_TO_V2_DRIFT"
+
+[[spectra]]
+size_id = "4x4"
+q = 2
+energies = [-19.088909536280443, -19.078344003720638, -18.519095589735464, -18.519095589735464, -18.519095589735464, -18.517936401836813, -18.517936401836813, -18.517936401836813, -18.517936401836813, -18.517936401836813, -18.517936401836813, -18.509969635091757, -18.504726503620105, -18.504726503620105, -18.504726503620105, -18.504726503620105, -18.504726503620105, -18.504726503620105, -18.48924842306704, -18.48924842306704, -18.48924842306704, -18.458114558940377, -18.458114558940377, -18.458114558940377, -18.458114558940377, -18.458114558940377, -18.458114558940377, -18.456373283121486, -18.45131435591367, -18.45131435591367, -18.45131435591367, -18.45131435591367, -18.45131435591367]
+residuals = [2.7273969613372716e-13, 3.442622501340054e-13, 4.2217224667012077e-13, 4.2217224667012077e-13, 4.2217224667012077e-13, 2.534926109014649e-13, 2.534926109014649e-13, 2.534926109014649e-13, 2.534926109014649e-13, 2.534926109014649e-13, 2.534926109014649e-13, 2.321129497211458e-13, 3.069812178366152e-13, 3.069812178366152e-13, 3.069812178366152e-13, 3.069812178366152e-13, 3.069812178366152e-13, 3.069812178366152e-13, 3.124874938806445e-13, 3.124874938806445e-13, 3.124874938806445e-13, 1.9565839661000731e-13, 1.9565839661000731e-13, 1.9565839661000731e-13, 1.9565839661000731e-13, 1.9565839661000731e-13, 1.9565839661000731e-13, 2.957648068605361e-13, 3.301538468234456e-13, 3.301538468234456e-13, 3.301538468234456e-13, 3.301538468234456e-13, 3.301538468234456e-13]
+coverage_status = "LOW_ENERGY_COVERED"
+global_guard_passed = true
+requested_state_count = 33
+converged_state_count = 33
+expected_ratio_applicable = true
+expected_first_excluded_present = true
+expected_ground_residual_maximum = 3.442622501340054e-13
+expected_first_excluded_residual = 4.2217224667012077e-13
+expected_tail_residual_maximum = 4.2217224667012077e-13
+
+[[size_series]]
+size_id = "4x4"
+completed_validation_ready = true
+q = 2
+splitting = 0.010565532559805746
+gap = 0.5592484139851734
+ratio = 0.018892379958153988
+
+[cross_size]
+available = false
+observed_size_count = 1
+reason_code = "SINGLE_SIZE_LEGACY_RUN"
+positive_cross_size_claim_supported = false
+
+[local_indistinguishability]
+available = false
+reason_code = "LOCAL_PROJECTION_ARTIFACT_ABSENT"
+positive_claim_supported = false
+
+[twist_flow]
+available = false
+reason_code = "TWIST_FLOW_ARTIFACT_ABSENT"
+positive_claim_supported = false
+
+[tee]
+available = false
+reason_code = "TEE_ARTIFACT_ABSENT"
+positive_claim_supported = false
+
+[mes]
+restart_count = 33
+restart_count_scope = "each_cut"
+restart_policy = "deterministic_mes_multistart_v1"
+cut_i_observed_branch_count = 1
+cut_ii_observed_branch_count = 1
+blind_cross_cut_pair_count = 1
+representative_branch_only = false
+
+[mes.cut_i]
+cut_id = "cut_i"
+entropies = [2.04414590171445, 2.387510695520999]
+selected_restarts = [0, 32]
+coefficient_matrix_real = [[0.8920810536606897, 0.22952567357783973], [-0.22952567357783973, 0.8920810536606897]]
+coefficient_matrix_imag = [[0.0, 0.3892420312200018], [0.3892420312200018, 0.0]]
+
+[mes.cut_ii]
+cut_id = "cut_ii"
+entropies = [2.044145901714405, 2.3875106956082375]
+selected_restarts = [11, 32]
+coefficient_matrix_real = [[0.8920810551270375, -0.45185632111045404], [0.45185632111045404, 0.8920810551270375]]
+coefficient_matrix_imag = [[0.0, 0.00415405295561308], [0.00415405295561308, 0.0]]
+
+[modular]
+artifact_basename = "modular_s.json"
+dimension = 2
+observed_raw_branch_count = 1
+representative_branch_index = 0
+raw_matrix_real = [[0.693712913155424, 0.60784796810352], [-0.60784796810352, 0.693712913155424]]
+raw_matrix_imag = [[0.17683493405134562, 0.3435296899729248], [0.3435296899729248, -0.17683493405134562]]
+source_singular_values = [1.0000000000000002, 1.0000000000000002]
+candidate_labels = ["state-1", "state-2"]
+vacuum_status = "AMBIGUOUS"
+vacuum_candidate_count = 4
+modular_t_status = "AMBIGUOUS"
+modular_t_candidate_count = 2
+reference_grade_status = "PASS"
+finite_size_grade_status = "OUTPUT_INVALID"
+finite_size_failure_reason = "VERLINDE_INTEGER_FAILURE"
+target_input_present = false
+raw_matrix_retained = true
+
+[benchmark]
+raw_artifact_sealed = true
+oracle_opened_after_seal = true
+raw_scientific_artifacts_match_seal = true
+historical_summary_outcome = "PASS"
+historical_summary_is_physical_claim = false
+new_role_receipt_available = false
+eligibility_expected = "not_replayable_from_legacy_summary"
+
+[schema_drift]
+present = true
+source_artifact_generation = "v1"
+target_diagnostic_generation = "v2"
+evidence_role = "REPRODUCIBILITY_ONLY"
+physical_evidence = false
+
+[[claim_scopes]]
+claim_id = "evidence.single_size_spectrum"
+scope = "4x4"
+status = "AVAILABLE"
+
+[[claim_scopes]]
+claim_id = "evidence.cross_size_spectrum"
+scope = "legacy_run"
+status = "ABSENT"
+
+[[claim_scopes]]
+claim_id = "evidence.raw_modular_construction"
+scope = "4x4"
+status = "AVAILABLE_OUTPUT_INVALID_FOR_FINITE_SIZE_GRADE"
+
+[[claim_scopes]]
+claim_id = "evidence.modular_t"
+scope = "4x4"
+status = "AMBIGUOUS"
+
+[[claim_scopes]]
+claim_id = "evidence.tee"
+scope = "legacy_run"
+status = "ABSENT"

@@ -1,6 +1,6 @@
 schema_version = "workflow-manifest-v2"
 workflow_id = "ed_topological_order_diagnosis"
-workflow_version = "1"
+workflow_version = "2"
 kind = "composite"
 status = "specification_only"
 methods = ["ed"]
@@ -38,6 +38,10 @@ types = [
   "modular-route-v1",
   "topological-order-diagnosis-v1",
   "validation-report-v1",
+  "observable-diagnostic-v2",
+  "claim-ledger-v2",
+  "comprehensive-topology-report-v2",
+  "report-rendering-receipt-v2",
 ]
 
 [optional_produces_artifacts]
@@ -50,17 +54,28 @@ types = [
   "mapping-class-operator-v1",
   "modular-s-v1",
   "modular-t-v1",
+  "ed-size-campaign-v2",
+  "boundary-twist-flow-v2",
+  "mes-basis-v2",
+  "modular-s-v2",
+  "benchmark-eligibility-receipt-v1",
+  "diagnostic-export-manifest-v1",
 ]
 
 [[stages]]
 stage_id = "feasibility"
-component = "ed_feasibility_estimation_v1"
+component = "ed_feasibility_estimation"
 depends_on = []
 
 [[stages]]
 stage_id = "size_campaign"
 component = "ed_multi_size_spectrum_campaign_v1"
 depends_on = ["feasibility"]
+
+[[stages]]
+stage_id = "campaign_index"
+component = "campaign_index_builder"
+depends_on = ["size_campaign"]
 
 [[stages]]
 stage_id = "per_size_ground_spaces"
@@ -73,19 +88,40 @@ component = "ed_symmetry_fingerprint_v1"
 depends_on = ["per_size_ground_spaces"]
 
 [[stages]]
+stage_id = "per_size_spectrum_metrics"
+component = "spectrum_metrics_postprocessor"
+depends_on = ["per_size_ground_spaces"]
+
+[[stages]]
+stage_id = "sector_correspondence"
+component = "sector_correspondence_resolver"
+depends_on = ["campaign_index", "symmetry_fingerprints"]
+
+[[stages]]
+stage_id = "size_role_selection"
+component = "campaign_size_role_selector"
+depends_on = ["campaign_index", "per_size_spectrum_metrics", "symmetry_fingerprints"]
+
+[[stages]]
 stage_id = "finite_size_scaling"
 component = "finite_size_scaling"
-depends_on = ["per_size_ground_spaces"]
+depends_on = ["per_size_spectrum_metrics", "size_role_selection"]
 
 [[stages]]
 stage_id = "ground_space_series"
 component = "ground_space_stability_series"
-depends_on = ["symmetry_fingerprints", "finite_size_scaling"]
+depends_on = [
+  "campaign_index",
+  "per_size_spectrum_metrics",
+  "sector_correspondence",
+  "size_role_selection",
+  "finite_size_scaling",
+]
 
 [[stages]]
 stage_id = "local_projection_optional"
 component = "ed_local_operator_projection_v1"
-depends_on = ["ground_space_series"]
+depends_on = ["ground_space_series", "size_role_selection"]
 optional = true
 
 [[stages]]
@@ -97,13 +133,54 @@ optional = true
 [[stages]]
 stage_id = "twist_flow_optional"
 component = "ed_u1_boundary_twist_flow_v1"
-depends_on = ["ground_space_series"]
+depends_on = ["ground_space_series", "size_role_selection"]
+optional = true
+
+[[stages]]
+stage_id = "twist_subspace_tracking_optional"
+component = "twist_subspace_tracker"
+depends_on = ["twist_flow_optional"]
 optional = true
 
 [[stages]]
 stage_id = "modular_route"
 component = "modular_route_selection"
-depends_on = ["ground_space_series"]
+depends_on = ["ground_space_series", "size_role_selection"]
+
+[[stages]]
+stage_id = "mes_minima_clustering_optional"
+component = "mes_minima_clusterer"
+depends_on = ["modular_route"]
+depends_on_route_groups = ["modular_calculation"]
+optional = true
+
+[[stages]]
+stage_id = "mes_branch_enumeration_optional"
+component = "mes_branch_enumerator"
+depends_on = ["mes_minima_clustering_optional"]
+depends_on_route_groups = ["modular_calculation"]
+optional = true
+
+[[stages]]
+stage_id = "modular_alignment_optional"
+component = "modular_alignment_postprocessor"
+depends_on = ["mes_branch_enumeration_optional"]
+depends_on_route_groups = ["modular_calculation"]
+optional = true
+
+[[stages]]
+stage_id = "modular_quality_optional"
+component = "modular_quality"
+depends_on = ["modular_alignment_optional"]
+depends_on_route_groups = ["modular_calculation"]
+optional = true
+
+[[stages]]
+stage_id = "verlinde_branches_optional"
+component = "verlinde_branch_evaluator"
+depends_on = ["modular_quality_optional"]
+depends_on_route_groups = ["modular_calculation"]
+optional = true
 
 [[stages]]
 stage_id = "evidence_validation"
@@ -111,8 +188,10 @@ component = "ed_result_validation_v1"
 depends_on = [
   "ground_space_series",
   "local_indistinguishability_optional",
-  "twist_flow_optional",
+  "twist_subspace_tracking_optional",
   "modular_route",
+  "modular_quality_optional",
+  "verlinde_branches_optional",
 ]
 depends_on_route_groups = ["modular_calculation"]
 
@@ -120,6 +199,32 @@ depends_on_route_groups = ["modular_calculation"]
 stage_id = "diagnosis"
 component = "topological_order_diagnosis"
 depends_on = ["ground_space_series", "modular_route", "evidence_validation"]
+
+[[stages]]
+stage_id = "diagnostic_assembly"
+component = "observable_diagnostic_assembler"
+depends_on = ["diagnosis", "evidence_validation"]
+
+[[stages]]
+stage_id = "claim_evaluation"
+component = "claim_ledger_evaluator"
+depends_on = ["diagnostic_assembly"]
+
+[[stages]]
+stage_id = "comprehensive_report"
+component = "comprehensive_report_assembler"
+depends_on = ["diagnostic_assembly", "claim_evaluation"]
+
+[[stages]]
+stage_id = "report_rendering"
+component = "comprehensive_report_renderer"
+depends_on = ["comprehensive_report"]
+
+[[stages]]
+stage_id = "diagnostic_export_optional"
+component = "diagnostic_exporter"
+depends_on = ["report_rendering"]
+optional = true
 
 [[route_groups]]
 route_group_id = "modular_calculation"

@@ -20,12 +20,13 @@ Status values are `production`, `experimental`, `specification_only`, and
 | `fixed_particle_renyi2` | None | `specification_only` | Block purity equals direct small-system purity |
 | `statistics_aware_fixed_particle_renyi2` | None | `specification_only` | Statistics-aware blocks equal independent direct partial traces |
 | `two_oriented_noncontractible_cuts` | None | `specification_only` | Concrete cut routing emits complete oriented partitions |
-| `ed_feasibility_estimation` | None | `specification_only` | Exact dimensions and conservative vector, Krylov, and state-storage estimates replay |
+| `ed_feasibility_estimation` | `lattice_numerics/harness/src/campaign/Feasibility.jl` | `experimental` | Exact dimensions and conservative vector, Krylov, and state-storage estimates replay |
 | `multi_size_spectrum_campaign` | None | `specification_only` | Smoke-first campaign preserves parameter, implementation-family, and per-size provenance |
 | `symmetry_fingerprint` | None | `specification_only` | Measured generator eigenvalues, raw labels, and physical momenta match dense controls |
 | `local_operator_ground_space_projection` | None | `specification_only` | Matrix-free projected local operators match independent dense projections |
 | `u1_boundary_twist_flow` | None | `specification_only` | Subspace-overlap tracking, gap, leakage, permutation, and return-period controls pass |
 
-No compatible callable entry exists. A tracked ED environment does not change
-these statuses. Run-local generated code is unpromoted and cannot make the
-library production-ready.
+Only the source-blind feasibility estimator is callable, and it cannot produce
+an eigenspectrum or scientific result. No compatible ED solver entry exists. A
+tracked ED environment does not change these statuses. Run-local generated
+code is unpromoted and cannot make the library production-ready.

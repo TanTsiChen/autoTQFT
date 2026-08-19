@@ -1,6 +1,7 @@
 schema_version = "numerical-policy-registry-v1"
 
 [policies.deterministic_mes_multistart_v1]
+policy_version = "1"
 policy_kind = "search_control"
 optimizer = "deterministic_projected_gradient"
 dense_sequence_version = "dense_complex_v1"
@@ -21,6 +22,7 @@ purity_imaginary_residual_tolerance = 0.00000001
 purity_upper_bound_slack = 0.00000001
 
 [policies.generic_modular_s_quality_v1]
+policy_version = "1"
 policy_kind = "validation"
 policy_origin = "validator_local_fixed_no_benchmark"
 unitarity_frobenius_tolerance = 0.00001
@@ -31,25 +33,55 @@ vacuum_denominator_tolerance = 0.0000000001
 verlinde_integer_tolerance = 0.0001
 
 [policies.spectrum_ratio_reference_grade_v1]
+policy_version = "1"
 policy_kind = "diagnostic_screen"
 policy_origin = "generic_policy"
 maximum_width_to_gap_ratio = 0.02
 scientific_role = "Finite-size reference-grade screen, not a theorem of topological order"
 
 [policies.spectrum_ratio_finite_size_screen_v1]
+policy_version = "1"
 policy_kind = "diagnostic_screen"
 policy_origin = "generic_policy"
 maximum_width_to_gap_ratio = 0.10
 scientific_role = "Finite-size acceptance screen, not a theorem of topological order"
 
 [policies.modular_s_reference_grade_v1]
+policy_version = "1"
 policy_kind = "diagnostic_screen"
 policy_origin = "generic_policy"
 maximum_nearest_integer_error = 0.02
 scientific_role = "Reference-grade numerical screen, not an exact fusion-ring verdict"
 
 [policies.modular_s_finite_size_screen_v1]
+policy_version = "1"
 policy_kind = "diagnostic_screen"
 policy_origin = "generic_policy"
 maximum_nearest_integer_error = 0.10
 scientific_role = "Finite-size numerical screen, not an exact fusion-ring verdict"
+
+[policies.purity_direct_validation_v1]
+policy_version = "1"
+policy_kind = "validation"
+policy_origin = "generic_policy"
+maximum_absolute_error = 0.00000001
+scientific_role = "Deterministic small-system direct-contraction agreement screen"
+
+[policies.diagnostic_rendering_budget_v1]
+policy_version = "1"
+policy_kind = "output_budget"
+maximum_inline_scalar_count = 64
+maximum_inline_vector_length = 16
+maximum_inline_matrix_dimension = 6
+maximum_inline_table_rows = 20
+maximum_inline_json_bytes = 4096
+maximum_markdown_bytes = 512000
+maximum_comprehensive_json_bytes = 2097152
+
+[policies.diagnostic_export_allowlist_v1]
+policy_version = "1"
+policy_kind = "export_control"
+archive_format = "ustar"
+normalized_timestamp = 0
+reject_symbolic_links = true
+exclude_unsealed_payloads = true

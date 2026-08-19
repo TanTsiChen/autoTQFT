@@ -6,6 +6,7 @@ ignored resource tree.
 
 | Environment ID | Methods | Capability families | Project and guide | Implementation status |
 | --- | --- | --- | --- | --- |
+| `diagnostics` | Common | JSON/TOML I/O, deterministic hashing, post-processing linear algebra | `lattice_numerics/environments/diagnostics/Project.toml`, `lattice_numerics/environments/diagnostics/README.md` | `experimental` harness only |
 | `ed` | ED | Generic linear map, matrix-free eigensolve, TOML, HDF5/JSON; optional CUDA/MAT | `lattice_numerics/environments/ed/Project.toml`, `lattice_numerics/environments/ed/README.md` | `specification_only` |
 | `dmrg` | DMRG | ITensor MPS/MPO, HDF5/JSON | `lattice_numerics/environments/dmrg/Project.toml`, `lattice_numerics/environments/dmrg/README.md` | `specification_only` plus one educational example |
 

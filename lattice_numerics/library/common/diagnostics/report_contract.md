@@ -123,3 +123,40 @@ claim row count, language, and objective-language lint result. Rendering the
 same validated JSON with the same template and renderer must produce identical
 bytes. The validator checks row counts and the Markdown hash before accepting
 the receipt.
+
+## Parallel v2 report family
+
+The v1 schemas and renderer remain immutable replay surfaces. Their hashes are
+recorded in
+`lattice_numerics/library/common/artifacts/schema-locks.toml`. Breaking state,
+scope, and payload semantics use the parallel v2 schemas; a v2 producer does
+not rewrite a v1 artifact or rendering receipt.
+
+A v2 observable diagnostic carries the independent criterion-state tuple,
+policy/source/applicability receipts, and exact repeated-scope identity. A v2
+claim ledger records the selector, structured filter, quantifier, aggregation
+rule, selected scopes, and criterion snapshots used for each decision. Scope
+selection is performed before aggregation. No evaluator may collapse repeated
+criterion IDs into a single last-write-wins map.
+
+`comprehensive-topology-report-v2` binds the v2 observable diagnostics, scoped
+claim ledger, missing-data ledger, artifact closure, rendering summary, and
+separate post-seal benchmark material. Large values remain referenced by
+artifact or payload identity. Inline scalars, vectors, matrices, tables, JSON,
+and total Markdown bytes are bounded by the registered rendering policy;
+truncation is explicit and retains the source reference and original shape or
+count.
+
+The v2 renderer writes a `report-rendering-receipt-v2` that binds the report
+hash, renderer source hash, policy version, output hash, row counts, and
+bounded-rendering summary. Validation replays the schema family, artifact
+closure, objective-language rules, row counts, hashes, and benchmark firewall
+before accepting the receipt.
+
+A diagnostic export is described by
+`lattice_numerics/library/common/artifacts/schemas/diagnostic-export-manifest-v1.schema.json`.
+The exporter accepts only the registered allowlist, rejects symbolic links and
+unsealed payloads, normalizes archive metadata, records every member hash, and
+produces byte-stable output. Benchmark material requires a validated
+`benchmark-eligibility-receipt-v1` and remains segregated from the blind
+report and claim inputs.

@@ -30,6 +30,7 @@ contract is `lattice_numerics/models/MODEL_SPEC.md`.
 | `models/` | Canonical physics, geometry, conditional symmetries, optional candidate topology and benchmark entry points | Built-in knowledge |
 | `library/common/observables/` | Method-independent scientific workflows such as ground-space grouping, spatial Renyi-2, MES, modular data, and TEE | Contracts and manifests |
 | `library/common/diagnostics/` | Stable criterion suites, mechanical claim rules, and objective comprehensive-report contracts | Contracts and registries |
+| `harness/` | Callable source-blind diagnostics, campaign/topology post-processing, validation, bounded rendering, and deterministic export | Versioned Julia package and focused regressions |
 | `library/common/implementations/` | Callable common post-processing capability registry | Truthful promotion status and smoke gates |
 | `library/ed/` and `library/dmrg/` | Method stages, representation adapters, composite workflows, schemas, and implementation registries | Contracts; status is explicit |
 | `library/common/geometries/` | Geometry-specific cuts, homology frames, and microscopic operators | Applicability-scoped adapters |
@@ -111,6 +112,12 @@ separate numeric post-seal appendix. The report validator and deterministic
 rendering contract are indexed from
 `lattice_numerics/library/common/diagnostics/INDEX.md`.
 
+Diagnostic v1 remains a frozen compatibility family. New state, policy,
+source, scope, payload, and rendering semantics use additive v2 artifacts;
+mixed v1/v2 report families are rejected. The callable package, versioning
+rules, CLI map, and focused test commands are documented in
+`lattice_numerics/harness/README.md`.
+
 ## Default topological-order request
 
 The default user intent is:
@@ -143,9 +150,10 @@ operators.
   capability remains `specification_only`. The environment does not promote an
   implementation, so production ED remains `UNRESOLVED` until a compatible
   implementation passes promotion and smoke review.
-- Common post-processing has its own implementation registry. Every current
-  common capability is also `specification_only`; a workflow document alone is
-  never a callable implementation.
+- Common post-processing has its own implementation registry. Its diagnostic
+  harness capabilities are independently callable and `experimental`;
+  unrelated common workflow specifications retain their existing status. A
+  source file or workflow document alone never promotes a capability.
 - The global ED diagnosis, multi-size campaign, finite-size fitting,
   competing-order checks, and conditional Modular router are likewise
   `specification_only`. With the current registries, a real calculation stops
@@ -223,6 +231,10 @@ Validate a produced artifact from its selected environment with
 `julia --project=<ignored-environment> lattice_numerics/tools/validate_artifact.jl <artifact.json>`.
 Focused validator regression tests run with
 `julia lattice_numerics/tools/tests/runtests.jl`.
+The integrated additive harness suite runs with
+`julia --project=<ignored-diagnostics-environment> lattice_numerics/harness/test/runtests.jl`
+after initializing the local environment described in
+`lattice_numerics/environments/diagnostics/README.md`.
 Cross-file diagnostic reports and rendering receipts are checked with
 `julia lattice_numerics/tools/validate_diagnostic_report.jl <report.json> <receipt.json>`.
 

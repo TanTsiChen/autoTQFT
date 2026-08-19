@@ -26,6 +26,17 @@ object without copying large state payloads into JSON.
 | `claim-ledger-v1` | `lattice_numerics/library/common/artifacts/schemas/claim-ledger-v1.schema.json` |
 | `comprehensive-topology-report-v1` | `lattice_numerics/library/common/artifacts/schemas/comprehensive-topology-report-v1.schema.json` |
 | `report-rendering-receipt-v1` | `lattice_numerics/library/common/artifacts/schemas/report-rendering-receipt-v1.schema.json` |
+| Reusable `criterion-record-v2` data schema | `lattice_numerics/library/common/artifacts/schemas/criterion-record-v2.schema.json` |
+| `observable-diagnostic-v2` | `lattice_numerics/library/common/artifacts/schemas/observable-diagnostic-v2.schema.json` |
+| `claim-ledger-v2` | `lattice_numerics/library/common/artifacts/schemas/claim-ledger-v2.schema.json` |
+| `comprehensive-topology-report-v2` | `lattice_numerics/library/common/artifacts/schemas/comprehensive-topology-report-v2.schema.json` |
+| `report-rendering-receipt-v2` | `lattice_numerics/library/common/artifacts/schemas/report-rendering-receipt-v2.schema.json` |
+| `ed-size-campaign-v2` | `lattice_numerics/library/common/artifacts/schemas/ed-size-campaign-v2.schema.json` |
+| `boundary-twist-flow-v2` | `lattice_numerics/library/common/artifacts/schemas/boundary-twist-flow-v2.schema.json` |
+| `mes-basis-v2` | `lattice_numerics/library/common/artifacts/schemas/mes-basis-v2.schema.json` |
+| `modular-s-v2` | `lattice_numerics/library/common/artifacts/schemas/modular-s-v2.schema.json` |
+| `benchmark-eligibility-receipt-v1` | `lattice_numerics/library/common/artifacts/schemas/benchmark-eligibility-receipt-v1.schema.json` |
+| `diagnostic-export-manifest-v1` | `lattice_numerics/library/common/artifacts/schemas/diagnostic-export-manifest-v1.schema.json` |
 | `cut-spec-v1` | `lattice_numerics/library/common/artifacts/schemas/cut-spec-v1.schema.json` |
 | `purity-evaluator-v1` | `lattice_numerics/library/common/artifacts/schemas/purity-evaluator-v1.schema.json` |
 | `renyi-entropy-v1` | `lattice_numerics/library/common/artifacts/schemas/renyi-entropy-v1.schema.json` |
@@ -45,7 +56,15 @@ ordering. A compact field duplicated in JSON also declares `json_pointer`;
 `lattice_numerics/tools/validate_artifact.jl` verifies payload hashes, reads
 HDF5 declarations back, and compares every bound element before sealing.
 
-`criterion-record-v1` is embedded data rather than an artifact envelope and
-is therefore not registered as an artifact type. The four diagnostic artifact
-types are immutable children: they preserve legacy raw artifact bytes and keep
-criterion, claim, report-generation, and rendering-receipt status separate.
+`criterion-record-v1` and `criterion-record-v2` are embedded data rather than
+artifact envelopes and are therefore not registered as artifact types. The
+v1 diagnostic family remains byte-stable for replay. The parallel v2 family
+adds explicit state projections, policy/source/scope receipts, bounded report
+rendering, and deterministic export without changing any v1 schema.
+
+The immutable diagnostic schema authority is
+`lattice_numerics/library/common/artifacts/schema-locks.toml`. It locks every
+v1 and v2 diagnostic schema by repository path and SHA-256 and separately
+locks the legacy v1 renderer source used by old rendering receipts. A schema
+change requires a new versioned schema and lock entry; an existing lock is not
+updated in place.

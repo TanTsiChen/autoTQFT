@@ -1,0 +1,87 @@
+schema_version = "diagnostic-schema-locks-v1"
+lock_version = "1"
+
+[[schemas]]
+schema_id = "criterion-record-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/criterion-record-v1.schema.json"
+sha256 = "8ec27fa6575fefc755cb68f1f78f4e5d38ce2eca2190a0956c5a3064f3befe64"
+
+[[schemas]]
+schema_id = "observable-diagnostic-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/observable-diagnostic-v1.schema.json"
+sha256 = "cd8477a7bd3e177f4e94360163ca4291b9fbde16cace90255714084d8c258dfc"
+
+[[schemas]]
+schema_id = "claim-ledger-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/claim-ledger-v1.schema.json"
+sha256 = "2207fc9fc3b47f0ed8d94c33ff840cfc96e17284195dcd73cab94642c0d2661b"
+
+[[schemas]]
+schema_id = "comprehensive-topology-report-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/comprehensive-topology-report-v1.schema.json"
+sha256 = "76830514edcf7bca9b10799dc2672a9dd706b773a234c2b69cdcdc218e945ad1"
+
+[[schemas]]
+schema_id = "report-rendering-receipt-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/report-rendering-receipt-v1.schema.json"
+sha256 = "08f145d4f55ea1370a178d297cb35e76752e24f4a3cec0929706b2b4a57723d1"
+
+[[schemas]]
+schema_id = "criterion-record-v2"
+path = "lattice_numerics/library/common/artifacts/schemas/criterion-record-v2.schema.json"
+sha256 = "366d7ec03d3b2adbfc1607fd231ba59158eafe5e7bfce2d45a41ce6bfeb0ad11"
+
+[[schemas]]
+schema_id = "observable-diagnostic-v2"
+path = "lattice_numerics/library/common/artifacts/schemas/observable-diagnostic-v2.schema.json"
+sha256 = "d63fb6c531ba57c276fed372154b7e1fd7e771b7c90f1a8bb45df3ea318f66ca"
+
+[[schemas]]
+schema_id = "claim-ledger-v2"
+path = "lattice_numerics/library/common/artifacts/schemas/claim-ledger-v2.schema.json"
+sha256 = "0d624d80cb6963408c73b509fa90b4655a14d7803e0c3e01e4d14cbab71af5f4"
+
+[[schemas]]
+schema_id = "comprehensive-topology-report-v2"
+path = "lattice_numerics/library/common/artifacts/schemas/comprehensive-topology-report-v2.schema.json"
+sha256 = "9755441289ca1b74ce4d23fb1a88e99ff6c20e8e83170dca5ad75f858633f9e2"
+
+[[schemas]]
+schema_id = "report-rendering-receipt-v2"
+path = "lattice_numerics/library/common/artifacts/schemas/report-rendering-receipt-v2.schema.json"
+sha256 = "283235341467a816fef643aa5d69c481b2997b4e06b1b9fb8553b9aa1322586b"
+
+[[schemas]]
+schema_id = "ed-size-campaign-v2"
+path = "lattice_numerics/library/common/artifacts/schemas/ed-size-campaign-v2.schema.json"
+sha256 = "654d5acf0a89dcaf8a394a09184a8f28457315253efd87ef408b0df2ead58919"
+
+[[schemas]]
+schema_id = "boundary-twist-flow-v2"
+path = "lattice_numerics/library/common/artifacts/schemas/boundary-twist-flow-v2.schema.json"
+sha256 = "79c57abfb2519ea02b380b5fb1663f3ebd0700d3242d21b909d7a16a19ab1242"
+
+[[schemas]]
+schema_id = "mes-basis-v2"
+path = "lattice_numerics/library/common/artifacts/schemas/mes-basis-v2.schema.json"
+sha256 = "9ab4c47170bfaa09ea8c2c5a5cba58246e1aea2b118e4178a4f5bb6d6eb8800e"
+
+[[schemas]]
+schema_id = "modular-s-v2"
+path = "lattice_numerics/library/common/artifacts/schemas/modular-s-v2.schema.json"
+sha256 = "0f32d37cd88f2b8d364f217fd455ad802e25358bdf1e7fceb7e261f074c9fbb2"
+
+[[schemas]]
+schema_id = "benchmark-eligibility-receipt-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/benchmark-eligibility-receipt-v1.schema.json"
+sha256 = "1c7f8f37d36577cca9ce663565ebddc2a06e58fe815043a6af2b0242a88b9c00"
+
+[[schemas]]
+schema_id = "diagnostic-export-manifest-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/diagnostic-export-manifest-v1.schema.json"
+sha256 = "ca9714b20b24d31017929a41528633624b093c02d928ce5a00b4f421b45ef41b"
+
+[legacy_renderer]
+template_version = "criterion-markdown-v1"
+source_path = "lattice_numerics/harness/src/legacy/validate_diagnostic_report_v1.jl"
+source_sha256 = "1859128074f3081f868492674d734f4d066dd9f5df1ec65937097c3a3a9289ed"

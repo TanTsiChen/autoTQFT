@@ -152,3 +152,45 @@ unchanged. For example, a legacy Modular-S artifact may retain
 `OUTPUT_INVALID` while a child diagnostic independently records successful
 construction replay, passing finite-size quality, failing reference-grade
 fusion quality, and unresolved vacuum uniqueness.
+
+## V2 state and resolver contract
+
+V1 records and registries are immutable. A v2 record uses
+`criterion-record-v2` and preserves the seven projected statuses while also
+recording the independent state tuple:
+
+```text
+applicability_state: APPLICABLE | NOT_APPLICABLE
+execution_state: EXECUTED | NOT_EXECUTED | ATTEMPTED
+data_sufficiency_state: SUFFICIENT | INSUFFICIENT | NOT_REQUIRED
+evaluation_state: EVALUATED | UNRESOLVED | NOT_REQUESTED
+```
+
+The projection from this tuple to the legacy-compatible status is mechanical
+and validated. In particular, insufficient evidence, an unexecuted
+applicable check, and an attempted but unresolved check remain distinguishable
+even if downstream tables show only the projected status.
+
+Each v2 criterion registry entry declares all threshold origins that may be
+selected, their exact priority order, whether user/workflow override is
+allowed, a policy ID and value path, an abstract comparison mode, a concrete
+replay operator, threshold units, a source adapter ID, and an applicability
+rule ID. Generic policy paths are absolute dotted paths of the form
+`policies.<policy_id>.<field>` into
+`lattice_numerics/library/common/conventions/numerical-policies.toml`.
+Independent replay resolves the entire path and never infers an operator or
+unit from a policy or criterion name.
+
+Source resolution is adapter-bound. An adapter may read only registered
+artifact types and emits a receipt for every resolved operand or missing
+operand. Applicability is evaluated from verified model, route, symmetry,
+dimension, and lifecycle facts through a registered rule; it is not selected
+from a model identifier or candidate phase. The source and applicability
+vocabularies are closed and validated against
+`lattice_numerics/library/common/diagnostics/criterion_registry_v2.toml`.
+
+V2 suite definitions live only under
+`lattice_numerics/library/common/diagnostics/suites/v2/`. They form an exact
+bijection with the central v2 registry. Every criterion repeats the registry's
+version, type, threshold, replay, source, and applicability metadata so a
+standalone suite remains auditable; the validator rejects any divergence.

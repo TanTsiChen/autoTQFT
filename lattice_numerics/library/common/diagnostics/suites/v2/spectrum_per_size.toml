@@ -1,0 +1,426 @@
+schema_version = "criterion-suite-v2"
+suite_id = "spectrum_per_size"
+suite_version = "2"
+observable_id = "spectrum_per_size"
+phase = "blind"
+description = "Per-size spectrum, ground-group, uncertainty-aware gap, residual, and coverage diagnostics."
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+criterion_count = 22
+
+[[criteria]]
+criterion_id = "spectrum.energy_list"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for energy list."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ground_group_dimension"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for ground group dimension."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.multiplet_width_delta"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for multiplet width delta."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.edge_excitation_gap"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for edge excitation gap."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.bottom_to_excited_gap"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for bottom to excited gap."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.width_to_gap_ratio"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for width to gap ratio."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ratio_reference_grade"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare ratio reference grade with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "spectrum_ratio_reference_grade_v1"
+policy_value_path = "policies.spectrum_ratio_reference_grade_v1.maximum_width_to_gap_ratio"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "ground_group_dimension_gt_one_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ratio_finite_size_screen"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare ratio finite size screen with its declared policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION", "GENERIC_POLICY"]
+override_allowed = true
+policy_id = "spectrum_ratio_finite_size_screen_v1"
+policy_value_path = "policies.spectrum_ratio_finite_size_screen_v1.maximum_width_to_gap_ratio"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "ground_group_dimension_gt_one_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.residual_maximum"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the maximum residual across every returned state as a solver diagnostic only."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ground_state_quantum_numbers"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the bound value for ground state quantum numbers."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.unique_ground_state_isolation"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the conservative gap above a unique finite-size ground state without treating it as degeneracy evidence."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "ground_group_dimension_eq_one_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ground_group_residual_maximum"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare the maximum residual within the selected ground group with the declared ground-group policy."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum.ground_group_residual_maximum.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.first_excluded_state_residual"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare the first excluded-state residual with the policy required to support an isolation gap."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum.first_excluded_state_residual.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "model_energy_unit"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.auxiliary_tail_residual_maximum"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report the maximum residual among auxiliary tail states not required by the selected scientific role."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.ground_group_residual_relative_to_splitting"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare the conservative ground-group residual scale with the ground-group splitting."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum.ground_group_residual_relative_to_splitting.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "ground_group_dimension_gt_one_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.first_excluded_residual_relative_to_gap"
+criterion_version = "2"
+criterion_type = "NUMERICAL_QUALITY"
+question = "Compare the first excluded-state residual with the conservative isolation gap."
+evaluation_mode = "threshold_comparison"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+priority_order = ["USER_REQUEST", "WORKFLOW_CONFIGURATION"]
+override_allowed = true
+policy_id = "workflow_configuration"
+policy_value_path = "diagnostics.criteria.spectrum.first_excluded_residual_relative_to_gap.threshold"
+comparison_operator = "POLICY_DEFINED"
+resolved_comparison_operator = "LE"
+threshold_units = "dimensionless"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.all_allowed_sectors_enumerated"
+criterion_version = "2"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Verify that every symmetry sector allowed by the declared coverage scope was enumerated."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.global_low_energy_guard"
+criterion_version = "2"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Verify that the selected states establish a global low-energy guard across allowed sectors."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.first_excluded_state_present"
+criterion_version = "2"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Verify that the first state outside the candidate ground group is present."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.first_excluded_state_converged"
+criterion_version = "2"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Verify that the first excluded state passes its role-specific convergence requirement."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.requested_state_count_complete"
+criterion_version = "2"
+criterion_type = "EVIDENCE_AVAILABILITY"
+question = "Verify that every state requested by the run manifest was returned or explicitly accounted for."
+evaluation_mode = "availability"
+default_missing_status = "INSUFFICIENT_DATA"
+allowed_threshold_origins = ["EXACT_IDENTITY"]
+priority_order = ["EXACT_IDENTITY"]
+override_allowed = false
+policy_id = "data_requirement"
+policy_value_path = "none"
+comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+resolved_comparison_operator = "COUNT_OR_SCOPE_REQUIREMENT"
+threshold_units = "count_or_scope"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]
+
+[[criteria]]
+criterion_id = "spectrum.coverage_role"
+criterion_version = "2"
+criterion_type = "DESCRIPTIVE"
+question = "Report which scientific roles are supported by the available sector and state coverage."
+evaluation_mode = "report"
+default_missing_status = "NOT_EVALUATED"
+allowed_threshold_origins = ["NONE"]
+priority_order = ["NONE"]
+override_allowed = false
+policy_id = "none"
+policy_value_path = "none"
+comparison_operator = "NONE"
+resolved_comparison_operator = "NONE"
+threshold_units = "not_applicable"
+source_adapter_id = "SpectrumPerSizeSourceAdapter"
+applicability_rule_id = "always_applicable_v1"
+source_artifact_types = ["low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1", "run-manifest-v1"]

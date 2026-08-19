@@ -115,3 +115,43 @@ schema = "lattice_numerics/library/common/artifacts/schemas/comprehensive-topolo
 [[artifacts]]
 type = "report-rendering-receipt-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/report-rendering-receipt-v1.schema.json"
+
+[[artifacts]]
+type = "observable-diagnostic-v2"
+schema = "lattice_numerics/library/common/artifacts/schemas/observable-diagnostic-v2.schema.json"
+
+[[artifacts]]
+type = "claim-ledger-v2"
+schema = "lattice_numerics/library/common/artifacts/schemas/claim-ledger-v2.schema.json"
+
+[[artifacts]]
+type = "comprehensive-topology-report-v2"
+schema = "lattice_numerics/library/common/artifacts/schemas/comprehensive-topology-report-v2.schema.json"
+
+[[artifacts]]
+type = "report-rendering-receipt-v2"
+schema = "lattice_numerics/library/common/artifacts/schemas/report-rendering-receipt-v2.schema.json"
+
+[[artifacts]]
+type = "ed-size-campaign-v2"
+schema = "lattice_numerics/library/common/artifacts/schemas/ed-size-campaign-v2.schema.json"
+
+[[artifacts]]
+type = "boundary-twist-flow-v2"
+schema = "lattice_numerics/library/common/artifacts/schemas/boundary-twist-flow-v2.schema.json"
+
+[[artifacts]]
+type = "mes-basis-v2"
+schema = "lattice_numerics/library/common/artifacts/schemas/mes-basis-v2.schema.json"
+
+[[artifacts]]
+type = "modular-s-v2"
+schema = "lattice_numerics/library/common/artifacts/schemas/modular-s-v2.schema.json"
+
+[[artifacts]]
+type = "benchmark-eligibility-receipt-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/benchmark-eligibility-receipt-v1.schema.json"
+
+[[artifacts]]
+type = "diagnostic-export-manifest-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/diagnostic-export-manifest-v1.schema.json"

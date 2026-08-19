@@ -444,25 +444,623 @@ function determinant2(matrix)
   return parsed[1, 1] * parsed[2, 2] - parsed[1, 2] * parsed[2, 1]
 end
 
+function require_unique_ids(records, field, context)
+  ids = String[String(record[field]) for record in records]
+  length(ids) == length(unique(ids)) || error("$(context) repeats $(field).")
+  return ids
+end
+
+function validate_status_count_record(record, records, statuses, context)
+  for status in statuses
+    count(item -> String(item["status"]) == status, records) == Int(record[status]) ||
+      error("$(context) count mismatch for $(status).")
+  end
+  Int(record["total"]) == length(records) || error("$(context) total count mismatch.")
+  return true
+end
+
+function tar_header_text(header, range)
+  bytes = header[range]
+  terminator = findfirst(iszero, bytes)
+  selected = terminator === nothing ? bytes : bytes[1:(terminator - 1)]
+  return String(selected)
+end
+
+function tar_octal_value(header, range, label)
+  text = strip(replace(String(header[range]), '\0' => ""))
+  isempty(text) && return 0
+  occursin(r"^[0-7]+$", text) || error("Diagnostic export has an invalid tar $(label) field.")
+  return parse(Int, text; base = 8)
+end
+
+function validate_deterministic_tar(path)
+  bytes = read(path)
+  length(bytes) >= 1024 && mod(length(bytes), 512) == 0 ||
+    error("Diagnostic export is not a complete block-aligned tar archive.")
+  entries = Any[]
+  seen_paths = Set{String}()
+  offset = 1
+  found_terminator = false
+  while offset + 511 <= length(bytes)
+    header = bytes[offset:(offset + 511)]
+    if all(iszero, header)
+      length(bytes) - offset + 1 >= 1024 ||
+        error("Diagnostic export lacks the two terminating tar blocks.")
+      all(iszero, bytes[offset:end]) ||
+        error("Diagnostic export contains bytes after its tar terminator.")
+      found_terminator = true
+      break
+    end
+
+    checksum_header = copy(header)
+    checksum_header[149:156] .= UInt8(' ')
+    tar_octal_value(header, 149:156, "checksum") == sum(Int(byte) for byte in checksum_header) ||
+      error("Diagnostic export tar header checksum mismatch.")
+    startswith(tar_header_text(header, 258:263), "ustar") ||
+      error("Diagnostic export is not a ustar archive.")
+    tar_octal_value(header, 101:108, "mode") == 0o644 ||
+      error("Diagnostic export tar entry mode is not normalized to 0644.")
+    tar_octal_value(header, 109:116, "uid") == 0 ||
+      error("Diagnostic export tar uid is not normalized to zero.")
+    tar_octal_value(header, 117:124, "gid") == 0 ||
+      error("Diagnostic export tar gid is not normalized to zero.")
+    tar_octal_value(header, 137:148, "mtime") == 0 ||
+      error("Diagnostic export tar timestamp is not normalized to zero.")
+    header[157] == UInt8('0') || error("Diagnostic export tar contains a non-file entry.")
+    all(iszero, header[266:329]) ||
+      error("Diagnostic export tar contains owner or group names.")
+
+    name = tar_header_text(header, 1:100)
+    prefix = tar_header_text(header, 346:500)
+    entry_path = isempty(prefix) ? name : "$(prefix)/$(name)"
+    isempty(entry_path) && error("Diagnostic export tar contains an empty path.")
+    startswith(entry_path, '/') && error("Diagnostic export tar contains an absolute path.")
+    any(part -> part in ("", ".", ".."), split(entry_path, '/')) &&
+      error("Diagnostic export tar contains path traversal.")
+    entry_path in seen_paths && error("Diagnostic export tar repeats an entry path.")
+    push!(seen_paths, entry_path)
+
+    size = tar_octal_value(header, 125:136, "size")
+    data_start = offset + 512
+    data_end = data_start + size - 1
+    size == 0 || data_end <= length(bytes) ||
+      error("Diagnostic export tar entry extends beyond the archive.")
+    contents = size == 0 ? UInt8[] : bytes[data_start:data_end]
+    padded_end = data_start + cld(size, 512) * 512 - 1
+    padded_end <= length(bytes) || error("Diagnostic export tar padding is truncated.")
+    if size > 0 && padded_end > data_end
+      all(iszero, bytes[(data_end + 1):padded_end]) ||
+        error("Diagnostic export tar padding is not zero-normalized.")
+    end
+    push!(entries, (path = entry_path, contents = contents))
+    offset = padded_end + 1
+  end
+  found_terminator || error("Diagnostic export tar terminator is missing.")
+  return entries
+end
+
+function require_contained_nonlink_file(repository_root, relative_path, role)
+  candidate = repository_path(repository_root, relative_path)
+  current = repository_root
+  for component in split(relative_path, '/')
+    current = joinpath(current, component)
+    islink(current) && error("$(role) traverses a symbolic link: $(relative_path)")
+  end
+  return require_contained_file(repository_root, relative_path, role)
+end
+
+function validate_export_archive_closure(artifact, repository_root)
+  data = artifact["data"]
+  archive = data["archive"]
+  String(archive["media_type"]) == "application/x-tar" ||
+    error("Diagnostic exporter validation supports only deterministic ustar archives.")
+  archive_path = require_contained_nonlink_file(
+    repository_root, String(archive["path"]), "Diagnostic export archive",
+  )
+  filesize(archive_path) == Int(archive["byte_count"]) ||
+    error("Diagnostic export archive byte count mismatch.")
+  archive_hash = file_sha256(archive_path)
+  archive_hash == String(archive["sha256"]) ||
+    error("Diagnostic export archive hash mismatch.")
+
+  entries = validate_deterministic_tar(archive_path)
+  entry_paths = String[entry.path for entry in entries]
+  entry_paths == String.(archive["entry_paths"]) ||
+    error("Diagnostic export archive members differ from the manifest.")
+  entry_paths == sort(entry_paths) || error("Diagnostic export archive members are not sorted.")
+  length(entry_paths) == Int(archive["entry_count"]) ||
+    error("Diagnostic export archive entry count mismatch.")
+  entry_by_path = Dict(entry.path => entry.contents for entry in entries)
+
+  files = data["files"]
+  file_entry_paths = String[String(file["archive_entry_path"]) for file in files]
+  length(file_entry_paths) == length(unique(file_entry_paths)) ||
+    error("Diagnostic export manifest repeats an archive entry path.")
+  source_paths = String[String(file["source_path"]) for file in files]
+  length(source_paths) == length(unique(source_paths)) ||
+    error("Diagnostic export manifest repeats a repository source path.")
+  Set(source_paths) == Set(String.(data["allowlist"]["allowed_source_paths"])) ||
+    error("Diagnostic export files differ from the exact source-path allowlist.")
+  portable = data["portable_manifest"]
+  portable_entry_path = String(portable["archive_entry_path"])
+  Set(entry_paths) == union(Set(file_entry_paths), Set([portable_entry_path])) ||
+    error("Diagnostic export archive contains an undeclared member.")
+
+  for file in files
+    entry_path = String(file["archive_entry_path"])
+    haskey(entry_by_path, entry_path) || error("Diagnostic export archive omits $(entry_path).")
+    contents = entry_by_path[entry_path]
+    length(contents) == Int(file["byte_count"]) ||
+      error("Diagnostic export member byte count mismatch for $(entry_path).")
+    bytes2hex(sha256(contents)) == String(file["sha256"]) ||
+      error("Diagnostic export member hash mismatch for $(entry_path).")
+    source_path = require_contained_nonlink_file(
+      repository_root, String(file["source_path"]), "Diagnostic export source",
+    )
+    filesize(source_path) == Int(file["byte_count"]) ||
+      error("Diagnostic export source byte count changed for $(entry_path).")
+    file_sha256(source_path) == String(file["sha256"]) ||
+      error("Diagnostic export source hash changed for $(entry_path).")
+  end
+
+  portable_path = require_contained_nonlink_file(
+    repository_root, String(portable["payload_path"]), "Portable export manifest",
+  )
+  portable_bytes = read(portable_path)
+  length(portable_bytes) == Int(portable["byte_count"]) ||
+    error("Portable export manifest byte count mismatch.")
+  portable_hash = bytes2hex(sha256(portable_bytes))
+  portable_hash == String(portable["sha256"]) ||
+    error("Portable export manifest hash mismatch.")
+  haskey(entry_by_path, portable_entry_path) &&
+    entry_by_path[portable_entry_path] == portable_bytes ||
+    error("Archived portable manifest differs from its payload.")
+  portable_document = JSON3.read(String(portable_bytes), Dict{String, Any})
+  String(portable_document["schema_version"]) == "portable-diagnostic-export-manifest-v1" ||
+    error("Portable export manifest has an unsupported schema version.")
+  String(portable_document["source_report_id"]) == String(data["source_report"]["artifact_id"]) ||
+    error("Portable export manifest binds a different source report.")
+  String(portable_document["exporter_source_sha256"]) == String(data["exporter"]["source_sha256"]) ||
+    error("Portable export manifest binds a different exporter.")
+  portable_document["files"] == files ||
+    error("Portable export manifest file inventory differs from the artifact manifest.")
+
+  source_report_files = filter(
+    file -> String(file["scientific_role"]) == "SOURCE_REPORT", files,
+  )
+  length(source_report_files) == 1 ||
+    error("Diagnostic export must contain exactly one source report.")
+  source_report_file = only(source_report_files)
+  source_report = data["source_report"]
+  String(source_report_file["source_path"]) == String(source_report["path"]) ||
+    error("Exported source-report path differs from its artifact reference.")
+  String(source_report_file["sha256"]) == String(source_report["sha256"]) ||
+    error("Exported source-report hash differs from its artifact reference.")
+  parent_matches = filter(artifact["parent_artifacts"]) do parent
+    all(
+      String(parent[field]) == String(source_report[field])
+      for field in ("artifact_type", "artifact_id", "path", "sha256")
+    )
+  end
+  length(parent_matches) == 1 ||
+    error("Diagnostic export source report must be bound exactly once as a direct parent.")
+
+  exporter_hash = String(data["exporter"]["source_sha256"])
+  exporter_paths = [
+    joinpath(
+      repository_root, "lattice_numerics", "harness", "src", "diagnostics", "Exporter.jl",
+    ),
+    joinpath(repository_root, "lattice_numerics", "tools", "export_diagnostics.jl"),
+  ]
+  exporter_hash in Set(file_sha256(path) for path in exporter_paths if isfile(path)) ||
+    error("Diagnostic export binds stale exporter implementation bytes.")
+  String(artifact["implementation"]["source_sha256"]) == exporter_hash ||
+    error("Diagnostic export envelope and data bind different exporter bytes.")
+
+  policy = data["allowlist"]
+  policy_path = joinpath(
+    repository_root, "lattice_numerics", "library", "common", "conventions",
+    "numerical-policies.toml",
+  )
+  file_sha256(policy_path) == String(policy["policy_source_sha256"]) ||
+    error("Diagnostic export binds a stale allowlist policy source.")
+  policy_registry = TOML.parsefile(policy_path)["policies"][String(policy["policy_id"])]
+  String(policy_registry["policy_version"]) == String(policy["policy_version"]) ||
+    error("Diagnostic export binds the wrong allowlist policy version.")
+
+  receipt = data["determinism_receipt"]
+  for (field, expected) in (
+    ("exporter_source_sha256", exporter_hash),
+    ("source_report_sha256", String(source_report["sha256"])),
+    ("portable_manifest_sha256", portable_hash),
+    ("first_archive_sha256", archive_hash),
+    ("replayed_archive_sha256", archive_hash),
+  )
+    String(receipt[field]) == expected ||
+      error("Diagnostic export determinism receipt mismatch for $(field).")
+  end
+  payload_matches = filter(
+    payload -> String(payload["role"]) == "portable_manifest" &&
+      String(payload["path"]) == String(portable["payload_path"]) &&
+      String(payload["sha256"]) == portable_hash,
+    artifact["payloads"],
+  )
+  length(payload_matches) == 1 ||
+    error("Diagnostic export must bind its portable manifest as one payload.")
+  return true
+end
+
+function complex_matrix_dimension(record, context)
+  real_rows = record["real"]
+  imaginary_rows = record["imag"]
+  length(real_rows) == length(imaginary_rows) ||
+    error("$(context) real and imaginary row counts differ.")
+  row_count = length(real_rows)
+  for index in eachindex(real_rows)
+    length(real_rows[index]) == length(imaginary_rows[index]) ||
+      error("$(context) real and imaginary column counts differ.")
+    length(real_rows[index]) == row_count || error("$(context) matrix must be square.")
+  end
+  return row_count
+end
+
+function validate_ed_size_campaign_v2(data)
+  entries = data["entries"]
+  size_ids = require_unique_ids(entries, "size_id", "V2 ED campaign")
+  size_ids == sort(size_ids) || error("V2 ED campaign entries are not deterministically ordered.")
+  for entry in entries
+    Int(entry["estimated_largest_sector_dimension"]) <= Int(entry["full_hilbert_dimension"]) ||
+      error("Estimated sector dimension exceeds the full Hilbert dimension.")
+    String(entry["implementation_source_sha256"]) == String(data["implementation_source_sha256"]) ||
+      error("Campaign entry uses a different implementation source hash.")
+    String(entry["implementation_family_id"]) == String(data["implementation_family_id"]) ||
+      error("Campaign entry uses a different implementation family.")
+  end
+  roles = ("smoke", "spectrum", "modular", "competing_order", "twist", "tee")
+  for role in roles
+    declared = String.(data["$(role)_size_set"])
+    expected = sort!(String[
+      entry["size_id"] for entry in entries if role in String.(entry["roles"])
+    ])
+    sort(declared) == expected || error("Campaign $(role) size set differs from entry roles.")
+    receipt = data["selector_receipts"][role]
+    String(receipt["scientific_role"]) == role ||
+      error("Campaign $(role) selector receipt has the wrong role.")
+    sort(String.(receipt["candidate_size_ids"])) == sort(size_ids) ||
+      error("Campaign $(role) selector receipt has an incomplete candidate set.")
+    sort(String.(receipt["selected_size_ids"])) == expected ||
+      error("Campaign $(role) selector receipt differs from the selected size set.")
+    rejected = Set(String(item["size_id"]) for item in receipt["rejected_sizes"])
+    rejected == setdiff(Set(size_ids), Set(expected)) ||
+      error("Campaign $(role) selector receipt has an incorrect rejection set.")
+    isempty(expected) || String(receipt["resolution_status"]) == "SELECTED" ||
+      error("A nonempty campaign role selection is not marked SELECTED.")
+  end
+  return true
+end
+
+function validate_boundary_twist_flow_v2(data)
+  initial = data["initial_path"]
+  refined = data["refined_path"]
+  receipt = data["convergence_receipt"]
+  Int(receipt["initial_point_count"]) == length(initial) ||
+    error("Twist convergence receipt has the wrong initial point count.")
+  Int(receipt["refined_point_count"]) == length(refined) ||
+    error("Twist convergence receipt has the wrong refined point count.")
+  refined_ids = require_unique_ids(refined, "point_id", "Refined twist path")
+  initial_ids = Set(require_unique_ids(initial, "point_id", "Initial twist path"))
+  issubset(initial_ids, Set(refined_ids)) ||
+    error("Refined twist path does not retain every initial point.")
+  steps = data["transport_steps"]
+  length(steps) == length(refined) - 1 ||
+    error("Twist transport-step count does not span the refined path.")
+  for (index, step) in enumerate(steps)
+    String(step["from_point_id"]) == refined_ids[index] ||
+      error("Twist transport step starts at the wrong refined point.")
+    String(step["to_point_id"]) == refined_ids[index + 1] ||
+      error("Twist transport step ends at the wrong refined point.")
+    length(step["overlap_singular_values"]) == Int(data["tracked_subspace_dimension"]) ||
+      error("Twist singular-value count differs from the tracked subspace dimension.")
+    length(step["principal_angles"]) == Int(data["tracked_subspace_dimension"]) ||
+      error("Twist principal-angle count differs from the tracked subspace dimension.")
+  end
+  gaps = data["multiplet_isolation_gap_along_refined_path"]
+  Set(String(sample["point_id"]) for sample in gaps) == Set(refined_ids) ||
+    error("Twist gap samples do not cover the refined path.")
+  expected_gap = minimum(Float64(sample["lower_bound"]) for sample in gaps)
+  data["minimum_gap"] === nothing || approximately_equal(data["minimum_gap"], expected_gap) ||
+    error("Twist minimum gap does not equal the conservative path minimum.")
+  expected_leakage = maximum(Float64(step["subspace_leakage"]) for step in steps)
+  data["maximum_subspace_leakage"] === nothing ||
+    approximately_equal(data["maximum_subspace_leakage"], expected_leakage) ||
+    error("Twist maximum leakage does not replay from transport steps.")
+  length(data["spectral_permutation"]) == Int(data["tracked_subspace_dimension"]) ||
+    error("Twist spectral permutation has the wrong dimension.")
+  String(receipt["status"]) == "CONVERGED" &&
+    !(receipt["scientific_thresholds_satisfied"] && receipt["transport_replay_passed"]) &&
+    error("A converged twist receipt must satisfy scientific and replay thresholds.")
+  return true
+end
+
+function validate_mes_basis_v2(artifact, data)
+  payload = data["restart_payload"]
+  summary = data["restart_summary"]
+  Int(payload["record_count"]) == Int(summary["restart_count"]) ||
+    error("MES restart payload and summary counts differ.")
+  payload_matches = filter(
+    item -> String(item["path"]) == String(payload["path"]) &&
+      String(item["sha256"]) == String(payload["sha256"]),
+    artifact["payloads"],
+  )
+  length(payload_matches) == 1 ||
+    error("MES restart payload must be bound exactly once by the artifact envelope.")
+  clustering = data["clustering_receipt"]
+  String(clustering["restart_payload_sha256"]) == String(payload["sha256"]) ||
+    error("MES clustering receipt binds a different restart payload.")
+  clusters = data["minima_clusters"]
+  cluster_ids = require_unique_ids(clusters, "cluster_id", "MES minima clusters")
+  Int(clustering["cluster_count"]) == length(clusters) ||
+    error("MES cluster count differs from emitted clusters.")
+  for cluster in clusters
+    String(cluster["representative_restart_id"]) in String.(cluster["member_restart_ids"]) ||
+      error("MES cluster representative is not a cluster member.")
+    length(cluster["phase_fixed_coefficients"]["real"]) == Int(data["dimension"]) ||
+      error("MES cluster coefficient dimension differs from the ground space.")
+  end
+  enumeration = data["branch_enumeration_receipt"]
+  Int(enumeration["required_basis_rank"]) == Int(data["dimension"]) ||
+    error("MES enumeration rank differs from the ground-space dimension.")
+  Set(String.(enumeration["candidate_cluster_ids"])) == Set(cluster_ids) ||
+    error("MES enumeration candidate clusters differ from emitted clusters.")
+  branches = data["basis_branches"]
+  branch_ids = require_unique_ids(branches, "branch_id", "MES basis branches")
+  valid_ids = Set(String(branch["branch_id"]) for branch in branches if
+    String(branch["validity_status"]) == "VALID")
+  Set(String.(enumeration["valid_branch_ids"])) == valid_ids ||
+    error("MES enumeration valid branch IDs differ from emitted valid branches.")
+  for branch in branches
+    length(branch["ordered_cluster_ids"]) == Int(data["dimension"]) ||
+      error("MES branch does not contain a complete basis.")
+    length(branch["representative_restart_ids"]) == Int(data["dimension"]) ||
+      error("MES branch restart list does not contain a complete basis.")
+    complex_matrix_dimension(branch["coefficient_matrix"], "MES coefficient") ==
+      Int(data["dimension"]) || error("MES coefficient matrix has the wrong dimension.")
+  end
+  Bool(enumeration["enumeration_complete"]) && String(enumeration["status"]) != "COMPLETE" &&
+    error("Complete MES enumeration is not marked COMPLETE.")
+  isempty(branch_ids) && String(summary["summary_status"]) == "COMPLETE" &&
+    error("A complete MES summary cannot omit every basis branch.")
+  return true
+end
+
+function validate_modular_s_v2(data)
+  records = data["matrix_records"]
+  roles = ("raw_overlap", "blind_convention_aligned", "lowdin_conditioned", "polar_unitary")
+  dimensions = Int[]
+  for role in roles
+    record = records[role]
+    String(record["role"]) == role || error("Modular matrix record has the wrong role.")
+    push!(dimensions, complex_matrix_dimension(record["matrix"], "Modular $(role)"))
+    length(record["singular_values"]) == dimensions[end] ||
+      error("Modular $(role) singular-value count has the wrong dimension.")
+  end
+  length(unique(dimensions)) == 1 || error("Modular matrix roles have different dimensions.")
+  dimension = only(unique(dimensions))
+  alignment = data["blind_alignment_receipt"]
+  sort(Int.(alignment["row_permutation"])) == collect(0:(dimension - 1)) ||
+    error("Blind Modular row permutation is not complete.")
+  sort(Int.(alignment["column_permutation"])) == collect(0:(dimension - 1)) ||
+    error("Blind Modular column permutation is not complete.")
+  length(alignment["row_phases"]["real"]) == dimension ||
+    error("Blind Modular row phases have the wrong dimension.")
+  length(alignment["column_phases"]["real"]) == dimension ||
+    error("Blind Modular column phases have the wrong dimension.")
+  quality_roles = String[String(item["matrix_role"]) for item in data["quality_evaluations"]]
+  Set(quality_roles) == Set(roles) ||
+    error("Modular quality evaluations do not cover every matrix role.")
+  length(quality_roles) == length(unique(quality_roles)) ||
+    error("Modular quality evaluations repeat a matrix role.")
+  for evaluation in data["quality_evaluations"]
+    semantics = String(evaluation["raw_or_aligned_semantics"])
+    role = String(evaluation["matrix_role"])
+    role == "raw_overlap" && semantics != "RAW" &&
+      error("Raw-overlap quality must use RAW semantics.")
+    role == "blind_convention_aligned" && semantics != "BLIND_ALIGNED" &&
+      error("Blind-aligned quality must use BLIND_ALIGNED semantics.")
+    role in ("lowdin_conditioned", "polar_unitary") && semantics != "CONDITIONED" &&
+      error("Conditioned Modular matrices must use CONDITIONED semantics.")
+  end
+  enumeration = data["verlinde_enumeration_receipt"]
+  branches = data["verlinde_branches"]
+  branch_ids = require_unique_ids(branches, "branch_id", "Verlinde branches")
+  safe_vacua = Set(Int.(enumeration["denominator_safe_vacuum_indices"]))
+  Set(Int(branch["vacuum_index"]) for branch in branches) == safe_vacua ||
+    error("Verlinde branches do not cover every denominator-safe vacuum.")
+  surviving = Set(String(branch["branch_id"]) for branch in branches if
+    String(branch["branch_status"]) == "SURVIVES")
+  Set(String.(enumeration["surviving_branch_ids"])) == surviving ||
+    error("Verlinde surviving branch IDs differ from emitted branches.")
+  for branch in branches
+    String(branch["evaluated_matrix_role"]) == String(enumeration["evaluated_matrix_role"]) ||
+      error("Verlinde branch evaluates a different matrix role.")
+    length(branch["rounded_fusion_table"]) == dimension ||
+      error("Verlinde fusion tensor has the wrong rank dimension.")
+  end
+  Bool(enumeration["enumeration_complete"]) && String(enumeration["status"]) != "COMPLETE" &&
+    error("Complete Verlinde enumeration is not marked COMPLETE.")
+  isempty(branch_ids) && !isempty(safe_vacua) &&
+    error("Safe Verlinde vacua exist without emitted branches.")
+  return true
+end
+
+function validate_benchmark_eligibility_receipt(data)
+  required = Set(String.(data["required_roles"]))
+  role_status = data["role_status"]
+  roles = Set(require_unique_ids(role_status, "role", "Benchmark eligibility roles"))
+  required == roles || error("Benchmark eligibility role status differs from required roles.")
+  all_passed = all(item -> String(item["status"]) == "PASS", role_status)
+  Bool(data["all_required_roles_passed"]) == all_passed ||
+    error("Benchmark eligibility role-pass summary is incorrect.")
+  all_sealed = all(item -> String(item["seal_status"]) == "SEALED", data["bound_artifacts"])
+  Bool(data["all_bound_artifacts_sealed"]) == all_sealed ||
+    error("Benchmark eligibility seal summary is incorrect.")
+  status = String(data["eligibility_status"])
+  expected = all_passed && all_sealed ? "ELIGIBLE" :
+    any(item -> String(item["status"]) == "UNRESOLVED", role_status) ||
+      any(item -> String(item["seal_status"]) == "SEAL_UNRESOLVED", data["bound_artifacts"]) ?
+      "UNRESOLVED" : "INELIGIBLE"
+  status == expected || error("Benchmark eligibility status does not replay from roles and seals.")
+  status == "ELIGIBLE" && !isempty(data["blocking_checks"]) &&
+    error("An eligible benchmark receipt cannot contain blocking checks.")
+  return true
+end
+
 function validate_artifact_semantics(artifact)
   diagnostic_validate_artifact_semantics(artifact)
   artifact_type = String(artifact["artifact_type"])
   data = artifact["data"]
 
-  if artifact_type == "low-energy-spectrum-v1"
-    count = length(data["energies"])
-    length(data["residuals"]) == count ||
+  if artifact_type == "observable-diagnostic-v2"
+    for criterion in data["criteria"]
+      LatticeNumericsHarness.validate_v2_criterion!(
+        criterion;
+        parent_artifacts = artifact["parent_artifacts"],
+        repository_root = find_repository_root(),
+        model_snapshot_sha256 = artifact["model_snapshot_sha256"],
+      )
+    end
+    recorded_counts = data["criterion_counts"]
+    statuses = LatticeNumericsHarness.HarnessTypes.CRITERION_STATUSES
+    for status in statuses
+      count(criterion -> String(criterion["status"]) == status, data["criteria"]) ==
+        Int(recorded_counts[status]) || error("V2 diagnostic count mismatch for $(status).")
+    end
+    Int(recorded_counts["total"]) == length(data["criteria"]) ||
+      error("V2 diagnostic total count mismatch.")
+    Bool(data["coverage"]["complete"]) ||
+      error("A completed v2 observable diagnostic must have complete suite coverage.")
+  elseif artifact_type == "claim-ledger-v2"
+    parents = Dict(String(parent["artifact_id"]) => parent for parent in artifact["parent_artifacts"])
+    for claim in data["claims"]
+      snapshot_keys = Set{Tuple{String, String, String}}()
+      String(claim["scope_selector"]) in LatticeNumericsHarness.HarnessTypes.SCOPE_SELECTORS ||
+        error("V2 claim has an invalid scope selector.")
+      String(claim["quantifier"]) in LatticeNumericsHarness.HarnessTypes.QUANTIFIERS ||
+        error("V2 claim has an invalid quantifier.")
+      receipt = claim["scope_selection_receipt"]
+      String(receipt["claim_id"]) == String(claim["claim_id"]) ||
+        error("V2 scope receipt binds a different claim.")
+      String(receipt["scope_selector"]) == String(claim["scope_selector"]) ||
+        error("V2 scope receipt uses a different selector.")
+      String(receipt["quantifier"]) == String(claim["quantifier"]) ||
+        error("V2 scope receipt uses a different quantifier.")
+      receipt["criterion_status_snapshot"] == claim["criterion_status_snapshot"] ||
+        error("V2 scope receipt has a different criterion snapshot.")
+      Bool(receipt["quantifier_result"]["satisfied"]) ==
+        (String(claim["status"]) == "ESTABLISHED") ||
+        error("V2 claim status does not replay from its quantifier.")
+      selected_scope_ids = Set(String.(receipt["selected_scope_ids"]))
+      eligible_scope_ids = Set(
+        String(candidate["scope"]["scope_id"])
+        for candidate in receipt["candidate_scopes"] if candidate["eligible"] === true
+      )
+      selected_scope_ids == eligible_scope_ids ||
+        error("V2 scope receipt selection differs from eligible candidates.")
+      for snapshot in claim["criterion_status_snapshot"]
+        scope = snapshot["scope"]
+        key = (
+          String(snapshot["criterion_instance_id"]),
+          String(snapshot["observable_diagnostic_artifact_id"]),
+          String(scope["scope_id"]),
+        )
+        key in snapshot_keys && error("V2 claim ledger repeats a criterion/diagnostic/scope snapshot.")
+        push!(snapshot_keys, key)
+        diagnostic_id = String(snapshot["observable_diagnostic_artifact_id"])
+        haskey(parents, diagnostic_id) ||
+          error("V2 claim snapshot diagnostic is not a direct parent.")
+        parent = parents[diagnostic_id]
+        for (snapshot_field, parent_field) in (
+          ("observable_diagnostic_artifact_type", "artifact_type"),
+          ("observable_diagnostic_artifact_id", "artifact_id"),
+          ("observable_diagnostic_path", "path"),
+          ("observable_diagnostic_sha256", "sha256"),
+        )
+          String(snapshot[snapshot_field]) == String(parent[parent_field]) ||
+            error("V2 claim snapshot differs from its parent at $(snapshot_field).")
+        end
+      end
+    end
+    validate_status_count_record(
+      data["claim_counts"], data["claims"],
+      LatticeNumericsHarness.HarnessTypes.CLAIM_STATUSES, "V2 claim ledger",
+    )
+  elseif artifact_type == "comprehensive-topology-report-v2"
+    all(reference -> String(reference["evaluation_phase"]) == "BLIND", data["observable_diagnostics"]) ||
+      error("V2 report blind diagnostics contain a post-seal artifact.")
+    all(reference -> String(reference["evaluation_phase"]) == "POST_SEAL_BENCHMARK", data["post_seal_benchmark_appendices"]) ||
+      error("V2 report benchmark appendix contains a blind artifact.")
+  elseif artifact_type == "report-rendering-receipt-v2"
+    budget = data["rendering_budget"]
+    Int(data["output_markdown_bytes"]) <= Int(budget["maximum_markdown_bytes"]) ||
+      !isempty(data["budget_exceptions"]) ||
+      error("V2 rendering receipt exceeds its Markdown budget without an exception.")
+    Bool(data["deterministic_ordering"]["passed"]) ||
+      error("V2 rendering receipt records nondeterministic ordering.")
+    Bool(data["objective_language_lint"]["passed"]) ||
+      error("V2 rendering receipt records failed objective-language lint.")
+  elseif artifact_type == "diagnostic-export-manifest-v1"
+    archive = data["archive"]
+    portable = data["portable_manifest"]
+    files = data["files"]
+    determinism = data["determinism_receipt"]
+    String(determinism["first_archive_sha256"]) == String(determinism["replayed_archive_sha256"]) ||
+      error("Diagnostic export replay hash differs.")
+    Bool(determinism["byte_identical"]) || error("Diagnostic export is not byte-identical.")
+    String(archive["sha256"]) == String(determinism["first_archive_sha256"]) ||
+      error("Diagnostic export archive hash differs from its determinism receipt.")
+    String(portable["sha256"]) == String(determinism["portable_manifest_sha256"]) ||
+      error("Portable export manifest hash differs from its determinism receipt.")
+    String(data["source_report"]["sha256"]) == String(determinism["source_report_sha256"]) ||
+      error("Diagnostic export source-report hash differs from its determinism receipt.")
+    String(data["exporter"]["source_sha256"]) == String(determinism["exporter_source_sha256"]) ||
+      error("Diagnostic export implementation differs from its determinism receipt.")
+    declared_entries = String.(archive["entry_paths"])
+    declared_entries == sort(declared_entries) ||
+      error("Diagnostic export entry paths are not deterministically ordered.")
+    length(declared_entries) == Int(archive["entry_count"]) ||
+      error("Diagnostic export entry count differs from its path inventory.")
+    file_entries = String[String(file["archive_entry_path"]) for file in files]
+    Set(declared_entries) == union(Set(file_entries), Set([String(portable["archive_entry_path"])])) ||
+      error("Diagnostic export entry inventory differs from its files and portable manifest.")
+    source_paths = String[String(file["source_path"]) for file in files]
+    Set(source_paths) == Set(String.(data["allowlist"]["allowed_source_paths"])) ||
+      error("Diagnostic export file inventory differs from its allowlist.")
+    count(file -> String(file["scientific_role"]) == "SOURCE_REPORT", files) == 1 ||
+      error("Diagnostic export must contain exactly one source report.")
+  elseif artifact_type == "ed-size-campaign-v2"
+    validate_ed_size_campaign_v2(data)
+  elseif artifact_type == "boundary-twist-flow-v2"
+    validate_boundary_twist_flow_v2(data)
+  elseif artifact_type == "mes-basis-v2"
+    validate_mes_basis_v2(artifact, data)
+  elseif artifact_type == "modular-s-v2"
+    validate_modular_s_v2(data)
+  elseif artifact_type == "benchmark-eligibility-receipt-v1"
+    validate_benchmark_eligibility_receipt(data)
+  elseif artifact_type == "low-energy-spectrum-v1"
+    energy_count = length(data["energies"])
+    length(data["residuals"]) == energy_count ||
       error("Spectrum energies and residuals must have equal length.")
-    length(data["state_mappings"]) == count ||
+    length(data["state_mappings"]) == energy_count ||
       error("Spectrum energies and state mappings must have equal length.")
     issorted(data["energies"]) || error("Spectrum energies must be sorted.")
     sorted_indices = sort([
       Int(mapping["sorted_index"]) for mapping in data["state_mappings"]
     ])
-    sorted_indices == collect(0:(count - 1)) ||
+    sorted_indices == collect(0:(energy_count - 1)) ||
       error("Spectrum sorted_index values must be a complete zero-based permutation.")
     discovery_indices = [Int(mapping["discovery_index"]) for mapping in data["state_mappings"]]
-    length(unique(discovery_indices)) == count ||
+    length(unique(discovery_indices)) == energy_count ||
       error("Spectrum discovery_index values must be unique.")
     numerical_payloads = filter(
       payload -> String(payload["media_type"]) in
@@ -1410,6 +2008,9 @@ function run_validator()
       error("Only HDF5 payloads may declare HDF5 datasets.")
     end
   end
+
+  artifact_type == "diagnostic-export-manifest-v1" &&
+    validate_export_archive_closure(artifact, repository_root)
 
   println(
     "Artifact validation passed: $(artifact["artifact_id"]) " *

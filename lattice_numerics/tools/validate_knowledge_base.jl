@@ -1,5 +1,6 @@
 # Validate the tracked and newly added lattice_numerics knowledge graph.
 
+using SHA
 using TOML
 
 const REQUIRED_MODEL_HEADINGS = [
@@ -89,6 +90,191 @@ const DIAGNOSTIC_SUITE_COMPARISON_MODES = Set([
   "ORACLE_DEFINED",
   "EXACT_MATCH",
   "NONE",
+])
+
+const DIAGNOSTIC_RESOLVED_COMPARISON_OPERATORS = Set([
+  "LT",
+  "LE",
+  "EQ",
+  "GE",
+  "GT",
+  "WITHIN_RANGE",
+  "APPROX_EQUAL",
+  "IS_TRUE",
+  "IS_FALSE",
+  "EXACT_MATCH",
+  "COUNT_OR_SCOPE_REQUIREMENT",
+  "REGISTERED_RULE",
+  "NONE",
+])
+
+const DIAGNOSTIC_APPLICABILITY_STATES = Set(["APPLICABLE", "NOT_APPLICABLE"])
+const DIAGNOSTIC_EXECUTION_STATES = Set(["EXECUTED", "NOT_EXECUTED", "ATTEMPTED"])
+const DIAGNOSTIC_DATA_SUFFICIENCY_STATES =
+  Set(["SUFFICIENT", "INSUFFICIENT", "NOT_REQUIRED"])
+const DIAGNOSTIC_EVALUATION_STATES =
+  Set(["EVALUATED", "UNRESOLVED", "NOT_REQUESTED"])
+
+const DIAGNOSTIC_CLAIM_STATUSES = Set([
+  "ESTABLISHED",
+  "CONTRADICTED",
+  "INSUFFICIENT_EVIDENCE",
+  "NOT_EVALUATED",
+  "NOT_APPLICABLE",
+  "UNRESOLVED",
+])
+
+const DIAGNOSTIC_SOURCE_ADAPTER_IDS = Set([
+  "ModelInputSourceAdapter",
+  "BandSourceAdapter",
+  "EDValidationSourceAdapter",
+  "SpectrumPerSizeSourceAdapter",
+  "SpectrumSeriesSourceAdapter",
+  "LocalIndistinguishabilitySourceAdapter",
+  "BoundaryTwistFlowSourceAdapter",
+  "EntanglementEntropySourceAdapter",
+  "MESSourceAdapter",
+  "ModularSourceAdapter",
+  "ModularTSourceAdapter",
+  "TEESourceAdapter",
+  "BenchmarkSourceAdapter",
+  "ReproducibilitySourceAdapter",
+])
+
+const DIAGNOSTIC_SOURCE_ADAPTER_ARTIFACT_TYPES = Dict(
+  "ModelInputSourceAdapter" =>
+    Set(["model-snapshot-v1", "lattice-mapping-v1", "validation-report-v1"]),
+  "BandSourceAdapter" =>
+    Set(["single-particle-band-v1", "validation-report-v1"]),
+  "EDValidationSourceAdapter" => Set([
+    "validation-report-v1", "low-energy-spectrum-v1", "lattice-mapping-v1",
+    "ed-size-campaign-v2",
+  ]),
+  "SpectrumPerSizeSourceAdapter" => Set([
+    "low-energy-spectrum-v1", "ground-space-v1", "validation-report-v1",
+    "run-manifest-v1",
+  ]),
+  "SpectrumSeriesSourceAdapter" => Set([
+    "ed-size-campaign-v2", "ground-space-series-v1", "finite-size-scaling-v1",
+  ]),
+  "LocalIndistinguishabilitySourceAdapter" => Set([
+    "local-indistinguishability-v1", "ground-space-v1", "ed-size-campaign-v2",
+    "validation-report-v1",
+  ]),
+  "BoundaryTwistFlowSourceAdapter" => Set([
+    "boundary-twist-flow-v1", "boundary-twist-flow-v2", "ground-space-v1",
+    "ground-space-series-v1", "validation-report-v1",
+  ]),
+  "EntanglementEntropySourceAdapter" => Set([
+    "cut-spec-v1", "purity-evaluator-v1", "renyi-entropy-v1",
+    "entropy-scaling-series-v1", "tee-v1",
+  ]),
+  "MESSourceAdapter" =>
+    Set(["ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v2"]),
+  "ModularSourceAdapter" =>
+    Set(["mes-basis-v2", "cut-spec-v1", "modular-s-v2", "validation-report-v1"]),
+  "ModularTSourceAdapter" => Set([
+    "ground-space-v1", "mes-basis-v2", "modular-t-v1",
+    "mapping-class-operator-v1", "modular-s-v2", "validation-report-v1",
+  ]),
+  "TEESourceAdapter" => Set([
+    "tee-v1", "entropy-scaling-series-v1", "modular-s-v2", "renyi-entropy-v1",
+    "validation-report-v1",
+  ]),
+  "BenchmarkSourceAdapter" =>
+    Set(["benchmark-report-v1", "benchmark-eligibility-receipt-v1", "validation-report-v1"]),
+  "ReproducibilitySourceAdapter" => Set([
+    "model-snapshot-v1", "run-manifest-v1", "validation-report-v1",
+    "report-rendering-receipt-v2",
+  ]),
+)
+
+const DIAGNOSTIC_APPLICABILITY_RULE_IDS = Set([
+  "always_applicable_v1",
+  "conserved_u1_available_v1",
+  "direct_tee_route_applicable_v1",
+  "ground_group_dimension_eq_one_v1",
+  "ground_group_dimension_gt_one_v1",
+  "modular_s_route_applicable_v1",
+  "modular_t_route_applicable_v1",
+  "modular_tee_route_applicable_v1",
+  "post_seal_benchmark_phase_v1",
+])
+
+const DIAGNOSTIC_THRESHOLD_UNITS = Set([
+  "boolean_or_identity",
+  "count_or_scope",
+  "dimensionless",
+  "entropy_units_declared_by_source",
+  "model_energy_unit",
+  "not_applicable",
+  "rule_defined",
+])
+
+const DIAGNOSTIC_SCOPE_SELECTORS = Set([
+  "CAMPAIGN",
+  "EACH_COMPLETED_SIZE",
+  "ANY_VALIDATION_READY_SIZE",
+  "ALL_SHAPE_COMPATIBLE_SIZES",
+  "LARGEST_VALIDATION_READY_SIZE",
+  "SELECTED_MODULAR_SIZE",
+  "SELECTED_COMPETING_ORDER_SIZE",
+  "SELECTED_TWIST_SIZE",
+  "AGGREGATE_ARTIFACT",
+])
+
+const DIAGNOSTIC_SCOPE_QUANTIFIERS =
+  Set(["EXISTS", "FOR_ALL", "EXACTLY_ONE", "AT_LEAST", "AGGREGATE"])
+
+const DIAGNOSTIC_SCOPE_FILTER_KEYS = Set([
+  "required_roles",
+  "validation_statuses",
+  "ground_group_dimension_minimum",
+  "artifact_types",
+  "observable",
+  "branch_statuses",
+  "matrix_roles",
+  "verlinde_branch_statuses",
+  "route",
+  "evaluation_phase",
+  "require_branch_resolution",
+])
+
+const REQUIRED_DIAGNOSTIC_IMPLEMENTATION_CAPABILITIES = Set([
+  "criterion_state_projector",
+  "applicability_resolver",
+  "policy_resolver",
+  "source_resolver",
+  "criterion_evaluator",
+  "observable_diagnostic_assembler",
+  "missing_data_assembler",
+  "scope_resolver",
+  "claim_ledger_evaluator",
+  "comprehensive_report_assembler",
+  "comprehensive_report_renderer",
+  "diagnostic_report_validator",
+  "diagnostic_exporter",
+  "benchmark_eligibility_evaluator",
+  "diagnostic_schema_compatibility_validator",
+])
+
+const REQUIRED_DIAGNOSTIC_SCHEMA_LOCK_IDS = Set([
+  "criterion-record-v1",
+  "observable-diagnostic-v1",
+  "claim-ledger-v1",
+  "comprehensive-topology-report-v1",
+  "report-rendering-receipt-v1",
+  "criterion-record-v2",
+  "observable-diagnostic-v2",
+  "claim-ledger-v2",
+  "comprehensive-topology-report-v2",
+  "report-rendering-receipt-v2",
+  "ed-size-campaign-v2",
+  "boundary-twist-flow-v2",
+  "mes-basis-v2",
+  "modular-s-v2",
+  "benchmark-eligibility-receipt-v1",
+  "diagnostic-export-manifest-v1",
 ])
 
 const REQUIRED_DIAGNOSTIC_SUITES = Set([
@@ -1041,6 +1227,100 @@ function validate_json_refs!(
   end
 end
 
+function repository_file_sha256(repository_root, relative_path)
+  absolute_path = joinpath(repository_root, split(relative_path, '/')...)
+  return isfile(absolute_path) ? bytes2hex(sha256(read(absolute_path))) : nothing
+end
+
+function validate_schema_locks!(
+  repository_root,
+  files,
+  toml_documents,
+  json_documents,
+  errors,
+)
+  lock_path = "lattice_numerics/library/common/artifacts/schema-locks.toml"
+  lock_path in files || begin
+    add_error!(errors, lock_path, "diagnostic schema lock registry is missing")
+    return
+  end
+  haskey(toml_documents, lock_path) || begin
+    add_error!(errors, lock_path, "diagnostic schema lock registry is invalid")
+    return
+  end
+  document = toml_documents[lock_path]
+  get(document, "schema_version", nothing) == "diagnostic-schema-locks-v1" ||
+    add_error!(errors, lock_path, "unsupported diagnostic schema lock registry")
+  String(get(document, "lock_version", "")) == "1" ||
+    add_error!(errors, lock_path, "unsupported diagnostic schema lock version")
+
+  schema_ids = Set{String}()
+  schema_paths = Set{String}()
+  for entry in get(document, "schemas", Any[])
+    schema_id = String(get(entry, "schema_id", ""))
+    schema_path = String(get(entry, "path", ""))
+    declared_sha256 = String(get(entry, "sha256", ""))
+    occursin(r"^[a-z0-9][a-z0-9-]*-v[0-9]+$", schema_id) ||
+      add_error!(errors, lock_path, "invalid locked schema ID: $(schema_id)")
+    schema_id in schema_ids &&
+      add_error!(errors, lock_path, "duplicate locked schema ID: $(schema_id)")
+    schema_path in schema_paths &&
+      add_error!(errors, lock_path, "duplicate locked schema path: $(schema_path)")
+    push!(schema_ids, schema_id)
+    push!(schema_paths, schema_path)
+    expected_path =
+      "lattice_numerics/library/common/artifacts/schemas/$(schema_id).schema.json"
+    schema_path == expected_path || add_error!(
+      errors,
+      lock_path,
+      "locked schema $(schema_id) has noncanonical path $(schema_path)",
+    )
+    schema_path in files || begin
+      add_error!(errors, lock_path, "locked schema path does not resolve: $(schema_path)")
+      continue
+    end
+    occursin(r"^[0-9a-f]{64}$", declared_sha256) ||
+      add_error!(errors, lock_path, "locked schema $(schema_id) has an invalid SHA-256")
+    actual_sha256 = repository_file_sha256(repository_root, schema_path)
+    actual_sha256 == declared_sha256 || add_error!(
+      errors,
+      lock_path,
+      "locked schema $(schema_id) hash differs from $(schema_path)",
+    )
+    if haskey(json_documents, schema_path)
+      schema = json_documents[schema_path]
+      haskey(schema, raw"$id") ||
+        add_error!(errors, schema_path, "locked schema lacks \$id")
+      String(get(schema, raw"$id", "")) == schema_path || add_error!(
+        errors,
+        schema_path,
+        "locked schema \$id does not match its repository path",
+      )
+    else
+      add_error!(errors, schema_path, "locked schema is not valid JSON")
+    end
+  end
+  schema_ids == REQUIRED_DIAGNOSTIC_SCHEMA_LOCK_IDS || add_error!(
+    errors,
+    lock_path,
+    "diagnostic schema lock set does not match the required immutable v1/v2 set",
+  )
+
+  legacy_renderer = get(document, "legacy_renderer", Dict{String, Any}())
+  renderer_path = String(get(legacy_renderer, "source_path", ""))
+  renderer_sha256 = String(get(legacy_renderer, "source_sha256", ""))
+  String(get(legacy_renderer, "template_version", "")) == "criterion-markdown-v1" ||
+    add_error!(errors, lock_path, "legacy renderer lock has the wrong template version")
+  renderer_path == "lattice_numerics/harness/src/legacy/validate_diagnostic_report_v1.jl" ||
+    add_error!(errors, lock_path, "legacy renderer lock has the wrong source path")
+  renderer_path in files ||
+    add_error!(errors, lock_path, "legacy renderer source path does not resolve")
+  occursin(r"^[0-9a-f]{64}$", renderer_sha256) ||
+    add_error!(errors, lock_path, "legacy renderer lock has an invalid SHA-256")
+  repository_file_sha256(repository_root, renderer_path) == renderer_sha256 ||
+    add_error!(errors, lock_path, "legacy renderer source hash differs from its lock")
+end
+
 function validate_artifacts!(
   repository_root,
   files,
@@ -1158,8 +1438,14 @@ function validate_benchmarks!(files, toml_documents, errors)
   end
 end
 
-function validate_implementation_registries!(toml_documents, errors)
+function validate_implementation_registries!(
+  repository_root,
+  files,
+  toml_documents,
+  errors,
+)
   capabilities_by_method = Dict{String, Set{String}}()
+  callable_entry_points = Dict{String, String}()
   for method in ("common", "ed", "dmrg")
     relative_path =
       "lattice_numerics/library/$(method)/implementations/registry.toml"
@@ -1186,11 +1472,71 @@ function validate_implementation_registries!(toml_documents, errors)
         add_error!(errors, relative_path, "callable capability $(capability_id) lacks an entry point")
       isempty(String(get(entry, "smoke_gate", ""))) &&
         add_error!(errors, relative_path, "missing smoke gate for $(capability_id)")
+      capability_id in REQUIRED_DIAGNOSTIC_IMPLEMENTATION_CAPABILITIES &&
+        !(status in ("production", "experimental")) && add_error!(
+        errors,
+        relative_path,
+        "diagnostic capability $(capability_id) is not callable",
+      )
+      if status in ("production", "experimental")
+        entry_point in files || add_error!(
+          errors,
+          relative_path,
+          "callable capability $(capability_id) entry point does not resolve: $(entry_point)",
+        )
+        qualified_capability_id = "$(method).$(capability_id)"
+        if haskey(callable_entry_points, entry_point)
+          add_error!(
+            errors,
+            relative_path,
+            "callable capability $(qualified_capability_id) shares entry point $(entry_point) with " *
+            callable_entry_points[entry_point],
+          )
+        else
+          callable_entry_points[entry_point] = qualified_capability_id
+        end
+        entry_kind = String(get(entry, "entry_kind", ""))
+        entry_kind in ("cli", "module") || add_error!(
+          errors,
+          relative_path,
+          "callable capability $(capability_id) has an invalid entry_kind",
+        )
+        entry_kind == "cli" && !startswith(entry_point, "lattice_numerics/tools/") &&
+          add_error!(errors, relative_path, "callable CLI $(capability_id) is outside tools/")
+        entry_kind == "module" &&
+          !startswith(entry_point, "lattice_numerics/harness/src/") &&
+          add_error!(errors, relative_path, "callable module $(capability_id) is outside harness/src/")
+        source_sha256 = String(get(entry, "source_sha256", ""))
+        occursin(r"^[0-9a-f]{64}$", source_sha256) || add_error!(
+          errors,
+          relative_path,
+          "callable capability $(capability_id) has an invalid source_sha256",
+        )
+        actual_sha256 = repository_file_sha256(repository_root, entry_point)
+        actual_sha256 == source_sha256 || add_error!(
+          errors,
+          relative_path,
+          "callable capability $(capability_id) source hash differs from its entry point",
+        )
+      elseif !isempty(String(get(entry, "source_sha256", "")))
+        source_sha256 = String(get(entry, "source_sha256", ""))
+        occursin(r"^[0-9a-f]{64}$", source_sha256) ||
+          add_error!(errors, relative_path, "invalid source_sha256 for $(capability_id)")
+        !isempty(entry_point) &&
+          repository_file_sha256(repository_root, entry_point) != source_sha256 &&
+          add_error!(errors, relative_path, "source hash differs for $(capability_id)")
+      end
     end
     isempty(capabilities) &&
       add_error!(errors, relative_path, "implementation registry is empty")
     capabilities_by_method[method] = capabilities
   end
+  common_capabilities = get(capabilities_by_method, "common", Set{String}())
+  REQUIRED_DIAGNOSTIC_IMPLEMENTATION_CAPABILITIES ⊆ common_capabilities || add_error!(
+    errors,
+    "lattice_numerics/library/common/implementations/registry.toml",
+    "common registry omits required diagnostic implementation capabilities",
+  )
   return capabilities_by_method
 end
 
@@ -1312,7 +1658,7 @@ function validate_diagnostic_registries!(
   ])
 
   suite_paths = sort!(filter(
-    path -> startswith(path, "$(diagnostics_root)/suites/") && endswith(path, ".toml"),
+    path -> dirname(path) == "$(diagnostics_root)/suites" && endswith(path, ".toml"),
     files,
   ))
   discovered_suite_ids = Set{String}()
@@ -1515,6 +1861,511 @@ function validate_diagnostic_registries!(
   isempty(claim_ids) && add_error!(errors, claim_registry_path, "claim registry is empty")
 end
 
+function toml_dotted_value(document, dotted_path)
+  cursor = document
+  for component in split(dotted_path, '.')
+    cursor isa AbstractDict || return (false, nothing)
+    haskey(cursor, component) || return (false, nothing)
+    cursor = cursor[component]
+  end
+  return (true, cursor)
+end
+
+function validate_diagnostic_v2_registries!(
+  files,
+  toml_documents,
+  artifact_types,
+  errors,
+)
+  diagnostics_root = "lattice_numerics/library/common/diagnostics"
+  registry_path = "$(diagnostics_root)/criterion_registry_v2.toml"
+  claim_registry_path = "$(diagnostics_root)/claim_registry_v2.toml"
+  suite_root = "$(diagnostics_root)/suites/v2"
+  for path in (
+    registry_path,
+    claim_registry_path,
+    "$(diagnostics_root)/criterion_contract.md",
+    "$(diagnostics_root)/report_contract.md",
+  )
+    path in files || add_error!(errors, path, "required v2 diagnostic contract is missing")
+  end
+  haskey(toml_documents, registry_path) || begin
+    add_error!(errors, registry_path, "v2 criterion registry is missing or invalid")
+    return
+  end
+
+  policy_registry_path =
+    "lattice_numerics/library/common/conventions/numerical-policies.toml"
+  policy_registry = get(toml_documents, policy_registry_path, Dict{String, Any}())
+  get(policy_registry, "schema_version", nothing) == "numerical-policy-registry-v1" ||
+    add_error!(errors, policy_registry_path, "unsupported numerical policy registry schema")
+  policies = get(policy_registry, "policies", Dict{String, Any}())
+  policy_ids = Set(String.(keys(policies)))
+  for (policy_id, policy) in policies
+    occursin(r"^[a-z][a-z0-9_]*_v[0-9]+$", String(policy_id)) ||
+      add_error!(errors, policy_registry_path, "invalid numerical policy ID: $(policy_id)")
+    isempty(String(get(policy, "policy_version", ""))) &&
+      add_error!(errors, policy_registry_path, "policy $(policy_id) lacks policy_version")
+  end
+
+  registry = toml_documents[registry_path]
+  get(registry, "schema_version", nothing) == "criterion-registry-v2" ||
+    add_error!(errors, registry_path, "unsupported v2 criterion registry schema")
+  String(get(registry, "registry_version", "")) == "2" ||
+    add_error!(errors, registry_path, "v2 criterion registry has the wrong version")
+  String(get(registry, "criterion_status_model", "")) == "criterion-state-v2" ||
+    add_error!(errors, registry_path, "v2 registry does not select criterion-state-v2")
+  String(get(registry, "criterion_record_schema_path", "")) ==
+    "lattice_numerics/library/common/artifacts/schemas/criterion-record-v2.schema.json" ||
+    add_error!(errors, registry_path, "v2 registry has the wrong criterion-record schema path")
+  occursin(
+    "policies.<policy_id>.<field>",
+    String(get(registry, "policy_value_path_semantics", "")),
+  ) || add_error!(errors, registry_path, "v2 registry does not define exact policy path semantics")
+
+  Set(String.(get(registry, "statuses", Any[]))) == DIAGNOSTIC_CRITERION_STATUSES ||
+    add_error!(errors, registry_path, "v2 registry has an incomplete criterion-status vocabulary")
+  Set(String.(get(registry, "criterion_types", Any[]))) == DIAGNOSTIC_CRITERION_TYPES ||
+    add_error!(errors, registry_path, "v2 registry has an incomplete criterion-type vocabulary")
+  Set(String.(get(registry, "threshold_origins", Any[]))) == DIAGNOSTIC_THRESHOLD_ORIGINS ||
+    add_error!(errors, registry_path, "v2 registry has an incomplete threshold-origin vocabulary")
+  Set(String.(get(registry, "applicability_states", Any[]))) ==
+    DIAGNOSTIC_APPLICABILITY_STATES ||
+    add_error!(errors, registry_path, "v2 registry has the wrong applicability-state vocabulary")
+  Set(String.(get(registry, "execution_states", Any[]))) ==
+    DIAGNOSTIC_EXECUTION_STATES ||
+    add_error!(errors, registry_path, "v2 registry has the wrong execution-state vocabulary")
+  Set(String.(get(registry, "data_sufficiency_states", Any[]))) ==
+    DIAGNOSTIC_DATA_SUFFICIENCY_STATES ||
+    add_error!(errors, registry_path, "v2 registry has the wrong data-sufficiency vocabulary")
+  Set(String.(get(registry, "evaluation_states", Any[]))) ==
+    DIAGNOSTIC_EVALUATION_STATES ||
+    add_error!(errors, registry_path, "v2 registry has the wrong evaluation-state vocabulary")
+  Set(String.(get(registry, "allowed_phases", Any[]))) == Set(["blind", "post_seal"]) ||
+    add_error!(errors, registry_path, "v2 registry has the wrong phase vocabulary")
+
+  registered_suite_metadata = Dict{String, Any}()
+  registry_suite_members = Dict{String, Set{String}}()
+  for suite in get(registry, "suites", Any[])
+    suite_id = String(get(suite, "suite_id", ""))
+    haskey(registered_suite_metadata, suite_id) &&
+      add_error!(errors, registry_path, "duplicate v2 suite metadata: $(suite_id)")
+    registered_suite_metadata[suite_id] = suite
+    suite_id in REQUIRED_DIAGNOSTIC_SUITES ||
+      add_error!(errors, registry_path, "unknown v2 diagnostic suite: $(suite_id)")
+    String(get(suite, "suite_version", "")) == "2" ||
+      add_error!(errors, registry_path, "v2 suite $(suite_id) has the wrong version")
+    expected_path = "$(suite_root)/$(suite_id).toml"
+    String(get(suite, "path", "")) == expected_path ||
+      add_error!(errors, registry_path, "v2 suite $(suite_id) has an incorrect path")
+    expected_path in files ||
+      add_error!(errors, registry_path, "v2 suite $(suite_id) path does not resolve")
+    source_adapter_id = String(get(suite, "source_adapter_id", ""))
+    source_adapter_id in DIAGNOSTIC_SOURCE_ADAPTER_IDS ||
+      add_error!(errors, registry_path, "v2 suite $(suite_id) has an unsupported source adapter")
+    phase = String(get(suite, "phase", ""))
+    phase in ("blind", "post_seal") ||
+      add_error!(errors, registry_path, "v2 suite $(suite_id) has an invalid phase")
+    suite_id == "benchmark_comparison" && phase != "post_seal" &&
+      add_error!(errors, registry_path, "v2 benchmark suite must be post-seal")
+    suite_id != "benchmark_comparison" && phase != "blind" &&
+      add_error!(errors, registry_path, "v2 non-benchmark suite must be blind")
+  end
+  Set(keys(registered_suite_metadata)) == REQUIRED_DIAGNOSTIC_SUITES ||
+    add_error!(errors, registry_path, "v2 central suite metadata is incomplete")
+
+  criteria_by_id = Dict{String, Any}()
+  canonical_priority = [
+    "USER_REQUEST",
+    "WORKFLOW_CONFIGURATION",
+    "GENERIC_POLICY",
+    "DERIVED_FROM_UNCERTAINTY",
+    "MODEL_BENCHMARK_ORACLE",
+    "EXACT_IDENTITY",
+    "NONE",
+  ]
+  reserved_policy_ids = Set([
+    "none",
+    "exact_identity",
+    "workflow_configuration",
+    "data_requirement",
+    "reproducibility_contract_v1",
+    "benchmark_firewall_v1",
+    "selected_oracle",
+  ])
+  criteria = get(registry, "criteria", Any[])
+  Int(get(registry, "criterion_count", -1)) == length(criteria) ||
+    add_error!(errors, registry_path, "v2 criterion_count does not match registry entries")
+  length(criteria) == 188 ||
+    add_error!(errors, registry_path, "v2 registry must contain the locked 188-criterion set")
+  for entry in criteria
+    criterion_id = String(get(entry, "criterion_id", ""))
+    occursin(r"^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$", criterion_id) ||
+      add_error!(errors, registry_path, "invalid v2 criterion_id: $(criterion_id)")
+    haskey(criteria_by_id, criterion_id) &&
+      add_error!(errors, registry_path, "duplicate v2 criterion_id: $(criterion_id)")
+    criteria_by_id[criterion_id] = entry
+    String(get(entry, "criterion_version", "")) == "2" ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has the wrong v2 version")
+    suite_id = String(get(entry, "suite_id", ""))
+    suite_id in REQUIRED_DIAGNOSTIC_SUITES ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has an unknown v2 suite")
+    push!(get!(registry_suite_members, suite_id, Set{String}()), criterion_id)
+    criterion_type = String(get(entry, "criterion_type", ""))
+    criterion_type in DIAGNOSTIC_CRITERION_TYPES ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has an invalid type")
+    phase = String(get(entry, "phase", ""))
+    phase in ("blind", "post_seal") ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has an invalid phase")
+    suite_id == "benchmark_comparison" && phase != "post_seal" &&
+      add_error!(errors, registry_path, "benchmark criterion $(criterion_id) is not post-seal")
+    suite_id != "benchmark_comparison" && phase != "blind" &&
+      add_error!(errors, registry_path, "blind criterion $(criterion_id) is not blind")
+
+    origins = String.(get(entry, "allowed_threshold_origins", Any[]))
+    priority = String.(get(entry, "priority_order", Any[]))
+    isempty(origins) && add_error!(errors, registry_path, "criterion $(criterion_id) has no allowed origins")
+    length(unique(origins)) == length(origins) ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) repeats an allowed origin")
+    all(origin -> origin in DIAGNOSTIC_THRESHOLD_ORIGINS, origins) ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has an unsupported allowed origin")
+    expected_priority = [origin for origin in canonical_priority if origin in Set(origins)]
+    priority == expected_priority || add_error!(
+      errors,
+      registry_path,
+      "criterion $(criterion_id) has a noncanonical or incomplete threshold priority order",
+    )
+    override_allowed = get(entry, "override_allowed", nothing)
+    override_allowed isa Bool ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) lacks a Boolean override policy")
+    expected_override = any(origin -> origin in ("USER_REQUEST", "WORKFLOW_CONFIGURATION"), origins)
+    override_allowed == expected_override ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has an inconsistent override policy")
+
+    comparison_operator = String(get(entry, "comparison_operator", ""))
+    comparison_operator in DIAGNOSTIC_SUITE_COMPARISON_MODES ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has an invalid abstract operator")
+    resolved_operator = String(get(entry, "resolved_comparison_operator", ""))
+    resolved_operator in DIAGNOSTIC_RESOLVED_COMPARISON_OPERATORS ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has an invalid replay operator")
+    threshold_units = String(get(entry, "threshold_units", ""))
+    threshold_units in DIAGNOSTIC_THRESHOLD_UNITS ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has unsupported threshold units")
+    if origins == ["NONE"]
+      comparison_operator == "NONE" && resolved_operator == "NONE" &&
+        threshold_units == "not_applicable" || add_error!(
+          errors,
+          registry_path,
+          "descriptive criterion $(criterion_id) has inconsistent no-threshold metadata",
+        )
+    end
+
+    source_adapter_id = String(get(entry, "source_adapter_id", ""))
+    source_adapter_id in DIAGNOSTIC_SOURCE_ADAPTER_IDS ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) has an unsupported source adapter")
+    if haskey(registered_suite_metadata, suite_id)
+      source_adapter_id == String(get(registered_suite_metadata[suite_id], "source_adapter_id", "")) ||
+        add_error!(errors, registry_path, "criterion $(criterion_id) uses the wrong suite source adapter")
+    end
+    applicability_rule_id = String(get(entry, "applicability_rule_id", ""))
+    applicability_rule_id in DIAGNOSTIC_APPLICABILITY_RULE_IDS || add_error!(
+      errors,
+      registry_path,
+      "criterion $(criterion_id) has an unsupported applicability rule",
+    )
+    source_types = String.(get(entry, "source_artifact_types", Any[]))
+    isempty(source_types) &&
+      add_error!(errors, registry_path, "criterion $(criterion_id) has no source artifact types")
+    length(unique(source_types)) == length(source_types) ||
+      add_error!(errors, registry_path, "criterion $(criterion_id) repeats a source artifact type")
+    for source_type in source_types
+      source_type in artifact_types || add_error!(
+        errors,
+        registry_path,
+        "criterion $(criterion_id) references unknown artifact type $(source_type)",
+      )
+      source_type in get(
+        DIAGNOSTIC_SOURCE_ADAPTER_ARTIFACT_TYPES,
+        source_adapter_id,
+        Set{String}(),
+      ) || add_error!(
+        errors,
+        registry_path,
+        "criterion $(criterion_id) source type $(source_type) is not admitted by $(source_adapter_id)",
+      )
+    end
+
+    policy_id = String(get(entry, "policy_id", ""))
+    policy_value_path = String(get(entry, "policy_value_path", ""))
+    if "GENERIC_POLICY" in origins
+      policy_id in policy_ids ||
+        add_error!(errors, registry_path, "criterion $(criterion_id) names an unregistered generic policy")
+      expected_prefix = "policies.$(policy_id)."
+      startswith(policy_value_path, expected_prefix) || add_error!(
+        errors,
+        registry_path,
+        "criterion $(criterion_id) policy path is not policies.<policy_id>.<field>",
+      )
+      found, policy_value = toml_dotted_value(policy_registry, policy_value_path)
+      found || add_error!(errors, registry_path, "criterion $(criterion_id) policy path does not resolve exactly")
+      found && (!(policy_value isa Real) || policy_value isa Bool) && add_error!(
+        errors,
+        registry_path,
+        "criterion $(criterion_id) policy path does not resolve to a numerical threshold",
+      )
+    elseif "WORKFLOW_CONFIGURATION" in origins || "USER_REQUEST" in origins
+      policy_id == "workflow_configuration" ||
+        add_error!(errors, registry_path, "criterion $(criterion_id) has the wrong workflow policy ID")
+      policy_value_path == "diagnostics.criteria.$(criterion_id).threshold" || add_error!(
+        errors,
+        registry_path,
+        "criterion $(criterion_id) has a noncanonical workflow policy path",
+      )
+    elseif "DERIVED_FROM_UNCERTAINTY" in origins
+      policy_value_path == "derived.$(criterion_id)" ||
+        add_error!(errors, registry_path, "criterion $(criterion_id) has a noncanonical derived policy path")
+    elseif "MODEL_BENCHMARK_ORACLE" in origins
+      policy_id == "selected_oracle" ||
+        add_error!(errors, registry_path, "criterion $(criterion_id) has the wrong oracle policy ID")
+      policy_value_path == "benchmark.$(criterion_id)" ||
+        add_error!(errors, registry_path, "criterion $(criterion_id) has a noncanonical benchmark path")
+    else
+      policy_id in reserved_policy_ids ||
+        add_error!(errors, registry_path, "criterion $(criterion_id) has an unsupported fixed policy ID")
+      policy_value_path == "none" ||
+        add_error!(errors, registry_path, "criterion $(criterion_id) fixed policy path must be none")
+    end
+  end
+  for (suite_id, suite) in registered_suite_metadata
+    Int(get(suite, "criterion_count", -1)) ==
+      length(get(registry_suite_members, suite_id, Set{String}())) ||
+      add_error!(errors, registry_path, "v2 suite $(suite_id) metadata count is incorrect")
+  end
+
+  suite_paths = sort!(filter(
+    path -> dirname(path) == suite_root && endswith(path, ".toml"),
+    files,
+  ))
+  discovered_suite_ids = Set{String}()
+  seen_suite_criteria = Dict{String, String}()
+  parity_keys = (
+    "criterion_version",
+    "criterion_type",
+    "allowed_threshold_origins",
+    "priority_order",
+    "override_allowed",
+    "policy_id",
+    "policy_value_path",
+    "comparison_operator",
+    "resolved_comparison_operator",
+    "threshold_units",
+    "source_adapter_id",
+    "applicability_rule_id",
+    "source_artifact_types",
+  )
+  for suite_path in suite_paths
+    haskey(toml_documents, suite_path) || continue
+    suite = toml_documents[suite_path]
+    get(suite, "schema_version", nothing) == "criterion-suite-v2" ||
+      add_error!(errors, suite_path, "unsupported v2 criterion suite schema")
+    suite_id = String(get(suite, "suite_id", ""))
+    push!(discovered_suite_ids, suite_id)
+    basename(suite_path) == "$(suite_id).toml" ||
+      add_error!(errors, suite_path, "v2 suite filename does not match suite_id")
+    suite_id in REQUIRED_DIAGNOSTIC_SUITES ||
+      add_error!(errors, suite_path, "unknown v2 diagnostic suite")
+    local_ids = Set{String}()
+    entries = get(suite, "criteria", Any[])
+    Int(get(suite, "criterion_count", -1)) == length(entries) ||
+      add_error!(errors, suite_path, "v2 criterion_count does not match emitted entries")
+    if haskey(registered_suite_metadata, suite_id)
+      metadata = registered_suite_metadata[suite_id]
+      for key in ("suite_version", "observable_id", "phase", "source_adapter_id", "criterion_count")
+        get(suite, key, nothing) == get(metadata, key, nothing) ||
+          add_error!(errors, suite_path, "v2 suite $(suite_id) metadata differs at $(key)")
+      end
+    end
+    for entry in entries
+      criterion_id = String(get(entry, "criterion_id", ""))
+      criterion_id in local_ids &&
+        add_error!(errors, suite_path, "duplicate v2 suite criterion: $(criterion_id)")
+      push!(local_ids, criterion_id)
+      if haskey(seen_suite_criteria, criterion_id)
+        add_error!(
+          errors,
+          suite_path,
+          "v2 criterion $(criterion_id) also appears in $(seen_suite_criteria[criterion_id])",
+        )
+      else
+        seen_suite_criteria[criterion_id] = suite_path
+      end
+      haskey(criteria_by_id, criterion_id) || begin
+        add_error!(errors, suite_path, "unregistered v2 criterion: $(criterion_id)")
+        continue
+      end
+      registered = criteria_by_id[criterion_id]
+      String(get(registered, "suite_id", "")) == suite_id ||
+        add_error!(errors, suite_path, "v2 criterion $(criterion_id) belongs to another suite")
+      for key in parity_keys
+        get(entry, key, nothing) == get(registered, key, nothing) ||
+          add_error!(errors, suite_path, "v2 criterion $(criterion_id) differs from registry at $(key)")
+      end
+      default_status = String(get(entry, "default_missing_status", ""))
+      default_status in DIAGNOSTIC_CRITERION_STATUSES ||
+        add_error!(errors, suite_path, "v2 criterion $(criterion_id) has an invalid default status")
+      default_status == "FAIL" &&
+        add_error!(errors, suite_path, "v2 missing data cannot default to FAIL")
+      isempty(strip(String(get(entry, "question", "")))) &&
+        add_error!(errors, suite_path, "v2 criterion $(criterion_id) lacks a question")
+      isempty(String(get(entry, "evaluation_mode", ""))) &&
+        add_error!(errors, suite_path, "v2 criterion $(criterion_id) lacks an evaluation mode")
+    end
+    local_ids == get(registry_suite_members, suite_id, Set{String}()) ||
+      add_error!(errors, suite_path, "v2 suite criterion set does not match the central registry")
+  end
+  discovered_suite_ids == REQUIRED_DIAGNOSTIC_SUITES ||
+    add_error!(errors, suite_root, "v2 suite files do not match the required fourteen-suite set")
+  Set(keys(seen_suite_criteria)) == Set(keys(criteria_by_id)) ||
+    add_error!(errors, registry_path, "v2 criterion registry and suite files are not a bijection")
+
+  haskey(toml_documents, claim_registry_path) || begin
+    add_error!(errors, claim_registry_path, "v2 claim registry is missing or invalid")
+    return
+  end
+  claim_registry = toml_documents[claim_registry_path]
+  get(claim_registry, "schema_version", nothing) == "claim-registry-v2" ||
+    add_error!(errors, claim_registry_path, "unsupported v2 claim registry schema")
+  String(get(claim_registry, "registry_version", "")) == "2" ||
+    add_error!(errors, claim_registry_path, "v2 claim registry has the wrong version")
+  String(get(claim_registry, "criterion_registry_version", "")) == "2" ||
+    add_error!(errors, claim_registry_path, "v2 claim registry targets the wrong criterion registry")
+  Set(String.(get(claim_registry, "scope_selectors", Any[]))) == DIAGNOSTIC_SCOPE_SELECTORS ||
+    add_error!(errors, claim_registry_path, "v2 claim registry has the wrong selector vocabulary")
+  Set(String.(get(claim_registry, "quantifiers", Any[]))) == DIAGNOSTIC_SCOPE_QUANTIFIERS ||
+    add_error!(errors, claim_registry_path, "v2 claim registry has the wrong quantifier vocabulary")
+  Set(String.(get(claim_registry, "statuses", Any[]))) == DIAGNOSTIC_CLAIM_STATUSES ||
+    add_error!(errors, claim_registry_path, "v2 claim registry has the wrong status vocabulary")
+  Set(String.(get(claim_registry, "allowed_phases", Any[]))) == Set(["blind"]) ||
+    add_error!(errors, claim_registry_path, "v2 claims must be blind-only")
+
+  decision_rule_ids = Set{String}()
+  for rule in get(claim_registry, "decision_rules", Any[])
+    rule_id = String(get(rule, "decision_rule_id", ""))
+    isempty(rule_id) && add_error!(errors, claim_registry_path, "v2 decision rule lacks an ID")
+    rule_id in decision_rule_ids &&
+      add_error!(errors, claim_registry_path, "duplicate v2 decision rule: $(rule_id)")
+    push!(decision_rule_ids, rule_id)
+  end
+  contradiction_rule_ids = Set{String}()
+  for rule in get(claim_registry, "contradiction_rules", Any[])
+    rule_id = String(get(rule, "contradiction_rule_id", ""))
+    isempty(rule_id) && add_error!(errors, claim_registry_path, "v2 contradiction rule lacks an ID")
+    rule_id in contradiction_rule_ids &&
+      add_error!(errors, claim_registry_path, "duplicate v2 contradiction rule: $(rule_id)")
+    push!(contradiction_rule_ids, rule_id)
+  end
+  aggregation_rules = Dict{String, String}()
+  for rule in get(claim_registry, "aggregation_rules", Any[])
+    rule_id = String(get(rule, "aggregation_rule_id", ""))
+    quantifier = String(get(rule, "quantifier", ""))
+    isempty(rule_id) && add_error!(errors, claim_registry_path, "v2 aggregation rule lacks an ID")
+    haskey(aggregation_rules, rule_id) &&
+      add_error!(errors, claim_registry_path, "duplicate v2 aggregation rule: $(rule_id)")
+    quantifier in DIAGNOSTIC_SCOPE_QUANTIFIERS ||
+      add_error!(errors, claim_registry_path, "aggregation rule $(rule_id) has an unsupported quantifier")
+    aggregation_rules[rule_id] = quantifier
+  end
+
+  claims = get(claim_registry, "claims", Any[])
+  Int(get(claim_registry, "claim_count", -1)) == length(claims) ||
+    add_error!(errors, claim_registry_path, "v2 claim_count does not match registry entries")
+  claim_ids = Set{String}()
+  for claim in claims
+    claim_id = String(get(claim, "claim_id", ""))
+    occursin(r"^claim\.[a-z][a-z0-9_]*$", claim_id) ||
+      add_error!(errors, claim_registry_path, "invalid v2 claim_id: $(claim_id)")
+    claim_id in claim_ids &&
+      add_error!(errors, claim_registry_path, "duplicate v2 claim_id: $(claim_id)")
+    push!(claim_ids, claim_id)
+    String(get(claim, "claim_version", "")) == "2" ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) has the wrong v2 version")
+    isempty(strip(String(get(claim, "claim_text", "")))) &&
+      add_error!(errors, claim_registry_path, "claim $(claim_id) lacks objective claim text")
+    String(get(claim, "phase", "")) == "blind" ||
+      add_error!(errors, claim_registry_path, "v2 claim $(claim_id) is not blind")
+    String(get(claim, "decision_rule_id", "")) in decision_rule_ids ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) has an unknown decision rule")
+    contradiction_rule_id = String(get(claim, "contradiction_rule_id", ""))
+    contradiction_rule_id in contradiction_rule_ids ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) has an unknown contradiction rule")
+
+    selector = String(get(claim, "scope_selector", ""))
+    selector in DIAGNOSTIC_SCOPE_SELECTORS ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) has an unsupported scope selector")
+    quantifier = String(get(claim, "quantifier", ""))
+    quantifier in DIAGNOSTIC_SCOPE_QUANTIFIERS ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) has an unsupported quantifier")
+    scope_filter = get(claim, "scope_filter", nothing)
+    scope_filter isa AbstractDict ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) lacks a structured scope filter")
+    if scope_filter isa AbstractDict
+      isempty(scope_filter) &&
+        add_error!(errors, claim_registry_path, "claim $(claim_id) has an empty scope filter")
+      filter_keys = Set(String.(keys(scope_filter)))
+      issubset(filter_keys, DIAGNOSTIC_SCOPE_FILTER_KEYS) ||
+        add_error!(errors, claim_registry_path, "claim $(claim_id) has an unsupported scope filter key")
+      for artifact_type in String.(get(scope_filter, "artifact_types", Any[]))
+        artifact_type in artifact_types || add_error!(
+          errors,
+          claim_registry_path,
+          "claim $(claim_id) scope references unknown artifact type $(artifact_type)",
+        )
+      end
+    end
+    aggregation_rule_id = String(get(claim, "aggregation_rule", ""))
+    haskey(aggregation_rules, aggregation_rule_id) ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) has an unknown aggregation rule")
+    haskey(aggregation_rules, aggregation_rule_id) &&
+      aggregation_rules[aggregation_rule_id] != quantifier &&
+      add_error!(errors, claim_registry_path, "claim $(claim_id) aggregation quantifier does not match")
+
+    required_list = String.(get(claim, "required_criteria", Any[]))
+    optional_list = String.(get(claim, "optional_criteria", Any[]))
+    contradiction_list = String.(get(claim, "contradiction_criteria", Any[]))
+    length(unique(required_list)) == length(required_list) ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) repeats a required criterion")
+    length(unique(optional_list)) == length(optional_list) ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) repeats an optional criterion")
+    length(unique(contradiction_list)) == length(contradiction_list) ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) repeats a contradiction criterion")
+    required = Set(required_list)
+    optional = Set(optional_list)
+    contradiction = Set(contradiction_list)
+    isempty(required) && add_error!(errors, claim_registry_path, "claim $(claim_id) has no required criteria")
+    isempty(intersect(required, optional)) ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) repeats required criteria as optional")
+    issubset(contradiction, required) ||
+      add_error!(errors, claim_registry_path, "claim $(claim_id) has a non-required contradiction criterion")
+    for criterion_id in union(required, optional, contradiction)
+      haskey(criteria_by_id, criterion_id) || begin
+        add_error!(errors, claim_registry_path, "claim $(claim_id) uses unknown v2 criterion $(criterion_id)")
+        continue
+      end
+      criterion = criteria_by_id[criterion_id]
+      String(get(criterion, "criterion_type", "")) == "BENCHMARK" &&
+        add_error!(errors, claim_registry_path, "blind claim $(claim_id) depends on a benchmark")
+      String(get(criterion, "phase", "")) == "post_seal" &&
+        add_error!(errors, claim_registry_path, "blind claim $(claim_id) depends on post-seal evidence")
+    end
+    isempty(contradiction) && contradiction_rule_id != "none" &&
+      add_error!(errors, claim_registry_path, "claim $(claim_id) has a contradiction rule without criteria")
+    !isempty(contradiction) && contradiction_rule_id == "none" &&
+      add_error!(errors, claim_registry_path, "claim $(claim_id) lacks an explicit contradiction rule")
+  end
+  claim_ids == REQUIRED_DIAGNOSTIC_CLAIMS ||
+    add_error!(errors, claim_registry_path, "v2 claim registry does not match the locked 15-claim set")
+end
+
 function validate_environment_and_resources!(
   repository_root,
   files,
@@ -1664,9 +2515,27 @@ function run_validator()
     json_documents,
     errors,
   )
+  validate_schema_locks!(
+    repository_root,
+    files,
+    toml_documents,
+    json_documents,
+    errors,
+  )
   implementation_capabilities =
-    validate_implementation_registries!(toml_documents, errors)
+    validate_implementation_registries!(
+      repository_root,
+      files,
+      toml_documents,
+      errors,
+    )
   validate_diagnostic_registries!(
+    files,
+    toml_documents,
+    artifact_types,
+    errors,
+  )
+  validate_diagnostic_v2_registries!(
     files,
     toml_documents,
     artifact_types,

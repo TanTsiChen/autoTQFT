@@ -2702,7 +2702,7 @@ function workflow_is_acyclic(stages)
   return true
 end
 
-@testset "generic topology workflow and specification-only registries" begin
+@testset "generic topology workflow preserves the solver boundary" begin
   manifest = TOML.parsefile(joinpath(
     REPOSITORY_ROOT,
     "lattice_numerics",
@@ -2743,10 +2743,13 @@ end
     "implementations",
     "registry.toml",
   ))
-  required_common = Set([
+  callable_postprocessing = Set([
     "finite_size_scaling",
     "ground_space_stability_series",
     "local_indistinguishability",
+    "modular_quality",
+  ])
+  specification_only_science = Set([
     "modular_route_selection",
     "topological_order_diagnosis",
     "torus_ground_space_degeneracy",
@@ -2754,7 +2757,6 @@ end
     "mes_search",
     "modular_s_two_basis",
     "modular_s_three_basis",
-    "modular_quality",
     "modular_t_mapping_class",
     "tee_from_scaling",
     "tee_from_modular_s",
@@ -2764,10 +2766,34 @@ end
     String(implementation["capability_id"]) => implementation
     for implementation in common_registry["implementations"]
   )
+  required_common = union(callable_postprocessing, specification_only_science)
   @test required_common ⊆ Set(keys(common_by_id))
-  for capability_id in required_common
+  for capability_id in callable_postprocessing
+    entry = common_by_id[capability_id]
+    @test entry["status"] == "experimental"
+    @test !isempty(entry["entry_point"])
+    @test get(entry, "entry_kind", "") == "module"
+    @test occursin(r"^[0-9a-f]{64}$", String(entry["source_sha256"]))
+  end
+  for capability_id in specification_only_science
     @test common_by_id[capability_id]["status"] == "specification_only"
     @test isempty(common_by_id[capability_id]["entry_point"])
+  end
+
+  ed_by_id = Dict(
+    String(implementation["capability_id"]) => implementation
+    for implementation in ed_registry["implementations"]
+  )
+  @test ed_by_id["ed_feasibility_estimation"]["status"] == "experimental"
+  @test !isempty(ed_by_id["ed_feasibility_estimation"]["entry_point"])
+  for capability_id in (
+    "finite_hilbert_matrix_free",
+    "multi_size_spectrum_campaign",
+    "sectorwise_lanczos",
+    "state_reconstruction",
+  )
+    @test ed_by_id[capability_id]["status"] == "specification_only"
+    @test isempty(ed_by_id[capability_id]["entry_point"])
   end
 end
 
@@ -3731,7 +3757,7 @@ function conditional_workflow_is_acyclic(manifest)
   return true
 end
 
-@testset "global conditional workflow and specification-only registry" begin
+@testset "global conditional workflow retains raw-producer boundaries" begin
   manifest = TOML.parsefile(joinpath(
     REPOSITORY_ROOT,
     "lattice_numerics",
@@ -3799,7 +3825,10 @@ end
     "u1_boundary_twist_flow",
   ])
   @test new_ed_capabilities ⊆ Set(keys(ed_by_id))
-  for capability_id in new_ed_capabilities
+  @test ed_by_id["ed_feasibility_estimation"]["status"] == "experimental"
+  @test !isempty(ed_by_id["ed_feasibility_estimation"]["entry_point"])
+  @test get(ed_by_id["ed_feasibility_estimation"], "entry_kind", "") == "module"
+  for capability_id in setdiff(new_ed_capabilities, Set(["ed_feasibility_estimation"]))
     @test ed_by_id[capability_id]["status"] == "specification_only"
     @test isempty(ed_by_id[capability_id]["entry_point"])
   end

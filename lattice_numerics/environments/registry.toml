@@ -1,6 +1,25 @@
 schema_version = "environment-registry-v1"
 
 [[environments]]
+id = "diagnostics"
+project = "lattice_numerics/environments/diagnostics/Project.toml"
+methods = ["common"]
+capabilities = [
+  "diagnostic_json_io",
+  "structured_toml",
+  "deterministic_hashing",
+  "postprocessing_linear_algebra",
+]
+smoke_imports = ["JSON3", "TOML", "SHA", "LinearAlgebra", "Statistics"]
+implementation_status = "experimental"
+
+[environments.capability_probes]
+diagnostic_json_io = ["JSON3"]
+structured_toml = ["TOML"]
+deterministic_hashing = ["SHA"]
+postprocessing_linear_algebra = ["LinearAlgebra", "Statistics"]
+
+[[environments]]
 id = "ed"
 project = "lattice_numerics/environments/ed/Project.toml"
 methods = ["ed"]

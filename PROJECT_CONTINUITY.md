@@ -292,15 +292,20 @@ scoped existence claim. An R failure remains operationally unresolved;
 telemetry remains process-local and outside candidate identity. Fresh
 committed main-agent integration passes with the source firewall and action-
 local no-duplicate checker intact. Independent R replay, novelty, admission,
-release, and product remain open. Separate successors now transport one
-archive-qualified survivor to exact SP2 identity and establish one exact own-
-canon rank-one known match. The complete current-v2 25F/35R action plan also
+release, and product remain open. The archive-qualified survivor transition is
+now a registered action-local post-freeze successor: it canonically reloads
+and fully validates the durable parent, computes one SP2 identity, persists
+the outer projection, and reruns no C4/C5/SP2. The projection explicitly lacks
+standalone durable/runtime authority. A later test-only singleton reference
+step establishes one exact own-canon rank-one known match. The complete
+current-v2 25F/35R action plan also
 passed its claim-scoped qualification from commit
 `0a028709547ca5f18e502983f37120ac41ab7961` in 507.19 seconds, while 75 F and
-166 R actions remain typed unresolved. A compact current-byte test composes
-the production prefix with those post-freeze stages in 56.96 observed seconds.
-This proves composability and anti-false-novelty, not automatic `DISCOVER.run`
-deployment, reference completeness, or novelty. Candidate comparison against
+166 R actions remain typed unresolved. A compact current-byte test runs the
+production identity stage and the later test-only reference comparison in
+72.83 observed seconds. This proves the deployed identity transition and
+anti-false-novelty composition, not production reference disposition,
+reference completeness, or novelty. Candidate comparison against
 our own canon and the three
 external databases has independently replayed source-local universes, but
 source-local native-claim adapters remain unreleased and profile-specific:
@@ -328,6 +333,13 @@ source-local native-claim replay, selected-membership adapter composition,
 blind-product native-profile reproduction, and each mapping are distinct;
 `THREE_DATABASE_UNMATCHED` requires every applicable category-reference
 comparison, while exact valid categories may be retained without that label.
+High-rank external replay remains a parallel scientific and performance
+feedback loop for the production implementation. The next frozen cohorts are
+the nine AnyonWiki rank-nine S+h records, eleven Kac categorical-rank-15 full-
+fusion records, source-blind A1 level 14, and streamed GHY rank-1024--2002
+profiles. Pilots locate general hotspots only; accepted improvements must
+preserve the full frozen denominator and exact projection and must flow back
+into general verifier, equivalence, and search components.
 The active external-science successor now binds all 353 AnyonWiki based-ring
 detail pages and reconstructs the complete exact-N structural layer twice.
 Every displayed automorphism, proper subring, linked subring/adjoint claim,

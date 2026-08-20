@@ -1,12 +1,12 @@
 # Agent-facing causal category discovery adapter
 
-**Status:** F-only proposal plus fresh independent-F replay and the persistent-
-proposer/persistent-verifier F-to-dependent-R successor are implemented and
-clean-commit integrated; survivor identity, real own-canon lookup, the
-claim-scoped current-v2 own-canon action index, and a compact test-only known-
-match composition pass; production post-freeze wiring, complete reference
-disposition, claim-selected R assurance, three-database status, and admission
-remain open
+**Status:** F-only proposal plus fresh independent-F replay, the persistent-
+proposer/persistent-verifier F-to-dependent-R successor, and the registered
+action-local post-freeze identity successor are implemented; real own-canon
+lookup, the claim-scoped current-v2 own-canon action index, and a compact
+known-match composition pass; standalone durable identity/runtime authority,
+production reference disposition, claim-selected R assurance, three-database
+status, and admission remain open
 
 **Scope:** database-answer-blind Stage-I category proposal and local exact
 validation
@@ -17,9 +17,9 @@ admission, release, writer, or product verdict
 The current successor order and parallel category/symmetry/reference work are
 owned by the
 [theory-side development execution plan](theory-development-execution-plan.md).
-The next production increment is a versioned post-freeze identity/reference
-successor; the passing compact known-match composition is not silently treated
-as already deployed.
+The next production increment binds durable runtime/action provenance and
+occurrence-preserving own-canon lookup to the versioned post-freeze identity
+successor; the passing singleton reference comparison remains test-only.
 
 ## Scientific target
 
@@ -32,14 +32,15 @@ finite-Kac category-reference scopes. It is not an unbounded classification or
 absolute novelty theorem. Open literature is an essential proposal/theorem-
 strategy knowledge plane, not a per-candidate admission gate.
 
-The external databases are validation targets, not proposal inputs.  This
+The external databases are validation targets, not proposal inputs. This
 adapter must run under the existing answer-key firewall. General scientific
 literature may inform proposals, but exact database rows and post-freeze
-comparison answers may not. Completing the external scientific benchmark
-remains the prerequisite for treating broad exact-verified category yield and
-three-database-relative search as the primary production activity, but it does
-not justify leaving the search hot path attached to a superseded single-item
-verifier interface.
+comparison answers may not. The connected exact-identity path proceeds into
+bounded verified search without waiting for the external benchmark to finish.
+External scientific completion remains the independent benchmark; complete
+authenticated comparison of the three category-reference scopes is the
+prerequisite for `THREE_DATABASE_UNMATCHED`. High-rank replay continuously
+drives general verifier, equivalence, and hot-path optimization in parallel.
 
 ## Current gap
 
@@ -61,12 +62,15 @@ attempt archive and one-process homogeneous local verification. The separate
 `causal-category-positive-replay@v1-candidate` action reloads the selected
 archive member and runs `AtlasFIndependent` in a fresh process. It binds the
 primary receipt only as parent evidence and does not accept the stored
-`PROVED` bit. Identity successors now exist outside this action: an archive-
-qualified F/R survivor reaches SP2, and the current own-canon lookup establishes
-one exact internal known match. Category admission and three-database-status
-successors remain open, and the post-freeze stage is not automatically deployed
-by `DISCOVER.run`, so this remains a candidate chain rather than activated
-discovery.
+`PROVED` bit. The registered
+`causal-category-braided-identity@v1-candidate` successor now writes and
+canonically reloads the parent result, fully validates the parent archives,
+and computes one archive-qualified survivor SP2 identity with no C4/C5 replay.
+Its persisted projection is action-local and explicitly lacks standalone
+durable/runtime authority. Current own-canon lookup establishes one exact
+internal known match only in the compact test composition. Production
+reference, category admission, and three-database-status successors remain
+open, so this remains a candidate chain rather than activated discovery.
 
 The registered action launches this independent mathematics exactly once.
 After normal return, the main agent may perform only the action-local exact
@@ -205,13 +209,14 @@ authority follows.
 
 The compact current-path sentinel composes these boundaries without hiding the
 remaining production gap. It runs the source-blind Vec(Z2) production prefix
-through one persistent proposer and one persistent canonical verifier, freezes
-the survivor, and only then invokes survivor identity and own-canon lookup in
-test code. The frozen current-byte control passed in 56.96 observed seconds and
-returned the exact rank-one known match. All seven external-source variables
+through one persistent proposer and one persistent canonical verifier, then
+executes the registered identity successor. Only singleton own-canon
+construction and comparison remain in test code. The current-byte control
+passed in 72.83 observed seconds and returned the exact rank-one known match.
+All seven external-source variables
 and `KB_DIR` are absent; all higher authorities remain false. This proves
-composability and anti-false-novelty, not production post-freeze deployment or
-finite-reference completeness.
+the deployed identity transition and anti-false-novelty composition, not
+production finite-reference disposition or completeness.
 
 ## Implementation order
 
@@ -250,16 +255,18 @@ finite-reference completeness.
 10. Completed: the durable attempt successor publishes intent before dispatch
    to the already-running proposer, separates request completion from worker
    lifetime, binds snapshot/poison state, and keeps worker loss operational.
-11. **Partially complete:** survivor identity, one exact own-canon known match,
-   the current-v2 25F/35R claim-scoped qualification, and the compact test-only
-   composition pass. Next connect identity/reference disposition to production
-   `DISCOVER.run`, separate internal own-canon deduplication from complete
-   role-aware comparison with the three external database category-reference
-   scopes, and add `THREE_DATABASE_UNMATCHED`/admission successors. Literature-
-   informed proposal knowledge is allowed before this stage and is not a
-   finite-completeness blocker.
-12. Run the first source-blind multi-N pilot before expanding the declared
-   input set.
+11. **Partially complete:** the registered production action now closes
+   action-local survivor identity; the current-v2 25F/35R claim-scoped
+   qualification and one singleton own-canon known-match composition also
+   pass, with only the reference construction/comparison remaining test-only.
+12. After the exact-commit connected identity integration, run the first
+   source-blind multi-N pilot before expanding the declared input set. In
+   parallel, bind durable identity/runtime provenance, connect production
+   reference disposition, separate internal own-canon deduplication from the
+   three database category-reference scopes, and add
+   `THREE_DATABASE_UNMATCHED`/admission successors. Literature-informed
+   proposal knowledge is allowed throughout and is not a finite-completeness
+   blocker.
 13. After the successor chain passes, stop extending the predecessor actions
    and retain them solely for named historical/focused consumers.
 

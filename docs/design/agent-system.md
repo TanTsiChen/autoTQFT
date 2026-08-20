@@ -44,14 +44,15 @@ and product integration remain separate open actions. The
 [causal discovery adapter design](agent-causal-category-discovery-adapter.md)
 owns this successor boundary.
 
-Separate non-agent successors now compute survivor SP2 identity and one exact
-own-canon known match, and the complete current-v2 25F/35R action plan has
-passed claim-scoped qualification. A compact 56.96-second sentinel composes the
-registered production prefix with those post-freeze stages only in test code,
-with all external-source variables and `KB_DIR` absent and all higher
-authorities false. This proves composability and anti-false-novelty; it does
-not register an identity/reference action or make `DISCOVER.run` deploy that
-stage automatically.
+A registered action-local successor now computes survivor SP2 identity after
+the durable parent is canonically reloaded and fully validated; it persists an
+outer projection with no standalone durable/runtime authority and never
+reruns C4/C5/SP2. The complete current-v2 25F/35R action plan has passed claim-
+scoped qualification. A compact 72.83-second sentinel executes that production
+identity stage, then performs singleton own-canon construction and comparison
+only in test code, with all external-source variables and `KB_DIR` absent and
+all higher authorities false. This proves the deployed identity transition and
+anti-false-novelty composition; production reference disposition remains open.
 
 **ADR-0047 discovery-scope correction (2026-08-20):** the anti-false-novelty
 wording above names the historical interface. The active external status is
@@ -271,7 +272,7 @@ must content-bind them first.
 | wall-digest | orchestrator | verb (zero LLM) | `wall_digest.digest` over current run-summary residuals; quarantine is append-only evidence, not current-state authority | `proposals/ops/` | 2 |
 | knife-trial | orchestrator | verb (zero LLM) | allowlisted `exact-route-invariance@v1` twin gate: known-good reproduction, exact replay, fail-closed negatives | `proposals/ops/` | 2 |
 | harvest-commit | orchestrator | verb (zero LLM) | strict ACCEPT manifest + exact staged-set machine attestation + native hooks; local commit only | `proposals/ops/` | 2 |
-| discovery-theory-proposal | orchestrator | verb (zero LLM) | predecessor first-positive, F-only causal archive-qualified candidate, and persistent F-to-parent-bound-R successor; only exact local positives escape, complete opened batches are retained, and every operational miss remains unresolved; the test-only known-match composition is not a registered production action | `proposals/ops/` | 2 |
+| discovery-theory-proposal | orchestrator | verb (zero LLM) | predecessor first-positive, F-only causal archive-qualified candidate, persistent F-to-parent-bound-R successor, and registered action-local post-freeze identity; only exact local positives escape, complete opened batches are retained, every operational miss remains unresolved, and singleton reference construction/comparison remains test-only | `proposals/ops/` | 2 |
 | discovery-candidate-replay | orchestrator | verb (zero LLM) | predecessor replay plus the causal successor's fresh `AtlasFIndependent` replay of the selected exact F presentation; no identity, novelty, or admission | `proposals/ops/` | 2 |
 | discovery-candidate-admission | orchestrator | verb (zero LLM) | object-existence-only local verifier/replay check; no novelty, ingest, writer, or verdict authority | `proposals/ops/` | 2 |
 

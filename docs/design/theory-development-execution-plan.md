@@ -66,16 +66,21 @@ The current category-coordinate path already has:
 - one persistent source-blind F/R proposer;
 - complete normal-return proposal accounting;
 - one persistent canonical C4/C5 verifier;
-- an archive-qualified survivor SP2 identity without C4/C5 replay;
+- a registered action-local post-freeze successor that canonically reloads and
+  fully validates the durable parent before one survivor SP2 identity, with no
+  C4/C5 or SP2 replay;
 - a complete current-v2 own-canon action index over one immutable plan
   snapshot; and
-- a compact test-only composition from the production prefix to an exact
-  `Vec(Z2)` known match.
+- a compact composition from the production identity successor to an exact
+  `Vec(Z2)` known match, with only singleton reference construction and pair
+  comparison remaining test-only.
 
-The compact composition is not yet an ordinary `DISCOVER.run` post-freeze
-stage. It uses a test oracle to choose one reference and grants no reference-
-scope completeness, novelty, admission, release, writer, or product
-authority.
+The post-freeze identity stage is now registered and executable, but its outer
+projection explicitly lacks standalone durable identity/runtime authority.
+Production own-canon and three-database consumers therefore remain open. The
+compact known-match control uses a test oracle to choose one reference and
+grants no reference-scope completeness, novelty, admission, release, writer,
+or product authority.
 
 The source-local external denominator is 3,848 records:
 
@@ -121,10 +126,11 @@ semantic implementations merely because they cross the language boundary.
 ## Dependency graph
 
 ```text
-                         +--> D1 production post-freeze identity/reference
+                         +--> D1 action-local post-freeze identity
                          |        -> P1 bounded real search pilot
-                         |        -> D2 finite-reference disposition
-                         |        -> D3 selected staged/whole-chain E2E
+                         |        -> D2 durable identity/internal dedup
+                         |                 -> D3 finite-reference disposition
+                         |                 -> D4 selected staged/whole-chain E2E
 P0 plan/claim matrix ----+
                          +--> E1 three-source scientific profiles
                          |        -> E2 exact derivations/comparison routes
@@ -148,7 +154,7 @@ E1 + E2 + E3 + S2
   -> G2 independent clean genesis and validation repeat
   -> A external benchmark accepted
 
-A + selected P1 survivor + D2 + selected promotion profile
+selected P1 survivor + D2 + D3 + selected promotion profile
   -> P2 internal identity + three-database disposition + assurance
   -> B certified new product identity with THREE_DATABASE_UNMATCHED status
 
@@ -164,26 +170,35 @@ Wave 1 starts immediately in parallel.
 
 ### Category discover workstream
 
-1. Add a versioned post-freeze successor rather than expanding the historical
-   v1 result's authority.
-2. Freshly reopen the selected F/R archive, reconstruct the exact parent,
-   receipt, profile, and spec joins, and compute survivor SP2 exactly once
-   without C4/C5 replay.
-3. Persist and validate the candidate identity before any reference source is
-   opened.
-4. Register the successor in the ordinary discovery action and its exact
-   implementation closure.
-5. Build the current own-canon index once per frozen reference scope and use
+1. **Completed at action-local candidate scope:** add a versioned post-freeze
+   successor rather than expanding the historical v1 result's authority.
+2. **Completed:** canonically reload and fully validate the durable parent,
+   freshly reopen the selected F/R archive, reconstruct exact joins, and
+   compute survivor SP2 exactly once without C4/C5 replay.
+3. **Completed:** persist and reload the candidate identity projection before
+   any reference source is opened.
+4. **Completed:** register the successor in the ordinary discovery action.
+   Its projection remains explicitly non-standalone because complete runtime
+   and action provenance are not yet bound.
+5. Immediately after the exact-commit connected identity integration, run the
+   bounded real multi-`N` pilot and retain every exact valid identity with only
+   its proved claims.
+6. In parallel, bind the durable runtime/action provenance required by a
+   production reference consumer, then build the current own-canon index once
+   per frozen reference scope and use
    keyed, occurrence-preserving lookup. Remove the test-only `Vec(Z2)` ID
    oracle from production routing.
-6. A validated exact equivalent may terminate monotonically as `KNOWN_MATCH`.
+7. A validated exact equivalent may terminate monotonically as `KNOWN_MATCH`.
    An empty lookup remains unresolved while the reference scope contains
    unresolved actions.
 
-Completion is one production `Vec(Z2)` known-match E2E plus invalid-F,
-invalid-R, operational-stop, source-firewall, omission, duplicate, reorder,
-stale-byte, wrong-parent, and authority-escalation controls. Every higher
-authority remains false.
+The immediate search-launch exit is the exact-commit connected local-validity
+and action-local identity E2E, including invalid-F, invalid-R, operational-
+stop, source-firewall, omission, duplicate, reorder, stale-byte, wrong-parent,
+and authority-escalation controls. It authorizes the bounded pilot without
+waiting for production reference consumption. In parallel, the durable
+reference substage completes one production `Vec(Z2)` known-match E2E under
+the same false higher-authority ceiling.
 
 ### Symmetry common-trunk workstream
 
@@ -210,6 +225,14 @@ the exact category-coordinate identity while retaining both origins; levels
 2--4 remain three separate category identities. State and writer code run no
 category algebra.
 
+In parallel, freeze a source-blind A1 level-14 performance manifest before any
+long run. Its current exact representation contains 94,836 F keys and 651 R
+keys, so it is the next real stress case for sparse equation scheduling,
+artifact memory, and common identity/equivalence. Only after the internal
+result is frozen may it be compared with the corresponding Kac and GHY
+coordinates. The larger level-30 representation is not a gate until its
+representation and execution topology are redesigned.
+
 ### External-source workstreams
 
 Run source-owned work in parallel, with shared record/action contracts but no
@@ -217,6 +240,10 @@ shared primary/independent scientific parser implementation.
 
 **AnyonWiki**
 
+- use the complete nine-record rank-nine S+h cohort as the next exact
+  equivalence/parser/cache benchmark; begin with `FR_9_1_8_2`,
+  `FR_9_1_0_19`, and `FR_9_1_0_3` for profiling, then replay all 31 physical S
+  blocks and 151 S+h assertions;
 - close the five manual categorification propositions;
 - resolve or explicitly type the numerical/character semantics of the seven
   lossless multiline character grids;
@@ -229,6 +256,9 @@ shared primary/independent scientific parser implementation.
 
 **Gannon--Hoehn--Yamauchi**
 
+- use `qu2^5` and the rank-2002 `A9_5`/`C9_5` profiles as streamed parsing,
+  exact twist-multiset, and cross-source-coordinate stress cases without
+  upgrading metadata/profile agreement to category equivalence;
 - complete the scientific-field/native-profile inventory over all 677 union
   records;
 - close 18 explicit fusion blocks;
@@ -240,6 +270,10 @@ shared primary/independent scientific parser implementation.
 
 **Kac**
 
+- profile the complete eleven-record categorical-rank-15 full-fusion cohort,
+  including multiplicity-eight `E8_5`, through general exact-N
+  canonicalization and the complete isomorphism fibre; this is necessary-
+  profile evidence rather than F/R category equivalence;
 - complete the source semantics for the 130 full-depth and 296 metadata-depth
   records;
 - qualify the pinned generator, query, and result chain;
@@ -255,12 +289,21 @@ shared primary/independent scientific parser implementation.
 Develop the following with synthetic fixtures while source-specific work
 continues:
 
+- a frozen real high-rank batch manifest plus verdict-inert wall/CPU/RSS,
+  fibre, key, equation, parse, and cache telemetry;
+- an exact baseline/optimized differential requiring the same scientific
+  projection and the complete frozen batch after every general optimization;
 - immutable native claim profiles;
 - assertion-level exact-negative and external-error admission receipts;
 - deterministic item/absence accounting;
 - the algebra-free five-disposition record assembler; and
 - persistent reproduction receipts with all authority ceilings false until
   their release gates close.
+
+The performance loop is always real batch, baseline exact route, profile,
+general reusable optimization, exact differential, then full frozen replay.
+A pilot may locate a hotspot but never replaces the completion denominator or
+licenses a rank, precision, timeout, memory, or fibre cutoff.
 
 ### Open-literature knowledge workstream
 
@@ -287,8 +330,11 @@ barrier for this workstream.
 Wave 1 has independent stage exits rather than one global serialization
 barrier:
 
-- the ordinary category path reaches an exact known match after a real
-  post-freeze boundary;
+- the ordinary category path passes the exact-commit connected local-validity
+  and action-local post-freeze identity boundary, which immediately authorizes
+  the bounded pilot;
+- the parallel durable-reference substage later reaches an exact known match
+  without retroactively gating that pilot;
 - all four A1 members reach the common verified-category interface and the
   A1 common-writer stage E2E passes;
 - each external source mechanically derives its complete record, field, and

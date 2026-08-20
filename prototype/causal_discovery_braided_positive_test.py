@@ -163,6 +163,8 @@ def main():
         assert body["selected"]["child_verification_ordinal"] >= 1
         assert "canonical_verifier_observation" not in body
         assert "telemetry" not in BRAIDED.CI.canonical_json(result)
+        assert body["independent_replay_required_before_admission"] is False
+        assert body["independent_replay_requirement_is_claim_selected"] is True
         assert body["independent_replay_carried_by_this_result"] is False
         assert all(body[field] is False for field in BRAIDED._FALSE_AUTHORITIES)
 

@@ -24,9 +24,11 @@
 > complementary rather than substitutes, and cross-route execution is
 > qualification- or claim-selected. A compact current-byte source-blind
 > `Vec(Z2)` sentinel connects the production N-to-persistent-proposer-to-C4/C5
-> prefix to test-only post-freeze identity/reference composition, returns the
-> exact known match, and rejects false novelty; it does not show that this stage is deployed in
-> `DISCOVER.run`, nor does it grant completeness or novelty authority.
+> prefix through the registered action-local post-freeze identity successor,
+> returns the exact known match through a later test-only singleton reference,
+> and rejects false novelty. The identity transition is deployed; production
+> finite-reference disposition, standalone durable identity/runtime authority,
+> completeness, and novelty authority remain open.
 
 **Audience:** system implementers and architecture reviewers
 **Status:** draft exploratory reference design; not an implementation contract

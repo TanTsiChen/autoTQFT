@@ -6,9 +6,10 @@
 2026-08-20; earlier measurements and implementation evidence remain point-in-
 time facts
 
-**Status:** staged implementation review with a compact current-path sentinel;
-the production identity/reference stage and final post-implementation
-end-to-end qualification remain open
+**Status:** staged implementation review with a registered action-local
+post-freeze identity stage and compact current-path known-match sentinel;
+production finite-reference disposition and final post-implementation end-to-
+end qualification remain open
 
 **Scope:** the category-coordinate source-blind path from an exact proposed
 `N` through `F/R`, local validity, identity/equivalence, internal
@@ -35,11 +36,14 @@ an arbitrarily chosen endpoint.
    real exact controls. Freeze the proposition, quantifiers, transition
    contracts, failure states, and performance observations before successor
    wiring.
-2. **Post-implementation qualification review.** Run every stage and the
-   complete chain from source-blind input to the claimed terminal state. This
-   review must exercise positive, negative, known-equivalent, malformed,
-   operationally unavailable, omitted, duplicated, reordered, and stale-byte
-   cases. Only this review can authorize a multi-input discovery pilot.
+2. **Post-implementation qualification review.** Qualify each connected stage
+   before using it, and run the complete chain before claiming its complete
+   terminal state. The applicable review must exercise positive, negative,
+   known-equivalent, malformed, operationally unavailable, omitted,
+   duplicated, reordered, and stale-byte cases. A connected local-validity and
+   action-local identity E2E can authorize a bounded multi-input pilot; the
+   later whole-chain review is required for reference-scope, three-database,
+   admission, release, writer, or product claims.
 
 Static code and specification review is necessary at both checkpoints, but it
 is not sufficient. Unit tests are also insufficient: a stage may be correct in
@@ -85,6 +89,14 @@ Every review uses this strict order.
    is the primary engineering target; memory must remain operationally
    executable. A time-for-space regression is not accepted merely to lower a
    comfortable peak.
+
+High-rank external batches are therefore not merely compatibility tests. They
+are recurring E2E pressure cases for the same exact parsers, canonical fibres,
+equivalence routines, caches, and workers used by discovery. A pilot may
+identify the hotspot, but the optimized route must reproduce the full frozen
+batch with the same records, assertions, fibres, and exact verdict projection.
+The next planned cases are AnyonWiki rank nine, Kac categorical rank 15,
+source-blind A1 level 14, and streamed GHY rank 1024--2002 profiles.
 
 An optimization is accepted only when the ordered scientific subjects,
 predicate plans, outcomes, receipts, authority ceilings, and terminal
@@ -226,9 +238,9 @@ maximum RSS was 1,785,085,952 bytes, and no swap occurred. The worker-loss contr
 the durable request intent, observes no batch or terminal, and terminates as
 `PROPOSER_OPERATIONALLY_UNAVAILABLE`; it cannot become a scientific miss.
 
-This is the production-prefix ordinary-discover result. It stops at a locally
-valid braided positive; section 4.5 records the compact test-only post-freeze
-composition that now extends this exact prefix to a known match.
+This is the production-prefix ordinary-discover parent result. The registered
+successor described in section 4.5 now extends that durable parent to an
+action-local identity before the remaining test-only reference step.
 
 ### 4.3 Survivor and family identity stage
 
@@ -316,10 +328,16 @@ their real universe/mapping replay authority is absent. Observed wall time was
 393.84 seconds, maximum RSS was about 1.64 GB, and no swap occurred. This is a
 development-assurance result, not an acceptable production novelty topology.
 
-The ordinary archive-qualified F/R result now has a candidate-specific identity
-consumer and one current consumer joins it to two real own-canon pairs. The
-rank-one control is therefore proved an internal known match end to end. No
-current consumer yet deploys complete own-canon product deduplication or
+The ordinary archive-qualified F/R result now has a registered action-local
+identity successor. It canonically reloads and fully validates the durable
+parent before exactly one SP2 computation, then persists and reloads an outer
+identity projection without C4/C5/SP2 replay. The current projection explicitly
+lacks standalone durable identity and runtime-attestation authority. The
+compact sentinel consumes that production stage, while its later singleton
+own-canon construction and pair comparison remain test-only. The rank-one
+control is therefore proved an internal known match through the connected
+current components. No current production consumer yet deploys complete own-
+canon product deduplication or
 complete role-aware comparison with the three external database category-
 reference scopes, so no current test establishes `THREE_DATABASE_UNMATCHED`
 end to end.
@@ -342,12 +360,14 @@ the current stages in one bounded executable review:
 1. a source-blind exact Vec(Z2) N enters one persistent untrusted proposer;
 2. the complete opened F/R batches pass one persistent canonical C4/C5
    verifier with their ordinary production accounting;
-3. the braided survivor is frozen; and
-4. test code, not `DISCOVER.run`, invokes the survivor SP2 and current
-   own-canon rank-one reference lookup.
+3. the registered post-freeze successor canonically reloads and fully validates
+   the durable parent, invokes survivor SP2 once, and persists the identity
+   projection; and
+4. test code separately revalidates one current own-canon rank-one reference
+   and performs the exact pair comparison.
 
-The frozen current-byte sentinel (SHA prefix `9ab54197`) passed in 56.96
-observed seconds and returned the exact known match. It poisons the seven
+The current-byte sentinel passed in 72.83 observed seconds and returned the
+exact known match. It poisons the seven
 external-source variables plus `KB_DIR` and proves that neither proposal nor
 survivor verification receives them. Omission, duplication, reorder, wrong-
 parent, source-leak, authority-escalation, and operational-stop controls fail
@@ -356,10 +376,11 @@ false.
 No reliable maximum-RSS or swap telemetry was captured; this operational
 telemetry is not part of the scientific verdict.
 
-This result is intentionally narrow. It proves current-stage composability and
-the internal-known-match anti-false-status transition. It does not prove that the
-identity/reference stage is automatically deployed by the production discover
-entry, close any finite reference scope, or establish
+This result is intentionally narrow. It proves the deployed action-local
+identity transition and the internal-known-match anti-false-status
+composition. The persisted identity projection still denies standalone
+durable/runtime authority, and reference construction/comparison remains
+test-only. It does not close any finite reference scope or establish
 `THREE_DATABASE_UNMATCHED`.
 
 ### 4.6 Whole-chain verdict
@@ -388,8 +409,8 @@ focused test remains green.
 2. **Current-v2 action execution closed; semantic disposition open:** the
    exact-rational own-canon action plan has passed its claim-scoped 25F/35R
    differential and the compact sentinel reaches one known match. Production
-   `DISCOVER.run` still does not consume that post-freeze stage, 241 selector-
-   affected F/R actions remain typed unresolved, and the authenticated own-
+   identity is now connected, while durable reference consumption is not;
+   241 selector-affected F/R actions remain typed unresolved, and the authenticated own-
    canon plus three-source universes still need complete candidate-specific
    disposition. Native source profiles, selector membership, and source-local
    replay do not by themselves prove category mapping.
@@ -519,14 +540,16 @@ production candidate loop.
 3. Remove only proved hot-path duplication under an exact scientific
    differential; first targets are redundant same-process archive reloads and
    repeated Julia lifecycle replay, not cheap validation assertions.
-4. **Completed at claim-scoped/test-composition scope:** survivor identity, the
+4. **Completed at claim-scoped/action-local scope:** survivor identity, the
    first own-canon pair, the 25F/35R current-v2 action qualification, and the
    compact production-prefix-to-known-match sentinel all pass without
    importing global-family exhaustion.
-5. Connect the post-freeze identity/reference stage to production
-   `DISCOVER.run` and run the focused plus connected local-validity/identity
-   controls.
-6. Start a bounded real multi-`N` source-blind pilot. Retain exact valid
+5. **Identity half completed:** the registered post-freeze identity action and
+   connected local-validity/identity controls pass. After its exact-commit
+   integration, start a bounded real multi-`N` source-blind pilot immediately.
+6. In parallel with that pilot, bind durable runtime/action provenance and
+   connect occurrence-preserving own-canon lookup; keep singleton reference
+   construction test-only until then. Retain exact valid
    candidates even when external status is unresolved; use real survivors to
    improve exact equivalence capability and hot-path complexity.
 7. In parallel, complete internal own-canon deduplication, three-database

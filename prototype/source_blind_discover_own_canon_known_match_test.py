@@ -3,10 +3,10 @@
 
 The proposition is deliberately narrow: one source-blind normal-return
 candidate is archived, locally verified, assigned its exact scalar SP2
-identity, and found equal to one current own-canon occurrence.  The own-canon
-reference is opened only after the candidate identity is frozen.  This is not
-reference-universe closure or a novelty, admission, release, writer, or
-product result.
+identity by the production post-freeze stage, and found equal to one current
+own-canon occurrence.  The own-canon reference is opened only after the
+candidate identity artifact is durable.  This is not reference-universe
+closure or a novelty, admission, release, writer, or product result.
 
 Python owns source isolation, archive accounting, receipt/parent binding, and
 authority validation.  The persistent Julia workers own proposal generation
@@ -20,6 +20,7 @@ import tempfile
 import time
 
 import canonical_identity as CI
+import causal_discovery_braided_identity as IDENTITY
 import causal_discovery_braided_positive as DISCOVER
 import causal_discovery_positive_test as FIXTURE
 import discovery_campaign as CAMPAIGN
@@ -107,9 +108,6 @@ def main():
         original_proposer_launch = DISCOVER.PROPOSER_CAMPAIGN._launch_worker
         original_fusion = DISCOVER.ATTEMPT.supervise_scalar_fusion
         original_braiding = DISCOVER.ATTEMPT.supervise_scalar_braiding
-        original_summary = DISCOVER._attempt_summary
-        original_validate_verifier_telemetry = (
-            DISCOVER._validate_verifier_telemetry)
         original_read_entry = REFERENCE._read_entry
         original_survivor_kernel = SURVIVOR._run_kernel
         original_one_shot_primary = (
@@ -124,22 +122,19 @@ def main():
         proposer_launches = []
         calls = {"C4": 0, "C5": 0}
         live = {
-            "verifier": None,
+            "verifiers": [],
             "clean_environment": None,
-            "fusion_rows": None,
             "survivor": None,
             "reference": None,
             "comparison": None,
             "candidate_counts": None,
-            "candidate_telemetry": None,
             "post_lookup_counts": None,
         }
 
         def observed_enter(self):
             entered = original_enter(self)
             assert entered is self
-            assert live["verifier"] is None
-            live["verifier"] = self
+            live["verifiers"].append(self)
             return entered
 
         def observed_primary(self, items, categorical_profile="fusion_category"):
@@ -180,48 +175,67 @@ def main():
         def observed_survivor_kernel(spec_raw, environment):
             assert environment == live["clean_environment"]
             assert not (forbidden & set(environment))
+            prior = observations.count("source-blind-sp2-kernel")
+            assert os.path.isfile(os.path.join(output, DISCOVER.RESULT_FILE))
+            if prior == 0:
+                assert not os.path.exists(os.path.join(
+                    output, IDENTITY.RESULT_FILE))
+            else:
+                assert os.path.isfile(os.path.join(
+                    output, IDENTITY.RESULT_FILE))
             observations.append("source-blind-sp2-kernel")
             return original_survivor_kernel(spec_raw, environment)
 
         def forbidden_one_shot(*_arguments, **_keywords):
             raise AssertionError("sentinel bypassed a persistent worker")
 
-        def observed_summary(attempt, verifications, role):
-            raw_by_id, summary = original_summary(attempt, verifications, role)
-            if role == "fusion":
-                live["fusion_rows"] = tuple(verifications)
-                return raw_by_id, summary
-            if live["survivor"] is not None:
-                raise AssertionError("sentinel opened a later parent after a match")
-            fusion = next(
-                row for row in live["fusion_rows"]
-                if row.receipt["body"]["outcome"] == "PROVED")
-            braided = next(
-                row for row in verifications
-                if row.receipt["body"]["outcome"] == "PROVED")
-
+        session_class.__enter__ = observed_enter
+        session_class.execute_primary_batch = observed_primary
+        session_class.execute_braided_child_batch = observed_child
+        DISCOVER.LOCAL_CAMPAIGN._launch_worker = observed_verifier_launch
+        DISCOVER.PROPOSER_CAMPAIGN._launch_worker = observed_proposer_launch
+        DISCOVER.ATTEMPT.supervise_scalar_fusion = observed_fusion
+        DISCOVER.ATTEMPT.supervise_scalar_braiding = observed_braiding
+        REFERENCE._read_entry = observed_read_entry
+        SURVIVOR._run_kernel = observed_survivor_kernel
+        DISCOVER.ATTEMPT.LOCAL_BATCH.execute_primary_batch = forbidden_one_shot
+        DISCOVER.ATTEMPT.LOCAL_BATCH.execute_braided_child_batch = (
+            forbidden_one_shot)
+        DISCOVER.ATTEMPT.ADAPTER._run_category_driver = forbidden_one_shot
+        try:
+            identity_result = IDENTITY.run(
+                campaign_path, root=root, output_dir=output,
+                repo=FIXTURE.REPO, environment=hostile)
             live["candidate_counts"] = dict(calls)
-            live["candidate_telemetry"] = copy.deepcopy(
-                live["verifier"].telemetry)
-            survivor = SURVIVOR.resolve_braided_survivor_identity(
-                fusion, braided, environment=live["clean_environment"])
+            assert live["candidate_counts"] == {"C4": 1, "C5": 1}
+            identity_raw = open(os.path.join(
+                output, IDENTITY.RESULT_FILE), "rb").read()
+            frozen_identity = CI.loads_exact_json(
+                identity_raw.decode("utf-8"))
+            assert identity_raw == CI.canonical_bytes(frozen_identity)
+            assert frozen_identity == identity_result
+            identity_result = frozen_identity
+            survivor_document = identity_result["body"][
+                "survivor_identity_result"]
+            survivor = SURVIVOR.CausalSurvivorIdentityResult(
+                survivor_document, _factory_token=SURVIVOR._FACTORY_TOKEN)
             SURVIVOR.validate_immediate_result(survivor)
-            assert calls == live["candidate_counts"], (
-                "survivor SP2 reran candidate C4/C5")
             live["survivor"] = survivor
             observations.append("candidate-sp2-frozen")
 
-            selected_raw = braided.execution.artifact_bytes(
-                braided.proposal_id)
-            selected_spec = CI.loads_exact_json(selected_raw.decode("utf-8"))
+            result = IDENTITY._load_parent(output)
+            selected_raw = open(os.path.join(
+                output, DISCOVER.OUTPUT_SPEC_FILE), "rb").read()
+            selected_spec = CI.loads_exact_json(
+                selected_raw.decode("utf-8"))
             parent_id, child_id = _vec_z2_reference_ids(selected_spec)
-            reference = REFERENCE.build_reference_identity(
-                parent_id, child_id, live["verifier"],
-                environment=live["clean_environment"])
-            assert calls == {
-                "C4": live["candidate_counts"]["C4"] + 1,
-                "C5": live["candidate_counts"]["C5"] + 1,
-            }, "one exact reference unexpectedly repeated C4/C5"
+            with session_class(
+                    environment=live["clean_environment"]) as reference_worker:
+                reference = REFERENCE.build_reference_identity(
+                    parent_id, child_id, reference_worker,
+                    environment=live["clean_environment"])
+            assert calls == {"C4": 2, "C5": 2}, (
+                "one exact reference unexpectedly repeated C4/C5")
             comparison = REFERENCE.compare_survivor_to_reference(
                 survivor, reference)
             live["post_lookup_counts"] = dict(calls)
@@ -231,38 +245,6 @@ def main():
             live["reference"] = reference
             live["comparison"] = comparison
             observations.append(("known-match", child_id))
-            return raw_by_id, summary
-
-        def validate_candidate_stage_telemetry(
-                _whole_session_telemetry, fusion_attempt,
-                braiding_attempts):
-            # The source-blind discovery claim owns the pre-reference prefix;
-            # the same worker's post-freeze reference calls are counted and
-            # checked separately below.
-            return original_validate_verifier_telemetry(
-                live["candidate_telemetry"], fusion_attempt,
-                braiding_attempts)
-
-        session_class.__enter__ = observed_enter
-        session_class.execute_primary_batch = observed_primary
-        session_class.execute_braided_child_batch = observed_child
-        DISCOVER.LOCAL_CAMPAIGN._launch_worker = observed_verifier_launch
-        DISCOVER.PROPOSER_CAMPAIGN._launch_worker = observed_proposer_launch
-        DISCOVER.ATTEMPT.supervise_scalar_fusion = observed_fusion
-        DISCOVER.ATTEMPT.supervise_scalar_braiding = observed_braiding
-        DISCOVER._attempt_summary = observed_summary
-        DISCOVER._validate_verifier_telemetry = (
-            validate_candidate_stage_telemetry)
-        REFERENCE._read_entry = observed_read_entry
-        SURVIVOR._run_kernel = observed_survivor_kernel
-        DISCOVER.ATTEMPT.LOCAL_BATCH.execute_primary_batch = forbidden_one_shot
-        DISCOVER.ATTEMPT.LOCAL_BATCH.execute_braided_child_batch = (
-            forbidden_one_shot)
-        DISCOVER.ATTEMPT.ADAPTER._run_category_driver = forbidden_one_shot
-        try:
-            result = DISCOVER.run(
-                campaign_path, root=root, output_dir=output,
-                repo=FIXTURE.REPO, environment=hostile)
         finally:
             session_class.__enter__ = original_enter
             session_class.execute_primary_batch = original_primary
@@ -271,9 +253,6 @@ def main():
             DISCOVER.PROPOSER_CAMPAIGN._launch_worker = original_proposer_launch
             DISCOVER.ATTEMPT.supervise_scalar_fusion = original_fusion
             DISCOVER.ATTEMPT.supervise_scalar_braiding = original_braiding
-            DISCOVER._attempt_summary = original_summary
-            DISCOVER._validate_verifier_telemetry = (
-                original_validate_verifier_telemetry)
             REFERENCE._read_entry = original_read_entry
             SURVIVOR._run_kernel = original_survivor_kernel
             DISCOVER.ATTEMPT.LOCAL_BATCH.execute_primary_batch = (
@@ -285,12 +264,18 @@ def main():
 
         body = result["body"]
         assert body["outcome"] == "VERIFIED_BRAIDED_POSITIVE"
-        assert len(verifier_launches) == 1
+        assert len(verifier_launches) == 2
         assert len(proposer_launches) == 1
         assert live["candidate_counts"] == {"C4": 1, "C5": 1}
         assert live["post_lookup_counts"] == {"C4": 2, "C5": 2}
         assert calls == live["post_lookup_counts"]
         assert observations.count("source-blind-sp2-kernel") == 2
+        assert identity_result["body"]["outcome"] == (
+            "EXACT_IDENTITY_ESTABLISHED")
+        assert identity_result["body"][
+            "local_category_algebra_recomputed"] is False
+        assert identity_result["body"][
+            "persistent_artifact_emitted"] is True
         fusion_summary = body["fusion_attempt"]
         child_summary = body["braiding_attempts"][0]["attempt"]
         assert fusion_summary["all_archived_proposals_locally_verified"] is True
@@ -308,6 +293,7 @@ def main():
             if isinstance(row, tuple) and row[0] == "post-freeze-own-canon-read")
 
         _assert_false_authority(result, DISCOVER._FALSE_AUTHORITIES)
+        _assert_false_authority(identity_result, IDENTITY._FALSE_AUTHORITIES)
         _assert_false_authority(
             live["survivor"].document, SURVIVOR._FALSE_FIELDS)
         _assert_false_authority(
@@ -390,12 +376,15 @@ def main():
 
         proposer_class.execute = interrupted_execute
         try:
-            interrupted = DISCOVER.run(
+            interrupted_identity = IDENTITY.run(
                 interrupted_campaign, root=root,
                 output_dir=interrupted_output, repo=FIXTURE.REPO,
                 environment=hostile)
         finally:
             proposer_class.execute = original_execute
+        interrupted = IDENTITY._load_parent(interrupted_output)
+        assert interrupted_identity["body"]["outcome"] == "UNRESOLVED"
+        assert interrupted_identity["body"]["survivor_identity_result"] is None
         assert interrupted["body"]["outcome"] == "UNRESOLVED"
         assert interrupted["body"]["reason"] == "FUSION_PRODUCER_NONTERMINAL"
         assert interrupted["body"]["selected"] is None
@@ -407,11 +396,12 @@ def main():
     print(
         "source_blind_discover_own_canon_known_match_test: real N -> one "
         "persistent F/R proposer -> one persistent C4/C5 verifier -> "
-        "survivor SP2 -> one exact post-freeze own-canon Vec(Z2) known match "
-        "PASS; complete opened batches, exact parent binding, no candidate "
-        "C4/C5 replay, operational/source-leak/adversarial controls, and "
-        "all-false novelty/admission/release/writer/product authority PASS "
-        "(%.2fs)" % elapsed)
+        "durable production post-freeze SP2 identity -> one separately "
+        "reverified exact own-canon Vec(Z2) known match PASS; complete opened "
+        "batches, exact parent binding, no candidate C4/C5 replay, "
+        "operational/source-leak/adversarial controls, and all-false "
+        "novelty/admission/release/writer/product authority PASS (%.2fs)" %
+        elapsed)
 
 
 if __name__ == "__main__":

@@ -219,12 +219,13 @@ condition, rank, multiplicity, or candidate-count setting becomes a theorem or
 capability boundary.
 
 The compact current-byte Vec(Z2) sentinel exercises this production prefix
-with one persistent proposer and one persistent canonical verifier, then
-composes survivor identity and own-canon lookup only after freeze and only in
-the test harness. Its 56.96-second PASS proves composability and the exact
-internal-known-match anti-false-status transition. It does not deploy that
-post-freeze stage in `DISCOVER.run`, close a finite three-database reference
-scope, or grant `THREE_DATABASE_UNMATCHED` or admission. All seven external-
+with one persistent proposer and one persistent canonical verifier, then runs
+the registered action-local post-freeze identity successor. Singleton own-
+canon construction and comparison remain test-only. Its 72.83-second PASS
+proves the deployed identity transition and the exact internal-known-match
+anti-false-status composition. It does not deploy production finite-reference
+disposition, close a finite three-database reference scope, or grant
+`THREE_DATABASE_UNMATCHED` or admission. All seven external-
 source variables plus `KB_DIR` are absent from proposal and survivor
 verification.
 

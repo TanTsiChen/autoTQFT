@@ -406,22 +406,27 @@ candidate, runtime, solver, replay, equivalence, or dossier path:
 "$AUTOTQFT_PYTHON" prototype/exact_runtime_attestation_test.py
 "$AUTOTQFT_PYTHON" prototype/first_positive_test.py
 "$AUTOTQFT_PYTHON" prototype/novelty_dossier_test.py
+"$AUTOTQFT_PYTHON" prototype/causal_discovery_braided_identity_test.py
 "$AUTOTQFT_PYTHON" prototype/source_blind_discover_own_canon_known_match_test.py
 "$AUTOTQFT_PYTHON" harness/system/agent_system_test.py
 ```
 
-These controls invoke the pinned Julia environment. The compact source-blind
-known-match sentinel is the current ordinary G1 discovery vertical; it runs
-the production N-to-persistent-proposer-to-C4/C5 prefix and then composes
-survivor identity/reference lookup only in test code. `first_positive_test.py`,
+These controls invoke the pinned Julia environment. The post-freeze identity
+focused control runs the registered action-local transition after a durable,
+fully reopened parent and proves that C4/C5/SP2 are not replayed. The compact
+source-blind known-match sentinel is the current ordinary G1 discovery
+vertical; it runs the production N-to-persistent-proposer-to-C4/C5 prefix and
+the real post-freeze identity successor, then performs only singleton reference
+construction and pair comparison in test code. `first_positive_test.py`,
 `novelty_dossier_test.py`, the complete predecessor proposal-adapter
 differential, and the agent-system control remain focused G2/historical checks
 for their owning semantics rather than automatic members of every push. No
 file or scientific check was deleted by that reassignment. A pass validates
-the mechanisms and fixtures only; it does not deploy the post-freeze stage in
-`DISCOVER.run`, close a reference universe, produce a discovery, or establish
-novelty. Actual discovery actions require a new campaign made from the clean
-committed snapshot containing the adapters.
+the action-local identity mechanism and fixtures only; the current identity
+projection still denies standalone durable/runtime authority, and production
+reference disposition, reference-universe closure, and
+`THREE_DATABASE_UNMATCHED` remain open. Actual discovery actions require a new
+campaign made from the clean committed snapshot containing the adapters.
 
 ### 6. Optional: build the session sandbox image
 

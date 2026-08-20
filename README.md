@@ -149,10 +149,16 @@ forbids the one-shot proposer and observes exactly one proposer and one
 canonical-verifier worker. No proposer, coverage, identity, admission, release,
 writer, or product authority follows.
 
-The first survivor-only identity successor is now implemented and focused-
-tested. It reopens one archive-qualified proved F parent and its exact proved
-R child, transports complete scalar `N/F/R`, and computes one exact braided
-SP2 identity without rerunning C4 or C5 or requiring family exhaustion. The
+The first production post-freeze identity successor is now implemented,
+registered, and focused-tested at action-local candidate scope. It writes and
+canonically reloads the complete parent discovery result, freshly validates
+the complete parent archives, reopens one archive-qualified proved F parent
+and its exact proved R child, transports complete scalar `N/F/R`, and computes
+one exact braided SP2 identity without rerunning C4 or C5 or requiring family
+exhaustion. It then persists an outer identity projection and reloads it
+without rerunning SP2. That projection deliberately has no standalone durable
+identity or runtime-attestation authority; those bindings remain prerequisites
+for a production own-canon or three-database consumer. The
 older validity-replaying R route produced the identical F and R SP2 identities
 as development assurance. This closes the one-survivor identity transition,
 and the first real own-canon reference successor now revalidates the exact-
@@ -179,20 +185,32 @@ swap; all 35 batched R identities matched the singleton route. This remains
 claim-scoped and grants no own-canon completeness, novelty, admission, release,
 writer, or product authority.
 
-A compact current-byte Vec(Z2) sentinel (frozen SHA prefix `9ab54197`) now
-composes the ordinary production prefix -- source-blind exact N, one persistent
-untrusted proposer, and one persistent canonical C4/C5 verifier -- with a
-test-only post-freeze survivor-identity and own-canon lookup step. It terminates
-at the exact rank-one known match in 56.96 observed seconds and rejects source-
-variable/`KB_DIR` leakage, occurrence faults, wrong parents, and authority
-escalation. This proves that the current stages compose and that the known-
-match anti-false-novelty transition is executable. It does not mean
-`DISCOVER.run` automatically deploys the identity/reference stage, close a
-finite reference universe, or grant novelty, admission, release, writer, or
-product authority. The production source-blind environment removes all seven
+A compact current-byte Vec(Z2) sentinel now runs the ordinary production
+prefix -- source-blind exact N, one persistent untrusted proposer, and one
+persistent canonical C4/C5 verifier -- through the real registered post-freeze
+identity successor. Only the subsequent singleton own-canon reference
+construction and pair comparison remain test-only. The current focused run
+terminated at the exact rank-one known match in 72.83 observed seconds and
+rejected source-variable/`KB_DIR` leakage, occurrence faults, wrong parents,
+and authority escalation. This proves that the deployed identity stage
+composes and that the known-match anti-false-novelty transition is executable.
+It does not deploy production reference disposition, close a finite reference
+universe, or grant novelty, admission, release, writer, or product authority.
+The production source-blind environment removes all seven
 external-source variables plus `KB_DIR` before proposal and survivor
-verification. No reliable maximum-RSS or swap telemetry was captured for this
-run; telemetry is observational and never a scientific verdict.
+verification. The reported timing is observational and never a scientific
+verdict.
+
+High-rank external validation remains a parallel scientific and algorithmic
+pressure line rather than a serial prerequisite for search. The next frozen
+profiling cohorts are the nine AnyonWiki rank-nine S+h records (31 physical S
+blocks and 151 S+h assertions), the eleven Kac categorical-rank-15 full-fusion
+records including multiplicity-eight `E8_5`, source-blind A1 level 14, and GHY
+rank-1024--2002 streamed profiles. Pilot records locate general hot paths; each
+completion still replays its full frozen cohort without reducing records,
+assertions, exactness, or comparison fibres. Optimizations must be reusable in
+the production verifier/equivalence/search path and pass exact before/after
+differentials.
 
 Python and Julia remain complementary rather than interchangeable theory
 stacks. Julia owns the expensive exact algebraic kernels and reusable
@@ -419,13 +437,16 @@ compile their dependencies. Its `scope_policy` is unresolved and it is never
 launch-ready. Human freeze of typed subject schemas and deterministic
 compilers is an explicit pending decision, not a closed production gate.
 
-The scientific order remains: finish the external benchmark's scientific
-profiles and comparison routes; release assertion-level evidence, the five-
-disposition assembler, and the exact product scopes; generate and freeze a
-source-blind product; validate the complete three-source union with zero
-unresolved records; independently repeat clean genesis and post-freeze
-validation; only then make broad verified category search and three-database-
-relative yield the primary target.
+The scientific mainline now advances two coupled workstreams in parallel.
+The connected exact-identity path proceeds immediately into bounded verified
+search, retaining every exact valid category with only its proved claims. In
+parallel, the external benchmark closes scientific profiles, comparison
+routes, assertion-level evidence, five-disposition assembly, exact product
+scopes, source-blind genesis, zero-unresolved three-source validation, and an
+independent repeat. High-rank external replay is both benchmark evidence and a
+continuing source of verifier, equivalence, and hot-path improvements; it is
+not a serial prerequisite for beginning search. Three-database-relative status
+still requires its complete authenticated three-source comparison.
 See the [current repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md);
 [ROADMAP section 5](docs/ROADMAP.md) owns the current order.
 

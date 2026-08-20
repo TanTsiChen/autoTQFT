@@ -156,15 +156,15 @@ database-error review, record disposition, and stronger results remain open.
 Five manual categorification claims stay open,
 with source truth, reproduction, and disposition authority false.
 
-The compact current-byte Vec(Z2) discover sentinel (frozen SHA prefix
-`9ab54197`) now executes the production
-N-to-persistent-proposer-to-C4/C5 prefix and, after freezing its survivor,
-composes survivor identity and an own-canon lookup in test code. It passed in
-56.96 observed seconds and ended at the exact rank-one known match while all
-higher authorities remained false. This proves component composability and an
-anti-false-novelty regression. It does not mean the post-freeze stage is
-automatically deployed by `DISCOVER.run`, close a reference universe, or prove
-novelty. Proposal and survivor verification run without all seven external-
+The compact current-byte Vec(Z2) discover sentinel now executes the production
+N-to-persistent-proposer-to-C4/C5 prefix and the registered action-local post-
+freeze identity successor, then performs singleton own-canon construction and
+comparison in test code. It passed in 72.83 observed seconds and ended at the
+exact rank-one known match while all higher authorities remained false. This
+proves the deployed identity transition and an anti-false-novelty composition.
+It does not deploy production finite-reference disposition, close a reference
+universe, or prove novelty. Proposal and survivor verification run without all
+seven external-
 source variables and without `KB_DIR`. No reliable maximum-RSS or swap
 telemetry was captured; telemetry is observational, not a verdict.
 

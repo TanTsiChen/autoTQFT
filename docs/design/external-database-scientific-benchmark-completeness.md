@@ -179,9 +179,11 @@ The implementation order is scientific rather than format-driven:
 6. assemble exactly one released record disposition per external record;
 7. run two clean genesis campaigns and compare the human-approved exact
    lineage-independent roots and coverage invariants;
-8. only then declare the external scientific benchmark closed and make
-   exact-verified category yield and three-database-relative search
-   quality/throughput the main optimization target.
+8. declare the external scientific benchmark closed only after those steps.
+   Exact-verified search and equivalence improve in parallel before closure;
+   the closed benchmark later qualifies complete three-database reproduction,
+   status, and Stage-I claims rather than serving as a scheduling prerequisite
+   for bounded verified search.
 
 The category-rank lane and the symmetry/Kac--Moody lane both remain required.
 They are complementary proposal coordinates; neither replaces the other, and

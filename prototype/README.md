@@ -899,6 +899,16 @@ the parent performs only exact action-local result checking, while a later
   duplicate checker intact. The separate
   `docs/design/agent-causal-category-discovery-adapter.md` records the required
   successor interfaces and one-fault matrix.
+  `causal_discovery_braided_identity.py` is the registered action-local
+  post-freeze successor. It writes and canonically reloads the complete parent
+  discovery result, freshly validates every parent archive, then consumes the
+  live selected F/R handles for exactly one survivor SP2 computation. It writes
+  and reloads an outer identity projection without rerunning C4, C5, or SP2.
+  The nested survivor evidence remains nonpersistable on its own, and the outer
+  projection explicitly denies standalone durable identity and runtime-
+  attestation authority. The focused Vec(Z2) transition passes; production
+  own-canon and three-database consumers must first bind the missing durable
+  runtime/action provenance.
   `solver_verifier_causal_survivor_identity.py` is the next process-local
   successor. It consumes only archive-qualified proved F/R results, freshly
   checks their exact parent and current persistent-verifier receipt profiles,
@@ -943,17 +953,18 @@ the parent performs only exact action-local result checking, while a later
   granted.
   `source_blind_discover_own_canon_known_match_test.py` is the compact current
   discovery sentinel. It runs the production source-blind Vec(Z2) prefix with
-  one persistent proposer and one persistent canonical verifier, freezes the
-  survivor, and only then composes survivor identity and exact own-canon lookup
-  in test code. The frozen current-byte run (SHA prefix `9ab54197`) passed in
-  56.96 observed seconds and returned the exact rank-one known match. The
+  one persistent proposer and one persistent canonical verifier, then executes
+  the real registered post-freeze identity successor. Only the separately
+  reverified singleton own-canon reference and exact pair comparison remain in
+  test code. The current-byte run passed in 72.83 observed seconds and returned
+  the exact rank-one known match. The
   harness poisons all seven external-source variables and `KB_DIR`, and rejects
   omission, duplication, reordering, wrong-parent, source-leak, and authority-
   escalation controls. It
-  proves current-stage composability and anti-false-novelty, not automatic
-  `DISCOVER.run` deployment, complete own-canon/three-source disposition,
-  novelty, admission, release, writer, or product authority. No reliable
-  maximum-RSS or swap telemetry was captured; telemetry is not a verdict.
+  proves the deployed identity transition and anti-false-novelty composition,
+  not production reference disposition, complete own-canon/three-source
+  disposition, novelty, admission, release, writer, or product authority.
+  Timing telemetry is not a verdict.
   Python and Julia are complementary here: Julia owns the declared expensive
   exact C4/C5 and scalar-orbit contexts, while Python owns scientific control,
   occurrence accounting, typed contracts/failures, orchestration, routing,

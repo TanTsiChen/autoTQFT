@@ -31,10 +31,12 @@ profile returns early nonterminal no-write `INDETERMINATE`. Release/bootstrap,
 canonical scientific-root equality, and symmetry-package routing remain open.
 The AI proposal-placement experiment is scientifically useful, but it is not a
 prerequisite for closing that deterministic product path.
-Nor is it ahead of the active external benchmark: first prove the system's
-scientific correctness over all three complete external profiles, then compare
-proposal strategies for exact-verified category yield, diversity, and
-three-database-relative discovery efficiency.
+Nor does it replace the active external benchmark. Complete external-profile
+validation and exact-verified proposal experiments proceed in parallel under
+the same verifier boundary. Compare proposal strategies by verified yield and
+diversity as soon as their connected stage is qualified; reserve complete
+three-database-relative status for candidates whose finite external comparison
+scope actually closes.
 
 ADR 0047 adds a positive capability requirement without changing authority:
 the main agent must have an inspected open-literature knowledge plane and may

@@ -22,6 +22,16 @@
 > `DISCOVER.run`, reference completeness, or novelty. No reliable RSS/swap
 > telemetry was captured for that sentinel, so wall time is the only recorded
 > performance observation.
+> **Successor correction:** the registered action-local post-freeze identity
+> stage now runs in production after canonical parent reload and full archive
+> validation. The current compact sentinel passed in 72.83 observed seconds;
+> only singleton reference construction/comparison remains test-only.
+> Standalone durable identity/runtime authority and production finite-reference
+> disposition remain open. The historical measurements and recommendations
+> below are retained as point-in-time evidence. ADR 0048 also supersedes any
+> benchmark-first scheduling language below: bounded exact search and the
+> high-rank external benchmark now advance in parallel, while each gates only
+> its own claims.
 
 ## 1. Why this audit occurs now
 

@@ -50,15 +50,16 @@ not “new to mathematics.” Open literature supplies constructions, hypotheses
 and search ideas to the agent throughout discovery, while exact verification
 and claim-selected evidence retain all scientific authority.
 The compact current-byte `Vec(Z2)` discover sentinel now proves that the real
-N-to-persistent-proposer-to-C4/C5 production prefix composes with test-only
-post-freeze identity/reference logic and terminates in an exact known match.
-It is an anti-false-novelty and composability checkpoint, not evidence that the
-post-freeze stage is deployed in `DISCOVER.run`, not a complete reference
-census, and not a novelty or release result.
-The active implementation order first proves source-blind system correctness
-against the complete scientific content of the selected three-database
-benchmark; improved verified category proposal coverage and efficiency become
-the primary objective only after that gate passes. See the
+N-to-persistent-proposer-to-C4/C5 production prefix executes the registered
+action-local post-freeze identity successor and terminates in an exact known
+match through a later test-only singleton reference. It is an anti-false-
+novelty and composability checkpoint, not production finite-reference
+disposition, a complete reference census, or a novelty or release result.
+The active implementation order advances source-blind verified search and the
+complete three-database scientific benchmark in parallel. The benchmark gates
+only its own reproduction/status and Stage-I claims; bounded exact search,
+candidate retention, equivalence improvement, and performance work begin as
+soon as their connected stage is qualified. See the
 [external benchmark correction](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md).
 The ten accepted AnyonWiki FP equality contradictions and their deliberately
 narrow nonclaims are recorded in a separate

@@ -52,7 +52,11 @@ loop.
   full through the same persistent canonical worker. A proved braided child
   may stop later parent openings for the existence claim; operational stops
   remain unresolved. It does not execute independent R replay,
-  identity/equivalence, internal deduplication, or three-database status.
+  internal deduplication or three-database status. A registered action-local
+  successor now canonically reloads and fully validates the durable parent,
+  computes one survivor SP2 identity, and persists the outer projection with
+  zero C4/C5/SP2 replay. Its standalone durable runtime/reference authority is
+  still false.
 - `solver_verifier_causal_category_attempt.py` already supports direct and
   finite-family scalar F and parent-bound R attempts. The large full-atlas
   integration demonstrates F verification, R verification, C8 coverage,
@@ -74,6 +78,18 @@ loop.
 
 These repetitions are execution-topology costs. They are not separate
 scientific implementations and they do not strengthen a verdict.
+
+External high-rank replay is the standing performance stress harness for the
+same general components. The next sequence is the AnyonWiki rank-nine S+h
+cohort, the Kac categorical-rank-15 exact-N cohort, source-blind A1 level 14,
+and streamed GHY rank-1024--2002 profiles. Each optimization follows one
+fixed loop: frozen real batch, complete exact baseline, profile, general
+implementation improvement, exact projection differential, and complete
+frozen replay. Pilot subsets may guide engineering but cannot replace the
+frozen denominator or introduce rank, precision, fibre, time, or memory
+cutoffs. This work proceeds in parallel with bounded search and feeds reusable
+cache, fibre, sparse-equation, and persistent-worker improvements back into
+the discover path.
 
 ## 3. Canonical-verifier boundary
 
@@ -328,29 +344,30 @@ startups rather than any C1, C4, or C5 computation.
    one-time claim-scoped qualification, never a production or ordinary
    pre-push loop.
    Keep independent C6/C7 and formal evidence in the selected promotion path.
-9. **Compact current-path sentinel implemented and frozen-byte tested (SHA
-   prefix `9ab54197`):** the source-blind Vec(Z2) production prefix uses one
-   persistent proposer and one persistent canonical verifier, freezes its
-   braided survivor, and then a test-only composition performs survivor
-   identity and own-canon lookup. It passed in 56.96 observed seconds and
+9. **Compact current-path sentinel implemented and current-byte tested:** the
+   source-blind Vec(Z2) production prefix uses one persistent proposer and one
+   persistent canonical verifier, then executes the registered action-local
+   post-freeze identity successor. Only singleton own-canon construction and
+   pair comparison remain test-only. It passed in 72.83 observed seconds and
    terminates at the exact known match; all seven external-source variables
    plus `KB_DIR` are absent and every higher authority remains false. This
-   proves composability, not automatic deployment of the post-freeze stage by
-   `DISCOVER.run`. No reliable maximum-RSS or swap telemetry was captured;
-   telemetry is observational, not a verdict.
-10. Deploy the post-freeze survivor identity/reference stage in the ordinary
-   discover action, complete the staged known-match/distinct/unresolved/fault
-   controls, and qualify that connected stage before relying on its exact
-   identity result.
-11. Immediately run a bounded multi-`N` source-blind pilot and use its exact
+   proves the deployed identity transition and known-match composition, not
+   production finite-reference disposition. Telemetry is observational, not a
+   verdict.
+10. **Identity half completed:** the post-freeze survivor identity stage is
+   registered in the ordinary discover action and its focused/known-match
+   controls pass. After the exact-commit connected integration, immediately
+   run a bounded multi-`N` source-blind pilot and use its exact
    survivors to profile proposal, verifier, SP2, index lookup, and equivalence
    costs. Retain exact valid candidates even when later status is unresolved.
-12. In parallel, complete internal own-canon identity/deduplication and exact
+11. In parallel, bind durable runtime/action provenance, connect the
+   occurrence-preserving own-canon lookup, and complete internal own-canon
+   identity/deduplication and exact
    role-aware disposition against the frozen AnyonWiki, GHY, and finite-Kac
    category-reference scopes; retain every underdetermined category-reference
    mapping as unresolved. Literature knowledge may inform proposals but is not
    part of this finite completion gate.
-13. Expand the pilot from declared exact N inputs toward the current 115
+12. Expand the pilot from declared exact N inputs toward the current 115
    released multiplicity-free rank-1--7 based rings as measured performance
    permits. Those counts are frozen-pilot facts, not capability ceilings.
    Promote any new internal identity as

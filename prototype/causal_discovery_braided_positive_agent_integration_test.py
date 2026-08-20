@@ -104,6 +104,8 @@ def main():
             row["attempt"]["all_archived_proposals_locally_verified"] is True
             for row in body["braiding_attempts"])
         assert "telemetry" not in BRAIDED.CI.canonical_json(result)
+        assert body["independent_replay_required_before_admission"] is False
+        assert body["independent_replay_requirement_is_claim_selected"] is True
         assert body["independent_replay_carried_by_this_result"] is False
         assert all(body[field] is False for field in BRAIDED._FALSE_AUTHORITIES)
         recorded = json.load(open(os.path.join(work, "campaigns.json")))

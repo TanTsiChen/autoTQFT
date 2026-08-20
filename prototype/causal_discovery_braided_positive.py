@@ -60,6 +60,7 @@ _BRAIDING_ROUTES = {
     "scalar-hexagon-normal-return-batch@v1",
     "scalar-hexagon-enumeration-normal-return-batch@v1",
 }
+_POST_FREEZE_CONSUMER_TOKEN = object()
 
 
 class CausalDiscoveryBraidedPositiveRejected(ValueError):
@@ -250,7 +251,8 @@ def _finish_body(
         "selection_semantics": (
             "first_proved_braided_child_in_parent_then_child_solver_order_"
             "opened_batches_complete_no_exhaustion_inference"),
-        "independent_replay_required_before_admission": True,
+        "independent_replay_required_before_admission": False,
+        "independent_replay_requirement_is_claim_selected": True,
         "independent_replay_carried_by_this_result": False,
     })
     body.update({field: False for field in _FALSE_AUTHORITIES})
@@ -322,8 +324,15 @@ def _validate_proposer_telemetry(telemetry, braiding_attempts):
             "persistent proposer topology observation is inconsistent")
 
 
-def run(campaign_path, *, root, output_dir, repo=REPO, environment=None):
+def run(
+        campaign_path, *, root, output_dir, repo=REPO, environment=None,
+        _post_freeze_consumer=None, _post_freeze_token=None):
     """Run the current N-only scalar F-to-dependent-R existence slice."""
+    if _post_freeze_consumer is not None and (
+            not callable(_post_freeze_consumer) or
+            _post_freeze_token is not _POST_FREEZE_CONSUMER_TOKEN):
+        raise CausalDiscoveryBraidedPositiveRejected(
+            "post-freeze consumer lacks the internal successor capability")
     output_dir = _guard_output_directory(output_dir, repo)
     context = DISCOVERY_CONTEXT.load(campaign_path, root=root, repo=repo)
     environment = CAMPAIGN.source_blind_environment(
@@ -380,6 +389,8 @@ def run(campaign_path, *, root, output_dir, repo=REPO, environment=None):
 
     braiding_attempts = []
     selected = None
+    selected_fusion_verification = None
+    selected_braided_verification = None
     try:
         with LOCAL_CAMPAIGN.LocalVerificationCampaignSession(
                 environment=environment) as verifier:
@@ -452,6 +463,9 @@ def run(campaign_path, *, root, output_dir, repo=REPO, environment=None):
                         "child_receipt_id": child_row["receipt"]["receipt_id"],
                         "output_spec": output,
                     }
+                    selected_fusion_verification = parent
+                    selected_braided_verification = braided_verifications[
+                        child_ordinal - 1]
                     break
                 if selected is not None:
                     break
@@ -493,10 +507,30 @@ def run(campaign_path, *, root, output_dir, repo=REPO, environment=None):
         context, fusion_attempt=fusion_summary,
         braiding_attempts=braiding_attempts, selected=selected,
         reason=reason)
-    _write_new(os.path.join(output_dir, RESULT_FILE), _canonical_bytes(document))
+    result_path = os.path.join(output_dir, RESULT_FILE)
+    _write_new(result_path, _canonical_bytes(document))
+    try:
+        frozen_raw = open(result_path, "rb").read()
+        frozen_document = CI.loads_exact_json(frozen_raw.decode("utf-8"))
+    except OSError as exc:
+        raise CausalDiscoveryBraidedPositiveUnavailable(
+            "braided discovery result could not be reopened") from exc
+    except (UnicodeDecodeError, TypeError, ValueError) as exc:
+        raise CausalDiscoveryBraidedPositiveRejected(
+            "braided discovery result did not reopen as exact JSON") from exc
+    if (
+            frozen_raw != _canonical_bytes(frozen_document) or
+            frozen_document != document):
+        raise CausalDiscoveryBraidedPositiveRejected(
+            "braided discovery result changed at its persistence boundary")
     validate_result(
-        document, campaign_path, root=root, result_root=output_dir, repo=repo)
-    return document
+        frozen_document, campaign_path, root=root,
+        result_root=output_dir, repo=repo)
+    if _post_freeze_consumer is not None and selected is not None:
+        _post_freeze_consumer(
+            frozen_document, selected_fusion_verification,
+            selected_braided_verification, dict(environment))
+    return frozen_document
 
 
 def _validate_context_binding(document, context):

@@ -198,6 +198,22 @@ _CAUSAL_DISCOVERY_BRAIDED_POSITIVE_IMPLEMENTATION_FILES = (
         "prototype/jl/src/Verify.jl",
     )
 )
+_CAUSAL_DISCOVERY_BRAIDED_IDENTITY_IMPLEMENTATION_FILES = (
+    _CAUSAL_DISCOVERY_BRAIDED_POSITIVE_IMPLEMENTATION_FILES + (
+        "prototype/causal_discovery_braided_identity.py",
+        "prototype/schemas/"
+        "causal_discovery_braided_identity_result_v1_candidate.schema.json",
+        "prototype/solver_verifier_causal_survivor_identity.py",
+        "prototype/solver_verifier_cr1_successor_adapter.py",
+        "prototype/atlas_r_scalar_subject.py",
+        "prototype/kb_identity_v2.py",
+        "prototype/jl/causal_survivor_scalar_identity_driver.jl",
+        "prototype/jl/src/ScalarOrbitIdentity.jl",
+        "prototype/jl/src/Spine.jl",
+        "prototype/jl/src/GaugeClasses.jl",
+        "prototype/jl/src/CanonicalGaugeLattice.jl",
+    )
+)
 _CAUSAL_DISCOVERY_REPLAY_IMPLEMENTATION_FILES = (
     _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES + (
         "prototype/causal_discovery_positive_replay.py",
@@ -648,6 +664,20 @@ class AgentSystem:
         visible CONTROL_GUARD skips rather than placeholder commands.
         """
         return {
+            "causal-category-braided-identity@v1-candidate": {
+                "action_kind": "discovery-theory-proposal",
+                "operation": (
+                    "causal_archive_qualified_persistent_f_then_dependent_r_"
+                    "first_positive_then_post_freeze_sp2_identity"),
+                "source_phase": "source_blind",
+                "implementation_files":
+                    _CAUSAL_DISCOVERY_BRAIDED_IDENTITY_IMPLEMENTATION_FILES,
+                "input_artifact_role": None,
+                "result_contract":
+                    "causal-discovery-braided-identity-result@v1-candidate",
+                "allowed_blocking_claims": ("object_existence",),
+                "execute": self._exec_discovery_causal_braided_identity,
+            },
             "causal-category-braided-positive@v1-candidate": {
                 "action_kind": "discovery-theory-proposal",
                 "operation": (
@@ -2202,6 +2232,30 @@ class AgentSystem:
                     "candidate_record_id", "obligation_plan_sha256")
             }
             runtime_binding = None
+        elif result_contract == (
+                "causal-discovery-braided-identity-result@v1-candidate"):
+            import causal_discovery_braided_identity as CAUSAL_IDENTITY
+            result_path = context.get("adapter_output_path")
+            if not result_path:
+                raise ValueError(
+                    "causal braided identity output accounting is absent")
+            try:
+                CAUSAL_IDENTITY.validate_immediate_run_output(
+                    document, context["campaign_file"],
+                    root=context["candidate_root"],
+                    result_root=os.path.dirname(result_path),
+                    repo=self.root)
+            except jsonschema.ValidationError as exc:
+                raise ValueError(
+                    "causal braided identity schema rejected: %s" %
+                    exc.message) from exc
+            observed = {
+                field: document.get(field)
+                for field in (
+                    "campaign_id", "campaign_sha256",
+                    "candidate_record_id", "obligation_plan_sha256")
+            }
+            runtime_binding = None
         else:
             observed = {
                 field: document.get(field)
@@ -2347,6 +2401,34 @@ class AgentSystem:
             "causal_discovery_braided_positive_result", result_path)
         return document, (
             "causal_discovery_braided_positive."
+            "validate_immediate_run_output")
+
+    def _exec_discovery_causal_braided_identity(
+            self, task, directive, budget_s, context, environment):
+        output_dir = self._discovery_action_output_dir(
+            task, directive["params"]["adapter"])
+        command = [
+            sys.executable,
+            self._p("prototype", "causal_discovery_braided_identity.py"),
+            "run", context["campaign_file"],
+            "--root", context["candidate_root"],
+            "--output-dir", output_dir,
+            "--repo", self.root,
+        ]
+        self._run_discovery_command(command, budget_s, environment)
+        result_path = os.path.join(
+            output_dir, "causal_discovery_braided_identity_result.json")
+        result_path = self._regular_local_file(
+            result_path, "causal braided discovery identity result")
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import canonical_identity as CI
+        document = CI.loads_exact_json(
+            open(result_path, "rb").read().decode("utf-8"))
+        context["adapter_output_path"] = result_path
+        context["adapter_output_artifact"] = (
+            "causal_discovery_braided_identity_result", result_path)
+        return document, (
+            "causal_discovery_braided_identity."
             "validate_immediate_run_output")
 
     def _exec_discovery_first_positive(

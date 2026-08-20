@@ -23,10 +23,12 @@ only the narrative and the working-style distillation.
 > separate survivor and own-canon successors establish the exact rank-one known
 > match, and the complete current-v2 25F/35R action plan passed claim-scoped
 > qualification from commit `0a02870` in 507.19 seconds. A compact current-byte
-> sentinel composes the production prefix with those post-freeze stages only in
-> test code and passed in 56.96 observed seconds. It proves composability and
-> anti-false-novelty, not `DISCOVER.run` deployment, finite-reference closure,
-> novelty, admission, or product authority. Python and Julia remain
+> sentinel now runs the production prefix through the registered action-local
+> post-freeze identity successor, then performs only singleton reference
+> construction/comparison in test code; it passed in 72.83 observed seconds.
+> It proves the deployed identity transition and anti-false-novelty
+> composition, not production finite-reference disposition, closure, novelty,
+> admission, or product authority. Python and Julia remain
 > complementary/non-substitutable owners; cross-route execution is
 > qualification or claim-selected evidence rather than routine duplication.
 > Since the original narrative, the

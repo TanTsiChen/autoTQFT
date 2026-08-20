@@ -28,8 +28,15 @@ record-disposition, release, writer, product, union, or genesis authority.
 > `KB_DIR`. All higher authority flags remain false. This proves
 > composability and known-match anti-false-novelty, not deployment of the
 > post-freeze stage in `DISCOVER.run`, reference completeness, novelty, or
-> release. No reliable sentinel RSS/swap telemetry was captured. The active
-> ordinary-push inventory now binds 51 ordered G0/G1 entries (22 G0 and 29 G1),
+> release. No reliable sentinel RSS/swap telemetry was captured.
+> **Successor correction:** the registered action-local post-freeze identity
+> stage now canonically reloads and fully validates the parent before one SP2
+> computation. The current compact sentinel passed in 72.83 observed seconds;
+> only singleton reference construction/comparison remains test-only, while
+> standalone durable identity/runtime authority and production finite-reference
+> disposition remain open. The original audit body remains point-in-time
+> evidence. The active ordinary-push inventory now binds 51 ordered G0/G1
+> entries (22 G0 and 29 G1),
 > 14 transitions, 48 Python commands, two shell commands, one Julia aggregate,
 > and four Julia bodies. It has no semantic-selector or classification
 > authority. Python owns scientific control/orchestration/accounting/cheap
@@ -48,6 +55,11 @@ record-disposition, release, writer, product, union, or genesis authority.
 > [theory-side development execution plan](../design/theory-development-execution-plan.md)
 > owns the detailed dependency graph and parallel work waves. It does not
 > rewrite the dated measurements or conclusions below.
+> [ADR 0048](../decisions/0048-search-mainline-and-proportionate-exact-validation.md)
+> also supersedes any benchmark-first scheduling language in the dated body:
+> after the connected exact-identity integration, bounded verified search
+> starts immediately while durable reference work and high-rank external
+> validation proceed in parallel. Each workstream gates only its own claims.
 
 ## Scientific objective and acceptance boundary
 

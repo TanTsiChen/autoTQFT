@@ -27,10 +27,11 @@
 > implementation replay remains lifecycle evidence, and existing external-
 > error, exact-negative, formal, release, genesis, and first-discovery rules are
 > not implicitly relaxed.
-> This correction is operational for the next discover vertical. After the
-> current external-campaign performance checkpoint, a source-blind high-
-> throughput proposal-to-canonical-verifier path is built and profiled in
-> parallel with the remaining external answer-key closure. It grants no
+> This correction is operational for the current discover vertical. The
+> source-blind high-throughput proposal-to-canonical-verifier path is built,
+> and the connected exact-identity integration launches a bounded multi-input
+> pilot immediately while profiling continues in parallel with the remaining
+> external answer-key closure. It grants no
 > novelty, release, writer, or product authority and cannot consume external
 > rows; promotion-only equivalence, novelty, and selected independent/formal
 > checks run only for surviving candidates. The
@@ -122,19 +123,29 @@
 > the 35 batched R identities matched the singleton route. It remains claim-
 > scoped, and all completeness, novelty, admission, release, writer, and product
 > authorities remain false.
-> A compact current-byte Vec(Z2) sentinel (frozen SHA prefix `9ab54197`) now
-> connects the real production prefix -- source-blind exact N, one persistent
-> untrusted proposer, complete
-> opened F/R accounting, and one persistent canonical C4/C5 verifier -- to a
-> test-only post-freeze survivor-identity/reference composition. The frozen
-> sentinel passed in 56.96 observed seconds and ended at the exact own-canon
-> rank-one known match, with all novelty, admission, release, writer, and
-> product authority false. It proves composability and the known-match anti-
-> false-novelty transition; it does not mean `DISCOVER.run` automatically
-> deploys this stage or that any finite reference universe is complete. The
+> The registered ordinary discover path now has an explicit action-local
+> post-freeze identity successor. It canonically reloads and fully validates
+> the durable parent result and archives before computing exactly one survivor
+> SP2 identity, then writes and reloads an outer identity projection without
+> rerunning C4, C5, or SP2. Focused execution passed in 43.26 observed seconds.
+> The projection explicitly lacks standalone durable identity and runtime-
+> attestation authority, so production reference or three-database consumers
+> remain open. The compact current-byte Vec(Z2) sentinel now exercises this
+> real successor and uses only its later singleton own-canon construction and
+> pair comparison as test-only logic. It passed in 72.83 observed seconds and
+> ended at the exact own-canon rank-one known match, with all novelty,
+> admission, release, writer, and product authority false. It proves the
+> deployed identity transition and known-match composition, not finite-
+> reference completeness or production reference disposition. The
 > source-blind environment removes all seven external-source variables plus
 > `KB_DIR` before proposal and survivor verification. No reliable maximum-RSS
 > or swap telemetry was captured; telemetry is observational, not a verdict.
+> High-rank external validation remains a parallel verifier/equivalence stress
+> line. The next frozen cohorts are nine AnyonWiki rank-nine S+h records,
+> eleven Kac categorical-rank-15 full-fusion records, source-blind A1 level 14,
+> and GHY rank-1024--2002 streamed profiles. Pilot subsets only locate general
+> hotspots; completion replays each full frozen cohort without weakening its
+> denominator, exactness, or scientific proposition.
 > Python and Julia are complementary, not mutually substitutable. Julia owns
 > the declared expensive exact kernels and reusable mathematical contexts;
 > Python owns scientific control, source/occurrence accounting, contracts,
@@ -337,12 +348,15 @@
 > schemas and deterministic dependency compilers are not human-frozen. It
 > therefore reports unresolved `scope_policy`, is never launch-ready, and is
 > an explicit pending decision rather than a closed production gate.
-> The active order is external-benchmark profile/comparison completeness,
-> released item evidence plus five-disposition assembly and exact product
-> scopes, one source-blind genesis and freeze, zero-unresolved three-source
-> post-freeze validation, an independent repeat of genesis plus validation,
-> and only then improved verified category search and three-database-relative
-> yield.
+> The active order is parallel rather than benchmark-first. After the exact-
+> commit connected identity integration, bounded verified search starts and
+> retains exact valid identities. At the same time, external-benchmark
+> profile/comparison completeness, released item evidence, five-disposition
+> assembly, exact product scopes, source-blind genesis, zero-unresolved three-
+> source validation, and the independent repeat continue as the benchmark and
+> three-database-status workstream. High-rank replay continuously feeds
+> verifier/equivalence performance work; complete authenticated comparison is
+> required for `THREE_DATABASE_UNMATCHED`, not for starting the pilot.
 > The older 690-, 85-profile, 1,015-artifact, and fresh 1,019-artifact numbers
 > below are valid point-in-time artifacts, not current aggregate status.
 

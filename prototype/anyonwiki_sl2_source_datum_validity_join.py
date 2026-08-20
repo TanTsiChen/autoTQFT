@@ -175,8 +175,8 @@ def join_built_candidates(
             "live join requires an independent factory candidate")
     primary_receipt = primary_candidate.receipt
     primary_artifacts = primary_candidate.artifact_closure()
-    independent_receipt = independent_candidate.receipt
-    independent_artifacts = independent_candidate.artifact_closure()
+    independent_receipt, independent_artifacts = (
+        INDEPENDENT._live_factory_view(independent_candidate))
     PRIMARY.validate_receipt(primary_receipt)
     PRIMARY._recursive_closure(primary_receipt, primary_artifacts)
     INDEPENDENT.validate_receipt(independent_receipt)

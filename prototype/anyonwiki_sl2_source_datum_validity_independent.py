@@ -21,6 +21,7 @@ import math
 import os
 from pathlib import Path
 import subprocess
+from types import MappingProxyType
 from typing import Any, Iterable
 
 import jsonschema
@@ -594,21 +595,47 @@ def _runtime_document(
     return document, artifacts, checker_reference
 
 
+class _ValidatedRecordEvidence:
+    """One immutable, recursively validated closure shared by record rows."""
+
+    __slots__ = ("_artifacts", "_bindings_raw")
+
+    def __init__(
+            self, bindings: dict[str, Any], artifacts: dict[str, bytes], *,
+            _factory_token: object | None = None):
+        if _factory_token is not _FACTORY_TOKEN:
+            _reject("record evidence requires the authenticated factory")
+        _recursive_closure({"bindings": bindings}, artifacts)
+        self._artifacts = {
+            key: bytes(value) for key, value in artifacts.items()}
+        self._bindings_raw = CI.canonical_bytes(bindings)
+
+    def accepts(self, receipt: dict[str, Any]) -> bool:
+        return CI.canonical_bytes(receipt["body"]["bindings"]) == (
+            self._bindings_raw)
+
+    def artifact_closure(self) -> dict[str, bytes]:
+        return {key: bytes(value) for key, value in self._artifacts.items()}
+
+
 class AnyonWikiSL2IndependentValidityCandidate:
     """Immutable independent per-pair result and complete byte closure."""
 
-    __slots__ = ("_receipt_raw", "_artifacts")
+    __slots__ = ("_receipt_raw", "_record_evidence")
 
     def __init__(
-            self, receipt: dict[str, Any], artifacts: dict[str, bytes], *,
+            self, receipt: dict[str, Any],
+            record_evidence: _ValidatedRecordEvidence, *,
             _factory_token: object | None = None):
-        if _factory_token is not _FACTORY_TOKEN:
+        if (
+                _factory_token is not _FACTORY_TOKEN or
+                type(record_evidence) is not _ValidatedRecordEvidence):
             _reject("independent validity candidates require their factory")
         validate_receipt(receipt)
+        if not record_evidence.accepts(receipt):
+            _reject("independent pair changed its validated record evidence")
         self._receipt_raw = CI.canonical_bytes(receipt)
-        self._artifacts = {
-            key: bytes(value) for key, value in artifacts.items()}
-        _recursive_closure(receipt, self._artifacts)
+        self._record_evidence = record_evidence
 
     @property
     def receipt(self) -> dict[str, Any]:
@@ -619,7 +646,19 @@ class AnyonWikiSL2IndependentValidityCandidate:
         return bytes(self._receipt_raw)
 
     def artifact_closure(self) -> dict[str, bytes]:
-        return {key: bytes(value) for key, value in self._artifacts.items()}
+        return self._record_evidence.artifact_closure()
+
+
+def _live_factory_view(
+        candidate: AnyonWikiSL2IndependentValidityCandidate,
+) -> tuple[dict[str, Any], MappingProxyType]:
+    """Expose one read-only same-process view without copying record evidence."""
+    if type(candidate) is not AnyonWikiSL2IndependentValidityCandidate:
+        _reject("live factory view requires an independent factory candidate")
+    return (
+        candidate.receipt,
+        MappingProxyType(candidate._record_evidence._artifacts),
+    )
 
 
 def _artifact_document(
@@ -774,6 +813,18 @@ class AnyonWikiSL2IndependentValiditySession:
         runtime_reference = _reference(RUNTIME_SCHEMA, runtime_raw)
         _insert(artifacts, runtime_reference, runtime_raw)
         parse_body = parse_receipt["body"]
+        common_bindings = {
+            "independent_parse_receipt": parse_reference,
+            "exact_based_ring_fp_derivation": parse_body[
+                "bindings"]["exact_based_ring_fp_derivation"],
+            "semantic_profile": parse_body[
+                "bindings"]["semantic_profile"],
+            "independent_execution": result_reference,
+            "checker_component": checker_reference,
+            "runtime_manifest": runtime_reference,
+        }
+        record_evidence = _ValidatedRecordEvidence(
+            common_bindings, artifacts, _factory_token=_FACTORY_TOKEN)
         for row in result["results"]:
             body = {
                 "authority": AUTHORITY,
@@ -784,16 +835,7 @@ class AnyonWikiSL2IndependentValiditySession:
                 "ring_source_key": parse_body["ring_source_key"],
                 "rank": parse_body["rank"],
                 "pair_identity": copy.deepcopy(row["pair_identity"]),
-                "bindings": {
-                    "independent_parse_receipt": parse_reference,
-                    "exact_based_ring_fp_derivation": parse_body[
-                        "bindings"]["exact_based_ring_fp_derivation"],
-                    "semantic_profile": parse_body[
-                        "bindings"]["semantic_profile"],
-                    "independent_execution": result_reference,
-                    "checker_component": checker_reference,
-                    "runtime_manifest": runtime_reference,
-                },
+                "bindings": copy.deepcopy(common_bindings),
                 "equation_results": copy.deepcopy(row["equation_results"]),
                 "summary": copy.deepcopy(row["summary"]),
                 "authority_boundaries": copy.deepcopy(_FALSE_BOUNDARIES),
@@ -804,4 +846,4 @@ class AnyonWikiSL2IndependentValiditySession:
                 "body": body,
             }
             yield AnyonWikiSL2IndependentValidityCandidate(
-                receipt, artifacts, _factory_token=_FACTORY_TOKEN)
+                receipt, record_evidence, _factory_token=_FACTORY_TOKEN)

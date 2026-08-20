@@ -82,19 +82,29 @@ def main() -> None:
         assert primary.supported_record_ids() == independent.supported_record_ids()
 
         calls = 0
+        closure_validations = 0
         original_run = INDEPENDENT._run
+        original_recursive_closure = INDEPENDENT._recursive_closure
 
         def counted_run(request):
             nonlocal calls
             calls += 1
             return original_run(request)
 
+        def counted_recursive_closure(*args, **kwargs):
+            nonlocal closure_validations
+            closure_validations += 1
+            return original_recursive_closure(*args, **kwargs)
+
         INDEPENDENT._run = counted_run
+        INDEPENDENT._recursive_closure = counted_recursive_closure
         try:
             independent_candidates = list(independent.iter_record(record_id))
         finally:
             INDEPENDENT._run = original_run
+            INDEPENDENT._recursive_closure = original_recursive_closure
         assert calls == 1
+        assert closure_validations == 1
         assert len(independent_candidates) == 2
         assert all(candidate.receipt["body"]["summary"]["state"] ==
                    "PROVED_SOURCE_DATUM_SELF_CONSISTENCY_CANDIDATE"
@@ -352,6 +362,7 @@ def main() -> None:
         "implementation_digest_split S_h_one_faults no_first_error_stop "
         "exact_cyclotomic_complete_QQBar_differential_fallback "
         "no_per_pair_record_execution_revalidation "
+        "one_recursive_record_evidence_closure "
         "authority_false")
 
 

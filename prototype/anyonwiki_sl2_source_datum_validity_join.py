@@ -50,6 +50,7 @@ def _join_validated(
         independent_receipt: dict[str, Any],
         independent_artifacts: dict[str, bytes],
         *, primary_fresh_replay: bool,
+        source_parse_projection_sha256: str | None = None,
 ) -> dict[str, Any]:
     primary_body = primary_receipt["body"]
     independent_body = independent_receipt["body"]
@@ -68,18 +69,10 @@ def _join_validated(
                 independent_body["bindings"]["semantic_profile"]):
         raise AnyonWikiSL2SourceDatumValidityDisagreement(
             "primary and independent validity inputs differ")
-    primary_parse = _artifact(
-        primary_body["bindings"]["primary_parse_receipt"],
-        primary_artifacts, "primary exact-parse receipt")
-    independent_parse = _artifact(
-        independent_body["bindings"]["independent_parse_receipt"],
-        independent_artifacts, "independent exact-parse receipt")
-    try:
-        parse_join = PARSE_CONTRACT.validate_primary_independent_pair(
-            primary_parse, independent_parse)
-    except PARSE_CONTRACT.AnyonWikiSL2ExactParseDisagreement as exc:
-        raise AnyonWikiSL2SourceDatumValidityDisagreement(
-            "primary and independent exact source parses differ") from exc
+    if source_parse_projection_sha256 is None:
+        source_parse_projection_sha256 = _validate_source_parse_join(
+            primary_body, primary_artifacts,
+            independent_body, independent_artifacts)
     if (
             primary_body["equation_results"] !=
                 independent_body["equation_results"] or
@@ -104,7 +97,7 @@ def _join_validated(
         "pair_identity": copy.deepcopy(primary_body["pair_identity"]),
         "primary_receipt_id": primary_receipt["receipt_id"],
         "independent_receipt_id": independent_receipt["receipt_id"],
-        "source_parse_projection_sha256": parse_join["projection_sha256"],
+        "source_parse_projection_sha256": source_parse_projection_sha256,
         "equation_results": copy.deepcopy(primary_body["equation_results"]),
         "summary": copy.deepcopy(primary_body["summary"]),
         "all_fourteen_equations_retained": True,
@@ -132,6 +125,95 @@ def _join_validated(
         "genesis_authority": False,
         "union_authority": False,
     }
+
+
+def _validate_source_parse_join(
+        primary_body: dict[str, Any], primary_artifacts: dict[str, bytes],
+        independent_body: dict[str, Any],
+        independent_artifacts: dict[str, bytes],
+) -> str:
+    primary_parse = _artifact(
+        primary_body["bindings"]["primary_parse_receipt"],
+        primary_artifacts, "primary exact-parse receipt")
+    independent_parse = _artifact(
+        independent_body["bindings"]["independent_parse_receipt"],
+        independent_artifacts, "independent exact-parse receipt")
+    try:
+        parse_join = PARSE_CONTRACT.validate_primary_independent_pair(
+            primary_parse, independent_parse)
+    except PARSE_CONTRACT.AnyonWikiSL2ExactParseDisagreement as exc:
+        raise AnyonWikiSL2SourceDatumValidityDisagreement(
+            "primary and independent exact source parses differ") from exc
+    return parse_join["projection_sha256"]
+
+
+class AnyonWikiSL2LiveRecordJoinContext:
+    """One exact parse join shared by factory rows of one live record."""
+
+    __slots__ = (
+        "_primary_evidence", "_independent_evidence",
+        "_source_parse_projection_sha256")
+
+    def __init__(
+            self,
+            primary_candidate: PRIMARY.AnyonWikiSL2SourceDatumValidityCandidate,
+            independent_candidate:
+                INDEPENDENT.AnyonWikiSL2IndependentValidityCandidate,
+    ):
+        if type(primary_candidate) is not (
+                PRIMARY.AnyonWikiSL2SourceDatumValidityCandidate):
+            raise INDEPENDENT.AnyonWikiSL2IndependentValidityRejected(
+                "live record join requires a primary factory candidate")
+        if type(independent_candidate) is not (
+                INDEPENDENT.AnyonWikiSL2IndependentValidityCandidate):
+            raise INDEPENDENT.AnyonWikiSL2IndependentValidityRejected(
+                "live record join requires an independent factory candidate")
+        primary_receipt, primary_artifacts = PRIMARY._live_factory_view(
+            primary_candidate)
+        independent_receipt, independent_artifacts = (
+            INDEPENDENT._live_factory_view(independent_candidate))
+        primary_body = primary_receipt["body"]
+        independent_body = independent_receipt["body"]
+        record_fields = (
+            "proposition_id", "source_id", "source_record_id",
+            "ring_source_key", "rank")
+        if any(primary_body[key] != independent_body[key]
+               for key in record_fields):
+            raise AnyonWikiSL2SourceDatumValidityDisagreement(
+                "primary and independent record subjects differ")
+        self._source_parse_projection_sha256 = _validate_source_parse_join(
+            primary_body, primary_artifacts,
+            independent_body, independent_artifacts)
+        self._primary_evidence = primary_candidate._record_evidence
+        self._independent_evidence = independent_candidate._record_evidence
+
+    def join(
+            self,
+            primary_candidate: PRIMARY.AnyonWikiSL2SourceDatumValidityCandidate,
+            independent_candidate:
+                INDEPENDENT.AnyonWikiSL2IndependentValidityCandidate,
+    ) -> dict[str, Any]:
+        if (
+                type(primary_candidate) is not
+                    PRIMARY.AnyonWikiSL2SourceDatumValidityCandidate or
+                primary_candidate._record_evidence is not
+                    self._primary_evidence or
+                type(independent_candidate) is not
+                    INDEPENDENT.AnyonWikiSL2IndependentValidityCandidate or
+                independent_candidate._record_evidence is not
+                    self._independent_evidence):
+            raise INDEPENDENT.AnyonWikiSL2IndependentValidityRejected(
+                "live record join received another record evidence closure")
+        primary_receipt, primary_artifacts = PRIMARY._live_factory_view(
+            primary_candidate)
+        independent_receipt, independent_artifacts = (
+            INDEPENDENT._live_factory_view(independent_candidate))
+        return _join_validated(
+            primary_receipt, primary_artifacts,
+            independent_receipt, independent_artifacts,
+            primary_fresh_replay=False,
+            source_parse_projection_sha256=
+                self._source_parse_projection_sha256)
 
 
 def validate_primary_independent_pair(

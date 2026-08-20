@@ -79,6 +79,7 @@ def main() -> None:
     pari_supported_blocks = set()
     sympy_context_keys = set()
     independent_execution_count = 0
+    source_parse_join_count = 0
     independent_cyclotomic_block_count = 0
     independent_qqbar_fallback_block_count = 0
     started = time.monotonic()
@@ -89,6 +90,8 @@ def main() -> None:
     original_primary_field_context = PRIMARY._construct_exact_field_context
     original_pari_evaluate = PRIMARY.PARI_EXACT.evaluate_if_supported
     original_independent_run = INDEPENDENT._run
+    original_source_parse_join = (
+        JOIN.PARSE_CONTRACT.validate_primary_independent_pair)
 
     def counted_primary(*args, **kwargs):
         nonlocal primary_evaluation_count
@@ -129,6 +132,11 @@ def main() -> None:
         independent_execution_count += 1
         return original_independent_run(request)
 
+    def counted_source_parse_join(*args, **kwargs):
+        nonlocal source_parse_join_count
+        source_parse_join_count += 1
+        return original_source_parse_join(*args, **kwargs)
+
     with tempfile.TemporaryDirectory() as artifact_root:
         stage_started = time.monotonic()
         _progress("source_universe_start", started=started)
@@ -161,6 +169,8 @@ def main() -> None:
         PRIMARY._construct_exact_field_context = counted_primary_field_context
         PRIMARY.PARI_EXACT.evaluate_if_supported = counted_pari
         INDEPENDENT._run = counted_independent
+        JOIN.PARSE_CONTRACT.validate_primary_independent_pair = (
+            counted_source_parse_join)
         stage_started = time.monotonic()
         try:
             for record_ordinal, record_id in enumerate(primary_ids, start=1):
@@ -172,6 +182,7 @@ def main() -> None:
                     source_record_id=record_id)
                 record_execution_ids = set()
                 record_pair_count = 0
+                record_join = None
                 primary_stream = primary.iter_record(record_id)
                 independent_stream = independent.iter_record(record_id)
                 for primary_candidate, independent_candidate in zip_longest(
@@ -182,7 +193,10 @@ def main() -> None:
                             independent_candidate is _MISSING):
                         raise AssertionError(
                             "primary and independent pair cardinalities differ")
-                    result = JOIN.join_built_candidates(
+                    if record_join is None:
+                        record_join = JOIN.AnyonWikiSL2LiveRecordJoinContext(
+                            primary_candidate, independent_candidate)
+                    result = record_join.join(
                         primary_candidate, independent_candidate)
                     if result[
                             "primary_mathematics_freshly_replayed_by_join"] is not False:
@@ -277,6 +291,8 @@ def main() -> None:
                 original_primary_field_context)
             PRIMARY.PARI_EXACT.evaluate_if_supported = original_pari_evaluate
             INDEPENDENT._run = original_independent_run
+            JOIN.PARSE_CONTRACT.validate_primary_independent_pair = (
+                original_source_parse_join)
         stage_timings["primary_independent_stream"] = int(round(
             (time.monotonic() - stage_started) * 1000))
 
@@ -305,6 +321,7 @@ def main() -> None:
             any(key[:3] in pari_supported_blocks for key in sympy_context_keys) or
             independent_execution_count != len(primary_ids) or
             len(independent_execution_ids) != len(primary_ids) or
+            source_parse_join_count != len(primary_ids) or
             independent_cyclotomic_block_count +
                 independent_qqbar_fallback_block_count !=
                 len(block_identities)):

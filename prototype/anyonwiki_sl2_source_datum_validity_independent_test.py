@@ -208,6 +208,20 @@ def main() -> None:
         original_primary_recursive_closure = PRIMARY._recursive_closure
         original_independent_validate = INDEPENDENT.validate_with_artifacts
         original_kernel_validate = INDEPENDENT._validate_kernel_result
+        original_parse_join = (
+            JOIN.PARSE_CONTRACT.validate_primary_independent_pair)
+        parse_join_calls = 0
+
+        def counted_parse_join(*args, **kwargs):
+            nonlocal parse_join_calls
+            parse_join_calls += 1
+            return original_parse_join(*args, **kwargs)
+
+        JOIN.PARSE_CONTRACT.validate_primary_independent_pair = (
+            counted_parse_join)
+        record_join = JOIN.AnyonWikiSL2LiveRecordJoinContext(
+            primary_candidates[0], independent_candidates[0])
+        assert parse_join_calls == 1
         try:
             PRIMARY._evaluate_pair = lambda *_args, **_kwargs: (
                 (_ for _ in ()).throw(AssertionError(
@@ -224,17 +238,31 @@ def main() -> None:
             INDEPENDENT._validate_kernel_result = lambda *_args, **_kwargs: (
                 (_ for _ in ()).throw(AssertionError(
                     "live join revalidated the independent kernel result")))
-            live = JOIN.join_built_candidates(
+            JOIN.PARSE_CONTRACT.validate_primary_independent_pair = (
+                lambda *_args, **_kwargs: (_ for _ in ()).throw(
+                    AssertionError("live record join repeated its parse join")))
+            live = record_join.join(
                 primary_candidates[0], independent_candidates[0])
+            second_live = record_join.join(
+                primary_candidates[1], independent_candidates[1])
         finally:
             PRIMARY._evaluate_pair = original_evaluate_pair
             PRIMARY.validate_receipt = original_primary_validate_receipt
             PRIMARY._recursive_closure = original_primary_recursive_closure
             INDEPENDENT.validate_with_artifacts = original_independent_validate
             INDEPENDENT._validate_kernel_result = original_kernel_validate
+            JOIN.PARSE_CONTRACT.validate_primary_independent_pair = (
+                original_parse_join)
         assert live["primary_factory_evaluation_bound"] is True
         assert live["primary_mathematics_freshly_replayed_by_join"] is False
         assert live["primary_independent_exact_projection_agreement"] is True
+        assert second_live["primary_independent_exact_projection_agreement"] is True
+        distinct_primary = primary.build_pair(
+            record_id, block_ordinal=1, pair_ordinal_within_block=1)
+        _must_reject(
+            lambda: record_join.join(
+                distinct_primary, independent_candidates[0]),
+            "another primary record evidence closure")
         science_projection = JOIN.science_result_projection(live)
         implementation_projection = JOIN.implementation_result_projection(live)
         changed_receipts = copy.deepcopy(live)
@@ -383,6 +411,7 @@ def main() -> None:
         "exact_cyclotomic_complete_QQBar_differential_fallback "
         "no_per_pair_record_execution_revalidation "
         "one_recursive_primary_and_independent_record_evidence_closure "
+        "one_live_parse_join_per_record "
         "authority_false")
 
 

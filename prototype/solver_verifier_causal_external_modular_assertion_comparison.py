@@ -363,7 +363,8 @@ def validate_result(value: Any) -> dict[str, Any]:
         "source_subject_sha256", "source_datum_sha256",
         "product_subject_sha256", "product_datum_sha256",
     }
-    integer_keys = {"source_block_ordinal", "source_pair_ordinal"}
+    integer_keys = {
+        "source_block_id", "source_block_ordinal", "source_pair_ordinal"}
     if (
             not isinstance(binding, dict) or set(binding) != expected_binding or
             any(not isinstance(binding[key], str) or not binding[key]

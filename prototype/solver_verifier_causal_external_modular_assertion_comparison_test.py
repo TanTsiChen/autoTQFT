@@ -59,7 +59,7 @@ def _contexts():
         "independent_receipt_id": "anyonwiki-source-independent-1",
         "projection_sha256": "a" * 64,
         "exact_fp_derivation_id": "anyonwiki-exact-fp-derivation-1",
-        "source_block_id": "synthetic-z3:block:1",
+        "source_block_id": 1,
         "block_ordinal": 1,
         "pair_ordinal": 1,
         "subject": source_subject,
@@ -115,6 +115,15 @@ def main():
     detached["body"]["binding"]["source_datum_sha256"] = "0" * 64
     detached["comparison_id"] = JOIN._content_id(detached["body"])
     _must_fail(lambda: JOIN.validate_result(detached), "a detached source datum")
+
+    for value in (0, True, "1"):
+        malformed_block = copy.deepcopy(result)
+        malformed_block["body"]["binding"]["source_block_id"] = value
+        malformed_block["comparison_id"] = JOIN._content_id(
+            malformed_block["body"])
+        _must_fail(
+            lambda value=malformed_block: JOIN.validate_result(value),
+            "a non-positive or non-integer source block identity")
 
     _must_fail(
         lambda: JOIN.execute_comparison(

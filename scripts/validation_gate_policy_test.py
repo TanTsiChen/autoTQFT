@@ -59,6 +59,13 @@ def main():
             "based_ring_canonical_sat_test.py",
             "solver_verifier_proposal_adapters_test.py"):
         assert prepush_text.count(retained) == 1
+    assert prepush_text.count("development_push_scientific_kernel.jl") == 2
+    assert "matrix_equivalence_test.py --julia" not in prepush_text
+    for separately_launched_julia in (
+            "jl/ring_runner_v2_contract_test.jl",
+            "jl/gate_test.jl",
+            "jl/c4_test.jl"):
+        assert separately_launched_julia not in prepush_text
     for focused_only in (
             "kb_ingest_test.py",
             "kb_native_ingest_boundary_test.py",

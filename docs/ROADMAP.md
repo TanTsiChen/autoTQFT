@@ -1423,7 +1423,12 @@ implementation and performance profiling start earlier, after the current
 external-campaign performance checkpoint, so that the verifier has a real
 high-throughput consumer while answer-key closure continues. That parallel
 engineering lane carries no novelty, admission, release, or product authority
-and never reads external records.
+and never reads external records. Its accepted production topology, current
+duplication findings, telemetry, and implementation order are fixed by the
+[source-blind discover hot-path performance audit](reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md):
+ordinary candidates run one qualified canonical verifier; separate
+implementations return for verifier qualification and selected promotion, not
+as an unconditional per-candidate tax.
 
 1. Complete the scientific-field inventory and native profile for every record
    in AnyonWiki, GHY, and Kac. Treat the existing 3,848-record stream as valid

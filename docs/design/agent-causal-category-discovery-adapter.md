@@ -145,7 +145,9 @@ existential first-positive search.
 Efficiency changes are accepted only when these scientific invariants remain
 mechanically true:
 
-- one Julia verifier process per immutable homogeneous batch, not per member;
+- one qualified canonical-verifier execution per ordinary in-domain candidate;
+- a long-lived verifier process may serve several separately bound immutable
+  batches, while proposer and verifier processes remain disjoint;
 - C1 reuse only under the complete exact-N domain key;
 - full C4/C5 execution for every presentation receiving a positive local
   receipt;
@@ -157,6 +159,14 @@ mechanically true:
   condition in a scientific verdict; and
 - timing, RSS, process count, and cache-hit measurements remain observation
   fields, never content identity or acceptance thresholds.
+
+Development-time independent implementations qualify the versioned canonical
+verifier and return after a verdict-changing implementation/domain change.
+They are not automatically rerun for every rejected production candidate.
+Fresh independent evidence remains mandatory when the selected discovery
+promotion claim requires it. The detailed runtime, cache, poison, persistence,
+and measurement contract is the
+[source-blind discover hot-path audit](../reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md).
 
 ## Implementation order
 
@@ -179,10 +189,15 @@ mechanically true:
 6. Completed: separate immediate builder-output checking from reusable fresh
    replay and mechanically reduce the main-agent action to one proposal command
    plus one independent-replay command without weakening persisted validation.
-7. Add the dependent R path with exact F-parent binding and its separately
-   implemented replay.
-8. Add claim-scoped identity/equivalence and novelty/admission successors.
-9. After the successor chain passes, stop extending the predecessor actions
+7. Add observational stage/process/parse/archive telemetry without changing
+   results, then implement and differentially qualify a persistent canonical-
+   verifier session.
+8. Add the dependent R path with exact F-parent binding. Run its separately
+   implemented replay only in qualification or selected promotion scopes.
+9. Add claim-scoped identity/equivalence and novelty/admission successors.
+10. Add the separate persistent proposer session and run the first source-
+   blind multi-N pilot before expanding the declared input set.
+11. After the successor chain passes, stop extending the predecessor actions
    and retain them solely for named historical/focused consumers.
 
 The registration checkpoint must include one-fault controls for reordered,

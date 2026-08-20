@@ -165,14 +165,17 @@ is archive/lifecycle evidence rather than a second algorithm.
 
 ### High-throughput source-blind execution
 
+The concrete current audit and implementation order are recorded in
+[Source-blind discover hot-path performance audit](reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md).
+
 The first operational discovery vertical should order work as follows:
 
 1. generate a losslessly accounted normal-return proposal batch without any
    external source in the process environment;
 2. run cheap exact necessary predicates before dependent expensive predicates;
 3. parse and compile the complete exact predicate plan once per immutable
-   subject/domain, and amortize exact-kernel startup across a homogeneous
-   batch;
+   subject/domain, and amortize exact-kernel startup across homogeneous
+   batches in one content-bound campaign worker;
 4. run the qualified canonical local-validity verifier exactly once for each
    ordinary in-domain candidate;
 5. retain every scoped proof, refutation, unresolved state, and proposal

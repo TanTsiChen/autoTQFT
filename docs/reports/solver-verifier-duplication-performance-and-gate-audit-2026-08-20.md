@@ -80,8 +80,9 @@ canonicalization integration--to G2 affected-semantics ownership.  Their
 measured ordinary-gate cost was about 34.617 seconds.  The files, mathematical
 checks, and future activation obligations remain intact.
 
-The remaining direct `gate_test.jl`, `c4_test.jl`, and matrix-equivalence
-battery are not currently deduplicated:
+The direct `gate_test.jl`, `c4_test.jl`, ring-runner contract, and
+matrix-equivalence battery retain separate test bodies and scientific
+responsibilities:
 
 - `gate_test.jl` owns broad verdict semantics and positive/negative object
   paths;
@@ -90,9 +91,22 @@ battery are not currently deduplicated:
 - the matrix battery owns the active multiplicity/equivalence fail-closed
   boundary.
 
-Their different propositions matter more than their runtime.  They stay in the
-development kernel until a later integrated test proves the same predicates
-and authority ceilings, not merely similar examples.
+Their different propositions matter more than their runtime.  None is removed
+from the development kernel.  A narrow execution-lifecycle successor runs the
+four unchanged bodies in four Julia modules inside one process.  The module
+boundaries prevent test globals or implementations from becoming shared
+verdict state; only Julia and package startup are amortized.  The Python
+matrix-equivalence structural checker still runs separately before the shared
+Julia battery.
+
+On the same machine and warm package environment, the original four-process
+sequence took 101.91 observed seconds with 1,690,353,664-byte maximum RSS.  The
+committed-form one-process module runner took 79.18 observed seconds with
+2,341,388,288-byte maximum RSS, about 22.3% less wall time at a roughly
+651 MB higher peak.  All four original test bodies passed in both runs.  This
+is an accepted use of operationally executable memory to remove repeated time;
+the measurements are observations, not budgets or acceptance thresholds.  No
+scientific check, quantifier, failure mode, or authority ceiling changed.
 
 The retained canonical-SAT differential currently takes 23.39 observed
 seconds. It starts the independent Julia certificate replayer for one positive

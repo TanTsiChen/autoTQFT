@@ -98,7 +98,10 @@ canonical-verifier hot path in parallel with the remaining external
 comparison. It receives no novelty, release, writer, or product authority and
 cannot read external rows. Exact identity/equivalence, novelty, and any claim-
 selected independent/formal evidence run only when a candidate survives the
-ordinary exact verifier and enters promotion.
+ordinary exact verifier and enters promotion. The
+[source-blind discover hot-path audit](docs/reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md)
+records the accepted persistent-worker, exact-cache, failure-poisoning,
+telemetry, and implementation order; it does not grant discovery authority.
 
 As of the 2026-08-20 repository audit, the finite scalar category path already
 has a durable causal family package, exact finite quotients, primary and

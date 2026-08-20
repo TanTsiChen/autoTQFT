@@ -111,19 +111,11 @@ for t in db_schema_test.py \
 done
 echo "suite: rung0_differential.py"
 "$PY" rung0_differential.py
-echo "suite: matrix_equivalence_test.py --julia"
-"$PY" matrix_equivalence_test.py --julia
-echo "suite: ring_runner_v2_contract_test.jl"
+echo "suite: matrix_equivalence_test.py (structural)"
+"$PY" matrix_equivalence_test.py
+echo "suite: development_push_scientific_kernel.jl"
 "$JULIA_BIN" --startup-file=no --history-file=no \
     --project="$JULIA_VERIFY_PROJECT" \
-    jl/ring_runner_v2_contract_test.jl
-echo "suite: gate_test.jl"
-"$JULIA_BIN" --startup-file=no --history-file=no \
-    --project="$JULIA_VERIFY_PROJECT" \
-    jl/gate_test.jl
-echo "suite: c4_test.jl"
-"$JULIA_BIN" --startup-file=no --history-file=no \
-    --project="$JULIA_VERIFY_PROJECT" \
-    jl/c4_test.jl
+    jl/development_push_scientific_kernel.jl
 echo "prepush suites: DEVELOPMENT PUSH GATE PASS"
 echo "nonclaim: no scientific milestone, immutable release, external-union, genesis, writer, or product authority"

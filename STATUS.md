@@ -29,7 +29,11 @@
 > parallel with the remaining external answer-key closure. It grants no
 > novelty, release, writer, or product authority and cannot consume external
 > rows; promotion-only equivalence, novelty, and selected independent/formal
-> checks run only for surviving candidates.
+> checks run only for surviving candidates. The
+> [source-blind hot-path audit](docs/reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md)
+> now fixes the persistent proposer/verifier separation, full-key reuse,
+> poisoned-worker failure boundary, telemetry, and successor order without
+> granting novelty or product authority.
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free

@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Focused exact and adversarial controls for the independent S+h checker."""
+
+from __future__ import annotations
+
+import ast
+import copy
+import inspect
+import os
+from pathlib import Path
+import tempfile
+
+import anyonwiki_sl2_source_datum_validity_independent as INDEPENDENT
+import anyonwiki_sl2_source_datum_validity_join as JOIN
+import anyonwiki_sl2_source_datum_validity_primary as PRIMARY
+import canonical_identity as CI
+import source_universe_anyonwiki as UNIVERSE
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _must_reject(action, label: str) -> None:
+    try:
+        action()
+    except INDEPENDENT.AnyonWikiSL2IndependentValidityRejected:
+        return
+    raise AssertionError(label + " did not fail closed")
+
+
+def _must_disagree(action, label: str) -> None:
+    try:
+        action()
+    except JOIN.AnyonWikiSL2SourceDatumValidityDisagreement:
+        return
+    raise AssertionError(label + " did not report exact disagreement")
+
+
+def _must_be_operational(action, label: str) -> None:
+    try:
+        action()
+    except INDEPENDENT.AnyonWikiSL2IndependentValidityOperationalUnavailable:
+        return
+    raise AssertionError(label + " collapsed operational absence")
+
+
+def main() -> None:
+    imports = {
+        alias.name
+        for node in ast.walk(ast.parse(inspect.getsource(INDEPENDENT)))
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+    }
+    assert "anyonwiki_sl2_source_datum_validity_primary" not in imports
+
+    root = os.environ.get("ANYONWIKI_DIR")
+    if not root:
+        raise RuntimeError("ANYONWIKI_DIR is required")
+    registry = CI.loads_exact_json(
+        (REPOSITORY_ROOT / "sources" / "manifest.json").read_text())
+    record_id = "anyonwiki:based-ring:FR_3_1_2_1"
+    with tempfile.TemporaryDirectory() as artifact_root:
+        universe = UNIVERSE.generate(root, artifact_root, registry)
+        primary = PRIMARY.AnyonWikiSL2SourceDatumValiditySession(
+            universe, root=root, artifact_root=artifact_root,
+            source_registry=registry)
+        independent = INDEPENDENT.AnyonWikiSL2IndependentValiditySession(
+            universe, root=root, artifact_root=artifact_root,
+            source_registry=registry)
+        assert primary.supported_record_ids() == independent.supported_record_ids()
+
+        calls = 0
+        original_run = INDEPENDENT._run
+
+        def counted_run(request):
+            nonlocal calls
+            calls += 1
+            return original_run(request)
+
+        INDEPENDENT._run = counted_run
+        try:
+            independent_candidates = list(independent.iter_record(record_id))
+        finally:
+            INDEPENDENT._run = original_run
+        assert calls == 1
+        assert len(independent_candidates) == 2
+        assert all(candidate.receipt["body"]["summary"]["state"] ==
+                   "PROVED_SOURCE_DATUM_SELF_CONSISTENCY_CANDIDATE"
+                   for candidate in independent_candidates)
+
+        primary_candidates = list(primary.iter_record(record_id))
+        assert len(primary_candidates) == len(independent_candidates)
+        for primary_candidate, independent_candidate in zip(
+                primary_candidates, independent_candidates):
+            result = JOIN.validate_primary_independent_pair(
+                primary_candidate.receipt,
+                primary_candidate.artifact_closure(),
+                independent_candidate.receipt,
+                independent_candidate.artifact_closure())
+            assert result["primary_independent_exact_projection_agreement"] is True
+            assert result["all_fourteen_equations_retained"] is True
+            assert all(value is False for key, value in result.items()
+                       if key.endswith("_authority"))
+
+        original_evaluate_pair = PRIMARY._evaluate_pair
+        try:
+            PRIMARY._evaluate_pair = lambda *_args, **_kwargs: (
+                (_ for _ in ()).throw(AssertionError(
+                    "live join recomputed primary mathematics")))
+            live = JOIN.join_built_candidates(
+                primary_candidates[0], independent_candidates[0])
+        finally:
+            PRIMARY._evaluate_pair = original_evaluate_pair
+        assert live["primary_factory_evaluation_bound"] is True
+        assert live["primary_mathematics_freshly_replayed_by_join"] is False
+        assert live["primary_independent_exact_projection_agreement"] is True
+
+        candidate = independent_candidates[0]
+        INDEPENDENT.replay_with_artifacts(
+            candidate.receipt, candidate.artifact_closure())
+        parse_reference = candidate.receipt["body"]["bindings"][
+            "independent_parse_receipt"]
+        parse_receipt = CI.loads_exact_json(candidate.artifact_closure()[
+            parse_reference["artifact_id"]].decode("utf-8"))
+        request, _fp = INDEPENDENT._kernel_request(
+            parse_receipt, candidate.artifact_closure())
+
+        changed_s = copy.deepcopy(request)
+        changed_s["blocks"][0]["s_coordinates"][0]["s_exact_value"] = {
+            "rat": [0, 1]}
+        changed_s_result = original_run(changed_s)
+        assert changed_s_result["results"][0]["summary"][
+            "failure_count"] > 0
+        changed_h = copy.deepcopy(request)
+        changed_h["blocks"][0]["h_vectors"][0]["coordinates"][0][
+            "exact_value"] = {
+                "numerator": 1, "denominator": 2,
+                "normalization": "unique_representative_in_[0,1)@v1"}
+        changed_h_result = original_run(changed_h)
+        assert changed_h_result["results"][0]["summary"][
+            "failure_count"] > 0
+
+        execution_reference = candidate.receipt["body"]["bindings"][
+            "independent_execution"]
+        execution = CI.loads_exact_json(candidate.artifact_closure()[
+            execution_reference["artifact_id"]].decode("utf-8"))
+        escalated = copy.deepcopy(execution)
+        escalated["source_truth_authority"] = True
+        _must_reject(
+            lambda: INDEPENDENT._validate_kernel_result(escalated, request),
+            "kernel authority escalation")
+        omitted = copy.deepcopy(execution)
+        omitted["results"][0]["equation_results"].pop()
+        _must_reject(
+            lambda: INDEPENDENT._validate_kernel_result(omitted, request),
+            "equation omission")
+        reordered = copy.deepcopy(execution)
+        reordered["results"].reverse()
+        _must_reject(
+            lambda: INDEPENDENT._validate_kernel_result(reordered, request),
+            "pair reordering")
+        boolean_count = copy.deepcopy(execution)
+        boolean_count["results"][0]["equation_results"][0][
+            "quantifier_total"] = True
+        _must_reject(
+            lambda: INDEPENDENT._validate_kernel_result(boolean_count, request),
+            "Boolean count")
+
+        incomplete = candidate.artifact_closure()
+        incomplete.pop(execution_reference["artifact_id"])
+        _must_be_operational(
+            lambda: INDEPENDENT.validate_with_artifacts(
+                candidate.receipt, incomplete),
+            "missing record execution")
+        _must_disagree(
+            lambda: JOIN.validate_primary_independent_pair(
+                primary_candidates[0].receipt,
+                primary_candidates[0].artifact_closure(),
+                independent_candidates[1].receipt,
+                independent_candidates[1].artifact_closure()),
+            "cross-pair substitution")
+
+    print(
+        "anyonwiki_sl2_source_datum_validity_independent_test=PASS "
+        "one_julia_process_per_record all_fourteen_equations exact_primary_"
+        "independent_join S_h_one_faults no_first_error_stop authority_false")
+
+
+if __name__ == "__main__":
+    main()

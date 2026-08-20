@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Full streamed current-snapshot exact AnyonWiki S+h validity campaign.
+
+The current 46 records, 97 physical S blocks, and 410 S+h pairings are pinned
+snapshot sentinels, not rank, record, runtime, memory, or capability limits.
+Every pairing executes the complete fourteen-condition primary calculation and
+is joined exactly to one independently parsed Julia/Nemo record execution.
+
+This harness creates no persistent scientific or release artifact.  A passing
+run proves only complete process-local coverage and exact two-path agreement
+for the current supported source slice.  Source truth, categorifiability,
+database reproduction, mapping, external error, disposition, admission,
+release, writer, product, novelty, census, genesis, and union authority remain
+false.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+import hashlib
+from itertools import zip_longest
+import os
+from pathlib import Path
+import tempfile
+import time
+
+import anyonwiki_sl2_source_datum_validity_independent as INDEPENDENT
+import anyonwiki_sl2_source_datum_validity_join as JOIN
+import anyonwiki_sl2_source_datum_validity_primary as PRIMARY
+import canonical_identity as CI
+import source_universe_anyonwiki as UNIVERSE
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
+_MISSING = object()
+
+
+def main() -> None:
+    root = os.environ.get("ANYONWIKI_DIR")
+    if not root:
+        raise RuntimeError("ANYONWIKI_DIR is required")
+    registry = CI.loads_exact_json(
+        (REPOSITORY_ROOT / "sources" / "manifest.json").read_text())
+    state_census = Counter()
+    equation_state_census = Counter()
+    failure_kind_census = Counter()
+    unresolved_reason_census = Counter()
+    block_identities = set()
+    pair_identities = set()
+    primary_receipt_ids = set()
+    independent_receipt_ids = set()
+    digest = hashlib.sha256()
+    digest.update(b"autoTQFT\0anyonwiki-s-h-validity-full-stream@v1\0")
+    total_quantifiers = 0
+    checked_quantifiers = 0
+    unresolved_quantifiers = 0
+    primary_evaluation_count = 0
+    independent_execution_count = 0
+    started = time.monotonic()
+
+    original_primary_evaluate = PRIMARY._evaluate_pair
+    original_independent_run = INDEPENDENT._run
+
+    def counted_primary(*args, **kwargs):
+        nonlocal primary_evaluation_count
+        primary_evaluation_count += 1
+        return original_primary_evaluate(*args, **kwargs)
+
+    def counted_independent(request):
+        nonlocal independent_execution_count
+        independent_execution_count += 1
+        return original_independent_run(request)
+
+    with tempfile.TemporaryDirectory() as artifact_root:
+        universe = UNIVERSE.generate(root, artifact_root, registry)
+        primary = PRIMARY.AnyonWikiSL2SourceDatumValiditySession(
+            universe, root=root, artifact_root=artifact_root,
+            source_registry=registry)
+        independent = INDEPENDENT.AnyonWikiSL2IndependentValiditySession(
+            universe, root=root, artifact_root=artifact_root,
+            source_registry=registry)
+        primary_ids = primary.supported_record_ids()
+        independent_ids = independent.supported_record_ids()
+        if primary_ids != independent_ids:
+            raise AssertionError("primary and independent source domains differ")
+        if len(primary_ids) != 46:
+            raise AssertionError(
+                "current pinned supported-record sentinel changed")
+
+        PRIMARY._evaluate_pair = counted_primary
+        INDEPENDENT._run = counted_independent
+        try:
+            for record_id in primary_ids:
+                record_execution_ids = set()
+                record_pair_count = 0
+                primary_stream = primary.iter_record(record_id)
+                independent_stream = independent.iter_record(record_id)
+                for primary_candidate, independent_candidate in zip_longest(
+                        primary_stream, independent_stream,
+                        fillvalue=_MISSING):
+                    if (
+                            primary_candidate is _MISSING or
+                            independent_candidate is _MISSING):
+                        raise AssertionError(
+                            "primary and independent pair cardinalities differ")
+                    result = JOIN.join_built_candidates(
+                        primary_candidate, independent_candidate)
+                    if result[
+                            "primary_mathematics_freshly_replayed_by_join"] is not False:
+                        raise AssertionError("live join recomputed primary mathematics")
+                    if result[
+                            "primary_independent_exact_projection_agreement"] is not True:
+                        raise AssertionError("one exact pair did not agree")
+                    if any(value is not False for key, value in result.items()
+                           if key.endswith("_authority")):
+                        raise AssertionError("full stream escalated authority")
+                    body = independent_candidate.receipt["body"]
+                    record_execution_ids.add(body["bindings"][
+                        "independent_execution"]["artifact_id"])
+                    pair = result["pair_identity"]
+                    pair_key = (
+                        record_id, pair["source_block_id"],
+                        pair["block_ordinal"],
+                        pair["pair_ordinal_within_block"])
+                    if pair_key in pair_identities:
+                        raise AssertionError("one physical pairing was reused")
+                    pair_identities.add(pair_key)
+                    block_identities.add((
+                        record_id, pair["source_block_id"],
+                        pair["block_ordinal"]))
+                    primary_id = primary_candidate.receipt["receipt_id"]
+                    independent_id = independent_candidate.receipt["receipt_id"]
+                    if primary_id in primary_receipt_ids:
+                        raise AssertionError("one primary result identity was reused")
+                    if independent_id in independent_receipt_ids:
+                        raise AssertionError("one independent result identity was reused")
+                    primary_receipt_ids.add(primary_id)
+                    independent_receipt_ids.add(independent_id)
+                    summary = result["summary"]
+                    state_census[summary["state"]] += 1
+                    total_quantifiers += summary["quantifier_total"]
+                    checked_quantifiers += summary["quantifier_checked"]
+                    unresolved_quantifiers += summary["quantifier_unresolved"]
+                    for equation in result["equation_results"]:
+                        equation_state_census[
+                            equation["equation"] + ":" + equation["state"]] += 1
+                        for failure in equation["failures"]:
+                            failure_kind_census[failure["kind"]] += 1
+                        for reason in equation["unresolved_reasons"]:
+                            unresolved_reason_census[reason] += 1
+                    digest.update(CI.canonical_bytes({
+                        "source_record_id": record_id,
+                        "pair_identity": pair,
+                        "primary_receipt_id": primary_id,
+                        "independent_receipt_id": independent_id,
+                        "source_parse_projection_sha256": result[
+                            "source_parse_projection_sha256"],
+                        "equation_results": result["equation_results"],
+                        "summary": summary,
+                    }))
+                    record_pair_count += 1
+                    del result, primary_candidate, independent_candidate
+                if record_pair_count == 0 or len(record_execution_ids) != 1:
+                    raise AssertionError(
+                        "one source record lacked exactly one independent execution")
+        finally:
+            PRIMARY._evaluate_pair = original_primary_evaluate
+            INDEPENDENT._run = original_independent_run
+
+    if (
+            len(block_identities) != 97 or len(pair_identities) != 410 or
+            len(primary_receipt_ids) != 410 or
+            len(independent_receipt_ids) != 410):
+        raise AssertionError("current pinned physical coverage sentinel changed")
+    if (
+            primary_evaluation_count != len(pair_identities) or
+            independent_execution_count != len(primary_ids)):
+        raise AssertionError("full stream duplicated or omitted mathematics")
+    if (
+            total_quantifiers != checked_quantifiers + unresolved_quantifiers or
+            sum(state_census.values()) != len(pair_identities)):
+        raise AssertionError("full stream quantifier accounting is incomplete")
+
+    print(CI.canonical_json({
+        "test": "anyonwiki_sl2_source_datum_validity_full_integration",
+        "state": "PASS",
+        "current_pinned_snapshot_sentinels": {
+            "supported_record_count": len(primary_ids),
+            "physical_s_block_count": len(block_identities),
+            "physical_s_h_pair_count": len(pair_identities),
+        },
+        "sentinels_are_capability_limits": False,
+        "state_census": dict(sorted(state_census.items())),
+        "equation_state_census": dict(sorted(equation_state_census.items())),
+        "failure_kind_census": dict(sorted(failure_kind_census.items())),
+        "unresolved_reason_census": dict(sorted(
+            unresolved_reason_census.items())),
+        "quantifier_accounting": {
+            "total": total_quantifiers,
+            "checked": checked_quantifiers,
+            "unresolved": unresolved_quantifiers,
+        },
+        "primary_evaluation_count": primary_evaluation_count,
+        "independent_record_execution_count": independent_execution_count,
+        "ordered_result_digest_sha256": digest.hexdigest(),
+        "one_primary_evaluation_per_pair": True,
+        "one_independent_julia_execution_per_record": True,
+        "all_fourteen_equations_retained_per_pair": True,
+        "first_error_stop_used": False,
+        "persistent_assurance_artifact_created": False,
+        "source_correctness_authority": False,
+        "categorifiability_authority": False,
+        "external_error_authority": False,
+        "record_disposition_authority": False,
+        "release_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+        "union_authority": False,
+        "timeout_or_ram_cap_applied": False,
+        "wall_milliseconds_observed": int(round(
+            (time.monotonic() - started) * 1000)),
+    }))
+
+
+if __name__ == "__main__":
+    main()
+

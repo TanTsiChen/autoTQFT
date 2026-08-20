@@ -268,7 +268,7 @@ def _decode_algnum(identity: dict[str, Any]) -> sympy.Expr:
     return _decode_algnum_cached(CI.canonical_json(identity))
 
 
-def _fusion_data(fp_document: dict[str, Any]) -> tuple[
+def _fusion_data_uncached(fp_document: dict[str, Any]) -> tuple[
         tuple[str, ...], str, list[list[list[int]]], list[int],
         list[sympy.Expr], sympy.Expr]:
     FP_DERIVATION.validate(fp_document)
@@ -297,6 +297,31 @@ def _fusion_data(fp_document: dict[str, Any]) -> tuple[
     total_squared = FP_DERIVATION._validate_real_root(
         body["total_fp_dimension_squared"])
     return labels, unit, tensor, dual, dimensions, total_squared
+
+
+@functools.lru_cache(maxsize=None)
+def _fusion_data_cached(canonical_document: str) -> tuple[
+        tuple[str, ...], str, list[list[list[int]]], list[int],
+        list[sympy.Expr], sympy.Expr]:
+    try:
+        document = CI.loads_exact_json(canonical_document)
+    except ValueError as exc:
+        raise AnyonWikiSL2SourceDatumValidityRejected(
+            "exact N/FP derivation is not canonical JSON") from exc
+    return _fusion_data_uncached(document)
+
+
+def _fusion_data(fp_document: dict[str, Any]) -> tuple[
+        tuple[str, ...], str, list[list[list[int]]], list[int],
+        list[sympy.Expr], sympy.Expr]:
+    """Validate and decode one exact N/FP subject once per content identity.
+
+    The returned structures are read-only within this module.  This cache
+    removes repeated validation/root reconstruction for multiple physical
+    ``S+h`` pairings of the same source record; it does not omit a coordinate,
+    equation, or mathematical value.
+    """
+    return _fusion_data_cached(CI.canonical_json(fp_document))
 
 
 def _failure(kind: str, *location: str) -> dict[str, Any]:

@@ -1,0 +1,564 @@
+#!/usr/bin/env julia
+
+"""
+Independent Julia/Nemo evaluator for the complete AnyonWiki ``S+h``
+source-datum proposition.
+
+The kernel consumes only an independently reconstructed exact parse
+projection and independently derived complete ``N``/FP projection.  It never
+imports the Python primary checker or a primary result.  Every result remains
+candidate-only and grants no source, category, reproduction, mapping, error,
+disposition, admission, release, writer, product, novelty, census, or union
+authority.
+"""
+
+import JSON
+using Nemo
+
+include(joinpath(@__DIR__, "anyonwiki_fp_dimensions_independent.jl"))
+include(joinpath(@__DIR__, "anyonwiki_sl2_exact_source_parse_independent.jl"))
+
+const Q = QQBarField()
+const REQUEST_SCHEMA =
+    "anyonwiki-sl2-source-datum-validity-independent-request@v1-candidate"
+const RESULT_SCHEMA =
+    "anyonwiki-sl2-source-datum-validity-independent-result@v1-candidate"
+const PROPOSITION =
+    "anyonwiki-fusion-ring-s-h-datum-validity@v2-candidate"
+const EQUATIONS = [
+    "COMPLETE_EXACT_UNITAL_BASED_RING_WITH_DUALITY",
+    "S_AW_COMPLETE_RANK_BY_RANK_MATRIX",
+    "S_AW_SYMMETRIC",
+    "S_AW_UNITARY",
+    "S_AW_POSITIVE_FP_FIRST_ROW",
+    "S_AW_SQUARED_EQUALS_CHARGE_CONJUGATION",
+    "S_AW_SIMULTANEOUSLY_DIAGONALIZES_ALL_LABELLED_FUSION_MATRICES",
+    "S_AW_EXACT_VERLINDE_REPRODUCES_LABELLED_N",
+    "H_RATIONAL_MOD_ONE_WITH_UNIT_ZERO",
+    "THETA_FINITE_ORDER",
+    "THETA_DUAL_CONSISTENCY",
+    "DUAL_FIRST_INDEX_SOURCE_BALANCING",
+    "SOURCE_PROJECTIVE_ST_CUBED_EQUALS_POSITIVE_GAUSS_ANOMALY_TIMES_S_SQUARED",
+    "POSITIVE_GAUSS_ANOMALY_EXACT_UNIT_MODULUS",
+]
+
+struct IndependentValidityRejected <: Exception
+    message::String
+end
+Base.showerror(io::IO, error::IndependentValidityRejected) =
+    print(io, error.message)
+reject(message) = throw(IndependentValidityRejected(message))
+
+is_integer(value) = value isa Integer && !(value isa Bool)
+
+function exact_keys(document, expected, label)
+    document isa AbstractDict || reject(label * " is not an object")
+    Set(String.(keys(document))) == Set(expected) || reject(
+        label * " has the wrong exact field set")
+end
+
+function failure(kind, location...)
+    return Dict("kind" => kind, "location" => String.(collect(location)))
+end
+
+failure_key(row) = String(row["kind"]) * "\0" *
+    join(String.(row["location"]), "\0")
+
+function equation(name, total, checked, failures; unresolved=String[])
+    is_integer(total) && is_integer(checked) &&
+        total >= 0 && 0 <= checked <= total || reject(
+            "independent equation quantifier accounting is malformed")
+    sort!(failures; by=failure_key)
+    length(unique(failure_key.(failures))) == length(failures) || reject(
+        "independent equation repeated a failure witness")
+    unresolved = sort!(unique(String.(unresolved)))
+    unresolved_count = total - checked
+    (unresolved_count == 0) == isempty(unresolved) || reject(
+        "independent equation unresolved accounting is malformed")
+    length(failures) <= checked || reject(
+        "independent equation has more failures than checked coordinates")
+    state = !isempty(failures) && unresolved_count > 0 ?
+        "DISPROVED_WITH_TYPED_UNRESOLVED" :
+        !isempty(failures) ? "DISPROVED" :
+        unresolved_count > 0 ? "TYPED_UNRESOLVED" : "PROVED"
+    return Dict(
+        "equation" => name,
+        "state" => state,
+        "quantifier_total" => total,
+        "quantifier_checked" => checked,
+        "quantifier_unresolved" => unresolved_count,
+        "failure_count" => length(failures),
+        "failures" => failures,
+        "unresolved_reasons" => unresolved,
+    )
+end
+
+unresolved_equation(name, total, reason) =
+    equation(name, total, 0, Any[]; unresolved=[reason])
+
+function based_total(rank)
+    return rank^3 + 2rank^2 + (rank + 1) + rank^2 + rank^4 +
+        rank^3 + 2rank^3
+end
+
+function parse_fusion(fp)
+    expected = Set([
+        "authority", "source_id", "source_record_id", "ring_source_key",
+        "rank", "bindings", "labels", "unit_label", "fusion_coefficients",
+        "zero_coefficients_implicit", "page_fusion_tensor_equals_multtab",
+        "based_ring_axioms_proved", "fp_dimensions",
+        "total_fp_dimension_squared", "derivation_state",
+        "authority_boundaries",
+    ])
+    Set(String.(keys(fp))) == expected || reject(
+        "independent exact N/FP projection has the wrong field set")
+    fp["labels"] isa Vector || reject(
+        "independent exact N labels are not a list")
+    is_integer(fp["rank"]) || reject(
+        "independent exact N rank is not an integer")
+    labels = String.(fp["labels"])
+    rank = Int(fp["rank"])
+    labels == string.(1:rank) || reject(
+        "independent exact N labels or rank are stale")
+    unit = String(fp["unit_label"])
+    unit == "1" || reject("independent exact N unit changed")
+    tensor = Dict{Tuple{String,String,String},BigInt}()
+    coefficient_keys = Tuple{Int,Int,Int}[]
+    for row in fp["fusion_coefficients"]
+        row isa Vector && length(row) == 4 || reject(
+            "independent fusion coefficient is malformed")
+        key = (String(row[1]), String(row[2]), String(row[3]))
+        all(value -> value in labels, key) || reject(
+            "independent fusion coefficient escapes labels")
+        haskey(tensor, key) && reject(
+            "independent fusion coefficient is repeated")
+        is_integer(row[4]) || reject(
+            "independent fusion coefficient is not an integer")
+        value = BigInt(row[4])
+        value > 0 || reject(
+            "independent fusion coefficient is not positive")
+        tensor[key] = value
+        push!(coefficient_keys, Tuple(parse.(Int, collect(key))))
+    end
+    coefficient_keys == sort(unique(coefficient_keys)) || reject(
+        "independent fusion coefficients are not canonical and unique")
+    fp["zero_coefficients_implicit"] === true || reject(
+        "independent exact N zero convention changed")
+    Verify.verify_based_ring(labels, unit, tensor)[1] == :PROVED || reject(
+        "independent exact N is not a proved based ring")
+    dimensions = Verify.perron_dims(labels, unit, tensor)
+    dimensions === nothing && reject(
+        "independent exact FP dimensions are unavailable")
+    rows = fp["fp_dimensions"]
+    rows isa Vector && length(rows) == rank || reject(
+        "independent exact FP rows are incomplete")
+    for (index, label) in enumerate(labels)
+        row = rows[index]
+        exact_keys(row, ["object_ordinal", "basis_label", "exact_value"],
+            "independent exact FP row")
+        is_integer(row["object_ordinal"]) &&
+            row["object_ordinal"] == index && row["basis_label"] == label || reject(
+            "independent exact FP row identity changed")
+        row["exact_value"] == real_root_identity(dimensions[label]) || reject(
+            "independent exact FP row differs from fresh N replay")
+    end
+    total_squared = sum(dimensions[label]^2 for label in labels)
+    fp["total_fp_dimension_squared"] == real_root_identity(total_squared) ||
+        reject("independent total FP dimension differs from fresh N replay")
+    dual = Dict{String,String}()
+    for a in labels
+        partners = [b for b in labels
+            if get(tensor, (a, b, unit), BigInt(0)) == 1]
+        length(partners) == 1 || reject(
+            "independent exact N does not determine one simple dual")
+        dual[a] = only(partners)
+    end
+    return labels, unit, tensor, dual, dimensions, total_squared
+end
+
+function parse_h(vector, rank)
+    vector isa AbstractDict || reject("independent h vector is not an object")
+    coordinates = vector["coordinates"]
+    coordinates isa Vector && length(coordinates) == rank || reject(
+        "independent h vector is not rank-complete")
+    ready = true
+    phases = Union{Nothing,Rational{BigInt}}[]
+    for coordinate in coordinates
+        state = String(coordinate["parse_state"])
+        if state != "PARSED_EXACT"
+            state == "TYPED_UNRESOLVED" || reject(
+                "independent h coordinate has an unknown state")
+            ready = false
+            push!(phases, nothing)
+            continue
+        end
+        value = coordinate["exact_value"]
+        exact_keys(value,
+            ["numerator", "denominator", "normalization"],
+            "independent h exact value")
+        numerator_value = BigInt(value["numerator"])
+        denominator_value = BigInt(value["denominator"])
+        denominator_value > 0 &&
+            0 <= numerator_value < denominator_value &&
+            gcd(numerator_value, denominator_value) == 1 &&
+            value["normalization"] ==
+                "unique_representative_in_[0,1)@v1" || reject(
+                    "independent h exact value is not canonical Q/Z")
+        push!(phases, numerator_value // denominator_value)
+    end
+    return ready, phases
+end
+
+function evaluate_pair(fusion_data, block, vector)
+    labels, unit, tensor, dual, dimensions, total_squared = fusion_data
+    rank = length(labels)
+    unit_index = findfirst(==(unit), labels)
+    Nv(a, b, c) = Q(get(tensor, (a, b, c), BigInt(0)))
+    equations = Any[]
+    total = based_total(rank)
+    push!(equations, equation(EQUATIONS[1], total, total, Any[]))
+
+    s_coordinates = block["s_coordinates"]
+    s_coordinates isa Vector || reject(
+        "independent S coordinates are not a list")
+    matrix_checked = count(
+        row -> row["s_parse_state"] == "PARSED_EXACT", s_coordinates)
+    shape_ready = block["declared_shape_matches_physical_shape"] === true &&
+        isempty(block["residuals"]) && length(s_coordinates) == rank^2
+    matrix_checked += shape_ready ? 1 : 0
+    matrix_total = rank^2 + 1
+    matrix_unresolved = matrix_checked == matrix_total ? String[] :
+        ["SOURCE_S_MATRIX_SHAPE_OR_EXACT_TOKEN_UNRESOLVED"]
+    push!(equations, equation(
+        EQUATIONS[2], matrix_total, matrix_checked, Any[];
+        unresolved=matrix_unresolved))
+    s_ready = equations[end]["state"] == "PROVED"
+
+    h_ready, phases = parse_h(vector, rank)
+    exact_h_count = count(!isnothing, phases)
+    h_failures = Any[]
+    unit_checked = 0
+    if phases[unit_index] !== nothing
+        unit_checked = 1
+        phases[unit_index] == 0 || push!(h_failures,
+            failure("UNIT_H_CLASS_IS_NONZERO", "a=" * unit))
+    end
+    h_checked = exact_h_count + unit_checked
+    h_unresolved = h_checked == rank + 1 ? String[] :
+        ["SOURCE_H_COORDINATE_UNRESOLVED"]
+    h_equation = equation(
+        EQUATIONS[9], rank + 1, h_checked, h_failures;
+        unresolved=h_unresolved)
+
+    S = nothing
+    if !s_ready
+        append!(equations, [
+            unresolved_equation(EQUATIONS[3], rank^2, "COMPLETE_EXACT_S_REQUIRED"),
+            unresolved_equation(EQUATIONS[4], rank^2, "COMPLETE_EXACT_S_REQUIRED"),
+            unresolved_equation(EQUATIONS[5], 2rank, "COMPLETE_EXACT_S_REQUIRED"),
+            unresolved_equation(EQUATIONS[6], rank^2, "COMPLETE_EXACT_S_REQUIRED"),
+            unresolved_equation(EQUATIONS[7], rank^3, "COMPLETE_EXACT_S_REQUIRED"),
+            unresolved_equation(EQUATIONS[8], rank^3, "COMPLETE_EXACT_S_REQUIRED"),
+        ])
+    else
+        entries = fill(Q(0), rank, rank)
+        observed = Tuple{Int,Int}[]
+        for coordinate in s_coordinates
+            row = Int(coordinate["row_ordinal"])
+            column = Int(coordinate["column_ordinal"])
+            push!(observed, (row, column))
+            1 <= row <= rank && 1 <= column <= rank || reject(
+                "independent S coordinate escapes rank")
+            entries[row, column] =
+                AnyonWikiSL2ExactIndependent.deserialize_exact(
+                    coordinate["s_exact_value"])
+        end
+        observed == [(row, column) for row in 1:rank for column in 1:rank] ||
+            reject("independent S coordinates are incomplete or reordered")
+        S = matrix(Q, entries)
+
+        failures = Any[]
+        for a in 1:rank, b in 1:rank
+            S[a, b] == S[b, a] || push!(failures, failure(
+                "EXACT_SYMMETRY_EQUALITY_FALSE",
+                "a=" * labels[a], "b=" * labels[b]))
+        end
+        push!(equations, equation(EQUATIONS[3], rank^2, rank^2, failures))
+
+        failures = Any[]
+        for a in 1:rank, b in 1:rank
+            lhs = sum(S[a, x] * conj(S[b, x]) for x in 1:rank)
+            rhs = a == b ? Q(1) : Q(0)
+            lhs == rhs || push!(failures, failure(
+                "EXACT_UNITARITY_EQUALITY_FALSE",
+                "a=" * labels[a], "b=" * labels[b]))
+        end
+        push!(equations, equation(EQUATIONS[4], rank^2, rank^2, failures))
+
+        D = sqrt(total_squared)
+        failures = Any[]
+        for a in 1:rank
+            S[unit_index, a] == dimensions[labels[a]] / D ||
+                push!(failures, failure(
+                    "FIRST_ROW_DIFFERS_FROM_FP_DIMENSION_OVER_TOTAL_DIMENSION",
+                    "a=" * labels[a]))
+            isreal(S[unit_index, a]) && S[unit_index, a] > 0 ||
+                push!(failures, failure(
+                    "FIRST_ROW_ENTRY_NOT_EXACTLY_POSITIVE", "a=" * labels[a]))
+        end
+        push!(equations, equation(EQUATIONS[5], 2rank, 2rank, failures))
+
+        S2 = S * S
+        failures = Any[]
+        for a in 1:rank, b in 1:rank
+            rhs = labels[b] == dual[labels[a]] ? Q(1) : Q(0)
+            S2[a, b] == rhs || push!(failures, failure(
+                "S_SQUARED_DIFFERS_FROM_CHARGE_CONJUGATION",
+                "a=" * labels[a], "b=" * labels[b]))
+        end
+        push!(equations, equation(EQUATIONS[6], rank^2, rank^2, failures))
+
+        failures = Any[]
+        for a in 1:rank, x in 1:rank, b in 1:rank
+            if iszero(S[unit_index, x])
+                push!(failures, failure(
+                    "ZERO_UNIT_ROW_EIGENVALUE_DENOMINATOR",
+                    "a=" * labels[a], "x=" * labels[x],
+                    "b=" * labels[b]))
+                continue
+            end
+            lhs = sum(Nv(labels[a], labels[b], labels[c]) * S[c, x]
+                for c in 1:rank)
+            rhs = S[a, x] / S[unit_index, x] * S[b, x]
+            lhs == rhs || push!(failures, failure(
+                "FUSION_MATRIX_COLUMN_EIGENVECTOR_EQUALITY_FALSE",
+                "a=" * labels[a], "x=" * labels[x],
+                "b=" * labels[b]))
+        end
+        push!(equations, equation(EQUATIONS[7], rank^3, rank^3, failures))
+
+        failures = Any[]
+        zero_denominator = any(iszero(S[unit_index, x]) for x in 1:rank)
+        for a in 1:rank, b in 1:rank, c in 1:rank
+            if zero_denominator
+                push!(failures, failure(
+                    "VERLINDE_HAS_ZERO_UNIT_ROW_DENOMINATOR",
+                    "a=" * labels[a], "b=" * labels[b],
+                    "c=" * labels[c]))
+                continue
+            end
+            lhs = sum(
+                S[a, x] * S[b, x] * conj(S[c, x]) / S[unit_index, x]
+                for x in 1:rank)
+            lhs == Nv(labels[a], labels[b], labels[c]) || push!(
+                failures, failure(
+                    "VERLINDE_COEFFICIENT_DIFFERS_FROM_LABELLED_N",
+                    "a=" * labels[a], "b=" * labels[b],
+                    "c=" * labels[c]))
+        end
+        push!(equations, equation(EQUATIONS[8], rank^3, rank^3, failures))
+    end
+
+    push!(equations, h_equation)
+    theta = nothing
+    theta_orders = nothing
+    common_order = nothing
+    if !h_ready
+        push!(equations, unresolved_equation(
+            EQUATIONS[10], rank + 1, "COMPLETE_EXACT_H_REQUIRED"))
+        push!(equations, unresolved_equation(
+            EQUATIONS[11], rank, "COMPLETE_EXACT_H_REQUIRED"))
+    else
+        exact_phases = Rational{BigInt}[
+            value::Rational{BigInt} for value in phases]
+        theta_orders = Int[denominator(value) for value in exact_phases]
+        theta = [
+            root_of_unity(Q, theta_orders[index]) ^
+                numerator(exact_phases[index])
+            for index in 1:rank]
+        for index in 1:rank
+            theta[index]^theta_orders[index] == Q(1) || reject(
+                "independent rational h theta order is inconsistent")
+        end
+        common_order = foldl(lcm, theta_orders; init=1)
+        all(value^common_order == Q(1) for value in theta) || reject(
+            "independent common theta order is inconsistent")
+        push!(equations, equation(
+            EQUATIONS[10], rank + 1, rank + 1, Any[]))
+
+        failures = Any[]
+        for a in 1:rank
+            theta[a] == theta[findfirst(==(dual[labels[a]]), labels)] ||
+                push!(failures, failure(
+                    "THETA_DIFFERS_ON_DUAL_LABEL", "a=" * labels[a]))
+        end
+        push!(equations, equation(EQUATIONS[11], rank, rank, failures))
+    end
+
+    if !(s_ready && h_ready)
+        push!(equations, unresolved_equation(
+            EQUATIONS[12], rank^2, "COMPLETE_EXACT_S_AND_H_REQUIRED"))
+        push!(equations, unresolved_equation(
+            EQUATIONS[13], rank^2, "COMPLETE_EXACT_S_AND_H_REQUIRED"))
+    else
+        D = sqrt(total_squared)
+        failures = Any[]
+        for a in 1:rank, b in 1:rank
+            numerator_value = sum(
+                Nv(dual[labels[a]], labels[b], labels[c]) *
+                    theta[c] * dimensions[labels[c]]
+                for c in 1:rank)
+            rhs = numerator_value / (D * theta[a] * theta[b])
+            S[a, b] == rhs || push!(failures, failure(
+                "DUAL_FIRST_BALANCING_EQUALITY_FALSE",
+                "a=" * labels[a], "b=" * labels[b]))
+        end
+        push!(equations, equation(EQUATIONS[12], rank^2, rank^2, failures))
+
+        T = diagonal_matrix(Q, theta)
+        ST3 = (S * T) * (S * T) * (S * T)
+        S2 = S * S
+        xi_plus = sum(
+            dimensions[labels[a]]^2 * theta[a] for a in 1:rank) / D
+        failures = Any[]
+        for a in 1:rank, b in 1:rank
+            ST3[a, b] == xi_plus * S2[a, b] || push!(failures, failure(
+                "SOURCE_PROJECTIVE_ST_CUBED_EQUALITY_FALSE",
+                "a=" * labels[a], "b=" * labels[b]))
+        end
+        push!(equations, equation(EQUATIONS[13], rank^2, rank^2, failures))
+    end
+
+    if !h_ready
+        push!(equations, unresolved_equation(
+            EQUATIONS[14], 1, "COMPLETE_EXACT_H_REQUIRED"))
+    else
+        D = sqrt(total_squared)
+        xi_plus = sum(
+            dimensions[labels[a]]^2 * theta[a] for a in 1:rank) / D
+        failures = Any[]
+        iszero(xi_plus * conj(xi_plus) - Q(1)) || push!(
+            failures, failure(
+                "POSITIVE_GAUSS_ANOMALY_UNIT_MODULUS_EQUALITY_FALSE",
+                "all-labels"))
+        push!(equations, equation(EQUATIONS[14], 1, 1, failures))
+    end
+
+    [row["equation"] for row in equations] == EQUATIONS || reject(
+        "independent evaluator omitted or reordered an equation")
+    failure_count = sum(Int(row["failure_count"]) for row in equations)
+    unresolved_count = sum(
+        Int(row["quantifier_unresolved"]) for row in equations)
+    state = failure_count > 0 ?
+        "REFUTED_SOURCE_DATUM_SELF_CONSISTENCY_CANDIDATE" :
+        unresolved_count > 0 ? "TYPED_UNRESOLVED_SOURCE_DATUM" :
+        "PROVED_SOURCE_DATUM_SELF_CONSISTENCY_CANDIDATE"
+    summary = Dict(
+        "state" => state,
+        "equation_count" => length(equations),
+        "proved_equation_count" => count(
+            row -> row["state"] == "PROVED", equations),
+        "disproved_equation_count" => count(
+            row -> row["state"] in [
+                "DISPROVED", "DISPROVED_WITH_TYPED_UNRESOLVED"], equations),
+        "typed_unresolved_equation_count" => count(
+            row -> row["state"] in [
+                "TYPED_UNRESOLVED", "DISPROVED_WITH_TYPED_UNRESOLVED"],
+            equations),
+        "failure_count" => failure_count,
+        "quantifier_total" => sum(
+            Int(row["quantifier_total"]) for row in equations),
+        "quantifier_checked" => sum(
+            Int(row["quantifier_checked"]) for row in equations),
+        "quantifier_unresolved" => unresolved_count,
+        "derived" => Dict(
+            "dual_object_ordinals" => [
+                findfirst(==(dual[label]), labels) for label in labels],
+            "theta_orders" => theta_orders,
+            "common_theta_order" => common_order,
+            "all_equations_retained" => true,
+            "first_error_stop_used" => false,
+        ),
+    )
+    return equations, summary
+end
+
+function execute(request)
+    exact_keys(request,
+        ["schema", "proposition_id", "source_id", "source_record_id",
+         "ring_source_key", "rank", "fp_body", "blocks"],
+        "independent validity request")
+    request["schema"] == REQUEST_SCHEMA || reject(
+        "independent validity request schema changed")
+    request["proposition_id"] == PROPOSITION || reject(
+        "independent validity proposition changed")
+    request["source_id"] == "anyonwiki" || reject(
+        "independent validity source changed")
+    fp = request["fp_body"]
+    fp["source_record_id"] == request["source_record_id"] &&
+        fp["ring_source_key"] == request["ring_source_key"] &&
+    fp["rank"] == request["rank"] || reject(
+            "independent validity request is detached from exact N")
+    fusion_data = parse_fusion(fp)
+    results = Any[]
+    for block in request["blocks"]
+        for vector in block["h_vectors"]
+            equations, summary = evaluate_pair(fusion_data, block, vector)
+            push!(results, Dict(
+                "pair_identity" => Dict(
+                    "source_block_id" => block["source_block_id"],
+                    "block_ordinal" => block["block_ordinal"],
+                    "pair_ordinal_within_block" =>
+                        vector["pair_ordinal_within_block"],
+                ),
+                "equation_results" => equations,
+                "summary" => summary,
+            ))
+        end
+    end
+    return Dict(
+        "schema" => RESULT_SCHEMA,
+        "status" => "PASS",
+        "source_id" => request["source_id"],
+        "source_record_id" => request["source_record_id"],
+        "ring_source_key" => request["ring_source_key"],
+        "rank" => request["rank"],
+        "julia_version" => string(VERSION),
+        "nemo_version" => string(pkgversion(Nemo)),
+        "results" => results,
+        "source_truth_authority" => false,
+        "categorifiability_authority" => false,
+        "reproduction_authority" => false,
+        "mapping_authority" => false,
+        "external_error_authority" => false,
+        "record_disposition_authority" => false,
+        "admission_authority" => false,
+        "release_authority" => false,
+        "writer_authority" => false,
+        "product_authority" => false,
+        "novelty_authority" => false,
+        "census_authority" => false,
+        "union_authority" => false,
+    )
+end
+
+function main()
+    try
+        request = JSON.parse(read(stdin, String))
+        println(JSON.json(execute(request)))
+    catch error
+        if error isa IndependentValidityRejected ||
+                error isa IndependentFPRejected ||
+                error isa AnyonWikiSL2ExactIndependent.IndependentRejected
+            println(JSON.json(Dict(
+                "schema" => RESULT_SCHEMA,
+                "status" => "REJECTED",
+                "message" => sprint(showerror, error),
+            )))
+            return
+        end
+        rethrow()
+    end
+end
+
+abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()

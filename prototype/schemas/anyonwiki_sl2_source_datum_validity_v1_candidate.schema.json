@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/autotqft/schemas/anyonwiki-sl2-source-datum-validity-v1-candidate.json",
-  "title": "Primary exact AnyonWiki S+h source-datum self-consistency result",
+  "title": "Exact AnyonWiki S+h source-datum self-consistency result",
   "type": "object",
   "required": ["schema", "receipt_id", "body"],
   "additionalProperties": false,
@@ -16,9 +16,22 @@
         "bindings", "equation_results", "summary", "authority_boundaries"
       ],
       "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"checker_role": {"const": "PRIMARY_PYTHON_SYMPY"}}},
+          "then": {"properties": {"authority": {"const": "primary_exact_source_datum_self_consistency_candidate_only_no_source_truth_no_categorifiability_no_reproduction_no_mapping_no_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union"}}}
+        },
+        {
+          "if": {"properties": {"checker_role": {"const": "INDEPENDENT_JULIA_NEMO"}}},
+          "then": {"properties": {"authority": {"const": "independent_exact_source_datum_self_consistency_candidate_only_no_source_truth_no_categorifiability_no_reproduction_no_mapping_no_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union"}}}
+        }
+      ],
       "properties": {
-        "authority": {"const": "primary_exact_source_datum_self_consistency_candidate_only_no_source_truth_no_categorifiability_no_reproduction_no_mapping_no_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union"},
-        "checker_role": {"const": "PRIMARY_PYTHON_SYMPY"},
+        "authority": {"enum": [
+          "primary_exact_source_datum_self_consistency_candidate_only_no_source_truth_no_categorifiability_no_reproduction_no_mapping_no_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union",
+          "independent_exact_source_datum_self_consistency_candidate_only_no_source_truth_no_categorifiability_no_reproduction_no_mapping_no_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union"
+        ]},
+        "checker_role": {"enum": ["PRIMARY_PYTHON_SYMPY", "INDEPENDENT_JULIA_NEMO"]},
         "proposition_id": {"const": "anyonwiki-fusion-ring-s-h-datum-validity@v2-candidate"},
         "source_id": {"const": "anyonwiki"},
         "source_record_id": {"type": "string", "pattern": "^anyonwiki:based-ring:FR_[1-9][0-9]*_[0-9]+_[0-9]+_[0-9]+$"},
@@ -36,13 +49,25 @@
         },
         "bindings": {
           "type": "object",
-          "required": [
-            "primary_parse_receipt", "exact_based_ring_fp_derivation",
-            "semantic_profile", "checker_component", "runtime_manifest"
-          ],
+          "required": ["exact_based_ring_fp_derivation", "semantic_profile", "checker_component", "runtime_manifest"],
           "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": ["primary_parse_receipt"],
+              "not": {"anyOf": [
+                {"required": ["independent_parse_receipt"]},
+                {"required": ["independent_execution"]}
+              ]}
+            },
+            {
+              "required": ["independent_parse_receipt", "independent_execution"],
+              "not": {"required": ["primary_parse_receipt"]}
+            }
+          ],
           "properties": {
             "primary_parse_receipt": {"$ref": "#/$defs/artifactReference"},
+            "independent_parse_receipt": {"$ref": "#/$defs/artifactReference"},
+            "independent_execution": {"$ref": "#/$defs/artifactReference"},
             "exact_based_ring_fp_derivation": {"$ref": "#/$defs/artifactReference"},
             "semantic_profile": {"$ref": "#/$defs/artifactReference"},
             "checker_component": {"$ref": "#/$defs/artifactReference"},

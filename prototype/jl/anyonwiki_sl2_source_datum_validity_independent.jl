@@ -308,6 +308,63 @@ function build_exact_cyclotomic_context(
             S2=mapped_S * mapped_S,
             dimensions=mapped_dimensions,
             total_dimension=mapped_total_dimension,
+            total_squared=mapped_total_dimension^2,
+        )
+    catch error
+        error isa InterruptException && rethrow()
+        error isa OutOfMemoryError && rethrow()
+        return nothing
+    end
+end
+
+function build_exact_gauss_context(fusion_data, block; enabled=true)
+    enabled || return nothing
+    labels, unit, tensor, dual, dimensions, total_dimension = fusion_data
+    rank = length(labels)
+    exact_phase_vectors = Vector{Vector{Rational{BigInt}}}()
+    for vector in block["h_vectors"]
+        ready, phases = parse_h(vector, rank)
+        ready || return nothing
+        push!(exact_phase_vectors, Rational{BigInt}[
+            value::Rational{BigInt} for value in phases])
+    end
+    isempty(exact_phase_vectors) && return nothing
+    twist_conductor = foldl(
+        lcm,
+        (denominator(value) for phases in exact_phase_vectors for value in phases);
+        init=BigInt(1))
+    # The h-only equation needs dimensions and D^2, not S or the positive
+    # square root D.  The fourth-root extension gives a uniform exact field
+    # for trivial/small twist conductors; every mapped value is still checked
+    # at the standard embedding, and any failure retains complete QQBar.
+    exact_conductor = lcm(twist_conductor, BigInt(4))
+    1 <= exact_conductor <= typemax(Int) || return nothing
+    conductor = Int(exact_conductor)
+    try
+        K, zeta = cyclotomic_field(conductor, "z", cached=false)
+        zeta_qbar = root_of_unity(Q, conductor)
+        polynomial_ring = parent(defining_polynomial(K))
+        evaluate(lift(polynomial_ring, zeta), zeta_qbar) == zeta_qbar || error(
+            "h-only cyclotomic generator changed its selected embedding")
+        evaluate(lift(polynomial_ring, inv(zeta)), zeta_qbar) ==
+            conj(zeta_qbar) || error(
+            "h-only cyclotomic conjugation changed its selected embedding")
+        mapped_dimensions = Dict{String,Any}()
+        for label in labels
+            mapped_dimensions[label] = map_to_exact_cyclotomic_field(
+                dimensions[label], K, zeta_qbar, polynomial_ring)
+        end
+        total_squared = total_dimension^2
+        mapped_total_squared = map_to_exact_cyclotomic_field(
+            total_squared, K, zeta_qbar, polynomial_ring)
+        return (
+            field=K,
+            zeta=zeta,
+            zeta_qbar=zeta_qbar,
+            polynomial_ring=polynomial_ring,
+            conductor=conductor,
+            dimensions=mapped_dimensions,
+            total_squared=mapped_total_squared,
         )
     catch error
         error isa InterruptException && rethrow()
@@ -562,6 +619,10 @@ function evaluate_pair(
     end
 
     if block_context === nothing
+        gauss_context = exact_context === nothing ?
+            build_exact_gauss_context(
+                fusion_data, block;
+                enabled=cyclotomic_projection_enabled) : exact_context
         block_context = (
             source_block_id=block["source_block_id"],
             rank=rank,
@@ -570,6 +631,7 @@ function evaluate_pair(
             S2=S2,
             static_s_equations=deepcopy(equations[3:8]),
             exact_cyclotomic_context=exact_context,
+            exact_gauss_context=gauss_context,
         )
     end
 
@@ -610,11 +672,13 @@ function evaluate_pair(
     end
 
     exact_context = block_context.exact_cyclotomic_context
+    gauss_context = block_context.exact_gauss_context
     use_cyclotomic = h_ready && exact_context !== nothing
+    use_cyclotomic_gauss = h_ready && gauss_context !== nothing
     cyclotomic_theta_values = use_cyclotomic ?
         cyclotomic_theta(exact_context, Rational{BigInt}[
             value::Rational{BigInt} for value in phases]) : nothing
-    xi_plus = !h_ready ? nothing : use_cyclotomic ? sum(
+    xi_plus = !(s_ready && h_ready) ? nothing : use_cyclotomic ? sum(
         exact_context.dimensions[labels[a]]^2 *
             cyclotomic_theta_values[a] for a in 1:rank) /
                 exact_context.total_dimension : sum(
@@ -684,13 +748,29 @@ function evaluate_pair(
             EQUATIONS[14], 1, "COMPLETE_EXACT_H_REQUIRED"))
     else
         failures = Any[]
-        conjugate_xi = use_cyclotomic ?
-            cyclotomic_conjugate(exact_context, xi_plus) : conj(xi_plus)
-        exact_one = use_cyclotomic ? exact_context.field(1) : Q(1)
-        iszero(xi_plus * conjugate_xi - exact_one) || push!(
-            failures, failure(
-                "POSITIVE_GAUSS_ANOMALY_UNIT_MODULUS_EQUALITY_FALSE",
-                "all-labels"))
+        if use_cyclotomic_gauss
+            exact_phases = Rational{BigInt}[
+                value::Rational{BigInt} for value in phases]
+            gauss_theta = cyclotomic_theta(gauss_context, exact_phases)
+            gauss_plus = sum(
+                gauss_context.dimensions[labels[a]]^2 * gauss_theta[a]
+                for a in 1:rank)
+            gauss_minus = sum(
+                gauss_context.dimensions[labels[a]]^2 / gauss_theta[a]
+                for a in 1:rank)
+            gauss_plus * gauss_minus == gauss_context.total_squared || push!(
+                failures, failure(
+                    "POSITIVE_GAUSS_ANOMALY_UNIT_MODULUS_EQUALITY_FALSE",
+                    "all-labels"))
+        else
+            gauss_xi = sum(
+                dimensions[labels[a]]^2 * theta[a] for a in 1:rank) /
+                    total_dimension
+            iszero(gauss_xi * conj(gauss_xi) - Q(1)) || push!(
+                failures, failure(
+                    "POSITIVE_GAUSS_ANOMALY_UNIT_MODULUS_EQUALITY_FALSE",
+                    "all-labels"))
+        end
         push!(equations, equation(EQUATIONS[14], 1, 1, failures))
     end
 
@@ -753,6 +833,7 @@ function execute_with_projection_policy(
     fusion_data = parse_fusion(fp)
     results = Any[]
     cyclotomic_block_count = 0
+    cyclotomic_gauss_only_block_count = 0
     qqbar_fallback_block_count = 0
     for block in request["blocks"]
         block_context = nothing
@@ -775,10 +856,12 @@ function execute_with_projection_policy(
         end
         block_context === nothing && reject(
             "independent validity block has no physical S+h pairing")
-        if block_context.exact_cyclotomic_context === nothing
-            qqbar_fallback_block_count += 1
-        else
+        if block_context.exact_cyclotomic_context !== nothing
             cyclotomic_block_count += 1
+        elseif block_context.exact_gauss_context !== nothing
+            cyclotomic_gauss_only_block_count += 1
+        else
+            qqbar_fallback_block_count += 1
         end
     end
     return Dict(
@@ -794,6 +877,8 @@ function execute_with_projection_policy(
         "implementation_observations" => Dict(
             "block_count" => length(request["blocks"]),
             "exact_cyclotomic_block_count" => cyclotomic_block_count,
+            "exact_cyclotomic_gauss_only_block_count" =>
+                cyclotomic_gauss_only_block_count,
             "complete_qqbar_fallback_block_count" =>
                 qqbar_fallback_block_count,
             "cyclotomic_projection_enabled" =>

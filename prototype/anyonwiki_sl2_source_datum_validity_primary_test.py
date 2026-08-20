@@ -334,6 +334,58 @@ def main() -> None:
         assert projection["sampled_quantifier_used"] is False
         assert projection["rank_or_record_cap_used"] is False
 
+        # Equation 14 remains a complete exact proposition when the source S
+        # layout is malformed but the FP dimensions and h vectors are exact.
+        # The h-only PARI route must agree with the complete SymPy fallback,
+        # and one block-local cache must evaluate the whole physical h-vector
+        # inventory exactly once rather than once per S+h pairing.
+        h_only_block = copy.deepcopy(pari_block)
+        h_only_block["declared_shape_matches_physical_shape"] = False
+        h_only_block["residuals"] = [{
+            "code": "TEST_DECLARED_S_SHAPE_MISMATCH",
+        }]
+        second_pari_h = copy.deepcopy(pari_h)
+        second_pari_h["pair_ordinal_within_block"] = 2
+        h_only_block["h_vectors"].append(second_pari_h)
+        original_gauss_evaluate = PARI_EXACT.evaluate_gauss_if_supported
+        PARI_EXACT.evaluate_gauss_if_supported = (
+            lambda _fp_document, _block: None)
+        try:
+            h_only_fallbacks = [
+                VALIDITY._evaluate_pair(fp_document, h_only_block, vector)
+                for vector in h_only_block["h_vectors"]
+            ]
+        finally:
+            PARI_EXACT.evaluate_gauss_if_supported = original_gauss_evaluate
+        h_only_projection = PARI_EXACT.evaluate_gauss_if_supported(
+            fp_document, h_only_block)
+        assert h_only_projection is not None
+        assert h_only_projection["all_coordinates_evaluated"] is True
+        assert h_only_projection["numerical_tolerance_used"] is False
+        assert h_only_projection["sampled_quantifier_used"] is False
+        assert h_only_projection["rank_or_record_cap_used"] is False
+        gauss_call_count = 0
+
+        def counted_gauss(fp_subject, block_subject):
+            nonlocal gauss_call_count
+            gauss_call_count += 1
+            return original_gauss_evaluate(fp_subject, block_subject)
+
+        PARI_EXACT.evaluate_gauss_if_supported = counted_gauss
+        try:
+            h_only_cache = VALIDITY._new_block_evaluation_cache(
+                fp_document, h_only_block)
+            h_only_actual = [
+                VALIDITY._evaluate_pair(
+                    fp_document, h_only_block, vector,
+                    _block_cache=h_only_cache)
+                for vector in h_only_block["h_vectors"]
+            ]
+        finally:
+            PARI_EXACT.evaluate_gauss_if_supported = original_gauss_evaluate
+        assert gauss_call_count == 1
+        assert h_only_actual == h_only_fallbacks
+
         # The exact S roots need not lie in the real theta field before the
         # positive square root of the total dimension is adjoined.  Here the
         # theta field is Q(sqrt(5)), while the Hadamard entries require the

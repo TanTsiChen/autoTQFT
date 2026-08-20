@@ -829,7 +829,8 @@ class _BlockEvaluationCache:
 
     __slots__ = (
         "subject_sha256", "_contexts", "_static_equations",
-        "_pari_projection", "_pari_attempted", "_factory_token")
+        "_pari_projection", "_pari_attempted", "_pari_gauss_projection",
+        "_pari_gauss_attempted", "_factory_token")
 
     def __init__(
             self, fp_document: dict[str, Any], block: dict[str, Any], *,
@@ -841,6 +842,8 @@ class _BlockEvaluationCache:
         self._static_equations: list[dict[str, Any]] | None = None
         self._pari_projection: dict[str, Any] | None = None
         self._pari_attempted = False
+        self._pari_gauss_projection: dict[str, Any] | None = None
+        self._pari_gauss_attempted = False
         self._factory_token = _factory_token
 
     def pari_projection(
@@ -872,6 +875,30 @@ class _BlockEvaluationCache:
             self._pari_projection = copy.deepcopy(projection)
             self._pari_attempted = True
         return copy.deepcopy(self._pari_projection)
+
+    def pari_gauss_projection(
+            self, fp_document: dict[str, Any], block: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        """Return one exact block-wide h-only Gauss projection when supported."""
+        if (
+                self._factory_token is not _PROCESS_LOCAL_BLOCK_CACHE_TOKEN or
+                self.subject_sha256 != _static_s_subject_sha256(
+                    fp_document, block)):
+            _reject("block evaluation cache is detached from its h-only subject")
+        if not self._pari_gauss_attempted:
+            try:
+                projection = PARI_EXACT.evaluate_gauss_if_supported(
+                    fp_document, block)
+            except PARI_EXACT.AnyonWikiSL2PariRejected as exc:
+                raise AnyonWikiSL2SourceDatumValidityRejected(
+                    "PARI h-only accelerator rejected its source subject") from exc
+            except PARI_EXACT.AnyonWikiSL2PariOperationalUnavailable as exc:
+                raise AnyonWikiSL2SourceDatumValidityOperationalUnavailable(
+                    "PARI h-only accelerator became operationally unavailable"
+                ) from exc
+            self._pari_gauss_projection = copy.deepcopy(projection)
+            self._pari_gauss_attempted = True
+        return copy.deepcopy(self._pari_gauss_projection)
 
     def context(
             self, fp_document: dict[str, Any], block: dict[str, Any],
@@ -1132,13 +1159,32 @@ def _evaluate_pair(
                 "zero" if gauss_plus * gauss_minus == field(total_squared)
                 else "nonzero")
         else:
-            gauss_plus_expression = sympy.expand(sum(
-                dimensions[a] ** 2 * theta[a] for a in range(rank)))
-            gauss_minus_expression = sympy.expand(sum(
-                dimensions[a] ** 2 / theta[a] for a in range(rank)))
-            gauss_status = NF.zero_status(sympy.expand(
-                gauss_plus_expression * gauss_minus_expression -
-                total_squared))
+            gauss_projection = None
+            if isinstance(block.get("h_vectors"), list):
+                gauss_cache = _block_cache
+                if gauss_cache is None:
+                    gauss_cache = _new_block_evaluation_cache(
+                        fp_document, block)
+                gauss_projection = gauss_cache.pari_gauss_projection(
+                    fp_document, block)
+            if gauss_projection is not None:
+                key = "H%d_GAUSS" % h_vector[
+                    "pair_ordinal_within_block"]
+                try:
+                    gauss_bit = gauss_projection["failure_bits"][key]
+                except KeyError as exc:
+                    _reject("PARI h-only projection omitted one physical vector")
+                if gauss_bit not in {"0", "1"}:
+                    _reject("PARI h-only projection returned a malformed bit")
+                gauss_status = "zero" if gauss_bit == "0" else "nonzero"
+            else:
+                gauss_plus_expression = sympy.expand(sum(
+                    dimensions[a] ** 2 * theta[a] for a in range(rank)))
+                gauss_minus_expression = sympy.expand(sum(
+                    dimensions[a] ** 2 / theta[a] for a in range(rank)))
+                gauss_status = NF.zero_status(sympy.expand(
+                    gauss_plus_expression * gauss_minus_expression -
+                    total_squared))
         if gauss_status == "nonzero":
             gauss_failures.append(_failure(
                 "POSITIVE_GAUSS_ANOMALY_UNIT_MODULUS_EQUALITY_FALSE",

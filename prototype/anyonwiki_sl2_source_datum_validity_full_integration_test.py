@@ -59,6 +59,7 @@ def main() -> None:
     block_identities = set()
     required_field_context_identities = set()
     pari_eligible_block_identities = set()
+    pari_gauss_eligible_block_identities = set()
     pair_identities = set()
     primary_receipt_ids = set()
     independent_receipt_ids = set()
@@ -77,10 +78,13 @@ def main() -> None:
     primary_field_context_construction_count = 0
     pari_attempted_blocks = set()
     pari_supported_blocks = set()
+    pari_gauss_attempted_blocks = set()
+    pari_gauss_supported_blocks = set()
     sympy_context_keys = set()
     independent_execution_count = 0
     source_parse_join_count = 0
     independent_cyclotomic_block_count = 0
+    independent_cyclotomic_gauss_only_block_count = 0
     independent_qqbar_fallback_block_count = 0
     started = time.monotonic()
     stage_timings: dict[str, int] = {}
@@ -89,6 +93,8 @@ def main() -> None:
     original_primary_static = PRIMARY._evaluate_exact_s_conditions
     original_primary_field_context = PRIMARY._construct_exact_field_context
     original_pari_evaluate = PRIMARY.PARI_EXACT.evaluate_if_supported
+    original_pari_gauss_evaluate = (
+        PRIMARY.PARI_EXACT.evaluate_gauss_if_supported)
     original_independent_run = INDEPENDENT._run
     original_source_parse_join = (
         JOIN.PARSE_CONTRACT.validate_primary_independent_pair)
@@ -125,6 +131,18 @@ def main() -> None:
         result = original_pari_evaluate(fp_document, block)
         if result is not None:
             pari_supported_blocks.add(key)
+        return result
+
+    def counted_pari_gauss(fp_document, block):
+        key = (
+            fp_document["body"]["source_record_id"],
+            block["source_block_id"], block["block_ordinal"])
+        if key in pari_gauss_attempted_blocks:
+            raise AssertionError("one PARI h-only block projection was recomputed")
+        pari_gauss_attempted_blocks.add(key)
+        result = original_pari_gauss_evaluate(fp_document, block)
+        if result is not None:
+            pari_gauss_supported_blocks.add(key)
         return result
 
     def counted_independent(request):
@@ -168,6 +186,7 @@ def main() -> None:
         PRIMARY._evaluate_exact_s_conditions = counted_primary_static
         PRIMARY._construct_exact_field_context = counted_primary_field_context
         PRIMARY.PARI_EXACT.evaluate_if_supported = counted_pari
+        PRIMARY.PARI_EXACT.evaluate_gauss_if_supported = counted_pari_gauss
         INDEPENDENT._run = counted_independent
         JOIN.PARSE_CONTRACT.validate_primary_independent_pair = (
             counted_source_parse_join)
@@ -223,6 +242,9 @@ def main() -> None:
                             "implementation_observations"]
                         independent_cyclotomic_block_count += observations[
                             "exact_cyclotomic_block_count"]
+                        independent_cyclotomic_gauss_only_block_count += (
+                            observations[
+                                "exact_cyclotomic_gauss_only_block_count"])
                         independent_qqbar_fallback_block_count += observations[
                             "complete_qqbar_fallback_block_count"]
                         del closure, execution, observations
@@ -247,6 +269,10 @@ def main() -> None:
                             pari_eligible_block_identities.add((
                                 record_id, pair["source_block_id"],
                                 pair["block_ordinal"]))
+                    elif result["equation_results"][8]["state"] == "PROVED":
+                        pari_gauss_eligible_block_identities.add((
+                            record_id, pair["source_block_id"],
+                            pair["block_ordinal"]))
                     primary_id = primary_candidate.receipt["receipt_id"]
                     independent_id = independent_candidate.receipt["receipt_id"]
                     if primary_id in primary_receipt_ids:
@@ -290,6 +316,8 @@ def main() -> None:
             PRIMARY._construct_exact_field_context = (
                 original_primary_field_context)
             PRIMARY.PARI_EXACT.evaluate_if_supported = original_pari_evaluate
+            PRIMARY.PARI_EXACT.evaluate_gauss_if_supported = (
+                original_pari_gauss_evaluate)
             INDEPENDENT._run = original_independent_run
             JOIN.PARSE_CONTRACT.validate_primary_independent_pair = (
                 original_source_parse_join)
@@ -314,6 +342,8 @@ def main() -> None:
                 sympy_context_keys) or
             sympy_context_keys != expected_sympy_context_keys or
             pari_attempted_blocks != pari_eligible_block_identities or
+            pari_gauss_attempted_blocks !=
+                pari_gauss_eligible_block_identities or
             required_primary_blocks !=
                 pari_supported_blocks | sympy_context_blocks or
             not pari_supported_blocks <= pari_attempted_blocks or
@@ -323,6 +353,7 @@ def main() -> None:
             len(independent_execution_ids) != len(primary_ids) or
             source_parse_join_count != len(primary_ids) or
             independent_cyclotomic_block_count +
+                independent_cyclotomic_gauss_only_block_count +
                 independent_qqbar_fallback_block_count !=
                 len(block_identities)):
         raise AssertionError("full stream duplicated or omitted mathematics")
@@ -359,12 +390,18 @@ def main() -> None:
         "primary_pari_eligible_block_count": len(
             pari_eligible_block_identities),
         "primary_pari_supported_block_count": len(pari_supported_blocks),
+        "primary_pari_gauss_attempted_block_count": len(
+            pari_gauss_attempted_blocks),
+        "primary_pari_gauss_supported_block_count": len(
+            pari_gauss_supported_blocks),
         "primary_sympy_context_count": len(sympy_context_keys),
         "primary_exact_algebra_context_count": len(
             required_field_context_identities),
         "independent_record_execution_count": independent_execution_count,
         "independent_exact_cyclotomic_block_count": (
             independent_cyclotomic_block_count),
+        "independent_exact_cyclotomic_gauss_only_block_count": (
+            independent_cyclotomic_gauss_only_block_count),
         "independent_complete_qqbar_fallback_block_count": (
             independent_qqbar_fallback_block_count),
         "ordered_science_projection_digest_sha256": science_digest.hexdigest(),

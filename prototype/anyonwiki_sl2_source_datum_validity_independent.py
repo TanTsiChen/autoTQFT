@@ -471,15 +471,18 @@ def _validate_kernel_result(
     if (
             not isinstance(observations, dict) or set(observations) != {
                 "block_count", "exact_cyclotomic_block_count",
+                "exact_cyclotomic_gauss_only_block_count",
                 "complete_qqbar_fallback_block_count",
                 "cyclotomic_projection_enabled", "numerical_tolerance_used",
                 "equation_omission_used", "rank_or_record_cap_used"} or
             any(type(observations[key]) is not int or observations[key] < 0
                 for key in (
                     "block_count", "exact_cyclotomic_block_count",
+                    "exact_cyclotomic_gauss_only_block_count",
                     "complete_qqbar_fallback_block_count")) or
             observations["block_count"] != len(request["blocks"]) or
             observations["exact_cyclotomic_block_count"] +
+                observations["exact_cyclotomic_gauss_only_block_count"] +
                 observations["complete_qqbar_fallback_block_count"] !=
                 observations["block_count"] or
             observations["cyclotomic_projection_enabled"] is not True or

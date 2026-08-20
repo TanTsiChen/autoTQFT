@@ -309,6 +309,7 @@ def main() -> None:
             "status": "PASS",
             "block_count": 1,
             "exact_cyclotomic_block_count": 1,
+            "exact_cyclotomic_gauss_only_block_count": 1,
             "complete_qqbar_differential_block_count": 1,
             "complete_science_projection_equal": True,
             "numerical_tolerance_used": False,
@@ -343,8 +344,12 @@ def main() -> None:
             "exact_cyclotomic_block_count"] == baseline_observations[
                 "exact_cyclotomic_block_count"] - 1
         assert noncyclotomic_observations[
+            "exact_cyclotomic_gauss_only_block_count"] == (
+                baseline_observations[
+                    "exact_cyclotomic_gauss_only_block_count"] + 1)
+        assert noncyclotomic_observations[
             "complete_qqbar_fallback_block_count"] == baseline_observations[
-                "complete_qqbar_fallback_block_count"] + 1
+                "complete_qqbar_fallback_block_count"]
         assert noncyclotomic_observations[
             "cyclotomic_projection_enabled"] is True
         assert all(noncyclotomic_observations[key] is False for key in (

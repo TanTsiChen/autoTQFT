@@ -306,6 +306,79 @@ def _request(fp_document: dict[str, Any], block: dict[str, Any]) -> dict[str, An
     }
 
 
+def _gauss_request(
+        fp_document: dict[str, Any], block: dict[str, Any]
+) -> dict[str, Any]:
+    """Build the exact h-only Gauss request without requiring a valid S grid.
+
+    Equation 14 depends only on the complete exact FP dimensions and rational
+    twist classes.  A malformed or unresolved S layout therefore must not
+    force this still-defined equation through a generic algebraic-number
+    representation.  This request deliberately ignores every S value while
+    retaining the same exact root-selection and complete-vector rules.
+    """
+    rank, _unit, _tensor, _dual = _fusion_subject(fp_document)
+    try:
+        fp_body = fp_document["body"]
+        dimensions = [
+            row["exact_value"] for row in fp_body["fp_dimensions"]]
+        total_squared = fp_body["total_fp_dimension_squared"]
+        h_vectors = block["h_vectors"]
+    except (KeyError, TypeError) as exc:
+        raise AnyonWikiSL2PariRejected(
+            "PARI exact h-only subject is incomplete") from exc
+    if len(dimensions) != rank:
+        _reject("PARI h-only FP dimension list is not rank-complete")
+    parsed_h = []
+    denominators = []
+    for expected_ordinal, vector in enumerate(h_vectors, 1):
+        rows = vector.get("coordinates")
+        if (
+                vector.get("pair_ordinal_within_block") != expected_ordinal or
+                not isinstance(rows, list) or len(rows) != rank):
+            _reject("PARI h-only vector inventory is malformed")
+        values = []
+        for row in rows:
+            value = row.get("exact_value")
+            if row.get("parse_state") != "PARSED_EXACT":
+                return {"supported": False}
+            if (
+                    not isinstance(value, dict) or set(value) != {
+                        "numerator", "denominator", "normalization"} or
+                    not _is_int(value["numerator"]) or
+                    not _is_int(value["denominator"]) or
+                    value["denominator"] < 1 or
+                    not 0 <= value["numerator"] < value["denominator"] or
+                    math.gcd(value["numerator"], value["denominator"]) != 1 or
+                    value["normalization"] !=
+                        "unique_representative_in_[0,1)@v1"):
+                _reject("PARI h-only coordinate is not an exact reduced class")
+            values.append((value["numerator"], value["denominator"]))
+            denominators.append(value["denominator"])
+        parsed_h.append(values)
+    if not parsed_h:
+        _reject("PARI h-only block has no physical h vector")
+    conductor = math.lcm(*denominators)
+    if conductor < 3:
+        return {"supported": False}
+    exponents = []
+    for vector in parsed_h:
+        row = []
+        for numerator, denominator in vector:
+            if conductor % denominator:
+                _reject("PARI h-only conductor is not a common multiple")
+            row.append(numerator * (conductor // denominator))
+        exponents.append(row)
+    return {
+        "supported": True,
+        "rank": rank,
+        "dimensions": dimensions,
+        "total_squared": total_squared,
+        "theta_conductor": conductor,
+        "theta_exponents": exponents,
+    }
+
+
 def _script(request: dict[str, Any]) -> str:
     # scientific-ref:PARI_nfroots_nfeltsign_rnfequation_polredbest@v2_17_4
     rank = request["rank"]
@@ -417,6 +490,41 @@ def _script(request: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _gauss_script(request: dict[str, Any]) -> str:
+    """Exact PARI program for equation 14 on every h vector in one block."""
+    dimension_expressions = [
+        _fp_polynomial(value) for value in request["dimensions"]]
+    lines = [
+        "x='x;y='y;z='z;",
+        "C=polcyclo(%d,z);zz=Mod(z,C);T=minpoly(zz+zz^-1,y);" %
+        request["theta_conductor"],
+        "if(poldegree(T)<2,print(\"%s\");quit);" % UNSUPPORTED,
+        "nf=nfinit(T);place=nf.r1;",
+        (
+            "sel(p,k)={my(rr=nfroots(nf,p));"
+            "if(#rr!=poldegree(p),print(\"%s\");quit);"
+            "if(k<1||k>#rr,error(\"ROOT_INDEX\"));"
+            "if(#rr>1,rr=vecsort(rr,(a,b)->if(a==b,0,"
+            "nfeltsign(nf,a-b,place))));return(rr[k]);}" % UNSUPPORTED),
+        "d=[%s];" % ",".join(dimension_expressions),
+        "D2=%s;" % _fp_polynomial(request["total_squared"]),
+        "al=Mod(y,T);Z=Mod(x,x^2-al*x+1);",
+        "if(Z^%d!=1,error(\"THETA_CONDUCTOR\"));H=%s;" % (
+            request["theta_conductor"],
+            _gp_vector(request["theta_exponents"])),
+        "print(\"%s\");" % BEGIN,
+        (
+            "for(hv=1,#H,{th=vector(%d,a,Z^H[hv][a]);"
+            "gplus=sum(a=1,%d,d[a]^2*th[a]);"
+            "gminus=sum(a=1,%d,d[a]^2/th[a]);"
+            "print(\"AUTOTQFT_PARI_BITS H\",hv,\"_GAUSS \","
+            "if(gplus*gminus!=D2,\"1\",\"0\"));});" % (
+                request["rank"], request["rank"], request["rank"])),
+        "print(\"%s\");quit" % END,
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def _parse_bits(output: str, rank: int, pair_count: int) -> dict[str, str]:
     lines = output.splitlines()
     if lines.count(BEGIN) != 1 or lines.count(END) != 1:
@@ -463,6 +571,34 @@ def _parse_bits(output: str, rank: int, pair_count: int) -> dict[str, str]:
     return values
 
 
+def _parse_gauss_bits(output: str, pair_count: int) -> dict[str, str]:
+    lines = output.splitlines()
+    if lines.count(BEGIN) != 1 or lines.count(END) != 1:
+        raise AnyonWikiSL2PariOperationalUnavailable(
+            "PARI h-only output omitted its terminal framing")
+    begin = lines.index(BEGIN)
+    end = lines.index(END)
+    if begin >= end:
+        raise AnyonWikiSL2PariOperationalUnavailable(
+            "PARI h-only output reordered its terminal framing")
+    values: dict[str, str] = {}
+    for line in lines[begin + 1:end]:
+        fields = line.split(" ")
+        if len(fields) != 3 or fields[0] != "AUTOTQFT_PARI_BITS":
+            raise AnyonWikiSL2PariOperationalUnavailable(
+                "PARI h-only output contains an unknown framed line")
+        name, bits = fields[1:]
+        if name in values or bits not in {"0", "1"}:
+            raise AnyonWikiSL2PariOperationalUnavailable(
+                "PARI h-only output contains malformed or duplicate bits")
+        values[name] = bits
+    expected = {"H%d_GAUSS" % ordinal for ordinal in range(1, pair_count + 1)}
+    if set(values) != expected:
+        raise AnyonWikiSL2PariOperationalUnavailable(
+            "PARI h-only output omitted or added a Gauss projection")
+    return values
+
+
 def evaluate_if_supported(
         fp_document: dict[str, Any], block: dict[str, Any]
 ) -> dict[str, Any] | None:
@@ -497,6 +633,52 @@ def evaluate_if_supported(
             "PARI/GP exact kernel did not complete cleanly")
     bits = _parse_bits(
         stdout, request["rank"], len(request["theta_exponents"]))
+    return {
+        "backend": BACKEND,
+        "pari_gp_version": runtime_capability()["version"],
+        "rank": request["rank"],
+        "pair_count": len(request["theta_exponents"]),
+        "failure_bits": bits,
+        "all_coordinates_evaluated": True,
+        "numerical_tolerance_used": False,
+        "sampled_quantifier_used": False,
+        "rank_or_record_cap_used": False,
+        "first_error_stop_used": False,
+    }
+
+
+def evaluate_gauss_if_supported(
+        fp_document: dict[str, Any], block: dict[str, Any]
+) -> dict[str, Any] | None:
+    """Evaluate every exact h-only Gauss condition, or return ``None``.
+
+    This is an exact representation route for the still-defined fourteenth
+    equation when S is unavailable.  Unsupported representability returns to
+    the complete exact fallback and never changes the proposition.
+    """
+    path = _pari_path()
+    if path is None:
+        return None
+    request = _gauss_request(fp_document, block)
+    if request.get("supported") is not True:
+        return None
+    try:
+        completed = subprocess.run(
+            [str(path), "-fq"], input=_gauss_script(request), text=True,
+            capture_output=True, check=False)
+    except OSError as exc:
+        raise AnyonWikiSL2PariOperationalUnavailable(
+            "configured PARI/GP h-only kernel could not start") from exc
+    stdout = completed.stdout
+    stderr = completed.stderr
+    if stdout.strip() == UNSUPPORTED and not stderr.strip():
+        return None
+    if (
+            completed.returncode != 0 or stderr.strip() or
+            "***" in stdout or BEGIN not in stdout or END not in stdout):
+        raise AnyonWikiSL2PariOperationalUnavailable(
+            "PARI/GP h-only kernel did not complete cleanly")
+    bits = _parse_gauss_bits(stdout, len(request["theta_exponents"]))
     return {
         "backend": BACKEND,
         "pari_gp_version": runtime_capability()["version"],

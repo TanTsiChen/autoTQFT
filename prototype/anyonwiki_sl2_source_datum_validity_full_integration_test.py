@@ -21,6 +21,7 @@ import hashlib
 from itertools import zip_longest
 import os
 from pathlib import Path
+import sys
 import tempfile
 import time
 
@@ -33,6 +34,16 @@ import source_universe_anyonwiki as UNIVERSE
 
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 _MISSING = object()
+
+
+def _progress(event: str, **fields: object) -> None:
+    """Emit one low-frequency operational observation, never scientific state."""
+    print(CI.canonical_json({
+        "event": event,
+        "elapsed_milliseconds_observed": int(round(
+            (time.monotonic() - fields.pop("started")) * 1000)),
+        **fields,
+    }), file=sys.stderr, flush=True)
 
 
 def main() -> None:
@@ -49,21 +60,29 @@ def main() -> None:
     pair_identities = set()
     primary_receipt_ids = set()
     independent_receipt_ids = set()
-    digest = hashlib.sha256()
-    digest.update(b"autoTQFT\0anyonwiki-s-h-validity-full-stream@v1\0")
+    science_digest = hashlib.sha256()
+    science_digest.update(
+        b"autoTQFT\0anyonwiki-s-h-validity-science-projection@v1\0")
+    implementation_digest = hashlib.sha256()
+    implementation_digest.update(
+        b"autoTQFT\0anyonwiki-s-h-validity-implementation-projection@v1\0")
     total_quantifiers = 0
     checked_quantifiers = 0
     unresolved_quantifiers = 0
     primary_evaluation_count = 0
+    primary_static_s_cache_miss_count = 0
     independent_execution_count = 0
     started = time.monotonic()
+    stage_timings: dict[str, int] = {}
 
     original_primary_evaluate = PRIMARY._evaluate_pair
     original_independent_run = INDEPENDENT._run
 
     def counted_primary(*args, **kwargs):
-        nonlocal primary_evaluation_count
+        nonlocal primary_evaluation_count, primary_static_s_cache_miss_count
         primary_evaluation_count += 1
+        if kwargs.get("_static_s_cache") is None:
+            primary_static_s_cache_miss_count += 1
         return original_primary_evaluate(*args, **kwargs)
 
     def counted_independent(request):
@@ -72,7 +91,13 @@ def main() -> None:
         return original_independent_run(request)
 
     with tempfile.TemporaryDirectory() as artifact_root:
+        stage_started = time.monotonic()
+        _progress("source_universe_start", started=started)
         universe = UNIVERSE.generate(root, artifact_root, registry)
+        stage_timings["source_universe"] = int(round(
+            (time.monotonic() - stage_started) * 1000))
+        _progress("source_universe_complete", started=started)
+        stage_started = time.monotonic()
         primary = PRIMARY.AnyonWikiSL2SourceDatumValiditySession(
             universe, root=root, artifact_root=artifact_root,
             source_registry=registry)
@@ -86,11 +111,23 @@ def main() -> None:
         if len(primary_ids) != 46:
             raise AssertionError(
                 "current pinned supported-record sentinel changed")
+        stage_timings["session_construction"] = int(round(
+            (time.monotonic() - stage_started) * 1000))
+        _progress(
+            "session_construction_complete", started=started,
+            supported_record_count=len(primary_ids))
 
         PRIMARY._evaluate_pair = counted_primary
         INDEPENDENT._run = counted_independent
+        stage_started = time.monotonic()
         try:
-            for record_id in primary_ids:
+            for record_ordinal, record_id in enumerate(primary_ids, start=1):
+                record_started = time.monotonic()
+                _progress(
+                    "record_start", started=started,
+                    record_ordinal=record_ordinal,
+                    supported_record_count=len(primary_ids),
+                    source_record_id=record_id)
                 record_execution_ids = set()
                 record_pair_count = 0
                 primary_stream = primary.iter_record(record_id)
@@ -148,24 +185,28 @@ def main() -> None:
                             failure_kind_census[failure["kind"]] += 1
                         for reason in equation["unresolved_reasons"]:
                             unresolved_reason_census[reason] += 1
-                    digest.update(CI.canonical_bytes({
-                        "source_record_id": record_id,
-                        "pair_identity": pair,
-                        "primary_receipt_id": primary_id,
-                        "independent_receipt_id": independent_id,
-                        "source_parse_projection_sha256": result[
-                            "source_parse_projection_sha256"],
-                        "equation_results": result["equation_results"],
-                        "summary": summary,
-                    }))
+                    science_digest.update(CI.canonical_bytes(
+                        JOIN.science_result_projection(result)))
+                    implementation_digest.update(CI.canonical_bytes(
+                        JOIN.implementation_result_projection(result)))
                     record_pair_count += 1
                     del result, primary_candidate, independent_candidate
                 if record_pair_count == 0 or len(record_execution_ids) != 1:
                     raise AssertionError(
                         "one source record lacked exactly one independent execution")
+                _progress(
+                    "record_complete", started=started,
+                    record_ordinal=record_ordinal,
+                    supported_record_count=len(primary_ids),
+                    source_record_id=record_id,
+                    physical_pair_count=record_pair_count,
+                    record_wall_milliseconds_observed=int(round(
+                        (time.monotonic() - record_started) * 1000)))
         finally:
             PRIMARY._evaluate_pair = original_primary_evaluate
             INDEPENDENT._run = original_independent_run
+        stage_timings["primary_independent_stream"] = int(round(
+            (time.monotonic() - stage_started) * 1000))
 
     if (
             len(block_identities) != 97 or len(pair_identities) != 410 or
@@ -174,6 +215,7 @@ def main() -> None:
         raise AssertionError("current pinned physical coverage sentinel changed")
     if (
             primary_evaluation_count != len(pair_identities) or
+            primary_static_s_cache_miss_count != len(block_identities) or
             independent_execution_count != len(primary_ids)):
         raise AssertionError("full stream duplicated or omitted mathematics")
     if (
@@ -201,9 +243,16 @@ def main() -> None:
             "unresolved": unresolved_quantifiers,
         },
         "primary_evaluation_count": primary_evaluation_count,
+        "primary_static_s_evaluation_count": (
+            primary_static_s_cache_miss_count),
         "independent_record_execution_count": independent_execution_count,
-        "ordered_result_digest_sha256": digest.hexdigest(),
+        "ordered_science_projection_digest_sha256": science_digest.hexdigest(),
+        "ordered_implementation_projection_digest_sha256": (
+            implementation_digest.hexdigest()),
+        "science_projection_excludes_checker_receipt_identity": True,
+        "stage_wall_milliseconds_observed": stage_timings,
         "one_primary_evaluation_per_pair": True,
+        "one_primary_static_s_evaluation_per_physical_block": True,
         "one_independent_julia_execution_per_record": True,
         "all_fourteen_equations_retained_per_pair": True,
         "first_error_stop_used": False,
@@ -224,4 +273,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

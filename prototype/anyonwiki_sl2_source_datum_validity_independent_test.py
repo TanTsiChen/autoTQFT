@@ -88,8 +88,54 @@ def main() -> None:
                    "PROVED_SOURCE_DATUM_SELF_CONSISTENCY_CANDIDATE"
                    for candidate in independent_candidates)
 
-        primary_candidates = list(primary.iter_record(record_id))
+        static_s_calls = 0
+        original_static_s = PRIMARY._evaluate_exact_s_conditions
+
+        def counted_static_s(*args, **kwargs):
+            nonlocal static_s_calls
+            static_s_calls += 1
+            return original_static_s(*args, **kwargs)
+
+        PRIMARY._evaluate_exact_s_conditions = counted_static_s
+        try:
+            primary_candidates = list(primary.iter_record(record_id))
+        finally:
+            PRIMARY._evaluate_exact_s_conditions = original_static_s
         assert len(primary_candidates) == len(independent_candidates)
+        assert static_s_calls == len({
+            candidate.receipt["body"]["pair_identity"]["source_block_id"]
+            for candidate in primary_candidates})
+        cache_candidate = primary_candidates[0]
+        cache_receipt = cache_candidate.receipt
+        cache_artifacts = cache_candidate.artifact_closure()
+        parse_reference = cache_receipt["body"]["bindings"][
+            "primary_parse_receipt"]
+        primary_parse = CI.loads_exact_json(cache_artifacts[
+            parse_reference["artifact_id"]].decode("utf-8"))
+        fp_reference = cache_receipt["body"]["bindings"][
+            "exact_based_ring_fp_derivation"]
+        fp_document = CI.loads_exact_json(cache_artifacts[
+            fp_reference["artifact_id"]].decode("utf-8"))
+        pair_identity = cache_receipt["body"]["pair_identity"]
+        block = primary_parse["body"]["blocks"][
+            pair_identity["block_ordinal"] - 1]
+        h_vector = block["h_vectors"][
+            pair_identity["pair_ordinal_within_block"] - 1]
+        static_cache = (
+            PRIMARY._static_s_subject_sha256(fp_document, block),
+            copy.deepcopy(cache_receipt["body"]["equation_results"][2:8]))
+        original_static_s = PRIMARY._evaluate_exact_s_conditions
+        try:
+            PRIMARY._evaluate_exact_s_conditions = lambda *_args, **_kwargs: (
+                (_ for _ in ()).throw(AssertionError(
+                    "bound S-only cache recomputed static equations")))
+            cached_equations, cached_summary = PRIMARY._evaluate_pair(
+                fp_document, block, h_vector,
+                _static_s_cache=static_cache)
+        finally:
+            PRIMARY._evaluate_exact_s_conditions = original_static_s
+        assert cached_equations == cache_receipt["body"]["equation_results"]
+        assert cached_summary == cache_receipt["body"]["summary"]
         for primary_candidate, independent_candidate in zip(
                 primary_candidates, independent_candidates):
             result = JOIN.validate_primary_independent_pair(
@@ -114,6 +160,19 @@ def main() -> None:
         assert live["primary_factory_evaluation_bound"] is True
         assert live["primary_mathematics_freshly_replayed_by_join"] is False
         assert live["primary_independent_exact_projection_agreement"] is True
+        science_projection = JOIN.science_result_projection(live)
+        implementation_projection = JOIN.implementation_result_projection(live)
+        changed_receipts = copy.deepcopy(live)
+        changed_receipts["primary_receipt_id"] = "changed-primary-receipt"
+        changed_receipts["independent_receipt_id"] = "changed-independent-receipt"
+        assert JOIN.science_result_projection(
+            changed_receipts) == science_projection
+        assert JOIN.implementation_result_projection(
+            changed_receipts) != implementation_projection
+        changed_science = copy.deepcopy(live)
+        changed_science["summary"]["failure_count"] += 1
+        assert JOIN.science_result_projection(
+            changed_science) != science_projection
 
         candidate = independent_candidates[0]
         INDEPENDENT.replay_with_artifacts(
@@ -182,8 +241,10 @@ def main() -> None:
 
     print(
         "anyonwiki_sl2_source_datum_validity_independent_test=PASS "
-        "one_julia_process_per_record all_fourteen_equations exact_primary_"
-        "independent_join S_h_one_faults no_first_error_stop authority_false")
+        "one_julia_process_per_record one_primary_S_evaluation_per_block "
+        "all_fourteen_equations exact_primary_independent_join science_"
+        "implementation_digest_split S_h_one_faults no_first_error_stop "
+        "authority_false")
 
 
 if __name__ == "__main__":

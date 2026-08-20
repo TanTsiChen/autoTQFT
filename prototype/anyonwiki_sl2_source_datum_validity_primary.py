@@ -427,9 +427,154 @@ def _based_ring_quantifier_total(rank: int) -> int:
         rank ** 4 + rank ** 3 + 2 * rank ** 3)
 
 
+def _static_s_subject_sha256(
+        fp_document: dict[str, Any], block: dict[str, Any]) -> str:
+    return hashlib.sha256(CI.canonical_bytes({
+        "exact_based_ring_fp_derivation": fp_document,
+        "physical_s_block": block,
+    })).hexdigest()
+
+
+def _evaluate_exact_s_conditions(
+        labels: list[str], unit: int, N: list[list[list[int]]],
+        dual: list[int], dimensions: list[sympy.Expr],
+        S: list[list[sympy.Expr]], D: sympy.Expr, field: NF.Field,
+        SK: list[list[Any]], cSK: list[list[Any]], dK: list[Any],
+        DK: Any,
+) -> list[dict[str, Any]]:
+    """Evaluate E2--E7 once for one exact physical S block."""
+    rank = len(labels)
+    equations: list[dict[str, Any]] = []
+
+    symmetry_failures = []
+    for a in range(rank):
+        for b in range(rank):
+            if SK[a][b] != SK[b][a]:
+                symmetry_failures.append(_failure(
+                    "EXACT_SYMMETRY_EQUALITY_FALSE",
+                    "a=" + labels[a], "b=" + labels[b]))
+    equations.append(_equation(
+        EQUATIONS[2], rank ** 2, rank ** 2, symmetry_failures))
+
+    unitarity_failures = []
+    for a in range(rank):
+        for b in range(rank):
+            lhs = sum(
+                (SK[a][x] * cSK[b][x] for x in range(rank)),
+                field.zero)
+            rhs = field.one if a == b else field.zero
+            if lhs != rhs:
+                unitarity_failures.append(_failure(
+                    "EXACT_UNITARITY_EQUALITY_FALSE",
+                    "a=" + labels[a], "b=" + labels[b]))
+    equations.append(_equation(
+        EQUATIONS[3], rank ** 2, rank ** 2, unitarity_failures))
+
+    first_row_failures = []
+    first_row_checked = rank
+    first_row_unresolved = []
+    for a in range(rank):
+        if SK[unit][a] != dK[a] / DK:
+            first_row_failures.append(_failure(
+                "FIRST_ROW_DIFFERS_FROM_FP_DIMENSION_OVER_TOTAL_DIMENSION",
+                "a=" + labels[a]))
+        sign = NF.exact_sign(S[unit][a])
+        if sign is None and S[unit][a].is_real is not False:
+            first_row_unresolved.append(
+                "EXACT_FIRST_ROW_SIGN_DECISION_UNAVAILABLE")
+            continue
+        first_row_checked += 1
+        if sign != 1:
+            first_row_failures.append(_failure(
+                "FIRST_ROW_ENTRY_NOT_EXACTLY_POSITIVE",
+                "a=" + labels[a]))
+    equations.append(_equation(
+        EQUATIONS[4], 2 * rank, first_row_checked,
+        first_row_failures, first_row_unresolved))
+
+    S2 = _matmul(SK, SK, field.zero)
+    square_failures = []
+    for a in range(rank):
+        for b in range(rank):
+            rhs = field.one if b == dual[a] else field.zero
+            if S2[a][b] != rhs:
+                square_failures.append(_failure(
+                    "S_SQUARED_DIFFERS_FROM_CHARGE_CONJUGATION",
+                    "a=" + labels[a], "b=" + labels[b]))
+    equations.append(_equation(
+        EQUATIONS[5], rank ** 2, rank ** 2, square_failures))
+
+    # E6 and E7 use the same unit-row denominator for every quantified
+    # tuple at fixed x.  Compute each exact inverse once while retaining the
+    # original coordinate-level zero-denominator witnesses.
+    unit_row_inverses = [
+        None if SK[unit][x] == field.zero
+        else field.one / SK[unit][x]
+        for x in range(rank)]
+    labelled_eigenvalues = [[
+        None if unit_row_inverses[x] is None
+        else SK[a][x] * unit_row_inverses[x]
+        for x in range(rank)] for a in range(rank)]
+
+    diagonal_failures = []
+    for a in range(rank):
+        for x in range(rank):
+            for b in range(rank):
+                if unit_row_inverses[x] is None:
+                    diagonal_failures.append(_failure(
+                        "ZERO_UNIT_ROW_EIGENVALUE_DENOMINATOR",
+                        "a=" + labels[a], "x=" + labels[x],
+                        "b=" + labels[b]))
+                    continue
+                lhs = sum(
+                    (field(N[a][b][c]) * SK[c][x]
+                     for c in range(rank)), field.zero)
+                rhs = labelled_eigenvalues[a][x] * SK[b][x]
+                if lhs != rhs:
+                    diagonal_failures.append(_failure(
+                        "FUSION_MATRIX_COLUMN_EIGENVECTOR_EQUALITY_FALSE",
+                        "a=" + labels[a], "x=" + labels[x],
+                        "b=" + labels[b]))
+    equations.append(_equation(
+        EQUATIONS[6], rank ** 3, rank ** 3, diagonal_failures))
+
+    verlinde_failures = []
+    zero_denominator = any(
+        value is None for value in unit_row_inverses)
+    verlinde_conjugate_factors = None
+    if not zero_denominator:
+        verlinde_conjugate_factors = [[
+            cSK[c][x] * unit_row_inverses[x]
+            for x in range(rank)] for c in range(rank)]
+    for a in range(rank):
+        for b in range(rank):
+            for c in range(rank):
+                if zero_denominator:
+                    verlinde_failures.append(_failure(
+                        "VERLINDE_HAS_ZERO_UNIT_ROW_DENOMINATOR",
+                        "a=" + labels[a], "b=" + labels[b],
+                        "c=" + labels[c]))
+                    continue
+                assert verlinde_conjugate_factors is not None
+                lhs = sum((
+                    SK[a][x] * SK[b][x] *
+                    verlinde_conjugate_factors[c][x]
+                    for x in range(rank)), field.zero)
+                if lhs != field(N[a][b][c]):
+                    verlinde_failures.append(_failure(
+                        "VERLINDE_COEFFICIENT_DIFFERS_FROM_LABELLED_N",
+                        "a=" + labels[a], "b=" + labels[b],
+                        "c=" + labels[c]))
+    equations.append(_equation(
+        EQUATIONS[7], rank ** 3, rank ** 3, verlinde_failures))
+    return equations
+
+
 def _evaluate_pair(
         fp_document: dict[str, Any], block: dict[str, Any],
-        h_vector: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        h_vector: dict[str, Any], *,
+        _static_s_cache: tuple[str, list[dict[str, Any]]] | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Evaluate every still-defined condition without early termination."""
     labels, unit_label, N, dual, dimensions, total_squared = _fusion_data(
         fp_document)
@@ -543,108 +688,19 @@ def _evaluate_pair(
 
     if s_ready:
         assert field is not None and SK is not None and cSK is not None
-        symmetry_failures = []
-        for a in range(rank):
-            for b in range(rank):
-                if SK[a][b] != SK[b][a]:
-                    symmetry_failures.append(_failure(
-                        "EXACT_SYMMETRY_EQUALITY_FALSE",
-                        "a=" + labels[a], "b=" + labels[b]))
-        equations.append(_equation(
-            EQUATIONS[2], rank ** 2, rank ** 2, symmetry_failures))
-
-        unitarity_failures = []
-        for a in range(rank):
-            for b in range(rank):
-                lhs = sum(
-                    (SK[a][x] * cSK[b][x] for x in range(rank)),
-                    field.zero)
-                rhs = field.one if a == b else field.zero
-                if lhs != rhs:
-                    unitarity_failures.append(_failure(
-                        "EXACT_UNITARITY_EQUALITY_FALSE",
-                        "a=" + labels[a], "b=" + labels[b]))
-        equations.append(_equation(
-            EQUATIONS[3], rank ** 2, rank ** 2, unitarity_failures))
-
-        first_row_failures = []
-        first_row_checked = rank
-        first_row_unresolved = []
-        for a in range(rank):
-            if SK[unit][a] != dK[a] / DK:
-                first_row_failures.append(_failure(
-                    "FIRST_ROW_DIFFERS_FROM_FP_DIMENSION_OVER_TOTAL_DIMENSION",
-                    "a=" + labels[a]))
-            sign = NF.exact_sign(S[unit][a])
-            if sign is None and S[unit][a].is_real is not False:
-                first_row_unresolved.append(
-                    "EXACT_FIRST_ROW_SIGN_DECISION_UNAVAILABLE")
-                continue
-            first_row_checked += 1
-            if sign != 1:
-                first_row_failures.append(_failure(
-                    "FIRST_ROW_ENTRY_NOT_EXACTLY_POSITIVE",
-                    "a=" + labels[a]))
-        equations.append(_equation(
-            EQUATIONS[4], 2 * rank, first_row_checked,
-            first_row_failures, first_row_unresolved))
-
-        S2 = _matmul(SK, SK, field.zero)
-        square_failures = []
-        for a in range(rank):
-            for b in range(rank):
-                rhs = field.one if b == dual[a] else field.zero
-                if S2[a][b] != rhs:
-                    square_failures.append(_failure(
-                        "S_SQUARED_DIFFERS_FROM_CHARGE_CONJUGATION",
-                        "a=" + labels[a], "b=" + labels[b]))
-        equations.append(_equation(
-            EQUATIONS[5], rank ** 2, rank ** 2, square_failures))
-
-        diagonal_failures = []
-        for a in range(rank):
-            for x in range(rank):
-                for b in range(rank):
-                    if SK[unit][x] == field.zero:
-                        diagonal_failures.append(_failure(
-                            "ZERO_UNIT_ROW_EIGENVALUE_DENOMINATOR",
-                            "a=" + labels[a], "x=" + labels[x],
-                            "b=" + labels[b]))
-                        continue
-                    lhs = sum(
-                        (field(N[a][b][c]) * SK[c][x]
-                         for c in range(rank)), field.zero)
-                    rhs = (SK[a][x] / SK[unit][x]) * SK[b][x]
-                    if lhs != rhs:
-                        diagonal_failures.append(_failure(
-                            "FUSION_MATRIX_COLUMN_EIGENVECTOR_EQUALITY_FALSE",
-                            "a=" + labels[a], "x=" + labels[x],
-                            "b=" + labels[b]))
-        equations.append(_equation(
-            EQUATIONS[6], rank ** 3, rank ** 3, diagonal_failures))
-
-        verlinde_failures = []
-        zero_denominator = any(
-            SK[unit][x] == field.zero for x in range(rank))
-        for a in range(rank):
-            for b in range(rank):
-                for c in range(rank):
-                    if zero_denominator:
-                        verlinde_failures.append(_failure(
-                            "VERLINDE_HAS_ZERO_UNIT_ROW_DENOMINATOR",
-                            "a=" + labels[a], "b=" + labels[b],
-                            "c=" + labels[c]))
-                        continue
-                    lhs = sum((
-                        SK[a][x] * SK[b][x] * cSK[c][x] / SK[unit][x]
-                        for x in range(rank)), field.zero)
-                    if lhs != field(N[a][b][c]):
-                        verlinde_failures.append(_failure(
-                            "VERLINDE_COEFFICIENT_DIFFERS_FROM_LABELLED_N",
-                            "a=" + labels[a], "b=" + labels[b],
-                            "c=" + labels[c]))
-        equations.append(_equation(
-            EQUATIONS[7], rank ** 3, rank ** 3, verlinde_failures))
+        if _static_s_cache is None:
+            equations.extend(_evaluate_exact_s_conditions(
+                labels, unit, N, dual, dimensions,
+                S, D, field, SK, cSK, dK, DK))
+        else:
+            subject_sha256, static_equations = _static_s_cache
+            if (
+                    subject_sha256 != _static_s_subject_sha256(
+                        fp_document, block) or
+                    tuple(row.get("equation") for row in static_equations) !=
+                        EQUATIONS[2:8]):
+                _reject("cached S-only equations are detached from their subject")
+            equations.extend(copy.deepcopy(static_equations))
 
     equations.append(equations_h)
 
@@ -1102,6 +1158,7 @@ class AnyonWikiSL2SourceDatumValidityCandidate:
 def build_from_primary_parse(
         parse_candidate: PRIMARY_PARSE.AnyonWikiSL2PrimaryParseCandidate,
         *, block_ordinal: int, pair_ordinal_within_block: int,
+        _static_s_cache: tuple[str, list[dict[str, Any]]] | None = None,
 ) -> AnyonWikiSL2SourceDatumValidityCandidate:
     """Evaluate one exact physical pairing from one primary parse candidate."""
     parse_receipt = parse_candidate.receipt
@@ -1136,7 +1193,8 @@ def build_from_primary_parse(
             "exact N/FP derivation is malformed") from exc
     FP_DERIVATION.validate(fp_document)
 
-    equations, summary = _evaluate_pair(fp_document, block, h_vector)
+    equations, summary = _evaluate_pair(
+        fp_document, block, h_vector, _static_s_cache=_static_s_cache)
     artifacts = dict(parse_artifacts)
     parse_raw = parse_candidate.receipt_raw
     parse_reference = _reference(parse_receipt["schema"], parse_raw)
@@ -1219,9 +1277,22 @@ class AnyonWikiSL2SourceDatumValiditySession:
     ) -> Iterable[AnyonWikiSL2SourceDatumValidityCandidate]:
         parse_candidate = self._parse.build(record_id)
         for block in parse_candidate.receipt["body"]["blocks"]:
+            static_s_cache = None
             for h_vector in block["h_vectors"]:
-                yield build_from_primary_parse(
+                candidate = build_from_primary_parse(
                     parse_candidate,
                     block_ordinal=block["block_ordinal"],
                     pair_ordinal_within_block=h_vector[
-                        "pair_ordinal_within_block"])
+                        "pair_ordinal_within_block"],
+                    _static_s_cache=static_s_cache)
+                if static_s_cache is None:
+                    fp_reference = parse_candidate.receipt["body"]["bindings"][
+                        "exact_based_ring_fp_derivation"]
+                    fp_document = CI.loads_exact_json(
+                        parse_candidate.artifact_closure()[
+                            fp_reference["artifact_id"]].decode("utf-8"))
+                    static_s_cache = (
+                        _static_s_subject_sha256(fp_document, block),
+                        copy.deepcopy(candidate.receipt["body"][
+                            "equation_results"][2:8]))
+                yield candidate

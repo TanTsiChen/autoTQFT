@@ -183,3 +183,43 @@ def join_built_candidates(
         primary_receipt, primary_artifacts,
         independent_receipt, independent_artifacts,
         primary_fresh_replay=False)
+
+
+def science_result_projection(result: dict[str, Any]) -> dict[str, Any]:
+    """Return the implementation-independent exact mathematical projection.
+
+    Receipt and component identities deliberately do not enter this
+    projection: legitimate checker-byte changes must not change the identity
+    of an otherwise identical source subject and fourteen-equation result.
+    The implementation-bound campaign digest separately retains those IDs.
+    """
+    if (
+            result.get("result_kind") !=
+                "PROCESS_LOCAL_EXACT_ANYONWIKI_S_H_SOURCE_DATUM_VALIDITY_JOIN" or
+            result.get("primary_independent_exact_projection_agreement") is
+                not True or
+            result.get("all_fourteen_equations_retained") is not True or
+            any(value is not False for key, value in result.items()
+                if key.endswith("_authority"))):
+        raise AnyonWikiSL2SourceDatumValidityDisagreement(
+            "science projection requires an exact no-authority join")
+    return copy.deepcopy({
+        "proposition_id": result["proposition_id"],
+        "source_id": result["source_id"],
+        "source_record_id": result["source_record_id"],
+        "ring_source_key": result["ring_source_key"],
+        "rank": result["rank"],
+        "pair_identity": result["pair_identity"],
+        "source_parse_projection_sha256": result[
+            "source_parse_projection_sha256"],
+        "equation_results": result["equation_results"],
+        "summary": result["summary"],
+    })
+
+
+def implementation_result_projection(result: dict[str, Any]) -> dict[str, Any]:
+    """Return the science projection plus exact checker receipt identities."""
+    projection = science_result_projection(result)
+    projection["primary_receipt_id"] = result["primary_receipt_id"]
+    projection["independent_receipt_id"] = result["independent_receipt_id"]
+    return projection

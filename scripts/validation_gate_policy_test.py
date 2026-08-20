@@ -49,6 +49,23 @@ def main():
         "claim_selected_active")
     assert by_id["production_activation"]["execution_status"] == "not_implemented"
 
+    # The fixed kernel keeps one real proposal-to-N/F/R-to-CR-1 vertical and
+    # the public KB no-mint boundary.  Standalone executor regressions and the
+    # test-only legacy/debug KB candidate mechanics remain mandatory when
+    # their proposition changes, but ordinary pushes must not rerun their
+    # already represented category algebra.
+    for retained in (
+            "kb_legacy_writer_boundary_test.py",
+            "solver_verifier_proposal_adapters_test.py"):
+        assert prepush_text.count(retained) == 1
+    for focused_only in (
+            "kb_ingest_test.py",
+            "kb_native_ingest_boundary_test.py",
+            "solver_verifier_object_executor_test.py",
+            "solver_verifier_braided_child_executor_test.py",
+            "solver_verifier_cr1_adapter_test.py"):
+        assert focused_only not in prepush_text
+
     changed = copy.deepcopy(document)
     changed["selection_policy"]["path_mapping_authority"] = True
     _reject(module, changed, "path-based scientific selection authority",

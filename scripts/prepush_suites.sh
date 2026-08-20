@@ -10,8 +10,14 @@
 # scientific milestone, immutable release, or production activation.  A
 # contributor still runs the focused tests for the changed surface before the
 # coherent commit; those tests are selected by the changed proposition, not by
-# requiring every historical candidate to keep the same digest.  Cadence and
-# validation-layer ownership:
+# requiring every historical candidate to keep the same digest.  The fixed
+# kernel keeps one real proposal -> N/F/R -> CR-1 vertical and the public KB
+# no-mint boundary.  Standalone object/dependent-R/CR-1 regressions and the
+# test-only legacy/debug KB candidate mechanics remain affected-semantics
+# tests: they are not repeated here after their propositions have already been
+# represented or after the public route has stopped before their mathematics.
+# Their removal from this list neither deletes them nor weakens their owning
+# acceptance predicates.  Cadence and validation-layer ownership:
 # docs/REPOSITORY_GOVERNANCE.md and ADR 0044.
 #
 # The repo commits CONTRACTS, never machines: any machine-local interpreter/env setup belongs
@@ -58,9 +64,7 @@ echo "suite: scientific_reference_check.py"
 "$PY" scripts/scientific_reference_check.py
 cd prototype
 for t in db_schema_test.py \
-         kb_ingest_test.py \
          kb_legacy_writer_boundary_test.py \
-         kb_native_ingest_boundary_test.py \
          kb_spine_test.py \
          kb_validity_test.py \
          fusion_rings_test.py \
@@ -81,15 +85,12 @@ for t in db_schema_test.py \
          based_ring_canonical_evidence_package_test.py \
          based_ring_canonicalization_integration_test.py \
          solver_verifier_contract_test.py \
-         solver_verifier_object_executor_test.py \
-         solver_verifier_braided_child_executor_test.py \
          solver_verifier_frozen_family_test.py \
          solver_verifier_equivalence_executor_test.py \
          solver_verifier_solution_domain_test.py \
          solver_verifier_proposal_adapters_test.py \
          solver_verifier_proposal_bundle_v2_test.py \
          closed_artifact_closure_test.py \
-         solver_verifier_cr1_adapter_test.py \
          atlas_admission_deterministic_boundary_test.py \
          atlas_record_assembly_engine_test.py \
          atlas_record_state_engine_test.py \

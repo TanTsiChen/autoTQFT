@@ -135,6 +135,18 @@ suites.  The development-push gate is one script and every supported local
 push path runs it.  Its fixed suite is a cross-cutting kernel, not a claim that every
 candidate test in the repository is relevant to every change:
 
+The fixed kernel is proposition-deduplicated, not merely filename-deduplicated.
+One integrated vertical may represent shared category algebra in the ordinary
+push gate when it calls the same production validators and retains their exact
+scientific outcome and authority ceilings. Standalone one-fault suites remain
+mandatory affected-semantics checks when their object, dependent-child, or
+closure proposition changes; they are not rerun after an unrelated change only
+to repeat algebra already exercised by the integrated vertical. Likewise, a
+test-only candidate route behind an unconditional public no-write boundary is
+claim-scoped: the fixed kernel proves the public route stops before mathematics,
+while the complete fault-injected candidate mechanics remain executable for
+changes to that candidate. Runtime alone never authorizes either exclusion.
+
 ```bash
 ./scripts/prepush_suites.sh   # repository checks -> conservative current
                               # scientific kernel -> explicit nonclaim

@@ -38,9 +38,16 @@
 > worker binds the primary and child runtime contexts and serves separately
 > sealed immutable F/R batches while preserving full C1/C4/C5 execution. A
 > four-request one-shot/persistent differential was scientifically identical
-> and measured 42.597 versus 15.080 seconds. Causal discover integration,
-> proposer persistence, identity/novelty promotion, qualification, and
-> activation remain open.
+> and measured 42.597 versus 15.080 seconds. The registered braided successor
+> now connects that worker to the real source-blind causal path: one complete
+> F batch and every opened parent-bound R batch are verified without another
+> verifier process, all returned members remain accounted, and an R producer
+> stop remains unresolved. The current focused real-chain control passes in
+> 64.67 seconds with 1,899,069,440-byte maximum RSS and zero swap, including
+> the all-parent operational-stop
+> adversary. Process telemetry is not persisted in candidate identity.
+> Independent R promotion replay, proposer persistence, identity/novelty,
+> qualification, and activation remain open.
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free
@@ -68,14 +75,20 @@
 > persisted reuse still requires a fresh mathematical replay. The causal
 > proposal subprocess also performs one complete archive reopen before return;
 > its parent action checks exact self-contained bindings without repeating that
-> reopen, while later consumers retain the full persisted validator. The current
+> reopen, while later consumers retain the full persisted validator. A separate
+> registered braided successor now tries proved F parents in solver order,
+> archives and verifies each opened dependent-R normal return completely in the
+> same persistent canonical worker, and stops only after the first proved
+> braided child. This closes the local F-to-R handoff, not independent R replay,
+> identity, novelty, admission, release, writer, product, census, or genesis.
+> The current
 > category-family and A1-symmetry independent-C6 transports now check any
 > explicit strict-unit F/R coordinate exactly before normalized projection;
 > valid redundant coordinates preserve the existing transport and
 > contradictions fail before the Julia kernel. The frozen CR1 predecessor is
 > not represented as an independent check and is not reminted without a
 > selected current consumer. It carries
-> no dependent-R, identity/equivalence, novelty, admission, release, writer,
+> no identity/equivalence, novelty, admission, release, writer,
 > product, or genesis authority. The
 > symmetry lane has complete exact A1 levels 1--4, one full category
 > cross-path, raw causal attempt/package archival, four typed construction-

@@ -33,8 +33,13 @@ implementation-bound independent receipt without trusting the primary result.
 The immediate action executes that implementation once and uses only a
 non-authoritative exact structure check after normal return; persisted use
 still invokes the separate fresh replay validator. It does not inherit
-predecessor admission authority: dependent R, category
-identity/equivalence, novelty, admission, release, writer, and product
+predecessor admission authority. A newer registered braided proposal action
+uses the same complete-batch archive contract and one persistent canonical-
+verifier worker for the F batch plus every opened parent-bound R batch. It
+retains every normal return, keeps operational R stops nonterminal, and stores
+no process/timing/RSS/transport telemetry in candidate identity. Its focused
+controls pass; clean-commit main-agent integration, independent R promotion,
+category identity/equivalence, novelty, admission, release, writer, and product
 integration remain separate open actions. The
 [causal discovery adapter design](agent-causal-category-discovery-adapter.md)
 owns this successor boundary.
@@ -249,7 +254,7 @@ must content-bind them first.
 | wall-digest | orchestrator | verb (zero LLM) | `wall_digest.digest` over current run-summary residuals; quarantine is append-only evidence, not current-state authority | `proposals/ops/` | 2 |
 | knife-trial | orchestrator | verb (zero LLM) | allowlisted `exact-route-invariance@v1` twin gate: known-good reproduction, exact replay, fail-closed negatives | `proposals/ops/` | 2 |
 | harvest-commit | orchestrator | verb (zero LLM) | strict ACCEPT manifest + exact staged-set machine attestation + native hooks; local commit only | `proposals/ops/` | 2 |
-| discovery-theory-proposal | orchestrator | verb (zero LLM) | predecessor first-positive plus F-only causal archive-qualified batch candidate; only exact local positives escape and every miss remains unresolved | `proposals/ops/` | 2 |
+| discovery-theory-proposal | orchestrator | verb (zero LLM) | predecessor first-positive, F-only causal archive-qualified candidate, and persistent F-to-parent-bound-R successor; only exact local positives escape, complete opened batches are retained, and every operational miss remains unresolved | `proposals/ops/` | 2 |
 | discovery-candidate-replay | orchestrator | verb (zero LLM) | predecessor replay plus the causal successor's fresh `AtlasFIndependent` replay of the selected exact F presentation; no identity, novelty, or admission | `proposals/ops/` | 2 |
 | discovery-candidate-admission | orchestrator | verb (zero LLM) | object-existence-only local verifier/replay check; no novelty, ingest, writer, or verdict authority | `proposals/ops/` | 2 |
 

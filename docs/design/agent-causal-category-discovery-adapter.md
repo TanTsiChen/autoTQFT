@@ -1,8 +1,10 @@
 # Agent-facing causal category discovery adapter
 
-**Status:** F-only proposal plus fresh independent-F replay implemented,
-registered, and passed on an exact clean-commit main-agent integration;
-dependent R, identity/equivalence, novelty, and admission remain open
+**Status:** F-only proposal plus fresh independent-F replay implemented and
+clean-commit integrated; separate persistent-verifier F-to-dependent-R
+successor implemented, registered, and focused-tested; its clean-commit
+main-agent integration, independent R replay, identity/equivalence, novelty,
+and admission remain open
 
 **Scope:** source-blind Stage-I category proposal and local exact validation
 
@@ -168,13 +170,15 @@ promotion claim requires it. The detailed runtime, cache, poison, persistence,
 and measurement contract is the
 [source-blind discover hot-path audit](../reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md).
 
-The first candidate now implements one such canonical worker for both F and
+The first candidate implements one such canonical worker for both F and
 parent-bound R batches. It binds the two verifier runtime contexts at startup,
 seals every immutable batch separately, reports process-local science and
 transport telemetry, and poisons on an unexpected backend/protocol failure. A
 four-request one-shot differential preserved every C1/C4/C5 scientific
-signature and measured 42.597 versus 15.080 seconds. It remains outside the
-causal action and has no activation or release authority.
+signature and measured 42.597 versus 15.080 seconds. The registered braided
+successor now consumes it for the complete F batch and every opened R batch.
+No telemetry enters the result identity, and no activation or release
+authority follows.
 
 ## Implementation order
 
@@ -201,9 +205,11 @@ causal action and has no activation or release authority.
    telemetry and implement a persistent canonical-verifier session for both F
    and R batches. The focused one-shot differential passes; activation and
    proposer/archive telemetry remain open.
-8. **Next:** add the dependent R causal path with exact F-parent binding. Run its separately
-   implemented replay only in qualification or selected promotion scopes.
-9. Add the separate persistent proposer session and measure the remaining
+8. Candidate complete: add the dependent R causal path with exact F-parent
+   binding, complete opened-batch accounting, one shared persistent verifier,
+   and operational-stop/no-exhaustion controls. Its focused real-chain test
+   passes; the exact clean-commit main-agent integration remains to run.
+9. **Next:** add the separate persistent proposer session and measure the remaining
    per-subject archive/transport cost.
 10. Add claim-scoped identity/equivalence and novelty/admission successors for
    proved F/R survivors.

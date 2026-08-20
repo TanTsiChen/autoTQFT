@@ -563,6 +563,31 @@ qualification evidence. The eventual discover hot loop runs only the
 qualified canonical route once per ordinary candidate; it does not rerun this
 differential for every proposal.
 
+The registered source-blind F-to-dependent-R successor can be checked with:
+
+```bash
+. .autotqft/env.local
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" \
+  prototype/causal_discovery_braided_positive_test.py
+```
+
+This focused control requires one persistent verifier worker for the complete
+F batch and every opened parent-bound R batch, retains all normally returned
+members, and treats an R producer stop as nonterminal. Timing, RSS, process,
+and transport observations remain process-local and outside candidate
+identity. The exact main-agent integration test must run only from the clean
+committed tip containing the candidate:
+
+```bash
+. .autotqft/env.local
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" \
+  prototype/causal_discovery_braided_positive_agent_integration_test.py
+```
+
+Neither command qualifies or activates the verifier domain, establishes
+independent R evidence, or grants identity, novelty, admission, release,
+writer, product, census, or genesis authority.
+
 ### Blind production
 
 Blind production must begin from the core environment only:

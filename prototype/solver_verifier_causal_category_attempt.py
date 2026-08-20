@@ -31,6 +31,7 @@ import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_empty_solution_domain as EMPTY_DOMAIN
 import solver_verifier_local_verification_batch as LOCAL_BATCH
+import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 import solver_verifier_real_batch_v2_bridge_candidate as BRIDGE
@@ -949,11 +950,11 @@ class CompletedCausalCategoryAttempt:
 
     def verify_many(
             self, proposal_ids=None, *, parent_verification=None,
-            environment=None):
+            environment=None, verifier_session=None):
         """Fresh-open one immutable batch, then verify each selected member."""
         return verify_many_archived_proposals(
             self, proposal_ids, parent_verification=parent_verification,
-            environment=environment)
+            environment=environment, verifier_session=verifier_session)
 
 
 _FACTORY_TOKEN = object()
@@ -1437,7 +1438,7 @@ def verify_one_archived_proposal(
 
 def verify_many_archived_proposals(
         completed_attempt, proposal_ids=None, *, parent_verification=None,
-        environment=None):
+        environment=None, verifier_session=None):
     """Verify selected members after one complete physical batch reopen.
 
     ``None`` selects the complete returned batch.  An explicit subset remains
@@ -1451,6 +1452,13 @@ def verify_many_archived_proposals(
         raise CausalCategoryAttemptRejected(
             "archive-qualified verification requires an exact completed "
             "attempt capability")
+    if (
+            verifier_session is not None and
+            type(verifier_session) is not
+                LOCAL_CAMPAIGN.LocalVerificationCampaignSession):
+        raise CausalCategoryAttemptRejected(
+            "archive-qualified verification requires the canonical persistent "
+            "verifier session")
     if proposal_ids is None:
         selected_ids = None
     else:
@@ -1506,10 +1514,15 @@ def verify_many_archived_proposals(
                     for _qualification, reference, _raw in selections)):
             raise CausalCategoryAttemptRejected(
                 "archived scalar F batch has the wrong verifier binding")
-        executions = LOCAL_BATCH.execute_primary_batch(
-            [(reference, raw)
-             for _qualification, reference, raw in selections],
-            "fusion_category", environment=environment)
+        items = [
+            (reference, raw)
+            for _qualification, reference, raw in selections]
+        executions = (
+            LOCAL_BATCH.execute_primary_batch(
+                items, "fusion_category", environment=environment)
+            if verifier_session is None else
+            verifier_session.execute_primary_batch(
+                items, "fusion_category"))
     elif route in {
             "scalar-hexagon-normal-return-batch@v1",
             "scalar-hexagon-enumeration-normal-return-batch@v1"}:
@@ -1538,11 +1551,16 @@ def verify_many_archived_proposals(
                 "R verifier parent differs from the prelaunch parent binding")
         _validate_parent_matches_request(
             upstream_parent["execution"], request)
-        executions = LOCAL_BATCH.execute_braided_child_batch(
-            upstream_parent["execution"],
-            [(reference, raw)
-             for _qualification, reference, raw in selections],
-            environment=environment)
+        items = [
+            (reference, raw)
+            for _qualification, reference, raw in selections]
+        executions = (
+            LOCAL_BATCH.execute_braided_child_batch(
+                upstream_parent["execution"], items,
+                environment=environment)
+            if verifier_session is None else
+            verifier_session.execute_braided_child_batch(
+                upstream_parent["execution"], items))
     else:
         raise CausalCategoryAttemptRejected(
             "completed causal attempt has no registered batch verifier dispatch")

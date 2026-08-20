@@ -33,11 +33,15 @@ no authority to alter that denominator or weaken a predicate.
 The mathematical pieces exist, but they are not yet one production discover
 loop.
 
-- `causal_discovery_positive.py` is the registered category-coordinate
-  successor. It accepts one source-blind scalar exact-N input, archives the
-  complete normal-return F batch, verifies that F batch, and selects the first
-  proved member. It does not yet execute dependent R, identity/equivalence, or
-  novelty.
+- `causal_discovery_positive.py` remains the registered F-only predecessor.
+  `causal_discovery_braided_positive.py` is the registered category-coordinate
+  successor. It accepts one source-blind scalar exact-N input, archives and
+  verifies the complete F normal return, then tries proved F parents in solver
+  order. Every opened dependent-R normal return is archived and verified in
+  full through the same persistent canonical worker. A proved braided child
+  may stop later parent openings for the existence claim; operational stops
+  remain unresolved. It does not execute independent R replay,
+  identity/equivalence, or novelty.
 - `solver_verifier_causal_category_attempt.py` already supports direct and
   finite-family scalar F and parent-bound R attempts. The large full-atlas
   integration demonstrates F verification, R verification, C8 coverage,
@@ -233,18 +237,22 @@ startups rather than any C1, C4, or C5 computation.
 
 1. Land and focused-test the development-push runtime consolidation; the next
    milestone push will run the final exact-tip gate once.
-2. Add telemetry to the existing one-shot F/R proposal and verifier path. The
-   persistent verifier session now reports its own exact execution and
-   transport counters; proposer/archive telemetry remains open. Do not change
+2. Add process-local telemetry to the existing one-shot F/R proposal and
+   verifier path. The persistent verifier session now reports exact execution
+   and transport counters, and the registered successor checks its one-worker
+   topology before return. No telemetry enters candidate identity; detailed
+   persistent-proposer/archive cost measurement remains open. Do not change
    verdicts or archive semantics in this step.
 3. **Candidate implemented and focused-tested:** one versioned persistent
    canonical-verifier session now serves both F and R batches with the exact
    lifetime, request, poison, and batch-seal rules above. Its scientific
    signatures match the current one-shot adapter; activation remains open.
-4. **Next:** extend the agent-facing causal result from F-only to parent-bound R, using
-   the persistent verifier but retaining complete normal-return F and R
-   archives and exact parent receipts.
-5. Implement the separate persistent proposer session and measure filesystem
+4. **Candidate implemented and focused-tested:** extend the agent-facing causal
+   result from F-only to parent-bound R, using the persistent verifier while
+   retaining complete normal-return F and R archives and exact parent receipts.
+   Process telemetry remains outside result identity; exact clean-commit
+   main-agent integration is the remaining checkpoint for this slice.
+5. **Next:** implement the separate persistent proposer session and measure filesystem
    cost. Move exact subject transport away from per-item temporary files only
    after an exact-byte differential shows that doing so is safe and useful.
 6. Attach the existing canonical identity/equivalence and novelty successors

@@ -1142,10 +1142,17 @@ primary `PROVED` bit. Focused one-fault controls and the exact clean-commit
 main-agent proposal-to-replay integration pass. The registered action now runs
 the independent mathematics once: immediate output validation reconstructs all
 exact bindings without repeating the same implementation, whereas persisted
-reuse retains a mandatory fresh replay. This closes only independent
-F local-validity evidence; dependent-R completion, identity/equivalence,
-novelty, admission, release, writer, product, and genesis authority remain
-open.
+reuse retains a mandatory fresh replay. Those F-only artifacts close only
+independent F local-validity evidence and retain no dependent-R authority.
+A newer registered braided successor opens one exact dependent-R attempt for
+each proved F parent in solver order and serves the complete F batch plus every
+opened normal-return R batch through one persistent canonical-verifier worker.
+Every returned member is retained, every child is exact-parent bound, and an R
+producer stop remains nonterminal. Its focused real-chain and attempt-identity
+controls pass; process/timing/RSS/transport telemetry stays outside candidate
+identity. The exact clean-commit main-agent integration, independent R
+promotion, identity/equivalence, novelty, admission, release, writer, product,
+and genesis authority remain open.
 
 The symmetry lane has complete exact A1 `N/F/R` at levels 1--4, independent
 formula and pentagon/hexagon replay, family coverage, scalable exact
@@ -1438,7 +1445,11 @@ implementations return for verifier qualification and selected promotion, not
 as an unconditional per-candidate tax.
 The candidate persistent verifier session now closes the first execution-
 topology step and supplies process-local science/file/timing telemetry. The
-next implementation step is the causal F-to-dependent-R handoff; proposer
+registered braided successor also closes the causal F-to-dependent-R handoff:
+one worker serves the complete F batch and every opened parent-bound R batch,
+all normal-return members remain accounted, and operational stops remain
+unresolved. Telemetry does not enter candidate identity. The exact clean-commit
+main-agent integration is the remaining checkpoint for this slice; proposer
 persistence and survivor-only identity/novelty follow it.
 
 1. Complete the scientific-field inventory and native profile for every record

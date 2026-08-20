@@ -38,6 +38,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agent_system import (  # noqa: E402
     AgentSystem, BACKENDS, RunnerError,
+    _CAUSAL_DISCOVERY_BRAIDED_POSITIVE_IMPLEMENTATION_FILES,
     _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES,
     _CAUSAL_DISCOVERY_REPLAY_IMPLEMENTATION_FILES,
     _FIRST_POSITIVE_IMPLEMENTATION_FILES, _REPO_CODE, _timeout_seconds,
@@ -61,6 +62,24 @@ def _fake_sandbox_record():
 
 
 def causal_discovery_registration_test(system):
+    braided = system._discovery_adapters[
+        "causal-category-braided-positive@v1-candidate"]
+    assert braided["action_kind"] == "discovery-theory-proposal"
+    assert braided["source_phase"] == "source_blind"
+    assert braided["allowed_blocking_claims"] == ("object_existence",)
+    assert braided["result_contract"] == (
+        "causal-discovery-braided-positive-result@v1-candidate")
+    braided_files = braided["implementation_files"]
+    assert braided_files == (
+        _CAUSAL_DISCOVERY_BRAIDED_POSITIVE_IMPLEMENTATION_FILES)
+    assert len(braided_files) == len(set(braided_files))
+    assert "prototype/causal_discovery_braided_positive.py" in braided_files
+    assert (
+        "prototype/solver_verifier_local_verification_campaign.py" in
+        braided_files)
+    assert (
+        "prototype/jl/scientific_local_verification_campaign_driver.jl" in
+        braided_files)
     adapter = system._discovery_adapters[
         "causal-category-positive@v1-candidate"]
     assert adapter["action_kind"] == "discovery-theory-proposal"
@@ -89,9 +108,9 @@ def causal_discovery_registration_test(system):
     assert "prototype/jl/src/AtlasFIndependent.jl" in replay_files
     assert "prototype/jl/src/Verify.jl" not in replay_files
     print(
-        "causal discovery registration: source-blind F-only archive-qualified "
-        "batch candidate and fresh independent AtlasF replay are frozen "
-        "separately from admission")
+        "causal discovery registration: source-blind persistent F-to-dependent-R "
+        "candidate, predecessor F-only archive-qualified batch candidate, and "
+        "fresh independent AtlasF replay are frozen separately from admission")
 
 
 def _sandbox_capable_fake(system_prompt, task_prompt, budget_s, tools=(), cwd=None,

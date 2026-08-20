@@ -105,8 +105,13 @@ telemetry, and implementation order; it does not grant discovery authority.
 The first verifier-session candidate now serves separately sealed F and R
 batches in one content-bound Julia process. Its four-request differential
 matched the one-shot C1/C4/C5 scientific signatures exactly while reducing
-wall time from 42.597 to 15.080 seconds. It is not yet connected to the causal
-discover action and carries no qualification, novelty, or release authority.
+wall time from 42.597 to 15.080 seconds. A registered source-blind braided
+successor now uses that same session for one complete F batch followed by each
+opened parent-bound R batch, retains every member of an opened normal return,
+and stops opening later parents only after the first proved braided child.
+Operational stops remain unresolved. This is candidate local-validity
+evidence; independent promotion replay, identity/equivalence, novelty,
+admission, qualification, release, writer, and product authority remain open.
 
 As of the 2026-08-20 repository audit, the finite scalar category path already
 has a durable causal family package, exact finite quotients, primary and
@@ -139,6 +144,13 @@ Likewise, the causal proposal subprocess performs one complete archive reopen
 before returning; the parent action then checks exact self-contained bindings
 without repeating that same archive validation, while every later consumer
 still performs the full persisted reopen.
+The newer registered braided successor leaves that F-only predecessor intact.
+It binds every dependent R attempt to its exact proved F parent, verifies all
+members of every opened R archive through the same persistent canonical worker
+that served the F batch, and keeps timing, RSS, process, and transport telemetry
+out of candidate identity. Its clean committed main-agent integration and
+fresh independent R promotion evidence remain open; the local positive grants
+no identity or novelty conclusion.
 The current category-family and A1-symmetry independent-C6 transports also
 validate every explicitly supplied strict-unit F/R coordinate before removing
 that redundant coordinate from the normalized kernel input. Correct redundant
@@ -146,9 +158,8 @@ coordinates therefore leave the prior transport unchanged, while a
 contradiction fails before expensive algebra. The frozen CR1 predecessor does
 not claim this independent check and is migrated only if a selected current
 consumer actually needs it.
-Dependent R,
-identity/equivalence, novelty, admission, release, writer, product, and genesis
-remain open. The
+Fresh independent R promotion, identity/equivalence, novelty, admission,
+release, writer, product, and genesis remain open. The
 symmetry lane has a rigorous complete A1 levels 1--4 pilot,
 one level-1 cross-coordinate
 match, raw causal attempt/package archival, four typed construction-

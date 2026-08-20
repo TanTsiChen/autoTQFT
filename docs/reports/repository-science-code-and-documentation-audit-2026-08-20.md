@@ -239,11 +239,14 @@ verifier, or Stage-I activation.
    verifier: exact domain, complete predicate compiler, implementation and
    runtime closure, current differential/formal evidence, adversarial suite,
    requalification triggers, and activation/unsupported rules.
-3. Build the real source-blind multi-proposal discover hot path from the causal
-   archive-qualified batch API. Add dependent R; remove remaining repeated
-   startup, parsing, closure validation, and same-implementation replay; measure
-   the complete stage funnel. Do not preserve predecessor compatibility without
-   a named consumer.
+3. The registered source-blind causal successor now closes the local F-to-
+   dependent-R handoff with complete opened-batch accounting and one persistent
+   canonical-verifier worker. Run its exact clean-commit main-agent integration;
+   then add the separate persistent proposer/archive path, remove remaining
+   repeated startup, parsing, closure validation, and same-implementation
+   replay, and measure the complete stage funnel. Do not preserve predecessor
+   compatibility without a named consumer, and do not persist process telemetry
+   in candidate identity.
 4. Add exact candidate identity/equivalence and novelty routing for survivors.
    Keep external reference data outside proposal/verification and open it only
    after candidate freeze. Run the currently selected first-discovery

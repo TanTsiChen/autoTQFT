@@ -875,9 +875,21 @@ structure without a same-implementation rerun. A later persisted consumer must
 still use the fresh mathematical replay entrypoint. The causal proposal
 subprocess likewise performs the complete archive reopen once before return;
 the parent performs only exact action-local result checking, while a later
-consumer still uses the full persisted archive validator. Both results
-explicitly lack dependent-R, identity/equivalence, novelty, admission,
-  release, writer, product, and genesis authority. The separate
+  consumer still uses the full persisted archive validator. Both results
+  explicitly lack dependent-R, identity/equivalence, novelty, admission,
+  release, writer, product, and genesis authority. The newer registered
+  `causal_discovery_braided_positive.py` successor leaves those F-only
+  predecessors intact, opens one exact dependent-R attempt for each proved F
+  parent in solver order, and uses one persistent canonical-verifier worker
+  for the complete F batch and every opened normal-return R batch. It retains
+  every returned member of an opened batch, treats an R producer stop as
+  operationally unresolved, and may stop opening later parents only after a
+  proved braided child for this existential claim. Process/timing/RSS/transport
+  observations are checked locally and do not enter candidate identity. The
+  successor has no independent-R, identity/equivalence, novelty, admission,
+  release, writer, product, census, or genesis authority; its exact clean-
+  commit main-agent integration remains the checkpoint before this candidate
+  slice closes. The separate
   `docs/design/agent-causal-category-discovery-adapter.md` records the required
   successor interfaces and one-fault matrix.
   `solver_verifier_causal_category_attempt.py` consumes that v2 successor and

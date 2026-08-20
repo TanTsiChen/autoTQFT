@@ -2,9 +2,11 @@
 
 **Status:** accepted human science-first execution decision, 2026-08-20;
 persistent canonical C1/C4/C5 worker candidate implemented and differentially
-focused-tested; causal-discovery integration and activation remain open; no released verifier,
-admission, writer, product, external-union, novelty, census, or genesis
-authority follows from this decision alone
+focused-tested; the registered causal F-to-dependent-R successor is focused-
+tested with complete opened-batch accounting, while its clean-commit main-agent
+integration, domain qualification, and activation remain open; no released
+verifier, admission, writer, product, external-union, novelty, census, or
+genesis authority follows from this decision alone
 
 **Decision handle:** `QUALIFIED-CANONICAL-VERIFIER-V1`
 
@@ -24,8 +26,13 @@ sealed immutable F/R batches in one Julia process, and preserves the existing
 complete C1/C4/C5 scientific signatures. A four-request control reduced wall
 time from 42.597 seconds for four one-shot workers to 15.080 seconds with exact
 scientific equality. This is development evidence only; the qualified-domain
-package, causal consumer, activation, and selected first-discovery independent
-evidence remain open.
+package and activation remain open. The registered source-blind causal
+consumer now uses that worker for one complete F batch and every opened
+parent-bound R batch, preserves all normal-return members, and treats an R
+producer stop as nonterminal. Its focused real-chain control passes; the exact
+clean-commit main-agent integration and selected first-discovery independent R
+evidence remain open. Process/timing/RSS/transport observations never enter
+candidate identity.
 
 **Narrow successor effect:** this decision supersedes blanket readings of
 project guidance that would require two verifier implementations to recompute

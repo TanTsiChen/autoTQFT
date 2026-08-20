@@ -267,9 +267,15 @@ primary receipt only as a parent rather than as a verdict, and passes the
 clean-commit main-agent integration. The immediate action invokes this
 independent implementation once; its returned-document check reconstructs
 bindings and authority ceilings without repeating category algebra, while a
-later persisted consumer must still freshly replay it. It still requires
-dependent R and every
-identity/equivalence, novelty, admission, release, and product step. Candidate
+later persisted consumer must still freshly replay it. A separate registered
+braided successor now uses one persistent canonical-verifier session for the
+complete F archive and every opened dependent-R archive. It tries proved F
+parents in solver order, retains every R normal-return member once a parent is
+opened, and stops later parent work only after a proved braided child for the
+scoped existence claim. An R failure remains operationally unresolved;
+telemetry remains process-local and outside candidate identity. Fresh
+independent R replay and every identity/equivalence, novelty, admission,
+release, and product step remain open. Candidate
 comparison against our own canon and the three
 external databases has independently replayed source-local universes, but
 source-local native-claim adapters remain unreleased and profile-specific:

@@ -56,8 +56,10 @@ fourteen conditions in the separate
 and the complete current parser join pass. The following validity interface is
 also implemented at candidate scope: a complete exact primary
 PARI/GP-or-SymPy route and a separate Julia/Nemo replay. Their targeted
-`FR_6_1_0_14` run agrees on the full fourteen-equation result and gives an
-assertion-level refutation candidate. The full 410-pair validity campaign and
+`FR_6_1_0_14` and `FR_6_1_0_18` runs agree on the full fourteen-equation
+results and give assertion-level refutation candidates. The latter also
+proves that source `S` roots may need the exact positive-total-dimension field
+rather than the base twist field. The full 410-pair validity campaign and
 the blind-product projection/relabeling comparison remain open. The design
 requirements below remain normative; no database-error, disposition, release,
 writer, product, or union authority follows from this successor status.
@@ -498,8 +500,8 @@ Implement in this order:
    and process-local only**);
 5. retain the implemented complete exact primary PARI/GP-or-SymPy checker and
    separate Julia/Nemo checker, then close the complete current 410-pair
-   validity campaign (**targeted `FR_6_1_0_14` exact join passed; full campaign
-   pending**);
+   validity campaign (**targeted `FR_6_1_0_14` and `FR_6_1_0_18` exact joins
+   passed; full campaign pending**);
 6. add the labelled exact product `s_EGNO`/`S_AW` projection and distinct
    replay;
 7. implement the complete dual-preserving relabelling-fibre comparator; and

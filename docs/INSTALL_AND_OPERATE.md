@@ -255,8 +255,9 @@ adding a package or adopting a GAP-backed route.
 PARI/GP is not required for correctness. The primary AnyonWiki `S+h`
 source-datum checker retains its complete exact Python/SymPy route. PARI/GP
 2.17.4 supplies an optional exact accelerator for blocks whose complete
-`S`, Frobenius--Perron, total-dimension, and twist data can be certified in the
-implemented real-cyclotomic route. Install the audited upstream version in
+Frobenius--Perron and twist data can be certified in the implemented real-
+cyclotomic field and whose complete `S` data can be certified after the exact
+positive total-dimension extension. Install the audited upstream version in
 ignored machine-local storage and add its executable to the ignored persistent
 environment:
 
@@ -274,10 +275,12 @@ Check the configured executable with:
 An exactly unsupported field returns to the complete SymPy calculation; it
 does not remove a record or equation. A missing or failed executable after
 configuration is operationally unavailable rather than a scientific result.
-The primary route checks every coordinate of the same fourteen-equation
-proposition, while the separate Julia/Nemo implementation remains the
-independent replay. GAP/Alnuth informed the capability audit but is not a
-runtime dependency of this direct PARI route.
+The primary route first selects the FP and squared-dimension roots in the
+twist field, then selects the positive total dimension and every `S` root at
+the resulting exact real place. It checks every coordinate of the same
+fourteen-equation proposition, while the separate Julia/Nemo implementation
+remains the independent replay. GAP/Alnuth informed the capability audit but
+is not a runtime dependency of this direct PARI route.
 
 <!-- scientific-ref: PARI_nfroots_nfeltsign_rnfequation_polredbest@v2_17_4 -->
 

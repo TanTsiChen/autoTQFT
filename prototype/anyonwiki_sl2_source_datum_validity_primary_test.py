@@ -277,6 +277,21 @@ def main() -> None:
         "root_index": 2,
         "root_order": "real_imag_lex_exact@v1",
     }).startswith("sel(Polrev(")
+    assert PARI_EXACT._s_polynomial({
+        "coeffs": [-1, 0, 2],
+        "root_index": 2,
+        "root_order": "real_imag_lex_exact@v1",
+    }, selector="selL").startswith("selL(Polrev(")
+    try:
+        PARI_EXACT._s_polynomial({
+            "coeffs": [-1, 0, 2],
+            "root_index": 2,
+            "root_order": "real_imag_lex_exact@v1",
+        }, selector="unbound")
+    except PARI_EXACT.AnyonWikiSL2PariRejected:
+        pass
+    else:
+        raise AssertionError("an unbound PARI root selector was accepted")
     assert PARI_EXACT._fp_polynomial(
         FP._real_root_identity(sympy.sqrt(2))).startswith("sel(Pol(")
 
@@ -318,6 +333,33 @@ def main() -> None:
         assert projection["numerical_tolerance_used"] is False
         assert projection["sampled_quantifier_used"] is False
         assert projection["rank_or_record_cap_used"] is False
+
+        # The exact S roots need not lie in the real theta field before the
+        # positive square root of the total dimension is adjoined.  Here the
+        # theta field is Q(sqrt(5)), while the Hadamard entries require the
+        # exact positive-D extension by sqrt(2).  Root selection must occur in
+        # that final field and must reproduce the complete SymPy proposition.
+        extension_h = copy.deepcopy(h_vector)
+        extension_h["coordinates"][1]["exact_value"] = {
+            "numerator": 1,
+            "denominator": 5,
+            "normalization": "unique_representative_in_[0,1)@v1",
+        }
+        extension_block = copy.deepcopy(block)
+        extension_block["h_vectors"] = [copy.deepcopy(extension_h)]
+        original_evaluate = PARI_EXACT.evaluate_if_supported
+        PARI_EXACT.evaluate_if_supported = (
+            lambda _fp_document, _block: None)
+        try:
+            extension_fallback = VALIDITY._evaluate_pair(
+                fp_document, extension_block, extension_h)
+        finally:
+            PARI_EXACT.evaluate_if_supported = original_evaluate
+        extension_projection = PARI_EXACT.evaluate_if_supported(
+            fp_document, extension_block)
+        assert extension_projection is not None
+        assert VALIDITY._evaluate_pair(
+            fp_document, extension_block, extension_h) == extension_fallback
         for first_row_value in (-sympy.sqrt(2) / 2, sympy.Integer(0)):
             changed_block = copy.deepcopy(block)
             changed_block["s_coordinates"][0]["s_exact_value"] = (

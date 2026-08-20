@@ -159,10 +159,17 @@ and polynomial factorization, followed by exact algebraic-field arithmetic.
 It was not source loading or result writing.  A complete-coordinate PARI/GP
 candidate route now certifies supported real-cyclotomic blocks, selects every
 algebraic root at an exact distinguished embedding, and evaluates the same
-fourteen equations without a rank, equation, time, or memory cutoff.  An
-unsupported exact field falls back to the complete SymPy path; configured-tool
-failure is operationally unavailable.  The separate Julia/Nemo record replay
-is unchanged and remains the independent scientific implementation.
+fourteen equations without a rank, equation, time, or memory cutoff.  Root
+selection is ordered correctly: FP values and the squared total dimension are
+first selected in the twist conductor's maximal real subfield; the exact
+positive total-dimension root is then selected; and all source `S` roots are
+enumerated and exactly ordered at the resulting real place.  Requiring those
+`S` roots to split before adjoining the positive total dimension was an
+unnecessary capability restriction, not part of the scientific proposition.
+An unsupported final exact field falls back to the complete SymPy path;
+configured-tool failure is operationally unavailable.  The separate
+Julia/Nemo record replay is unchanged and remains the independent scientific
+implementation.
 
 A targeted current-snapshot `FR_6_1_0_14` run exact-joins both implementations
 and replaces the former tens-of-minutes primary compositum path with a
@@ -171,6 +178,19 @@ unitarity, FP first-row equality, `S^2=C`, simultaneous diagonalization,
 Verlinde reconstruction, balancing, and projective `ST`, while the other
 conditions pass.  This is not an AnyonWiki error, a complete-record
 disposition, or completion of the 410-pair campaign.
+
+The final-field correction additionally moves current record
+`FR_6_1_0_18` from the complete but impractically slow SymPy fallback to the
+exact PARI route: its primary block calculation takes about 0.19 seconds.  A
+fresh current-source primary/independent join then checks both physical
+pairings and all fourteen equations in 108.88 seconds, with maximum RSS
+912,392,192 bytes and no swap.  Both implementations return the same
+assertion-level refutation state and the same equation failure counts.  These
+times and memory values are observations, not gates.  An earlier full run on
+the predecessor component was explicitly interrupted after it reached this
+now-obsolete fallback; it is neither a pass nor a failure and supplies no
+campaign authority.  The successor full campaign must start from frozen
+successor bytes in a clean worktree.
 
 The accepted fourteen source-datum equations remain mandatory.  Further safe
 directions include equation-minimal exact coefficient fields, exact structural

@@ -274,7 +274,21 @@ scan_worktree() {
 }
 
 scan_staged() {
-  git ls-files --cached -z >"$tmp/list" || { errors=$((errors + 1)); return; }
+  # `staged` judges the bytes that this commit would change, not every
+  # unchanged blob already present in the index.  Committed blobs are covered
+  # by the incremental verified-frontier/history proof; rescanning the entire
+  # index here is duplicate work and grows with repository size rather than
+  # with the outbound change.  An unborn repository has no predecessor tree,
+  # so its complete index is the staged delta.
+  if git rev-parse --verify -q HEAD >/dev/null; then
+    git diff --cached --name-only --diff-filter=d -z >"$tmp/list" || {
+      errors=$((errors + 1)); return;
+    }
+  else
+    git ls-files --cached -z >"$tmp/list" || {
+      errors=$((errors + 1)); return;
+    }
+  fi
   while IFS= read -r -d '' path; do
     items=$((items + 1))
     scan_name staged "$path" "$items"

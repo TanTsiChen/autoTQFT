@@ -219,6 +219,10 @@ another branch remains safe because the set difference scans every current
 deliberately remains the all-ref full audit: CI re-runs it weekly and on manual
 dispatch. This separation prevents a push status from being attributed to an
 unrelated fetched branch without hiding repository-wide debt.
+The standalone `staged` mode means the staged delta relative to `HEAD`, not a
+rescan of every unchanged index entry; for an unborn repository the complete
+index is necessarily that delta. Complete `all` and `incremental` modes retain
+their full worktree/index/history or frontier coverage respectively.
 Review the final diff and documentation links as part of the milestone review.
 There is no generic repository-validator or pre-release compatibility
 framework.

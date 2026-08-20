@@ -127,6 +127,16 @@ at the same exact tip. This removes repeated full-history privacy work from the
 recommended isolated-gate workflow; it changes no scientific test or privacy
 predicate.
 
+A second privacy-path duplicate was then measured directly: with seven staged
+files, the standalone `staged` mode inspected all 7,724 entries in the index.
+That mode now scans only paths whose staged bytes differ from `HEAD`; an unborn
+repository still scans its complete index. This does not weaken the complete
+`all` or incremental pre-push propositions: committed blobs remain covered by
+history or the verified frontier, the worktree pass covers checked-out bytes,
+and the staged delta separately covers index bytes that differ from both.
+Focused controls require zero scanned items for a clean existing index and
+retain the synthetic leak detections on an actual staged delta.
+
 ## 4. Runtime-path findings
 
 ### 4.1 The correct batch verifier already exists

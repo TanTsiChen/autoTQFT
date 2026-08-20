@@ -44,6 +44,15 @@ if ! output=$(cd "$repo" && "$scanner" all 2>&1); then
   exit 1
 fi
 
+# A clean existing repository has no staged delta.  `staged` must not rescan
+# every unchanged index blob; those bytes belong to history/frontier scopes.
+output=$(cd "$repo" && "$scanner" staged 2>&1)
+if [ $? -ne 0 ] ||
+  ! printf '%s' "$output" | grep -q 'privacy_scan=PASS items=0'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=staged_delta_only' >&2
+  exit 1
+fi
+
 # Leak fixtures. Each value that matches a scanner rule is written to a TEMP repo
 # at runtime and must trip that rule there. In THIS source file the same values
 # are split (e.g. "AK""IA"...) only so the test's own fixtures do not make the
@@ -282,4 +291,4 @@ if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'scope=history' ||
   exit 1
 fi
 
-printf '%s\n' 'privacy_scan_selftest=PASS cases=17'
+printf '%s\n' 'privacy_scan_selftest=PASS cases=18'

@@ -230,6 +230,17 @@ admission artifact, or novelty result. The implemented runtime layer adds:
   repository state, source firewall, runtime requirements, and artifact
   accounting are rechecked by the kernel.
 
+> **Successor execution note (2026-08-20):** the per-positive independent-
+> replay bullet above records the historical runtime layer. ADR 0046
+> supersedes it as a blanket production cadence: every ordinary in-domain
+> candidate still crosses the untrusted-proposer to qualified exact canonical-
+> verifier boundary, while a second independent or formal implementation runs
+> for that result only when its selected assurance profile requires it.
+> Otherwise the independent route qualifies the verifier and returns after an
+> affected implementation or domain change. This successor policy does not
+> waive any claim-required independent evidence or alter the historical
+> artifact's stated scope.
+
 `novelty-dossier@v1` separates complete universe enumeration from authentication
 of each raw record or citation to an exact comparison presentation. One
 authenticated exact equivalent is enough for a monotone scoped known-match

@@ -148,6 +148,18 @@ selectors remain unresolved, and full reference equivalence, novelty, selected
 promotion assurance, admission, release, writer, and product authority remain
 open.
 
+The next own-canon successor is focused-qualified on an immutable exact plan
+snapshot. It accounts for all 5,566 current occurrences, keeps all 24
+historical negative assertions outside the positive-reference lane, routes 25
+exact-rational F parents and 35 exact-rational R children over ten N domains,
+and leaves the other 75 F and 166 R actions typed unresolved. One canonical
+worker performs one C4 batch and parent-grouped C5 batches; one captured-source
+Julia process computes the F/R SP2 keys without rerunning C4/C5. Exact lookup
+uses occurrence-preserving identity buckets instead of reparsing and scanning
+the full index. The final 25F/35R requalification remains pending and claim-
+scoped; no own-canon completeness, novelty, admission, release, writer, or
+product authority follows from the focused result.
+
 As of the 2026-08-20 repository audit, the finite scalar category path already
 has a durable causal family package, exact finite quotients, primary and
 independent identity/local-validity replay, lossless admission grouping, and a

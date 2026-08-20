@@ -286,16 +286,21 @@ startups rather than any C1, C4, or C5 computation.
    rejection are unchanged. The observed whole-test wall time remained within
    run-to-run noise, so this checkpoint claims reduced physical load/parse work,
    not a measured wall-time speedup.
-8. **Survivor identity plus first real-reference sentinel implemented and
-   focused-tested:** one
+8. **Survivor identity, first real-reference sentinel, and complete-v2 action
+   index focused-tested:** one
    archive-qualified proved F/R survivor now yields one exact braided SP2
    identity without rerunning C4/C5 or importing family exhaustion. The older
    full-validity route agrees as development assurance. Current C4/C5 now
    revalidates the real exact-rational rank-one/rank-two own-canon controls once
-   and the shared SP2 key gives a direct known match/separation. Next stream and
-   precompute this profile over every supportable own-canon reference, retain
-   approximate-root and weaker external rows as typed unresolved or necessary-
-   invariant-only, and use exact lookup before any claim-required pair solver.
+   and the shared SP2 key gives a direct known match/separation. The successor
+   now derives the full 5,566-occurrence current-v2 action plan, sends all 25
+   exact F parents through one C4 batch and 35 exact R children through 15
+   parent-scoped C5 batches, then computes 25 F plus 35 R identities in one
+   captured-source process over ten N domains. The 75 F and 166 R selector-
+   affected actions stay typed unresolved. Immutable occurrence-preserving
+   buckets replace per-candidate whole-index parse/scan. Focused execution
+   passes; the complete batch-versus-singleton differential remains a one-time
+   claim-scoped requalification, never a production or ordinary pre-push loop.
    Keep independent C6/C7 and formal evidence in the selected promotion path.
 9. Run a small source-blind pilot over declared exact N inputs to validate the
    topology, then expand to all 115 current released multiplicity-free

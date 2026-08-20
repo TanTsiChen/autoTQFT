@@ -87,6 +87,15 @@
 > close the own-canon universe, approximate-root reminting, any external-source
 > mapping, novelty, selected promotion evidence, admission, release, writer,
 > or product authority.
+> A complete current-v2 F/R action-plan successor is now focused-qualified on
+> one immutable source snapshot. It accounts for 5,566 occurrences, retains 24
+> historical negative assertions as non-reference source assertions, routes 25
+> exact F and 35 exact R actions over ten N domains, and types the remaining
+> 75 F and 166 R actions unresolved. One C4 batch, parent-grouped C5 batches,
+> one captured-source Julia identity process, and occurrence-preserving O(1)
+> identity buckets replace per-pair startup and whole-index scans. Its real
+> 25F/35R differential is still pending and claim-scoped; all completeness,
+> novelty, admission, release, writer, and product authorities remain false.
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free

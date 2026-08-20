@@ -37,10 +37,21 @@ The post-implementation review is staged as follows, and ends with a whole-chain
 review:
 
 1. proposer and proposal-accounting E2E;
-2. local solver/verifier E2E;
+2. exact local C4/C5 solver/verifier E2E;
 3. identity and candidate-equivalence E2E;
-4. reference-scoped novelty and admission E2E; and
-5. complete source-blind discover E2E.
+4. finite-reference-disposition E2E;
+5. reference-scoped novelty and admission E2E; and
+6. complete source-blind discover E2E.
+
+The fourth stage is a distinct accounting and comparison boundary. It must
+retain every record in its declared finite scope and assign each record an
+exact comparison action or a typed unresolved or operational state. One
+authenticated exact equivalent may establish a monotone known match without
+claiming that the remaining reference universe was closed. A novelty result,
+by contrast, requires complete disposition of every record in the frozen
+finite scope. A synthetic closed finite scope may exercise that scoped-novel
+transition during development, but it supplies neither real-reference closure
+nor discovery authority.
 
 A passed stage grants evidence only for that stage. It does not automatically
 grant downstream or whole-chain authority.
@@ -278,6 +289,16 @@ consumer and one current consumer joins it to two real own-canon pairs. The
 rank-one control is therefore proved known end to end. No current consumer yet
 dispositions the complete own-canon or three-source reference universes, so no
 current test proves a source-blind candidate novel end to end.
+
+Python and Julia are not treated as mutually replaceable complete backends in
+this E2E. Julia owns the current expensive exact C4/C5 and scalar-orbit/SP2
+kernels for their declared domains; Python owns lossless proposal/source
+accounting, evidence and failure contracts, orchestration, and reference
+routing. A second-language implementation is per-result evidence only when a
+selected claim requires it; otherwise it qualifies or requalifies the
+production route. Every stage review must therefore verify the proposition and
+owner actually used, rather than count languages or require symmetric feature
+coverage that does not exist.
 
 ### 4.5 Whole-chain verdict
 

@@ -84,6 +84,15 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > rank two. This is not an own-canon universe or three-source closure.
 > Approximate-root reminting, full reference disposition, novelty, promotion
 > assurance, admission, release, writer, and product remain open.
+> A stronger process-local successor now focused-qualifies the complete
+> current-v2 F/R action plan on an immutable exact snapshot: 5,566 source and
+> witness occurrences are accounted, 24 historical negative assertions never
+> enter the positive-reference lane, 25 exact F plus 35 exact R actions span
+> ten N domains, and 75 F plus 166 R actions remain typed unresolved. It uses
+> one C4 batch, parent-grouped C5, one captured-source Julia SP2 process, and
+> occurrence-preserving identity buckets. The real 25F/35R requalification is
+> pending and claim-scoped, so this does not yet close own-canon disposition,
+> equivalence, novelty, admission, release, writer, or product authority.
 > The flat current component and Runtime artifacts bind the shared scalar-
 > orbit implementation; numbered predecessor Runtime chains remain historical
 > evidence rather than current compatibility gates.

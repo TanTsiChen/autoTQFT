@@ -163,6 +163,18 @@ run on every candidate unless that candidate's selected assurance profile
 requires independent result evidence. Fresh replay of the same implementation
 is archive/lifecycle evidence rather than a second algorithm.
 
+Python and Julia are complementary implementation layers, not interchangeable
+complete theory engines. The current production Julia route owns the expensive
+exact algebraic kernels and reusable mathematical contexts for its declared
+domain. Python owns source/occurrence accounting, typed contracts and failure
+states, orchestration, cheap-first routing, and process-local reference lookup.
+Some Python/SymPy or Julia/Nemo implementations are proposition-specific
+independent qualification routes; none thereby acquires the other language's
+entire capability domain. Each harness entry must name its proposition,
+production owner, qualification role, and non-substitutability boundary.
+Removing routine double execution therefore never means deleting a necessary
+language-specific capability or pretending that one stack covers the other.
+
 ### High-throughput source-blind execution
 
 The concrete current audit and implementation order are recorded in

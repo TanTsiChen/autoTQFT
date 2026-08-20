@@ -916,6 +916,22 @@ the parent performs only exact action-local result checking, while a later
   an exact root. The result and pair comparison are process-local and grant no
   source-universe completeness, catalogue quotient, novelty, admission,
   release, writer, or product authority.
+  `solver_verifier_own_canon_scalar_reference_index.py` extends that sentinel
+  to the complete current-v2 F/R action plan for one immutable exact source
+  snapshot. It accounts for 5,566 occurrences, keeps 24 source-negative
+  assertions outside positive lookup, sends 25 exact F parents through one C4
+  batch and 35 exact R children through 15 parent-scoped C5 batches, and uses
+  one captured-repository-source Julia identity process over ten N domains.
+  The remaining 75 F and 166 R actions are typed unresolved. Its immutable
+  identity-ID buckets preserve every source occurrence and make production
+  lookup independent of whole-document parsing and full-table scans. The
+  focused 2F/3R adversarial test passes; the complete 25F/35R batch-versus-
+  singleton requalification is intentionally claim-scoped and still pending.
+  The selected Python file snapshot is not claimed to equal already-loaded
+  Python code or one coherent commit; Julia identity sources are executed from
+  the captured private snapshot, and C4/C5 receipts retain their own runtime
+  bindings. No completeness, novelty, release, writer, or product authority is
+  granted.
   `solver_verifier_causal_proposal_campaign.py` is the first process-local
   persistent untrusted-proposer candidate. It snapshots the direct scalar F/R
   Julia implementation, scrubs external-source variables, executes each exact

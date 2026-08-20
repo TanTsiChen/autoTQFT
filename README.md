@@ -237,10 +237,19 @@ equations and gives an assertion-level exact source-datum refutation candidate.
 The frozen current 410-pair validity campaign now passes exact primary/
 independent replay over all 46 records and 97 physical `S` blocks. It retains
 382 proved self-consistency candidates, eight exact refutation candidates, and
-20 typed-unresolved data at assertion scope. Blind-product projection and
-comparison, source correctness, database-error review, record disposition,
-release, writer, product, and union closure remain open; none follows from the
-source-datum campaign.
+20 typed-unresolved data at assertion scope. The next source-blind layer now
+derives exact labelled `s_EGNO`, dual-first-index `S_AW`, twists, Gauss sums,
+and central charge by separate Julia/Nemo and Python/SymPy implementations.
+Two complete finite algorithms independently enumerate every unit/dual-
+preserving based-ring isomorphism, and an exact two-path comparator retains
+every map compatible with all `S+h` coordinates. In the first real external
+sentinel, the two AnyonWiki `FR_2_1_0_1` rows are covered exactly by the
+source-blind semion and anti-semion product subjects respectively, while both
+crossed pairs are exact nonmatches. This is assertion-level, process-local
+candidate evidence only. Package-bound comparison closure, assertion
+admission, the complete 46-record product-comparison campaign, source
+correctness, database-error review, record disposition, release, writer,
+product, and union closure remain open.
 Categorification content is partitioned as 214 absent fields, 134 source
 criterion-negative assertions, and five manual/positive prose residuals.
 Every record occurrence is exact-once accounted (351 records with five raw

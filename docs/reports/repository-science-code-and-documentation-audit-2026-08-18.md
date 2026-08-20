@@ -23,9 +23,15 @@
 > assertion-level refutation candidate. The frozen full 410-pair campaign now
 > passes exact primary/independent replay across all 46 records and 97 physical
 > `S` blocks, retaining 382 proved self-consistency candidates, eight exact
-> refutation candidates, and 20 typed-unresolved data. Product projection/
-> comparison, source correctness, database-error review, record disposition,
-> and every stronger result remain open. The ten FP equality conflicts have
+> refutation candidates, and 20 typed-unresolved data. Exact source-blind
+> modular projection, separate replay, two complete based-ring-isomorphism-
+> fibre enumerators, and a two-path exact `S+h` comparator now pass at a
+> process-local candidate boundary. The first real external sentinel covers
+> the two `FR_2_1_0_1` rows with semion and anti-semion respectively and
+> rejects both crossed pairings exactly. Package-bound comparison closure,
+> assertion admission, the complete 46-record product-comparison campaign,
+> source correctness, database-error review, record disposition, and every
+> stronger result remain open. The ten FP equality conflicts have
 > also received a separate
 > [accepted assertion-scoped human scientific review](anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md);
 > the historical predecessor bytes remain immutable `PENDING` evidence, while

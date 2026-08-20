@@ -275,9 +275,15 @@ targeted `FR_6_1_0_14` fourteen-equation result and produce an assertion-level
 refutation candidate. The complete frozen 410-pair primary/independent
 validity campaign now passes over all 46 records and 97 physical `S` blocks,
 retaining 382 proved self-consistency candidates, eight exact refutation
-candidates, and 20 typed-unresolved data. Product reproduction/comparison,
-source correctness, database-error review, record disposition, and all
-released scientific receipts remain open.
+candidates, and 20 typed-unresolved data. The source-blind side now has exact
+Julia/Nemo and separate Python/SymPy modular projections, two complete unit/
+dual-preserving based-ring-isomorphism enumerators, and an exact two-path
+`S+h` comparator. The first real sentinel covers the two `FR_2_1_0_1` rows by
+the semion and anti-semion product subjects and returns exact nonmatches for
+the crossed pairs. This is process-local assertion evidence only. Package-
+bound comparison closure, admission, the complete current 46-record product-
+comparison campaign, source correctness, database-error review, record
+disposition, and all released scientific receipts remain open.
 The raw attachment partition is exact: 351 records have five occurrences and
 two have six. This is source-local token/availability/polarity inventory, not
 character or SL2 truth, source correctness, reproduction, or disposition. The

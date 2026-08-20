@@ -151,9 +151,17 @@
 > 410-pair campaign now passes exact primary/independent replay across all 46
 > records and 97 physical `S` blocks, partitioning the assertion-level results
 > into 382 proved self-consistency candidates, eight exact refutation
-> candidates, and 20 typed-unresolved data. Product projection/comparison and
-> every stronger result remain open; this is not a source-correctness,
-> database-error, or record-disposition decision. Categorification states partition into 214 absent, 134 source
+> candidates, and 20 typed-unresolved data. Separate Julia/Nemo and Python/
+> SymPy paths now derive the exact source-blind modular projection; two finite
+> algorithms independently enumerate the complete unit/dual-preserving based-
+> ring-isomorphism fibre; and a two-path exact comparator retains all `S+h`-
+> compatible maps. The first real sentinel exactly covers the two
+> `FR_2_1_0_1` source rows by the semion and anti-semion product subjects and
+> exactly rejects both crossed pairings. This remains process-local assertion
+> evidence: package-bound closure, admission, the complete 46-record product-
+> comparison campaign, and every source-correctness, database-error, record-
+> disposition, release, writer, product, or union result remain open.
+> Categorification states partition into 214 absent, 134 source
 > criterion-negative, and five manual/positive residuals. Exact raw accounting
 > is 351 records with five attachments and two with six. This closes source-
 > local token/availability/polarity inventory only: character or SL2 truth,

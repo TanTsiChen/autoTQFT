@@ -133,8 +133,15 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > full 410-pair campaign now passes exact primary/independent replay over all
 > 46 records and 97 physical `S` blocks, retaining 382 proved self-consistency
 > candidates, eight exact refutation candidates, and 20 typed-unresolved data.
-> Blind-product projection/comparison, source correctness, database-error
-> review, record disposition, and every result authority remain open. Five manual
+> The source-blind product projection now has exact Julia/Nemo and separate
+> Python/SymPy paths; the complete unit/dual-preserving based-ring-isomorphism
+> fibre and exact `S+h` comparator each have two finite implementations. The
+> first real sentinel exactly covers the two `FR_2_1_0_1` rows with semion and
+> anti-semion product subjects and returns exact nonmatches for the crossed
+> pairs. This is process-local assertion evidence only. Package-bound
+> comparison closure, assertion admission, the complete 46-record comparison,
+> source correctness, database-error review, record disposition, and every
+> result authority remain open. Five manual
 > categorification claims and seven multiline character grids' numeric semantics remain unresolved, and no
 > source truth, reproduction, or disposition authority follows. Remaining exact
 > detail-page comparisons and successor full-union validation remain open.
@@ -1402,13 +1409,18 @@ below refine that sequence without changing it.
    separate Julia/Nemo replay. Their frozen current 46-record campaign now
    exact-joins all 97 physical `S` blocks and 410 `S+h` pairs, retaining 382
    proved self-consistency candidates, eight exact refutation candidates, and
-   20 typed-unresolved data at assertion scope. Next implement exact standard-
-   EGNO plus
-   dual-first-index product projection, independent product replay, and the
-   complete relabelling-fibre comparator in that order. Keep every downstream
-   result unresolved until the applicable implementation and evidence gates
-   pass; neither decision acceptance nor a targeted refutation is a database-
-   error or record-disposition result.
+   20 typed-unresolved data at assertion scope. Retain the implemented exact
+   standard-EGNO plus dual-first-index product projection, its separate Python/
+   SymPy replay, the two complete unit/dual-preserving relabelling-fibre
+   algorithms, and the exact two-path `S+h` comparator. The first real source
+   sentinel covers each `FR_2_1_0_1` row with its corresponding semion or anti-
+   semion product subject and rejects both crossed pairings exactly. Next bind
+   the comparator to the actual causal release-package projection and exact
+   source-parser execution, then add assertion-level admission without a
+   record-disposition field and stream the complete current 46-record product
+   comparison. Keep every downstream result unresolved until the applicable
+   implementation and evidence gates pass; neither an exact assertion match
+   nor a targeted refutation is a database-error or record-disposition result.
    Complete five manual/positive categorification claims, seven multiline
    character grids' numeric semantics, and every
    remaining exact page comparison. The

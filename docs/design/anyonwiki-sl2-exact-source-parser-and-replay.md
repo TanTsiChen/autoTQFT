@@ -66,7 +66,10 @@ in scope even though the unrelated `S` syntax does not. The frozen full
 410-pair campaign now passes exact primary/independent replay over all 46
 records and 97 physical `S` blocks, with 382 proved self-consistency
 candidates, eight exact refutation candidates, and 20 typed-unresolved data.
-The blind-product projection/relabeling comparison remains open. The design
+The source-blind projection, complete relabelling-fibre enumeration, exact
+comparator, and first real `FR_2_1_0_1` sentinel now pass at a process-local
+candidate boundary. Package-bound comparison closure, assertion admission,
+and the complete 46-record product comparison remain open. The design
 requirements below remain normative; no
 database-error, disposition, release, writer, product, or union authority
 follows from this successor status.
@@ -555,10 +558,12 @@ Implement in this order:
    self-consistency candidates, eight exact refutation candidates, and 20
    typed-unresolved data, with no source-correctness, database-error, record-
    disposition, release, writer, product, or union authority**);
-6. add the labelled exact product `s_EGNO`/`S_AW` projection and distinct
-   replay;
-7. implement the complete dual-preserving relabelling-fibre comparator; and
-8. only then build assertion-level applicability/admission artifacts for the
+6. retain the implemented labelled exact product `s_EGNO`/`S_AW` projection
+   and distinct replay;
+7. retain both implemented complete dual-preserving relabelling-fibre
+   enumerators and the exact two-path comparator; and
+8. bind them to the actual package/source-parser execution before building
+   assertion-level applicability/admission artifacts for the
    deterministic complete-record assembler.
 
 Pause for a new human rule decision if the source grammar requires a construct,

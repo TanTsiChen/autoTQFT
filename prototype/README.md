@@ -2089,9 +2089,14 @@ are separate propositions.
   refutation candidate. The complete frozen 410-pair campaign now passes exact
   primary/independent replay over all 46 records and 97 physical `S` blocks,
   retaining 382 proved self-consistency candidates, eight exact refutation
-  candidates, and 20 typed-unresolved data. Product reproduction/comparison,
-  source correctness, database-error review, and record disposition remain
-  open.
+  candidates, and 20 typed-unresolved data. The source-blind product side now
+  has exact Julia/Nemo and independent Python/SymPy modular projections, two
+  complete unit/dual-preserving based-ring-isomorphism enumerators, and a two-
+  path exact `S+h` comparator. The first real sentinel exactly matches semion
+  and anti-semion to the two `FR_2_1_0_1` rows and rejects both crossed pairs.
+  Package-bound comparison closure, assertion admission, the complete current
+  46-record product-comparison campaign, source correctness, database-error
+  review, and record disposition remain open.
   Categorification content splits into
   214 absent, 134 source criterion-negative, and five manual/positive
   residuals. The exact raw partition is 351 records with five attachments and

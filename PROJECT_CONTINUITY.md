@@ -303,16 +303,22 @@ A targeted `FR_6_1_0_14` exact join agrees on all fourteen equations and
 returns an assertion-level refutation candidate. The complete frozen 410-pair
 campaign now passes exact primary/independent replay over all 46 records and
 97 physical `S` blocks, retaining 382 proved self-consistency candidates,
-eight exact refutation candidates, and 20 typed-unresolved data. Product
-reproduction/comparison, source correctness, database-error review, record
-disposition, and every stronger result remain open. Categorification
+eight exact refutation candidates, and 20 typed-unresolved data. Exact source-
+blind modular projection, its separate replay, two complete based-ring-
+isomorphism-fibre enumerators, and the exact two-path `S+h` comparator now
+pass. The first real sentinel covers the two `FR_2_1_0_1` rows with semion and
+anti-semion respectively and rejects both crossed pairings. This is process-
+local assertion evidence only: package-bound comparison, assertion admission,
+the complete 46-record product-comparison campaign, source correctness,
+database-error review, record disposition, and every stronger result remain
+open. Categorification
 content split into 214 absent, 134 source criterion-negative, and five manual/
 positive residuals. Its raw partition is exactly 351 records with five
 attachments and two with six. These are source-local token/availability/
 polarity facts, not character/SL2 truth, source correctness, reproduction, or
 disposition. The S/h convention and candidate checker proposition are
-accepted; current-domain validity, blind-product comparison, and all result
-authority remain open. Five manual
+accepted; package-bound product comparison, complete current-domain product
+coverage, and all result authority remain open. Five manual
 claims and the seven
 multiline grids' numeric interpretations,
 successor profiles, and final zero-unresolved union validation remain ahead of

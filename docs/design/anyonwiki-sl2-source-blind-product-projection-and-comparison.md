@@ -1,14 +1,17 @@
 # Source-blind modular projection and AnyonWiki `S+h` comparison
 
-**Status:** candidate implementation design derived from the accepted
-source-semantics decision; implementation pending
+**Status:** source-blind exact projection, distinct replay, complete two-path
+based-ring-isomorphism fibre, exact two-path comparator, and first real source
+sentinel implemented; package-bound comparison closure, assertion admission,
+and the complete 46-record campaign remain open
 
 **Scope:** one complete scalar braided-category member already qualified by the
 current causal family pipeline, followed by an exact modular-data projection
 and a separate external-source comparison
 
-**Authority:** design only; no category admission, product release, source
-truth, reproduction, mapping, error, disposition, writer, or union authority
+**Authority:** candidate assertion evidence only; no category equivalence,
+admission, product release, source truth, reproduction, error, disposition,
+writer, or union authority
 
 <!-- scientific-ref: EGNO_modular_S_twist_projective_data@tensor_categories_2015_sections_8_13_8_17 -->
 <!-- scientific-ref: ENO_pseudo_unitary_canonical_pivotal@arxiv_math_0203060v11 -->
@@ -185,12 +188,16 @@ resource exhaustion is operational and cannot change a scientific result.
 
 ## 9. Implementation order
 
-1. implement and independently replay the source-blind product projection;
-2. add complete unit/dual-preserving based-ring-isomorphism enumeration;
-3. add the exact source/product comparator and retain the complete compatible
-   fibre;
-4. add assertion-level admission with no record-disposition field;
-5. run focused adversarial controls and real source-blind sentinels;
+1. retain the implemented, independently replayed source-blind product
+   projection;
+2. retain both complete unit/dual-preserving based-ring-isomorphism
+   enumerators;
+3. retain the exact two-path source/product comparator and its complete
+   compatible fibre, including the passing real `FR_2_1_0_1` semion/anti-
+   semion sentinel;
+4. bind comparison to the actual causal release-package projection and exact
+   source-parser execution;
+5. add assertion-level admission with no record-disposition field;
 6. stream the complete current 46-record comparison without a smaller
    denominator; and
 7. only after every other native record item is closed may the deterministic

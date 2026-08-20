@@ -115,9 +115,14 @@ agree on the targeted `FR_6_1_0_14` fourteen-equation result, an
 assertion-level refutation candidate. The complete frozen 410-pair campaign
 now passes exact primary/independent replay over all 46 records and 97
 physical `S` blocks, retaining 382 proved self-consistency candidates, eight
-exact refutation candidates, and 20 typed-unresolved data. Reproduction,
-comparison, source correctness, database-error review, record disposition,
-and stronger results remain open. Five manual categorification claims stay open,
+exact refutation candidates, and 20 typed-unresolved data. The separate source-
+blind product layer now has exact Julia/Nemo and Python/SymPy projections, two
+complete based-ring-isomorphism-fibre enumerators, and an exact two-path
+`S+h` comparator. Its first real sentinel matches semion and anti-semion to the
+two `FR_2_1_0_1` rows and rejects both crossed pairs exactly. Package-bound
+comparison, complete 46-record product coverage, reproduction, source
+correctness, database-error review, record disposition, and stronger results
+remain open. Five manual categorification claims stay open,
 with source truth, reproduction, and disposition authority false.
 
 The legacy all-entry theory-boundary v1 validator is restored. A separate

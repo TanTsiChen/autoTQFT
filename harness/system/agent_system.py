@@ -2167,7 +2167,12 @@ class AgentSystem:
                 "causal-discovery-positive-independent-replay@v1-candidate"):
             import causal_discovery_positive_replay as CAUSAL_REPLAY
             try:
-                CAUSAL_REPLAY.validate_replay(
+                # The exact frozen adapter has just returned normally.  Check
+                # its complete action-local structure here without running
+                # the same independent Julia implementation a second time.
+                # Persisted consumers must still use validate_replay(), whose
+                # contract is a fresh mathematical replay.
+                CAUSAL_REPLAY.validate_immediate_builder_output(
                     document, context["input_path"],
                     context["campaign_file"],
                     root=context["candidate_root"], repo=self.root)
@@ -2233,14 +2238,6 @@ class AgentSystem:
             output_dir, "causal_discovery_positive_result.json")
         result_path = self._regular_local_file(
             result_path, "causal discovery positive result")
-        validate = [
-            sys.executable,
-            self._p("prototype", "causal_discovery_positive.py"),
-            "validate", result_path, context["campaign_file"],
-            "--root", context["candidate_root"],
-            "--repo", self.root,
-        ]
-        self._run_discovery_command(validate, budget_s, environment)
         sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
         import canonical_identity as CI
         document = CI.loads_exact_json(
@@ -2303,14 +2300,6 @@ class AgentSystem:
         self._run_discovery_command(command, budget_s, environment)
         replay_path = self._regular_local_file(
             replay_path, "causal independent replay")
-        validate = [
-            sys.executable,
-            self._p("prototype", "causal_discovery_positive_replay.py"),
-            "validate", replay_path, source_path, context["campaign_file"],
-            "--root", context["candidate_root"],
-            "--repo", self.root,
-        ]
-        self._run_discovery_command(validate, budget_s, environment)
         sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
         import canonical_identity as CI
         document = CI.loads_exact_json(
@@ -2319,7 +2308,8 @@ class AgentSystem:
             "causal_discovery_positive_independent_replay", replay_path)
         return (
             document,
-            "causal_discovery_positive_replay.validate_replay")
+            "causal_discovery_positive_replay."
+            "validate_immediate_builder_output")
 
     def _exec_discovery_first_positive_replay(
             self, task, directive, budget_s, context, environment):

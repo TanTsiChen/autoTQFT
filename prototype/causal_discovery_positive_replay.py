@@ -470,8 +470,18 @@ def _schema_validator():
     return jsonschema.Draft202012Validator(schema)
 
 
-def validate_replay(document, source_result_path, campaign_path, *, root,
-                    repo=REPO, environment=None):
+def validate_immediate_builder_output(
+        document, source_result_path, campaign_path, *, root, repo=REPO):
+    """Check an immediately returned exact-builder result without new algebra.
+
+    This is deliberately *not* a reusable independent-replay validator.  Its
+    only caller is the agent action that has just executed the frozen builder
+    and observed its normal return.  It checks the complete recorded binding
+    and evidence structure, but it cannot turn an arbitrary stored ``PROVED``
+    transcript into theorem authority.  Any later consumer of persisted
+    evidence must call :func:`validate_replay`, which runs the independent
+    mathematics afresh.
+    """
     try:
         _schema_validator().validate(document)
     except jsonschema.ValidationError as exc:
@@ -504,6 +514,10 @@ def validate_replay(document, source_result_path, campaign_path, *, root,
     if body["implementation"] != implementation:
         raise CausalDiscoveryReplayRejected(
             "independent replay implementation changed")
+    expected_transport = _matrix_f_transport(frozen["spec"])
+    if body["transport"] != expected_transport:
+        raise CausalDiscoveryReplayRejected(
+            "independent replay transport changed")
     try:
         RUNTIME.validate_live(body["runtime"], repo=repo)
         INDEPENDENT_C6.validate_math_result(
@@ -512,6 +526,63 @@ def validate_replay(document, source_result_path, campaign_path, *, root,
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise CausalDiscoveryReplayRejected(
             "independent replay evidence is malformed") from exc
+    if body["math_result"]["outcome"] != "PROVED":
+        raise CausalDiscoveryReplayRejected(
+            "recorded independent replay is not a positive result")
+
+    transport_raw = CI.canonical_bytes(expected_transport)
+    transport_ref = _reference(
+        "causal-discovery-independent-f-transport-sha256-" +
+        _sha256(transport_raw), INDEPENDENT_C6.F_TRANSPORT_SCHEMA,
+        transport_raw)
+    runtime_raw = CI.canonical_bytes(body["runtime"])
+    runtime_ref = _reference(
+        body["runtime"]["attestation_id"], RUNTIME.SCHEMA, runtime_raw)
+    math_raw = CI.canonical_bytes(body["math_result"])
+    math_ref = _reference(
+        "causal-discovery-independent-f-math-sha256-" + _sha256(math_raw),
+        INDEPENDENT_C6.MATH_SCHEMA, math_raw)
+    expected_receipt = CONTRACT.build_independent_object_receipt(
+        subject=frozen["selected"]["proposal_reference"],
+        proposition_profile="fusion-category-validity@v1",
+        verification_route_profile=(
+            "causal-discovery-fresh-independent-matrix-fusion@v1"),
+        runtime_contract=runtime_ref,
+        implementation=_ref,
+        component_closure=_components,
+        primary_receipt_id=frozen["primary"]["receipt_id"],
+        primary_implementation_id=frozen["primary"]["body"][
+            "implementation"]["artifact_id"],
+        predicate_plan=_predicate_plan(),
+        execution_trace=[{
+            "predicate_id": "contract", "outcome": "PROVED",
+            "evidence_artifacts": [transport_ref],
+        }, {
+            "predicate_id": "fusion_coherence", "outcome": "PROVED",
+            "evidence_artifacts": [math_ref],
+        }],
+        outcome="PROVED")
+    expected = _body(frozen, {
+        "implementation": implementation,
+        "runtime": body["runtime"],
+        "transport": expected_transport,
+        "math_result": body["math_result"],
+        "independent_receipt": expected_receipt,
+    })
+    if body != expected:
+        raise CausalDiscoveryReplayRejected(
+            "immediate replay output changed its exact binding")
+    return document
+
+
+def validate_replay(document, source_result_path, campaign_path, *, root,
+                    repo=REPO, environment=None):
+    """Freshly re-execute a persisted candidate's independent mathematics."""
+    validate_immediate_builder_output(
+        document, source_result_path, campaign_path, root=root, repo=repo)
+    frozen = _freeze(
+        source_result_path, campaign_path, root=root, repo=repo)
+    body = document["body"]
     fresh = _execute_once(frozen, repo=repo, environment=environment)
     expected = _body(frozen, fresh)
     # This candidate is deliberately bound to the exact current runtime and
@@ -529,6 +600,8 @@ def replay(source_result_path, campaign_path, *, root, output_path, repo=REPO,
     document = build_replay(
         source_result_path, campaign_path, root=root, repo=repo,
         environment=environment)
+    validate_immediate_builder_output(
+        document, source_result_path, campaign_path, root=root, repo=repo)
     raw = CI.canonical_bytes(document)
     with open(output_path, "xb") as handle:
         handle.write(raw)

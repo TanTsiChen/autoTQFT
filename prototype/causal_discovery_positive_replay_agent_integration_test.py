@@ -52,6 +52,19 @@ def main():
             handle.write("\n")
 
         system = AgentSystem(root=REPO, work=work)
+        discovery_commands = []
+        original_run_discovery_command = system._run_discovery_command
+
+        def recorded_discovery_command(argv, budget_s, environment):
+            if os.path.basename(argv[1]) in {
+                    "causal_discovery_positive.py",
+                    "causal_discovery_positive_replay.py"}:
+                discovery_commands.append(
+                    (os.path.basename(argv[1]), argv[2]))
+            return original_run_discovery_command(
+                argv, budget_s, environment)
+
+        system._run_discovery_command = recorded_discovery_command
         task = {
             "task": "CAUSAL-AGENT-INDEPENDENT-REPLAY",
             "title": "Frozen causal category independent F replay",
@@ -78,11 +91,23 @@ def main():
                     "causal-category-positive-replay@v1-candidate",
             },
         }
-        replay_receipt, replay_adjudicator = system._exec_discovery_action(
-            task, replay_directive, 0)
+        original_execute_once = REPLAY._execute_once
+        REPLAY._execute_once = lambda *args, **kwargs: (_ for _ in ()).throw(
+            AssertionError(
+                "agent parent repeated the independent mathematical replay"))
+        try:
+            replay_receipt, replay_adjudicator = system._exec_discovery_action(
+                task, replay_directive, 0)
+        finally:
+            REPLAY._execute_once = original_execute_once
         result = replay_receipt["adapter_result"]
         assert replay_adjudicator == (
-            "causal_discovery_positive_replay.validate_replay")
+            "causal_discovery_positive_replay."
+            "validate_immediate_builder_output")
+        assert discovery_commands == [
+            ("causal_discovery_positive.py", "run"),
+            ("causal_discovery_positive_replay.py", "replay"),
+        ]
         assert replay_receipt["schema"] == (
             "main-agent-discovery-action-receipt@v1")
         assert replay_receipt["adapter"]["id"] == (

@@ -60,12 +60,29 @@ def main():
         assert primary["body"]["outcome"] == "VERIFIED_POSITIVE"
         source_path = os.path.join(primary_root, POSITIVE.RESULT_FILE)
 
-        replay = REPLAY.build_replay(
-            source_path, campaign_path, root=root, repo=REPO,
-            environment=hostile)
-        REPLAY.validate_replay(
-            replay, source_path, campaign_path, root=root, repo=REPO,
-            environment=hostile)
+        execute_calls = []
+        original_execute_once = REPLAY._execute_once
+
+        def counted_execute_once(*args, **kwargs):
+            execute_calls.append("independent-math")
+            return original_execute_once(*args, **kwargs)
+
+        REPLAY._execute_once = counted_execute_once
+        try:
+            replay = REPLAY.build_replay(
+                source_path, campaign_path, root=root, repo=REPO,
+                environment=hostile)
+            assert execute_calls == ["independent-math"]
+            REPLAY.validate_immediate_builder_output(
+                replay, source_path, campaign_path, root=root, repo=REPO)
+            assert execute_calls == ["independent-math"]
+            REPLAY.validate_replay(
+                replay, source_path, campaign_path, root=root, repo=REPO,
+                environment=hostile)
+            assert execute_calls == [
+                "independent-math", "independent-math"]
+        finally:
+            REPLAY._execute_once = original_execute_once
         body = replay["body"]
         receipt = body["independent_receipt"]["body"]
         assert receipt["verifier_role"] == "independent_exact_replay"

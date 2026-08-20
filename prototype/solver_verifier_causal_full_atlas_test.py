@@ -23,6 +23,7 @@ import solver_verifier_causal_family_release_qualification as \
 import solver_verifier_causal_family_release_package as \
     FAMILY_RELEASE_PACKAGE
 import solver_verifier_causal_product_current_view as CAUSAL_PRODUCT
+import solver_verifier_causal_product_modular_projection as MODULAR_PROJECTION
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_postarchive_quotient_candidate as POST_QUOTIENT
@@ -957,6 +958,51 @@ def main():
             qualification_execution.result["qualification_id"])
         assert set(qualification_execution.artifact_ids).issubset(
             fresh_release_package.artifact_ids)
+
+        # Project every qualified braided category through the new source-
+        # blind modular-data lane.  The two symmetric Vec(Z2) braidings remain
+        # typed inapplicable; the two semion braidings independently produce
+        # exact S/theta/Gauss data.  Poisoned external-source variables are
+        # deliberately present and cannot enter either product computation.
+        r_assurance_ids = MODULAR_PROJECTION.eligible_r_assurance_ids(
+            fresh_release_package)
+        assert len(r_assurance_ids) == 4
+        modular_projections = []
+        inapplicable = 0
+        for assurance_id in r_assurance_ids:
+            try:
+                projection = MODULAR_PROJECTION.execute_projection(
+                    fresh_release_package, assurance_id,
+                    environment=poisoned_environment)
+            except MODULAR_PROJECTION.CausalProductModularProjectionInapplicable:
+                inapplicable += 1
+                continue
+            result = projection.result
+            assert all(
+                result["body"][field] is True
+                for field in MODULAR_PROJECTION._TRUE_FIELDS)
+            assert all(
+                result["body"][field] is False
+                for field in MODULAR_PROJECTION._FALSE_FIELDS)
+            primary_ref = result["body"]["primary_projection"]
+            independent_ref = result["body"]["independent_projection"]
+            assert primary_ref["sha256"] == independent_ref["sha256"]
+            primary = CI.loads_exact_json(
+                projection.artifact_bytes(
+                    primary_ref["artifact_id"]).decode("utf-8"))
+            assert primary["outcome"] == "PROVED"
+            assert primary["source_input_used"] is False
+            assert primary["external_mapping_used"] is False
+            modular_projections.append(projection)
+        assert inapplicable == 2
+        assert len(modular_projections) == 2
+        assert sorted(
+            CI.loads_exact_json(
+                projection.artifact_bytes(
+                    projection.result["body"]["primary_projection"][
+                        "artifact_id"]).decode("utf-8"))[
+                            "central_charge_mod_8"]
+            for projection in modular_projections) == [[1, 1], [7, 1]]
 
         # Withholding one indexed downstream root makes a fresh physical load
         # fail and does not permit a partially available qualification.

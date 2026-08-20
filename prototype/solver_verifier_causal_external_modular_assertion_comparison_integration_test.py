@@ -103,7 +103,9 @@ def main():
         {
             "central_charge_mod_8": [1, 1],
             "source_pair_ordinal": 1,
-            "source_nontrivial_h": {"numerator": 3, "denominator": 4},
+            "source_nontrivial_h": {
+                "numerator": 3, "denominator": 4,
+                "normalization": "unique_representative_in_[0,1)@v1"},
             "outcome": "EXACT_ASSERTION_NONMATCH",
             "based_ring_mapping_count": 1,
             "compatible_mapping_count": 0,
@@ -111,7 +113,9 @@ def main():
         {
             "central_charge_mod_8": [1, 1],
             "source_pair_ordinal": 2,
-            "source_nontrivial_h": {"numerator": 1, "denominator": 4},
+            "source_nontrivial_h": {
+                "numerator": 1, "denominator": 4,
+                "normalization": "unique_representative_in_[0,1)@v1"},
             "outcome": "COMPATIBLE_FIBRE",
             "based_ring_mapping_count": 1,
             "compatible_mapping_count": 1,
@@ -119,7 +123,9 @@ def main():
         {
             "central_charge_mod_8": [7, 1],
             "source_pair_ordinal": 1,
-            "source_nontrivial_h": {"numerator": 3, "denominator": 4},
+            "source_nontrivial_h": {
+                "numerator": 3, "denominator": 4,
+                "normalization": "unique_representative_in_[0,1)@v1"},
             "outcome": "COMPATIBLE_FIBRE",
             "based_ring_mapping_count": 1,
             "compatible_mapping_count": 1,
@@ -127,7 +133,9 @@ def main():
         {
             "central_charge_mod_8": [7, 1],
             "source_pair_ordinal": 2,
-            "source_nontrivial_h": {"numerator": 1, "denominator": 4},
+            "source_nontrivial_h": {
+                "numerator": 1, "denominator": 4,
+                "normalization": "unique_representative_in_[0,1)@v1"},
             "outcome": "EXACT_ASSERTION_NONMATCH",
             "based_ring_mapping_count": 1,
             "compatible_mapping_count": 0,

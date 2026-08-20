@@ -74,6 +74,15 @@
 > freshness checks, every C4/C5 evaluation, parent-corruption rejection, and
 > final persisted-result validation. This is a proved load/parse reduction;
 > current wall-time variation does not justify a separate speedup claim.
+> One archive-qualified proved F-to-R survivor now also reaches one exact
+> scalar braided SP2 identity without rerunning C4/C5 or importing a complete
+> family/global-quotient quantifier. The older full-validity R path agrees on
+> both F and R SP2 identities as development assurance. Shared scalar-orbit
+> code is bound into the flat current component and Runtime closure; the broad
+> numbered receipt-backed mega-test remains a historical differential and is
+> not a production hot-path gate. Real own-canon/three-source comparison,
+> novelty, selected promotion evidence, admission, release, writer, and
+> product authority remain open.
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free

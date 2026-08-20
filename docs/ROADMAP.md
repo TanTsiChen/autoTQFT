@@ -72,6 +72,17 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > control it reduced wall time from 42.597 to 15.080 seconds with exact
 > scientific equality. It is not yet the causal discovery consumer and grants
 > no qualification, novelty, admission, release, writer, or product authority.
+> The connected causal consumer and persistent untrusted proposer now pass the
+> ordinary F-to-dependent-R local-validity stage. The next identity stage also
+> passes at candidate scope: one archive-qualified proved F parent plus its
+> exact proved R child yields one complete scalar braided SP2 identity without
+> rerunning C4/C5 and without requiring family exhaustion. The older validity-
+> replaying route agrees exactly as a development differential. This is
+> presentation identity only; real own-canon/three-source equivalence, novelty,
+> promotion assurance, admission, release, writer, and product remain open.
+> The flat current component and Runtime artifacts bind the shared scalar-
+> orbit implementation; numbered predecessor Runtime chains remain historical
+> evidence rather than current compatibility gates.
 
 > **Native-profile and symmetry execution correction (2026-08-17;
 > supersedes the older current-status clauses in I.b, I.e, the `T-SYM` row,

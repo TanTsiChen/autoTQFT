@@ -1,0 +1,625 @@
+"""One-presentation scalar SP2 identity for an archive-qualified survivor.
+
+This process-local candidate consumes one exact positive F verification and
+one exact dependent R verification.  It freshly reopens both proposal
+archives, checks the complete receipt/parent/spec join, transports exact
+N/F/R coordinates, and runs only the scalar orbit-identity kernel.  Pentagon
+and hexagon predicates are not recomputed.
+
+The resulting SP2 identity is a complete equivalence-class key within the
+supported multiplicity-free scalar ruleset.  It is not a solution-family
+quotient, catalogue comparison, novelty verdict, admission, release, or
+product record.
+"""
+
+import hashlib
+import os
+import subprocess
+import tempfile
+
+import atlas_r_scalar_subject as R_SUBJECT
+import canonical_identity as CI
+import db_schema as DBS
+import kb_identity_v2 as K2
+import solver_verifier_causal_category_attempt as ATTEMPT
+import solver_verifier_contract as CONTRACT
+import solver_verifier_cr1_successor_adapter as COORDINATES
+
+
+RESULT_SCHEMA = "causal-survivor-scalar-identity@v1-candidate"
+KERNEL_SCHEMA = "causal-survivor-scalar-identity-kernel@v1-candidate"
+AUTHORITY = (
+    "one_archive_qualified_scalar_braided_presentation_orbit_identity_"
+    "no_family_quotient_no_novelty_no_admission_no_release_no_writer")
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO = os.path.dirname(_HERE)
+JULIA_DRIVER = os.path.join(
+    _HERE, "jl", "causal_survivor_scalar_identity_driver.jl")
+_IMPLEMENTATION_FILES = (
+    "prototype/solver_verifier_causal_survivor_identity.py",
+    "prototype/solver_verifier_cr1_successor_adapter.py",
+    "prototype/atlas_r_scalar_subject.py",
+    "prototype/kb_identity_v2.py",
+    "prototype/jl/causal_survivor_scalar_identity_driver.jl",
+    "prototype/jl/src/ScalarOrbitIdentity.jl",
+    "prototype/jl/src/Spine.jl",
+    "prototype/jl/src/GaugeClasses.jl",
+    "prototype/jl/src/CanonicalGaugeLattice.jl",
+)
+_FUSION_ROUTES = {
+    "scalar-pentagon-normal-return-batch@v1",
+    "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
+}
+_BRAIDING_ROUTES = {
+    "scalar-hexagon-normal-return-batch@v1",
+    "scalar-hexagon-enumeration-normal-return-batch@v1",
+}
+
+# The scalar orbit classifier and simultaneous F/R gauge action are the
+# theorem inputs for the SP2 key below.
+# scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
+# scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
+
+
+class CausalSurvivorIdentityRejected(ValueError):
+    """The archive, receipt, presentation, or result binding is malformed."""
+
+
+class CausalSurvivorIdentityUnavailable(RuntimeError):
+    """The configured exact identity kernel could not be started."""
+
+
+class CausalSurvivorIdentityDisagreement(RuntimeError):
+    """Completed exact identity components disagree."""
+
+
+def _copy_exact(value):
+    return CI.loads_exact_json(CI.canonical_json(value))
+
+
+def _canonical_bytes(value):
+    return CI.canonical_bytes(value)
+
+
+def _sha256(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _same_identity(
+        left, right, label, *, error_type=CausalSurvivorIdentityRejected):
+    try:
+        equal = (
+            left["id"] == right["id"] and
+            CI.compare_identity_for_write(left, right))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise error_type(
+            label + " is not a complete exact identity") from exc
+    if not equal:
+        raise error_type(label + " changed")
+
+
+def _implementation_binding():
+    files = []
+    for relative in _IMPLEMENTATION_FILES:
+        try:
+            with open(os.path.join(_REPO, relative), "rb") as handle:
+                raw = handle.read()
+        except OSError as exc:
+            raise CausalSurvivorIdentityUnavailable(
+                "the survivor identity implementation is unavailable") \
+                from exc
+        files.append({
+            "file": relative,
+            "byte_length": len(raw),
+            "sha256": _sha256(raw),
+        })
+    return {
+        "profile": "causal-survivor-scalar-orbit-identity@candidate-v1",
+        "files": files,
+        "complete_transitive_component_closure_claimed": False,
+    }
+
+
+def _artifact_binding(reopened):
+    state = reopened["state"]
+    qualification = reopened["qualification"]
+    qualification_raw = _canonical_bytes(qualification)
+    return {
+        "attempt_id": state["attempt_id"],
+        "terminal": _copy_exact(ATTEMPT.terminal_reference(state["terminal"])),
+        "selection_qualification": CONTRACT.artifact_reference(
+            qualification["qualification_id"],
+            ATTEMPT.BATCH_ARCHIVE.SELECTION_SCHEMA,
+            qualification_raw),
+        "presentation": _copy_exact(reopened["proposal_reference"]),
+        "receipt": _copy_exact(reopened["receipt_reference"]),
+    }
+
+
+def _load_spec(raw, label):
+    try:
+        document = CI.loads_exact_json(raw.decode("utf-8"))
+        if _canonical_bytes(document) != raw:
+            raise ValueError("not canonical")
+        DBS.validate_spec_v3(document)
+    except (UnicodeDecodeError, TypeError, ValueError) as exc:
+        raise CausalSurvivorIdentityRejected(
+            label + " is not canonical exact spec@v3") from exc
+    if (
+            document["indexing"] != "scalar@v1" or
+            document["multiplicity_free"] is not True or
+            document["unrecognised"] != []):
+        raise CausalSurvivorIdentityRejected(
+            label + " is outside scalar multiplicity-free identity@v1")
+    return document
+
+
+def _validate_receipt(receipt, level):
+    try:
+        CONTRACT.validate_verification_receipt(receipt)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalSurvivorIdentityRejected(
+            "survivor identity received an invalid verifier receipt") from exc
+    body = receipt["body"]
+    expected = {
+        "F": {
+            "role": "primary_exact",
+            "proposition": "fusion-category-validity@v1",
+            "route": (
+                "shared-process-local-batch-exact-scalar-closed-object@v1"),
+            "subject_schema": "complete-exact-nf-presentation@v1",
+            "parents": 0,
+            "plan": [
+                ("contract", "C0_contract_bytes"),
+                ("fusion_coherence", "C4_global_coherence"),
+            ],
+        },
+        "R": {
+            "role": "dependent_exact",
+            "proposition": "braided-fusion-category-validity@v1",
+            "route": (
+                "shared-process-local-batch-parent-dependent-scalar-or-"
+                "matrix-hexagon@v1"),
+            "subject_schema": "complete-exact-nfr-presentation@v1",
+            "parents": 1,
+            "plan": [
+                ("parent_receipt_contract", "C0_contract_bytes"),
+                ("parent_nf_binding", "C0_contract_bytes"),
+                ("braided_coherence", "C5_child_profile"),
+            ],
+        },
+    }[level]
+    actual_plan = [
+        (row["predicate_id"], row["cost_class"])
+        for row in body["predicate_plan"]]
+    if (
+            body["outcome"] != "PROVED" or
+            body["verification_scope"] != "one_closed_presentation" or
+            body["verifier_role"] != expected["role"] or
+            body["proposition_profile"] != expected["proposition"] or
+            body["verification_route_profile"] != expected["route"] or
+            body["subject"]["artifact_schema"] != expected["subject_schema"] or
+            len(body["parent_receipt_ids"]) != expected["parents"] or
+            actual_plan != expected["plan"] or
+            body["unknown_coordinates_selected"] is not False or
+            body["solver_invoked"] is not False or
+            body["heuristic_pruning_used"] is not False or
+            any(body[field] is not False for field in (
+                "search_authority", "admission_authority",
+                "writer_authority", "product_authority"))):
+        raise CausalSurvivorIdentityRejected(
+            "survivor identity receipt crossed its proved local-validity scope")
+    return receipt
+
+
+def _reopen_pair(fusion_verification, braided_verification):
+    try:
+        fusion = ATTEMPT._reopen_archive_qualified_verification(
+            fusion_verification)
+        braided = ATTEMPT._reopen_archive_qualified_verification(
+            braided_verification)
+    except OSError as exc:
+        raise CausalSurvivorIdentityUnavailable(
+            "the archive-qualified survivor bytes are unavailable") from exc
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalSurvivorIdentityRejected(
+            "survivor identity requires two fresh archive-qualified results") \
+            from exc
+    if (
+            fusion_verification._route not in _FUSION_ROUTES or
+            braided_verification._route not in _BRAIDING_ROUTES):
+        raise CausalSurvivorIdentityRejected(
+            "survivor identity received an unsupported attempt route")
+    try:
+        _validate_receipt(fusion["receipt"], "F")
+        _validate_receipt(braided["receipt"], "R")
+        ATTEMPT._validate_parent_matches_request(
+            fusion["execution"], braided["state"]["request"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalSurvivorIdentityRejected(
+            "survivor identity lost its exact F-to-R receipt parent") from exc
+    if braided["receipt"]["body"]["parent_receipt_ids"] != [
+            fusion["receipt"]["receipt_id"]]:
+        raise CausalSurvivorIdentityRejected(
+            "braided survivor names a different positive F receipt")
+
+    fusion_spec = _load_spec(fusion["proposal_raw"], "fusion survivor")
+    braided_spec = _load_spec(braided["proposal_raw"], "braided survivor")
+    if fusion_spec["R"]:
+        raise CausalSurvivorIdentityRejected(
+            "fusion survivor unexpectedly contains R coordinates")
+    try:
+        fusion_coordinates = COORDINATES._logical_coordinates(
+            fusion_spec, include_r=False)
+        braided_coordinates = COORDINATES._logical_coordinates(
+            braided_spec, include_r=True)
+    except (TypeError, ValueError) as exc:
+        raise CausalSurvivorIdentityRejected(
+            "survivor specs do not transport to complete logical N/F/R") \
+            from exc
+    _same_identity(
+        fusion_coordinates["N"], braided_coordinates["N"],
+        "survivor N parent")
+    _same_identity(
+        fusion_coordinates["F"], braided_coordinates["F"],
+        "survivor F parent")
+    return fusion, braided, fusion_coordinates, braided_coordinates
+
+
+def _run_kernel(spec_raw, environment):
+    environment = dict(os.environ if environment is None else environment)
+    julia = environment.get("JULIA_BIN", "").strip()
+    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
+    if not julia or not project:
+        raise CausalSurvivorIdentityUnavailable(
+            "the pinned Julia identity runtime is unavailable")
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-causal-survivor-identity-") as temporary:
+        path = os.path.join(temporary, "survivor.spec.json")
+        with open(path, "xb") as handle:
+            handle.write(spec_raw)
+        try:
+            completed = subprocess.run(
+                [
+                    julia,
+                    "--startup-file=no",
+                    "--history-file=no",
+                    "--project=" + project,
+                    JULIA_DRIVER,
+                    path,
+                ],
+                cwd=_REPO,
+                env=environment,
+                text=True,
+                capture_output=True,
+                check=False)
+        except OSError as exc:
+            raise CausalSurvivorIdentityUnavailable(
+                "the exact survivor identity process could not start") from exc
+    if completed.returncode != 0:
+        detail = completed.stderr.strip().splitlines()
+        suffix = ": " + detail[-1] if detail else ""
+        raise CausalSurvivorIdentityUnavailable(
+            "the exact survivor identity process did not close; no identity "
+            "follows" + suffix)
+    try:
+        kernel = CI.loads_exact_json(completed.stdout)
+    except (TypeError, ValueError) as exc:
+        raise CausalSurvivorIdentityDisagreement(
+            "the exact survivor identity process emitted invalid JSON") from exc
+    return kernel
+
+
+_KERNEL_FIELDS = {
+    "schema", "profile_outcome", "equivalence_ruleset",
+    "fusion_parent_equivalence_ruleset", "canonicalization",
+    "gauge_signature_schema", "complete_f_coordinate_universe",
+    "complete_r_coordinate_universe", "complete_joint_coordinate_universe",
+    "scalar_f_coordinate_count", "scalar_r_coordinate_count",
+    "joint_coordinate_count", "scalar_gauge_vertex_count",
+    "f_character_lattice_rank", "joint_character_lattice_rank",
+    "based_ring_automorphism_order", "fusion_semantic_parent",
+    "semantic_subject", "semantic_orbit_identity_computed",
+    "solution_family_exhaustion_computed",
+    "solution_set_orbit_partition_computed",
+    "global_braiding_enumeration_computed",
+    "upstream_validity_receipts_consumed_by_python",
+    "local_category_algebra_recomputed", "unknown_coordinates_selected",
+    "solver_invoked", "reference_catalogue_loaded",
+    "pairwise_reference_comparison_computed", "admission_authority",
+    "released_authority", "writer_authority", "product_authority",
+}
+
+
+def _sparse_n(n_payload):
+    labels = n_payload["basis_labels"]
+    rank = len(labels)
+    return [
+        [labels[a], labels[b], labels[c], value]
+        for a in range(rank) for b in range(rank) for c in range(rank)
+        if (value := n_payload["coefficients"][
+            (a * rank + b) * rank + c]) > 0
+    ]
+
+
+def _validate_kernel(kernel, logical_r):
+    if (
+            not isinstance(kernel, dict) or set(kernel) != _KERNEL_FIELDS or
+            kernel["schema"] != KERNEL_SCHEMA or
+            kernel["profile_outcome"] != "PROVED" or
+            kernel["equivalence_ruleset"] !=
+                "equivalence@v1-joint-fr-gauge@2" or
+            kernel["fusion_parent_equivalence_ruleset"] != "equivalence@v1" or
+            kernel["canonicalization"] !=
+                "canonical-based-ring-aut-n-saturated-joint-character-lattice@v1" or
+            kernel["gauge_signature_schema"] !=
+                "scalar-gauge-orbit-signature@v2" or
+            any(kernel[field] is not True for field in (
+                "complete_f_coordinate_universe",
+                "complete_r_coordinate_universe",
+                "complete_joint_coordinate_universe",
+                "semantic_orbit_identity_computed",
+                "upstream_validity_receipts_consumed_by_python")) or
+            any(kernel[field] is not False for field in (
+                "solution_family_exhaustion_computed",
+                "solution_set_orbit_partition_computed",
+                "global_braiding_enumeration_computed",
+                "local_category_algebra_recomputed",
+                "unknown_coordinates_selected", "solver_invoked",
+                "reference_catalogue_loaded",
+                "pairwise_reference_comparison_computed",
+                "admission_authority", "released_authority",
+                "writer_authority", "product_authority"))):
+        raise CausalSurvivorIdentityDisagreement(
+            "survivor identity kernel crossed its exact scope")
+    for field, minimum in (
+            ("scalar_f_coordinate_count", 0),
+            ("scalar_r_coordinate_count", 0),
+            ("joint_coordinate_count", 0),
+            ("scalar_gauge_vertex_count", 0),
+            ("f_character_lattice_rank", 0),
+            ("joint_character_lattice_rank", 0),
+            ("based_ring_automorphism_order", 1)):
+        value = kernel[field]
+        if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+            raise CausalSurvivorIdentityDisagreement(
+                "survivor identity kernel emitted an invalid exact count")
+
+    payload = logical_r["payload"]
+    logical_f = payload["f_logical_presentation"]
+    f_payload = logical_f["payload"]
+    n_payload = f_payload["n_logical_presentation"]["payload"]
+    expected_f_count = f_payload["independent_nonunit_coordinate_count"]
+    expected_r_count = payload["independent_nonunit_coordinate_count"]
+    if (
+            kernel["scalar_f_coordinate_count"] != expected_f_count or
+            kernel["scalar_r_coordinate_count"] != expected_r_count or
+            kernel["joint_coordinate_count"] !=
+                expected_f_count + expected_r_count):
+        raise CausalSurvivorIdentityDisagreement(
+            "survivor identity kernel changed its coordinate universe")
+
+    fusion_parent = kernel["fusion_semantic_parent"]
+    subject = kernel["semantic_subject"]
+    try:
+        K2.validate_spine_identity(fusion_parent, expected_level="F")
+        K2.validate_spine_identity(subject, expected_level="R")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalSurvivorIdentityDisagreement(
+            "survivor identity kernel emitted an invalid SP2 envelope") from exc
+    _same_identity(
+        K2.expected_f_parent_identity(subject), fusion_parent,
+        "survivor SP2 fusion parent",
+        error_type=CausalSurvivorIdentityDisagreement)
+    based_ring = fusion_parent["payload"]["based_ring_identity"]
+    expected_based_ring = K2.mint_based_ring_identity(
+        n_payload["basis_labels"], n_payload["unit_label"],
+        _sparse_n(n_payload))
+    _same_identity(
+        based_ring, expected_based_ring, "survivor based ring",
+        error_type=CausalSurvivorIdentityDisagreement)
+    if kernel["based_ring_automorphism_order"] != based_ring[
+            "payload"]["automorphism_order"]:
+        raise CausalSurvivorIdentityDisagreement(
+            "survivor identity changed the based-ring automorphism census")
+
+    fkeys, rkeys, vertices, f_matrix, joint_matrix = (
+        R_SUBJECT._canonical_ring_character_matrices(based_ring))
+    if (
+            len(fkeys) != expected_f_count or
+            len(rkeys) != expected_r_count or
+            len(vertices) != kernel["scalar_gauge_vertex_count"]):
+        raise CausalSurvivorIdentityDisagreement(
+            "Python and Julia survivor coordinate universes disagree")
+    f_signature = fusion_parent["payload"]["canonical_f_orbit_signature"]
+    joint_signature = subject["payload"][
+        "canonical_joint_fr_orbit_signature"]
+    if subject["payload"]["canonical_f_orbit_signature"] != f_signature:
+        raise CausalSurvivorIdentityDisagreement(
+            "survivor R identity changed its fusion-parent signature")
+    f_document = R_SUBJECT._validate_lattice_signature(
+        f_signature, expected_f_count, f_matrix)
+    joint_document = R_SUBJECT._validate_lattice_signature(
+        joint_signature, expected_f_count + expected_r_count, joint_matrix)
+    if (
+            len(f_document["saturated_kernel_basis"]) !=
+                kernel["f_character_lattice_rank"] or
+            len(joint_document["saturated_kernel_basis"]) !=
+                kernel["joint_character_lattice_rank"]):
+        raise CausalSurvivorIdentityDisagreement(
+            "survivor identity changed its character-lattice rank")
+    expected_subject = K2.mint_spine_identity(
+        "R", n_payload["basis_labels"], n_payload["unit_label"],
+        _sparse_n(n_payload),
+        canonical_f_orbit_signature=f_signature,
+        canonical_joint_fr_orbit_signature=joint_signature)
+    _same_identity(
+        subject, expected_subject, "survivor braided SP2",
+        error_type=CausalSurvivorIdentityDisagreement)
+    return kernel
+
+
+def _result_id(body):
+    return "causal-survivor-identity-sha256:" + _sha256(
+        b"autoTQFT\0causal-survivor-scalar-identity@v1\0" +
+        _canonical_bytes(body))
+
+
+_FALSE_FIELDS = (
+    "independent_identity_replay_consumed",
+    "solution_family_exhaustion_authority",
+    "global_equivalence_quotient_authority",
+    "reference_catalogue_comparison_authority",
+    "novelty_authority", "admission_authority", "release_authority",
+    "writer_authority", "product_authority",
+)
+
+
+def _build_document(fusion, braided, coordinates, kernel):
+    body = {
+        "authority": AUTHORITY,
+        "scope": (
+            "one_archive_qualified_complete_multiplicity_free_scalar_"
+            "braided_presentation"),
+        "fusion_archive_binding": _artifact_binding(fusion),
+        "braided_archive_binding": _artifact_binding(braided),
+        "logical_n": _copy_exact(coordinates["N"]),
+        "logical_f": _copy_exact(coordinates["F"]),
+        "logical_r": _copy_exact(coordinates["R"]),
+        "implementation": _implementation_binding(),
+        "kernel": _copy_exact(kernel),
+        "fusion_semantic_parent": _copy_exact(
+            kernel["fusion_semantic_parent"]),
+        "semantic_subject": _copy_exact(kernel["semantic_subject"]),
+        "one_presentation_orbit_identity_established": True,
+        "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2",
+        "persistent_artifact_emitted": False,
+        **{field: False for field in _FALSE_FIELDS},
+    }
+    return {
+        "schema": RESULT_SCHEMA,
+        "result_id": _result_id(body),
+        "body": body,
+    }
+
+
+def _validate_document(document):
+    if (
+            not isinstance(document, dict) or
+            set(document) != {"schema", "result_id", "body"} or
+            document.get("schema") != RESULT_SCHEMA or
+            document["result_id"] != _result_id(document["body"])):
+        raise CausalSurvivorIdentityRejected(
+            "survivor identity result envelope changed")
+    body = document["body"]
+    expected_fields = {
+        "authority", "scope", "fusion_archive_binding",
+        "braided_archive_binding", "logical_n", "logical_f", "logical_r",
+        "implementation", "kernel", "fusion_semantic_parent",
+        "semantic_subject", "one_presentation_orbit_identity_established",
+        "equivalence_ruleset", "persistent_artifact_emitted",
+        *_FALSE_FIELDS,
+    }
+    if (
+            not isinstance(body, dict) or set(body) != expected_fields or
+            body["authority"] != AUTHORITY or
+            body["scope"] !=
+                "one_archive_qualified_complete_multiplicity_free_scalar_"
+                "braided_presentation" or
+            body["implementation"] != _implementation_binding() or
+            body["one_presentation_orbit_identity_established"] is not True or
+            body["equivalence_ruleset"] !=
+                "equivalence@v1-joint-fr-gauge@2" or
+            body["persistent_artifact_emitted"] is not False or
+            any(body[field] is not False for field in _FALSE_FIELDS)):
+        raise CausalSurvivorIdentityRejected(
+            "survivor identity result crossed its authority boundary")
+    _validate_kernel(body["kernel"], body["logical_r"])
+    try:
+        _same_identity(
+            body["logical_f"]["payload"]["n_logical_presentation"],
+            body["logical_n"], "stored survivor N parent")
+        _same_identity(
+            body["logical_r"]["payload"]["f_logical_presentation"],
+            body["logical_f"], "stored survivor F parent")
+    except (KeyError, TypeError) as exc:
+        raise CausalSurvivorIdentityRejected(
+            "stored survivor logical lineage is incomplete") from exc
+    _same_identity(
+        body["kernel"]["fusion_semantic_parent"],
+        body["fusion_semantic_parent"], "stored fusion SP2")
+    _same_identity(
+        body["kernel"]["semantic_subject"],
+        body["semantic_subject"], "stored braided SP2")
+    return document
+
+
+class CausalSurvivorIdentityResult:
+    """Non-persistable handle to one exact survivor identity computation."""
+
+    __slots__ = ("_raw", "_sealed")
+
+    def __init__(self, document, *, _factory_token=None):
+        if _factory_token is not _FACTORY_TOKEN:
+            raise CausalSurvivorIdentityRejected(
+                "survivor identity result lacks its exact factory")
+        object.__setattr__(self, "_raw", _canonical_bytes(document))
+        object.__setattr__(self, "_sealed", True)
+
+    def __setattr__(self, _name, _value):
+        raise AttributeError("survivor identity results are immutable")
+
+    def __reduce__(self):
+        raise TypeError("survivor identity results are process-local")
+
+    def __reduce_ex__(self, _protocol):
+        raise TypeError("survivor identity results are process-local")
+
+    @property
+    def document(self):
+        return CI.loads_exact_json(self._raw.decode("utf-8"))
+
+    @property
+    def semantic_subject(self):
+        return self.document["body"]["semantic_subject"]
+
+    @property
+    def one_presentation_orbit_identity_established(self):
+        return True
+
+    @property
+    def novelty_authority(self):
+        return False
+
+    @property
+    def admission_authority(self):
+        return False
+
+    @property
+    def product_authority(self):
+        return False
+
+
+_FACTORY_TOKEN = object()
+
+
+def resolve_braided_survivor_identity(
+        fusion_verification, braided_verification, *, environment=None):
+    """Compute one SP2 identity without rerunning local category algebra."""
+    fusion, braided, _fusion_coordinates, coordinates = _reopen_pair(
+        fusion_verification, braided_verification)
+    kernel = _run_kernel(braided["proposal_raw"], environment)
+    _validate_kernel(kernel, coordinates["R"])
+    document = _build_document(fusion, braided, coordinates, kernel)
+    _validate_document(document)
+    return CausalSurvivorIdentityResult(
+        document, _factory_token=_FACTORY_TOKEN)
+
+
+def validate_immediate_result(result):
+    """Validate one live result without a second identity-kernel execution."""
+    if type(result) is not CausalSurvivorIdentityResult:
+        raise CausalSurvivorIdentityRejected(
+            "immediate survivor identity validation requires its live handle")
+    return _validate_document(result.document)

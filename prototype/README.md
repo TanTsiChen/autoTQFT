@@ -892,6 +892,19 @@ the parent performs only exact action-local result checking, while a later
   duplicate checker intact. The separate
   `docs/design/agent-causal-category-discovery-adapter.md` records the required
   successor interfaces and one-fault matrix.
+  `solver_verifier_causal_survivor_identity.py` is the next process-local
+  successor. It consumes only archive-qualified proved F/R results, freshly
+  checks their exact parent and current persistent-verifier receipt profiles,
+  transports complete scalar `N/F/R`, and invokes
+  `jl/causal_survivor_scalar_identity_driver.jl` to compute one exact braided
+  SP2 identity. The Julia driver deliberately does not invoke C4/C5, a solver,
+  a reference catalogue, or family exhaustion. `jl/src/ScalarOrbitIdentity.jl`
+  is the current shared exact orbit core used by the F, R, receipt-backed, and
+  survivor-only drivers; the flat current component and Runtime artifacts bind
+  its bytes. The focused real rank-one F-to-R E2E agrees exactly with the older
+  validity-replaying R identity route, which is development assurance rather
+  than a production invocation. The result is nonpersistent and grants no
+  equivalence, novelty, admission, release, writer, or product authority.
   `solver_verifier_causal_proposal_campaign.py` is the first process-local
   persistent untrusted-proposer candidate. It snapshots the direct scalar F/R
   Julia implementation, scrubs external-source variables, executes each exact

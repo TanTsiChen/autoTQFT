@@ -10,8 +10,9 @@ writer, product, or census authority.
 """
 
 include(joinpath(@__DIR__, "src", "Spine.jl"))
+include(joinpath(@__DIR__, "src", "ScalarOrbitIdentity.jl"))
 using .Spine
-import JSON
+using .ScalarOrbitIdentity
 
 const Verify = Spine.Solve.Verify
 const GaugeClasses = Spine.GaugeClasses
@@ -50,41 +51,21 @@ function main()
         if get(Nd, (a, b, c), 0) > 0
     ]
 
-    fkeys, _rkeys = GaugeClasses._scalar_parent_key_universe(
-        labels, unit, Nd)
-    length(F) == length(fkeys) && Set(keys(F)) == Set(fkeys) ||
-        error("scalar F subject input is not the complete N-derived universe")
-
     context = Spine._canonical_orbit_context(
         labels, unit, Nrows)
-    signature = Spine._canonical_f_orbit_signature_v2(F, context)
-    signature_document = JSON.parse(signature)
-    get(signature_document, "schema", nothing) ==
-        Spine.SCALAR_GAUGE_SIGNATURE_SCHEMA ||
-        error("scalar F canonical signature schema changed")
-    get(signature_document, "lattice_canonicalization", nothing) ==
-        Spine.CanonicalGaugeLattice.CANONICALIZATION ||
-        error("scalar F canonical lattice rule changed")
-
-    subject = Spine._full_spine_identity(
-        "F", labels, unit, Nrows;
-        f_orbit_signature = signature)
-    JSON.print(stdout, Dict{String,Any}(
+    orbit = ScalarOrbitIdentity.fusion_orbit_fields(
+        Spine, labels, unit, Nd, F, R, Nrows, context;
+        include_scope_flags = false)
+    output = Dict{String,Any}(
         "schema" => OUTPUT_SCHEMA,
         "profile_outcome" => "PROVED",
-        "equivalence_ruleset" => "equivalence@v1",
-        "canonicalization" =>
-            "canonical-based-ring-aut-n-saturated-character-lattice@v1",
         "gauge_signature_schema" =>
             Spine.SCALAR_GAUGE_SIGNATURE_SCHEMA,
-        "complete_coordinate_universe" => true,
-        "scalar_coordinate_count" => length(fkeys),
-        "based_ring_automorphism_order" =>
-            length(context.automorphisms),
-        "semantic_subject" => subject,
         "released_authority" => false,
         "product_authority" => false,
-    ))
+    )
+    merge!(output, orbit)
+    write(stdout, Spine.CanonicalIdentity.canonical_bytes(output))
 end
 
 main()

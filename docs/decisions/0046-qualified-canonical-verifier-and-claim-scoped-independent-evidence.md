@@ -34,6 +34,14 @@ agent integration controls pass; selected first-discovery independent R
 evidence remains open. Process/timing/RSS/transport observations never enter
 candidate identity.
 
+The first post-verifier identity consumer now also applies this boundary. One
+archive-qualified proved F/R survivor is transported into one exact scalar
+braided SP2 identity without rerunning C4/C5. The predecessor full-validity R
+route agrees exactly as a development differential but is absent from the
+ordinary identity hot path. This qualifies only the current scalar one-
+presentation identity transition; real reference equivalence, novelty,
+promotion evidence, admission, release, writer, and product remain open.
+
 **Narrow successor effect:** this decision supersedes blanket readings of
 project guidance that would require two verifier implementations to recompute
 every ordinary production candidate forever. It does not weaken the mandatory

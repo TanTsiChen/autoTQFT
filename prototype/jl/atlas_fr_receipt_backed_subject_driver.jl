@@ -12,12 +12,14 @@ enumerate a solution family, admit a claim, or write product state.
 include(joinpath(@__DIR__, "src", "BasedRingCanonicalSAT.jl"))
 include(joinpath(@__DIR__, "src", "BasedRingCanonicalIntegration.jl"))
 include(joinpath(@__DIR__, "src", "Spine.jl"))
+include(joinpath(@__DIR__, "src", "ScalarOrbitIdentity.jl"))
 include(joinpath(
     @__DIR__, "src", "BasedRingCanonicalSpineAdapter.jl"))
 
 using .BasedRingCanonicalSAT
 using .BasedRingCanonicalIntegration
 using .Spine
+using .ScalarOrbitIdentity
 using .BasedRingCanonicalSpineAdapter
 import SHA
 
@@ -113,106 +115,17 @@ end
 
 function resolve_f(context_document, context, loaded, Nrows)
     labels, unit, Nd, F, R = loaded.data
-    isempty(R) || error("F receipt-backed consumer refuses R coordinates")
-    all(value <= 1 for value in values(Nd)) ||
-        error("F receipt-backed consumer refuses genuine fusion multiplicity")
-    fkeys, _rkeys = GaugeClasses._scalar_parent_key_universe(
-        labels, unit, Nd)
-    length(F) == length(fkeys) && Set(keys(F)) == Set(fkeys) ||
-        error("F receipt-backed consumer input is not coordinate-complete")
-
-    signature = Spine._canonical_f_orbit_signature_v2(F, context)
-    signature_document =
-        Spine.CanonicalIdentity.loads_exact_json(signature)
-    get(signature_document, "schema", nothing) ==
-        Spine.SCALAR_GAUGE_SIGNATURE_SCHEMA ||
-        error("F receipt-backed signature schema changed")
-    get(signature_document, "lattice_canonicalization", nothing) ==
-        Spine.CanonicalGaugeLattice.CANONICALIZATION ||
-        error("F receipt-backed lattice rule changed")
-    subject = Spine._full_spine_identity(
-        "F", labels, unit, Nrows; f_orbit_signature = signature)
-
     output = common_output("F", context_document, context)
-    merge!(output, Dict{String,Any}(
-        "equivalence_ruleset" => "equivalence@v1",
-        "canonicalization" =>
-            "canonical-based-ring-aut-n-saturated-character-lattice@v1",
-        "complete_coordinate_universe" => true,
-        "scalar_coordinate_count" => length(fkeys),
-        "semantic_subject" => subject,
-        "semantic_orbit_identity_computed" => true,
-        "solution_family_exhaustion_computed" => false,
-        "solution_set_orbit_partition_computed" => false,
-        "global_braiding_enumeration_computed" => false,
-    ))
+    merge!(output, ScalarOrbitIdentity.fusion_orbit_fields(
+        Spine, labels, unit, Nd, F, R, Nrows, context))
     output
 end
 
 function resolve_r(context_document, context, loaded, Nrows)
     labels, unit, Nd, F, R = loaded.data
-    all(value <= 1 for value in values(Nd)) ||
-        error(
-            "joint F/R receipt-backed consumer refuses genuine fusion " *
-            "multiplicity")
-    fkeys, rkeys = GaugeClasses._scalar_parent_key_universe(
-        labels, unit, Nd)
-    length(F) == length(fkeys) && Set(keys(F)) == Set(fkeys) ||
-        error("joint F/R receipt-backed consumer has an incomplete F universe")
-    length(R) == length(rkeys) && Set(keys(R)) == Set(rkeys) ||
-        error("joint F/R receipt-backed consumer has an incomplete R universe")
-
-    f_signature = Spine._canonical_f_orbit_signature_v2(F, context)
-    joint_signature =
-        Spine._canonical_joint_fr_orbit_signature_v2(F, R, context)
-    f_document = Spine.CanonicalIdentity.loads_exact_json(f_signature)
-    joint_document = Spine.CanonicalIdentity.loads_exact_json(joint_signature)
-    for signature_document in (f_document, joint_document)
-        get(signature_document, "schema", nothing) ==
-            Spine.SCALAR_GAUGE_SIGNATURE_SCHEMA ||
-            error("joint F/R receipt-backed signature schema changed")
-        get(signature_document, "lattice_canonicalization", nothing) ==
-            Spine.CanonicalGaugeLattice.CANONICALIZATION ||
-            error("joint F/R receipt-backed lattice rule changed")
-    end
-
-    fusion_parent = Spine._full_spine_identity(
-        "F", labels, unit, Nrows; f_orbit_signature = f_signature)
-    subject = Spine._full_spine_identity(
-        "R", labels, unit, Nrows;
-        f_orbit_signature = f_signature,
-        joint_fr_orbit_signature = joint_signature)
-    nonunit = [label for label in labels if label != unit]
-    scalar_gauge_vertices = [
-        (a, b, c)
-        for a in nonunit for b in nonunit for c in labels
-        if get(Nd, (a, b, c), 0) > 0
-    ]
-
     output = common_output("R", context_document, context)
-    merge!(output, Dict{String,Any}(
-        "equivalence_ruleset" => GaugeClasses.JOINT_GAUGE_RULESET,
-        "fusion_parent_equivalence_ruleset" => "equivalence@v1",
-        "canonicalization" =>
-            "canonical-based-ring-aut-n-saturated-joint-character-lattice@v1",
-        "complete_f_coordinate_universe" => true,
-        "complete_r_coordinate_universe" => true,
-        "complete_joint_coordinate_universe" => true,
-        "scalar_f_coordinate_count" => length(fkeys),
-        "scalar_r_coordinate_count" => length(rkeys),
-        "joint_coordinate_count" => length(fkeys) + length(rkeys),
-        "scalar_gauge_vertex_count" => length(scalar_gauge_vertices),
-        "f_character_lattice_rank" =>
-            length(f_document["saturated_kernel_basis"]),
-        "joint_character_lattice_rank" =>
-            length(joint_document["saturated_kernel_basis"]),
-        "fusion_semantic_parent" => fusion_parent,
-        "semantic_subject" => subject,
-        "semantic_orbit_identity_computed" => true,
-        "solution_family_exhaustion_computed" => false,
-        "solution_set_orbit_partition_computed" => false,
-        "global_braiding_enumeration_computed" => false,
-    ))
+    merge!(output, ScalarOrbitIdentity.braided_orbit_fields(
+        Spine, labels, unit, Nd, F, R, Nrows, context))
     output
 end
 

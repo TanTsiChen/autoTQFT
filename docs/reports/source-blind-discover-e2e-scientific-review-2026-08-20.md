@@ -200,7 +200,34 @@ the durable request intent, observes no batch or terminal, and terminates as
 This is the strongest current ordinary-discover E2E result. It stops at a
 locally valid braided positive.
 
-### 4.3 Family identity stage
+### 4.3 Survivor and family identity stage
+
+`prototype/solver_verifier_causal_survivor_identity_test.py` now passes the
+previously missing ordinary-survivor transition.
+
+- one archive-qualified proved F parent and its exact proved R child were
+  freshly reopened and joined;
+- complete scalar `N/F/R` was transported losslessly;
+- one complete braided SP2 identity and its F parent identity were computed
+  without rerunning C4 or C5;
+- the older validity-replaying R route produced exactly the same two SP2
+  identities as a development differential; and
+- reference-catalogue, pair-equivalence, novelty, admission, release, writer,
+  and product authority remained false.
+
+The shared scalar-orbit implementation is now an exact dependency of the flat
+current component and Runtime artifacts. Complete F and R mathematical
+regressions passed after the extraction. The broad receipt-backed test still
+enters numbered v1--v13 Runtime predecessors whose validators recompute old
+component identities from current source bytes; that compatibility stack is a
+historical differential, not evidence required on every current survivor. It
+must be split into current claim-scoped and explicitly historical gates rather
+than forcing current implementation bytes through every predecessor.
+
+The survivor result is process-local and intentionally stops before a real
+reference lookup. It closes one-presentation identity, not category novelty.
+
+The stronger family test remains useful for finite-family claims.
 
 `prototype/solver_verifier_causal_family_identity_test.py` passed.
 
@@ -238,18 +265,19 @@ their real universe/mapping replay authority is absent. Observed wall time was
 393.84 seconds, maximum RSS was about 1.64 GB, and no swap occurred. This is a
 development-assurance result, not an acceptable production novelty topology.
 
-No current consumer joins a `causal-discovery-braided-positive` result to the
-candidate-identity/equivalence or real novelty universe. Therefore no current
-test proves a source-blind candidate to be known or novel end to end.
+The ordinary archive-qualified F/R result now has a candidate-specific identity
+consumer, but no current consumer joins that identity to the real own-canon or
+three-source reference universe. Therefore no current test proves a source-
+blind candidate to be known or novel end to end.
 
 ### 4.5 Whole-chain verdict
 
 The full discover chain is **not yet implemented and not yet qualified**. The
 current evidence proves proposer equivalence, archive-qualified local
-validity, and a separate finite-family identity implementation. It does not
-prove candidate identity, real reference-scope disposition, novelty, selected
-independent promotion evidence, or admission for the ordinary discover
-result.
+validity, and one connected survivor-specific identity plus the separate
+finite-family identity implementation. It does not prove real reference-scope
+equivalence/disposition, novelty, selected independent promotion evidence, or
+admission for the ordinary discover result.
 
 This is an honest interface gap, not evidence that the underlying mathematics
 is absent. It is also why current progress can look much farther from a new
@@ -260,9 +288,9 @@ category than the local verifier capability alone would suggest.
 The following are blockers for a real Stage-I discovery, even if every current
 focused test remains green.
 
-1. The ordinary positive result needs a candidate-specific identity successor.
-   It must not require a complete solution-family quotient merely because the
-   existing family identity implementation does.
+1. **Closed at candidate scope:** the ordinary positive result now has a
+   candidate-specific identity successor and does not import a complete
+   solution-family quotient.
 2. The reference action must consume the real authenticated own-canon plus
    three-source universes. Native source profiles, selector membership, and
    source-local replay do not by themselves prove category mapping.
@@ -374,9 +402,10 @@ production candidate loop.
 3. Remove only proved hot-path duplication under an exact scientific
    differential; first targets are redundant same-process archive reloads and
    repeated Julia lifecycle replay, not cheap validation assertions.
-4. Implement a survivor-specific identity and pair-equivalence successor that
-   consumes the ordinary positive receipt without importing global-family
-   exhaustion.
+4. **Survivor identity complete; pair/reference comparison open:** consume the
+   ordinary positive receipt without importing global-family exhaustion, then
+   perform exact lookup or pair decision only against the selected real
+   reference scope.
 5. Implement the real own-canon and three-source candidate-reference action,
    reusing the authenticated source-local inventories while proving every
    required source-record-to-category mapping separately.
@@ -401,10 +430,11 @@ production candidate loop.
 
 ## 9. Push checkpoint
 
-The persistent-proposer durable attempt and its staged local-validity E2E now
-form a local semantic checkpoint and should be committed. They do not yet
-justify the next shared push: first close the measured hot-path duplication
-checkpoint and survivor-specific identity/equivalence transition, then run one
-exact-tip development gate for that milestone commit stack and push once.
-Broader structural cleanup remains after the first complete identity/novelty
-E2E baseline and before scaled search.
+The persistent-proposer, duplicate-load reduction, shared scalar-orbit core,
+and survivor-specific identity E2E now form a local semantic checkpoint and
+should be committed. They do not yet justify the next shared push: first close
+the real reference identity/equivalence transition and its claim-scoped
+harness, integrate the intended remote-main changes without losing local
+state, then run one exact-tip development gate for that milestone stack and
+push once. Broader structural cleanup remains after the first complete
+identity/novelty E2E baseline and before scaled search.

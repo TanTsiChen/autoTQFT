@@ -91,6 +91,13 @@ _RUNTIME_BOUND_OUTSIDE_COMPONENT_DIGEST = frozenset({
     "prototype/atlas_cr1_runtime_contract_current_candidate.py",
     "prototype/atlas_validator_component_current_candidate.py",
 })
+_SCALAR_ORBIT_DRIVER_DEPENDENCIES = frozenset({
+    "prototype/jl/atlas_f_scalar_subject_driver.jl",
+    "prototype/jl/atlas_r_scalar_subject_driver.jl",
+    "prototype/jl/atlas_fr_receipt_backed_subject_driver.jl",
+})
+_SCALAR_ORBIT_SHARED_DEPENDENCY = (
+    "prototype/jl/src/ScalarOrbitIdentity.jl")
 
 
 def _copy_exact(value):
@@ -132,6 +139,16 @@ def _dependency_digest(paths):
             "sha256": hashlib.sha256(raw).hexdigest(),
         })
     return hashlib.sha256(CI.canonical_bytes(rows)).hexdigest()
+
+
+def _current_dependency_paths(paths):
+    """Add current direct source dependencies without rewriting history."""
+    current = set(paths)
+    if current & _SCALAR_ORBIT_DRIVER_DEPENDENCIES:
+        current.add(_SCALAR_ORBIT_SHARED_DEPENDENCY)
+    for relative in current:
+        _repo_file(relative)
+    return sorted(current)
 
 
 def _current_profile_dependency_paths(historical):
@@ -221,6 +238,8 @@ def _source_bound_projection(historical):
                 "plus-three-typed-provenance-profiles@v1")
             component["dependency_paths"] = list(
                 current_profile_dependencies)
+        component["dependency_paths"] = _current_dependency_paths(
+            component["dependency_paths"])
         component["dependency_sha256"] = _dependency_digest(
             component["dependency_paths"])
         body = {
@@ -246,6 +265,8 @@ def _source_bound_projection(historical):
     unscoped = []
     for old in historical["unscoped_registry_components"]:
         row = _copy_exact(old)
+        row["component"]["dependency_paths"] = _current_dependency_paths(
+            row["component"]["dependency_paths"])
         row["component"]["dependency_sha256"] = _dependency_digest(
             row["component"]["dependency_paths"])
         unscoped.append(row)

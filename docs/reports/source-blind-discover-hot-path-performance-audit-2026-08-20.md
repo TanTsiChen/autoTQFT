@@ -286,18 +286,22 @@ startups rather than any C1, C4, or C5 computation.
    rejection are unchanged. The observed whole-test wall time remained within
    run-to-run noise, so this checkpoint claims reduced physical load/parse work,
    not a measured wall-time speedup.
-7. Attach the existing canonical identity/equivalence and novelty successors
-   only to proved F/R survivors. Keep independent C6/C7 and formal evidence in
-   the selected promotion path.
-8. Run a small source-blind pilot over declared exact N inputs to validate the
+8. **Survivor identity candidate implemented and focused-tested:** one
+   archive-qualified proved F/R survivor now yields one exact braided SP2
+   identity without rerunning C4/C5 or importing family exhaustion. The older
+   full-validity route agrees as development assurance. Next precompute the
+   same identity profile for real reference records and use exact identity
+   lookup before any claim-required pair solver. Keep independent C6/C7 and
+   formal evidence in the selected promotion path.
+9. Run a small source-blind pilot over declared exact N inputs to validate the
    topology, then expand to all 115 current released multiplicity-free
    rank-1--7 based rings. Those counts are frozen-pilot facts, not capability
    ceilings.
-9. Compare candidate identities against the frozen own-canon and complete
+10. Compare candidate identities against the frozen own-canon and complete
    external reference scope, perform candidate-bound literature review, and
    promote the first genuinely uncatalogued category through fresh independent
    evidence. Only then make claims about discovery yield.
-10. Add heuristic/LLM proposal experiments behind the same immutable verifier
+11. Add heuristic/LLM proposal experiments behind the same immutable verifier
    boundary. Compare yield and diversity empirically; assign no completeness or
    negative authority to the model.
 

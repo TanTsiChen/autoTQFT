@@ -132,6 +132,16 @@ forbids the one-shot proposer and observes exactly one proposer and one
 canonical-verifier worker. No proposer, coverage, identity, admission, release,
 writer, or product authority follows.
 
+The first survivor-only identity successor is now implemented and focused-
+tested. It reopens one archive-qualified proved F parent and its exact proved
+R child, transports complete scalar `N/F/R`, and computes one exact braided
+SP2 identity without rerunning C4 or C5 or requiring family exhaustion. The
+older validity-replaying R route produced the identical F and R SP2 identities
+as development assurance. This closes the one-survivor identity transition,
+not reference comparison: equivalence against the real own canon and three
+external sources, novelty, selected promotion assurance, admission, release,
+writer, and product authority remain open.
+
 As of the 2026-08-20 repository audit, the finite scalar category path already
 has a durable causal family package, exact finite quotients, primary and
 independent identity/local-validity replay, lossless admission grouping, and a

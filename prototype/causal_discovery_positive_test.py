@@ -103,7 +103,9 @@ def main():
         original_verify_one = (
             POSITIVE.ATTEMPT.CompletedCausalCategoryAttempt.verify_one)
         original_batch = POSITIVE.ATTEMPT.LOCAL_BATCH.execute_primary_batch
+        original_open_state = POSITIVE.ATTEMPT._open_completed_attempt_state
         observations = []
+        complete_archive_reopens = []
 
         def observed_supervise(*arguments, **keywords):
             assert not (forbidden & set(keywords["environment"]))
@@ -117,10 +119,15 @@ def main():
             observations.append(("batch", len(arguments[0])))
             return original_batch(*arguments, **keywords)
 
+        def observed_open_state(*arguments, **keywords):
+            complete_archive_reopens.append(arguments[1:])
+            return original_open_state(*arguments, **keywords)
+
         POSITIVE.ATTEMPT.supervise_scalar_fusion = observed_supervise
         POSITIVE.ATTEMPT.CompletedCausalCategoryAttempt.verify_one = (
             forbidden_verify_one)
         POSITIVE.ATTEMPT.LOCAL_BATCH.execute_primary_batch = observed_batch
+        POSITIVE.ATTEMPT._open_completed_attempt_state = observed_open_state
         try:
             result = POSITIVE.run(
                 campaign_path, root=root, output_dir=output, repo=REPO,
@@ -130,9 +137,11 @@ def main():
             POSITIVE.ATTEMPT.CompletedCausalCategoryAttempt.verify_one = (
                 original_verify_one)
             POSITIVE.ATTEMPT.LOCAL_BATCH.execute_primary_batch = original_batch
+            POSITIVE.ATTEMPT._open_completed_attempt_state = original_open_state
         assert observations[0] == "supervise"
         assert observations[1:] == [("batch", len(
             result["body"]["attempt"]["proposal_ids"]))]
+        assert len(complete_archive_reopens) == 3
         assert result["body"]["outcome"] == "VERIFIED_POSITIVE"
         attempt = result["body"]["attempt"]
         assert attempt["proposal_ids"]
@@ -150,32 +159,33 @@ def main():
             "independent_replay_carried_by_this_result"] is False
         assert all(result["body"][field] is False
                    for field in POSITIVE._FALSE_AUTHORITIES)
-        original_load_completed = POSITIVE.ATTEMPT.load_completed_attempt
         archive_reopens = []
 
         def forbidden_immediate_reopen(*_arguments, **_keywords):
             raise AssertionError(
                 "immediate result checking reopened the completed archive")
 
-        POSITIVE.ATTEMPT.load_completed_attempt = forbidden_immediate_reopen
+        POSITIVE.ATTEMPT._open_completed_attempt_state = (
+            forbidden_immediate_reopen)
         try:
             POSITIVE.validate_immediate_run_output(
                 result, campaign_path, root=root,
                 result_root=output, repo=REPO)
         finally:
-            POSITIVE.ATTEMPT.load_completed_attempt = original_load_completed
+            POSITIVE.ATTEMPT._open_completed_attempt_state = original_open_state
 
         def observed_persisted_reopen(*arguments, **keywords):
             archive_reopens.append(arguments[1:])
-            return original_load_completed(*arguments, **keywords)
+            return original_open_state(*arguments, **keywords)
 
-        POSITIVE.ATTEMPT.load_completed_attempt = observed_persisted_reopen
+        POSITIVE.ATTEMPT._open_completed_attempt_state = (
+            observed_persisted_reopen)
         try:
             POSITIVE.validate_result(
                 result, campaign_path, root=root,
                 result_root=output, repo=REPO)
         finally:
-            POSITIVE.ATTEMPT.load_completed_attempt = original_load_completed
+            POSITIVE.ATTEMPT._open_completed_attempt_state = original_open_state
         assert len(archive_reopens) == 1
 
         swapped = copy.deepcopy(result)
@@ -229,7 +239,8 @@ def main():
 
     print(
         "causal_discovery_positive_test: source-blind complete-batch archive "
-        "and one-process local verification plus action-local/no-reopen "
+        "and one-process local verification with exactly three complete "
+        "archive reopens plus action-local/no-reopen "
         "checking PASS; independent replay, "
         "identity, novelty, admission, release, writer, and product authority "
         "remain false")

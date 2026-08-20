@@ -60,6 +60,55 @@ def _primary_evaluate(source: dict, product: dict, mappings: list[dict]):
     return rows
 
 
+class PreparedExactModularDatum:
+    """Immutable process-local reuse of one fully canonical exact datum."""
+
+    __slots__ = ("_role", "_raw")
+
+    def __init__(self, role, validated, *, _factory=False):
+        if _factory is not _PREPARED_DATUM_FACTORY or role not in {
+                "SOURCE", "PRODUCT"}:
+            _reject("prepared exact datum lacks its exact factory")
+        object.__setattr__(self, "_role", role)
+        object.__setattr__(self, "_raw", CI.canonical_bytes(validated))
+
+    def __setattr__(self, _name, _value):
+        raise AttributeError("prepared exact datum is immutable")
+
+    def __reduce__(self):
+        raise TypeError("prepared exact datum is process-local")
+
+    def _value(self, expected, role):
+        if role != self._role or CI.canonical_bytes(expected) != self._raw:
+            _reject("prepared exact datum belongs to different exact input")
+        try:
+            return CI.loads_exact_json(self._raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError) as exc:
+            raise ExactModularDatumComparisonRejected(
+                "prepared exact datum changed in memory") from exc
+
+
+_PREPARED_DATUM_FACTORY = object()
+
+
+def prepare_source_datum(value: Any) -> PreparedExactModularDatum:
+    try:
+        validated = INDEPENDENT.validate_source_datum(value)
+    except INDEPENDENT.ExactModularDatumIndependentRejected as exc:
+        raise ExactModularDatumComparisonRejected(str(exc)) from exc
+    return PreparedExactModularDatum(
+        "SOURCE", validated, _factory=_PREPARED_DATUM_FACTORY)
+
+
+def prepare_product_datum(value: Any) -> PreparedExactModularDatum:
+    try:
+        validated = PRODUCT.validate_kernel(value)
+    except PRODUCT.IndependentProductModularProjectionRejected as exc:
+        raise ExactModularDatumComparisonRejected(str(exc)) from exc
+    return PreparedExactModularDatum(
+        "PRODUCT", validated, _factory=_PREPARED_DATUM_FACTORY)
+
+
 class PreparedCompleteBasedRingFibre:
     """Immutable process-local reuse of one independently enumerated fibre."""
 
@@ -84,12 +133,14 @@ class PreparedCompleteBasedRingFibre:
 
     def _values(self):
         try:
-            fibre = FIBRE.validate_result(CI.loads_exact_json(
-                self._fibre_raw.decode("utf-8")))
+            # The private factory already consumed the complete primary and
+            # independent enumeration plus its result validator.  Re-decoding
+            # these immutable process-local bytes preserves exact input
+            # binding without rerunning that same validator for every S/h row.
+            fibre = CI.loads_exact_json(self._fibre_raw.decode("utf-8"))
             product_dual = CI.loads_exact_json(
                 self._product_dual_raw.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError,
-                FIBRE.CompleteBasedRingIsomorphismRejected) as exc:
+        except (UnicodeDecodeError, ValueError) as exc:
             raise ExactModularDatumComparisonRejected(
                 "prepared complete fibre changed in memory") from exc
         return fibre, product_dual
@@ -114,15 +165,28 @@ def prepare_complete_fibre(
 def compare_prepared(
         source_subject_value: Any, source_datum_value: Any,
         product_subject_value: Any, product_datum_value: Any,
-        prepared_fibre: PreparedCompleteBasedRingFibre) -> dict[str, Any]:
+        prepared_fibre: PreparedCompleteBasedRingFibre, *,
+        prepared_source_datum: PreparedExactModularDatum | None = None,
+        prepared_product_datum: PreparedExactModularDatum | None = None,
+        ) -> dict[str, Any]:
     """Compare one S/h row using one already complete two-path ring fibre."""
     if not isinstance(prepared_fibre, PreparedCompleteBasedRingFibre):
         _reject("comparison requires a prepared complete based-ring fibre")
-    source = INDEPENDENT.validate_source_datum(source_datum_value)
     try:
-        product = PRODUCT.validate_kernel(product_datum_value)
+        source_prepared = (
+            prepare_source_datum(source_datum_value)
+            if prepared_source_datum is None else prepared_source_datum)
+        product_prepared = (
+            prepare_product_datum(product_datum_value)
+            if prepared_product_datum is None else prepared_product_datum)
+        if not isinstance(source_prepared, PreparedExactModularDatum) or not isinstance(
+                product_prepared, PreparedExactModularDatum):
+            _reject("comparison received a non-datum prepared input")
+        source = source_prepared._value(source_datum_value, "SOURCE")
+        product = product_prepared._value(product_datum_value, "PRODUCT")
         fibre, product_dual = prepared_fibre._values()
-    except PRODUCT.IndependentProductModularProjectionRejected as exc:
+    except (PRODUCT.IndependentProductModularProjectionRejected,
+            INDEPENDENT.ExactModularDatumIndependentRejected) as exc:
         raise ExactModularDatumComparisonRejected(str(exc)) from exc
     if (
             _sha256(source_subject_value) !=
@@ -145,7 +209,8 @@ def compare_prepared(
     mappings = fibre["complete_mapping_fibre"]
     primary_rows = _primary_evaluate(source, product, mappings)
     try:
-        independent_rows = INDEPENDENT.evaluate(source, product, mappings)
+        independent_rows = INDEPENDENT._evaluate_validated(
+            source, product, mappings)
     except INDEPENDENT.ExactModularDatumIndependentRejected as exc:
         raise ExactModularDatumComparisonRejected(str(exc)) from exc
     if CI.canonical_bytes(primary_rows) != CI.canonical_bytes(independent_rows):

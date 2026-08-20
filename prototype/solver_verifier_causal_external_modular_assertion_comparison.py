@@ -140,6 +140,10 @@ def _product_context(
             "product projection direct inputs do not exact-join") from exc
     if product_raw != raw_by_role["primary_projection"]:
         _reject("product projection canonical bytes changed")
+    try:
+        prepared_product_datum = COMPARISON.prepare_product_datum(product_datum)
+    except COMPARISON.ExactModularDatumComparisonRejected as exc:
+        raise CausalExternalModularComparisonRejected(str(exc)) from exc
     return {
         "projection_id": result["projection_id"],
         "release_package_id": body["release_package"]["artifact_id"],
@@ -155,12 +159,13 @@ def _product_context(
             "zero_coefficients_implicit": True,
         },
         "datum": product_datum,
+        "prepared_datum": prepared_product_datum,
     }
 
 
 def _exact_source_datum(
         labels: list[str], unit: str, block: dict[str, Any], vector: dict[str, Any]
-        ) -> dict[str, Any]:
+        ):
     if (
             block["block_state"] != "PARSED_EXACT" or
             any(row["s_parse_state"] != "PARSED_EXACT"
@@ -185,8 +190,9 @@ def _exact_source_datum(
             ] for row in vector["coordinates"]},
     }
     try:
-        return COMPARISON_I.validate_source_datum(datum)
-    except COMPARISON_I.ExactModularDatumIndependentRejected as exc:
+        prepared = COMPARISON.prepare_source_datum(datum)
+        return prepared._value(datum, "SOURCE"), prepared
+    except COMPARISON.ExactModularDatumComparisonRejected as exc:
         raise CausalExternalModularComparisonRejected(str(exc)) from exc
 
 
@@ -288,6 +294,8 @@ def _source_pair_context(
         if row["pair_ordinal_within_block"] == pair_ordinal]
     if len(vectors) != 1:
         _reject("selected source h-vector ordinal is absent or repeated")
+    datum, prepared_datum = _exact_source_datum(
+        predecessor["labels"], predecessor["unit"], block, vectors[0])
     return {
         "record_id": predecessor["record_id"],
         "primary_receipt_id": predecessor["primary_receipt_id"],
@@ -298,8 +306,8 @@ def _source_pair_context(
         "block_ordinal": block_ordinal,
         "pair_ordinal": pair_ordinal,
         "subject": _copy_exact(predecessor["subject"]),
-        "datum": _exact_source_datum(
-            predecessor["labels"], predecessor["unit"], block, vectors[0]),
+        "datum": datum,
+        "prepared_datum": prepared_datum,
     }
 
 
@@ -464,14 +472,15 @@ def _execute_from_contexts(
         prepared_fibre=None,
         ) -> CausalExternalModularComparisonExecution:
     try:
-        if prepared_fibre is None:
-            comparison = COMPARISON.compare(
-                source["subject"], source["datum"],
-                product["subject"], product["datum"])
-        else:
-            comparison = COMPARISON.compare_prepared(
-                source["subject"], source["datum"],
-                product["subject"], product["datum"], prepared_fibre)
+        selected_fibre = (
+            COMPARISON.prepare_complete_fibre(
+                source["subject"], product["subject"])
+            if prepared_fibre is None else prepared_fibre)
+        comparison = COMPARISON.compare_prepared(
+            source["subject"], source["datum"],
+            product["subject"], product["datum"], selected_fibre,
+            prepared_source_datum=source.get("prepared_datum"),
+            prepared_product_datum=product.get("prepared_datum"))
     except COMPARISON.ExactModularDatumComparisonRejected as exc:
         raise CausalExternalModularComparisonRejected(str(exc)) from exc
     result = _mint_result(_binding(product, source), comparison)

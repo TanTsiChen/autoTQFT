@@ -94,32 +94,46 @@ def _validate_source_reference(
 
 
 def _run(request: dict, *, julia_bin: str | None,
-         julia_project: str | None) -> dict:
-    executable = (
-        os.environ.get("JULIA_BIN", "") if julia_bin is None else julia_bin)
-    project = (
-        os.environ.get("JULIA_VERIFY_PROJECT", "")
-        if julia_project is None else julia_project)
-    executable = executable.strip() if isinstance(executable, str) else ""
-    project = project.strip() if isinstance(project, str) else ""
-    if not executable or not project:
-        raise AnyonWikiExactFPIndependentOperationalUnavailable(
-            "independent N/FP Julia/Nemo runtime is unavailable")
+         julia_project: str | None, request_transport=None) -> dict:
+    if request_transport is None:
+        executable = (
+            os.environ.get("JULIA_BIN", "")
+            if julia_bin is None else julia_bin)
+        project = (
+            os.environ.get("JULIA_VERIFY_PROJECT", "")
+            if julia_project is None else julia_project)
+        executable = executable.strip() if isinstance(executable, str) else ""
+        project = project.strip() if isinstance(project, str) else ""
+        if not executable or not project:
+            raise AnyonWikiExactFPIndependentOperationalUnavailable(
+                "independent N/FP Julia/Nemo runtime is unavailable")
+        try:
+            completed = subprocess.run(
+                [executable, "--startup-file=no", "--history-file=no",
+                 "--project=" + project, str(JULIA_KERNEL)],
+                input=CI.canonical_json(request), text=True,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                cwd=REPOSITORY_ROOT, check=False)
+        except OSError as exc:
+            raise AnyonWikiExactFPIndependentOperationalUnavailable(
+                "independent N/FP Julia/Nemo runtime could not start") from exc
+        if completed.returncode != 0:
+            raise AnyonWikiExactFPIndependentOperationalUnavailable(
+                "independent N/FP Julia/Nemo runtime did not complete")
+        raw_result = completed.stdout
+    else:
+        try:
+            raw_result = request_transport(request)
+        except AnyonWikiExactFPIndependentOperationalUnavailable:
+            raise
+        except RuntimeError as exc:
+            raise AnyonWikiExactFPIndependentOperationalUnavailable(
+                "independent N/FP live transport did not complete") from exc
+        if not isinstance(raw_result, str):
+            raise AnyonWikiExactFPIndependentOperationalUnavailable(
+                "independent N/FP live transport emitted non-text output")
     try:
-        completed = subprocess.run(
-            [executable, "--startup-file=no", "--history-file=no",
-             "--project=" + project, str(JULIA_KERNEL)],
-            input=CI.canonical_json(request), text=True,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            cwd=REPOSITORY_ROOT, check=False)
-    except OSError as exc:
-        raise AnyonWikiExactFPIndependentOperationalUnavailable(
-            "independent N/FP Julia/Nemo runtime could not start") from exc
-    if completed.returncode != 0:
-        raise AnyonWikiExactFPIndependentOperationalUnavailable(
-            "independent N/FP Julia/Nemo runtime did not complete")
-    try:
-        result = CI.loads_exact_json(completed.stdout)
+        result = CI.loads_exact_json(raw_result)
     except (TypeError, ValueError) as exc:
         raise AnyonWikiExactFPIndependentOperationalUnavailable(
             "independent N/FP Julia/Nemo result is not exact JSON") from exc
@@ -273,6 +287,7 @@ def build_with_alias_values(
         *, ring: str, page_raw: bytes, multtab_raw: bytes,
         page_source_artifact: dict, multtab_source_artifact: dict,
         julia_bin: str | None = None, julia_project: str | None = None,
+        request_transport=None,
 ) -> dict:
     matched = _RING.fullmatch(ring) if isinstance(ring, str) else None
     if matched is None:
@@ -296,7 +311,8 @@ def build_with_alias_values(
         }],
     }
     result = _run(
-        request, julia_bin=julia_bin, julia_project=julia_project)
+        request, julia_bin=julia_bin, julia_project=julia_project,
+        request_transport=request_transport)
     if len(result["results"]) != 1:
         _reject("independent N/FP kernel changed task cardinality")
     kernel_result = result["results"][0]
@@ -342,12 +358,14 @@ def build(
         *, ring: str, page_raw: bytes, multtab_raw: bytes,
         page_source_artifact: dict, multtab_source_artifact: dict,
         julia_bin: str | None = None, julia_project: str | None = None,
+        request_transport=None,
 ) -> dict:
     document, _alias_values = build_with_alias_values(
         ring=ring, page_raw=page_raw, multtab_raw=multtab_raw,
         page_source_artifact=page_source_artifact,
         multtab_source_artifact=multtab_source_artifact,
-        julia_bin=julia_bin, julia_project=julia_project)
+        julia_bin=julia_bin, julia_project=julia_project,
+        request_transport=request_transport)
     return document
 
 

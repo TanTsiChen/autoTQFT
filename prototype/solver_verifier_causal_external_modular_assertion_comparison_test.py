@@ -70,21 +70,21 @@ def _contexts():
 
 def main():
     product, source = _contexts()
-    original_compare = JOIN.COMPARISON.compare
+    original_compare = JOIN.COMPARISON.compare_prepared
     compare_calls = []
 
     def counted_compare(*args, **kwargs):
         compare_calls.append(1)
         return original_compare(*args, **kwargs)
 
-    JOIN.COMPARISON.compare = counted_compare
+    JOIN.COMPARISON.compare_prepared = counted_compare
     try:
         execution = JOIN._execute_from_contexts(
             product, source, product_execution=None,
             source_primary=None, source_independent=None)
         result = execution.result
     finally:
-        JOIN.COMPARISON.compare = original_compare
+        JOIN.COMPARISON.compare_prepared = original_compare
     assert len(compare_calls) == 1
     assert JOIN.validate_result(result) == result
     body = result["body"]

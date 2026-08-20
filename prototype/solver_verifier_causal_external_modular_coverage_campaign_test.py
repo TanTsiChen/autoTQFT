@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import copy
 
 import solver_verifier_causal_external_modular_coverage_campaign as CAMPAIGN
@@ -39,6 +40,7 @@ class _PrimarySession(CAMPAIGN.SOURCE_P.AnyonWikiSL2PrimaryParseSession):
 class _IndependentSession(
         CAMPAIGN.SOURCE_I.AnyonWikiSL2IndependentParseSession):
     builds = []
+    stream_events = []
 
     def __init__(self):
         pass
@@ -49,6 +51,17 @@ class _IndependentSession(
     def build(self, record_id):
         self.builds.append(record_id)
         return "independent:" + record_id
+
+    @contextmanager
+    def live_record_stream(self):
+        self.stream_events.append("started")
+        try:
+            yield self
+        except BaseException:
+            self.stream_events.append("aborted")
+            raise
+        else:
+            self.stream_events.append("closed")
 
 
 def _must_fail(action, label):
@@ -170,12 +183,14 @@ def main():
     try:
         _PrimarySession.builds = []
         _IndependentSession.builds = []
-        result = CAMPAIGN.run_campaign(
+        _IndependentSession.stream_events = []
+        result = CAMPAIGN.run_campaign_with_live_independent_worker(
             _FakePackage(), domain, (_FakeExecution("one"),),
             _PrimarySession(), _IndependentSession())
         assert product_calls == ["one"]
         assert _PrimarySession.builds == ["record-a", "record-b"]
         assert _IndependentSession.builds == ["record-a", "record-b"]
+        assert _IndependentSession.stream_events == ["started", "closed"]
         assert len(preparation_calls) == 1
         assert len(execution_calls) == 2
         assert result["product_denominator"] == {
@@ -200,13 +215,39 @@ def main():
         assert all(result[field] is True for field in CAMPAIGN._TRUE_FIELDS)
         assert all(result[field] is False for field in CAMPAIGN._FALSE_FIELDS)
         assert result["assertion_results"][2]["comparisons"] == []
+        ordinary = CAMPAIGN.run_campaign(
+            _FakePackage(), domain, (_FakeExecution("one"),),
+            _PrimarySession(), _IndependentSession())
+        assert ordinary == result
 
         reordered = tuple(reversed(domain))
+        _IndependentSession.stream_events = []
         _must_fail(
-            lambda: CAMPAIGN.run_campaign(
+            lambda: CAMPAIGN.run_campaign_with_live_independent_worker(
                 _FakePackage(), reordered, (_FakeExecution("one"),),
                 _PrimarySession(), _IndependentSession()),
             "a reordered product denominator")
+        assert _IndependentSession.stream_events == []
+
+        original_independent_build = _IndependentSession.build
+
+        def fail_midstream(session, record_id):
+            if record_id == "record-b":
+                raise CAMPAIGN.SOURCE_I.AnyonWikiSL2IndependentProfileOperationalUnavailable(
+                    "injected source replay failure")
+            return original_independent_build(session, record_id)
+
+        _IndependentSession.build = fail_midstream
+        _IndependentSession.stream_events = []
+        try:
+            _must_fail(
+                lambda: CAMPAIGN.run_campaign_with_live_independent_worker(
+                    _FakePackage(), domain, (_FakeExecution("one"),),
+                    _PrimarySession(), _IndependentSession()),
+                "a partial source denominator after operational failure")
+        finally:
+            _IndependentSession.build = original_independent_build
+        assert _IndependentSession.stream_events == ["started", "aborted"]
         duplicate_projection = copy.deepcopy(result)
         duplicate_projection["assertion_results"][1]["comparisons"] = (
             copy.deepcopy(duplicate_projection[

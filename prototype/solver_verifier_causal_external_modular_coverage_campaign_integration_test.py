@@ -40,10 +40,25 @@ def main() -> None:
     SOURCE_SEMANTICS.validate_repository_binding(semantic_profile)
     observed = []
     started = time.monotonic()
+    live_worker_start_count = 0
+    live_worker_request_count = 0
+    original_worker = SOURCE_I._LiveJuliaWorker
+
+    class CountedLiveWorker(original_worker):
+        def __init__(self):
+            nonlocal live_worker_start_count
+            live_worker_start_count += 1
+            super().__init__()
+
+        def execute(self, request):
+            nonlocal live_worker_request_count
+            live_worker_request_count += 1
+            return super().execute(request)
 
     def compare_complete_denominators(
             _archive_directory, release_package,
             product_domain, product_projections):
+        source_started = time.monotonic()
         # No source session exists before this post-freeze callback.
         with tempfile.TemporaryDirectory(
                 prefix="autotqft-external-modular-coverage-") as artifact_root:
@@ -55,7 +70,7 @@ def main() -> None:
             independent = SOURCE_I.AnyonWikiSL2IndependentParseSession(
                 universe, root=source_root, artifact_root=artifact_root,
                 source_registry=registry)
-            result = CAMPAIGN.run_campaign(
+            result = CAMPAIGN.run_campaign_with_live_independent_worker(
                 release_package, product_domain, product_projections,
                 primary, independent)
             if result["product_denominator"] != {
@@ -114,11 +129,21 @@ def main() -> None:
                 "exact_comparison_count": result["exact_comparison_count"],
                 "complete_fibre_preparation_count": result[
                     "complete_fibre_preparation_count"],
+                "source_campaign_wall_milliseconds_observed": int(round(
+                    (time.monotonic() - source_started) * 1000)),
             })
 
-    FULL.main(post_modular_denominator=compare_complete_denominators)
+    SOURCE_I._LiveJuliaWorker = CountedLiveWorker
+    try:
+        FULL.main(post_modular_denominator=compare_complete_denominators)
+    finally:
+        SOURCE_I._LiveJuliaWorker = original_worker
     if len(observed) != 1:
         raise AssertionError("complete denominator callback was not run exactly once")
+    if live_worker_start_count != 1 or live_worker_request_count != 92:
+        raise AssertionError(
+            "current source qualification stream did not use one Julia "
+            "worker for all complete per-record requests")
     elapsed = time.monotonic() - started
     maximum_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     print(CI.canonical_json({
@@ -127,6 +152,8 @@ def main() -> None:
             "integration"),
         "state": "PASS",
         **observed[0],
+        "independent_live_worker_start_count": live_worker_start_count,
+        "independent_live_worker_request_count": live_worker_request_count,
         "source_opened_only_after_blind_product_freeze": True,
         "persistent_campaign_artifact_written": False,
         "timeout_or_ram_cap_applied": False,

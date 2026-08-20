@@ -94,4 +94,47 @@ function independent_main()
     end
 end
 
-abspath(PROGRAM_FILE) == abspath(@__FILE__) && independent_main()
+function _stream_response(request)
+    try
+        schema = get(request, "schema", nothing)
+        if schema == REQUEST_SCHEMA
+            return execute_request(request)
+        elseif schema ==
+                "anyonwiki-sl2-exact-independent-kernel-request@v1-candidate"
+            return AnyonWikiSL2ExactIndependent.execute(request)
+        end
+        return Dict(
+            "schema" => "anyonwiki-independent-stream-result@v1-candidate",
+            "status" => "REJECTED",
+            "message" => "independent stream request schema is unsupported",
+        )
+    catch error
+        if error isa IndependentFPRejected
+            return Dict(
+                "schema" => RESULT_SCHEMA,
+                "status" => "REJECTED",
+                "message" => error.message,
+            )
+        elseif error isa AnyonWikiSL2ExactIndependent.IndependentRejected
+            return Dict(
+                "schema" =>
+                    "anyonwiki-sl2-exact-independent-kernel-result@v1-candidate",
+                "status" => "REJECTED",
+                "message" => error.message,
+            )
+        end
+        rethrow()
+    end
+end
+
+function stream_main()
+    for raw in eachline(stdin)
+        request = JSON.parse(raw)
+        println(JSON.json(_stream_response(request)))
+        flush(stdout)
+    end
+end
+
+if abspath(PROGRAM_FILE) == abspath(@__FILE__)
+    "--stream" in ARGS ? stream_main() : independent_main()
+end

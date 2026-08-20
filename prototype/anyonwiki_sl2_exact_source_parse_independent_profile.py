@@ -10,6 +10,7 @@ receipt.  It never imports the primary parser or primary receipt builder.
 from __future__ import annotations
 
 import copy
+from contextlib import contextmanager
 import hashlib
 import os
 from pathlib import Path
@@ -463,7 +464,8 @@ def _synthetic_span(token: str) -> dict:
     }
 
 
-def _parse_templates(layouts: list[dict], aliases: dict):
+def _parse_templates(
+        layouts: list[dict], aliases: dict, *, request_transport=None):
     source_occurrences = []
     h_occurrences = []
     composite_tokens = set()
@@ -499,7 +501,7 @@ def _parse_templates(layouts: list[dict], aliases: dict):
         "source_span": h_representatives[token],
     } for token in h_tokens]
     expressions, h_coordinates, artifacts = EXPRESSION.parse_batch(
-        expression_tasks, h_tasks)
+        expression_tasks, h_tasks, request_transport=request_transport)
     expression_templates = {
         token: _template(value)
         for token, value in zip(expression_tokens, expressions)}
@@ -511,7 +513,8 @@ def _parse_templates(layouts: list[dict], aliases: dict):
 
 def _blocks(
         inventory: dict, page_reference: dict, page_raw: bytes,
-        aliases: dict, record_id: str, artifacts: dict[str, bytes]) -> list[dict]:
+        aliases: dict, record_id: str, artifacts: dict[str, bytes], *,
+        request_transport=None) -> list[dict]:
     layouts = []
     for block in inventory["blocks"]:
         prefactor, cells, shape, residuals = _source_layout(
@@ -527,7 +530,7 @@ def _blocks(
                 for vector in block["page_h_vectors"]],
         })
     expression_templates, h_templates, proof_artifacts = _parse_templates(
-        layouts, aliases)
+        layouts, aliases, request_transport=request_transport)
     for artifact_id, raw in proof_artifacts.items():
         prior = artifacts.get(artifact_id)
         if prior is not None and prior != raw:
@@ -776,11 +779,101 @@ class AnyonWikiSL2IndependentParseCandidate:
         return {key: bytes(value) for key, value in self._artifacts.items()}
 
 
+class _LiveJuliaWorker:
+    """One ephemeral Julia/Nemo process for an ordered qualification stream.
+
+    Only process startup is amortized.  Every request carries one complete N/FP
+    or exact-expression proposition through the unchanged independent Julia
+    functions, and the corresponding Python adapter validates every complete
+    result.  The worker never enters a persisted receipt or a production
+    verifier authority boundary.
+    """
+
+    __slots__ = ("_process", "request_count", "_closed")
+
+    def __init__(self):
+        julia = os.environ.get("JULIA_BIN", "").strip()
+        project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
+        if not julia or not project:
+            raise AnyonWikiSL2IndependentProfileOperationalUnavailable(
+                "independent live Julia/Nemo runtime is unavailable")
+        try:
+            self._process = subprocess.Popen(
+                [julia, "--startup-file=no", "--history-file=no",
+                 "--project=" + project, str(FP.JULIA_KERNEL), "--stream"],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+                errors="strict", bufsize=1, cwd=REPOSITORY_ROOT)
+        except OSError as exc:
+            raise AnyonWikiSL2IndependentProfileOperationalUnavailable(
+                "independent live Julia/Nemo runtime could not start") from exc
+        self.request_count = 0
+        self._closed = False
+
+    def execute(self, request: dict[str, Any]) -> str:
+        if self._closed:
+            raise AnyonWikiSL2IndependentProfileOperationalUnavailable(
+                "independent live Julia/Nemo runtime is closed")
+        stdin = self._process.stdin
+        stdout = self._process.stdout
+        if stdin is None or stdout is None:
+            raise AnyonWikiSL2IndependentProfileOperationalUnavailable(
+                "independent live Julia/Nemo pipes are unavailable")
+        try:
+            stdin.write(CI.canonical_json(request) + "\n")
+            stdin.flush()
+            raw = stdout.readline()
+        except (BrokenPipeError, OSError, UnicodeError) as exc:
+            raise AnyonWikiSL2IndependentProfileOperationalUnavailable(
+                "independent live Julia/Nemo transport failed") from exc
+        if raw == "":
+            raise AnyonWikiSL2IndependentProfileOperationalUnavailable(
+                "independent live Julia/Nemo runtime terminated early")
+        self.request_count += 1
+        return raw
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        close_error = None
+        if self._process.stdin is not None:
+            try:
+                self._process.stdin.close()
+            except OSError as exc:
+                close_error = exc
+        returncode = self._process.wait()
+        if self._process.stdout is not None:
+            self._process.stdout.close()
+        if close_error is not None or returncode != 0:
+            raise AnyonWikiSL2IndependentProfileOperationalUnavailable(
+                "independent live Julia/Nemo runtime did not close cleanly"
+            ) from close_error
+
+    def abort(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            self._process.terminate()
+        except OSError:
+            pass
+        self._process.wait()
+        if self._process.stdin is not None:
+            try:
+                self._process.stdin.close()
+            except OSError:
+                pass
+        if self._process.stdout is not None:
+            self._process.stdout.close()
+
+
 class AnyonWikiSL2IndependentParseSession:
     __slots__ = (
         "_inventory", "_root", "_semantic", "_semantic_raw",
         "_runtime", "_runtime_artifacts", "_runtime_raw",
-        "_runtime_reference", "_parser_raw", "_parser_reference")
+        "_runtime_reference", "_parser_raw", "_parser_reference",
+        "_live_worker")
 
     def __init__(self, universe, *, root, artifact_root, source_registry):
         self._inventory = INVENTORY.AnyonWikiSL2InventoryReplaySession(
@@ -798,9 +891,32 @@ class AnyonWikiSL2IndependentParseSession:
         self._parser_raw = _read(Path(__file__).resolve())
         self._parser_reference = _reference(
             PARSER_COMPONENT_SCHEMA, self._parser_raw, "text/x-python")
+        self._live_worker: _LiveJuliaWorker | None = None
 
     def supported_record_ids(self):
         return self._inventory.supported_record_ids()
+
+    @contextmanager
+    def live_record_stream(self):
+        """Amortize startup without reusing any scientific result.
+
+        A nested stream or any exception aborts the worker.  The caller can
+        return a complete campaign result only after this context closes
+        cleanly, so a failed prefix cannot become a smaller denominator.
+        """
+        if self._live_worker is not None:
+            _reject("independent live exact-parse streams may not be nested")
+        worker = _LiveJuliaWorker()
+        self._live_worker = worker
+        try:
+            yield self
+        except BaseException:
+            self._live_worker = None
+            worker.abort()
+            raise
+        else:
+            self._live_worker = None
+            worker.close()
 
     def build(self, record_id: str) -> AnyonWikiSL2IndependentParseCandidate:
         inventory_profile, inventory_artifacts, inventory = (
@@ -821,10 +937,17 @@ class AnyonWikiSL2IndependentParseSession:
         multtab_reference = _reference(
             "anyonwiki-multtab-source-occurrence@v1-candidate",
             multtab_raw, "text/csv")
-        fp_document, fp_alias_values = FP.build_with_alias_values(
-            ring=ring, page_raw=page_raw, multtab_raw=multtab_raw,
-            page_source_artifact=page_reference,
-            multtab_source_artifact=multtab_reference)
+        try:
+            fp_document, fp_alias_values = FP.build_with_alias_values(
+                ring=ring, page_raw=page_raw, multtab_raw=multtab_raw,
+                page_source_artifact=page_reference,
+                multtab_source_artifact=multtab_reference,
+                request_transport=(
+                    None if self._live_worker is None
+                    else self._live_worker.execute))
+        except FP.AnyonWikiExactFPIndependentOperationalUnavailable as exc:
+            raise AnyonWikiSL2IndependentProfileOperationalUnavailable(
+                "independent exact N/FP reconstruction is unavailable") from exc
         fp_reference, fp_raw = FP.artifact(fp_document)
 
         artifacts = dict(inventory_artifacts)
@@ -847,9 +970,16 @@ class AnyonWikiSL2IndependentParseSession:
 
         aliases = _aliases(
             page_raw, page_reference, fp_document, fp_alias_values)
-        blocks = _blocks(
-            inventory, page_reference, page_raw, aliases,
-            record_id, artifacts)
+        try:
+            blocks = _blocks(
+                inventory, page_reference, page_raw, aliases,
+                record_id, artifacts,
+                request_transport=(
+                    None if self._live_worker is None
+                    else self._live_worker.execute))
+        except EXPRESSION.AnyonWikiSL2IndependentParseOperationalUnavailable as exc:
+            raise AnyonWikiSL2IndependentProfileOperationalUnavailable(
+                "independent exact source parsing is unavailable") from exc
         body = {
             "authority": CONTRACT.AUTHORITY,
             "parser_role": "INDEPENDENT_JULIA_NEMO",

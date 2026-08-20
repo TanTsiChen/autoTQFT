@@ -74,8 +74,27 @@ def main():
     relabel = {"1": "u", "a": "x", "b": "y"}
     source_subject = _relabel_subject(product_subject, relabel)
     source = _source(product, relabel)
-    result = COMPARISON.compare(
-        source_subject, source, product_subject, product)
+    validation_counts = {"source": 0, "product": 0}
+    original_source_validator = COMPARISON.INDEPENDENT.validate_source_datum
+    original_product_validator = COMPARISON.PRODUCT.validate_kernel
+
+    def counted_source(value):
+        validation_counts["source"] += 1
+        return original_source_validator(value)
+
+    def counted_product(value):
+        validation_counts["product"] += 1
+        return original_product_validator(value)
+
+    COMPARISON.INDEPENDENT.validate_source_datum = counted_source
+    COMPARISON.PRODUCT.validate_kernel = counted_product
+    try:
+        result = COMPARISON.compare(
+            source_subject, source, product_subject, product)
+    finally:
+        COMPARISON.INDEPENDENT.validate_source_datum = original_source_validator
+        COMPARISON.PRODUCT.validate_kernel = original_product_validator
+    assert validation_counts == {"source": 1, "product": 1}
     # Z3 inversion is a nontrivial based-ring automorphism and this datum is
     # invariant under it.  Both compatible maps must remain in the fibre.
     assert result["based_ring_mapping_count"] == 2
@@ -88,21 +107,31 @@ def main():
 
     prepared = COMPARISON.prepare_complete_fibre(
         source_subject, product_subject)
+    prepared_source = COMPARISON.prepare_source_datum(source)
+    prepared_product = COMPARISON.prepare_product_datum(product)
     original_enumerator = COMPARISON.FIBRE.enumerate_complete_fibre
     original_parser = COMPARISON.FIBRE._parsed
+    original_fibre_validator = COMPARISON.FIBRE.validate_result
 
     def no_reenumeration(*_args, **_kwargs):
         raise AssertionError("prepared comparison repeated ring mathematics")
 
     COMPARISON.FIBRE.enumerate_complete_fibre = no_reenumeration
     COMPARISON.FIBRE._parsed = no_reenumeration
+    COMPARISON.FIBRE.validate_result = no_reenumeration
+    COMPARISON.INDEPENDENT.validate_source_datum = no_reenumeration
+    COMPARISON.PRODUCT.validate_kernel = no_reenumeration
     try:
         assert CI.canonical_bytes(COMPARISON.compare_prepared(
             source_subject, source, product_subject, product,
-            prepared)) == CI.canonical_bytes(result)
+            prepared, prepared_source_datum=prepared_source,
+            prepared_product_datum=prepared_product)) == CI.canonical_bytes(result)
     finally:
         COMPARISON.FIBRE.enumerate_complete_fibre = original_enumerator
         COMPARISON.FIBRE._parsed = original_parser
+        COMPARISON.FIBRE.validate_result = original_fibre_validator
+        COMPARISON.INDEPENDENT.validate_source_datum = original_source_validator
+        COMPARISON.PRODUCT.validate_kernel = original_product_validator
     try:
         prepared._fibre_raw = b"changed"
     except AttributeError:
@@ -125,6 +154,12 @@ def main():
     detached_subject["labels"] = list(reversed(detached_subject["labels"]))
     _rejects(lambda: COMPARISON.compare_prepared(
         detached_subject, source, product_subject, product, prepared))
+    detached_source_datum = copy.deepcopy(source)
+    detached_source_datum["twist_phases_mod_1"]["x"] = [1, 7]
+    _rejects(lambda: COMPARISON.compare_prepared(
+        source_subject, detached_source_datum, product_subject, product,
+        prepared, prepared_source_datum=prepared_source,
+        prepared_product_datum=prepared_product))
 
     stale = copy.deepcopy(result)
     stale["compatible_mapping_fibre"].pop()

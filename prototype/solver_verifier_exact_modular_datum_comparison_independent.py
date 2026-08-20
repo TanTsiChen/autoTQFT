@@ -84,16 +84,10 @@ def _matrices(source: dict, product: dict):
     return source_s, product_s
 
 
-def evaluate(
-        source_value: Any, product_value: Any,
+def _evaluate_validated(
+        source: dict[str, Any], product: dict[str, Any],
         complete_mapping_fibre: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Compare by traversing the product basis through inverse mappings."""
-    source = validate_source_datum(source_value)
-    try:
-        product = PRODUCT.validate_kernel(product_value)
-    except PRODUCT.IndependentProductModularProjectionRejected as exc:
-        raise ExactModularDatumIndependentRejected(
-            "product modular datum is invalid") from exc
+    """Traverse one already canonical pair; the caller owns validation."""
     source_labels = source["labels"]
     product_labels = product["labels"]
     source_s, product_s = _matrices(source, product)
@@ -141,6 +135,19 @@ def evaluate(
             "h_mismatch_labels": h_mismatches,
         })
     return results
+
+
+def evaluate(
+        source_value: Any, product_value: Any,
+        complete_mapping_fibre: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Validate and compare by traversing the product basis inversely."""
+    source = validate_source_datum(source_value)
+    try:
+        product = PRODUCT.validate_kernel(product_value)
+    except PRODUCT.IndependentProductModularProjectionRejected as exc:
+        raise ExactModularDatumIndependentRejected(
+            "product modular datum is invalid") from exc
+    return _evaluate_validated(source, product, complete_mapping_fibre)
 
 
 def validate_result(value: Any) -> dict[str, Any]:

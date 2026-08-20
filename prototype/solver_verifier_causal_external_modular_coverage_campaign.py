@@ -345,12 +345,11 @@ def _validate_result(value: Any) -> dict[str, Any]:
     return result
 
 
-def run_campaign(
+def _campaign_inputs(
         resolved_package, product_domain_rows, product_executions,
         primary_session: SOURCE_P.AnyonWikiSL2PrimaryParseSession,
         independent_session: SOURCE_I.AnyonWikiSL2IndependentParseSession,
-        ) -> dict[str, Any]:
-    """Execute one complete process-local denominator cross-comparison."""
+        ):
     if (
             not isinstance(primary_session, SOURCE_P.AnyonWikiSL2PrimaryParseSession) or
             not isinstance(
@@ -363,7 +362,14 @@ def run_campaign(
     independent_ids = independent_session.supported_record_ids()
     if primary_ids != independent_ids or len(primary_ids) != len(set(primary_ids)):
         _reject("primary and independent source denominators differ")
+    return (
+        product_summary, products, primary_ids,
+        primary_session, independent_session)
 
+
+def _execute_campaign(
+        product_summary, products, primary_ids, primary_session,
+        independent_session) -> dict[str, Any]:
     assertion_results = []
     coverage_counts = Counter()
     exact_comparison_count = 0
@@ -477,3 +483,31 @@ def run_campaign(
         **{field: False for field in _FALSE_FIELDS},
     }
     return _validate_result(result)
+
+
+def run_campaign(
+        resolved_package, product_domain_rows, product_executions,
+        primary_session: SOURCE_P.AnyonWikiSL2PrimaryParseSession,
+        independent_session: SOURCE_I.AnyonWikiSL2IndependentParseSession,
+        ) -> dict[str, Any]:
+    """Execute one complete process-local denominator cross-comparison."""
+    return _execute_campaign(*_campaign_inputs(
+        resolved_package, product_domain_rows, product_executions,
+        primary_session, independent_session))
+
+
+def run_campaign_with_live_independent_worker(
+        resolved_package, product_domain_rows, product_executions,
+        primary_session: SOURCE_P.AnyonWikiSL2PrimaryParseSession,
+        independent_session: SOURCE_I.AnyonWikiSL2IndependentParseSession,
+        ) -> dict[str, Any]:
+    """Run the same complete campaign while amortizing Julia startup only."""
+    inputs = _campaign_inputs(
+        resolved_package, product_domain_rows, product_executions,
+        primary_session, independent_session)
+    try:
+        with independent_session.live_record_stream():
+            return _execute_campaign(*inputs)
+    except SOURCE_I.AnyonWikiSL2IndependentProfileOperationalUnavailable as exc:
+        raise ExternalModularCoverageCampaignOperationalUnavailable(
+            "live independent source stream is unavailable") from exc

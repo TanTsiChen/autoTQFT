@@ -228,6 +228,7 @@ def parse_batch(
         expression_tasks: list[dict], h_tasks: list[dict], *,
         julia_bin: str | None = None,
         julia_project: str | None = None,
+        request_transport=None,
 ) -> tuple[list[dict], list[dict], dict[str, bytes]]:
     """Run one independent exact batch; no count, timeout, or RAM cap applies."""
     expressions, h_coordinates = _validate_request(expression_tasks, h_tasks)
@@ -236,31 +237,45 @@ def parse_batch(
         "expression_tasks": expressions,
         "h_tasks": h_coordinates,
     }
-    executable = (
-        os.environ.get("JULIA_BIN", "") if julia_bin is None else julia_bin)
-    project = (
-        os.environ.get("JULIA_VERIFY_PROJECT", "")
-        if julia_project is None else julia_project)
-    executable = executable.strip() if isinstance(executable, str) else ""
-    project = project.strip() if isinstance(project, str) else ""
-    if not executable or not project:
-        raise AnyonWikiSL2IndependentParseOperationalUnavailable(
-            "independent Julia/Nemo runtime is unavailable")
+    if request_transport is None:
+        executable = (
+            os.environ.get("JULIA_BIN", "")
+            if julia_bin is None else julia_bin)
+        project = (
+            os.environ.get("JULIA_VERIFY_PROJECT", "")
+            if julia_project is None else julia_project)
+        executable = executable.strip() if isinstance(executable, str) else ""
+        project = project.strip() if isinstance(project, str) else ""
+        if not executable or not project:
+            raise AnyonWikiSL2IndependentParseOperationalUnavailable(
+                "independent Julia/Nemo runtime is unavailable")
+        try:
+            completed = subprocess.run(
+                [executable, "--startup-file=no", "--history-file=no",
+                 "--project=" + project, str(JULIA_KERNEL)],
+                input=CI.canonical_json(request), text=True,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                cwd=REPOSITORY_ROOT, check=False)
+        except OSError as exc:
+            raise AnyonWikiSL2IndependentParseOperationalUnavailable(
+                "independent Julia/Nemo kernel could not start") from exc
+        if completed.returncode != 0:
+            raise AnyonWikiSL2IndependentParseOperationalUnavailable(
+                "independent Julia/Nemo kernel did not complete")
+        raw_result = completed.stdout
+    else:
+        try:
+            raw_result = request_transport(request)
+        except AnyonWikiSL2IndependentParseOperationalUnavailable:
+            raise
+        except RuntimeError as exc:
+            raise AnyonWikiSL2IndependentParseOperationalUnavailable(
+                "independent Julia/Nemo live transport did not complete") from exc
+        if not isinstance(raw_result, str):
+            raise AnyonWikiSL2IndependentParseOperationalUnavailable(
+                "independent Julia/Nemo live transport emitted non-text output")
     try:
-        completed = subprocess.run(
-            [executable, "--startup-file=no", "--history-file=no",
-             "--project=" + project, str(JULIA_KERNEL)],
-            input=CI.canonical_json(request), text=True,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            cwd=REPOSITORY_ROOT, check=False)
-    except OSError as exc:
-        raise AnyonWikiSL2IndependentParseOperationalUnavailable(
-            "independent Julia/Nemo kernel could not start") from exc
-    if completed.returncode != 0:
-        raise AnyonWikiSL2IndependentParseOperationalUnavailable(
-            "independent Julia/Nemo kernel did not complete")
-    try:
-        result = CI.loads_exact_json(completed.stdout)
+        result = CI.loads_exact_json(raw_result)
     except (TypeError, ValueError) as exc:
         raise AnyonWikiSL2IndependentParseOperationalUnavailable(
             "independent Julia/Nemo kernel emitted non-exact JSON") from exc

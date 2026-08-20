@@ -39,6 +39,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agent_system import (  # noqa: E402
     AgentSystem, BACKENDS, RunnerError,
     _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES,
+    _CAUSAL_DISCOVERY_REPLAY_IMPLEMENTATION_FILES,
     _FIRST_POSITIVE_IMPLEMENTATION_FILES, _REPO_CODE, _timeout_seconds,
 )
 
@@ -72,9 +73,25 @@ def causal_discovery_registration_test(system):
     assert len(files) == len(set(files))
     assert "prototype/causal_discovery_positive.py" in files
     assert "prototype/solver_verifier_local_verification_batch.py" in files
+    replay = system._discovery_adapters[
+        "causal-category-positive-replay@v1-candidate"]
+    assert replay["action_kind"] == "discovery-candidate-replay"
+    assert replay["source_phase"] == "source_blind"
+    assert replay["allowed_blocking_claims"] == ("object_existence",)
+    assert replay["input_artifact_role"] == (
+        "causal_discovery_positive_result")
+    assert replay["result_contract"] == (
+        "causal-discovery-positive-independent-replay@v1-candidate")
+    replay_files = replay["implementation_files"]
+    assert replay_files == _CAUSAL_DISCOVERY_REPLAY_IMPLEMENTATION_FILES
+    assert len(replay_files) == len(set(replay_files))
+    assert "prototype/causal_discovery_positive_replay.py" in replay_files
+    assert "prototype/jl/src/AtlasFIndependent.jl" in replay_files
+    assert "prototype/jl/src/Verify.jl" not in replay_files
     print(
         "causal discovery registration: source-blind F-only archive-qualified "
-        "batch candidate is frozen separately from replay/admission")
+        "batch candidate and fresh independent AtlasF replay are frozen "
+        "separately from admission")
 
 
 def _sandbox_capable_fake(system_prompt, task_prompt, budget_s, tools=(), cwd=None,

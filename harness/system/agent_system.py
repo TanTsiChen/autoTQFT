@@ -163,6 +163,23 @@ _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES = (
         "prototype/jl/scientific_local_verification_batch_driver.jl",
     )
 )
+_CAUSAL_DISCOVERY_REPLAY_IMPLEMENTATION_FILES = (
+    _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES + (
+        "prototype/causal_discovery_positive_replay.py",
+        "prototype/schemas/"
+        "causal_discovery_positive_independent_replay_v1_candidate.schema.json",
+        "prototype/exact_runtime_attestation_v2.py",
+        "prototype/solver_verifier_cr1_independent_c6.py",
+        "prototype/jl/scientific_cr1_independent_c6_driver.jl",
+        "prototype/jl/exact_runtime_probe.jl",
+        "prototype/jl/src/Exact.jl",
+        "prototype/jl/src/AtlasFIndependent.jl",
+        "prototype/jl/src/AtlasRIndependent.jl",
+        "prototype/schemas/exact_runtime_attestation_v1.schema.json",
+        "prototype/schemas/exact_runtime_attestation_v2.schema.json",
+        "prototype/schemas/spec_v3.schema.json",
+    )
+)
 _EXTERNAL_SOURCE_VARS = (
     "AUTOTQFT_EXTERNAL_DB_ROOT",
     "ANYONWIKI_DIR",
@@ -608,6 +625,21 @@ class AgentSystem:
                 "allowed_blocking_claims": ("object_existence",),
                 "execute": self._exec_discovery_causal_positive,
             },
+            "causal-category-positive-replay@v1-candidate": {
+                "action_kind": "discovery-candidate-replay",
+                "operation": "fresh_independent_atlas_f_replay",
+                "source_phase": "source_blind",
+                "implementation_files":
+                    _CAUSAL_DISCOVERY_REPLAY_IMPLEMENTATION_FILES,
+                "input_artifact_role":
+                    "causal_discovery_positive_result",
+                "input_contract":
+                    "causal-discovery-positive-result@v1-candidate",
+                "result_contract":
+                    "causal-discovery-positive-independent-replay@v1-candidate",
+                "allowed_blocking_claims": ("object_existence",),
+                "execute": self._exec_discovery_causal_positive_replay,
+            },
             "first-positive-proposal@v1": {
                 "action_kind": "discovery-theory-proposal",
                 "operation": "untrusted_first_positive_search",
@@ -888,6 +920,32 @@ class AgentSystem:
                     raise ValueError(
                         "fresh replay/admission requires a verified-positive "
                         "result; unresolved proposal work remains open")
+                input_binding.update({
+                    "schema": input_document["schema"],
+                    "record_id": input_document["result_id"],
+                    "outcome": outcome,
+                })
+            elif adapter.get("input_contract") == (
+                    "causal-discovery-positive-result@v1-candidate"):
+                import causal_discovery_positive as CAUSAL_POSITIVE
+                input_document = DISCOVERY.CANDIDATE._load_json_bytes(
+                    input_raw, "agent causal-positive input",
+                    allow_float=False)
+                try:
+                    CAUSAL_POSITIVE.validate_result(
+                        input_document, campaign_file,
+                        root=candidate_root,
+                        result_root=os.path.dirname(input_path),
+                        repo=self.root)
+                except jsonschema.ValidationError as exc:
+                    raise ValueError(
+                        "causal-positive input schema rejected: %s" %
+                        exc.message) from exc
+                outcome = input_document["body"]["outcome"]
+                if outcome != "VERIFIED_POSITIVE":
+                    raise ValueError(
+                        "causal independent replay requires a verified-positive "
+                        "source result")
                 input_binding.update({
                     "schema": input_document["schema"],
                     "record_id": input_document["result_id"],
@@ -2105,6 +2163,27 @@ class AgentSystem:
                 self._discovery_runtime_attestation_binding(
                     document, context)
                 if runtime_required else None)
+        if result_contract == (
+                "causal-discovery-positive-independent-replay@v1-candidate"):
+            import causal_discovery_positive_replay as CAUSAL_REPLAY
+            try:
+                CAUSAL_REPLAY.validate_replay(
+                    document, context["input_path"],
+                    context["campaign_file"],
+                    root=context["candidate_root"], repo=self.root)
+            except jsonschema.ValidationError as exc:
+                raise ValueError(
+                    "causal independent replay schema rejected: %s" %
+                    exc.message) from exc
+            if (
+                    document["body"]["campaign_id"] !=
+                        gate["campaign"]["campaign_id"] or
+                    document["body"]["candidate_record_id"] !=
+                        gate["candidate"]["candidate_record_id"]):
+                raise ValueError(
+                    "causal independent replay has stale campaign/candidate "
+                    "binding")
+            return None
         expected = {
             "campaign_id": gate["campaign"]["campaign_id"],
             "campaign_sha256": gate["campaign"]["sha256"],
@@ -2204,6 +2283,43 @@ class AgentSystem:
         context["adapter_output_artifact"] = (
             "first_positive_result", result_path)
         return document, "first_positive.validate_result"
+
+    def _exec_discovery_causal_positive_replay(
+            self, task, directive, budget_s, context, environment):
+        source_path = context["input_path"]
+        output_dir = self._discovery_action_output_dir(
+            task, directive["params"]["adapter"])
+        replay_path = os.path.join(
+            output_dir,
+            "causal_discovery_positive_independent_replay.json")
+        command = [
+            sys.executable,
+            self._p("prototype", "causal_discovery_positive_replay.py"),
+            "replay", source_path, context["campaign_file"],
+            "--root", context["candidate_root"],
+            "--output", replay_path,
+            "--repo", self.root,
+        ]
+        self._run_discovery_command(command, budget_s, environment)
+        replay_path = self._regular_local_file(
+            replay_path, "causal independent replay")
+        validate = [
+            sys.executable,
+            self._p("prototype", "causal_discovery_positive_replay.py"),
+            "validate", replay_path, source_path, context["campaign_file"],
+            "--root", context["candidate_root"],
+            "--repo", self.root,
+        ]
+        self._run_discovery_command(validate, budget_s, environment)
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import canonical_identity as CI
+        document = CI.loads_exact_json(
+            open(replay_path, "rb").read().decode("utf-8"))
+        context["adapter_output_artifact"] = (
+            "causal_discovery_positive_independent_replay", replay_path)
+        return (
+            document,
+            "causal_discovery_positive_replay.validate_replay")
 
     def _exec_discovery_first_positive_replay(
             self, task, directive, budget_s, context, environment):

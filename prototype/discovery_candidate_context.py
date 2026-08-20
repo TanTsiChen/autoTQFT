@@ -47,16 +47,24 @@ def load(campaign_path, *, root, repo=REPO):
     The returned dictionaries and byte strings are caller-local observations;
     no process-persistent capability or scientific verdict is minted here.
     """
+    root_direct = os.path.abspath(root)
+    candidate_root = os.path.realpath(root_direct)
+    if (
+            os.path.islink(root_direct) or
+            not os.path.isdir(candidate_root)):
+        raise ValueError(
+            "discovery candidate root is absent, non-directory, or a symlink")
+
     campaign_path, campaign, campaign_raw = _load_exact_json(
         campaign_path, "discovery campaign")
-    CAMPAIGN.validate_campaign(campaign, root=root, repo=repo)
+    CAMPAIGN.validate_campaign(campaign, root=candidate_root, repo=repo)
 
     body = campaign["body"]
     candidate_path = CANDIDATE._payload_path(
-        root, body["candidate"]["file"])
+        candidate_root, body["candidate"]["file"])
     candidate_path, candidate, candidate_raw = _load_exact_json(
         candidate_path, "theory-candidate envelope")
-    CANDIDATE.validate_envelope(candidate, root=root)
+    CANDIDATE.validate_envelope(candidate, root=candidate_root)
     if (
             body["candidate"]["file_sha256"] != _sha256(candidate_raw) or
             body["candidate"]["candidate_record_id"] !=
@@ -65,7 +73,7 @@ def load(campaign_path, *, root, repo=REPO):
             "theory-candidate envelope changed during discovery freeze")
 
     payload = candidate["body"]["payload"]
-    payload_path = CANDIDATE._payload_path(root, payload["file"])
+    payload_path = CANDIDATE._payload_path(candidate_root, payload["file"])
     payload_raw = open(payload_path, "rb").read()
     if (
             payload["byte_length"] != len(payload_raw) or
@@ -91,6 +99,7 @@ def load(campaign_path, *, root, repo=REPO):
         }
 
     return {
+        "candidate_root": candidate_root,
         "campaign_path": campaign_path,
         "campaign": campaign,
         "campaign_raw": campaign_raw,

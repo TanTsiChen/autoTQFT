@@ -977,11 +977,12 @@ class CompletedCausalCategoryAttempt:
 
     __slots__ = (
         "_base_directory", "_attempt_id", "_terminal_manifest_id",
-        "_terminal_raw", "_batch_capability", "_sealed")
+        "_terminal_raw", "_batch_capability", "_initial_state", "_sealed")
 
     def __init__(
             self, base_directory, attempt_id, terminal_manifest_id,
-            terminal_raw, batch_capability, *, _factory_token=None):
+            terminal_raw, batch_capability, initial_state, *,
+            _factory_token=None):
         if _factory_token is not _FACTORY_TOKEN:
             raise CausalCategoryAttemptRejected(
                 "completed causal attempt lacks its archive-aware factory")
@@ -990,6 +991,7 @@ class CompletedCausalCategoryAttempt:
         object.__setattr__(self, "_terminal_manifest_id", terminal_manifest_id)
         object.__setattr__(self, "_terminal_raw", terminal_raw)
         object.__setattr__(self, "_batch_capability", batch_capability)
+        object.__setattr__(self, "_initial_state", initial_state)
         object.__setattr__(self, "_sealed", True)
 
     def __setattr__(self, _name, _value):
@@ -1264,7 +1266,7 @@ def load_completed_attempt(base_directory, attempt_id, terminal_manifest_id):
     return CompletedCausalCategoryAttempt(
         state["base_directory"], state["attempt_id"],
         state["terminal_manifest_id"], state["terminal_raw"],
-        state["batch_capability"], _factory_token=_FACTORY_TOKEN)
+        state["batch_capability"], state, _factory_token=_FACTORY_TOKEN)
 
 
 def _validate_parent_matches_request(parent_execution, request):
@@ -1506,10 +1508,19 @@ def _fresh_completed_attempt_state(completed_attempt):
         raise CausalCategoryAttemptRejected(
             "archive-qualified verification requires an exact completed "
             "attempt capability")
-    state = _open_completed_attempt_state(
-        completed_attempt._base_directory,
-        completed_attempt._attempt_id,
-        completed_attempt._terminal_manifest_id)
+    state = completed_attempt._initial_state
+    if state is None:
+        state = _open_completed_attempt_state(
+            completed_attempt._base_directory,
+            completed_attempt._attempt_id,
+            completed_attempt._terminal_manifest_id)
+    else:
+        # ``load_completed_attempt`` already freshly reopened all three roots
+        # after terminal publication.  Consume that exact process-local state
+        # once instead of immediately performing an identical physical reopen.
+        # Any later verification, cross-attempt parent handoff, or persisted
+        # result validation still performs its own fresh reopen.
+        object.__setattr__(completed_attempt, "_initial_state", None)
     if state["terminal_raw"] != completed_attempt._terminal_raw:
         raise CausalCategoryAttemptRejected(
             "completed attempt handle differs from the fresh terminal root")

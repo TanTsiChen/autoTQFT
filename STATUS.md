@@ -67,6 +67,13 @@
 > in 55.89 seconds at 1,785,085,952-byte maximum RSS with zero swap. Independent promotion replay,
 > identity/novelty, qualification, release, writer, and product authority remain
 > open.
+> The first completed-attempt verifier handoff also now consumes the exact
+> terminal-time fresh-loaded process-local capability once instead of reopening
+> the same three archives immediately. The focused F-to-R chain drops from six
+> to four complete attempt opens while preserving the two cross-attempt parent
+> freshness checks, every C4/C5 evaluation, parent-corruption rejection, and
+> final persisted-result validation. This is a proved load/parse reduction;
+> current wall-time variation does not justify a separate speedup claim.
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free

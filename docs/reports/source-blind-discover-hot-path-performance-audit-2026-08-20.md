@@ -275,6 +275,17 @@ startups rather than any C1, C4, or C5 computation.
    one proposer plus one verifier worker. Move exact transport away from
    per-request files only after an exact-byte differential shows that doing so
    is safe and materially useful.
+7. **Implemented and exact-count tested:** a completed attempt now consumes the
+   exact process-local state produced by its terminal-time fresh load once,
+   instead of immediately reopening the same intent/terminal/batch before its
+   first verification. The direct F-to-R focused chain therefore performs four
+   complete attempt opens rather than six. The two retained extra opens are
+   scientifically distinct F-parent freshness checks at the R proposal and R
+   verification handoffs; final persisted-result validation also still fresh-
+   opens every completed attempt. C4/C5 execution and parent-corruption
+   rejection are unchanged. The observed whole-test wall time remained within
+   run-to-run noise, so this checkpoint claims reduced physical load/parse work,
+   not a measured wall-time speedup.
 7. Attach the existing canonical identity/equivalence and novelty successors
    only to proved F/R survivors. Keep independent C6/C7 and formal evidence in
    the selected promotion path.

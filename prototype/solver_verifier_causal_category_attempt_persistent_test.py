@@ -39,7 +39,9 @@ def main():
         ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_bridge)
     original_terminal = ATTEMPT._publish_terminal
     original_execute = PROPOSER.CausalProposalCampaignSession.execute
+    original_open = ATTEMPT._open_completed_attempt_state
     order = []
+    completed_opens = []
 
     def traced_intent(*arguments, **keywords):
         result = original_intent(*arguments, **keywords)
@@ -65,11 +67,16 @@ def main():
         order.append("terminal")
         return result
 
+    def traced_open(*arguments, **keywords):
+        completed_opens.append(arguments[1:])
+        return original_open(*arguments, **keywords)
+
     with tempfile.TemporaryDirectory() as temporary:
         ATTEMPT._publish_intent = traced_intent
         ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_bridge = (
             traced_archive)
         ATTEMPT._publish_terminal = traced_terminal
+        ATTEMPT._open_completed_attempt_state = traced_open
         PROPOSER.CausalProposalCampaignSession.execute = traced_execute
         proposer = None
         try:
@@ -95,9 +102,7 @@ def main():
                 "producer_normal_return_causally_observed"] is False
             assert fusion_terminal[
                 "persistent_worker_alive_after_response_observed"] is True
-            fusion_state = ATTEMPT._open_completed_attempt_state(
-                temporary, fusion.attempt_id, fusion.terminal_manifest_id)
-            assert fusion_state["intent"]["body"][
+            assert fusion._initial_state["intent"]["body"][
                 "selected_component_bytes_bound"] is False
             assert proposer.worker_alive
 
@@ -121,11 +126,17 @@ def main():
             assert proposer.telemetry["worker_process_started_count"] == 1
             assert proposer.telemetry["request_count"] == 2
             assert proposer.next_request_ordinal == 3
+            # Each completed attempt is freshly loaded once when its terminal
+            # becomes visible. The first verifier consumes that exact loaded
+            # capability; the two additional opens are the independent F-parent
+            # freshness checks at R proposal and R verification handoffs.
+            assert len(completed_opens) == 4, completed_opens
         finally:
             ATTEMPT._publish_intent = original_intent
             ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_bridge = (
                 original_archive)
             ATTEMPT._publish_terminal = original_terminal
+            ATTEMPT._open_completed_attempt_state = original_open
             PROPOSER.CausalProposalCampaignSession.execute = original_execute
             if proposer is not None:
                 proposer.close()

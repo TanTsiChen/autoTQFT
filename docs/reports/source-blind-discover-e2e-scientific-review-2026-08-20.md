@@ -289,6 +289,12 @@ costs.
   exact development differential and is mechanically forbidden in production.
 - The persistent canonical verifier already removes repeated Julia startup
   across F/R batches and does not repeat C4 when checking an R child.
+- The first post-terminal verifier handoff now consumes the already fresh-
+  loaded process-local attempt state once. The focused F-to-R chain performs
+  four complete attempt opens instead of six while retaining both cross-attempt
+  parent-freshness checks and every final persisted-result reopen. No algebraic
+  check was removed, and timing variance does not support a separate speedup
+  claim for this small I/O reduction.
 - The family identity path is stronger than an existential survivor requires.
   Requiring a complete supplied family and global quotient in the ordinary
   discovery path would add a census quantifier and unnecessary work.

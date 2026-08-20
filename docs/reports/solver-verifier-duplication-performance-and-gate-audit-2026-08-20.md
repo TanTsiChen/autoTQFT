@@ -137,6 +137,19 @@ and the staged delta separately covers index bytes that differ from both.
 Focused controls require zero scanned items for a clean existing index and
 retain the synthetic leak detections on an actual staged delta.
 
+The first complete product-denominator integration then exposed a narrowly
+scoped gate omission. A documentation checkpoint had changed only the
+implementation-order/status tail of the accepted AnyonWiki fourteen-equation
+audit, without changing any equation, hypothesis, convention, or reference,
+but had not reminted the semantics profile's exact document binding. The
+source-blind construction completed before the source adapter correctly
+rejected that stale binding. The profile is rebound to the reviewed current
+bytes, and the integration now checks repository-local semantic bindings
+before starting the long source-blind construction. The existing subsecond
+semantics focused test is also part of the development kernel: it binds the
+currently active external scientific proposition and prevents the same real
+consumer defect without adding predecessor compatibility replay.
+
 ## 4. Runtime-path findings
 
 ### 4.1 The correct batch verifier already exists

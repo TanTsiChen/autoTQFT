@@ -67,6 +67,8 @@ echo "suite: scientific_reference_check_test.py"
 "$PY" scripts/scientific_reference_check_test.py
 echo "suite: scientific_reference_check.py"
 "$PY" scripts/scientific_reference_check.py
+echo "suite: anyonwiki_sl2_source_semantics_test.py"
+"$PY" prototype/anyonwiki_sl2_source_semantics_test.py
 cd prototype
 for t in db_schema_test.py \
          kb_legacy_writer_boundary_test.py \

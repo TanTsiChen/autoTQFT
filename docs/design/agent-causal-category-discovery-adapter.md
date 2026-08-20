@@ -66,6 +66,15 @@ archive with the same implementation. This immediate check is not a persisted
 validator; the replay action and any other later consumer still call
 `validate_result` and freshly reopen the complete archive.
 
+Within that subprocess, the batch verifier's one fresh immutable archive
+snapshot also supplies the process-local archive-qualified wrappers used to
+construct the result. Summary construction consumes the exact subject bytes
+from those wrappers; it does not reload the archive. Final persisted validation
+then performs one complete physical reopen and derives every proposal and
+owner qualification from that single snapshot. Repeating the same reopen for
+summary construction, attempt reconstruction, and batch qualification would
+add I/O and a time-of-check/time-of-use split without adding independence.
+
 ## Required current contract
 
 The current action must use a new contract rather than silently reminting the

@@ -227,6 +227,23 @@ bytes against it. Focused controls poison archive reopen during the immediate
 check and count one reopen for persisted validation; exact clean-tip proposal
 and proposal-to-independent-replay integrations both pass.
 
+A second pass then removed repeated physical reads *inside* the successful
+proposal subprocess. The batch verifier already owns one fully validated,
+immutable archive snapshot and returns process-local archive-qualified
+verification wrappers. Result construction now consumes their exact selected
+subject bytes instead of reopening the archive for a summary. Persisted
+validation performs one complete physical reopen and reconstructs every
+proposal reference and owner qualification from that one snapshot; it no
+longer opens the same attempt twice and then separately reloads the batch a
+third time. The focused control mechanically observes exactly three complete
+attempt reopens in a normal action—completed-capability construction, batch
+verification, and final persisted-result validation—and zero in the parent
+action-local check. Each later validator invocation still starts a new complete
+reopen. The exact clean-tip proposal and proposal-to-independent-replay tests
+pass in 25.26 and 37.05 observed seconds; the small rank-two solver dominates
+those timings, so the main value here is eliminating archive-size-dependent
+duplication and inconsistent repeated snapshots, not claiming a fixed speedup.
+
 ### 4.2 Proposal startup and verifier runtime have different trust rules
 
 The configured Julia sysimage contains pinned packages only, never repository

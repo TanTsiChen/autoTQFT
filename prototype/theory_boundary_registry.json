@@ -2644,7 +2644,7 @@
         },
         {
           "path": "prototype/kb_legacy_writer_boundary_test.py",
-          "token": "legacy category writers: compatibility-only fail-closed PASS"
+          "token": "kb unavailable category writers: fail-closed before candidate mathematics PASS"
         }
       ],
       "controls": [],

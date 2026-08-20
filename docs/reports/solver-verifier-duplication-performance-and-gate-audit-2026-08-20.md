@@ -100,6 +100,20 @@ an ordinary gate near five minutes on the profiling machine.  This is an
 estimate, not a budget or acceptance threshold.  One exact-tip isolated gate
 must still measure the final outbound commit.
 
+The first isolated gate on documentation checkpoint `d140ddd` stopped after
+289.38 observed seconds at a real control-binding drift. The legacy-KB writer
+test already emitted the current, stronger statement that unavailable category
+writers fail closed before candidate mathematics, while the theory-boundary
+registry still named an older compatibility-only output token. Moreover, the
+current output was split across two adjacent source literals, so the registry's
+static source-token check could not bind the runtime line. The narrow repair
+updates the registry to the current no-math-before-failure proposition and
+places that identical runtime text in one source literal. It changes no writer,
+admission, category algebra, or authority. The KB boundary, registry, phase
+gate, claim-applicability, discovery-campaign, and production-spec focused
+tests all pass; the failed checkpoint is not a gate pass and a new exact-tip
+gate remains required before push.
+
 ## 4. Runtime-path findings
 
 ### 4.1 The correct batch verifier already exists

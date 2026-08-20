@@ -98,9 +98,7 @@ def main():
             kb_ingest.KB, kb_ingest.EVENTS = old_kb, old_events
             kb_ingest._preflight_native_specs = old_preflight
 
-    print(
-        "kb unavailable category writers: fail-closed before candidate "
-        "mathematics PASS")
+    print("kb unavailable category writers: fail-closed before candidate mathematics PASS")
 
 
 if __name__ == "__main__":

@@ -66,6 +66,9 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > beyond typed membership:
 > complete logical N/F/R transport, subject-bound F then R validity, primary
 > SP2, and separately implemented per-member local-validity replay pass. The
+> current causal proposal action now performs its complete archive reopen once
+> in the exact subprocess; the parent checks action-local bindings, and later
+> consumers still require the full persisted validator. The
 > candidate two-path C6 assurance join now also passes without rerunning
 > category algebra. Before normalized C6 projection, the current category-
 > family and A1-symmetry adapters now exactly validate every explicitly supplied

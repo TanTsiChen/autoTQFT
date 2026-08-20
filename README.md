@@ -110,6 +110,10 @@ selected presentation, losslessly transports every explicit F coordinate
 clean-commit main-agent proposal-to-replay integration passes. The action runs
 that independent mathematics once; its immediate result check is structural,
 while any later persisted-evidence consumer must freshly replay the mathematics.
+Likewise, the causal proposal subprocess performs one complete archive reopen
+before returning; the parent action then checks exact self-contained bindings
+without repeating that same archive validation, while every later consumer
+still performs the full persisted reopen.
 The current category-family and A1-symmetry independent-C6 transports also
 validate every explicitly supplied strict-unit F/R coordinate before removing
 that redundant coordinate from the normalized kernel input. Correct redundant

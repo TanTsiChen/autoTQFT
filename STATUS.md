@@ -39,7 +39,10 @@
 > exact committed main-agent proposal-to-replay integration passes. The
 > immediate agent action executes the independent mathematics once and checks
 > the returned exact structure without repeating the same implementation;
-> persisted reuse still requires a fresh mathematical replay. The current
+> persisted reuse still requires a fresh mathematical replay. The causal
+> proposal subprocess also performs one complete archive reopen before return;
+> its parent action checks exact self-contained bindings without repeating that
+> reopen, while later consumers retain the full persisted validator. The current
 > category-family and A1-symmetry independent-C6 transports now check any
 > explicit strict-unit F/R coordinate exactly before normalized projection;
 > valid redundant coordinates preserve the existing transport and

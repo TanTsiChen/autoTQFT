@@ -206,6 +206,27 @@ successors.  If a future selected consumer needs that predecessor route, it
 must migrate to a successor with the explicit check rather than updating the
 historical closure for compatibility alone.
 
+### 4.1.3 One action does not need two identical archive reopens
+
+The causal proposal subprocess already reopened the complete physical attempt
+archive, reconstructed every selection qualification, joined every stored
+receipt and proposal, and compared the selected output bytes before returning
+success. The main-agent parent then called the same persisted validator again
+over the same archive. That second call supplied neither a distinct
+implementation nor fresh release evidence.
+
+The successful subprocess remains the owner of the complete immediate archive
+validation. The parent now checks the exact result schema and content identity,
+campaign/source-blind binding, complete ordered proposal/receipt accounting,
+first-positive selection, selected output bytes, and every authority ceiling
+without reopening the archive. The action-local checker is deliberately not a
+persisted-evidence validator. The separately registered replay action and every
+later consumer still call the full validator, freshly reopen the complete
+archive, and compare qualifications, terminal root, proposal order, and output
+bytes against it. Focused controls poison archive reopen during the immediate
+check and count one reopen for persisted validation; exact clean-tip proposal
+and proposal-to-independent-replay integrations both pass.
+
 ### 4.2 Proposal startup and verifier runtime have different trust rules
 
 The configured Julia sysimage contains pinned packages only, never repository

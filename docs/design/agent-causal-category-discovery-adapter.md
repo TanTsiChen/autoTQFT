@@ -57,6 +57,15 @@ entrypoint and rerun the independent mathematics. Repeating the same
 implementation inside one immediate action is neither independence nor a
 scientific safeguard.
 
+The same ownership rule now applies one step earlier. The proposal subprocess
+performs the complete physical archive reopen and exact archive/result join
+before successful return. Its parent action checks the returned schema,
+content identity, campaign binding, complete ordered receipt/selection
+accounting, output bytes, and authority ceilings without reopening the same
+archive with the same implementation. This immediate check is not a persisted
+validator; the replay action and any other later consumer still call
+`validate_result` and freshly reopen the complete archive.
+
 ## Required current contract
 
 The current action must use a new contract rather than silently reminting the
@@ -152,7 +161,9 @@ mechanically true:
 4. Completed: from the clean commit containing these files, run
    `prototype/causal_discovery_positive_agent_integration_test.py` to exercise
    the real frozen main-agent capability, source firewall, subprocess adapter,
-   result revalidation, and machine-local operational record.
+   action-local output checking without a duplicate archive reopen, and the
+   machine-local operational record. Persisted consumers retain full archive
+   revalidation.
 5. Completed: implement and register the fresh independent F replay, including
    exact strict-unit transport, operational/scientific failure separation, and
    an exact committed main-agent proposal-to-replay integration.

@@ -862,7 +862,10 @@ implementation identities. Focused adversarial controls and the exact clean-
 commit main-agent proposal-to-replay integration pass. The registered action
 runs this independent mathematics once, then checks the immediate returned
 structure without a same-implementation rerun. A later persisted consumer must
-still use the fresh mathematical replay entrypoint. Both results
+still use the fresh mathematical replay entrypoint. The causal proposal
+subprocess likewise performs the complete archive reopen once before return;
+the parent performs only exact action-local result checking, while a later
+consumer still uses the full persisted archive validator. Both results
 explicitly lack dependent-R, identity/equivalence, novelty, admission,
   release, writer, product, and genesis authority. The separate
   `docs/design/agent-causal-category-discovery-adapter.md` records the required

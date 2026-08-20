@@ -252,21 +252,34 @@ startups rather than any C1, C4, or C5 computation.
    retaining complete normal-return F and R archives and exact parent receipts.
    Process telemetry remains outside result identity; focused and exact
    committed main-agent integration controls pass.
-5. **Next:** implement the separate persistent proposer session and measure filesystem
-   cost. Move exact subject transport away from per-item temporary files only
-   after an exact-byte differential shows that doing so is safe and useful.
-6. Attach the existing canonical identity/equivalence and novelty successors
+5. **Candidate implemented and exact-differential tested:** a separate
+   process-local untrusted proposer session now serves direct scalar F and R
+   requests. One persistent worker returned byte-identical proposal documents
+   to the two complete one-shot Vec(Z2) requests; observed wall time was 21.47
+   versus 10.92 seconds. External-source variables remain scrubbed, an
+   unexpected worker death poisons the session, and the worker has no validity,
+   coverage, identity, writer, or product authority. This removes one Julia
+   startup; it does not omit a solver call.
+6. **Next:** add a causal-attempt successor whose durable intent is published
+   before each request is dispatched to the already running proposer. Do not
+   reuse the predecessor terminal's `producer_zero_exit_observed` field: a
+   persistent request can complete exactly while its worker correctly remains
+   alive. Bind request completion, worker lifetime, component snapshot, and
+   poison state separately, then measure remaining archive/file cost. Move
+   exact transport away from per-request files only after an exact-byte
+   differential shows that doing so is safe and useful.
+7. Attach the existing canonical identity/equivalence and novelty successors
    only to proved F/R survivors. Keep independent C6/C7 and formal evidence in
    the selected promotion path.
-7. Run a small source-blind pilot over declared exact N inputs to validate the
+8. Run a small source-blind pilot over declared exact N inputs to validate the
    topology, then expand to all 115 current released multiplicity-free
    rank-1--7 based rings. Those counts are frozen-pilot facts, not capability
    ceilings.
-8. Compare candidate identities against the frozen own-canon and complete
+9. Compare candidate identities against the frozen own-canon and complete
    external reference scope, perform candidate-bound literature review, and
    promote the first genuinely uncatalogued category through fresh independent
    evidence. Only then make claims about discovery yield.
-9. Add heuristic/LLM proposal experiments behind the same immutable verifier
+10. Add heuristic/LLM proposal experiments behind the same immutable verifier
    boundary. Compare yield and diversity empirically; assign no completeness or
    negative authority to the model.
 

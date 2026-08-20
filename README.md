@@ -112,6 +112,15 @@ and stops opening later parents only after the first proved braided child.
 Operational stops remain unresolved. This is candidate local-validity
 evidence; independent promotion replay, identity/equivalence, novelty,
 admission, qualification, release, writer, and product authority remain open.
+The separate untrusted proposer now also has a process-local persistent-worker
+candidate. On the same direct Vec(Z2) F-then-R control, two complete one-shot
+solver requests took 21.47 observed seconds while one persistent worker ran the
+same two complete requests in 10.92 seconds; both returned exact byte-identical
+proposal documents. This removes one Julia startup only. It is not yet wired
+into the durable causal attempt because the predecessor attempt schema records
+one process exit per request; the successor must instead persist intent before
+dispatch to an already running worker and distinguish request completion from
+worker lifetime. No proposer, archive, validity, or discovery authority follows.
 
 As of the 2026-08-20 repository audit, the finite scalar category path already
 has a durable causal family package, exact finite quotients, primary and

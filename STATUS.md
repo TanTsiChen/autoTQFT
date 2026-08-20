@@ -46,8 +46,15 @@
 > 64.67 seconds with 1,899,069,440-byte maximum RSS and zero swap, including
 > the all-parent operational-stop
 > adversary. Process telemetry is not persisted in candidate identity.
-> Independent R promotion replay, proposer persistence, identity/novelty,
-> qualification, and activation remain open.
+> A separate persistent untrusted proposer candidate now executes one complete
+> direct F request and one complete dependent-R request in one Julia worker.
+> Its exact outputs match the two one-shot requests byte for byte; observed
+> wall time was 21.47 versus 10.92 seconds. This is a startup-only execution
+> candidate with all scientific authorities false. Durable causal integration
+> remains open because the existing attempt terminal binds a process exit,
+> whereas a persistent successor must bind intent-before-request-dispatch and
+> worker-lifetime failure separately. Independent R promotion replay,
+> identity/novelty, qualification, and activation remain open.
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free

@@ -1,0 +1,375 @@
+"""Persistent untrusted scalar F/R proposer for source-blind discovery.
+
+This is a process-local execution optimization.  It snapshots and loads one
+Julia proposal implementation, then executes several immutable direct F/R
+requests through the existing proposal function.  It does not archive an
+attempt and grants no scientific, coverage, equivalence, identity, admission,
+release, writer, or product authority.
+"""
+
+import hashlib
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+
+import canonical_identity as CI
+import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
+
+
+COMMAND_SCHEMA = (
+    "scientific-scalar-category-proposal-campaign-command@v1-candidate")
+SESSION_PROFILE = "persistent-untrusted-direct-scalar-fr-proposer@v1-candidate"
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO = os.path.dirname(_HERE)
+_DRIVER_RELATIVE = (
+    "prototype/jl/scientific_scalar_category_proposal_campaign_driver.jl")
+_PROPOSAL_DRIVER_RELATIVE = (
+    "prototype/jl/scientific_scalar_category_proposal_driver.jl")
+_SNAPSHOT_FILES = (
+    _DRIVER_RELATIVE,
+    _PROPOSAL_DRIVER_RELATIVE,
+    "prototype/jl/Project.toml",
+    "prototype/jl/Manifest.toml",
+    "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/SparsePoly.jl",
+    "prototype/jl/src/Presolve.jl",
+    "prototype/jl/src/MSolveEngine.jl",
+    "prototype/jl/src/Toric.jl",
+    "prototype/jl/src/Witness.jl",
+    "prototype/jl/src/ChildCharts.jl",
+    "prototype/jl/src/Solve.jl",
+)
+_MODES = {"fusion", "braiding"}
+
+
+class CausalProposalCampaignRejected(ValueError):
+    """A persistent proposer request is malformed or unsupported."""
+
+
+class CausalProposalCampaignUnavailable(RuntimeError):
+    """The bound persistent proposer worker is operationally unavailable."""
+
+
+def _sha256(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _copy_exact(value):
+    return CI.loads_exact_json(CI.canonical_json(value))
+
+
+def _snapshot_sources():
+    sources = {}
+    rows = []
+    for relative in _SNAPSHOT_FILES:
+        try:
+            with open(os.path.join(_REPO, relative), "rb") as handle:
+                raw = handle.read()
+        except OSError as exc:
+            raise CausalProposalCampaignUnavailable(
+                "persistent proposer component is unavailable") from exc
+        sources[relative] = raw
+        rows.append([relative, len(raw), _sha256(raw)])
+    return sources, _sha256(CI.canonical_bytes([
+        "autotqft-persistent-proposer-snapshot@v1", rows]))
+
+
+def _write_snapshot(root, sources):
+    for relative, raw in sources.items():
+        suffix = relative.removeprefix("prototype/jl/")
+        target = os.path.join(root, *suffix.split("/"))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, "xb") as handle:
+            handle.write(raw)
+
+
+def _launch_worker(arguments, *, environment):
+    """Single instrumentable launch point for the untrusted proposer worker."""
+    return subprocess.Popen(
+        arguments, cwd=_REPO, env=environment,
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=(
+            None if environment.get("AUTOTQFT_REPLAY_DEBUG", "0") == "1"
+            else subprocess.DEVNULL),
+        text=True, encoding="utf-8", bufsize=1)
+
+
+class CausalProposalCampaignSession:
+    """One process-local persistent direct-F/R proposal worker."""
+
+    def __init__(self, *, environment=None):
+        self._process = None
+        self._temporary = None
+        self._closed = False
+        self._poisoned = False
+        self._request_ordinal = 0
+        self._telemetry = {
+            "session_profile": SESSION_PROFILE,
+            "implementation_snapshot_sha256": None,
+            "implementation_snapshot_count": 0,
+            "implementation_snapshot_file_count": 0,
+            "implementation_snapshot_byte_count": 0,
+            "worker_process_launch_attempt_count": 0,
+            "worker_process_started_count": 0,
+            "worker_restart_count": 0,
+            "request_count": 0,
+            "sealed_request_count": 0,
+            "last_sealed_request_ordinal": 0,
+            "fusion_request_count": 0,
+            "braiding_request_count": 0,
+            "raw_engine_candidates_seen": 0,
+            "temporary_input_file_write_count": 0,
+            "temporary_input_byte_count": 0,
+            "temporary_output_file_read_count": 0,
+            "temporary_output_byte_count": 0,
+            "request_directory_cleanup_count": 0,
+            "worker_protocol_log_line_count": 0,
+            "worker_poison_count": 0,
+            "snapshot_elapsed_ns": 0,
+            "worker_startup_elapsed_ns": 0,
+            "request_transport_write_elapsed_ns": 0,
+            "proposal_roundtrip_elapsed_ns": 0,
+            "result_transport_read_elapsed_ns": 0,
+            "request_cleanup_elapsed_ns": 0,
+            "explicit_fsync_count": 0,
+        }
+        try:
+            started = time.perf_counter_ns()
+            self._sources, snapshot_digest = _snapshot_sources()
+            self._telemetry["snapshot_elapsed_ns"] = (
+                time.perf_counter_ns() - started)
+            self._telemetry["implementation_snapshot_sha256"] = snapshot_digest
+            self._telemetry["implementation_snapshot_count"] = 1
+            self._telemetry["implementation_snapshot_file_count"] = len(
+                self._sources)
+            self._telemetry["implementation_snapshot_byte_count"] = sum(
+                len(raw) for raw in self._sources.values())
+            self._environment = ADAPTER._scrubbed_environment(environment)
+            julia, project = ADAPTER._julia_runtime(self._environment)
+            self._temporary = tempfile.TemporaryDirectory(
+                prefix="autotqft-causal-proposal-campaign-")
+            self._root = os.path.realpath(self._temporary.name)
+            snapshot_root = os.path.join(self._root, "jl")
+            _write_snapshot(snapshot_root, self._sources)
+            driver = os.path.join(
+                snapshot_root,
+                _DRIVER_RELATIVE.removeprefix("prototype/jl/"))
+            self._telemetry["worker_process_launch_attempt_count"] = 1
+            started = time.perf_counter_ns()
+            self._process = _launch_worker(
+                ADAPTER._category_driver_command(
+                    self._environment, julia, project, driver, self._root),
+                environment=self._environment)
+            self._telemetry["worker_process_started_count"] = 1
+            self._read_marker("AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr")
+            self._telemetry["worker_startup_elapsed_ns"] = (
+                time.perf_counter_ns() - started)
+        except CausalProposalCampaignUnavailable:
+            self._abort()
+            raise
+        except (OSError, TypeError, ValueError) as exc:
+            self._abort()
+            raise CausalProposalCampaignUnavailable(
+                "persistent proposer worker could not be initialized") from exc
+
+    def __reduce__(self):
+        raise TypeError("persistent proposer sessions are process-local")
+
+    def __reduce_ex__(self, _protocol):
+        raise TypeError("persistent proposer sessions are process-local")
+
+    @property
+    def telemetry(self):
+        return _copy_exact(self._telemetry)
+
+    @property
+    def scientific_authority(self):
+        return False
+
+    @property
+    def coverage_authority(self):
+        return False
+
+    @property
+    def identity_authority(self):
+        return False
+
+    @property
+    def writer_authority(self):
+        return False
+
+    @property
+    def product_authority(self):
+        return False
+
+    def _read_marker(self, expected):
+        if self._process is None or self._process.stdout is None:
+            raise CausalProposalCampaignUnavailable(
+                "persistent proposer worker has no response channel")
+        while True:
+            line = self._process.stdout.readline()
+            if line == "":
+                raise CausalProposalCampaignUnavailable(
+                    "persistent proposer worker ended before its response")
+            value = line.rstrip("\n")
+            if value == expected:
+                return
+            self._telemetry["worker_protocol_log_line_count"] += 1
+
+    def _abort(self):
+        process = self._process
+        self._process = None
+        if process is not None and process.poll() is None:
+            try:
+                process.kill()
+                process.wait()
+            except OSError:
+                pass
+        if self._temporary is not None:
+            self._temporary.cleanup()
+            self._temporary = None
+
+    def _poison(self, detail, exc=None):
+        if not self._poisoned:
+            self._poisoned = True
+            self._telemetry["worker_poison_count"] += 1
+        self._abort()
+        error = CausalProposalCampaignUnavailable(detail)
+        if exc is None:
+            raise error
+        raise error from exc
+
+    def _require_live(self):
+        if self._closed:
+            raise CausalProposalCampaignRejected(
+                "persistent proposer worker is already closed")
+        if self._poisoned or self._process is None:
+            raise CausalProposalCampaignUnavailable(
+                "persistent proposer worker is poisoned or unavailable")
+
+    def execute(self, mode, input_raw, *, dispatch_observer=None):
+        """Execute one complete direct F or R proposal request."""
+        self._require_live()
+        if mode not in _MODES:
+            raise CausalProposalCampaignRejected(
+                "persistent proposer supports direct scalar F/R only")
+        try:
+            input_document = ADAPTER._exact_spec(
+                input_raw, "persistent proposer input")
+        except (KeyError, TypeError, ValueError) as exc:
+            raise CausalProposalCampaignRejected(
+                "persistent proposer input is not exact spec@v3") from exc
+        if dispatch_observer is not None and not callable(dispatch_observer):
+            raise CausalProposalCampaignRejected(
+                "persistent proposer dispatch observer is not callable")
+        self._request_ordinal += 1
+        request_id = "request-%06d" % self._request_ordinal
+        request_directory = os.path.join(self._root, request_id)
+        input_path = os.path.join(request_directory, "input.spec.json")
+        output_path = os.path.join(request_directory, "proposal-result.json")
+        transport_started = time.perf_counter_ns()
+        try:
+            os.mkdir(request_directory)
+            with open(input_path, "xb") as handle:
+                handle.write(input_raw)
+            self._telemetry["temporary_input_file_write_count"] += 1
+            self._telemetry["temporary_input_byte_count"] += len(input_raw)
+            self._telemetry["request_transport_write_elapsed_ns"] += (
+                time.perf_counter_ns() - transport_started)
+            if dispatch_observer is not None:
+                dispatch_observer()
+            command = {
+                "schema": COMMAND_SCHEMA,
+                "command": "propose",
+                "request_id": request_id,
+                "mode": mode,
+                "input_path": input_path,
+                "output_path": output_path,
+            }
+            roundtrip_started = time.perf_counter_ns()
+            self._process.stdin.write(CI.canonical_json(command) + "\n")
+            self._process.stdin.flush()
+            self._read_marker(
+                "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT " + request_id)
+            self._telemetry["proposal_roundtrip_elapsed_ns"] += (
+                time.perf_counter_ns() - roundtrip_started)
+            read_started = time.perf_counter_ns()
+            with open(output_path, "rb") as handle:
+                output_raw = handle.read()
+            self._telemetry["result_transport_read_elapsed_ns"] += (
+                time.perf_counter_ns() - read_started)
+            self._telemetry["temporary_output_file_read_count"] += 1
+            self._telemetry["temporary_output_byte_count"] += len(output_raw)
+        except (
+                AttributeError, BrokenPipeError, OSError, ValueError,
+                CausalProposalCampaignUnavailable) as exc:
+            self._poison(
+                "persistent proposer failed during one request", exc)
+        finally:
+            cleanup_started = time.perf_counter_ns()
+            if os.path.isdir(request_directory):
+                shutil.rmtree(request_directory)
+                self._telemetry["request_directory_cleanup_count"] += 1
+            self._telemetry["request_cleanup_elapsed_ns"] += (
+                time.perf_counter_ns() - cleanup_started)
+        try:
+            output = CI.loads_exact_json(output_raw.decode("utf-8"))
+            if CI.canonical_bytes(output) != output_raw:
+                raise ValueError("persistent proposer output is not canonical")
+            ADAPTER._validate_category_output(output, mode, input_document)
+        except (KeyError, TypeError, UnicodeDecodeError, ValueError) as exc:
+            self._poison(
+                "persistent proposer emitted an invalid exact result", exc)
+        self._telemetry["request_count"] += 1
+        self._telemetry["sealed_request_count"] += 1
+        self._telemetry["last_sealed_request_ordinal"] = self._request_ordinal
+        self._telemetry[mode + "_request_count"] += 1
+        self._telemetry["raw_engine_candidates_seen"] += output[
+            "raw_engine_candidates_seen"]
+        return output
+
+    def close(self):
+        if self._closed:
+            return
+        self._closed = True
+        if self._poisoned or self._process is None:
+            self._abort()
+            return
+        request_id = "close-%06d" % (self._request_ordinal + 1)
+        command = {
+            "schema": COMMAND_SCHEMA,
+            "command": "close",
+            "request_id": request_id,
+            "mode": None,
+            "input_path": None,
+            "output_path": None,
+        }
+        try:
+            self._process.stdin.write(CI.canonical_json(command) + "\n")
+            self._process.stdin.flush()
+            self._read_marker(
+                "AUTOTQFT_PROPOSAL_CAMPAIGN_CLOSED " + request_id)
+            if self._process.wait() != 0:
+                raise CausalProposalCampaignUnavailable(
+                    "persistent proposer worker did not close cleanly")
+        except (AttributeError, BrokenPipeError, OSError, ValueError) as exc:
+            self._poison(
+                "persistent proposer worker could not close cleanly", exc)
+        finally:
+            self._abort()
+
+    def __enter__(self):
+        self._require_live()
+        return self
+
+    def __exit__(self, exc_type, _exc, _traceback):
+        if exc_type is not None:
+            self._abort()
+            self._closed = True
+            return False
+        self.close()
+        return False

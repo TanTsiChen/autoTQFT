@@ -209,13 +209,21 @@ authority follows.
    binding, complete opened-batch accounting, one shared persistent verifier,
    and operational-stop/no-exhaustion controls. Its focused real-chain test
    and exact committed main-agent integration pass.
-9. **Next:** add the separate persistent proposer session and measure the remaining
-   per-subject archive/transport cost.
-10. Add claim-scoped identity/equivalence and novelty/admission successors for
+9. Candidate complete: add the separate process-local persistent proposer
+   session. Its direct Vec(Z2) F/R outputs match the complete one-shot requests
+   byte for byte, one worker replaces two Julia startups, and worker failure is
+   operational. The observed 21.47-to-10.92-second change is telemetry, not a
+   threshold or authority claim.
+10. **Next:** define the durable attempt successor for an already-running
+   proposer. Publish each intent before request dispatch, distinguish exact
+   request completion from eventual worker exit, bind the session snapshot and
+   poison state, and then measure remaining archive/transport cost. Do not
+   reinterpret the predecessor's per-process terminal fields.
+11. Add claim-scoped identity/equivalence and novelty/admission successors for
    proved F/R survivors.
-11. Run the first source-blind multi-N pilot before expanding the declared
+12. Run the first source-blind multi-N pilot before expanding the declared
    input set.
-12. After the successor chain passes, stop extending the predecessor actions
+13. After the successor chain passes, stop extending the predecessor actions
    and retain them solely for named historical/focused consumers.
 
 The registration checkpoint must include one-fault controls for reordered,

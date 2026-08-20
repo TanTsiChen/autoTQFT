@@ -238,14 +238,8 @@ function propose(mode, input_path, output_directory = nothing)
     error("unsupported category proposal mode")
 end
 
-function main()
-    length(ARGS) in (2, 3) || error(
-        "usage: scientific_scalar_category_proposal_driver.jl MODE INPUT [OUTPUT_DIRECTORY]")
-    mode, input_path = ARGS[1:2]
-    output_directory = length(ARGS) == 3 ? ARGS[3] : nothing
-    (mode == "fusion_atlas") == (output_directory !== nothing) ||
-        error("only fusion_atlas accepts an output directory")
-    result = try
+function proposal_request(mode, input_path, output_directory = nothing)
+    try
         propose(mode, input_path, output_directory)
     catch error
         if error isa Solve.Verify.SpecificationInputError ||
@@ -259,7 +253,23 @@ function main()
                     mode, "UNSUPPORTED",
                     "the proposal input failed its exact scalar presentation contract",
                     Any[], 0)
-        elseif error isa InterruptException || error isa OutOfMemoryError
+        else
+            rethrow()
+        end
+    end
+end
+
+function main()
+    length(ARGS) in (2, 3) || error(
+        "usage: scientific_scalar_category_proposal_driver.jl MODE INPUT [OUTPUT_DIRECTORY]")
+    mode, input_path = ARGS[1:2]
+    output_directory = length(ARGS) == 3 ? ARGS[3] : nothing
+    (mode == "fusion_atlas") == (output_directory !== nothing) ||
+        error("only fusion_atlas accepts an output directory")
+    result = try
+        proposal_request(mode, input_path, output_directory)
+    catch error
+        if error isa InterruptException || error isa OutOfMemoryError
             rethrow()
         else
             if get(ENV, "AUTOTQFT_REPLAY_DEBUG", "0") == "1"
@@ -280,4 +290,4 @@ function main()
     write(stdout, Solve._cjson(result))
 end
 
-main()
+abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()

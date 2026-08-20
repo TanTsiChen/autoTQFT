@@ -1452,6 +1452,15 @@ all normal-return members remain accounted, and operational stops remain
 unresolved. Telemetry does not enter candidate identity. The exact committed
 main-agent integration now passes; proposer persistence and survivor-only
 identity/novelty follow it.
+The direct scalar F/R proposer also has a separate persistent-worker candidate:
+one worker returns exactly the same proposal documents as two complete
+one-shot requests while reducing the observed Vec(Z2) F-then-R wall time from
+21.47 to 10.92 seconds. The worker remains untrusted and process-local. It has
+not been inserted into the durable causal attempt: that successor must preserve
+intent-before-dispatch while replacing the predecessor's per-request
+process-exit observation with an exact request-completion/worker-lifetime
+contract. This boundary prevents an execution optimization from silently
+rewriting causal archive evidence.
 
 1. Complete the scientific-field inventory and native profile for every record
    in AnyonWiki, GHY, and Kac. Treat the existing 3,848-record stream as valid

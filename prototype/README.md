@@ -892,6 +892,16 @@ the parent performs only exact action-local result checking, while a later
   duplicate checker intact. The separate
   `docs/design/agent-causal-category-discovery-adapter.md` records the required
   successor interfaces and one-fault matrix.
+  `solver_verifier_causal_proposal_campaign.py` is the first process-local
+  persistent untrusted-proposer candidate. It snapshots the direct scalar F/R
+  Julia implementation, scrubs external-source variables, executes each exact
+  request completely, validates the returned proposal contract, and poisons
+  the worker after an unexpected failure. A real one-shot/persistent Vec(Z2)
+  F-then-R differential returns byte-identical documents and removes one Julia
+  startup. The session archives no attempt and grants no scientific authority;
+  durable integration requires a successor intent/terminal contract that
+  records intent-before-request-dispatch rather than pretending the persistent
+  worker exits after each request.
   `solver_verifier_causal_category_attempt.py` consumes that v2 successor and
   adds a no-authority candidate
   supervisor that durably publishes an exact prelaunch intent, invokes one

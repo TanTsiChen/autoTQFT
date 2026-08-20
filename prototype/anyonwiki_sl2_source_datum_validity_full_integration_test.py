@@ -62,6 +62,7 @@ def main() -> None:
     pair_identities = set()
     primary_receipt_ids = set()
     independent_receipt_ids = set()
+    independent_execution_ids = set()
     science_digest = hashlib.sha256()
     science_digest.update(
         b"autoTQFT\0anyonwiki-s-h-validity-science-projection@v1\0")
@@ -78,6 +79,8 @@ def main() -> None:
     pari_supported_blocks = set()
     sympy_context_keys = set()
     independent_execution_count = 0
+    independent_cyclotomic_block_count = 0
+    independent_qqbar_fallback_block_count = 0
     started = time.monotonic()
     stage_timings: dict[str, int] = {}
 
@@ -191,8 +194,25 @@ def main() -> None:
                            if key.endswith("_authority")):
                         raise AssertionError("full stream escalated authority")
                     body = independent_candidate.receipt["body"]
-                    record_execution_ids.add(body["bindings"][
-                        "independent_execution"]["artifact_id"])
+                    execution_reference = body["bindings"][
+                        "independent_execution"]
+                    execution_id = execution_reference["artifact_id"]
+                    if execution_id not in record_execution_ids:
+                        if execution_id in independent_execution_ids:
+                            raise AssertionError(
+                                "one independent execution crossed records")
+                        independent_execution_ids.add(execution_id)
+                        closure = independent_candidate.artifact_closure()
+                        execution = CI.loads_exact_json(
+                            closure[execution_id].decode("utf-8"))
+                        observations = execution[
+                            "implementation_observations"]
+                        independent_cyclotomic_block_count += observations[
+                            "exact_cyclotomic_block_count"]
+                        independent_qqbar_fallback_block_count += observations[
+                            "complete_qqbar_fallback_block_count"]
+                        del closure, execution, observations
+                    record_execution_ids.add(execution_id)
                     pair = result["pair_identity"]
                     pair_key = (
                         record_id, pair["source_block_id"],
@@ -283,7 +303,11 @@ def main() -> None:
             not pari_supported_blocks <= pari_attempted_blocks or
             not pari_attempted_blocks <= block_identities or
             any(key[:3] in pari_supported_blocks for key in sympy_context_keys) or
-            independent_execution_count != len(primary_ids)):
+            independent_execution_count != len(primary_ids) or
+            len(independent_execution_ids) != len(primary_ids) or
+            independent_cyclotomic_block_count +
+                independent_qqbar_fallback_block_count !=
+                len(block_identities)):
         raise AssertionError("full stream duplicated or omitted mathematics")
     if (
             total_quantifiers != checked_quantifiers + unresolved_quantifiers or
@@ -322,6 +346,10 @@ def main() -> None:
         "primary_exact_algebra_context_count": len(
             required_field_context_identities),
         "independent_record_execution_count": independent_execution_count,
+        "independent_exact_cyclotomic_block_count": (
+            independent_cyclotomic_block_count),
+        "independent_complete_qqbar_fallback_block_count": (
+            independent_qqbar_fallback_block_count),
         "ordered_science_projection_digest_sha256": science_digest.hexdigest(),
         "ordered_implementation_projection_digest_sha256": (
             implementation_digest.hexdigest()),

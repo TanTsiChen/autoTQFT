@@ -14,6 +14,7 @@ authority.
 
 import JSON
 using Nemo
+using Hecke
 
 include(joinpath(@__DIR__, "anyonwiki_fp_dimensions_independent.jl"))
 include(joinpath(@__DIR__, "anyonwiki_sl2_exact_source_parse_independent.jl"))
@@ -210,7 +211,134 @@ function parse_h(vector, rank)
     return ready, phases
 end
 
-function evaluate_pair(fusion_data, block, vector; block_context=nothing)
+function map_to_exact_cyclotomic_field(value, K, zeta_qbar, polynomial_ring)
+    polynomial = minpoly(polynomial_ring, value)
+    if is_rational(value)
+        return K(-coeff(polynomial, 0) / coeff(polynomial, 1))
+    end
+    candidates = roots(K, polynomial)
+    matches = [candidate for candidate in candidates
+        if evaluate(lift(polynomial_ring, candidate), zeta_qbar) == value]
+    length(matches) == 1 || error(
+        "exact value has no unique preimage at the selected cyclotomic embedding")
+    return only(matches)
+end
+
+function exact_value_key(document)
+    keys_set = Set(keys(document))
+    if keys_set == Set(["rat"])
+        row = document["rat"]
+        return ("rat", BigInt(row[1]), BigInt(row[2]))
+    end
+    keys_set == Set(["coeffs", "root_order", "root_index"]) || reject(
+        "independent cyclotomic projection received a malformed exact value")
+    return (
+        "algebraic", Tuple(BigInt.(document["coeffs"])),
+        String(document["root_order"]), Int(document["root_index"]))
+end
+
+function build_exact_cyclotomic_context(
+        fusion_data, block, S; enabled=true)
+    enabled || return nothing
+    labels, unit, tensor, dual, dimensions, total_dimension = fusion_data
+    rank = length(labels)
+    exact_phase_vectors = Vector{Vector{Rational{BigInt}}}()
+    for vector in block["h_vectors"]
+        ready, phases = parse_h(vector, rank)
+        ready || return nothing
+        push!(exact_phase_vectors, Rational{BigInt}[
+            value::Rational{BigInt} for value in phases])
+    end
+    isempty(exact_phase_vectors) && return nothing
+    twist_conductor = foldl(
+        lcm,
+        (denominator(value) for phases in exact_phase_vectors for value in phases);
+        init=BigInt(1))
+    # The source S is normalized by the positive total dimension.  Trying the
+    # exact fourth-root extension covers that normalization when it is
+    # cyclotomic; every actual value is still embedded and checked below, and
+    # failure retains the complete QQBar route.
+    exact_conductor = lcm(twist_conductor, BigInt(4))
+    1 <= exact_conductor <= typemax(Int) || return nothing
+    conductor = Int(exact_conductor)
+    try
+        K, zeta = cyclotomic_field(conductor, "z", cached=false)
+        zeta_qbar = root_of_unity(Q, conductor)
+        polynomial_ring = parent(defining_polynomial(K))
+        evaluate(lift(polynomial_ring, zeta), zeta_qbar) == zeta_qbar || error(
+            "cyclotomic generator changed its selected exact embedding")
+        evaluate(lift(polynomial_ring, inv(zeta)), zeta_qbar) ==
+            conj(zeta_qbar) || error(
+            "cyclotomic conjugation changed its selected exact embedding")
+        s_cache = Dict{Any,Any}()
+        entries = fill(K(0), rank, rank)
+        observed = Tuple{Int,Int}[]
+        for coordinate in block["s_coordinates"]
+            row = Int(coordinate["row_ordinal"])
+            column = Int(coordinate["column_ordinal"])
+            push!(observed, (row, column))
+            key = exact_value_key(coordinate["s_exact_value"])
+            entries[row, column] = get!(s_cache, key) do
+                map_to_exact_cyclotomic_field(
+                    S[row, column], K, zeta_qbar, polynomial_ring)
+            end
+        end
+        observed == [
+            (row, column) for row in 1:rank for column in 1:rank] || reject(
+            "independent cyclotomic S projection changed coordinate order")
+        mapped_S = matrix(K, entries)
+        mapped_dimensions = Dict{String,Any}()
+        for label in labels
+            mapped_dimensions[label] = map_to_exact_cyclotomic_field(
+                dimensions[label], K, zeta_qbar, polynomial_ring)
+        end
+        mapped_total_dimension = map_to_exact_cyclotomic_field(
+            total_dimension, K, zeta_qbar, polynomial_ring)
+        mapped_conjugate_S = matrix(K, [
+            evaluate(lift(polynomial_ring, mapped_S[row, column]), inv(zeta))
+            for row in 1:rank, column in 1:rank])
+        return (
+            field=K,
+            zeta=zeta,
+            zeta_qbar=zeta_qbar,
+            polynomial_ring=polynomial_ring,
+            conductor=conductor,
+            S=mapped_S,
+            conjugate_S=mapped_conjugate_S,
+            S2=mapped_S * mapped_S,
+            dimensions=mapped_dimensions,
+            total_dimension=mapped_total_dimension,
+        )
+    catch error
+        error isa InterruptException && rethrow()
+        error isa OutOfMemoryError && rethrow()
+        return nothing
+    end
+end
+
+function cyclotomic_theta(context, exact_phases)
+    values = [
+        context.zeta^Int(
+            context.conductor * numerator(value) ÷ denominator(value))
+        for value in exact_phases]
+    qbar_values = [
+        root_of_unity(Q, Int(denominator(value)))^Int(numerator(value))
+        for value in exact_phases]
+    all(evaluate(
+        lift(context.polynomial_ring, values[index]), context.zeta_qbar) ==
+            qbar_values[index] for index in eachindex(values)) || reject(
+        "cyclotomic theta projection changed an exact rational phase")
+    return values
+end
+
+function cyclotomic_conjugate(context, value)
+    return evaluate(
+        lift(context.polynomial_ring, value), inv(context.zeta))
+end
+
+function evaluate_pair(
+        fusion_data, block, vector; block_context=nothing,
+        cyclotomic_projection_enabled=true)
     labels, unit, tensor, dual, dimensions, total_dimension = fusion_data
     rank = length(labels)
     unit_index = findfirst(==(unit), labels)
@@ -253,6 +381,7 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
 
     S = nothing
     S2 = nothing
+    exact_context = nothing
     if block_context !== nothing
         block_context.source_block_id == block["source_block_id"] &&
             block_context.rank == rank &&
@@ -260,6 +389,7 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
                 "independent block context changed its exact S subject")
         S = block_context.S
         S2 = block_context.S2
+        exact_context = block_context.exact_cyclotomic_context
     end
     if !s_ready
         if block_context === nothing
@@ -298,6 +428,9 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
                 (row, column) for row in 1:rank for column in 1:rank] ||
                 reject("independent S coordinates are incomplete or reordered")
             S = matrix(Q, entries)
+            exact_context = build_exact_cyclotomic_context(
+                fusion_data, block, S;
+                enabled=cyclotomic_projection_enabled)
         else
             S === nothing && reject(
                 "independent exact S block context lost its matrix")
@@ -311,9 +444,22 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
                         "independent cached S equations are malformed")
             append!(equations, deepcopy(block_context.static_s_equations))
         else
+            use_cyclotomic_static = exact_context !== nothing
+            arithmetic_field = use_cyclotomic_static ? exact_context.field : Q
+            arithmetic_S = use_cyclotomic_static ? exact_context.S : S
+            arithmetic_conjugate_S = use_cyclotomic_static ?
+                exact_context.conjugate_S : conj.(S)
+            arithmetic_dimensions = use_cyclotomic_static ?
+                exact_context.dimensions : dimensions
+            arithmetic_total_dimension = use_cyclotomic_static ?
+                exact_context.total_dimension : total_dimension
+            arithmetic_N(a, b, c) = use_cyclotomic_static ?
+                exact_context.field(get(tensor, (a, b, c), BigInt(0))) :
+                Nv(a, b, c)
             failures = Any[]
             for a in 1:rank, b in 1:rank
-                S[a, b] == S[b, a] || push!(failures, failure(
+                arithmetic_S[a, b] == arithmetic_S[b, a] ||
+                    push!(failures, failure(
                     "EXACT_SYMMETRY_EQUALITY_FALSE",
                     "a=" * labels[a], "b=" * labels[b]))
             end
@@ -321,8 +467,10 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
 
             failures = Any[]
             for a in 1:rank, b in 1:rank
-                lhs = sum(S[a, x] * conj(S[b, x]) for x in 1:rank)
-                rhs = a == b ? Q(1) : Q(0)
+                lhs = sum(
+                    arithmetic_S[a, x] * arithmetic_conjugate_S[b, x]
+                    for x in 1:rank)
+                rhs = arithmetic_field(a == b ? 1 : 0)
                 lhs == rhs || push!(failures, failure(
                     "EXACT_UNITARITY_EQUALITY_FALSE",
                     "a=" * labels[a], "b=" * labels[b]))
@@ -331,8 +479,9 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
 
             failures = Any[]
             for a in 1:rank
-                S[unit_index, a] ==
-                    dimensions[labels[a]] / total_dimension ||
+                arithmetic_S[unit_index, a] ==
+                    arithmetic_dimensions[labels[a]] /
+                        arithmetic_total_dimension ||
                     push!(failures, failure(
                         "FIRST_ROW_DIFFERS_FROM_FP_DIMENSION_OVER_TOTAL_DIMENSION",
                         "a=" * labels[a]))
@@ -343,22 +492,25 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
             end
             push!(equations, equation(EQUATIONS[5], 2rank, 2rank, failures))
 
-            S2 = S * S
+            S2 = use_cyclotomic_static ? nothing : S * S
+            arithmetic_S2 = use_cyclotomic_static ? exact_context.S2 : S2
             failures = Any[]
             for a in 1:rank, b in 1:rank
-                rhs = labels[b] == dual[labels[a]] ? Q(1) : Q(0)
-                S2[a, b] == rhs || push!(failures, failure(
+                rhs = arithmetic_field(
+                    labels[b] == dual[labels[a]] ? 1 : 0)
+                arithmetic_S2[a, b] == rhs || push!(failures, failure(
                     "S_SQUARED_DIFFERS_FROM_CHARGE_CONJUGATION",
                     "a=" * labels[a], "b=" * labels[b]))
             end
             push!(equations, equation(EQUATIONS[6], rank^2, rank^2, failures))
 
             unit_row_inverses = [
-                iszero(S[unit_index, x]) ? nothing : inv(S[unit_index, x])
+                iszero(arithmetic_S[unit_index, x]) ? nothing :
+                    inv(arithmetic_S[unit_index, x])
                 for x in 1:rank]
             labelled_eigenvalues = [
                 unit_row_inverses[x] === nothing ? nothing :
-                    S[a, x] * unit_row_inverses[x]
+                    arithmetic_S[a, x] * unit_row_inverses[x]
                 for a in 1:rank, x in 1:rank]
 
             failures = Any[]
@@ -370,9 +522,10 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
                         "b=" * labels[b]))
                     continue
                 end
-                lhs = sum(Nv(labels[a], labels[b], labels[c]) * S[c, x]
-                    for c in 1:rank)
-                rhs = labelled_eigenvalues[a, x] * S[b, x]
+                lhs = sum(
+                    arithmetic_N(labels[a], labels[b], labels[c]) *
+                        arithmetic_S[c, x] for c in 1:rank)
+                rhs = labelled_eigenvalues[a, x] * arithmetic_S[b, x]
                 lhs == rhs || push!(failures, failure(
                     "FUSION_MATRIX_COLUMN_EIGENVECTOR_EQUALITY_FALSE",
                     "a=" * labels[a], "x=" * labels[x],
@@ -383,7 +536,7 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
             failures = Any[]
             zero_denominator = any(isnothing, unit_row_inverses)
             verlinde_conjugate_factors = zero_denominator ? nothing : [
-                conj(S[c, x]) * unit_row_inverses[x]
+                arithmetic_conjugate_S[c, x] * unit_row_inverses[x]
                 for c in 1:rank, x in 1:rank]
             for a in 1:rank, b in 1:rank, c in 1:rank
                 if zero_denominator
@@ -394,11 +547,12 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
                     continue
                 end
                 lhs = sum(
-                    S[a, x] * S[b, x] *
+                    arithmetic_S[a, x] * arithmetic_S[b, x] *
                         verlinde_conjugate_factors[c, x]
                     for x in 1:rank)
-                lhs == Nv(labels[a], labels[b], labels[c]) || push!(
-                    failures, failure(
+                lhs == arithmetic_N(
+                    labels[a], labels[b], labels[c]) ||
+                    push!(failures, failure(
                         "VERLINDE_COEFFICIENT_DIFFERS_FROM_LABELLED_N",
                         "a=" * labels[a], "b=" * labels[b],
                         "c=" * labels[c]))
@@ -415,6 +569,7 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
             S=S,
             S2=S2,
             static_s_equations=deepcopy(equations[3:8]),
+            exact_cyclotomic_context=exact_context,
         )
     end
 
@@ -454,9 +609,17 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
         push!(equations, equation(EQUATIONS[11], rank, rank, failures))
     end
 
-    xi_plus = h_ready ? sum(
+    exact_context = block_context.exact_cyclotomic_context
+    use_cyclotomic = h_ready && exact_context !== nothing
+    cyclotomic_theta_values = use_cyclotomic ?
+        cyclotomic_theta(exact_context, Rational{BigInt}[
+            value::Rational{BigInt} for value in phases]) : nothing
+    xi_plus = !h_ready ? nothing : use_cyclotomic ? sum(
+        exact_context.dimensions[labels[a]]^2 *
+            cyclotomic_theta_values[a] for a in 1:rank) /
+                exact_context.total_dimension : sum(
         dimensions[labels[a]]^2 * theta[a] for a in 1:rank) /
-            total_dimension : nothing
+            total_dimension
     if !(s_ready && h_ready)
         push!(equations, unresolved_equation(
             EQUATIONS[12], rank^2, "COMPLETE_EXACT_S_AND_H_REQUIRED"))
@@ -464,25 +627,52 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
             EQUATIONS[13], rank^2, "COMPLETE_EXACT_S_AND_H_REQUIRED"))
     else
         failures = Any[]
-        for a in 1:rank, b in 1:rank
-            numerator_value = sum(
-                Nv(dual[labels[a]], labels[b], labels[c]) *
-                    theta[c] * dimensions[labels[c]]
-                for c in 1:rank)
-            rhs = numerator_value /
-                (total_dimension * theta[a] * theta[b])
-            S[a, b] == rhs || push!(failures, failure(
-                "DUAL_FIRST_BALANCING_EQUALITY_FALSE",
-                "a=" * labels[a], "b=" * labels[b]))
+        if use_cyclotomic
+            K = exact_context.field
+            mapped_S = exact_context.S
+            mapped_dimensions = exact_context.dimensions
+            mapped_total_dimension = exact_context.total_dimension
+            for a in 1:rank, b in 1:rank
+                numerator_value = sum(
+                    K(get(tensor,
+                        (dual[labels[a]], labels[b], labels[c]), BigInt(0))) *
+                        cyclotomic_theta_values[c] *
+                        mapped_dimensions[labels[c]]
+                    for c in 1:rank)
+                rhs = numerator_value /
+                    (mapped_total_dimension * cyclotomic_theta_values[a] *
+                        cyclotomic_theta_values[b])
+                mapped_S[a, b] == rhs || push!(failures, failure(
+                    "DUAL_FIRST_BALANCING_EQUALITY_FALSE",
+                    "a=" * labels[a], "b=" * labels[b]))
+            end
+        else
+            for a in 1:rank, b in 1:rank
+                numerator_value = sum(
+                    Nv(dual[labels[a]], labels[b], labels[c]) *
+                        theta[c] * dimensions[labels[c]]
+                    for c in 1:rank)
+                rhs = numerator_value /
+                    (total_dimension * theta[a] * theta[b])
+                S[a, b] == rhs || push!(failures, failure(
+                    "DUAL_FIRST_BALANCING_EQUALITY_FALSE",
+                    "a=" * labels[a], "b=" * labels[b]))
+            end
         end
         push!(equations, equation(EQUATIONS[12], rank^2, rank^2, failures))
 
-        ST = matrix(Q, [
-            S[a, b] * theta[b] for a in 1:rank, b in 1:rank])
+        arithmetic_field = use_cyclotomic ? exact_context.field : Q
+        arithmetic_S = use_cyclotomic ? exact_context.S : S
+        arithmetic_S2 = use_cyclotomic ? exact_context.S2 : S2
+        arithmetic_theta = use_cyclotomic ? cyclotomic_theta_values : theta
+        ST = matrix(arithmetic_field, [
+            arithmetic_S[a, b] * arithmetic_theta[b]
+            for a in 1:rank, b in 1:rank])
         ST3 = (ST * ST) * ST
         failures = Any[]
         for a in 1:rank, b in 1:rank
-            ST3[a, b] == xi_plus * S2[a, b] || push!(failures, failure(
+            ST3[a, b] == xi_plus * arithmetic_S2[a, b] || push!(
+                failures, failure(
                 "SOURCE_PROJECTIVE_ST_CUBED_EQUALITY_FALSE",
                 "a=" * labels[a], "b=" * labels[b]))
         end
@@ -494,7 +684,10 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
             EQUATIONS[14], 1, "COMPLETE_EXACT_H_REQUIRED"))
     else
         failures = Any[]
-        iszero(xi_plus * conj(xi_plus) - Q(1)) || push!(
+        conjugate_xi = use_cyclotomic ?
+            cyclotomic_conjugate(exact_context, xi_plus) : conj(xi_plus)
+        exact_one = use_cyclotomic ? exact_context.field(1) : Q(1)
+        iszero(xi_plus * conjugate_xi - exact_one) || push!(
             failures, failure(
                 "POSITIVE_GAUSS_ANOMALY_UNIT_MODULUS_EQUALITY_FALSE",
                 "all-labels"))
@@ -540,7 +733,8 @@ function evaluate_pair(fusion_data, block, vector; block_context=nothing)
     return equations, summary, block_context
 end
 
-function execute(request)
+function execute_with_projection_policy(
+        request; cyclotomic_projection_enabled=true)
     exact_keys(request,
         ["schema", "proposition_id", "source_id", "source_record_id",
          "ring_source_key", "rank", "fp_body", "blocks"],
@@ -558,12 +752,16 @@ function execute(request)
             "independent validity request is detached from exact N")
     fusion_data = parse_fusion(fp)
     results = Any[]
+    cyclotomic_block_count = 0
+    qqbar_fallback_block_count = 0
     for block in request["blocks"]
         block_context = nothing
         for vector in block["h_vectors"]
             equations, summary, block_context = evaluate_pair(
                 fusion_data, block, vector;
-                block_context=block_context)
+                block_context=block_context,
+                cyclotomic_projection_enabled=
+                    cyclotomic_projection_enabled)
             push!(results, Dict(
                 "pair_identity" => Dict(
                     "source_block_id" => block["source_block_id"],
@@ -574,6 +772,13 @@ function execute(request)
                 "equation_results" => equations,
                 "summary" => summary,
             ))
+        end
+        block_context === nothing && reject(
+            "independent validity block has no physical S+h pairing")
+        if block_context.exact_cyclotomic_context === nothing
+            qqbar_fallback_block_count += 1
+        else
+            cyclotomic_block_count += 1
         end
     end
     return Dict(
@@ -586,6 +791,17 @@ function execute(request)
         "julia_version" => string(VERSION),
         "nemo_version" => string(pkgversion(Nemo)),
         "results" => results,
+        "implementation_observations" => Dict(
+            "block_count" => length(request["blocks"]),
+            "exact_cyclotomic_block_count" => cyclotomic_block_count,
+            "complete_qqbar_fallback_block_count" =>
+                qqbar_fallback_block_count,
+            "cyclotomic_projection_enabled" =>
+                cyclotomic_projection_enabled,
+            "numerical_tolerance_used" => false,
+            "equation_omission_used" => false,
+            "rank_or_record_cap_used" => false,
+        ),
         "source_truth_authority" => false,
         "categorifiability_authority" => false,
         "reproduction_authority" => false,
@@ -601,6 +817,9 @@ function execute(request)
         "union_authority" => false,
     )
 end
+
+execute(request) = execute_with_projection_policy(
+    request; cyclotomic_projection_enabled=true)
 
 function main()
     try

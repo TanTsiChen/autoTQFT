@@ -449,7 +449,7 @@ def _validate_kernel_result(
     expected_fields = {
         "schema", "status", "source_id", "source_record_id",
         "ring_source_key", "rank", "julia_version", "nemo_version",
-        "results", *_KERNEL_FALSE,
+        "results", "implementation_observations", *_KERNEL_FALSE,
     }
     if (
             not isinstance(result, dict) or set(result) != expected_fields or
@@ -466,6 +466,26 @@ def _validate_kernel_result(
             not result["nemo_version"] or
             not isinstance(result["results"], list)):
         _reject("independent Julia/Nemo result changed its exact boundary")
+    observations = result["implementation_observations"]
+    if (
+            not isinstance(observations, dict) or set(observations) != {
+                "block_count", "exact_cyclotomic_block_count",
+                "complete_qqbar_fallback_block_count",
+                "cyclotomic_projection_enabled", "numerical_tolerance_used",
+                "equation_omission_used", "rank_or_record_cap_used"} or
+            any(type(observations[key]) is not int or observations[key] < 0
+                for key in (
+                    "block_count", "exact_cyclotomic_block_count",
+                    "complete_qqbar_fallback_block_count")) or
+            observations["block_count"] != len(request["blocks"]) or
+            observations["exact_cyclotomic_block_count"] +
+                observations["complete_qqbar_fallback_block_count"] !=
+                observations["block_count"] or
+            observations["cyclotomic_projection_enabled"] is not True or
+            any(observations[key] is not False for key in (
+                "numerical_tolerance_used", "equation_omission_used",
+                "rank_or_record_cap_used"))):
+        _reject("independent exact-arithmetic route accounting is malformed")
     pairs = _expected_pairs(request["blocks"])
     if len(result["results"]) != len(pairs):
         _reject("independent Julia/Nemo result changed pair cardinality")

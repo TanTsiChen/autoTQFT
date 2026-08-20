@@ -8,6 +8,7 @@ import copy
 import inspect
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 
 import anyonwiki_sl2_source_datum_validity_independent as INDEPENDENT
@@ -18,6 +19,9 @@ import source_universe_anyonwiki as UNIVERSE
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
+DIFFERENTIAL = (
+    REPOSITORY_ROOT / "prototype" / "jl" /
+    "anyonwiki_sl2_source_datum_validity_cyclotomic_differential_test.jl")
 
 
 def _must_reject(action, label: str) -> None:
@@ -214,12 +218,71 @@ def main() -> None:
             parse_reference["artifact_id"]].decode("utf-8"))
         request, _fp = INDEPENDENT._kernel_request(
             parse_receipt, candidate.artifact_closure())
+        differential_parse = independent._parse.build(
+            "anyonwiki:based-ring:FR_2_1_0_2")
+        differential_request, _differential_fp = INDEPENDENT._kernel_request(
+            differential_parse.receipt,
+            differential_parse.artifact_closure())
+        completed = subprocess.run(
+            [os.environ["JULIA_BIN"], "--startup-file=no", "--history-file=no",
+             "--project=" + os.environ["JULIA_VERIFY_PROJECT"],
+             str(DIFFERENTIAL)],
+            input=CI.canonical_json(differential_request), text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            cwd=REPOSITORY_ROOT, check=False)
+        if completed.returncode != 0:
+            raise AssertionError(
+                "cyclotomic/QQBar exact differential failed: " +
+                completed.stderr)
+        differential = CI.loads_exact_json(completed.stdout)
+        assert differential == {
+            "schema": (
+                "anyonwiki-sl2-cyclotomic-differential-test@v1-candidate"),
+            "status": "PASS",
+            "block_count": 1,
+            "exact_cyclotomic_block_count": 1,
+            "complete_qqbar_differential_block_count": 1,
+            "complete_science_projection_equal": True,
+            "numerical_tolerance_used": False,
+            "equation_omission_used": False,
+            "rank_or_record_cap_used": False,
+        }
+        execution_reference = candidate.receipt["body"]["bindings"][
+            "independent_execution"]
+        execution = CI.loads_exact_json(candidate.artifact_closure()[
+            execution_reference["artifact_id"]].decode("utf-8"))
+        baseline_observations = execution["implementation_observations"]
 
         changed_s = copy.deepcopy(request)
         changed_s["blocks"][0]["s_coordinates"][0]["s_exact_value"] = {
             "rat": [0, 1]}
         changed_s_result = original_run(changed_s)
         assert changed_s_result["results"][0]["summary"][
+            "failure_count"] > 0
+        noncyclotomic_s = copy.deepcopy(request)
+        noncyclotomic_s["blocks"][0]["s_coordinates"][0][
+            "s_exact_value"] = {
+                "coeffs": [-1, -1, 0, 1],
+                "root_order": "real_imag_lex_exact@v1",
+                "root_index": 1,
+            }
+        noncyclotomic_result = original_run(noncyclotomic_s)
+        noncyclotomic_observations = noncyclotomic_result[
+            "implementation_observations"]
+        assert noncyclotomic_observations["block_count"] == (
+            baseline_observations["block_count"])
+        assert noncyclotomic_observations[
+            "exact_cyclotomic_block_count"] == baseline_observations[
+                "exact_cyclotomic_block_count"] - 1
+        assert noncyclotomic_observations[
+            "complete_qqbar_fallback_block_count"] == baseline_observations[
+                "complete_qqbar_fallback_block_count"] + 1
+        assert noncyclotomic_observations[
+            "cyclotomic_projection_enabled"] is True
+        assert all(noncyclotomic_observations[key] is False for key in (
+            "numerical_tolerance_used", "equation_omission_used",
+            "rank_or_record_cap_used"))
+        assert noncyclotomic_result["results"][0]["summary"][
             "failure_count"] > 0
         changed_h = copy.deepcopy(request)
         changed_h["blocks"][0]["h_vectors"][0]["coordinates"][0][
@@ -230,10 +293,6 @@ def main() -> None:
         assert changed_h_result["results"][0]["summary"][
             "failure_count"] > 0
 
-        execution_reference = candidate.receipt["body"]["bindings"][
-            "independent_execution"]
-        execution = CI.loads_exact_json(candidate.artifact_closure()[
-            execution_reference["artifact_id"]].decode("utf-8"))
         escalated = copy.deepcopy(execution)
         escalated["source_truth_authority"] = True
         _must_reject(
@@ -255,6 +314,12 @@ def main() -> None:
         _must_reject(
             lambda: INDEPENDENT._validate_kernel_result(boolean_count, request),
             "Boolean count")
+        forged_route = copy.deepcopy(execution)
+        forged_route["implementation_observations"][
+            "exact_cyclotomic_block_count"] = True
+        _must_reject(
+            lambda: INDEPENDENT._validate_kernel_result(forged_route, request),
+            "forged exact-arithmetic route census")
 
         incomplete = candidate.artifact_closure()
         incomplete.pop(execution_reference["artifact_id"])
@@ -275,6 +340,7 @@ def main() -> None:
         "one_julia_process_per_record one_primary_S_evaluation_per_block "
         "all_fourteen_equations exact_primary_independent_join science_"
         "implementation_digest_split S_h_one_faults no_first_error_stop "
+        "exact_cyclotomic_complete_QQBar_differential_fallback "
         "authority_false")
 
 

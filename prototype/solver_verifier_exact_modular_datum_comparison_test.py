@@ -86,6 +86,30 @@ def main():
     assert all(result[key] is False for key in result
                if key.endswith("_authority"))
 
+    prepared = COMPARISON.prepare_complete_fibre(
+        source_subject, product_subject)
+    original_enumerator = COMPARISON.FIBRE.enumerate_complete_fibre
+    original_parser = COMPARISON.FIBRE._parsed
+
+    def no_reenumeration(*_args, **_kwargs):
+        raise AssertionError("prepared comparison repeated ring mathematics")
+
+    COMPARISON.FIBRE.enumerate_complete_fibre = no_reenumeration
+    COMPARISON.FIBRE._parsed = no_reenumeration
+    try:
+        assert CI.canonical_bytes(COMPARISON.compare_prepared(
+            source_subject, source, product_subject, product,
+            prepared)) == CI.canonical_bytes(result)
+    finally:
+        COMPARISON.FIBRE.enumerate_complete_fibre = original_enumerator
+        COMPARISON.FIBRE._parsed = original_parser
+    try:
+        prepared._fibre_raw = b"changed"
+    except AttributeError:
+        pass
+    else:
+        raise AssertionError("prepared complete fibre was mutable")
+
     one_s_mismatch = copy.deepcopy(source)
     one_s_mismatch["anyonwiki_convention_s"][1]["exact_value"] = {"rat": [0, 1]}
     mismatch = COMPARISON.compare(
@@ -94,6 +118,13 @@ def main():
     assert mismatch["outcome"] == "EXACT_ASSERTION_NONMATCH"
     assert sum(row["s_mismatch_count"] for row in mismatch[
         "mapping_results"]) >= 2
+    assert CI.canonical_bytes(COMPARISON.compare_prepared(
+        source_subject, one_s_mismatch, product_subject, product,
+        prepared)) == CI.canonical_bytes(mismatch)
+    detached_subject = copy.deepcopy(source_subject)
+    detached_subject["labels"] = list(reversed(detached_subject["labels"]))
+    _rejects(lambda: COMPARISON.compare_prepared(
+        detached_subject, source, product_subject, product, prepared))
 
     stale = copy.deepcopy(result)
     stale["compatible_mapping_fibre"].pop()

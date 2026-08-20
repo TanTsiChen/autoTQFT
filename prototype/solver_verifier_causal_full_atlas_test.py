@@ -251,7 +251,7 @@ def vec_z2():
     }
 
 
-def main(*, post_modular_projection=None):
+def main(*, post_modular_projection=None, post_modular_denominator=None):
     if not (os.environ.get("JULIA_BIN") and os.environ.get(
             "JULIA_VERIFY_PROJECT")):
         print(
@@ -968,6 +968,7 @@ def main(*, post_modular_projection=None):
             fresh_release_package)
         assert len(r_assurance_ids) == 4
         modular_projections = []
+        modular_domain = []
         inapplicable = 0
         for assurance_id in r_assurance_ids:
             try:
@@ -976,6 +977,11 @@ def main(*, post_modular_projection=None):
                     environment=poisoned_environment)
             except MODULAR_PROJECTION.CausalProductModularProjectionInapplicable:
                 inapplicable += 1
+                modular_domain.append({
+                    "assurance_id": assurance_id,
+                    "state": "TYPED_INAPPLICABLE",
+                    "projection_id": None,
+                })
                 continue
             result = projection.result
             assert all(
@@ -994,8 +1000,19 @@ def main(*, post_modular_projection=None):
             assert primary["source_input_used"] is False
             assert primary["external_mapping_used"] is False
             modular_projections.append(projection)
+            modular_domain.append({
+                "assurance_id": assurance_id,
+                "state": "EXACT_MODULAR_PROJECTION",
+                "projection_id": result["projection_id"],
+            })
         assert inapplicable == 2
         assert len(modular_projections) == 2
+        assert [row["assurance_id"] for row in modular_domain] == list(
+            r_assurance_ids)
+        assert [row["state"] for row in modular_domain].count(
+            "TYPED_INAPPLICABLE") == 2
+        assert [row["state"] for row in modular_domain].count(
+            "EXACT_MODULAR_PROJECTION") == 2
         assert sorted(
             CI.loads_exact_json(
                 projection.artifact_bytes(
@@ -1007,6 +1024,10 @@ def main(*, post_modular_projection=None):
             post_modular_projection(
                 temporary, fresh_release_package,
                 tuple(modular_projections))
+        if post_modular_denominator is not None:
+            post_modular_denominator(
+                temporary, fresh_release_package,
+                tuple(modular_domain), tuple(modular_projections))
 
         # Withholding one indexed downstream root makes a fresh physical load
         # fail and does not permit a partially available qualification.

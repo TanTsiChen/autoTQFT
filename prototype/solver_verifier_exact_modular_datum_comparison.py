@@ -60,17 +60,76 @@ def _primary_evaluate(source: dict, product: dict, mappings: list[dict]):
     return rows
 
 
-def compare(
-        source_subject: Any, source_datum_value: Any,
-        product_subject: Any, product_datum_value: Any) -> dict[str, Any]:
-    """Compare complete exact S/h data under every exact ring isomorphism."""
+class PreparedCompleteBasedRingFibre:
+    """Immutable process-local reuse of one independently enumerated fibre."""
+
+    __slots__ = ("_fibre_raw", "_product_dual_raw")
+
+    def __init__(self, fibre, product_dual, *, _factory=False):
+        if _factory is not _PREPARED_FIBRE_FACTORY:
+            _reject("prepared complete fibre lacks its exact factory")
+        try:
+            validated = FIBRE.validate_result(fibre)
+        except FIBRE.CompleteBasedRingIsomorphismRejected as exc:
+            raise ExactModularDatumComparisonRejected(str(exc)) from exc
+        object.__setattr__(self, "_fibre_raw", CI.canonical_bytes(validated))
+        object.__setattr__(
+            self, "_product_dual_raw", CI.canonical_bytes(product_dual))
+
+    def __setattr__(self, _name, _value):
+        raise AttributeError("prepared complete fibre is immutable")
+
+    def __reduce__(self):
+        raise TypeError("prepared complete fibre is process-local")
+
+    def _values(self):
+        try:
+            fibre = FIBRE.validate_result(CI.loads_exact_json(
+                self._fibre_raw.decode("utf-8")))
+            product_dual = CI.loads_exact_json(
+                self._product_dual_raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError,
+                FIBRE.CompleteBasedRingIsomorphismRejected) as exc:
+            raise ExactModularDatumComparisonRejected(
+                "prepared complete fibre changed in memory") from exc
+        return fibre, product_dual
+
+
+_PREPARED_FIBRE_FACTORY = object()
+
+
+def prepare_complete_fibre(
+        source_subject: Any,
+        product_subject: Any) -> PreparedCompleteBasedRingFibre:
+    """Run both complete fibre implementations once for an immutable pair."""
+    try:
+        fibre = FIBRE.enumerate_complete_fibre(source_subject, product_subject)
+        product_ring = FIBRE._parsed(product_subject)
+    except FIBRE.CompleteBasedRingIsomorphismRejected as exc:
+        raise ExactModularDatumComparisonRejected(str(exc)) from exc
+    return PreparedCompleteBasedRingFibre(
+        fibre, product_ring["dual"], _factory=_PREPARED_FIBRE_FACTORY)
+
+
+def compare_prepared(
+        source_subject_value: Any, source_datum_value: Any,
+        product_subject_value: Any, product_datum_value: Any,
+        prepared_fibre: PreparedCompleteBasedRingFibre) -> dict[str, Any]:
+    """Compare one S/h row using one already complete two-path ring fibre."""
+    if not isinstance(prepared_fibre, PreparedCompleteBasedRingFibre):
+        _reject("comparison requires a prepared complete based-ring fibre")
     source = INDEPENDENT.validate_source_datum(source_datum_value)
     try:
         product = PRODUCT.validate_kernel(product_datum_value)
-        fibre = FIBRE.enumerate_complete_fibre(source_subject, product_subject)
-    except (PRODUCT.IndependentProductModularProjectionRejected,
-            FIBRE.CompleteBasedRingIsomorphismRejected) as exc:
+        fibre, product_dual = prepared_fibre._values()
+    except PRODUCT.IndependentProductModularProjectionRejected as exc:
         raise ExactModularDatumComparisonRejected(str(exc)) from exc
+    if (
+            _sha256(source_subject_value) !=
+            fibre["source_subject_sha256"] or
+            _sha256(product_subject_value) !=
+            fibre["product_subject_sha256"]):
+        _reject("prepared complete fibre belongs to different exact subjects")
     if (
             source["labels"] != fibre["source_labels"] or
             source["unit_label"] != fibre["source_unit"] or
@@ -80,11 +139,7 @@ def compare(
     # The ring validator derives duals from complete N.  Every retained map
     # explicitly preserves them, and the product projection must name exactly
     # that same dual map rather than a self-consistent but detached one.
-    try:
-        product_ring = FIBRE._parsed(product_subject)
-    except FIBRE.CompleteBasedRingIsomorphismRejected as exc:
-        raise ExactModularDatumComparisonRejected(str(exc)) from exc
-    if product["dual_labels"] != product_ring["dual"]:
+    if product["dual_labels"] != product_dual:
         _reject("product modular datum dual map differs from complete exact N")
 
     mappings = fibre["complete_mapping_fibre"]
@@ -134,6 +189,16 @@ def compare(
         return INDEPENDENT.validate_result(result)
     except INDEPENDENT.ExactModularDatumIndependentRejected as exc:
         raise ExactModularDatumComparisonRejected(str(exc)) from exc
+
+
+def compare(
+        source_subject: Any, source_datum_value: Any,
+        product_subject: Any, product_datum_value: Any) -> dict[str, Any]:
+    """Compare complete exact S/h data under every exact ring isomorphism."""
+    prepared = prepare_complete_fibre(source_subject, product_subject)
+    return compare_prepared(
+        source_subject, source_datum_value,
+        product_subject, product_datum_value, prepared)
 
 
 def replay_result(

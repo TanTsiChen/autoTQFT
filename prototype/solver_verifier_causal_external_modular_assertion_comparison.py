@@ -190,23 +190,25 @@ def _exact_source_datum(
         raise CausalExternalModularComparisonRejected(str(exc)) from exc
 
 
-def _source_context(
+def _source_predecessor_context(
         primary: SOURCE_P.AnyonWikiSL2PrimaryParseCandidate,
         independent: SOURCE_I.AnyonWikiSL2IndependentParseCandidate,
-        block_ordinal: int, pair_ordinal: int) -> dict[str, Any]:
+        ) -> dict[str, Any]:
     if (
             not isinstance(primary, SOURCE_P.AnyonWikiSL2PrimaryParseCandidate) or
             not isinstance(
                 independent, SOURCE_I.AnyonWikiSL2IndependentParseCandidate)):
         _reject("comparison requires live primary and independent source parses")
-    if type(block_ordinal) is not int or type(pair_ordinal) is not int:
-        _reject("source block and pair ordinals must be exact integers")
+    primary_receipt = primary.receipt
+    independent_receipt = independent.receipt
+    primary_artifacts = primary.artifact_closure()
+    independent_artifacts = independent.artifact_closure()
     try:
-        SOURCE_P._recursive_closure(primary.receipt, primary.artifact_closure())
+        SOURCE_P._recursive_closure(primary_receipt, primary_artifacts)
         SOURCE_I._recursive_closure(
-            independent.receipt, independent.artifact_closure())
+            independent_receipt, independent_artifacts)
         join = SOURCE_CONTRACT.validate_primary_independent_pair(
-            primary.receipt, independent.receipt)
+            primary_receipt, independent_receipt)
     except (
             SOURCE_P.AnyonWikiSL2PrimaryProfileOperationalUnavailable,
             SOURCE_I.AnyonWikiSL2IndependentProfileOperationalUnavailable,
@@ -224,25 +226,11 @@ def _source_context(
            if key.endswith("_authority")):
         _reject("source parse join escalated authority")
 
-    receipt = primary.receipt
-    body = receipt["body"]
-    blocks = [
-        row for row in body["blocks"]
-        if row["block_ordinal"] == block_ordinal]
-    if len(blocks) != 1:
-        _reject("selected source block ordinal is absent or repeated")
-    block = blocks[0]
-    vectors = [
-        row for row in block["h_vectors"]
-        if row["pair_ordinal_within_block"] == pair_ordinal]
-    if len(vectors) != 1:
-        _reject("selected source h-vector ordinal is absent or repeated")
-
+    body = primary_receipt["body"]
     fp_reference = body["bindings"]["exact_based_ring_fp_derivation"]
     try:
-        primary_fp_raw = primary.artifact_closure()[fp_reference["artifact_id"]]
-        independent_fp_raw = independent.artifact_closure()[
-            fp_reference["artifact_id"]]
+        primary_fp_raw = primary_artifacts[fp_reference["artifact_id"]]
+        independent_fp_raw = independent_artifacts[fp_reference["artifact_id"]]
     except KeyError as exc:
         raise CausalExternalModularComparisonOperationalUnavailable(
             "source exact N/FP derivation is unavailable") from exc
@@ -266,22 +254,61 @@ def _source_context(
     fp_body = fp_document["body"]
     return {
         "record_id": body["source_record_id"],
-        "primary_receipt_id": receipt["receipt_id"],
-        "independent_receipt_id": independent.receipt["receipt_id"],
+        "primary_receipt_id": primary_receipt["receipt_id"],
+        "independent_receipt_id": independent_receipt["receipt_id"],
         "projection_sha256": body["projection_sha256"],
         "exact_fp_derivation_id": fp_reference["artifact_id"],
-        "source_block_id": block["source_block_id"],
-        "block_ordinal": block_ordinal,
-        "pair_ordinal": pair_ordinal,
+        "blocks": _copy_exact(body["blocks"]),
+        "labels": _copy_exact(fp_body["labels"]),
+        "unit": fp_body["unit_label"],
         "subject": {
             "labels": fp_body["labels"],
             "unit": fp_body["unit_label"],
             "N": fp_body["fusion_coefficients"],
             "zero_coefficients_implicit": True,
         },
-        "datum": _exact_source_datum(
-            fp_body["labels"], fp_body["unit_label"], block, vectors[0]),
     }
+
+
+def _source_pair_context(
+        predecessor: dict[str, Any], block_ordinal: int,
+        pair_ordinal: int) -> dict[str, Any]:
+    if (
+            type(block_ordinal) is not int or block_ordinal < 1 or
+            type(pair_ordinal) is not int or pair_ordinal < 1):
+        _reject("source block and pair ordinals must be positive exact integers")
+    blocks = [
+        row for row in predecessor["blocks"]
+        if row["block_ordinal"] == block_ordinal]
+    if len(blocks) != 1:
+        _reject("selected source block ordinal is absent or repeated")
+    block = blocks[0]
+    vectors = [
+        row for row in block["h_vectors"]
+        if row["pair_ordinal_within_block"] == pair_ordinal]
+    if len(vectors) != 1:
+        _reject("selected source h-vector ordinal is absent or repeated")
+    return {
+        "record_id": predecessor["record_id"],
+        "primary_receipt_id": predecessor["primary_receipt_id"],
+        "independent_receipt_id": predecessor["independent_receipt_id"],
+        "projection_sha256": predecessor["projection_sha256"],
+        "exact_fp_derivation_id": predecessor["exact_fp_derivation_id"],
+        "source_block_id": block["source_block_id"],
+        "block_ordinal": block_ordinal,
+        "pair_ordinal": pair_ordinal,
+        "subject": _copy_exact(predecessor["subject"]),
+        "datum": _exact_source_datum(
+            predecessor["labels"], predecessor["unit"], block, vectors[0]),
+    }
+
+
+def _source_context(
+        primary: SOURCE_P.AnyonWikiSL2PrimaryParseCandidate,
+        independent: SOURCE_I.AnyonWikiSL2IndependentParseCandidate,
+        block_ordinal: int, pair_ordinal: int) -> dict[str, Any]:
+    predecessor = _source_predecessor_context(primary, independent)
+    return _source_pair_context(predecessor, block_ordinal, pair_ordinal)
 
 
 def _binding(product: dict[str, Any], source: dict[str, Any]) -> dict[str, Any]:
@@ -433,12 +460,18 @@ _EXECUTION_TOKEN = object()
 
 def _execute_from_contexts(
         product: dict[str, Any], source: dict[str, Any], *,
-        product_execution, source_primary, source_independent
+        product_execution, source_primary, source_independent,
+        prepared_fibre=None,
         ) -> CausalExternalModularComparisonExecution:
     try:
-        comparison = COMPARISON.compare(
-            source["subject"], source["datum"],
-            product["subject"], product["datum"])
+        if prepared_fibre is None:
+            comparison = COMPARISON.compare(
+                source["subject"], source["datum"],
+                product["subject"], product["datum"])
+        else:
+            comparison = COMPARISON.compare_prepared(
+                source["subject"], source["datum"],
+                product["subject"], product["datum"], prepared_fibre)
     except COMPARISON.ExactModularDatumComparisonRejected as exc:
         raise CausalExternalModularComparisonRejected(str(exc)) from exc
     result = _mint_result(_binding(product, source), comparison)

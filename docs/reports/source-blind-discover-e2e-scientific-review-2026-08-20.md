@@ -166,12 +166,15 @@ current persistent-proposer candidate.
 - the normal-return proposal batches remained complete and untrusted;
 - external-source environment inputs remained absent;
 - unexpected worker death remained operational and poisoned the session; and
-- one-shot wall time was 21.64 seconds versus 11.09 seconds for one persistent
-  worker, with about 1.90 GB observed maximum RSS and no swap.
+- the current rerun measured 23.84 seconds for the two one-shot requests versus
+  12.14 seconds for one persistent worker, with about 1.92 GB observed maximum
+  RSS and no swap.
 
-This proves a process-local differential. The persistent proposer is not yet
-the durable causal producer of the registered discover path, so this stage is
-not yet E2E-connected to archive-before-verification.
+The ordinary discover path now consumes this persistent worker. Each attempt
+publishes a request-specific intent before dispatch, archives the complete
+normal-return batch before a terminal, and explicitly distinguishes request
+return from process exit. The proposer remains untrusted: local category
+validity comes only from the downstream exact verifier.
 
 ### 4.2 Proposal-through-local-validity stage
 
@@ -182,13 +185,17 @@ not yet E2E-connected to archive-before-verification.
 - the proved F parent opened one complete dependent R batch;
 - every opened R member was archived before parent-bound C5 verification;
 - one persistent canonical verifier worker served the complete F/R path;
+- one persistent untrusted proposer worker served the same complete F/R path,
+  and the one-shot proposer was mechanically forbidden;
 - exact parent joins, first-positive selection, and operational nonterminal
   separation passed; and
 - identity, equivalence, novelty, independent promotion evidence, admission,
   release, writer, and product authority all remained false.
 
-Observed wall time was 64.47 seconds, maximum RSS was about 1.90 GB, and no
-swap occurred.
+The final current-byte success-plus-operational-stop test took 55.89 seconds,
+maximum RSS was 1,785,085,952 bytes, and no swap occurred. The worker-loss control reopens
+the durable request intent, observes no batch or terminal, and terminates as
+`PROPOSER_OPERATIONALLY_UNAVAILABLE`; it cannot become a scientific miss.
 
 This is the strongest current ordinary-discover E2E result. It stops at a
 locally valid braided positive.
@@ -253,26 +260,22 @@ category than the local verifier capability alone would suggest.
 The following are blockers for a real Stage-I discovery, even if every current
 focused test remains green.
 
-1. The persistent proposer needs a durable causal successor with
-   intent-before-dispatch, request completion separate from worker lifetime,
-   exact request/batch ownership, and nonterminal worker failure. Process
-   lifetime must never become a solver-completeness claim.
-2. The ordinary positive result needs a candidate-specific identity successor.
+1. The ordinary positive result needs a candidate-specific identity successor.
    It must not require a complete solution-family quotient merely because the
    existing family identity implementation does.
-3. The reference action must consume the real authenticated own-canon plus
+2. The reference action must consume the real authenticated own-canon plus
    three-source universes. Native source profiles, selector membership, and
    source-local replay do not by themselves prove category mapping.
-4. Every source row requires an exact candidate-comparison state: theorem-level
+3. Every source row requires an exact candidate-comparison state: theorem-level
    necessary exclusion, exact equivalent/distinct, or explicit unresolved.
    Missing data and operational failure remain unresolved.
-5. The candidate-bound literature procedure must use general search tools and
+4. The candidate-bound literature procedure must use general search tools and
    expert review. It must not be replaced by a provider-specific search engine
    or an absolute literature-completeness claim.
-6. The first promoted discovery requires the selected fresh independent or
+5. The first promoted discovery requires the selected fresh independent or
    formal evidence named by its assurance profile. Same-implementation fresh
    replay is lifecycle evidence, not algorithmic independence.
-7. Admission must consume the exact local-validity, identity/equivalence,
+6. Admission must consume the exact local-validity, identity/equivalence,
    reference, literature, and selected-assurance receipts. No earlier result
    may self-promote.
 
@@ -281,10 +284,9 @@ focused test remains green.
 The current path has several measured or structurally certain duplication
 costs.
 
-- The registered causal discover path still starts a one-shot proposal process
-  for F and again for each opened R request. The standalone persistent proposer
-  differential removes this startup repetition without changing proposal
-  bytes, but is not yet wired durably.
+- The registered ordinary discover path now uses one persistent proposal
+  process for F and every opened R request. The one-shot route remains only an
+  exact development differential and is mechanically forbidden in production.
 - The persistent canonical verifier already removes repeated Julia startup
   across F/R batches and does not repeat C4 when checking an R child.
 - The family identity path is stronger than an existential survivor requires.
@@ -361,11 +363,11 @@ production candidate loop.
 ## 8. Implementation and review order
 
 1. Freeze this review, the claim matrix, and the staged E2E acceptance matrix.
-2. Finish the persistent-proposer durable causal attempt and run the proposer
-   plus archive-before-verification E2E.
-3. Re-run the local F/R E2E with persistent proposer and persistent canonical
-   verifier; require exact equality with the predecessor scientific
-   projection and measure removed duplication.
+2. **Completed at candidate scope:** persistent proposer, request-causal durable
+   attempts, exact one-shot differential, and the connected local F/R E2E.
+3. Remove only proved hot-path duplication under an exact scientific
+   differential; first targets are redundant same-process archive reloads and
+   repeated Julia lifecycle replay, not cheap validation assertions.
 4. Implement a survivor-specific identity and pair-equivalence successor that
    consumes the ordinary positive receipt without importing global-family
    exhaustion.
@@ -393,10 +395,10 @@ production candidate loop.
 
 ## 9. Push checkpoint
 
-This review does not by itself justify a remote push. The next shared milestone
-is the persistent-proposer durable attempt plus its staged E2E differential and
-the frozen scientific acceptance matrix. Local semantic commits may preserve
-review and implementation checkpoints before then. The final exact-tip
-development gate runs once for the milestone commit stack, followed by one
-push. Broader structural cleanup belongs to a later checkpoint after the first
-complete E2E baseline.
+The persistent-proposer durable attempt and its staged local-validity E2E now
+form a local semantic checkpoint and should be committed. They do not yet
+justify the next shared push: first close the measured hot-path duplication
+checkpoint and survivor-specific identity/equivalence transition, then run one
+exact-tip development gate for that milestone commit stack and push once.
+Broader structural cleanup remains after the first complete identity/novelty
+E2E baseline and before scaled search.

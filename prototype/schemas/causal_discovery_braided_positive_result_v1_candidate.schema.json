@@ -195,7 +195,8 @@
             {"enum": [
               "UNSUPPORTED_CURRENT_BRAIDED_DISCOVERY_PROFILE",
               "FUSION_PRODUCER_NONTERMINAL", "NO_EXACT_FUSION_PARENT",
-              "NO_EXACT_VERIFIED_BRAIDED_POSITIVE"
+              "NO_EXACT_VERIFIED_BRAIDED_POSITIVE",
+              "PROPOSER_OPERATIONALLY_UNAVAILABLE"
             ]}
           ]
         },

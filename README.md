@@ -119,14 +119,18 @@ Operational stops remain unresolved. This is candidate local-validity
 evidence; independent promotion replay, identity/equivalence, novelty,
 admission, qualification, release, writer, and product authority remain open.
 The separate untrusted proposer now also has a process-local persistent-worker
-candidate. On the same direct Vec(Z2) F-then-R control, two complete one-shot
-solver requests took 21.47 observed seconds while one persistent worker ran the
-same two complete requests in 10.92 seconds; both returned exact byte-identical
-proposal documents. This removes one Julia startup only. It is not yet wired
-into the durable causal attempt because the predecessor attempt schema records
-one process exit per request; the successor must instead persist intent before
-dispatch to an already running worker and distinguish request completion from
-worker lifetime. No proposer, archive, validity, or discovery authority follows.
+candidate and is now the ordinary direct F/R discover producer. On the current
+Vec(Z2) differential, two complete one-shot solver requests took 23.84 observed
+seconds while one persistent worker ran the same requests in 12.14 seconds;
+both returned exact byte-identical proposal documents. Each durable attempt
+publishes its intent before dispatch to that already-running worker, archives
+the complete normal-return batch before its terminal, and records request
+completion separately from worker lifetime. A worker loss leaves only a
+reopenable nonterminal intent and `PROPOSER_OPERATIONALLY_UNAVAILABLE`, never
+an empty solution or negative scientific result. The production discover test
+forbids the one-shot proposer and observes exactly one proposer and one
+canonical-verifier worker. No proposer, coverage, identity, admission, release,
+writer, or product authority follows.
 
 As of the 2026-08-20 repository audit, the finite scalar category path already
 has a durable causal family package, exact finite quotients, primary and

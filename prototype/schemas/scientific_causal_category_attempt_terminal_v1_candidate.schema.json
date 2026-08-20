@@ -51,9 +51,12 @@
         "authority", "attempt_id", "attempt_nonce", "intent_root",
         "intent_archive_manifest_id", "batch_archive_root",
         "batch_archive_manifest_id", "request_reference", "lane", "mode",
-        "solver_route_profile", "process_boundary_outcome",
+        "solver_route_profile", "invocation_topology_profile",
+        "process_boundary_outcome",
         "producer_declared_execution_outcome", "producer_launch_observed",
-        "producer_zero_exit_observed",
+        "producer_zero_exit_observed", "request_dispatch_observed_after_intent",
+        "request_normal_return_observed",
+        "persistent_worker_alive_after_response_observed",
         "producer_normal_return_causally_observed",
         "complete_batch_archived_before_terminal",
         "fresh_batch_archive_replayed_before_terminal",
@@ -108,11 +111,24 @@
             "scalar-hexagon-enumeration-normal-return-batch@v1"
           ]
         },
-        "process_boundary_outcome": {"const": "NORMAL_RETURN"},
+        "invocation_topology_profile": {
+          "enum": [
+            "direct-single-producer-invocation@v1",
+            "persistent-worker-request@v1"
+          ]
+        },
+        "process_boundary_outcome": {
+          "enum": ["NORMAL_RETURN", "PROCESS_REMAINS_SESSION_SCOPED"]
+        },
         "producer_declared_execution_outcome": {"const": "COMPLETED"},
-        "producer_launch_observed": {"const": true},
-        "producer_zero_exit_observed": {"const": true},
-        "producer_normal_return_causally_observed": {"const": true},
+        "producer_launch_observed": {"type": "boolean"},
+        "producer_zero_exit_observed": {"type": "boolean"},
+        "request_dispatch_observed_after_intent": {"const": true},
+        "request_normal_return_observed": {"const": true},
+        "persistent_worker_alive_after_response_observed": {
+          "type": "boolean"
+        },
+        "producer_normal_return_causally_observed": {"type": "boolean"},
         "complete_batch_archived_before_terminal": {"const": true},
         "fresh_batch_archive_replayed_before_terminal": {"const": true},
         "category_verifier_invoked_before_terminal": {"const": false},

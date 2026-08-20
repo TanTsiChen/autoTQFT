@@ -56,9 +56,13 @@ def main():
         original_verify_one = (
             BRAIDED.ATTEMPT.CompletedCausalCategoryAttempt.verify_one)
         original_launch = BRAIDED.LOCAL_CAMPAIGN._launch_worker
+        original_proposer_launch = BRAIDED.PROPOSER_CAMPAIGN._launch_worker
+        original_one_shot_proposer = (
+            BRAIDED.ATTEMPT.ADAPTER._run_category_driver)
         completed_handles = []
         observations = []
         worker_launches = []
+        proposer_launches = []
 
         def observed_fusion(*arguments, **keywords):
             assert not (forbidden & set(keywords["environment"]))
@@ -92,6 +96,14 @@ def main():
             worker_launches.append(tuple(arguments))
             return original_launch(arguments, environment=environment)
 
+        def observed_proposer_launch(arguments, *, environment):
+            proposer_launches.append(tuple(arguments))
+            return original_proposer_launch(arguments, environment=environment)
+
+        def forbidden_one_shot_proposer(*_arguments, **_keywords):
+            raise AssertionError(
+                "ordinary discover launched the differential one-shot proposer")
+
         BRAIDED.ATTEMPT.supervise_scalar_fusion = observed_fusion
         BRAIDED.ATTEMPT.supervise_scalar_braiding = observed_braiding
         session_class.execute_primary_batch = observed_primary
@@ -101,6 +113,8 @@ def main():
         BRAIDED.ATTEMPT.CompletedCausalCategoryAttempt.verify_one = (
             forbidden_verify_one)
         BRAIDED.LOCAL_CAMPAIGN._launch_worker = observed_launch
+        BRAIDED.PROPOSER_CAMPAIGN._launch_worker = observed_proposer_launch
+        BRAIDED.ATTEMPT.ADAPTER._run_category_driver = forbidden_one_shot_proposer
         try:
             result = BRAIDED.run(
                 campaign_path, root=root, output_dir=output,
@@ -117,6 +131,9 @@ def main():
             BRAIDED.ATTEMPT.CompletedCausalCategoryAttempt.verify_one = (
                 original_verify_one)
             BRAIDED.LOCAL_CAMPAIGN._launch_worker = original_launch
+            BRAIDED.PROPOSER_CAMPAIGN._launch_worker = original_proposer_launch
+            BRAIDED.ATTEMPT.ADAPTER._run_category_driver = (
+                original_one_shot_proposer)
 
         assert observations == [
             "fusion-producer",
@@ -129,6 +146,7 @@ def main():
         ], observations
         assert len(completed_handles) == 2
         assert len(worker_launches) == 1
+        assert len(proposer_launches) == 1
         body = result["body"]
         assert body["outcome"] == "VERIFIED_BRAIDED_POSITIVE"
         assert body["reason"] is None
@@ -270,30 +288,34 @@ def main():
             root, "vec-z2-braided-interrupted", FIXTURE._vec_z2(),
             profile="braided_fusion_category")
         interrupted_output = os.path.join(root, "interrupted")
-        original_braiding = BRAIDED.ATTEMPT.supervise_scalar_braiding
+        original_proposer_execute = (
+            BRAIDED.PROPOSER_CAMPAIGN.CausalProposalCampaignSession.execute)
         interruption_count = [0]
 
-        def interrupted_braiding(*_arguments, **_keywords):
+        def interrupted_execute(
+                self, mode, raw, *, dispatch_observer=None):
+            if mode == "fusion":
+                return original_proposer_execute(
+                    self, mode, raw, dispatch_observer=dispatch_observer)
             interruption_count[0] += 1
-            raise BRAIDED.ATTEMPT.CausalCategoryAttemptNonterminal(
-                "synthetic R producer interruption",
-                "causal-category-attempt-sha256-" +
-                ("%064x" % interruption_count[0]),
-                "closed-artifact-closure-manifest-sha256-" +
-                ("%064x" % (interruption_count[0] + 100)))
+            self._request_ordinal += 1
+            dispatch_observer()
+            self._poison("synthetic R worker interruption after intent")
 
-        BRAIDED.ATTEMPT.supervise_scalar_braiding = interrupted_braiding
+        BRAIDED.PROPOSER_CAMPAIGN.CausalProposalCampaignSession.execute = (
+            interrupted_execute)
         try:
             interrupted = BRAIDED.run(
                 interrupted_campaign, root=root,
                 output_dir=interrupted_output, repo=FIXTURE.REPO,
                 environment=hostile)
         finally:
-            BRAIDED.ATTEMPT.supervise_scalar_braiding = original_braiding
+            BRAIDED.PROPOSER_CAMPAIGN.CausalProposalCampaignSession.execute = (
+                original_proposer_execute)
         interrupted_body = interrupted["body"]
         assert interrupted_body["outcome"] == "UNRESOLVED"
         assert interrupted_body["reason"] == (
-            "NO_EXACT_VERIFIED_BRAIDED_POSITIVE")
+            "PROPOSER_OPERATIONALLY_UNAVAILABLE")
         assert interrupted_body["braiding_attempts"]
         assert all(
             row["status"] == "NONTERMINAL"

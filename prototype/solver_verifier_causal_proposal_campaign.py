@@ -9,6 +9,7 @@ release, writer, or product authority.
 
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -20,6 +21,8 @@ import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 
 COMMAND_SCHEMA = (
     "scientific-scalar-category-proposal-campaign-command@v1-candidate")
+SNAPSHOT_SCHEMA = (
+    "scientific-causal-proposal-campaign-snapshot@v1-candidate")
 SESSION_PROFILE = "persistent-untrusted-direct-scalar-fr-proposer@v1-candidate"
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +31,10 @@ _DRIVER_RELATIVE = (
     "prototype/jl/scientific_scalar_category_proposal_campaign_driver.jl")
 _PROPOSAL_DRIVER_RELATIVE = (
     "prototype/jl/scientific_scalar_category_proposal_driver.jl")
+_CONTROLLER_SNAPSHOT_FILES = (
+    "prototype/solver_verifier_causal_proposal_campaign.py",
+    "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
+)
 _SNAPSHOT_FILES = (
     _DRIVER_RELATIVE,
     _PROPOSAL_DRIVER_RELATIVE,
@@ -43,7 +50,9 @@ _SNAPSHOT_FILES = (
     "prototype/jl/src/ChildCharts.jl",
     "prototype/jl/src/Solve.jl",
 )
+_SESSION_COMPONENT_FILES = _CONTROLLER_SNAPSHOT_FILES + _SNAPSHOT_FILES
 _MODES = {"fusion", "braiding"}
+_OPAQUE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
 
 
 class CausalProposalCampaignRejected(ValueError):
@@ -62,19 +71,95 @@ def _copy_exact(value):
     return CI.loads_exact_json(CI.canonical_json(value))
 
 
+def validate_snapshot_manifest(document):
+    """Validate the exact process-local implementation snapshot descriptor."""
+    required = {
+        "schema", "session_profile", "session_nonce", "session_id",
+        "implementation_snapshot_sha256", "components",
+        "scientific_authority", "coverage_authority", "identity_authority",
+        "writer_authority", "product_authority",
+    }
+    if (
+            not isinstance(document, dict) or set(document) != required or
+            document.get("schema") != SNAPSHOT_SCHEMA or
+            document.get("session_profile") != SESSION_PROFILE or
+            not isinstance(document.get("session_nonce"), str) or
+            not _OPAQUE.fullmatch(document["session_nonce"]) or
+            any(document[field] is not False for field in (
+                "scientific_authority", "coverage_authority",
+                "identity_authority", "writer_authority",
+                "product_authority"))):
+        raise CausalProposalCampaignRejected(
+            "persistent proposer snapshot manifest changed shape or authority")
+    components = document["components"]
+    if not isinstance(components, list) or not components:
+        raise CausalProposalCampaignRejected(
+            "persistent proposer snapshot has no component inventory")
+    rows = []
+    for row in components:
+        if (
+                not isinstance(row, dict) or
+                set(row) != {"logical_name", "byte_count", "sha256"} or
+                row.get("logical_name") not in _SESSION_COMPONENT_FILES or
+                isinstance(row.get("byte_count"), bool) or
+                not isinstance(row.get("byte_count"), int) or
+                row["byte_count"] < 0 or
+                not isinstance(row.get("sha256"), str) or
+                not re.fullmatch(r"[0-9a-f]{64}", row["sha256"])):
+            raise CausalProposalCampaignRejected(
+                "persistent proposer snapshot component is malformed")
+        rows.append([
+            row["logical_name"], row["byte_count"], row["sha256"]])
+    if (
+            [row[0] for row in rows] != list(_SESSION_COMPONENT_FILES) or
+            len({row[0] for row in rows}) != len(rows)):
+        raise CausalProposalCampaignRejected(
+            "persistent proposer snapshot component inventory changed")
+    snapshot_digest = _sha256(CI.canonical_bytes([
+        "autotqft-persistent-proposer-snapshot@v1", rows]))
+    expected_session_id = (
+        "causal-proposal-campaign-session-sha256-" +
+        _sha256(CI.canonical_bytes([
+            "autotqft-causal-proposal-campaign-session@v1",
+            SESSION_PROFILE, document["session_nonce"], snapshot_digest,
+        ])))
+    if (
+            document["implementation_snapshot_sha256"] != snapshot_digest or
+            document["session_id"] != expected_session_id):
+        raise CausalProposalCampaignRejected(
+            "persistent proposer snapshot content address is stale")
+    return document
+
+
+def loads_snapshot_manifest(raw):
+    if not isinstance(raw, bytes):
+        raise CausalProposalCampaignRejected(
+            "persistent proposer snapshot bytes are not frozen")
+    try:
+        document = CI.loads_exact_json(raw.decode("utf-8"))
+    except (UnicodeDecodeError, TypeError, ValueError) as exc:
+        raise CausalProposalCampaignRejected(
+            "persistent proposer snapshot is not exact JSON") from exc
+    if CI.canonical_bytes(document) != raw:
+        raise CausalProposalCampaignRejected(
+            "persistent proposer snapshot is not canonical")
+    return validate_snapshot_manifest(document)
+
+
 def _snapshot_sources():
     sources = {}
     rows = []
-    for relative in _SNAPSHOT_FILES:
+    for relative in _SESSION_COMPONENT_FILES:
         try:
             with open(os.path.join(_REPO, relative), "rb") as handle:
                 raw = handle.read()
         except OSError as exc:
             raise CausalProposalCampaignUnavailable(
                 "persistent proposer component is unavailable") from exc
-        sources[relative] = raw
+        if relative in _SNAPSHOT_FILES:
+            sources[relative] = raw
         rows.append([relative, len(raw), _sha256(raw)])
-    return sources, _sha256(CI.canonical_bytes([
+    return sources, rows, _sha256(CI.canonical_bytes([
         "autotqft-persistent-proposer-snapshot@v1", rows]))
 
 
@@ -101,7 +186,7 @@ def _launch_worker(arguments, *, environment):
 class CausalProposalCampaignSession:
     """One process-local persistent direct-F/R proposal worker."""
 
-    def __init__(self, *, environment=None):
+    def __init__(self, *, session_nonce, environment=None):
         self._process = None
         self._temporary = None
         self._closed = False
@@ -138,16 +223,50 @@ class CausalProposalCampaignSession:
             "explicit_fsync_count": 0,
         }
         try:
+            if (
+                    not isinstance(session_nonce, str) or
+                    not _OPAQUE.fullmatch(session_nonce)):
+                raise CausalProposalCampaignRejected(
+                    "persistent proposer session nonce is not portable")
             started = time.perf_counter_ns()
-            self._sources, snapshot_digest = _snapshot_sources()
+            self._sources, snapshot_rows, snapshot_digest = _snapshot_sources()
             self._telemetry["snapshot_elapsed_ns"] = (
                 time.perf_counter_ns() - started)
             self._telemetry["implementation_snapshot_sha256"] = snapshot_digest
             self._telemetry["implementation_snapshot_count"] = 1
             self._telemetry["implementation_snapshot_file_count"] = len(
-                self._sources)
+                snapshot_rows)
             self._telemetry["implementation_snapshot_byte_count"] = sum(
-                len(raw) for raw in self._sources.values())
+                row[1] for row in snapshot_rows)
+            self._session_id = (
+                "causal-proposal-campaign-session-sha256-" +
+                _sha256(CI.canonical_bytes([
+                    "autotqft-causal-proposal-campaign-session@v1",
+                    SESSION_PROFILE, session_nonce, snapshot_digest,
+                ])))
+            self._snapshot_manifest = {
+                "schema": SNAPSHOT_SCHEMA,
+                "session_profile": SESSION_PROFILE,
+                "session_nonce": session_nonce,
+                "session_id": self._session_id,
+                "implementation_snapshot_sha256": snapshot_digest,
+                "components": [
+                    {
+                        "logical_name": relative,
+                        "byte_count": byte_count,
+                        "sha256": digest,
+                    }
+                    for relative, byte_count, digest in snapshot_rows
+                ],
+                "scientific_authority": False,
+                "coverage_authority": False,
+                "identity_authority": False,
+                "writer_authority": False,
+                "product_authority": False,
+            }
+            validate_snapshot_manifest(self._snapshot_manifest)
+            self._snapshot_manifest_raw = CI.canonical_bytes(
+                self._snapshot_manifest)
             self._environment = ADAPTER._scrubbed_environment(environment)
             julia, project = ADAPTER._julia_runtime(self._environment)
             self._temporary = tempfile.TemporaryDirectory(
@@ -168,6 +287,9 @@ class CausalProposalCampaignSession:
             self._read_marker("AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr")
             self._telemetry["worker_startup_elapsed_ns"] = (
                 time.perf_counter_ns() - started)
+        except CausalProposalCampaignRejected:
+            self._abort()
+            raise
         except CausalProposalCampaignUnavailable:
             self._abort()
             raise
@@ -185,6 +307,29 @@ class CausalProposalCampaignSession:
     @property
     def telemetry(self):
         return _copy_exact(self._telemetry)
+
+    @property
+    def session_id(self):
+        return self._session_id
+
+    @property
+    def snapshot_manifest(self):
+        return _copy_exact(self._snapshot_manifest)
+
+    @property
+    def snapshot_manifest_raw(self):
+        return bytes(self._snapshot_manifest_raw)
+
+    @property
+    def next_request_ordinal(self):
+        self._require_live()
+        return self._request_ordinal + 1
+
+    @property
+    def worker_alive(self):
+        return (
+            not self._closed and not self._poisoned and
+            self._process is not None and self._process.poll() is None)
 
     @property
     def scientific_authority(self):

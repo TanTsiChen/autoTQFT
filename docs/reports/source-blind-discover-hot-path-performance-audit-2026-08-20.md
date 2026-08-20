@@ -266,14 +266,15 @@ startups rather than any C1, C4, or C5 computation.
    unexpected worker death poisons the session, and the worker has no validity,
    coverage, identity, writer, or product authority. This removes one Julia
    startup; it does not omit a solver call.
-6. **Next:** add a causal-attempt successor whose durable intent is published
-   before each request is dispatched to the already running proposer. Do not
-   reuse the predecessor terminal's `producer_zero_exit_observed` field: a
-   persistent request can complete exactly while its worker correctly remains
-   alive. Bind request completion, worker lifetime, component snapshot, and
-   poison state separately, then measure remaining archive/file cost. Move
-   exact transport away from per-request files only after an exact-byte
-   differential shows that doing so is safe and useful.
+6. **Implemented and E2E-tested:** the ordinary causal attempt now publishes
+   its durable intent before each request is dispatched to the already-running
+   proposer. Request completion, worker lifetime, component snapshot, and
+   poison state are separate. A persistent terminal records neither producer
+   launch nor zero exit; worker loss leaves only the intent and an operational
+   nonterminal. The production test forbids the one-shot proposer and observes
+   one proposer plus one verifier worker. Move exact transport away from
+   per-request files only after an exact-byte differential shows that doing so
+   is safe and materially useful.
 7. Attach the existing canonical identity/equivalence and novelty successors
    only to proved F/R survivors. Keep independent C6/C7 and formal evidence in
    the selected promotion path.

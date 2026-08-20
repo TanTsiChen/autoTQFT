@@ -218,6 +218,14 @@ novelty/admission have separate transition obligations. A stage-local test,
 including an AI-yield experiment, cannot establish whole-chain correctness or
 completeness.
 
+The current ordinary direct F/R route uses one persistent untrusted proposer
+and one persistent canonical verifier. Each proposal request receives a durable
+intent before dispatch and a terminal only after its complete normal-return
+batch is archived. Request completion is not process exit; worker failure is an
+operational nonterminal and has no negative or completeness meaning. The
+one-shot proposer remains a development differential and must not also run in
+the production candidate loop.
+
 ## The specialized topo-data subagent is an open method choice
 
 The propose/verify asymmetry justifies testing AI candidate generation. It does

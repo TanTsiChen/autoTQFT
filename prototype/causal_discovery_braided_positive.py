@@ -22,6 +22,7 @@ import canonical_identity as CI
 import discovery_candidate_context as DISCOVERY_CONTEXT
 import discovery_campaign as CAMPAIGN
 import solver_verifier_causal_category_attempt as ATTEMPT
+import solver_verifier_causal_proposal_campaign as PROPOSER_CAMPAIGN
 import solver_verifier_contract as CONTRACT
 import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
 
@@ -302,6 +303,25 @@ def _validate_verifier_telemetry(telemetry, fusion_attempt, braiding_attempts):
             "persistent verifier topology observation is inconsistent")
 
 
+def _validate_proposer_telemetry(telemetry, braiding_attempts):
+    opened_request_count = 1 + len(braiding_attempts)
+    completed_response_count = 1 + sum(
+        row["status"] == "COMPLETED" for row in braiding_attempts)
+    if (
+            telemetry["worker_process_started_count"] != 1 or
+            telemetry["worker_restart_count"] != 0 or
+            not (completed_response_count <= telemetry["request_count"] <=
+                 opened_request_count) or
+            telemetry["sealed_request_count"] != telemetry["request_count"] or
+            not (telemetry["last_sealed_request_ordinal"] <=
+                 opened_request_count) or
+            telemetry["worker_poison_count"] not in {0, 1} or
+            (telemetry["worker_poison_count"] == 0 and
+             telemetry["request_count"] != opened_request_count)):
+        raise CausalDiscoveryBraidedPositiveUnavailable(
+            "persistent proposer topology observation is inconsistent")
+
+
 def run(campaign_path, *, root, output_dir, repo=REPO, environment=None):
     """Run the current N-only scalar F-to-dependent-R existence slice."""
     output_dir = _guard_output_directory(output_dir, repo)
@@ -324,13 +344,19 @@ def run(campaign_path, *, root, output_dir, repo=REPO, environment=None):
         "complete-exact-n-presentation@v1", input_raw)
     base_directory = os.path.join(output_dir, ATTEMPT_DIRECTORY)
     nonce_root = _sha256(input_raw)[:24]
+    proposer = None
     try:
+        proposer = PROPOSER_CAMPAIGN.CausalProposalCampaignSession(
+            session_nonce="agent-causal-braided-" + nonce_root,
+            environment=environment)
         fusion = ATTEMPT.supervise_scalar_fusion(
             input_reference, input_raw, base_directory=base_directory,
             attempt_nonce="agent-causal-braided-fusion-" + nonce_root,
             invocation_ordinal=1, environment=environment,
-            source_mode="source_blind_discovery")
+            source_mode="source_blind_discovery",
+            proposal_session=proposer)
     except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
+        proposer.close()
         document = _document(
             context, reason="FUSION_PRODUCER_NONTERMINAL",
             fusion_nonterminal=_nonterminal_row(exc))
@@ -339,7 +365,16 @@ def run(campaign_path, *, root, output_dir, repo=REPO, environment=None):
             document, campaign_path, root=root, result_root=output_dir,
             repo=repo)
         return document
+    except PROPOSER_CAMPAIGN.CausalProposalCampaignUnavailable as exc:
+        raise CausalDiscoveryBraidedPositiveUnavailable(
+            "persistent fusion proposer became unavailable") from exc
+    except ATTEMPT.CausalCategoryAttemptRejected:
+        if proposer is not None:
+            proposer.close()
+        raise
     except OSError as exc:
+        if proposer is not None:
+            proposer.close()
         raise CausalDiscoveryBraidedPositiveUnavailable(
             "fusion producer or archive could not start") from exc
 
@@ -375,7 +410,8 @@ def run(campaign_path, *, root, output_dir, repo=REPO, environment=None):
                             (nonce_root, parent_ordinal)),
                         invocation_ordinal=child_invocation,
                         environment=environment,
-                        source_mode="source_blind_discovery")
+                        source_mode="source_blind_discovery",
+                        proposal_session=proposer)
                     braided_verifications = tuple(braided.verify_many(
                         parent_verification=parent, environment=environment,
                         verifier_session=verifier))
@@ -383,6 +419,8 @@ def run(campaign_path, *, root, output_dir, repo=REPO, environment=None):
                     row["status"] = "NONTERMINAL"
                     row["nonterminal_attempt"] = _nonterminal_row(exc)
                     braiding_attempts.append(row)
+                    if not proposer.worker_alive:
+                        break
                     continue
                 child_raw_by_id, child_summary = _attempt_summary(
                     braided, braided_verifications, "braiding")
@@ -419,16 +457,34 @@ def run(campaign_path, *, root, output_dir, repo=REPO, environment=None):
                     break
             _validate_verifier_telemetry(
                 verifier.telemetry, fusion_summary, braiding_attempts)
+        proposer_telemetry = proposer.telemetry
+        _validate_proposer_telemetry(
+            proposer_telemetry, braiding_attempts)
+        proposer.close()
     except LOCAL_CAMPAIGN.LocalVerificationCampaignUnavailable as exc:
+        proposer.close()
         raise CausalDiscoveryBraidedPositiveUnavailable(
             "persistent canonical verifier became unavailable") from exc
+    except PROPOSER_CAMPAIGN.CausalProposalCampaignUnavailable as exc:
+        proposer.close()
+        raise CausalDiscoveryBraidedPositiveUnavailable(
+            "persistent dependent proposer became unavailable") from exc
+    except (
+            ATTEMPT.CausalCategoryAttemptRejected,
+            CausalDiscoveryBraidedPositiveRejected):
+        proposer.close()
+        raise
     except OSError as exc:
+        proposer.close()
         raise CausalDiscoveryBraidedPositiveUnavailable(
             "dependent braided producer or verifier could not run") from exc
 
     reason = None
     if selected is None:
         reason = (
+            "PROPOSER_OPERATIONALLY_UNAVAILABLE" if
+            any(row["status"] == "NONTERMINAL" for row in braiding_attempts)
+            and proposer_telemetry["worker_poison_count"] == 1 else
             "NO_EXACT_FUSION_PARENT" if not any(
                 row.receipt["body"]["outcome"] == "PROVED"
                 for row in fusion_verifications) else
@@ -534,6 +590,24 @@ def _reopen_attempt_summary(summary, base_directory, role):
                 "causal verification row changed its archive membership")
         raw_by_id[reference["artifact_id"]] = raw
     return state, raw_by_id
+
+
+def _reopen_nonterminal_intent(summary, base_directory):
+    try:
+        attempt_directory = ATTEMPT._attempt_directory(
+            base_directory, summary["attempt_id"])
+        session = ATTEMPT.ARCHIVE.open_archive_session(
+            ATTEMPT._intent_registry())
+        closure = session.load(
+            os.path.join(attempt_directory, "intent"),
+            summary["intent_manifest_id"])
+        if closure.root_ids != (summary["attempt_id"],):
+            raise ValueError("nonterminal intent root changed")
+        intent, _request = ATTEMPT._validate_loaded_intent_closure(closure)
+    except (KeyError, OSError, TypeError, ValueError) as exc:
+        raise CausalDiscoveryBraidedPositiveRejected(
+            "nonterminal causal intent did not reopen exactly") from exc
+    return intent
 
 
 def _validate_parent_join(row, fusion_summary, fusion_rows):
@@ -652,14 +726,21 @@ def validate_immediate_run_output(
         if row["receipt"]["body"]["outcome"] == "PROVED"]
     selected = body["selected"]
     if selected is None:
+        operational_stop = body["reason"] == (
+            "PROPOSER_OPERATIONALLY_UNAVAILABLE")
         expected_reason = (
             "NO_EXACT_FUSION_PARENT" if not proved_parent_ordinals else
             "NO_EXACT_VERIFIED_BRAIDED_POSITIVE")
+        prefix = proved_parent_ordinals[:len(parent_ordinals)]
         if (
                 body["outcome"] != "UNRESOLVED" or
-                body["reason"] != expected_reason or
-                parent_ordinals != proved_parent_ordinals or
-                any_child_positive or os.path.lexists(output_path)):
+                any_child_positive or os.path.lexists(output_path) or
+                (operational_stop and (
+                    not attempts or attempts[-1]["status"] != "NONTERMINAL" or
+                    parent_ordinals != prefix)) or
+                (not operational_stop and (
+                    body["reason"] != expected_reason or
+                    parent_ordinals != proved_parent_ordinals))):
             raise CausalDiscoveryBraidedPositiveRejected(
                 "unresolved braided discovery omitted or promoted work")
     else:
@@ -745,13 +826,28 @@ def validate_result(
         os.path.realpath(result_root), ATTEMPT_DIRECTORY)
     fusion_state, _fusion_raw = _reopen_attempt_summary(
         body["fusion_attempt"], base_directory, "fusion")
+    producer_session_binding = fusion_state["intent"]["body"][
+        "producer_session_binding"]
+    if producer_session_binding is None:
+        raise CausalDiscoveryBraidedPositiveRejected(
+            "ordinary discovery did not use its persistent proposer")
     fusion_rows = body["fusion_attempt"]["verification_rows"]
     child_raw_by_attempt = {}
     for attempt_ordinal, row in enumerate(body["braiding_attempts"], 1):
         if row["status"] != "COMPLETED":
+            intent = _reopen_nonterminal_intent(
+                row["nonterminal_attempt"], base_directory)
+            if intent["body"]["producer_session_binding"] != (
+                    producer_session_binding):
+                raise CausalDiscoveryBraidedPositiveRejected(
+                    "nonterminal child changed persistent proposer session")
             continue
         state, raw_by_id = _reopen_attempt_summary(
             row["attempt"], base_directory, "braiding")
+        if state["intent"]["body"]["producer_session_binding"] != (
+                producer_session_binding):
+            raise CausalDiscoveryBraidedPositiveRejected(
+                "dependent child changed persistent proposer session")
         parent_ordinal = row["parent_verification_ordinal"]
         parent = fusion_rows[parent_ordinal - 1]
         qualification = parent["selection_qualification"]

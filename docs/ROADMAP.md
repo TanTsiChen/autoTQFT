@@ -1462,13 +1462,17 @@ main-agent integration now passes; proposer persistence and survivor-only
 identity/novelty follow it.
 The direct scalar F/R proposer also has a separate persistent-worker candidate:
 one worker returns exactly the same proposal documents as two complete
-one-shot requests while reducing the observed Vec(Z2) F-then-R wall time from
-21.47 to 10.92 seconds. The worker remains untrusted and process-local. It has
-not been inserted into the durable causal attempt: that successor must preserve
-intent-before-dispatch while replacing the predecessor's per-request
-process-exit observation with an exact request-completion/worker-lifetime
-contract. This boundary prevents an execution optimization from silently
-rewriting causal archive evidence.
+one-shot requests while reducing the current observed Vec(Z2) F-then-R wall
+time from 23.84 to 12.14 seconds. The worker remains untrusted and process-local.
+The ordinary discover path now publishes a request-specific durable intent
+before dispatch, archives the complete batch before a terminal, and records
+request completion separately from worker lifetime. A worker failure leaves a
+reopenable nonterminal intent and operational-unavailable result; it cannot
+become an empty batch or scientific negative. The production test forbids the
+one-shot proposer and observes one proposer plus one verifier worker. This
+boundary prevents an execution optimization from silently rewriting causal
+archive evidence; identity, novelty, promotion, admission, and release remain
+the next scientific stages.
 
 1. Complete the scientific-field inventory and native profile for every record
    in AnyonWiki, GHY, and Kac. Treat the existing 3,848-record stream as valid

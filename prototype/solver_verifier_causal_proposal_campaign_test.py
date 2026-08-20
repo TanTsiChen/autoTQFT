@@ -1,5 +1,6 @@
 """Exact one-shot/persistent differential for the untrusted F/R proposer."""
 
+import copy
 import os
 import time
 
@@ -59,9 +60,27 @@ def main():
     dispatches = []
     try:
         session = CAMPAIGN_PROPOSER.CausalProposalCampaignSession(
+            session_nonce="focused-vec-z2-f-to-r",
             environment=hostile)
         assert not (
             CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT & set(session._environment))
+        assert CAMPAIGN_PROPOSER.loads_snapshot_manifest(
+            session.snapshot_manifest_raw) == session.snapshot_manifest
+        assert session.snapshot_manifest["session_id"] == session.session_id
+        component_names = [
+            row["logical_name"]
+            for row in session.snapshot_manifest["components"]]
+        assert component_names == list(
+            CAMPAIGN_PROPOSER._SESSION_COMPONENT_FILES)
+        assert all(
+            name in component_names for name in
+            CAMPAIGN_PROPOSER._CONTROLLER_SNAPSHOT_FILES)
+        changed_snapshot = copy.deepcopy(session.snapshot_manifest)
+        changed_snapshot["components"][0]["sha256"] = "0" * 64
+        _must_fail(
+            lambda: CAMPAIGN_PROPOSER.validate_snapshot_manifest(
+                changed_snapshot),
+            CAMPAIGN_PROPOSER.CausalProposalCampaignRejected)
         persistent_f = session.execute(
             "fusion", n_raw,
             dispatch_observer=lambda: dispatches.append("fusion"))

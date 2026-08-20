@@ -150,8 +150,33 @@ def main():
             "independent_replay_carried_by_this_result"] is False
         assert all(result["body"][field] is False
                    for field in POSITIVE._FALSE_AUTHORITIES)
-        POSITIVE.validate_result(
-            result, campaign_path, root=root, result_root=output, repo=REPO)
+        original_load_completed = POSITIVE.ATTEMPT.load_completed_attempt
+        archive_reopens = []
+
+        def forbidden_immediate_reopen(*_arguments, **_keywords):
+            raise AssertionError(
+                "immediate result checking reopened the completed archive")
+
+        POSITIVE.ATTEMPT.load_completed_attempt = forbidden_immediate_reopen
+        try:
+            POSITIVE.validate_immediate_run_output(
+                result, campaign_path, root=root,
+                result_root=output, repo=REPO)
+        finally:
+            POSITIVE.ATTEMPT.load_completed_attempt = original_load_completed
+
+        def observed_persisted_reopen(*arguments, **keywords):
+            archive_reopens.append(arguments[1:])
+            return original_load_completed(*arguments, **keywords)
+
+        POSITIVE.ATTEMPT.load_completed_attempt = observed_persisted_reopen
+        try:
+            POSITIVE.validate_result(
+                result, campaign_path, root=root,
+                result_root=output, repo=REPO)
+        finally:
+            POSITIVE.ATTEMPT.load_completed_attempt = original_load_completed
+        assert len(archive_reopens) == 1
 
         swapped = copy.deepcopy(result)
         swapped["body"]["attempt"]["verification_rows"] = list(reversed(
@@ -204,7 +229,8 @@ def main():
 
     print(
         "causal_discovery_positive_test: source-blind complete-batch archive "
-        "and one-process local verification PASS; independent replay, "
+        "and one-process local verification plus action-local/no-reopen "
+        "checking PASS; independent replay, "
         "identity, novelty, admission, release, writer, and product authority "
         "remain false")
 

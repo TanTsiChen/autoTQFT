@@ -64,10 +64,30 @@ def main():
             "task": "CAUSAL-AGENT-INTEGRATION",
             "title": "Frozen causal category positive integration",
         }
-        receipt, adjudicator = system._exec_discovery_action(
-            task, directive, 0)
+        original_full_validate = POSITIVE.validate_result
+        original_immediate_validate = POSITIVE.validate_immediate_run_output
+        immediate_checks = []
+
+        def forbidden_parent_full_validate(*_arguments, **_keywords):
+            raise AssertionError(
+                "main-agent parent repeated persisted archive validation")
+
+        def observed_immediate_validate(*arguments, **keywords):
+            immediate_checks.append(arguments[0]["result_id"])
+            return original_immediate_validate(*arguments, **keywords)
+
+        POSITIVE.validate_result = forbidden_parent_full_validate
+        POSITIVE.validate_immediate_run_output = observed_immediate_validate
+        try:
+            receipt, adjudicator = system._exec_discovery_action(
+                task, directive, 0)
+        finally:
+            POSITIVE.validate_result = original_full_validate
+            POSITIVE.validate_immediate_run_output = original_immediate_validate
         result = receipt["adapter_result"]
-        assert adjudicator == "causal_discovery_positive.validate_result"
+        assert adjudicator == (
+            "causal_discovery_positive.validate_immediate_run_output")
+        assert immediate_checks == [result["result_id"]]
         assert receipt["schema"] == "main-agent-discovery-action-receipt@v1"
         assert receipt["adapter"]["id"] == (
             "causal-category-positive@v1-candidate")
@@ -91,7 +111,8 @@ def main():
 
     print(
         "causal_discovery_positive_agent_integration_test: exact committed "
-        "main-agent freeze, source-blind causal batch, and result revalidation "
+        "main-agent freeze, source-blind causal batch, and action-local result "
+        "checking without a duplicate archive reopen "
         "PASS; independent replay and admission remain false")
 
 

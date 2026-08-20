@@ -2113,7 +2113,7 @@ class AgentSystem:
                 raise ValueError(
                     "causal discovery adapter output accounting is absent")
             try:
-                CAUSAL_POSITIVE.validate_result(
+                CAUSAL_POSITIVE.validate_immediate_run_output(
                     document, context["campaign_file"],
                     root=context["candidate_root"],
                     result_root=os.path.dirname(result_path),
@@ -2245,7 +2245,8 @@ class AgentSystem:
         context["adapter_output_path"] = result_path
         context["adapter_output_artifact"] = (
             "causal_discovery_positive_result", result_path)
-        return document, "causal_discovery_positive.validate_result"
+        return document, (
+            "causal_discovery_positive.validate_immediate_run_output")
 
     def _exec_discovery_first_positive(
             self, task, directive, budget_s, context, environment):

@@ -345,9 +345,8 @@ def _validate_context_binding(document, context):
             "causal discovery top-level claim binding is stale")
 
 
-def validate_result(
-        document, campaign_path, *, root, result_root, repo=REPO):
-    """Validate persisted bindings without treating a stored receipt as replay."""
+def _validate_result_envelope_and_context(
+        document, campaign_path, *, root, repo):
     try:
         _schema_validator().validate(document)
     except jsonschema.ValidationError as exc:
@@ -365,6 +364,22 @@ def validate_result(
             "causal discovery result crossed an authority ceiling")
     context = DISCOVERY_CONTEXT.load(campaign_path, root=root, repo=repo)
     _validate_context_binding(document, context)
+    return body
+
+
+def validate_immediate_run_output(
+        document, campaign_path, *, root, result_root, repo=REPO):
+    """Check the exact output of the just-completed local ``run`` action.
+
+    ``run`` performs the complete archive reopen before it returns.  This
+    action-local checker detects any changed result/spec bytes and reconstructs
+    every self-contained ordering, receipt, selection, and authority boundary
+    without reopening the same archive with the same implementation.  It is
+    not a reusable persisted-evidence validator: every later consumer must call
+    :func:`validate_result`, which freshly reopens the complete archive.
+    """
+    body = _validate_result_envelope_and_context(
+        document, campaign_path, root=root, repo=repo)
     if body["outcome"] == "UNRESOLVED":
         if body["selected"] is not None or body["reason"] is None:
             raise CausalDiscoveryPositiveRejected(
@@ -383,6 +398,87 @@ def validate_result(
             raise CausalDiscoveryPositiveRejected(
                 "unresolved causal discovery has an unknown reason")
 
+    attempt_row = body["attempt"]
+    selected = body["selected"]
+    if attempt_row is None or body["nonterminal_attempt"] is not None:
+        raise CausalDiscoveryPositiveRejected(
+            "causal discovery lacks one completed attempt")
+    rows = attempt_row["verification_rows"]
+    proposal_ids = attempt_row["proposal_ids"]
+    if (
+            len(rows) != len(proposal_ids) or
+            attempt_row["all_archived_proposals_locally_verified"] is not True or
+            attempt_row["batch_verifier_process_count"] != (1 if rows else 0)):
+        raise CausalDiscoveryPositiveRejected(
+            "causal discovery batch verification accounting is incomplete")
+    for index, row in enumerate(rows):
+        receipt = row["receipt"]
+        try:
+            CONTRACT.validate_verification_receipt(receipt)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise CausalDiscoveryPositiveRejected(
+                "stored causal local receipt is malformed") from exc
+        if (
+                row["proposal_reference"]["artifact_id"] != proposal_ids[index] or
+                receipt["body"]["subject"] != row["proposal_reference"]):
+            raise CausalDiscoveryPositiveRejected(
+                "causal discovery verification row changed its result binding")
+    output_path = os.path.join(
+        os.path.realpath(result_root), OUTPUT_SPEC_FILE)
+    if body["outcome"] == "UNRESOLVED":
+        if any(row["receipt"]["body"]["outcome"] == "PROVED" for row in rows):
+            raise CausalDiscoveryPositiveRejected(
+                "no-positive result omitted a proved archived member")
+        if os.path.lexists(output_path):
+            raise CausalDiscoveryPositiveRejected(
+                "no-positive result retained a selected output spec")
+        return document
+    if selected is None or body["reason"] is not None:
+        raise CausalDiscoveryPositiveRejected(
+            "verified causal discovery lacks its exact selection")
+    ordinal = selected["verification_ordinal"]
+    if isinstance(ordinal, bool) or not isinstance(ordinal, int) or not (
+            1 <= ordinal <= len(rows)):
+        raise CausalDiscoveryPositiveRejected(
+            "causal discovery selected ordinal is invalid")
+    selected_row = rows[ordinal - 1]
+    if (
+            selected_row["receipt"]["body"]["outcome"] != "PROVED" or
+            selected["proposal_reference"] !=
+                selected_row["proposal_reference"] or
+            selected["receipt_id"] != selected_row["receipt"]["receipt_id"] or
+            any(row["receipt"]["body"]["outcome"] == "PROVED"
+                for row in rows[:ordinal - 1])):
+        raise CausalDiscoveryPositiveRejected(
+            "causal discovery selection is not the first proved member")
+    if os.path.islink(output_path) or not os.path.isfile(output_path):
+        raise CausalDiscoveryPositiveRejected(
+            "causal discovery selected spec is unavailable")
+    try:
+        raw = open(output_path, "rb").read()
+    except OSError as exc:
+        raise CausalDiscoveryPositiveRejected(
+            "causal discovery selected spec could not be read") from exc
+    output = selected["output_spec"]
+    if (
+            output["byte_length"] != len(raw) or
+            output["file_sha256"] != _sha256(raw)):
+        raise CausalDiscoveryPositiveRejected(
+            "causal discovery selected spec changed after the run")
+    return document
+
+
+def validate_result(
+        document, campaign_path, *, root, result_root, repo=REPO):
+    """Validate persisted bindings without treating a stored receipt as replay."""
+    validate_immediate_run_output(
+        document, campaign_path, root=root,
+        result_root=result_root, repo=repo)
+    body = document["body"]
+    if body["outcome"] == "UNRESOLVED" and body["reason"] in {
+            "UNSUPPORTED_CURRENT_CAUSAL_DISCOVERY_PROFILE",
+            "CAUSAL_PRODUCER_NONTERMINAL"}:
+        return document
     attempt_row = body["attempt"]
     selected = body["selected"]
     if attempt_row is None or body["nonterminal_attempt"] is not None:
@@ -408,63 +504,24 @@ def validate_result(
             "causal discovery attempt summary differs from its archive")
     qualifications = attempt.qualify_many()
     rows = attempt_row["verification_rows"]
-    if (
-            len(rows) != len(attempt.proposal_ids) or
-            len(qualifications) != len(rows) or
-            attempt_row["all_archived_proposals_locally_verified"] is not True or
-            attempt_row["batch_verifier_process_count"] != (1 if rows else 0)):
-        raise CausalDiscoveryPositiveRejected(
-            "causal discovery batch verification accounting is incomplete")
     proposal_rows = state["batch_state"]["v2_bundle"]["body"]["proposals"]
     references = [row["proposal_artifact"] for row in proposal_rows]
-    for index, (row, reference, qualification) in enumerate(
-            zip(rows, references, qualifications), 1):
-        receipt = row["receipt"]
-        try:
-            CONTRACT.validate_verification_receipt(receipt)
-        except (KeyError, TypeError, ValueError) as exc:
-            raise CausalDiscoveryPositiveRejected(
-                "stored causal local receipt is malformed") from exc
+    if (
+            len(qualifications) != len(rows) or
+            len(references) != len(rows)):
+        raise CausalDiscoveryPositiveRejected(
+            "causal discovery batch verification accounting is incomplete")
+    for row, reference, qualification in zip(
+            rows, references, qualifications):
         if (
                 row["proposal_reference"] != reference or
-                row["selection_qualification"] != qualification or
-                receipt["body"]["subject"] != reference or
-                row["proposal_reference"]["artifact_id"] !=
-                    attempt.proposal_ids[index - 1]):
+                row["selection_qualification"] != qualification):
             raise CausalDiscoveryPositiveRejected(
                 "causal discovery verification row changed its archive binding")
     if body["outcome"] == "UNRESOLVED":
-        if any(row["receipt"]["body"]["outcome"] == "PROVED" for row in rows):
-            raise CausalDiscoveryPositiveRejected(
-                "no-positive result omitted a proved archived member")
-        if os.path.lexists(os.path.join(
-                os.path.realpath(result_root), OUTPUT_SPEC_FILE)):
-            raise CausalDiscoveryPositiveRejected(
-                "no-positive result retained a selected output spec")
         return document
-    if selected is None or body["reason"] is not None:
-        raise CausalDiscoveryPositiveRejected(
-            "verified causal discovery lacks its exact selection")
-    ordinal = selected["verification_ordinal"]
-    if isinstance(ordinal, bool) or not isinstance(ordinal, int) or not (
-            1 <= ordinal <= len(rows)):
-        raise CausalDiscoveryPositiveRejected(
-            "causal discovery selected ordinal is invalid")
-    selected_row = rows[ordinal - 1]
-    if (
-            selected_row["receipt"]["body"]["outcome"] != "PROVED" or
-            selected["proposal_reference"] !=
-                selected_row["proposal_reference"] or
-            selected["receipt_id"] != selected_row["receipt"]["receipt_id"] or
-            any(row["receipt"]["body"]["outcome"] == "PROVED"
-                for row in rows[:ordinal - 1])):
-        raise CausalDiscoveryPositiveRejected(
-            "causal discovery selection is not the first proved member")
     output = selected["output_spec"]
     output_path = os.path.join(os.path.realpath(result_root), output["file"])
-    if os.path.islink(output_path) or not os.path.isfile(output_path):
-        raise CausalDiscoveryPositiveRejected(
-            "causal discovery selected spec is unavailable")
     raw = open(output_path, "rb").read()
     archived_raw = state["batch_state"]["resolver"][
         selected["proposal_reference"]["artifact_id"]]

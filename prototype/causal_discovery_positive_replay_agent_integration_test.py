@@ -79,7 +79,7 @@ def main():
         proposal_receipt, proposal_adjudicator = (
             system._exec_discovery_action(task, proposal_directive, 0))
         assert proposal_adjudicator == (
-            "causal_discovery_positive.validate_result")
+            "causal_discovery_positive.validate_immediate_run_output")
         assert proposal_receipt["adapter_result"]["body"]["outcome"] == (
             "VERIFIED_POSITIVE")
 

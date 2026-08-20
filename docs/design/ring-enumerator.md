@@ -107,7 +107,8 @@ must be measured under the protocol in
 
 The technology ruling therefore creates two required mechanical production
 quantifiers, not one search plus a heuristic shortcut. Category-coordinate L0
-remains the route here to a global finite `(rank, max N)` exhaustion claim. A
+remains the route here to a global finite `(categorical rank, maximum fusion
+multiplicity)` exhaustion claim. A
 symmetry-coordinate family producer may jump directly to a high-rank positive
 construction and retain a traceable theory-to-lattice seed, but its replayed
 cover says only that its declared family manifest was exhausted. Both routes

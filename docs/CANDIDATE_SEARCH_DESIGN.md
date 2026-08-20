@@ -41,6 +41,11 @@ certificates — is [ADR 0006](decisions/0006-verification-engine.md).
 > `docs/design/ring-enumerator.md`,
 > `docs/design/symmetry-native-proposal-lane.md`, and
 > `docs/design/agentic-theory-control-and-proposal-experiments.md`.
+> ADR 0039 further separates coordinate selection and complete proposal-batch
+> retention from one-object verification, set/equivalence certification, and
+> writing. The implemented scalar causal family package is the current handoff;
+> neither a fitness loop nor the final current-view/writer may recompute or
+> silently replace those exact propositions.
 
 *[Historical protocol: the exact T0 experiment below was never the production
 topology and its nomenclature is obsolete; category-coordinate enumeration
@@ -53,6 +58,21 @@ The current experiment follows the factorized placement-by-representation
 protocol in the agentic-control design. It holds the canonical input and exact
 verifier fixed and separately compares mechanical generation, main-agent
 direct proposal, on-demand delegation, and specialized proposal.
+
+This experiment is retained but is not the current critical path. First prove
+the system's scientific correctness over the complete three-source external
+benchmark without using external rows as proposal answers. Only after that gate
+closes should proposal coverage and search efficiency for unknown categories
+become the primary optimization target.
+
+That ordering does not require the discovery implementation to sit idle.
+After the current external-campaign performance checkpoint, the source-blind
+proposal-to-verdict vertical should be built, profiled, and exercised in
+parallel with the remaining answer-key comparison. It gains no novelty,
+release, or product authority until the benchmark and its own promotion
+profile close. This separation prevents external rows from leaking into search
+while avoiding another long interval in which a mature verifier has no real
+discovery consumer.
 
 The central boundaries are:
 
@@ -133,6 +153,44 @@ predicate definitions, acceptance profile or reference expectations used to
 judge its own proposals during a frozen campaign. Development-time changes
 invalidate that campaign identity and enter the ordinary rule-evolution gate
 before a new campaign starts.
+
+Under
+[ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md),
+the ordinary search loop uses one qualified canonical verifier for its exact
+versioned domain. A second verifier implementation is qualification evidence
+and returns after a verdict-changing implementation/domain change; it is not
+run on every candidate unless that candidate's selected assurance profile
+requires independent result evidence. Fresh replay of the same implementation
+is archive/lifecycle evidence rather than a second algorithm.
+
+### High-throughput source-blind execution
+
+The concrete current audit and implementation order are recorded in
+[Source-blind discover hot-path performance audit](reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md).
+
+The first operational discovery vertical should order work as follows:
+
+1. generate a losslessly accounted normal-return proposal batch without any
+   external source in the process environment;
+2. run cheap exact necessary predicates before dependent expensive predicates;
+3. parse and compile the complete exact predicate plan once per immutable
+   subject/domain, and amortize exact-kernel startup across homogeneous
+   batches in one content-bound campaign worker;
+4. run the qualified canonical local-validity verifier exactly once for each
+   ordinary in-domain candidate;
+5. retain every scoped proof, refutation, unresolved state, and proposal
+   occurrence; and
+6. invoke exact identity/equivalence, novelty, literature review, admission,
+   and any claim-selected fresh/independent/formal promotion route only for
+   candidates that survive the preceding exact stages.
+
+This is not a time-for-space policy: complete plans, fibres, and exact data may
+be retained for the immutable transaction when reuse avoids recomputation.
+Space must remain operationally executable, but time complexity is the primary
+performance objective after scientific correctness. No cache may use a partial
+scientific key, no heuristic may reject a candidate, and no timeout, RAM
+condition, rank, multiplicity, or candidate-count setting becomes a theorem or
+capability boundary.
 
 ### Scientific archive and operational population
 

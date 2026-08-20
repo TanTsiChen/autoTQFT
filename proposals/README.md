@@ -22,6 +22,13 @@ attribution; exact twin-gate replay; or staged-set machine attestation), but
 acceptance means contract-valid (or postcondition-met), not true, not realized, not
 canonical.
 
+Coverage postconditions are claim-scoped. A red legacy/debug-KB audit blocks a
+harvest or closure only when that action declares the corresponding complete
+record denominator; it does not give an agent authority to weaken the audit or
+to block an unrelated finite-family proposal. A green accounting result still
+does not establish category validity, completeness, novelty, or product
+activation.
+
 `control/` is not a candidate inbox. It records each strategic scheduling
 decision as a content-bound `main-agent-state@v1`,
 `main-agent-action@v1`, and `main-agent-run@v1` triple. The action selects one

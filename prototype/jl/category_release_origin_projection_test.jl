@@ -207,6 +207,18 @@ end
     @test projection["archive_profile_registry_id"] ==
         PROJECTION.EXPECTED_CR1_PROFILE_REGISTRY_ID
 
+    current_resolved = IR.ResolvedArchive(
+        value.resolved.archive_directory, value.resolved.manifest_id,
+        value.resolved.manifest,
+        Dict{String,Any}(
+            "registry_id" => PROJECTION.CURRENT_CR1_PROFILE_REGISTRY_ID),
+        value.resolved.references, value.resolved.artifact_bytes,
+        value.resolved.documents, value.resolved.root_ids, false)
+    current_projection = PROJECTION._project_resolved(
+        current_resolved, value.support)
+    @test current_projection["archive_profile_registry_id"] ==
+        PROJECTION.CURRENT_CR1_PROFILE_REGISTRY_ID
+
     subset = remint(value.support) do body
         body["selected_proposal_origins"] = body[
             "selected_proposal_origins"][1:1]
@@ -262,6 +274,7 @@ end
 
 println(
     "category_release_origin_projection_test: selected-only exact owner set, " *
+    "explicit frozen/current registry dispatch, " *
     "unselected-origin exclusion, subset/superset/crossed-proposal/archive-" *
     "root/stale-identity/substituted-registry rejection, " *
     "and no authority promotion passed")

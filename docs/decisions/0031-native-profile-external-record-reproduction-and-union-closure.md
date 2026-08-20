@@ -1,8 +1,68 @@
 # 0031 — Native-profile external-record reproduction and union closure
 
-**Status:** accepted scientific-design decision, 2026-07-28; registries,
-schemas, adapters, dossiers, campaigns, public views, and product activation
+**Status:** accepted scientific-design decision, 2026-07-28; candidate source-
+local primary/independent adapters now stream all 677 GHY legacy records, all
+2,745 AnyonWiki records (including 993 aggregate F/pivotal/optional-R
+occurrences), and all 426 pinned Kac query records. The real ordered 3,848-
+record selector membership also replays independently. That exact selector now
+additionally drives a process-local streamed primary/independent adapter
+composition for every selected occurrence, preserving order and multiplicity
+and mechanically excluding the 657-profile GHY annex. It produces no
+persistent artifact. These are source-local adapter, membership, and candidate
+composition results, not D3 blind-product reproduction or a D6 disposition.
+Released registries, the record assembler, the complete exact or precision-
+certified product-comparison campaign, dispositions, mappings, public views,
+complete real-union closure, release/writer authority, and product activation
 remain deferred
+
+**Current successor checkpoint (2026-08-18):** the v2 exact-negative
+applicability item now reports `OPEN` and owns no record disposition. A typed,
+content-bound external-error admission candidate passes one synthetic route
+and the real FP assertion-scoped successor route; it is not a released route
+and grants no dossier admission authority. The exact blockers are
+`AUTHENTICATED_HUMAN_REVIEW_IDENTITY`,
+`RELEASED_EXTERNAL_ERROR_ADMISSION`,
+`RELEASED_PRIMARY_AND_INDEPENDENT_PROOF_IMPLEMENTATION_EXECUTION`,
+`RELEASED_ROUTE_SPECIFIC_VALIDATOR_AND_TRANSITIVE_RUNTIME_CLOSURE`,
+`RELEASED_SOURCE_INVENTORY_AND_SEMANTIC_PROFILE`, and
+`RELEASED_FIVE_DISPOSITION_ASSEMBLER`. The grading dossiers and the historical
+Frobenius--Perron predecessor bytes remain `PENDING`. A separate accepted
+[FP assertion review](../reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+confirms ten exact equality contradictions, but no complete record or database.
+Ten different-ID review-confirmed successors and `OPEN` receipts now bind that
+report exactly; released admission and assembly remain open. No
+candidate receipt may be consumed by the assembler. The normative D6 rule
+below is unchanged: only the complete-record assembler mints one disposition.
+Separately, the full 353-page AnyonWiki science-inventory candidate passes
+primary and independent replay with 1,500 assertion and 5,071 nonassertion
+items. Its seven multiline character tables have lossless token-grid
+reconstruction with unresolved numeric semantics. A separate 46-record
+source-occurrence replay closes 97 physical S blocks and 410 S+h ordinal
+pairings. A separate accepted decision freezes the source convention as
+`theta=exp(2*pi*i*h)` and `S_AW(a,b)=s_EGNO(dual(a),b)/D`. Corrected Python/
+SymPy and separate Julia/Nemo parser paths now exact-join the complete current
+46-record source-value projection. A complete exact primary PARI/GP-or-SymPy
+validity route and separate Julia/Nemo replay agree on the targeted
+`FR_6_1_0_14` fourteen-equation result, an assertion-level refutation
+candidate only. The frozen full 410-pair primary/independent validity campaign
+now passes across all 46 records and 97 physical `S` blocks, retaining 382
+proved self-consistency candidates, eight exact refutation candidates, and 20
+typed-unresolved data. Exact source-blind modular projection, two complete
+based-ring-isomorphism-fibre implementations, and the first real source/product
+comparison pass. That exact join also passes over the live causal product
+projection and live primary/independent source parses after the source-blind
+freeze. Durable comparison closure, complete 46-record product coverage,
+source correctness, database-error review, record disposition, and result
+authority remain open. Five manual
+categorification claims remain open, and the candidates grant no source-truth,
+reproduction, mapping, or disposition authority.
+
+**Successor clarification:**
+[ADR 0045](0045-source-negative-assertions-and-exact-negative-certificates.md)
+adds the assertion-level exact-negative evidence path. It supersedes only the
+parts of D3, D6, and D8 that would require a logically negative source
+assertion to be established by a positive blind-product subject. The five D6
+record dispositions and every other requirement below remain unchanged.
 
 **Builds on:**
 [ADR 0010](0010-db-answer-key-closed-loop-and-tower-frontier.md),

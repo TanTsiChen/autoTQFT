@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/causal_discovery_positive_independent_replay_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "canonicalizer", "digest_algorithm", "replay_id", "body"],
+  "properties": {
+    "schema": {"const": "causal-discovery-positive-independent-replay@v1-candidate"},
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "replay_id": {"type": "string", "pattern": "^causal-discovery-positive-replay-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "source_result", "campaign_id", "candidate_record_id",
+        "selected_proposal", "selected_spec_sha256", "primary_receipt",
+        "implementation", "runtime", "transport", "math_result",
+        "independent_receipt", "fresh_independent_process",
+        "primary_verifier_imported_by_math_kernel", "solver_invoked",
+        "solution_family_exhaustion_authority", "coverage_authority",
+        "equivalence_authority", "identity_authority",
+        "category_identity_authority", "novelty_authority",
+        "admission_authority", "release_authority", "current_view_authority",
+        "writer_authority", "product_authority", "scientific_census_authority",
+        "genesis_authority"
+      ],
+      "properties": {
+        "authority": {"const": "fresh_independent_f_replay_candidate_no_identity_no_novelty_no_admission_no_release_no_writer_no_product"},
+        "source_result": {"type": "object"},
+        "campaign_id": {"type": "string", "pattern": "^discovery-campaign-sha256:[0-9a-f]{64}$"},
+        "candidate_record_id": {"type": "string", "pattern": "^theory-candidate-sha256:[0-9a-f]{64}$"},
+        "selected_proposal": {"type": "object"},
+        "selected_spec_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "primary_receipt": {"type": "object"},
+        "implementation": {"type": "object"},
+        "runtime": {"type": "object"},
+        "transport": {"type": "object"},
+        "math_result": {"type": "object"},
+        "independent_receipt": {"type": "object"},
+        "fresh_independent_process": {"const": true},
+        "primary_verifier_imported_by_math_kernel": {"const": false},
+        "solver_invoked": {"const": false},
+        "solution_family_exhaustion_authority": {"const": false},
+        "coverage_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "identity_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "current_view_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "scientific_census_authority": {"const": false},
+        "genesis_authority": {"const": false}
+      }
+    }
+  }
+}

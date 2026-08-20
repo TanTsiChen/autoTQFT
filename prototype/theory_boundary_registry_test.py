@@ -71,6 +71,7 @@ CRITICAL_ENTRIES = {
     "categorical_rank_release_window": "scientific_window",
     "fusion_multiplicity_release_window": "scientific_window",
     "symmetry_family_parameter_windows": "scientific_window",
+    "a1_levels_1_4_released_family_window": "scientific_window",
     "kac_external_capture_window": "scientific_window",
     "ghy_online_listing_universe_query": "scientific_window",
     "ghy_online_capture_transport_controls": "operational_stop",
@@ -138,6 +139,16 @@ def main():
     assert not SHA_OR_LOCAL_PATH.search(raw), (
         "committed boundary registry contains a machine-local path")
     registry = json.loads(raw)
+    assert set(registry) == {
+        "schema",
+        "scope",
+        "semantic_classes",
+        "pre_autonomous_db_policy",
+        "release_rules",
+        "audited_environment_surfaces",
+        "claim_dependency_edges",
+        "entries",
+    }
     assert registry["schema"] == "theory-boundary-registry@v1"
     assert set(registry["semantic_classes"]) == ALLOWED_CLASSES
     assert set(registry["pre_autonomous_db_policy"]) == ALLOWED_CLASSES
@@ -207,6 +218,46 @@ def main():
             all_controls.append(control)
 
     assert len(ids) == len(set(ids)), "duplicate boundary-registry IDs"
+    dependency_edges = registry["claim_dependency_edges"]
+    assert isinstance(dependency_edges, list)
+    edge_keys = []
+    adjacency = {entry_id: [] for entry_id in ids}
+    for edge in dependency_edges:
+        assert set(edge) == {
+            "parent_boundary_id", "dependency_boundary_id"}
+        parent = edge["parent_boundary_id"]
+        dependency = edge["dependency_boundary_id"]
+        assert parent in entries_by_id and dependency in entries_by_id
+        assert parent != dependency
+        assert entries_by_id[parent]["status"] != "retired"
+        assert entries_by_id[dependency]["status"] != "retired"
+        edge_keys.append((parent, dependency))
+        adjacency[parent].append(dependency)
+    assert edge_keys == sorted(edge_keys)
+    assert len(edge_keys) == len(set(edge_keys))
+
+    visiting = set()
+    visited = set()
+
+    def visit(entry_id):
+        assert entry_id not in visiting, "cyclic claim dependency graph"
+        if entry_id in visited:
+            return
+        visiting.add(entry_id)
+        for dependency in sorted(adjacency[entry_id]):
+            visit(dependency)
+        visiting.remove(entry_id)
+        visited.add(entry_id)
+
+    for entry_id in sorted(ids):
+        visit(entry_id)
+
+    assert entries_by_id[
+        "a1_levels_1_4_released_family_window"]["status"] == "active"
+    assert entries_by_id[
+        "l0_exhaustion_artifact_boundary"]["status"] == "active"
+    assert entries_by_id[
+        "symmetry_family_parameter_windows"]["status"] == "open_gap"
     control_counts = collections.Counter(all_controls)
     assert all(count == 1 for count in control_counts.values()), {
         control: count for control, count in control_counts.items()

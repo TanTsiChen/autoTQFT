@@ -27,7 +27,7 @@ import atlas_successor_claim_v1 as CLAIMS
 import atlas_support_record_v1 as SUPPORT_V1
 import atlas_support_record_v2 as SUPPORT_V2
 import canonical_identity as CI
-import identity_domain_registry_artifact_v12 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 
 
@@ -111,13 +111,13 @@ def _load_schema():
 
 @lru_cache(maxsize=1)
 def _profile_entries():
-    registry, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    return IDENTITIES.resolve_profiles(
-        registry, (_ASSURANCE_PROFILE, _RECEIPT_PROFILE, _MANIFEST_PROFILE),
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
+    registry = IDENTITIES.open_default_current_identity_registry()
+    profiles = (_ASSURANCE_PROFILE, _RECEIPT_PROFILE, _MANIFEST_PROFILE)
+    return {
+        profile["identity_profile"]: entry
+        for profile, entry in zip(
+            profiles, registry.resolve_profiles(profiles))
+    }
 
 
 def _profile(profile):

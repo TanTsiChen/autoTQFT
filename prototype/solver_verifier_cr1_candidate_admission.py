@@ -44,6 +44,13 @@ COMBINED_PROFILE_COUNT = 62
 COMBINED_PROFILE_REGISTRY_ID = (
     "closed-artifact-profile-registry-sha256-"
     "c98e713676c8f9722bc59b2fbe81e50f1b181baa79b8ac0d0d6a04fb0ea7c310")
+CURRENT_COMBINED_PROFILE_REGISTRY_ID = (
+    "closed-artifact-profile-registry-sha256-"
+    "b1b222cce3d7114367742a2f307b46cc91914aec0b316077caf12761c33a2c37")
+ACCEPTED_PROFILE_REGISTRY_IDS = frozenset({
+    COMBINED_PROFILE_REGISTRY_ID,
+    CURRENT_COMBINED_PROFILE_REGISTRY_ID,
+})
 
 _RUNTIME_PREFIX = "atlas-candidate-admission-runtime-sha256-"
 _RUNTIME_TAG = "autotqft-atlas-candidate-admission-runtime@v1"
@@ -230,10 +237,11 @@ def validate_runtime(document):
             set(body) != required or
             body["activation"] != "release-candidate" or
             body["authority"] != RUNTIME_AUTHORITY or
-            body["profile_registry"] != {
-                "schema": CLOSURE.PROFILE_REGISTRY_SCHEMA,
-                "registry_id": COMBINED_PROFILE_REGISTRY_ID,
-            } or
+            body["profile_registry"].get("schema") !=
+                CLOSURE.PROFILE_REGISTRY_SCHEMA or
+            body["profile_registry"].get("registry_id") not in
+                ACCEPTED_PROFILE_REGISTRY_IDS or
+            set(body["profile_registry"]) != {"schema", "registry_id"} or
             body["exact_source_bytes_required"] is not True or
             body["caller_selected_callbacks"] is not False or
             body["category_algebra_recomputed"] is not False):
@@ -550,7 +558,7 @@ def _registry_id(resolved):
 
 
 def _require_admission_registry(resolved):
-    if _registry_id(resolved) != COMBINED_PROFILE_REGISTRY_ID:
+    if _registry_id(resolved) not in ACCEPTED_PROFILE_REGISTRY_IDS:
         raise CandidateAdmissionRejected(
             "candidate admission uses a different profile registry")
 
@@ -558,11 +566,16 @@ def _require_admission_registry(resolved):
 def _native_subclosure(resolved, target):
     """Recover one target's exact native 58-profile capability."""
     NATIVE.validate_claim_validation(target)
-    if _registry_id(resolved) == NATIVE.COMBINED_PROFILE_REGISTRY_ID:
+    registry_id = _registry_id(resolved)
+    if registry_id in NATIVE.ACCEPTED_PROFILE_REGISTRY_IDS:
         NATIVE.validate_resolved_claim_validation(target, resolved)
         return resolved
     _require_admission_registry(resolved)
-    registry = NATIVE.compile_native_n_context_profile_registry_candidate()
+    if registry_id == CURRENT_COMBINED_PROFILE_REGISTRY_ID:
+        import scalar_a1_release_current_profile_registry as current_profiles
+        registry = current_profiles.compile_current_native_profile_registry_candidate()
+    else:
+        registry = NATIVE.compile_native_n_context_profile_registry_candidate()
     allowed = set(registry._profiles)
     target_reference = NATIVE.claim_validation_reference(target)
     outgoing = {}
@@ -940,7 +953,13 @@ class CandidateAdmissionSession:
                 runtime_capability, ValidatedCandidateAdmissionRuntime):
             raise CandidateAdmissionRejected(
                 "candidate admission session lacks its runtime capability")
-        if _registry_id(native_resolved) != NATIVE.COMBINED_PROFILE_REGISTRY_ID:
+        runtime_document = loads_runtime(runtime_capability._raw)
+        current = runtime_document["body"]["profile_registry"][
+            "registry_id"] == CURRENT_COMBINED_PROFILE_REGISTRY_ID
+        expected_native = (
+            NATIVE.CURRENT_COMBINED_PROFILE_REGISTRY_ID if current else
+            NATIVE.COMBINED_PROFILE_REGISTRY_ID)
+        if _registry_id(native_resolved) != expected_native:
             raise CandidateAdmissionRejected(
                 "candidate admission construction requires native 58 evidence")
         object.__setattr__(self, "_native_resolved", native_resolved)

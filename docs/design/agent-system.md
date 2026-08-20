@@ -16,15 +16,70 @@ by the main agent or a specialized subagent remains experimental. The
 controlling design is
 `agentic-theory-control-and-proposal-experiments.md`.
 
-**Discovery-action correction and closure (2026-07-27):** the registry now
-also contains three zero-LLM mechanical kinds for a frozen
+**Discovery-action successor correction (2026-08-20):** the registry retains
+the three predecessor zero-LLM mechanical kinds for a frozen
 `discovery-campaign@v1`: first-positive proposal, fresh candidate replay, and
 local admission check. Eligibility and pre/post execution rebind the exact
 claim plan, candidate bytes, clean committed repository snapshot, source and
 scientific-control firewalls, runtime-attestation contract, and item
 accounting. An action named “admission” runs only the registered exact
 validator/replayer; neither the main agent nor the action label issues a
-scientific admission verdict.
+scientific admission verdict. A separately registered F-only causal proposal
+candidate now archives the complete normal-return batch and locally checks all
+archived members in one homogeneous verifier process before selecting the first
+proved member. A second registered action now reopens its selected exact F
+presentation and runs a fresh `AtlasFIndependent` process, producing an
+implementation-bound independent receipt without trusting the primary result.
+The immediate action executes that implementation once and uses only a
+non-authoritative exact structure check after normal return; persisted use
+still invokes the separate fresh replay validator. It does not inherit
+predecessor admission authority. A newer registered braided proposal action
+uses the same complete-batch archive contract and one persistent canonical-
+verifier worker for the F batch plus every opened parent-bound R batch. It
+retains every normal return, keeps operational R stops nonterminal, and stores
+no process/timing/RSS/transport telemetry in candidate identity. Its focused
+controls and exact committed main-agent integration pass; independent R
+promotion, category identity/equivalence, novelty, admission, release, writer,
+and product integration remain separate open actions. The
+[causal discovery adapter design](agent-causal-category-discovery-adapter.md)
+owns this successor boundary.
+
+**Current product correction (2026-08-18):** the controller and these local
+discovery actions are not the autonomous theory database. The admission action
+proves only the selected object-existence proposition; it cannot write
+canonical product state and has no equivalence, novelty, coverage, or external
+reference authority. The category lane now has a causal finite-family
+qualification package and an authority-free current-view/writer candidate. A
+real two-package rank-one existing-identity extension now passes. A package-
+bound category router sends current scalar F/R packages to the writer and
+returns nonterminal no-write `INDETERMINATE` for every other well-formed
+profile before full package replay, product-state access, locking, or writer
+invocation. Release/bootstrap, canonical scientific-root comparison,
+symmetry-package routing, and activation remain open. Unavailable or boundary-
+invalid release-package input already fails before any product/archive layout
+is created.
+The symmetry lane has raw causal attempt/package archival, typed memberships,
+primary N/F/R transport/local validity/SP2, and separately implemented per-
+member local-validity replay for all four A1 members. Its candidate C6
+assurance join now binds exact primary/independent evidence without rerunning
+category algebra. Its current A1 independent-C6 transport, and the current
+category-family counterpart, check any explicit strict-unit F/R coordinate
+before normalized projection; contradictions fail before the mathematical
+kernel. The frozen CR1 predecessor is not a claimed independent replay and is
+not reminted absent a selected current consumer. Independent C7 now passes at
+strict candidate scope for the
+four ranks 2--5, all eight F/R identities, all six rank-cardinality pair
+obstructions, and the unique level-1 full-category cross-path. It is not a
+family/category census. Released category identity/admission, transitive
+release, qualification, and writer traversal remain the next deterministic
+Stage-I integration steps; optional agent-proposal
+experiments must not displace them. [ROADMAP section 5](../ROADMAP.md) owns
+current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+records the current point-in-time evidence.
+The main agent now schedules complete three-source scientific capability
+validation ahead of search-policy optimization. It cannot use external rows as
+proposal answers, decide an external-error dossier, or bypass the complete
+record assembler and exact claim-applicability gate.
 
 ## The loop
 
@@ -193,6 +248,15 @@ must content-bind them first.
 | algorithm-proposal | algorithm-proposer | session (Read/Glob/Grep/Bash) | `algorithm_contracts.validate_algorithm_proposal`; advisory only, bound to its wall digest | `proposals/algorithms/` | 2 |
 | theory-reproduction-trial | proposer | session (sandboxed, no tools) | committed based-ring→fusion→braided checker ladder; `PROVED` only, advisory | `test_trials/` (gitignored test artifacts) | 3 |
 | theory-reproduction-trial-assisted | proposer | session (sandboxed, Bash/Read + persistent workspace) | same checker ladder; may self-check in-sandbox first; advisory | `test_trials/` (gitignored test artifacts) | 3 |
+| campaign-retry-wave | orchestrator | verb (zero LLM) | `ops.py campaign resume` + registry pid-live postcondition | `proposals/ops/` | 2 |
+| campaign-next-wave | orchestrator | verb (zero LLM) | current run-summary state + wall digest + bounded diagnostic-escalation policy; enqueues the next typed task through the ledger writer | `proposals/ops/` | 2 |
+| harvest-validate | orchestrator | verb (zero LLM) | default whole-set mode: frozen snapshot + accounting green + zero current residual/deferred obligations + events.jsonl contiguity; optional writer-file hashes bind a later commit | `proposals/ops/` | 2 |
+| wall-digest | orchestrator | verb (zero LLM) | `wall_digest.digest` over current run-summary residuals; quarantine is append-only evidence, not current-state authority | `proposals/ops/` | 2 |
+| knife-trial | orchestrator | verb (zero LLM) | allowlisted `exact-route-invariance@v1` twin gate: known-good reproduction, exact replay, fail-closed negatives | `proposals/ops/` | 2 |
+| harvest-commit | orchestrator | verb (zero LLM) | strict ACCEPT manifest + exact staged-set machine attestation + native hooks; local commit only | `proposals/ops/` | 2 |
+| discovery-theory-proposal | orchestrator | verb (zero LLM) | predecessor first-positive, F-only causal archive-qualified candidate, and persistent F-to-parent-bound-R successor; only exact local positives escape, complete opened batches are retained, and every operational miss remains unresolved | `proposals/ops/` | 2 |
+| discovery-candidate-replay | orchestrator | verb (zero LLM) | predecessor replay plus the causal successor's fresh `AtlasFIndependent` replay of the selected exact F presentation; no identity, novelty, or admission | `proposals/ops/` | 2 |
+| discovery-candidate-admission | orchestrator | verb (zero LLM) | object-existence-only local verifier/replay check; no novelty, ingest, writer, or verdict authority | `proposals/ops/` | 2 |
 
 The two trial kinds are TEST machinery end to end: their driver
 (`harness/sandbox/trial_breakpoint.py`) also routes every ledger read/write to
@@ -200,15 +264,6 @@ the gitignored `test_trials/ledger.jsonl` via the test-only
 `AUTOTQFT_LEDGER_DIR` override in the committed ledger CLI, so trial tasks,
 verdicts, and manifests (which record endpoint hostnames as evidence) never
 enter the canonical ledger or any committed tree.
-| campaign-retry-wave | orchestrator | verb (zero LLM) | `ops.py campaign resume` + registry pid-live postcondition | `proposals/ops/` | 2 |
-| campaign-next-wave | orchestrator | verb (zero LLM) | current run-summary state + wall digest + bounded diagnostic-escalation policy; enqueues the next typed task through the ledger writer | `proposals/ops/` | 2 |
-| harvest-validate | orchestrator | verb (zero LLM) | default whole-set mode: frozen snapshot + accounting green + zero current residual/deferred obligations + events.jsonl contiguity; optional writer-file hashes bind a later commit | `proposals/ops/` | 2 |
-| wall-digest | orchestrator | verb (zero LLM) | `wall_digest.digest` over current run-summary residuals; quarantine is append-only evidence, not current-state authority | `proposals/ops/` | 2 |
-| knife-trial | orchestrator | verb (zero LLM) | allowlisted `exact-route-invariance@v1` twin gate: known-good reproduction, exact replay, fail-closed negatives | `proposals/ops/` | 2 |
-| harvest-commit | orchestrator | verb (zero LLM) | strict ACCEPT manifest + exact staged-set machine attestation + native hooks; local commit only | `proposals/ops/` | 2 |
-| discovery-theory-proposal | orchestrator | verb (zero LLM) | frozen first-positive adapter; only exact positives escape, every miss remains unresolved | `proposals/ops/` | 2 |
-| discovery-candidate-replay | orchestrator | verb (zero LLM) | independent fresh-process replay of the bound positive presentation | `proposals/ops/` | 2 |
-| discovery-candidate-admission | orchestrator | verb (zero LLM) | object-existence-only local verifier/replay check; no novelty, ingest, writer, or verdict authority | `proposals/ops/` | 2 |
 
 Registering a kind = (profile, prompt template, adjudicator, destination, tool set,
 budget, attempt budget).  The registry is code (`harness/system/agent_system.py`); a
@@ -326,8 +381,14 @@ untrusted theory-proposal session kinds.
   expiries, zero adjudication rejections, zero gate escalations, and a green
   accounting-green audit after each cycle, all ledger-auditable — make the case
   MECHANICAL; the graduation act itself is a rule-evolution-gate event (the lead
-  flips the flag). The machine builds the dossier; the flip stays human.  Local commits observe the
-  governance unpushed-commit ceiling; reaching it parks the loop at the gate.
+  flips the flag). The machine builds the dossier; the flip stays human. Local
+  commits are cut at coherent semantic checkpoints and before risky or long
+  transitions; there is no arbitrary unpushed-commit count ceiling and no
+  count-triggered publication.
+  A local harvest commit runs the strict whole-set and exact staged-set
+  pre-commit predicates only.  It does not run the development-push suite on a
+  mutable pre-commit worktree.  The later explicit push runs that suite through
+  the native Git hook on the exact commit being published.
 
 A full theory-side cycle is now an ordinary ledger chain (depends-on ordering):
 retry-wave -> campaign-next-wave -> harvest-validate -> audit-claims ->

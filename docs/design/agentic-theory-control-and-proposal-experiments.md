@@ -8,6 +8,33 @@ specialized AI topological-data proposer remains an experimental decision
 **Purpose:** separate the required main-agent control architecture from the
 open question of whether a theory-proposal subagent improves scientific search
 
+**Current Stage-I boundary (2026-08-18):** the control plane is implemented,
+but autonomous theory-product genesis is not. The registered discovery
+actions terminate at an object-existence-only local admission check. They do
+not create an authenticated product current view, invoke a common guarded
+writer, decide category equivalence or novelty, or validate the external
+database union. The causal scalar qualification package, authority-free
+writer candidate with a passing real two-package extension, and the symmetry
+causal package with primary transport/local-validity/SP2 plus separately
+implemented per-member local-validity evidence are summarized in the
+[current repository science/code audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md);
+[ROADMAP section 5](../ROADMAP.md) owns current status and order.
+The candidate symmetry C6 assurance join now passes without category-algebra
+recomputation. Independent C7 now passes at strict candidate scope for the four
+A1 members of ranks 2--5: a separate implementation replays all eight F/R C7
+identities, closes all six cross-member pairs by rank-cardinality obstruction,
+and recovers the unique level-1 full-category cross-path. It is not a family/
+category census. Transitive release closure, released admission,
+qualification, release, and writer traversal remain open. The package-bound
+category router supports current scalar F/R packages; every other well-formed
+profile returns early nonterminal no-write `INDETERMINATE`. Release/bootstrap,
+canonical scientific-root equality, and symmetry-package routing remain open.
+The AI proposal-placement experiment is scientifically useful, but it is not a
+prerequisite for closing that deterministic product path.
+Nor is it ahead of the active external benchmark: first prove the system's
+scientific correctness over all three complete external profiles, then compare
+proposal strategies for unknown-category yield and efficiency.
+
 ## Conclusion of the architecture review
 
 autoTQFT should be an **agent system with one main agent controlling the
@@ -336,8 +363,14 @@ separately.
    controller.
 5. ✅ Add the generic theory-candidate envelope and claim-gated mechanical
    proposal/replay/admission actions.
-6. Next run the controlled placement and representation comparison above.
-7. Register a permanent topo-data proposer profile only if the experiment
+6. On the Stage-I product critical path, retain the passing real two-package
+   category-writer extension, independently qualify the raw causal symmetry
+   package, and connect both coordinates to the same released
+   current view; do not make this deterministic integration wait for an AI-
+   proposer experiment.
+7. In parallel or after that bridge is stable, run the controlled placement
+   and representation comparison above.
+8. Register a permanent topo-data proposer profile only if the experiment
    identifies a useful role and representation. Otherwise the main agent
    continues to use mechanical workers and creates one-off experimental
    workers when justified.

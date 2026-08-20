@@ -34,6 +34,12 @@ A green profile establishes only that its declared environment is available.
 It does not establish database completeness, validate a scientific candidate,
 or close any open roadmap obligation.
 
+Short executable/version probes retain operational liveness timeouts. Exact
+Julia-core replay, external-source pinning, deterministic Kac derivation, and
+the Lean kernel build instead stream output and have no elapsed-time cutoff in
+the environment checker. An operator interruption or resource failure leaves
+that profile unavailable; it is never converted into a scientific verdict.
+
 This runbook owns installation and ordinary operation. Versioned campaign
 manifests own scientific scope and algorithm identity; `docs/ROADMAP.md` and
 the task ledger own current ordering and completion state. The prose in this
@@ -65,7 +71,8 @@ Optional tools:
 - `msolve` for an untrusted proposal-engine experiment; and
 - source-pinned CaDiCaL and Lrat-Trim for proposal-v2 based-ring LRAT
   generation and reference replay;
-- GAP 4.16.0 for the proposal-only finite-group representative trials; and
+- GAP 4.16.0 for the proposal-only finite-group representative trials;
+- PARI/GP 2.17.4 for optional complete-exact primary `S+h` acceleration; and
 - `gh` for GitHub publication workflow only.
 
 Use an upstream-supported installer or a native package manager. Homebrew is
@@ -243,6 +250,40 @@ category, equivalence, release, writer, or product authority.  See the
 [GAP capability audit](reports/gap-capability-audit-2026-08-08.md) before
 adding a package or adopting a GAP-backed route.
 
+### 4c. Optionally configure exact PARI/GP source-datum acceleration
+
+PARI/GP is not required for correctness. The primary AnyonWiki `S+h`
+source-datum checker retains its complete exact Python/SymPy route. PARI/GP
+2.17.4 supplies an optional exact accelerator for blocks whose complete
+Frobenius--Perron and twist data can be certified in the implemented real-
+cyclotomic field and whose complete `S` data can be certified after the exact
+positive total-dimension extension. Install the audited upstream version in
+ignored machine-local storage and add its executable to the ignored persistent
+environment:
+
+```bash
+export PARI_GP_BIN="/absolute/path/to/gp"
+```
+
+Check the configured executable with:
+
+```bash
+. .autotqft/env.local
+"$PARI_GP_BIN" --version-short
+```
+
+An exactly unsupported field returns to the complete SymPy calculation; it
+does not remove a record or equation. A missing or failed executable after
+configuration is operationally unavailable rather than a scientific result.
+The primary route first selects the FP and squared-dimension roots in the
+twist field, then selects the positive total dimension and every `S` root at
+the resulting exact real place. It checks every coordinate of the same
+fourteen-equation proposition, while the separate Julia/Nemo implementation
+remains the independent replay. GAP/Alnuth informed the capability audit but
+is not a runtime dependency of this direct PARI route.
+
+<!-- scientific-ref: PARI_nfroots_nfeltsign_rnfequation_polredbest@v2_17_4 -->
+
 ### 5. Install repository hooks
 
 ```bash
@@ -258,6 +299,7 @@ agent vendor. They are repository workflow safeguards, not scientific proof.
 . .autotqft/env.local
 "$AUTOTQFT_PYTHON" scripts/check_environment.py core
 "$AUTOTQFT_PYTHON" scripts/check_environment.py theory
+"$AUTOTQFT_PYTHON" scripts/validation_gate_policy.py --check
 ./scripts/prepush_suites.sh
 ```
 
@@ -270,19 +312,46 @@ The development-push suite is hermetic with respect to all three external
 databases. It checks the committed repository contracts and conservative
 current scientific kernel but does not claim the open classification window,
 a scientific milestone, or a release is complete.
+Its first check validates the G0--G6 applicability matrix. That check is
+deliberately cheap and executes no stronger gate: only G0/G1 is automatic,
+while G2--G6 require an explicit semantic scope. It cannot infer whether the
+declared changed proposition is scientifically complete.
 
-Before declaring the current scalar/A1 scientific milestone complete, run its
-explicitly selected provenance and independent-replay verticals:
+Before declaring the current scalar/A1 scientific milestone complete, its
+separate gate must consume one explicit published package and write one
+previously absent receipt:
 
 ```bash
-./scripts/scientific_milestone_suites.sh
+./scripts/scientific_milestone_suites.sh \
+  --archive-directory ARCHIVE_DIRECTORY \
+  --package-id MILESTONE_PACKAGE_ID \
+  --output ABSENT_RECEIPT_PATH
 ```
 
-This command has no elapsed-time cutoff. It is still not the source-blind
-empty-state and complete three-database production-activation gate.
+The entrypoint is active and intentionally has no implicit archive, package,
+or output default. The 2026-08-15 finite scalar/A1 returned-batch instance
+passed against its fresh self-contained package; its exact package and receipt
+are recorded in the
+[milestone report](reports/fresh-scalar-a1-resumable-milestone-package-design-2026-08-15.md).
+That pass independently verifies the declared finite returned batch, exact
+rank-two equivalence partition, unique A1 intersection, and complete current
+85-profile terminal. It keeps broader fresh-end-to-end, external-union,
+empty-state genesis, release, writer, and product claims false. A later named
+milestone needs its own published package and absent receipt target; an old
+receipt is not a substitute. The exact suite has no elapsed-time cutoff.
 Unreleased candidate versions have no default compatibility promise, so their
 tests are run when their owning implementation or claim changes rather than by
 every installation or push.
+
+The authority-free package application router is an internal candidate
+boundary, not a release command. It first reads the content-bound routing
+descriptor from the named package root. A current category-coordinate scalar
+F/R package proceeds to the complete package replay and guarded writer; any
+other well-formed profile returns no-write `INDETERMINATE` before full package
+loading, product layout, locking, or writer invocation. A missing or malformed
+root rejects. This behavior grants no category, release, writer, product, or
+genesis authority; release/bootstrap activation, canonical scientific-root
+equality, and symmetry-package routing remain open.
 
 The committed scalar/A1 external-runtime inventory is a path-free observation
 of one development environment, not a portable release package. Its normal
@@ -412,9 +481,12 @@ For repository changes, run:
 ./scripts/prepush_suites.sh
 ```
 
-For a scientific milestone, additionally run
-`./scripts/scientific_milestone_suites.sh`. A normal push pass does not satisfy
-that stronger proposition or any production-activation gate.
+For a newly claimed scientific milestone,
+`./scripts/scientific_milestone_suites.sh` must also pass against that
+milestone's explicit package and a previously absent receipt path. The finite
+2026-08-15 scalar/A1 returned-batch instance has passed; a normal push pass
+does not reproduce that evidence and neither pass satisfies the G6
+production-activation proposition.
 
 `"$AUTOTQFT_PYTHON" prototype/ops.py conformance` is a broader repository
 conformance audit:
@@ -424,8 +496,22 @@ be red by design. A red coverage audit is not an installation failure, and it
 must not be hidden or weakened to manufacture a green result. Consult the
 roadmap for the current named gaps.
 Conversely, accounting green only proves that every item is either definitive
-or named-deferred. It is necessary for closure, but scientific completion also
-requires the deferred count for the quantified claim to be zero.
+or named-deferred. Red blocks a closure claim only when its declared complete
+denominator contains those records; it does not globally block a disjoint
+candidate or family. Accounting is necessary for closure, but scientific
+completion also requires the deferred count for the quantified claim to be
+zero.
+
+The current 88-profile scalar/A1 observation has a known exact independent-
+reader failure at the release-route source-inventory projection. One real
+relation, all four retained admission receipts, and all four real admission
+manifests already pass the additive current reader; the manifests contribute
+six typed receipt occurrences and two dependency edges. Frozen Layer80 rejects
+flat-current provenance profiles in the route inventory. An environment check
+cannot repair or waive the remaining scientific replay defect. The frozen 85-
+profile and fresh finite-G5 receipts remain separately valid point-in-time evidence; consult the
+[repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+before selecting a milestone package.
 
 ## Scientific run modes
 
@@ -435,6 +521,72 @@ Use committed fixtures and non-ingesting commands for local diagnosis. Write
 run artifacts below `AUTOTQFT_WORK`, never into the repository. A diagnostic
 prefix, bounded search, timeout, or resource-limited attempt cannot support a
 global completeness or nonexistence claim.
+
+### Verifier qualification and discovery operation
+
+Do not put every development differential into the ordinary discovery loop.
+First qualify one exact canonical verifier for a frozen proposition, versioned
+domain, implementation/component/runtime closure, and complete predicate plan
+under [ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
+The qualification campaign runs its complete finite differential or other
+selected independent/certificate/formal evidence and its adversarial controls.
+Any verdict-changing change or supported-domain expansion invalidates the
+affected qualification and blocks production until it is renewed.
+
+An ordinary source-blind discovery batch then runs that qualified canonical
+verifier once per in-domain candidate. Amortize parser and exact-kernel startup
+over an immutable homogeneous batch; prepare complete exact plans, data, and
+fibres once under their full identity; execute cheap exact necessary checks
+before dependent expensive checks; and retain every materialized proposal and
+scoped result. Do not trade time for space merely to meet the 8 GiB diagnostic
+profile: retain reusable exact state when it materially reduces recomputation,
+while keeping the run executable on available hardware.
+
+Exact identity/equivalence, novelty, literature review, and any claim-selected
+fresh/independent/formal promotion evidence run for surviving candidates, not
+speculatively for every rejected proposal. They remain mandatory when their
+profile selects them. External validation locations must remain unset for the
+entire blind proposer/verifier process; answer-key comparison occurs only in a
+separate validation process after the product/candidate bytes freeze.
+
+The current persistent canonical-worker candidate can be checked, but not
+activated, with:
+
+```bash
+. .autotqft/env.local
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" \
+  prototype/solver_verifier_local_verification_campaign_test.py
+```
+
+This focused differential runs the current one-shot route as development
+qualification evidence. The eventual discover hot loop runs only the
+qualified canonical route once per ordinary candidate; it does not rerun this
+differential for every proposal.
+
+The registered source-blind F-to-dependent-R successor can be checked with:
+
+```bash
+. .autotqft/env.local
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" \
+  prototype/causal_discovery_braided_positive_test.py
+```
+
+This focused control requires one persistent verifier worker for the complete
+F batch and every opened parent-bound R batch, retains all normally returned
+members, and treats an R producer stop as nonterminal. Timing, RSS, process,
+and transport observations remain process-local and outside candidate
+identity. The exact main-agent integration test must run only from the clean
+committed tip containing the candidate:
+
+```bash
+. .autotqft/env.local
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" \
+  prototype/causal_discovery_braided_positive_agent_integration_test.py
+```
+
+Neither command qualifies or activates the verifier domain, establishes
+independent R evidence, or grants identity, novelty, admission, release,
+writer, product, census, or genesis authority.
 
 ### Blind production
 
@@ -622,9 +774,14 @@ may be generated in an empty external work directory for contract inspection:
 ```
 
 It cannot be launched as an autonomous product campaign. The command records
-the current boundary blockers instead of hiding them. Once every
-blind-product blocker is actually closed and the resulting manifest is frozen
-as a committed repository artifact, the autonomous form uses
+the current legacy-v1 all-entry blockers instead of hiding them. A separate
+claim-scope candidate exists, but its selected roots/edges are caller-declared;
+typed clean-product/external-validation subject schemas and deterministic
+dependency compilers are not human-frozen. It therefore reports unresolved
+`scope_policy`, is never launch-ready, and must not be substituted for v1.
+Once the governing subject/compiler decision and every selected blind-product
+blocker are actually closed and the resulting manifest is frozen as a
+committed repository artifact, the autonomous form uses
 `--authority autonomous_blind_product`; `prototype/ops.py launch production`
 then requires exactly that committed manifest and the matching external spec
 directory. It refuses a dirty worktree, a stale registry or ruleset digest, a
@@ -632,7 +789,14 @@ missing/reordered spec, an unresolved non-diagnostic boundary, or a
 development-only authority. The frozen launcher removes all external-source
 variables and every registered solver/thread override before installing the
 manifest profile. The current repository is expected to refuse autonomous
-emission because the listed theory capabilities are not yet closed.
+emission. Some listed capabilities are genuine dependencies of the first
+product; others are repository-wide future gaps that legacy v1 does not
+distinguish from the selected manifest. Do not bypass or edit out those
+blockers manually, and do not hand-author a convenient claim graph. Before
+autonomous launch, humans must freeze the typed subjects and deterministic
+claim-scope compilers described in ROADMAP section 5; only their mechanically
+compiled transitive closure may make every selected obligation block while
+leaving unrelated gaps without authority.
 
 The production wave is deliberately `--no-ingest`. Its `KB_DIR` points to a
 fresh staging directory under the run, never the current debug KB. A green
@@ -834,10 +998,243 @@ replayed before its portable tree pin is accepted. This proves the frozen GHY
 observation, not equality with the mutable live site at a later time. The
 current repository also binds a recorded-time AnyonWiki online authentication
 and independently replayed source-local universes for AnyonWiki, GHY, and
-finite Kac v2. Those replayers leave 22 GHY mapping/adjudication records
-explicitly nonterminal and grant no source-correctness, equivalence, or
-cross-source entity-resolution claim. The portable capture and migration
-procedure and exact current counts are specified in `sources/README.md`.
+finite Kac v2. Those source-universe replayers grant no source-correctness,
+equivalence, or cross-source entity-resolution claim. The GHY native-profile
+candidate has additionally completed a streamed primary/independent replay of
+all 677 legacy records and 657 separately pinned current-support profiles. The
+current-support profiles are a validation annex, not external-union
+membership; its 7,940 HTML sections remain evidence-only. AnyonWiki now
+streams all 2,745 source-local records through primary and independent
+adapters, including all 993 aggregate F/pivotal/optional-R occurrences;
+absent optional R remains a typed source absence. Kac likewise streams all
+426 pinned finite-query records through primary and independent replay while
+preserving the observed 130 full-fusion/296 metadata-only split as a query
+fact rather than a capability boundary. The real ordered 3,848-record
+selector membership also passes with an independent membership oracle. A real
+process-local selected-native stream now dispatches that exact ordering through
+the corresponding primary/independent adapter pair for every record and
+mechanically excludes the GHY current-support annex. Its current-byte run
+passes all 3,848 records with no persistent intermediate or authority grant.
+This is not a released runtime artifact and does not establish the record
+assembler, blind-product native-profile reproduction, dispositions, exact
+mappings, source correctness, external-error adjudication, union closure,
+release, writer, or product authority. The
+portable capture and migration procedure and exact current boundaries are specified in
+`sources/README.md`.
+
+The AnyonWiki scientific successor additionally binds all 353 based-ring
+detail pages and passes the source field inventory, page/CSV exact-N
+correlation, and two validation-derived exact-N structural derivations. Each
+consumes pinned external N at its input boundary; neither proves blind-product
+generation of N. All 353
+upper-central rank sequences agree. Two implementations retain all 284 ring
+display tokens and construct complete exact factorized coordinate fibres for
+all 172 transitions; this closes all 47 multi-transition chains modulo
+presentation relabelling while leaving unique generator presentation and
+display-name truth unclaimed. Three
+grading-table comparisons now pass primary and separately implemented exact
+candidate replay, all 350 sibling controls, exhaustive group-relabeling
+exclusion, exact checks of every displayed group-name token against its named
+Cayley table, and strictly `PENDING` dossier generation. They remain candidate
+residuals rather than external-error verdicts until human review and record
+assembly close. A separate Python/SymPy and Julia/Nemo pair now derives exact
+Frobenius--Perron values from every exact N tensor and closes 3,061 symbolic
+equalities plus all 6,142 strict unique-nearest decimal comparisons. Their ten
+exact symbolic conflicts now have separate source-bound candidate certificates
+and ten strictly `PENDING` dossiers under complete-projection fresh replay.
+The separate
+[human scientific review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+confirms the ten equality contradictions at assertion scope only. Historical
+dossier bytes remain immutable `PENDING` predecessors. Ten different-ID
+successors now bind those bytes and the exact report, and the real 353-record
+fresh-child route produces ten `OPEN` candidate receipts. Released admission
+and record-level assembly remain open. The full
+page-science inventory candidate passes, but its explicitly typed residuals
+and the successor full replay remain open. The claim-scoped real-source checks
+are:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_based_ring_scientific_inventory_integration_test.py
+
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_fp_dimension_conflict_review_integration_test.py
+
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_grading_conflict_integration_test.py
+
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/based_ring_exact_structure_anyonwiki_integration_test.py
+
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_fp_dimensions_integration_test.py
+
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_fp_dimension_conflict_integration_test.py
+
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_based_ring_page_science_profile_integration_test.py
+```
+
+The final command has passed all 353 pages: 1,500 assertion plus 5,071
+nonassertion items, 353 symbolic plus 353 numeric page character-token sections,
+346 standard `chars.csv` tables plus seven unique lossless multiline token
+grids with zero lexical residual and unresolved numeric/character semantics,
+307 source SL2-unavailable states, and 214 absent, 134
+source criterion-negative, and five manual/positive categorification states.
+The exact raw partition is 351 records with five attachments and two with six.
+It is source-local token/availability/polarity inventory only; source truth,
+native-profile reproduction, dispositions, and those semantic residuals remain open.
+
+The separate lossless SL2 source-occurrence inventory has also passed all 46
+data-present records, 97 physical S blocks, and 410 S+h ordinal pairings under
+primary and independent replay. The source convention is now accepted as
+`theta=exp(2*pi*i*h)` with `S_AW(a,b)=s_EGNO(dual(a),b)/D`, but this command
+does not implement that interpretation, compare mathematical values, or grant
+stronger authority:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_sl2_source_occurrence_inventory_integration_test.py
+```
+
+The accepted convention contract has separate cheap focused and source-binding
+checks. They validate the fixed proposition and evidence only; they do not
+parse or compare the 410 mathematical-value rows:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_semantics_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_semantics_integration_test.py
+```
+
+The exact source-value parser candidate has a corrected Python/SymPy primary
+path and a separately written Julia/Nemo whole-record replayer. Run its
+focused layers first, then the complete current supported-domain parser join
+when that evidence is required:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_exact_source_parse_primary_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_exact_source_parse_independent_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_exact_source_parse_independent_profile_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_exact_source_parse_independent_profile_integration_test.py
+```
+
+The last command streams the domain derived from the authenticated inventory;
+its current 46-record, 97-block, and 410-pair counts are snapshot sentinels,
+not loop or capability limits. A PASS is process-local parser agreement. It is
+not source-datum validity, blind-product reproduction, mapping, external error,
+record disposition, release, writer, product, or union authority. The
+[separate correction report](reports/anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md)
+records the canonical-root defect that the independent route exposed and the
+exact repair.
+
+The next scientific layer evaluates the complete fourteen-condition
+source-datum proposition. Its primary path uses the optional exact PARI/GP
+accelerator when the full block is supported and otherwise performs the
+complete exact SymPy calculation; the independent path reconstructs the
+record in Julia/Nemo. The targeted FR6 integration is a claim-scoped
+regression for the former SymPy compositum bottleneck, not a pre-push gate or
+capability limit:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_datum_validity_primary_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_datum_validity_independent_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_datum_validity_pari_integration_test.py
+```
+
+The complete current-snapshot scientific campaign is deliberately separate:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_datum_validity_full_integration_test.py
+```
+
+That full campaign passed once on frozen current implementation bytes: all 46
+records, 97 physical `S` blocks, and 410 `S+h` pairs received exact primary and
+independent replay. Its state census is 382 proved self-consistency candidates,
+eight exact refutation candidates, and 20 typed-unresolved data. Those counts
+are snapshot sentinels, not loop or capability limits. Neither a targeted
+assertion-level refutation nor the complete pass grants source correctness, an
+external-error verdict, record disposition, category existence/nonexistence,
+product reproduction, mapping, release, writer, product, or union authority.
+
+The separate source-blind product projection and source-comparison path has
+focused tests, a direct real-source sentinel, and a live causal integration:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/solver_verifier_causal_product_modular_projection_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/solver_verifier_exact_modular_datum_comparison_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/solver_verifier_causal_external_modular_assertion_comparison_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/solver_verifier_exact_modular_datum_comparison_anyonwiki_integration_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/solver_verifier_causal_external_modular_assertion_comparison_integration_test.py
+```
+
+The final command first freezes the real source-blind causal package and its
+exact modular projections. Only then does its callback open the pinned
+AnyonWiki source and build the primary/independent parses. The current sentinel
+produces two exact matches and two crossed exact nonmatches. It is a long
+claim-scoped scientific integration, not an ordinary pre-push test. Its PASS
+is live-execution-bound process-local assertion evidence; it persists no
+comparison closure and grants no source correctness, database-error, record-
+disposition, admission, release, writer, product, or union authority.
+
+The complete current product/source denominator campaign is a separate
+milestone command:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/solver_verifier_causal_external_modular_coverage_campaign_integration_test.py
+```
+
+Run it from an exact committed snapshot in an isolated worktree, with the
+configured external-validation environment, while ordinary development
+continues elsewhere. The current optimized exact commit processed all 46
+records/410 assertions through 780 exact comparisons over 41 complete fibres
+and returned 2 covered, 388 with no isomorphic based ring in the current
+four-assurance product denominator, and 20 typed source-exact-datum
+unavailable. Its 935.78-second wall time, roughly 1.87 GB maximum RSS, and zero
+swap are observations only. The command writes no persistent campaign result
+and grants no source correctness, mapping, error, disposition, admission,
+release, writer, product, union, census, novelty, or genesis authority.
+
+None of these commands has an elapsed-time, memory, rank, or multiplicity cutoff.
+Their pinned record counts are snapshot regression facts, not capability
+boundaries.
+
+After the external profile is green, rerun the current process-local selected-
+native scientific milestone explicitly with:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/external_record_selected_native_adapter_stream_full_integration_test.py
+```
+
+This is a complete 3,848-record run with no elapsed-time or memory cutoff. A
+partial or interrupted execution grants no record-level result.
 
 Kac source capture is protocol-framed: the driver waits for Kac's actual
 interactive response boundary rather than treating a quiet interval as
@@ -852,6 +1249,22 @@ verify and generate its own database; it does not silently rewrite or
 "complete" an external database. An apparent external inconsistency remains a
 finding until exact theorem-level checks, independent replay, provenance
 review, and the external-error dossier procedure all pass.
+
+Likewise, a source-declared `false` is preserved as source semantics and is not
+a mathematical nonexistence certificate. Only the exact-negative routes in
+ADR 0045 may establish such a terminal conclusion; blank, unavailable,
+timeout, and bounded-miss states remain nonterminal. The first implemented
+candidate route covers only the theorem obstruction from a complete exact
+noncommutative fusion tensor to braided categorification. Its real
+`FR_6_1_2_1` v2 item is `OPEN`, carries no record disposition, and has no
+released record or product authority. A typed, content-bound external-error
+admission candidate passes a synthetic route and the real FP assertion-
+successor route. Its ten receipts are `OPEN`, grant no released dossier
+admission, and are not assembler inputs: released human authentication, external-error
+admission, primary/independent execution, route/runtime closure, source
+inventory/profile, and five-disposition assembly remain blockers. Exactly one
+record disposition is minted only after the assembler consumes the complete
+record inventory.
 
 To return to production mode:
 
@@ -907,9 +1320,10 @@ Treat outcomes according to their layer:
   operational outcomes, never refutations;
 - a failed exact checker is meaningful only within that checker's declared
   input and proposition contract;
-- a red coverage audit records incomplete accounting and blocks closure. It
-  does not imply that an already replayed positive or negative theorem is
-  false; and
+- a red coverage audit records incomplete accounting and blocks a closure
+  whose declared complete denominator contains the leaked records. It does
+  not globally block a disjoint claim or imply that an already replayed
+  positive or negative theorem is false; and
 - a green coverage audit records complete accounting, not scientific
   completion, while any named-deferred item remains.
 

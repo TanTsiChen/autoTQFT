@@ -1,18 +1,20 @@
 """Direct scalar/A1 validation-through-origin-support vertical candidate.
 
-This entrypoint reuses the reviewed upstream mathematical controls but never
-loads the historical Runtime-v10/v11/v12 category-release line.  It selects
-the direct 80/83/85 profile projections and all three direct adapters
-explicitly.  It is not yet a complete fresh release driver: the current two
-input routes retain the historical exact fixture constructors, the scalar
-producer/solver is not rerun from N-only input, complete execution/source
-closures are not yet derived, and no authority is granted.
+This module reuses the reviewed upstream mathematical controls but never loads
+the historical Runtime-v10/v11/v12 category-release line.  It selects the
+direct current 83/86/88 profile projections and all three direct adapters
+explicitly.
+``run_with_routes`` accepts ordinary runtime-bound scalar and A1 CR-1 inputs;
+``main`` retains the fixed fixtures as a regression entrypoint.  Neither path
+alone proves a producer rerun, complete producer-sibling retention, complete
+execution/source closure, release, or any other scientific authority.
 """
 
 import os
 
 import atlas_fr_receipt_backed_subject_test as CORE
 import canonical_identity as CI
+import scalar_a1_release_current_control_runtime as CURRENT_CONTROL
 import scalar_a1_release_direct_profile_subregistries as PROFILES
 import scalar_a1_release_direct_release_profile_projection as RELEASE_PROFILES
 import scalar_a1_release_runtime_contract as RELEASE_RUNTIME
@@ -24,6 +26,7 @@ import solver_verifier_category_v2_release_qualification_direct_runtime \
     as QUALIFICATION_RUNTIME
 import solver_verifier_category_v2_release_scalar_a1_direct_adapter \
     as RELEASE_ADAPTER
+import solver_verifier_cr1_runtime_adapter as CR1_RUNTIME
 
 
 class ScalarA1ReleaseDirectValidationVerticalRejected(ValueError):
@@ -73,7 +76,8 @@ def _adapt_direct_release_basis(
     print(
         "scalar_a1_release_direct_validation_vertical_candidate: " +
         route_label +
-        " direct 80-profile release basis closed with category algebra fatal",
+        " direct " + str(CORE._profile_count(release_registry)) +
+        "-profile release basis closed with category algebra fatal",
         flush=True)
     return adapted
 
@@ -171,7 +175,7 @@ def _qualify_direct_partition(
                 "writer_authority", "product_authority",
                 "scientific_authority"))):
         raise ScalarA1ReleaseDirectValidationVerticalRejected(
-            "direct qualification crossed its 83-profile boundary")
+            "direct qualification crossed its 86-profile boundary")
     if (
             CI.canonical_bytes(release_pair) != pair_before or
             CI.canonical_bytes(release_partition) != partition_before or
@@ -201,7 +205,24 @@ def _required_environment():
     return values
 
 
-def main():
+def run_with_routes(scalar_closed_route, symmetry_closed_route):
+    """Run the reviewed direct downstream over two supplied CR-1 routes.
+
+    Supplying routes changes only the immutable proposal-origin input.  This
+    downstream function does not infer that the producer was rerun, that all
+    producer siblings were retained, or that any release authority exists.
+    Those are separate upstream and terminal claims.
+    """
+    if (
+            not isinstance(
+                scalar_closed_route,
+                CR1_RUNTIME.RuntimeBoundCategoryReceiptChain) or
+            not isinstance(
+                symmetry_closed_route,
+                CR1_RUNTIME.RuntimeBoundSymmetryReceipt)):
+        raise ScalarA1ReleaseDirectValidationVerticalRejected(
+            "direct vertical requires one scalar and one A1 runtime-bound "
+            "proposal-origin CR-1 route")
     CORE._assert_reusable_import_boundary()
     environment = _required_environment()
     print(
@@ -210,67 +231,67 @@ def main():
         "validation-through-origin-support candidate",
         flush=True)
 
-    (assurance_runtime, assurance_runtime_capability,
-     assurance_runtime_assignments, assurance_registry) = (
-        CORE._assurance_control_plane())
-    (native_runtime, native_runtime_capability,
-     native_runtime_assignments, native_registry) = (
-        CORE._native_control_plane())
-    (admission_runtime, admission_runtime_capability,
-     admission_runtime_assignments, admission_registry) = (
-        CORE._candidate_admission_control_plane())
-    (membership_runtime, membership_runtime_capability,
-     membership_runtime_assignments, membership_registry) = (
-        CORE._category_membership_control_plane())
-    (independent_runtime, independent_runtime_capability,
-     independent_runtime_assignments, independent_registry) = (
-        CORE._independent_c7_control_plane())
+    control = CURRENT_CONTROL.open_current_control_runtime_stack()
+    successor_runtime = control.document("successor")
+    successor_runtime_assignments = control.assignments_through("successor")
+    successor_registry = control.registry("successor")
+    c6_runtime = control.document("c6")
+    c6_runtime_assignments = control.assignments_through("c6")
+    c6_registry = control.registry("c6")
+    assurance_runtime = control.document("assurance")
+    assurance_runtime_capability = control.capability("assurance")
+    assurance_runtime_assignments = control.assignments_through("assurance")
+    assurance_registry = control.registry("assurance")
+    native_runtime = control.document("native")
+    native_runtime_capability = control.capability("native")
+    native_runtime_assignments = control.assignments_through("native")
+    native_registry = control.registry("native")
+    admission_runtime = control.document("admission")
+    admission_runtime_capability = control.capability("admission")
+    admission_runtime_assignments = control.assignments_through("admission")
+    admission_registry = control.registry("admission")
+    membership_runtime = control.document("membership")
+    membership_runtime_capability = control.capability("membership")
+    membership_runtime_assignments = control.assignments_through("membership")
+    membership_registry = control.registry("membership")
+    independent_runtime = control.document("independent_c7")
+    independent_runtime_capability = control.capability("independent_c7")
+    independent_runtime_assignments = control.assignments_through(
+        "independent_c7")
+    independent_registry = control.registry("independent_c7")
+    current_predecessors = tuple(
+        (CORE._profile_count(registry), registry)
+        for registry in (
+            successor_registry, c6_registry, assurance_registry,
+            native_registry, admission_registry))
     release_registry = (
         RELEASE_PROFILES.compile_direct_release_profile_registry_candidate())
     release_runtime_capability = RELEASE_RUNTIME.open_runtime()
 
-    runtime_document, _runtime_raw = CORE.RUNTIME.load_registry(
-        expected_semantic_sha256=CORE.RUNTIME.REGISTRY_SEMANTIC_SHA256)
-    runtime_identity = CORE.RUNTIME.runtime_contract_identity(runtime_document)
-    evidence_registry, _raw = CORE.EVIDENCE_COMPONENTS.load_registry(
-        expected_semantic_sha256=
-            CORE.EVIDENCE_COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    locator = CORE.EVIDENCE_COMPONENTS.resolve_component(
-        "artifact_locator", scope="based_ring_canonical_evidence_package",
-        registry=evidence_registry)
-    parser = CORE.EVIDENCE_COMPONENTS.resolve_component(
-        "artifact_parser", scope="based_ring_canonical_evidence_package",
-        registry=evidence_registry)
-    replayer = CORE.EVIDENCE_COMPONENTS.resolve_component(
-        "evidence_replayer", scope="based_ring_canonicalization_e3",
-        registry=evidence_registry)
-    e3_binding = CORE._component(
-        runtime_document, "evidence_replayer",
-        "based_ring_canonicalization_e3")
+    runtime = CORE.RUNTIME.open_default_current_runtime_contract()
+    runtime_identity = runtime.identity
+    locator = runtime.resolve_component(
+        "artifact_locator", scope="based_ring_canonical_evidence_package")
+    parser = runtime.resolve_component(
+        "artifact_parser", scope="based_ring_canonical_evidence_package")
+    replayer = runtime.resolve_component(
+        "evidence_replayer", scope="based_ring_canonicalization_e3")
+    e3_binding = runtime.component_binding(
+        "evidence_replayer", scope="based_ring_canonicalization_e3")
 
-    context_registry, _raw = CORE.CONTEXT_COMPONENTS.load_registry(
-        expected_semantic_sha256=
-            CORE.CONTEXT_COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    old_resolver = CORE.CONTEXT_COMPONENTS.resolve_component(
-        "subject_and_parent_validator", scope=CORE.OLD_CONTEXT.F_SCOPE,
-        registry=context_registry)
+    old_resolver = runtime.resolve_component(
+        "subject_and_parent_validator", scope=CORE.OLD_CONTEXT.F_SCOPE)
     if old_resolver is not CORE.OLD_CONTEXT.resolve_subject:
         raise ScalarA1ReleaseDirectValidationVerticalRejected(
             "reviewed old-C7 differential entrypoint changed")
-    old_f_component = CORE.CONTEXT_COMPONENTS.component_binding(
-        "subject_and_parent_validator", scope=CORE.OLD_CONTEXT.F_SCOPE,
-        registry=context_registry)
-    old_r_component = CORE.CONTEXT_COMPONENTS.component_binding(
-        "subject_and_parent_validator", scope=CORE.OLD_CONTEXT.R_SCOPE,
-        registry=context_registry)
+    old_f_component = runtime.component_binding(
+        "subject_and_parent_validator", scope=CORE.OLD_CONTEXT.F_SCOPE)
+    old_r_component = runtime.component_binding(
+        "subject_and_parent_validator", scope=CORE.OLD_CONTEXT.R_SCOPE)
 
-    # These exact fixture constructors remain an explicit blocker to a full
-    # producer replay. The downstream validation is nevertheless real and
-    # complete for the supplied immutable scalar/A1 presentations.
     routes = (
-        (CORE.ADAPTER_FIX._closed_r2_001_pair4_scalar_route(),
-         "scalar-two-receipt"),
-        (CORE.ADAPTER_FIX._closed_a1_route(), "A1-shared-receipt"),
+        (scalar_closed_route, "scalar-two-receipt"),
+        (symmetry_closed_route, "A1-shared-receipt"),
     )
     assurance_results = []
     for closed_route, route_label in routes:
@@ -285,6 +306,14 @@ def main():
             reference=environment["reference"],
             julia=environment["julia"],
             julia_project=environment["julia_project"],
+            successor_runtime=successor_runtime,
+            successor_runtime_capability_factory=(
+                control.fresh_successor_capability),
+            successor_runtime_assignments=successor_runtime_assignments,
+            successor_registry=successor_registry,
+            c6_runtime=c6_runtime,
+            c6_runtime_assignments=c6_runtime_assignments,
+            c6_registry=c6_registry,
             assurance_runtime=assurance_runtime,
             assurance_runtime_capability=assurance_runtime_capability,
             assurance_runtime_assignments=assurance_runtime_assignments,
@@ -309,7 +338,9 @@ def main():
             release_runtime_capability=None,
             direct_release_runtime_capability=release_runtime_capability,
             release_basis_adapter=_adapt_direct_release_basis,
-            include_common_category_v2=False))
+            include_common_category_v2=False,
+            candidate_predecessor_registries=current_predecessors[:-1],
+            membership_predecessor_registries=current_predecessors))
 
     scalar_assurance, symmetry_assurance = assurance_results
     if (
@@ -379,7 +410,7 @@ def main():
 
     print(
         "scalar_a1_release_direct_validation_vertical_candidate: direct "
-        "80/83/85-profile "
+        "83/86/88-profile "
         "validation-through-origin-support completed; Runtime-v10/v11/v12, "
         "matrix candidate, producer rerun, release, writer, product, and "
         "scientific authority remain absent",
@@ -401,6 +432,13 @@ def main():
         "exact_source_byte_closure": False,
         "fresh_release_replay_complete": False,
     }
+
+
+def main():
+    """Run the downstream regression with the fixed historical fixtures."""
+    return run_with_routes(
+        CORE.ADAPTER_FIX._closed_r2_001_pair4_scalar_route(),
+        CORE.ADAPTER_FIX._closed_a1_route())
 
 
 if __name__ == "__main__":

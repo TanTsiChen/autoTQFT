@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/anyonwiki-fp-dimension-conflict-audit-v1-candidate.schema.json",
+  "title": "Two-engine audit for pending AnyonWiki FP-dimension conflict dossiers",
+  "type": "object",
+  "required": ["schema", "audit_id", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "anyonwiki-fp-dimension-conflict-audit@candidate-v1"},
+    "audit_id": {
+      "type": "string",
+      "pattern": "^anyonwiki-fp-dimension-conflict-audit-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority", "implementation", "certificates", "cross_checks",
+        "our_side_audits", "controls", "candidate_grade", "review_state",
+        "claim_boundaries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "const": "mechanically_replayed_fp_conflict_candidates_pending_human_review_no_release_authority"
+        },
+        "implementation": {"$ref": "#/$defs/implementation"},
+        "certificates": {
+          "type": "object",
+          "required": ["primary", "independent"],
+          "additionalProperties": false,
+          "properties": {
+            "primary": {"$ref": "#/$defs/certificate"},
+            "independent": {"$ref": "#/$defs/certificate"}
+          }
+        },
+        "cross_checks": {"$ref": "#/$defs/crossChecks"},
+        "our_side_audits": {"$ref": "#/$defs/audits"},
+        "controls": {"$ref": "#/$defs/controls"},
+        "candidate_grade": {"const": "REFUTED_THEOREM_REPLAYED"},
+        "review_state": {"const": "PENDING"},
+        "claim_boundaries": {"$ref": "#/$defs/boundaries"}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "required": ["implementation_id", "implementation_sha256", "sources"],
+      "additionalProperties": false,
+      "properties": {
+        "implementation_id": {"const": "anyonwiki-fp-conflict-dossier-composer@candidate-v1"},
+        "implementation_sha256": {"$ref": "#/$defs/sha256"},
+        "sources": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/source"}
+        }
+      }
+    },
+    "certificate": {
+      "type": "object",
+      "required": [
+        "path", "sha256", "certificate_id", "implementation_id",
+        "implementation_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "certificate_id": {"type": "string", "minLength": 1},
+        "implementation_id": {"type": "string", "minLength": 1},
+        "implementation_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "pathList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "nonemptyPathList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "crossChecks": {
+      "type": "object",
+      "required": [
+        "frozen_inputs_identical", "theorem_identical",
+        "comparison_contract_identical", "all_record_projections_identical",
+        "full_record_accounting_both", "candidate_assertion_keys",
+        "shared_implementation_source_paths",
+        "primary_only_implementation_source_paths",
+        "independent_only_implementation_source_paths",
+        "core_scientific_implementations_distinct"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "frozen_inputs_identical": {"const": true},
+        "theorem_identical": {"const": true},
+        "comparison_contract_identical": {"const": true},
+        "all_record_projections_identical": {"const": true},
+        "full_record_accounting_both": {"const": true},
+        "candidate_assertion_keys": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "shared_implementation_source_paths": {"$ref": "#/$defs/pathList"},
+        "primary_only_implementation_source_paths": {"$ref": "#/$defs/nonemptyPathList"},
+        "independent_only_implementation_source_paths": {"$ref": "#/$defs/nonemptyPathList"},
+        "core_scientific_implementations_distinct": {"const": true}
+      }
+    },
+    "audits": {
+      "type": "object",
+      "required": [
+        "source_acquisition", "parser", "normalization",
+        "entity_resolution", "conventions", "solver", "checker"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_acquisition": {"const": "PASSED_PINNED_SNAPSHOT"},
+        "parser": {"const": "PASSED_TWO_IMPLEMENTATIONS"},
+        "normalization": {"const": "PASSED_EXACT_ROOT_IDENTITIES"},
+        "entity_resolution": {"const": "PASSED_EXHAUSTIVE_SOURCE_RECORD_LOCAL"},
+        "conventions": {"const": "PASSED_CLOSED_FP_FIELD_AND_PRECISION_GRAMMARS"},
+        "solver": {"const": "NOT_APPLICABLE_SOURCE_BLIND_FINITE_DERIVATION"},
+        "checker": {"const": "PASSED_TWO_IMPLEMENTATIONS"}
+      }
+    },
+    "controls": {
+      "type": "object",
+      "required": [
+        "source_record_count", "source_object_count",
+        "page_csv_exact_N_match_count", "based_ring_proved_count",
+        "fully_symbolic_matching_record_count",
+        "symbolic_conflict_record_count", "exact_symbolic_equality_count",
+        "symbolic_conflict_occurrence_count",
+        "object_symbolic_conflict_count", "total_symbolic_conflict_count",
+        "golden_ratio_definition_count",
+        "page_decimal_unique_nearest_count",
+        "csv_decimal_unique_nearest_count", "decimal_conflict_count",
+        "mathematical_comparison_unresolved_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_record_count": {"type": "integer", "minimum": 1},
+        "source_object_count": {"type": "integer", "minimum": 1},
+        "page_csv_exact_N_match_count": {"type": "integer", "minimum": 1},
+        "based_ring_proved_count": {"type": "integer", "minimum": 1},
+        "fully_symbolic_matching_record_count": {"type": "integer", "minimum": 0},
+        "symbolic_conflict_record_count": {"type": "integer", "minimum": 1},
+        "exact_symbolic_equality_count": {"type": "integer", "minimum": 0},
+        "symbolic_conflict_occurrence_count": {"type": "integer", "minimum": 1},
+        "object_symbolic_conflict_count": {"type": "integer", "minimum": 0},
+        "total_symbolic_conflict_count": {"type": "integer", "minimum": 0},
+        "golden_ratio_definition_count": {"type": "integer", "minimum": 0},
+        "page_decimal_unique_nearest_count": {"type": "integer", "minimum": 1},
+        "csv_decimal_unique_nearest_count": {"type": "integer", "minimum": 1},
+        "decimal_conflict_count": {"const": 0},
+        "mathematical_comparison_unresolved_count": {"const": 0}
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "required": [
+        "external_error_claimed", "release_admissible",
+        "human_review_complete", "record_disposition_granted",
+        "source_record_rewritten", "source_correctness_authority_granted",
+        "mapping_authority_granted", "external_reproduction_authority_granted",
+        "product_input_authorized", "writer_authority",
+        "novelty_authority_granted", "census_authority_granted"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "external_error_claimed": {"const": false},
+        "release_admissible": {"const": false},
+        "human_review_complete": {"const": false},
+        "record_disposition_granted": {"const": false},
+        "source_record_rewritten": {"const": false},
+        "source_correctness_authority_granted": {"const": false},
+        "mapping_authority_granted": {"const": false},
+        "external_reproduction_authority_granted": {"const": false},
+        "product_input_authorized": {"const": false},
+        "writer_authority": {"const": false},
+        "novelty_authority_granted": {"const": false},
+        "census_authority_granted": {"const": false}
+      }
+    }
+  }
+}

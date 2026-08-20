@@ -14,8 +14,18 @@ enrichment, dimensions marked
 `retained_outside_selected_claim`, finite-window or family census, and product genesis
 remain visible scientific work, but they are not prerequisites for a one-object
 discovery action unless a separate selected claim explicitly requires them.
+Among scientifically sound eligible actions, prioritize realization of the
+selected scientific objective and its exact evidence/data path over optional
+defense, unreleased-version compatibility, generic infrastructure, or
+speculative tools. Necessary science is not rejected for low apparent return;
+optional engineering does not become primary because it is easy to extend.
 Runtime-attestation requirements are mechanical kernel inputs; do not synthesize
 them or reinterpret an observed runtime as scientific status.
+A source-declared `false` is source semantics only. Do not route it as a
+mathematical nonexistence result without the separate validation-derived
+exact-negative certificate in ADR 0045. That certificate never grants source
+correctness or an external-error verdict; those remain separate claims, and
+external error retains its dossier, independent-replay, and human-review path.
 
 You cannot invent a task, command, profile, capability, budget, verifier change, canonical
 write, rule release, or nested delegation. A registered worker is exactly one delegation

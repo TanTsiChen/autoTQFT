@@ -8,13 +8,16 @@ import pickle
 import sys
 
 import canonical_identity as CI
+import closed_artifact_closure as CLOSURE
 import scalar_a1_release_callback_reachability_audit as CALLS
 import scalar_a1_release_dependency_gap_audit as GAP
-import scalar_a1_release_profile_callback_binding as CALLBACKS
+import scalar_a1_release_current_profile_callback_binding as CALLBACKS
 import scalar_a1_release_projection_boundary_audit as BOUNDARY
 import scalar_a1_release_repository_byte_envelope as ENVELOPE
 import scalar_a1_release_runtime_contract as RUNTIME
 import solver_verifier_category_v2_release_scalar_a1_direct_adapter as ADAPTER
+import solver_verifier_category_v2_scalar_a1_adapter as CANDIDATE_ADAPTER
+import solver_verifier_cr1_independent_c7 as INDEPENDENT_C7
 import solver_verifier_contract as CONTRACT
 
 
@@ -29,7 +32,6 @@ _UNCHANGED_TRANSFORM_FUNCTIONS = (
     "_logical_reference",
     "_additional_assignments",
     "_role_artifacts",
-    "adapt_membership_chain",
     "artifact_assignments",
 )
 
@@ -55,6 +57,21 @@ def raises_identity_collision(action, label):
         "direct release adapter collision was not quarantined: " + label)
 
 
+def _registry_only_resolved(registry_id):
+    reference = {
+        "schema": "scientific-artifact-reference@v1",
+        "artifact_id": registry_id,
+        "artifact_schema": CLOSURE.PROFILE_REGISTRY_SCHEMA,
+        "sha256": "0" * 64,
+        "byte_count": 1,
+        "media_type": "application/json",
+    }
+    manifest = {"body": {"profile_registry": reference}}
+    return CLOSURE.ResolvedArtifactClosure(
+        CI.canonical_bytes(manifest), "registry-mode-unit-control",
+        {registry_id: reference}, {registry_id: b"x"}, ())
+
+
 def _function_asts(path):
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=path.name)
     return {
@@ -72,6 +89,39 @@ def _assert_transform_ast_preserved():
     new_functions, new_tree = _function_asts(new_path)
     for name in _UNCHANGED_TRANSFORM_FUNCTIONS:
         assert new_functions[name] == old_functions[name], name
+
+    def adapt_function(tree):
+        return next(
+            node for node in tree.body
+            if isinstance(node, ast.FunctionDef) and
+            node.name == "adapt_membership_chain")
+
+    def registry_calls(function):
+        return [
+            node for node in ast.walk(function)
+            if isinstance(node, ast.Call) and
+            isinstance(node.func, ast.Attribute) and
+            isinstance(node.func.value, ast.Name) and
+            node.func.value.id == "CANDIDATE_ADAPTER" and
+            node.func.attr == "_require_registry"]
+
+    old_adapt = copy.deepcopy(adapt_function(old_tree))
+    new_adapt = copy.deepcopy(adapt_function(new_tree))
+    old_calls = registry_calls(old_adapt)
+    new_calls = registry_calls(new_adapt)
+    assert len(old_calls) == len(new_calls) == 1
+    assert old_calls[0].keywords == []
+    assert len(new_calls[0].keywords) == 1
+    keyword = new_calls[0].keywords[0]
+    assert keyword.arg == "expected_registry_id"
+    assert ast.dump(keyword.value, include_attributes=False) == ast.dump(
+        ast.Attribute(
+            value=ast.Name(id="INDEPENDENT_C7", ctx=ast.Load()),
+            attr="CURRENT_COMBINED_PROFILE_REGISTRY_ID", ctx=ast.Load()),
+        include_attributes=False)
+    new_calls[0].keywords = []
+    assert ast.dump(new_adapt, include_attributes=False) == ast.dump(
+        old_adapt, include_attributes=False)
     old_imports = {
         alias.name
         for node in old_tree.body if isinstance(node, ast.Import)
@@ -96,7 +146,7 @@ def _assert_positive_execution_projection():
         route_graph["module_count"],
         route_graph["import_edge_count"],
         route_graph["dynamic_import_site_count"],
-    ) == (126, 535, 16)
+    ) == (85, 429, 1)
     assert not (BOUNDARY.FORBIDDEN_BROAD_BOOTSTRAP_MODULES & route_modules)
     assert route_modules - runtime_modules == {
         "solver_verifier_category_v2_candidate",
@@ -113,28 +163,20 @@ def _assert_positive_execution_projection():
     assert route_delta_paths.isdisjoint(envelope_paths)
     assert route_delta_paths <= set(RUNTIME._BOOTSTRAP_SOURCE_PATHS)
 
-    here = pathlib.Path(__file__).resolve().parent
-    adapter_tree = ast.parse((here / (
-        "solver_verifier_category_v2_release_scalar_a1_direct_adapter.py"
-    )).read_text(encoding="utf-8"))
-    entry_line = next(
-        node.lineno for node in adapter_tree.body
-        if isinstance(node, ast.FunctionDef) and
-        node.name == "adapt_membership_chain")
     binding, _binding_raw = CALLBACKS.load_binding()
-    binding = copy.deepcopy(binding)
-    binding["body"]["callbacks"].append({
-        "artifact_schema": "direct-route-entrypoint-audit-only",
-        "callback_role": "adapter_entrypoint",
-        "module": module,
-        "first_line": entry_line,
-    })
     gap = GAP.expected_document()
     modules = {
         row["module"] for row in gap["body"][
             "registered_dynamic_resolution"]["expanded_modules"]}
     modules |= route_modules
-    combined = CALLS._call_graph(RUNTIME.REPO, modules, binding)
+    combined = CALLS._call_graph(
+        RUNTIME.REPO, modules, binding, (
+            (GAP.BOUNDARY.PROFILE_COMPILER_SEED,
+             GAP.BOUNDARY.PROFILE_COMPILER_CALLABLE,
+             "direct-profile-compiler-entrypoint"),
+            (module, "adapt_membership_chain",
+             "direct-route-entrypoint-audit-only"),
+        ))
     base = CALLS.expected_document()["body"][
         "conservative_direct_call_graph"]
     fields = (
@@ -146,13 +188,12 @@ def _assert_positive_execution_projection():
         "interprocedural_fixed_file_read_count",
     )
     assert tuple(combined[field] for field in fields) == (
-        942, 77, 2056, 2732, 1263, 112)
-    # Adding the fixed route entrypoint reaches 31 functions and resolves
-    # some sites that remain unresolved from the callback-only contexts.
-    # Therefore unresolved dispatch has a negative net delta even though the
-    # route contributes the separately classified sites below.
+        661, 49, 1404, 2258, 1062, 26)
+    # The combined graph retains the current direct-compiler seed used by the
+    # base audit and adds the fixed route entrypoint.  Every aggregate is thus
+    # a genuine nonnegative extension of the current callback graph.
     assert tuple(combined[field] - base[field] for field in fields) == (
-        31, 0, 173, -8, 18, 0)
+        61, 3, 228, 127, 91, 2)
     unresolved_key = lambda row: (
         row["caller_module"], row["caller_first_line"], row["call_line"],
         row["call_column"], row["call_expression"], row["classification"])
@@ -176,6 +217,25 @@ def main():
     _assert_transform_ast_preserved()
     _assert_positive_execution_projection()
     assert not (_OLD_RUNTIME_MODULES & set(sys.modules))
+
+    historical = _registry_only_resolved(
+        INDEPENDENT_C7.COMBINED_PROFILE_REGISTRY_ID)
+    current = _registry_only_resolved(
+        INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID)
+    CANDIDATE_ADAPTER._require_registry(historical)
+    rejects(
+        lambda: CANDIDATE_ADAPTER._require_registry(current),
+        "current independent-C7 closure in historical mode")
+    CANDIDATE_ADAPTER._require_registry(
+        current,
+        expected_registry_id=
+            INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID)
+    rejects(
+        lambda: CANDIDATE_ADAPTER._require_registry(
+            historical,
+            expected_registry_id=
+                INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID),
+        "historical independent-C7 closure in current mode")
 
     capability = RUNTIME.open_runtime()
     rejects(lambda: copy.copy(capability), "copied Runtime capability")

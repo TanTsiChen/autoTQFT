@@ -69,8 +69,10 @@ and rule-gate-pending
 common source
 `matrix-fusion-scheme-and-gauge-action@proposal-v1`, verdicts@v1, ring_result@v2
 (v1 remains historical-readable), kb-entry@v2
-(`kb_entry_v2.schema.json`, including the rules@0.2 C4 NOCAT proof-grade condition;
-kb-entry@v1 remains for compatibility where stated) —
+(`kb_entry_v2.schema.json`; its historical rules@0.2 C4 NOCAT shape remains
+parseable, but all 18 surviving NOCAT rows are `UNDER_REVIEW` because
+consumer-side certificate-content replay and successor remint are absent;
+kb-entry@v1 remains for explicitly stated compatibility) —
 enforced producer-side and defensively consumer-side (ADR 0012 D3). This directory
 remains exploratory stubs. A proposed schema does not become released
 authority merely because its validator and tests exist.

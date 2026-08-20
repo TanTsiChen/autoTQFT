@@ -24,6 +24,7 @@ import jsonschema
 
 import db_schema as DBS
 import discovery_campaign as CAMPAIGN
+import discovery_candidate_context as DISCOVERY_CONTEXT
 import exact_runtime_attestation as RUNTIME
 import solver_verifier_contract as SV_CONTRACT
 import theory_candidate as CANDIDATE
@@ -207,90 +208,24 @@ def _fusion_tensor(document):
 
 
 def _campaign_context(campaign_path, *, root, repo=REPO):
-    campaign_path = _plain_file(campaign_path, "discovery campaign")
-    campaign, campaign_raw = _load_exact_file(
-        campaign_path, "discovery campaign")
-    CAMPAIGN.validate_campaign(campaign, root=root, repo=repo)
-
+    frozen = DISCOVERY_CONTEXT.load(campaign_path, root=root, repo=repo)
+    campaign = frozen["campaign"]
     body = campaign["body"]
-    candidate_path = _artifact_path(
-        root, body["candidate"]["file"], "theory-candidate envelope")
-    candidate, candidate_raw = _load_exact_file(
-        candidate_path, "theory-candidate envelope")
-    CANDIDATE.validate_envelope(candidate, root=root)
-    if (
-            body["candidate"]["file_sha256"] != _sha256(candidate_raw) or
-            body["candidate"]["candidate_record_id"] != candidate[
-                "candidate_record_id"]):
-        raise ValueError(
-            "theory-candidate envelope changed during first-positive freeze")
-    payload_metadata = candidate["body"]["payload"]
-    payload_path = _artifact_path(
-        root, payload_metadata["file"], "theory-candidate payload")
-    payload_raw = open(payload_path, "rb").read()
-    if (
-            payload_metadata["byte_length"] != len(payload_raw) or
-            payload_metadata["sha256"] != _sha256(payload_raw)):
-        raise ValueError(
-            "theory-candidate payload changed during first-positive freeze")
-
-    input_spec = None
-    input_document = None
-    if (
-            payload_metadata["media_type"] == "application/json" and
-            payload_metadata["payload_schema"] == DBS.SPEC_V3 and
-            payload_metadata["kind"] in {
-                "claimed_exact_presentation",
-                "partial_exact_constraints",
-            }):
-        input_document = CANDIDATE._load_json_bytes(
-            payload_raw, "first-positive input spec", allow_float=False)
-        DBS.validate_spec_v3(input_document)
-        input_spec = {
-            "schema": DBS.SPEC_V3,
-            "indexing": input_document["indexing"],
-            "file_sha256": _sha256(payload_raw),
-            "byte_length": len(payload_raw),
-        }
-
-    request = dict(candidate["body"]["requested_claim"])
+    bindings = frozen["bindings"]
     prefix = {
         "authority": AUTHORITY,
-        "campaign": {
-            "campaign_id": campaign["campaign_id"],
-            "file_sha256": _sha256(campaign_raw),
-            "byte_length": len(campaign_raw),
-        },
-        "candidate": {
-            "candidate_record_id": candidate["candidate_record_id"],
-            "envelope_file_sha256": _sha256(candidate_raw),
-            "envelope_byte_length": len(candidate_raw),
-            "payload_kind": payload_metadata["kind"],
-            "payload_schema": payload_metadata["payload_schema"],
-            "payload_file_sha256": _sha256(payload_raw),
-            "payload_byte_length": len(payload_raw),
-        },
+        "campaign": dict(bindings["campaign"]),
+        "candidate": dict(bindings["candidate"]),
         "obligation_plan": {
             "canonicalization": "canonical-json-sort-keys-utf8@v1",
             "sha256": _sha256(_canonical_bytes(body["obligation_plan"])),
         },
-        "input_spec": input_spec,
-        "request": request,
-        "ruleset": {
-            "id": body["ruleset"]["ruleset"],
-            "registry_file_sha256": body["ruleset"]["file_sha256"],
-        },
+        "input_spec": frozen["input_spec"],
+        "request": frozen["request"],
+        "ruleset": dict(bindings["ruleset"]),
     }
-    return {
-        "campaign": campaign,
-        "campaign_raw": campaign_raw,
-        "candidate": candidate,
-        "candidate_raw": candidate_raw,
-        "payload_path": payload_path,
-        "payload_raw": payload_raw,
-        "input_document": input_document,
-        "body_prefix": prefix,
-    }
+    frozen["body_prefix"] = prefix
+    return frozen
 
 
 def _body(prefix, execution, runtime_attestation):

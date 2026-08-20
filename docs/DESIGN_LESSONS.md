@@ -19,6 +19,10 @@ their respective rules.
 - Proof, refutation, obstruction and unresolved work must remain distinct.
 - Known examples should challenge a verifier before novel-search results depend
   on it; literature facts and verifier-produced evidence must not be circular.
+- Science-first is also a work-order rule: realize the selected scientific
+  claim and its complete evidence path before optional compatibility,
+  generalized defense, or speculative infrastructure. Necessary science is
+  not dropped for low immediate return.
 
 ## Scientific memory
 
@@ -41,6 +45,10 @@ their respective rules.
 - Complexity must be owned by the requirement it serves. A future possibility
   alone does not justify absorbing adjacent responsibilities into the current
   component.
+- Expensive mathematics belongs once at its causal proof boundary. A current
+  view or writer consumes exact qualification/identity evidence and does not
+  rerun solver, pentagon/hexagon, orbit, or pairwise-equivalence work merely to
+  preserve unreleased-version history.
 - A repository privacy lint should make a narrow, testable leak-prevention
   claim. Git enumeration, artifact admission, runtime security and incident
   response have different owners.

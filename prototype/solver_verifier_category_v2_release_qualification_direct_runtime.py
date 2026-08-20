@@ -2,13 +2,14 @@
 
 This candidate preserves the stable qualification-Runtime artifact language
 while replacing the broad Runtime-v10--v12 predecessor initialization with
-the frozen d065 scalar/A1 Runtime record, the standalone direct component,
-the complete 85-profile scalar/A1 slice, identity-v19, and a mechanically
-derived repository-source surface for the accepted adapters.  Qualification
-still closes under its exact 83-profile subregistry; the common Runtime binds
-the 85-profile/identity-v19 successor needed by terminal origin support.  The
-d065 record is parsed by its stdlib-only reader; this module does not issue or
-reuse the producer Runtime capability.
+the selected flat-current scalar/A1 Runtime record, the standalone direct
+component, the complete current 88-profile scalar/A1 slice, the flat-current identity
+snapshot, and a mechanically derived repository-source surface for the
+accepted adapters.  Qualification closes under its exact current 86-profile
+subregistry; the common Runtime binds the 88-profile/current-identity view
+needed by terminal origin support.  The selected base record is parsed by its
+stdlib-only reader; this module does not issue or reuse the producer Runtime
+capability.
 
 The loader remains bootstrap code.  Its own bytes are measured in the source
 projection but cannot authenticate the record whose identity they help derive.
@@ -23,10 +24,11 @@ from functools import lru_cache
 
 import canonical_identity as CI
 import exact_runtime_attestation_v3 as EXECUTION_RUNTIME
+import identity_domain_registry_current_candidate as IDENTITIES
 import scalar_a1_release_direct_join_source_projection as SOURCES
 import scalar_a1_release_profile_component_projection as COMPONENT
 import scalar_a1_release_profile_effective_projection as EFFECTIVE
-import scalar_a1_release_profile_registry_snapshot as SNAPSHOT
+import scalar_a1_release_current_profile_registry_snapshot as SNAPSHOT
 import scalar_a1_release_runtime_record as BASE_RECORD
 import solver_verifier_category_v2_release_qualification_candidate as QUAL
 import solver_verifier_category_v2_release_qualification_runtime_record \
@@ -54,16 +56,10 @@ _BASE_RUNTIME_PATH = os.path.relpath(
 _EFFECTIVE_PATH = os.path.relpath(
     EFFECTIVE.DEFAULT_EFFECTIVE, REPO).replace(os.sep, "/")
 _IDENTITY_PATH = (
-    "prototype/identity_domain_registry_artifact_v19_candidate.json")
+    "prototype/identity_domain_registry_current_candidate.json")
+_IDENTITY_REGISTRY_RAW_SHA256 = IDENTITIES.REGISTRY_SHA256
 _IDENTITY_REGISTRY_SEMANTIC_SHA256 = (
-    "c733130d953f1225607cd02cca21a9e49434c8148a0cda5fc5035efc3f98fdb2")
-_IDENTITY_REGISTRY_SCHEMA = "identity-domain-artifact-successor-registry@v18"
-_IDENTITY_REGISTRY_VERSION = (
-    "autotqft-identity-domains@atlas-artifact-candidate-18-"
-    "selected-proposal-origin-support")
-_IDENTITY_PROFILE_SET = (
-    "autotqft-stage-i-selected-proposal-origin-support-identities@"
-    "v19-candidate")
+    "8eb43f6f6a8d0e79bdad8c539a4837c2880813d3750974e9e464bd0258798387")
 
 _ACTIVATION_BLOCKERS = (
     "independently_reconstruct_direct_join_repository_source_projection",
@@ -157,32 +153,23 @@ def _source_reference(relative, raw):
 
 
 def _load_identity_registry_binding(repo):
-    """Bind frozen identity-v19 bytes without running its overlay chain."""
+    """Bind the exact flat-current identity snapshot without predecessors."""
     raw = open(_repo_file(repo, _IDENTITY_PATH), "rb").read()
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
-    except (UnicodeDecodeError, TypeError, ValueError) as exc:
+        document = IDENTITIES.loads_current_identity_registry(raw)
+    except (TypeError, ValueError) as exc:
         raise DirectCategoryReleaseQualificationRuntimeRejected(
-            "direct qualification identity-v19 binding is not exact JSON") \
+            "direct qualification flat-current identity binding is invalid") \
             from exc
     canonical = CI.canonical_bytes(document)
     if (
-            raw not in {canonical, canonical + b"\n"} or
+            _sha256(raw) != _IDENTITY_REGISTRY_RAW_SHA256 or
             _sha256(canonical) != _IDENTITY_REGISTRY_SEMANTIC_SHA256 or
-            set(document) != {
-                "activation", "additional_entries", "authority",
-                "base_registry", "open_requirements", "product_authority",
-                "profile_set", "registry_version", "schema"} or
-            document.get("schema") != _IDENTITY_REGISTRY_SCHEMA or
-            document.get("registry_version") !=
-                _IDENTITY_REGISTRY_VERSION or
-            document.get("activation") != "release-candidate" or
-            document.get("authority") !=
-                "identity_resolution_only_no_verdict_no_writer" or
-            document.get("product_authority") is not False or
-            document.get("profile_set") != _IDENTITY_PROFILE_SET):
+            document.get("registry_version") != IDENTITIES.REGISTRY_VERSION or
+            document.get("activation") != "proposal-only" or
+            len(document.get("entries", ())) != IDENTITIES.ENTRY_COUNT):
         raise DirectCategoryReleaseQualificationRuntimeRejected(
-            "direct qualification identity-v19 binding changed")
+            "direct qualification flat-current identity binding changed")
     return document, raw
 
 

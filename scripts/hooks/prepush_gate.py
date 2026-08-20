@@ -2,13 +2,15 @@
 
 Repository governance (run the tests and checks that currently exist before a push,
 docs/REPOSITORY_GOVERNANCE.md) was previously discipline-only; this hook enforces it.  When
-the agent is about to `git push`, this hook delegates to the installed native
-Git pre-push hook.  If that vendor-neutral hook is not installed, this hook
-runs scripts/prepush_suites.sh once as a fallback.  It never deliberately
-stacks two identical gate executions.  Scientific-milestone and production-
-activation propositions have their own stronger gates; a push pass grants
-neither.
+the agent is about to `git push`, this lightweight hook verifies that the
+installed native Git pre-push hook owns the gate and then delegates to it.  If
+that vendor-neutral hook is not installed, the harness blocks the push and
+asks the contributor to install it; the harness never hosts the long-running
+scientific calculation and never stacks two identical gate executions.
+Scientific-milestone and production-activation propositions have their own
+stronger gates; a push pass grants neither.
 
+    scripts/validation_gate_policy.py  G0--G6 routing contract, no verdict
     scripts/test_privacy_scan.sh          privacy-rule self-test
     scripts/privacy_scan.sh incremental   content scan against the verified frontier
     prototype/db_schema_test.py           contract schema gate
@@ -16,10 +18,11 @@ neither.
     prototype/negative_test.py            80-case axiom-perturbation rejection
     prototype/metamorphic_test.py         18-invariant relabel/gauge/conjugate sweep
 
-Any failure blocks the push.  Output streams while the gate runs so a long exact
-calculation remains observable.  No elapsed-time limit changes a scientific or
-engineering result.  Machine-local env setup lives in gitignored .autotqft/env.local
-(the suites script sources it) -- nothing machine-specific is committed.
+Any missing native hook blocks the push before Git starts.  Once delegated,
+output streams from Git's native hook so a long exact calculation remains
+observable.  No harness elapsed-time limit changes a scientific or engineering
+result.  Machine-local env setup lives in gitignored .autotqft/env.local (the
+native suites script sources it) -- nothing machine-specific is committed.
 Bypass for emergencies: AUTOTQFT_SKIP_PREPUSH_GATE=1 (visible in the transcript, on you).
 """
 import json
@@ -55,9 +58,10 @@ def native_prepush_gate_installed(root):
     path = configured if os.path.isabs(configured) else os.path.join(
         root, configured)
     expected = os.path.join(root, "scripts", "githooks")
+    native_hook = os.path.join(expected, "pre-push")
     return (
         os.path.realpath(path) == os.path.realpath(expected) and
-        os.path.isfile(os.path.join(expected, "pre-push")))
+        os.path.isfile(native_hook) and os.access(native_hook, os.X_OK))
 
 
 def main():
@@ -79,28 +83,11 @@ def main():
             "development-push gate delegated to the native Git pre-push "
             "hook; no duplicate harness execution.\n")
         return 0
-    try:
-        proc = subprocess.run(
-            ["sh", os.path.join(root, "scripts", "prepush_suites.sh")],
-            cwd=root)
-    except OSError as exc:
-        # Fail closed when the gate cannot be started.  Elapsed time alone is
-        # never a scientific failure and therefore has no hard cutoff here.
-        sys.stderr.write("PUSH BLOCKED: development-push gate could not run (%s). "
-                         "Fix the environment or bypass consciously with "
-                         "AUTOTQFT_SKIP_PREPUSH_GATE=1.\n" % exc.__class__.__name__)
-        return 2
-    if proc.returncode != 0:
-        sys.stderr.write(
-            "PUSH BLOCKED: development-push gate failed (exit %d).\n"
-            "Fix the failure (or consciously bypass with AUTOTQFT_SKIP_PREPUSH_GATE=1 and "
-            "say so in the conversation), then push again.\n"
-            % proc.returncode)
-        return 2
     sys.stderr.write(
-        "development-push gate passed; no scientific milestone or release "
-        "authority follows.\n")
-    return 0
+        "PUSH BLOCKED: the repository-native pre-push hook is not installed. "
+        "Run ./scripts/install_githooks.sh, then retry; do not move the "
+        "scientific gate into the harness timeout boundary.\n")
+    return 2
 
 
 if __name__ == "__main__":

@@ -28,3 +28,18 @@ Closing: `set <id> done --evidence "<commit/artifact/test>"`.
 docs/ROADMAP.md is the human coordination view (STATUS.md retains phase history); if this
 ledger and those disagree, reconcile there (the ledger records execution state, not
 scientific verdicts).
+
+A broad task ID does not make all of its subpropositions universal blockers.
+ROADMAP section 5 classifies work by the selected discovery, family, census,
+external-union, or genesis claim. Preserve every open ledger item, but execute
+it as a hard prerequisite only when the selected claim contains its proof
+denominator.
+
+The current active theory task is `T-EXT-OBJECT`: complete the scientific
+content and successor profiles of all three external databases, then validate
+the source-blind product against them. Unknown-category search becomes the
+primary scientific target only after that correctness gate, but its source-
+blind high-throughput implementation and profiling proceed now in parallel so
+the product denominator can expand without idle development. It receives no
+external rows or activation authority. Both the benchmark and a real discovery
+remain required for Stage-I activation.

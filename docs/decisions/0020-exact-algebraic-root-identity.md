@@ -2,6 +2,14 @@
 
 Status: accepted (rule-evolution decision, 2026-07-27)
 
+**Implementation correction (2026-08-18):** an AnyonWiki primary source parser
+incorrectly treated one library's nonreal-root iteration order as the public
+global `(Re, Im)` order. The implementation now performs an exact resultant-
+projection ordering and agrees with a separately written Julia/Nemo replay over
+the complete current 46-record `S+h` domain. Affected primary-only candidate
+identities are superseded; the decision itself was correct. See the
+[correction and independent-replay report](../reports/anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md).
+
 Builds on: [0012](0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md),
 [0014](0014-kb-storage-canonical-text-ledger-plus-derived-query-index.md), and
 [0016](0016-catalogue-equivalence-convention.md)

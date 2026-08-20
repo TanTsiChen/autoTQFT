@@ -21,4 +21,7 @@ Rules that bind you (owners in AGENTS.md):
   CPU/memory-heavy work behind it (parallelism rules 9/9a/10).
 - Watch your own long runs (babysitter profile at launch); never make the operator ask
   whether something finished.
-- A red coverage audit blocks closures; you report it as a headline, not a footnote.
+- A red coverage audit blocks a closure whose declared complete denominator
+  contains its leaks; report it as a headline for that claim. Do not globalize
+  it to disjoint candidate/family work, and do not hide its rows from the full
+  todo inventory.

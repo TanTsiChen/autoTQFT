@@ -1,0 +1,275 @@
+# Source-blind discover hot-path performance audit
+
+**Date:** 2026-08-20
+
+**Scope:** the ordinary category-coordinate `N -> F -> R -> identity/novelty`
+discovery path after canonical-verifier qualification
+
+**Authority:** engineering and scientific-boundary decision; no category
+existence, novelty, census, admission, release, writer, product, or external
+database authority
+
+## 1. Scientific objective
+
+The immediate project priority remains scientific qualification against the
+complete three-source external benchmark. External rows are answer-key
+material only: they may schedule source-blind comparison after a product is
+frozen, but they may not enter a proposer, solver input, prompt, cache, or
+candidate ordering policy.
+
+Discovery engineering proceeds in parallel so that a qualified verifier has a
+real consumer when the benchmark closes. The first operational goal is not an
+unbounded census. It is a source-blind pipeline that can produce complete
+`N/F/R` presentations, verify each exact local-validity proposition, decide
+identity/equivalence and novelty for survivors, and promote at least one
+previously uncatalogued category through the stronger selected evidence route.
+
+Scientific correctness remains first. Performance work is valuable because it
+increases the exact proposal denominator that can actually be checked; it has
+no authority to alter that denominator or weaken a predicate.
+
+## 2. Current code reality
+
+The mathematical pieces exist, but they are not yet one production discover
+loop.
+
+- `causal_discovery_positive.py` remains the registered F-only predecessor.
+  `causal_discovery_braided_positive.py` is the registered category-coordinate
+  successor. It accepts one source-blind scalar exact-N input, archives and
+  verifies the complete F normal return, then tries proved F parents in solver
+  order. Every opened dependent-R normal return is archived and verified in
+  full through the same persistent canonical worker. A proved braided child
+  may stop later parent openings for the existence claim; operational stops
+  remain unresolved. It does not execute independent R replay,
+  identity/equivalence, or novelty.
+- `solver_verifier_causal_category_attempt.py` already supports direct and
+  finite-family scalar F and parent-bound R attempts. The large full-atlas
+  integration demonstrates F verification, R verification, C8 coverage,
+  quotients, identity, independent C6/C7, admission, qualification, and writer
+  successors. That integration is evidence that the components compose; it is
+  not an acceptable ordinary-candidate hot loop.
+- `solver_verifier_local_verification_batch.py` correctly amortizes C1 inside
+  one homogeneous batch and runs complete C4 for every F presentation and
+  complete parent-bound C5 for every R child. It does not cache C4/C5 verdicts.
+- The predecessor one-shot batch path rebuilds and hashes the implementation
+  snapshot, runs a separate Julia runtime-attestation probe, writes a temporary
+  driver/source/runtime/request tree and one file per subject, then starts a
+  second Julia process for verification. A new R batch repeats that lifecycle
+  for every proved F parent.
+- The scalar proposer is also a one-shot Julia command: once for an N-to-F
+  request and again for every F-to-R request. Thus a category with several F
+  parents pays repeated language startup and exact parsing before any
+  equivalence or novelty work begins.
+
+These repetitions are execution-topology costs. They are not separate
+scientific implementations and they do not strengthen a verdict.
+
+## 3. Canonical-verifier boundary
+
+[ADR 0046](../decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md)
+controls the production route.
+
+1. The solver, enumerator, heuristic, human, or LLM is always untrusted.
+2. Every ordinary in-domain candidate receives one complete execution of the
+   qualified, versioned canonical verifier.
+3. A genuinely separate implementation qualifies that verifier and domain at
+   development checkpoints and returns after any verdict-changing proposition,
+   parser, equation compiler, verifier, runtime, or domain change.
+4. A second implementation is executed per result only when the selected claim
+   requires it. Stage-I promotion of a proposed new category does require fresh
+   independent evidence; ordinary candidates refuted by the canonical verifier
+   do not.
+5. Fresh execution of the same implementation may prove lifecycle/reopen
+   integrity. It is not algorithmic independence and must not be counted as a
+   second mathematical route.
+
+This distinction removes repeated development assurance from the hot loop
+without reducing the evidence required for the first promoted discovery.
+
+## 4. Required hot-path order
+
+The source-blind category-coordinate path is:
+
+```text
+released/proposed exact N
+  -> cheap exact N contract and C1 once per complete N identity
+  -> untrusted complete normal-return F batch
+  -> qualified canonical full C4 once per F presentation
+  -> for each proved F parent, untrusted complete normal-return R batch
+  -> qualified canonical parent-bound full C5 once per R presentation
+  -> canonical identity/equivalence on survivors
+  -> novelty against the frozen own-canon and three-source reference scope
+  -> selected fresh independent/formal evidence and literature review
+  -> admission/release/writer
+```
+
+An exact counterexample may stop predicates that depend on the failed
+proposition. A heuristic, score, timeout, RAM condition, rank, multiplicity,
+candidate count, or cached approximate comparison may not. Empty or interrupted
+solver output is nonterminal unless a separately complete coverage certificate
+proves the relevant negative claim.
+
+The symmetry-coordinate lane remains a mandatory second discovery coordinate;
+it enters the same canonical identity/equivalence and promotion boundary after
+its own construction manifest. Neither lane supplies answers to the other.
+
+## 5. Accepted execution topology
+
+The successor should use two separated long-lived workers under one
+source-blind campaign coordinator:
+
+- an untrusted proposer worker for N-to-F and F-to-R requests; and
+- a qualified canonical-verifier worker for exact C1/C4/C5 requests.
+
+One worker startup may serve several immutable batches. This supersedes the
+older wording “one Julia process per batch”: the scientific invariant is one
+complete predicate execution per candidate, not one operating-system process
+per batch. Each request remains separately content-bound and archived.
+
+The verifier worker must:
+
+- bind one exact implementation snapshot, the runtime observations required by
+  its primary and child contexts, Project, Manifest, and worker protocol for
+  its complete lifetime;
+- accept only ordered, content-addressed immutable requests;
+- reuse C1 only under the complete exact-N domain key;
+- run full C4 for every eligible F and full C5 for every eligible R;
+- retain no cached C4/C5, equivalence, independent, admission, release, or
+  writer verdict;
+- poison the worker after an unexpected backend or protocol exception, so no
+  later candidate can inherit unproved mutable state;
+- distinguish typed malformed/unsupported candidate results from operational
+  worker failure; and
+- seal a batch result only after exact item order, count, subject, output, and
+  authority accounting succeeds.
+
+The proposer and verifier must remain different processes and components. A
+shared process would let untrusted proposal state influence the verifier's
+trusted mutable state.
+
+### Implemented verifier-session checkpoint
+
+The first candidate implementation now realizes this boundary in
+`solver_verifier_local_verification_campaign.py` and
+`scientific_local_verification_campaign_driver.jl`. One content-bound
+canonical Julia worker accepts both primary F and parent-bound R batches. It
+binds one exact implementation snapshot and one runtime observation for each
+of the primary and child verifier contexts before becoming ready. Every batch
+is separately immutable, reuses the existing exact batch validator and receipt
+builders, and retains complete C1/C4/C5 accounting. C1 is still batch-local;
+there is deliberately no cross-batch scientific-verdict cache in this first
+successor.
+
+The worker and its Python session fail closed as one unit. A malformed or
+root-escaping command, unexpected backend exit, invalid returned batch, or
+protocol failure poisons the worker, and no later candidate receives a result
+from that process. Proposer, independent replay, equivalence, admission,
+release, writer, and product state remain outside it. This is a candidate
+execution topology, not a released-verifier or discovery authority.
+
+## 6. Persistence and memory
+
+The complete normal-return proposal batch and every materialized proposal
+occurrence remain durably accounted before the result is used for a coverage or
+family claim. Ordinary existential search may stop opening later dependent
+batches after a proved child, but it may not hide a member of an already opened
+normal-return batch.
+
+The hot loop must not fsync one ad-hoc result file per algebraic operation. A
+batch segment or equivalent root-last archive may retain exact proposal bytes,
+ordered occurrences, and terminal root once. The verifier may consume a
+streamed or memory-resident exact request, then release the full candidate after
+its receipt and required archive references are sealed. File count, bytes, and
+flush time must be measured before changing the archive format.
+
+Time complexity is the primary engineering target after correctness. Keeping a
+complete exact plan, N domain, F parent, or finite immutable batch in memory is
+preferred when it avoids recomputation and remains operationally executable.
+This is not a hard 8 GiB rule and it is not permission for unbounded retention.
+The 8 GiB pressure run remains a diagnostic for accidental complexity; final
+validation may use substantially more memory. No time-for-space rewrite that
+makes the scientifically required campaign materially slower is accepted merely
+to reduce a comfortable peak.
+
+## 7. Measurements required before scaling
+
+Telemetry is observational and never enters a verdict or candidate identity.
+For each stage report:
+
+- input, proved, disproved, unsupported, unresolved, and survivor counts;
+- proposer, attestation, and verifier process starts;
+- exact parse/plan counts and C1/C4/C5 executions;
+- cache hits together with their complete key profile;
+- archive file count, bytes written, and flush time;
+- identity/equivalence, novelty, and promotion invocations;
+- wall time, CPU time, peak RSS, and swap; and
+- worker poison/restart and last sealed ordinal.
+
+The acceptance differential for an optimization is exact equality of ordered
+scientific subjects, predicate outcomes, receipts, authority ceilings, and
+terminal accounting on the same input. A faster mismatch is a regression.
+
+The first harness optimization already illustrates the policy: four distinct
+development Julia test bodies now share one runtime but remain isolated in
+four modules. The unchanged bodies took 101.91 seconds in four processes and
+79.18 seconds in the committed-form one-process runner on the same machine;
+maximum RSS increased from about 1.69 GB to 2.34 GB. The 22% wall-time saving
+does not remove a scientific proposition and the measurements are not limits.
+
+The persistent verifier checkpoint supplies process-local counters for the two
+runtime probes, implementation/snapshot work, temporary subject/parent/request
+and result transport files and bytes, batch round-trip time, C1/C4/C5
+executions, result outcomes, poison events, and the last sealed ordinal. It
+performs no explicit `fsync` in the hot request loop. The existing per-subject
+temporary-file transport is intentionally retained until these measurements
+show whether replacing it is worth a separately validated interface change.
+
+On one warm same-machine four-request control -- two one-item F batches and
+two one-item parent-bound R batches -- four one-shot batch executions took
+42.597 seconds, while one persistent canonical worker serving the same four
+batches took 15.080 seconds, a 64.6% wall-time reduction. Ordered scientific
+stage outcomes and predicate traces were exactly equal. The combined
+measurement observed maximum RSS 1,054,638,080 bytes and zero swap. These are
+diagnostics, not acceptance limits, and the optimization removes three process
+startups rather than any C1, C4, or C5 computation.
+
+## 8. Implementation order
+
+1. Land and focused-test the development-push runtime consolidation; the next
+   milestone push will run the final exact-tip gate once.
+2. Add process-local telemetry to the existing one-shot F/R proposal and
+   verifier path. The persistent verifier session now reports exact execution
+   and transport counters, and the registered successor checks its one-worker
+   topology before return. No telemetry enters candidate identity; detailed
+   persistent-proposer/archive cost measurement remains open. Do not change
+   verdicts or archive semantics in this step.
+3. **Candidate implemented and focused-tested:** one versioned persistent
+   canonical-verifier session now serves both F and R batches with the exact
+   lifetime, request, poison, and batch-seal rules above. Its scientific
+   signatures match the current one-shot adapter; activation remains open.
+4. **Candidate implemented and focused-tested:** extend the agent-facing causal
+   result from F-only to parent-bound R, using the persistent verifier while
+   retaining complete normal-return F and R archives and exact parent receipts.
+   Process telemetry remains outside result identity; focused and exact
+   committed main-agent integration controls pass.
+5. **Next:** implement the separate persistent proposer session and measure filesystem
+   cost. Move exact subject transport away from per-item temporary files only
+   after an exact-byte differential shows that doing so is safe and useful.
+6. Attach the existing canonical identity/equivalence and novelty successors
+   only to proved F/R survivors. Keep independent C6/C7 and formal evidence in
+   the selected promotion path.
+7. Run a small source-blind pilot over declared exact N inputs to validate the
+   topology, then expand to all 115 current released multiplicity-free
+   rank-1--7 based rings. Those counts are frozen-pilot facts, not capability
+   ceilings.
+8. Compare candidate identities against the frozen own-canon and complete
+   external reference scope, perform candidate-bound literature review, and
+   promote the first genuinely uncatalogued category through fresh independent
+   evidence. Only then make claims about discovery yield.
+9. Add heuristic/LLM proposal experiments behind the same immutable verifier
+   boundary. Compare yield and diversity empirically; assign no completeness or
+   negative authority to the model.
+
+This sequence reuses the existing mathematics and starts producing scientific
+candidates before a generalized high-rank census is complete. It does not
+declare a candidate new merely because the search has not seen it before.

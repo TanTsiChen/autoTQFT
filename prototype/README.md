@@ -2,6 +2,49 @@
 
 **Status:** prototype; replaceable; not released authority
 
+**Current causal boundary (audited 2026-08-20):** ADR 0039 supersedes ADR
+0009's monolithic process topology. The scalar multiplicity-free path now
+publishes a durable complete finite-family package, runs one-object validity,
+finite coverage/quotients, primary identity, independently implemented C6/C7,
+lossless admission grouping, and a fresh qualification package as separate
+claims. An authority-free current-view/common-writer candidate that performs
+no category algebra now passes the complete single-package Vec(Z2) vertical.
+Two independently qualified rank-one packages with equal mathematical
+identities and distinct exact memberships also pass generation-two extension,
+reopen, recovery, and deterministic clean replay. Release/bootstrap,
+canonical scientific-root comparison, symmetry-package routing, and activation
+remain open; unavailable or boundary-invalid package input now fails before any
+product/archive layout is created. A package-bound category router derives its
+profile domain from the exact package root: current scalar F/R packages proceed
+to the guarded writer, while any other well-formed profile remains no-write
+`INDETERMINATE` before full package replay, product layout, locking, or writer
+invocation. The symmetry A1 family now
+has raw causal
+attempt/package archival, four typed construction-presentation memberships,
+lossless N/F/R transport, fresh subject-bound F then dependent-R validity,
+primary SP2, and a separately implemented per-member local-validity replay.
+A candidate two-path C6 assurance join in
+`solver_verifier_causal_symmetry_a1_c6_assurance.py` now binds every exact primary and
+independent F/R subject, receipt, implementation, runtime, and complete source-
+execution inventory without rerunning category algebra. Before their normalized
+projections, the current category-family and A1-symmetry independent-C6
+transports check every explicitly
+supplied strict-unit F/R coordinate against the exact unit closure. Correct
+redundant coordinates do not change the transport; contradictions fail before
+the kernel. The frozen CR1 predecessor remains a primary-dependent historical
+route, not a second independent check, and is not reminted without a selected
+consumer. Symmetry-specific independent C7 now passes at strict candidate
+scope for the four A1 members of
+ranks 2--5: the separate implementation replays all eight F/R C7 identities,
+closes all six unordered cross-member pairs by simple-object-rank cardinality
+obstruction, and recovers the unique level-1 full-category cross-path. This is
+not a family/category census. Released category identity/admission, transitive
+release qualification, and common-writer traversal remain open; matrix
+generality remains claim-triggered. [ROADMAP section 5](../docs/ROADMAP.md)
+owns current status and the current88 reader's claim-scoped place; the
+[repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+records the current point-in-time evidence.
+
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE
 (ADR 0012: Singular.jl + Nemo + Hecke) where the trusted checker, the classifier and the
@@ -17,8 +60,11 @@ ring_result@v2 (historical v1 remains read-only),
 the proposal-only collision-safe `canonical-identity@v1`, typed
 `spine-origin@v1`, `spine@v2`, validity-event-v2, and migration contracts from
 ADR 0023,
-kb-entry@v2 — `kb_entry_v2.schema.json` — and kb-entry@v1). The verifier's **four certified decisions**
-([ADR 0009](../docs/decisions/0009-verifier-scope-and-phased-roadmap.md)), each exact,
+kb-entry@v2 — `kb_entry_v2.schema.json` — and kb-entry@v1). The scientific
+system's **four certified decisions** ([ADR
+0009](../docs/decisions/0009-verifier-scope-and-phased-roadmap.md), with
+process boundaries superseded by [ADR
+0039](../docs/decisions/0039-solver-verifier-execution-contract-and-lossless-proposal-accounting.md)), each exact,
 E-graded, with a certificate and a first-class blocker:
 
 The historical `ring_result@v2` positive routing set is frozen by
@@ -172,14 +218,16 @@ profile predicates, the topological data and the record model — are what matte
   and consumer-bypass mutations pass. The governed CLIs reject every
   external-source variable and the prior-product `KB_DIR` before generation,
   replay, or promotion.
-- `theory_boundary_gate.py` + `production_specs.py` — exact pre-autonomous
-  launch gate and own-canon spec writer. The candidate manifest binds all
-  non-retired boundary dispositions, registry/ruleset bytes, scientific
-  windows, strict solver/thread environment, and every deterministic spec
-  byte. Current open gaps make autonomous authority fail closed; the
-  development-candidate mode is non-launchable. Production waves are
-  no-ingest and use an isolated staging KB; product minting remains behind a
-  future whole-set barrier and dedicated single writer.
+- `theory_boundary_gate.py` + `production_specs.py` — legacy v1 all-entry
+  boundary validation and own-canon spec writing. V1 is restored as the
+  historical launch surface and remains fail-closed on its proposition. The
+  separate `theory_boundary_claim_applicability_candidate.py` enforces an exact
+  selected graph relative to caller-declared roots/edges, but does not replay
+  typed clean-product/external-validation subjects or compile their
+  dependencies. Its `scope_policy` is unresolved and `ready` is always false
+  until humans freeze those subject schemas and deterministic compilers. It is
+  not a production launch gate. Production waves remain no-ingest and product
+  minting remains behind a whole-set barrier and dedicated single writer.
 - `ring_pipeline.py` — the one-command orchestrator (intake → solve → certify → classify → ingest), optional per-ring watchdog (`0` disables it), quarantine, idempotent resume, `--jobs`. New NOCAT attempts also compile the candidate ADR 0039 find-one and empty-domain requests into an append-only `solver_contract_attempts/attempt-NNNNNN/` archive. These sidecars carry no verdict, identity, admission, writer, or product authority.
 - `rank_one_braided_replay_test.py` — environment-dependent strict N-only
   producer-to-independent-replayer regression. It locks the certified
@@ -716,6 +764,25 @@ profile predicates, the topological data and the record model — are what matte
   no serializer or independent-evidence authority. Standalone rung entrypoints
   remain independent differential oracles, and the matrix braided wrapper
   likewise reuses one parsed document and one pentagon result.
+  `solver_verifier_local_verification_batch.py` is the candidate throughput
+  adapter for one immutable homogeneous proposal batch. It launches one
+  snapshotted Julia kernel, reuses only the exact C1 based-ring proposition
+  under the complete N-domain key, and still evaluates complete coordinates,
+  rigidity, every determinant, and every required pentagon or parent-bound
+  hexagon for each presentation. Unexpected backend failure poisons the whole
+  shared process; typed item-contract/capability failures remain item-local.
+  The cache is nonserializable and supplies no C6/C7, set, identity,
+  admission, writer, release, or product authority.
+  `solver_verifier_local_verification_campaign.py` and
+  `jl/scientific_local_verification_campaign_driver.jl` are the first
+  persistent successor: one content-bound canonical worker binds the primary
+  and child runtime contexts once and serves multiple separately sealed F/R
+  batches. It reuses the same complete batch validator and receipt builders,
+  retains batch-local C1 plus full per-presentation C4/C5, exposes only
+  process-local science/transport/timing telemetry, and poisons after any
+  unexpected backend or protocol failure. The focused differential matches
+  the one-shot scientific signatures; causal discovery integration,
+  qualification, activation, and all higher authorities remain open.
   `solver_verifier_object_executor.py` now emits a typed primary receipt for
   one complete scalar or genuine-multiplicity `spec@v3`; exact Z3 braided and
   `Rep(A4)` multiplicity-two fusion controls pass.  A separately resolved
@@ -792,6 +859,39 @@ profile predicates, the topological data and the record model — are what matte
   integration and general legacy activation remain open; an interruption
   before the common batch root is `NONTERMINAL`, not a scientific result.
   These adapters release no rule or data.
+  `causal_discovery_positive.py` is the first agent-facing successor for the
+  scalar F slice. It freezes one source-blind exact-N campaign, runs the causal
+  normal-return archive, verifies the entire immutable proposal batch in one
+  local Julia process, and selects the first proved archived member without an
+  exhaustion inference. `causal_discovery_positive_replay.py` is its distinct
+  source-blind replay consumer. It reopens the exact selected spec, preserves
+  every explicit scalar F coordinate (including strict-unit coordinates that
+  must be checked rather than discarded), runs `AtlasFIndependent` in a fresh
+  process, and binds a proper independent receipt to the primary receipt and
+implementation identities. Focused adversarial controls and the exact clean-
+commit main-agent proposal-to-replay integration pass. The registered action
+runs this independent mathematics once, then checks the immediate returned
+structure without a same-implementation rerun. A later persisted consumer must
+still use the fresh mathematical replay entrypoint. The causal proposal
+subprocess likewise performs the complete archive reopen once before return;
+the parent performs only exact action-local result checking, while a later
+  consumer still uses the full persisted archive validator. Both results
+  explicitly lack dependent-R, identity/equivalence, novelty, admission,
+  release, writer, product, and genesis authority. The newer registered
+  `causal_discovery_braided_positive.py` successor leaves those F-only
+  predecessors intact, opens one exact dependent-R attempt for each proved F
+  parent in solver order, and uses one persistent canonical-verifier worker
+  for the complete F batch and every opened normal-return R batch. It retains
+  every returned member of an opened batch, treats an R producer stop as
+  operationally unresolved, and may stop opening later parents only after a
+  proved braided child for this existential claim. Process/timing/RSS/transport
+  observations are checked locally and do not enter candidate identity. The
+  successor has no independent-R, identity/equivalence, novelty, admission,
+  release, writer, product, census, or genesis authority. Its exact committed
+  main-agent integration passes with the source firewall and action-local no-
+  duplicate checker intact. The separate
+  `docs/design/agent-causal-category-discovery-adapter.md` records the required
+  successor interfaces and one-fault matrix.
   `solver_verifier_causal_category_attempt.py` consumes that v2 successor and
   adds a no-authority candidate
   supervisor that durably publishes an exact prelaunch intent, invokes one
@@ -1192,8 +1292,9 @@ profile predicates, the topological data and the record model — are what matte
   1,147,060,224-byte maximum RSS and no swap; these are observations, not
   limits. This candidate grants no independent-C7, C8/global-quotient,
   current-canon, uniqueness, released-equivalence/admission, writer, or product
-  authority. The separately bound independent C7 candidate required before
-  authoritative promotion, deduplication, or writing is the next layer.
+  authority. The separately bound independent C7 candidate described in the
+  next inventory item is required before authoritative promotion,
+  deduplication, or writing.
 - `atlas_fr_independent_c7.py` +
   `solver_verifier_cr1_independent_c7.py` +
   `atlas_validator_component_registry_v22.py` +
@@ -1675,6 +1776,20 @@ profile predicates, the topological data and the record model — are what matte
   sysimage, package-source-tree, and native-library measurements are useful
   exact-runtime machinery but do not yet supply the portable Python/Julia
   package closure.
+- `solver_verifier_causal_product_application_router.py` and its focused
+  adversarial control implement package-bound capability routing at candidate
+  scope. The request names only a package ID and expected current head; the
+  exact package root supplies a content-bound source lane and membership-
+  profile domain. The immutable supported set contains only the current
+  category-coordinate scalar F/R bridges and delegates those packages to the
+  existing full replay/writer. Every other well-formed declared domain returns
+  no-write `INDETERMINATE` after the cheap root decision and before full package
+  replay, product layout, locking, or writer invocation. Missing or
+  malformed roots reject instead of masquerading as unsupported science. Paths
+  never enter request/result identity, and the router grants no category,
+  release, current-view, writer, product, census, novelty, union, or genesis
+  authority. Release/bootstrap activation, canonical scientific-root equality,
+  and symmetry-package routing remain open.
 - `symmetry_a1_s1.py` + `symmetry_a1_s1_campaign.py` +
   `campaigns/symmetry_a1_s1_release_v1.json` +
   `schemas/symmetry_a1_s1_artifact_v1.schema.json` +
@@ -1860,7 +1975,8 @@ are separate propositions.
   primary and independent replayer must rescan every source item and
   authenticate each mapping.
 - `source_universe_anyonwiki.py` and its independent implementation release
-  the frozen public-membership universe at 5,040 items and 2,745 records. Every
+  the frozen public-membership universe at 5,393 items and 2,745 records after
+  binding all 353 based-ring detail pages. Every
   record has a terminal exact rank and integer-fusion-tensor comparison
   profile. The separately pinned online authentication proves only that the
   local commit matched the official refs at the recorded observation time.
@@ -1881,11 +1997,182 @@ are separate propositions.
   `source_universe_ghy.py` adapter covers
   only its pinned local mirror and cannot establish the online listing
   universe.
+- `external_record_native_claim_profile_ghy.py` and its separately implemented
+  replay now stream all 677 legacy source records, plus one global and 656
+  membership profiles from the pinned current validation-support annex. The
+  full streamed integration passed primary/replay equality, unique terminal
+  raw-occurrence partition/accounting, exact sentinels, and annex separation;
+  this is not an ADR 0031 record disposition. The
+  657 annex profiles are not a fourth database or external-union membership;
+  7,940 HTML sections remain rendering evidence with no translation,
+  correlation, completeness, source-correctness, reproduction, or mapping
+  authority.
+- `external_record_native_claim_profile_anyonwiki.py` and its separately
+  implemented replay now stream all 2,745 source-local records: 353 based-ring,
+  989 listed-category, 410 S/T, and 993 aggregate F/pivotal/optional-R
+  occurrences. The real integration reconstructs the pinned universe and sends
+  every record through primary construction, independent replay, and unique
+  terminal raw-occurrence accounting without retaining the full batch. An
+  absent optional R is `SOURCE_FIELD_ABSENT`, not a negative; a nested packaged
+  copy is source metadata, not a second scientific assertion. This is source-
+  local candidate replay, not source correctness, category mapping,
+  reproduction, writer, product, or union authority.
+- `anyonwiki_based_ring_scientific_inventory.py` losslessly partitions all
+  3,531 scientific/rendering field-family occurrences in the 353 ring-detail
+  pages and correlates each page fusion table with its exact CSV tensor.
+  `based_ring_exact_structure.py` and its separately written replayer derive
+  the complete exact-N based-ring structural profile without reading the page:
+  all basis-subset subrings, adjoint/upper-central structure, and universal
+  grading. The real comparison closes 723 displayed N-automorphisms, 1,145
+  proper subrings, 1,242 linked subring/adjoint claims, all adjoint subsets, and
+  all upper-central rank sequences and grading partitions. It also retains 284
+  upper-series ring-display tokens and independently reconstructs complete
+  factorized coordinate fibres for all 172 transitions. Fifty-three fibres
+  are non-unique; every map has the same original-presentation subring image,
+  so all 47 multi-transition chains close modulo relabelling without a unique
+  generator-presentation or display-name-truth claim.
+  `anyonwiki_grading_conflict.py` and its
+  separately implemented replayer retain all 353 source records, recheck the
+  page/CSV exact-N relation, replay the grading-homogeneity theorem, and
+  construct and compare exact Cayley tables for every displayed group-name
+  token before exhausting every group relabeling. The 350 sibling controls
+  pass; the three grading-table candidates generate strictly `PENDING` v2
+  dossier candidates.
+  Human review and record assembly remain open, and no external-error or
+  reproduction authority is granted.
+- `anyonwiki_fp_dimensions.py` and
+  `jl/anyonwiki_fp_dimensions_independent.jl` separately parse all 353 page
+  FP tables, reconstruct their page fusion tables and exact `multtab.csv`
+  tensors, prove the based-ring premise, derive every exact Perron root, and
+  compare the symbolic and numeric source fields. The real two-engine run
+  covers 2,718 object rows plus 353 total rows. It proves 3,061 symbolic
+  equalities, five registered golden-ratio definitions, and all 3,071 page and
+  3,071 CSV decimals as strict unique-nearest approximations at the token's own
+  precision. Both implementations retain the same ten symbolic conflict
+  candidates: four total-dimension formulas and six object formulas. Decimal
+  tokens are never promoted to exact values, a half-ULP tie fails closed, and
+  exact algebraic values use primitive minimal polynomials plus
+  `ascending_real_roots_exact@v1` root indices.
+- `anyonwiki_fp_dimension_conflict_evidence.py` builds separate source-bound
+  Python/SymPy and Julia/Nemo candidate certificates over the complete ordered
+  353-record projections. `anyonwiki_fp_dimension_conflict_dossier.py` freshly
+  replays each certificate exactly once and generates ten
+  `external-error-dossier@v2` documents with review strictly `PENDING`, while
+  retaining all 3,061 matching symbolic rows and 6,142 decimal controls.
+  A separate
+  [human scientific review](../docs/reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+  confirms all ten equality contradictions at assertion scope without
+  rejecting any complete record or the database. These historical dossier
+  bytes remain immutable `PENDING` predecessors.
+  `anyonwiki_fp_dimension_conflict_review.py` remints ten different-ID
+  review-confirmed successors bound to both predecessor and exact report bytes;
+  `anyonwiki_fp_dimension_conflict_admission_route.py` passes the real
+  353-record evidence through ten fresh-child `OPEN` candidate receipts.
+  Admission and released record-level assembly remain open; every source-
+  correctness, disposition, reproduction, release, writer, and product
+  authority remains false.
+- `anyonwiki_based_ring_page_science_profile.py` and its separately implemented
+  replayer stream all 353 detail pages into a source-local science inventory.
+  The real full run passes with 1,500 assertion and 5,071 nonassertion items;
+  353 symbolic and 353 numeric page character-token sections; 346 parsed
+  single-line `chars.csv` tables plus seven unique lossless multiline token
+  grids with zero lexical residual and unresolved numeric/character semantics;
+  307 source SL2-unavailable states. The separate
+  `anyonwiki_sl2_source_occurrence_inventory.py` primary and independently
+  implemented replayer pass all 46 data-present records, 97 physical S blocks,
+  and 410 S+h ordinal pairings. The exact source evidence, accepted
+  `theta=exp(2*pi*i*h)` plus dual-first-index `S_AW` proposition, complete
+  relabelling quantifier, and
+  authority ceiling are recorded in the
+  [separate accepted decision](../docs/reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md).
+  The separately bound
+  [source-datum validity equation audit](../docs/reports/anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md)
+  fixes the complete fourteen-condition proposition, including direct
+  simultaneous diagonalization and the positive-Gauss source-facing projective
+  relation.
+  That decision authorizes implementation but is not itself a parser,
+  comparison result, source-truth statement, or release artifact. The
+  `anyonwiki_sl2_source_semantics.py` loader plus candidate schema now bind the
+  corrected fourteen-condition equation list, accepted dual-first-index translation, six pinned
+  source-evidence files, two distinct propositions, complete relabelling fibre,
+  and every false authority boundary. Focused mutations and the configured
+  pinned-source binding pass; neither test interprets a detail-page value.
+  The separate
+  [exact source-parser and independent-replay design](../docs/design/anyonwiki-sl2-exact-source-parser-and-replay.md)
+  now fixes the closed expression grammar, exact root/branch/alias proof
+  obligations, Python-versus-Julia/Nemo independence boundary, disjoint failure
+  states, streaming contract, and mandatory one-fault evidence. The corrected
+  Python/SymPy primary parser and separate Julia/Nemo complete-record builder
+  exact-join all 46 current source-value projections. That replay exposed and
+  repaired a primary canonical-root-order defect. The next layer now has a
+  complete exact primary PARI/GP-or-SymPy validity route plus the genuinely
+  separate Julia/Nemo checker. Their targeted `FR_6_1_0_14` integration agrees
+  on all fourteen equations and produces an assertion-level source-datum
+  refutation candidate. The complete frozen 410-pair campaign now passes exact
+  primary/independent replay over all 46 records and 97 physical `S` blocks,
+  retaining 382 proved self-consistency candidates, eight exact refutation
+  candidates, and 20 typed-unresolved data. The source-blind product side now
+  has exact Julia/Nemo and independent Python/SymPy modular projections, two
+  complete unit/dual-preserving based-ring-isomorphism enumerators, and a two-
+  path exact `S+h` comparator. The first real sentinel exactly matches
+  anti-semion (`h=-1/4`, `c=7`) and semion (`h=1/4`, `c=1`) to the two
+  `FR_2_1_0_1` rows respectively and rejects both crossed pairs.
+  The exact comparator now also consumes the actual live causal product-
+  projection execution and live primary/independent source-parser executions,
+  after the source-blind package and projections freeze. The complete current
+  process-local campaign now performs 780 exact comparisons over 41 complete
+  fibres for all 46 records/410 assertions: 2 covered, 388 with no isomorphic
+  based ring in the current four-assurance product denominator, and 20 typed
+  source-exact-datum unavailable. The optimized exact successor preserves all
+  counts/outcomes while reducing observed wall time from 1734.43 to 935.78
+  seconds with about 1.87 GB maximum RSS and zero swap. Durable comparison
+  closure, broader product coverage, source correctness, database-error review,
+  and record disposition remain open.
+  Categorification content splits into
+  214 absent, 134 source criterion-negative, and five manual/positive
+  residuals. The exact raw partition is 351 records with five attachments and
+  two with six. This candidate records tokens, availability, and source
+  polarity only. It grants no character/SL2 truth, source correctness,
+  native-profile reproduction, record disposition, writer, product, or union
+  authority; S/h scientific validity/reproduction/comparison results, five manual claims, and the seven
+  multiline grids' numeric/character semantics stay open.
+- `external_record_union_selector.py` has exact no-dedup union semantics and
+  adversarial synthetic coverage. A real integration now reconstructs and
+  independently replays the three pinned universes, then checks the exact
+  ordered 2,745 + 677 + 426 membership with an independent membership oracle.
+  This closes the 3,848-record selector envelope only.
+- `external_record_selected_native_adapter_stream.py` consumes that exact
+  replayed selector and the same three universes, requires each source's
+  primary support set to equal its selected membership, and dispatches every
+  record once through the source-specific primary and independent adapter. It
+  binds each selector ID/locator to the native source occurrence, rejects
+  identity reuse, independently recomputes terminal raw accounting, retains
+  only compact identity receipts until final exactly-once comparison, and
+  writes no persistent artifact. The real current-byte integration passes all
+  3,848 records (2,745 AnyonWiki, 677 GHY legacy, 426 Kac), with native-item
+  counts 14,477 / 22,133 / 3,206 and terminal-raw counts 12,007 / 21,315 /
+  2,354. Both GHY current-support constructors are poisoned and remain
+  unreachable. This is a process-local candidate composition diagnostic, not
+  native-profile reproduction, a record assembler or disposition, source
+  correctness, external-error adjudication, mapping, release, writer,
+  product, or union closure.
 - `source_universe_kac.py` and its independent implementation replay every
   point in the explicit finite Kac v2 query: 426 records, including 130 at
   full-fusion depth and 296 metadata-only records. The finite query is not a
   Kac capability boundary, and mapping replay does not upgrade metadata-only
   source rows to full category data.
+- `external_record_native_claim_profile_kac.py` and its independent oracle now
+  stream those same 426 source-local records. Each profile terminally accounts
+  for all five logical field states in each retained source observation and
+  assigns every present raw field once; the
+  independent path reparses the retained normalized transcript and verifies
+  the exact query partition without importing the primary adapter, backend,
+  capture generator, or source-universe adapter. Query/generator/backend/schema
+  bindings are construction links rather than scientific assertions. This
+  candidate grants no source correctness, exact S reconstruction, category
+  mapping/equivalence, external-error, reproduction, release, writer, product,
+  or union authority, and the 130/296 data-depth split is not a capability
+  limit.
 - `source_universe_own_canon.py`, its independent implementation, and
   `source_universe_own_canon_release.py` bind the pre-genesis novelty reference
   at 5,569 source items and 5,542 records. This is the historical/debug own
@@ -1905,6 +2192,30 @@ are separate propositions.
   mapping/adjudication residuals. The v1 dossier therefore remains fail-closed
   and cannot claim novelty, ingest data, write the product, or accuse an
   external source of error.
+
+An explicit source `false` is retained as a source-negative assertion, not
+promoted to mathematical nonexistence or source correctness. Blank, absent,
+unavailable, timed-out, or bounded-miss states are never negative evidence.
+Only a validation-derived exact-negative certificate under
+[ADR 0045](../docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md)
+may carry a terminal mathematical negative. A v2 candidate theorem route
+in `external_exact_negative.py` plus
+`external_exact_negative_independent.py` now checks every coefficient of a
+complete exact fusion tensor against the
+braided-category Grothendieck-ring commutativity obstruction, binds the pinned
+EGNO Remark 4.14.9 reference, and uses a separate implementation to replay the
+whole proposition/certificate closure. Focused adversaries and the real
+AnyonWiki `FR_6_1_2_1` `BFC=F` item pass. The raw source token is used only to
+select applicability, never as proof. The v2 item is `OPEN` and carries no
+record disposition. `external_error_dossier_admission.py` separately validates
+a typed content-bound synthetic route and the real FP assertion successor
+route, but no dossier has released admission and no receipt can feed the
+assembler. Released authenticated human identity, external-error
+admission, primary/independent execution, route/runtime closure, source
+inventory/profile, and the five-disposition assembler remain blockers; every
+real grading dossier and every historical Frobenius--Perron predecessor byte is
+still `PENDING`; ten new-ID FP successors bind the review exactly but remain
+`OPEN` no-authority candidate evidence.
 
 The positive solver still consumes the complete solution lists returned by
 the current exact solver APIs before selecting the first verified witness;
@@ -2094,9 +2405,11 @@ quotient is a separate obligation.
   are merged only by an explicit exact gauge witness. Equal `(S,T)` without such a
   witness remains an unresolved quotient collision rather than being silently merged
   (the Mignard–Schauenburg boundary). It emits a characterized candidate cover: each
-  representative is run through R5
-  (`characterize`) for its central charge, named-family / NOVEL placement, Deligne
-  primality and Galois-orbit size. Each ring resolves in a child process; its
+  representative is run through the legacy R5 `characterize` surface for its
+  central charge, Deligne primality, and Galois-orbit size. Historical
+  `named-family` / `NOVEL` output is not a current intrinsic invariant or
+  product claim; construction lineage and novelty require their separate typed
+  successor records. Each ring resolves in a child process; its
   optional wall-clock watchdog defaults to disabled. A positive-watchdog exit
   is reported `UNRESOLVED` and
   counted separately. A global `complete` result requires every layer count and the

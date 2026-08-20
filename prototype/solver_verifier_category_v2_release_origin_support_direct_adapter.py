@@ -1,6 +1,6 @@
 """Direct-Runtime assembly for selected-proposal origin support.
 
-This candidate adapter consumes an already closed 83-profile assurance-
+This candidate adapter consumes an already closed current 86-profile assurance-
 qualified partition and derives every origin support from its exact source
 bytes.  It accepts no caller-selected membership, assurance, proposal,
 origin, route root, profile, or Runtime reference.  The direct qualification
@@ -132,7 +132,8 @@ def assemble_partition_origin_support_candidate(
     if source_resolved.manifest["body"]["profile_registry"][
             "artifact_id"] != PROFILES.QUALIFICATION_REGISTRY_ID:
         raise CategoryReleaseOriginSupportAdapterRejected(
-            "origin-support source is not the fixed 83-profile predecessor")
+            "origin-support source is not the fixed current 86-profile "
+            "predecessor")
     QUAL.validate_partition_qualification(partition_qualification)
     qualification_reference = QUAL.partition_qualification_reference(
         partition_qualification)

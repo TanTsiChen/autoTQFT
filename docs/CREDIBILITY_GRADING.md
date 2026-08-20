@@ -4,6 +4,17 @@
 **Status:** draft exploratory contract; not released
 **Purpose:** define one project-wide `VERIFIED` label whose meaning is fixed per module by a versioned assurance bar
 
+> **Current implementation boundary (2026-08-16):** no project-wide E4/Lean
+> assurance bar or uniform `VERIFIED` view described below is released. Current
+> Stage-I theory work reports the exact claim-specific profile and achieved
+> replay/assurance rung directly. E4 remains a valuable stronger target and is
+> mandatory only where a released claim profile selects it; this exploratory
+> document must not make universal formalization a prerequisite for the causal
+> current-view/writer bridge, source-blind discovery, or three-source union
+> validation. [ROADMAP section 5](ROADMAP.md) owns current status; the
+> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> records the current point-in-time evidence.
+
 Scope: how every result — exact-algebraic, exact-finite, numerical-lattice, or
 human/LLM judgment — is graded for credibility, and what the single word
 "verified" is allowed to mean.
@@ -107,6 +118,16 @@ produced the witness:
 | E2 | `EXACT_CERTIFIED` | a checker independent of the synthesis re-verifies a re-checkable certificate (`SeparatedExactCertificateCheckerProfile@v1`, assurance level 2) |
 | E3 | `EXACT_CROSS_CHECKED` | an independent representation/implementation differentially confirms the result (`IndependentExactCrossCheckProfile@v1`, level 3). **E3 is defined by the INDEPENDENCE CRITERION, never by an engine name (lead ruling, 2026-07-24): a full E3 cross-check requires an independent implementation path — different language, parser/canonicalization, and arithmetic kernel, process separation preferred.** Under this criterion: the **sympy oracle lane** is full E3 (independent stack); **witness replay** (engine-free SparsePolys re-derivation) is E3-grade or stronger for completeness claims (its own trust annotation is "replayed"); **in-process Singular-vs-Nemo cross-checks are E2-internal hardening, NOT E3** — they share the Julia parsing/canonicalization layer, and VERIFIER_TRUST_RELEASE_AND_INCIDENTS already records that such shared-surface checks cannot supply full independent level-3 evidence. *(Historical reconciliation: "Singular supplies the E3 cross-check" was true in the sympy-primary era, when Singular was the cross-ENGINE; in the Julia era Singular is the primary engine, so R4's independent confirmation comes from witness replay and, where applicable, the sympy oracle.)* The cross-check machinery covers **both** rational-coefficient ideals (`ring r=0`) **and** number-field / algebraic-coefficient ideals, via a `Q(a)`/minpoly ring built from a primitive element of the coefficients, so radical-coefficient hexagons also reach cross-checking, not only the rational ones. R4 completeness counts are certified against `vdim_radical` (the vdim of the radical = the count of **distinct** solutions): an enumeration is complete iff its distinct count equals `vdim_radical` [under the W1 presolve knife the R4 certificate migrates to the reduced ring — localized completeness; see docs/design/ring-pipeline.md], which distinguishes under-enumeration (a missed solution → `UNRESOLVED`) from benign multiplicity (`vdim > vdim_radical`). N-version cross-check is **development-stage error-correction scaffolding**, not permanent architecture; its permanent counterpart is the §7 encoding-common-mode audit ([ADR 0008](decisions/0008-layered-search-tooling-assurance.md) §6) |
 | **E4** | **`VERIFIED` (theory)** | `Lean4FormalKernelProfile@v1` (level 4): kernel proof plus fresh and independent replay, bound to the canonical input |
+
+These rungs describe the evidence achieved by a result; they do not require
+every ordinary production claim to target E3 or E4. Under
+[ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md),
+a versioned canonical verifier is first qualified for its exact domain, then
+runs once per ordinary in-domain candidate. A result reaches E3 or E4 only
+when its selected assurance profile actually executes and binds that
+per-result evidence. Qualification evidence is not silently copied onto a
+candidate, and a fresh same-implementation replay does not raise the result to
+E3.
 
 The theory assurance bar is **E4**. E2–E3 are first-class, citable results
 labelled "exact, pending formal verification"; they are **not** `VERIFIED` and

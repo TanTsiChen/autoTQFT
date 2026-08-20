@@ -71,6 +71,9 @@ def _fixture(root):
 
     _write(os.path.join(root, "pages", "Lists", "losmffr.md"), (
         "| [ring]({%% link pages/FRPages/%s.md %%}) |\n" % ring))
+    _write(os.path.join(root, "pages", "FRPages", "%s.md" % ring), (
+        "---\ntitle: fixture\nlayout: default\nkeywords: Fusion Ring\n---\n"
+        "# fixture\n\n# Fusion Rules\n\nfixture\n"))
     _write(os.path.join(root, "pages", "Lists", "losmffc.md"), (
         "* [Numeric solutions]({%% link data/NumericCategories.zip%%})\n"
         "| [data]({%% link data/NumericCategories/%s/data_%s.zip %%}) |\n"
@@ -126,7 +129,41 @@ def _must_fail(action):
     raise AssertionError("invalid AnyonWiki replay was accepted")
 
 
+def _must_fail_integrity(action):
+    try:
+        action()
+    except ValueError as exc:
+        assert "source-shape/integrity residual" in str(exc)
+        return
+    raise AssertionError("duplicate structconst support was accepted")
+
+
+def _replace_aggregate_struct_with_duplicate(root):
+    archive_path = os.path.join(root, "data", "NumericCategories.zip")
+    with zipfile.ZipFile(archive_path) as archive:
+        members = {
+            info.filename: archive.read(info)
+            for info in archive.infolist() if not info.is_dir()
+        }
+    struct = (
+        "FusionCategories/FR_1_1_0_1/"
+        "FR_1_1_0_1_structconst.txt")
+    members[struct] = b"1 1 1\n1 1 1\n"
+    _zip(archive_path, members)
+
+
 def main():
+    support = b"1 1 1\n"
+    duplicate_support = b"1 1 1\n1 1 1\n"
+    assert ANYONWIKI._fusion_from_structconst(
+        support, "primary support fixture") == (1, {(1, 1, 1): 1})
+    assert INDEPENDENT._exact_struct(
+        support, "independent support fixture") == (1, {(1, 1, 1): 1})
+    _must_fail_integrity(lambda: ANYONWIKI._fusion_from_structconst(
+        duplicate_support, "primary duplicate fixture"))
+    _must_fail_integrity(lambda: INDEPENDENT._exact_struct(
+        duplicate_support, "independent duplicate fixture"))
+
     with tempfile.TemporaryDirectory() as root:
         _fixture(root)
         registry = _registry(root)
@@ -142,7 +179,7 @@ def main():
             universe_path, root=root, artifact_root=artifact_root,
             source_registry=registry)
         assert summary == {
-            "source_item_count": 13,
+            "source_item_count": 14,
             "source_record_count": 5,
             "based_ring_record_count": 1,
             "modular_data_record_count": 1,
@@ -181,10 +218,46 @@ def main():
         _must_fail(lambda: ANYONWIKI.generate(
             root, tempfile.mkdtemp(), changed_registry))
 
+    # An expanded NumericCategories duplicate is a source-integrity residual,
+    # not a fusion coefficient of multiplicity two.  Exercise both complete
+    # source-universe reconstructions rather than only the scalar parsers.
+    with tempfile.TemporaryDirectory() as root:
+        _fixture(root)
+        struct_path = os.path.join(
+            root, "data", "NumericCategories", "FR_1_1_0_1",
+            "FR_1_1_0_1_structconst.txt")
+        _write(struct_path, duplicate_support)
+        duplicate_registry = _registry(root)
+        _must_fail_integrity(lambda: ANYONWIKI.generate(
+            root, tempfile.mkdtemp(), duplicate_registry))
+        _must_fail_integrity(lambda: INDEPENDENT._expected_records(root))
+
+    # The separately preserved aggregate occurrence channel has the same
+    # support-list semantics and must fail closed independently.
+    with tempfile.TemporaryDirectory() as root:
+        _fixture(root)
+        _replace_aggregate_struct_with_duplicate(root)
+        duplicate_registry = _registry(root)
+        _must_fail_integrity(lambda: ANYONWIKI.generate(
+            root, tempfile.mkdtemp(), duplicate_registry))
+        _must_fail_integrity(lambda: INDEPENDENT._expected_records(root))
+
+    # A complete record-page tree is not a bag of optional rendering files:
+    # every page must correspond to exactly one listed based-ring record.
+    with tempfile.TemporaryDirectory() as root:
+        _fixture(root)
+        _write(os.path.join(
+            root, "pages", "FRPages", "FR_2_1_0_1.md"), b"# orphan\n")
+        orphan_registry = _registry(root)
+        _must_fail(lambda: ANYONWIKI.generate(
+            root, tempfile.mkdtemp(), orphan_registry))
+        _must_fail(lambda: INDEPENDENT._expected_records(root))
+
     print(
         "source_universe_anyonwiki_test=PASS public-list and aggregate "
         "occurrence preservation, exact-N mappings, complete item accounting, "
-        "independent replay, and mutation fail-closure")
+        "exact ring-page membership, independent replay, duplicate-support "
+        "fail-closure, and mutation fail-closure")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,627 @@
+# Solver--verifier duplication, performance, and development-gate audit
+
+**Date:** 2026-08-20
+
+**Scope:** Stage-I theory development before scaling source-blind unknown-category search
+
+**Authority:** engineering/scientific-boundary audit; no mathematical verdict, release, writer, product, census, novelty, or external-union authority
+
+## 1. Why this audit occurs now
+
+The project has enough exact solver and verifier mathematics that repeated
+execution and duplicated adapter structure have become a material obstacle to
+scientific iteration.  This is the correct checkpoint for a project-wide
+review: after the local scalar and A1 validation paths exist, but before a
+high-throughput discovery campaign makes every duplicated parse, Julia
+startup, C1 check, or candidate compatibility replay multiply across many
+proposals.
+
+This audit does not change the current scientific order.  The complete
+three-source external scientific benchmark remains the first correctness
+target.  Unknown-category search becomes the primary target after that
+benchmark closes.  Performance work is permitted now only where it preserves
+or strengthens the exact proposition, complete quantifier, claim-required
+independent evidence, fail-closed state, and authority boundary.
+
+## 2. Non-negotiable scientific boundary
+
+The following are not removable duplication when selected by the actual claim:
+
+1. the untrusted solver and exact verifier for every proposed object;
+2. genuinely independent theorem implementations, certificate checkers, or
+   formal paths required by the selected assurance profile;
+3. full C4 pentagon and C5 hexagon evaluation for every presentation that is
+   individually claimed valid;
+4. complete C7 equivalence and C8 set/coverage work for a claim that quantifies
+   over a family or finite domain;
+5. source-specific parsing that is intentionally independent across the three
+   external databases;
+6. fresh release replay where freshness is part of the released claim; and
+7. exact source, component, runtime, proposition, and occurrence binding at the
+   layer that owns authority.
+
+ADR 0046 corrects the possible blanket reading of the earlier list. A second
+verifier implementation is ordinarily qualification evidence for a versioned
+canonical verifier and domain, not a permanent second execution for every
+production candidate. It remains per-result evidence exactly where a
+claim-specific policy requires it. Fresh execution of the same verifier is
+useful provenance/lifecycle replay but not algorithmic independence.
+
+An early exact counterexample may stop dependent checks for that same scoped
+claim.  A heuristic, timeout, memory condition, cached failure, or unverified
+producer statement may not.  This audit adds no rank, multiplicity, equation,
+time, memory, or candidate-count cap.
+
+## 3. Development-gate measurement
+
+An exact isolated run of the pre-change development Python loop executed 44
+tests in 619.342 seconds.  With repository checks and the three direct Julia
+programs, the established development-push baseline was approximately 737
+seconds.  Four Python tests accounted for about 70.5% of the Python loop:
+
+| Test | Observed time | Finding |
+|---|---:|---|
+| native KB candidate boundary | 233.858 s | repeated test-only candidate Julia paths behind a public no-write gate |
+| proposal adapters | 78.451 s | one real proposal/F/R/CR-1 vertical plus several Julia process starts |
+| legacy KB ingest | 72.695 s | fresh classifier replay on a legacy/debug route |
+| braided child executor | 52.375 s | standalone scientific differential already represented by the integrated proposal vertical |
+
+The first proposition audit removed five repeated or claim-inapplicable tests
+from the ordinary push gate while retaining their files and G2
+affected-semantics obligation.  It retained one real proposal-to-N/F/R-to-CR-1
+vertical and a cheap real public KB no-mint control.  The measured avoided work
+was about 398.443 seconds.
+
+The second proposition audit retained the SAT canonicalization differential
+over all 115 current rank-1--7 based rings, because it checks the present
+canonical identity and complete `Aut(N)` counts.  It moved three unreleased
+successor checks--LRAT-v2, certificate-package, and claim-calibrated
+canonicalization integration--to G2 affected-semantics ownership.  Their
+measured ordinary-gate cost was about 34.617 seconds.  The files, mathematical
+checks, and future activation obligations remain intact.
+
+The direct `gate_test.jl`, `c4_test.jl`, ring-runner contract, and
+matrix-equivalence battery retain separate test bodies and scientific
+responsibilities:
+
+- `gate_test.jl` owns broad verdict semantics and positive/negative object
+  paths;
+- `c4_test.jl` owns completeness certificates, localized/full-ideal replay,
+  and the historical-NOCAT positive-witness barrier; and
+- the matrix battery owns the active multiplicity/equivalence fail-closed
+  boundary.
+
+Their different propositions matter more than their runtime.  None is removed
+from the development kernel.  A narrow execution-lifecycle successor runs the
+four unchanged bodies in four Julia modules inside one process.  The module
+boundaries prevent test globals or implementations from becoming shared
+verdict state; only Julia and package startup are amortized.  The Python
+matrix-equivalence structural checker still runs separately before the shared
+Julia battery.
+
+On the same machine and warm package environment, the original four-process
+sequence took 101.91 observed seconds with 1,690,353,664-byte maximum RSS.  The
+committed-form one-process module runner took 79.18 observed seconds with
+2,341,388,288-byte maximum RSS, about 22.3% less wall time at a roughly
+651 MB higher peak.  All four original test bodies passed in both runs.  This
+is an accepted use of operationally executable memory to remove repeated time;
+the measurements are observations, not budgets or acceptance thresholds.  No
+scientific check, quantifier, failure mode, or authority ceiling changed.
+
+The retained canonical-SAT differential currently takes 23.39 observed
+seconds. It starts the independent Julia certificate replayer for one positive
+certificate, one large-integer positive certificate, and two adversarial
+certificates in separate processes. Those four replays test distinct outcomes
+but do not require four Julia runtimes. A future single-process sequential
+test adapter could amortize startup while still rebuilding and checking every
+certificate independently. At this cost it is a secondary target: the final
+exact-tip profile should be measured before accepting the refactor risk.
+
+The two gate reductions and the measured proposal-startup improvement predict
+an ordinary gate near five minutes on the profiling machine.  This is an
+estimate, not a budget or acceptance threshold.  One exact-tip isolated gate
+must still measure the final outbound commit.
+
+The first isolated gate on documentation checkpoint `d140ddd` stopped after
+289.38 observed seconds at a real control-binding drift. The legacy-KB writer
+test already emitted the current, stronger statement that unavailable category
+writers fail closed before candidate mathematics, while the theory-boundary
+registry still named an older compatibility-only output token. Moreover, the
+current output was split across two adjacent source literals, so the registry's
+static source-token check could not bind the runtime line. The narrow repair
+updates the registry to the current no-math-before-failure proposition and
+places that identical runtime text in one source literal. It changes no writer,
+admission, category algebra, or authority. The KB boundary, registry, phase
+gate, claim-applicability, discovery-campaign, and production-spec focused
+tests all pass; the failed checkpoint is not a gate pass and a new exact-tip
+gate remains required before push.
+
+The later exact-tip gate on `b16e625` passed in 443.54 observed seconds with
+1,879,130,112-byte maximum RSS and zero swap. Its incremental privacy stage
+reported 31,797 scanned items and `frontier=cold`: the verified frontier was
+stored under the worktree root, so a newly created isolated worktree could not
+reuse the same clone's already verified immutable Git objects. The successor
+scanner keeps its default frontier under `git rev-parse --git-common-dir`, while
+retaining the explicit override, ruleset-hash invalidation, missing/corrupt-
+frontier cold scan, history-delta scan, commit-message scan, and pass-only
+frontier advancement. A linked-worktree adversarial test requires a warm scan
+at the same exact tip. This removes repeated full-history privacy work from the
+recommended isolated-gate workflow; it changes no scientific test or privacy
+predicate.
+
+A second privacy-path duplicate was then measured directly: with seven staged
+files, the standalone `staged` mode inspected all 7,724 entries in the index.
+That mode now scans only paths whose staged bytes differ from `HEAD`; an unborn
+repository still scans its complete index. This does not weaken the complete
+`all` or incremental pre-push propositions: committed blobs remain covered by
+history or the verified frontier, the worktree pass covers checked-out bytes,
+and the staged delta separately covers index bytes that differ from both.
+Focused controls require zero scanned items for a clean existing index and
+retain the synthetic leak detections on an actual staged delta.
+
+The first complete product-denominator integration then exposed a narrowly
+scoped gate omission. A documentation checkpoint had changed only the
+implementation-order/status tail of the accepted AnyonWiki fourteen-equation
+audit, without changing any equation, hypothesis, convention, or reference,
+but had not reminted the semantics profile's exact document binding. The
+source-blind construction completed before the source adapter correctly
+rejected that stale binding. The profile is rebound to the reviewed current
+bytes, and the integration now checks repository-local semantic bindings
+before starting the long source-blind construction. The existing subsecond
+semantics focused test is also part of the development kernel: it binds the
+currently active external scientific proposition and prevents the same real
+consumer defect without adding predecessor compatibility replay.
+
+## 4. Runtime-path findings
+
+### 4.1 The correct batch verifier already exists
+
+`solver_verifier_local_verification_batch.py` launches one snapshotted Julia
+kernel for one immutable homogeneous batch.  It reuses only C1 under the
+complete exact-N domain key.  Every selected F presentation still executes its
+full C4 verifier; every selected R child still executes its full parent-bound
+C5 verifier.  Independent C6/C7 and release replay do not import this cache.
+
+`solver_verifier_causal_category_attempt.py` already routes archived scalar F
+and R batches through this adapter.  It therefore supplies the right production
+shape for high-throughput category search: durable normal-return archive,
+single process per homogeneous batch, item-scoped receipts, complete failure
+poisoning, and no set/equivalence/writer authority.
+
+The initial repository-wide consumer audit found an important activation gap:
+this production-shaped route was not yet the category-discovery entry
+registered by the main agent.  At that point
+`harness/system/agent_system.py` registered only the predecessor
+`first-positive-*@v1` proposal/replay/admission actions.  That
+predecessor correctly archives every complete presentation already returned by
+its solver before choosing a witness, but its Julia runner then verifies the
+archived presentations sequentially inside the predecessor path.  The causal
+archive-qualified batch API is exercised by focused/integration consumers and
+family packaging.  It was therefore not accurate at that checkpoint to call
+the causal batch path the active production discovery entry merely because its
+underlying runtime existed.
+
+The successor refactor now adds an explicit agent-facing causal result and
+fresh replay contract.  It binds the frozen discovery campaign and N input, the
+complete producer archive before selection, the exact selected proposal and
+receipt.  A single immutable homogeneous F batch receives one local-verifier
+process, and a separately registered action freshly replays the selected
+presentation through `AtlasFIndependent`.  It may stop after the first proved
+witness required by the selected claim, but it may not discard any proposal
+already returned in an opened normal-return batch or turn an
+empty/resource-stopped batch into a negative or exhaustion result.  Dependent
+R and its exact F-parent edge remain the next scientific successor; identity,
+novelty, admission, release, writer, and product authority also remain open.
+Predecessor first-positive artifacts remain historical/focused evidence; the
+current action does not inherit their schema merely for compatibility.
+
+The first bounded follow-up removed a separate Python-side scaling defect in
+that current route.  Multi-selection previously rebuilt the complete proposal
+and origin lookup for every selected proposal even though all selections came
+from one freshly loaded immutable archive.  The archive layer now constructs
+one exact index per loaded batch, binds the index to the exact archive root,
+and reuses it only while deriving the item-specific complete owner sets.  The
+causal batch verifier consumes that same root-bound index once.  Qualification
+bytes, owner multiplicity, per-presentation C4/C5 evaluation, receipts, and all
+authority ceilings are unchanged; cross-root index reuse fails closed.  This
+changes the selection bookkeeping from repeated whole-batch indexing to one
+whole-batch indexing pass plus item-local derivation without caching category
+algebra or independent evidence.
+
+The older process-local proposal API and its direct source-blind demonstration
+campaign still call `verify_one_proposal` in loops.  They are useful focused
+oracles and historical bridge inputs, but they must not become the production
+high-throughput scheduler.  New discovery work should enter through the causal
+archive-qualified batch route.  Their migration is not a prerequisite for the
+current route: named historical/focused consumers may retain them, while new
+production work does not wait for or extend that predecessor implementation.
+
+### 4.1.1 Immediate action checks and reusable fresh replay are different
+
+The first agent-facing replay integration exposed a concrete harness defect:
+one registered replay action ran the same `AtlasFIndependent` implementation
+three times.  The adapter builder ran it once, a second CLI process reran it to
+validate the newly written file, and the main-agent result-binding check reran
+it again.  These were not three independent scientific implementations and did
+not strengthen the primary/independent proposition.
+
+The current action now executes the frozen builder exactly once.  Its immediate
+output checker reconstructs the selected transport, implementation/component
+closure, runtime and evidence references, independent receipt, causal source
+binding, and every authority ceiling without rerunning category algebra.  This
+checker is action-local and cannot turn an arbitrary stored `PROVED` transcript
+into theorem authority.  Any later consumer of the persisted candidate must
+use the separate `validate_replay` entrypoint, which still launches a fresh
+independent process and compares the complete result.
+
+The exact committed main-agent proposal-to-replay integration fell from 57.52
+seconds to 38.67 seconds on the same development machine, an observed reduction
+of about 32.8%.  The test poisons any parent-process mathematical replay and
+mechanically requires exactly one causal proposal command and one causal replay
+command.  Times and memory remain observations, not acceptance limits.
+
+### 4.1.2 A projected redundant coordinate must be checked first
+
+The same review found a scientific, rather than merely structural, duplicate-
+representation defect.  The current category-family and A1-symmetry C6
+adapters converted complete scalar presentations to strict-unit-normalized
+matrix transports by silently dropping every explicitly supplied unit-leg F or
+R coordinate.  Normal producer output omits those redundant coordinates, so
+positive integration tests did not expose the issue.  A self-consistent
+candidate that explicitly supplied a contradictory unit value could therefore
+reach a replay of the reconstructed presentation instead of the presentation
+it actually supplied.
+
+Both current adapters now check every explicit unit-leg value against the exact
+strict-unit F closure or identity R block before projecting it away.  Correct
+redundant coordinates preserve the existing transport and all equation counts;
+contradictory physical or logical F/R controls fail before the Julia kernel.
+This is not a time-for-space optimization and does not add a new cutoff.
+
+The frozen predecessor CR1 transport has the same projection shape, but its
+existing chain binds a primary logical-artifact validator that checks the
+strict-unit closure and changing its bytes would remint a large historical
+Runtime/component stack.  It is therefore not extended or represented as a
+fully independent strict-unit replay.  New discovery uses the current causal
+successors.  If a future selected consumer needs that predecessor route, it
+must migrate to a successor with the explicit check rather than updating the
+historical closure for compatibility alone.
+
+### 4.1.3 One action does not need two identical archive reopens
+
+The causal proposal subprocess already reopened the complete physical attempt
+archive, reconstructed every selection qualification, joined every stored
+receipt and proposal, and compared the selected output bytes before returning
+success. The main-agent parent then called the same persisted validator again
+over the same archive. That second call supplied neither a distinct
+implementation nor fresh release evidence.
+
+The successful subprocess remains the owner of the complete immediate archive
+validation. The parent now checks the exact result schema and content identity,
+campaign/source-blind binding, complete ordered proposal/receipt accounting,
+first-positive selection, selected output bytes, and every authority ceiling
+without reopening the archive. The action-local checker is deliberately not a
+persisted-evidence validator. The separately registered replay action and every
+later consumer still call the full validator, freshly reopen the complete
+archive, and compare qualifications, terminal root, proposal order, and output
+bytes against it. Focused controls poison archive reopen during the immediate
+check and count one reopen for persisted validation; exact clean-tip proposal
+and proposal-to-independent-replay integrations both pass.
+
+A second pass then removed repeated physical reads *inside* the successful
+proposal subprocess. The batch verifier already owns one fully validated,
+immutable archive snapshot and returns process-local archive-qualified
+verification wrappers. Result construction now consumes their exact selected
+subject bytes instead of reopening the archive for a summary. Persisted
+validation performs one complete physical reopen and reconstructs every
+proposal reference and owner qualification from that one snapshot; it no
+longer opens the same attempt twice and then separately reloads the batch a
+third time. The focused control mechanically observes exactly three complete
+attempt reopens in a normal action—completed-capability construction, batch
+verification, and final persisted-result validation—and zero in the parent
+action-local check. Each later validator invocation still starts a new complete
+reopen. The exact clean-tip proposal and proposal-to-independent-replay tests
+pass in 25.26 and 37.05 observed seconds; the small rank-two solver dominates
+those timings, so the main value here is eliminating archive-size-dependent
+duplication and inconsistent repeated snapshots, not claiming a fixed speedup.
+
+### 4.2 Proposal startup and verifier runtime have different trust rules
+
+The configured Julia sysimage contains pinned packages only, never repository
+source.  A resolver checks the Manifest and machine-local Julia/depot/runtime
+fingerprint.  Using that validated image for an untrusted proposer is safe for
+the current find-one/no-family-authority routes: every output remains an
+untrusted proposal and receives unchanged exact verification.
+
+The predecessor proposal focused test fell from 78.451 to 66.06 seconds after
+using the validated package image.  The same command builder is now shared by
+the current causal v2 F/R and full-atlas producer launches, so the optimization
+reaches the production search path rather than only the predecessor adapter.
+Missing, stale, copied, or mismatched images fall back to plain Julia and
+produce no scientific verdict.
+
+The exact verifier must not acquire this optimization yet.  Its current runtime
+attestation binds Julia, Project, Manifest, packages, thread environment, and
+resource semantics, but not sysimage bytes and runtime fingerprint.  Passing a
+sysimage into an authoritative verifier before that closure exists would be an
+unrecorded execution influence.  A future verifier-side optimization must first
+extend and independently replay the exact runtime contract.
+
+### 4.3 Source-datum validation was arithmetic-bound in an unnecessarily
+generic primary field representation
+
+Profiling the AnyonWiki S/h validity path found its dominant primary cost in
+SymPy's generic compositum construction, especially number-field isomorphism
+and polynomial factorization, followed by exact algebraic-field arithmetic.
+It was not source loading or result writing.  A complete-coordinate PARI/GP
+candidate route now certifies supported real-cyclotomic blocks, selects every
+algebraic root at an exact distinguished embedding, and evaluates the same
+fourteen equations without a rank, equation, time, or memory cutoff.  Root
+selection is ordered correctly: FP values and the squared total dimension are
+first selected in the twist conductor's maximal real subfield; the exact
+positive total-dimension root is then selected; and all source `S` roots are
+enumerated and exactly ordered at the resulting real place.  Requiring those
+`S` roots to split before adjoining the positive total dimension was an
+unnecessary capability restriction, not part of the scientific proposition.
+An unsupported final exact field falls back to the complete SymPy path;
+configured-tool failure is operationally unavailable.  The separate
+Julia/Nemo record replay is unchanged and remains the independent scientific
+implementation.
+
+A targeted current-snapshot `FR_6_1_0_14` run exact-joins both implementations
+and replaces the former tens-of-minutes primary compositum path with a
+subsecond block calculation.  It finds exact assertion-level failures in
+unitarity, FP first-row equality, `S^2=C`, simultaneous diagonalization,
+Verlinde reconstruction, balancing, and projective `ST`, while the other
+conditions pass.  This is not an AnyonWiki error, a complete-record
+disposition, or completion of the 410-pair campaign.
+
+The final-field correction additionally moves current record
+`FR_6_1_0_18` from the complete but impractically slow SymPy fallback to the
+exact PARI route: its primary block calculation takes about 0.19 seconds.  A
+fresh current-source primary/independent join then checks both physical
+pairings and all fourteen equations in 108.88 seconds, with maximum RSS
+912,392,192 bytes and no swap.  Both implementations return the same
+assertion-level refutation state and the same equation failure counts.  These
+times and memory values are observations, not gates.  An earlier full run on
+the predecessor component was explicitly interrupted after it reached this
+now-obsolete fallback; it is neither a pass nor a failure and supplies no
+campaign authority.  The successor full campaign must start from frozen
+successor bytes in a clean worktree.
+
+The separate Julia/Nemo replay then exposed an analogous representation
+problem on current record `FR_9_1_0_14`: complete `QQBar` arithmetic entered
+FLINT algebraic-number minimal-polynomial factorization and remained there for
+more than 73 observed minutes before the superseded diagnostic was explicitly
+stopped. That interrupted run is neither a pass nor a failure. The successor
+does not omit equations or replace equality by numerical comparison. For one
+physical S block it forms the twist conductor extended by the exact fourth
+root needed by the normalized positive total dimension, constructs the
+standard embedded cyclotomic field, and accepts that representation only if
+every S entry, FP dimension, and total dimension has a unique exact preimage at
+that embedding. Complex conjugation and every rational twist are checked back
+in `QQBar`. Any failed exact embedding returns the whole block to the complete
+`QQBar` route.
+
+A real small-record differential runs all fourteen equations through both the
+cyclotomic representation and forced complete `QQBar` and requires equality of
+the complete scientific output. A non-cyclotomic exact algebraic mutation
+mechanically exercises the fallback. On the same `FR_9_1_0_14` record, the
+successor exact route completed primary construction, the separate Julia/Nemo
+execution, and all sixteen pair joins in 63.23 observed seconds with zero swap;
+all sixteen source data passed the complete proposition. The timing is an
+observation, not a gate or a source/category truth claim.
+
+That record also made three non-mathematical repetitions visible. The live
+path was validating the same record-wide independent execution once per pair,
+both factories were recursively traversing and copying the same record
+closure for every pair, and the join was recomputing the same exact
+primary/independent parse projection for every pair. The current design now:
+
+- validates and retains one immutable primary and one immutable independent
+  record evidence closure;
+- binds each pair receipt to its exact row in those closures;
+- validates the record-wide independent execution once at factory time;
+- constructs one record-scoped exact parse join; and
+- still compares every pair's subject, fourteen equations, summary, distinct
+  implementation bindings, and authority ceiling.
+
+Persisted/raw receipts continue to use the complete fresh validators and do
+not consume the same-process capability. Focused controls poison the removed
+per-pair validators, reject a same-record candidate minted from another
+evidence closure, and require exactly one recursive closure and one parse join
+per record. The successive same-record observations were 63.23, 54.15, 53.14,
+50.35, and 39.21 seconds; the sixteen pair-join bodies fell from 12.57 seconds
+to 0.011 seconds at the final checkpoint. These measurements show where the
+duplicate work was removed; they are not stable performance promises.
+
+The next predecessor campaign exposed a different long tail rather than more
+pair-level duplication. `FR_6_1_0_6` has an inconsistent declared `S` array
+shape, so every `S`-dependent equation correctly remains typed-unresolved.
+The positive-Gauss anomaly equation, however, depends only on the complete
+exact FP dimensions and rational `h` vector and is still fully defined. The
+predecessor sent that equation through generic SymPy and `QQBar`
+algebraic-number paths and took 189.24 observed seconds on this record. Its
+exact-cyclotomic successor reduced that record to 15.45 observed seconds, but
+the same successor exposed a distinct 244.03-second algebraic long tail at
+`FR_7_1_2_11`. The superseded campaign was deliberately stopped after 30/46
+records once these diagnostics had been collected. That partial run is not a
+campaign PASS or failure and grants no authority.
+
+The successor keeps the equation and its complete quantifier. The primary
+implementation evaluates every exact h-only Gauss equality for a physical
+block in one PARI/GP standard embedded cyclotomic field, while the separately
+written Julia/Nemo implementation reconstructs its own standard cyclotomic
+field and exact preimages. Unsupported representation returns to the complete
+SymPy or `QQBar` path; tool failure remains operationally unavailable. Focused
+tests compare each successor result to the complete fallback and prove one
+block-wide calculation for all h vectors. A real four-record sentinel,
+including both typed-unresolved rank-six records, retained all fourteen
+equations and exact primary/independent agreement and completed in 111.45
+observed seconds versus about 232 seconds on its predecessor. These values are
+diagnostics, not runtime gates or scientific capability bounds.
+
+The next scheduling candidate removed a separate, ubiquitous cost: it sends
+one complete independent request per record through a single ephemeral Julia
+worker for the ordered live campaign. It does not reuse a record result,
+change any equation, or enter persisted replay. Focused `A/B/A` equality and
+mid-stream-abort controls pass. The frozen successor then completed the exact
+current 46-record campaign once in an isolated clean worktree: all 97 physical
+`S` blocks and 410 `S+h` pairs received one complete primary evaluation and
+one record-scoped independent replay. One Julia worker served the ordered
+independent stream; 46 independent record executions and 410 primary pair
+evaluations were counted. The assertion-level state partition was 382 proved
+self-consistency candidates, eight exact refutation candidates, and 20 typed-
+unresolved data. Wall time was 1130.81 seconds, maximum RSS was 1,243,529,216
+bytes, and no swap occurred. These are observations, not runtime or capability
+limits. No persistent assurance artifact, source-correctness verdict,
+database-error decision, record disposition, release, writer, product, or
+union authority was produced.
+
+At the common 30-record boundary, the superseded one-process-per-record
+campaign had taken 832.62 observed seconds, while the frozen live-worker
+successor reached the same ordinal in 627.17 seconds. The roughly 205-second
+reduction is an observed scheduling improvement, not a scientific condition or
+performance promise. The longest successor record, `FR_7_1_2_11`, still took
+233.34 seconds, confirming that its algebraic cost is distinct from Julia
+startup overhead.
+
+This removes process startup overhead; it does not claim to solve the genuine
+`FR_7_1_2_11` algebraic long tail, which remains a separate optimization and
+algorithm-audit target.
+
+The accepted fourteen source-datum equations remain mandatory.  Further safe
+directions include equation-minimal exact coefficient fields, exact structural
+prechecks, or certified interval/nonzero proofs with exact fallback.  A
+smaller field or faster nonzero certificate is useful only if every equation
+keeps its exact meaning and every inconclusive route falls back rather than
+returning a verdict.
+
+### 4.4 Complete product/source comparison campaign
+
+The first complete product-denominator run on exact commit `ae37158` took
+1734.43 seconds with maximum RSS 1,861,337,088 bytes and zero swap. It exposed
+three further repetitions outside the mathematical comparison itself:
+
+- the independent source parser started a new Julia/Nemo process for each
+  request rather than amortizing process startup over an ordered stream;
+- immutable exact source/product data were revalidated by the same path before
+  both primary and independent complete comparisons; and
+- one complete based-ring isomorphism fibre was revalidated for every datum
+  pair instead of being prepared once under its exact subject and reused.
+
+The successor at exact commit `96346bb` retains every independent request and
+comparison. One ephemeral Julia worker receives 92 complete framed requests;
+it shares no record result and aborts the whole run on a malformed or failed
+request. Immutable prepared exact data and complete fibres are
+nonserializable, content/proposition bound, and rejected after any detached
+mutation. Primary and independent `S+h` comparisons still run separately for
+every pair. Focused poison controls prove that reuse bypasses only the duplicate
+validation call, not source parsing, fibre enumeration, or either comparison.
+
+The isolated current-byte run passed in 935.78 seconds with maximum RSS
+1,869,250,560 bytes and zero swap. This is a 46.0% wall-time reduction, or
+about 1.85 times the baseline throughput, with no material memory increase and
+no time-for-space trade. Its scientific projection is identical to the
+baseline: 46 source records, 410 assertions, 780 exact comparisons, 41
+complete fibre preparations, two
+`COVERED_BY_CURRENT_PRODUCT_DENOMINATOR`, 388
+`NO_ISOMORPHIC_BASED_RING_IN_CURRENT_PRODUCT_DENOMINATOR`, and 20
+`SOURCE_EXACT_DATUM_UNAVAILABLE`. The product denominator remains four
+qualified R assurances, of which two have exact modular projections and two
+are typed inapplicable. All source-correctness, datum-truth, reproduction,
+mapping, disposition, external-error, admission, release, writer, product,
+union, census, novelty, and genesis authority remains false, and the run
+persists no campaign artifact.
+
+This measurement validates the scheduling/reuse refactor, not the external
+scientific benchmark. The tiny product denominator still covers only two
+assertions; 388 source assertions have no isomorphic based ring in that
+denominator and 20 lack a source exact datum under the current parser. Those
+outcomes are the next scientific work, not a reason to shrink either
+denominator.
+
+## 5. Structural duplication census
+
+A diagnostic AST scan over repository Python found 140 groups of identical
+nontrivial function bodies.  Equality of syntax is not a redundancy verdict.
+The important classes are:
+
+1. **Independent scientific implementations:** preserve as qualification
+   evidence or as active per-result evidence where the claim requires it.
+   Shared canonical envelope/hash utilities are allowed, but source parsing,
+   theorem evaluation, and replay logic must remain genuinely distinct where
+   independence is claimed. Once a successor is qualified and activated, an
+   unreleased predecessor need not remain in the production hot path merely to
+   repeat the development differential.
+2. **Versioned candidate/history chains:** preserve as evidence while a named
+   archive, migration, or released consumer requires them.  Do not keep
+   reminting every unreleased predecessor merely for ordinary development.
+3. **Current runtime duplication:** consolidate.  The most immediate example
+   was the near-copy of proposal driver/validation logic in predecessor and v2
+   adapters, which caused a performance fix to land on only one path.
+4. **Small structural helpers:** consolidate only when doing so does not merge
+   independent trust roots.  Schema loaders, canonical reference checks, and
+   source-firewall environment construction are candidates; primary and
+   independent theorem algorithms are not.
+
+Large version-numbered validator registries are a separate migration problem,
+not a target for a broad mechanical rewrite during external scientific
+validation.  Their current cost is primarily maintenance and accidental
+compatibility pressure.  The science-first remedy is to select the current
+consumer, freeze its exact scope, and retire unconsumed candidates from active
+gates; it is not to alias all historical versions to one mutable implementation.
+
+## 6. Refactor sequence
+
+The bounded sequence before scaling unknown-category search is:
+
+1. completed: retain the primary hybrid and separate Julia/Nemo candidate
+   replay and run the complete current 410-pair source-datum campaign without
+   weakening any of the fourteen conditions;
+2. completed: amortize the complete product/source comparison campaign's
+   independent parser startup, exact-datum validation, and complete-fibre
+   validation under full identity, and prove the same complete scientific
+   projection on the exact successor commit;
+3. keep the ordinary pre-push gate proposition-deduplicated and run it only
+   once on the exact outbound tip;
+4. completed: implement and register the agent-facing causal F result/fresh
+   replay contract and make the causal archive-qualified batch route the sole
+   current F-category search entry; retain predecessor first-positive paths
+   only for named focused/historical consumers until their last consumer
+   migrates;
+5. completed for the current causal action: remove repeated immediate CLI and
+   same-implementation mathematical replay while preserving fresh persisted
+   replay; next replace duplicated predecessor/v2 proposal validation and
+   origin-accounting code only through explicit consumer migration, then stop
+   updating the predecessor rather than preserving accidental compatibility;
+6. introduce shared parsing/closure helpers only below the independence
+   boundary, with one-fault controls proving that primary and independent
+   scientific logic did not collapse;
+7. immediately build and profile one real source-blind multi-proposal
+   discovery batch, recording Julia launches,
+   C1 domains, C4/C5 evaluations, retained-object high-water mark, wall time,
+   and peak RSS as observations rather than limits. Run one qualified canonical
+   local-validity verifier per ordinary candidate; reserve promotion-only
+   identity/equivalence, novelty, and selected independent evidence for
+   survivors; and
+8. continue the complete external benchmark in parallel. After it passes,
+   make controlled source-blind unknown-category experiments through both
+   category and symmetry lanes the primary scientific target.
+
+The first discovery promotion milestone retains its currently selected
+independent evidence, candidate-specific equivalence, and novelty review. That
+promotion path is not executed for every rejected proposal in the hot search
+loop, and it is not an unbounded census. Conversely, any finite-window or
+family-completeness claim still requires its full declared denominator,
+quotient, and replay.
+
+## 7. Commit, gate, and push cadence
+
+Each coherent refactor above should be committed locally after its focused
+changed-surface checks.  Several such commits may accumulate.  The shared
+development gate runs once on the exact final outbound tip in an isolated clean
+worktree, after the code and full-repository documentation checkpoint is
+stable.  A passing exact-tip gate then supports one milestone push.  No commit
+count, elapsed time, or memory observation is a scientific or governance
+limit.

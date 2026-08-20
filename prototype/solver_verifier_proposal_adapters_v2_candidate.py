@@ -114,6 +114,12 @@ def _julia_runtime(environment):
     return julia, project
 
 
+def _category_driver_command(environment, julia, project, *arguments):
+    """Use the predecessor's shared untrusted-proposer runtime routing."""
+    return BASE._proposal_julia_command(
+        environment, julia, project, *arguments)
+
+
 def _validate_category_output(output, mode, input_document):
     required = {
         "schema", "authority", "mode", "execution_outcome", "detail",
@@ -273,15 +279,9 @@ def _run_category_driver(
         process = None
         try:
             process = subprocess.Popen(
-                [
-                    julia,
-                    "--startup-file=no",
-                    "--history-file=no",
-                    "--project=" + project,
-                    _CATEGORY_DRIVER,
-                    mode,
-                    input_path,
-                ],
+                _category_driver_command(
+                    environment, julia, project,
+                    _CATEGORY_DRIVER, mode, input_path),
                 cwd=_REPO,
                 env=environment,
                 stdin=subprocess.DEVNULL,
@@ -328,11 +328,9 @@ def _run_category_atlas_driver(
         process = None
         try:
             process = subprocess.Popen(
-                [
-                    julia, "--startup-file=no", "--history-file=no",
-                    "--project=" + project, _CATEGORY_DRIVER,
-                    "fusion_atlas", input_path, witness_directory,
-                ],
+                _category_driver_command(
+                    environment, julia, project, _CATEGORY_DRIVER,
+                    "fusion_atlas", input_path, witness_directory),
                 cwd=_REPO, env=environment, stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=(
@@ -915,12 +913,12 @@ def _symmetry_parameter_documents(level):
         ruleset, ruleset_raw, ruleset_reference)
 
 
-def propose_a1_symmetry_category(
+def _prepare_a1_symmetry_category(
         level, *, environment=None, source_mode="source_blind_discovery"):
-    """Construct one complete A1 N/F/R proposal with no validity authority."""
+    """Freeze one exact A1 request and its source-blind environment."""
     (
-        _parameter, parameter_raw, parameter_reference,
-        _ruleset, ruleset_raw, ruleset_reference,
+        parameter, parameter_raw, parameter_reference,
+        ruleset, ruleset_raw, ruleset_reference,
     ) = _symmetry_parameter_documents(level)
     request = CONTRACT.build_solver_request(
         query_kind="complete_partial_presentation",
@@ -931,16 +929,32 @@ def propose_a1_symmetry_category(
         solver_route_profile="a1-wzw-q6j-fr-constructor@v1",
         equivalence_profile="no-equivalence-claim@v1",
         source_mode=source_mode)
-    scientific_environment = _scrubbed_environment(environment)
-    try:
-        primary = A1.generate_primary(
-            level, environment=scientific_environment)
-        A1.validate_primary_output(primary, expected_level=level)
-    except (
-            OSError, TypeError, ValueError,
-            jsonschema.ValidationError) as exc:
-        raise ProposalAdapterUnavailable(
-            "A1 symmetry constructor did not materialize an exact proposal") from exc
+    return {
+        "level": level,
+        "request": request,
+        "environment": _scrubbed_environment(environment),
+        "lane": "symmetry_coordinates",
+        "route": "a1-wzw-q6j-fr-constructor@v1",
+        "source_mode": source_mode,
+        "presentation_profile": BRAIDED_PRESENTATION_PROFILE,
+        "input_artifacts": [parameter_reference, ruleset_reference],
+        "retained_input_bytes": [
+            (parameter_reference, parameter_raw),
+            (ruleset_reference, ruleset_raw),
+        ],
+        "parameter": parameter,
+        "ruleset": ruleset,
+    }
+
+
+def _complete_a1_symmetry_category(prepared, primary):
+    """Turn one exact constructor return into the ordinary proposal batch."""
+    level = prepared["level"]
+    if (
+            prepared["lane"] != "symmetry_coordinates" or
+            prepared["route"] != "a1-wzw-q6j-fr-constructor@v1"):
+        raise ProposalAdapterRejected("A1 prepared request changed route")
+    A1.validate_primary_output(primary, expected_level=level)
     primary_raw = CI.canonical_bytes(primary)
     primary_reference = CONTRACT.artifact_reference(
         "a1-primary-output-sha256-" + _sha256(primary_raw),
@@ -956,19 +970,33 @@ def propose_a1_symmetry_category(
         "spec": spec,
     }]
     return _resolved_batch(
-        request, rows, "COMPLETED", 1,
+        prepared["request"], rows, "COMPLETED", 1,
         "the A1 formula constructor materialized one complete unverified N/F/R presentation",
-        lane="symmetry_coordinates",
-        route="a1-wzw-q6j-fr-constructor@v1",
-        source_mode=source_mode,
-        presentation_profile=BRAIDED_PRESENTATION_PROFILE,
-        input_artifacts=[parameter_reference, ruleset_reference],
-        retained_input_bytes=[
-            (parameter_reference, parameter_raw),
-            (ruleset_reference, ruleset_raw),
-        ],
+        lane=prepared["lane"], route=prepared["route"],
+        source_mode=prepared["source_mode"],
+        presentation_profile=prepared["presentation_profile"],
+        input_artifacts=prepared["input_artifacts"],
+        retained_input_bytes=prepared["retained_input_bytes"],
         producer_artifacts=[primary_reference],
         retained_producer_bytes=[(primary_reference, primary_raw)])
+
+
+def propose_a1_symmetry_category(
+        level, *, environment=None, source_mode="source_blind_discovery",
+        launch_observer=None):
+    """Construct one complete A1 N/F/R proposal with no validity authority."""
+    prepared = _prepare_a1_symmetry_category(
+        level, environment=environment, source_mode=source_mode)
+    try:
+        primary = A1.generate_primary(
+            level, environment=prepared["environment"],
+            launch_observer=launch_observer)
+    except (
+            OSError, TypeError, ValueError,
+            jsonschema.ValidationError) as exc:
+        raise ProposalAdapterUnavailable(
+            "A1 symmetry constructor did not materialize an exact proposal") from exc
+    return _complete_a1_symmetry_category(prepared, primary)
 
 
 def verify_one_proposal(

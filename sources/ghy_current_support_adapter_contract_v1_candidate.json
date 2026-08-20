@@ -1,0 +1,14 @@
+{
+  "annex_role": "VALIDATION_SUPPORT_ANNEX",
+  "authority": "candidate_current_ghy_validation_support_annex_no_external_union_membership_no_scientific_verdict",
+  "claim_boundaries": {
+    "external_union_membership_authority": false,
+    "historical_enrichment_authority": false,
+    "product_authority": false,
+    "source_correctness_authority": false,
+    "writer_authority": false
+  },
+  "cross_time_reference_policy": "exact_locator_string_relation_to_frozen_677_legacy_denominator_only",
+  "schema": "ghy-current-support-adapter-contract@v1-candidate",
+  "source_id": "gannon_hoehn"
+}

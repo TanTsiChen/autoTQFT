@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kac-native-claim-semantics@v1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "authority",
+    "source_scope",
+    "pinned_artifacts",
+    "observation_contract",
+    "authority_boundaries"
+  ],
+  "properties": {
+    "schema": {
+      "const": "kac-native-claim-semantics@v1-candidate"
+    },
+    "authority": {
+      "const": "candidate_source_semantics_and_construction_links_only_no_source_correctness_no_exact_s_reconstruction_no_category_mapping_no_equivalence_no_external_error_no_reproduction_no_release_no_writer_no_product_no_union_authority"
+    },
+    "source_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_database",
+        "source_capture_schema",
+        "query_manifest_schema",
+        "query_manifest_id",
+        "query_family_source_value",
+        "query_family_classification_authority",
+        "finite_projection_is_capability_boundary",
+        "data_depth_is_source_membership_boundary"
+      ],
+      "properties": {
+        "source_database": {"const": "Kac"},
+        "source_capture_schema": {"const": "KacSourceCapture@v1"},
+        "query_manifest_schema": {"const": "kac-query-manifest@v2"},
+        "query_manifest_id": {
+          "const": "kac-single-factor-wzw-baseline-plus-ghy-v2"
+        },
+        "query_family_source_value": {
+          "const": "single_factor_affine_wzw"
+        },
+        "query_family_classification_authority": {"const": false},
+        "finite_projection_is_capability_boundary": {"const": false},
+        "data_depth_is_source_membership_boundary": {"const": false}
+      }
+    },
+    "pinned_artifacts": {
+      "type": "object",
+      "minProperties": 4,
+      "additionalProperties": {"$ref": "#/$defs/artifact"}
+    },
+    "observation_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field_order",
+        "logical_field_occurrence_unit",
+        "raw_occurrence_unit",
+        "nonpresent_field_bytes_role",
+        "transcript_role",
+        "field_profiles",
+        "state_profiles"
+      ],
+      "properties": {
+        "field_order": {
+          "const": [
+            "header",
+            "display",
+            "central_charge",
+            "s_matrix",
+            "fusion"
+          ]
+        },
+        "raw_occurrence_unit": {
+          "const": "one_exact_raw_field_object_for_each_source_present_parsed_observation_field"
+        },
+        "logical_field_occurrence_unit": {
+          "const": "five_terminally_accounted_logical_field_occurrences_for_each_record_observation"
+        },
+        "nonpresent_field_bytes_role": {
+          "const": "retained_in_the_exact_source_record_artifact_without_a_second_raw_field_object"
+        },
+        "transcript_role": {
+          "const": "independent_replay_evidence_not_a_second_scientific_field_occurrence"
+        },
+        "field_profiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "header",
+            "display",
+            "central_charge",
+            "s_matrix",
+            "fusion"
+          ],
+          "properties": {
+            "header": {"$ref": "#/$defs/field_profile"},
+            "display": {"$ref": "#/$defs/field_profile"},
+            "central_charge": {"$ref": "#/$defs/field_profile"},
+            "s_matrix": {"$ref": "#/$defs/field_profile"},
+            "fusion": {"$ref": "#/$defs/field_profile"}
+          }
+        },
+        "state_profiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "SOURCE_FIELD_ABSENT",
+            "SOURCE_NOT_REQUESTED",
+            "SOURCE_PARSE_UNRESOLVED",
+            "SOURCE_CALL_FAILED"
+          ],
+          "properties": {
+            "SOURCE_FIELD_ABSENT": {"$ref": "#/$defs/profile_id"},
+            "SOURCE_NOT_REQUESTED": {"$ref": "#/$defs/profile_id"},
+            "SOURCE_PARSE_UNRESOLVED": {"$ref": "#/$defs/profile_id"},
+            "SOURCE_CALL_FAILED": {"$ref": "#/$defs/profile_id"}
+          }
+        }
+      }
+    },
+    "authority_boundaries": {
+      "type": "object",
+      "minProperties": 10,
+      "additionalProperties": {"const": false}
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._/-]*@v[0-9]+(?:-candidate)?$"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "artifact_role"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(?:prototype|sources)/(?!\\.\\.(?:/|$))(?!.*?/\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"
+        },
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "artifact_role": {"type": "string", "minLength": 1}
+      }
+    },
+    "field_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assertion_profile",
+        "subject_level",
+        "convention_profile",
+        "comparison_mode",
+        "coordinate_ordering_profile",
+        "exact_reconstruction_authority"
+      ],
+      "properties": {
+        "assertion_profile": {"$ref": "#/$defs/profile_id"},
+        "subject_level": {"$ref": "#/$defs/profile_id"},
+        "convention_profile": {"$ref": "#/$defs/profile_id"},
+        "comparison_mode": {
+          "enum": [
+            "EXACT_EQUALITY_REQUIRED",
+            "PRECISION_CERTIFIED_AGREEMENT_REQUIRED"
+          ]
+        },
+        "coordinate_ordering_profile": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9][a-z0-9._/-]*@v[0-9]+(?:-candidate)?$"
+        },
+        "exact_reconstruction_authority": {"const": false}
+      }
+    }
+  }
+}

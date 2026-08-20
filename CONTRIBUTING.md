@@ -14,19 +14,39 @@ frameworks for unimplemented capabilities.
 Scientific correctness strictly dominates runtime, peak memory, throughput,
 and implementation convenience. This is an ordering, not a weighted trade-off.
 No optimization may narrow the stated mathematical claim, omit required
-equations, ideals, charts, or strata, weaken exact arithmetic or independent
-replay, turn an operational failure into a scientific verdict, or relax a
-fail-closed admission rule.
+equations, ideals, charts, or strata, weaken exact arithmetic or any
+claim-required independent evidence, turn an operational failure into a
+scientific verdict, or relax a fail-closed admission rule.
 
 When the required proof or verification exceeds the available resources, keep
 the scientific contract and report `TIMEOUT`, `UNRESOLVED`, or incomplete work;
 then change the algorithm, budget, or hardware. Never change the proposition or
 evidence threshold to make a run finish. Before accepting a performance change,
-exercise the relevant exact checker and independent replay path and show that
-the scientific contract is unchanged or stronger. Faster or smaller execution
-is not scientific evidence. If the complexity remains feasible, a resource stop
-delays the obligation; it does not retire it. A whole-set or database-completion
-claim requires zero resource-stopped residual.
+exercise the relevant exact checker and the qualification or independent path
+selected by its assurance profile, and show that the scientific contract is
+unchanged or stronger. Faster or smaller execution is not scientific evidence.
+If the complexity remains feasible, a resource stop delays the obligation; it
+does not retire it. A whole-set or database-completion claim requires zero
+resource-stopped residual.
+
+The solver/verifier trust boundary and a second verifier implementation are
+not the same requirement. Every proposal is checked by a separately declared
+exact verifier. A verifier becomes canonical only after versioned,
+domain-scoped qualification; the ordinary production hot path then runs that
+canonical verifier once per candidate. Differential implementations are
+development/release qualification evidence and remain per-result only where a
+claim-specific policy requires them. Fresh replay protects persisted bytes and
+causality but is not automatically algorithmic independence. See
+[ADR 0046](docs/decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
+
+Scientific priority also governs task selection. State the current scientific
+claim, build its required proof and data-integrity path, and optimize that path
+before expanding optional defense, generic infrastructure, or compatibility
+for unreleased candidates. Necessary science is done even when it is costly;
+optional software-engineering completeness does not displace it. “Focused”
+means complete for the selected proposition, not a smaller proposition chosen
+to make validation cheap and not an unbounded expansion into unrelated future
+science.
 
 The theory-side 8 GiB reference machine is a soft diagnostic for avoidable
 algorithmic time/space complexity, representation waste and object-lifetime
@@ -88,25 +108,41 @@ Environment availability is checked independently:
 "$AUTOTQFT_PYTHON" scripts/check_environment.py theory
 ```
 
-Before any push, run the shared development gate (every push entrance — the
-native git pre-push hook, the agent-harness hook and `ops.py ship` — runs this
-same proposition mechanically):
+Before any push, the shared development proposition must pass. The native Git
+hook owns direct and harness-triggered pushes on the exact checked-out commit;
+`ops.py ship` runs the same proposition once before its exact-object push:
 
 ```bash
 ./scripts/prepush_suites.sh   # repository checks -> conservative current
                               # scientific kernel -> explicit nonclaim
 ```
 
-Before closing a scientific milestone, also run:
+The first check in that suite validates the canonical applicability contract,
+[`scripts/validation_gate_policy.json`](scripts/validation_gate_policy.json).
+Only G0/G1 is automatic for an ordinary push. G2 focused checks require an
+explicit statement of the changed mathematical or implementation proposition;
+G3/G4 require an explicit provenance or support/archive claim; G5/G6 are never
+implicitly promoted by pre-push; G5 is `claim_selected_active` and G6 is
+`not_implemented`. Path hints and learned selectors have no authority to omit a
+dependency, and an unknown change requires explicit conservative review.
+The policy checker prevents layer misuse; it does not decide whether a
+contributor's scientific dependency analysis is adequate.
+
+Before closing a scientific milestone, its gate must pass:
 
 ```bash
-./scripts/scientific_milestone_suites.sh
+./scripts/scientific_milestone_suites.sh \
+  --archive-directory ARCHIVE_DIRECTORY \
+  --package-id MILESTONE_PACKAGE_ID \
+  --output ABSENT_RECEIPT_PATH
 ```
 
-The milestone command includes the development gate and the tests explicitly
-selected for the current scalar/A1 claim, including its provenance and
-independent-replay verticals. It is not an automatic all-history compatibility
-suite, and a pass is not immutable release or production activation.
+The entrypoint is active and accepts no implicit archive, package, or output.
+The finite 2026-08-15 scalar/A1 returned-batch package passed its independent
+claim-selected replay. That recorded pass is scoped to its exact package and
+does not establish broader fresh-end-to-end, release, external-union, genesis,
+writer, or product claims. A later milestone must supply new exact evidence;
+historical or unrelated receipts cannot satisfy it.
 
 Unreleased `@candidate` schemas, Runtime observations, and registry overlays
 have no default compatibility promise. Run the focused tests for the changed
@@ -122,8 +158,10 @@ re-runs the full `privacy_scan.sh all` audit weekly.
 conformance audit and includes
 the NO-LEAK coverage audit. It may therefore remain red during a named,
 honestly incomplete theory stage; it is not an installation-health command.
+The red list blocks only a claim whose declared complete denominator contains
+those records; it does not globally block disjoint discovery or family work.
 An accounting-green audit is likewise not a scientific-completion result while
-its deferred count is nonzero.
+the selected claim still contains a deferred obligation.
 
 CI runs the same privacy test and scan. It does not install or exercise the
 scientific Python/Julia stack. A passing repository check establishes only
@@ -143,17 +181,28 @@ Before committing:
 - use a message describing the completed outcome.
 
 A commit does not require the full suite unless its focused scope cannot be
-identified reliably.
+identified reliably. Prefer a local commit whenever one coherent increment is
+focused-tested and its authority boundary is truthful, especially before a
+work-stream switch, risky refactor, long exact run, or session handoff. This
+keeps computations and reviews bound to recoverable source states. Candidate
+status is not a reason to accumulate unrelated completed work in one dirty
+tree; the commit must simply state that release/product authority remains
+absent.
 
 ## Push policy
 
 The [repository governance policy](docs/REPOSITORY_GOVERNANCE.md) owns the push
-rules — milestone- or commit-count-triggered, with the unpushed-commit ceiling.
+rules. Push at a declared scientific/engineering checkpoint or when an
+intentional shared/backup checkpoint is required, not after every local commit
+and not at an arbitrary commit count.
 Use standard Git; the committed development-push gate
-(`scripts/prepush_suites.sh`, run by the harness hook and by `ops.py ship`) is
-the only machinery in the push path. Stronger scientific gates remain explicit
-commands under ADR 0044 rather than implicit compatibility with every older
-candidate.
+(`scripts/prepush_suites.sh`) is owned by the native Git hook on the clean final
+outbound tip snapshot and by the exact-tip `ops.py ship` path. One push may
+batch several reviewed local commits; the gate runs once for the final tip
+OID/tree. The harness only
+verifies and delegates to the native hook. Stronger scientific gates remain
+explicit commands under ADR 0044 rather than implicit compatibility with every
+older candidate.
 
 ## Repository layout
 

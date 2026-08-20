@@ -49,6 +49,38 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies the categorical braiding definition, its two hexagon identities, and the strict-unit braiding identities used by the exact R local-validity slice.
 - **Applicability:** the repository's ordered `Hom(c,a tensor b)` source rows, `Hom(c,b tensor a)` target columns, matrix multiplication direction, strict-unit reconstruction, and vertex-gauge formula are an explicit local coordinate translation and are checked independently. The source does not validate that translation, prove completeness of an incoming table, compute joint F/R equivalence, or imply ribbon, modular, unitary, novelty, census, admission, or product claims.
 
+### `EGNO_modular_S_twist_projective_data@tensor_categories_2015_sections_8_13_8_17`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.
+- **Pin:** published first edition, DOI 10.1090/surv/205; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf), 3,067,397 bytes, SHA-256 `a40d076197b666d8b3b231ac59748a95f9b311d49ce57f4024c0da8308796db3`.
+- **Locator:** Definitions 8.13.1--8.13.4 and Proposition 8.13.8, printed pages 224--225; Theorem 8.16.1 and Remarks 8.16.2--8.16.4, printed page 231; Definitions 8.17.1 and 8.17.3 plus Proposition 8.17.2, printed page 232.
+- **Repository role:** fixes the categorical `S` trace and balancing conventions, the twist scalar, the inverse-twist diagonal modular-group generator, the projective normalization boundary, and the distinction between a modular datum and its categorical realization.
+- **Applicability:** the repository must first verify the exact premodular/modular child and its spherical/ribbon hypotheses, translate its stored `F/R` convention to the cited trace and balancing equations, and then apply the separately accepted AnyonWiki translation `theta=exp(2*pi*i*h)` and `S_AW(a,b)=s_EGNO(dual(a),b)/D`. It must serialize the complete label-indexed standard and source-facing exact results and replay that derivation independently. The citation does not define AnyonWiki's otherwise blank global twist-factor page, authenticate an external value, prove categorifiability of a ring-level datum, make modular data a complete category invariant, or grant source-correctness, mapping, external-error, disposition, release, writer, product, novelty, census, or union authority.
+
+### `EGNO_braided_implies_commutative_grothendieck_ring@tensor_categories_2015_remark_4_14_9`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.
+- **Pin:** published first edition, DOI 10.1090/surv/205; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf), 3,067,397 bytes, SHA-256 `a40d076197b666d8b3b231ac59748a95f9b311d49ce57f4024c0da8308796db3`.
+- **Locator:** Remark 4.14.9, printed page 85, in Section 4.14.
+- **Repository role:** supplies the exact-negative route premise that a braided tensor category has commutative Grothendieck ring.
+- **Applicability:** for a complete exact fusion tensor of a proposed complex braided fusion category, the local checker expands `[a][b]` and `[b][a]` in the simple-class `Z`-basis and mechanically compares every coefficient, deriving the required equations `N_ab^c = N_ba^c`; one exact violation is an existence obstruction for that tensor. The citation does not authenticate an external source Boolean, prove that source data are correct, establish source or union completeness, choose an external-error disposition, or grant release, admission, writer, or product authority.
+
+### `EGNO_frobenius_perron_dimension@tensor_categories_2015_section_3_3`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.
+- **Pin:** published first edition, DOI 10.1090/surv/205; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf), 3,067,397 bytes, SHA-256 `a40d076197b666d8b3b231ac59748a95f9b311d49ce57f4024c0da8308796db3`.
+- **Locator:** Section 3.3, Definition 3.3.3, Proposition 3.3.6, and Definition 3.3.12, printed pages 53--55.
+- **Repository role:** supplies the exact definition of the Frobenius--Perron value of a basis element as the largest nonnegative eigenvalue of its nonnegative multiplication matrix, the unique positive ring character theorem, and the total fusion-ring dimension `sum_X FPdim(X)^2`.
+- **Applicability:** both implementations first prove that the complete labelled nonnegative-integer tensor is a unital based ring. They then reconstruct every integer multiplication matrix and its exact Perron root; the independent Julia path also works directly in `QQBar`. Page symbolic expressions are parsed under a closed source grammar and compared as exact algebraic numbers. Finite decimals are checked only as unique-nearest approximations in strict half-last-place intervals and are never promoted to exact values. The citation does not authenticate AnyonWiki, validate a source formula by itself, turn a mismatch into an external-error verdict, or grant record-disposition, reproduction, release, writer, product, novelty, or census authority.
+
+### `EGNO_based_ring_adjoint_universal_grading@tensor_categories_2015_section_3_6`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.
+- **Pin:** published first edition, DOI 10.1090/surv/205; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf), 3,067,397 bytes, SHA-256 `a40d076197b666d8b3b231ac59748a95f9b311d49ce57f4024c0da8308796db3`.
+- **Locator:** Definition 3.6.1, Proposition 3.6.2, Lemma 3.6.3, Theorem 3.6.4, and Definitions 3.6.5--3.6.7, printed pages 60--61, in Section 3.6.
+- **Repository role:** supplies the adjoint based-subring construction, its indecomposable based-bimodule decomposition, the induced canonical universal-grading group law, and the upper central series of a finite based ring.
+- **Applicability:** the implementation first proves that its complete labelled nonnegative-integer tensor is a unital based ring with exact duality. It constructs the minimal fusion subring generated by every `b_i b_i*`, derives indecomposable adjoint components by finite exact support connectivity, checks the complete component multiplication table and all group axioms, and iterates adjoint closure until the finite series stabilizes. The separate fusion-subring census exhausts every basis subset directly. The source does not authenticate an external page, make a displayed label map correct, prove a category exists, or grant external-reproduction, release, writer, product, novelty, or census authority.
+
 ### `Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1`
 
 - **Source:** Orit Davidovich, Tobias Hagge, and Zhenghan Wang, [*On Arithmetic Modular Categories*](https://arxiv.org/abs/1305.2229) (2013).
@@ -192,3 +224,11 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Reference Manual section 18.1-10, `CoeffsCyc`.
 - **Repository role:** fixes the exact position-to-root convention used when the GAP character-table proposal exports a cyclotomic as rational coefficients and the independent Python replay reconstructs it.
 - **Applicability:** the common order must be a multiple of the value's conductor; coefficient position `j` multiplies `E(N)^(j-1)`. The repository checks complete weighted-table identities independently, and this software API reference supplies no group, character-table, fusion, equivalence, or category authority.
+
+### `PARI_nfroots_nfeltsign_rnfequation_polredbest@v2_17_4`
+
+- **Source:** The PARI Group, [*PARI/GP User's Guide*](https://pari.math.u-bordeaux.fr/pub/pari/manuals/2.17.4/users.pdf), distributed with [PARI/GP 2.17.4](https://pari.math.u-bordeaux.fr/pub/pari/unix/pari-2.17.4.tar.gz).
+- **Pin:** official PARI/GP 2.17.4 source archive; SHA-256 `02651d99c391007d384b3fadbc20abc6916b77036f9e496c99e9ce8688ca4b53`.
+- **Locator:** exact number-field functions `nfroots` and `nfeltsign`, relative-extension construction `rnfequation`, and defining-polynomial reduction `polredbest`.
+- **Repository role:** fixes the exact API semantics used by the optional primary AnyonWiki `S+h` accelerator to select FP roots in the real twist field, construct/reduce the exact positive-total-dimension extension, enumerate every source `S` root in that final real field, and order it at the selected real place without floating-point decisions.
+- **Applicability:** the accelerator must evaluate every coordinate of the same frozen source-datum proposition or return unsupported so that the complete exact SymPy path runs. A configured-process failure is operationally unavailable, not a source verdict. This software reference gives no source-correctness, category, mapping, external-error, disposition, admission, release, writer, product, novelty, census, or union authority; the separate Julia/Nemo implementation remains the independent scientific replay.

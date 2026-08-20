@@ -4,6 +4,33 @@
 **Status:** draft future-policy design; no verifier release process exists yet
 **Purpose:** collect trust failures and candidate controls for later executable slices
 
+> **Current implementation boundary (2026-08-18):** this draft is not a
+> prerequisite to invent a general trust framework. The selected Stage-I
+> release needs a minimal authenticated rule/bootstrap record, exact current
+> profiles and components, the causal qualification package, and activation of
+> the common guarded writer. An authority-free writer candidate now passes a
+> real two-package existing-identity extension. Its package-bound category
+> router sends current scalar F/R packages to the writer and returns
+> nonterminal no-write `INDETERMINATE` for every other well-formed profile
+> before full replay, product-state access, locking, or writer invocation.
+> Release/bootstrap, canonical scientific-root comparison, symmetry-package
+> routing, and activation remain open.
+> Implement those concrete claim-required slices first;
+> shared-ledger/adversarial mechanisms below activate only under their stated
+> threat model. See the
+> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md).
+> For external-error assembly, a dossier's structural validation and human
+> state are not release evidence by themselves. A separate admission receipt
+> must replay and content-bind the mathematical certificate, source inventory,
+> component/runtime closure, and review event before the deterministic record
+> assembler may consume it.
+> The current typed admission candidate demonstrates that boundary on a
+> synthetic route and the real FP assertion-successor route. The ten real
+> receipts remain `OPEN`. It does not authenticate human identity, establish released
+> primary/independent execution, close transitive runtime or source-profile
+> release, grant dossier admission authority, or authorize the assembler. Those
+> six blockers remain explicit.
+
 Scope: exact verifiers, certificate checkers, Hamiltonian implementation
 checkers, numerical evaluators, their release identities, production entry
 paths, and correctness incidents
@@ -134,6 +161,17 @@ canonicalization, exact-number, coherence, global-obstruction, and release
 paths SHOULD be advanced to level 3. The project's highest-assurance formal
 views require level 4 through Lean 4. A lower-level result remains valuable but
 MUST NOT be described as Lean-checked or formal-kernel-checked.
+
+Assurance qualification and production candidate execution are distinct under
+[ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
+One implementation becomes the canonical production verifier only after its
+versioned semantic domain and transitive evaluation identity receive the
+required package below. Ordinary candidates in that exact domain run the
+qualified canonical verifier once. A level-3 differential is rerun per result
+only when the selected claim profile requires independent result evidence;
+otherwise it qualifies the implementation and is rerun when that
+implementation or domain changes. A fresh same-implementation process replay
+is lifecycle evidence, not a level-3 implementation differential.
 
 Levels are derived descriptions of completed evidence, never claim fields or
 unnamed permissions. The initial external level-2 route binds the concrete

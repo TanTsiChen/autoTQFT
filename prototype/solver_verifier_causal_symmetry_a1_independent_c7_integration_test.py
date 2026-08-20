@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Real A1 levels 1--4 C6-to-independent-C7 integration control."""
+
+import os
+import tempfile
+import time
+
+import solver_verifier_causal_symmetry_a1_attempt as ATTEMPT
+import solver_verifier_causal_symmetry_a1_c6_assurance as C6_ASSURANCE
+import solver_verifier_causal_symmetry_a1_construction_membership as SOURCE
+import solver_verifier_causal_symmetry_a1_independent_c6 as INDEPENDENT_C6
+import solver_verifier_causal_symmetry_a1_independent_c6_runner as C6_RUNNER
+import solver_verifier_causal_symmetry_a1_independent_c7 as C7
+import solver_verifier_causal_symmetry_a1_package as PACKAGE
+import solver_verifier_causal_symmetry_a1_primary_qualification as PRIMARY
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+FAMILY_RELEASE = os.path.join(
+    REPO, "symmetry", "a1_s1_levels_1_4_release_v1")
+CROSSPATH_RELEASE = os.path.join(
+    REPO, "symmetry", "a1_s1_category_crosspath_level_1_release_v1")
+LEVELS = (1, 2, 3, 4)
+
+
+def _forbidden_category_algebra(*_args, **_kwargs):
+    raise AssertionError(
+        "A1 independent C7 attempted to rerun construction/C4/C5/C6 algebra")
+
+
+def _rejects(action, label):
+    try:
+        action()
+    except C7.CausalA1IndependentC7Rejected:
+        return
+    raise AssertionError("A1 independent C7 accepted " + label)
+
+
+def main():
+    started = time.monotonic()
+    poison_environment = {
+        "AUTOTQFT_EXTERNAL_DB_ROOT": "/forbidden/external-root",
+        "ANYONWIKI_DIR": "/forbidden/anyonwiki",
+        "GANNONHOEHN_DIR": "/forbidden/gannon-hoehn",
+        "KAC_ARCHIVE": "/forbidden/kac-archive",
+        "KAC_BIN": "/forbidden/kac-bin",
+        "KAC_SOURCE_CAPTURE": "/forbidden/kac-source",
+        "KAC_VALIDATION_DERIVED": "/forbidden/kac-derived",
+        "KB_DIR": "/forbidden/prior-product",
+    }
+    environment = dict(os.environ)
+    environment.update(poison_environment)
+    stages = {}
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-real-symmetry-a1-independent-c7-") as temporary:
+        stage = time.monotonic()
+        attempts = [
+            ATTEMPT.supervise_a1_member(
+                level,
+                base_directory=temporary,
+                attempt_nonce="real-a1-independent-c7-level-%d" % level,
+                invocation_ordinal=level,
+                environment=environment)
+            for level in LEVELS]
+        stages["construction"] = time.monotonic() - stage
+
+        stage = time.monotonic()
+        package, assignments = PACKAGE.build_levels_1_4_package(
+            attempts,
+            family_release_directory=FAMILY_RELEASE,
+            crosspath_release_directory=CROSSPATH_RELEASE)
+        PACKAGE.publish_package(package, assignments, temporary)
+        resolved = PACKAGE.load_package(temporary, package["package_id"])
+        construction = SOURCE.execute_construction_membership(
+            resolved, environment=environment)
+        primary = PRIMARY.execute_primary_qualification(
+            construction, environment=environment)
+        independent_c6 = INDEPENDENT_C6.execute_independent_c6(
+            primary, environment=environment)
+        c6 = C6_ASSURANCE.execute_c6_assurance(primary, independent_c6)
+        stages["through_c6"] = time.monotonic() - stage
+
+        poisoned = (
+            (C6_ASSURANCE, "_validate_execution_closure"),
+            (PRIMARY, "_validate_execution_closure"),
+            (PRIMARY, "_ordinary_spine_integration_bound"),
+            (PRIMARY.A1, "independent_replay"),
+            (PRIMARY.LOCAL, "_run_kernel"),
+            (PRIMARY.LOCAL, "execute_fusion_parent"),
+            (PRIMARY.LOCAL, "execute_braided_child"),
+            (INDEPENDENT_C6, "_validate_execution_closure"),
+            (INDEPENDENT_C6.N_REPLAY, "replay"),
+            (C6_RUNNER, "run_kernel"),
+        )
+        originals = [getattr(owner, name) for owner, name in poisoned]
+        original_replay = C7.C7.replay_category_identity
+        replay_calls = []
+
+        def counted_replay(logical, subject, *, level, **kwargs):
+            replay_calls.append((level, subject["id"]))
+            return original_replay(
+                logical, subject, level=level, **kwargs)
+
+        try:
+            for owner, name in poisoned:
+                setattr(owner, name, _forbidden_category_algebra)
+            C7.C7.replay_category_identity = counted_replay
+            stage = time.monotonic()
+            execution = C7.execute_independent_c7(
+                c6, environment=environment)
+            result = C7.validate_execution(execution)
+            stages["independent_c7"] = time.monotonic() - stage
+        finally:
+            C7.C7.replay_category_identity = original_replay
+            for (owner, name), original in zip(poisoned, originals):
+                setattr(owner, name, original)
+
+    body = result["body"]
+    assert body["levels"] == [1, 2, 3, 4]
+    assert body["ranks"] == [2, 3, 4, 5]
+    assert body["member_count"] == 4
+    assert body["unordered_pair_count"] == 6
+    assert body["identity_class_count"] == 4
+    assert len(replay_calls) == 8
+    assert [level for level, _subject in replay_calls] == [
+        "F", "R", "F", "R", "F", "R", "F", "R"]
+    assert len({subject for _level, subject in replay_calls}) == 8
+    assert all(body[field] is True for field in C7._RESULT_TRUE_FIELDS)
+    assert all(body[field] is False for field in C7._FALSE_FIELDS)
+    assert all(
+        row["outcome"] == "PROVED_NON_EQUIVALENT" and
+        row["obstruction"] == "simple_object_cardinality_mismatch" and
+        row["left_rank"] != row["right_rank"]
+        for row in body["pairwise_non_equivalence"])
+    assert [row["member_levels"] for row in body["identity_classes"]] == [
+        [1], [2], [3], [4]]
+
+    for row in body["members"]:
+        raw = execution.artifact_bytes(row["member"]["artifact_id"])
+        member = C7.validate_member(C7._loads_canonical(
+            raw, "integration A1 independent C7 member"))
+        mbody = member["body"]
+        assert mbody["level"] == row["level"]
+        assert mbody["rank"] == row["rank"]
+        assert mbody["independent_r_sp2_identity"] == row[
+            "category_identity"]
+        assert all(mbody[field] is True for field in C7._MEMBER_TRUE_FIELDS)
+        assert all(mbody[field] is False for field in C7._FALSE_FIELDS)
+        if row["level"] == 1:
+            assert mbody["level_1_crosspath_pair_ordinal"] == 4
+            assert mbody["level_1_crosspath_exact_intersection"] is True
+        else:
+            assert mbody["level_1_category_crosspath"] is None
+            assert mbody["level_1_crosspath_pair_ordinal"] is None
+            assert mbody["level_1_crosspath_exact_intersection"] is False
+
+    artifacts = {
+        artifact_id: execution.artifact_bytes(artifact_id)
+        for artifact_id in execution.artifact_ids}
+    source_ids = execution.source_c6_artifact_ids
+    changed = dict(artifacts)
+    changed[source_ids[0]] = b"{}"
+    _rejects(
+        lambda: C7._validate_execution_closure(result, changed, source_ids),
+        "mutated exact source-C6 bytes")
+
+    changed = dict(artifacts)
+    component_id = result["body"]["generated_artifact_index"][0][
+        "artifact_id"]
+    changed.pop(component_id)
+    _rejects(
+        lambda: C7._validate_execution_closure(result, changed, source_ids),
+        "a missing generated component")
+
+    first_member_ref = result["body"]["members"][0]["member"]
+    first_member = C7._loads_canonical(
+        artifacts[first_member_ref["artifact_id"]],
+        "integration A1 independent C7 first member")
+    changed = dict(artifacts)
+    runtime_id = first_member["body"]["independent_f_runtime"][
+        "artifact_id"]
+    changed[runtime_id] = b"{}"
+    _rejects(
+        lambda: C7._validate_execution_closure(result, changed, source_ids),
+        "mutated exact independent-C7 runtime bytes")
+
+    changed = dict(artifacts)
+    math_id = first_member["body"]["independent_r_math"]["artifact_id"]
+    changed[math_id] = b"{}"
+    _rejects(
+        lambda: C7._validate_execution_closure(result, changed, source_ids),
+        "mutated exact independent-C7 math bytes")
+
+    changed = dict(artifacts)
+    changed["a1-independent-c7-unaccounted-artifact"] = b""
+    _rejects(
+        lambda: C7._validate_execution_closure(result, changed, source_ids),
+        "an expanded artifact inventory")
+
+    elapsed = time.monotonic() - started
+    print(
+        "solver_verifier_causal_symmetry_a1_independent_c7_integration_test: "
+        "real levels 1--4 exact C6 receipts fed eight complete independent "
+        "relabel/gauge C7 replays; four SP2 identities, all six rank-obstructed "
+        "pairs, the unique level-one full-category cross-path intersection, "
+        "source/component/runtime/inventory mutation denials, poisoned "
+        "construction/C4/C5/C6 algebra, and all downstream authority ceilings "
+        "passed in %.2fs; stages=%s" % (
+            elapsed,
+            ",".join("%s=%.2f" % item for item in stages.items())))
+
+
+if __name__ == "__main__":
+    main()

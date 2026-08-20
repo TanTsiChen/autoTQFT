@@ -19,9 +19,9 @@ import sys
 
 import jsonschema
 
-import atlas_runtime_contract_v2 as RUNTIME
-import atlas_validator_component_effective_v14 as COMPONENTS
-import atlas_validator_component_registry_v14 as V14
+import atlas_cr1_runtime_contract_current_candidate as RUNTIME
+import atlas_validator_component_current_candidate as COMPONENTS
+import atlas_validator_component_current_runtime as CALLBACKS
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
 import solver_verifier_braided_child_executor as CHILD
@@ -239,18 +239,22 @@ def build_request(cases):
 
 def _bound_registry():
     runtime_document, _runtime_raw = RUNTIME.load_registry(
-        expected_semantic_sha256=RUNTIME.REGISTRY_SEMANTIC_SHA256)
-    component_document, _component_raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    compiler = COMPONENTS.resolve_component(
-        V14.ROLE, scope=V14.SCOPE, registry=component_document)
-    if compiler is not CR1.compile_scalar_a1_profile_registry_candidate:
+        expected_semantic_sha256=RUNTIME.REGISTRY_SHA256)
+    components = COMPONENTS.open_default_current_validator_component_registry()
+    callbacks = CALLBACKS.open_current_validator_callbacks(components)
+    compiler = callbacks.resolve_component(
+        CR1.CR1_PROFILE_COMPONENT_ROLE,
+        scope=CR1.CR1_PROFILE_COMPONENT_SCOPE)
+    if compiler is not (
+            CR1.compile_scalar_a1_profile_registry_current_candidate):
         raise FreshProcessReplayRejected(
             "fresh process resolved a different profile compiler")
-    binding = COMPONENTS.component_binding(
-        V14.ROLE, scope=V14.SCOPE, registry=component_document)
-    COMPONENTS.validate_component_binding(
-        binding, V14.ROLE, scope=V14.SCOPE, registry=component_document)
+    binding = components.component_binding(
+        CR1.CR1_PROFILE_COMPONENT_ROLE,
+        scope=CR1.CR1_PROFILE_COMPONENT_SCOPE)
+    components.validate_component_binding(
+        binding, CR1.CR1_PROFILE_COMPONENT_ROLE,
+        scope=CR1.CR1_PROFILE_COMPONENT_SCOPE)
     if runtime_document["body"]["profile_component_binding"] != binding:
         raise FreshProcessReplayRejected(
             "fresh-process RuntimeContract/component binding changed")

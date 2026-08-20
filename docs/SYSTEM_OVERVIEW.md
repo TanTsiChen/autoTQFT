@@ -20,6 +20,9 @@ candidate and witness artifacts
 exact verification authority ----> exact claims / refutations / data
         |                                      |
         |                                      v
+        |                     authenticated current view / writer
+        |                                      |
+        |                                      v
         |                              scientific knowledge base
         |                                      ^
         v                                      |
@@ -36,7 +39,8 @@ experimental method choice
 (`docs/design/agentic-theory-control-and-proposal-experiments.md`). Track T has
 two mandatory production coordinates whose completeness mechanisms are
 mechanical: category-coordinate L0 earns global completeness over a declared
-finite `(rank, max N)` window, while symmetry-coordinate construction earns
+finite `(categorical rank, maximum fusion multiplicity)` window, while
+symmetry-coordinate construction earns
 coverage only over a declared family/operation manifest and may retain a typed
 realization seed
 (`docs/design/symmetry-native-proposal-lane.md`). Neither replaces the other;
@@ -56,6 +60,127 @@ Versioned exact checkers consume canonical inputs and produce replayable proof,
 refutation or diagnostic artifacts. Lean 4 is the highest planned authority.
 Faster symbolic or compiled checkers may sit below it and must state what was
 independently checked.
+
+The permanent execution boundary is untrusted solver to exact verifier. Under
+[ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md),
+one versioned implementation becomes the canonical production verifier only
+after domain-scoped qualification. It then checks each ordinary in-domain
+candidate completely once. Differential implementations remain qualification
+evidence and per-result evidence only where a claim-specific assurance profile
+requires them. A fresh same-implementation replay authenticates persisted
+bytes or causality but is not algorithmic independence.
+
+The current execution-topology candidate keeps that exact boundary while
+amortizing startup: one content-bound Julia worker serves separately sealed F
+and parent-bound R batches and retains complete C1/C4/C5 checks. It has passed
+a focused scientific differential against the one-shot adapter but is not yet
+the activated causal-discovery verifier or a release component.
+
+For a finite solution family, the current scalar architecture separates four
+cost and authority boundaries. The solver publishes a complete durable normal-
+return batch. The one-object verifier checks each complete presentation. The
+set/equivalence layer proves finite-domain coverage and exact quotienting. A
+fresh qualification process independently replays local validity and identity
+and groups equivalent presentations without losing their evidence. This
+causal finite-family package is the solver--verifier handoff. A current view or
+writer must not rerun any of those mathematical stages.
+
+This vertical is implemented for the scalar multiplicity-free category
+control. The symmetry lane has exact A1 family science, raw causal
+attempt/package archival, four typed construction-presentation memberships,
+lossless logical N/F/R transport, fresh subject-bound F then dependent-R
+validity, primary SP2, and a separately implemented per-member local-validity
+replay. A candidate two-path C6 assurance join now binds exact primary/
+independent subjects and complete execution inventories without rerunning
+category algebra. Independent C7 now passes at strict candidate scope for the
+four A1 members of ranks 2--5: the separate path replays all eight F/R C7
+identities, closes all six cross-member pairs by rank-cardinality obstruction,
+and recovers the unique level-1 full-category cross-path. It is not a family or
+category census. Released category identity/admission, transitive release,
+qualification, and common-writer traversal remain open.
+Matrix-valued local
+verification exists, while general matrix solving and quotient/census
+capabilities remain claim-triggered open work.
+
+The active external-validation milestone is a separate scientific capability
+test. External source records never seed proposals or solver answers. After a
+blind product freezes, assertion-level comparators and exact-negative routes
+support individual source items; only a deterministic complete-record
+assembler may mint one of the five record dispositions. A human-confirmed
+error dossier is not sufficient by itself: its exact mathematical, source,
+component, runtime, and review closure must first receive an independently
+replayed content-bound admission receipt.
+
+At the current candidate boundary, the real `FR_6_1_2_1` exact-negative v2
+item is `OPEN` and owns no record disposition. The typed admission replayer
+passes a synthetic fixture and the real FP assertion-scoped successor route.
+Ten historical `PENDING` predecessors remint to different-ID review-confirmed
+successors, but their receipts remain `OPEN`; six release blockers remain and
+no candidate receipt may feed the assembler.
+The 353-page AnyonWiki science profile likewise closes only source-local token,
+availability, and polarity inventory. Seven multiline character tables now
+have lossless token-grid reconstruction but unresolved numeric semantics. The
+46 data-present SL2 records separately pass lossless source-occurrence replay
+for 97 physical S blocks and 410 S+h ordinal pairings. Their dual-first-index
+source convention is accepted. Corrected Python/SymPy and separate Julia/Nemo
+parser paths now exact-join every current source-value projection; the replay
+found and repaired a primary canonical-root-order defect. A complete exact
+primary PARI/GP-or-SymPy validity route and separate Julia/Nemo replay now
+agree on the targeted `FR_6_1_0_14` fourteen-equation result, an
+assertion-level refutation candidate. The complete frozen 410-pair campaign
+now passes exact primary/independent replay over all 46 records and 97
+physical `S` blocks, retaining 382 proved self-consistency candidates, eight
+exact refutation candidates, and 20 typed-unresolved data. The separate source-
+blind product layer now has exact Julia/Nemo and Python/SymPy projections, two
+complete based-ring-isomorphism-fibre enumerators, and an exact two-path
+`S+h` comparator. Its first real sentinel matches anti-semion (`h=-1/4`,
+`c=7`) and semion (`h=1/4`, `c=1`) to the two `FR_2_1_0_1` rows respectively
+and rejects both crossed pairs exactly. That comparator now also consumes the
+actual live causal product-projection execution and live primary/independent
+source-parser executions, after the source-blind product freeze. Durable
+comparison closure remains open, but the complete current process-local
+campaign now executes 780 exact comparisons over 41 complete fibres for all 46
+records/410 assertions: 2 are covered, 388 have no isomorphic based ring in the
+current four-assurance denominator, and 20 retain typed unavailable source
+exact data. Broader product coverage, reproduction, source correctness,
+database-error review, record disposition, and stronger results remain open.
+Five manual categorification claims stay open,
+with source truth, reproduction, and disposition authority false.
+
+The legacy all-entry theory-boundary v1 validator is restored. A separate
+claim-scope candidate validates caller-declared selected graphs, but has no
+human-frozen typed subject schemas or deterministic dependency compilers. It
+therefore remains `scope_policy` unresolved and never launch-ready; it is not a
+production authority path.
+
+### Current-view and writer layer
+
+The authority-free candidate transaction consumes one freshly reloadable
+qualification package and current candidate snapshot. It loads state once,
+performs cheap exact schema/reference/parent/coverage/collision checks, and
+uses the already proved mathematical identity to decide whether to add a
+category row or only new presentations, assurances, and origins. The complete
+single-package Vec(Z2) vertical and a real two-package rank-one existing-
+identity extension through generation two both pass. Release/bootstrap
+authentication, canonical scientific-root equality, symmetry-package routing,
+and activation remain open. The package-bound category router derives its
+domain from the exact package root: current scalar F/R packages traverse the
+writer, while every other well-formed profile returns nonterminal no-write
+`INDETERMINATE` before full package replay, product-state access, locking, or
+writer invocation.
+
+One source-blind guarded writer is designed to serve both category and symmetry
+proposals. It
+binds the old head, publishes immutable objects before one new root, retains
+every occurrence, and makes retries idempotent. External database records are
+never inputs; they are compared only with a frozen product in the validation
+annex. This layer is not yet activated as the production current view/writer.
+The candidate implements these mechanics across two real qualified packages,
+including commit-response-loss recovery, collision quarantine, reopen, and
+deterministic clean replay. It is not production authority until the release
+contract is activated, canonical scientific-root equality and symmetry-package
+routing are closed, and a lineage-independent scientific product projection
+supports repeated clean-genesis comparison.
 
 ### Construction and realization layer
 

@@ -1,0 +1,468 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "anyonwiki-native-claim-semantics@v1-candidate",
+  "title": "Candidate semantics for AnyonWiki native source claims",
+  "type": "object",
+  "required": [
+    "schema", "authority", "source_id", "source_commit_oid",
+    "source_documents", "ring_status_history_evidence",
+    "ring_categorifiability_status_table",
+    "based_ring_exact_fusion_tensor",
+    "listed_category_table", "aggregate_archive_categories",
+    "fusion_ring_s_t_rows", "claim_boundaries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "anyonwiki-native-claim-semantics@v1-candidate"
+    },
+    "authority": {
+      "const": "candidate_source_semantics_only_no_released_authentication_authority_no_category_reference_no_novelty_no_mapping_no_writer_no_product"
+    },
+    "source_id": {"const": "anyonwiki"},
+    "source_commit_oid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40,64}$"
+    },
+    "source_documents": {
+      "type": "object",
+      "required": ["ring_list", "category_list", "s_matrix_concept"],
+      "additionalProperties": false,
+      "properties": {
+        "ring_list": {"$ref": "#/$defs/sourceDocument"},
+        "category_list": {"$ref": "#/$defs/sourceDocument"},
+        "s_matrix_concept": {"$ref": "#/$defs/sourceDocument"}
+      }
+    },
+    "ring_status_history_evidence": {
+      "type": "object",
+      "required": [
+        "authority", "path", "diff_protocol", "transitions",
+        "required_transition_ancestry"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "const": "source_token_semantics_only_no_nonexistence_theorem_authority_no_source_correctness_authority"
+        },
+        "path": {"const": "pages/Lists/losmffr.md"},
+        "diff_protocol": {
+          "const": "git-diff-no-ext-no-textconv-binary-full-index-no-renames@v1"
+        },
+        "transitions": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {"$ref": "#/$defs/explicitFalseTransition"},
+            {"$ref": "#/$defs/trueFalseToSymbolsTransition"},
+            {"$ref": "#/$defs/symbolsToCurrentTransition"}
+          ],
+          "items": false
+        },
+        "required_transition_ancestry": {
+          "const": [
+            {
+              "ancestor_role": "true_false_to_symbols",
+              "descendant_role": "symbols_to_current_t_f"
+            }
+          ]
+        }
+      }
+    },
+    "ring_categorifiability_status_table": {
+      "type": "object",
+      "required": [
+        "subject_level", "source_domain", "columns", "tokens",
+        "nonblank_token_semantics",
+        "quantifier_semantics", "blank_semantics"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "subject_level": {
+          "const": "based-ring-source-occurrence@v1-candidate"
+        },
+        "source_domain": {"const": "complex_field"},
+        "columns": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {"$ref": "#/$defs/ringColumn"}
+        },
+        "tokens": {
+          "const": {
+            "positive_t": "T", "negative_f": "F", "blank": ""
+          }
+        },
+        "nonblank_token_semantics": {
+          "const": {
+            "T": "SOURCE_POSITIVE_EXISTENTIAL_AT_LEAST_ONE",
+            "F": "SOURCE_NEGATIVE_BOOLEAN_ASSERTION_NO_THEOREM_AUTHORITY"
+          }
+        },
+        "quantifier_semantics": {
+          "const": "one_independent_positive_existential_assertion_per_T_structure_cell_one_source_nonexistence_assertion_per_F_structure_cell_F_has_no_nonexistence_theorem_proof_or_source_correctness_authority_blank_is_absent_no_same_category_conjunction"
+        },
+        "blank_semantics": {
+          "const": "SOURCE_FIELD_ABSENT_NOT_FALSE"
+        }
+      }
+    },
+    "based_ring_exact_fusion_tensor": {
+      "const": {
+        "subject_level": "based-ring-presentation-source-occurrence@v1-candidate",
+        "assertion_profile": "exact-integer-fusion-tensor-assertion@v1-candidate",
+        "source_path_template": "data/FusionRings/{ring}/multtab.csv",
+        "coordinate_convention": "anyonwiki-multtab-one-indexed-nab-c@v1-candidate",
+        "coordinate_ordering": "anyonwiki-multtab-canonical-lexicographic@v1-candidate",
+        "unit_label": "1",
+        "zero_coefficients_implicit": true,
+        "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+        "detail_page_scientific_fields_complete": false
+      }
+    },
+    "listed_category_table": {
+      "type": "object",
+      "required": [
+        "subject_level", "row_existence_assertion_profile", "properties",
+        "present_semantics", "blank_semantics",
+        "aggregate_occurrence_inheritance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "subject_level": {
+          "const": "listed-fusion-category-source-occurrence@v1-candidate"
+        },
+        "row_existence_assertion_profile": {
+          "const": "fusion-category-existence-assertion@v1-candidate"
+        },
+        "properties": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {"$ref": "#/$defs/categoryProperty"}
+        },
+        "present_semantics": {
+          "const": "positive_property_of_the_same_listed_source_occurrence"
+        },
+        "blank_semantics": {
+          "const": "SOURCE_FIELD_ABSENT_NOT_FALSE"
+        },
+        "aggregate_occurrence_inheritance": {"const": false}
+      }
+    },
+    "aggregate_archive_categories": {
+      "const": {
+        "archive_path": "data/NumericCategories.zip",
+        "archive_root": "FusionCategories",
+        "subject_level": "aggregate-fusion-category-source-occurrence@v1-candidate",
+        "record_existence_assertion_profile": "aggregate-fusion-category-numeric-solution-occurrence-assertion@v1-candidate",
+        "fusion_support_assertion_profile": "aggregate-fusion-ring-nonzero-structure-support-assertion@v1-candidate",
+        "f_symbol_assertion_profile": "aggregate-fusion-category-f-symbol-numeric-token-assertion@v1-candidate",
+        "pivotal_symbol_assertion_profile": "aggregate-fusion-category-pivotal-symbol-numeric-token-assertion@v1-candidate",
+        "r_symbol_assertion_profile": "aggregate-fusion-category-r-symbol-numeric-token-assertion@v1-candidate",
+        "fusion_support_coordinate_label_count": 3,
+        "f_symbol_coordinate_label_count": 6,
+        "pivotal_symbol_coordinate_label_count": 1,
+        "r_symbol_coordinate_label_count": 3,
+        "integer_support_comparison_mode": "EXACT_EQUALITY_REQUIRED",
+        "numeric_solution_comparison_mode": "PRECISION_CERTIFIED_AGREEMENT_REQUIRED",
+        "numeric_solution_semantics": "finite_decimal_source_tokens_not_source_exact_algebraic_values",
+        "optional_r_absence_semantics": "SOURCE_FIELD_ABSENT_NOT_FALSE_NOT_NONEXISTENCE",
+        "individual_zip_role": "SOURCE_METADATA_NONASSERTION_PACKAGED_COPY",
+        "listed_occurrence_inheritance": false,
+        "category_identity_implied": false,
+        "source_correctness_implied": false
+      }
+    },
+    "fusion_ring_s_t_rows": {
+      "type": "object",
+      "required": [
+        "subject_level", "s_matrix_assertion_profile",
+        "twist_row_assertion_profile", "comparison_mode",
+        "concept_document_role", "category_existence_implied",
+        "category_identity_implied"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "subject_level": {
+          "const": "fusion-ring-associated-s-t-row@v1-candidate"
+        },
+        "s_matrix_assertion_profile": {
+          "const": "fusion-ring-associated-s-matrix-token-assertion@v1-candidate"
+        },
+        "twist_row_assertion_profile": {
+          "const": "fusion-ring-associated-twist-row-token-assertion@v1-candidate"
+        },
+        "comparison_mode": {
+          "const": "PRECISION_CERTIFIED_AGREEMENT_REQUIRED"
+        },
+        "concept_document_role": {"const": "s_matrix_concept"},
+        "category_existence_implied": {"const": false},
+        "category_identity_implied": {"const": false}
+      }
+    },
+    "claim_boundaries": {
+      "const": {
+        "released_source_authentication_authority": false,
+        "native_profile_completeness_authority": false,
+        "category_reference_role_authority": false,
+        "novelty_role_authority": false,
+        "category_mapping_authority": false,
+        "external_error_authority": false,
+        "source_correctness_authority": false,
+        "nonexistence_theorem_authority": false,
+        "writer_authority": false,
+        "product_authority": false
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "profileTerm": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._/-]*@v[0-9]+(-candidate)?$"
+    },
+    "sourceDocument": {
+      "type": "object",
+      "required": ["path", "byte_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.?(?:/|$))[^/\\s]+(?:/[^/\\s]+)*$"
+        },
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "ringColumn": {
+      "type": "object",
+      "required": [
+        "column", "structure_profile", "t_positive_assertion_profile",
+        "f_negative_assertion_profile"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "column": {"enum": ["FC", "PFC", "UFC", "BFC", "MFC"]},
+        "structure_profile": {"$ref": "#/$defs/profileTerm"},
+        "t_positive_assertion_profile": {"$ref": "#/$defs/profileTerm"},
+        "f_negative_assertion_profile": {"$ref": "#/$defs/profileTerm"}
+      }
+    },
+    "categoryProperty": {
+      "type": "object",
+      "required": ["property", "icon_path", "assertion_profile"],
+      "additionalProperties": false,
+      "properties": {
+        "property": {
+          "enum": ["braided", "unitary", "spherical", "ribbon", "modular"]
+        },
+        "icon_path": {
+          "type": "string",
+          "pattern": "^/images/[A-Za-z]+\\.png$"
+        },
+        "assertion_profile": {"$ref": "#/$defs/profileTerm"}
+      }
+    },
+    "gitOid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "gitObject": {
+      "type": "object",
+      "required": ["oid", "byte_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "oid": {"$ref": "#/$defs/gitOid"},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "diffIdentity": {
+      "type": "object",
+      "required": ["byte_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "tokenCount": {
+      "type": "object",
+      "required": ["token", "count"],
+      "additionalProperties": false,
+      "properties": {
+        "token": {"type": "string", "minLength": 1},
+        "count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "replacement": {
+      "type": "object",
+      "required": ["before", "after", "count"],
+      "additionalProperties": false,
+      "properties": {
+        "before": {"type": "string", "minLength": 1},
+        "after": {"type": "string", "minLength": 1},
+        "count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "transitionBaseProperties": {
+      "type": "object",
+      "required": [
+        "role", "commit_oid", "parent_oid", "commit_object",
+        "commit_message", "before_blob", "after_blob", "diff",
+        "only_changed_path", "current_source_ancestor_required",
+        "transformation"
+      ],
+      "properties": {
+        "role": {"type": "string"},
+        "commit_oid": {"$ref": "#/$defs/gitOid"},
+        "parent_oid": {"$ref": "#/$defs/gitOid"},
+        "commit_object": {"$ref": "#/$defs/gitObject"},
+        "commit_message": {"type": "string", "minLength": 1},
+        "before_blob": {"$ref": "#/$defs/gitObject"},
+        "after_blob": {"$ref": "#/$defs/gitObject"},
+        "diff": {"$ref": "#/$defs/diffIdentity"},
+        "only_changed_path": {"const": true},
+        "current_source_ancestor_required": {"const": true},
+        "transformation": {"type": "object"}
+      }
+    },
+    "explicitFalseTransition": {
+      "allOf": [
+        {"$ref": "#/$defs/transitionBaseProperties"},
+        {
+          "type": "object",
+          "properties": {
+            "role": {"const": "explicit_false_assignment"},
+            "transformation": {
+              "type": "object",
+              "required": [
+                "kind", "target_row_marker", "column", "before_token",
+                "after_token", "other_lines_byte_identical",
+                "other_target_cells_byte_identical", "token_counts_before",
+                "token_counts_after"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {"const": "single_ring_status_cell_replacement"},
+                "target_row_marker": {
+                  "type": "string",
+                  "pattern": "^pages/FRPages/FR_[0-9]+_[0-9]+_[0-9]+_[0-9]+\\.md$"
+                },
+                "column": {"const": "BFC"},
+                "before_token": {"const": "?"},
+                "after_token": {"const": "False"},
+                "other_lines_byte_identical": {"const": true},
+                "other_target_cells_byte_identical": {"const": true},
+                "token_counts_before": {
+                  "type": "array", "minItems": 3, "maxItems": 3,
+                  "items": {"$ref": "#/$defs/tokenCount"}
+                },
+                "token_counts_after": {
+                  "type": "array", "minItems": 3, "maxItems": 3,
+                  "items": {"$ref": "#/$defs/tokenCount"}
+                }
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "trueFalseToSymbolsTransition": {
+      "allOf": [
+        {"$ref": "#/$defs/transitionBaseProperties"},
+        {
+          "type": "object",
+          "properties": {
+            "role": {"const": "true_false_to_symbols"},
+            "transformation": {
+              "type": "object",
+              "required": ["kind", "whole_blob_exact_after_required", "replacements"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {"const": "whole_blob_token_substitution"},
+                "whole_blob_exact_after_required": {"const": true},
+                "replacements": {
+                  "type": "array", "minItems": 2, "maxItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "object", "additionalProperties": false,
+                      "required": ["before", "after", "count"],
+                      "properties": {
+                        "before": {"const": "True"},
+                        "after": {"const": "✓"},
+                        "count": {"type": "integer", "minimum": 1}
+                      }
+                    },
+                    {
+                      "type": "object", "additionalProperties": false,
+                      "required": ["before", "after", "count"],
+                      "properties": {
+                        "before": {"const": "False"},
+                        "after": {"const": "✗"},
+                        "count": {"type": "integer", "minimum": 1}
+                      }
+                    }
+                  ],
+                  "items": false
+                }
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "symbolsToCurrentTransition": {
+      "allOf": [
+        {"$ref": "#/$defs/transitionBaseProperties"},
+        {
+          "type": "object",
+          "properties": {
+            "role": {"const": "symbols_to_current_t_f"},
+            "transformation": {
+              "type": "object",
+              "required": ["kind", "whole_blob_exact_after_required", "replacements"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {"const": "whole_blob_token_substitution"},
+                "whole_blob_exact_after_required": {"const": true},
+                "replacements": {
+                  "type": "array", "minItems": 2, "maxItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "object", "additionalProperties": false,
+                      "required": ["before", "after", "count"],
+                      "properties": {
+                        "before": {"const": "✓"},
+                        "after": {"const": "T"},
+                        "count": {"type": "integer", "minimum": 1}
+                      }
+                    },
+                    {
+                      "type": "object", "additionalProperties": false,
+                      "required": ["before", "after", "count"],
+                      "properties": {
+                        "before": {"const": "✗"},
+                        "after": {"const": "F"},
+                        "count": {"type": "integer", "minimum": 1}
+                      }
+                    }
+                  ],
+                  "items": false
+                }
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

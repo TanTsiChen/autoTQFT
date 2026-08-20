@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "external-error-human-review-event@v1-candidate",
+  "title": "Candidate content-bound human-review event without authentication authority",
+  "type": "object",
+  "required": [
+    "schema", "event_id", "dossier_id", "dossier_sha256", "source_scope",
+    "decision", "reviewer_kind", "human_authentication_authority"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "external-error-human-review-event@v1-candidate"},
+    "event_id": {
+      "type": "string",
+      "pattern": "^external-error-human-review-event-sha256-[0-9a-f]{64}$"
+    },
+    "dossier_id": {"type": "string", "minLength": 1},
+    "dossier_sha256": {"$ref": "#/$defs/sha256"},
+    "source_scope": {"$ref": "#/$defs/sourceScope"},
+    "decision": {"const": "CONFIRMED"},
+    "reviewer_kind": {"const": "HUMAN_EXPERT"},
+    "human_authentication_authority": {"const": false}
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sourceScope": {
+      "type": "object",
+      "required": [
+        "source_database", "source_version", "source_snapshot_sha256",
+        "source_record_id", "claim_paths", "scope_kind", "database_wide"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_database": {"type": "string", "minLength": 1},
+        "source_version": {"type": "string", "minLength": 1},
+        "source_snapshot_sha256": {"$ref": "#/$defs/sha256"},
+        "source_record_id": {"type": "string", "minLength": 1},
+        "claim_paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "scope_kind": {
+          "enum": [
+            "RECORD_FIELD", "RECORD_RELATION", "VERSIONED_FAMILY_RELATION"
+          ]
+        },
+        "database_wide": {"const": false}
+      }
+    }
+  }
+}

@@ -5,6 +5,21 @@ concrete sketch of the L1 profile interface and the L2 classifier, so a new math
 plugs in without touching the exact substrate (L0) or the classifier driver (L2). This is a design
 note (not a decision); the current fusion/modular region is the first registered profile.
 
+> **Successor boundary (2026-08-18):** this early sketch is not the current
+> product schema. ADRs 0025 and 0028--0033 separate intrinsic typed claims,
+> construction/family lineage, external-source assessments, and novelty;
+> `named-family` and `NOVEL` are therefore not generic intrinsic invariants of
+> the classifier. The autonomous product has an authority-free current-view/
+> writer candidate whose real two-package rank-one existing-identity extension
+> passes. Its package-bound category router sends current scalar F/R packages
+> to the writer and returns nonterminal no-write `INDETERMINATE` for every
+> other well-formed profile before full replay, product-state access, locking,
+> or writer invocation. Release/bootstrap, symmetry-package routing,
+> activation, and repeated-genesis comparison remain open. Use
+> [characterization-and-construction-lineage.md](characterization-and-construction-lineage.md)
+> and the current [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> for those boundaries.
+
 ## The profile interface (L1)
 
 A **profile** registers one mathematical framework. It is a module exposing:
@@ -16,7 +31,7 @@ A **profile** registers one mathematical framework. It is a module exposing:
 | `consistency(object) → :consistent \| (:inconsistent, reason) \| (:unresolved, state)` | the framework's axioms (pentagon+hexagon; cocycle condition; …). **`:inconsistent` is the only source of `DISPROVED`**; `:unresolved` covers TIMEOUT / unsupported input / implementation failure and NEVER maps to `DISPROVED`. |
 | `classify(object) → (type_tag, invariants)` | place a *consistent* object in this framework's type lattice + compute its invariants |
 | `type_lattice` | the enumerable classes (nodes) and their partial order |
-| `invariants` | the graded characterisation (R5): central charge, rank, number field, Galois orbit, named-family / NOVEL |
+| `invariants` | exact intrinsic facts owned by the selected profile; construction lineage, external family labels, and novelty remain separate typed claims |
 | `grade(check) → :E2 \| :E3 \| :E4` | the trust basis of each check (exact / cross-checked / Lean) |
 
 **Invariant:** `consistency` decides *categorifiable-or-not* (well-defined vs inconsistent);
@@ -77,8 +92,9 @@ Grading, Lean (E4), and propose/verify are orthogonal to the framework — they 
   additionally requires a separate compatible-unitary-structure proof. On the
   non-pseudo branch, `(N,F,R)` supports braided/Müger-center tags only until
   explicit pivotal/spherical/ribbon data are supplied.
-- **invariants (R5):** central charge `e^{2πic/8}` (Gauss sum), rank, number field, Galois orbit,
-  named-family / NOVEL.
+- **invariants (R5):** central charge `e^{2πic/8}` (Gauss sum), rank,
+  number field, and Galois orbit. Construction-family lineage and novelty are
+  separately typed claims; neither is an intrinsic classifier invariant.
 - **grade:** E2 (exact QQBar) now; E3 (sympy cross-check) available; E4 (Lean) the apex.
 
 ## Adding a framework (illustration, not implemented)

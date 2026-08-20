@@ -4,6 +4,7 @@ import copy
 import os
 
 import canonical_identity as CI
+import scalar_a1_postfreeze_transport_verification_closure as TRANSPORT_CLOSURE
 import scalar_a1_source_blind_postfreeze_bridge as BRIDGE
 
 
@@ -234,6 +235,20 @@ def main():
         assert summary["proposal_cr1_integration_claimed"] is False
         assert len(summary["fusion_receipts"]) == 2
         assert len(summary["braiding_receipts"]) == 4
+        transport_closure = (
+            TRANSPORT_CLOSURE.close_verified_transport_handoff(
+                frozen, verified))
+        transport_resolved = transport_closure.fresh_resolve()
+        assert transport_closure.root == verified[
+            "scalar_transport_verification_summary"]["document"]
+        assert transport_resolved.root_ids == (
+            transport_closure.root["summary_id"],)
+        assert len(transport_resolved.artifact_ids) == 89
+        assert transport_resolved.manifest["body"][
+            "dependency_occurrence_count"] == 296
+        assert transport_closure.scientific_authority is False
+        assert transport_closure.producer_causality_authority is False
+        assert transport_closure.category_algebra_evaluations_during_closure == 0
         assert verified["a1_closure"].root["root_id"]
         assert all(
             verified[field] is False
@@ -246,7 +261,8 @@ def main():
         "scalar_a1_source_blind_postfreeze_bridge_test: the replayed "
         "two-F/four-joint-FR source-blind tree crosses an exact serialized "
         "cat-only no-producer transport into the closed-object verifier, all "
-        "six siblings verify, the unique pair-4 intersection is retained, "
+        "six siblings verify and close with their complete typed source and "
+        "receipt occurrences, the unique pair-4 intersection is retained, "
         "proposal CR-1 reinterpretation is forbidden, and every authority "
         "remains false")
 

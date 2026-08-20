@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-symmetry-primary-subject-bound-r-kernel@v1-candidate",
+  "title": "Subject-bound parent-dependent exact braiding local-validity kernel",
+  "type": "object",
+  "required": [
+    "schema",
+    "scope",
+    "parent_nf_binding",
+    "child_nfr_binding",
+    "parent_receipt_binding",
+    "parent_f_kernel_binding",
+    "runtime_binding",
+    "implementation_binding",
+    "indexing",
+    "contract",
+    "parent_binding",
+    "braided",
+    "outcome",
+    "detail",
+    "parent_fusion_receipt_consumed",
+    "parent_fusion_kernel_consumed",
+    "fusion_validity_recomputed",
+    "pentagon_replayed",
+    "braided_child_predicate_evaluated",
+    "unknown_coordinates_selected",
+    "solver_invoked",
+    "heuristic_pruning_used",
+    "solution_family_exhaustion_computed",
+    "equivalence_computed",
+    "global_quotient_computed",
+    "category_identity_computed",
+    "writer_invoked"
+  ],
+  "properties": {
+    "schema": {
+      "const": "scientific-symmetry-primary-subject-bound-r-kernel@v1-candidate"
+    },
+    "scope": {
+      "const": "one_exact_symmetry_primary_nfr_child_bound_to_subject_bound_f_parent_no_fusion_replay"
+    },
+    "parent_nf_binding": {"$ref": "#/$defs/byteBinding"},
+    "child_nfr_binding": {"$ref": "#/$defs/byteBinding"},
+    "parent_receipt_binding": {"$ref": "#/$defs/byteBinding"},
+    "parent_f_kernel_binding": {"$ref": "#/$defs/byteBinding"},
+    "runtime_binding": {"$ref": "#/$defs/byteBinding"},
+    "implementation_binding": {"$ref": "#/$defs/byteBinding"},
+    "indexing": {
+      "enum": ["scalar@v1", "multiplicity@v2", "UNKNOWN"]
+    },
+    "contract": {"$ref": "#/$defs/stage"},
+    "parent_binding": {
+      "oneOf": [
+        {"$ref": "#/$defs/stage"},
+        {"type": "null"}
+      ]
+    },
+    "braided": {
+      "oneOf": [
+        {"$ref": "#/$defs/stage"},
+        {"type": "null"}
+      ]
+    },
+    "outcome": {"$ref": "#/$defs/outcome"},
+    "detail": {"type": "string", "minLength": 1},
+    "parent_fusion_receipt_consumed": {"type": "boolean"},
+    "parent_fusion_kernel_consumed": {"type": "boolean"},
+    "fusion_validity_recomputed": {"const": false},
+    "pentagon_replayed": {"const": false},
+    "braided_child_predicate_evaluated": {"type": "boolean"},
+    "unknown_coordinates_selected": {"const": false},
+    "solver_invoked": {"const": false},
+    "heuristic_pruning_used": {"const": false},
+    "solution_family_exhaustion_computed": {"const": false},
+    "equivalence_computed": {"const": false},
+    "global_quotient_computed": {"const": false},
+    "category_identity_computed": {"const": false},
+    "writer_invoked": {"const": false}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "byteBinding": {
+      "type": "object",
+      "required": ["byte_count", "sha256"],
+      "properties": {
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "outcome": {
+      "enum": [
+        "PROVED",
+        "DISPROVED",
+        "INPUT_INVALID",
+        "INPUT_INCOMPLETE",
+        "UNRESOLVED",
+        "UNSUPPORTED",
+        "IMPLEMENTATION_FAILURE"
+      ]
+    },
+    "stage": {
+      "type": "object",
+      "required": ["outcome", "detail"],
+      "properties": {
+        "outcome": {"$ref": "#/$defs/outcome"},
+        "detail": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  }
+}

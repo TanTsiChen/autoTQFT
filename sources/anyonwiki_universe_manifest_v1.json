@@ -8,6 +8,7 @@
   },
   "snapshot_membership": {
     "complete_tree": "data",
+    "complete_record_page_tree": "pages/FRPages",
     "membership_files": [
       "pages/Lists/losmffc.md",
       "pages/Lists/losmffr.md"
@@ -17,6 +18,7 @@
   "record_channels": {
     "based_rings": {
       "membership_file": "pages/Lists/losmffr.md",
+      "record_page_template": "pages/FRPages/{ring}.md",
       "payload_root": "data/FusionRings",
       "record_kind": "based_ring_record"
     },

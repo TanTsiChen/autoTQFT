@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Focused exact/adversarial controls for complete based-ring fibres."""
+
+import copy
+
+import solver_verifier_complete_based_ring_isomorphism as FIBRE
+import solver_verifier_complete_based_ring_isomorphism_independent as INDEPENDENT
+
+
+def _subject(labels, unit, product):
+    rows = []
+    for a in labels:
+        for b in labels:
+            c = product[(a, b)]
+            rows.append([a, b, c, 1])
+    rows.sort(key=lambda row: tuple(labels.index(value) for value in row[:3]))
+    return {
+        "labels": list(labels),
+        "unit": unit,
+        "N": rows,
+        "zero_coefficients_implicit": True,
+    }
+
+
+def _group(labels, table):
+    return _subject(labels, labels[0], {
+        (labels[a], labels[b]): labels[table[a][b]]
+        for a in range(len(labels)) for b in range(len(labels))})
+
+
+def _rejects(callable_):
+    try:
+        callable_()
+    except (FIBRE.CompleteBasedRingIsomorphismRejected,
+            INDEPENDENT.CompleteBasedRingIndependentRejected):
+        return
+    raise AssertionError("malformed complete-fibre input was accepted")
+
+
+def main():
+    z3 = _group(("1", "a", "b"), (
+        (0, 1, 2), (1, 2, 0), (2, 0, 1)))
+    renamed = _group(("u", "y", "x"), (
+        (0, 1, 2), (1, 2, 0), (2, 0, 1)))
+    fibre = FIBRE.enumerate_complete_fibre(z3, renamed)
+    assert fibre["mapping_count"] == 2
+    assert [[entry["product_label"] for entry in row["images"]]
+            for row in fibre["complete_mapping_fibre"]] == [
+                ["u", "y", "x"], ["u", "x", "y"]]
+    assert fibre["primary_independent_exact_fibre_equal"] is True
+
+    # V4 has S3 based-ring automorphisms; every one must be retained.
+    v4 = _group(("1", "a", "b", "c"), (
+        (0, 1, 2, 3), (1, 0, 3, 2),
+        (2, 3, 0, 1), (3, 2, 1, 0)))
+    v4_fibre = FIBRE.enumerate_complete_fibre(v4, v4)
+    assert v4_fibre["mapping_count"] == 6
+    assert len({tuple(entry["product_label"] for entry in row["images"])
+                for row in v4_fibre["complete_mapping_fibre"]}) == 6
+
+    # Same rank and unit, but Z4 and V4 are not isomorphic.  Empty is a
+    # complete exact fibre, not a category/error/disposition verdict.
+    z4 = _group(("1", "p", "q", "r"), (
+        (0, 1, 2, 3), (1, 2, 3, 0),
+        (2, 3, 0, 1), (3, 0, 1, 2)))
+    empty = FIBRE.enumerate_complete_fibre(z4, v4)
+    assert empty["mapping_count"] == 0
+    assert empty["complete_mapping_fibre"] == []
+    assert all(empty[key] is False for key in empty if key.endswith("_authority"))
+
+    reordered = copy.deepcopy(z3)
+    reordered["N"][0], reordered["N"][1] = (
+        reordered["N"][1], reordered["N"][0])
+    _rejects(lambda: FIBRE.enumerate_complete_fibre(reordered, renamed))
+    bad_unit = copy.deepcopy(z3)
+    bad_unit["unit"] = "a"
+    _rejects(lambda: FIBRE.enumerate_complete_fibre(bad_unit, renamed))
+    bad_n = copy.deepcopy(z3)
+    bad_n["N"][0][3] = True
+    _rejects(lambda: FIBRE.enumerate_complete_fibre(bad_n, renamed))
+    escalated = copy.deepcopy(fibre)
+    escalated["category_equivalence_authority"] = True
+    _rejects(lambda: FIBRE.validate_result(escalated))
+    omitted = copy.deepcopy(fibre)
+    omitted["complete_mapping_fibre"].pop()
+    omitted["mapping_count"] -= 1
+    # An envelope alone cannot prove exhaustive enumeration.  Persisted
+    # consumption must replay both exact subjects and both algorithms.
+    FIBRE.validate_result(omitted)
+    _rejects(lambda: FIBRE.replay_result(omitted, z3, renamed))
+
+    print(
+        "solver_verifier_complete_based_ring_isomorphism_test=PASS "
+        "z3_maps=2 v4_maps=6 z4_v4_maps=0 no_category_authority")
+
+
+if __name__ == "__main__":
+    main()

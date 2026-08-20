@@ -27,6 +27,7 @@ nonblocking, an unresolved proposal cannot enter replay, and an admission
 action remains a mechanical replay rather than an agent verdict.
 """
 import hashlib
+import inspect
 import json
 import os
 import shutil
@@ -36,8 +37,11 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agent_system import (  # noqa: E402
-    AgentSystem, BACKENDS, RunnerError, _FIRST_POSITIVE_IMPLEMENTATION_FILES,
-    _REPO_CODE, _timeout_seconds,
+    AgentSystem, BACKENDS, RunnerError,
+    _CAUSAL_DISCOVERY_BRAIDED_POSITIVE_IMPLEMENTATION_FILES,
+    _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES,
+    _CAUSAL_DISCOVERY_REPLAY_IMPLEMENTATION_FILES,
+    _FIRST_POSITIVE_IMPLEMENTATION_FILES, _REPO_CODE, _timeout_seconds,
 )
 
 
@@ -55,6 +59,58 @@ def _fake_sandbox_record():
         "extra_ro_mounts": [],
         "limits": {"mem_gb": 4, "cpus": 2, "pids": 512},
     }
+
+
+def causal_discovery_registration_test(system):
+    braided = system._discovery_adapters[
+        "causal-category-braided-positive@v1-candidate"]
+    assert braided["action_kind"] == "discovery-theory-proposal"
+    assert braided["source_phase"] == "source_blind"
+    assert braided["allowed_blocking_claims"] == ("object_existence",)
+    assert braided["result_contract"] == (
+        "causal-discovery-braided-positive-result@v1-candidate")
+    braided_files = braided["implementation_files"]
+    assert braided_files == (
+        _CAUSAL_DISCOVERY_BRAIDED_POSITIVE_IMPLEMENTATION_FILES)
+    assert len(braided_files) == len(set(braided_files))
+    assert "prototype/causal_discovery_braided_positive.py" in braided_files
+    assert (
+        "prototype/solver_verifier_local_verification_campaign.py" in
+        braided_files)
+    assert (
+        "prototype/jl/scientific_local_verification_campaign_driver.jl" in
+        braided_files)
+    adapter = system._discovery_adapters[
+        "causal-category-positive@v1-candidate"]
+    assert adapter["action_kind"] == "discovery-theory-proposal"
+    assert adapter["source_phase"] == "source_blind"
+    assert adapter["allowed_blocking_claims"] == ("object_existence",)
+    assert adapter["result_contract"] == (
+        "causal-discovery-positive-result@v1-candidate")
+    files = adapter["implementation_files"]
+    assert files == _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES
+    assert len(files) == len(set(files))
+    assert "prototype/causal_discovery_positive.py" in files
+    assert "prototype/solver_verifier_local_verification_batch.py" in files
+    replay = system._discovery_adapters[
+        "causal-category-positive-replay@v1-candidate"]
+    assert replay["action_kind"] == "discovery-candidate-replay"
+    assert replay["source_phase"] == "source_blind"
+    assert replay["allowed_blocking_claims"] == ("object_existence",)
+    assert replay["input_artifact_role"] == (
+        "causal_discovery_positive_result")
+    assert replay["result_contract"] == (
+        "causal-discovery-positive-independent-replay@v1-candidate")
+    replay_files = replay["implementation_files"]
+    assert replay_files == _CAUSAL_DISCOVERY_REPLAY_IMPLEMENTATION_FILES
+    assert len(replay_files) == len(set(replay_files))
+    assert "prototype/causal_discovery_positive_replay.py" in replay_files
+    assert "prototype/jl/src/AtlasFIndependent.jl" in replay_files
+    assert "prototype/jl/src/Verify.jl" not in replay_files
+    print(
+        "causal discovery registration: source-blind persistent F-to-dependent-R "
+        "candidate, predecessor F-only archive-qualified batch candidate, and "
+        "fresh independent AtlasF replay are frozen separately from admission")
 
 
 def _sandbox_capable_fake(system_prompt, task_prompt, budget_s, tools=(), cwd=None,
@@ -799,6 +855,10 @@ def discovery_claim_gate_test(tmp):
 
 
 def machine_attestation_test(tmp):
+    commit_source = inspect.getsource(AgentSystem._post_harvest_commit)
+    assert "prepush_suites.sh" not in commit_source
+    assert "machine_commit_check.py" in commit_source
+
     root = os.path.join(tmp, "machine-attestation")
     os.makedirs(root)
     os.makedirs(os.path.join(root, "scripts", "hooks"))
@@ -924,8 +984,9 @@ def machine_attestation_test(tmp):
         assert "staged set differs" in str(exc)
     else:
         raise AssertionError("machine attestation accepted an extra staged blob")
-    print("machine attestation: native hook accepts exact binding, separates "
-          "human mode, and rejects an extra blob")
+    print("machine attestation: local harvest commit excludes the development-"
+          "push gate; the native pre-commit hook accepts exact binding, "
+          "separates human mode, and rejects an extra blob")
 
 
 def sandbox_wiring_test(tmp):
@@ -1584,6 +1645,7 @@ def main():
     print("knife-trial: allowlisted exact twin gate crosses verb plumbing")
 
     main_agent_control_test(tmp)
+    causal_discovery_registration_test(s)
     sandbox_wiring_test(tmp)
     theory_reproduction_trial_test(tmp)
     discovery_claim_gate_test(tmp)

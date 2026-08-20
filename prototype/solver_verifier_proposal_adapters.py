@@ -108,6 +108,56 @@ def _julia_runtime(environment):
     return julia, project
 
 
+def _resolved_package_sysimage(environment, julia, project):
+    """Return the configured package-only sysimage iff its resolver agrees.
+
+    Proposal construction is untrusted and grants no scientific verdict, but
+    it should still avoid executing a copied or stale package image.  The
+    repository resolver checks the pinned Manifest plus the machine-local
+    Julia/depot/runtime fingerprint.  A missing or mismatched image is an
+    ordinary plain-Julia fallback, never a search or verifier verdict.
+    """
+    configured = environment.get("JULIA_SYSIMAGE", "").strip()
+    if (
+            not configured or not os.path.isabs(configured) or
+            not os.path.isfile(configured)):
+        return None
+    resolver = os.path.join(project, "latest_sysimage.sh")
+    if not os.path.isfile(resolver):
+        return None
+    try:
+        completed = subprocess.run(
+            ["sh", resolver, project, os.path.dirname(configured)],
+            cwd=_REPO,
+            env=environment,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=False)
+    except OSError:
+        return None
+    if completed.returncode != 0:
+        return None
+    try:
+        selected = completed.stdout.decode("utf-8").strip()
+    except UnicodeDecodeError:
+        return None
+    if (
+            not selected or
+            os.path.realpath(selected) != os.path.realpath(configured)):
+        return None
+    return configured
+
+
+def _proposal_julia_command(environment, julia, project, *arguments):
+    command = [julia, "--startup-file=no", "--history-file=no"]
+    sysimage = _resolved_package_sysimage(environment, julia, project)
+    if sysimage is not None:
+        command += ["-J", sysimage]
+    command += ["--project=" + project, *arguments]
+    return command
+
+
 def _validate_category_output(output, mode, input_document):
     required = {
         "schema", "authority", "mode", "execution_outcome", "detail",
@@ -193,15 +243,9 @@ def _run_category_driver(mode, input_raw, environment):
             handle.write(input_raw)
         try:
             completed = subprocess.run(
-                [
-                    julia,
-                    "--startup-file=no",
-                    "--history-file=no",
-                    "--project=" + project,
-                    _CATEGORY_DRIVER,
-                    mode,
-                    input_path,
-                ],
+                _proposal_julia_command(
+                    environment, julia, project,
+                    _CATEGORY_DRIVER, mode, input_path),
                 cwd=_REPO,
                 env=environment,
                 stdin=subprocess.DEVNULL,

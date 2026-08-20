@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "external-record-assertion-certificate-applicability@v1-candidate",
+  "title": "Candidate applicability of exact-negative evidence to one source assertion",
+  "type": "object",
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "applicability_id", "body"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "external-record-assertion-certificate-applicability@v1-candidate"
+    },
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "applicability_id": {
+      "type": "string",
+      "pattern": "^external-record-assertion-certificate-applicability-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority", "source_item", "translation", "certificate_id",
+        "independent_replay_id", "validation_inputs", "comparison_context",
+        "assessment", "claim_boundaries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "const": "candidate_source_item_applicability_only_record_disposition_unresolved_no_source_correctness_no_external_error_no_admission_no_writer_no_product"
+        },
+        "source_item": {
+          "type": "object",
+          "required": [
+            "source_occurrence_id", "source_snapshot_artifact_id",
+            "source_record_artifact_id", "native_profile_id", "native_item_id",
+            "native_item_key", "source_token_artifact_id",
+            "assertion_payload_artifact_id", "source_polarity"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "source_occurrence_id": {"type": "string", "minLength": 1},
+            "source_snapshot_artifact_id": {"type": "string", "minLength": 1},
+            "source_record_artifact_id": {"type": "string", "minLength": 1},
+            "native_profile_id": {"type": "string", "minLength": 1},
+            "native_item_id": {"type": "string", "minLength": 1},
+            "native_item_key": {"const": "ring-categorifiability-status:bfc"},
+            "source_token_artifact_id": {"type": "string", "minLength": 1},
+            "assertion_payload_artifact_id": {"type": "string", "minLength": 1},
+            "source_polarity": {"const": "NEGATIVE"}
+          }
+        },
+        "translation": {
+          "type": "object",
+          "required": [
+            "translation_profile", "exact_invariant_profile_id",
+            "mapping_id", "exact_invariant_reference",
+            "exact_invariant_sha256", "normalized_proposition_id",
+            "source_false_used_as_theorem", "blank_or_absent_treated_as_false"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "translation_profile": {
+              "const": "anyonwiki-bfc-f-to-normalized-braided-nonexistence@v1-candidate"
+            },
+            "mapping_id": {"type": "string", "minLength": 1},
+            "exact_invariant_reference": {"$ref": "#/$defs/mappingArtifact"},
+            "exact_invariant_profile_id": {"type": "string", "minLength": 1},
+            "exact_invariant_sha256": {
+              "type": "string", "pattern": "^[0-9a-f]{64}$"
+            },
+            "normalized_proposition_id": {"type": "string", "minLength": 1},
+            "source_false_used_as_theorem": {"const": false},
+            "blank_or_absent_treated_as_false": {"const": false}
+          }
+        },
+        "certificate_id": {"type": "string", "minLength": 1},
+        "independent_replay_id": {"type": "string", "minLength": 1},
+        "validation_inputs": {
+          "type": "object",
+          "required": [
+            "native_profile", "native_artifact_closure", "selected_item",
+            "source_record", "source_mapping", "exact_invariant",
+            "certificate"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "native_profile": {"$ref": "#/$defs/inputArtifact"},
+            "native_artifact_closure": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/nativeArtifact"}
+            },
+            "selected_item": {"$ref": "#/$defs/inputArtifact"},
+            "source_record": {"$ref": "#/$defs/nativeArtifact"},
+            "source_mapping": {"$ref": "#/$defs/inputArtifact"},
+            "exact_invariant": {
+              "type": "object",
+              "required": ["mapping_id", "mapping_artifact", "content"],
+              "additionalProperties": false,
+              "properties": {
+                "mapping_id": {"type": "string", "minLength": 1},
+                "mapping_artifact": {"$ref": "#/$defs/mappingArtifact"},
+                "content": {"$ref": "#/$defs/inputArtifact"}
+              }
+            },
+            "certificate": {"$ref": "#/$defs/inputArtifact"}
+          }
+        },
+        "comparison_context": {
+          "const": {
+            "state": "PRE_RELEASE_VALIDATION_CANDIDATE",
+            "frozen_product_snapshot_id": null
+          }
+        },
+        "assessment": {
+          "type": "object",
+          "required": [
+            "source_assertion_polarity_preserved",
+            "exact_negative_candidate_evidence_replayed",
+            "released_terminal_assertion_support", "record_disposition",
+            "external_error_claimed", "source_correctness_claimed",
+            "blocking_requirements"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "source_assertion_polarity_preserved": {"const": true},
+            "exact_negative_candidate_evidence_replayed": {"const": true},
+            "released_terminal_assertion_support": {"const": false},
+            "record_disposition": {"const": "unresolved"},
+            "external_error_claimed": {"const": false},
+            "source_correctness_claimed": {"const": false},
+            "blocking_requirements": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "claim_boundaries": {"$ref": "#/$defs/falseBoundaries"}
+      }
+    }
+  },
+  "$defs": {
+    "inputArtifact": {
+      "type": "object",
+      "required": [
+        "artifact_id", "role", "artifact_schema", "byte_count", "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^exact-negative-input-artifact-sha256-[0-9a-f]{64}$"
+        },
+        "role": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "nativeArtifact": {
+      "type": "object",
+      "required": [
+        "artifact_id", "artifact_schema", "byte_count", "media_type", "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^external-native-artifact-sha256-[0-9a-f]{64}$"
+        },
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "media_type": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "mappingArtifact": {
+      "type": "object",
+      "required": [
+        "file", "byte_length", "sha256", "schema", "artifact_layer",
+        "source_assertion"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "byte_length": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "schema": {"const": "exact-reference-invariants@v1"},
+        "artifact_layer": {"const": "validation_derived"},
+        "source_assertion": {"const": false}
+      }
+    },
+    "falseBoundaries": {
+      "type": "object",
+      "required": [
+        "released_source_authentication_authority",
+        "released_source_inventory_completeness_authority",
+        "released_exact_negative_certificate_authority",
+        "native_profile_reproduction_authority", "source_correctness_authority",
+        "external_error_authority", "exact_category_mapping_authority",
+        "atlas_claim_authority", "admission_authority", "writer_authority",
+        "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "released_source_authentication_authority": {"const": false},
+        "released_source_inventory_completeness_authority": {"const": false},
+        "released_exact_negative_certificate_authority": {"const": false},
+        "native_profile_reproduction_authority": {"const": false},
+        "source_correctness_authority": {"const": false},
+        "external_error_authority": {"const": false},
+        "exact_category_mapping_authority": {"const": false},
+        "atlas_claim_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

@@ -23,6 +23,23 @@ head. Public positive minting is additionally fail-closed before planning
 because the current ruleset and payload envelope cannot type the new category
 records truthfully; only isolated fault-injected tests exercise this candidate.
 
+The causal scalar path, extended through the 2026-08-18 checkpoint, supplies a
+stronger admissible input than the old debug-KB transaction: one freshly reloadable finite-family
+qualification package with complete identities, independent C6/C7 assurance,
+memberships, and origins. An authority-free minimal current-view/common-writer
+candidate now loads one snapshot, runs cheap exact accounting/collision checks,
+retains every occurrence, invokes no category algebra or equivalence search,
+and passes one complete Vec(Z2) package with interruption/retry controls. A
+real two-package rank-one existing-identity extension also passes generation
+two, reopen, recovery, retry, and deterministic clean replay. It is not a
+released protocol. Its package-bound category router sends current scalar F/R
+packages to the writer and returns nonterminal no-write `INDETERMINATE` for
+every other well-formed profile before full replay, product-state access,
+locking, or writer invocation. Release/bootstrap, canonical repeated-genesis
+comparison, symmetry-package routing, and activation remain open. This draft's
+broader future invariants do not make unimplemented
+adversarial machinery a prerequisite for that selected Stage-I slice.
+
 **Purpose:** explore durable-write invariants without selecting an implementation
 
 Scope: durable ingestion, concurrency, ordering, publication, recovery, and

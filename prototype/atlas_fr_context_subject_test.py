@@ -12,11 +12,9 @@ import atlas_n_primary_artifact as N
 import atlas_r_primary_artifact as R
 import atlas_r_primary_artifact_test as R_FIXTURES
 import atlas_r_scalar_subject as R_EXHAUSTIVE
-import atlas_runtime_contract_v1 as RUNTIME
+import atlas_runtime_contract_current_candidate as RUNTIME
 import atlas_successor_admission_v1 as ADMISSION
 import atlas_support_record_v1 as SUPPORT
-import atlas_validator_component_registry_v12 as EVIDENCE_COMPONENTS
-import atlas_validator_component_registry_v13 as CONTEXT_COMPONENTS
 import based_ring_canonical_evidence_package as PACKAGE
 import based_ring_canonical_lrat as LRAT
 import based_ring_canonical_release_candidate as BASED_RING
@@ -70,16 +68,6 @@ def _logical_n():
         CI.canonical_bytes(document))["logical_presentation"]
 
 
-def _component(runtime_document, role, scope):
-    matches = [
-        row["component"]
-        for row in runtime_document["required_component_scopes"]
-        if row["role"] == role and row["scope"] == scope]
-    if len(matches) != 1:
-        raise AssertionError("runtime component scope is not unique")
-    return matches[0]
-
-
 def _remint_document(document, address_field, change):
     old = document["canonical_identity"]
     payload = copy.deepcopy(old["payload"])
@@ -112,36 +100,24 @@ def main():
             "(no scientific verdict)")
         return
 
-    runtime_document, _raw = RUNTIME.load_registry(
-        expected_semantic_sha256=RUNTIME.REGISTRY_SEMANTIC_SHA256)
-    runtime_identity = RUNTIME.runtime_contract_identity(runtime_document)
-    evidence_registry, _raw = EVIDENCE_COMPONENTS.load_registry(
-        expected_semantic_sha256=EVIDENCE_COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    locator = EVIDENCE_COMPONENTS.resolve_component(
-        "artifact_locator", scope="based_ring_canonical_evidence_package",
-        registry=evidence_registry)
-    parser = EVIDENCE_COMPONENTS.resolve_component(
-        "artifact_parser", scope="based_ring_canonical_evidence_package",
-        registry=evidence_registry)
-    replayer = EVIDENCE_COMPONENTS.resolve_component(
-        "evidence_replayer", scope="based_ring_canonicalization_e3",
-        registry=evidence_registry)
-    e3_binding = _component(
-        runtime_document, "evidence_replayer",
-        "based_ring_canonicalization_e3")
+    runtime = RUNTIME.open_default_current_runtime_contract()
+    runtime_identity = runtime.identity
+    locator = runtime.resolve_component(
+        "artifact_locator", scope="based_ring_canonical_evidence_package")
+    parser = runtime.resolve_component(
+        "artifact_parser", scope="based_ring_canonical_evidence_package")
+    replayer = runtime.resolve_component(
+        "evidence_replayer", scope="based_ring_canonicalization_e3")
+    e3_binding = runtime.component_binding(
+        "evidence_replayer", scope="based_ring_canonicalization_e3")
 
-    context_registry, _raw = CONTEXT_COMPONENTS.load_registry(
-        expected_semantic_sha256=CONTEXT_COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    resolver = CONTEXT_COMPONENTS.resolve_component(
-        "subject_and_parent_validator", scope=SUBJECT.F_SCOPE,
-        registry=context_registry)
+    resolver = runtime.resolve_component(
+        "subject_and_parent_validator", scope=SUBJECT.F_SCOPE)
     assert resolver is SUBJECT.resolve_subject
-    f_component = CONTEXT_COMPONENTS.component_binding(
-        "subject_and_parent_validator", scope=SUBJECT.F_SCOPE,
-        registry=context_registry)
-    r_component = CONTEXT_COMPONENTS.component_binding(
-        "subject_and_parent_validator", scope=SUBJECT.R_SCOPE,
-        registry=context_registry)
+    f_component = runtime.component_binding(
+        "subject_and_parent_validator", scope=SUBJECT.F_SCOPE)
+    r_component = runtime.component_binding(
+        "subject_and_parent_validator", scope=SUBJECT.R_SCOPE)
 
     logical = _logical_n()
     old_n_validity = N.build_validity_proposition(logical)

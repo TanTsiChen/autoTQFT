@@ -18,12 +18,34 @@ source-blind closure; immutable rule release, complete source/runtime closure,
 general legacy-route rewiring, matrix-family census, admission, writer
 activation, product activation, and genesis use deferred
 
+> **Implementation checkpoint (2026-08-17):** a process-local batch adapter
+> now runs one immutable homogeneous proposal batch in one snapshotted Julia
+> process and reuses only exact C1 under the complete N-domain key. Every
+> surviving presentation still receives its own complete C4 or parent-bound C5
+> evaluation, and unexpected backend failure poisons the batch. The A1
+> symmetry pilot separately has primary subject-bound local validity/SP2 and
+> an independently implemented per-member local-validity replay. A successor
+> candidate now joins both exact paths into C6 assurance without recomputing
+> category algebra. This does not establish transitive release closure, C7,
+> set completeness, identity, admission, release, writer, product, or genesis
+> authority.
+
+> **Successor qualification correction (2026-08-20):**
+> [ADR 0046](0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md)
+> distinguishes the permanent untrusted-solver/exact-verifier boundary from a
+> second verifier implementation used to qualify that exact verifier. C6 below
+> remains “the independent implementation required by the actual assurance
+> gate”; it is not a universal second execution for every ordinary production
+> candidate. Fresh same-implementation replay remains lifecycle evidence, not
+> algorithmic independence. All claim-specific stricter requirements remain
+> unchanged.
+
 **Decision handle:** `SV-EXEC-1`
 
 **Builds on:**
 [ADR 0002](0002-candidate-search.md),
 [ADR 0009](0009-verifier-scope-and-phased-roadmap.md),
-[ADR 0016](0016-database-semantics-provenance-and-versioning.md),
+[ADR 0016](0016-catalogue-equivalence-convention.md),
 [ADR 0024](0024-claim-calibrated-verification-lanes.md),
 [ADR 0028](0028-normalized-immutable-claim-ledger-and-assembled-view.md),
 [ADR 0034](0034-exact-primary-artifact-envelopes-and-validator-boundaries.md),

@@ -64,8 +64,8 @@ print(json.dumps({
         "root_artifact_schemas": [
             "scientific-category-release-partition-origin-support-"
             "qualification@v1-candidate"],
-        "reachable_profile_count": 85,
-        "typed_dependency_edge_count": 677,
+        "reachable_profile_count": 88,
+        "typed_dependency_edge_count": 693,
         "all_registered_profiles_reachable": True,
         "selected_component_role": COMPONENT.ROLE,
         "selected_component_scope": COMPONENT.SCOPE,
@@ -97,13 +97,13 @@ print(json.dumps({
         "stable_profile_reinterpreted_in_place": False,
         "direct_qualification_runtime_record_minted": False,
     }
-    assert body["repository_byte_envelope"]["file_count"] == 352
-    assert body["repository_byte_envelope"]["total_byte_count"] == 6000925
+    assert body["repository_byte_envelope"]["file_count"] == 222
+    assert body["repository_byte_envelope"]["total_byte_count"] == 5111919
     assert body["known_repository_surface"] == {
-        "static_module_count": 126,
-        "static_import_edge_count": 535,
-        "data_driven_dynamic_import_site_count": 16,
-        "mechanical_existing_path_count": 298,
+        "static_module_count": 85,
+        "static_import_edge_count": 430,
+        "data_driven_dynamic_import_site_count": 1,
+        "mechanical_existing_path_count": 187,
         "all_static_module_sources_bound": True,
         "all_mechanical_existing_paths_bound": True,
         "dynamic_execution_influence_closure_complete": False,
@@ -156,17 +156,17 @@ print(json.dumps({
     capability = RUNTIME.open_runtime()
     compiler = RUNTIME.resolve_selected_profile_compiler(capability)
     assert compiler.__module__ == (
-        "scalar_a1_release_direct_profile_registry")
+        "scalar_a1_release_current_direct_profile_registry")
     assert compiler.__name__ == (
-        "compile_scalar_a1_release_profile_registry_direct_candidate")
+        "compile_scalar_a1_release_current_profile_registry_direct_candidate")
     assert (
         "solver_verifier_category_v2_release_origin_support_profile_registry"
         not in sys.modules)
     compiled = compiler()
     assert compiled.document["registry_id"] == (
         "closed-artifact-profile-registry-sha256-"
-        "128fa9e2ad3cbfdb445da27b72a1d46a71806b15cbb7d07ac5926796fceb718f")
-    assert len(compiled.document["body"]["profiles"]) == 85
+        "1bf070c0684082a4232e29f7f4299920a2a11925bb6e4cb3d78b78cf3a7adde6")
+    assert len(compiled.document["body"]["profiles"]) == 88
     roots = RUNTIME.root_role_assignments(capability)
     assert set(roots) == {
         "component_registry_root", "identity_registry_root",
@@ -187,7 +187,7 @@ print(json.dumps({
     assignments = RUNTIME.artifact_assignments(document)
     ids = [reference["artifact_id"] for reference, _raw in assignments]
     assert ids == sorted(set(ids))
-    assert len(assignments) >= 352
+    assert len(assignments) >= 222
 
     original_inputs = RUNTIME._inputs
     original_validate = RUNTIME.validate_document
@@ -239,9 +239,9 @@ print(json.dumps({
 
     print(
         "scalar_a1_release_runtime_contract_test: one process-local direct "
-        "Runtime binds the stable 85-profile/677-edge graph and fixed one-role "
-        "component, independently rebuilt 352-file repository envelope, and "
-        "the direct route adapter's 126-module/535-edge/298-path known "
+        "Runtime binds the current 88-profile/693-edge graph and fixed one-role "
+        "component, independently rebuilt 222-file repository envelope, and "
+        "the direct route adapter's 85-module/430-edge/187-path known "
         "repository surface without "
         "Runtime-v10-v12 or matrix bootstrap; capability root retrieval uses "
         "only the already validated immutable snapshot. The generic direct "

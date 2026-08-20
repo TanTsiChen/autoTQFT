@@ -13,10 +13,9 @@ import tempfile
 import jsonschema
 
 import atlas_n_primary_artifact as N
-import atlas_runtime_contract_v1 as RUNTIME
+import atlas_runtime_contract_current_candidate as RUNTIME
 import atlas_successor_admission_v1 as ADMISSION
 import atlas_support_record_v1 as SUPPORT
-import atlas_validator_component_registry_v12 as COMPONENTS
 import based_ring_canonical_evidence_package as PACKAGE
 import based_ring_canonical_lrat as LRAT
 import based_ring_canonical_release_candidate as CANDIDATE
@@ -104,11 +103,12 @@ def _remint(document, address_field, change):
 
 def _counted_manifest(action):
     """Count real E3 component calls without replacing scientific replay."""
-    original = ADMISSION.COMPONENTS.resolve_component
+    runtime_class = RUNTIME.ValidatedCurrentRuntimeContract
+    original = runtime_class.resolve_component
     calls = {"e3": 0}
 
-    def resolve(role, *args, **kwargs):
-        component = original(role, *args, **kwargs)
+    def resolve(self, role, *args, **kwargs):
+        component = original(self, role, *args, **kwargs)
         if (
                 role == "evidence_replayer" and
                 kwargs.get("scope") == "based_ring_canonicalization_e3"):
@@ -118,11 +118,11 @@ def _counted_manifest(action):
             return counted
         return component
 
-    ADMISSION.COMPONENTS.resolve_component = resolve
+    runtime_class.resolve_component = resolve
     try:
         result = action()
     finally:
-        ADMISSION.COMPONENTS.resolve_component = original
+        runtime_class.resolve_component = original
     if calls["e3"] != 1:
         raise AssertionError(
             "one exact two-record admission transaction did not reuse its "
@@ -131,8 +131,9 @@ def _counted_manifest(action):
 
 
 def main():
-    runtime_document, raw = RUNTIME.load_registry(
-        expected_semantic_sha256=RUNTIME.REGISTRY_SEMANTIC_SHA256)
+    runtime = RUNTIME.open_default_current_runtime_contract()
+    runtime_document = runtime.document
+    raw = runtime.raw
     assert raw.rstrip(b"\n") == CI.canonical_bytes(runtime_document)
     runtime_identity = RUNTIME.runtime_contract_identity(runtime_document)
 
@@ -149,20 +150,14 @@ def main():
             "UNAVAILABLE (no scientific verdict)")
         return
 
-    component_registry, _raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    locator = COMPONENTS.resolve_component(
-        "artifact_locator", scope="based_ring_canonical_evidence_package",
-        registry=component_registry)
-    parser = COMPONENTS.resolve_component(
-        "artifact_parser", scope="based_ring_canonical_evidence_package",
-        registry=component_registry)
-    replayer = COMPONENTS.resolve_component(
-        "evidence_replayer", scope="based_ring_canonicalization_e3",
-        registry=component_registry)
-    e3_binding = _component(
-        runtime_document, "evidence_replayer",
-        "based_ring_canonicalization_e3")
+    locator = runtime.resolve_component(
+        "artifact_locator", scope="based_ring_canonical_evidence_package")
+    parser = runtime.resolve_component(
+        "artifact_parser", scope="based_ring_canonical_evidence_package")
+    replayer = runtime.resolve_component(
+        "evidence_replayer", scope="based_ring_canonicalization_e3")
+    e3_binding = runtime.component_binding(
+        "evidence_replayer", scope="based_ring_canonicalization_e3")
 
     logical = _logical_n()
     with tempfile.TemporaryDirectory() as directory:

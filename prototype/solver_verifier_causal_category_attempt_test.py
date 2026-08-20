@@ -87,6 +87,57 @@ def attempt_layout(base, attempt_id):
     )
 
 
+def scientific_receipt_signature(verification):
+    """Compare mathematical stage disposition, not execution identities."""
+    body = verification.receipt["body"]
+    return (
+        body["outcome"],
+        tuple(
+            (row["predicate_id"], row["cost_class"], row["proposition"])
+            for row in body["predicate_plan"]),
+        tuple(
+            (row["predicate_id"], row["outcome"])
+            for row in body["execution_trace"]),
+    )
+
+
+def counted_local_batch(action):
+    batch = ATTEMPT.LOCAL_BATCH
+    counts = {"snapshot": 0, "write": 0, "runtime": 0, "launch": 0}
+    originals = (
+        batch._implementation_snapshot,
+        batch._write_snapshot,
+        batch.RUNTIME.observe,
+        batch._launch_kernel_process,
+    )
+
+    def snapshot(*arguments, **keywords):
+        counts["snapshot"] += 1
+        return originals[0](*arguments, **keywords)
+
+    def write(*arguments, **keywords):
+        counts["write"] += 1
+        return originals[1](*arguments, **keywords)
+
+    def runtime(*arguments, **keywords):
+        counts["runtime"] += 1
+        return originals[2](*arguments, **keywords)
+
+    def launch(*arguments, **keywords):
+        counts["launch"] += 1
+        return originals[3](*arguments, **keywords)
+
+    (batch._implementation_snapshot, batch._write_snapshot,
+     batch.RUNTIME.observe, batch._launch_kernel_process) = (
+        snapshot, write, runtime, launch)
+    try:
+        result = action()
+    finally:
+        (batch._implementation_snapshot, batch._write_snapshot,
+         batch.RUNTIME.observe, batch._launch_kernel_process) = originals
+    return result, counts
+
+
 def run_synthetic(base, nonce, output, *, ordinal=1):
     original = ADAPTER._run_category_driver
 
@@ -191,6 +242,17 @@ def main():
         assert qualifications[0]["body"]["selected_origin_count"] == 2
         assert qualifications[0]["body"][
             "producer_normal_return_causally_established"] is False
+        if (
+                os.environ.get("JULIA_BIN") and
+                os.environ.get("JULIA_VERIFY_PROJECT")):
+            coalesced_batch, counts = counted_local_batch(
+                lambda: completed.verify_many())
+            assert len(coalesced_batch) == 1
+            assert coalesced_batch[0].qualification["body"][
+                "selected_origin_count"] == 2
+            assert coalesced_batch[0].receipt["body"]["outcome"] == "PROVED"
+            assert counts == {
+                "snapshot": 1, "write": 1, "runtime": 1, "launch": 1}
         reject(lambda: pickle.dumps(completed), "serializable capability")
 
         reopened = ATTEMPT.load_completed_attempt(
@@ -382,6 +444,59 @@ def main():
             ] == ["C0_contract_bytes", "C4_global_coherence"]
             assert fusion_verification.archive_observation_authority is False
             assert fusion_verification.scientific_authority is False
+            opened = []
+            original_open = ATTEMPT._open_completed_attempt_state
+            index_builds = []
+            original_selection_indexes = ATTEMPT.BATCH_ARCHIVE._selection_indexes
+
+            def counted_open(*arguments, **keywords):
+                opened.append(arguments)
+                return original_open(*arguments, **keywords)
+
+            def counted_selection_indexes(*arguments, **keywords):
+                index_builds.append(arguments)
+                return original_selection_indexes(*arguments, **keywords)
+
+            ATTEMPT._open_completed_attempt_state = counted_open
+            ATTEMPT.BATCH_ARCHIVE._selection_indexes = (
+                counted_selection_indexes)
+            try:
+                fusion_batch = real.verify_many()
+            finally:
+                ATTEMPT._open_completed_attempt_state = original_open
+                ATTEMPT.BATCH_ARCHIVE._selection_indexes = (
+                    original_selection_indexes)
+            assert len(opened) == 1
+            assert len(index_builds) == 1
+            assert len(fusion_batch) == 1
+            assert fusion_batch[0].proposal_id == fusion_verification.proposal_id
+            assert fusion_batch[0].qualification == fusion_verification.qualification
+            assert scientific_receipt_signature(
+                fusion_batch[0]) == scientific_receipt_signature(
+                    fusion_verification)
+            assert fusion_batch[0].receipt["body"][
+                "verification_route_profile"] == (
+                    "shared-process-local-batch-exact-scalar-closed-object@v1")
+            assert real.verify_many([]) == ()
+
+            def forbidden_open(*_arguments, **_keywords):
+                raise AssertionError(
+                    "cheap multi-verification rejection opened an archive")
+
+            ATTEMPT._open_completed_attempt_state = forbidden_open
+            try:
+                reject(
+                    lambda: real.verify_many([
+                        real.proposal_ids[0], real.proposal_ids[0]]),
+                    "a repeated multi-verification proposal")
+                reject(
+                    lambda: real.verify_many(iter(real.proposal_ids)),
+                    "a caller-controlled multi-verification iterator")
+            finally:
+                ATTEMPT._open_completed_attempt_state = original_open
+            reject(
+                lambda: real.verify_many(["proposal-outside-archive"]),
+                "an out-of-archive multi-verification proposal")
             reject(
                 lambda: pickle.dumps(fusion_verification),
                 "serializable archive-qualified verification")
@@ -435,6 +550,17 @@ def main():
             assert all(
                 row["cost_class"] != "C4_global_coherence"
                 for row in braided_receipt["body"]["predicate_plan"])
+            braided_batch = braided.verify_many(
+                parent_verification=fusion_verification)
+            assert len(braided_batch) == 1
+            assert scientific_receipt_signature(
+                braided_batch[0]) == scientific_receipt_signature(
+                    braided_verification)
+            assert braided_batch[0].receipt["body"][
+                "verification_route_profile"] == (
+                    "shared-process-local-batch-parent-dependent-scalar-or-"
+                    "matrix-hexagon@v1")
+            assert braided_batch[0].receipt["body"]["fresh_process"] is False
 
             class ForgedVerification(
                     ATTEMPT.ArchiveQualifiedProposalVerification):
@@ -490,13 +616,16 @@ def main():
         "solver_verifier_causal_category_attempt_test: prelaunch intent is "
         "published before one observed producer launch; COMPLETED normal "
         "returns are archived whole before a terminal root and fresh reopen, "
+        "one immutable reload can feed one subject-accounted exact local "
+        "verification batch, "
         "duplicate origins survive coalescing, non-normal/process/batch/terminal "
         "stops remain NONTERMINAL, retry identities cannot be reused, corrupt "
         "archives fail closed, and no causality/scientific/release/writer/product "
         "authority is granted; when configured, a real Julia rank-one "
-        "F->archive->verify->R->archive->dependent-verify chain runs with one "
-        "total C4 and an exact terminal/selection/presentation/receipt parent "
-        "binding")
+        "F->archive->verify->R->archive->dependent-verify chain preserves "
+        "old-oracle scientific stage outcomes, never replays C4 inside the "
+        "dependent child, and keeps an exact terminal/selection/presentation/"
+        "receipt parent binding")
 
 
 if __name__ == "__main__":

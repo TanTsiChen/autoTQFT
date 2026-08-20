@@ -1,0 +1,125 @@
+{
+  "authority": "candidate_ghy_legacy_source_semantics_no_historical_enrichment_no_category_reference_no_novelty_no_mapping_no_equivalence_no_external_error_no_writer_no_product",
+  "claim_boundaries": {
+    "category_reference_authority": false,
+    "equivalence_authority": false,
+    "exact_category_mapping_authority": false,
+    "external_error_authority": false,
+    "historical_enrichment_authority": false,
+    "novelty_authority": false,
+    "product_authority": false,
+    "source_correctness_authority": false,
+    "writer_authority": false
+  },
+  "field_semantics": {
+    "central_charge": {
+      "assertion_profile": "ghy-central-charge-mod-8-exact-source-assertion@v1-candidate",
+      "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+      "scientific_quantity": "central_charge_mod_8"
+    },
+    "conjugate": {
+      "assertion_profile": "ghy-source-reported-conjugate-mtc-relation@v1-candidate",
+      "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+      "scientific_quantity": "source_reported_conjugate_mtc_relation"
+    },
+    "discriminant": {
+      "exact_literal_assertion_profile": "ghy-source-reported-exact-discriminant-literal@v1-candidate",
+      "classification_profile": "ghy-legacy-numeric-token-conservative-lexical-classification@v1-candidate",
+      "comparison_policy": "exact_only_after_literal_and_translation_authentication",
+      "comparison_scope": "future_product_to_source_scientific_quantity",
+      "integrity_detail_profile": "ghy-numeric-empty-token-integrity-residual@v1-candidate",
+      "scientific_quantity": "source_reported_totally_positive_cyclotomic_discriminant",
+      "unresolved_detail_profile": "ghy-numeric-literal-or-expression-scientific-semantics-unresolved@v1-candidate"
+    },
+    "genera": {
+      "assertion_profile": "ghy-source-reported-mtc-genus-relation@v1-candidate",
+      "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+      "scientific_quantity": "source_reported_mtc_genus_relation"
+    },
+    "id_secondary": {
+      "assertion_profile": "ghy-source-reported-mtc-isomorphism@v1-candidate",
+      "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+      "scientific_quantity": "source_reported_mtc_isomorphism_relation"
+    },
+    "legacy_listed_mtc_record": {
+      "assertion_profile": "ghy-legacy-listed-mtc-record-occurrence@v1-candidate",
+      "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+      "scientific_quantity": "source_listed_mtc_record_occurrence"
+    },
+    "legacy_systematic_locator_membership": {
+      "assertion_profile": "ghy-legacy-systematic-catalog-locator-membership@v1-candidate",
+      "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+      "scientific_quantity": "source_listed_systematic_catalog_locator_occurrence"
+    },
+    "note": {
+      "detail_profile": "ghy-note-scientific-polarity-and-status-unresolved@v1-candidate",
+      "item_kind": "SOURCE_SEMANTICS_UNRESOLVED"
+    },
+    "orbit_simple_object_count": {
+      "assertion_profile": "ghy-source-reported-simple-orbit-object-count@v1-candidate",
+      "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+      "scientific_quantity": "source_reported_simple_orbit_object_count"
+    },
+    "property_defined": {
+      "assertion_profile": "ghy-source-defined-voa-property-token@v1-candidate",
+      "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+      "scientific_quantity": "source_reported_defined_voa_property"
+    },
+    "property_undefined": {
+      "detail_profile": "ghy-property-token-to-repo-category-profile-translation-unresolved@v1-candidate",
+      "item_kind": "SOURCE_SEMANTICS_UNRESOLVED"
+    },
+    "qdims": {
+      "exact_literal_assertion_profile": "ghy-source-reported-exact-quantum-dimension-literal@v1-candidate",
+      "classification_profile": "ghy-legacy-numeric-token-conservative-lexical-classification@v1-candidate",
+      "comparison_policy": "exact_only_after_literal_and_translation_authentication",
+      "comparison_scope": "future_product_to_source_scientific_quantity",
+      "integrity_detail_profile": "ghy-numeric-empty-token-integrity-residual@v1-candidate",
+      "scientific_quantity": "source_reported_quantum_dimensions",
+      "unresolved_detail_profile": "ghy-numeric-literal-or-expression-scientific-semantics-unresolved@v1-candidate"
+    },
+    "rank": {
+      "assertion_profile": "ghy-simple-object-rank-exact-source-assertion@v1-candidate",
+      "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+      "scientific_quantity": "simple_object_rank"
+    },
+    "representation_only_field": {
+      "detail_profile": "ghy-present-representation-field-scientific-semantics-unresolved@v1-candidate",
+      "item_kind": "SOURCE_SEMANTICS_UNRESOLVED"
+    },
+    "weights": {
+      "assertion_profile": "ghy-conformal-weights-mod-1-exact-source-assertion@v1-candidate",
+      "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+      "scientific_quantity": "conformal_weights_mod_1"
+    }
+  },
+  "glossary_clause_coverage": [
+    "encoding_utf8",
+    "mtc_over_complex_numbers",
+    "id_primary_filename_and_secondary_isomorphic_ids",
+    "name_primary_and_aliases",
+    "conjugate_mtc",
+    "central_charge_rational_mod_8",
+    "discriminant_totally_positive_cyclotomic_integer",
+    "simple_number_weights_mod_1_qdims",
+    "simpleorbits_number_weights_qdims",
+    "voa_properties_self_conjugate_and_unitary",
+    "genera_genus_central_charge_members",
+    "references_author_title_classic",
+    "source_entry_provenance",
+    "notes"
+  ],
+  "legacy_source_definition_id": "gannon-hoehn-online-listing-universe-v1",
+  "profile_scope": "Source-native claim inventory for the 677 records in the pinned 2026-07-28 GHY legacy listing universe. Only bytes and semantics present in that legacy capture may affect a legacy profile.",
+  "schema": "ghy-legacy-native-claim-semantics@v1-candidate",
+  "source_id": "gannon_hoehn",
+  "subject_level": "ghy-listed-mtc-source-occurrence@v1-candidate",
+  "successor_record_kinds": [
+    "GHY_LISTED_MTC_ENDPOINT_RECORD",
+    "GHY_SYSTEMATIC_FINITE_GROUP_SOURCE_LOCATOR",
+    "GHY_SYSTEMATIC_WZW_SOURCE_LOCATOR"
+  ],
+  "systematic_subject_level": "ghy-systematic-catalog-locator-source-occurrence@v1-candidate",
+  "temporal_scope": "legacy_capture_only",
+  "voa_property_subject_level": "ghy-listed-voa-property-source-occurrence@v1-candidate"
+}

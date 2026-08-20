@@ -61,6 +61,8 @@ def main():
     lineage_reference = document["body"]["presentations"][0]["lineages"][0]
     lineage = CI.loads_exact_json(batch.artifact_bytes(
         lineage_reference["artifact_id"]).decode("utf-8"))
+    assert TRANSPORT.loads_transport_lineage(
+        batch.artifact_bytes(lineage_reference["artifact_id"])) == lineage
     assert lineage["body"]["producer_invocation_claimed"] is False
     assert lineage["body"]["producer_normal_return_claimed"] is False
     assert lineage["body"]["source_artifact"] == source_reference
@@ -166,6 +168,16 @@ def main():
         lambda: TRANSPORT.loads_transport_batch(
             CI.canonical_bytes(changed_document)),
         "self-consistent producer normal-return claim")
+
+    changed_lineage = copy.deepcopy(lineage)
+    changed_lineage["body"]["producer_invocation_claimed"] = True
+    changed_lineage["lineage_id"] = (
+        TRANSPORT._LINEAGE_PREFIX + TRANSPORT._sha256(CI.canonical_bytes([
+            TRANSPORT._LINEAGE_TAG, changed_lineage["body"]])))
+    _rejects(
+        lambda: TRANSPORT.loads_transport_lineage(
+            CI.canonical_bytes(changed_lineage)),
+        "self-consistent lineage producer invocation claim")
 
     print(
         "solver_verifier_transport_batch_test: source-to-transport lineage "

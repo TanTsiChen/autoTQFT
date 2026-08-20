@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "external-error-dossier-admission-receipt@v1-candidate",
+  "title": "Candidate typed mechanical replay evidence for one reviewed external-error dossier",
+  "type": "object",
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "admission_receipt_id",
+    "body"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "external-error-dossier-admission-receipt@v1-candidate"
+    },
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "admission_receipt_id": {
+      "type": "string",
+      "pattern": "^external-error-dossier-admission-receipt-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority", "item_evidence_state", "dossier", "source_scope",
+        "human_review_event", "evidence_occurrences", "replay_route",
+        "replay_result", "replay_execution", "fresh_replay_performed",
+        "release_admissible_boolean_used_as_evidence", "blocking_requirements",
+        "claim_boundaries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "const": "candidate_route_specific_mechanical_replay_evidence_only_open_item_no_record_disposition_no_external_error_no_admission_no_release_no_writer_no_product"
+        },
+        "item_evidence_state": {"const": "OPEN"},
+        "dossier": {
+          "type": "object",
+          "required": ["schema", "dossier_id", "byte_count", "sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "schema": {"const": "external-error-dossier@v2"},
+            "dossier_id": {"type": "string", "minLength": 1},
+            "byte_count": {"type": "integer", "minimum": 1},
+            "sha256": {"$ref": "#/$defs/sha256"}
+          }
+        },
+        "source_scope": {"$ref": "#/$defs/sourceScope"},
+        "human_review_event": {"$ref": "#/$defs/humanReviewEvent"},
+        "evidence_occurrences": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/evidenceOccurrence"}
+        },
+        "replay_route": {
+          "type": "object",
+          "required": [
+            "registry_id", "registry_entry", "runtime_descriptor_sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "registry_id": {
+              "type": "string",
+              "pattern": "^external-error-admission-registry-sha256-[0-9a-f]{64}$"
+            },
+            "registry_entry": {"$ref": "#/$defs/registryEntry"},
+            "runtime_descriptor_sha256": {"$ref": "#/$defs/sha256"}
+          }
+        },
+        "replay_result": {"$ref": "#/$defs/replayResult"},
+        "replay_execution": {
+          "const": {
+            "process_model": "FRESH_CHILD_PROCESS",
+            "timeout_applied": false,
+            "memory_cap_applied": false
+          }
+        },
+        "fresh_replay_performed": {"const": true},
+        "release_admissible_boolean_used_as_evidence": {"const": false},
+        "blocking_requirements": {
+          "const": [
+            "AUTHENTICATED_HUMAN_REVIEW_IDENTITY",
+            "RELEASED_EXTERNAL_ERROR_ADMISSION",
+            "RELEASED_PRIMARY_AND_INDEPENDENT_PROOF_IMPLEMENTATION_EXECUTION",
+            "RELEASED_ROUTE_SPECIFIC_VALIDATOR_AND_TRANSITIVE_RUNTIME_CLOSURE",
+            "RELEASED_SOURCE_INVENTORY_AND_SEMANTIC_PROFILE",
+            "RELEASED_FIVE_DISPOSITION_ASSEMBLER"
+          ]
+        },
+        "claim_boundaries": {"$ref": "#/$defs/falseAuthorities"}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sourceScope": {
+      "type": "object",
+      "required": [
+        "source_database", "source_version", "source_snapshot_sha256",
+        "source_record_id", "claim_paths", "scope_kind", "database_wide"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_database": {"type": "string", "minLength": 1},
+        "source_version": {"type": "string", "minLength": 1},
+        "source_snapshot_sha256": {"$ref": "#/$defs/sha256"},
+        "source_record_id": {"type": "string", "minLength": 1},
+        "claim_paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "scope_kind": {
+          "enum": [
+            "RECORD_FIELD", "RECORD_RELATION", "VERSIONED_FAMILY_RELATION"
+          ]
+        },
+        "database_wide": {"const": false}
+      }
+    },
+    "reviewEvent": {
+      "type": "object",
+      "required": [
+        "schema", "event_id", "dossier_id", "dossier_sha256",
+        "source_scope", "decision", "reviewer_kind",
+        "human_authentication_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "external-error-human-review-event@v1-candidate"},
+        "event_id": {
+          "type": "string",
+          "pattern": "^external-error-human-review-event-sha256-[0-9a-f]{64}$"
+        },
+        "dossier_id": {"type": "string", "minLength": 1},
+        "dossier_sha256": {"$ref": "#/$defs/sha256"},
+        "source_scope": {"$ref": "#/$defs/sourceScope"},
+        "decision": {"const": "CONFIRMED"},
+        "reviewer_kind": {"const": "HUMAN_EXPERT"},
+        "human_authentication_authority": {"const": false}
+      }
+    },
+    "humanReviewEvent": {
+      "type": "object",
+      "required": ["event", "byte_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "event": {"$ref": "#/$defs/reviewEvent"},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "evidenceOccurrence": {
+      "type": "object",
+      "required": ["occurrence_id", "role", "path", "byte_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "occurrence_id": {
+          "type": "string",
+          "pattern": "^external-error-evidence-occurrence-sha256-[0-9a-f]{64}$"
+        },
+        "role": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "repoFileReference": {
+      "type": "object",
+      "required": ["repo_relative_path", "byte_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "repo_relative_path": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "sharedDependency": {
+      "type": "object",
+      "required": ["role", "content"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"type": "string", "minLength": 1},
+        "content": {"$ref": "#/$defs/repoFileReference"}
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "runtime_profile", "python_implementation", "python_version",
+        "cache_tag"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "runtime_profile": {"const": "python-exact-json-runtime@v1-candidate"},
+        "python_implementation": {"type": "string", "minLength": 1},
+        "python_version": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "cache_tag": {"type": "string", "minLength": 1}
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": [
+        "component_id", "component_profile", "replay_entrypoint",
+        "validator_entrypoint", "content", "shared_dependencies",
+        "route_dependencies", "runtime",
+        "transitive_dependency_closure_released", "runtime_closure_released"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "component_id": {
+          "type": "string",
+          "pattern": "^external-error-admission-component-sha256-[0-9a-f]{64}$"
+        },
+        "component_profile": {"type": "string", "minLength": 1},
+        "replay_entrypoint": {"type": "string", "minLength": 1},
+        "validator_entrypoint": {"type": "string", "minLength": 1},
+        "content": {"$ref": "#/$defs/repoFileReference"},
+        "shared_dependencies": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {"$ref": "#/$defs/sharedDependency"}
+        },
+        "route_dependencies": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/sharedDependency"}
+        },
+        "runtime": {"$ref": "#/$defs/runtime"},
+        "transitive_dependency_closure_released": {"const": false},
+        "runtime_closure_released": {"const": false}
+      }
+    },
+    "registryEntry": {
+      "type": "object",
+      "required": ["registry_entry_id", "route_profile", "component"],
+      "additionalProperties": false,
+      "properties": {
+        "registry_entry_id": {
+          "type": "string",
+          "pattern": "^external-error-admission-registry-entry-sha256-[0-9a-f]{64}$"
+        },
+        "route_profile": {"type": "string", "minLength": 1},
+        "component": {"$ref": "#/$defs/component"}
+      }
+    },
+    "evidenceReplay": {
+      "type": "object",
+      "required": [
+        "occurrence_id", "role", "sha256",
+        "route_specific_mechanical_check_passed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "occurrence_id": {
+          "type": "string",
+          "pattern": "^external-error-evidence-occurrence-sha256-[0-9a-f]{64}$"
+        },
+        "role": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "route_specific_mechanical_check_passed": {"const": true}
+      }
+    },
+    "proofEvidence": {
+      "type": "object",
+      "required": [
+        "implementation_id", "certificate_occurrence_id",
+        "certificate_sha256", "route_specific_mechanical_check_passed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "implementation_id": {"type": "string", "minLength": 1},
+        "certificate_occurrence_id": {
+          "type": "string",
+          "pattern": "^external-error-evidence-occurrence-sha256-[0-9a-f]{64}$"
+        },
+        "certificate_sha256": {"$ref": "#/$defs/sha256"},
+        "route_specific_mechanical_check_passed": {"const": true}
+      }
+    },
+    "proofReplay": {
+      "type": "object",
+      "required": [
+        "primary", "independent", "distinct_implementation_ids",
+        "distinct_certificate_occurrences",
+        "independent_two_path_execution_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "primary": {"$ref": "#/$defs/proofEvidence"},
+        "independent": {"$ref": "#/$defs/proofEvidence"},
+        "distinct_implementation_ids": {"const": true},
+        "distinct_certificate_occurrences": {"const": true},
+        "independent_two_path_execution_authority": {"const": false}
+      }
+    },
+    "sourceReplay": {
+      "type": "object",
+      "required": [
+        "raw_source_occurrence_id", "raw_source_sha256",
+        "route_specific_mechanical_check_passed",
+        "source_inventory_completeness_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "raw_source_occurrence_id": {
+          "type": "string",
+          "pattern": "^external-error-evidence-occurrence-sha256-[0-9a-f]{64}$"
+        },
+        "raw_source_sha256": {"$ref": "#/$defs/sha256"},
+        "route_specific_mechanical_check_passed": {"const": true},
+        "source_inventory_completeness_authority": {"const": false}
+      }
+    },
+    "replayResult": {
+      "type": "object",
+      "required": [
+        "schema", "dossier_sha256", "source_scope", "evidence_replays",
+        "proof_replay", "source_replay", "route_specific_validator_executed",
+        "outcome", "authority_grants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "external-error-dossier-registered-route-replay@v1-candidate"
+        },
+        "dossier_sha256": {"$ref": "#/$defs/sha256"},
+        "source_scope": {"$ref": "#/$defs/sourceScope"},
+        "evidence_replays": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/evidenceReplay"}
+        },
+        "proof_replay": {"$ref": "#/$defs/proofReplay"},
+        "source_replay": {"$ref": "#/$defs/sourceReplay"},
+        "route_specific_validator_executed": {"const": true},
+        "outcome": {"const": "ROUTE_SPECIFIC_MECHANICAL_EVIDENCE_REPLAYED"},
+        "authority_grants": {"$ref": "#/$defs/falseAuthorities"}
+      }
+    },
+    "falseAuthorities": {
+      "type": "object",
+      "required": [
+        "human_review_authentication_authority",
+        "source_inventory_completeness_authority",
+        "independent_two_path_execution_authority",
+        "transitive_component_runtime_closure_authority",
+        "terminal_item_support_authority", "record_assembly_authority",
+        "source_correctness_authority", "external_error_authority",
+        "release_authority", "admission_authority", "writer_authority",
+        "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "human_review_authentication_authority": {"const": false},
+        "source_inventory_completeness_authority": {"const": false},
+        "independent_two_path_execution_authority": {"const": false},
+        "transitive_component_runtime_closure_authority": {"const": false},
+        "terminal_item_support_authority": {"const": false},
+        "record_assembly_authority": {"const": false},
+        "source_correctness_authority": {"const": false},
+        "external_error_authority": {"const": false},
+        "release_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

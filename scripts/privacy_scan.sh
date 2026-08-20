@@ -50,7 +50,17 @@ trap 'exit 143' TERM
 # longer present.  History REWRITES need no trigger because replacement commits are new
 # objects.  Only a PASS advances the frontier.  `all` deliberately snapshots every ref and
 # advances a repository-wide frontier; weekly/manual CI re-runs it as an independent audit.
-frontier_file=${AUTOTQFT_PRIVACY_FRONTIER:-$root/.autotqft/privacy_frontier}
+# Linked worktrees in one clone share immutable Git objects and therefore share
+# the same verified (ruleset, blob) facts.  Keep the default frontier under the
+# common Git directory so an isolated exact-tip gate does not cold-rescan the
+# entire reachable history merely because its worktree has a different root.
+# An explicit override remains available for CI or deliberately isolated scans.
+git_common_dir=$(git rev-parse --git-common-dir 2>/dev/null) || exit 2
+case "$git_common_dir" in
+  /*) ;;
+  *) git_common_dir=$root/$git_common_dir ;;
+esac
+frontier_file=${AUTOTQFT_PRIVACY_FRONTIER:-$git_common_dir/autotqft/privacy_frontier}
 frontier_state=cold
 ruleset=$(git hash-object "$script_self") || exit 2
 old_tips=
@@ -165,7 +175,7 @@ sub safe_endpoint {
   # This exact public scientific endpoint is a versioned external-source
   # identity, not an internal service address. Keep the allowlist narrow:
   # other real endpoints still require review.
-  return 1 if $v =~ m{^https://www\.math\.ksu\.edu/~gerald/voas/mtc/$}i;
+  return 1 if $v =~ m{^https://www\.math\.ksu\.edu/~gerald/voas/(?:mtc/)?$}i;
   return 1 if $v eq '{';  # JSON-Schema property declaration, not a value.
   # A field reference contains no endpoint literal. The scanner remains a
   # plaintext lint and judges the referenced literal where it is declared.
@@ -264,7 +274,21 @@ scan_worktree() {
 }
 
 scan_staged() {
-  git ls-files --cached -z >"$tmp/list" || { errors=$((errors + 1)); return; }
+  # `staged` judges the bytes that this commit would change, not every
+  # unchanged blob already present in the index.  Committed blobs are covered
+  # by the incremental verified-frontier/history proof; rescanning the entire
+  # index here is duplicate work and grows with repository size rather than
+  # with the outbound change.  An unborn repository has no predecessor tree,
+  # so its complete index is the staged delta.
+  if git rev-parse --verify -q HEAD >/dev/null; then
+    git diff --cached --name-only --diff-filter=d -z >"$tmp/list" || {
+      errors=$((errors + 1)); return;
+    }
+  else
+    git ls-files --cached -z >"$tmp/list" || {
+      errors=$((errors + 1)); return;
+    }
+  fi
   while IFS= read -r -d '' path; do
     items=$((items + 1))
     scan_name staged "$path" "$items"

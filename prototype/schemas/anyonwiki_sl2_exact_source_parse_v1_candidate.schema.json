@@ -1,0 +1,461 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/schemas/anyonwiki-sl2-exact-source-parse-v1-candidate.json",
+  "title": "One independently executed exact AnyonWiki S+h source parse",
+  "type": "object",
+  "required": ["schema", "receipt_id", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "anyonwiki-sl2-exact-source-parse@v1-candidate"},
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^anyonwiki-sl2-exact-source-parse-sha256:[0-9a-f]{64}$"
+    },
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "nonempty": {"type": "string", "minLength": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifactId": {
+      "type": "string",
+      "pattern": "^external-native-artifact-sha256-[0-9a-f]{64}$"
+    },
+    "artifactReference": {
+      "type": "object",
+      "required": [
+        "artifact_id", "artifact_schema", "media_type", "byte_count", "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {"$ref": "#/$defs/artifactId"},
+        "artifact_schema": {"$ref": "#/$defs/nonempty"},
+        "media_type": {"enum": ["application/json", "text/x-python", "text/x-julia"]},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "rational": {
+      "type": "object",
+      "required": ["rat"],
+      "additionalProperties": false,
+      "properties": {
+        "rat": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {"type": "integer"},
+            {"type": "integer", "minimum": 1}
+          ]
+        }
+      }
+    },
+    "algebraicRoot": {
+      "type": "object",
+      "required": ["coeffs", "root_order", "root_index"],
+      "additionalProperties": false,
+      "properties": {
+        "coeffs": {
+          "type": "array",
+          "minItems": 3,
+          "items": {"type": "integer"}
+        },
+        "root_order": {"const": "real_imag_lex_exact@v1"},
+        "root_index": {"type": "integer", "minimum": 1}
+      }
+    },
+    "exactValue": {
+      "oneOf": [
+        {"$ref": "#/$defs/rational"},
+        {"$ref": "#/$defs/algebraicRoot"}
+      ]
+    },
+    "rationalModOne": {
+      "type": "object",
+      "required": ["numerator", "denominator", "normalization"],
+      "additionalProperties": false,
+      "properties": {
+        "numerator": {"type": "integer", "minimum": 0},
+        "denominator": {"type": "integer", "minimum": 1},
+        "normalization": {"const": "unique_representative_in_[0,1)@v1"}
+      }
+    },
+    "sourceSpanReference": {
+      "type": "object",
+      "required": [
+        "source_artifact_id", "byte_start", "byte_end_exclusive",
+        "byte_count", "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_artifact_id": {"$ref": "#/$defs/artifactId"},
+        "byte_start": {"type": "integer", "minimum": 0},
+        "byte_end_exclusive": {"type": "integer", "minimum": 1},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "instruction": {
+      "type": "object",
+      "required": ["opcode"],
+      "additionalProperties": false,
+      "properties": {
+        "opcode": {
+          "enum": [
+            "INTEGER", "CONSTANT_I", "CONSTANT_PHI", "ADD", "MULTIPLY",
+            "NEGATE", "DIVIDE", "INTEGER_POWER", "NONNEGATIVE_SQUARE_ROOT",
+            "NONNEGATIVE_POWER_2_OVER_3", "SIN_PI_RATIONAL",
+            "COS_PI_RATIONAL", "EXP_I_PI_RATIONAL", "SOURCE_ROOT",
+            "FP_DIMENSION_ALIAS"
+          ]
+        },
+        "integer": {"type": "integer"},
+        "arity": {"type": "integer", "minimum": 2},
+        "exponent": {"type": "integer"},
+        "numerator": {"type": "integer"},
+        "denominator": {"type": "integer", "minimum": 1},
+        "polynomial_coefficients": {
+          "type": "array",
+          "minItems": 2,
+          "items": {"type": "integer"}
+        },
+        "source_index": {"type": "integer", "minimum": 1},
+        "source_order_state": {
+          "enum": [
+            "EXACT_ALL_REAL", "EXACT_SINGLE_COMPLEX_CONJUGATE_PAIR",
+            "UNRESOLVED_MULTIPLE_COMPLEX_CONJUGATE_PAIRS"
+          ]
+        },
+        "source_to_canonical_root_index": {"type": "integer", "minimum": 1},
+        "canonical_value": {"$ref": "#/$defs/exactValue"},
+        "alias": {
+          "type": "string",
+          "pattern": "^(?:D_[1-9][0-9]*|d_[1-9][0-9]*)$"
+        },
+        "object_ordinal": {"type": "integer", "minimum": 1},
+        "definition_reference": {"$ref": "#/$defs/sourceSpanReference"},
+        "proof_route": {
+          "enum": [
+            "EXACT_NONNEGATIVE_RATIONAL",
+            "EXACT_NONNEGATIVE_REAL_ROOT_ORDER",
+            "EXACT_SUM_OF_EXACT_SQUARES",
+            "EXACT_ALGEBRAIC_ORDER_CERTIFICATE"
+          ]
+        },
+        "proof_artifact": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "residual": {
+      "type": "object",
+      "required": ["code", "detail", "verdict_consequence"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "UNSUPPORTED_SOURCE_TOKEN", "UNDEFINED_FP_ALIAS",
+            "AMBIGUOUS_EXACT_BRANCH", "UNRESOLVED_SOURCE_ROOT_ORDER",
+            "DECLARED_PHYSICAL_SHAPE_MISMATCH", "NONRATIONAL_H_TOKEN",
+            "UNSUPPORTED_GLOBAL_PREFACTOR"
+          ]
+        },
+        "detail": {"$ref": "#/$defs/nonempty"},
+        "verdict_consequence": {
+          "const": "TYPED_UNRESOLVED_NO_SOURCE_FALSE_NO_ERROR_NO_DISPOSITION"
+        }
+      }
+    },
+    "exactSourceExpression": {
+      "type": "object",
+      "required": [
+        "source_token", "source_span",
+        "parse_state", "postfix_instructions", "exact_value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_token": {"$ref": "#/$defs/nonempty"},
+        "source_span": {"$ref": "#/$defs/sourceSpanReference"},
+        "parse_state": {"const": "PARSED_EXACT"},
+        "postfix_instructions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/instruction"}
+        },
+        "exact_value": {"$ref": "#/$defs/exactValue"}
+      }
+    },
+    "unresolvedSourceExpression": {
+      "type": "object",
+      "required": [
+        "source_token", "source_span", "parse_state", "residuals"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_token": {"$ref": "#/$defs/nonempty"},
+        "source_span": {"$ref": "#/$defs/sourceSpanReference"},
+        "parse_state": {"const": "TYPED_UNRESOLVED"},
+        "residuals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/residual"}
+        }
+      }
+    },
+    "sourceExpression": {
+      "oneOf": [
+        {"$ref": "#/$defs/exactSourceExpression"},
+        {"$ref": "#/$defs/unresolvedSourceExpression"}
+      ]
+    },
+    "globalPrefactor": {
+      "type": "object",
+      "required": [
+        "origin", "predecessor_occurrence_key", "expression"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "enum": [
+            "EXPLICIT_SOURCE_EXPRESSION",
+            "IMPLICIT_IDENTITY_ANCHORED_TO_OPENING_WRAPPER"
+          ]
+        },
+        "predecessor_occurrence_key": {"$ref": "#/$defs/nonempty"},
+        "expression": {"$ref": "#/$defs/sourceExpression"}
+      }
+    },
+    "exactSCoordinate": {
+      "type": "object",
+      "required": [
+        "coordinate_kind", "row_ordinal", "column_ordinal",
+        "predecessor_occurrence_key", "cell_expression",
+        "s_parse_state", "s_postfix_instructions", "s_exact_value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "coordinate_kind": {"const": "S"},
+        "row_ordinal": {"type": "integer", "minimum": 1},
+        "column_ordinal": {"type": "integer", "minimum": 1},
+        "predecessor_occurrence_key": {"$ref": "#/$defs/nonempty"},
+        "cell_expression": {"$ref": "#/$defs/sourceExpression"},
+        "s_parse_state": {"const": "PARSED_EXACT"},
+        "s_postfix_instructions": {
+          "type": "array",
+          "minItems": 3,
+          "items": {"$ref": "#/$defs/instruction"}
+        },
+        "s_exact_value": {"$ref": "#/$defs/exactValue"}
+      }
+    },
+    "unresolvedSCoordinate": {
+      "type": "object",
+      "required": [
+        "coordinate_kind", "row_ordinal", "column_ordinal",
+        "predecessor_occurrence_key", "cell_expression",
+        "s_parse_state", "s_residuals"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "coordinate_kind": {"const": "S"},
+        "row_ordinal": {"type": "integer", "minimum": 1},
+        "column_ordinal": {"type": "integer", "minimum": 1},
+        "predecessor_occurrence_key": {"$ref": "#/$defs/nonempty"},
+        "cell_expression": {"$ref": "#/$defs/sourceExpression"},
+        "s_parse_state": {"const": "TYPED_UNRESOLVED"},
+        "s_residuals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/residual"}
+        }
+      }
+    },
+    "sCoordinate": {
+      "oneOf": [
+        {"$ref": "#/$defs/exactSCoordinate"},
+        {"$ref": "#/$defs/unresolvedSCoordinate"}
+      ]
+    },
+    "exactHCoordinate": {
+      "type": "object",
+      "required": [
+        "coordinate_kind", "pair_ordinal_within_block", "coordinate_ordinal",
+        "predecessor_occurrence_key", "source_token", "source_span",
+        "parse_state", "exact_value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "coordinate_kind": {"const": "H"},
+        "pair_ordinal_within_block": {"type": "integer", "minimum": 1},
+        "coordinate_ordinal": {"type": "integer", "minimum": 1},
+        "predecessor_occurrence_key": {"$ref": "#/$defs/nonempty"},
+        "source_token": {"$ref": "#/$defs/nonempty"},
+        "source_span": {"$ref": "#/$defs/sourceSpanReference"},
+        "parse_state": {"const": "PARSED_EXACT"},
+        "exact_value": {"$ref": "#/$defs/rationalModOne"}
+      }
+    },
+    "unresolvedHCoordinate": {
+      "type": "object",
+      "required": [
+        "coordinate_kind", "pair_ordinal_within_block", "coordinate_ordinal",
+        "predecessor_occurrence_key", "source_token", "source_span",
+        "parse_state", "residuals"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "coordinate_kind": {"const": "H"},
+        "pair_ordinal_within_block": {"type": "integer", "minimum": 1},
+        "coordinate_ordinal": {"type": "integer", "minimum": 1},
+        "predecessor_occurrence_key": {"$ref": "#/$defs/nonempty"},
+        "source_token": {"$ref": "#/$defs/nonempty"},
+        "source_span": {"$ref": "#/$defs/sourceSpanReference"},
+        "parse_state": {"const": "TYPED_UNRESOLVED"},
+        "residuals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/residual"}
+        }
+      }
+    },
+    "hCoordinate": {
+      "oneOf": [
+        {"$ref": "#/$defs/exactHCoordinate"},
+        {"$ref": "#/$defs/unresolvedHCoordinate"}
+      ]
+    },
+    "hVector": {
+      "type": "object",
+      "required": ["pair_ordinal_within_block", "coordinates"],
+      "additionalProperties": false,
+      "properties": {
+        "pair_ordinal_within_block": {"type": "integer", "minimum": 1},
+        "coordinates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/hCoordinate"}
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "block_ordinal", "source_block_id", "block_state",
+        "declared_shape_matches_physical_shape", "global_prefactor",
+        "s_coordinates", "h_vectors", "residuals"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "block_ordinal": {"type": "integer", "minimum": 1},
+        "source_block_id": {"type": "integer", "minimum": 1},
+        "block_state": {"enum": ["PARSED_EXACT", "TYPED_UNRESOLVED"]},
+        "declared_shape_matches_physical_shape": {"type": "boolean"},
+        "global_prefactor": {"$ref": "#/$defs/globalPrefactor"},
+        "s_coordinates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/sCoordinate"}
+        },
+        "h_vectors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/hVector"}
+        },
+        "residuals": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/residual"}
+        }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "required": [
+        "source_inventory_profile", "source_inventory_closure_manifest",
+        "semantic_profile", "exact_based_ring_fp_derivation",
+        "parser_component", "runtime_manifest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_inventory_profile": {"$ref": "#/$defs/artifactReference"},
+        "source_inventory_closure_manifest": {"$ref": "#/$defs/artifactReference"},
+        "semantic_profile": {"$ref": "#/$defs/artifactReference"},
+        "exact_based_ring_fp_derivation": {"$ref": "#/$defs/artifactReference"},
+        "parser_component": {"$ref": "#/$defs/artifactReference"},
+        "runtime_manifest": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "block_count", "s_coordinate_count", "h_vector_count",
+        "h_coordinate_count", "parsed_exact_coordinate_count",
+        "typed_unresolved_coordinate_count", "parsed_exact_s_cell_count",
+        "typed_unresolved_s_cell_count", "parsed_exact_global_prefactor_count",
+        "typed_unresolved_global_prefactor_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "block_count": {"type": "integer", "minimum": 1},
+        "s_coordinate_count": {"type": "integer", "minimum": 1},
+        "h_vector_count": {"type": "integer", "minimum": 1},
+        "h_coordinate_count": {"type": "integer", "minimum": 1},
+        "parsed_exact_coordinate_count": {"type": "integer", "minimum": 0},
+        "typed_unresolved_coordinate_count": {"type": "integer", "minimum": 0},
+        "parsed_exact_s_cell_count": {"type": "integer", "minimum": 0},
+        "typed_unresolved_s_cell_count": {"type": "integer", "minimum": 0},
+        "parsed_exact_global_prefactor_count": {"type": "integer", "minimum": 0},
+        "typed_unresolved_global_prefactor_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "authorityBoundaries": {
+      "const": {
+        "source_value_truth_authority": false,
+        "source_correctness_authority": false,
+        "source_datum_validity_result_authority": false,
+        "blind_product_reproduction_authority": false,
+        "category_mapping_authority": false,
+        "category_equivalence_authority": false,
+        "compatible_mapping_fibre_authority": false,
+        "external_error_authority": false,
+        "record_disposition_authority": false,
+        "admission_authority": false,
+        "release_authority": false,
+        "writer_authority": false,
+        "product_authority": false,
+        "novelty_authority": false,
+        "census_authority": false,
+        "genesis_authority": false,
+        "union_authority": false
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority", "parser_role", "source_id", "source_record_id",
+        "ring_source_key", "rank", "bindings", "blocks", "counts",
+        "projection_sha256", "authority_boundaries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "const": "exact_source_parse_candidate_only_no_source_truth_no_source_validity_no_reproduction_no_mapping_no_equivalence_no_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union"
+        },
+        "parser_role": {"enum": ["PRIMARY_PYTHON", "INDEPENDENT_JULIA_NEMO"]},
+        "source_id": {"const": "anyonwiki"},
+        "source_record_id": {"$ref": "#/$defs/nonempty"},
+        "ring_source_key": {
+          "type": "string",
+          "pattern": "^FR_[0-9]+_[0-9]+_[0-9]+_[0-9]+$"
+        },
+        "rank": {"type": "integer", "minimum": 1},
+        "bindings": {"$ref": "#/$defs/bindings"},
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/block"}
+        },
+        "counts": {"$ref": "#/$defs/counts"},
+        "projection_sha256": {"$ref": "#/$defs/sha256"},
+        "authority_boundaries": {"$ref": "#/$defs/authorityBoundaries"}
+      }
+    }
+  }
+}

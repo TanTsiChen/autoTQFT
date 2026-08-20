@@ -10,7 +10,7 @@ import atlas_claim_bundle as BUNDLE
 import atlas_fr_context_subject as CONTEXT
 import atlas_fr_context_subject_test as FIX
 import atlas_record_engine as RECORD_ENGINE
-import atlas_runtime_contract_v1 as RUNTIME
+import atlas_runtime_contract_current_candidate as RUNTIME
 import atlas_successor_admission_v1 as ADMISSION_V1
 import atlas_successor_admission_v2 as ADMISSION_V2
 import atlas_successor_admission_v3 as ADMISSION_V3
@@ -20,7 +20,6 @@ import atlas_successor_state_v1 as STATE
 import atlas_validation_session as VALIDATION_SESSION
 import atlas_support_record_v1 as SUPPORT_V1
 import atlas_support_record_v2 as SUPPORT_V2
-import atlas_validator_component_effective_v13 as COMPONENTS
 import canonical_identity as CI
 
 
@@ -40,11 +39,12 @@ def _same(left, right):
 
 def _counted_mixed_manifest(action):
     """Count native E3 calls without replacing any scientific replay."""
-    original = ADMISSION_V1.COMPONENTS.resolve_component
+    runtime_class = RUNTIME.ValidatedCurrentRuntimeContract
+    original = runtime_class.resolve_component
     calls = {"e3": 0}
 
-    def resolve(role, *args, **kwargs):
-        component = original(role, *args, **kwargs)
+    def resolve(self, role, *args, **kwargs):
+        component = original(self, role, *args, **kwargs)
         if (
                 role == "evidence_replayer" and
                 kwargs.get("scope") ==
@@ -55,11 +55,11 @@ def _counted_mixed_manifest(action):
             return counted
         return component
 
-    ADMISSION_V1.COMPONENTS.resolve_component = resolve
+    runtime_class.resolve_component = resolve
     try:
         result = action()
     finally:
-        ADMISSION_V1.COMPONENTS.resolve_component = original
+        runtime_class.resolve_component = original
     if calls["e3"] != 1:
         raise AssertionError(
             "one exact mixed v1/v2 admission transaction did not reuse its "
@@ -142,31 +142,24 @@ def main():
             "(no scientific verdict)")
         return
 
-    runtime_document, _raw = RUNTIME.load_registry(
-        expected_semantic_sha256=RUNTIME.REGISTRY_SEMANTIC_SHA256)
-    runtime_identity = RUNTIME.runtime_contract_identity(runtime_document)
-    component_registry, _raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    locator = COMPONENTS.resolve_component(
-        "artifact_locator", scope="based_ring_canonical_evidence_package",
-        registry=component_registry)
-    parser = COMPONENTS.resolve_component(
-        "artifact_parser", scope="based_ring_canonical_evidence_package",
-        registry=component_registry)
-    replayer = COMPONENTS.resolve_component(
-        "evidence_replayer", scope="based_ring_canonicalization_e3",
-        registry=component_registry)
-    resolver = COMPONENTS.resolve_component(
-        "subject_and_parent_validator", scope=CONTEXT.F_SCOPE,
-        registry=component_registry)
+    runtime = RUNTIME.open_default_current_runtime_contract()
+    runtime_document = runtime.document
+    runtime_identity = runtime.identity
+    locator = runtime.resolve_component(
+        "artifact_locator", scope="based_ring_canonical_evidence_package")
+    parser = runtime.resolve_component(
+        "artifact_parser", scope="based_ring_canonical_evidence_package")
+    replayer = runtime.resolve_component(
+        "evidence_replayer", scope="based_ring_canonicalization_e3")
+    resolver = runtime.resolve_component(
+        "subject_and_parent_validator", scope=CONTEXT.F_SCOPE)
     assert resolver is CONTEXT.resolve_subject
-    e3_binding = _component(
-        runtime_document, "evidence_replayer",
-        "based_ring_canonicalization_e3")
-    f_component = _component(
-        runtime_document, "subject_and_parent_validator", CONTEXT.F_SCOPE)
-    r_component = _component(
-        runtime_document, "subject_and_parent_validator", CONTEXT.R_SCOPE)
+    e3_binding = runtime.component_binding(
+        "evidence_replayer", scope="based_ring_canonicalization_e3")
+    f_component = runtime.component_binding(
+        "subject_and_parent_validator", scope=CONTEXT.F_SCOPE)
+    r_component = runtime.component_binding(
+        "subject_and_parent_validator", scope=CONTEXT.R_SCOPE)
 
     logical = FIX._logical_n()
     old_n_validity = FIX.N.build_validity_proposition(logical)

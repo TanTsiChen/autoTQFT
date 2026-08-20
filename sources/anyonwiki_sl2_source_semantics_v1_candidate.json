@@ -1,0 +1,206 @@
+{
+  "schema": "anyonwiki-sl2-source-semantics@v1-candidate",
+  "authority": "accepted_source_interpretation_contract_only_no_value_result_no_source_correctness_no_reproduction_no_mapping_no_equivalence_no_external_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union",
+  "implementation_status": "accepted_rule_exact_parse_join_and_full_410_pair_fourteen_condition_campaign_pass_382_proved_8_refutation_20_typed_unresolved_assertion_only",
+  "source_id": "anyonwiki",
+  "source_commit_oid": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+  "accepted_decision": {
+    "relative_path": "docs/reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md",
+    "byte_count": 20380,
+    "sha256": "7dc3a471b66e759fccabdc4220452f599e385333a26dc85d48eeb6c440069941"
+  },
+  "scientific_equation_audit": {
+    "relative_path": "docs/reports/anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md",
+    "byte_count": 12263,
+    "sha256": "9695366ed9dc0488a0c914b4e723809ca6450e6be6acb1285c2b325ea15a5de0"
+  },
+  "source_evidence": [
+    {
+      "role": "fusion_ring_s_matrix_definition",
+      "relative_path": "pages/Concepts/S-Matrix.md",
+      "byte_count": 2646,
+      "sha256": "3c39c4fe9eb21f1aeb2ac6dabf74cdebc8e4cd3f46c3e41277f5e6a507cf9707"
+    },
+    {
+      "role": "blank_global_twist_factor_definition",
+      "relative_path": "pages/Concepts/TwistFactors.md",
+      "byte_count": 61,
+      "sha256": "1aef81accaad43c7c9c8bdef0cca5b75e3121888c0e6eea0a71ab9762b3ef296"
+    },
+    {
+      "role": "positive_twist_exponent_family_definition",
+      "relative_path": "pages/FRPagesLists/FR_series_so_even_2.md",
+      "byte_count": 8947,
+      "sha256": "fdb15f7179e7c174052ecf3feb25768ec8498beca97c305aac928d2430abf775"
+    },
+    {
+      "role": "root_object_order_definition",
+      "relative_path": "pages/Concepts/RootObjects.md",
+      "byte_count": 1316,
+      "sha256": "4d9af87031e874e9154be5addd4a7a462864ed691528aa027c98d283e66ce114"
+    },
+    {
+      "role": "page_s_and_h_rendering_generator",
+      "relative_path": "code/Mathematica/GenerateRingPage.wl",
+      "byte_count": 16199,
+      "sha256": "ae814857e077576c4b974add4456916fd40e6f16c45aba4c8bf1c5ba488e7661"
+    },
+    {
+      "role": "finite_precision_csv_generator",
+      "relative_path": "code/Mathematica/GenerateFusionRingList.wl",
+      "byte_count": 2902,
+      "sha256": "089541a03be4c1fb3d207126acc31088424e6777b618add2e65e94fc0c1e0bfe"
+    }
+  ],
+  "scientific_reference": {
+    "reference_id": "EGNO_modular_S_twist_projective_data@tensor_categories_2015_sections_8_13_8_17",
+    "doi": "10.1090/surv/205",
+    "author_final_pdf_sha256": "a40d076197b666d8b3b231ac59748a95f9b311d49ce57f4024c0da8308796db3",
+    "locators": [
+      "Definitions 8.13.1--8.13.4 and Proposition 8.13.8",
+      "Theorem 8.16.1 and Remarks 8.16.2--8.16.4",
+      "Definitions 8.17.1 and 8.17.3 plus Proposition 8.17.2"
+    ],
+    "role": "standard_categorical_s_balancing_twist_inverse_generator_projective_boundary_and_modular_datum_realization_boundary"
+  },
+  "source_occurrence_predecessor": {
+    "profile_schema": "anyonwiki-sl2-source-occurrence-inventory@v1-candidate",
+    "required_scope": "every_data_present_record_and_every_physical_s_block_and_associated_h_row_in_the_authenticated_selected_snapshot",
+    "source_occurrence_counts_are_snapshot_sentinels_not_capability_bounds": true,
+    "external_values_may_seed_solver_or_product": false
+  },
+  "accepted_convention": {
+    "h_domain": "Q_mod_Z",
+    "theta_from_h": "theta[a]=exp(2*pi*i*h[a])",
+    "source_matrix": "S_AW[a,b]=s_EGNO[dual(a),b]/D",
+    "source_balancing": "S_AW[a,b]=sum_c(N[dual(a),b,c]*theta[c]*d[c])/(D*theta[a]*theta[b])",
+    "dual_twist_identity": "theta[dual(a)]=theta[a]",
+    "source_projective_generator": "T_AW=diag(theta)",
+    "egno_projective_generator": "T_EGNO=diag(theta^-1)",
+    "positive_gauss_anomaly": "xi_plus=sum_a(d[a]^2*theta[a])/D",
+    "linear_sl2_representation_claimed": false,
+    "source_correctness_claimed": false,
+    "category_identity_claimed": false
+  },
+  "source_datum_validity_proposition": {
+    "proposition_id": "anyonwiki-fusion-ring-s-h-datum-validity@v2-candidate",
+    "requires_primary_and_distinct_independent_replay": true,
+    "categorifiability_implied": false,
+    "required_equations": [
+      "COMPLETE_EXACT_UNITAL_BASED_RING_WITH_DUALITY",
+      "S_AW_COMPLETE_RANK_BY_RANK_MATRIX",
+      "S_AW_SYMMETRIC",
+      "S_AW_UNITARY",
+      "S_AW_POSITIVE_FP_FIRST_ROW",
+      "S_AW_SQUARED_EQUALS_CHARGE_CONJUGATION",
+      "S_AW_SIMULTANEOUSLY_DIAGONALIZES_ALL_LABELLED_FUSION_MATRICES",
+      "S_AW_EXACT_VERLINDE_REPRODUCES_LABELLED_N",
+      "H_RATIONAL_MOD_ONE_WITH_UNIT_ZERO",
+      "THETA_FINITE_ORDER",
+      "THETA_DUAL_CONSISTENCY",
+      "DUAL_FIRST_INDEX_SOURCE_BALANCING",
+      "SOURCE_PROJECTIVE_ST_CUBED_EQUALS_POSITIVE_GAUSS_ANOMALY_TIMES_S_SQUARED",
+      "POSITIVE_GAUSS_ANOMALY_EXACT_UNIT_MODULUS"
+    ],
+    "equation_omission_permitted": false
+  },
+  "blind_product_reproduction_proposition": {
+    "proposition_id": "frozen-blind-product-reproduces-anyonwiki-s-h-occurrence@v1-candidate",
+    "requires_primary_and_distinct_independent_replay": true,
+    "required_product_subject": "same_complete_verified_pseudo_unitary_ribbon_modular_child_with_canonical_positive_spherical_dimensions_and_complete_exact_N_F_R",
+    "required_exact_projection": [
+      "LABELLED_STANDARD_EGNO_S",
+      "LABELLED_SOURCE_CONVENTION_S_AW",
+      "LABELLED_THETA",
+      "LABELLED_H_MOD_ONE"
+    ],
+    "based_ring_or_self_consistent_source_datum_alone_sufficient": false,
+    "source_data_may_enter_product_projection": false
+  },
+  "comparison_quantifier": {
+    "mapping_domain": "all_exact_unit_preserving_based_ring_isomorphisms_from_source_ring_to_product_K0",
+    "dual_preservation_required": true,
+    "s_equality": "S_source[i,j]=S_AW_product[sigma(i),sigma(j)]",
+    "h_equality": "h_source[i]-h_product[sigma(i)]_is_integer",
+    "retain_complete_compatible_mapping_fibre": true,
+    "first_match_selection_permitted": false,
+    "implicit_quotients_forbidden": [
+      "COMPLEX_CONJUGATION",
+      "GALOIS_ACTION",
+      "MIRROR_REVERSAL",
+      "GLOBAL_S_SIGN",
+      "ARBITRARY_OBJECT_PERMUTATION"
+    ],
+    "modular_data_identifies_category": false
+  },
+  "parse_and_precision_policy": {
+    "exact_page_expression_primary": true,
+    "unsupported_or_ambiguous_exact_token": "TYPED_UNRESOLVED",
+    "autocorrection_permitted": false,
+    "numeric_fallback_for_exact_page_failure_permitted": false,
+    "csv_role": "SECONDARY_FINITE_PRECISION_SOURCE_OCCURRENCE",
+    "csv_terminal_comparison_requires_certified_printing_and_rounding_interval": true,
+    "uncertified_csv_disagreement_is_mathematical_contradiction": false
+  },
+  "known_source_residuals": [
+    {
+      "record_id": "FR_5_1_0_10",
+      "kind": "UNDEFINED_PAGE_IDENTIFIER",
+      "detail": "S expression uses d2 while nearby prose defines D_i",
+      "required_state": "TYPED_UNRESOLVED_NO_AUTOCORRECTION_NO_ERROR_VERDICT"
+    },
+    {
+      "record_id": "FR_6_1_0_6",
+      "kind": "DECLARED_MATRIX_COLUMN_COUNT_MISMATCH",
+      "detail": "LaTeX declares five columns while physical rows contain six coordinates",
+      "required_state": "TYPED_UNRESOLVED_NO_AUTOCORRECTION_NO_ERROR_VERDICT"
+    },
+    {
+      "record_id": "FR_6_1_4_5",
+      "kind": "EXTRA_MARKDOWN_MATRIX_DELIMITER",
+      "detail": "first S block has an extra Markdown $$ token after the closing matrix wrapper",
+      "required_state": "TYPED_UNRESOLVED_NO_AUTOCORRECTION_NO_ERROR_VERDICT"
+    }
+  ],
+  "convention_differential": {
+    "evidence_role": "finite_precision_diagnostic_only_no_exact_value_or_source_truth_authority",
+    "current_snapshot_pairing_count": 410,
+    "positive_h_standard_index_match_count": 359,
+    "positive_h_dual_first_index_match_count": 410,
+    "negative_h_standard_index_match_count": 410,
+    "negative_h_dual_first_index_match_count": 359,
+    "distinguishing_row_count": 51,
+    "distinguishing_record_ids": [
+      "FR_3_1_2_1",
+      "FR_4_1_2_1",
+      "FR_5_1_4_1",
+      "FR_6_1_4_5",
+      "FR_7_1_2_11",
+      "FR_7_1_6_1",
+      "FR_8_1_4_1",
+      "FR_8_1_6_2",
+      "FR_9_1_6_10",
+      "FR_9_1_8_1",
+      "FR_9_1_8_2"
+    ],
+    "counts_are_snapshot_sentinels_not_capability_bounds": true
+  },
+  "authority_boundaries": {
+    "source_value_truth_authority": false,
+    "source_correctness_authority": false,
+    "source_datum_validity_result_authority": false,
+    "blind_product_reproduction_authority": false,
+    "category_mapping_authority": false,
+    "category_equivalence_authority": false,
+    "compatible_mapping_fibre_authority": false,
+    "external_error_authority": false,
+    "record_disposition_authority": false,
+    "admission_authority": false,
+    "release_authority": false,
+    "writer_authority": false,
+    "product_authority": false,
+    "novelty_authority": false,
+    "census_authority": false,
+    "union_authority": false
+  }
+}

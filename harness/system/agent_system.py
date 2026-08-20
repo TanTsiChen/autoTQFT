@@ -26,8 +26,13 @@ same creation-order FIFO kernel.  Session work is delegated at most one level
 to the task's already registered profile; no nomination creates a command,
 capability, scientific verdict, canonical write, or rule change.
 
-The Stage-I discovery extension registers separate first-positive proposal,
-fresh replay, and local-profile admission-check actions.  Each eligible action
+The Stage-I discovery extension registers the predecessor first-positive
+proposal, fresh replay, and local-profile admission-check actions.  It also
+registers a successor F-only causal positive candidate: the complete normal-
+return proposal batch is archived before inspection and all archived members
+are checked in one homogeneous local-verifier process.  That successor has no
+fresh-independent-replay, identity, novelty, admission, release, writer, or
+product authority.  Each eligible action
 carries the exact validated ``discovery-campaign@v1`` obligation plan as a
 claim gate.  Its fingerprint binds the campaign/candidate bytes, full frozen
 repository snapshot, source and scientific-control firewalls, adapter inputs,
@@ -111,6 +116,7 @@ _DISCOVERY_CONTRACT_FILES = (
 _FIRST_POSITIVE_IMPLEMENTATION_FILES = _DISCOVERY_CONTRACT_FILES + (
     "prototype/canonical_identity.py",
     "prototype/db_schema.py",
+    "prototype/discovery_candidate_context.py",
     "prototype/exact_runtime_attestation.py",
     "prototype/first_positive.py",
     "prototype/solver_verifier_contract.py",
@@ -129,6 +135,85 @@ _FIRST_POSITIVE_IMPLEMENTATION_FILES = _DISCOVERY_CONTRACT_FILES + (
     "prototype/schemas/"
     "scientific_verification_receipt_v1_candidate.schema.json",
     "prototype/schemas/spec_v3.schema.json",
+)
+
+_CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES = (
+    _DISCOVERY_CONTRACT_FILES + (
+        "prototype/canonical_identity.py",
+        "prototype/db_schema.py",
+        "prototype/discovery_candidate_context.py",
+        "prototype/causal_discovery_positive.py",
+        "prototype/schemas/"
+        "causal_discovery_positive_result_v1_candidate.schema.json",
+        "prototype/solver_verifier_causal_category_attempt.py",
+        "prototype/schemas/"
+        "scientific_causal_category_attempt_intent_v1_candidate.schema.json",
+        "prototype/schemas/"
+        "scientific_causal_category_attempt_terminal_v1_candidate.schema.json",
+        "prototype/solver_verifier_normal_return_batch_archive_candidate.py",
+        "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
+        "prototype/solver_verifier_local_verification_batch.py",
+        "prototype/solver_verifier_object_executor.py",
+        "prototype/solver_verifier_contract.py",
+        "prototype/schemas/"
+        "scientific_verification_receipt_v1_candidate.schema.json",
+        "prototype/jl/Project.toml",
+        "prototype/jl/Manifest.toml",
+        "prototype/jl/scientific_scalar_category_proposal_driver.jl",
+        "prototype/jl/scientific_local_verification_batch_driver.jl",
+    )
+)
+_CAUSAL_DISCOVERY_BRAIDED_POSITIVE_IMPLEMENTATION_FILES = (
+    _DISCOVERY_CONTRACT_FILES + (
+        "prototype/canonical_identity.py",
+        "prototype/db_schema.py",
+        "prototype/discovery_candidate_context.py",
+        "prototype/causal_discovery_braided_positive.py",
+        "prototype/schemas/"
+        "causal_discovery_braided_positive_result_v1_candidate.schema.json",
+        "prototype/solver_verifier_causal_category_attempt.py",
+        "prototype/schemas/"
+        "scientific_causal_category_attempt_intent_v1_candidate.schema.json",
+        "prototype/schemas/"
+        "scientific_causal_category_attempt_terminal_v1_candidate.schema.json",
+        "prototype/solver_verifier_normal_return_batch_archive_candidate.py",
+        "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
+        "prototype/solver_verifier_local_verification_campaign.py",
+        "prototype/solver_verifier_local_verification_batch.py",
+        "prototype/solver_verifier_object_executor.py",
+        "prototype/solver_verifier_braided_child_executor.py",
+        "prototype/solver_verifier_contract.py",
+        "prototype/exact_runtime_attestation.py",
+        "prototype/schemas/exact_runtime_attestation_v1.schema.json",
+        "prototype/schemas/"
+        "scientific_verification_receipt_v1_candidate.schema.json",
+        "prototype/schemas/spec_v3.schema.json",
+        "prototype/jl/Project.toml",
+        "prototype/jl/Manifest.toml",
+        "prototype/jl/exact_runtime_probe.jl",
+        "prototype/jl/scientific_scalar_category_proposal_driver.jl",
+        "prototype/jl/scientific_local_verification_batch_driver.jl",
+        "prototype/jl/scientific_local_verification_campaign_driver.jl",
+        "prototype/jl/src/Exact.jl",
+        "prototype/jl/src/Verify.jl",
+    )
+)
+_CAUSAL_DISCOVERY_REPLAY_IMPLEMENTATION_FILES = (
+    _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES + (
+        "prototype/causal_discovery_positive_replay.py",
+        "prototype/schemas/"
+        "causal_discovery_positive_independent_replay_v1_candidate.schema.json",
+        "prototype/exact_runtime_attestation_v2.py",
+        "prototype/solver_verifier_cr1_independent_c6.py",
+        "prototype/jl/scientific_cr1_independent_c6_driver.jl",
+        "prototype/jl/exact_runtime_probe.jl",
+        "prototype/jl/src/Exact.jl",
+        "prototype/jl/src/AtlasFIndependent.jl",
+        "prototype/jl/src/AtlasRIndependent.jl",
+        "prototype/schemas/exact_runtime_attestation_v1.schema.json",
+        "prototype/schemas/exact_runtime_attestation_v2.schema.json",
+        "prototype/schemas/spec_v3.schema.json",
+    )
 )
 _EXTERNAL_SOURCE_VARS = (
     "AUTOTQFT_EXTERNAL_DB_ROOT",
@@ -563,6 +648,47 @@ class AgentSystem:
         visible CONTROL_GUARD skips rather than placeholder commands.
         """
         return {
+            "causal-category-braided-positive@v1-candidate": {
+                "action_kind": "discovery-theory-proposal",
+                "operation": (
+                    "causal_archive_qualified_persistent_f_then_dependent_r_"
+                    "first_positive"),
+                "source_phase": "source_blind",
+                "implementation_files":
+                    _CAUSAL_DISCOVERY_BRAIDED_POSITIVE_IMPLEMENTATION_FILES,
+                "input_artifact_role": None,
+                "result_contract":
+                    "causal-discovery-braided-positive-result@v1-candidate",
+                "allowed_blocking_claims": ("object_existence",),
+                "execute": self._exec_discovery_causal_braided_positive,
+            },
+            "causal-category-positive@v1-candidate": {
+                "action_kind": "discovery-theory-proposal",
+                "operation": "causal_archive_qualified_batch_first_positive",
+                "source_phase": "source_blind",
+                "implementation_files":
+                    _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES,
+                "input_artifact_role": None,
+                "result_contract":
+                    "causal-discovery-positive-result@v1-candidate",
+                "allowed_blocking_claims": ("object_existence",),
+                "execute": self._exec_discovery_causal_positive,
+            },
+            "causal-category-positive-replay@v1-candidate": {
+                "action_kind": "discovery-candidate-replay",
+                "operation": "fresh_independent_atlas_f_replay",
+                "source_phase": "source_blind",
+                "implementation_files":
+                    _CAUSAL_DISCOVERY_REPLAY_IMPLEMENTATION_FILES,
+                "input_artifact_role":
+                    "causal_discovery_positive_result",
+                "input_contract":
+                    "causal-discovery-positive-result@v1-candidate",
+                "result_contract":
+                    "causal-discovery-positive-independent-replay@v1-candidate",
+                "allowed_blocking_claims": ("object_existence",),
+                "execute": self._exec_discovery_causal_positive_replay,
+            },
             "first-positive-proposal@v1": {
                 "action_kind": "discovery-theory-proposal",
                 "operation": "untrusted_first_positive_search",
@@ -843,6 +969,32 @@ class AgentSystem:
                     raise ValueError(
                         "fresh replay/admission requires a verified-positive "
                         "result; unresolved proposal work remains open")
+                input_binding.update({
+                    "schema": input_document["schema"],
+                    "record_id": input_document["result_id"],
+                    "outcome": outcome,
+                })
+            elif adapter.get("input_contract") == (
+                    "causal-discovery-positive-result@v1-candidate"):
+                import causal_discovery_positive as CAUSAL_POSITIVE
+                input_document = DISCOVERY.CANDIDATE._load_json_bytes(
+                    input_raw, "agent causal-positive input",
+                    allow_float=False)
+                try:
+                    CAUSAL_POSITIVE.validate_result(
+                        input_document, campaign_file,
+                        root=candidate_root,
+                        result_root=os.path.dirname(input_path),
+                        repo=self.root)
+                except jsonschema.ValidationError as exc:
+                    raise ValueError(
+                        "causal-positive input schema rejected: %s" %
+                        exc.message) from exc
+                outcome = input_document["body"]["outcome"]
+                if outcome != "VERIFIED_POSITIVE":
+                    raise ValueError(
+                        "causal independent replay requires a verified-positive "
+                        "source result")
                 input_binding.update({
                     "schema": input_document["schema"],
                     "record_id": input_document["result_id"],
@@ -2002,6 +2154,54 @@ class AgentSystem:
                 self._discovery_runtime_attestation_binding(
                     document, context)
                 if runtime_required else None)
+        elif result_contract == (
+                "causal-discovery-positive-result@v1-candidate"):
+            import causal_discovery_positive as CAUSAL_POSITIVE
+            result_path = context.get("adapter_output_path")
+            if not result_path:
+                raise ValueError(
+                    "causal discovery adapter output accounting is absent")
+            try:
+                CAUSAL_POSITIVE.validate_immediate_run_output(
+                    document, context["campaign_file"],
+                    root=context["candidate_root"],
+                    result_root=os.path.dirname(result_path),
+                    repo=self.root)
+            except jsonschema.ValidationError as exc:
+                raise ValueError(
+                    "causal discovery result schema rejected: %s" %
+                    exc.message) from exc
+            observed = {
+                field: document.get(field)
+                for field in (
+                    "campaign_id", "campaign_sha256",
+                    "candidate_record_id", "obligation_plan_sha256")
+            }
+            runtime_binding = None
+        elif result_contract == (
+                "causal-discovery-braided-positive-result@v1-candidate"):
+            import causal_discovery_braided_positive as CAUSAL_BRAIDED
+            result_path = context.get("adapter_output_path")
+            if not result_path:
+                raise ValueError(
+                    "causal braided discovery output accounting is absent")
+            try:
+                CAUSAL_BRAIDED.validate_immediate_run_output(
+                    document, context["campaign_file"],
+                    root=context["candidate_root"],
+                    result_root=os.path.dirname(result_path),
+                    repo=self.root)
+            except jsonschema.ValidationError as exc:
+                raise ValueError(
+                    "causal braided result schema rejected: %s" %
+                    exc.message) from exc
+            observed = {
+                field: document.get(field)
+                for field in (
+                    "campaign_id", "campaign_sha256",
+                    "candidate_record_id", "obligation_plan_sha256")
+            }
+            runtime_binding = None
         else:
             observed = {
                 field: document.get(field)
@@ -2036,6 +2236,32 @@ class AgentSystem:
                 self._discovery_runtime_attestation_binding(
                     document, context)
                 if runtime_required else None)
+        if result_contract == (
+                "causal-discovery-positive-independent-replay@v1-candidate"):
+            import causal_discovery_positive_replay as CAUSAL_REPLAY
+            try:
+                # The exact frozen adapter has just returned normally.  Check
+                # its complete action-local structure here without running
+                # the same independent Julia implementation a second time.
+                # Persisted consumers must still use validate_replay(), whose
+                # contract is a fresh mathematical replay.
+                CAUSAL_REPLAY.validate_immediate_builder_output(
+                    document, context["input_path"],
+                    context["campaign_file"],
+                    root=context["candidate_root"], repo=self.root)
+            except jsonschema.ValidationError as exc:
+                raise ValueError(
+                    "causal independent replay schema rejected: %s" %
+                    exc.message) from exc
+            if (
+                    document["body"]["campaign_id"] !=
+                        gate["campaign"]["campaign_id"] or
+                    document["body"]["candidate_record_id"] !=
+                        gate["candidate"]["candidate_record_id"]):
+                raise ValueError(
+                    "causal independent replay has stale campaign/candidate "
+                    "binding")
+            return None
         expected = {
             "campaign_id": gate["campaign"]["campaign_id"],
             "campaign_sha256": gate["campaign"]["sha256"],
@@ -2067,6 +2293,61 @@ class AgentSystem:
                 "registered discovery adapter process failed "
                 "(exit %d)" % result.returncode)
         return result
+
+    def _exec_discovery_causal_positive(
+            self, task, directive, budget_s, context, environment):
+        output_dir = self._discovery_action_output_dir(
+            task, directive["params"]["adapter"])
+        command = [
+            sys.executable,
+            self._p("prototype", "causal_discovery_positive.py"),
+            "run", context["campaign_file"],
+            "--root", context["candidate_root"],
+            "--output-dir", output_dir,
+            "--repo", self.root,
+        ]
+        self._run_discovery_command(command, budget_s, environment)
+        result_path = os.path.join(
+            output_dir, "causal_discovery_positive_result.json")
+        result_path = self._regular_local_file(
+            result_path, "causal discovery positive result")
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import canonical_identity as CI
+        document = CI.loads_exact_json(
+            open(result_path, "rb").read().decode("utf-8"))
+        context["adapter_output_path"] = result_path
+        context["adapter_output_artifact"] = (
+            "causal_discovery_positive_result", result_path)
+        return document, (
+            "causal_discovery_positive.validate_immediate_run_output")
+
+    def _exec_discovery_causal_braided_positive(
+            self, task, directive, budget_s, context, environment):
+        output_dir = self._discovery_action_output_dir(
+            task, directive["params"]["adapter"])
+        command = [
+            sys.executable,
+            self._p("prototype", "causal_discovery_braided_positive.py"),
+            "run", context["campaign_file"],
+            "--root", context["candidate_root"],
+            "--output-dir", output_dir,
+            "--repo", self.root,
+        ]
+        self._run_discovery_command(command, budget_s, environment)
+        result_path = os.path.join(
+            output_dir, "causal_discovery_braided_positive_result.json")
+        result_path = self._regular_local_file(
+            result_path, "causal braided discovery positive result")
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import canonical_identity as CI
+        document = CI.loads_exact_json(
+            open(result_path, "rb").read().decode("utf-8"))
+        context["adapter_output_path"] = result_path
+        context["adapter_output_artifact"] = (
+            "causal_discovery_braided_positive_result", result_path)
+        return document, (
+            "causal_discovery_braided_positive."
+            "validate_immediate_run_output")
 
     def _exec_discovery_first_positive(
             self, task, directive, budget_s, context, environment):
@@ -2101,6 +2382,36 @@ class AgentSystem:
         context["adapter_output_artifact"] = (
             "first_positive_result", result_path)
         return document, "first_positive.validate_result"
+
+    def _exec_discovery_causal_positive_replay(
+            self, task, directive, budget_s, context, environment):
+        source_path = context["input_path"]
+        output_dir = self._discovery_action_output_dir(
+            task, directive["params"]["adapter"])
+        replay_path = os.path.join(
+            output_dir,
+            "causal_discovery_positive_independent_replay.json")
+        command = [
+            sys.executable,
+            self._p("prototype", "causal_discovery_positive_replay.py"),
+            "replay", source_path, context["campaign_file"],
+            "--root", context["candidate_root"],
+            "--output", replay_path,
+            "--repo", self.root,
+        ]
+        self._run_discovery_command(command, budget_s, environment)
+        replay_path = self._regular_local_file(
+            replay_path, "causal independent replay")
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import canonical_identity as CI
+        document = CI.loads_exact_json(
+            open(replay_path, "rb").read().decode("utf-8"))
+        context["adapter_output_artifact"] = (
+            "causal_discovery_positive_independent_replay", replay_path)
+        return (
+            document,
+            "causal_discovery_positive_replay."
+            "validate_immediate_builder_output")
 
     def _exec_discovery_first_positive_replay(
             self, task, directive, budget_s, context, environment):
@@ -2843,15 +3154,14 @@ class AgentSystem:
             raise RunnerError(
                 "writer output no longer differs from HEAD at commit time")
 
-        gate = subprocess.run(
-            [self._p("scripts", "prepush_suites.sh")],
-            cwd=self.root, capture_output=True, text=True)
-        if gate.returncode != 0:
-            raise RunnerError("pre-push gate failed before harvest commit")
+        # This capability ends at a local machine-attested commit.  Its exact
+        # accepted whole-set manifest and staged-set guard own this boundary.
+        # The development-push gate belongs to the later push and must run on
+        # that exact commit, not on this still-mutable pre-commit worktree.
         for path, digest in source_doc["commit_files_sha256"].items():
             if self._file_sha256(path) != digest:
                 raise RunnerError(
-                    "writer output changed while the commit gate ran")
+                    "writer output changed before the attested commit")
 
         commit_files = {
             path: self._file_sha256(path)

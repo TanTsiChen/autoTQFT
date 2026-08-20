@@ -94,6 +94,24 @@ def _producer_documents(batch):
 
 
 def main():
+    original_sysimage_resolver = PROPOSAL._resolved_package_sysimage
+    PROPOSAL._resolved_package_sysimage = (
+        lambda _environment, _julia, _project: "/runtime/packages.so")
+    try:
+        assert PROPOSAL._proposal_julia_command(
+            {}, "/runtime/julia", "/runtime/project", "driver.jl", "arg") == [
+                "/runtime/julia", "--startup-file=no", "--history-file=no",
+                "-J", "/runtime/packages.so",
+                "--project=/runtime/project", "driver.jl", "arg"]
+        PROPOSAL._resolved_package_sysimage = (
+            lambda _environment, _julia, _project: None)
+        assert PROPOSAL._proposal_julia_command(
+            {}, "/runtime/julia", "/runtime/project", "driver.jl") == [
+                "/runtime/julia", "--startup-file=no", "--history-file=no",
+                "--project=/runtime/project", "driver.jl"]
+    finally:
+        PROPOSAL._resolved_package_sysimage = original_sysimage_resolver
+
     rank_one_n = {
         "schema": "spec@v3",
         "indexing": "scalar@v1",

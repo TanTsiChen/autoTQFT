@@ -25,6 +25,16 @@ not compute.
 The current project ends at lattice proposals and numerical evidence. Material
 proposals belong to a later version.
 
+The current theory execution order first validates the instrument against the
+complete scientific content of the three selected external databases. Those
+records are answer keys used only after source-blind generation. Passing means
+the system's own product covers every assertion, or exceptionally that an
+independently replayed theorem-level certificate and strict human review reject
+a source assertion. After this gate, unknown-category proposal coverage and
+search efficiency become the primary target. Stage-I activation still requires
+both the external benchmark and one real source-blind unknown-category result;
+neither substitutes for the other.
+
 ## Decision order
 
 When goals conflict, use this strict order: scientific correctness, then
@@ -32,10 +42,24 @@ evidence and replay, then long-term data integrity, then coverage, then
 performance and convenience. Scientific correctness is not co-optimized with
 runtime, memory, throughput, or cost; it strictly dominates them. An
 optimization may preserve or strengthen a scientific contract, never narrow
-the proposition, exactness, required coverage, independent replay, or
-fail-closed semantics. If the available resources are insufficient, preserve
+the proposition, exactness, required coverage, claim-required independent
+evidence, or fail-closed semantics. If the available resources are
+insufficient, preserve
 the contract and report incomplete work or an operational outcome such as
 `TIMEOUT` or `UNRESOLVED`.
+
+This epistemic order also determines what the project works on. First select
+the scientific objective and its exact claim. Next implement every proof,
+coverage, and data-preservation obligation necessary to make that claim true.
+Then improve the algorithm and execution topology without changing the claim.
+Optional defensive engineering, unreleased-version compatibility, generic
+infrastructure, and speculative tools come afterward unless a released
+consumer, supported scientific archive, or measured selected workload makes
+them necessary. “Science first” therefore means both that the evidence bar is
+never lowered and that engineering activity remains directed at realizing the
+scientific mission. A scientifically necessary calculation is not dropped for
+poor return on effort; an unnecessary defensive mechanism is not promoted
+merely because it can be made comprehensive.
 
 Every proposed, accepted, implemented, or released decision remains
 scientifically auditable. Acceptance records what was authorized at one rule
@@ -65,6 +89,15 @@ Use any scientifically useful method to generate candidates, including humans,
 LLMs, search programs, symbolic solvers and numerical methods. A proposer never
 accepts its own output; authority comes from an independent declared verifier.
 
+Here “independent” names the permanent solver/verifier trust boundary: the
+verifier does not inherit the proposer's verdict. It does not impose two
+verifier implementations on every production candidate. One exact canonical
+verifier is activated only after versioned, domain-scoped qualification; a
+second implementation or formal path is run per result only when the selected
+assurance profile requires it. Fresh same-implementation replay remains useful
+provenance evidence but is not renamed as algorithmic independence. ADR 0046
+owns this distinction and its requalification triggers.
+
 Autonomous operation is controlled by one main agent acting through a
 constrained, mechanically enforced action surface. This fixes where strategic
 planning lives but does not predetermine who generates a particular candidate.
@@ -76,7 +109,8 @@ that method choice.
 
 The production theory search maintains two non-substitutable coordinate
 systems. Category-coordinate enumeration owns global completeness over
-declared finite `(rank, max N)` windows. Symmetry-coordinate construction owns
+declared finite `(categorical rank, maximum fusion multiplicity)` windows.
+Symmetry-coordinate construction owns
 coverage of declared root-data/family/operation manifests and may retain
 traceable realization seeds. Both must be built, neither inherits the other's
 coverage claim, and they meet only at exact category equivalence.
@@ -91,6 +125,15 @@ module's versioned assurance bar and in the outcome scheme it carries, never in 
 bare word. Each module places its bar at the highest standard achievable for the
 kind of proposition it decides. [Credibility grading](CREDIBILITY_GRADING.md)
 owns the mechanism.
+
+This is a naming and assurance policy, not a universal Stage-I Lean gate.
+ROADMAP I.i explicitly permits exact E2/E3 entries to ship at their achieved,
+fully disclosed grade and to be upgraded as formal coverage grows. Until an
+E4 theory bar and its view are actually released, current exact results name
+their claim-specific profile and replay/assurance route rather than borrowing
+the bare `VERIFIED` label. Missing E4 therefore cannot delay the causal
+current-view/writer or external-union work unless the selected claim itself
+requires E4.
 
 ### Push judgment into versioned policy
 

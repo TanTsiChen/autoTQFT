@@ -5,6 +5,11 @@ Draft prototype. The E4 (Lean-VERIFIED) counterpart of the Python exact engine
 kernel, and per-candidate certificates **generated from data** -- no candidate is
 ever hand-written in Lean.
 
+The implemented E4 scope is based-ring validity only. It is not an E4 proof of
+the scalar causal family, pentagon/hexagon, exact category equivalence,
+symmetry-family construction, current-view, or product genesis. Those remain
+separately graded claims in the roadmap.
+
 ## Architecture
 
 - **`BasedRing.lean` -- the audited kernel (hand-written, reviewed once).**

@@ -46,6 +46,13 @@ COMBINED_PROFILE_COUNT = 70
 COMBINED_PROFILE_REGISTRY_ID = (
     "closed-artifact-profile-registry-sha256-"
     "61b3670874111b19da1d10a94cf1a6e9bc93a0869737c9cf31738721e2c8990e")
+CURRENT_COMBINED_PROFILE_REGISTRY_ID = (
+    "closed-artifact-profile-registry-sha256-"
+    "675ff06abf4fdb5db13b11be09734671c3e5852e9b69427014295d6d793e671e")
+ACCEPTED_PROFILE_REGISTRY_IDS = frozenset({
+    COMBINED_PROFILE_REGISTRY_ID,
+    CURRENT_COMBINED_PROFILE_REGISTRY_ID,
+})
 
 _IMPLEMENTATION_PREFIX = "cr1-independent-c7-implementation-sha256-"
 _IMPLEMENTATION_TAG = "autotqft-cr1-independent-c7-implementation@v1"
@@ -488,10 +495,11 @@ def validate_runtime(document):
             not isinstance(body, dict) or set(body) != required or
             body["activation"] != "release-candidate" or
             body["authority"] != RUNTIME_AUTHORITY or
-            body["profile_registry"] != {
-                "schema": CLOSURE.PROFILE_REGISTRY_SCHEMA,
-                "registry_id": COMBINED_PROFILE_REGISTRY_ID,
-            } or
+            body["profile_registry"].get("schema") !=
+                CLOSURE.PROFILE_REGISTRY_SCHEMA or
+            body["profile_registry"].get("registry_id") not in
+                ACCEPTED_PROFILE_REGISTRY_IDS or
+            set(body["profile_registry"]) != {"schema", "registry_id"} or
             body["execution_runtime_schema"] !=
                 C7.EXECUTION_RUNTIME.SCHEMA or
             body["exact_source_bytes_required"] is not True or
@@ -844,7 +852,7 @@ def _registry_id(resolved):
 
 
 def _require_independent_c7_registry(resolved):
-    if _registry_id(resolved) != COMBINED_PROFILE_REGISTRY_ID:
+    if _registry_id(resolved) not in ACCEPTED_PROFILE_REGISTRY_IDS:
         raise IndependentC7RecordRejected(
             "independent C7 uses a different profile registry")
 
@@ -856,13 +864,18 @@ def _membership_profile_registry():
 
 def _membership_subclosure(resolved, root_reference):
     """Recover one exact immutable 66-profile membership subclosure."""
-    if _registry_id(resolved) == MEMBERSHIP.COMBINED_PROFILE_REGISTRY_ID:
+    registry_id = _registry_id(resolved)
+    if registry_id in MEMBERSHIP.ACCEPTED_PROFILE_REGISTRY_IDS:
         _resolved_raw(
             resolved, root_reference,
             "independent C7 membership-subclosure root")
         return resolved
     _require_independent_c7_registry(resolved)
-    registry = _membership_profile_registry()
+    if registry_id == CURRENT_COMBINED_PROFILE_REGISTRY_ID:
+        import scalar_a1_release_current_profile_registry as current_profiles
+        registry = current_profiles.compile_current_membership_profile_registry_candidate()
+    else:
+        registry = _membership_profile_registry()
     allowed = set(registry._profiles)
     outgoing = {}
     for edge in resolved.manifest["body"]["dependency_occurrences"]:
@@ -1231,7 +1244,16 @@ class IndependentC7Session:
         if not isinstance(runtime_capability, ValidatedIndependentC7Runtime):
             raise IndependentC7RecordRejected(
                 "independent C7 session lacks its runtime capability")
+        runtime_document = loads_runtime(runtime_capability._raw)
+        current = runtime_document["body"]["profile_registry"][
+            "registry_id"] == CURRENT_COMBINED_PROFILE_REGISTRY_ID
+        expected_membership = (
+            MEMBERSHIP.CURRENT_COMBINED_PROFILE_REGISTRY_ID if current else
+            MEMBERSHIP.COMBINED_PROFILE_REGISTRY_ID)
         _require_membership_registry(resolved)
+        if _registry_id(resolved) != expected_membership:
+            raise IndependentC7RecordRejected(
+                "independent C7 membership evidence mixes provenance modes")
         object.__setattr__(self, "_resolved", resolved)
         object.__setattr__(self, "_runtime_raw", runtime_capability._raw)
         object.__setattr__(self, "_sealed", True)

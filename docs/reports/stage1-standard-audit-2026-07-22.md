@@ -4,7 +4,7 @@
 > standard” is a historical census/genesis standard. It is not the admission
 > standard for the current first-discovery milestone. The latter is
 > candidate-scoped and does not require exhaustive enumeration of all
-> categories in a finite window. See ROADMAP §5.1–5.2 and the
+> categories in a finite window. See current ROADMAP §5.1--5.3 and the
 > [Stage-1 capability-boundary audit](stage1-theory-capability-boundary-audit-2026-07-27.md).
 
 > **Assurance correction (2026-07-25):** this is a historical audit snapshot, not the current

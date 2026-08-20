@@ -30,6 +30,8 @@ import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_empty_solution_domain as EMPTY_DOMAIN
+import solver_verifier_local_verification_batch as LOCAL_BATCH
+import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 import solver_verifier_real_batch_v2_bridge_candidate as BRIDGE
@@ -946,6 +948,14 @@ class CompletedCausalCategoryAttempt:
             self, proposal_id, parent_verification=parent_verification,
             environment=environment)
 
+    def verify_many(
+            self, proposal_ids=None, *, parent_verification=None,
+            environment=None, verifier_session=None):
+        """Fresh-open one immutable batch, then verify each selected member."""
+        return verify_many_archived_proposals(
+            self, proposal_ids, parent_verification=parent_verification,
+            environment=environment, verifier_session=verifier_session)
+
 
 _FACTORY_TOKEN = object()
 
@@ -1273,51 +1283,12 @@ def _fusion_parent_binding(parent_verification):
     }
 
 
-def verify_one_archived_proposal(
-        completed_attempt, proposal_id, *, parent_verification=None,
-        environment=None):
-    """Run one exact verifier only after one complete physical batch reopen.
-
-    The caller supplies no proposal bytes or origin list.  The selected exact
-    proposal and its complete owner set are derived from the same fresh-loaded
-    normal-return archive snapshot.  This handoff grants no set/coverage,
-    equivalence, identity, release, writer, or product authority.
-    """
-    if type(completed_attempt) is not CompletedCausalCategoryAttempt:
-        raise CausalCategoryAttemptRejected(
-            "archive-qualified verification requires an exact completed "
-            "attempt capability")
-    if not isinstance(proposal_id, str) or not proposal_id:
-        raise CausalCategoryAttemptRejected(
-            "archive-qualified verification requires one proposal identity")
-    state = _open_completed_attempt_state(
-        completed_attempt._base_directory,
-        completed_attempt._attempt_id,
-        completed_attempt._terminal_manifest_id)
-    if state["terminal_raw"] != completed_attempt._terminal_raw:
-        raise CausalCategoryAttemptRejected(
-            "completed attempt handle differs from the fresh terminal root")
-    batch_state = state["batch_state"]
-    proposals = {
-        row["proposal_artifact"]["artifact_id"]: row
-        for row in batch_state["v2_bundle"]["body"]["proposals"]}
-    try:
-        selected = proposals[proposal_id]
-        reference = selected["proposal_artifact"]
-        raw = batch_state["resolver"][proposal_id]
-    except KeyError as exc:
-        raise CausalCategoryAttemptRejected(
-            "proposal is outside the completed archived batch") from exc
-    qualification = BATCH_ARCHIVE._qualification_from_state(
-        batch_state, proposal_id)
-    if (
-            qualification["body"]["selected_proposal"] != reference or
-            [row["artifact_id"] for row in qualification["body"][
-                "selected_origin_artifacts"]] != selected["origin_ids"]):
-        raise CausalCategoryAttemptRejected(
-            "archive-qualified proposal owner projection changed")
-    _reference_matches_raw(reference, raw, "archived selected proposal")
-
+def _verify_archived_proposal_from_state(
+        state, proposal_id, *, parent_verification=None,
+        prevalidated_upstream_parent=None, environment=None):
+    """Verify one member derived from one already complete loaded snapshot."""
+    qualification, reference, raw = _archived_selection_from_state(
+        state, proposal_id)
     request = state["request"]
     body = request["body"]
     route = body["solver_route_profile"]
@@ -1360,7 +1331,10 @@ def verify_one_archived_proposal(
                     ADAPTER.BRAIDED_PRESENTATION_PROFILE):
             raise CausalCategoryAttemptRejected(
                 "archived scalar R proposal has the wrong verifier binding")
-        upstream_parent = _fusion_parent_binding(parent_verification)
+        upstream_parent = (
+            prevalidated_upstream_parent
+            if prevalidated_upstream_parent is not None else
+            _fusion_parent_binding(parent_verification))
         if (
                 state["intent"]["body"]["upstream_parent_binding"] !=
                 upstream_parent["binding"]):
@@ -1374,6 +1348,42 @@ def verify_one_archived_proposal(
     else:
         raise CausalCategoryAttemptRejected(
             "completed causal attempt has no registered verifier dispatch")
+    return _archive_qualified_execution(
+        state, proposal_id, qualification, reference, execution)
+
+
+def _archived_selection_from_state(
+        state, proposal_id, *, selection_indexes=None):
+    """Resolve and bind one proposal without running category algebra."""
+    if not isinstance(proposal_id, str) or not proposal_id:
+        raise CausalCategoryAttemptRejected(
+            "archive-qualified verification requires one proposal identity")
+    batch_state = state["batch_state"]
+    if selection_indexes is None:
+        selection_indexes = BATCH_ARCHIVE._selection_indexes(batch_state)
+    _root_id, proposals, _origin_references = selection_indexes
+    try:
+        selected = proposals[proposal_id]
+        reference = selected["proposal_artifact"]
+        raw = batch_state["resolver"][proposal_id]
+    except KeyError as exc:
+        raise CausalCategoryAttemptRejected(
+            "proposal is outside the completed archived batch") from exc
+    qualification = BATCH_ARCHIVE._qualification_from_state(
+        batch_state, proposal_id, selection_indexes=selection_indexes)
+    if (
+            qualification["body"]["selected_proposal"] != reference or
+            [row["artifact_id"] for row in qualification["body"][
+                "selected_origin_artifacts"]] != selected["origin_ids"]):
+        raise CausalCategoryAttemptRejected(
+            "archive-qualified proposal owner projection changed")
+    _reference_matches_raw(reference, raw, "archived selected proposal")
+    return qualification, reference, raw
+
+
+def _archive_qualified_execution(
+        state, proposal_id, qualification, reference, execution):
+    """Bind one already computed execution to its archived selection."""
     receipt = execution.receipt
     try:
         CONTRACT.validate_verification_receipt(receipt)
@@ -1386,6 +1396,182 @@ def verify_one_archived_proposal(
     return ArchiveQualifiedProposalVerification(
         state, proposal_id, qualification, execution,
         _factory_token=_VERIFICATION_TOKEN)
+
+
+def _fresh_completed_attempt_state(completed_attempt):
+    if type(completed_attempt) is not CompletedCausalCategoryAttempt:
+        raise CausalCategoryAttemptRejected(
+            "archive-qualified verification requires an exact completed "
+            "attempt capability")
+    state = _open_completed_attempt_state(
+        completed_attempt._base_directory,
+        completed_attempt._attempt_id,
+        completed_attempt._terminal_manifest_id)
+    if state["terminal_raw"] != completed_attempt._terminal_raw:
+        raise CausalCategoryAttemptRejected(
+            "completed attempt handle differs from the fresh terminal root")
+    return state
+
+
+def verify_one_archived_proposal(
+        completed_attempt, proposal_id, *, parent_verification=None,
+        environment=None):
+    """Run one exact verifier only after one complete physical batch reopen.
+
+    The caller supplies no proposal bytes or origin list.  The selected exact
+    proposal and its complete owner set are derived from the same fresh-loaded
+    normal-return archive snapshot.  This handoff grants no set/coverage,
+    equivalence, identity, release, writer, or product authority.
+    """
+    if type(completed_attempt) is not CompletedCausalCategoryAttempt:
+        raise CausalCategoryAttemptRejected(
+            "archive-qualified verification requires an exact completed "
+            "attempt capability")
+    if not isinstance(proposal_id, str) or not proposal_id:
+        raise CausalCategoryAttemptRejected(
+            "archive-qualified verification requires one proposal identity")
+    state = _fresh_completed_attempt_state(completed_attempt)
+    return _verify_archived_proposal_from_state(
+        state, proposal_id, parent_verification=parent_verification,
+        environment=environment)
+
+
+def verify_many_archived_proposals(
+        completed_attempt, proposal_ids=None, *, parent_verification=None,
+        environment=None, verifier_session=None):
+    """Verify selected members after one complete physical batch reopen.
+
+    ``None`` selects the complete returned batch.  An explicit subset remains
+    a subset and carries no coverage or completeness authority.  Archive,
+    owner, origin, implementation-snapshot, and process setup are shared.
+    C1 may be reused only for the complete canonical exact-N domain; every
+    selected presentation still receives its own unchanged full C4 or C5
+    mathematical evaluation and subject-bound receipt.
+    """
+    if type(completed_attempt) is not CompletedCausalCategoryAttempt:
+        raise CausalCategoryAttemptRejected(
+            "archive-qualified verification requires an exact completed "
+            "attempt capability")
+    if (
+            verifier_session is not None and
+            type(verifier_session) is not
+                LOCAL_CAMPAIGN.LocalVerificationCampaignSession):
+        raise CausalCategoryAttemptRejected(
+            "archive-qualified verification requires the canonical persistent "
+            "verifier session")
+    if proposal_ids is None:
+        selected_ids = None
+    else:
+        if not isinstance(proposal_ids, (tuple, list)):
+            raise CausalCategoryAttemptRejected(
+                "multi-verification proposal identities are not an exact list")
+        selected_ids = tuple(proposal_ids)
+        if (
+                any(not isinstance(value, str) or not value
+                    for value in selected_ids) or
+                len(selected_ids) != len(set(selected_ids))):
+            raise CausalCategoryAttemptRejected(
+                "multi-verification proposal identities are invalid or repeated")
+        selected_ids = tuple(sorted(selected_ids))
+    state = _fresh_completed_attempt_state(completed_attempt)
+    all_ids = tuple(sorted(
+        row["proposal_artifact"]["artifact_id"]
+        for row in state["batch_state"]["v2_bundle"]["body"]["proposals"]))
+    if selected_ids is None:
+        selected_ids = all_ids
+    if not set(selected_ids).issubset(all_ids):
+        raise CausalCategoryAttemptRejected(
+            "multi-verification contains a proposal outside the archived batch")
+    if not selected_ids:
+        return ()
+
+    selection_indexes = BATCH_ARCHIVE._selection_indexes(
+        state["batch_state"])
+    selections = tuple(
+        _archived_selection_from_state(
+            state, proposal_id, selection_indexes=selection_indexes)
+        for proposal_id in selected_ids)
+    request = state["request"]
+    body = request["body"]
+    route = body["solver_route_profile"]
+    upstream_parent = None
+    if route in {
+            "scalar-pentagon-normal-return-batch@v1",
+            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"}:
+        expected_query = (
+            "enumerate_declared_finite_solution_domain"
+            if route ==
+                "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"
+            else "find_one_presentation")
+        if (
+                parent_verification is not None or
+                body["query_kind"] != expected_query or
+                body["target_profile"] != "fusion-category-validity@v1" or
+                body["presentation_profile"] !=
+                    ADAPTER.FUSION_PRESENTATION_PROFILE or
+                any(reference["artifact_schema"] !=
+                    ADAPTER.FUSION_PRESENTATION_PROFILE
+                    for _qualification, reference, _raw in selections)):
+            raise CausalCategoryAttemptRejected(
+                "archived scalar F batch has the wrong verifier binding")
+        items = [
+            (reference, raw)
+            for _qualification, reference, raw in selections]
+        executions = (
+            LOCAL_BATCH.execute_primary_batch(
+                items, "fusion_category", environment=environment)
+            if verifier_session is None else
+            verifier_session.execute_primary_batch(
+                items, "fusion_category"))
+    elif route in {
+            "scalar-hexagon-normal-return-batch@v1",
+            "scalar-hexagon-enumeration-normal-return-batch@v1"}:
+        expected_query = (
+            "enumerate_declared_finite_solution_domain"
+            if route ==
+                "scalar-hexagon-enumeration-normal-return-batch@v1"
+            else "complete_partial_presentation")
+        if (
+                parent_verification is None or
+                body["query_kind"] != expected_query or
+                body["target_profile"] !=
+                    "braided-fusion-category-validity@v1" or
+                body["presentation_profile"] !=
+                    ADAPTER.BRAIDED_PRESENTATION_PROFILE or
+                any(reference["artifact_schema"] !=
+                    ADAPTER.BRAIDED_PRESENTATION_PROFILE
+                    for _qualification, reference, _raw in selections)):
+            raise CausalCategoryAttemptRejected(
+                "archived scalar R batch has the wrong verifier binding")
+        upstream_parent = _fusion_parent_binding(parent_verification)
+        if (
+                state["intent"]["body"]["upstream_parent_binding"] !=
+                upstream_parent["binding"]):
+            raise CausalCategoryAttemptRejected(
+                "R verifier parent differs from the prelaunch parent binding")
+        _validate_parent_matches_request(
+            upstream_parent["execution"], request)
+        items = [
+            (reference, raw)
+            for _qualification, reference, raw in selections]
+        executions = (
+            LOCAL_BATCH.execute_braided_child_batch(
+                upstream_parent["execution"], items,
+                environment=environment)
+            if verifier_session is None else
+            verifier_session.execute_braided_child_batch(
+                upstream_parent["execution"], items))
+    else:
+        raise CausalCategoryAttemptRejected(
+            "completed causal attempt has no registered batch verifier dispatch")
+    if len(executions) != len(selections):
+        raise CausalCategoryAttemptRejected(
+            "local batch verifier lost an archived presentation")
+    return tuple(
+        _archive_qualified_execution(
+            state, proposal_id, qualification, reference, execution)
+        for proposal_id, (qualification, reference, _raw), execution in zip(
+            selected_ids, selections, executions))
 
 
 def _supervise_prepared(

@@ -92,6 +92,14 @@ _NON_ASSERTION_KIND_RULES = {
         "raw_field_policy": _RAW_FIELDS_FORBIDDEN,
         "raw_free_evidence_required": False,
     },
+    # A versioned finite query may deliberately omit a field that the source
+    # program could otherwise compute.  This is scientifically different from
+    # observing that a requested field is absent, and it must survive native-
+    # profile reproduction as its own source state.
+    "SOURCE_NOT_REQUESTED": {
+        "raw_field_policy": _RAW_FIELDS_FORBIDDEN,
+        "raw_free_evidence_required": False,
+    },
     "SOURCE_PARSE_UNRESOLVED": {
         "raw_field_policy": _RAW_FIELDS_OPTIONAL,
         "raw_free_evidence_required": True,
@@ -103,6 +111,13 @@ _NON_ASSERTION_KIND_RULES = {
     "SOURCE_INTEGRITY_RESIDUAL": {
         "raw_field_policy": _RAW_FIELDS_OPTIONAL,
         "raw_free_evidence_required": True,
+    },
+    # The source displays a present value, but the bound source documentation
+    # does not authenticate the scientific proposition or polarity encoded by
+    # that value.  Preserve the raw field without promoting it to an assertion.
+    "SOURCE_SEMANTICS_UNRESOLVED": {
+        "raw_field_policy": _RAW_FIELDS_REQUIRED,
+        "raw_free_evidence_required": False,
     },
     "SOURCE_METADATA_NONASSERTION": {
         "raw_field_policy": _RAW_FIELDS_REQUIRED,
@@ -564,7 +579,7 @@ def build_non_assertion_item(
         source_occurrence, bindings, native_item_key, item_kind,
         source_field_occurrence_keys, raw_field_ids, *, detail_profile,
         evidence_artifacts=()):
-    """Build one explicit absence, parse/integrity residual, or metadata item."""
+    """Build one explicit absence/omission, residual, or metadata item."""
     if item_kind not in _NON_ASSERTION_KINDS:
         raise NativeClaimProfileRejected("unknown non-assertion item kind")
     body = {
@@ -688,12 +703,13 @@ def _validate_item(item, expected_binding_digest):
                 raw_field_policy == _RAW_FIELDS_FORBIDDEN and
                 item["raw_field_ids"]):
             raise NativeClaimProfileRejected(
-                "absent or unavailable source content names a present raw field")
+                "absent, unrequested, or unavailable source content names "
+                "a present raw field")
         if (
                 raw_field_policy == _RAW_FIELDS_REQUIRED and
                 not item["raw_field_ids"]):
             raise NativeClaimProfileRejected(
-                "present source metadata does not name its raw field")
+                "present source content does not name its raw field")
         if raw_field_policy not in {
                 _RAW_FIELDS_FORBIDDEN, _RAW_FIELDS_REQUIRED,
                 _RAW_FIELDS_OPTIONAL}:

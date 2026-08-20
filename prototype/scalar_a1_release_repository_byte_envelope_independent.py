@@ -33,7 +33,14 @@ _RULE_SOURCE = re.compile(
 _DATA_MAP_NAMES = frozenset({
     "_MODULE_DATA_DEPENDENCIES", "_EXTRA_DATA_DEPENDENCIES"})
 _COMPILER_SEED = (
-    "scalar_a1_release_direct_profile_registry")
+    "scalar_a1_release_current_direct_profile_registry")
+_CURRENT_DYNAMIC_RESOLVER = "atlas_validator_component_current_runtime"
+_CURRENT_COMPONENT_REGISTRY = (
+    "prototype/atlas_validator_component_current_candidate.json")
+_CURRENT_RUNTIME_SELECTION_DOCUMENTS = (
+    "prototype/atlas_runtime_contract_current_candidate.json",
+    "prototype/atlas_cr1_runtime_contract_current_candidate.json",
+)
 _FALSE_AUTHORITY_FIELDS = (
     "scientific_authority", "release_authority", "admission_authority",
     "current_view_authority", "writer_authority", "product_authority",
@@ -297,6 +304,16 @@ def _dynamic_registry_rows(repo, initial):
     dynamic_modules = sorted({
         module for module, row in initial.items() if row["dynamic_sites"]})
     for module in dynamic_modules:
+        if module == _CURRENT_DYNAMIC_RESOLVER:
+            rows.extend((
+                (module, "registry_document", _CURRENT_COMPONENT_REGISTRY),
+                (module, "registry_validator",
+                 "prototype/atlas_validator_component_current_candidate.py"),
+                *(
+                    (module, "selection_document", path)
+                    for path in _CURRENT_RUNTIME_SELECTION_DOCUMENTS),
+            ))
+            continue
         source = initial[module]
         environment = _path_environment(source["relative"], source["tree"])
         assignments = _assignments(source["tree"])
@@ -330,12 +347,75 @@ def _strict_json_file(repo, relative):
             "independent registry is not strict JSON") from exc
 
 
+def _current_selected_entrypoint_roots(repo, registry):
+    selections = {}
+    for path in _CURRENT_RUNTIME_SELECTION_DOCUMENTS:
+        raw = open(_repo_file(repo, path), "rb").read()
+        document = _strict_json_file(repo, path)
+        canonical = json.dumps(
+            document, ensure_ascii=True, sort_keys=True,
+            separators=(",", ":")).encode("utf-8")
+        if raw != canonical + b"\n":
+            raise ScalarA1ReleaseRepositoryByteEnvelopeIndependentRejected(
+                "independent current Runtime selection is not canonical")
+        if path.endswith("atlas_runtime_contract_current_candidate.json"):
+            bindings = [
+                row["component"] for row in
+                document["required_component_scopes"]]
+        else:
+            bindings = [document["body"]["profile_component_binding"]]
+        for binding in bindings:
+            payload = binding["payload"]
+            if payload.get("schema") == (
+                    "atlas-current-validator-callback-binding-body@v1"):
+                descriptor = payload["descriptor_binding"]["payload"]
+            else:
+                descriptor = payload
+            key = descriptor["role"], descriptor["scope"]
+            selected = (
+                descriptor["implementation_id"],
+                descriptor["component"]["entrypoint"])
+            prior = selections.get(key)
+            if prior is not None and prior != selected:
+                raise ScalarA1ReleaseRepositoryByteEnvelopeIndependentRejected(
+                    "independent current Runtime selections disagree")
+            selections[key] = selected
+    if len(selections) != 10:
+        raise ScalarA1ReleaseRepositoryByteEnvelopeIndependentRejected(
+            "independent current Runtime selection set changed")
+
+    implementations = {
+        row["implementation_id"]: row
+        for row in registry["scoped_component_implementations"]}
+    scopes = {
+        (row["role"], row["scope"]): row["implementation_id"]
+        for row in registry["scope_index"]}
+    roots = set()
+    for key, (implementation_id, selected_entrypoint) in selections.items():
+        if scopes.get(key) != implementation_id:
+            raise ScalarA1ReleaseRepositoryByteEnvelopeIndependentRejected(
+                "independent current scope index differs from Runtime")
+        component = implementations[implementation_id]["component"]
+        if component["entrypoint"] != selected_entrypoint:
+            raise ScalarA1ReleaseRepositoryByteEnvelopeIndependentRejected(
+                "independent current entrypoint differs from Runtime")
+        module = selected_entrypoint["module"]
+        if _module_path(repo, module) is None:
+            raise ScalarA1ReleaseRepositoryByteEnvelopeIndependentRejected(
+                "independent current entrypoint is not repository-local")
+        roots.add(module)
+    return roots
+
+
 def _entrypoint_roots(repo, registry_rows):
     roots = set()
     for _module, role, path in registry_rows:
         if role != "registry_document":
             continue
         document = _strict_json_file(repo, path)
+        if path == _CURRENT_COMPONENT_REGISTRY:
+            roots.update(_current_selected_entrypoint_roots(repo, document))
+            continue
 
         def walk(value):
             if isinstance(value, dict):
@@ -623,11 +703,15 @@ def replay(raw, *, repo):
                 "repository envelope execution partition changed")
 
     inventory = reconstruct_inventory(repo)
+    # The current callback selector is resolved against the ten exact
+    # role/scope bindings carried by the flat base and CR-1 Runtime documents.
+    # The full current registry remains byte-bound, but its unrelated matrix
+    # descriptors are not promoted to executed roots by mere co-presence.
     if (
-            inventory["compiler_seed_module_count"] != 114 or
-            inventory["dynamic_resolver_module_count"] != 16 or
-            inventory["registered_entrypoint_root_count"] != 17 or
-            inventory["expanded_module_count"] != 120):
+            inventory["compiler_seed_module_count"] != 73 or
+            inventory["dynamic_resolver_module_count"] != 1 or
+            inventory["registered_entrypoint_root_count"] != 3 or
+            inventory["expanded_module_count"] != 73):
         raise ScalarA1ReleaseRepositoryByteEnvelopeIndependentRejected(
             "independent semantic inventory boundary changed")
     projected_rows = [{

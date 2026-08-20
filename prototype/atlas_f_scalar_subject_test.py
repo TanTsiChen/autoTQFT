@@ -11,8 +11,9 @@ import atlas_f_primary_artifact as F
 import atlas_f_primary_artifact_test as FIXTURES
 import atlas_f_scalar_subject as SUBJECT
 import atlas_n_primary_artifact as N
-import atlas_subject_artifact_registry_v4 as SUBJECTS
-import atlas_validator_component_registry_v4 as COMPONENTS
+import atlas_subject_artifact_current_candidate as SUBJECTS
+import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
+import atlas_validator_component_current_runtime as COMPONENTS
 import canonical_identity as CI
 import db_schema as DBS
 import kb_identity_v2 as K2
@@ -120,12 +121,10 @@ def _remint_with_signature(kernel, signature_document):
 
 
 def main():
-    subject_registry, _subject_raw = SUBJECTS.load_registry(
-        expected_semantic_sha256=
-            SUBJECTS.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    assert SUBJECTS.registry_semantic_sha256() == (
-        SUBJECTS.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    binding = SUBJECTS.f_binding(subject_registry)
+    subject_registry = (
+        SUBJECTS.open_default_current_subject_artifact_registry())
+    assert subject_registry.registry_sha256 == SUBJECTS.REGISTRY_SHA256
+    binding = subject_registry.resolve_artifact_binding("f_coordinates")
     scalar, matrix = binding["semantic_subject_resolution"]
     assert scalar["status"] == (
         "content_bound_candidate_available_not_released")
@@ -139,15 +138,17 @@ def main():
         "status": "unresolved_general_equivalence_v2",
         "identity_profile": None,
     }
-    assert subject_registry["product_authority"] is False
+    assert subject_registry.product_authority is False
+    assert subject_registry.release_authority is False
+    mutated_subject_registry = subject_registry.document
+    f_binding = next(
+        row for row in mutated_subject_registry["artifact_bindings"]
+        if row["id"] == "f_coordinates")
+    f_binding["scalar_equivalence_profile"]["ruleset"] = (
+        "presentation-equality")
     rejects(
-        lambda: SUBJECTS.load_registry(require_released=True),
-        "proposal subject registry was treated as released")
-    mutated_subject_registry = copy.deepcopy(subject_registry)
-    mutated_subject_registry["replacement_bindings"][0][
-        "scalar_equivalence_profile"]["ruleset"] = "presentation-equality"
-    rejects(
-        lambda: SUBJECTS.validate_registry(mutated_subject_registry),
+        lambda: SUBJECTS.loads_current_subject_artifact_registry(
+            CI.canonical_bytes(mutated_subject_registry) + b"\n"),
         "scalar equivalence ruleset was caller-mutable")
 
     z2_parent, z2_parent_proposition = FIXTURES._pointed_n(2)
@@ -300,37 +301,32 @@ def main():
             compact_proposition),
         "lattice basis used the ambient rather than support dimension")
 
-    component_registry, _component_raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    assert COMPONENTS.registry_semantic_sha256() == (
-        COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    assert component_registry["product_authority"] is False
-    assert component_registry["partially_implemented_roles"] == [
-        "subject_and_parent_validator"]
-    resolver = COMPONENTS.resolve_component(
+    components = COMPONENTS.open_default_current_validator_callbacks()
+    component_registry = components.component_registry.document
+    assert components.product_authority is False
+    assert component_registry["global_role_completion_claimed"] is False
+    resolver = components.resolve_component(
         "subject_and_parent_validator", scope="f_coordinates_scalar")
     assert resolver is SUBJECT.semantic_subject_from_proposition
-    component_binding = COMPONENTS.component_binding(
+    component_binding = components.callback_binding(
         "subject_and_parent_validator", scope="fusion_category_scalar")
-    COMPONENTS.validate_component_binding(
+    components.validate_callback_binding(
         component_binding, "subject_and_parent_validator",
         scope="fusion_category_scalar")
     rejects(
-        lambda: COMPONENTS.resolve_component(
+        lambda: components.resolve_component(
             "subject_and_parent_validator", scope="f_coordinates_matrix"),
         "scalar subject component was resolved for matrix equivalence")
-    rejects(
-        lambda: COMPONENTS.resolve_component(
-            "subject_and_parent_validator", scope="r_coordinates"),
-        "scalar subject component was resolved for R")
-    rejects(
-        lambda: COMPONENTS.load_registry(require_released=True),
-        "candidate scalar component was treated as released")
+    r_resolver = components.resolve_component(
+        "subject_and_parent_validator", scope="r_coordinates_scalar")
+    assert r_resolver is not resolver
+    assert r_resolver.__module__ == "atlas_r_scalar_subject"
     mutated_component_registry = copy.deepcopy(component_registry)
-    mutated_component_registry["supplemental_components"][0][
-        "semantic_contract"] = "presentation-equality"
+    mutated_component_registry["scope_index"].pop()
     rejects(
-        lambda: COMPONENTS.validate_registry(mutated_component_registry),
+        lambda: COMPONENT_DESCRIPTORS.
+            loads_current_validator_component_registry(
+                CI.canonical_bytes(mutated_component_registry) + b"\n"),
         "component equivalence semantics were caller-mutable")
 
     print(

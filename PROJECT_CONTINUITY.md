@@ -62,6 +62,15 @@ results in a reliable knowledge base. The
 Repository, CI, privacy and orchestration support that goal; they must not
 become the main architecture merely because they are the current problem.
 
+Science-first has a work-selection consequence as well as an evidence
+consequence. Once a claim is selected, its exact proof, coverage, and durable
+data path come first; performance work follows without weakening that claim.
+Compatibility between unreleased candidates, generalized defense, and
+framework expansion wait unless a real scientific consumer requires them.
+This does not permit skipping difficult science because its immediate return
+is small. It prevents optional engineering completeness from consuming the
+project before the scientific path exists.
+
 When a local mechanism grows, ask:
 
 - Which scientific or database obligation does it serve?
@@ -71,6 +80,36 @@ When a local mechanism grows, ask:
 
 If those questions have no clear answer, stop expanding the mechanism and
 recheck the project-level design.
+
+## Keep causal scientific results out of historical compatibility ladders
+
+The finite scalar/A1 experience showed that exact category algebra can finish
+well before a cumulative predecessor-registry replay finishes. The scientific
+lesson is not to weaken provenance. It is to make the solver-to-verifier
+handoff a durable causal finite-family package, replay its mathematics once at
+the required independent boundaries, and let the current-view/writer consume
+those results without invoking solver, pentagon/hexagon, orbit, or pairwise
+equivalence work again.
+
+Capability routing belongs before that expensive consumption boundary. The
+current package-bound application router reads the small content-bound package
+root and derives the contained membership-profile domain from the package,
+never from a caller's claim. A supported category-coordinate scalar F/R domain
+continues to the full package replay and guarded writer; any other well-formed
+domain remains no-write `INDETERMINATE` before full package loading, product
+layout, locking, or writer invocation. This is a cheap routing result, not
+release/bootstrap authority, a canonical scientific-root equality claim, or
+support for a symmetry-coordinate package. Those stronger routes remain
+separate open obligations.
+
+Historical readers remain available for an explicit archive or migration
+claim. They are not automatically a prerequisite for a new production path,
+and an unreleased Runtime identity must not be aliased merely to satisfy an old
+reader. Exact current bindings receive a current-aware validator; frozen
+readers continue to validate their frozen bytes. See the
+[repository-wide science/code audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+and the
+[causal bridge audit](docs/reports/causal-full-atlas-to-database-bridge-audit-2026-08-15.md).
 
 ## Match a component to the whole registered role
 
@@ -154,22 +193,191 @@ equivalence. External Kac records validate the frozen result and never seed the
 symmetry-coordinate producer. The full contract is
 [symmetry-native-proposal-lane.md](docs/design/symmetry-native-proposal-lane.md).
 
+## Validate the instrument before optimizing discovery
+
+The external databases are benchmark targets, not sources of proposals or
+solver answers. Current work first proves that the source-blind system can
+produce scientific data covering every assertion in all three external
+databases, or, in the rare contrary case, support a theorem-level refutation
+through independent replay and strict human review. Only after this benchmark
+closes should improved unknown-category proposal coverage and search
+efficiency become the primary development target. This order tests the
+instrument before optimizing its search policy; it does not waive the later
+unknown-category activation gate.
+
+Implementation need not remain idle until the benchmark verdict. After the
+current external-campaign performance checkpoint, build and profile the real
+source-blind proposal-to-verifier hot path in parallel with the remaining
+answer-key comparison. Keep external source locations out of that process and
+grant it no novelty, release, writer, or product authority. This exposes real
+search bottlenecks early without confusing development readiness with
+scientific activation.
+
+## Qualify the verifier once; verify every candidate exactly
+
+The permanent independence boundary is between the coordinate-selecting
+solver/proposer and the exact verifier that judges its frozen output. It is not
+a universal requirement to run two verifier implementations on every
+production candidate. Under
+[ADR 0046](docs/decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md),
+one exact implementation becomes canonical only after versioned,
+domain-scoped qualification with complete predicate-generation controls and
+the differential, adversarial, certificate, or formal evidence required by
+its assurance profile. The ordinary in-domain production path then runs that
+complete verifier once per candidate.
+
+A second implementation remains mandatory per result wherever the selected
+claim says so; the current external-error, exact-negative, highest-formal,
+release, genesis, and first-discovery requirements are not implicitly relaxed.
+Fresh replay of the same verifier authenticates persisted bytes and causality
+but is not called algorithmic independence. Any verdict-changing code,
+component, runtime, convention, equation compiler, or supported-domain change
+reopens the affected qualification. Unreleased predecessors may be retired
+after their selected consumers migrate; Git history and the qualification
+evidence preserve the development differential.
+
+The first process-local successor implements that distinction without
+changing the mathematics: one content-bound canonical worker serves multiple
+separately sealed F and parent-bound R batches, binds one runtime observation
+for each verifier context, and runs the existing complete C1/C4/C5 path. A
+four-request differential matched the one-shot scientific signatures exactly
+and reduced observed wall time from 42.597 to 15.080 seconds. This candidate
+still requires causal-consumer integration and qualification before
+activation; its telemetry, temporary transport, and speed measurements carry
+no verdict authority.
+
 ## Separate discovery closure from census and genesis closure
 
-The immediate theory discovery milestone is candidate-scoped: one complete
+The later unknown-category discovery milestone is candidate-scoped: one complete
 exact category at its declared profile, independently replayed, with exact
 equivalence against the versioned known-reference universe and a documented
 literature/novelty audit. A complete candidate is not a complete search window,
 and an external-database absence is not a novelty proof.
 
 The generic Stage-I mechanism now exists, but no discovery conclusion follows
-from that fact. `theory-candidate@v1`, `discovery-campaign@v1`, first-positive
-exact verification, fresh replay, candidate-centered pair disposition, the
+from that fact. `theory-candidate@v1`, `discovery-campaign@v1`, predecessor
+first-positive exact verification/fresh replay, candidate-centered pair
+disposition, the
 fail-closed novelty dossier, and claim-gated main-agent actions are launch
-infrastructure. Candidate comparison against our own canon and the three
-external databases still needs independently released source-local replayers
-and authenticated record-to-presentation mappings. Finite database-universe
-enumeration and each mapping are separate proofs; novelty requires both.
+infrastructure. A new F-only causal main-agent candidate additionally binds a
+complete normal-return proposal archive and one-process local batch
+verification. Its separately registered fresh replay preserves every explicit
+scalar F coordinate, uses `AtlasFIndependent` in a new process, binds the
+primary receipt only as a parent rather than as a verdict, and passes the
+clean-commit main-agent integration. The immediate action invokes this
+independent implementation once; its returned-document check reconstructs
+bindings and authority ceilings without repeating category algebra, while a
+later persisted consumer must still freshly replay it. A separate registered
+braided successor now uses one persistent canonical-verifier session for the
+complete F archive and every opened dependent-R archive. It tries proved F
+parents in solver order, retains every R normal-return member once a parent is
+opened, and stops later parent work only after a proved braided child for the
+scoped existence claim. An R failure remains operationally unresolved;
+telemetry remains process-local and outside candidate identity. Fresh
+committed main-agent integration passes with the source firewall and action-
+local no-duplicate checker intact. Independent R replay and every identity/
+equivalence, novelty, admission, release, and product step remain open. Candidate
+comparison against our own canon and the three
+external databases has independently replayed source-local universes, but
+source-local native-claim adapters remain unreleased and profile-specific:
+GHY's 677-record legacy
+candidate has a complete streamed primary/independent replay. AnyonWiki now
+streams all 2,745 source-local records through primary construction and a
+separately implemented replay, including the 993 aggregate F/pivotal/optional-
+R occurrences; an absent optional R stays a typed source absence rather than a
+negative assertion. Kac likewise streams all 426 pinned finite-query records
+through primary and independent source-local replay, preserving the observed
+130 full-fusion and 296 metadata-only depths without treating either the query
+or depth split as a capability boundary. The exact no-dedup selector has
+replayed the real ordered 3,848-record membership. That exact selection now
+also drives a real process-local streamed composition through the three
+source-specific primary/independent adapter pairs. All 2,745 AnyonWiki, 677
+GHY legacy, and 426 Kac records pass in selector order; the 657-profile GHY
+annex is mechanically unreachable, every raw occurrence/item remains exactly
+accounted, and no persistent composition artifact is written. These are
+candidate selector-to-source-local-adapter results, not the still-open record
+assembler, blind-product reproduction, source correctness, external-error
+adjudication, union closure, or exact category mapping. Authenticated record-to-
+presentation mappings and candidate-specific
+pair decisions remain separate proofs. Finite database-universe enumeration,
+source-local native-claim replay, selected-membership adapter composition,
+blind-product native-profile reproduction, and each mapping are distinct;
+novelty requires every
+part applicable to the candidate.
+The active external-science successor now binds all 353 AnyonWiki based-ring
+detail pages and reconstructs the complete exact-N structural layer twice.
+Every displayed automorphism, proper subring, linked subring/adjoint claim,
+adjoint subset, upper-central rank sequence, and grading partition closes
+exactly. The 284 upper-series ring-display tokens are accounted as normalized
+values over the losslessly retained page bytes, and
+two implementations reconcile all 172 transitions through complete
+factorized coordinate fibres. Fifty-three fibres are non-unique, while every
+compatible map gives the same exact original-presentation subring image. Thus
+all 47 multi-transition chains close at the presentation-independent
+scientific level; no unique generator presentation or display-name truth is
+claimed. Three
+grading-table comparisons now have two exact candidate certificates, all 350
+passing sibling controls, exhaustive group-relabeling exclusion, and three
+strictly `PENDING` dossiers; all 353 displayed group-name tokens also match
+exact named Cayley tables. They remain candidate residuals with no
+external-error verdict until human review and record assembly close.
+A Python/SymPy primary and separately written Julia/Nemo implementation now
+also derive every exact Frobenius--Perron value from N and compare all 353 page
+and CSV fields. They agree on 3,061 symbolic equalities, all 6,142 strict
+unique-nearest decimal checks, and ten exact symbolic conflict candidates.
+Two source-bound candidate certificates retain the complete 353-record
+projections and are freshly replayed into ten strictly `PENDING` dossiers,
+with all 3,061 matching symbolic rows and 6,142 decimal controls preserved.
+The separate
+[human scientific review](docs/reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+confirms all ten exact equalities false at assertion scope, without rejecting
+any complete record or the database. Historical dossier bytes remain
+immutable `PENDING` evidence. Ten distinct successors now bind each predecessor
+and the exact review report, carry content-derived review events, and pass a
+real 353-record fresh-child route into ten `OPEN` candidate receipts. Released
+admission and record assembly remain open. A full 353-page science-inventory candidate
+now passes primary and independent replay: 1,500 assertion plus 5,071
+nonassertion items, 353 symbolic plus 353 numeric page character-token
+sections, 346 standard `chars.csv` tables plus seven unique lossless multiline
+token grids with zero lexical residual and unresolved numeric/character semantics, and 307 source SL2-
+unavailable states. A separate 46-record lossless source-occurrence replay
+passes for 97 physical S blocks and 410 S+h ordinal pairings. Its exact
+dual-first-index convention is accepted. Corrected Python/SymPy and separate
+Julia/Nemo parser implementations now exact-join all 46 source-value
+projections; the independent route exposed and repaired a primary
+canonical-root-order defect. The source-datum validity candidate now has a
+complete exact primary PARI/GP-or-SymPy route and separate Julia/Nemo replay.
+A targeted `FR_6_1_0_14` exact join agrees on all fourteen equations and
+returns an assertion-level refutation candidate. The complete frozen 410-pair
+campaign now passes exact primary/independent replay over all 46 records and
+97 physical `S` blocks, retaining 382 proved self-consistency candidates,
+eight exact refutation candidates, and 20 typed-unresolved data. Exact source-
+blind modular projection, its separate replay, two complete based-ring-
+isomorphism-fibre enumerators, and the exact two-path `S+h` comparator now
+pass. The first real sentinel covers the two `FR_2_1_0_1` rows with
+anti-semion (`h=-1/4`, `c=7`) and semion (`h=1/4`, `c=1`) respectively and
+rejects both crossed pairings. This is process-local assertion evidence only.
+The same exact comparison now passes over the
+actual live causal product-projection execution and live primary/independent
+source-parser executions, with external bytes unavailable until the source-
+blind package and projections freeze. The current four-assurance denominator
+then passes the complete 46-record/410-assertion process-local campaign: 780
+exact comparisons over 41 complete fibres return 2 covered, 388 with no
+isomorphic based ring in that denominator, and 20 typed source-exact-datum
+unavailable. Durable comparison closure, broader product coverage, source
+correctness, database-error review, record disposition, and every stronger
+result remain open. Categorification
+content split into 214 absent, 134 source criterion-negative, and five manual/
+positive residuals. Its raw partition is exactly 351 records with five
+attachments and two with six. These are source-local token/availability/
+polarity facts, not character/SL2 truth, source correctness, reproduction, or
+disposition. The S/h convention and candidate checker proposition are
+accepted; package-bound product comparison, complete current-domain product
+coverage, and all result authority remain open. Five manual
+claims and the seven
+multiline grids' numeric interpretations,
+successor profiles, and final zero-unresolved union validation remain ahead of
+renewed unknown-category search as the primary development objective.
 The candidate-bound literature audit is a separate open-world scientific
 review performed only after a candidate is frozen. It uses available general
 search tools, citation chains, domain knowledge, and human review; the
@@ -602,9 +810,32 @@ Three data layers must remain mechanically distinguishable:
 
 At final validation, distinguish what the source asserts from which category
 it identifies. Every source record has one immutable native claim profile.
-Reproducing that profile requires a complete exact blind-product subject and
-an exact or precision-certified comparison for every authenticated scientific
-assertion. It does not by itself prove an exact category mapping: partial data,
+Positive and value assertions require a complete exact blind-product subject
+and an exact or precision-certified comparison. An authenticated logical
+negative remains a source assertion without theorem authority until an
+identical normalized proposition is supported by a released exact-negative
+certificate. Such a certificate may use complete finite exhaustion, exact
+algebraic emptiness, a theorem obstruction, or complete pair-inequivalence;
+solver emptiness, a bounded miss, resource exhaustion, blank content, parse
+failure, and product absence are never substitutes. Exact-negative evidence
+is item support, not a sixth record disposition or an external-error verdict.
+See [ADR 0045](docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md).
+
+An item-level support artifact must not mint a record disposition, even an
+`unresolved` one. The current exact-negative v2 candidate obeys that boundary:
+its real `FR_6_1_2_1` item is `OPEN` and has no disposition. The deterministic
+record assembler alone may issue exactly one of the five dispositions after
+consuming every scientific item and typed absence for the record. A typed
+content-bound external-error admission candidate passes one synthetic route,
+and the real FP assertion-successor route also passes. The ten FP receipts are
+`OPEN`, have no assembler authority, and grant no released dossier admission.
+Released human authentication, external-error admission, primary/independent
+execution, route/runtime closure, source inventory/profile, and the assembler
+remain blockers; grading and historical FP predecessor dossiers remain
+`PENDING`.
+
+Native-profile reproduction does not by itself prove an exact category
+mapping: partial data,
 including complete modular data, may fit several inequivalent categories.
 Retain every proved reproduction edge and report exact mapping and
 compatibility-fiber exhaustion as separate stronger claims. A metadata-only or
@@ -700,7 +931,8 @@ A finite rank or fusion-multiplicity window is a versioned coordinate of a
 completeness theorem, never a permanent theory boundary. For multiplicity, first
 close the losslessly enumerated pinned external slice at the cap its exact
 objects actually require; then expand beyond that corpus frontier in new
-certified windows. Do not fossilize the latest completed `max N` because a
+certified windows. Do not fossilize the latest completed maximum fusion
+multiplicity because a
 higher window is expensive. Resource limits delay an expansion or leave it
 unresolved; they do not justify excluding larger multiplicities from the
 long-term scientific program.
@@ -715,6 +947,18 @@ misses through a complete exact path; test both sides of lossless route
 switches; prove theorem-derived bounds; and relax operational stops for final
 validation. In particular, finite external decimals do not become exact source
 claims merely by increasing a recognition degree or denominator search.
+A phase gate must compile this inventory against the exact product manifest
+and validation proposition. It must include every transitive in-scope
+boundary, reject unknown or stale entries, and block on every selected open
+gap. It must not turn an unrelated future capability into a global launch
+prerequisite merely because both live in the repository-wide inventory. The
+legacy v1 all-entry validator is currently restored. A separate structural
+claim-scope candidate enforces closure only relative to caller-declared roots
+and edges; it remains `scope_policy` unresolved and never ready until humans
+freeze typed subject schemas and deterministic dependency compilers. This
+pending decision must close before the candidate can implement the durable
+rule described here. The rule narrows no scientific denominator; it makes the
+denominator explicit and mechanically complete.
 A positive-dimensional raw solution set likewise cannot be made complete by
 sampling finitely many points, and a zero-dimensional count does not replace
 construction and exact verification of every distinct table. Those are
@@ -758,6 +1002,14 @@ chart, component or invariant calculation may transform this scheme only by a
 proved lossless equivalence or a certificate-replayed cover; an operational
 miss remains unresolved.
 
+The same rule applies to coordinates removed by a normalized transport. A
+redundant strict-unit F/R coordinate must be checked against the exact unit
+closure before projection; silently discarding a supplied contradiction changes
+the proposition being verified. Do not remint a frozen predecessor stack merely
+to retrofit this check when current successors own discovery. Record the weaker
+historical trust boundary and create a successor only when an actual selected
+consumer needs that route.
+
 ## Preserve asymmetric evidence and replay admission
 
 Existence and exhaustion have different proof obligations. One independently
@@ -786,10 +1038,19 @@ DLP system, archive parser, credential broker or publication-security runtime.
 If a real leak enters Git history, rewrite the earliest affected commit and its
 descendants; a later deletion commit is insufficient.
 
-Commit coherent changes after focused validation. Commit and push cadence
-rules are owned by [repository governance](docs/REPOSITORY_GOVERNANCE.md) and
-are not restated here. Before a push, the shared development gate
-(`scripts/prepush_suites.sh`) runs mechanically at every entrance. It proves
+Commit coherent changes after focused validation. Do not accumulate several
+closed increments in one mutable worktree: make a local semantic-checkpoint
+commit before changing work streams, a risky refactor, a long exact run, or a
+session handoff whenever the increment is otherwise honest and recoverable.
+Candidate status is acceptable when its authority ceiling is explicit. Push is
+a separate milestone, collaboration, or intentional remote-backup action and
+is not triggered by every commit or by an arbitrary commit count. A milestone
+push may batch several reviewed local commits; the shared gate runs once on the
+clean final outbound tip OID/tree, not once per commit. The full
+rules are owned by [repository governance](docs/REPOSITORY_GOVERNANCE.md).
+Before a push, the shared development gate
+(`scripts/prepush_suites.sh`) runs mechanically on every supported local push
+path. It proves
 repository integrity and a fixed cross-cutting scientific kernel only;
 focused changed-surface tests remain a pre-commit obligation. Unreleased
 candidate versions carry no default compatibility promise. Scientific-

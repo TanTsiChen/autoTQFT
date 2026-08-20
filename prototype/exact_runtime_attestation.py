@@ -39,6 +39,8 @@ OBSERVATION_CONTEXTS = frozenset({
     "candidate_equivalence_parent_receipt_process",
     "single_closed_presentation_primary_process",
     "braided_child_from_fusion_parent_process",
+    "archived_proposal_batch_primary_process",
+    "archived_proposal_batch_braided_child_process",
     "scalar_fusion_solution_family_coverage_replay_process",
     "scalar_braiding_solution_family_coverage_replay_process",
     "scalar_fusion_global_quotient_replay_process",

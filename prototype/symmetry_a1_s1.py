@@ -118,23 +118,49 @@ def _source_blind_environment(base=None):
     return environment
 
 
-def _run_json(command, *, environment=None):
-    completed = subprocess.run(
-        command,
-        cwd=_ROOT,
-        env=_source_blind_environment(environment),
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-        text=True)
-    if completed.returncode != 0:
-        detail = completed.stderr.strip()
+def _run_json(command, *, environment=None, launch_observer=None):
+    scientific_environment = _source_blind_environment(environment)
+    if launch_observer is None:
+        completed = subprocess.run(
+            command,
+            cwd=_ROOT,
+            env=scientific_environment,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+            text=True)
+        returncode = completed.returncode
+        stdout = completed.stdout
+        stderr = completed.stderr
+    else:
+        if not callable(launch_observer):
+            raise TypeError("A1 S1 launch observer is not callable")
+        process = None
+        try:
+            process = subprocess.Popen(
+                command,
+                cwd=_ROOT,
+                env=scientific_environment,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True)
+            launch_observer()
+            stdout, stderr = process.communicate()
+            returncode = process.returncode
+        except BaseException:
+            if process is not None and process.poll() is None:
+                process.terminate()
+                process.communicate()
+            raise
+    if returncode != 0:
+        detail = stderr.strip()
         raise ValueError(
             "exact A1 S1 subprocess failed" +
             (": " + detail if detail else ""))
     try:
-        return CI.loads_exact_json(completed.stdout)
+        return CI.loads_exact_json(stdout)
     except (ValueError, json.JSONDecodeError) as exc:
         raise ValueError(
             "exact A1 S1 subprocess emitted invalid exact JSON") from exc
@@ -217,7 +243,7 @@ def validate_primary_output(output, expected_level=None):
     return output
 
 
-def generate_primary(level, *, environment=None):
+def generate_primary(level, *, environment=None, launch_observer=None):
     if not _is_int(level) or level <= 0:
         raise ValueError("A1 level must be a positive integer")
     julia, project = _julia_runtime()
@@ -229,7 +255,8 @@ def generate_primary(level, *, environment=None):
             _PRIMARY_SCRIPT,
             str(level),
         ],
-        environment=environment)
+        environment=environment,
+        launch_observer=launch_observer)
     return validate_primary_output(output, expected_level=level)
 
 

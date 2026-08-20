@@ -179,10 +179,14 @@ def _git_head(root):
 
 
 def _anyonwiki_public_snapshot(root, contract, git_head):
-    """Bind the complete data tree and the two public membership pages."""
+    """Bind data, ring-detail pages, and both public membership pages."""
     data_root = os.path.join(
         root, contract["snapshot_membership"]["complete_tree"])
     tree_sha, file_count, suffixes = _tree_sha(data_root)
+    record_page_root = os.path.join(
+        root, contract["snapshot_membership"]["complete_record_page_tree"])
+    page_tree_sha, page_file_count, page_suffixes = _tree_sha(
+        record_page_root)
     membership_files = []
     for relative in contract["snapshot_membership"]["membership_files"]:
         path = os.path.join(root, relative)
@@ -203,6 +207,13 @@ def _anyonwiki_public_snapshot(root, contract, git_head):
             "tree_sha256": tree_sha,
             "n_files": file_count,
             "file_suffix_counts": suffixes,
+        },
+        "record_page_tree": {
+            "root": contract["snapshot_membership"][
+                "complete_record_page_tree"],
+            "tree_sha256": page_tree_sha,
+            "n_files": page_file_count,
+            "file_suffix_counts": page_suffixes,
         },
         "membership_files": membership_files,
     }
@@ -461,9 +472,11 @@ def _build_manifest(
             ],
             "union_semantics": (
                 "All three source-local record sets enter the versioned "
-                "object-level union. Exact entity resolution determines "
-                "duplicates; common-mode provenance changes corroboration "
-                "independence, not membership."),
+                "three-source record union without deduplication. Exact "
+                "category mappings, not source-record membership, determine "
+                "any separately claimed object-level resolution; common-mode "
+                "provenance changes corroboration independence, not "
+                "membership."),
         },
         "artifact_layer_contract": {
             "external_source_capture": (
@@ -540,13 +553,15 @@ def _build_manifest(
                     },
                     "role": (
                         "Independent implementations replay the public list, "
-                        "data-tree, per-record archive, and aggregate-archive "
+                        "data-tree, ring-detail pages, per-record archive, "
+                        "and aggregate-archive "
                         "occurrence channels without pre-resolution deduplication."),
                 },
                 "env": "ANYONWIKI_DIR",
                 "note": (
                     "The public-membership snapshot binds every regular file "
-                    "below data plus both public record-list pages. The data-"
+                    "below data, every ring-detail page, and both public "
+                    "record-list pages. The data-"
                     "tree hash remains separately exposed for compatibility. "
                     "Expanded/individual and aggregate category occurrences "
                     "remain distinct until exact entity resolution."),

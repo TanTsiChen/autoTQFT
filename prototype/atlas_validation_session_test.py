@@ -12,7 +12,7 @@ import pickle
 import jsonschema
 
 import atlas_record_engine as RECORD_ENGINE
-import atlas_runtime_contract_v1 as RUNTIME
+import atlas_runtime_contract_current_candidate as RUNTIME
 import atlas_successor_admission_v1 as ADMISSION_V1
 import atlas_successor_admission_v2 as ADMISSION_V2
 import atlas_successor_admission_v3 as ADMISSION

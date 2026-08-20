@@ -1,7 +1,8 @@
 # Scientific overview
 
-> **Superseded as current guidance (2026-07-20):** parts of this document
-> predate the current canon and are retained as a record. Current canon:
+> **Current scope note (audited 2026-08-20):** this is the active scientific
+> overview. Historical passages are labelled locally. Current execution order
+> and implementation status live in
 > `docs/ROADMAP.md` (stage map; Stage-I scope = the full type lattice, unitary
 > and non-unitary), ADR 0011 (verifier as classifier), ADR 0012 (Julia exact
 > core), ADR 0016 (catalogue equivalence), and ADR 0019 plus
@@ -22,6 +23,26 @@ the question is fixed elsewhere: the v1 deliverable is a certified-complete
 classification catalogue ([ADR 0013](decisions/0013-scope-axes-v1-deliverable-master-ordering-and-certificates.md)),
 with stage-level closure criteria owned by [ROADMAP.md](ROADMAP.md).
 
+For the current Track-T activation, “certified complete” is claim-scoped: at
+least one source-blind previously uncatalogued complete exact category must
+close its novelty claim, and the project must twice generate its own
+exactly-once database from an empty state and then disposition every record in
+the frozen three-source union. Every released finite category window and
+symmetry-family manifest is exhaustive, but no unbounded all-rank category
+census is a Stage-I prerequisite. [ROADMAP section 5](ROADMAP.md) owns current
+implementation status and the full remaining order. The
+[2026-08-20 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+records the current point-in-time evidence.
+The active implementation order first proves source-blind system correctness
+against the complete scientific content of the selected three-database
+benchmark; improved unknown-category proposal coverage and efficiency become
+the primary objective only after that gate passes. See the
+[external benchmark correction](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md).
+The ten accepted AnyonWiki FP equality contradictions and their deliberately
+narrow nonclaims are recorded in a separate
+[human scientific review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md);
+that review is not a record disposition or database-wide source verdict.
+
 ## From fusion rules to TQFT claims
 
 A fusion rule is a compact starting point, not a complete theory. The project
@@ -40,6 +61,24 @@ At each arrow, the input may fail to admit the requested structure. Such an
 obstruction is a useful scientific result. If a search fails to find a witness
 within a stated scope, the result remains unresolved unless a checked
 certificate establishes impossibility.
+
+The same distinction applies to imported data. A source may explicitly assert
+that a field or structure is absent; this is a faithfully preserved
+source-negative assertion, not a mathematical nonexistence theorem. Only the
+validation-derived exact-negative certificate routes in
+[ADR 0045](decisions/0045-source-negative-assertions-and-exact-negative-certificates.md)
+may make a terminal mathematical negative. Blank content, an unavailable
+endpoint, a timeout, and a bounded search miss remain nonterminal.
+The v2 candidate route independently replays the exact obstruction from a
+complete noncommutative fusion tensor to complex braided categorification. Its
+real `FR_6_1_2_1` source-item applicability is `OPEN`, carries no record
+disposition, and does not turn the source token into proof. A typed external-
+error admission candidate passes a synthetic route and the real FP assertion-
+successor route. Its ten receipts remain `OPEN`; no dossier has released
+admission or is eligible for assembly, and all six release blockers remain.
+Assertion-level support never owns a record disposition. The deterministic
+assembler may issue one of the five record dispositions only after consuming
+the complete scientific-item and typed-absence inventory for that record.
 
 The word “TQFT” is used with a type. A claim records the spacetime dimension,
 tangential structure, anomaly or invertible data and the construction that
@@ -89,15 +128,19 @@ a UMTC together with a chiral central charge `c` is a (2+1)d unitary TQFT, with
 - **L5 unitarity** — a profile-specific classification predicate, not a
   universal consistency rung (ADR 0011; see below).
 
-The verifier decides four typed questions **from the axioms** — so it applies to
-candidates *known and unknown*, never a catalog lookup — each graded and
-certificate-backed: **consistency** (R2), **identity/equivalence** (R3),
-**completeness** (R4) and **characterization** (R5). All four decisions live
-**inside the one complete-and-verify engine**; R5 is a certified verifier
-decision (structural facts, each a theorem-level claim), not a downstream
-analysis. It certifies supplied data and completes partial data over the exact
-number field; it does not search. Search proposes (untrusted); the verifier
-certifies (ADR 0006/0007/0009).
+The scientific system answers four typed questions **from axioms and exact
+certificates**, so it applies to candidates known and unknown rather than
+performing a catalogue lookup: **consistency** (R2), **identity/equivalence**
+(R3), **completeness** (R4), and **characterization** (R5). They share one
+verdict semantics and rule authority, but no longer imply one monolithic
+process. ADR 0039 supersedes ADR 0009's process-topology wording: a
+coordinate-selecting solver proposes or completes data; a closed one-object
+verifier checks a supplied complete presentation; separate set/equivalence
+certifiers establish finite-domain coverage and quotient claims; and
+characterization checkers derive structural facts at their exact subjects.
+Solver output remains untrusted until the applicable verifier and replay
+paths close. A local validity result neither proves enumeration completeness
+nor requires a global quotient, while a census claim must supply both.
 
 Pseudo-unitarity and full unitarizability are separate classification axes.
 The checker reconstructs each gauge-invariant simple squared norm from the
@@ -161,7 +204,8 @@ proposal to a permanent specialized subagent remains a controlled experiment.
 
 Search may propose isolated objects or programs that generate candidate
 families. The two production coordinates carry different coverage theorems:
-category-coordinate L0 may exhaust a declared `(rank, max N)` window, while a
+category-coordinate L0 may exhaust a declared `(categorical rank, maximum
+fusion multiplicity)` window, while a
 symmetry-coordinate constructor may exhaust only its declared root-data and
 operation manifest. Both enter the same exact equivalence resolver, and the
 structured construction may retain a typed, non-evidentiary lattice

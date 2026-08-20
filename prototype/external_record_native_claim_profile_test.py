@@ -546,6 +546,10 @@ def main():
             "keys": ["field:absent"],
             "evidence": [],
         },
+        "SOURCE_NOT_REQUESTED": {
+            "keys": ["field:not-requested"],
+            "evidence": [],
+        },
         "SOURCE_PARSE_UNRESOLVED": {
             "keys": ["field:parse-left", "field:parse-right"],
             "evidence": [bindings["parse_envelope"]],
@@ -560,22 +564,44 @@ def main():
         },
     }
     registered_rules = NATIVE._NON_ASSERTION_KIND_RULES
-    assert set(registered_rules) == (
-        set(raw_free_cases) | {"SOURCE_METADATA_NONASSERTION"})
+    required_raw_kinds = {
+        "SOURCE_SEMANTICS_UNRESOLVED",
+        "SOURCE_METADATA_NONASSERTION",
+    }
+    assert set(registered_rules) == set(raw_free_cases) | required_raw_kinds
     assert {
         kind for kind, rule in registered_rules.items()
         if rule["raw_field_policy"] != NATIVE._RAW_FIELDS_REQUIRED
     } == set(raw_free_cases)
 
-    # SOURCE_METADATA_NONASSERTION is the only current non-assertion kind for
-    # which raw-free form is scientifically incoherent: metadata described as
-    # present must name the present raw field.
-    rejects(
-        lambda: NATIVE.build_non_assertion_item(
-            source_occurrence, bindings, "raw-free:metadata",
-            "SOURCE_METADATA_NONASSERTION", ["field:metadata"], [],
-            detail_profile="raw-free-kind-control@v1"),
-        "raw-free metadata kind")
+    # Both required-raw kinds describe present source content.  Neither can be
+    # fabricated without binding the exact raw field.
+    for kind in sorted(required_raw_kinds):
+        rejects(
+            lambda kind=kind: NATIVE.build_non_assertion_item(
+                source_occurrence, bindings,
+                "raw-free:" + kind.lower(), kind,
+                ["field:present-content"], [],
+                detail_profile="raw-free-kind-control@v1"),
+            "raw-free required-raw kind " + kind)
+
+    raw_by_key = {
+        field["source_field_occurrence_key"]: field
+        for field in raw_fields
+    }
+    semantics_item = NATIVE.build_non_assertion_item(
+        source_occurrence, bindings, "semantics:displayed-token",
+        "SOURCE_SEMANTICS_UNRESOLVED", ["field:title"],
+        [raw_by_key["field:title"]["raw_field_id"]],
+        detail_profile="displayed-token-semantics-unresolved@v1")
+    semantics_profile = NATIVE.build_profile(
+        source_occurrence=source_occurrence, bindings=bindings,
+        raw_fields=[raw_by_key["field:title"]], items=[semantics_item],
+        adapter_declared_native_item_keys=[
+            semantics_item["native_item_key"]],
+        adapter_declared_raw_field_occurrence_keys=["field:title"],
+        adapter_declared_source_field_occurrence_keys=["field:title"])
+    NATIVE.validate_profile(semantics_profile)
 
     def raw_free_profile(kind, case):
         item = NATIVE.build_non_assertion_item(

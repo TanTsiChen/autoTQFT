@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/schemas/scientific_causal_symmetry_a1_independent_c7_v1_candidate.schema.json",
+  "title": "Causal A1 independent C7 candidate artifacts",
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "required": [
+        "schema",
+        "artifact_id",
+        "artifact_schema",
+        "media_type",
+        "byte_count",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "media_type": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "schema",
+        "namespace",
+        "domain",
+        "canonicalizer",
+        "digest_algorithm",
+        "digest",
+        "id",
+        "payload"
+      ]
+    },
+    "inventoryRow": {
+      "type": "object",
+      "required": ["artifact_id", "byte_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "canonicalizer",
+        "digest_algorithm",
+        "implementation_id",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "scientific-causal-a1-independent-c7-implementation@v1-candidate"
+        },
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "implementation_id": {"type": "string", "minLength": 1},
+        "body": {
+          "type": "object",
+          "required": [
+            "authority",
+            "implementation_profile",
+            "components",
+            "selected_component_bytes_bound",
+            "one_distinct_based_ring_context_per_member",
+            "canonical_n_recomputed",
+            "complete_relabel_minimizer_fibre_recomputed",
+            "complete_f_and_joint_fr_character_matrices_recomputed",
+            "canonical_saturated_gauge_lattices_recomputed",
+            "complete_exact_monomial_invariants_evaluated",
+            "complete_sp2_envelopes_reminted",
+            "primary_c7_orbit_implementation_imported",
+            "cross_member_shared_fusion_family_assumed",
+            "category_algebra_recomputed",
+            "solver_invoked",
+            "complete_transitive_import_closure_claimed",
+            "admission_authority",
+            "release_authority",
+            "writer_authority",
+            "product_authority"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "authority": {"type": "string", "minLength": 1},
+            "implementation_profile": {"type": "string", "minLength": 1},
+            "components": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["logical_name", "artifact"],
+                "additionalProperties": false,
+                "properties": {
+                  "logical_name": {"type": "string", "minLength": 1},
+                  "artifact": {"$ref": "#/$defs/reference"}
+                }
+              }
+            },
+            "selected_component_bytes_bound": {"type": "boolean"},
+            "one_distinct_based_ring_context_per_member": {"type": "boolean"},
+            "canonical_n_recomputed": {"type": "boolean"},
+            "complete_relabel_minimizer_fibre_recomputed": {"type": "boolean"},
+            "complete_f_and_joint_fr_character_matrices_recomputed": {"type": "boolean"},
+            "canonical_saturated_gauge_lattices_recomputed": {"type": "boolean"},
+            "complete_exact_monomial_invariants_evaluated": {"type": "boolean"},
+            "complete_sp2_envelopes_reminted": {"type": "boolean"},
+            "primary_c7_orbit_implementation_imported": {"type": "boolean"},
+            "cross_member_shared_fusion_family_assumed": {"type": "boolean"},
+            "category_algebra_recomputed": {"type": "boolean"},
+            "solver_invoked": {"type": "boolean"},
+            "complete_transitive_import_closure_claimed": {"type": "boolean"},
+            "admission_authority": {"type": "boolean"},
+            "release_authority": {"type": "boolean"},
+            "writer_authority": {"type": "boolean"},
+            "product_authority": {"type": "boolean"}
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "canonicalizer",
+        "digest_algorithm",
+        "member_id",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "scientific-causal-a1-independent-c7-member@v1-candidate"
+        },
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "member_id": {"type": "string", "minLength": 1},
+        "body": {"type": "object"}
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "canonicalizer",
+        "digest_algorithm",
+        "result_id",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-causal-a1-independent-c7@v1-candidate"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "result_id": {"type": "string", "minLength": 1},
+        "body": {
+          "type": "object",
+          "properties": {
+            "source_c6_assurance": {"$ref": "#/$defs/reference"},
+            "source_c6_inventory": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/inventoryRow"}
+            },
+            "implementation": {"$ref": "#/$defs/reference"},
+            "generated_artifact_index": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/reference"}
+            },
+            "members": {"type": "array", "minItems": 4, "maxItems": 4},
+            "pairwise_non_equivalence": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6
+            },
+            "identity_classes": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        }
+      }
+    }
+  ]
+}

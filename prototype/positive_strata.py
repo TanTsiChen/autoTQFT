@@ -8,8 +8,13 @@ result, every referenced witness byte is present, and every witness independentl
 The five named W1 targets are part of the source universe but are explicit residuals because their
 main-slice F-symbol enumeration is still unresolved.  Closing this campaign therefore closes only
 the declared 23-target stratum obligation.  It does not claim global positive-F enumeration or the
-object-level external validation union of AnyonWiki, Gannon-Hoehn-Yamauchi, and
-the versioned local Kac database.
+complete three-source record-union validation target.
+
+The frozen v1 manifest predates ADR 0031 and retains its historical
+``object-level union`` wording as snapshot-bound evidence.  That field is not
+current project policy and must not be used to infer category identity or an
+object-union cardinality.  Current policy is recorded separately below rather
+than rewriting the historical manifest and its released fixture.
 """
 import argparse
 import collections
@@ -61,7 +66,12 @@ EXTERNAL_ENV = {
     "ANYONWIKI_DIR", "GANNONHOEHN_DIR", "KAC_ARCHIVE", "KAC_BIN",
     "KAC_SOURCE_CAPTURE", "KAC_VALIDATION_DERIVED",
 }
-SCOPE = {
+CURRENT_PROJECT_EXTERNAL_VALIDATION_TARGET = (
+    "terminal native-profile disposition of the complete three-source "
+    "record union after lossless source-local enumeration, with exact "
+    "category mapping reported separately wherever proved"
+)
+FROZEN_SCOPE = {
     "external_databases": [
         {"access": "online", "name": "AnyonWiki"},
         {"access": "online", "name": "Gannon-Hoehn-Yamauchi"},
@@ -292,7 +302,7 @@ def load_manifest(path, repo=None):
         "never omitted" not in survivor_policy
     ):
         raise ValueError("positive-strata survivor policy is not fail-closed")
-    if doc.get("scope") != SCOPE:
+    if doc.get("scope") != FROZEN_SCOPE:
         raise ValueError(
             "positive-strata scope must disclaim the three-database external union")
     _validate_execution(doc.get("execution"))

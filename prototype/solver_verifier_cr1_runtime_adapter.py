@@ -1,17 +1,17 @@
 """Runtime-bound CR-1 closures for the scalar category and A1 lanes.
 
-This layer resolves the fixed profile compiler only through the effective v14
-component contract, embeds the unchanged v1 receipt-chain root as a dependency
-of a versioned v2 root, and closes the exact v2 RuntimeContract plus every
-selected source byte in the same manifest.  It invokes no solver, category
-verifier, state fold, writer, or database.
+This layer resolves the fixed profile compiler through the flat current
+component contract, embeds the flat current base Runtime as a dependency of
+the CR-1 root, and closes the exact RuntimeContract plus every selected source
+byte in the same manifest.  Numbered predecessors are not executed.  It
+invokes no solver, category verifier, state fold, writer, or database.
 """
 
 import hashlib
 
-import atlas_runtime_contract_v2 as RUNTIME
-import atlas_validator_component_effective_v14 as COMPONENTS
-import atlas_validator_component_registry_v14 as V14
+import atlas_cr1_runtime_contract_current_candidate as RUNTIME
+import atlas_validator_component_current_candidate as COMPONENTS
+import atlas_validator_component_current_runtime as CALLBACKS
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
@@ -34,19 +34,22 @@ def _put_all(store, assignments):
 
 def _bound_context():
     runtime_document, _runtime_file_raw = RUNTIME.load_registry(
-        expected_semantic_sha256=RUNTIME.REGISTRY_SEMANTIC_SHA256)
-    component_document, _component_file_raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    compiler = COMPONENTS.resolve_component(
-        V14.ROLE, scope=V14.SCOPE, registry=component_document)
-    if compiler is not CR1.compile_scalar_a1_profile_registry_candidate:
+        expected_semantic_sha256=RUNTIME.REGISTRY_SHA256)
+    components = COMPONENTS.open_default_current_validator_component_registry()
+    callbacks = CALLBACKS.open_current_validator_callbacks(components)
+    compiler = callbacks.resolve_component(
+        CR1.CR1_PROFILE_COMPONENT_ROLE,
+        scope=CR1.CR1_PROFILE_COMPONENT_SCOPE)
+    if compiler is not (
+            CR1.compile_scalar_a1_profile_registry_current_candidate):
         raise CR1RuntimeAdapterRejected(
-            "effective component contract resolved a different compiler")
-    binding = COMPONENTS.component_binding(
-        V14.ROLE, scope=V14.SCOPE, registry=component_document)
-    COMPONENTS.validate_component_binding(
-        binding, V14.ROLE, scope=V14.SCOPE,
-        registry=component_document)
+            "flat current component contract resolved a different compiler")
+    binding = components.component_binding(
+        CR1.CR1_PROFILE_COMPONENT_ROLE,
+        scope=CR1.CR1_PROFILE_COMPONENT_SCOPE)
+    components.validate_component_binding(
+        binding, CR1.CR1_PROFILE_COMPONENT_ROLE,
+        scope=CR1.CR1_PROFILE_COMPONENT_SCOPE)
     if runtime_document["body"]["profile_component_binding"] != binding:
         raise CR1RuntimeAdapterRejected(
             "RuntimeContract and effective component binding disagree")
@@ -55,7 +58,7 @@ def _bound_context():
             profile_registry.document["registry_id"] !=
             runtime_document["body"]["profile_registry"]["registry_id"] or
             profile_registry.document["registry_id"] !=
-            CR1.FIXED_SCALAR_A1_PROFILE_REGISTRY_ID):
+            CR1.CURRENT_SCALAR_A1_PROFILE_REGISTRY_ID):
         raise CR1RuntimeAdapterRejected(
             "RuntimeContract and fixed profile registry disagree")
     return {

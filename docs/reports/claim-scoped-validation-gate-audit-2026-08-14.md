@@ -4,6 +4,14 @@
 > monolithic-gate test remain in the development/milestone union was superseded
 > by the measured
 > [second-split audit](development-gate-second-split-audit-2026-08-15.md).
+> Its harness-hosted gate description and numbered milestone-union inventory
+> are likewise superseded by that report's follow-up exact-commit and
+> missing-current-successor audit.
+> A later command-level
+> [scientific-yield audit](historical-gate-scientific-yield-audit-2026-08-15.md)
+> also corrected the old 240-token inventory to 236 unique top-level executed
+> commands; the token scan could count a displayed label and its executed path
+> separately.
 > The observations and first-split measurements below remain valid.
 
 ## Question and standard
@@ -92,10 +100,12 @@ failure still blocks the push; inability to start the gate still fails closed.
 Its focused regression mechanically checks the streamed invocation arguments,
 ordinary failure, start failure, and the non-push `git stash push` exclusion.
 
-A token-level inventory comparison found 240 unique Python/Julia entrypoints
-in the former gate and the same 240 in the union of the split gates.  The new
-hook regression raises the current union to 241; no former entrypoint is
-missing.
+At this first-split point, a token-level inventory comparison reported 240
+Python/Julia path tokens in the former gate and the same 240 in the union of
+the split gates. That established token preservation only. The later
+command-level audit found 236 unique top-level executed commands in the former
+gate because the token scan could include non-executed display labels. This
+count correction does not affect the superseding second-split ruling.
 
 ## Remaining validation work
 

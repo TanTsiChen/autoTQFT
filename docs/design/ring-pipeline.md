@@ -7,8 +7,16 @@ certificate -> 2 gauge classes -> 16 classified braidings -> 20 debug KB
 entries; gate-failure intake -> quarantine; re-run fully idempotent). That
 historical write result is not current product authority. Public legacy
 category/NOCAT/spine mutation now fails closed; the content-closed successor,
-released admission/current view, and one atomic guarded product writer remain
-open. Batch parallelism landed
+released admission/current view, and product activation remain open. An
+authority-free common-writer candidate now passes one complete causal Vec(Z2)
+package and a real two-package rank-one existing-identity extension.
+Its package-bound category router sends current scalar F/R packages to the
+writer and returns nonterminal no-write `INDETERMINATE` for every other well-
+formed profile before full package replay, product/archive layout, locking, or
+writer invocation. Release/bootstrap, canonical scientific-root comparison,
+symmetry-package routing, and activation are not yet closed. Unavailable or
+boundary-invalid release-package input still fails before product/archive
+layout creation. Batch parallelism landed
 (`ring_pipeline --jobs`, ring-grain worker pool with a serialized ingest tail). Not yet
 wired: ledger/report refresh station, F_PRESENT-lane ingest. Governing rule
 (the mechanization ruling): the entire data path is mechanical — no human and no LLM plays any role
@@ -69,14 +77,19 @@ neither is an optimization or fallback for the other.
 
 ### Blind-product launch authority
 
-`production-campaign@v2` is the only autonomous own-canon launch contract.
-It binds the exact ruleset registry, categorical-rank and fusion-multiplicity
-windows, every deterministic spec byte, a strict solver/thread environment,
-and a phase disposition derived from the complete
-`theory-boundary-registry@v1` bytes. Every non-retired boundary appears exactly
-once. An open diagnostic scope may be deferred to the post-product validation
-phase, but it has no product authority; every other open boundary blocks blind
-generation. At genesis, every open non-retired boundary blocks.
+`production-campaign@v2` remains the autonomous own-canon launch contract. Its
+historical validator is the restored legacy v1 all-entry gate, which binds the
+complete `theory-boundary-registry@v1` bytes and fails closed on every non-
+retired entry. A separate structural claim-scope candidate now rejects
+missing, duplicate, stale, cyclic, and cross-registry selected dependency
+closures and blocks every selected open gap. It is exact only relative to
+caller-declared roots and edges: typed clean-product/external-validation
+subject schemas and deterministic scope compilers are not human-frozen.
+Consequently its `scope_policy` is unresolved, `ready` is always false, and it
+cannot replace v1 or authorize autonomous launch. The pending human decision
+must freeze those subjects and compilers so every transitive boundary actually
+consumed by the product or final-validation proposition appears and blocks
+while open, while unrelated gaps gain no authority.
 
 `ops launch production` accepts no free-form item list. It requires a committed
 manifest and its exact generated spec directory, verifies both against a clean
@@ -107,6 +120,26 @@ claim.  Conversely, once a manifest selects the census/genesis chain, every
 chart, terminal table, and quotient obligation below is mandatory.  The two
 lanes share exact builders and verifiers but do not inherit one another's
 claim scope.
+
+### Qualified canonical production verifier
+
+[ADR 0046](../decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md)
+separates three operations that this pipeline previously described with the
+same replay language. Every proposed presentation still crosses the permanent
+untrusted-solver to exact-verifier boundary. Before activation, the verifier
+implementation and its semantic domain receive the required differential,
+mutation, adversarial, certificate, or formal qualification. The ordinary
+production hot path then applies that qualified canonical verifier once per
+candidate. A second verifier implementation remains per-result work only when
+the selected category, equivalence, external-error, release, or genesis claim
+explicitly requires it. Fresh same-implementation replay authenticates a
+persisted result or transaction but is not counted as algorithmic independence.
+
+This does not change the chain below, its exact predicates, or its set-level
+quantifiers. It changes execution topology after qualification: development
+oracles need not remain in every candidate loop, and verdict-changing changes
+to the canonical implementation or supported domain trigger affected-scope
+requalification before production resumes.
 
 ## The chain (verify-first, propose/verify at every layer)
 
@@ -174,8 +207,13 @@ declared exact equivalence.
   every hexagon stage, records `pipeline_status=COUNTEREXAMPLE`, and never offers the artifact to
   production ingest. Historical correction proceeds only through an exact-evidence-bound,
   append-only validity event.
-- **UNSUPPORTED** (multiplicity > 1, until that capability lands) and **UNRESOLVED**
-  (budget/frontier walls) are honest, resumable lanes — never silent drops.
+- **UNSUPPORTED** in the legacy scalar runner (including multiplicity greater
+  than one there) and **UNRESOLVED** (budget/frontier walls) are honest,
+  resumable lanes — never silent drops. This is not a repository-wide claim
+  that multiplicity is absent: exact matrix local verification, a genuine
+  multiplicity-two Rep(A4) control, and candidate-specific matrix equivalence
+  exist, while the general matrix solver, product-GL quotient, multiplicity
+  L0, child quotient, and released `equivalence@v2` remain open.
 
 Completions are a **set** with two separate proof obligations. R4 counts the solutions in one
 declared gauge chart; global F completeness proves that the chart cover reaches every
@@ -742,11 +780,15 @@ with a 10 GiB soft envelope skipped the 17 existing terminal artifacts and recom
 `R7_029`, which finished with driver-recorded peak child RSS 7.839 GiB and the same exact replay
 contract. The variability reinforces that 8 GiB is a pressure profile, not a scientific gate.
 
-Harvest is refused unless the active 18 artifacts are present exactly once,
+The historical harvest was refused unless the active 18 artifacts were present exactly once,
 every witness hash, global pivot manifest, and N payload passes validation, all six excluded
 targets are still bound to their current validity events, and the partition equals the historical
-NOCAT set. The corrected campaign passed this barrier, after which the single committed writer
-released `autotqft-rules@0.2` and upgraded all 18 active entries.
+NOCAT set. That campaign passed its then-current envelope/hash barrier, after
+which the historical writer marked all 18 active entries admitted under
+`autotqft-rules@0.2`. The current authority correction at the top of this
+document supersedes that admission: the consumer did not replay certificate
+content, so all 18 rows are `UNDER_REVIEW` and must be reminted through the
+successor profile/current-view/writer path before any product claim.
 Resume uses the same snapshot and run directory. The already-running e52 snapshot still treats
 `R6_026` as active, so its whole-set barrier is permanently red; it may yield audit evidence but
 cannot be harvested.

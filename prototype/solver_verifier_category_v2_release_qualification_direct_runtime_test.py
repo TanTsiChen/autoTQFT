@@ -17,7 +17,7 @@ import solver_verifier_category_v2_release_qualification_runtime_record \
 
 RUNTIME_ID = (
     "atlas-category-release-qualification-runtime-sha256-"
-    "b94324204d3379c03639f474c3ebaad3b9d326f8562d70cb23a93845845ba20a")
+    "2830ef8bc93fa6afefc335b82cd0fbc622acf3a69092e397b06492975bef9387")
 _OLD_RUNTIME_MODULES = {
     "atlas_runtime_contract_v10",
     "atlas_runtime_contract_v11",
@@ -83,20 +83,20 @@ def main():
     assert document["body"]["qualification_identity_registry"][
         "artifact_id"].startswith(
             "scalar-a1-release-repository-source/prototype/"
-            "identity_domain_registry_artifact_v19_candidate.json@sha256-")
+            "identity_domain_registry_current_candidate.json@sha256-")
     qualification = (
         PROFILES.compile_direct_qualification_profile_registry_candidate())
     origin = PROFILES.compile_direct_origin_support_profile_registry_candidate()
     assert document["body"]["profile_registry"] == origin.reference
     assert qualification.reference != origin.reference
-    assert len(document["body"]["components"]) == 388
+    assert len(document["body"]["components"]) == 256
     assert document["body"]["base_category_release_runtime"][
         "artifact_id"].startswith(
             "scalar-a1-release-repository-source/prototype/"
             "scalar_a1_release_runtime_contract_v1_candidate.json@sha256-")
 
     binding = document["body"]["profile_component_binding"]
-    assert binding["repository_component_source_count"] == 387
+    assert binding["repository_component_source_count"] == 255
     assert binding["bootstrap_source_is_runtime_component"] is False
     assert binding["package_bootstrap_source"]["artifact_id"].startswith(
         "scalar-a1-release-repository-source/" +
@@ -110,7 +110,7 @@ def main():
     base_document, _base_raw = RUNTIME.BASE_RECORD.load_runtime()
     base_source_ids = _repository_source_ids(base_document)
     direct_source_ids = _repository_source_ids(document)
-    assert len(base_source_ids) == 31
+    assert len(base_source_ids) == 30
     assert base_source_ids.issubset(direct_source_ids)
     assert b"direct-qualification-source" not in canonical
     snapshot, snapshot_file_raw = RUNTIME.SNAPSHOT.load_registry()
@@ -126,7 +126,7 @@ def main():
         document["body"]["profile_registry"])
 
     assignments = RUNTIME.artifact_assignments(document)
-    assert len(assignments) == 390
+    assert len(assignments) == 258
     assignment_ids = {row[0]["artifact_id"] for row in assignments}
     assert len(assignment_ids) == len(assignments)
     assert RUNTIME.runtime_reference(document)["artifact_id"] in assignment_ids
@@ -178,10 +178,11 @@ def main():
 
     print(
         "solver_verifier_category_v2_release_qualification_direct_runtime_"
-        "test: frozen e162 provenance, exact direct 85-profile/identity-v19 "
+        "test: selected flat-current provenance, exact direct 88-profile/"
+        "current-identity "
         "snapshot binding without metadata-time compiler/identity-overlay "
-        "validation, with an exact 83-profile qualification projection, 388 "
-        "component occurrences, 390 collision-checked assignments, measured "
+        "validation, with an exact 86-profile qualification projection, 256 "
+        "component occurrences, 258 collision-checked assignments, measured "
         "noncomponent bootstrap, immutable capability, fixed roots, old-"
         "Runtime denial, and all no-authority boundaries passed")
 

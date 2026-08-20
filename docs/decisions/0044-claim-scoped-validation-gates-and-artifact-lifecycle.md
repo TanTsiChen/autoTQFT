@@ -5,6 +5,16 @@
 immutable release, production activation, and any automated impact selector
 remain deferred
 
+**Current production-boundary checkpoint (2026-08-18):** this ADR's
+development-gate layering is unchanged. The separate theory-boundary legacy v1
+all-entry validator has been restored. A structural claim-scope candidate now
+validates caller-declared dependency graphs, but typed clean-product/external-
+validation subject schemas and deterministic scope compilers are not human-
+frozen. Its `scope_policy` remains unresolved, `ready` is always false, and it
+grants no launch authority. Freezing those schemas and compilers is an
+explicit pending human decision, not an implementation closure inferred from
+this ADR.
+
 **Decision handle:** `VALIDATION-LAYERS-V1`
 
 **Builds on:**
@@ -18,6 +28,9 @@ remain deferred
 
 **Second-split audit:**
 [development-gate second-split audit](../reports/development-gate-second-split-audit-2026-08-15.md)
+
+**Historical scientific-yield audit:**
+[historical gate scientific-yield audit](../reports/historical-gate-scientific-yield-audit-2026-08-15.md)
 
 ## Context
 
@@ -76,19 +89,40 @@ An automated selector, if later justified by the repository's scale, must be
 explicit, reviewable, conservative on unknown inputs, and differentially
 validated before it can carry enforcement authority.
 
+The canonical executable applicability contract is
+`scripts/validation_gate_policy.json`. Its validator fixes every G0--G6 owner,
+trigger, phase, execution readiness, entrypoint, authority ceiling, positive
+use case, exclusion, and nonclaim. Only G0/G1 may be automatic on an ordinary
+push. G2--G6 require an explicit semantic scope; path mappings and learned
+selectors have no authority, and unknown changes cannot skip focused
+validation. The contract prevents routing drift but cannot infer the true
+mathematical dependency closure of a change, so the contributor/main agent's
+scope declaration remains subject to scientific review.
+
 ### D2 — One push entry does not mean one scientific proposition
 
-All ways to execute `git push` continue to call
-`scripts/prepush_suites.sh`.  That single vendor-neutral entry prevents an
-entrance-specific bypass.  It is a development-push gate, not an alias for
-every scientific acceptance test.
+The native Git hook runs `scripts/prepush_suites.sh` only when every pushed
+non-deletion object is the clean checked-out `HEAD`, and it verifies that HEAD
+and the worktree remain unchanged while the gate runs. The harness only
+verifies and delegates to that native hook. The `ops ship` path separately
+runs the same proposition once on an initially unstaged, declared whole
+outbound file set, resolves the branch's configured upstream, and then pushes
+that exact final tip snapshot without repeating the hook. A single push may
+batch several local commits; exactness binds the final tip OID/tree, not the
+number of commits in its unpublished history. This is a development-push gate,
+not an alias for every scientific acceptance test. Remote CI currently
+rechecks privacy only; it must not be described as remote enforcement of this
+scientific kernel unless a later explicit decision actually installs it.
 
-`scripts/scientific_milestone_suites.sh` first runs the development gate and
-then the tests selected for the current scalar/A1 milestone.  It is not an
-automatic union of every historical candidate test.  A milestone pass still
-grants no immutable rule, current-view, writer, product, external-union, or
-genesis authority.  Those authorities retain their own accepted contracts and
-human gates.
+`scripts/scientific_milestone_suites.sh` owns the stronger current scalar/A1
+milestone proposition through an explicit archive/package/absent-output
+interface. The finite 2026-08-15 returned-batch instance passed after its fresh
+package and independent replay were assembled. Predecessor layer receipts
+remain historical evidence and are not an automatic compatibility substitute.
+The pass establishes only the finite propositions named by that receipt and
+still grants no broader fresh-end-to-end, immutable rule, current-view,
+writer, product, external-union, or genesis authority. Those authorities
+retain their own accepted contracts and human gates.
 
 ### D3 — Mathematical identity, evidence identity, and release identity are distinct
 
@@ -200,12 +234,21 @@ milestone scripts.
 
 The measured second split removes that temporary all-history union promise.
 The development entry now contains repository checks and a fixed
-cross-cutting scientific kernel.  The milestone entry contains the explicitly
-selected current scalar/A1 proposition.  All other tests remain callable and
-must run when their implementation, candidate, archive, migration, or claim is
-changed or promoted; their mere existence does not make them a permanent
-push or milestone dependency.  No test file or scientific validator is
-deleted by this gate change.
+cross-cutting scientific kernel. Its first operation validates the G0--G6
+applicability contract and adversarially checks that no stronger gate was
+inserted into ordinary pre-push. A follow-up dependency audit found that the
+nominal milestone entry still listed a predecessor downstream manifest and
+its additive layer-37 through layer-85 receipts. Those bytes are valid frozen
+historical evidence, but they are not the current source-aligned proposition.
+At that checkpoint the milestone entry failed closed at the named missing-
+current-successor blocker. The later fresh finite returned-batch package and
+independent replay closed that exact blocker, and G5 is now
+`claim_selected_active` through the explicit package/absent-output interface
+described in D2. That finite pass does not close the newer current88 replay or
+any broader release/current-view/writer/product claim. All tests
+remain callable for their owning candidate, archive, migration, or claim;
+their mere existence does not make them a permanent push or milestone
+dependency. No scientific validator is deleted by this gate change.
 
 This design does not optimize documentation-only pushes, parallelize suites,
 or select tests from a learned route.  Further changes require a science-first

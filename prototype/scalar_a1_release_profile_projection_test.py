@@ -3,10 +3,11 @@
 import copy
 
 import scalar_a1_release_dependency_gap_audit as GAP
-import scalar_a1_release_direct_profile_registry as DIRECT
+import scalar_a1_release_current_direct_profile_registry as DIRECT
+import scalar_a1_release_current_profile_callback_binding as CALLBACKS
+import scalar_a1_release_current_profile_registry_snapshot as SNAPSHOT
 import scalar_a1_release_profile_component_projection as COMPONENT
 import scalar_a1_release_profile_effective_projection as EFFECTIVE
-import scalar_a1_release_profile_registry_snapshot as SNAPSHOT
 import scalar_a1_release_projection_boundary_audit as BOUNDARY
 import scalar_a1_release_repository_byte_envelope as REPOSITORY_ENVELOPE
 
@@ -26,7 +27,8 @@ def main():
     resolved = EFFECTIVE.resolve_component(
         COMPONENT.ROLE, scope=COMPONENT.SCOPE, document=effective)
     assert resolved is (
-        DIRECT.compile_scalar_a1_release_profile_registry_direct_candidate)
+        DIRECT.
+        compile_scalar_a1_release_current_profile_registry_direct_candidate)
     compiled = resolved()
     snapshot, _snapshot_raw = SNAPSHOT.load_registry()
     assert compiled.document == snapshot
@@ -35,9 +37,9 @@ def main():
     component_body = component["body"]
     gap = GAP.expected_document()["body"]
     envelope, _envelope_raw = REPOSITORY_ENVELOPE.load_envelope_binding()
-    assert component_body["profile_registry_snapshot"]["profile_count"] == 85
+    assert component_body["profile_registry_snapshot"]["profile_count"] == 88
     assert component_body["callback_definition_binding"][
-        "callback_slot_count"] == 170
+        "callback_slot_count"] == CALLBACKS.CALLBACK_COUNT == 176
     assert component_body["callback_definition_binding"][
         "definition_source_count"] == 15
     assert component_body["dependency_gap_audit"][
@@ -126,7 +128,8 @@ def main():
 
     print(
         "scalar_a1_release_profile_projection_test: one direct fixed "
-        "role/scope compiled the exact 85-profile snapshot and all 170 bound "
+        "role/scope compiled the exact current 88-profile snapshot and all "
+        "176 bound "
         "callbacks without the historical compiler, v23-v25, matrix, or "
         "Runtime-v10-v12 inheritance; the independently rebuilt repository "
         "envelope is bound while external/runtime, "

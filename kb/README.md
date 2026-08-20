@@ -1,5 +1,10 @@
 # kb/ — the structured debug knowledge base
 
+Current product and external-validation status are owned by
+[ROADMAP section 5](../docs/ROADMAP.md). The
+[2026-08-20 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+records the current point-in-time evidence.
+
 **Status: `phase = debug` — a debug-phase snapshot, NOT a released scientific capability.**
 The verifier is still being validated against three external answer keys:
 online AnyonWiki, online Gannon--Hoehn--Yamauchi, and the versioned local Kac
@@ -14,6 +19,19 @@ product is independently generated from an empty state under ADR 0030.
 ADR 0031 additionally requires every product category exactly once under its
 released equivalence and keeps source-record native-profile reproduction
 separate from exact external category mapping.
+
+The new scalar causal qualification path does not make this legacy tree the
+product current view. An authority-free common-writer candidate passes one
+complete causal Vec(Z2) package and a real two-package rank-one extension
+through generation two. The package-bound current scalar F/R route and the
+early no-write `INDETERMINATE` route for every other well-formed profile have
+passed. Release/bootstrap activation, canonical repeated-genesis/scientific-
+root equality, and symmetry-package routing and activation remain open;
+none writes this legacy tree. The 18 historical C4/EMPTY NOCAT rows remain
+`UNDER_REVIEW` until their certificate content is independently replayed and
+reminted; manifest and witness-hash binding alone grants no product authority.
+A red legacy coverage audit blocks claims that include its records, not
+disjoint discovery or family claims.
 
 ## What this is
 

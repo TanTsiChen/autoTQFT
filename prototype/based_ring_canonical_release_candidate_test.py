@@ -5,12 +5,13 @@ import os
 import tempfile
 
 import atlas_n_primary_artifact as N
-import atlas_validator_component_registry_v12 as COMPONENTS
+import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
+import atlas_validator_component_current_runtime as COMPONENTS
 import based_ring_canonical_evidence_package as PACKAGE
 import based_ring_canonical_lrat as LRAT
 import based_ring_canonical_release_candidate as CANDIDATE
 import canonical_identity as CI
-import identity_domain_registry_artifact_v8 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 
 
@@ -60,30 +61,24 @@ def main():
     julia_project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
     native_available = all((cadical, reference, julia, julia_project))
 
-    identity_registry, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    assert identity_registry["activation"] == "release-candidate"
-    rejects(
-        lambda: IDENTITIES.load_registry(require_released=True),
-        "candidate identity registry acquired released authority")
+    identity_registry = IDENTITIES.open_default_current_identity_registry()
+    assert identity_registry.document["activation"] == "proposal-only"
+    assert identity_registry.entry_count == 125
+    assert identity_registry.release_authority is False
 
-    component_registry, _raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
+    components = COMPONENTS.open_default_current_validator_callbacks()
+    component_registry = components.component_registry.document
     assert component_registry["product_authority"] is False
-    assert "assurance_bundle_validator" in component_registry[
-        "release_blockers"]
-    assert "claim_admission_validator" in component_registry[
-        "release_blockers"]
-    assert "claim_record_validator" in component_registry[
-        "release_blockers"]
+    assert component_registry["open_roles"] == [
+        "assurance_bundle_validator",
+        "claim_admission_validator",
+        "claim_record_validator",
+    ]
+    assert component_registry["global_role_completion_claimed"] is False
+    assert components.release_authority is False
     rejects(
-        lambda: COMPONENTS.load_registry(require_released=True),
-        "candidate component registry acquired released authority")
-    rejects(
-        lambda: COMPONENTS.resolve_component(
-            "evidence_replayer", scope="unregistered_scope",
-            registry=component_registry),
+        lambda: components.resolve_component(
+            "evidence_replayer", scope="unregistered_scope"),
         "component accepted an unsupported scope")
 
     bindings = {}
@@ -97,37 +92,38 @@ def main():
              "based_ring_subject_from_validity_and_canonical"),
             ("additional_artifact_relation_validator",
              "based_ring_equivalence_context_for_f_or_fr")):
-        binding = COMPONENTS.component_binding(
-            role, scope=scope, registry=component_registry)
-        COMPONENTS.validate_component_binding(
-            binding, role, scope=scope, registry=component_registry)
+        binding = components.callback_binding(role, scope=scope)
+        components.validate_callback_binding(binding, role, scope=scope)
         bindings[(role, scope)] = binding
 
-    locator = COMPONENTS.resolve_component(
-        "artifact_locator", scope="based_ring_canonical_evidence_package",
-        registry=component_registry)
-    parser = COMPONENTS.resolve_component(
-        "artifact_parser", scope="based_ring_canonical_evidence_package",
-        registry=component_registry)
-    replayer = COMPONENTS.resolve_component(
-        "evidence_replayer", scope="based_ring_canonicalization_e3",
-        registry=component_registry)
-    proposition_validator = COMPONENTS.resolve_component(
-        "proposition_validator", scope="n_based_ring_validity_v2",
-        registry=component_registry)
-    subject_validator = COMPONENTS.resolve_component(
+    locator = components.resolve_component(
+        "artifact_locator", scope="based_ring_canonical_evidence_package")
+    parser = components.resolve_component(
+        "artifact_parser", scope="based_ring_canonical_evidence_package")
+    replayer = components.resolve_component(
+        "evidence_replayer", scope="based_ring_canonicalization_e3")
+    proposition_validator = components.resolve_component(
+        "proposition_validator", scope="n_based_ring_validity_v2")
+    subject_validator = components.resolve_component(
         "subject_and_parent_validator",
-        scope="based_ring_subject_from_validity_and_canonical",
-        registry=component_registry)
-    relation_validator = COMPONENTS.resolve_component(
+        scope="based_ring_subject_from_validity_and_canonical")
+    relation_validator = components.resolve_component(
         "additional_artifact_relation_validator",
-        scope="based_ring_equivalence_context_for_f_or_fr",
-        registry=component_registry)
+        scope="based_ring_equivalence_context_for_f_or_fr")
+
+    changed_component_registry = copy.deepcopy(component_registry)
+    changed_component_registry["scope_index"].pop()
+    rejects(
+        lambda: COMPONENT_DESCRIPTORS.
+            loads_current_validator_component_registry(
+                CI.canonical_bytes(changed_component_registry) + b"\n"),
+        "component scope changed without registry evolution")
 
     if not native_available:
         print(
-            "based_ring_canonical_release_candidate_test: v8 identities, "
-            "v12 scoped component closure, bindings, and unsupported-scope "
+            "based_ring_canonical_release_candidate_test: flat current "
+            "identities, source-bound component closure, bindings, and "
+            "unsupported-scope "
             "controls passed; composite E3 runtime UNAVAILABLE (no "
             "scientific verdict)")
         return
@@ -257,11 +253,11 @@ def main():
         assert os.fsencode(directory) not in CI.canonical_bytes(context)
 
     print(
-        "based_ring_canonical_release_candidate_test: v8 identities, v12 "
-        "scoped components, closed package, composite E3, separated N and "
-        "canonical propositions, complete context, unchanged subject join, "
-        "unsupported scopes, mutation controls, and no authority/path leak "
-        "passed")
+        "based_ring_canonical_release_candidate_test: flat current "
+        "identities, source-bound scoped components, closed package, "
+        "composite E3, separated N and canonical propositions, complete "
+        "context, unchanged subject join, unsupported scopes, mutation "
+        "controls, and no authority/path leak passed")
 
 
 if __name__ == "__main__":

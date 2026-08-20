@@ -1,7 +1,8 @@
 """Direct no-authority Runtime candidate for the ADR-0043 scalar/A1 unit.
 
 The Runtime binds the standalone one-role component/effective pair, direct
-exact 85-profile compiler, descriptor graph, all callback definitions, and
+exact flat-current 88-profile compiler, descriptor graph, all callback
+definitions, and
 the independently reconstructed conservative repository-byte envelope.  It
 does not inherit or initialize Runtime-v10 through Runtime-v12, the matrix
 adapter, an ambient component registry, caller callbacks, or automatic
@@ -19,10 +20,11 @@ import os
 import jsonschema
 
 import canonical_identity as CI
-import scalar_a1_release_profile_callback_binding as CALLBACKS
+import identity_domain_registry_current_candidate as IDENTITIES
+import scalar_a1_release_current_profile_callback_binding as CALLBACKS
 import scalar_a1_release_profile_component_projection as COMPONENT
 import scalar_a1_release_profile_effective_projection as EFFECTIVE
-import scalar_a1_release_profile_registry_snapshot as SNAPSHOT
+import scalar_a1_release_current_profile_registry_snapshot as SNAPSHOT
 import scalar_a1_release_semantic_seed_manifest as SEMANTIC_SEED
 import scalar_a1_release_dependency_gap_audit as GAP
 import scalar_a1_release_projection_boundary_audit as BOUNDARY
@@ -54,14 +56,12 @@ _BOOTSTRAP_SOURCE_PATHS = (
     "prototype/schemas/scalar_a1_release_callback_reachability_audit_v1_candidate.schema.json",
     "prototype/scalar_a1_release_python_import_context_audit.py",
     "prototype/schemas/scalar_a1_release_python_import_context_audit_v1_candidate.schema.json",
-    "prototype/scalar_a1_release_profile_registry_snapshot.py",
-    "prototype/scalar_a1_release_profile_registry_snapshot_independent.py",
+    "prototype/scalar_a1_release_current_profile_registry_snapshot.py",
     "prototype/scalar_a1_release_semantic_seed_manifest.py",
     "prototype/schemas/scalar_a1_release_semantic_seed_manifest_v1_candidate.schema.json",
-    "prototype/scalar_a1_release_direct_profile_registry.py",
-    "prototype/scalar_a1_release_profile_callback_binding.py",
-    "prototype/scalar_a1_release_profile_callback_binding_independent.py",
-    "prototype/schemas/scalar_a1_release_profile_callback_binding_v1_candidate.schema.json",
+    "prototype/scalar_a1_release_current_direct_profile_registry.py",
+    "prototype/scalar_a1_release_current_profile_callback_binding.py",
+    "prototype/schemas/scalar_a1_release_current_profile_callback_binding_v1_candidate.schema.json",
     "prototype/scalar_a1_release_repository_byte_envelope.py",
     "prototype/scalar_a1_release_repository_byte_envelope_independent.py",
     "prototype/schemas/scalar_a1_release_repository_byte_envelope_v1_candidate.schema.json",
@@ -75,12 +75,13 @@ _BOOTSTRAP_SOURCE_PATHS = (
     "prototype/schemas/scientific_category_v2_candidate.schema.json",
     "prototype/solver_verifier_category_v2_scalar_a1_adapter.py",
     "prototype/solver_verifier_category_v2_release_scalar_a1_direct_adapter.py",
+    "prototype/identity_domain_registry_current_candidate.py",
 )
 _ROOT_INPUT_PATHS = (
-    "prototype/identity_domain_registry_artifact_v19_candidate.json",
+    "prototype/identity_domain_registry_current_candidate.json",
     "prototype/scalar_a1_release_semantic_seed_manifest_v1_candidate.json",
-    "prototype/scalar_a1_release_profile_registry_v1_candidate.json",
-    "prototype/scalar_a1_release_profile_callback_binding_v1_candidate.json",
+    "prototype/scalar_a1_release_current_profile_registry_v1_candidate.json",
+    "prototype/scalar_a1_release_current_profile_callback_binding_v1_candidate.json",
     "prototype/scalar_a1_release_repository_byte_envelope_v1_candidate.json",
     "prototype/scalar_a1_release_profile_component_projection_v1_candidate.json",
     "prototype/scalar_a1_release_profile_effective_projection_v1_candidate.json",
@@ -88,16 +89,10 @@ _ROOT_INPUT_PATHS = (
 _SELF_OUTPUT_PATH = (
     "prototype/scalar_a1_release_runtime_contract_v1_candidate.json")
 _IDENTITY_REGISTRY_PATH = (
-    "prototype/identity_domain_registry_artifact_v19_candidate.json")
+    "prototype/identity_domain_registry_current_candidate.json")
+_IDENTITY_REGISTRY_RAW_SHA256 = IDENTITIES.REGISTRY_SHA256
 _IDENTITY_REGISTRY_SEMANTIC_SHA256 = (
-    "c733130d953f1225607cd02cca21a9e49434c8148a0cda5fc5035efc3f98fdb2")
-_IDENTITY_REGISTRY_SCHEMA = "identity-domain-artifact-successor-registry@v18"
-_IDENTITY_REGISTRY_VERSION = (
-    "autotqft-identity-domains@atlas-artifact-candidate-18-"
-    "selected-proposal-origin-support")
-_IDENTITY_PROFILE_SET = (
-    "autotqft-stage-i-selected-proposal-origin-support-identities@"
-    "v19-candidate")
+    "8eb43f6f6a8d0e79bdad8c539a4837c2880813d3750974e9e464bd0258798387")
 _QUALIFICATION_RUNTIME_PROFILE = (
     "atlas-category-release-qualification-runtime@v1-candidate")
 _QUALIFICATION_RUNTIME_DEPENDENTS = (
@@ -200,30 +195,22 @@ def _document_reference(document, raw, id_field, schema):
 
 
 def _load_identity_registry_binding(repo=REPO):
-    """Bind exact identity-v19 bytes without initializing its overlay chain."""
+    """Bind the exact flat-current identity snapshot without predecessors."""
     raw = open(_repo_file(repo, _IDENTITY_REGISTRY_PATH), "rb").read()
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
-    except (UnicodeDecodeError, TypeError, ValueError) as exc:
+        document = IDENTITIES.loads_current_identity_registry(raw)
+    except (TypeError, ValueError) as exc:
         raise ScalarA1ReleaseRuntimeRejected(
-            "identity-v19 binding is not exact JSON") from exc
+            "flat-current identity binding is not exact") from exc
     canonical = CI.canonical_bytes(document)
     if (
-            raw not in {canonical, canonical + b"\n"} or
+            _sha256(raw) != _IDENTITY_REGISTRY_RAW_SHA256 or
             _sha256(canonical) != _IDENTITY_REGISTRY_SEMANTIC_SHA256 or
-            set(document) != {
-                "activation", "additional_entries", "authority",
-                "base_registry", "open_requirements", "product_authority",
-                "profile_set", "registry_version", "schema"} or
-            document.get("schema") != _IDENTITY_REGISTRY_SCHEMA or
-            document.get("registry_version") != _IDENTITY_REGISTRY_VERSION or
-            document.get("activation") != "release-candidate" or
-            document.get("authority") !=
-                "identity_resolution_only_no_verdict_no_writer" or
-            document.get("product_authority") is not False or
-            document.get("profile_set") != _IDENTITY_PROFILE_SET):
+            document.get("registry_version") != IDENTITIES.REGISTRY_VERSION or
+            document.get("activation") != "proposal-only" or
+            len(document.get("entries", ())) != IDENTITIES.ENTRY_COUNT):
         raise ScalarA1ReleaseRuntimeRejected(
-            "identity-v19 binding changed fixed bytes or authority")
+            "flat-current identity binding changed bytes or authority")
     return document, raw
 
 
@@ -255,7 +242,7 @@ def _inputs(*, repo=REPO):
                 envelope["envelope_id"] or
             effective["body"]["source_component"]["component_id"] !=
                 component["component_id"] or
-            graph["reachable_profile_count"] != 85 or
+            graph["reachable_profile_count"] != SNAPSHOT.PROFILE_COUNT or
             any("matrix" in schema.lower()
                 for schema in graph["reachable_artifact_schemas"])):
         raise ScalarA1ReleaseRuntimeRejected(

@@ -10,6 +10,12 @@
 > mechanisms remain mechanical). Main-agent control and AI-proposal placement
 > are reviewed in
 > `docs/design/agentic-theory-control-and-proposal-experiments.md`.
+> ADR 0039 now owns the solver/closed-object/set-equivalence/state/writer
+> process boundaries, and [ROADMAP section 5](ROADMAP.md) owns current causal-
+> package/current-view/writer status. The
+> [2026-08-20 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> records the current point-in-time evidence. The exploratory
+> planes below must not be read as an implemented monolith.
 
 **Audience:** system implementers and architecture reviewers
 **Status:** draft exploratory reference design; not an implementation contract
@@ -166,6 +172,15 @@ Determinism alone is insufficient: a deterministic checker can contain a bug.
 Trust is strengthened by conformance suites, corrupted fixtures, metamorphic
 tests, differential implementations, auditability, and eventual formalization
 of the smallest critical kernel.
+
+Those mechanisms qualify a versioned verifier implementation and domain; they
+do not all execute for every ordinary production candidate. Under
+[ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md),
+the permanent per-candidate boundary is untrusted solver to qualified exact
+canonical verifier. A second verifier or formal path runs per result only when
+the selected assurance profile requires it. Fresh replay of the same verifier
+authenticates bytes or causality but is not described as an independent
+algorithm.
 
 Every authority-changing component binds an `EvaluationIdentity` covering its
 code/build, transitive verdict-changing dependencies, parsers, fixtures,
@@ -878,6 +893,14 @@ or other coverage certificate is stored as evidence.
 4. Search systems may consume the negative result as a no-good constraint only
    at the proven scope.
 5. The candidate remains queryable in refuted and historical views.
+
+External source polarity enters a different layer. A native profile may state
+that a source asserted `false`, but that profile has no mathematical truth
+authority. ADR 0045 requires a separate normalized proposition, exact-negative
+certificate, independent replay, and source-item applicability edge before
+the validation annex may support a terminal negative. Missing, blank,
+unavailable, failed, bounded-miss, and resource-stop states never enter this
+path.
 
 ### 7.3 Lattice evidence path
 

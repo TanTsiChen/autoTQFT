@@ -31,7 +31,7 @@ def main():
         assert manifest["n_specs"] == 1
         assert not manifest["theory_boundary_disposition"]["ready"]
         assert len(
-            manifest["theory_boundary_disposition"]["blockers"]) == 16
+            manifest["theory_boundary_disposition"]["blockers"]) == 15
         assert "nocat_content_replay_and_remint_boundary" in (
             manifest["theory_boundary_disposition"]["blockers"])
         assert (

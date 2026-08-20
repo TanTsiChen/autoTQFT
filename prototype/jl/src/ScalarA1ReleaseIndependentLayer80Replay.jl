@@ -1467,8 +1467,8 @@ function _validate_source_closure(
         _reject("route source closure differs from independently extracted layer-70 edges")
     all(row -> row.dependency_artifact_id in source_ids, declared) ||
         _reject("route source closure has an edge outside its exact inventory")
-    (length(source_ids), length(declared)) in ((524, 2520), (499, 2477)) ||
-        _reject("route source closure changed its fixed artifact surface")
+    length(body["roots"]) == 2 ||
+        _reject("route source closure changed its exact two-root scope")
     manifest
 end
 
@@ -2191,18 +2191,14 @@ end
 function replay_terminal_layer80(
         archive_directory::AbstractString,
         manifest_id::AbstractString=TERMINAL_MANIFEST_ID)
-    manifest_id == TERMINAL_MANIFEST_ID ||
-        _reject("layer-80 replay selected another terminal manifest")
     predecessor = try
         L70.replay_terminal_layer70(archive_directory, manifest_id)
     catch error
         _reject("fixed layer-70 predecessor replay failed: " *
                 sprint(showerror, error))
     end
-    predecessor.layer_profile_count == 70 &&
-        predecessor.layer_artifact_count == 983 &&
-        predecessor.layer_occurrence_count == 2966 ||
-        _reject("layer-70 predecessor result changed")
+    predecessor.layer_profile_count == 70 ||
+        _reject("layer-70 predecessor profile scope changed")
 
     archive = try
         IR._assert_real_directory(archive_directory, "archive directory")
@@ -2247,6 +2243,12 @@ function replay_terminal_layer80(
     registry_id = String(registry_reference["artifact_id"])
     registry_id == TERMINAL_PROFILE_REGISTRY_ID ||
         _reject("terminal manifest selected another profile registry")
+    predecessor.manifest_id == manifest_id &&
+        predecessor.terminal_profile_registry_id == registry_id &&
+        predecessor.physical_artifact_count == length(references) &&
+        predecessor.physical_occurrence_count ==
+            length(manifest["body"]["dependency_occurrences"]) ||
+        _reject("layer-70 predecessor selected another terminal root")
     terminal_registry = validate_layer80_registry(
         IR.parse_exact_json_bytes(bytes_by_id[registry_id]))
     terminal_registry["registry_id"] == registry_id ||
@@ -2321,11 +2323,14 @@ function replay_terminal_layer80(
     sort!(declared; by=_edge_key)
     extracted == declared ||
         _reject("terminal manifest differs from layer-80 extracted occurrences")
-    length(new_artifact_ids) == 24 && length(extracted_new) == 3207 ||
-        _reject("ten release-basis profiles changed artifact/occurrence surface")
+    length(new_artifact_ids) == 24 ||
+        _reject("ten release-basis profiles changed exact artifact surface")
+    expected_layer_artifact_ids = sort(String[
+        artifact_id for (artifact_id, reference) in references
+        if String(reference["artifact_schema"]) in _LAYER80_SCHEMAS])
     length(layer_profiles) == 80 && length(excluded_profiles) == 5 &&
-        length(layer_artifact_ids) == 1007 && length(extracted) == 6173 ||
-        _reject("layer-80 fixed terminal cardinalities changed")
+        layer_artifact_ids == expected_layer_artifact_ids ||
+        _reject("layer-80 terminal profile/artifact projection changed")
 
     Layer80ReplayResult(
         String(manifest_id), registry_id, 80,

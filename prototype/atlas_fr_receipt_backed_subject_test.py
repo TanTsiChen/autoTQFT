@@ -19,33 +19,15 @@ import atlas_fr_receipt_backed_subject as SUBJECT
 import atlas_r_primary_artifact as R_ARTIFACT
 import atlas_r_scalar_subject as R_SUBJECT
 import atlas_record_engine as RECORD_ENGINE
-import atlas_runtime_contract_v1 as RUNTIME
-import atlas_runtime_contract_v3 as RUNTIME_V3
-import atlas_runtime_contract_v4 as RUNTIME_V4
-import atlas_runtime_contract_v5 as RUNTIME_V5
-import atlas_runtime_contract_v6 as RUNTIME_V6
-import atlas_runtime_contract_v7 as RUNTIME_V7
-import atlas_runtime_contract_v8 as RUNTIME_V8
-import atlas_runtime_contract_v9 as RUNTIME_V9
+import atlas_runtime_contract_current_candidate as RUNTIME
 import scalar_a1_release_runtime_contract as DIRECT_CATEGORY_RELEASE_RUNTIME
+import scalar_a1_release_current_control_runtime as CURRENT_CONTROL
 import atlas_successor_claim_v1 as LEGACY_CLAIM
 import atlas_successor_admission_v1 as ADMISSION
 import atlas_successor_admission_v2 as ADMISSION_V2
 import atlas_successor_admission_v3 as ADMISSION_V3
 import atlas_support_record_v1 as SUPPORT
-import atlas_validator_component_registry_v12 as EVIDENCE_COMPONENTS
-import atlas_validator_component_registry_v13 as CONTEXT_COMPONENTS
-import atlas_validator_component_registry_v15 as COMPONENTS
-import atlas_validator_component_effective_v18 as EFFECTIVE_ASSURANCE
-import atlas_validator_component_effective_v19 as EFFECTIVE_NATIVE
-import atlas_validator_component_effective_v20 as EFFECTIVE_ADMISSION
-import atlas_validator_component_effective_v21 as EFFECTIVE_MEMBERSHIP
-import atlas_validator_component_effective_v22 as EFFECTIVE_C7
-import atlas_validator_component_registry_v18 as ASSURANCE_COMPONENT
-import atlas_validator_component_registry_v19 as NATIVE_COMPONENT
-import atlas_validator_component_registry_v20 as ADMISSION_COMPONENT
-import atlas_validator_component_registry_v21 as MEMBERSHIP_COMPONENT
-import atlas_validator_component_registry_v22 as C7_COMPONENT
+import atlas_validator_component_current_runtime as CURRENT_COMPONENTS
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
 import kb_identity_v2 as K2
@@ -97,6 +79,75 @@ CATEGORY_RELEASE_ORIGIN_SUPPORT_ADAPTER = None
 CATEGORY_RELEASE_ORIGIN_SUPPORT_PROFILES = None
 CATEGORY_V2_PAIR = None
 CATEGORY_V2_PROFILES = None
+RUNTIME_V3 = None
+RUNTIME_V4 = None
+RUNTIME_V5 = None
+RUNTIME_V6 = None
+RUNTIME_V7 = None
+RUNTIME_V8 = None
+RUNTIME_V9 = None
+EFFECTIVE_ASSURANCE = None
+EFFECTIVE_NATIVE = None
+EFFECTIVE_ADMISSION = None
+EFFECTIVE_MEMBERSHIP = None
+EFFECTIVE_C7 = None
+ASSURANCE_COMPONENT = None
+NATIVE_COMPONENT = None
+ADMISSION_COMPONENT = None
+MEMBERSHIP_COMPONENT = None
+C7_COMPONENT = None
+
+
+def _load_historical_control_plane_dependencies():
+    """Load numbered v3--v9 controls only for the historical differential."""
+    global RUNTIME_V3, RUNTIME_V4, RUNTIME_V5, RUNTIME_V6
+    global RUNTIME_V7, RUNTIME_V8, RUNTIME_V9
+    global EFFECTIVE_ASSURANCE, EFFECTIVE_NATIVE, EFFECTIVE_ADMISSION
+    global EFFECTIVE_MEMBERSHIP, EFFECTIVE_C7
+    global ASSURANCE_COMPONENT, NATIVE_COMPONENT, ADMISSION_COMPONENT
+    global MEMBERSHIP_COMPONENT, C7_COMPONENT
+    if RUNTIME_V3 is not None:
+        values = (
+            RUNTIME_V4, RUNTIME_V5, RUNTIME_V6, RUNTIME_V7, RUNTIME_V8,
+            RUNTIME_V9, EFFECTIVE_ASSURANCE, EFFECTIVE_NATIVE,
+            EFFECTIVE_ADMISSION, EFFECTIVE_MEMBERSHIP, EFFECTIVE_C7,
+            ASSURANCE_COMPONENT, NATIVE_COMPONENT, ADMISSION_COMPONENT,
+            MEMBERSHIP_COMPONENT, C7_COMPONENT)
+        if any(value is None for value in values):
+            raise AssertionError("historical v3--v9 dependency set is partial")
+        return
+
+    import atlas_runtime_contract_v3 as runtime_v3
+    import atlas_runtime_contract_v4 as runtime_v4
+    import atlas_runtime_contract_v5 as runtime_v5
+    import atlas_runtime_contract_v6 as runtime_v6
+    import atlas_runtime_contract_v7 as runtime_v7
+    import atlas_runtime_contract_v8 as runtime_v8
+    import atlas_runtime_contract_v9 as runtime_v9
+    import atlas_validator_component_effective_v18 as effective_assurance
+    import atlas_validator_component_effective_v19 as effective_native
+    import atlas_validator_component_effective_v20 as effective_admission
+    import atlas_validator_component_effective_v21 as effective_membership
+    import atlas_validator_component_effective_v22 as effective_c7
+    import atlas_validator_component_registry_v18 as assurance_component
+    import atlas_validator_component_registry_v19 as native_component
+    import atlas_validator_component_registry_v20 as admission_component
+    import atlas_validator_component_registry_v21 as membership_component
+    import atlas_validator_component_registry_v22 as c7_component
+
+    RUNTIME_V3, RUNTIME_V4, RUNTIME_V5 = runtime_v3, runtime_v4, runtime_v5
+    RUNTIME_V6, RUNTIME_V7 = runtime_v6, runtime_v7
+    RUNTIME_V8, RUNTIME_V9 = runtime_v8, runtime_v9
+    EFFECTIVE_ASSURANCE = effective_assurance
+    EFFECTIVE_NATIVE = effective_native
+    EFFECTIVE_ADMISSION = effective_admission
+    EFFECTIVE_MEMBERSHIP = effective_membership
+    EFFECTIVE_C7 = effective_c7
+    ASSURANCE_COMPONENT = assurance_component
+    NATIVE_COMPONENT = native_component
+    ADMISSION_COMPONENT = admission_component
+    MEMBERSHIP_COMPONENT = membership_component
+    C7_COMPONENT = c7_component
 
 
 def _load_historical_category_release_dependencies():
@@ -157,6 +208,13 @@ def _load_historical_category_release_dependencies():
 def _assert_reusable_import_boundary():
     """Reject broad predecessor initialization before explicit loading."""
     broad = (
+        "atlas_runtime_contract_v3",
+        "atlas_runtime_contract_v4",
+        "atlas_runtime_contract_v5",
+        "atlas_runtime_contract_v6",
+        "atlas_runtime_contract_v7",
+        "atlas_runtime_contract_v8",
+        "atlas_runtime_contract_v9",
         "atlas_runtime_contract_v10",
         "atlas_runtime_contract_v11",
         "atlas_runtime_contract_v12",
@@ -165,6 +223,16 @@ def _assert_reusable_import_boundary():
         "solver_verifier_category_v2_release_origin_support_adapter",
         "solver_verifier_category_v2_matrix_pair_adapter",
         "solver_verifier_category_v2_profile_registry",
+        "atlas_validator_component_effective_v18",
+        "atlas_validator_component_effective_v19",
+        "atlas_validator_component_effective_v20",
+        "atlas_validator_component_effective_v21",
+        "atlas_validator_component_effective_v22",
+        "atlas_validator_component_registry_v18",
+        "atlas_validator_component_registry_v19",
+        "atlas_validator_component_registry_v20",
+        "atlas_validator_component_registry_v21",
+        "atlas_validator_component_registry_v22",
     )
     loaded = sorted(name for name in broad if name in sys.modules)
     if loaded:
@@ -274,15 +342,14 @@ def run_receipt_backed_controls(
         _identity(r_adapter_body["logical_coordinates"][
             "r_logical_presentation"]), logical_r)
 
-    registry, _raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    resolver = COMPONENTS.resolve_component(
-        COMPONENTS.ROLE, scope=SUBJECT.F_SCOPE, registry=registry)
+    components = CURRENT_COMPONENTS.open_default_current_validator_callbacks()
+    resolver = components.resolve_component(
+        "subject_and_parent_validator", scope=SUBJECT.F_SCOPE)
     assert resolver is SUBJECT.resolve_subject_from_receipt
-    f_component = COMPONENTS.component_binding(
-        COMPONENTS.ROLE, scope=SUBJECT.F_SCOPE, registry=registry)
-    r_component = COMPONENTS.component_binding(
-        COMPONENTS.ROLE, scope=SUBJECT.R_SCOPE, registry=registry)
+    f_component = components.callback_binding(
+        "subject_and_parent_validator", scope=SUBJECT.F_SCOPE)
+    r_component = components.callback_binding(
+        "subject_and_parent_validator", scope=SUBJECT.R_SCOPE)
 
     common = {
         "context_relation_record": context_relation_record,
@@ -487,6 +554,14 @@ def _without_exact_compiled_registry_assignment(assignments, registry):
     return tuple(retained)
 
 
+def _profile_count(registry):
+    """Return one already compiled registry's exact descriptor count."""
+    profiles = registry.document["body"]["profiles"]
+    if not isinstance(profiles, list) or not profiles:
+        raise AssertionError("compiled profile registry has no profiles")
+    return len(profiles)
+
+
 def _resolved_dependency_assignments(resolved, root_references):
     """Extract exactly the dependency closure of selected resolved roots."""
     outgoing = {}
@@ -527,16 +602,24 @@ def run_compact_closure_controls(
         *, f_result, r_result, f_adapter, r_adapter, adapter_resolved,
         context_relation_record, subject_record, equivalence_context,
         context_relation_admission_receipt, context_admission_manifest,
-        route_label):
+        successor_runtime, successor_runtime_capability,
+        successor_runtime_assignments, successor_registry, route_label):
     """Close and freshly resolve exact F->R compact bytes without solving."""
-    runtime_document, _runtime_raw = RUNTIME_V3.load_registry(
-        expected_semantic_sha256=RUNTIME_V3.REGISTRY_SEMANTIC_SHA256)
-    runtime_reference = RUNTIME_V3.runtime_reference(runtime_document)
-    runtime_validator = RUNTIME_V3.open_resolved_validator()
+    runtime_document = successor_runtime
+    COMPACT.validate_runtime(runtime_document)
+    runtime_validator = successor_runtime_capability
+    if not isinstance(runtime_validator, RESOLVED.ValidatedRuntimeResolver):
+        raise AssertionError("successor Runtime lacks its fixed capability")
+    runtime_reference = COMPACT.CONTRACT.artifact_reference(
+        runtime_document["runtime_id"], COMPACT.RUNTIME_SCHEMA,
+        CI.canonical_bytes(runtime_document), media_type="application/json")
     assert runtime_validator.runtime_reference == runtime_reference
-    runtime_assignments = RUNTIME_V3.artifact_assignments(runtime_document)
-    registry = _compile_profile_registry(
-        COMPACT.compile_successor_profile_registry_candidate)
+    runtime_assignments = successor_runtime_assignments
+    registry = successor_registry
+    assert runtime_document["body"]["profile_registry"] == {
+        "schema": CLOSURE.PROFILE_REGISTRY_SCHEMA,
+        "registry_id": registry.document["registry_id"],
+    }
     for result, row, level in zip(
             (f_result, r_result),
             runtime_document["body"][
@@ -905,6 +988,7 @@ def run_compact_closure_controls(
 
 
 def _assurance_control_plane():
+    _load_historical_control_plane_dependencies()
     component, _component_raw = ASSURANCE_COMPONENT.load_registry(
         expected_semantic_sha256=
             ASSURANCE_COMPONENT.REGISTRY_SEMANTIC_SHA256)
@@ -991,6 +1075,7 @@ def _assurance_control_plane():
 
 
 def _native_control_plane():
+    _load_historical_control_plane_dependencies()
     component, _component_raw = NATIVE_COMPONENT.load_registry(
         expected_semantic_sha256=NATIVE_COMPONENT.REGISTRY_SEMANTIC_SHA256)
     effective, _effective_raw = EFFECTIVE_NATIVE.load_registry(
@@ -1088,6 +1173,7 @@ def _native_control_plane():
 
 
 def _candidate_admission_control_plane():
+    _load_historical_control_plane_dependencies()
     component, _component_raw = ADMISSION_COMPONENT.load_registry(
         expected_semantic_sha256=
             ADMISSION_COMPONENT.REGISTRY_SEMANTIC_SHA256)
@@ -1195,6 +1281,7 @@ def _candidate_admission_control_plane():
 
 
 def _category_membership_control_plane():
+    _load_historical_control_plane_dependencies()
     component, _component_raw = MEMBERSHIP_COMPONENT.load_registry(
         expected_semantic_sha256=
             MEMBERSHIP_COMPONENT.REGISTRY_SEMANTIC_SHA256)
@@ -1304,6 +1391,7 @@ def _category_membership_control_plane():
 
 
 def _independent_c7_control_plane():
+    _load_historical_control_plane_dependencies()
     component, _component_raw = C7_COMPONENT.load_registry(
         expected_semantic_sha256=C7_COMPONENT.REGISTRY_SEMANTIC_SHA256)
     effective, _effective_raw = EFFECTIVE_C7.load_registry(
@@ -1428,10 +1516,12 @@ def _remint_assurance(document, change):
 
 def run_c6_assurance_controls(
         *, compact, f_adapter, r_adapter, adapter_resolved,
+        successor_runtime_capability,
+        c6_runtime, c6_runtime_assignments, c6_registry,
         assurance_runtime, assurance_runtime_capability,
         assurance_runtime_assignments,
         assurance_registry, route_label):
-    """Join native 37/47-profile evidence, then replay one 49 closure."""
+    """Join exact successor/C6 evidence, then replay the assurance closure."""
     route = ADAPTER.adapter_record_identity(f_adapter)["payload"]["route"]
     assert ADAPTER.adapter_record_identity(r_adapter)["payload"][
         "route"] == route
@@ -1461,18 +1551,20 @@ def run_c6_assurance_controls(
         for owner, name, original in originals:
             setattr(owner, name, original)
 
-    c6_runtime, _c6_runtime_raw = RUNTIME_V4.load_registry(
-        expected_semantic_sha256=RUNTIME_V4.REGISTRY_SEMANTIC_SHA256)
+    C6_RECORDS.validate_profile_runtime(c6_runtime)
+    assert c6_runtime["body"]["profile_registry"] == {
+        "schema": CLOSURE.PROFILE_REGISTRY_SCHEMA,
+        "registry_id": c6_registry.document["registry_id"],
+    }
     wrappers = C6_RECORDS.build_route_wrappers(
         execution,
-        closure_runtime_contract=RUNTIME_V4.runtime_reference(c6_runtime))
+        closure_runtime_contract=C6_RECORDS.profile_runtime_reference(
+            c6_runtime))
     f_wrapper, r_wrapper = wrappers
     c6_assignments = C6_RECORDS.merge_exact_assignments(
         _resolved_assignments_without_registry(adapter_resolved),
         C6_RECORDS.execution_assignments(execution, wrappers),
-        RUNTIME_V4.artifact_assignments(c6_runtime))
-    c6_registry = _compile_profile_registry(
-        C6_COMPACT.compile_successor_c6_profile_registry_candidate)
+        c6_runtime_assignments)
     c6_resolved, c6_canonical = CLOSURE.build_and_resolve_closure(
         [C6_RECORDS.wrapper_reference(r_wrapper)],
         c6_assignments, c6_registry)
@@ -1485,9 +1577,11 @@ def run_c6_assurance_controls(
 
     print(
         "atlas_fr_receipt_backed_subject_test: " + route_label +
-        " assurance phase 2/3 native 37/47-profile full validation and join",
+        " assurance phase 2/3 exact successor/C6 full validation and join",
         flush=True)
-    runtime_validator = RUNTIME_V3.open_resolved_validator()
+    runtime_validator = successor_runtime_capability
+    if not isinstance(runtime_validator, RESOLVED.ValidatedRuntimeResolver):
+        raise AssertionError("assurance lacks a successor Runtime capability")
 
     def forbidden_fold_algebra(*_args, **_kwargs):
         raise AssertionError(
@@ -1542,7 +1636,9 @@ def run_c6_assurance_controls(
 
     print(
         "atlas_fr_receipt_backed_subject_test: " + route_label +
-        " assurance phase 3/3 fresh 49-profile no-algebra replay",
+        " assurance phase 3/3 fresh " +
+        str(_profile_count(assurance_registry)) +
+        "-profile no-algebra replay",
         flush=True)
     def forbidden_replay(*_args, **_kwargs):
         raise AssertionError(
@@ -1613,7 +1709,7 @@ def run_c6_assurance_controls(
                 collision_reference, CI.canonical_bytes(r_assurance) + b" "),),
             assurance_registry),
         "equal assurance address with unequal exact bytes")
-    missing_runtime_id = RUNTIME_V5.runtime_reference(
+    missing_runtime_id = ASSURANCE.runtime_reference(
         assurance_runtime)["artifact_id"]
     incomplete = tuple(
         assignment for assignment in assurance_assignments
@@ -1626,8 +1722,8 @@ def run_c6_assurance_controls(
 
     print(
         "atlas_fr_receipt_backed_subject_test: " + route_label +
-        " native 37-profile primary and 47-profile independent C6 evidence "
-        "joined into a fresh 49-profile no-algebra assurance closure; exact "
+        " exact successor and independent C6 evidence joined into a fresh "
+        "no-algebra assurance closure; exact "
         "cross-lane bytes, F-to-R parentage, no-admission, collision, and "
         "missing-runtime controls passed")
     return {
@@ -1775,7 +1871,9 @@ def run_native_n_context_controls(
 
     print(
         "atlas_fr_receipt_backed_subject_test: " + route_label +
-        " native N/context phase 3/3 fresh 58-profile no-algebra replay",
+        " native N/context phase 3/3 fresh " +
+        str(_profile_count(native_registry)) +
+        "-profile no-algebra replay",
         flush=True)
     originals = [
         (owner, name, getattr(owner, name))
@@ -1865,7 +1963,7 @@ def run_native_n_context_controls(
                 CI.canonical_bytes(r_validation) + b" "),),
             native_registry),
         "equal native validation address with unequal exact bytes")
-    missing_runtime_id = RUNTIME_V6.runtime_reference(
+    missing_runtime_id = NATIVE.runtime_reference(
         native_runtime)["artifact_id"]
     incomplete = tuple(
         item for item in final_assignments
@@ -1895,7 +1993,7 @@ def run_native_n_context_controls(
 def run_candidate_admission_controls(
         *, native, admission_runtime, admission_runtime_capability,
         admission_runtime_assignments, admission_registry, route_label,
-        exercise_public_f_only=False):
+        exercise_public_f_only=False, predecessor_registries=None):
     """Admit exact F or F/R presentations without category/release authority."""
     print(
         "atlas_fr_receipt_backed_subject_test: " + route_label +
@@ -1987,7 +2085,8 @@ def run_candidate_admission_controls(
 
     print(
         "atlas_fr_receipt_backed_subject_test: " + route_label +
-        " candidate admission phase 2/2 fresh 62-profile replay",
+        " candidate admission phase 2/2 fresh " +
+        str(_profile_count(admission_registry)) + "-profile replay",
         flush=True)
     originals = [
         (owner, name, getattr(owner, name))
@@ -2087,7 +2186,7 @@ def run_candidate_admission_controls(
                 CI.canonical_bytes(admitted["braided_receipt"]) + b" "),),
             admission_registry),
         "equal candidate-admission address with unequal exact bytes")
-    missing_runtime_id = RUNTIME_V7.runtime_reference(
+    missing_runtime_id = CANDIDATE_ADMISSION.runtime_reference(
         admission_runtime)["artifact_id"]
     incomplete = tuple(
         item for item in assignments
@@ -2105,19 +2204,21 @@ def run_candidate_admission_controls(
         lambda: CLOSURE.build_and_resolve_closure(
             roots, missing_target, admission_registry),
         "candidate admission without its exact R target")
-    older_registries = (
-        (30, _compile_profile_registry(
-            COMPACT.CR1.compile_scalar_a1_profile_registry_candidate)),
-        (37, _compile_profile_registry(
-            COMPACT.compile_successor_profile_registry_candidate)),
-        (47, _compile_profile_registry(
-            C6_COMPACT.compile_successor_c6_profile_registry_candidate)),
-        (49, _compile_profile_registry(
-            ASSURANCE.
-            compile_successor_c6_assurance_profile_registry_candidate)),
-        (58, _compile_profile_registry(
-            NATIVE.compile_native_n_context_profile_registry_candidate)),
-    )
+    older_registries = predecessor_registries
+    if older_registries is None:
+        older_registries = (
+            (30, _compile_profile_registry(
+                COMPACT.CR1.compile_scalar_a1_profile_registry_candidate)),
+            (37, _compile_profile_registry(
+                COMPACT.compile_successor_profile_registry_candidate)),
+            (47, _compile_profile_registry(
+                C6_COMPACT.compile_successor_c6_profile_registry_candidate)),
+            (49, _compile_profile_registry(
+                ASSURANCE.
+                compile_successor_c6_assurance_profile_registry_candidate)),
+            (58, _compile_profile_registry(
+                NATIVE.compile_native_n_context_profile_registry_candidate)),
+        )
     for profile_count, older_registry in older_registries:
         assert len(older_registry.document["body"]["profiles"]) == profile_count
         rejects(
@@ -2145,7 +2246,7 @@ def run_category_membership_controls(
         *, candidate_admission, membership_runtime,
         membership_runtime_capability, membership_runtime_assignments,
         membership_registry, admission_registry, route_label,
-        exercise_public_f_only=False):
+        exercise_public_f_only=False, predecessor_registries=None):
     """Join admitted presentations to exact SP2 identities without solving."""
     print(
         "atlas_fr_receipt_backed_subject_test: " + route_label +
@@ -2249,7 +2350,8 @@ def run_category_membership_controls(
 
     print(
         "atlas_fr_receipt_backed_subject_test: " + route_label +
-        " category membership phase 2/2 fresh 66-profile replay",
+        " category membership phase 2/2 fresh " +
+        str(_profile_count(membership_registry)) + "-profile replay",
         flush=True)
     originals = [
         (owner, name, getattr(owner, name))
@@ -2426,7 +2528,7 @@ def run_category_membership_controls(
             membership_registry),
         "equal category-membership address with unequal exact bytes")
 
-    missing_runtime_id = RUNTIME_V8.runtime_reference(
+    missing_runtime_id = CATEGORY_MEMBERSHIP.runtime_reference(
         membership_runtime)["artifact_id"]
     missing_runtime = tuple(
         item for item in assignments
@@ -2446,20 +2548,21 @@ def run_category_membership_controls(
             roots, missing_admission, membership_registry),
         "category membership without its exact R admission receipt")
 
-    predecessor_registries = (
-        (30, _compile_profile_registry(
-            COMPACT.CR1.compile_scalar_a1_profile_registry_candidate)),
-        (37, _compile_profile_registry(
-            COMPACT.compile_successor_profile_registry_candidate)),
-        (47, _compile_profile_registry(
-            C6_COMPACT.compile_successor_c6_profile_registry_candidate)),
-        (49, _compile_profile_registry(
-            ASSURANCE.
-            compile_successor_c6_assurance_profile_registry_candidate)),
-        (58, _compile_profile_registry(
-            NATIVE.compile_native_n_context_profile_registry_candidate)),
-        (62, admission_registry),
-    )
+    if predecessor_registries is None:
+        predecessor_registries = (
+            (30, _compile_profile_registry(
+                COMPACT.CR1.compile_scalar_a1_profile_registry_candidate)),
+            (37, _compile_profile_registry(
+                COMPACT.compile_successor_profile_registry_candidate)),
+            (47, _compile_profile_registry(
+                C6_COMPACT.compile_successor_c6_profile_registry_candidate)),
+            (49, _compile_profile_registry(
+                ASSURANCE.
+                compile_successor_c6_assurance_profile_registry_candidate)),
+            (58, _compile_profile_registry(
+                NATIVE.compile_native_n_context_profile_registry_candidate)),
+            (62, admission_registry),
+        )
     for profile_count, predecessor in predecessor_registries:
         assert len(predecessor.document["body"]["profiles"]) == profile_count
         rejects(
@@ -2596,7 +2699,8 @@ def run_independent_c7_controls(
 
     print(
         "atlas_fr_receipt_backed_subject_test: " + route_label +
-        " independent C7 phase 2/2 fresh 70-profile replay",
+        " independent C7 phase 2/2 fresh " +
+        str(_profile_count(independent_registry)) + "-profile replay",
         flush=True)
     originals = [
         (owner, name, getattr(owner, name))
@@ -2684,7 +2788,8 @@ def run_independent_c7_controls(
     rejects(
         lambda: CLOSURE.build_and_resolve_closure(
             roots, assignments, membership_registry),
-        "independent C7 presented to the older 66-profile registry")
+        "independent C7 presented to the older %d-profile registry" %
+        _profile_count(membership_registry))
 
     changed = copy.deepcopy(replays["fusion_replay"])
     changed["body"]["released_authority"] = True
@@ -3545,7 +3650,8 @@ def _compare_partition_and_resolve_category_release_basis(
     """Coalesce claims while retaining both exact route assurances."""
     print(
         "atlas_fr_receipt_backed_subject_test: real scalar/A1 proposed-release "
-        "matched pair, selected scope, partition, and fresh 80-profile closure",
+        "matched pair, selected scope, partition, and fresh " +
+        str(_profile_count(release_registry)) + "-profile closure",
         flush=True)
     scalar_membership = scalar_release["memberships"]["R"]["membership"]
     symmetry_membership = symmetry_release["memberships"]["R"]["membership"]
@@ -3636,7 +3742,10 @@ def _compare_partition_and_resolve_category_release_basis(
 def _run_closed_route(
         closed_route, route_label, *, runtime_identity, locator, parser,
         replayer, e3_binding, old_resolver, old_f_component, old_r_component,
-        cadical, reference, julia, julia_project, assurance_runtime,
+        cadical, reference, julia, julia_project,
+        successor_runtime, successor_runtime_capability_factory,
+        successor_runtime_assignments, successor_registry,
+        c6_runtime, c6_runtime_assignments, c6_registry, assurance_runtime,
         assurance_runtime_capability, assurance_runtime_assignments,
         assurance_registry, native_runtime, native_runtime_capability,
         native_runtime_assignments, native_registry, admission_runtime,
@@ -3647,7 +3756,9 @@ def _run_closed_route(
         independent_runtime_capability, independent_runtime_assignments,
         independent_registry, category_v2_registry, release_registry,
         release_runtime_capability, direct_release_runtime_capability,
-        release_basis_adapter=None, include_common_category_v2=True):
+        release_basis_adapter=None, include_common_category_v2=True,
+        candidate_predecessor_registries=None,
+        membership_predecessor_registries=None):
     """Exercise one distinct receipt graph through the complete candidate."""
     adapter_resolved = closed_route.fresh_resolve()
     adapter_session = ADAPTER.open_adapter_session()
@@ -3764,10 +3875,20 @@ def _run_closed_route(
             equivalence_context=context,
             context_relation_admission_receipt=relation_receipt,
             context_admission_manifest=admission_manifest,
+            successor_runtime=successor_runtime,
+            successor_runtime_capability=(
+                successor_runtime_capability_factory()),
+            successor_runtime_assignments=successor_runtime_assignments,
+            successor_registry=successor_registry,
             route_label=route_label)
         assurance = run_c6_assurance_controls(
             compact=compact, f_adapter=f_adapter, r_adapter=r_adapter,
             adapter_resolved=adapter_resolved,
+            successor_runtime_capability=(
+                successor_runtime_capability_factory()),
+            c6_runtime=c6_runtime,
+            c6_runtime_assignments=c6_runtime_assignments,
+            c6_registry=c6_registry,
             assurance_runtime=assurance_runtime,
             assurance_runtime_capability=assurance_runtime_capability,
             assurance_runtime_assignments=assurance_runtime_assignments,
@@ -3790,7 +3911,8 @@ def _run_closed_route(
             admission_runtime_capability=admission_runtime_capability,
             admission_runtime_assignments=admission_runtime_assignments,
             admission_registry=admission_registry, route_label=route_label,
-            exercise_public_f_only=(route_label == "scalar-two-receipt"))
+            exercise_public_f_only=(route_label == "scalar-two-receipt"),
+            predecessor_registries=candidate_predecessor_registries)
         category_membership = run_category_membership_controls(
             candidate_admission=candidate_admission,
             membership_runtime=membership_runtime,
@@ -3798,7 +3920,8 @@ def _run_closed_route(
             membership_runtime_assignments=membership_runtime_assignments,
             membership_registry=membership_registry,
             admission_registry=admission_registry, route_label=route_label,
-            exercise_public_f_only=(route_label == "scalar-two-receipt"))
+            exercise_public_f_only=(route_label == "scalar-two-receipt"),
+            predecessor_registries=membership_predecessor_registries)
         independent_c7 = run_independent_c7_controls(
             category_membership=category_membership,
             independent_runtime=independent_runtime,
@@ -3838,12 +3961,24 @@ def _run_closed_route(
 
 def main():
     _load_historical_category_release_dependencies()
+    _load_historical_control_plane_dependencies()
     print(
         "atlas_fr_receipt_backed_subject_test: source-bound "
         "49/58/62/66/70-profile assurance, native N/context, admission, "
         "category-membership, independent-C7, and proposed scalar/A1 "
         "release-basis control planes",
         flush=True)
+    successor_runtime, _successor_runtime_raw = RUNTIME_V3.load_registry(
+        expected_semantic_sha256=RUNTIME_V3.REGISTRY_SEMANTIC_SHA256)
+    successor_runtime_assignments = RUNTIME_V3.artifact_assignments(
+        successor_runtime)
+    successor_registry = _compile_profile_registry(
+        COMPACT.compile_successor_profile_registry_candidate)
+    c6_runtime, _c6_runtime_raw = RUNTIME_V4.load_registry(
+        expected_semantic_sha256=RUNTIME_V4.REGISTRY_SEMANTIC_SHA256)
+    c6_runtime_assignments = RUNTIME_V4.artifact_assignments(c6_runtime)
+    c6_registry = _compile_profile_registry(
+        C6_COMPACT.compile_successor_c6_profile_registry_candidate)
     (assurance_runtime, assurance_runtime_capability,
      assurance_runtime_assignments, assurance_registry) = (
         _assurance_control_plane())
@@ -3888,37 +4023,25 @@ def main():
     direct_release_runtime_capability = (
         DIRECT_CATEGORY_RELEASE_RUNTIME.open_runtime())
 
-    runtime_document, _raw = RUNTIME.load_registry(
-        expected_semantic_sha256=RUNTIME.REGISTRY_SEMANTIC_SHA256)
-    runtime_identity = RUNTIME.runtime_contract_identity(runtime_document)
-    evidence_registry, _raw = EVIDENCE_COMPONENTS.load_registry(
-        expected_semantic_sha256=EVIDENCE_COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    locator = EVIDENCE_COMPONENTS.resolve_component(
-        "artifact_locator", scope="based_ring_canonical_evidence_package",
-        registry=evidence_registry)
-    parser = EVIDENCE_COMPONENTS.resolve_component(
-        "artifact_parser", scope="based_ring_canonical_evidence_package",
-        registry=evidence_registry)
-    replayer = EVIDENCE_COMPONENTS.resolve_component(
-        "evidence_replayer", scope="based_ring_canonicalization_e3",
-        registry=evidence_registry)
-    e3_binding = _component(
-        runtime_document, "evidence_replayer",
-        "based_ring_canonicalization_e3")
+    runtime = RUNTIME.open_default_current_runtime_contract()
+    runtime_identity = runtime.identity
+    locator = runtime.resolve_component(
+        "artifact_locator", scope="based_ring_canonical_evidence_package")
+    parser = runtime.resolve_component(
+        "artifact_parser", scope="based_ring_canonical_evidence_package")
+    replayer = runtime.resolve_component(
+        "evidence_replayer", scope="based_ring_canonicalization_e3")
+    e3_binding = runtime.component_binding(
+        "evidence_replayer", scope="based_ring_canonicalization_e3")
 
-    context_registry, _raw = CONTEXT_COMPONENTS.load_registry(
-        expected_semantic_sha256=CONTEXT_COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    old_resolver = CONTEXT_COMPONENTS.resolve_component(
-        "subject_and_parent_validator", scope=OLD_CONTEXT.F_SCOPE,
-        registry=context_registry)
+    old_resolver = runtime.resolve_component(
+        "subject_and_parent_validator", scope=OLD_CONTEXT.F_SCOPE)
     if old_resolver is not OLD_CONTEXT.resolve_subject:
         raise AssertionError("focused old C7 oracle changed entrypoint")
-    old_f_component = CONTEXT_COMPONENTS.component_binding(
-        "subject_and_parent_validator", scope=OLD_CONTEXT.F_SCOPE,
-        registry=context_registry)
-    old_r_component = CONTEXT_COMPONENTS.component_binding(
-        "subject_and_parent_validator", scope=OLD_CONTEXT.R_SCOPE,
-        registry=context_registry)
+    old_f_component = runtime.component_binding(
+        "subject_and_parent_validator", scope=OLD_CONTEXT.F_SCOPE)
+    old_r_component = runtime.component_binding(
+        "subject_and_parent_validator", scope=OLD_CONTEXT.R_SCOPE)
 
     scalar = ADAPTER_FIX._closed_r2_001_pair4_scalar_route()
     symmetry = ADAPTER_FIX._closed_a1_route()
@@ -3935,6 +4058,14 @@ def main():
             old_r_component=old_r_component,
             cadical=cadical, reference=reference,
             julia=julia, julia_project=julia_project,
+            successor_runtime=successor_runtime,
+            successor_runtime_capability_factory=(
+                RUNTIME_V3.open_resolved_validator),
+            successor_runtime_assignments=successor_runtime_assignments,
+            successor_registry=successor_registry,
+            c6_runtime=c6_runtime,
+            c6_runtime_assignments=c6_runtime_assignments,
+            c6_registry=c6_registry,
             assurance_runtime=assurance_runtime,
             assurance_runtime_capability=assurance_runtime_capability,
             assurance_runtime_assignments=assurance_runtime_assignments,

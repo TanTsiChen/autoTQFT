@@ -14,10 +14,15 @@ known rings -- Ising's 8 sectors, Z_3's two chiralities):
   qdims.csv          one row:  d_1, ..., d_r, FPdim(R)     (FPdim = sum_a d_a^2; d_1 = 1)
   multtab.csv        rows `i, j, k, n` (1-indexed) = fusion coefficient N^k_{ij} = n; zeros omitted
   smat_<t>.csv       r x r unitary symmetric fusion-ring S-matrix; complex entries as `a - b I`
-  twistfactors_<t>.csv   n_struct x r; EACH ROW is one modular categorification's spin vector
+  twistfactors_<t>.csv   n_struct x r; EACH ROW is a fusion-ring-associated candidate spin vector
                      (h_1 = 0 for the unit, then h_a); the topological twist is theta_a = e^{2 pi i h_a}.
                      Block <t> is paired with smat_<t> (one S-matrix, several compatible T's).
-  chars.csv          the r characters (common N-eigenvector rows); not needed downstream.
+                     These S/T rows do not by themselves assert that a realizing modular category
+                     exists; that requires separate category-level evidence.
+  chars.csv          numeric irreducible-character rows of the fusion algebra;
+                     for a noncommutative based ring their count need not equal
+                     the rank, so they must not be treated as r common
+                     N-eigenvectors; not yet used downstream.
 
 The conformal weights h are finite decimal source tokens.  A bounded rational-reconstruction window
 may propose a unique small-denominator rational compatible with each token, but the token alone does

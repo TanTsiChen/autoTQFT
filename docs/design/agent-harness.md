@@ -9,17 +9,58 @@ same surface.  This costs nothing at the trust layer (agents were ALWAYS untrust
 clients; correctness lives in contracts + verbs + mechanical gates), so the rule is
 purely architectural: nothing load-bearing lives in a vendor surface.  Single source,
 generated adapters (harness/profiles/ -> .claude/agents/ + generic system prompts);
-enforcement ladder = CI/branch protection (authoritative) > native git hooks
-(vendor-proof local floor) > per-vendor harness hooks (UX only).  AGENTS.md is the one
+enforcement ladder = remote CI/branch protection for the checks actually
+configured there (currently privacy only) + native git hooks as the
+vendor-proof local floor for the scientific development gate > per-vendor
+harness hooks (UX only). A remote commit is not evidence that the local
+scientific gate ran; retain its exact-commit result separately. AGENTS.md is the one
 router; CLAUDE.md is a pointer.  No abstraction OVER vendor agent frameworks is built:
 the repository IS the framework, agents are its clients.
+
+Gate routing has one additional vendor-neutral contract:
+`scripts/validation_gate_policy.json`. The development pre-push entry validates
+it before expensive work. Only G0/G1 is automatic; every G2--G6 activation
+requires an explicit semantic scope. G5 is `claim_selected_active` through its
+explicit package/replay interface, while G6 remains `not_implemented`. This is
+not a path-based impact selector and
+does not replace scientific dependency review.
+
+**Current theory-product boundary (2026-08-18):** this harness supplies a
+control and capability boundary, not a database-release proof. The causal
+scalar solver/verifier emits a content-bound qualification package and an
+authority-free current-view/writer candidate passes one complete Vec(Z2)
+package and a real two-package rank-one existing-identity extension.
+The package-bound category router sends current scalar F/R packages to the
+writer and returns nonterminal no-write `INDETERMINATE` for every other well-
+formed profile before full package replay, product-state access, locking, or
+writer invocation. Release/bootstrap, canonical scientific-root comparison,
+symmetry-package routing, and activation remain open;
+the A1 symmetry constructor has raw causal archival, four typed memberships,
+primary N/F/R transport/local validity/SP2, and separately implemented per-
+member local-validity replay. Its candidate C6 assurance join now binds exact
+primary/independent evidence without category-algebra recomputation.
+Independent C7 now passes at strict candidate scope for four A1 members of
+ranks 2--5, eight F/R identities, all six rank-cardinality pair obstructions,
+and the unique level-1 full-category cross-path. It is not a family/category
+census. Released category identity/admission, transitive release,
+qualification, and writer traversal remain open.
+Discovery actions
+that stop at local object-existence checks therefore have no product-admission,
+equivalence, novelty, or external-union authority. [ROADMAP section 5](../ROADMAP.md)
+owns current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+records the current point-in-time evidence.
+The active order is complete three-source scientific capability validation
+before optimizing unknown-category proposal coverage; no agent may use an
+external record as a proposal answer or mint a record disposition from a
+partial item.
 
 ## The inter-side interface (the load-bearing fact)
 
 The lattice speaks ONE sentence -- measured (S, T, c) with an error model -- and the theory
 side proposes a correspondence to a complete object: recognition produces exact candidates
 with explicit rounding gates; `st_intake` tests Verlinde integrality and proposes N; the
-solver-verifier chain reconstructs F/R with completeness certificates; the derived exact
+solver-verifier chain reconstructs F/R with completeness certificates only for its
+declared finite solve window or family manifest; the derived exact
 S/T must agree within the declared measurement model; and only then may a versioned exact
 spine support an identity edge. A measured modular signature can remain ambiguous even when
 S and T agree, so the ambiguity table records candidate correspondences rather than treating

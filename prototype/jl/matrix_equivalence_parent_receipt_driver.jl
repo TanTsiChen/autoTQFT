@@ -1,0 +1,97 @@
+#!/usr/bin/env julia
+
+"""Receipt-consuming proposal driver for one exact matrix C7 pair.
+
+Both endpoints must belong to one exact frozen parent family through positive
+profile receipts.  The driver consumes that dependency and runs only the
+matrix relabelling/gauge proposition; it never repeats based-ring, pentagon,
+or hexagon verification and carries no quotient, identity, admission, writer,
+or product authority.  The standalone full-verification driver remains the
+differential oracle.
+"""
+
+include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
+include(joinpath(@__DIR__, "src", "MatrixEquivalence.jl"))
+using .ExactRuntimeProbe
+using .MatrixEquivalence
+import JSON
+
+function validate_runtime_request(path)
+    runtime = JSON.parsefile(path)
+    Set(keys(runtime)) == Set([
+        "schema", "attestation_id", "observation_context", "body"]) ||
+        error("matrix proved-parent runtime request fields changed")
+    runtime["schema"] == "exact-runtime-attestation@v1" ||
+        error("unsupported matrix proved-parent runtime request")
+    runtime["observation_context"] ==
+        "candidate_equivalence_parent_receipt_process" ||
+        error("matrix proved-parent runtime context changed")
+    body = runtime["body"]
+    body isa AbstractDict ||
+        error("matrix proved-parent runtime body is absent")
+    observed = ExactRuntimeProbe.observe_julia_runtime()
+    for key in (
+            "julia_runtime", "oscar_environment", "singular_runtime",
+            "platform", "thread_environment")
+        get(body, key, nothing) == observed[key] ||
+            error("matrix proved-parent scientific runtime changed at $key")
+    end
+    runtime
+end
+
+function main()
+    length(ARGS) in (5, 6) || error(
+        "usage: matrix_equivalence_parent_receipt_driver.jl " *
+        "CANDIDATE REFERENCE PROFILE PROVED_PARENT_PAIR OUTPUT; or " *
+        "CANDIDATE REFERENCE PROFILE RUNTIME OUTPUT PROVED_PARENT_PAIR")
+    candidate_path, reference_path, profile = ARGS[1:3]
+    runtime_path = length(ARGS) == 6 ? ARGS[4] : nothing
+    output_path = ARGS[5]
+    parent_pair_path = length(ARGS) == 6 ? ARGS[6] : ARGS[4]
+    output_absolute = abspath(output_path)
+    exact_inputs = runtime_path === nothing ?
+        [candidate_path, reference_path, parent_pair_path] :
+        [candidate_path, reference_path, runtime_path, parent_pair_path]
+    output_absolute in Set(abspath.(exact_inputs)) &&
+        error("output must not overwrite an exact pair input")
+    result = try
+        runtime_path === nothing || validate_runtime_request(runtime_path)
+        MatrixEquivalence.decide_proved_pair(
+            candidate_path, reference_path, profile, parent_pair_path)
+    catch error
+        (error isa InterruptException || error isa OutOfMemoryError) &&
+            rethrow()
+        Dict{String,Any}(
+            "schema" => MatrixEquivalence.PAIR_SCHEMA,
+            "ruleset" => MatrixEquivalence.PAIR_RULESET,
+            "claim_scope" =>
+                "one_frozen_candidate_one_frozen_reference_only_" *
+                "no_global_quotient_no_census_no_rule_release",
+            "outcome" => "INDETERMINATE",
+            "categorical_profile" => profile,
+            "proof_kind" => "IMPLEMENTATION_FAILURE",
+            "detail" =>
+                "the receipt-consuming matrix process did not close",
+            "evidence" => Dict{String,Any}())
+    end
+    if !haskey(result, "subjects")
+        try
+            result["subjects"] = MatrixEquivalence._subject_pair(
+                candidate_path, reference_path)
+        catch binding_error
+            (binding_error isa InterruptException ||
+             binding_error isa OutOfMemoryError) && rethrow()
+        end
+    end
+    result["evidence"]["scientific_process_runtime_attested"] =
+        runtime_path !== nothing
+    result["evidence"]["runtime_observation_context"] =
+        runtime_path === nothing ? nothing :
+        "candidate_equivalence_parent_receipt_process"
+    open(output_path, "w") do handle
+        JSON.print(handle, result)
+    end
+    println(result["outcome"], " (", result["proof_kind"], ")")
+end
+
+main()

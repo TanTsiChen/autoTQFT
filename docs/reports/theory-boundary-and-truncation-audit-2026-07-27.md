@@ -1,5 +1,15 @@
 # Theory boundary and truncation audit — 2026-07-27
 
+> **Current correction (2026-08-18):** this report's inventory/classification
+> method remains useful, but its phase-blocking policy is not current. The
+> legacy v1 all-entry validator is restored. A separate structural claim-scope
+> candidate checks selected dependency closure relative to caller-declared
+> roots, but remains `scope_policy` unresolved and never launch-ready until
+> humans freeze typed product/validation subjects and deterministic scope
+> compilers. [ROADMAP section 5](../ROADMAP.md) owns current status; the
+> [2026-08-18 repository audit](repository-science-code-and-documentation-audit-2026-08-18.md)
+> is point-in-time evidence with a current-byte successor banner.
+
 > **Subsequent implementation note (2026-07-28):** this dated audit preserves
 > the state it inspected. The first finite A1 S1 manifest now provides complete
 > exact `N/F/R` for levels 1--4 with independent formula and general identity

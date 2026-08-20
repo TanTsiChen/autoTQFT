@@ -19,21 +19,34 @@ def main():
     body = document["body"]
 
     static = body["static_seed_projection"]
-    assert static["module_count"] == 114
-    assert static["dynamic_import_site_count"] == 16
-    assert len(static["dynamic_resolver_modules"]) == 16
+    assert static["module_count"] == 73
+    assert static["dynamic_import_site_count"] == 1
+    assert static["dynamic_resolver_modules"] == [
+        "atlas_validator_component_current_runtime"]
 
     dynamic = body["registered_dynamic_resolution"]
-    assert len(dynamic["registry_files"]) == 32
-    assert len(dynamic["declared_entrypoint_roots"]) == 17
-    assert dynamic["expanded_module_count"] == 120
-    assert dynamic["every_dynamic_site_has_registry_and_schema"] is True
+    assert len(dynamic["registry_files"]) == 4
+    assert dynamic["declared_entrypoint_roots"] == [
+        "atlas_fr_context_subject",
+        "based_ring_canonical_release_candidate",
+        "solver_verifier_cr1_adapter",
+    ]
+    assert dynamic["expanded_module_count"] == 73
+    current = [
+        row for row in dynamic["entrypoint_declarations"]
+        if row["registry_document"] == AUDIT._CURRENT_COMPONENT_REGISTRY]
+    assert len(current) == 10
+    assert len({(row["role"], row["scope"]) for row in current}) == 10
+    assert {
+        row["selection_document"] for row in current} == set(
+            AUDIT._CURRENT_RUNTIME_SELECTION_DOCUMENTS)
+    assert dynamic["every_dynamic_site_has_registry_and_validator"] is True
     assert dynamic["every_declared_entrypoint_is_repository_local"] is True
     assert dynamic["dynamic_call_reachability_classified"] is False
 
     registered = body["registered_dependency_projection"]
     assert registered["file_count"] == len(registered["files"])
-    assert registered["file_count"] == 284
+    assert registered["file_count"] == 148
     assert registered["total_byte_count"] == sum(
         row["byte_count"] for row in registered["files"])
     assert registered[
@@ -48,8 +61,8 @@ def main():
     unclassified = {
         row["logical_path"] for row in source["unclassified_references"]}
     assert {
-        "prototype/identity_domain_registry_artifact_v19_candidate.json",
-        "prototype/schemas/identity_domain_registry_artifact_v19_candidate.schema.json",
+        "prototype/identity_domain_registry_current_candidate.json",
+        "prototype/atlas_subject_artifact_current_candidate.json",
         "prototype/schemas/scientific_category_v2_release_origin_support_v1_candidate.schema.json",
     } <= unclassified
     assert source[
@@ -90,10 +103,11 @@ def main():
         "dependency-gap audit acquired released authority")
 
     print(
-        "scalar_a1_release_dependency_gap_audit_test: 16 dynamic resolver "
-        "sites expanded the direct 85-profile compiler projection from 114 "
-        "to 120 modules without the historical compiler, matrix, or "
-        "Runtime-v10-v12; the 284-file registered "
+        "scalar_a1_release_dependency_gap_audit_test: one selected dynamic "
+        "resolver site and ten exact current Runtime role/scope selections "
+        "remain inside the direct current-88 compiler's 73-module graph "
+        "without the historical compiler, matrix, or Runtime-v10-v12; the "
+        "148-file registered "
         "projection remained explicitly incomplete because mechanically "
         "referenced paths still require exact call-reachability classification")
 

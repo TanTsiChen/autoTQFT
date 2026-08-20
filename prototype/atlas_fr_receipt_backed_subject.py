@@ -22,7 +22,7 @@ import atlas_r_scalar_subject as R_SUBJECT
 import atlas_record_engine as RECORD_ENGINE
 import based_ring_canonical_release_candidate as BASED_RING
 import canonical_identity as CI
-import identity_domain_registry_artifact_v15 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 
 
@@ -195,14 +195,8 @@ def _same(left, right, label):
 
 @lru_cache(maxsize=1)
 def _profile_entry():
-    registry, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    return IDENTITIES.resolve_profiles(
-        registry, (_RESULT_PROFILE,),
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)[
-                _RESULT_PROFILE["identity_profile"]]
+    registry = IDENTITIES.open_default_current_identity_registry()
+    return registry.resolve_profile(_RESULT_PROFILE)
 
 
 def _mint_result(payload):

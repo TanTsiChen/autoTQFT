@@ -243,7 +243,13 @@ def validate(document):
 
 
 def release_admissible(document):
-    """True only for a validated strong dossier with confirmed human review."""
+    """Return the dossier-only grade/review precondition, never admission.
+
+    This historical predicate does not replay any named source, proof,
+    component, or runtime bytes.  A consumer must not use or persist this
+    Boolean as external-error evidence; the candidate admission boundary is a
+    separately content-bound independently replayed receipt.
+    """
     validate(document)
     return (
         document["claim"]["grade"] in STRONG_GRADES and

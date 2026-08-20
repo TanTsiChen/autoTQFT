@@ -6,6 +6,142 @@ coordination owner — authority stays where it lives (ROADMAP = map,
 ledger = execution state, ADRs = decisions, design/ = designs). This file owns
 only the narrative and the working-style distillation.
 
+> **Current successor note (2026-08-18):** use
+> [ROADMAP section 5](ROADMAP.md) for current status and full remaining order.
+> The [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> records the current point-in-time evidence.
+> 2026-08-20 verifier-qualification correction also applies: every proposal
+> still crosses the untrusted-solver/exact-verifier boundary, but a second
+> verifier implementation is ordinarily development/release qualification of
+> one versioned canonical verifier, not a permanent second execution for every
+> production candidate. Per-result independent or formal evidence remains
+> mandatory wherever the selected claim requires it; fresh same-implementation
+> replay is lifecycle evidence. See [ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
+> Since the original narrative, the
+> scalar category lane has acquired a durable causal finite-family package,
+> family-batched independent C6/C7, lossless identity/admission grouping, and a
+> fresh qualification package. An authority-free current-view/common-writer
+> candidate now passes one complete Vec(Z2) package and a real two-package
+> rank-one existing-identity extension through generation two, reopen,
+> recovery, and deterministic clean replay. A package-bound category router
+> now derives the exact profile domain from the package root: supported scalar
+> F/R packages continue to the existing writer, while a well-formed unsupported
+> profile returns no-write `INDETERMINATE` before full package replay, product
+> layout, locking, or writer invocation. Release/bootstrap activation, canonical
+> scientific-root equality, and symmetry-package routing remain open. The A1
+> symmetry pilot now has raw causal
+> attempt/package archival, four typed construction-presentation memberships,
+> lossless N/F/R transport, subject-bound F then R validity, primary SP2, and
+> separately implemented per-member local-validity replay. A candidate C6
+> assurance join now binds exact primary/independent evidence without
+> rerunning category algebra. The current category-family and A1-symmetry
+> independent-C6 transports first validate every explicit strict-unit F/R
+> coordinate and only then remove the redundant coordinate from normalized
+> kernel input. The frozen CR1 predecessor has no such independent claim and
+> should receive a successor only if a selected current consumer needs it.
+> Independent C7 now passes at strict candidate
+> scope for all four ranks 2--5: its separate implementation replays eight F/R
+> C7 identities, closes all six cross-member pairs by rank-cardinality
+> obstruction, and recovers the unique level-1 full-category cross-path. It is
+> not a family/category census. Released category identity/admission,
+> transitive release qualification, and common-writer traversal remain open.
+> One current88 relation and
+> all four retained admission receipts pass the additive current validator;
+> all four real admission manifests now also pass their exact closed-DAG,
+> accounting, Runtime, and occurrence replay. Full replay is still blocked
+> later at the frozen Layer80 release-route source-inventory projection; no
+> current88 closure receipt or authority exists. GHY's native adapter has a
+> complete streamed replay for 677 legacy records plus 657 current validation-
+> support annex profiles. AnyonWiki now passes source-local streamed primary/
+> independent replay for all 2,745 records, including the 993 aggregate F/
+> pivotal/optional-R occurrences; missing optional R remains a typed source
+> absence. Kac now passes the same source-local two-implementation boundary for
+> all 426 pinned query records, preserving the 130 full-fusion and 296 metadata-
+> only split without making it a capability limit. The real ordered 3,848-
+> record selector membership also passes an independent oracle. These close
+> candidate source-local adapters and selector membership. The exact selector
+> now additionally drives all 3,848 records through a process-local ordered
+> source-specific primary/independent stream: AnyonWiki 2,745, GHY legacy 677,
+> and Kac 426. It preserves multiplicity, excludes the 657-profile GHY annex,
+> writes no persistent artifact, and keeps every stronger authority false.
+> Blind-product native-profile reproduction, the record assembler,
+> dispositions, source correctness, external-error adjudication, exact
+> mappings, union closure, release, writer, and product remain open.
+> ADR 0045's v2 candidate independently proves the narrow complete-N
+> noncommutativity obstruction and passes the real AnyonWiki `FR_6_1_2_1`
+> item. The source-negative token is not the proof; the item is `OPEN`, carries
+> no record disposition, and grants no released certificate/source-error/
+> product authority. A typed external-error admission candidate passes its
+> synthetic route and the real FP assertion-scoped successor route. The latter
+> remints ten historical `PENDING` predecessors as ten different-ID review-
+> confirmed successors bound to the accepted report, but emits only `OPEN`
+> candidate receipts. No dossier has released admission or is assembler-
+> eligible; six release blockers remain.
+> The external-science successor also binds all 353 AnyonWiki based-ring detail
+> pages and independently derives their complete exact-N structural profiles.
+> The displayed automorphisms, proper subrings, subring/adjoint links, adjoint
+> subsets, upper-central rank sequences, and grading partitions close. The 284
+> upper-series ring-display tokens are retained; complete factorized
+> coordinate fibres close all 172 transitions and all 47 multi-transition
+> chains modulo presentation relabelling. Fifty-three fibres are non-unique,
+> and no unique generator presentation or display-name truth is claimed. The 3
+> grading-table comparisons now pass two
+> content-bound exact candidate replays, all 350 sibling controls, exhaustive
+> named-group/Cayley-table and relabeling checks, and `PENDING` dossier
+> generation; human review and record assembly remain open, with no
+> external-error verdict.
+> The Frobenius--Perron field now also passes a separate two-engine exact
+> comparison on every page: 3,061 symbolic equalities and all 6,142 strict
+> unique-nearest decimal checks close, while ten symbolic conflicts remain
+> candidate residuals. Separate source-bound certificates retain the complete
+> 353-record projections, and fresh replay generates ten strictly `PENDING`
+> dossiers with every passing control retained. A separate
+> [human scientific review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md)
+> confirms the ten equality contradictions at assertion scope only. It rejects
+> neither a complete record nor the database. The historical dossier bytes
+> remain immutable `PENDING` evidence; ten distinct successor dossiers, exact
+> review events, and fresh-child `OPEN` receipts now pass the real 353-record
+> route. Released admission and record-level assembly remain open.
+> The first full page-science inventory candidate also passes all 353 pages:
+> 1,500 assertion plus 5,071 nonassertion items; 353 symbolic plus 353 numeric
+> page character-token sections; 346 standard CSV tables plus seven unique
+> lossless multiline token grids with zero lexical residual and unresolved
+> numeric/character semantics; and 307 source SL2-unavailable states. A
+> separate 46-record lossless source-occurrence replay passes for 97 physical S
+> blocks and 410 S+h ordinal pairings. The exact dual-first-index S/h convention
+> is accepted. Corrected Python/SymPy and separate Julia/Nemo implementations
+> now exact-join the complete 46-record source-value projection and have
+> repaired a primary canonical-root-order defect. A complete exact primary
+> PARI/GP-or-SymPy source-datum checker and separate Julia/Nemo replay now
+> exact-join the targeted `FR_6_1_0_14` fourteen-equation proposition and
+> produce an assertion-level refutation candidate. The frozen full 410-pair
+> campaign now passes exact primary/independent replay over all 46 records and
+> 97 physical `S` blocks, retaining 382 proved self-consistency candidates,
+> eight exact refutation candidates, and 20 typed-unresolved data. Blind-
+> product projection, two complete based-ring-isomorphism-fibre enumerators,
+> and the exact two-path comparator now pass. The first real sentinel matches
+> the `h=-1/4` row to the central-charge-seven anti-semion and the `h=1/4` row
+> to the central-charge-one semion, with both crossed pairs exact nonmatches.
+> The same join passes over the actual live causal product projection and live
+> primary/independent source parses after the source-blind freeze. Durable
+> comparison closure, complete 46-record product coverage, source correctness,
+> database-error review, record disposition, and stronger results remain open.
+> The inventory also has
+> 214 absent, 134 source criterion-negative, and five manual/positive
+> categorification states. Exact raw accounting is 351 records with five
+> attachments and two with six. This is source-local token/availability/
+> polarity inventory only, not source truth, reproduction, or disposition.
+> The legacy v1 boundary validator is restored. The separate claim-scope
+> candidate remains `scope_policy` unresolved and never launch-ready until
+> typed subject schemas and deterministic compilers receive a human freeze.
+> Complete benchmark profiles/comparison routes, released item evidence plus
+> the five-disposition assembler and exact product scopes, one source-blind
+> genesis and freeze, zero-unresolved post-freeze three-source validation, and
+> an independent repeat of genesis plus validation remain ahead of improved
+> unknown-category search.
+> Treat all older “next step” and cardinality
+> prose below as point-in-time evidence.
+
 > **NOCAT authority correction (2026-08-05):** every later sentence in this
 > point-in-time narrative that calls the 18 retained C4/EMPTY rows definitive
 > or independently replayed is superseded. The current repository can bind
@@ -641,9 +777,12 @@ writer.
 - Production machinery: ring pipeline + parallel verify + honest lanes +
   dynamic KB (event-sourced, spine canon, witness program 353/353 engine-free
   replays); blind production harvested 14 rings incl. 12 historical engine-cited
-  NOCAT records. **C4 closure (2026-07-26):** all 18 active historical NOCAT records
-  now have globally replayed admission under `autotqft-rules@0.2`; six false NOCAT
-  assertions are separately invalidated by exact positive evidence.
+  NOCAT records. **Historical C4 closure claim (2026-07-26; superseded by the
+  NOCAT authority correction above):** all 18 active historical NOCAT records
+  were then described as globally replayed admission under
+  `autotqft-rules@0.2`. The current consumer cannot replay their certificate
+  content, so all 18 remain `UNDER_REVIEW`; six false NOCAT assertions are
+  separately invalidated by exact positive evidence.
 - Agent system increments 1–5 (loop, supervision, audit kinds, theory-side
   campaign lifecycle, current-state/algorithm/commit closure, and constrained
   main-agent control).
@@ -674,8 +813,10 @@ writer.
   campaign then produced 17 replayed `EMPTY` results plus an honest `MEM_BUDGET` for `R7_029`
   when its worker tree crossed the soft 8 GiB envelope. Resuming that same snapshot at 10 GiB
   reran only `R7_029` and produced the eighteenth replayed `EMPTY`; the resource change altered
-  neither the proposition nor the evidence threshold. The 18-plus-six whole-set barrier passed,
-  the single writer released `autotqft-rules@0.2`, and all 18 active KB entries were upgraded.
+  neither the proposition nor the evidence threshold. The producer-side
+  18-plus-six accounting barrier passed, but the consumer could not replay the
+  certificate content. All 18 NOCAT rows are therefore `UNDER_REVIEW`; the old
+  rules@0.2 record is historical and successor replay/remint is still required.
   The completeness audit also restores
   unbounded exact witness fallback, exact saturation exponents, and deterministic full-rank gauge
   fallback after bounded proposer misses. The e52 snapshot remains audit-only; it was not used
@@ -815,7 +956,7 @@ positive through the frozen verifier; compile matrix-coordinate, braided,
 refinement/unitary, or external-object work only when the selected profile and
 claim require it; and accept nothing until clean replay and the scoped novelty
 dossier close. `T-DISCOVERY` owns that campaign. The complete task-by-task
-classification is ROADMAP §5.1. The detailed bullets below preserve the
+classification is ROADMAP §5.1--5.3. The detailed bullets below preserve the
 claim-required, census, genesis, and maintenance obligations and must not be
 read as universal discovery blockers. ADR 0024 fixes the trigger: the selected
 proposition, not incidental data presence or implementation reach, compiles the
@@ -823,11 +964,28 @@ blocking lane.
 
 The generic Stage-I launch infrastructure is closed: `T-DISC-CONTRACT`,
 `T-DISC-POSITIVE`, `T-DISC-AGENT`, and `T-DISC-NOVELTY` implement the
-claim-calibrated candidate/campaign contracts, exact first-positive plus fresh
-replay, guarded main-agent actions, candidate-centered pair disposition, and a
+claim-calibrated candidate/campaign contracts, predecessor exact first-positive
+plus fresh replay, guarded main-agent actions, candidate-centered pair
+disposition, and a
 fail-closed novelty dossier. This does not mean that a novel category has been
-found or admitted. A new campaign must be created from the clean commit that
-contains these actions. `T-DISCOVERY` may then begin proposal and positive
+found or admitted. The registered F-only causal successor retains every
+normal-return proposal and checks the immutable batch in one verifier process,
+then a separately registered action freshly replays the selected exact F data
+through `AtlasFIndependent` without importing the primary verdict. The clean-
+commit main-agent proposal-to-replay integration passes. The action invokes
+that independent process once and then performs an action-local structural
+check; any later consumer of the recorded candidate must call the distinct
+fresh-replay validator. A newer registered braided successor leaves those
+F-only artifacts intact, opens dependent-R attempts for proved F parents in
+solver order, and sends the complete F batch plus every opened normal-return R
+batch through one persistent canonical-verifier worker. It retains every
+returned member, binds each R attempt to its exact F parent, and treats an R
+producer stop as nonterminal; process/timing/RSS/transport observations stay
+outside candidate identity. Its focused controls and exact committed main-agent
+integration pass with the source firewall and action-local no-duplicate checker
+intact. Fresh independent R promotion, identity/equivalence, novelty, and
+admission remain open. A new campaign must be created from the clean
+commit that contains these actions. `T-DISCOVERY` may then begin proposal and positive
 search while `T-DISC-REFS` independently closes the own-canon, AnyonWiki,
 Gannon--Hoehn--Yamauchi, and Kac external-database evidence and mappings.
 Candidate-bound literature review is separate and starts only for a frozen
@@ -956,14 +1114,24 @@ than deleting the stronger capability or bypassing a claim-required check.
   remain to be adjudicated by complete certificates on Rep(A4). Arbitrary R
   traces and singular values do not solve the general GL-gauge/unitarity
   problem.
-- Finish the pinned external source audit, native-profile reproduction, and
-  every exact category mapping required by a selected claim; final
-  R-spine remint follows the released equivalence version. The v3 all-source
-  manifest and terminal 168-point lossless Kac source/derived split now exist.
-  Legacy consumers, exact Kac S reconstruction, online every-S-block reruns,
-  complete source inventories, native-profile adapters, exact mappings where
-  proved, and v2 mismatch dossiers
-  remain; the old mixed Kac reference and Verlinde fixture are historical.
+- Finish composed external-union validation and every exact category mapping
+  required by a selected claim; final R-spine remint follows the released
+  equivalence version. Source-local primary/independent adapters now stream all
+  2,745 AnyonWiki, 677 GHY legacy, and 426 Kac records, and the no-dedup selector
+  replays the ordered 3,848-record membership. A process-local selected-native
+  stream now also dispatches every selector occurrence through its exact
+  source-specific primary/independent pair, closes its item/raw accounting,
+  and excludes the GHY annex without writing a persistent artifact. Next freeze
+  an explicit current source-blind product denominator and stream every
+  applicable external assertion against every product subject. Use the exact
+  covered/nonmatch/inapplicable/unresolved residuals to drive solver and
+  categorifier expansion; do not shrink either denominator. Then release ADR
+  0045's source inventory/component/runtime/applicability closures and
+  implement the five-disposition record assembler. Exact or precision-certified
+  blind-product comparisons beyond the current sentinel, exact Kac S
+  reconstruction where required, legacy-consumer migration, mappings where
+  proved, and reviewed mismatch dossiers remain. The old mixed Kac reference,
+  168-point capture, and Verlinde fixture are historical.
 - Wall-tail harvest campaign (knife lane end-to-end on the sub-300 rings) —
   ready, awaiting the lead's go; bigger-machine msolve runs per the
   machine-local runbook.

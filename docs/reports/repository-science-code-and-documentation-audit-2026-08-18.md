@@ -27,11 +27,14 @@
 > modular projection, separate replay, two complete based-ring-isomorphism-
 > fibre enumerators, and a two-path exact `S+h` comparator now pass at a
 > process-local candidate boundary. The first real external sentinel covers
-> the two `FR_2_1_0_1` rows with semion and anti-semion respectively and
-> rejects both crossed pairings exactly. Package-bound comparison closure,
-> assertion admission, the complete 46-record product-comparison campaign,
-> source correctness, database-error review, record disposition, and every
-> stronger result remain open. The ten FP equality conflicts have
+> the two `FR_2_1_0_1` rows with anti-semion (`h=-1/4`, `c=7`) and semion
+> (`h=1/4`, `c=1`) respectively and
+> rejects both crossed pairings exactly. The join also passes over the actual
+> live causal product projection and live primary/independent source parses,
+> with the source opened only after the source-blind package and projections
+> freeze. Durable comparison closure, the complete 46-record product-comparison
+> campaign, source correctness, database-error review, record disposition, and
+> every stronger result remain open. The ten FP equality conflicts have
 > also received a separate
 > [accepted assertion-scoped human scientific review](anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md);
 > the historical predecessor bytes remain immutable `PENDING` evidence, while

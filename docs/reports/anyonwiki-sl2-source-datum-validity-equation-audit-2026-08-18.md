@@ -245,9 +245,17 @@ limit.
 4. Run focused equation-by-equation and adversarial controls.
 5. Run the full current pinned source-datum validity campaign once on frozen
    bytes, retaining typed unresolved and exact failures without reinterpretation.
-6. Only afterward implement the separate blind-product projection,
-   full-isomorphism-fibre comparison, assertion admission, and complete-record
-   assembler.
+6. Only afterward implement the separate blind-product projection and complete
+   isomorphism-fibre comparison, then measure complete current-product coverage
+   over the frozen source denominator. Introduce assertion admission only when
+   a real trust or assembler consumer requires a durable artifact; do not add a
+   wrapper that merely renames process-local candidate evidence.
+
+Successor status: steps 1--5 now pass for the frozen current domain. The
+source-blind projection, two complete fibre enumerators, exact comparator, and
+first live causal product/source sentinel also pass. The explicit current
+product-denominator campaign and complete-record assembler remain open; this
+historical ordering does not claim otherwise.
 
 This ordering follows the project's scientific goal: first prove that the
 solver--verifier system can account for the external scientific benchmark;

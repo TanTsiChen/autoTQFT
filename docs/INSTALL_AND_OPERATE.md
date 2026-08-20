@@ -1109,6 +1109,31 @@ assertion-level refutation nor the complete pass grants source correctness, an
 external-error verdict, record disposition, category existence/nonexistence,
 product reproduction, mapping, release, writer, product, or union authority.
 
+The separate source-blind product projection and source-comparison path has
+focused tests, a direct real-source sentinel, and a live causal integration:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/solver_verifier_causal_product_modular_projection_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/solver_verifier_exact_modular_datum_comparison_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/solver_verifier_causal_external_modular_assertion_comparison_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/solver_verifier_exact_modular_datum_comparison_anyonwiki_integration_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/solver_verifier_causal_external_modular_assertion_comparison_integration_test.py
+```
+
+The final command first freezes the real source-blind causal package and its
+exact modular projections. Only then does its callback open the pinned
+AnyonWiki source and build the primary/independent parses. The current sentinel
+produces two exact matches and two crossed exact nonmatches. It is a long
+claim-scoped scientific integration, not an ordinary pre-push test. Its PASS
+is live-execution-bound process-local assertion evidence; it persists no
+comparison closure and grants no source correctness, database-error, record-
+disposition, admission, release, writer, product, or union authority.
+
 None of these commands has an elapsed-time, memory, rank, or multiplicity cutoff.
 Their pinned record counts are snapshot regression facts, not capability
 boundaries.

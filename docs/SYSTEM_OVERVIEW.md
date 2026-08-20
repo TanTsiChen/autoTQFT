@@ -118,9 +118,12 @@ physical `S` blocks, retaining 382 proved self-consistency candidates, eight
 exact refutation candidates, and 20 typed-unresolved data. The separate source-
 blind product layer now has exact Julia/Nemo and Python/SymPy projections, two
 complete based-ring-isomorphism-fibre enumerators, and an exact two-path
-`S+h` comparator. Its first real sentinel matches semion and anti-semion to the
-two `FR_2_1_0_1` rows and rejects both crossed pairs exactly. Package-bound
-comparison, complete 46-record product coverage, reproduction, source
+`S+h` comparator. Its first real sentinel matches anti-semion (`h=-1/4`,
+`c=7`) and semion (`h=1/4`, `c=1`) to the two `FR_2_1_0_1` rows respectively
+and rejects both crossed pairs exactly. That comparator now also consumes the
+actual live causal product-projection execution and live primary/independent
+source-parser executions, after the source-blind product freeze. Durable
+comparison closure, complete 46-record product coverage, reproduction, source
 correctness, database-error review, record disposition, and stronger results
 remain open. Five manual categorification claims stay open,
 with source truth, reproduction, and disposition authority false.

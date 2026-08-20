@@ -8,8 +8,10 @@ Julia/Nemo independent paths now reconstruct complete candidate receipts and
 pass an exact streamed join over all 46 currently supported records. The
 [canonical-root correction report](../reports/anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md)
 supersedes the earlier primary-only algebraic-value evidence. Source-datum
-validity, blind-product reproduction/comparison, released transitive closure,
-record disposition, and every product authority remain open
+validity now passes for the frozen current domain. The first exact source-blind
+product comparison and its live causal product/source execution join also
+pass; complete product coverage, durable comparison closure, released
+transitive closure, record disposition, and every product authority remain open
 
 **Purpose:** specify how the 46 inventoried AnyonWiki `S+h` records may acquire
 exact mathematical source values without guessing syntax, using a numeric
@@ -68,8 +70,10 @@ records and 97 physical `S` blocks, with 382 proved self-consistency
 candidates, eight exact refutation candidates, and 20 typed-unresolved data.
 The source-blind projection, complete relabelling-fibre enumeration, exact
 comparator, and first real `FR_2_1_0_1` sentinel now pass at a process-local
-candidate boundary. Package-bound comparison closure, assertion admission,
-and the complete 46-record product comparison remain open. The design
+candidate boundary. The same comparator now also passes over the actual live
+causal product projection and primary/independent source parses after the
+source-blind freeze. Durable comparison closure and the complete 46-record
+product comparison remain open. The design
 requirements below remain normative; no
 database-error, disposition, release, writer, product, or union authority
 follows from this successor status.

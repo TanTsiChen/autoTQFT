@@ -306,10 +306,14 @@ campaign now passes exact primary/independent replay over all 46 records and
 eight exact refutation candidates, and 20 typed-unresolved data. Exact source-
 blind modular projection, its separate replay, two complete based-ring-
 isomorphism-fibre enumerators, and the exact two-path `S+h` comparator now
-pass. The first real sentinel covers the two `FR_2_1_0_1` rows with semion and
-anti-semion respectively and rejects both crossed pairings. This is process-
-local assertion evidence only: package-bound comparison, assertion admission,
-the complete 46-record product-comparison campaign, source correctness,
+pass. The first real sentinel covers the two `FR_2_1_0_1` rows with
+anti-semion (`h=-1/4`, `c=7`) and semion (`h=1/4`, `c=1`) respectively and
+rejects both crossed pairings. This is process-local assertion evidence only.
+The same exact comparison now passes over the
+actual live causal product-projection execution and live primary/independent
+source-parser executions, with external bytes unavailable until the source-
+blind package and projections freeze. Durable comparison closure, the complete
+46-record product-comparison campaign, source correctness,
 database-error review, record disposition, and every stronger result remain
 open. Categorification
 content split into 214 absent, 134 source criterion-negative, and five manual/

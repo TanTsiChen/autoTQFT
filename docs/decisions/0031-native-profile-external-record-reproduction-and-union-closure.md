@@ -10,8 +10,8 @@ composition for every selected occurrence, preserving order and multiplicity
 and mechanically excluding the 657-profile GHY annex. It produces no
 persistent artifact. These are source-local adapter, membership, and candidate
 composition results, not D3 blind-product reproduction or a D6 disposition.
-Released registries, the record assembler, exact or precision-certified
-product comparisons, dispositions, mappings, campaigns, public views,
+Released registries, the record assembler, the complete exact or precision-
+certified product-comparison campaign, dispositions, mappings, public views,
 complete real-union closure, release/writer authority, and product activation
 remain deferred
 
@@ -47,9 +47,13 @@ validity route and separate Julia/Nemo replay agree on the targeted
 candidate only. The frozen full 410-pair primary/independent validity campaign
 now passes across all 46 records and 97 physical `S` blocks, retaining 382
 proved self-consistency candidates, eight exact refutation candidates, and 20
-typed-unresolved data. Blind-product reproduction/comparison, source
-correctness, database-error review, record disposition, and result authority
-remain open. Five manual
+typed-unresolved data. Exact source-blind modular projection, two complete
+based-ring-isomorphism-fibre implementations, and the first real source/product
+comparison pass. That exact join also passes over the live causal product
+projection and live primary/independent source parses after the source-blind
+freeze. Durable comparison closure, complete 46-record product coverage,
+source correctness, database-error review, record disposition, and result
+authority remain open. Five manual
 categorification claims remain open, and the candidates grant no source-truth,
 reproduction, mapping, or disposition authority.
 

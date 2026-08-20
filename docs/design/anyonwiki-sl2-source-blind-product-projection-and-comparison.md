@@ -1,9 +1,9 @@
 # Source-blind modular projection and AnyonWiki `S+h` comparison
 
 **Status:** source-blind exact projection, distinct replay, complete two-path
-based-ring-isomorphism fibre, exact two-path comparator, and first real source
-sentinel implemented; package-bound comparison closure, assertion admission,
-and the complete 46-record campaign remain open
+based-ring-isomorphism fibre, exact two-path comparator, first real source
+sentinel, and live causal product/source execution join implemented; durable
+comparison closure and the complete 46-record product campaign remain open
 
 **Scope:** one complete scalar braided-category member already qualified by the
 current causal family pipeline, followed by an exact modular-data projection
@@ -195,10 +195,18 @@ resource exhaustion is operational and cannot change a scientific result.
 3. retain the exact two-path source/product comparator and its complete
    compatible fibre, including the passing real `FR_2_1_0_1` semion/anti-
    semion sentinel;
-4. bind comparison to the actual causal release-package projection and exact
-   source-parser execution;
-5. add assertion-level admission with no record-disposition field;
-6. stream the complete current 46-record comparison without a smaller
-   denominator; and
-7. only after every other native record item is closed may the deterministic
+4. retain the passing live join to the actual causal product-projection
+   execution and exact primary/independent source-parser executions, with the
+   external source opened only after the source-blind product freezes;
+5. freeze an explicit current source-blind product denominator, without
+   treating its present size as a capability limit;
+6. stream every applicable assertion in the current 46-record source domain
+   against every product subject, retaining exact covered, nonmatch,
+   inapplicable, and unresolved residuals without a smaller denominator;
+7. expand the source-blind solver/categorifier to close benchmark residuals,
+   then repeat the campaign from clean product state;
+8. introduce assertion admission only when a real downstream trust or
+   assembler consumer needs a durable artifact; a wrapper that merely renames
+   the process-local comparison adds no scientific evidence; and
+9. only after every other native record item is closed may the deterministic
    complete-record assembler assign one ADR-0031 disposition.

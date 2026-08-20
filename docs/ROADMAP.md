@@ -136,10 +136,14 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > The source-blind product projection now has exact Julia/Nemo and separate
 > Python/SymPy paths; the complete unit/dual-preserving based-ring-isomorphism
 > fibre and exact `S+h` comparator each have two finite implementations. The
-> first real sentinel exactly covers the two `FR_2_1_0_1` rows with semion and
-> anti-semion product subjects and returns exact nonmatches for the crossed
-> pairs. This is process-local assertion evidence only. Package-bound
-> comparison closure, assertion admission, the complete 46-record comparison,
+> first real sentinel exactly covers the two `FR_2_1_0_1` rows with
+> anti-semion (`h=-1/4`, `c=7`) and semion (`h=1/4`, `c=1`) product subjects
+> respectively and returns exact nonmatches for the crossed
+> pairs. This is process-local assertion evidence only. The live-execution
+> comparison now also passes against the actual causal product
+> projection and primary/independent source parses, with the source opened only
+> after the source-blind package and projections freeze. Durable comparison
+> closure, the complete 46-record comparison,
 > source correctness, database-error review, record disposition, and every
 > result authority remain open. Five manual
 > categorification claims and seven multiline character grids' numeric semantics remain unresolved, and no
@@ -1413,13 +1417,20 @@ below refine that sequence without changing it.
    standard-EGNO plus dual-first-index product projection, its separate Python/
    SymPy replay, the two complete unit/dual-preserving relabelling-fibre
    algorithms, and the exact two-path `S+h` comparator. The first real source
-   sentinel covers each `FR_2_1_0_1` row with its corresponding semion or anti-
-   semion product subject and rejects both crossed pairings exactly. Next bind
-   the comparator to the actual causal release-package projection and exact
-   source-parser execution, then add assertion-level admission without a
-   record-disposition field and stream the complete current 46-record product
-   comparison. Keep every downstream result unresolved until the applicable
-   implementation and evidence gates pass; neither an exact assertion match
+   sentinel covers the `h=-1/4` row with the central-charge-seven anti-semion
+   and the `h=1/4` row with the central-charge-one semion and rejects both
+   crossed pairings exactly. Retain the passing live-execution join between the
+   actual causal product projection and exact primary/independent source-parser
+   executions; the source becomes available only after the source-blind package
+   and projections freeze. Next freeze an explicit current source-blind product
+   denominator and stream every applicable assertion in the current 46-record
+   source domain against every product subject, reporting exact coverage,
+   nonmatch, inapplicability, and unresolved residuals without shrinking either
+   denominator. Add an assertion-admission artifact only when a real downstream
+   trust or assembler consumer requires it; do not interpose a wrapper that
+   merely renames this process-local candidate. Keep every downstream result
+   unresolved until the applicable implementation and evidence gates pass;
+   neither an exact assertion match
    nor a targeted refutation is a database-error or record-disposition result.
    Complete five manual/positive categorification claims, seven multiline
    character grids' numeric semantics, and every

@@ -180,6 +180,31 @@ The category-rank lane and the symmetry/Kac--Moody lane both remain required.
 They are complementary proposal coordinates; neither replaces the other, and
 neither changes the benchmark acceptance standard.
 
+### 7.1 Current denominator campaign
+
+The first campaign after a real product/source sentinel must freeze two exact,
+separate finite domains:
+
+1. every source-blind category currently present in the clean autoTQFT product;
+   and
+2. every applicable scientific assertion in the current authenticated external
+   benchmark slice.
+
+The campaign compares every applicable pair through the complete supported
+mapping fibre and reports four disjoint outcomes: covered, exact nonmatch,
+typed inapplicable, and typed unresolved. It may reveal that the current
+autoTQFT product is far too small to cover the external benchmark; that is a
+scientifically useful capability measurement, not a reason to shrink the
+external denominator or overstate a match. The resulting residuals drive
+solver/categorifier development, after which the campaign is repeated from a
+clean source-blind product.
+
+This campaign is not an assertion-admission wrapper. A durable admission
+artifact should be introduced only when a downstream trust boundary,
+assembler, or released replay actually consumes it. Merely renaming a
+process-local comparison creates no new proof and is not a prerequisite for
+measuring product coverage.
+
 ## 8. Claims that must remain false before final closure
 
 Until the corresponding released evidence exists, no intermediate source

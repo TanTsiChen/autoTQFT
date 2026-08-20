@@ -2092,11 +2092,14 @@ are separate propositions.
   candidates, and 20 typed-unresolved data. The source-blind product side now
   has exact Julia/Nemo and independent Python/SymPy modular projections, two
   complete unit/dual-preserving based-ring-isomorphism enumerators, and a two-
-  path exact `S+h` comparator. The first real sentinel exactly matches semion
-  and anti-semion to the two `FR_2_1_0_1` rows and rejects both crossed pairs.
-  Package-bound comparison closure, assertion admission, the complete current
-  46-record product-comparison campaign, source correctness, database-error
-  review, and record disposition remain open.
+  path exact `S+h` comparator. The first real sentinel exactly matches
+  anti-semion (`h=-1/4`, `c=7`) and semion (`h=1/4`, `c=1`) to the two
+  `FR_2_1_0_1` rows respectively and rejects both crossed pairs.
+  The exact comparator now also consumes the actual live causal product-
+  projection execution and live primary/independent source-parser executions,
+  after the source-blind package and projections freeze. Durable comparison
+  closure, the complete current 46-record product-comparison campaign, source
+  correctness, database-error review, and record disposition remain open.
   Categorification content splits into
   214 absent, 134 source criterion-negative, and five manual/positive
   residuals. The exact raw partition is 351 records with five attachments and

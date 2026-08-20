@@ -110,8 +110,15 @@ only the narrative and the working-style distillation.
 > campaign now passes exact primary/independent replay over all 46 records and
 > 97 physical `S` blocks, retaining 382 proved self-consistency candidates,
 > eight exact refutation candidates, and 20 typed-unresolved data. Blind-
-> product reproduction/comparison, source correctness, database-error review,
-> record disposition, and stronger results remain open. The inventory also has
+> product projection, two complete based-ring-isomorphism-fibre enumerators,
+> and the exact two-path comparator now pass. The first real sentinel matches
+> the `h=-1/4` row to the central-charge-seven anti-semion and the `h=1/4` row
+> to the central-charge-one semion, with both crossed pairs exact nonmatches.
+> The same join passes over the actual live causal product projection and live
+> primary/independent source parses after the source-blind freeze. Durable
+> comparison closure, complete 46-record product coverage, source correctness,
+> database-error review, record disposition, and stronger results remain open.
+> The inventory also has
 > 214 absent, 134 source criterion-negative, and five manual/positive
 > categorification states. Exact raw accounting is 351 records with five
 > attachments and two with six. This is source-local token/availability/
@@ -1099,13 +1106,17 @@ than deleting the stronger capability or bypassing a claim-required check.
   replays the ordered 3,848-record membership. A process-local selected-native
   stream now also dispatches every selector occurrence through its exact
   source-specific primary/independent pair, closes its item/raw accounting,
-  and excludes the GHY annex without writing a persistent artifact. Next,
-  release ADR 0045's source inventory/component/runtime/applicability closures
-  and implement the five-disposition record assembler. Exact or precision-
-  certified blind-product comparisons, exact Kac S reconstruction where
-  required, legacy-consumer migration, mappings where proved, and reviewed
-  mismatch dossiers remain. The old mixed Kac reference, 168-point capture,
-  and Verlinde fixture are historical.
+  and excludes the GHY annex without writing a persistent artifact. Next freeze
+  an explicit current source-blind product denominator and stream every
+  applicable external assertion against every product subject. Use the exact
+  covered/nonmatch/inapplicable/unresolved residuals to drive solver and
+  categorifier expansion; do not shrink either denominator. Then release ADR
+  0045's source inventory/component/runtime/applicability closures and
+  implement the five-disposition record assembler. Exact or precision-certified
+  blind-product comparisons beyond the current sentinel, exact Kac S
+  reconstruction where required, legacy-consumer migration, mappings where
+  proved, and reviewed mismatch dossiers remain. The old mixed Kac reference,
+  168-point capture, and Verlinde fixture are historical.
 - Wall-tail harvest campaign (knife lane end-to-end on the sub-300 rings) —
   ready, awaiting the lead's go; bigger-machine msolve runs per the
   machine-local runbook.

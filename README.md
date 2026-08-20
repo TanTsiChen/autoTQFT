@@ -244,10 +244,14 @@ Two complete finite algorithms independently enumerate every unit/dual-
 preserving based-ring isomorphism, and an exact two-path comparator retains
 every map compatible with all `S+h` coordinates. In the first real external
 sentinel, the two AnyonWiki `FR_2_1_0_1` rows are covered exactly by the
-source-blind semion and anti-semion product subjects respectively, while both
+source-blind anti-semion (`h=-1/4`, `c=7`) and semion (`h=1/4`, `c=1`)
+product subjects respectively, while both
 crossed pairs are exact nonmatches. This is assertion-level, process-local
-candidate evidence only. Package-bound comparison closure, assertion
-admission, the complete 46-record product-comparison campaign, source
+candidate evidence only. The same comparison now also passes through the
+actual live causal product-projection execution and live primary/independent
+source-parser executions, with the external source opened only after the
+source-blind product package and projections freeze. Durable comparison
+closure, the complete 46-record product-comparison campaign, source
 correctness, database-error review, record disposition, release, writer,
 product, and union closure remain open.
 Categorification content is partitioned as 214 absent fields, 134 source

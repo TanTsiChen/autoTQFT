@@ -156,10 +156,14 @@
 > algorithms independently enumerate the complete unit/dual-preserving based-
 > ring-isomorphism fibre; and a two-path exact comparator retains all `S+h`-
 > compatible maps. The first real sentinel exactly covers the two
-> `FR_2_1_0_1` source rows by the semion and anti-semion product subjects and
+> `FR_2_1_0_1` source rows by the anti-semion (`h=-1/4`, `c=7`) and
+> semion (`h=1/4`, `c=1`) product subjects respectively and
 > exactly rejects both crossed pairings. This remains process-local assertion
-> evidence: package-bound closure, admission, the complete 46-record product-
-> comparison campaign, and every source-correctness, database-error, record-
+> evidence. The exact join also passes over the live causal product-projection
+> execution and live primary/independent source-parser executions; the answer
+> key opens only after the source-blind package and projections freeze. Durable
+> comparison closure, the complete 46-record product-comparison campaign, and
+> every source-correctness, database-error, record-
 > disposition, release, writer, product, or union result remain open.
 > Categorification states partition into 214 absent, 134 source
 > criterion-negative, and five manual/positive residuals. Exact raw accounting

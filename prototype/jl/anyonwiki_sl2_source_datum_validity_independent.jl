@@ -209,7 +209,7 @@ function parse_h(vector, rank)
     return ready, phases
 end
 
-function evaluate_pair(fusion_data, block, vector)
+function evaluate_pair(fusion_data, block, vector; static_s_equations=nothing)
     labels, unit, tensor, dual, dimensions, total_squared = fusion_data
     rank = length(labels)
     unit_index = findfirst(==(unit), labels)
@@ -277,86 +277,107 @@ function evaluate_pair(fusion_data, block, vector)
             reject("independent S coordinates are incomplete or reordered")
         S = matrix(Q, entries)
 
-        failures = Any[]
-        for a in 1:rank, b in 1:rank
-            S[a, b] == S[b, a] || push!(failures, failure(
-                "EXACT_SYMMETRY_EQUALITY_FALSE",
-                "a=" * labels[a], "b=" * labels[b]))
-        end
-        push!(equations, equation(EQUATIONS[3], rank^2, rank^2, failures))
+        if static_s_equations !== nothing
+            static_s_equations isa Vector &&
+                [row["equation"] for row in static_s_equations] ==
+                    EQUATIONS[3:8] || reject(
+                        "independent cached S equations are malformed")
+            append!(equations, deepcopy(static_s_equations))
+        else
+            failures = Any[]
+            for a in 1:rank, b in 1:rank
+                S[a, b] == S[b, a] || push!(failures, failure(
+                    "EXACT_SYMMETRY_EQUALITY_FALSE",
+                    "a=" * labels[a], "b=" * labels[b]))
+            end
+            push!(equations, equation(EQUATIONS[3], rank^2, rank^2, failures))
 
-        failures = Any[]
-        for a in 1:rank, b in 1:rank
-            lhs = sum(S[a, x] * conj(S[b, x]) for x in 1:rank)
-            rhs = a == b ? Q(1) : Q(0)
-            lhs == rhs || push!(failures, failure(
-                "EXACT_UNITARITY_EQUALITY_FALSE",
-                "a=" * labels[a], "b=" * labels[b]))
-        end
-        push!(equations, equation(EQUATIONS[4], rank^2, rank^2, failures))
+            failures = Any[]
+            for a in 1:rank, b in 1:rank
+                lhs = sum(S[a, x] * conj(S[b, x]) for x in 1:rank)
+                rhs = a == b ? Q(1) : Q(0)
+                lhs == rhs || push!(failures, failure(
+                    "EXACT_UNITARITY_EQUALITY_FALSE",
+                    "a=" * labels[a], "b=" * labels[b]))
+            end
+            push!(equations, equation(EQUATIONS[4], rank^2, rank^2, failures))
 
-        D = sqrt(total_squared)
-        failures = Any[]
-        for a in 1:rank
-            S[unit_index, a] == dimensions[labels[a]] / D ||
-                push!(failures, failure(
-                    "FIRST_ROW_DIFFERS_FROM_FP_DIMENSION_OVER_TOTAL_DIMENSION",
-                    "a=" * labels[a]))
-            isreal(S[unit_index, a]) && S[unit_index, a] > 0 ||
-                push!(failures, failure(
-                    "FIRST_ROW_ENTRY_NOT_EXACTLY_POSITIVE", "a=" * labels[a]))
-        end
-        push!(equations, equation(EQUATIONS[5], 2rank, 2rank, failures))
+            D = sqrt(total_squared)
+            failures = Any[]
+            for a in 1:rank
+                S[unit_index, a] == dimensions[labels[a]] / D ||
+                    push!(failures, failure(
+                        "FIRST_ROW_DIFFERS_FROM_FP_DIMENSION_OVER_TOTAL_DIMENSION",
+                        "a=" * labels[a]))
+                isreal(S[unit_index, a]) && S[unit_index, a] > 0 ||
+                    push!(failures, failure(
+                        "FIRST_ROW_ENTRY_NOT_EXACTLY_POSITIVE",
+                        "a=" * labels[a]))
+            end
+            push!(equations, equation(EQUATIONS[5], 2rank, 2rank, failures))
 
-        S2 = S * S
-        failures = Any[]
-        for a in 1:rank, b in 1:rank
-            rhs = labels[b] == dual[labels[a]] ? Q(1) : Q(0)
-            S2[a, b] == rhs || push!(failures, failure(
-                "S_SQUARED_DIFFERS_FROM_CHARGE_CONJUGATION",
-                "a=" * labels[a], "b=" * labels[b]))
-        end
-        push!(equations, equation(EQUATIONS[6], rank^2, rank^2, failures))
+            S2 = S * S
+            failures = Any[]
+            for a in 1:rank, b in 1:rank
+                rhs = labels[b] == dual[labels[a]] ? Q(1) : Q(0)
+                S2[a, b] == rhs || push!(failures, failure(
+                    "S_SQUARED_DIFFERS_FROM_CHARGE_CONJUGATION",
+                    "a=" * labels[a], "b=" * labels[b]))
+            end
+            push!(equations, equation(EQUATIONS[6], rank^2, rank^2, failures))
 
-        failures = Any[]
-        for a in 1:rank, x in 1:rank, b in 1:rank
-            if iszero(S[unit_index, x])
-                push!(failures, failure(
-                    "ZERO_UNIT_ROW_EIGENVALUE_DENOMINATOR",
+            unit_row_inverses = [
+                iszero(S[unit_index, x]) ? nothing : inv(S[unit_index, x])
+                for x in 1:rank]
+            labelled_eigenvalues = [
+                unit_row_inverses[x] === nothing ? nothing :
+                    S[a, x] * unit_row_inverses[x]
+                for a in 1:rank, x in 1:rank]
+
+            failures = Any[]
+            for a in 1:rank, x in 1:rank, b in 1:rank
+                if unit_row_inverses[x] === nothing
+                    push!(failures, failure(
+                        "ZERO_UNIT_ROW_EIGENVALUE_DENOMINATOR",
+                        "a=" * labels[a], "x=" * labels[x],
+                        "b=" * labels[b]))
+                    continue
+                end
+                lhs = sum(Nv(labels[a], labels[b], labels[c]) * S[c, x]
+                    for c in 1:rank)
+                rhs = labelled_eigenvalues[a, x] * S[b, x]
+                lhs == rhs || push!(failures, failure(
+                    "FUSION_MATRIX_COLUMN_EIGENVECTOR_EQUALITY_FALSE",
                     "a=" * labels[a], "x=" * labels[x],
                     "b=" * labels[b]))
-                continue
             end
-            lhs = sum(Nv(labels[a], labels[b], labels[c]) * S[c, x]
-                for c in 1:rank)
-            rhs = S[a, x] / S[unit_index, x] * S[b, x]
-            lhs == rhs || push!(failures, failure(
-                "FUSION_MATRIX_COLUMN_EIGENVECTOR_EQUALITY_FALSE",
-                "a=" * labels[a], "x=" * labels[x],
-                "b=" * labels[b]))
-        end
-        push!(equations, equation(EQUATIONS[7], rank^3, rank^3, failures))
+            push!(equations, equation(EQUATIONS[7], rank^3, rank^3, failures))
 
-        failures = Any[]
-        zero_denominator = any(iszero(S[unit_index, x]) for x in 1:rank)
-        for a in 1:rank, b in 1:rank, c in 1:rank
-            if zero_denominator
-                push!(failures, failure(
-                    "VERLINDE_HAS_ZERO_UNIT_ROW_DENOMINATOR",
-                    "a=" * labels[a], "b=" * labels[b],
-                    "c=" * labels[c]))
-                continue
+            failures = Any[]
+            zero_denominator = any(isnothing, unit_row_inverses)
+            verlinde_conjugate_factors = zero_denominator ? nothing : [
+                conj(S[c, x]) * unit_row_inverses[x]
+                for c in 1:rank, x in 1:rank]
+            for a in 1:rank, b in 1:rank, c in 1:rank
+                if zero_denominator
+                    push!(failures, failure(
+                        "VERLINDE_HAS_ZERO_UNIT_ROW_DENOMINATOR",
+                        "a=" * labels[a], "b=" * labels[b],
+                        "c=" * labels[c]))
+                    continue
+                end
+                lhs = sum(
+                    S[a, x] * S[b, x] *
+                        verlinde_conjugate_factors[c, x]
+                    for x in 1:rank)
+                lhs == Nv(labels[a], labels[b], labels[c]) || push!(
+                    failures, failure(
+                        "VERLINDE_COEFFICIENT_DIFFERS_FROM_LABELLED_N",
+                        "a=" * labels[a], "b=" * labels[b],
+                        "c=" * labels[c]))
             end
-            lhs = sum(
-                S[a, x] * S[b, x] * conj(S[c, x]) / S[unit_index, x]
-                for x in 1:rank)
-            lhs == Nv(labels[a], labels[b], labels[c]) || push!(
-                failures, failure(
-                    "VERLINDE_COEFFICIENT_DIFFERS_FROM_LABELLED_N",
-                    "a=" * labels[a], "b=" * labels[b],
-                    "c=" * labels[c]))
+            push!(equations, equation(EQUATIONS[8], rank^3, rank^3, failures))
         end
-        push!(equations, equation(EQUATIONS[8], rank^3, rank^3, failures))
     end
 
     push!(equations, h_equation)
@@ -502,8 +523,13 @@ function execute(request)
     fusion_data = parse_fusion(fp)
     results = Any[]
     for block in request["blocks"]
+        static_s_equations = nothing
         for vector in block["h_vectors"]
-            equations, summary = evaluate_pair(fusion_data, block, vector)
+            equations, summary = evaluate_pair(
+                fusion_data, block, vector;
+                static_s_equations=static_s_equations)
+            static_s_equations === nothing &&
+                (static_s_equations = deepcopy(equations[3:8]))
             push!(results, Dict(
                 "pair_identity" => Dict(
                     "source_block_id" => block["source_block_id"],

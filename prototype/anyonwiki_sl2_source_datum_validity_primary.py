@@ -95,6 +95,7 @@ _FALSE_BOUNDARIES = {
 }
 
 _CANDIDATE_FACTORY_TOKEN = object()
+_PROCESS_LOCAL_BLOCK_CACHE_TOKEN = object()
 
 
 class AnyonWikiSL2SourceDatumValidityRejected(ValueError):
@@ -570,10 +571,136 @@ def _evaluate_exact_s_conditions(
     return equations
 
 
+class _ExactFieldContext:
+    """Process-local exact arithmetic for one S block and theta conductor."""
+
+    __slots__ = (
+        "conductor", "field", "SK", "cSK", "dK", "DK",
+        "_factory_token")
+
+    def __init__(
+            self, conductor: int | None, field: NF.Field,
+            SK: list[list[Any]], cSK: list[list[Any]], dK: list[Any],
+            DK: Any, *, _factory_token: object):
+        if _factory_token is not _PROCESS_LOCAL_BLOCK_CACHE_TOKEN:
+            _reject("exact field context was not minted by this checker")
+        self.conductor = conductor
+        self.field = field
+        self.SK = SK
+        self.cSK = cSK
+        self.dK = dK
+        self.DK = DK
+        self._factory_token = _factory_token
+
+
+def _construct_exact_field_context(
+        fp_document: dict[str, Any], block: dict[str, Any],
+        conductor: int | None,
+) -> tuple[_ExactFieldContext, list[dict[str, Any]]]:
+    """Construct one exact compositum and its S-only equation results.
+
+    Every rational twist in a vector is a power of the single primitive
+    ``conductor``-th root of unity. Supplying that primitive root once is an
+    exact presentation of the same cyclotomic compositum, not a numerical or
+    heuristic field guess.
+    """
+    if conductor is not None and (
+            not _is_int(conductor) or conductor < 1):
+        _reject("exact theta conductor is malformed")
+    labels, unit_label, N, dual, dimensions, total_squared = _fusion_data(
+        fp_document)
+    unit = labels.index(unit_label)
+    rank = len(labels)
+    s_coordinates = block["s_coordinates"]
+    if (
+            block["declared_shape_matches_physical_shape"] is not True or
+            block["residuals"] or len(s_coordinates) != rank * rank or
+            any(row["s_parse_state"] != "PARSED_EXACT"
+                for row in s_coordinates)):
+        _reject("exact field context requires one complete exact S block")
+    S = [[sympy.Integer(0) for _ in labels] for _ in labels]
+    for row in s_coordinates:
+        S[row["row_ordinal"] - 1][row["column_ordinal"] - 1] = (
+            _decode_algnum(row["s_exact_value"]))
+    D = sympy.sqrt(total_squared)
+    generators: list[sympy.Expr] = []
+    if conductor is not None:
+        generators.append(sympy.exp(
+            2 * sympy.pi * sympy.I / sympy.Integer(conductor)))
+    generators.append(D)
+    generators.extend(dimensions)
+    generators.extend(value for row in S for value in row)
+    generators.extend(sympy.conjugate(value) for row in S for value in row)
+    try:
+        field = _common_field(generators)
+        dK = [field(value) for value in dimensions]
+        DK = field(D)
+        SK = [[field(value) for value in row] for row in S]
+        cSK = [[field(sympy.conjugate(value)) for value in row] for row in S]
+    except (NF.FieldConstructionError, ValueError, TypeError,
+            CoercionFailed) as exc:
+        raise AnyonWikiSL2SourceDatumValidityOperationalUnavailable(
+            "one exact common source-datum field could not be constructed"
+        ) from exc
+    context = _ExactFieldContext(
+        conductor, field, SK, cSK, dK, DK,
+        _factory_token=_PROCESS_LOCAL_BLOCK_CACHE_TOKEN)
+    static_equations = _evaluate_exact_s_conditions(
+        labels, unit, N, dual, dimensions,
+        S, D, field, SK, cSK, dK, DK)
+    return context, static_equations
+
+
+class _BlockEvaluationCache:
+    """Bound, block-local cache; never serialized and never used by replay."""
+
+    __slots__ = (
+        "subject_sha256", "_contexts", "_static_equations",
+        "_factory_token")
+
+    def __init__(
+            self, fp_document: dict[str, Any], block: dict[str, Any], *,
+            _factory_token: object):
+        if _factory_token is not _PROCESS_LOCAL_BLOCK_CACHE_TOKEN:
+            _reject("block evaluation cache was not minted by this checker")
+        self.subject_sha256 = _static_s_subject_sha256(fp_document, block)
+        self._contexts: dict[int | None, _ExactFieldContext] = {}
+        self._static_equations: list[dict[str, Any]] | None = None
+        self._factory_token = _factory_token
+
+    def context(
+            self, fp_document: dict[str, Any], block: dict[str, Any],
+            conductor: int | None,
+    ) -> tuple[_ExactFieldContext, list[dict[str, Any]]]:
+        if (
+                self._factory_token is not _PROCESS_LOCAL_BLOCK_CACHE_TOKEN or
+                self.subject_sha256 != _static_s_subject_sha256(
+                    fp_document, block)):
+            _reject("block evaluation cache is detached from its exact subject")
+        context = self._contexts.get(conductor)
+        if context is None:
+            context, static_equations = _construct_exact_field_context(
+                fp_document, block, conductor)
+            self._contexts[conductor] = context
+            if self._static_equations is None:
+                self._static_equations = copy.deepcopy(static_equations)
+        if self._static_equations is None:
+            _reject("block evaluation cache omitted exact S equations")
+        return context, copy.deepcopy(self._static_equations)
+
+
+def _new_block_evaluation_cache(
+        fp_document: dict[str, Any], block: dict[str, Any]
+) -> _BlockEvaluationCache:
+    return _BlockEvaluationCache(
+        fp_document, block,
+        _factory_token=_PROCESS_LOCAL_BLOCK_CACHE_TOKEN)
+
+
 def _evaluate_pair(
         fp_document: dict[str, Any], block: dict[str, Any],
         h_vector: dict[str, Any], *,
-        _static_s_cache: tuple[str, list[dict[str, Any]]] | None = None,
+        _block_cache: _BlockEvaluationCache | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Evaluate every still-defined condition without early termination."""
     labels, unit_label, N, dual, dimensions, total_squared = _fusion_data(
@@ -656,27 +783,22 @@ def _evaluate_pair(
         theta_orders = [int(phase.q) for phase in phases]
 
     D = sympy.sqrt(total_squared)
+    theta_conductor = (
+        math.lcm(*theta_orders) if theta_orders is not None else None)
     field = None
     SK = cSK = dK = thetaK = theta_inverseK = None
     if s_ready:
-        # Rational phases are normally the cheapest primitive generator and
-        # often absorb many source S values; D and FP roots follow, then the
-        # remaining exact matrix values and their conjugates.
-        generators: list[sympy.Expr] = list(theta or []) + [D]
-        generators.extend(dimensions)
-        if S is not None:
-            generators.extend(value for row in S for value in row)
-            generators.extend(
-                sympy.conjugate(value) for row in S for value in row)
-        if theta is not None:
-            generators.extend(theta)
+        cache = _block_cache
+        if cache is None:
+            cache = _new_block_evaluation_cache(fp_document, block)
         try:
-            field = _common_field(generators)
-            dK = [field(value) for value in dimensions]
-            DK = field(D)
-            if S is not None:
-                SK = [[field(value) for value in row] for row in S]
-                cSK = [[field(sympy.conjugate(value)) for value in row] for row in S]
+            context, static_equations = cache.context(
+                fp_document, block, theta_conductor)
+            field = context.field
+            dK = context.dK
+            DK = context.DK
+            SK = context.SK
+            cSK = context.cSK
             if theta is not None:
                 thetaK = [field(value) for value in theta]
                 theta_inverseK = [field.one / value for value in thetaK]
@@ -686,21 +808,8 @@ def _evaluate_pair(
                 "one exact common source-datum field could not be constructed"
             ) from exc
 
-    if s_ready:
         assert field is not None and SK is not None and cSK is not None
-        if _static_s_cache is None:
-            equations.extend(_evaluate_exact_s_conditions(
-                labels, unit, N, dual, dimensions,
-                S, D, field, SK, cSK, dK, DK))
-        else:
-            subject_sha256, static_equations = _static_s_cache
-            if (
-                    subject_sha256 != _static_s_subject_sha256(
-                        fp_document, block) or
-                    tuple(row.get("equation") for row in static_equations) !=
-                        EQUATIONS[2:8]):
-                _reject("cached S-only equations are detached from their subject")
-            equations.extend(copy.deepcopy(static_equations))
+        equations.extend(static_equations)
 
     equations.append(equations_h)
 
@@ -1158,9 +1267,24 @@ class AnyonWikiSL2SourceDatumValidityCandidate:
 def build_from_primary_parse(
         parse_candidate: PRIMARY_PARSE.AnyonWikiSL2PrimaryParseCandidate,
         *, block_ordinal: int, pair_ordinal_within_block: int,
-        _static_s_cache: tuple[str, list[dict[str, Any]]] | None = None,
 ) -> AnyonWikiSL2SourceDatumValidityCandidate:
     """Evaluate one exact physical pairing from one primary parse candidate."""
+    return _build_from_primary_parse(
+        parse_candidate, block_ordinal=block_ordinal,
+        pair_ordinal_within_block=pair_ordinal_within_block,
+        _block_cache=None, _factory_token=None)
+
+
+def _build_from_primary_parse(
+        parse_candidate: PRIMARY_PARSE.AnyonWikiSL2PrimaryParseCandidate,
+        *, block_ordinal: int, pair_ordinal_within_block: int,
+        _block_cache: _BlockEvaluationCache | None,
+        _factory_token: object | None,
+) -> AnyonWikiSL2SourceDatumValidityCandidate:
+    if _block_cache is not None and (
+            _factory_token is not _PROCESS_LOCAL_BLOCK_CACHE_TOKEN or
+            not isinstance(_block_cache, _BlockEvaluationCache)):
+        _reject("process-local block cache crossed the primary session boundary")
     parse_receipt = parse_candidate.receipt
     PARSE_CONTRACT.validate_receipt(parse_receipt)
     if parse_receipt["body"]["parser_role"] != "PRIMARY_PYTHON":
@@ -1194,7 +1318,7 @@ def build_from_primary_parse(
     FP_DERIVATION.validate(fp_document)
 
     equations, summary = _evaluate_pair(
-        fp_document, block, h_vector, _static_s_cache=_static_s_cache)
+        fp_document, block, h_vector, _block_cache=_block_cache)
     artifacts = dict(parse_artifacts)
     parse_raw = parse_candidate.receipt_raw
     parse_reference = _reference(parse_receipt["schema"], parse_raw)
@@ -1276,23 +1400,19 @@ class AnyonWikiSL2SourceDatumValiditySession:
             self, record_id: str,
     ) -> Iterable[AnyonWikiSL2SourceDatumValidityCandidate]:
         parse_candidate = self._parse.build(record_id)
+        fp_reference = parse_candidate.receipt["body"]["bindings"][
+            "exact_based_ring_fp_derivation"]
+        fp_document = CI.loads_exact_json(
+            parse_candidate.artifact_closure()[
+                fp_reference["artifact_id"]].decode("utf-8"))
         for block in parse_candidate.receipt["body"]["blocks"]:
-            static_s_cache = None
+            block_cache = _new_block_evaluation_cache(fp_document, block)
             for h_vector in block["h_vectors"]:
-                candidate = build_from_primary_parse(
+                candidate = _build_from_primary_parse(
                     parse_candidate,
                     block_ordinal=block["block_ordinal"],
                     pair_ordinal_within_block=h_vector[
                         "pair_ordinal_within_block"],
-                    _static_s_cache=static_s_cache)
-                if static_s_cache is None:
-                    fp_reference = parse_candidate.receipt["body"]["bindings"][
-                        "exact_based_ring_fp_derivation"]
-                    fp_document = CI.loads_exact_json(
-                        parse_candidate.artifact_closure()[
-                            fp_reference["artifact_id"]].decode("utf-8"))
-                    static_s_cache = (
-                        _static_s_subject_sha256(fp_document, block),
-                        copy.deepcopy(candidate.receipt["body"][
-                            "equation_results"][2:8]))
+                    _block_cache=block_cache,
+                    _factory_token=_PROCESS_LOCAL_BLOCK_CACHE_TOKEN)
                 yield candidate

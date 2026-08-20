@@ -57,6 +57,7 @@ def main() -> None:
     failure_kind_census = Counter()
     unresolved_reason_census = Counter()
     block_identities = set()
+    field_context_identities = set()
     pair_identities = set()
     primary_receipt_ids = set()
     independent_receipt_ids = set()
@@ -70,20 +71,31 @@ def main() -> None:
     checked_quantifiers = 0
     unresolved_quantifiers = 0
     primary_evaluation_count = 0
-    primary_static_s_cache_miss_count = 0
+    primary_static_s_evaluation_count = 0
+    primary_field_context_construction_count = 0
     independent_execution_count = 0
     started = time.monotonic()
     stage_timings: dict[str, int] = {}
 
     original_primary_evaluate = PRIMARY._evaluate_pair
+    original_primary_static = PRIMARY._evaluate_exact_s_conditions
+    original_primary_field_context = PRIMARY._construct_exact_field_context
     original_independent_run = INDEPENDENT._run
 
     def counted_primary(*args, **kwargs):
-        nonlocal primary_evaluation_count, primary_static_s_cache_miss_count
+        nonlocal primary_evaluation_count
         primary_evaluation_count += 1
-        if kwargs.get("_static_s_cache") is None:
-            primary_static_s_cache_miss_count += 1
         return original_primary_evaluate(*args, **kwargs)
+
+    def counted_primary_static(*args, **kwargs):
+        nonlocal primary_static_s_evaluation_count
+        primary_static_s_evaluation_count += 1
+        return original_primary_static(*args, **kwargs)
+
+    def counted_primary_field_context(*args, **kwargs):
+        nonlocal primary_field_context_construction_count
+        primary_field_context_construction_count += 1
+        return original_primary_field_context(*args, **kwargs)
 
     def counted_independent(request):
         nonlocal independent_execution_count
@@ -118,6 +130,8 @@ def main() -> None:
             supported_record_count=len(primary_ids))
 
         PRIMARY._evaluate_pair = counted_primary
+        PRIMARY._evaluate_exact_s_conditions = counted_primary_static
+        PRIMARY._construct_exact_field_context = counted_primary_field_context
         INDEPENDENT._run = counted_independent
         stage_started = time.monotonic()
         try:
@@ -165,6 +179,10 @@ def main() -> None:
                     block_identities.add((
                         record_id, pair["source_block_id"],
                         pair["block_ordinal"]))
+                    field_context_identities.add((
+                        record_id, pair["source_block_id"],
+                        pair["block_ordinal"],
+                        result["summary"]["derived"]["common_theta_order"]))
                     primary_id = primary_candidate.receipt["receipt_id"]
                     independent_id = independent_candidate.receipt["receipt_id"]
                     if primary_id in primary_receipt_ids:
@@ -204,6 +222,9 @@ def main() -> None:
                         (time.monotonic() - record_started) * 1000)))
         finally:
             PRIMARY._evaluate_pair = original_primary_evaluate
+            PRIMARY._evaluate_exact_s_conditions = original_primary_static
+            PRIMARY._construct_exact_field_context = (
+                original_primary_field_context)
             INDEPENDENT._run = original_independent_run
         stage_timings["primary_independent_stream"] = int(round(
             (time.monotonic() - stage_started) * 1000))
@@ -215,7 +236,9 @@ def main() -> None:
         raise AssertionError("current pinned physical coverage sentinel changed")
     if (
             primary_evaluation_count != len(pair_identities) or
-            primary_static_s_cache_miss_count != len(block_identities) or
+            primary_static_s_evaluation_count != len(block_identities) or
+            primary_field_context_construction_count != len(
+                field_context_identities) or
             independent_execution_count != len(primary_ids)):
         raise AssertionError("full stream duplicated or omitted mathematics")
     if (
@@ -244,7 +267,9 @@ def main() -> None:
         },
         "primary_evaluation_count": primary_evaluation_count,
         "primary_static_s_evaluation_count": (
-            primary_static_s_cache_miss_count),
+            primary_static_s_evaluation_count),
+        "primary_field_context_construction_count": (
+            primary_field_context_construction_count),
         "independent_record_execution_count": independent_execution_count,
         "ordered_science_projection_digest_sha256": science_digest.hexdigest(),
         "ordered_implementation_projection_digest_sha256": (

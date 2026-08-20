@@ -44,6 +44,14 @@ def _must_be_operational(action, label: str) -> None:
     raise AssertionError(label + " collapsed operational absence")
 
 
+def _must_primary_reject(action, label: str) -> None:
+    try:
+        action()
+    except PRIMARY.AnyonWikiSL2SourceDatumValidityRejected:
+        return
+    raise AssertionError(label + " did not fail closed")
+
+
 def main() -> None:
     imports = {
         alias.name
@@ -89,21 +97,37 @@ def main() -> None:
                    for candidate in independent_candidates)
 
         static_s_calls = 0
+        field_context_calls = 0
         original_static_s = PRIMARY._evaluate_exact_s_conditions
+        original_field_context = PRIMARY._construct_exact_field_context
 
         def counted_static_s(*args, **kwargs):
             nonlocal static_s_calls
             static_s_calls += 1
             return original_static_s(*args, **kwargs)
 
+        def counted_field_context(*args, **kwargs):
+            nonlocal field_context_calls
+            field_context_calls += 1
+            return original_field_context(*args, **kwargs)
+
         PRIMARY._evaluate_exact_s_conditions = counted_static_s
+        PRIMARY._construct_exact_field_context = counted_field_context
         try:
             primary_candidates = list(primary.iter_record(record_id))
         finally:
             PRIMARY._evaluate_exact_s_conditions = original_static_s
+            PRIMARY._construct_exact_field_context = original_field_context
         assert len(primary_candidates) == len(independent_candidates)
         assert static_s_calls == len({
             candidate.receipt["body"]["pair_identity"]["source_block_id"]
+            for candidate in primary_candidates})
+        assert field_context_calls == len({
+            (
+                candidate.receipt["body"]["pair_identity"]["source_block_id"],
+                candidate.receipt["body"]["summary"]["derived"][
+                    "common_theta_order"],
+            )
             for candidate in primary_candidates})
         cache_candidate = primary_candidates[0]
         cache_receipt = cache_candidate.receipt
@@ -121,21 +145,28 @@ def main() -> None:
             pair_identity["block_ordinal"] - 1]
         h_vector = block["h_vectors"][
             pair_identity["pair_ordinal_within_block"] - 1]
-        static_cache = (
-            PRIMARY._static_s_subject_sha256(fp_document, block),
-            copy.deepcopy(cache_receipt["body"]["equation_results"][2:8]))
-        original_static_s = PRIMARY._evaluate_exact_s_conditions
-        try:
-            PRIMARY._evaluate_exact_s_conditions = lambda *_args, **_kwargs: (
-                (_ for _ in ()).throw(AssertionError(
-                    "bound S-only cache recomputed static equations")))
-            cached_equations, cached_summary = PRIMARY._evaluate_pair(
-                fp_document, block, h_vector,
-                _static_s_cache=static_cache)
-        finally:
-            PRIMARY._evaluate_exact_s_conditions = original_static_s
-        assert cached_equations == cache_receipt["body"]["equation_results"]
-        assert cached_summary == cache_receipt["body"]["summary"]
+        fresh_equations, fresh_summary = PRIMARY._evaluate_pair(
+            fp_document, block, h_vector)
+        assert fresh_equations == cache_receipt["body"]["equation_results"]
+        assert fresh_summary == cache_receipt["body"]["summary"]
+        assert "_block_cache" not in inspect.signature(
+            PRIMARY.build_from_primary_parse).parameters
+        _must_primary_reject(
+            lambda: PRIMARY._BlockEvaluationCache(
+                fp_document, block, _factory_token=object()),
+            "caller-minted block cache")
+        parse_candidate = primary._parse.build(record_id)
+        legitimate_cache = PRIMARY._new_block_evaluation_cache(
+            fp_document, block)
+        _must_primary_reject(
+            lambda: PRIMARY._build_from_primary_parse(
+                parse_candidate,
+                block_ordinal=pair_identity["block_ordinal"],
+                pair_ordinal_within_block=pair_identity[
+                    "pair_ordinal_within_block"],
+                _block_cache=legitimate_cache,
+                _factory_token=object()),
+            "block cache crossing the public factory boundary")
         for primary_candidate, independent_candidate in zip(
                 primary_candidates, independent_candidates):
             result = JOIN.validate_primary_independent_pair(

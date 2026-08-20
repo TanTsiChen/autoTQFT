@@ -157,11 +157,13 @@ def join_built_candidates(
 ) -> dict[str, Any]:
     """Join exact same-process factory outputs without recomputing algebra.
 
-    Both constructors have already executed their complete mathematics and
-    sealed exact receipt/closure bytes.  This live-campaign route revalidates
-    those immutable envelopes and every exact cross-path join, but deliberately
-    does not run the primary algebra a second time.  Persisted/raw inputs must
-    use :func:`validate_primary_independent_pair` instead.
+    Both constructors have already executed their complete mathematics,
+    validated the record-wide independent execution, and sealed exact
+    receipt/closure bytes.  This live-campaign route checks the immutable
+    per-pair envelopes and every exact cross-path join, but deliberately does
+    not revalidate the same record-wide execution once per physical pair or
+    run primary algebra a second time.  Persisted/raw inputs must use
+    :func:`validate_primary_independent_pair` instead.
     """
     if type(primary_candidate) is not (
             PRIMARY.AnyonWikiSL2SourceDatumValidityCandidate):
@@ -177,8 +179,7 @@ def join_built_candidates(
     independent_artifacts = independent_candidate.artifact_closure()
     PRIMARY.validate_receipt(primary_receipt)
     PRIMARY._recursive_closure(primary_receipt, primary_artifacts)
-    INDEPENDENT.validate_with_artifacts(
-        independent_receipt, independent_artifacts)
+    INDEPENDENT.validate_receipt(independent_receipt)
     return _join_validated(
         primary_receipt, primary_artifacts,
         independent_receipt, independent_artifacts,

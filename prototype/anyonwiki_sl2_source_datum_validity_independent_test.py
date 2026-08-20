@@ -184,14 +184,24 @@ def main() -> None:
                        if key.endswith("_authority"))
 
         original_evaluate_pair = PRIMARY._evaluate_pair
+        original_independent_validate = INDEPENDENT.validate_with_artifacts
+        original_kernel_validate = INDEPENDENT._validate_kernel_result
         try:
             PRIMARY._evaluate_pair = lambda *_args, **_kwargs: (
                 (_ for _ in ()).throw(AssertionError(
                     "live join recomputed primary mathematics")))
+            INDEPENDENT.validate_with_artifacts = lambda *_args, **_kwargs: (
+                (_ for _ in ()).throw(AssertionError(
+                    "live join revalidated a record execution per pair")))
+            INDEPENDENT._validate_kernel_result = lambda *_args, **_kwargs: (
+                (_ for _ in ()).throw(AssertionError(
+                    "live join revalidated the independent kernel result")))
             live = JOIN.join_built_candidates(
                 primary_candidates[0], independent_candidates[0])
         finally:
             PRIMARY._evaluate_pair = original_evaluate_pair
+            INDEPENDENT.validate_with_artifacts = original_independent_validate
+            INDEPENDENT._validate_kernel_result = original_kernel_validate
         assert live["primary_factory_evaluation_bound"] is True
         assert live["primary_mathematics_freshly_replayed_by_join"] is False
         assert live["primary_independent_exact_projection_agreement"] is True
@@ -341,6 +351,7 @@ def main() -> None:
         "all_fourteen_equations exact_primary_independent_join science_"
         "implementation_digest_split S_h_one_faults no_first_error_stop "
         "exact_cyclotomic_complete_QQBar_differential_fallback "
+        "no_per_pair_record_execution_revalidation "
         "authority_false")
 
 

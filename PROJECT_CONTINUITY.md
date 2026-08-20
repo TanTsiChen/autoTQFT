@@ -300,9 +300,12 @@ projections; the independent route exposed and repaired a primary
 canonical-root-order defect. The source-datum validity candidate now has a
 complete exact primary PARI/GP-or-SymPy route and separate Julia/Nemo replay.
 A targeted `FR_6_1_0_14` exact join agrees on all fourteen equations and
-returns an assertion-level refutation candidate. The complete 410-pair
-validity campaign, product reproduction/comparison, database-error review,
-and every stronger result remain open. Categorification
+returns an assertion-level refutation candidate. The complete frozen 410-pair
+campaign now passes exact primary/independent replay over all 46 records and
+97 physical `S` blocks, retaining 382 proved self-consistency candidates,
+eight exact refutation candidates, and 20 typed-unresolved data. Product
+reproduction/comparison, source correctness, database-error review, record
+disposition, and every stronger result remain open. Categorification
 content split into 214 absent, 134 source criterion-negative, and five manual/
 positive residuals. Its raw partition is exactly 351 records with five
 attachments and two with six. These are source-local token/availability/

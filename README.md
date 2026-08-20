@@ -234,9 +234,13 @@ defect. The next validity layer now has a complete exact primary hybrid--PARI/GP
 for certified real-cyclotomic blocks and complete SymPy fallback--plus the
 separate Julia/Nemo replay. A targeted `FR_6_1_0_14` run agrees on all fourteen
 equations and gives an assertion-level exact source-datum refutation candidate.
-The full current 410-pair validity campaign, blind-product projection/comparison,
-and every stronger result remain open; no database error or record disposition
-follows from the targeted result.
+The frozen current 410-pair validity campaign now passes exact primary/
+independent replay over all 46 records and 97 physical `S` blocks. It retains
+382 proved self-consistency candidates, eight exact refutation candidates, and
+20 typed-unresolved data at assertion scope. Blind-product projection and
+comparison, source correctness, database-error review, record disposition,
+release, writer, product, and union closure remain open; none follows from the
+source-datum campaign.
 Categorification content is partitioned as 214 absent fields, 134 source
 criterion-negative assertions, and five manual/positive prose residuals.
 Every record occurrence is exact-once accounted (351 records with five raw

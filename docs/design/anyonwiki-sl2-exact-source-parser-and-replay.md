@@ -59,10 +59,17 @@ PARI/GP-or-SymPy route and a separate Julia/Nemo replay. Their targeted
 `FR_6_1_0_14` and `FR_6_1_0_18` runs agree on the full fourteen-equation
 results and give assertion-level refutation candidates. The latter also
 proves that source `S` roots may need the exact positive-total-dimension field
-rather than the base twist field. The full 410-pair validity campaign and
-the blind-product projection/relabeling comparison remain open. The design
-requirements below remain normative; no database-error, disposition, release,
-writer, product, or union authority follows from this successor status.
+rather than the base twist field. A later successor also evaluates the exact
+positive-Gauss condition directly from complete FP dimensions and rational
+`h` data when the source `S` layout is typed-unresolved; the proposition stays
+in scope even though the unrelated `S` syntax does not. The frozen full
+410-pair campaign now passes exact primary/independent replay over all 46
+records and 97 physical `S` blocks, with 382 proved self-consistency
+candidates, eight exact refutation candidates, and 20 typed-unresolved data.
+The blind-product projection/relabeling comparison remains open. The design
+requirements below remain normative; no
+database-error, disposition, release, writer, product, or union authority
+follows from this successor status.
 
 The ADR-0031 reproduction consumer separately derives the same pair
 from one complete verified pseudo-unitary ribbon/modular product child and
@@ -259,6 +266,13 @@ and raw-byte transport primitives. They must not share a scanner, grammar
 table, abstract syntax tree, alias resolver, root-order implementation,
 algebraic evaluator, or result constructed by the other path.
 
+Authentication and the exclusion of validation-derived mappings from source
+identity follow the separate
+[external-source snapshot authentication and provenance firewall](external-source-snapshot-authentication-and-provenance-firewall.md).
+In particular, a self-consistently resealed generated universe is not a source
+pin, and changing a validation-derived invariant must not change this parser's
+source-only profile or closure.
+
 ### 4.1 Primary path
 
 The primary path is a Python implementation with a closed recursive-descent
@@ -341,11 +355,18 @@ mathematical projection. Six-record focused evidence and the complete
 join. This is still a process-local candidate replay: it persists no join
 artifact and explicitly does not claim a complete transitive release closure.
 
-A single long-lived Julia process may serve a streamed source lane so that
-startup is amortized. This changes no proof obligation. A process cache is
-keyed by the complete exact polynomial or page-definition identity and may
-reuse only already independently proved exact results. Cache eviction, retry,
-or resource exhaustion is operational and cannot change a verdict.
+A single long-lived Julia process may serve one ordered, process-local source
+lane so that startup is amortized. This changes no proof obligation: every
+record still sends one complete exact request through the independent kernel
+and receives a separately validated result. The worker and its process state
+are never serialized, stored replay still launches a fresh process, nested
+streams are rejected, and any mid-stream exception aborts the worker without
+an aggregate completion claim. An `A/B/A` control requires the two `A`
+receipts and closures to be byte-identical to each other and to the ordinary
+fresh-process result. A process cache is keyed by the complete exact
+polynomial or page-definition identity and may reuse only already independently
+proved exact results. Cache eviction, retry, or resource exhaustion is
+operational and cannot change a verdict.
 
 ### 4.3 Exact join and disagreement
 
@@ -429,10 +450,38 @@ weaken or replace the page-exact route.
 The implementation streams records and keeps one primary and one independent
 source session per lane. Page definitions and exact FP aliases are parsed once
 per record; primary source-expression results are reused only under complete
-token-plus-alias identity. Full profile/closure objects are released after
-their exact join. The present independent candidate starts Julia/Nemo kernels
-per record, so cross-record Julia startup amortization remains a legitimate
-performance improvement rather than a completed property.
+token-plus-alias identity. Each factory validates one immutable record evidence
+closure, and every pair receipt binds its exact row without copying or
+recursively revalidating the whole record closure. The live process constructs
+the primary/independent exact parse join once per record, then still compares
+every pair's subject, fourteen equation results, summary, and authority
+ceiling. Persisted/raw receipts do not use this capability: they execute the
+complete fresh validators.
+
+The independent mathematical execution remains one complete Julia/Nemo
+request and one separately bound execution result per record. A live campaign
+may send those complete requests sequentially through one ephemeral Julia
+process; this amortizes runtime startup only and does not reuse a prior
+record's scientific result. It may use a standard embedded cyclotomic field
+for one block only
+after every exact `S`, FP-dimension, total-dimension, conjugation, and rational
+twist value is mechanically shown to have the required exact image/preimage.
+The block otherwise follows the complete `QQBar` route. A differential test
+requires the complete fourteen-equation scientific output to equal forced
+`QQBar` output, and a non-cyclotomic exact mutation exercises the fallback.
+When `S` is typed-unresolved but the complete FP dimensions and `h` vector are
+exact, both implementations separately construct an h-only exact cyclotomic
+representation for the positive-Gauss equation. They do not suppress that
+equation or make it inherit the `S` residual. The Python route falls back to
+complete SymPy algebraic-number equality and the Julia route to complete
+`QQBar`; focused differentials require identical scientific results. One
+block-wide projection covers every physical h vector exactly once.
+Cross-record Julia startup amortization is implemented at focused candidate
+scope; complete current-source campaign evidence remains required before it is
+treated as the full-integration execution path.
+
+Full profile/closure objects are released after their exact join. Record-wide
+evidence is retained only for the lifetime of that record stream.
 
 These choices avoid redundant algebra without trading time for lossy state.
 The implementation must not introduce a record-count, rank, token-count,
@@ -500,8 +549,12 @@ Implement in this order:
    and process-local only**);
 5. retain the implemented complete exact primary PARI/GP-or-SymPy checker and
    separate Julia/Nemo checker, then close the complete current 410-pair
-   validity campaign (**targeted `FR_6_1_0_14` and `FR_6_1_0_18` exact joins
-   passed; full campaign pending**);
+   validity campaign (**completed on the frozen current snapshot: all 46
+   records, 97 physical `S` blocks, and 410 `S+h` pairs passed exact primary/
+   independent replay; the assertion-level state partition is 382 proved
+   self-consistency candidates, eight exact refutation candidates, and 20
+   typed-unresolved data, with no source-correctness, database-error, record-
+   disposition, release, writer, product, or union authority**);
 6. add the labelled exact product `s_EGNO`/`S_AW` projection and distinct
    replay;
 7. implement the complete dual-preserving relabelling-fibre comparator; and

@@ -129,9 +129,12 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > source-value domain; the independent route exposed and repaired a primary
 > canonical-root-order defect. The complete exact primary PARI/GP-or-SymPy
 > validity route and separate Julia/Nemo replay now agree on targeted
-> `FR_6_1_0_14`, producing an assertion-level refutation candidate. The full
-> 410-pair validity campaign, blind-product projection/comparison, database-
-> error decision, and every result authority remain open. Five manual
+> `FR_6_1_0_14`, producing an assertion-level refutation candidate. The frozen
+> full 410-pair campaign now passes exact primary/independent replay over all
+> 46 records and 97 physical `S` blocks, retaining 382 proved self-consistency
+> candidates, eight exact refutation candidates, and 20 typed-unresolved data.
+> Blind-product projection/comparison, source correctness, database-error
+> review, record disposition, and every result authority remain open. Five manual
 > categorification claims and seven multiline character grids' numeric semantics remain unresolved, and no
 > source truth, reproduction, or disposition authority follows. Remaining exact
 > detail-page comparisons and successor full-union validation remain open.
@@ -1222,8 +1225,9 @@ validity layer now has a complete exact primary hybrid--PARI/GP for certified
 real-cyclotomic blocks and complete SymPy fallback--and separate Julia/Nemo
 replay. Their targeted `FR_6_1_0_14` exact join agrees on all fourteen
 conditions and gives an assertion-level refutation candidate. It is not a
-database-error or record-disposition decision. The complete 410-pair campaign
-is pending. The parser join persists no artifact, grants no result authority,
+database-error or record-disposition decision. The complete frozen 410-pair
+campaign now passes exact primary/independent replay at assertion scope; it
+persists no artifact and grants no result authority,
 and leaves the three underdetermined multi-complex-pair source-root families
 typed unresolved pending a separate accepted ordering rule.
 Categorification content partitions into 214 absent,
@@ -1395,9 +1399,11 @@ below refine that sequence without changing it.
    including the independently exposed
    [canonical-root correction](reports/anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md).
    Retain the complete exact primary PARI/GP-or-SymPy validity candidate and
-   separate Julia/Nemo replay plus their targeted `FR_6_1_0_14` exact
-   assertion-level refutation. Run the complete current 410-pair validity
-   campaign next; only afterward implement exact standard-EGNO plus
+   separate Julia/Nemo replay. Their frozen current 46-record campaign now
+   exact-joins all 97 physical `S` blocks and 410 `S+h` pairs, retaining 382
+   proved self-consistency candidates, eight exact refutation candidates, and
+   20 typed-unresolved data at assertion scope. Next implement exact standard-
+   EGNO plus
    dual-first-index product projection, independent product replay, and the
    complete relabelling-fibre comparator in that order. Keep every downstream
    result unresolved until the applicable implementation and evidence gates

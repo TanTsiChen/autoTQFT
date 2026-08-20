@@ -2086,9 +2086,12 @@ are separate propositions.
   complete exact primary PARI/GP-or-SymPy validity route plus the genuinely
   separate Julia/Nemo checker. Their targeted `FR_6_1_0_14` integration agrees
   on all fourteen equations and produces an assertion-level source-datum
-  refutation candidate. The complete 410-pair validity campaign and product
-  reproduction remain open; the targeted result is not a database-error or
-  record-disposition decision.
+  refutation candidate. The complete frozen 410-pair campaign now passes exact
+  primary/independent replay over all 46 records and 97 physical `S` blocks,
+  retaining 382 proved self-consistency candidates, eight exact refutation
+  candidates, and 20 typed-unresolved data. Product reproduction/comparison,
+  source correctness, database-error review, and record disposition remain
+  open.
   Categorification content splits into
   214 absent, 134 source criterion-negative, and five manual/positive
   residuals. The exact raw partition is 351 records with five attachments and

@@ -272,9 +272,12 @@ algebra root ordering into source semantics. Both parser implementations and
 the current process-local complete-domain join pass. A complete exact primary
 PARI/GP-or-SymPy validity candidate and separate Julia/Nemo replay agree on the
 targeted `FR_6_1_0_14` fourteen-equation result and produce an assertion-level
-refutation candidate. The complete 410-pair validity campaign, product
-reproduction/comparison, database-error decision, and all released scientific
-receipts remain open.
+refutation candidate. The complete frozen 410-pair primary/independent
+validity campaign now passes over all 46 records and 97 physical `S` blocks,
+retaining 382 proved self-consistency candidates, eight exact refutation
+candidates, and 20 typed-unresolved data. Product reproduction/comparison,
+source correctness, database-error review, record disposition, and all
+released scientific receipts remain open.
 The raw attachment partition is exact: 351 records have five occurrences and
 two have six. This is source-local token/availability/polarity inventory, not
 character or SL2 truth, source correctness, reproduction, or disposition. The

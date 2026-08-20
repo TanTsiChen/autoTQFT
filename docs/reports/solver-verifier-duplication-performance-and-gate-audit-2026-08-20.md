@@ -86,6 +86,15 @@ Their different propositions matter more than their runtime.  They stay in the
 development kernel until a later integrated test proves the same predicates
 and authority ceilings, not merely similar examples.
 
+The retained canonical-SAT differential currently takes 23.39 observed
+seconds. It starts the independent Julia certificate replayer for one positive
+certificate, one large-integer positive certificate, and two adversarial
+certificates in separate processes. Those four replays test distinct outcomes
+but do not require four Julia runtimes. A future single-process sequential
+test adapter could amortize startup while still rebuilding and checking every
+certificate independently. At this cost it is a secondary target: the final
+exact-tip profile should be measured before accepting the refactor risk.
+
 The two gate reductions and the measured proposal-startup improvement predict
 an ordinary gate near five minutes on the profiling machine.  This is an
 estimate, not a budget or acceptance threshold.  One exact-tip isolated gate
@@ -308,6 +317,107 @@ now-obsolete fallback; it is neither a pass nor a failure and supplies no
 campaign authority.  The successor full campaign must start from frozen
 successor bytes in a clean worktree.
 
+The separate Julia/Nemo replay then exposed an analogous representation
+problem on current record `FR_9_1_0_14`: complete `QQBar` arithmetic entered
+FLINT algebraic-number minimal-polynomial factorization and remained there for
+more than 73 observed minutes before the superseded diagnostic was explicitly
+stopped. That interrupted run is neither a pass nor a failure. The successor
+does not omit equations or replace equality by numerical comparison. For one
+physical S block it forms the twist conductor extended by the exact fourth
+root needed by the normalized positive total dimension, constructs the
+standard embedded cyclotomic field, and accepts that representation only if
+every S entry, FP dimension, and total dimension has a unique exact preimage at
+that embedding. Complex conjugation and every rational twist are checked back
+in `QQBar`. Any failed exact embedding returns the whole block to the complete
+`QQBar` route.
+
+A real small-record differential runs all fourteen equations through both the
+cyclotomic representation and forced complete `QQBar` and requires equality of
+the complete scientific output. A non-cyclotomic exact algebraic mutation
+mechanically exercises the fallback. On the same `FR_9_1_0_14` record, the
+successor exact route completed primary construction, the separate Julia/Nemo
+execution, and all sixteen pair joins in 63.23 observed seconds with zero swap;
+all sixteen source data passed the complete proposition. The timing is an
+observation, not a gate or a source/category truth claim.
+
+That record also made three non-mathematical repetitions visible. The live
+path was validating the same record-wide independent execution once per pair,
+both factories were recursively traversing and copying the same record
+closure for every pair, and the join was recomputing the same exact
+primary/independent parse projection for every pair. The current design now:
+
+- validates and retains one immutable primary and one immutable independent
+  record evidence closure;
+- binds each pair receipt to its exact row in those closures;
+- validates the record-wide independent execution once at factory time;
+- constructs one record-scoped exact parse join; and
+- still compares every pair's subject, fourteen equations, summary, distinct
+  implementation bindings, and authority ceiling.
+
+Persisted/raw receipts continue to use the complete fresh validators and do
+not consume the same-process capability. Focused controls poison the removed
+per-pair validators, reject a same-record candidate minted from another
+evidence closure, and require exactly one recursive closure and one parse join
+per record. The successive same-record observations were 63.23, 54.15, 53.14,
+50.35, and 39.21 seconds; the sixteen pair-join bodies fell from 12.57 seconds
+to 0.011 seconds at the final checkpoint. These measurements show where the
+duplicate work was removed; they are not stable performance promises.
+
+The next predecessor campaign exposed a different long tail rather than more
+pair-level duplication. `FR_6_1_0_6` has an inconsistent declared `S` array
+shape, so every `S`-dependent equation correctly remains typed-unresolved.
+The positive-Gauss anomaly equation, however, depends only on the complete
+exact FP dimensions and rational `h` vector and is still fully defined. The
+predecessor sent that equation through generic SymPy and `QQBar`
+algebraic-number paths and took 189.24 observed seconds on this record. Its
+exact-cyclotomic successor reduced that record to 15.45 observed seconds, but
+the same successor exposed a distinct 244.03-second algebraic long tail at
+`FR_7_1_2_11`. The superseded campaign was deliberately stopped after 30/46
+records once these diagnostics had been collected. That partial run is not a
+campaign PASS or failure and grants no authority.
+
+The successor keeps the equation and its complete quantifier. The primary
+implementation evaluates every exact h-only Gauss equality for a physical
+block in one PARI/GP standard embedded cyclotomic field, while the separately
+written Julia/Nemo implementation reconstructs its own standard cyclotomic
+field and exact preimages. Unsupported representation returns to the complete
+SymPy or `QQBar` path; tool failure remains operationally unavailable. Focused
+tests compare each successor result to the complete fallback and prove one
+block-wide calculation for all h vectors. A real four-record sentinel,
+including both typed-unresolved rank-six records, retained all fourteen
+equations and exact primary/independent agreement and completed in 111.45
+observed seconds versus about 232 seconds on its predecessor. These values are
+diagnostics, not runtime gates or scientific capability bounds.
+
+The next scheduling candidate removed a separate, ubiquitous cost: it sends
+one complete independent request per record through a single ephemeral Julia
+worker for the ordered live campaign. It does not reuse a record result,
+change any equation, or enter persisted replay. Focused `A/B/A` equality and
+mid-stream-abort controls pass. The frozen successor then completed the exact
+current 46-record campaign once in an isolated clean worktree: all 97 physical
+`S` blocks and 410 `S+h` pairs received one complete primary evaluation and
+one record-scoped independent replay. One Julia worker served the ordered
+independent stream; 46 independent record executions and 410 primary pair
+evaluations were counted. The assertion-level state partition was 382 proved
+self-consistency candidates, eight exact refutation candidates, and 20 typed-
+unresolved data. Wall time was 1130.81 seconds, maximum RSS was 1,243,529,216
+bytes, and no swap occurred. These are observations, not runtime or capability
+limits. No persistent assurance artifact, source-correctness verdict,
+database-error decision, record disposition, release, writer, product, or
+union authority was produced.
+
+At the common 30-record boundary, the superseded one-process-per-record
+campaign had taken 832.62 observed seconds, while the frozen live-worker
+successor reached the same ordinal in 627.17 seconds. The roughly 205-second
+reduction is an observed scheduling improvement, not a scientific condition or
+performance promise. The longest successor record, `FR_7_1_2_11`, still took
+233.34 seconds, confirming that its algebraic cost is distinct from Julia
+startup overhead.
+
+This removes process startup overhead; it does not claim to solve the genuine
+`FR_7_1_2_11` algebraic long tail, which remains a separate optimization and
+algorithm-audit target.
+
 The accepted fourteen source-datum equations remain mandatory.  Further safe
 directions include equation-minimal exact coefficient fields, exact structural
 prechecks, or certified interval/nonzero proofs with exact fallback.  A
@@ -347,8 +457,8 @@ gates; it is not to alias all historical versions to one mutable implementation.
 
 The bounded sequence before scaling unknown-category search is:
 
-1. retain the completed primary hybrid and separate Julia/Nemo candidate
-   replay, then run the complete current 410-pair source-datum campaign without
+1. completed: retain the primary hybrid and separate Julia/Nemo candidate
+   replay and run the complete current 410-pair source-datum campaign without
    weakening any of the fourteen conditions;
 2. keep the ordinary pre-push gate proposition-deduplicated and run it only
    once on the exact outbound tip;

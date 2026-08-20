@@ -14,8 +14,12 @@ independent path reconstructs the proposition in Julia/Nemo.  A targeted
 current-snapshot run on `FR_6_1_0_14` has exact agreement on all fourteen
 equations and refutes that source `S+h` datum at assertion scope.  This is not
 an AnyonWiki error, record disposition, category nonexistence result, or
-external-benchmark completion.  The complete current 410-pair validity
-campaign remains pending.  The implementation order below is preserved as
+external-benchmark completion.  The complete frozen current campaign later
+passed exact primary/independent replay over all 46 records, 97 physical `S`
+blocks, and 410 `S+h` pairs, retaining 382 proved self-consistency candidates,
+eight exact refutation candidates, and 20 typed-unresolved data at assertion
+scope. It grants no source correctness, database-error, record-disposition,
+release, writer, product, or union authority. The implementation order below is preserved as
 decision history; current execution status and remaining order are owned by
 ROADMAP section 5.
 

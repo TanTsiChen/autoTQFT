@@ -147,9 +147,13 @@
 > primary canonical-root-order defect. The source-datum validity layer now has
 > a complete exact primary PARI/GP-or-SymPy route and a separate Julia/Nemo
 > route. Their targeted `FR_6_1_0_14` replay agrees on all fourteen equations
-> and returns an assertion-level exact refutation candidate. The complete
-> 410-pair campaign, product comparison, and every stronger result remain open;
-> this is not a database-error or record-disposition decision. Categorification states partition into 214 absent, 134 source
+> and returns an assertion-level exact refutation candidate. The frozen current
+> 410-pair campaign now passes exact primary/independent replay across all 46
+> records and 97 physical `S` blocks, partitioning the assertion-level results
+> into 382 proved self-consistency candidates, eight exact refutation
+> candidates, and 20 typed-unresolved data. Product projection/comparison and
+> every stronger result remain open; this is not a source-correctness,
+> database-error, or record-disposition decision. Categorification states partition into 214 absent, 134 source
 > criterion-negative, and five manual/positive residuals. Exact raw accounting
 > is 351 records with five attachments and two with six. This closes source-
 > local token/availability/polarity inventory only: character or SL2 truth,

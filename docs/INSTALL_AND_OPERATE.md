@@ -1100,13 +1100,14 @@ PYTHONDONTWRITEBYTECODE=1 \
   "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_datum_validity_full_integration_test.py
 ```
 
-That full campaign has not yet been closed on the current implementation
-bytes. Its 46-record, 97-block, and 410-pair counts are snapshot sentinels,
-not loop or capability limits. Only its complete exact run can establish the
-current-domain source-datum result census. Neither a targeted assertion-level
-refutation nor a future full pass grants source correctness, an external-error
-verdict, record disposition, category existence/nonexistence, product
-reproduction, mapping, release, writer, product, or union authority.
+That full campaign passed once on frozen current implementation bytes: all 46
+records, 97 physical `S` blocks, and 410 `S+h` pairs received exact primary and
+independent replay. Its state census is 382 proved self-consistency candidates,
+eight exact refutation candidates, and 20 typed-unresolved data. Those counts
+are snapshot sentinels, not loop or capability limits. Neither a targeted
+assertion-level refutation nor the complete pass grants source correctness, an
+external-error verdict, record disposition, category existence/nonexistence,
+product reproduction, mapping, release, writer, product, or union authority.
 
 None of these commands has an elapsed-time, memory, rank, or multiplicity cutoff.
 Their pinned record counts are snapshot regression facts, not capability

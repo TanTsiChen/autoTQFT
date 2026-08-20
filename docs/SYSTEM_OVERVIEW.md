@@ -112,9 +112,12 @@ parser paths now exact-join every current source-value projection; the replay
 found and repaired a primary canonical-root-order defect. A complete exact
 primary PARI/GP-or-SymPy validity route and separate Julia/Nemo replay now
 agree on the targeted `FR_6_1_0_14` fourteen-equation result, an
-assertion-level refutation candidate. The complete 410-pair validity campaign,
-reproduction proposition, comparison, database-error decision, and stronger
-results remain open. Five manual categorification claims stay open,
+assertion-level refutation candidate. The complete frozen 410-pair campaign
+now passes exact primary/independent replay over all 46 records and 97
+physical `S` blocks, retaining 382 proved self-consistency candidates, eight
+exact refutation candidates, and 20 typed-unresolved data. Reproduction,
+comparison, source correctness, database-error review, record disposition,
+and stronger results remain open. Five manual categorification claims stay open,
 with source truth, reproduction, and disposition authority false.
 
 The legacy all-entry theory-boundary v1 validator is restored. A separate

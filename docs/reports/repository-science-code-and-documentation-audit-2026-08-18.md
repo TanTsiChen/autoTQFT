@@ -20,9 +20,12 @@
 > primary canonical-root-order defect. A later complete exact primary
 > PARI/GP-or-SymPy validity candidate and separate Julia/Nemo replay agree on
 > the targeted `FR_6_1_0_14` fourteen-equation result and produce an
-> assertion-level refutation candidate. The full 410-pair validity campaign,
-> product comparison, database-error decision, and every stronger result
-> remain open. The ten FP equality conflicts have
+> assertion-level refutation candidate. The frozen full 410-pair campaign now
+> passes exact primary/independent replay across all 46 records and 97 physical
+> `S` blocks, retaining 382 proved self-consistency candidates, eight exact
+> refutation candidates, and 20 typed-unresolved data. Product projection/
+> comparison, source correctness, database-error review, record disposition,
+> and every stronger result remain open. The ten FP equality conflicts have
 > also received a separate
 > [accepted assertion-scoped human scientific review](anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md);
 > the historical predecessor bytes remain immutable `PENDING` evidence, while

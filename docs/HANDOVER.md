@@ -106,9 +106,13 @@ only the narrative and the working-style distillation.
 > repaired a primary canonical-root-order defect. A complete exact primary
 > PARI/GP-or-SymPy source-datum checker and separate Julia/Nemo replay now
 > exact-join the targeted `FR_6_1_0_14` fourteen-equation proposition and
-> produce an assertion-level refutation candidate. The full 410-pair validity
-> campaign, reproduction, comparison, database-error decision, and stronger
-> results remain open. The inventory also has 214 absent, 134 source criterion-negative, and five manual/positive
+> produce an assertion-level refutation candidate. The frozen full 410-pair
+> campaign now passes exact primary/independent replay over all 46 records and
+> 97 physical `S` blocks, retaining 382 proved self-consistency candidates,
+> eight exact refutation candidates, and 20 typed-unresolved data. Blind-
+> product reproduction/comparison, source correctness, database-error review,
+> record disposition, and stronger results remain open. The inventory also has
+> 214 absent, 134 source criterion-negative, and five manual/positive
 > categorification states. Exact raw accounting is 351 records with five
 > attachments and two with six. This is source-local token/availability/
 > polarity inventory only, not source truth, reproduction, or disposition.

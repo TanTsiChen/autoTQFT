@@ -44,8 +44,11 @@ SymPy and separate Julia/Nemo parser paths now exact-join the complete current
 46-record source-value projection. A complete exact primary PARI/GP-or-SymPy
 validity route and separate Julia/Nemo replay agree on the targeted
 `FR_6_1_0_14` fourteen-equation result, an assertion-level refutation
-candidate only. The full 410-pair validity campaign, blind-product
-reproduction, comparison, database-error decision, and result authority
+candidate only. The frozen full 410-pair primary/independent validity campaign
+now passes across all 46 records and 97 physical `S` blocks, retaining 382
+proved self-consistency candidates, eight exact refutation candidates, and 20
+typed-unresolved data. Blind-product reproduction/comparison, source
+correctness, database-error review, record disposition, and result authority
 remain open. Five manual
 categorification claims remain open, and the candidates grant no source-truth,
 reproduction, mapping, or disposition authority.

@@ -286,6 +286,26 @@ def _logical_f_transport(logical_f):
     table = {}
     for entry in payload["coordinates"]:
         if unit in (entry["a"], entry["b"], entry["c"]):
+            # Check before projection; a content-addressed logical identity is
+            # not by itself evidence that the strict-unit value is correct.
+            expected = (
+                int(
+                    entry["e"] == entry["b"] and
+                    entry["f"] == entry["d"] and
+                    entry["beta"] == entry["gamma"])
+                if entry["a"] == unit else
+                int(
+                    entry["e"] == entry["a"] and
+                    entry["f"] == entry["c"] and
+                    entry["beta"] == entry["delta"])
+                if entry["b"] == unit else
+                int(
+                    entry["e"] == entry["d"] and
+                    entry["f"] == entry["b"] and
+                    entry["alpha"] == entry["delta"]))
+            if entry["value"] != {"rat": [expected, 1]}:
+                raise CausalA1IndependentC6Rejected(
+                    "logical strict-unit F coordinate is contradictory")
             continue
         try:
             key = "|".join([
@@ -337,6 +357,12 @@ def _logical_r_transport(logical_r, logical_f):
     table = {}
     for entry in payload["coordinates"]:
         if entry["a"] == unit or entry["b"] == unit:
+            # Strict-unit R is the identity in the bound fusion-space bases.
+            expected = int(
+                entry["source_row"] == entry["target_column"])
+            if entry["value"] != {"rat": [expected, 1]}:
+                raise CausalA1IndependentC6Rejected(
+                    "logical strict-unit R coordinate is contradictory")
             continue
         try:
             key = "|".join([
@@ -387,6 +413,16 @@ def _physical_matrix_transport(spec, *, include_r):
             raise CausalA1IndependentC6Rejected(
                 "physical scalar F key is malformed")
         if unit in parts[:3]:
+            # Match the logical-side closure check before dropping redundant
+            # scalar unit entries from the kernel transport.
+            a, b, c, d, e, f = parts
+            expected = (
+                int(e == b and f == d) if a == unit else
+                int(e == a and f == c) if b == unit else
+                int(e == d and f == b))
+            if spec["F"][key] != {"rat": [expected, 1]}:
+                raise CausalA1IndependentC6Rejected(
+                    "physical strict-unit F coordinate is contradictory")
             continue
         matrix_key = "|".join(
             [token[part] for part in parts] + ["1", "1", "1", "1"])
@@ -402,6 +438,10 @@ def _physical_matrix_transport(spec, *, include_r):
                 raise CausalA1IndependentC6Rejected(
                     "physical scalar R key is malformed")
             if unit in parts[:2]:
+                # Scalar strict-unit R is exactly one.
+                if spec["R"][key] != {"rat": [1, 1]}:
+                    raise CausalA1IndependentC6Rejected(
+                        "physical strict-unit R coordinate is contradictory")
                 continue
             matrix_key = "|".join(
                 [token[part] for part in parts] + ["1", "1"])

@@ -473,6 +473,18 @@ def _matrix_transport(spec, *, include_r):
             raise CausalFamilyIndependentC6Rejected(
                 "family independent C6 found a malformed scalar F key")
         if unit in parts[:3]:
+            # Projection is legal only after the exact redundant value has
+            # been checked. Otherwise the independent kernel would prove its
+            # reconstructed strict-unit presentation instead of the supplied
+            # complete presentation.
+            a, b, c, d, e, f = parts
+            expected = (
+                int(e == b and f == d) if a == unit else
+                int(e == a and f == c) if b == unit else
+                int(e == d and f == b))
+            if spec["F"][key] != {"rat": [expected, 1]}:
+                raise CausalFamilyIndependentC6Rejected(
+                    "explicit strict-unit F coordinate is contradictory")
             continue
         transported = "|".join(
             [token[part] for part in parts] + ["1", "1", "1", "1"])
@@ -489,6 +501,10 @@ def _matrix_transport(spec, *, include_r):
                 raise CausalFamilyIndependentC6Rejected(
                     "family independent C6 found a malformed scalar R key")
             if unit in parts[:2]:
+                # The scalar strict-unit braiding block is the identity.
+                if spec["R"][key] != {"rat": [1, 1]}:
+                    raise CausalFamilyIndependentC6Rejected(
+                        "explicit strict-unit R coordinate is contradictory")
                 continue
             transported = "|".join(
                 [token[part] for part in parts] + ["1", "1"])

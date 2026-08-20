@@ -232,6 +232,40 @@ def _pointed_domain(rank):
 
 def main():
     members = _members()
+    redundant = _spec(1)
+    redundant["F"]["0|1|1|0|1|0"] = {"rat": [1, 1]}
+    redundant["R"]["0|1|1"] = {"rat": [1, 1]}
+    assert C6._physical_matrix_transport(
+        redundant, include_r=True) == C6._physical_matrix_transport(
+            _spec(1), include_r=True)
+    contradictory_f = copy.deepcopy(redundant)
+    contradictory_f["F"]["0|1|1|0|1|0"] = {"rat": [0, 1]}
+    _reject(
+        lambda: C6._physical_matrix_transport(
+            contradictory_f, include_r=True),
+        "a contradictory explicit physical strict-unit F coordinate")
+    contradictory_r = copy.deepcopy(redundant)
+    contradictory_r["R"]["0|1|1"] = {"rat": [0, 1]}
+    _reject(
+        lambda: C6._physical_matrix_transport(
+            contradictory_r, include_r=True),
+        "a contradictory explicit physical strict-unit R coordinate")
+    logical = PRIMARY._logical_coordinates(_spec(1))
+    logical_f = copy.deepcopy(logical["logical_f"])
+    logical_f["payload"]["coordinates"][0]["value"] = {"rat": [0, 1]}
+    logical_f = CI.mint_identity(
+        logical_f["domain"], logical_f["namespace"], logical_f["payload"])
+    _reject(
+        lambda: C6._logical_f_transport(logical_f),
+        "a contradictory explicit logical strict-unit F coordinate")
+    logical_r = copy.deepcopy(logical["logical_r"])
+    logical_r["payload"]["coordinates"][0]["value"] = {"rat": [0, 1]}
+    logical_r = CI.mint_identity(
+        logical_r["domain"], logical_r["namespace"], logical_r["payload"])
+    _reject(
+        lambda: C6._logical_r_transport(
+            logical_r, logical["logical_f"]),
+        "a contradictory explicit logical strict-unit R coordinate")
     state = C6._kernel_input(
         members, "test-symmetry-a1-distinct-subject-batch")
     assert state is not None
@@ -435,7 +469,8 @@ def main():
 
     print(
         "solver_verifier_causal_symmetry_a1_independent_c6_test: four "
-        "distinct levels had exact physical/logical transports and independent "
+        "distinct levels had exact physical/logical transports, contradictory "
+        "explicit strict-unit F/R coordinates failed closed, and independent "
         "dense-N positives; parent swaps, changed R-to-F projections, duplicate "
         "subjects, count/authority forgery, and caller-forged execution failed "
         "closed; one failed N/F member did not poison the other members; the "

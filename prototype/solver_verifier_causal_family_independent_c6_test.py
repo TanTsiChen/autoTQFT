@@ -109,6 +109,27 @@ def _transport_differential(fusion, braided):
 def main():
     fusion, braided = _family()
     _transport_differential(fusion, braided)
+    redundant_f = copy.deepcopy(fusion[0]["spec"])
+    redundant_f["F"]["1|2|2|1|2|1"] = {"rat": [1, 1]}
+    assert C6._matrix_transport(
+        redundant_f, include_r=False) == C6._matrix_transport(
+            fusion[0]["spec"], include_r=False)
+    contradictory_f = copy.deepcopy(redundant_f)
+    contradictory_f["F"]["1|2|2|1|2|1"] = {"rat": [0, 1]}
+    _rejects(
+        lambda: C6._matrix_transport(contradictory_f, include_r=False),
+        "a contradictory redundant strict-unit F coordinate")
+    redundant_r = copy.deepcopy(braided[0]["spec"])
+    redundant_r["F"]["1|2|2|1|2|1"] = {"rat": [1, 1]}
+    redundant_r["R"]["1|2|2"] = {"rat": [1, 1]}
+    assert C6._matrix_transport(
+        redundant_r, include_r=True) == C6._matrix_transport(
+            braided[0]["spec"], include_r=True)
+    contradictory_r = copy.deepcopy(redundant_r)
+    contradictory_r["R"]["1|2|2"] = {"rat": [0, 1]}
+    _rejects(
+        lambda: C6._matrix_transport(contradictory_r, include_r=True),
+        "a contradictory redundant strict-unit R coordinate")
     state = C6._input_document(
         "causal-scalar-finite-family-package-sha256-" + "0" * 64,
         fusion, braided)
@@ -179,8 +200,9 @@ def main():
         "primary transports agree exactly; one fresh process proved 2 F and "
         "4 R presentations with each F computed once; empty F and R maps "
         "against nonempty N-derived required universes failed closed, missing "
-        "F stopped its R children, a changed R-to-F projection failed before "
-        "hexagon, and execution-accounting/capability controls passed")
+        "F stopped its R children, contradictory explicit strict-unit F/R "
+        "coordinates and a changed R-to-F projection failed before hexagon, "
+        "and execution-accounting/capability controls passed")
 
 
 if __name__ == "__main__":

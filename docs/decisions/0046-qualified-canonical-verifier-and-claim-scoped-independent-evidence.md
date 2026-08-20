@@ -1,7 +1,8 @@
 # 0046 — Qualified canonical verifier and claim-scoped independent evidence
 
 **Status:** accepted human science-first execution decision, 2026-08-20;
-documentation and runtime migration in progress; no released verifier,
+persistent canonical C1/C4/C5 worker candidate implemented and differentially
+focused-tested; causal-discovery integration and activation remain open; no released verifier,
 admission, writer, product, external-union, novelty, census, or genesis
 authority follows from this decision alone
 
@@ -16,6 +17,15 @@ and
 
 **Pre-decision audit:**
 [verifier qualification and production execution audit](../reports/verifier-qualification-and-production-execution-audit-2026-08-20.md)
+
+**Execution checkpoint:** the candidate persistent canonical worker binds one
+implementation plus the primary and child runtime contexts, serves separately
+sealed immutable F/R batches in one Julia process, and preserves the existing
+complete C1/C4/C5 scientific signatures. A four-request control reduced wall
+time from 42.597 seconds for four one-shot workers to 15.080 seconds with exact
+scientific equality. This is development evidence only; the qualified-domain
+package, causal consumer, activation, and selected first-discovery independent
+evidence remain open.
 
 **Narrow successor effect:** this decision supersedes blanket readings of
 project guidance that would require two verifier implementations to recompute

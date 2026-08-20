@@ -236,6 +236,16 @@ reopens the affected qualification. Unreleased predecessors may be retired
 after their selected consumers migrate; Git history and the qualification
 evidence preserve the development differential.
 
+The first process-local successor implements that distinction without
+changing the mathematics: one content-bound canonical worker serves multiple
+separately sealed F and parent-bound R batches, binds one runtime observation
+for each verifier context, and runs the existing complete C1/C4/C5 path. A
+four-request differential matched the one-shot scientific signatures exactly
+and reduced observed wall time from 42.597 to 15.080 seconds. This candidate
+still requires causal-consumer integration and qualification before
+activation; its telemetry, temporary transport, and speed measurements carry
+no verdict authority.
+
 ## Separate discovery closure from census and genesis closure
 
 The later unknown-category discovery milestone is candidate-scoped: one complete

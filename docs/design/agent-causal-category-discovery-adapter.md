@@ -168,6 +168,14 @@ promotion claim requires it. The detailed runtime, cache, poison, persistence,
 and measurement contract is the
 [source-blind discover hot-path audit](../reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md).
 
+The first candidate now implements one such canonical worker for both F and
+parent-bound R batches. It binds the two verifier runtime contexts at startup,
+seals every immutable batch separately, reports process-local science and
+transport telemetry, and poisons on an unexpected backend/protocol failure. A
+four-request one-shot differential preserved every C1/C4/C5 scientific
+signature and measured 42.597 versus 15.080 seconds. It remains outside the
+causal action and has no activation or release authority.
+
 ## Implementation order
 
 1. Completed: define the causal result schema and validator with all higher
@@ -189,15 +197,19 @@ and measurement contract is the
 6. Completed: separate immediate builder-output checking from reusable fresh
    replay and mechanically reduce the main-agent action to one proposal command
    plus one independent-replay command without weakening persisted validation.
-7. Add observational stage/process/parse/archive telemetry without changing
-   results, then implement and differentially qualify a persistent canonical-
-   verifier session.
-8. Add the dependent R path with exact F-parent binding. Run its separately
+7. Candidate complete: add observational science/process/temporary-transport
+   telemetry and implement a persistent canonical-verifier session for both F
+   and R batches. The focused one-shot differential passes; activation and
+   proposer/archive telemetry remain open.
+8. **Next:** add the dependent R causal path with exact F-parent binding. Run its separately
    implemented replay only in qualification or selected promotion scopes.
-9. Add claim-scoped identity/equivalence and novelty/admission successors.
-10. Add the separate persistent proposer session and run the first source-
-   blind multi-N pilot before expanding the declared input set.
-11. After the successor chain passes, stop extending the predecessor actions
+9. Add the separate persistent proposer session and measure the remaining
+   per-subject archive/transport cost.
+10. Add claim-scoped identity/equivalence and novelty/admission successors for
+   proved F/R survivors.
+11. Run the first source-blind multi-N pilot before expanding the declared
+   input set.
+12. After the successor chain passes, stop extending the predecessor actions
    and retain them solely for named historical/focused consumers.
 
 The registration checkpoint must include one-fault controls for reordered,

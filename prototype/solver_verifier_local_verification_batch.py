@@ -693,15 +693,9 @@ def _evidence_with_batch(references, batch_reference):
     return sorted(values, key=lambda value: value["artifact_id"])
 
 
-def execute_primary_batch(
-        items, categorical_profile="fusion_category", *, environment=None):
-    """Verify every supplied closed presentation in one shared Julia process."""
-    if categorical_profile not in OBJECT._PROPOSITION_PROFILES:
-        raise LocalVerificationBatchRejected(
-            "unsupported primary local-verification batch profile")
-    normalized = _normalize_items(items)
-    state = _common_execution_state(
-        "primary", normalized, categorical_profile, environment)
+def _primary_executions_from_state(
+        normalized, categorical_profile, state):
+    """Mint ordinary item receipts from one already validated batch state."""
     executions = []
     for (reference, raw), row in zip(
             normalized, state["batch"]["results"]):
@@ -745,17 +739,26 @@ def execute_primary_batch(
     return tuple(executions)
 
 
-def execute_braided_child_batch(
-        parent_execution, items, *, environment=None):
-    """Verify all R children in one process after one exact parent reopen."""
+def execute_primary_batch(
+        items, categorical_profile="fusion_category", *, environment=None):
+    """Verify every supplied closed presentation in one shared Julia process."""
+    if categorical_profile not in OBJECT._PROPOSITION_PROFILES:
+        raise LocalVerificationBatchRejected(
+            "unsupported primary local-verification batch profile")
+    normalized = _normalize_items(items)
+    state = _common_execution_state(
+        "primary", normalized, categorical_profile, environment)
+    return _primary_executions_from_state(
+        normalized, categorical_profile, state)
+
+
+def _braided_child_executions_from_state(
+        parent_execution, normalized, state, parent_state):
+    """Mint dependent receipts from one already validated child-batch state."""
     (
         parent_receipt, parent_receipt_reference, parent_receipt_raw,
         parent_reference, parent_raw,
-    ) = CHILD._validate_parent_execution(parent_execution)
-    normalized = _normalize_items(items, require_canonical_json=True)
-    state = _common_execution_state(
-        "braided_child", normalized, "fusion_category", environment,
-        parent={"raw": parent_raw, "receipt_raw": parent_receipt_raw})
+    ) = parent_state
     executions = []
     for (reference, raw), row in zip(
             normalized, state["batch"]["results"]):
@@ -856,3 +859,17 @@ def execute_braided_child_batch(
         executions.append(CHILD.BraidedChildExecution(
             receipt_raw, artifacts))
     return tuple(executions)
+
+
+def execute_braided_child_batch(
+        parent_execution, items, *, environment=None):
+    """Verify all R children in one process after one exact parent reopen."""
+    parent_state = CHILD._validate_parent_execution(parent_execution)
+    parent_receipt_raw = parent_state[2]
+    parent_raw = parent_state[4]
+    normalized = _normalize_items(items, require_canonical_json=True)
+    state = _common_execution_state(
+        "braided_child", normalized, "fusion_category", environment,
+        parent={"raw": parent_raw, "receipt_raw": parent_receipt_raw})
+    return _braided_child_executions_from_state(
+        parent_execution, normalized, state, parent_state)

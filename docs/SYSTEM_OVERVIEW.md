@@ -70,6 +70,12 @@ evidence and per-result evidence only where a claim-specific assurance profile
 requires them. A fresh same-implementation replay authenticates persisted
 bytes or causality but is not algorithmic independence.
 
+The current execution-topology candidate keeps that exact boundary while
+amortizing startup: one content-bound Julia worker serves separately sealed F
+and parent-bound R batches and retains complete C1/C4/C5 checks. It has passed
+a focused scientific differential against the one-shot adapter but is not yet
+the activated causal-discovery verifier or a release component.
+
 For a finite solution family, the current scalar architecture separates four
 cost and authority boundaries. The solver publishes a complete durable normal-
 return batch. The one-object verifier checks each complete presentation. The

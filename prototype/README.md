@@ -773,6 +773,16 @@ profile predicates, the topological data and the record model — are what matte
   shared process; typed item-contract/capability failures remain item-local.
   The cache is nonserializable and supplies no C6/C7, set, identity,
   admission, writer, release, or product authority.
+  `solver_verifier_local_verification_campaign.py` and
+  `jl/scientific_local_verification_campaign_driver.jl` are the first
+  persistent successor: one content-bound canonical worker binds the primary
+  and child runtime contexts once and serves multiple separately sealed F/R
+  batches. It reuses the same complete batch validator and receipt builders,
+  retains batch-local C1 plus full per-presentation C4/C5, exposes only
+  process-local science/transport/timing telemetry, and poisons after any
+  unexpected backend or protocol failure. The focused differential matches
+  the one-shot scientific signatures; causal discovery integration,
+  qualification, activation, and all higher authorities remain open.
   `solver_verifier_object_executor.py` now emits a typed primary receipt for
   one complete scalar or genuine-multiplicity `spec@v3`; exact Z3 braided and
   `Rep(A4)` multiplicity-two fusion controls pass.  A separately resolved

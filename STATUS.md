@@ -34,6 +34,13 @@
 > now fixes the persistent proposer/verifier separation, full-key reuse,
 > poisoned-worker failure boundary, telemetry, and successor order without
 > granting novelty or product authority.
+> The persistent canonical-verifier candidate is now implemented: one exact
+> worker binds the primary and child runtime contexts and serves separately
+> sealed immutable F/R batches while preserving full C1/C4/C5 execution. A
+> four-request one-shot/persistent differential was scientifically identical
+> and measured 42.597 versus 15.080 seconds. Causal discover integration,
+> proposer persistence, identity/novelty promotion, qualification, and
+> activation remain open.
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free

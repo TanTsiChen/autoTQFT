@@ -47,7 +47,7 @@ loop.
 - `solver_verifier_local_verification_batch.py` correctly amortizes C1 inside
   one homogeneous batch and runs complete C4 for every F presentation and
   complete parent-bound C5 for every R child. It does not cache C4/C5 verdicts.
-- Each current batch nevertheless rebuilds and hashes the implementation
+- The predecessor one-shot batch path rebuilds and hashes the implementation
   snapshot, runs a separate Julia runtime-attestation probe, writes a temporary
   driver/source/runtime/request tree and one file per subject, then starts a
   second Julia process for verification. A new R batch repeats that lifecycle
@@ -124,8 +124,9 @@ per batch. Each request remains separately content-bound and archived.
 
 The verifier worker must:
 
-- bind one exact implementation snapshot, runtime observation, Project,
-  Manifest, and worker protocol for its complete lifetime;
+- bind one exact implementation snapshot, the runtime observations required by
+  its primary and child contexts, Project, Manifest, and worker protocol for
+  its complete lifetime;
 - accept only ordered, content-addressed immutable requests;
 - reuse C1 only under the complete exact-N domain key;
 - run full C4 for every eligible F and full C5 for every eligible R;
@@ -141,6 +142,26 @@ The verifier worker must:
 The proposer and verifier must remain different processes and components. A
 shared process would let untrusted proposal state influence the verifier's
 trusted mutable state.
+
+### Implemented verifier-session checkpoint
+
+The first candidate implementation now realizes this boundary in
+`solver_verifier_local_verification_campaign.py` and
+`scientific_local_verification_campaign_driver.jl`. One content-bound
+canonical Julia worker accepts both primary F and parent-bound R batches. It
+binds one exact implementation snapshot and one runtime observation for each
+of the primary and child verifier contexts before becoming ready. Every batch
+is separately immutable, reuses the existing exact batch validator and receipt
+builders, and retains complete C1/C4/C5 accounting. C1 is still batch-local;
+there is deliberately no cross-batch scientific-verdict cache in this first
+successor.
+
+The worker and its Python session fail closed as one unit. A malformed or
+root-escaping command, unexpected backend exit, invalid returned batch, or
+protocol failure poisons the worker, and no later candidate receives a result
+from that process. Proposer, independent replay, equivalence, admission,
+release, writer, and product state remain outside it. This is a candidate
+execution topology, not a released-verifier or discovery authority.
 
 ## 6. Persistence and memory
 
@@ -191,16 +212,36 @@ four modules. The unchanged bodies took 101.91 seconds in four processes and
 maximum RSS increased from about 1.69 GB to 2.34 GB. The 22% wall-time saving
 does not remove a scientific proposition and the measurements are not limits.
 
+The persistent verifier checkpoint supplies process-local counters for the two
+runtime probes, implementation/snapshot work, temporary subject/parent/request
+and result transport files and bytes, batch round-trip time, C1/C4/C5
+executions, result outcomes, poison events, and the last sealed ordinal. It
+performs no explicit `fsync` in the hot request loop. The existing per-subject
+temporary-file transport is intentionally retained until these measurements
+show whether replacing it is worth a separately validated interface change.
+
+On one warm same-machine four-request control -- two one-item F batches and
+two one-item parent-bound R batches -- four one-shot batch executions took
+42.597 seconds, while one persistent canonical worker serving the same four
+batches took 15.080 seconds, a 64.6% wall-time reduction. Ordered scientific
+stage outcomes and predicate traces were exactly equal. The combined
+measurement observed maximum RSS 1,054,638,080 bytes and zero swap. These are
+diagnostics, not acceptance limits, and the optimization removes three process
+startups rather than any C1, C4, or C5 computation.
+
 ## 8. Implementation order
 
 1. Land and focused-test the development-push runtime consolidation; the next
    milestone push will run the final exact-tip gate once.
-2. Add telemetry to the existing one-shot F/R proposal and verifier path. Do
-   not change verdicts or archive semantics in this step.
-3. Implement a versioned persistent canonical-verifier session with the exact
-   lifetime, request, cache, poison, and batch-seal rules above. Differentially
-   compare it with the current one-shot batch adapter.
-4. Extend the agent-facing causal result from F-only to parent-bound R, using
+2. Add telemetry to the existing one-shot F/R proposal and verifier path. The
+   persistent verifier session now reports its own exact execution and
+   transport counters; proposer/archive telemetry remains open. Do not change
+   verdicts or archive semantics in this step.
+3. **Candidate implemented and focused-tested:** one versioned persistent
+   canonical-verifier session now serves both F and R batches with the exact
+   lifetime, request, poison, and batch-seal rules above. Its scientific
+   signatures match the current one-shot adapter; activation remains open.
+4. **Next:** extend the agent-facing causal result from F-only to parent-bound R, using
    the persistent verifier but retaining complete normal-return F and R
    archives and exact parent receipts.
 5. Implement the separate persistent proposer session and measure filesystem

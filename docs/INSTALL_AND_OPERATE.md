@@ -549,6 +549,20 @@ profile selects them. External validation locations must remain unset for the
 entire blind proposer/verifier process; answer-key comparison occurs only in a
 separate validation process after the product/candidate bytes freeze.
 
+The current persistent canonical-worker candidate can be checked, but not
+activated, with:
+
+```bash
+. .autotqft/env.local
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" \
+  prototype/solver_verifier_local_verification_campaign_test.py
+```
+
+This focused differential runs the current one-shot route as development
+qualification evidence. The eventual discover hot loop runs only the
+qualified canonical route once per ordinary candidate; it does not rerun this
+differential for every proposal.
+
 ### Blind production
 
 Blind production must begin from the core environment only:

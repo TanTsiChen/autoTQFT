@@ -102,6 +102,11 @@ ordinary exact verifier and enters promotion. The
 [source-blind discover hot-path audit](docs/reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md)
 records the accepted persistent-worker, exact-cache, failure-poisoning,
 telemetry, and implementation order; it does not grant discovery authority.
+The first verifier-session candidate now serves separately sealed F and R
+batches in one content-bound Julia process. Its four-request differential
+matched the one-shot C1/C4/C5 scientific signatures exactly while reducing
+wall time from 42.597 to 15.080 seconds. It is not yet connected to the causal
+discover action and carries no qualification, novelty, or release authority.
 
 As of the 2026-08-20 repository audit, the finite scalar category path already
 has a durable causal family package, exact finite quotients, primary and

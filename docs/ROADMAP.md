@@ -65,6 +65,13 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > promoted. Promotion-only equivalence, novelty, archive/release, and selected
 > independent/formal evidence do not run speculatively on every rejected
 > proposal.
+> The first runtime successor is now a focused-tested candidate: one
+> content-bound canonical Julia worker serves both separately sealed F and
+> parent-bound R batches, preserves complete C1/C4/C5 scientific signatures,
+> and poisons on unexpected backend/protocol failure. On a four-request warm
+> control it reduced wall time from 42.597 to 15.080 seconds with exact
+> scientific equality. It is not yet the causal discovery consumer and grants
+> no qualification, novelty, admission, release, writer, or product authority.
 
 > **Native-profile and symmetry execution correction (2026-08-17;
 > supersedes the older current-status clauses in I.b, I.e, the `T-SYM` row,
@@ -1429,6 +1436,10 @@ duplication findings, telemetry, and implementation order are fixed by the
 ordinary candidates run one qualified canonical verifier; separate
 implementations return for verifier qualification and selected promotion, not
 as an unconditional per-candidate tax.
+The candidate persistent verifier session now closes the first execution-
+topology step and supplies process-local science/file/timing telemetry. The
+next implementation step is the causal F-to-dependent-R handoff; proposer
+persistence and survivor-only identity/novelty follow it.
 
 1. Complete the scientific-field inventory and native profile for every record
    in AnyonWiki, GHY, and Kac. Treat the existing 3,848-record stream as valid

@@ -165,6 +165,7 @@ function parse_fusion(fp)
     total_squared = sum(dimensions[label]^2 for label in labels)
     fp["total_fp_dimension_squared"] == real_root_identity(total_squared) ||
         reject("independent total FP dimension differs from fresh N replay")
+    total_dimension = sqrt(total_squared)
     dual = Dict{String,String}()
     for a in labels
         partners = [b for b in labels
@@ -173,7 +174,7 @@ function parse_fusion(fp)
             "independent exact N does not determine one simple dual")
         dual[a] = only(partners)
     end
-    return labels, unit, tensor, dual, dimensions, total_squared
+    return labels, unit, tensor, dual, dimensions, total_dimension
 end
 
 function parse_h(vector, rank)
@@ -209,8 +210,8 @@ function parse_h(vector, rank)
     return ready, phases
 end
 
-function evaluate_pair(fusion_data, block, vector; static_s_equations=nothing)
-    labels, unit, tensor, dual, dimensions, total_squared = fusion_data
+function evaluate_pair(fusion_data, block, vector; block_context=nothing)
+    labels, unit, tensor, dual, dimensions, total_dimension = fusion_data
     rank = length(labels)
     unit_index = findfirst(==(unit), labels)
     Nv(a, b, c) = Q(get(tensor, (a, b, c), BigInt(0)))
@@ -251,38 +252,64 @@ function evaluate_pair(fusion_data, block, vector; static_s_equations=nothing)
         unresolved=h_unresolved)
 
     S = nothing
+    S2 = nothing
+    if block_context !== nothing
+        block_context.source_block_id == block["source_block_id"] &&
+            block_context.rank == rank &&
+            block_context.s_ready == s_ready || reject(
+                "independent block context changed its exact S subject")
+        S = block_context.S
+        S2 = block_context.S2
+    end
     if !s_ready
-        append!(equations, [
-            unresolved_equation(EQUATIONS[3], rank^2, "COMPLETE_EXACT_S_REQUIRED"),
-            unresolved_equation(EQUATIONS[4], rank^2, "COMPLETE_EXACT_S_REQUIRED"),
-            unresolved_equation(EQUATIONS[5], 2rank, "COMPLETE_EXACT_S_REQUIRED"),
-            unresolved_equation(EQUATIONS[6], rank^2, "COMPLETE_EXACT_S_REQUIRED"),
-            unresolved_equation(EQUATIONS[7], rank^3, "COMPLETE_EXACT_S_REQUIRED"),
-            unresolved_equation(EQUATIONS[8], rank^3, "COMPLETE_EXACT_S_REQUIRED"),
-        ])
-    else
-        entries = fill(Q(0), rank, rank)
-        observed = Tuple{Int,Int}[]
-        for coordinate in s_coordinates
-            row = Int(coordinate["row_ordinal"])
-            column = Int(coordinate["column_ordinal"])
-            push!(observed, (row, column))
-            1 <= row <= rank && 1 <= column <= rank || reject(
-                "independent S coordinate escapes rank")
-            entries[row, column] =
-                AnyonWikiSL2ExactIndependent.deserialize_exact(
-                    coordinate["s_exact_value"])
+        if block_context === nothing
+            append!(equations, [
+                unresolved_equation(
+                    EQUATIONS[3], rank^2, "COMPLETE_EXACT_S_REQUIRED"),
+                unresolved_equation(
+                    EQUATIONS[4], rank^2, "COMPLETE_EXACT_S_REQUIRED"),
+                unresolved_equation(
+                    EQUATIONS[5], 2rank, "COMPLETE_EXACT_S_REQUIRED"),
+                unresolved_equation(
+                    EQUATIONS[6], rank^2, "COMPLETE_EXACT_S_REQUIRED"),
+                unresolved_equation(
+                    EQUATIONS[7], rank^3, "COMPLETE_EXACT_S_REQUIRED"),
+                unresolved_equation(
+                    EQUATIONS[8], rank^3, "COMPLETE_EXACT_S_REQUIRED"),
+            ])
+        else
+            append!(equations, deepcopy(block_context.static_s_equations))
         end
-        observed == [(row, column) for row in 1:rank for column in 1:rank] ||
-            reject("independent S coordinates are incomplete or reordered")
-        S = matrix(Q, entries)
+    else
+        if block_context === nothing
+            entries = fill(Q(0), rank, rank)
+            observed = Tuple{Int,Int}[]
+            for coordinate in s_coordinates
+                row = Int(coordinate["row_ordinal"])
+                column = Int(coordinate["column_ordinal"])
+                push!(observed, (row, column))
+                1 <= row <= rank && 1 <= column <= rank || reject(
+                    "independent S coordinate escapes rank")
+                entries[row, column] =
+                    AnyonWikiSL2ExactIndependent.deserialize_exact(
+                        coordinate["s_exact_value"])
+            end
+            observed == [
+                (row, column) for row in 1:rank for column in 1:rank] ||
+                reject("independent S coordinates are incomplete or reordered")
+            S = matrix(Q, entries)
+        else
+            S === nothing && reject(
+                "independent exact S block context lost its matrix")
+        end
 
-        if static_s_equations !== nothing
-            static_s_equations isa Vector &&
-                [row["equation"] for row in static_s_equations] ==
+        if block_context !== nothing
+            block_context.static_s_equations isa Vector &&
+                [row["equation"] for row in
+                    block_context.static_s_equations] ==
                     EQUATIONS[3:8] || reject(
                         "independent cached S equations are malformed")
-            append!(equations, deepcopy(static_s_equations))
+            append!(equations, deepcopy(block_context.static_s_equations))
         else
             failures = Any[]
             for a in 1:rank, b in 1:rank
@@ -302,10 +329,10 @@ function evaluate_pair(fusion_data, block, vector; static_s_equations=nothing)
             end
             push!(equations, equation(EQUATIONS[4], rank^2, rank^2, failures))
 
-            D = sqrt(total_squared)
             failures = Any[]
             for a in 1:rank
-                S[unit_index, a] == dimensions[labels[a]] / D ||
+                S[unit_index, a] ==
+                    dimensions[labels[a]] / total_dimension ||
                     push!(failures, failure(
                         "FIRST_ROW_DIFFERS_FROM_FP_DIMENSION_OVER_TOTAL_DIMENSION",
                         "a=" * labels[a]))
@@ -380,6 +407,17 @@ function evaluate_pair(fusion_data, block, vector; static_s_equations=nothing)
         end
     end
 
+    if block_context === nothing
+        block_context = (
+            source_block_id=block["source_block_id"],
+            rank=rank,
+            s_ready=s_ready,
+            S=S,
+            S2=S2,
+            static_s_equations=deepcopy(equations[3:8]),
+        )
+    end
+
     push!(equations, h_equation)
     theta = nothing
     theta_orders = nothing
@@ -416,31 +454,32 @@ function evaluate_pair(fusion_data, block, vector; static_s_equations=nothing)
         push!(equations, equation(EQUATIONS[11], rank, rank, failures))
     end
 
+    xi_plus = h_ready ? sum(
+        dimensions[labels[a]]^2 * theta[a] for a in 1:rank) /
+            total_dimension : nothing
     if !(s_ready && h_ready)
         push!(equations, unresolved_equation(
             EQUATIONS[12], rank^2, "COMPLETE_EXACT_S_AND_H_REQUIRED"))
         push!(equations, unresolved_equation(
             EQUATIONS[13], rank^2, "COMPLETE_EXACT_S_AND_H_REQUIRED"))
     else
-        D = sqrt(total_squared)
         failures = Any[]
         for a in 1:rank, b in 1:rank
             numerator_value = sum(
                 Nv(dual[labels[a]], labels[b], labels[c]) *
                     theta[c] * dimensions[labels[c]]
                 for c in 1:rank)
-            rhs = numerator_value / (D * theta[a] * theta[b])
+            rhs = numerator_value /
+                (total_dimension * theta[a] * theta[b])
             S[a, b] == rhs || push!(failures, failure(
                 "DUAL_FIRST_BALANCING_EQUALITY_FALSE",
                 "a=" * labels[a], "b=" * labels[b]))
         end
         push!(equations, equation(EQUATIONS[12], rank^2, rank^2, failures))
 
-        T = diagonal_matrix(Q, theta)
-        ST3 = (S * T) * (S * T) * (S * T)
-        S2 = S * S
-        xi_plus = sum(
-            dimensions[labels[a]]^2 * theta[a] for a in 1:rank) / D
+        ST = matrix(Q, [
+            S[a, b] * theta[b] for a in 1:rank, b in 1:rank])
+        ST3 = (ST * ST) * ST
         failures = Any[]
         for a in 1:rank, b in 1:rank
             ST3[a, b] == xi_plus * S2[a, b] || push!(failures, failure(
@@ -454,9 +493,6 @@ function evaluate_pair(fusion_data, block, vector; static_s_equations=nothing)
         push!(equations, unresolved_equation(
             EQUATIONS[14], 1, "COMPLETE_EXACT_H_REQUIRED"))
     else
-        D = sqrt(total_squared)
-        xi_plus = sum(
-            dimensions[labels[a]]^2 * theta[a] for a in 1:rank) / D
         failures = Any[]
         iszero(xi_plus * conj(xi_plus) - Q(1)) || push!(
             failures, failure(
@@ -501,7 +537,7 @@ function evaluate_pair(fusion_data, block, vector; static_s_equations=nothing)
             "first_error_stop_used" => false,
         ),
     )
-    return equations, summary
+    return equations, summary, block_context
 end
 
 function execute(request)
@@ -523,13 +559,11 @@ function execute(request)
     fusion_data = parse_fusion(fp)
     results = Any[]
     for block in request["blocks"]
-        static_s_equations = nothing
+        block_context = nothing
         for vector in block["h_vectors"]
-            equations, summary = evaluate_pair(
+            equations, summary, block_context = evaluate_pair(
                 fusion_data, block, vector;
-                static_s_equations=static_s_equations)
-            static_s_equations === nothing &&
-                (static_s_equations = deepcopy(equations[3:8]))
+                block_context=block_context)
             push!(results, Dict(
                 "pair_identity" => Dict(
                     "source_block_id" => block["source_block_id"],

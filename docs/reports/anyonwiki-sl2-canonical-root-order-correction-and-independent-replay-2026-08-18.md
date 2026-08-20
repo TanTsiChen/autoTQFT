@@ -182,10 +182,13 @@ source truth. In particular, this checkpoint does not prove that:
 
 ## 6. Required next order
 
-The next scientific work remains:
+The next scientific work remains, with item 1's implementation status updated
+by the 2026-08-20 successor checkpoint:
 
-1. independently implement and join the complete exact source-datum-validity
-   proposition over every fully parsed record;
+1. retain the implemented complete exact primary PARI/GP-or-SymPy validity
+   candidate and separate Julia/Nemo replay plus their targeted
+   `FR_6_1_0_14` assertion-level refutation; run and close the complete current
+   410-pair proposition over every fully parsed record;
 2. add the source-blind labelled exact product `s_EGNO`, translated `S_AW`,
    and twist projection plus independent replay;
 3. compare over the complete exact dual-preserving based-ring-isomorphism

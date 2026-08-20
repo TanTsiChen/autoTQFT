@@ -283,16 +283,21 @@ token grids with zero lexical residual and unresolved numeric/character semantic
 unavailable states. A separate 46-record lossless source-occurrence replay
 passes for 97 physical S blocks and 410 S+h ordinal pairings. Its exact
 dual-first-index convention is accepted. Corrected Python/SymPy and separate
-Julia/Nemo implementations now exact-join all 46 source-value projections;
-the independent route exposed and repaired a primary canonical-root-order
-defect. Source-datum validity, product reproduction/comparison, and every
-stronger result remain open. Categorification
+Julia/Nemo parser implementations now exact-join all 46 source-value
+projections; the independent route exposed and repaired a primary
+canonical-root-order defect. The source-datum validity candidate now has a
+complete exact primary PARI/GP-or-SymPy route and separate Julia/Nemo replay.
+A targeted `FR_6_1_0_14` exact join agrees on all fourteen equations and
+returns an assertion-level refutation candidate. The complete 410-pair
+validity campaign, product reproduction/comparison, database-error review,
+and every stronger result remain open. Categorification
 content split into 214 absent, 134 source criterion-negative, and five manual/
 positive residuals. Its raw partition is exactly 351 records with five
 attachments and two with six. These are source-local token/availability/
 polarity facts, not character/SL2 truth, source correctness, reproduction, or
-disposition. The S/h convention is accepted, while exact source-datum validity,
-blind-product comparison and all result authority remain open. Five manual
+disposition. The S/h convention and candidate checker proposition are
+accepted; current-domain validity, blind-product comparison, and all result
+authority remain open. Five manual
 claims and the seven
 multiline grids' numeric interpretations,
 successor profiles, and final zero-unresolved union validation remain ahead of

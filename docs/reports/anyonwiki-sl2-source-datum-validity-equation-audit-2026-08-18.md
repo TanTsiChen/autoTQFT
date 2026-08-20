@@ -6,6 +6,19 @@
 profile; this document defines no source-value result, product reproduction,
 record disposition, release, or product authority
 
+**Successor implementation checkpoint (2026-08-20):** the corrected primary
+and genuinely separate independent checkers now exist.  The primary retains a
+complete exact Python/SymPy route and may use a complete-coordinate PARI/GP
+route only after an exact real-cyclotomic representability certificate; the
+independent path reconstructs the proposition in Julia/Nemo.  A targeted
+current-snapshot run on `FR_6_1_0_14` has exact agreement on all fourteen
+equations and refutes that source `S+h` datum at assertion scope.  This is not
+an AnyonWiki error, record disposition, category nonexistence result, or
+external-benchmark completion.  The complete current 410-pair validity
+campaign remains pending.  The implementation order below is preserved as
+decision history; current execution status and remaining order are owned by
+ROADMAP section 5.
+
 **Scope:** the source-local proposition for one complete labelled AnyonWiki
 fusion tensor and one physically associated exact page `S` block plus `h` row
 

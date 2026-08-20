@@ -15,10 +15,14 @@
 > character semantics remain unresolved. A separate 46-record SL2 source-
 > occurrence inventory now passes primary and independent replay. A successor
 > human decision accepts the exact dual-first-index source convention. Corrected
-> Python/SymPy and separate Julia/Nemo implementations now exact-join all 46
-> current source-value projections; that replay exposed and repaired a primary
-> canonical-root-order defect. Both independently replayed scientific
-> propositions, comparison, and every stronger result remain open. The ten FP equality conflicts have
+> Python/SymPy and separate Julia/Nemo parser implementations now exact-join
+> all 46 current source-value projections; that replay exposed and repaired a
+> primary canonical-root-order defect. A later complete exact primary
+> PARI/GP-or-SymPy validity candidate and separate Julia/Nemo replay agree on
+> the targeted `FR_6_1_0_14` fourteen-equation result and produce an
+> assertion-level refutation candidate. The full 410-pair validity campaign,
+> product comparison, database-error decision, and every stronger result
+> remain open. The ten FP equality conflicts have
 > also received a separate
 > [accepted assertion-scoped human scientific review](anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md);
 > the historical predecessor bytes remain immutable `PENDING` evidence, while

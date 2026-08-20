@@ -71,7 +71,8 @@ Optional tools:
 - `msolve` for an untrusted proposal-engine experiment; and
 - source-pinned CaDiCaL and Lrat-Trim for proposal-v2 based-ring LRAT
   generation and reference replay;
-- GAP 4.16.0 for the proposal-only finite-group representative trials; and
+- GAP 4.16.0 for the proposal-only finite-group representative trials;
+- PARI/GP 2.17.4 for optional complete-exact primary `S+h` acceleration; and
 - `gh` for GitHub publication workflow only.
 
 Use an upstream-supported installer or a native package manager. Homebrew is
@@ -248,6 +249,37 @@ mechanically bound to the published source archive.  A pass grants no `F/R`,
 category, equivalence, release, writer, or product authority.  See the
 [GAP capability audit](reports/gap-capability-audit-2026-08-08.md) before
 adding a package or adopting a GAP-backed route.
+
+### 4c. Optionally configure exact PARI/GP source-datum acceleration
+
+PARI/GP is not required for correctness. The primary AnyonWiki `S+h`
+source-datum checker retains its complete exact Python/SymPy route. PARI/GP
+2.17.4 supplies an optional exact accelerator for blocks whose complete
+`S`, Frobenius--Perron, total-dimension, and twist data can be certified in the
+implemented real-cyclotomic route. Install the audited upstream version in
+ignored machine-local storage and add its executable to the ignored persistent
+environment:
+
+```bash
+export PARI_GP_BIN="/absolute/path/to/gp"
+```
+
+Check the configured executable with:
+
+```bash
+. .autotqft/env.local
+"$PARI_GP_BIN" --version-short
+```
+
+An exactly unsupported field returns to the complete SymPy calculation; it
+does not remove a record or equation. A missing or failed executable after
+configuration is operationally unavailable rather than a scientific result.
+The primary route checks every coordinate of the same fourteen-equation
+proposition, while the separate Julia/Nemo implementation remains the
+independent replay. GAP/Alnuth informed the capability audit but is not a
+runtime dependency of this direct PARI route.
+
+<!-- scientific-ref: PARI_nfroots_nfeltsign_rnfequation_polredbest@v2_17_4 -->
 
 ### 5. Install repository hooks
 
@@ -1016,10 +1048,10 @@ PYTHONDONTWRITEBYTECODE=1 \
   "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_semantics_integration_test.py
 ```
 
-The exact source-value candidate has a corrected Python/SymPy primary path and
-a separately written Julia/Nemo whole-record replayer. Run the focused layers
-first, then the complete current supported-domain join when its scientific
-evidence is required:
+The exact source-value parser candidate has a corrected Python/SymPy primary
+path and a separately written Julia/Nemo whole-record replayer. Run its
+focused layers first, then the complete current supported-domain parser join
+when that evidence is required:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 \
@@ -1040,6 +1072,38 @@ record disposition, release, writer, product, or union authority. The
 [separate correction report](reports/anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md)
 records the canonical-root defect that the independent route exposed and the
 exact repair.
+
+The next scientific layer evaluates the complete fourteen-condition
+source-datum proposition. Its primary path uses the optional exact PARI/GP
+accelerator when the full block is supported and otherwise performs the
+complete exact SymPy calculation; the independent path reconstructs the
+record in Julia/Nemo. The targeted FR6 integration is a claim-scoped
+regression for the former SymPy compositum bottleneck, not a pre-push gate or
+capability limit:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_datum_validity_primary_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_datum_validity_independent_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_datum_validity_pari_integration_test.py
+```
+
+The complete current-snapshot scientific campaign is deliberately separate:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_datum_validity_full_integration_test.py
+```
+
+That full campaign has not yet been closed on the current implementation
+bytes. Its 46-record, 97-block, and 410-pair counts are snapshot sentinels,
+not loop or capability limits. Only its complete exact run can establish the
+current-domain source-datum result census. Neither a targeted assertion-level
+refutation nor a future full pass grants source correctness, an external-error
+verdict, record disposition, category existence/nonexistence, product
+reproduction, mapping, release, writer, product, or union authority.
 
 None of these commands has an elapsed-time, memory, rank, or multiplicity cutoff.
 Their pinned record counts are snapshot regression facts, not capability

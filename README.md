@@ -202,12 +202,16 @@ and 410 S+h ordinal pairings. The source convention is now accepted as
 machine profile now binds the accepted decision, the separately audited
 fourteen-condition equation list, six
 pinned source-evidence files, two distinct propositions, complete relabelling
-quantifier, and all-false authority ceiling. The corrected Python/SymPy primary
-and separately written Julia/Nemo path now exact-join source-value projections
-for all 46 records; that replay found and repaired a primary canonical-root-
-ordering defect. This is a process-local parser candidate, not source-datum
-validity. Both independent scientific propositions, blind-product projection/
-comparison, and every stronger result remain open.
+quantifier, and all-false authority ceiling. The corrected Python/SymPy parser
+and separately written Julia/Nemo path exact-join source-value projections for
+all 46 records; that replay found and repaired a primary canonical-root-ordering
+defect. The next validity layer now has a complete exact primary hybrid--PARI/GP
+for certified real-cyclotomic blocks and complete SymPy fallback--plus the
+separate Julia/Nemo replay. A targeted `FR_6_1_0_14` run agrees on all fourteen
+equations and gives an assertion-level exact source-datum refutation candidate.
+The full current 410-pair validity campaign, blind-product projection/comparison,
+and every stronger result remain open; no database error or record disposition
+follows from the targeted result.
 Categorification content is partitioned as 214 absent fields, 134 source
 criterion-negative assertions, and five manual/positive prose residuals.
 Every record occurrence is exact-once accounted (351 records with five raw

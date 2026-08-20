@@ -1,7 +1,7 @@
 {
   "schema": "anyonwiki-sl2-source-semantics@v1-candidate",
   "authority": "accepted_source_interpretation_contract_only_no_value_result_no_source_correctness_no_reproduction_no_mapping_no_equivalence_no_external_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union",
-  "implementation_status": "accepted_rule_primary_and_independent_exact_parse_candidates_current_domain_join_pass_corrected_fourteen_condition_source_datum_profile_bound_both_scientific_propositions_open",
+  "implementation_status": "accepted_rule_exact_parse_join_pass_corrected_fourteen_condition_primary_hybrid_and_independent_source_datum_candidates_targeted_fr6_join_pass_full_410_campaign_pending",
   "source_id": "anyonwiki",
   "source_commit_oid": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
   "accepted_decision": {
@@ -11,8 +11,8 @@
   },
   "scientific_equation_audit": {
     "relative_path": "docs/reports/anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md",
-    "byte_count": 10512,
-    "sha256": "795a73e6ec589f7f6e21e92e29c2429c7a4c626a4f7998860b3cca448eeec1fd"
+    "byte_count": 11358,
+    "sha256": "707c211116fa55e720053ea3eee80b54a5f00d7ee095d2f8554670384df562ad"
   },
   "source_evidence": [
     {

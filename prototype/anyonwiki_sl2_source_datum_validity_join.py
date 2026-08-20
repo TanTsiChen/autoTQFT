@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exact primary/independent join for one AnyonWiki ``S+h`` pairing.
 
-The raw-receipt route freshly replays the Python/SymPy primary result.  The
+The raw-receipt route freshly replays the Python/SymPy/PARI primary result.  The
 same-process campaign route consumes immutable factory candidates and avoids
 recomputing mathematics that those factories have just executed.  Both routes
 validate the bound Julia/Nemo record execution and require exact mathematical

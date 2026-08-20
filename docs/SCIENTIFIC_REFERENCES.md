@@ -224,3 +224,11 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Reference Manual section 18.1-10, `CoeffsCyc`.
 - **Repository role:** fixes the exact position-to-root convention used when the GAP character-table proposal exports a cyclotomic as rational coefficients and the independent Python replay reconstructs it.
 - **Applicability:** the common order must be a multiple of the value's conductor; coefficient position `j` multiplies `E(N)^(j-1)`. The repository checks complete weighted-table identities independently, and this software API reference supplies no group, character-table, fusion, equivalence, or category authority.
+
+### `PARI_nfroots_nfeltsign_rnfequation_polredbest@v2_17_4`
+
+- **Source:** The PARI Group, [*PARI/GP User's Guide*](https://pari.math.u-bordeaux.fr/pub/pari/manuals/2.17.4/users.pdf), distributed with [PARI/GP 2.17.4](https://pari.math.u-bordeaux.fr/pub/pari/unix/pari-2.17.4.tar.gz).
+- **Pin:** official PARI/GP 2.17.4 source archive; SHA-256 `02651d99c391007d384b3fadbc20abc6916b77036f9e496c99e9ce8688ca4b53`.
+- **Locator:** exact number-field functions `nfroots` and `nfeltsign`, relative-extension construction `rnfequation`, and defining-polynomial reduction `polredbest`.
+- **Repository role:** fixes the exact API semantics used by the optional primary AnyonWiki `S+h` accelerator to enumerate algebraic roots inside a certified real field, select the distinguished real embedding without floating-point ordering, and construct/reduce the exact quadratic extension needed for the positive total dimension and twist phases.
+- **Applicability:** the accelerator must evaluate every coordinate of the same frozen source-datum proposition or return unsupported so that the complete exact SymPy path runs. A configured-process failure is operationally unavailable, not a source verdict. This software reference gives no source-correctness, category, mapping, external-error, disposition, admission, release, writer, product, novelty, census, or union authority; the separate Julia/Nemo implementation remains the independent scientific replay.

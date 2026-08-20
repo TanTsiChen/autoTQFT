@@ -57,7 +57,8 @@ def main() -> None:
     failure_kind_census = Counter()
     unresolved_reason_census = Counter()
     block_identities = set()
-    field_context_identities = set()
+    required_field_context_identities = set()
+    pari_eligible_block_identities = set()
     pair_identities = set()
     primary_receipt_ids = set()
     independent_receipt_ids = set()
@@ -73,6 +74,9 @@ def main() -> None:
     primary_evaluation_count = 0
     primary_static_s_evaluation_count = 0
     primary_field_context_construction_count = 0
+    pari_attempted_blocks = set()
+    pari_supported_blocks = set()
+    sympy_context_keys = set()
     independent_execution_count = 0
     started = time.monotonic()
     stage_timings: dict[str, int] = {}
@@ -80,6 +84,7 @@ def main() -> None:
     original_primary_evaluate = PRIMARY._evaluate_pair
     original_primary_static = PRIMARY._evaluate_exact_s_conditions
     original_primary_field_context = PRIMARY._construct_exact_field_context
+    original_pari_evaluate = PRIMARY.PARI_EXACT.evaluate_if_supported
     original_independent_run = INDEPENDENT._run
 
     def counted_primary(*args, **kwargs):
@@ -95,7 +100,26 @@ def main() -> None:
     def counted_primary_field_context(*args, **kwargs):
         nonlocal primary_field_context_construction_count
         primary_field_context_construction_count += 1
+        fp_document, block, conductor = args[:3]
+        key = (
+            fp_document["body"]["source_record_id"],
+            block["source_block_id"], block["block_ordinal"], conductor)
+        if key in sympy_context_keys:
+            raise AssertionError("one SymPy field context was reconstructed")
+        sympy_context_keys.add(key)
         return original_primary_field_context(*args, **kwargs)
+
+    def counted_pari(fp_document, block):
+        key = (
+            fp_document["body"]["source_record_id"],
+            block["source_block_id"], block["block_ordinal"])
+        if key in pari_attempted_blocks:
+            raise AssertionError("one PARI block projection was recomputed")
+        pari_attempted_blocks.add(key)
+        result = original_pari_evaluate(fp_document, block)
+        if result is not None:
+            pari_supported_blocks.add(key)
+        return result
 
     def counted_independent(request):
         nonlocal independent_execution_count
@@ -132,6 +156,7 @@ def main() -> None:
         PRIMARY._evaluate_pair = counted_primary
         PRIMARY._evaluate_exact_s_conditions = counted_primary_static
         PRIMARY._construct_exact_field_context = counted_primary_field_context
+        PRIMARY.PARI_EXACT.evaluate_if_supported = counted_pari
         INDEPENDENT._run = counted_independent
         stage_started = time.monotonic()
         try:
@@ -179,10 +204,15 @@ def main() -> None:
                     block_identities.add((
                         record_id, pair["source_block_id"],
                         pair["block_ordinal"]))
-                    field_context_identities.add((
-                        record_id, pair["source_block_id"],
-                        pair["block_ordinal"],
-                        result["summary"]["derived"]["common_theta_order"]))
+                    if result["equation_results"][1]["state"] == "PROVED":
+                        required_field_context_identities.add((
+                            record_id, pair["source_block_id"],
+                            pair["block_ordinal"], result["summary"][
+                                "derived"]["common_theta_order"]))
+                        if result["equation_results"][8]["state"] == "PROVED":
+                            pari_eligible_block_identities.add((
+                                record_id, pair["source_block_id"],
+                                pair["block_ordinal"]))
                     primary_id = primary_candidate.receipt["receipt_id"]
                     independent_id = independent_candidate.receipt["receipt_id"]
                     if primary_id in primary_receipt_ids:
@@ -225,6 +255,7 @@ def main() -> None:
             PRIMARY._evaluate_exact_s_conditions = original_primary_static
             PRIMARY._construct_exact_field_context = (
                 original_primary_field_context)
+            PRIMARY.PARI_EXACT.evaluate_if_supported = original_pari_evaluate
             INDEPENDENT._run = original_independent_run
         stage_timings["primary_independent_stream"] = int(round(
             (time.monotonic() - stage_started) * 1000))
@@ -234,11 +265,24 @@ def main() -> None:
             len(primary_receipt_ids) != 410 or
             len(independent_receipt_ids) != 410):
         raise AssertionError("current pinned physical coverage sentinel changed")
+    expected_sympy_context_keys = {
+        key for key in required_field_context_identities
+        if key[:3] not in pari_supported_blocks}
+    required_primary_blocks = {
+        key[:3] for key in required_field_context_identities}
+    sympy_context_blocks = {key[:3] for key in sympy_context_keys}
     if (
             primary_evaluation_count != len(pair_identities) or
-            primary_static_s_evaluation_count != len(block_identities) or
+            primary_static_s_evaluation_count != len(sympy_context_keys) or
             primary_field_context_construction_count != len(
-                field_context_identities) or
+                sympy_context_keys) or
+            sympy_context_keys != expected_sympy_context_keys or
+            pari_attempted_blocks != pari_eligible_block_identities or
+            required_primary_blocks !=
+                pari_supported_blocks | sympy_context_blocks or
+            not pari_supported_blocks <= pari_attempted_blocks or
+            not pari_attempted_blocks <= block_identities or
+            any(key[:3] in pari_supported_blocks for key in sympy_context_keys) or
             independent_execution_count != len(primary_ids)):
         raise AssertionError("full stream duplicated or omitted mathematics")
     if (
@@ -270,6 +314,13 @@ def main() -> None:
             primary_static_s_evaluation_count),
         "primary_field_context_construction_count": (
             primary_field_context_construction_count),
+        "primary_pari_attempted_block_count": len(pari_attempted_blocks),
+        "primary_pari_eligible_block_count": len(
+            pari_eligible_block_identities),
+        "primary_pari_supported_block_count": len(pari_supported_blocks),
+        "primary_sympy_context_count": len(sympy_context_keys),
+        "primary_exact_algebra_context_count": len(
+            required_field_context_identities),
         "independent_record_execution_count": independent_execution_count,
         "ordered_science_projection_digest_sha256": science_digest.hexdigest(),
         "ordered_implementation_projection_digest_sha256": (
@@ -277,7 +328,8 @@ def main() -> None:
         "science_projection_excludes_checker_receipt_identity": True,
         "stage_wall_milliseconds_observed": stage_timings,
         "one_primary_evaluation_per_pair": True,
-        "one_primary_static_s_evaluation_per_physical_block": True,
+        "one_complete_primary_backend_route_per_physical_block": True,
+        "pari_unsupported_blocks_use_complete_exact_sympy_fallback": True,
         "one_independent_julia_execution_per_record": True,
         "all_fourteen_equations_retained_per_pair": True,
         "first_error_stop_used": False,

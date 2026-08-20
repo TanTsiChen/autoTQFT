@@ -118,10 +118,13 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > independent-replay design is now science-audited; three polynomial families
 > with multiple complex-conjugate pairs remain typed unresolved because the
 > source does not order those pairs. Corrected Python/SymPy and separate
-> Julia/Nemo implementations now exact-join the complete current 46-record
+> Julia/Nemo parser implementations exact-join the complete current 46-record
 > source-value domain; the independent route exposed and repaired a primary
-> canonical-root-order defect. Both distinct scientific propositions, blind-
-> product projection/comparison, and every result authority remain open. Five manual
+> canonical-root-order defect. The complete exact primary PARI/GP-or-SymPy
+> validity route and separate Julia/Nemo replay now agree on targeted
+> `FR_6_1_0_14`, producing an assertion-level refutation candidate. The full
+> 410-pair validity campaign, blind-product projection/comparison, database-
+> error decision, and every result authority remain open. Five manual
 > categorification claims and seven multiline character grids' numeric semantics remain unresolved, and no
 > source truth, reproduction, or disposition authority follows. Remaining exact
 > detail-page comparisons and successor full-union validation remain open.
@@ -1186,19 +1189,25 @@ ceiling; it produces no scientific result. The
 fixes a closed expression language, source-root/branch/alias proof obligations,
 two genuinely separate implementations, disjoint unresolved/operational/
 rejected/disagreement states, and the required adversarial evidence. That
-design is now implemented at candidate scope: corrected Python/SymPy and
-separate Julia/Nemo paths exact-join all 46 current source-value projections.
-The replay exposed and repaired a primary canonical-root-order defect. It
-persists no join artifact, grants no result authority, and explicitly leaves
-the three underdetermined multi-complex-pair source-root families unresolved
-pending a separate accepted ordering rule.
+design is implemented at candidate scope: corrected Python/SymPy and separate
+Julia/Nemo parser paths exact-join all 46 current source-value projections.
+The replay exposed and repaired a primary canonical-root-order defect. The
+validity layer now has a complete exact primary hybrid--PARI/GP for certified
+real-cyclotomic blocks and complete SymPy fallback--and separate Julia/Nemo
+replay. Their targeted `FR_6_1_0_14` exact join agrees on all fourteen
+conditions and gives an assertion-level refutation candidate. It is not a
+database-error or record-disposition decision. The complete 410-pair campaign
+is pending. The parser join persists no artifact, grants no result authority,
+and leaves the three underdetermined multi-complex-pair source-root families
+typed unresolved pending a separate accepted ordering rule.
 Categorification content partitions into 214 absent,
 134 source criterion-negative, and five manual/positive residuals. The exact
 raw partition is 351 records with five attachments and two with six. This is a
 source-local token/availability/polarity inventory, not character or SL2 truth,
 source correctness, native-profile reproduction, or record disposition. The
-S/h implementation/results, five manual claims, seven multiline-grid numeric interpretations, remaining exact
-page comparisons, and successor full-union replay stay open.
+full S/h validity census, five manual claims, seven multiline-grid numeric
+interpretations, remaining exact page comparisons, and successor full-union
+replay stay open.
 
 These algorithms isolate the structural/FP derivations from the remaining page
 answers after taking pinned external N as input. They do not establish that the
@@ -1359,12 +1368,15 @@ below refine that sequence without changing it.
    [science-audited exact-parser design](design/anyonwiki-sl2-exact-source-parser-and-replay.md),
    including the independently exposed
    [canonical-root correction](reports/anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md).
-   Next implement the primary and independent complete source-datum-validity
-   proposition, then exact standard-EGNO plus dual-first-index product
-   projection, independent product replay, and the complete relabelling-fibre
-   comparator in that order. Keep every downstream result unresolved until the
-   applicable implementation and evidence gates pass; decision acceptance is
-   not a comparison result.
+   Retain the complete exact primary PARI/GP-or-SymPy validity candidate and
+   separate Julia/Nemo replay plus their targeted `FR_6_1_0_14` exact
+   assertion-level refutation. Run the complete current 410-pair validity
+   campaign next; only afterward implement exact standard-EGNO plus
+   dual-first-index product projection, independent product replay, and the
+   complete relabelling-fibre comparator in that order. Keep every downstream
+   result unresolved until the applicable implementation and evidence gates
+   pass; neither decision acceptance nor a targeted refutation is a database-
+   error or record-disposition result.
    Complete five manual/positive categorification claims, seven multiline
    character grids' numeric semantics, and every
    remaining exact page comparison. The

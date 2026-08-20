@@ -269,9 +269,12 @@ The separate
 defines the closed source language and two independent implementations without
 promoting CSV decimals, guessed aliases, ambiguous branches, or computer-
 algebra root ordering into source semantics. Both parser implementations and
-the current process-local complete-domain join pass. Source-datum validity,
-product reproduction/comparison, and all released scientific receipts remain
-open.
+the current process-local complete-domain join pass. A complete exact primary
+PARI/GP-or-SymPy validity candidate and separate Julia/Nemo replay agree on the
+targeted `FR_6_1_0_14` fourteen-equation result and produce an assertion-level
+refutation candidate. The complete 410-pair validity campaign, product
+reproduction/comparison, database-error decision, and all released scientific
+receipts remain open.
 The raw attachment partition is exact: 351 records have five occurrences and
 two have six. This is source-local token/availability/polarity inventory, not
 character or SL2 truth, source correctness, reproduction, or disposition. The

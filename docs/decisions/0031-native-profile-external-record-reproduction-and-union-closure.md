@@ -40,9 +40,13 @@ reconstruction with unresolved numeric semantics. A separate 46-record
 source-occurrence replay closes 97 physical S blocks and 410 S+h ordinal
 pairings. A separate accepted decision freezes the source convention as
 `theta=exp(2*pi*i*h)` and `S_AW(a,b)=s_EGNO(dual(a),b)/D`. Corrected Python/
-SymPy and separate Julia/Nemo paths now exact-join the complete current
-46-record source-value projection; exact source-datum validity, blind-product
-reproduction, comparison, and result authority remain open. Five manual
+SymPy and separate Julia/Nemo parser paths now exact-join the complete current
+46-record source-value projection. A complete exact primary PARI/GP-or-SymPy
+validity route and separate Julia/Nemo replay agree on the targeted
+`FR_6_1_0_14` fourteen-equation result, an assertion-level refutation
+candidate only. The full 410-pair validity campaign, blind-product
+reproduction, comparison, database-error decision, and result authority
+remain open. Five manual
 categorification claims remain open, and the candidates grant no source-truth,
 reproduction, mapping, or disposition authority.
 

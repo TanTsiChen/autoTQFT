@@ -33,6 +33,7 @@ import anyonwiki_exact_based_ring_fp_derivation as FP_DERIVATION
 import anyonwiki_sl2_exact_source_parse_contract as PARSE_CONTRACT
 import anyonwiki_sl2_exact_source_parse_primary as EXACT_PARSE
 import anyonwiki_sl2_exact_source_parse_primary_profile as PRIMARY_PARSE
+import anyonwiki_sl2_source_datum_validity_pari as PARI_EXACT
 import anyonwiki_sl2_source_semantics as SEMANTICS
 import canonical_identity as CI
 import external_record_native_claim_profile as NATIVE
@@ -571,6 +572,177 @@ def _evaluate_exact_s_conditions(
     return equations
 
 
+def _failures_from_bits(
+        bits: str, coordinates: Iterable[tuple[str, ...]], kind: str,
+) -> list[dict[str, Any]]:
+    rows = list(coordinates)
+    if (
+            not isinstance(bits, str) or len(bits) != len(rows) or
+            set(bits) - {"0", "1"}):
+        _reject("PARI exact failure projection changed its quantifier domain")
+    return [
+        _failure(kind, *location)
+        for bit, location in zip(bits, rows) if bit == "1"]
+
+
+def _summary_from_complete_equations(
+        equations: list[dict[str, Any]], dual: list[int],
+        theta_orders: list[int] | None, common_order: int | None,
+) -> dict[str, Any]:
+    if tuple(row["equation"] for row in equations) != EQUATIONS:
+        _reject("source-datum evaluator omitted or reordered an equation")
+    failure_count = sum(row["failure_count"] for row in equations)
+    unresolved_count = sum(row["quantifier_unresolved"] for row in equations)
+    if failure_count:
+        state = "REFUTED_SOURCE_DATUM_SELF_CONSISTENCY_CANDIDATE"
+    elif unresolved_count:
+        state = "TYPED_UNRESOLVED_SOURCE_DATUM"
+    else:
+        state = "PROVED_SOURCE_DATUM_SELF_CONSISTENCY_CANDIDATE"
+    return {
+        "state": state,
+        "equation_count": len(equations),
+        "proved_equation_count": sum(
+            row["state"] == "PROVED" for row in equations),
+        "disproved_equation_count": sum(
+            row["state"] in {
+                "DISPROVED", "DISPROVED_WITH_TYPED_UNRESOLVED"}
+            for row in equations),
+        "typed_unresolved_equation_count": sum(
+            row["state"] in {
+                "TYPED_UNRESOLVED", "DISPROVED_WITH_TYPED_UNRESOLVED"}
+            for row in equations),
+        "failure_count": failure_count,
+        "quantifier_total": sum(
+            row["quantifier_total"] for row in equations),
+        "quantifier_checked": sum(
+            row["quantifier_checked"] for row in equations),
+        "quantifier_unresolved": unresolved_count,
+        "derived": {
+            "dual_object_ordinals": [value + 1 for value in dual],
+            "theta_orders": theta_orders,
+            "common_theta_order": common_order,
+            "all_equations_retained": True,
+            "first_error_stop_used": False,
+        },
+    }
+
+
+def _pari_complete_equations(
+        labels: list[str], dual: list[int], h_vector: dict[str, Any],
+        based_equation: dict[str, Any], matrix_equation: dict[str, Any],
+        h_equation: dict[str, Any], projection: dict[str, Any],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Materialize the frozen coordinate witnesses from exact PARI bits."""
+    rank = len(labels)
+    pair_ordinal = h_vector["pair_ordinal_within_block"]
+    if (
+            projection.get("backend") != PARI_EXACT.BACKEND or
+            projection.get("rank") != rank or
+            not _is_int(projection.get("pair_count")) or
+            not 1 <= pair_ordinal <= projection["pair_count"] or
+            projection.get("all_coordinates_evaluated") is not True or
+            projection.get("numerical_tolerance_used") is not False or
+            projection.get("sampled_quantifier_used") is not False or
+            projection.get("rank_or_record_cap_used") is not False or
+            projection.get("first_error_stop_used") is not False):
+        _reject("PARI exact projection changed its completeness contract")
+    bits = projection.get("failure_bits")
+    if not isinstance(bits, dict):
+        _reject("PARI exact projection omitted its coordinate bits")
+    pairs = tuple(
+        ("a=" + labels[a], "b=" + labels[b])
+        for a in range(rank) for b in range(rank))
+    triples_axb = tuple(
+        ("a=" + labels[a], "x=" + labels[x], "b=" + labels[b])
+        for a in range(rank) for x in range(rank) for b in range(rank))
+    triples_abc = tuple(
+        ("a=" + labels[a], "b=" + labels[b], "c=" + labels[c])
+        for a in range(rank) for b in range(rank) for c in range(rank))
+    singles = tuple(("a=" + label,) for label in labels)
+    equations = [copy.deepcopy(based_equation), copy.deepcopy(matrix_equation)]
+    equations.append(_equation(
+        EQUATIONS[2], rank ** 2, rank ** 2,
+        _failures_from_bits(
+            bits["SYM"], pairs, "EXACT_SYMMETRY_EQUALITY_FALSE")))
+    equations.append(_equation(
+        EQUATIONS[3], rank ** 2, rank ** 2,
+        _failures_from_bits(
+            bits["UNITARY"], pairs, "EXACT_UNITARITY_EQUALITY_FALSE")))
+    first_failures = _failures_from_bits(
+        bits["FIRST_EQUAL"], singles,
+        "FIRST_ROW_DIFFERS_FROM_FP_DIMENSION_OVER_TOTAL_DIMENSION")
+    first_failures.extend(_failures_from_bits(
+        bits["FIRST_POSITIVE"], singles,
+        "FIRST_ROW_ENTRY_NOT_EXACTLY_POSITIVE"))
+    equations.append(_equation(
+        EQUATIONS[4], 2 * rank, 2 * rank, first_failures))
+    equations.append(_equation(
+        EQUATIONS[5], rank ** 2, rank ** 2,
+        _failures_from_bits(
+            bits["SQUARE"], pairs,
+            "S_SQUARED_DIFFERS_FROM_CHARGE_CONJUGATION")))
+    zero_unit_bits = bits.get("UNIT_ROW_ZERO")
+    if (
+            not isinstance(zero_unit_bits, str) or
+            len(zero_unit_bits) != rank or
+            set(zero_unit_bits) - {"0", "1"}):
+        _reject("PARI exact unit-row zero projection is malformed")
+    diagonal_bits = bits["DIAGONAL"]
+    if len(diagonal_bits) != len(triples_axb):
+        _reject("PARI exact diagonal projection changed its quantifier")
+    diagonal_failures = []
+    for ordinal, (bit, location) in enumerate(zip(
+            diagonal_bits, triples_axb)):
+        if bit == "1":
+            x = (ordinal // rank) % rank
+            diagonal_failures.append(_failure(
+                "ZERO_UNIT_ROW_EIGENVALUE_DENOMINATOR"
+                if zero_unit_bits[x] == "1" else
+                "FUSION_MATRIX_COLUMN_EIGENVECTOR_EQUALITY_FALSE",
+                *location))
+    equations.append(_equation(
+        EQUATIONS[6], rank ** 3, rank ** 3, diagonal_failures))
+    verlinde_kind = (
+        "VERLINDE_HAS_ZERO_UNIT_ROW_DENOMINATOR"
+        if "1" in zero_unit_bits else
+        "VERLINDE_COEFFICIENT_DIFFERS_FROM_LABELLED_N")
+    equations.append(_equation(
+        EQUATIONS[7], rank ** 3, rank ** 3,
+        _failures_from_bits(bits["VERLINDE"], triples_abc, verlinde_kind)))
+    equations.append(copy.deepcopy(h_equation))
+    h_coordinates = h_vector["coordinates"]
+    theta_orders = [row["exact_value"]["denominator"] for row in h_coordinates]
+    common_order = math.lcm(*theta_orders)
+    equations.append(_equation(EQUATIONS[9], rank + 1, rank + 1, []))
+    dual_failures = []
+    for a in range(rank):
+        if h_coordinates[a]["exact_value"] != h_coordinates[dual[a]][
+                "exact_value"]:
+            dual_failures.append(_failure(
+                "THETA_DIFFERS_ON_DUAL_LABEL", "a=" + labels[a]))
+    equations.append(_equation(
+        EQUATIONS[10], rank, rank, dual_failures))
+    prefix = "H%d_" % pair_ordinal
+    equations.append(_equation(
+        EQUATIONS[11], rank ** 2, rank ** 2,
+        _failures_from_bits(
+            bits[prefix + "BALANCE"], pairs,
+            "DUAL_FIRST_BALANCING_EQUALITY_FALSE")))
+    equations.append(_equation(
+        EQUATIONS[12], rank ** 2, rank ** 2,
+        _failures_from_bits(
+            bits[prefix + "PROJECTIVE"], pairs,
+            "SOURCE_PROJECTIVE_ST_CUBED_EQUALITY_FALSE")))
+    equations.append(_equation(
+        EQUATIONS[13], 1, 1,
+        _failures_from_bits(
+            bits[prefix + "GAUSS"], (("all-labels",),),
+            "POSITIVE_GAUSS_ANOMALY_UNIT_MODULUS_EQUALITY_FALSE")))
+    return equations, _summary_from_complete_equations(
+        equations, dual, theta_orders, common_order)
+
+
 class _ExactFieldContext:
     """Process-local exact arithmetic for one S block and theta conductor."""
 
@@ -656,7 +828,7 @@ class _BlockEvaluationCache:
 
     __slots__ = (
         "subject_sha256", "_contexts", "_static_equations",
-        "_factory_token")
+        "_pari_projection", "_pari_attempted", "_factory_token")
 
     def __init__(
             self, fp_document: dict[str, Any], block: dict[str, Any], *,
@@ -666,7 +838,39 @@ class _BlockEvaluationCache:
         self.subject_sha256 = _static_s_subject_sha256(fp_document, block)
         self._contexts: dict[int | None, _ExactFieldContext] = {}
         self._static_equations: list[dict[str, Any]] | None = None
+        self._pari_projection: dict[str, Any] | None = None
+        self._pari_attempted = False
         self._factory_token = _factory_token
+
+    def pari_projection(
+            self, fp_document: dict[str, Any], block: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        """Return one block-wide exact PARI projection when supported.
+
+        ``None`` is only a process-local routing result.  It never changes the
+        scientific domain: the caller then executes the complete SymPy exact
+        route.  A configured backend failure is not silently converted into a
+        source result or fallback.
+        """
+        if (
+                self._factory_token is not _PROCESS_LOCAL_BLOCK_CACHE_TOKEN or
+                self.subject_sha256 != _static_s_subject_sha256(
+                    fp_document, block)):
+            _reject("block evaluation cache is detached from its exact subject")
+        if not self._pari_attempted:
+            try:
+                projection = PARI_EXACT.evaluate_if_supported(
+                    fp_document, block)
+            except PARI_EXACT.AnyonWikiSL2PariRejected as exc:
+                raise AnyonWikiSL2SourceDatumValidityRejected(
+                    "PARI exact accelerator rejected its source subject") from exc
+            except PARI_EXACT.AnyonWikiSL2PariOperationalUnavailable as exc:
+                raise AnyonWikiSL2SourceDatumValidityOperationalUnavailable(
+                    "PARI exact accelerator became operationally unavailable"
+                ) from exc
+            self._pari_projection = copy.deepcopy(projection)
+            self._pari_attempted = True
+        return copy.deepcopy(self._pari_projection)
 
     def context(
             self, fp_document: dict[str, Any], block: dict[str, Any],
@@ -781,6 +985,21 @@ def _evaluate_pair(
             sympy.exp(2 * sympy.pi * sympy.I * phase)
             for phase in phases]
         theta_orders = [int(phase.q) for phase in phases]
+
+    # The optional PARI route is a complete exact accelerator, never a
+    # scientific selector.  It returns a result only after certifying that the
+    # whole real source field is representable and after evaluating every
+    # coordinate for every physical h vector in this S block.  Otherwise the
+    # original complete SymPy route below remains authoritative.
+    if s_ready and h_ready and isinstance(block.get("h_vectors"), list):
+        pari_cache = _block_cache
+        if pari_cache is None:
+            pari_cache = _new_block_evaluation_cache(fp_document, block)
+        pari_projection = pari_cache.pari_projection(fp_document, block)
+        if pari_projection is not None:
+            return _pari_complete_equations(
+                list(labels), dual, h_vector,
+                equations[0], equations[1], equations_h, pari_projection)
 
     D = sympy.sqrt(total_squared)
     theta_conductor = (
@@ -930,43 +1149,8 @@ def _evaluate_pair(
             EQUATIONS[13], 1, 0 if gauss_unresolved else 1,
             gauss_failures, gauss_unresolved))
 
-    if tuple(row["equation"] for row in equations) != EQUATIONS:
-        _reject("source-datum evaluator omitted or reordered an equation")
-    failure_count = sum(row["failure_count"] for row in equations)
-    unresolved_count = sum(row["quantifier_unresolved"] for row in equations)
-    if failure_count:
-        state = "REFUTED_SOURCE_DATUM_SELF_CONSISTENCY_CANDIDATE"
-    elif unresolved_count:
-        state = "TYPED_UNRESOLVED_SOURCE_DATUM"
-    else:
-        state = "PROVED_SOURCE_DATUM_SELF_CONSISTENCY_CANDIDATE"
-    derived = {
-        "dual_object_ordinals": [value + 1 for value in dual],
-        "theta_orders": theta_orders,
-        "common_theta_order": common_order,
-        "all_equations_retained": True,
-        "first_error_stop_used": False,
-    }
-    return equations, {
-        "state": state,
-        "equation_count": len(equations),
-        "proved_equation_count": sum(
-            row["state"] == "PROVED" for row in equations),
-        "disproved_equation_count": sum(
-            row["state"] in {
-                "DISPROVED", "DISPROVED_WITH_TYPED_UNRESOLVED"}
-            for row in equations),
-        "typed_unresolved_equation_count": sum(
-            row["state"] in {
-                "TYPED_UNRESOLVED", "DISPROVED_WITH_TYPED_UNRESOLVED"}
-            for row in equations),
-        "failure_count": failure_count,
-        "quantifier_total": sum(row["quantifier_total"] for row in equations),
-        "quantifier_checked": sum(
-            row["quantifier_checked"] for row in equations),
-        "quantifier_unresolved": unresolved_count,
-        "derived": derived,
-    }
+    return equations, _summary_from_complete_equations(
+        equations, dual, theta_orders, common_order)
 
 
 def receipt_id(body: dict[str, Any]) -> str:
@@ -984,7 +1168,7 @@ def validate_receipt(document: dict[str, Any]) -> None:
     if body["authority"] != AUTHORITY or body[
             "authority_boundaries"] != _FALSE_BOUNDARIES:
         _reject("source-datum validity receipt changed its authority ceiling")
-    if body["checker_role"] != "PRIMARY_PYTHON_SYMPY":
+    if body["checker_role"] != "PRIMARY_PYTHON_SYMPY_PARI_GP":
         _reject("primary source-datum receipt changed checker role")
     semantic = SEMANTICS.load_profile()["source_datum_validity_proposition"]
     if (
@@ -1190,6 +1374,7 @@ def _runtime_document() -> tuple[dict[str, Any], dict[str, bytes]]:
     artifacts: dict[str, bytes] = {}
     for role, path in (
             ("primary_source_datum_checker", Path(__file__).resolve()),
+            ("primary_pari_exact_accelerator", Path(PARI_EXACT.__file__).resolve()),
             ("primary_exact_source_parser", Path(EXACT_PARSE.__file__).resolve()),
             ("primary_exact_parse_profile", Path(PRIMARY_PARSE.__file__).resolve()),
             ("exact_based_ring_fp_derivation", Path(FP_DERIVATION.__file__).resolve()),
@@ -1225,6 +1410,8 @@ def _runtime_document() -> tuple[dict[str, Any], dict[str, bytes]]:
         "python_implementation": platform.python_implementation(),
         "python_version": ".".join(str(value) for value in sys.version_info[:3]),
         "sympy_version": sympy.__version__,
+        "optional_exact_pari_accelerator": PARI_EXACT.runtime_capability(),
+        "complete_exact_sympy_fallback_retained": True,
         "canonicalizer": "autotqft-exact-json@v1",
         "components": components,
         "numerical_tolerance_used": False,
@@ -1340,7 +1527,7 @@ def _build_from_primary_parse(
     parse_body = parse_receipt["body"]
     body = {
         "authority": AUTHORITY,
-        "checker_role": "PRIMARY_PYTHON_SYMPY",
+        "checker_role": "PRIMARY_PYTHON_SYMPY_PARI_GP",
         "proposition_id": SEMANTICS.load_profile()[
             "source_datum_validity_proposition"]["proposition_id"],
         "source_id": "anyonwiki",

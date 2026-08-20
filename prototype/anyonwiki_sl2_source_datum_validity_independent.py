@@ -4,7 +4,7 @@
 One Julia process evaluates every physical ``S+h`` pairing of one source
 record.  Per-pair receipts bind that record execution and the independently
 reconstructed source parse and exact ``N``/FP data.  The module never imports
-the Python/SymPy primary checker or a primary result.
+the Python/SymPy/PARI primary checker or a primary result.
 
 The result is candidate evidence for source-datum self-consistency only.  It
 does not establish source truth, categorifiability, reproduction, mapping,

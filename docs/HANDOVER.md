@@ -98,8 +98,12 @@ only the narrative and the working-style distillation.
 > blocks and 410 S+h ordinal pairings. The exact dual-first-index S/h convention
 > is accepted. Corrected Python/SymPy and separate Julia/Nemo implementations
 > now exact-join the complete 46-record source-value projection and have
-> repaired a primary canonical-root-order defect. Validity/reproduction
-> propositions, comparison, and stronger results remain open. The inventory also has 214 absent, 134 source criterion-negative, and five manual/positive
+> repaired a primary canonical-root-order defect. A complete exact primary
+> PARI/GP-or-SymPy source-datum checker and separate Julia/Nemo replay now
+> exact-join the targeted `FR_6_1_0_14` fourteen-equation proposition and
+> produce an assertion-level refutation candidate. The full 410-pair validity
+> campaign, reproduction, comparison, database-error decision, and stronger
+> results remain open. The inventory also has 214 absent, 134 source criterion-negative, and five manual/positive
 > categorification states. Exact raw accounting is 351 records with five
 > attachments and two with six. This is source-local token/availability/
 > polarity inventory only, not source truth, reproduction, or disposition.

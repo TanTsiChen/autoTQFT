@@ -10,6 +10,7 @@ import sympy
 import anyonwiki_exact_based_ring_fp_derivation as FP
 import anyonwiki_sl2_exact_source_parse_contract as PARSE_CONTRACT
 import anyonwiki_sl2_exact_source_parse_primary as EXACT_PARSE
+import anyonwiki_sl2_source_datum_validity_pari as PARI_EXACT
 import anyonwiki_sl2_source_datum_validity_primary as VALIDITY
 import canonical_identity as CI
 import external_record_native_claim_profile as NATIVE
@@ -151,7 +152,7 @@ def _receipt(
     ring = "FR_%d_1_0_1" % rank
     body = {
         "authority": VALIDITY.AUTHORITY,
-        "checker_role": "PRIMARY_PYTHON_SYMPY",
+        "checker_role": "PRIMARY_PYTHON_SYMPY_PARI_GP",
         "proposition_id": (
             "anyonwiki-fusion-ring-s-h-datum-validity@v2-candidate"),
         "source_id": "anyonwiki",
@@ -268,6 +269,91 @@ def main() -> None:
     assert states["THETA_FINITE_ORDER"] == "PROVED"
     assert states["POSITIVE_GAUSS_ANOMALY_EXACT_UNIT_MODULUS"] == "PROVED"
 
+    # S-source roots and FP roots intentionally use opposite coefficient
+    # orientations.  This one-fault boundary prevents a self-consistent but
+    # scientifically wrong PARI embedding of the FP dimensions and D^2.
+    assert PARI_EXACT._s_polynomial({
+        "coeffs": [-1, 0, 2],
+        "root_index": 2,
+        "root_order": "real_imag_lex_exact@v1",
+    }).startswith("sel(Polrev(")
+    assert PARI_EXACT._fp_polynomial(
+        FP._real_root_identity(sympy.sqrt(2))).startswith("sel(Pol(")
+
+    capability = PARI_EXACT.runtime_capability()
+    if capability["available"]:
+        assert capability["version"] == PARI_EXACT.SUPPORTED_PARI_VERSION
+        original_version = PARI_EXACT._pari_version
+        PARI_EXACT._pari_version = lambda _path: "0.0-unreviewed"
+        try:
+            try:
+                PARI_EXACT.runtime_capability()
+            except PARI_EXACT.AnyonWikiSL2PariOperationalUnavailable:
+                pass
+            else:
+                raise AssertionError("an unaudited PARI version was accepted")
+        finally:
+            PARI_EXACT._pari_version = original_version
+        # Conductor 8 contains the exact real Hadamard S entries.  Compare the
+        # complete optional accelerator projection with the complete SymPy
+        # fallback; no equation or coordinate may differ.
+        pari_h = copy.deepcopy(h_vector)
+        pari_h["coordinates"][1]["exact_value"] = {
+            "numerator": 1,
+            "denominator": 8,
+            "normalization": "unique_representative_in_[0,1)@v1",
+        }
+        fallback_equations, fallback_summary = VALIDITY._evaluate_pair(
+            fp_document, block, pari_h)
+        pari_block = copy.deepcopy(block)
+        pari_block["h_vectors"] = [copy.deepcopy(pari_h)]
+        projection = PARI_EXACT.evaluate_if_supported(
+            fp_document, pari_block)
+        assert projection is not None
+        pari_equations, pari_summary = VALIDITY._evaluate_pair(
+            fp_document, pari_block, pari_h)
+        assert pari_equations == fallback_equations
+        assert pari_summary == fallback_summary
+        assert projection["all_coordinates_evaluated"] is True
+        assert projection["numerical_tolerance_used"] is False
+        assert projection["sampled_quantifier_used"] is False
+        assert projection["rank_or_record_cap_used"] is False
+        for first_row_value in (-sympy.sqrt(2) / 2, sympy.Integer(0)):
+            changed_block = copy.deepcopy(block)
+            changed_block["s_coordinates"][0]["s_exact_value"] = (
+                EXACT_PARSE.serialize_exact_value(first_row_value))
+            expected_equations, expected_summary = VALIDITY._evaluate_pair(
+                fp_document, changed_block, pari_h)
+            changed_block["h_vectors"] = [copy.deepcopy(pari_h)]
+            actual_equations, actual_summary = VALIDITY._evaluate_pair(
+                fp_document, changed_block, pari_h)
+            assert actual_equations == expected_equations
+            assert actual_summary == expected_summary
+
+        mixed_block = copy.deepcopy(pari_block)
+        unresolved_h = copy.deepcopy(pari_h)
+        unresolved_h["pair_ordinal_within_block"] = 2
+        del unresolved_h["coordinates"][1]["exact_value"]
+        unresolved_h["coordinates"][1]["parse_state"] = "TYPED_UNRESOLVED"
+        mixed_block["h_vectors"].append(unresolved_h)
+        assert PARI_EXACT.evaluate_if_supported(
+            fp_document, mixed_block) is None
+        mixed_equations, mixed_summary = VALIDITY._evaluate_pair(
+            fp_document, mixed_block, pari_h)
+        assert mixed_equations == fallback_equations
+        assert mixed_summary == fallback_summary
+
+        complex_fp, complex_block, complex_h = _z3_inputs()
+        for coordinate in complex_h["coordinates"][1:]:
+            coordinate["exact_value"] = {
+                "numerator": 1,
+                "denominator": 5,
+                "normalization": "unique_representative_in_[0,1)@v1",
+            }
+        complex_block["h_vectors"] = [complex_h]
+        assert PARI_EXACT.evaluate_if_supported(
+            complex_fp, complex_block) is None
+
     omitted = copy.deepcopy(receipt)
     del omitted["body"]["equation_results"][3]
     omitted["receipt_id"] = VALIDITY.receipt_id(omitted["body"])
@@ -305,7 +391,7 @@ def main() -> None:
         "anyonwiki_sl2_source_datum_validity_primary_test=PASS "
         "fourteen_exact_conditions nonselfdual_dual_first_balancing "
         "no_first_error_stop typed_unresolved_preserved quantifier_totals_locked "
-        "authority_false")
+        "pari_exact_complete_or_sympy_complete_fallback authority_false")
 
 
 if __name__ == "__main__":

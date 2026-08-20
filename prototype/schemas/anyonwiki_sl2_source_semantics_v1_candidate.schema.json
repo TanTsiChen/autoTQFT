@@ -27,7 +27,7 @@
   "properties": {
     "schema": {"const": "anyonwiki-sl2-source-semantics@v1-candidate"},
     "authority": {"const": "accepted_source_interpretation_contract_only_no_value_result_no_source_correctness_no_reproduction_no_mapping_no_equivalence_no_external_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union"},
-    "implementation_status": {"const": "accepted_rule_primary_and_independent_exact_parse_candidates_current_domain_join_pass_corrected_fourteen_condition_source_datum_profile_bound_both_scientific_propositions_open"},
+    "implementation_status": {"const": "accepted_rule_exact_parse_join_pass_corrected_fourteen_condition_primary_hybrid_and_independent_source_datum_candidates_targeted_fr6_join_pass_full_410_campaign_pending"},
     "source_id": {"const": "anyonwiki"},
     "source_commit_oid": {"const": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc"},
     "accepted_decision": {

@@ -18,7 +18,7 @@
       "additionalProperties": false,
       "allOf": [
         {
-          "if": {"properties": {"checker_role": {"const": "PRIMARY_PYTHON_SYMPY"}}},
+          "if": {"properties": {"checker_role": {"const": "PRIMARY_PYTHON_SYMPY_PARI_GP"}}},
           "then": {"properties": {"authority": {"const": "primary_exact_source_datum_self_consistency_candidate_only_no_source_truth_no_categorifiability_no_reproduction_no_mapping_no_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union"}}}
         },
         {
@@ -31,7 +31,7 @@
           "primary_exact_source_datum_self_consistency_candidate_only_no_source_truth_no_categorifiability_no_reproduction_no_mapping_no_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union",
           "independent_exact_source_datum_self_consistency_candidate_only_no_source_truth_no_categorifiability_no_reproduction_no_mapping_no_error_no_disposition_no_admission_no_release_no_writer_no_product_no_union"
         ]},
-        "checker_role": {"enum": ["PRIMARY_PYTHON_SYMPY", "INDEPENDENT_JULIA_NEMO"]},
+        "checker_role": {"enum": ["PRIMARY_PYTHON_SYMPY_PARI_GP", "INDEPENDENT_JULIA_NEMO"]},
         "proposition_id": {"const": "anyonwiki-fusion-ring-s-h-datum-validity@v2-candidate"},
         "source_id": {"const": "anyonwiki"},
         "source_record_id": {"type": "string", "pattern": "^anyonwiki:based-ring:FR_[1-9][0-9]*_[0-9]+_[0-9]+_[0-9]+$"},

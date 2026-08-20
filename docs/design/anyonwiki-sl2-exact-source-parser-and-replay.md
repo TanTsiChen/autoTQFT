@@ -51,6 +51,17 @@ The parser therefore precedes two different consumers. The source-datum
 validity consumer checks the complete exact source pair against the corrected
 fourteen conditions in the separate
 [source-datum validity equation audit](../reports/anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md).
+
+**Successor implementation checkpoint (2026-08-20):** both exact parser paths
+and the complete current parser join pass. The following validity interface is
+also implemented at candidate scope: a complete exact primary
+PARI/GP-or-SymPy route and a separate Julia/Nemo replay. Their targeted
+`FR_6_1_0_14` run agrees on the full fourteen-equation result and gives an
+assertion-level refutation candidate. The full 410-pair validity campaign and
+the blind-product projection/relabeling comparison remain open. The design
+requirements below remain normative; no database-error, disposition, release,
+writer, product, or union authority follows from this successor status.
+
 The ADR-0031 reproduction consumer separately derives the same pair
 from one complete verified pseudo-unitary ribbon/modular product child and
 compares over the complete exact dual-preserving based-ring-isomorphism fibre.
@@ -485,7 +496,10 @@ Implement in this order:
    independent joins, and run the real complete-source streamed integration
    (**implemented and passed for the current 46-record pinned domain; candidate
    and process-local only**);
-5. implement the two separate source-datum-validity checkers;
+5. retain the implemented complete exact primary PARI/GP-or-SymPy checker and
+   separate Julia/Nemo checker, then close the complete current 410-pair
+   validity campaign (**targeted `FR_6_1_0_14` exact join passed; full campaign
+   pending**);
 6. add the labelled exact product `s_EGNO`/`S_AW` projection and distinct
    replay;
 7. implement the complete dual-preserving relabelling-fibre comparator; and

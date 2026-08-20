@@ -2052,10 +2052,15 @@ are separate propositions.
   now fixes the closed expression grammar, exact root/branch/alias proof
   obligations, Python-versus-Julia/Nemo independence boundary, disjoint failure
   states, streaming contract, and mandatory one-fault evidence. The corrected
-  Python/SymPy primary and separate Julia/Nemo complete-record builder now
+  Python/SymPy primary parser and separate Julia/Nemo complete-record builder
   exact-join all 46 current source-value projections. That replay exposed and
-  repaired a primary canonical-root-order defect; it remains process-local
-  candidate parser evidence, not source-datum validity or product reproduction.
+  repaired a primary canonical-root-order defect. The next layer now has a
+  complete exact primary PARI/GP-or-SymPy validity route plus the genuinely
+  separate Julia/Nemo checker. Their targeted `FR_6_1_0_14` integration agrees
+  on all fourteen equations and produces an assertion-level source-datum
+  refutation candidate. The complete 410-pair validity campaign and product
+  reproduction remain open; the targeted result is not a database-error or
+  record-disposition decision.
   Categorification content splits into
   214 absent, 134 source criterion-negative, and five manual/positive
   residuals. The exact raw partition is 351 records with five attachments and

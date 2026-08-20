@@ -135,18 +135,34 @@ sysimage into an authoritative verifier before that closure exists would be an
 unrecorded execution influence.  A future verifier-side optimization must first
 extend and independently replay the exact runtime contract.
 
-### 4.3 Source-datum validation is arithmetic-bound, not I/O-bound
+### 4.3 Source-datum validation was arithmetic-bound in an unnecessarily
+generic primary field representation
 
-Profiling the AnyonWiki S/h validity path found its dominant cost in exact
-algebraic-field multiplication/division and very large integer `gcd`/division,
-not source loading or result writing.  Both Python/SymPy and independent
-Julia/Nemo paths are heavy, so replacing one language alone is not a solution.
+Profiling the AnyonWiki S/h validity path found its dominant primary cost in
+SymPy's generic compositum construction, especially number-field isomorphism
+and polynomial factorization, followed by exact algebraic-field arithmetic.
+It was not source loading or result writing.  A complete-coordinate PARI/GP
+candidate route now certifies supported real-cyclotomic blocks, selects every
+algebraic root at an exact distinguished embedding, and evaluates the same
+fourteen equations without a rank, equation, time, or memory cutoff.  An
+unsupported exact field falls back to the complete SymPy path; configured-tool
+failure is operationally unavailable.  The separate Julia/Nemo record replay
+is unchanged and remains the independent scientific implementation.
 
-The accepted fourteen source-datum equations remain mandatory.  Safe future
-directions are equation-minimal exact coefficient fields, exact structural
+A targeted current-snapshot `FR_6_1_0_14` run exact-joins both implementations
+and replaces the former tens-of-minutes primary compositum path with a
+subsecond block calculation.  It finds exact assertion-level failures in
+unitarity, FP first-row equality, `S^2=C`, simultaneous diagonalization,
+Verlinde reconstruction, balancing, and projective `ST`, while the other
+conditions pass.  This is not an AnyonWiki error, a complete-record
+disposition, or completion of the 410-pair campaign.
+
+The accepted fourteen source-datum equations remain mandatory.  Further safe
+directions include equation-minimal exact coefficient fields, exact structural
 prechecks, or certified interval/nonzero proofs with exact fallback.  A
-smaller common field is useful only if every equation keeps its exact meaning
-and every inconclusive route falls back rather than returning a verdict.
+smaller field or faster nonzero certificate is useful only if every equation
+keeps its exact meaning and every inconclusive route falls back rather than
+returning a verdict.
 
 ## 5. Structural duplication census
 
@@ -180,8 +196,9 @@ gates; it is not to alias all historical versions to one mutable implementation.
 
 The bounded sequence before scaling unknown-category search is:
 
-1. finish the current AnyonWiki source-datum validity algorithm and independent
-   replay without weakening any of the fourteen conditions;
+1. retain the completed primary hybrid and separate Julia/Nemo candidate
+   replay, then run the complete current 410-pair source-datum campaign without
+   weakening any of the fourteen conditions;
 2. keep the ordinary pre-push gate proposition-deduplicated and run it only
    once on the exact outbound tip;
 3. make the causal archive-qualified batch route the sole production category

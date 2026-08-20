@@ -107,11 +107,26 @@ shape for high-throughput category search: durable normal-return archive,
 single process per homogeneous batch, item-scoped receipts, complete failure
 poisoning, and no set/equivalence/writer authority.
 
+The first bounded follow-up removed a separate Python-side scaling defect in
+that current route.  Multi-selection previously rebuilt the complete proposal
+and origin lookup for every selected proposal even though all selections came
+from one freshly loaded immutable archive.  The archive layer now constructs
+one exact index per loaded batch, binds the index to the exact archive root,
+and reuses it only while deriving the item-specific complete owner sets.  The
+causal batch verifier consumes that same root-bound index once.  Qualification
+bytes, owner multiplicity, per-presentation C4/C5 evaluation, receipts, and all
+authority ceilings are unchanged; cross-root index reuse fails closed.  This
+changes the selection bookkeeping from repeated whole-batch indexing to one
+whole-batch indexing pass plus item-local derivation without caching category
+algebra or independent evidence.
+
 The older process-local proposal API and its direct source-blind demonstration
 campaign still call `verify_one_proposal` in loops.  They are useful focused
 oracles and historical bridge inputs, but they must not become the production
 high-throughput scheduler.  New discovery work should enter through the causal
-archive-qualified batch route.
+archive-qualified batch route.  Their migration is not a prerequisite for the
+current route: named historical/focused consumers may retain them, while new
+production work does not wait for or extend that predecessor implementation.
 
 ### 4.2 Proposal startup and verifier runtime have different trust rules
 

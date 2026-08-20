@@ -1351,15 +1351,16 @@ def _verify_archived_proposal_from_state(
         state, proposal_id, qualification, reference, execution)
 
 
-def _archived_selection_from_state(state, proposal_id):
+def _archived_selection_from_state(
+        state, proposal_id, *, selection_indexes=None):
     """Resolve and bind one proposal without running category algebra."""
     if not isinstance(proposal_id, str) or not proposal_id:
         raise CausalCategoryAttemptRejected(
             "archive-qualified verification requires one proposal identity")
     batch_state = state["batch_state"]
-    proposals = {
-        row["proposal_artifact"]["artifact_id"]: row
-        for row in batch_state["v2_bundle"]["body"]["proposals"]}
+    if selection_indexes is None:
+        selection_indexes = BATCH_ARCHIVE._selection_indexes(batch_state)
+    _root_id, proposals, _origin_references = selection_indexes
     try:
         selected = proposals[proposal_id]
         reference = selected["proposal_artifact"]
@@ -1368,7 +1369,7 @@ def _archived_selection_from_state(state, proposal_id):
         raise CausalCategoryAttemptRejected(
             "proposal is outside the completed archived batch") from exc
     qualification = BATCH_ARCHIVE._qualification_from_state(
-        batch_state, proposal_id)
+        batch_state, proposal_id, selection_indexes=selection_indexes)
     if (
             qualification["body"]["selected_proposal"] != reference or
             [row["artifact_id"] for row in qualification["body"][
@@ -1476,8 +1477,11 @@ def verify_many_archived_proposals(
     if not selected_ids:
         return ()
 
+    selection_indexes = BATCH_ARCHIVE._selection_indexes(
+        state["batch_state"])
     selections = tuple(
-        _archived_selection_from_state(state, proposal_id)
+        _archived_selection_from_state(
+            state, proposal_id, selection_indexes=selection_indexes)
         for proposal_id in selected_ids)
     request = state["request"]
     body = request["body"]

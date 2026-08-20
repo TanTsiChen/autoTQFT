@@ -446,17 +446,28 @@ def main():
             assert fusion_verification.scientific_authority is False
             opened = []
             original_open = ATTEMPT._open_completed_attempt_state
+            index_builds = []
+            original_selection_indexes = ATTEMPT.BATCH_ARCHIVE._selection_indexes
 
             def counted_open(*arguments, **keywords):
                 opened.append(arguments)
                 return original_open(*arguments, **keywords)
 
+            def counted_selection_indexes(*arguments, **keywords):
+                index_builds.append(arguments)
+                return original_selection_indexes(*arguments, **keywords)
+
             ATTEMPT._open_completed_attempt_state = counted_open
+            ATTEMPT.BATCH_ARCHIVE._selection_indexes = (
+                counted_selection_indexes)
             try:
                 fusion_batch = real.verify_many()
             finally:
                 ATTEMPT._open_completed_attempt_state = original_open
+                ATTEMPT.BATCH_ARCHIVE._selection_indexes = (
+                    original_selection_indexes)
             assert len(opened) == 1
+            assert len(index_builds) == 1
             assert len(fusion_batch) == 1
             assert fusion_batch[0].proposal_id == fusion_verification.proposal_id
             assert fusion_batch[0].qualification == fusion_verification.qualification

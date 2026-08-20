@@ -8,8 +8,9 @@ handle after a fresh physical reload, but neither the handle nor its private
 constructor token is evidence.  A single-selection call reopens the public
 archive path and manifest physically.  The transaction-scoped multi-selection
 call performs that same complete physical load exactly once, retains the whole
-validated batch in memory, and derives every requested complete owner set from
-that one immutable snapshot; callers cannot supply, trim, or rewrite origins.
+validated batch in memory, builds one root-bound proposal/owner index, and
+derives every requested complete owner set from that one immutable snapshot;
+callers cannot supply, trim, or rewrite origins.
 
 This candidate does not authenticate that a producer was causally invoked,
 does not cover interruption before the bridge reached this boundary, and does
@@ -788,22 +789,52 @@ def _capability_state(capability):
     return state
 
 
-def _qualification_from_state(state, proposal_id):
+def _selection_indexes(state):
+    """Build the immutable proposal/owner lookup once for one loaded batch."""
+    try:
+        root_id = state["root"]["root_id"]
+        proposal_rows = state["v2_bundle"]["body"]["proposals"]
+        origin_rows = state["origin_artifacts"]
+    except (KeyError, TypeError) as exc:
+        raise NormalReturnBatchArchiveRejected(
+            "archived selection state lacks its proposal/owner inventory") \
+            from exc
+    proposals = {
+        row["proposal_artifact"]["artifact_id"]: row
+        for row in proposal_rows}
+    origin_references = {
+        reference["artifact_id"]: reference for reference in origin_rows}
+    if (
+            len(proposals) != len(proposal_rows) or
+            len(origin_references) != len(origin_rows)):
+        raise NormalReturnBatchArchiveRejected(
+            "archived selection state repeats a proposal or owner identity")
+    return root_id, proposals, origin_references
+
+
+def _qualification_from_state(
+        state, proposal_id, *, selection_indexes=None):
     """Derive one owner-complete selection from one fully validated snapshot."""
     if not isinstance(proposal_id, str) or not proposal_id:
         raise NormalReturnBatchArchiveRejected(
             "archived proposal selection requires one proposal identity")
-    proposals = {
-        row["proposal_artifact"]["artifact_id"]: row
-        for row in state["v2_bundle"]["body"]["proposals"]}
+    if selection_indexes is None:
+        indexed_root_id, proposals, origin_references = (
+            _selection_indexes(state))
+    else:
+        try:
+            indexed_root_id, proposals, origin_references = selection_indexes
+        except (TypeError, ValueError) as exc:
+            raise NormalReturnBatchArchiveRejected(
+                "archived selection indexes are malformed") from exc
+    if indexed_root_id != state["root"]["root_id"]:
+        raise NormalReturnBatchArchiveRejected(
+            "archived selection indexes belong to another batch root")
     try:
         selected = proposals[proposal_id]
     except KeyError as exc:
         raise NormalReturnBatchArchiveRejected(
             "selected proposal is outside the archived v2 bundle") from exc
-    origin_references = {
-        reference["artifact_id"]: reference
-        for reference in state["origin_artifacts"]}
     try:
         selected_origins = sorted(
             (_copy_exact(origin_references[origin_id])
@@ -914,8 +945,10 @@ def qualify_archived_proposals(capability, proposal_ids=None):
     if not set(selected_ids).issubset(all_ids):
         raise NormalReturnBatchArchiveRejected(
             "multi-selection contains a proposal outside the archived batch")
+    selection_indexes = _selection_indexes(state)
     return tuple(
-        _qualification_from_state(state, proposal_id)
+        _qualification_from_state(
+            state, proposal_id, selection_indexes=selection_indexes)
         for proposal_id in selected_ids)
 
 
@@ -956,8 +989,10 @@ def validate_selection_qualifications_with_archive(documents, capability):
         raise NormalReturnBatchArchiveRejected(
             "archive-aware multi-validation repeats one proposal")
     state = _capability_state(capability)
+    selection_indexes = _selection_indexes(state)
     expected = tuple(
-        _qualification_from_state(state, proposal_id)
+        _qualification_from_state(
+            state, proposal_id, selection_indexes=selection_indexes)
         for proposal_id in sorted(proposal_ids))
     ordered_documents = tuple(sorted(
         exact_documents,

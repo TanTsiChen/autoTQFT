@@ -324,16 +324,24 @@ def main():
     # Archive-aware multi-validation performs one further complete load; it
     # must not regress to one O(batch) load per proposal.
     physical_loads = {"count": 0}
+    index_builds = {"count": 0}
     original_physical_load = ARCHIVE.DurableClosureArchiveSession.load
+    original_selection_indexes = BATCH_ARCHIVE._selection_indexes
 
     def counted_physical_load(archive_session, *args, **kwargs):
         physical_loads["count"] += 1
         return original_physical_load(archive_session, *args, **kwargs)
 
+    def counted_selection_indexes(*args, **kwargs):
+        index_builds["count"] += 1
+        return original_selection_indexes(*args, **kwargs)
+
     ARCHIVE.DurableClosureArchiveSession.load = counted_physical_load
+    BATCH_ARCHIVE._selection_indexes = counted_selection_indexes
     try:
         qualified_many = reloaded.qualify_many()
         assert physical_loads["count"] == 1
+        assert index_builds["count"] == 1
         assert tuple(
             row["body"]["selected_proposal"]["artifact_id"]
             for row in qualified_many) == tuple(sorted((a_id, b_id)))
@@ -346,9 +354,20 @@ def main():
                 tuple(reversed(qualified_many)), reloaded))
         assert validated_many == qualified_many
         assert physical_loads["count"] == 2
+        assert index_builds["count"] == 2
     finally:
         ARCHIVE.DurableClosureArchiveSession.load = original_physical_load
+        BATCH_ARCHIVE._selection_indexes = original_selection_indexes
     assert reloaded.qualify_many([a_id]) == (qa,)
+    loaded_state = BATCH_ARCHIVE._capability_state(reloaded)
+    indexed_root_id, proposals_by_id, origins_by_id = (
+        BATCH_ARCHIVE._selection_indexes(loaded_state))
+    assert indexed_root_id == loaded_state["root"]["root_id"]
+    reject(
+        lambda: BATCH_ARCHIVE._qualification_from_state(
+            loaded_state, a_id, selection_indexes=(
+                "another-archive-root", proposals_by_id, origins_by_id)),
+        "selection indexes reused across archive roots")
     reject(
         lambda: reloaded.qualify_many([a_id, a_id]),
         "a repeated multi-selection proposal identity")
@@ -518,8 +537,9 @@ def main():
         "solver_verifier_normal_return_batch_archive_candidate_test: exact "
         "request/v1/v2/producer/replay/bridge/proposal/origin inventory is "
         "published objects-first/root-last and freshly reloaded before "
-        "selection; transaction-scoped qualify_many loads the complete batch "
-        "once while A retains o1+o2 and B/o3 remains archived and later "
+        "selection; transaction-scoped qualify_many loads and indexes the "
+        "complete root-bound batch once while A retains o1+o2 and B/o3 "
+        "remains archived and later "
         "selectable; missing B/o3, owner swaps, v1/v2 mismatch, stale "
         "receipt, corruption, caller owner lists, in-memory private-token "
         "forgery, and pre-root selection fail closed; each qualification "

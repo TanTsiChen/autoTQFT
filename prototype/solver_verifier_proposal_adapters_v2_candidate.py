@@ -114,6 +114,12 @@ def _julia_runtime(environment):
     return julia, project
 
 
+def _category_driver_command(environment, julia, project, *arguments):
+    """Use the predecessor's shared untrusted-proposer runtime routing."""
+    return BASE._proposal_julia_command(
+        environment, julia, project, *arguments)
+
+
 def _validate_category_output(output, mode, input_document):
     required = {
         "schema", "authority", "mode", "execution_outcome", "detail",
@@ -273,15 +279,9 @@ def _run_category_driver(
         process = None
         try:
             process = subprocess.Popen(
-                [
-                    julia,
-                    "--startup-file=no",
-                    "--history-file=no",
-                    "--project=" + project,
-                    _CATEGORY_DRIVER,
-                    mode,
-                    input_path,
-                ],
+                _category_driver_command(
+                    environment, julia, project,
+                    _CATEGORY_DRIVER, mode, input_path),
                 cwd=_REPO,
                 env=environment,
                 stdin=subprocess.DEVNULL,
@@ -328,11 +328,9 @@ def _run_category_atlas_driver(
         process = None
         try:
             process = subprocess.Popen(
-                [
-                    julia, "--startup-file=no", "--history-file=no",
-                    "--project=" + project, _CATEGORY_DRIVER,
-                    "fusion_atlas", input_path, witness_directory,
-                ],
+                _category_driver_command(
+                    environment, julia, project, _CATEGORY_DRIVER,
+                    "fusion_atlas", input_path, witness_directory),
                 cwd=_REPO, env=environment, stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=(

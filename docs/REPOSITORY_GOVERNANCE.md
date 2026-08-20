@@ -160,6 +160,10 @@ current scientific kernel.  This boundary follows claim authority, never test
 duration; activation of a consumer moves its required proposition to the gate
 that owns that claim.
 
+The measured proposition map, retained scientific boundaries, and staged
+solver--verifier refactor order are recorded in the
+[2026-08-20 duplication/performance audit](reports/solver-verifier-duplication-performance-and-gate-audit-2026-08-20.md).
+
 ```bash
 ./scripts/prepush_suites.sh   # repository checks -> conservative current
                               # scientific kernel -> explicit nonclaim

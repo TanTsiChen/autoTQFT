@@ -10,6 +10,23 @@ import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 
 
 def main():
+    original_command = ADAPTER.BASE._proposal_julia_command
+    calls = []
+
+    def command(environment, julia, project, *arguments):
+        calls.append((environment, julia, project, arguments))
+        return ["shared-untrusted-proposer-command"]
+
+    ADAPTER.BASE._proposal_julia_command = command
+    try:
+        assert ADAPTER._category_driver_command(
+            {"runtime": "test"}, "julia", "project", "driver", "arg") == [
+                "shared-untrusted-proposer-command"]
+    finally:
+        ADAPTER.BASE._proposal_julia_command = original_command
+    assert calls == [(
+        {"runtime": "test"}, "julia", "project", ("driver", "arg"))]
+
     if not (os.environ.get("JULIA_BIN") and os.environ.get(
             "JULIA_VERIFY_PROJECT")):
         print(

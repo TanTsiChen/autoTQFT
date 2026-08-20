@@ -34,6 +34,14 @@
 > now fixes the persistent proposer/verifier separation, full-key reuse,
 > poisoned-worker failure boundary, telemetry, and successor order without
 > granting novelty or product authority.
+> The
+> [discover E2E scientific review](docs/reports/source-blind-discover-e2e-scientific-review-2026-08-20.md)
+> adds the executable review sequence: proposer/accounting, local validity,
+> identity/equivalence, novelty/admission, then one whole-chain review. A
+> stage-local PASS cannot substitute for a connected E2E result. Repository
+> duplication is inventoried now, hot-path duplication is removed under exact
+> differential as each stage lands, and broad structural cleanup follows the
+> first complete E2E baseline before scaled search.
 > The persistent canonical-verifier candidate is now implemented: one exact
 > worker binds the primary and child runtime contexts and serves separately
 > sealed immutable F/R batches while preserving full C1/C4/C5 execution. A

@@ -210,6 +210,14 @@ to completeness only after it becomes reviewed, versioned, deterministic
 machinery with its own coverage proof. The model session itself never becomes
 part of the completeness certificate.
 
+The current discover implementation is reviewed by executable stages and then
+as one whole chain; see the
+[discover E2E scientific review](../reports/source-blind-discover-e2e-scientific-review-2026-08-20.md).
+Proposer/accounting, local validity, identity/equivalence, and
+novelty/admission have separate transition obligations. A stage-local test,
+including an AI-yield experiment, cannot establish whole-chain correctness or
+completeness.
+
 ## The specialized topo-data subagent is an open method choice
 
 The propose/verify asymmetry justifies testing AI candidate generation. It does

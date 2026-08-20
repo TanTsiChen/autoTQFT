@@ -1444,6 +1444,14 @@ duplication findings, telemetry, and implementation order are fixed by the
 ordinary candidates run one qualified canonical verifier; separate
 implementations return for verifier qualification and selected promotion, not
 as an unconditional per-candidate tax.
+The companion
+[discover E2E scientific review](reports/source-blind-discover-e2e-scientific-review-2026-08-20.md)
+requires executable qualification of each transition as well as the final
+whole chain. It separates one-candidate, opened-batch, reference-scope,
+finite-domain/census, and transition completeness. The full-repository
+duplication inventory begins before successor wiring, proved hot-path
+duplication is removed stage by stage, and broad structural cleanup occurs
+after the first complete E2E baseline and before scaled discovery.
 The candidate persistent verifier session now closes the first execution-
 topology step and supplies process-local science/file/timing telemetry. The
 registered braided successor also closes the causal F-to-dependent-R handoff:

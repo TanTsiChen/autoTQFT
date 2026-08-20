@@ -9,6 +9,12 @@ discovery path after canonical-verifier qualification
 existence, novelty, census, admission, release, writer, product, or external
 database authority
 
+**Scientific review companion:** the
+[source-blind discover E2E scientific review](source-blind-discover-e2e-scientific-review-2026-08-20.md)
+owns the staged executable review, completeness definitions, transition
+qualification, and repository-cleanup node. This document owns the subordinate
+hot-path performance policy and measurements.
+
 ## 1. Scientific objective
 
 The immediate project priority remains scientific qualification against the

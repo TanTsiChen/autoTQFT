@@ -102,6 +102,12 @@ ordinary exact verifier and enters promotion. The
 [source-blind discover hot-path audit](docs/reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md)
 records the accepted persistent-worker, exact-cache, failure-poisoning,
 telemetry, and implementation order; it does not grant discovery authority.
+The companion
+[discover E2E scientific review](docs/reports/source-blind-discover-e2e-scientific-review-2026-08-20.md)
+requires executable stage reviews plus a final whole-chain review. It defines
+one-object, opened-batch, reference-scope, census, and transition completeness
+separately and places broad repository refactoring after the first complete
+E2E baseline but before a scaled discovery campaign.
 The first verifier-session candidate now serves separately sealed F and R
 batches in one content-bound Julia process. Its four-request differential
 matched the one-shot C1/C4/C5 scientific signatures exactly while reducing

@@ -23,6 +23,7 @@ import math
 from pathlib import Path
 import platform
 import sys
+from types import MappingProxyType
 from typing import Any, Iterable
 
 import jsonschema
@@ -1423,21 +1424,66 @@ def _runtime_document() -> tuple[dict[str, Any], dict[str, bytes]]:
     return document, artifacts
 
 
+class _ValidatedPrimaryRecordEvidence:
+    """One immutable primary closure shared by all rows of one record."""
+
+    __slots__ = (
+        "_artifacts", "_bindings_raw", "_parse_reference_raw",
+        "_fp_document")
+
+    def __init__(
+            self, bindings: dict[str, Any], artifacts: dict[str, bytes], *,
+            _factory_token: object | None = None):
+        if _factory_token is not _CANDIDATE_FACTORY_TOKEN:
+            _reject("primary record evidence requires its factory")
+        _recursive_closure({"bindings": bindings}, artifacts)
+        self._artifacts = {
+            key: bytes(value) for key, value in artifacts.items()}
+        self._bindings_raw = CI.canonical_bytes(bindings)
+        self._parse_reference_raw = CI.canonical_bytes(
+            bindings["primary_parse_receipt"])
+        self._fp_document = _artifact_document(
+            bindings["exact_based_ring_fp_derivation"], self._artifacts,
+            "exact N/FP derivation")
+        FP_DERIVATION.validate(self._fp_document)
+
+    def accepts(
+            self, receipt: dict[str, Any], parse_reference: dict[str, Any],
+    ) -> bool:
+        return (
+            CI.canonical_bytes(receipt["body"]["bindings"]) ==
+                self._bindings_raw and
+            CI.canonical_bytes(parse_reference) == self._parse_reference_raw)
+
+    def bindings(self) -> dict[str, Any]:
+        return CI.loads_exact_json(self._bindings_raw.decode("utf-8"))
+
+    def fp_document(self) -> dict[str, Any]:
+        # The validated process-local document is read-only throughout this
+        # module; returning it avoids reparsing the same exact N/FP object for
+        # every physical S+h row.
+        return self._fp_document
+
+    def artifact_closure(self) -> dict[str, bytes]:
+        return {key: bytes(value) for key, value in self._artifacts.items()}
+
+
 class AnyonWikiSL2SourceDatumValidityCandidate:
     """Immutable primary per-pair result and complete byte closure."""
 
-    __slots__ = ("_receipt_raw", "_artifacts")
+    __slots__ = ("_receipt_raw", "_record_evidence")
 
     def __init__(
-            self, receipt: dict[str, Any], artifacts: dict[str, bytes], *,
+            self, receipt: dict[str, Any],
+            record_evidence: _ValidatedPrimaryRecordEvidence, *,
             _factory_token: object | None = None):
-        if _factory_token is not _CANDIDATE_FACTORY_TOKEN:
+        if (
+                _factory_token is not _CANDIDATE_FACTORY_TOKEN or
+                type(record_evidence) is not _ValidatedPrimaryRecordEvidence):
             _reject("source-datum candidates require the authenticated factory")
         validate_receipt(receipt)
         self._receipt_raw = CI.canonical_bytes(receipt)
-        self._artifacts = {
-            key: bytes(value) for key, value in artifacts.items()}
-        _recursive_closure(receipt, self._artifacts)
+        self._record_evidence = record_evidence
 
     @property
     def receipt(self) -> dict[str, Any]:
@@ -1448,7 +1494,19 @@ class AnyonWikiSL2SourceDatumValidityCandidate:
         return bytes(self._receipt_raw)
 
     def artifact_closure(self) -> dict[str, bytes]:
-        return {key: bytes(value) for key, value in self._artifacts.items()}
+        return self._record_evidence.artifact_closure()
+
+
+def _live_factory_view(
+        candidate: AnyonWikiSL2SourceDatumValidityCandidate,
+) -> tuple[dict[str, Any], MappingProxyType]:
+    """Expose one read-only same-process view without copying record evidence."""
+    if type(candidate) is not AnyonWikiSL2SourceDatumValidityCandidate:
+        _reject("live factory view requires a primary factory candidate")
+    return (
+        candidate.receipt,
+        MappingProxyType(candidate._record_evidence._artifacts),
+    )
 
 
 def build_from_primary_parse(
@@ -1466,17 +1524,23 @@ def _build_from_primary_parse(
         parse_candidate: PRIMARY_PARSE.AnyonWikiSL2PrimaryParseCandidate,
         *, block_ordinal: int, pair_ordinal_within_block: int,
         _block_cache: _BlockEvaluationCache | None,
+        _record_evidence: _ValidatedPrimaryRecordEvidence | None = None,
         _factory_token: object | None,
 ) -> AnyonWikiSL2SourceDatumValidityCandidate:
     if _block_cache is not None and (
             _factory_token is not _PROCESS_LOCAL_BLOCK_CACHE_TOKEN or
             not isinstance(_block_cache, _BlockEvaluationCache)):
         _reject("process-local block cache crossed the primary session boundary")
+    if _record_evidence is not None and (
+            _factory_token is not _PROCESS_LOCAL_BLOCK_CACHE_TOKEN or
+            type(_record_evidence) is not _ValidatedPrimaryRecordEvidence):
+        _reject("process-local record evidence crossed the primary boundary")
     parse_receipt = parse_candidate.receipt
     PARSE_CONTRACT.validate_receipt(parse_receipt)
     if parse_receipt["body"]["parser_role"] != "PRIMARY_PYTHON":
         _reject("source-datum primary path received a non-primary parse")
-    parse_artifacts = parse_candidate.artifact_closure()
+    parse_raw = parse_candidate.receipt_raw
+    parse_reference = _reference(parse_receipt["schema"], parse_raw)
     # The parse candidate constructor already validated its complete recursive
     # byte closure.  ``NATIVE.validate_artifact_closure`` is intentionally not
     # called here: it accepts native-profile envelopes, not parse receipts.
@@ -1493,36 +1557,58 @@ def _build_from_primary_parse(
 
     fp_reference = parse_receipt["body"]["bindings"][
         "exact_based_ring_fp_derivation"]
-    try:
-        fp_raw = parse_artifacts[fp_reference["artifact_id"]]
-        fp_document = CI.loads_exact_json(fp_raw.decode("utf-8"))
-    except KeyError as exc:
-        raise AnyonWikiSL2SourceDatumValidityOperationalUnavailable(
-            "exact N/FP derivation is unavailable") from exc
-    except (UnicodeDecodeError, ValueError) as exc:
-        raise AnyonWikiSL2SourceDatumValidityRejected(
-            "exact N/FP derivation is malformed") from exc
-    FP_DERIVATION.validate(fp_document)
+    if _record_evidence is None:
+        parse_artifacts = parse_candidate.artifact_closure()
+        try:
+            fp_raw = parse_artifacts[fp_reference["artifact_id"]]
+            fp_document = CI.loads_exact_json(fp_raw.decode("utf-8"))
+        except KeyError as exc:
+            raise AnyonWikiSL2SourceDatumValidityOperationalUnavailable(
+                "exact N/FP derivation is unavailable") from exc
+        except (UnicodeDecodeError, ValueError) as exc:
+            raise AnyonWikiSL2SourceDatumValidityRejected(
+                "exact N/FP derivation is malformed") from exc
+        FP_DERIVATION.validate(fp_document)
+    else:
+        common_bindings = _record_evidence.bindings()
+        if (
+                common_bindings["primary_parse_receipt"] != parse_reference or
+                common_bindings["exact_based_ring_fp_derivation"] !=
+                    fp_reference):
+            _reject("primary record evidence changed its exact parse subject")
+        fp_document = _record_evidence.fp_document()
 
     equations, summary = _evaluate_pair(
         fp_document, block, h_vector, _block_cache=_block_cache)
-    artifacts = dict(parse_artifacts)
-    parse_raw = parse_candidate.receipt_raw
-    parse_reference = _reference(parse_receipt["schema"], parse_raw)
-    _insert(artifacts, parse_reference, parse_raw)
-    runtime, runtime_artifacts = _runtime_document()
-    for artifact_id, raw in runtime_artifacts.items():
-        prior = artifacts.get(artifact_id)
-        if prior is not None and prior != raw:
-            _reject("runtime component aliases unequal predecessor bytes")
-        artifacts[artifact_id] = raw
-    runtime_raw = CI.canonical_bytes(runtime)
-    runtime_reference = _reference(RUNTIME_SCHEMA, runtime_raw)
-    _insert(artifacts, runtime_reference, runtime_raw)
-    checker_raw = _read(Path(__file__).resolve())
-    checker_reference = _reference(
-        COMPONENT_SCHEMA, checker_raw, media_type="text/x-python")
-    _insert(artifacts, checker_reference, checker_raw)
+    if _record_evidence is None:
+        artifacts = dict(parse_artifacts)
+        _insert(artifacts, parse_reference, parse_raw)
+        runtime, runtime_artifacts = _runtime_document()
+        for artifact_id, raw in runtime_artifacts.items():
+            prior = artifacts.get(artifact_id)
+            if prior is not None and prior != raw:
+                _reject("runtime component aliases unequal predecessor bytes")
+            artifacts[artifact_id] = raw
+        runtime_raw = CI.canonical_bytes(runtime)
+        runtime_reference = _reference(RUNTIME_SCHEMA, runtime_raw)
+        _insert(artifacts, runtime_reference, runtime_raw)
+        checker_raw = _read(Path(__file__).resolve())
+        checker_reference = _reference(
+            COMPONENT_SCHEMA, checker_raw, media_type="text/x-python")
+        _insert(artifacts, checker_reference, checker_raw)
+        common_bindings = {
+            "primary_parse_receipt": parse_reference,
+            "exact_based_ring_fp_derivation": fp_reference,
+            "semantic_profile": parse_receipt["body"]["bindings"][
+                "semantic_profile"],
+            "checker_component": checker_reference,
+            "runtime_manifest": runtime_reference,
+        }
+        _record_evidence = _ValidatedPrimaryRecordEvidence(
+            common_bindings, artifacts,
+            _factory_token=_CANDIDATE_FACTORY_TOKEN)
+    else:
+        common_bindings = _record_evidence.bindings()
 
     parse_body = parse_receipt["body"]
     body = {
@@ -1539,13 +1625,7 @@ def _build_from_primary_parse(
             "block_ordinal": block_ordinal,
             "pair_ordinal_within_block": pair_ordinal_within_block,
         },
-        "bindings": {
-            "primary_parse_receipt": parse_reference,
-            "exact_based_ring_fp_derivation": fp_reference,
-            "semantic_profile": parse_body["bindings"]["semantic_profile"],
-            "checker_component": checker_reference,
-            "runtime_manifest": runtime_reference,
-        },
+        "bindings": copy.deepcopy(common_bindings),
         "equation_results": equations,
         "summary": summary,
         "authority_boundaries": copy.deepcopy(_FALSE_BOUNDARIES),
@@ -1555,8 +1635,10 @@ def _build_from_primary_parse(
         "receipt_id": receipt_id(body),
         "body": body,
     }
+    if not _record_evidence.accepts(receipt, parse_reference):
+        _reject("primary pair changed its validated record evidence")
     return AnyonWikiSL2SourceDatumValidityCandidate(
-        receipt, artifacts, _factory_token=_CANDIDATE_FACTORY_TOKEN)
+        receipt, _record_evidence, _factory_token=_CANDIDATE_FACTORY_TOKEN)
 
 
 class AnyonWikiSL2SourceDatumValiditySession:
@@ -1592,6 +1674,7 @@ class AnyonWikiSL2SourceDatumValiditySession:
         fp_document = CI.loads_exact_json(
             parse_candidate.artifact_closure()[
                 fp_reference["artifact_id"]].decode("utf-8"))
+        record_evidence = None
         for block in parse_candidate.receipt["body"]["blocks"]:
             block_cache = _new_block_evaluation_cache(fp_document, block)
             for h_vector in block["h_vectors"]:
@@ -1601,5 +1684,8 @@ class AnyonWikiSL2SourceDatumValiditySession:
                     pair_ordinal_within_block=h_vector[
                         "pair_ordinal_within_block"],
                     _block_cache=block_cache,
+                    _record_evidence=record_evidence,
                     _factory_token=_PROCESS_LOCAL_BLOCK_CACHE_TOKEN)
+                if record_evidence is None:
+                    record_evidence = candidate._record_evidence
                 yield candidate

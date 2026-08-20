@@ -112,8 +112,10 @@ def main() -> None:
 
         static_s_calls = 0
         field_context_calls = 0
+        primary_closure_validations = 0
         original_static_s = PRIMARY._evaluate_exact_s_conditions
         original_field_context = PRIMARY._construct_exact_field_context
+        original_primary_recursive_closure = PRIMARY._recursive_closure
 
         def counted_static_s(*args, **kwargs):
             nonlocal static_s_calls
@@ -125,14 +127,22 @@ def main() -> None:
             field_context_calls += 1
             return original_field_context(*args, **kwargs)
 
+        def counted_primary_recursive_closure(*args, **kwargs):
+            nonlocal primary_closure_validations
+            primary_closure_validations += 1
+            return original_primary_recursive_closure(*args, **kwargs)
+
         PRIMARY._evaluate_exact_s_conditions = counted_static_s
         PRIMARY._construct_exact_field_context = counted_field_context
+        PRIMARY._recursive_closure = counted_primary_recursive_closure
         try:
             primary_candidates = list(primary.iter_record(record_id))
         finally:
             PRIMARY._evaluate_exact_s_conditions = original_static_s
             PRIMARY._construct_exact_field_context = original_field_context
+            PRIMARY._recursive_closure = original_primary_recursive_closure
         assert len(primary_candidates) == len(independent_candidates)
+        assert primary_closure_validations == 1
         assert static_s_calls == len({
             candidate.receipt["body"]["pair_identity"]["source_block_id"]
             for candidate in primary_candidates})
@@ -194,12 +204,20 @@ def main() -> None:
                        if key.endswith("_authority"))
 
         original_evaluate_pair = PRIMARY._evaluate_pair
+        original_primary_validate_receipt = PRIMARY.validate_receipt
+        original_primary_recursive_closure = PRIMARY._recursive_closure
         original_independent_validate = INDEPENDENT.validate_with_artifacts
         original_kernel_validate = INDEPENDENT._validate_kernel_result
         try:
             PRIMARY._evaluate_pair = lambda *_args, **_kwargs: (
                 (_ for _ in ()).throw(AssertionError(
                     "live join recomputed primary mathematics")))
+            PRIMARY.validate_receipt = lambda *_args, **_kwargs: (
+                (_ for _ in ()).throw(AssertionError(
+                    "live join revalidated a primary factory receipt")))
+            PRIMARY._recursive_closure = lambda *_args, **_kwargs: (
+                (_ for _ in ()).throw(AssertionError(
+                    "live join retraversed primary record evidence")))
             INDEPENDENT.validate_with_artifacts = lambda *_args, **_kwargs: (
                 (_ for _ in ()).throw(AssertionError(
                     "live join revalidated a record execution per pair")))
@@ -210,6 +228,8 @@ def main() -> None:
                 primary_candidates[0], independent_candidates[0])
         finally:
             PRIMARY._evaluate_pair = original_evaluate_pair
+            PRIMARY.validate_receipt = original_primary_validate_receipt
+            PRIMARY._recursive_closure = original_primary_recursive_closure
             INDEPENDENT.validate_with_artifacts = original_independent_validate
             INDEPENDENT._validate_kernel_result = original_kernel_validate
         assert live["primary_factory_evaluation_bound"] is True
@@ -362,7 +382,7 @@ def main() -> None:
         "implementation_digest_split S_h_one_faults no_first_error_stop "
         "exact_cyclotomic_complete_QQBar_differential_fallback "
         "no_per_pair_record_execution_revalidation "
-        "one_recursive_record_evidence_closure "
+        "one_recursive_primary_and_independent_record_evidence_closure "
         "authority_false")
 
 

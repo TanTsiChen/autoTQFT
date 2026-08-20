@@ -173,12 +173,10 @@ def join_built_candidates(
             INDEPENDENT.AnyonWikiSL2IndependentValidityCandidate):
         raise INDEPENDENT.AnyonWikiSL2IndependentValidityRejected(
             "live join requires an independent factory candidate")
-    primary_receipt = primary_candidate.receipt
-    primary_artifacts = primary_candidate.artifact_closure()
+    primary_receipt, primary_artifacts = PRIMARY._live_factory_view(
+        primary_candidate)
     independent_receipt, independent_artifacts = (
         INDEPENDENT._live_factory_view(independent_candidate))
-    PRIMARY.validate_receipt(primary_receipt)
-    PRIMARY._recursive_closure(primary_receipt, primary_artifacts)
     INDEPENDENT.validate_receipt(independent_receipt)
     return _join_validated(
         primary_receipt, primary_artifacts,

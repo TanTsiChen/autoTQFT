@@ -141,8 +141,14 @@ git -C "$repo2" add safe.txt || exit 2
 git -C "$repo2" commit -qm 'safe' || exit 2
 
 output=$(cd "$repo2" && "$scanner" incremental 2>&1)
-if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=cold' ||
-  [ ! -f "$repo2/.autotqft/privacy_frontier" ]; then
+status=$?
+repo2_common=$(git -C "$repo2" rev-parse --git-common-dir) || exit 2
+case "$repo2_common" in
+  /*) ;;
+  *) repo2_common=$repo2/$repo2_common ;;
+esac
+if [ "$status" -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=cold' ||
+  [ ! -f "$repo2_common/autotqft/privacy_frontier" ]; then
   printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_cold' >&2
   exit 1
 fi
@@ -151,6 +157,16 @@ if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm'; then
   printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_warm' >&2
   exit 1
 fi
+# A clean linked worktree at the same exact tip must reuse the clone-wide
+# content-addressed frontier instead of scanning all history again.
+repo2_linked=$tmp/repo2-linked
+git -C "$repo2" worktree add -q --detach "$repo2_linked" HEAD || exit 2
+output=$(cd "$repo2_linked" && "$scanner" incremental 2>&1)
+if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_linked_worktree' >&2
+  exit 1
+fi
+git -C "$repo2" worktree remove "$repo2_linked" || exit 2
 # conversation-bleed tripwire: CJK in committed-content bytes (constructed from hex escapes
 # here -- a literal would make this test file a finding) and in COMMIT MESSAGES (the former
 # commit-object blind spot) must both be caught on the warm incremental path
@@ -266,4 +282,4 @@ if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'scope=history' ||
   exit 1
 fi
 
-printf '%s\n' 'privacy_scan_selftest=PASS cases=16'
+printf '%s\n' 'privacy_scan_selftest=PASS cases=17'

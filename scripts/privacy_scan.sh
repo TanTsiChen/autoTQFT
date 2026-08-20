@@ -50,7 +50,17 @@ trap 'exit 143' TERM
 # longer present.  History REWRITES need no trigger because replacement commits are new
 # objects.  Only a PASS advances the frontier.  `all` deliberately snapshots every ref and
 # advances a repository-wide frontier; weekly/manual CI re-runs it as an independent audit.
-frontier_file=${AUTOTQFT_PRIVACY_FRONTIER:-$root/.autotqft/privacy_frontier}
+# Linked worktrees in one clone share immutable Git objects and therefore share
+# the same verified (ruleset, blob) facts.  Keep the default frontier under the
+# common Git directory so an isolated exact-tip gate does not cold-rescan the
+# entire reachable history merely because its worktree has a different root.
+# An explicit override remains available for CI or deliberately isolated scans.
+git_common_dir=$(git rev-parse --git-common-dir 2>/dev/null) || exit 2
+case "$git_common_dir" in
+  /*) ;;
+  *) git_common_dir=$root/$git_common_dir ;;
+esac
+frontier_file=${AUTOTQFT_PRIVACY_FRONTIER:-$git_common_dir/autotqft/privacy_frontier}
 frontier_state=cold
 ruleset=$(git hash-object "$script_self") || exit 2
 old_tips=

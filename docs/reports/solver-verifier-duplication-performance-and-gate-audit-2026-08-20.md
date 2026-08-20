@@ -114,6 +114,19 @@ gate, claim-applicability, discovery-campaign, and production-spec focused
 tests all pass; the failed checkpoint is not a gate pass and a new exact-tip
 gate remains required before push.
 
+The later exact-tip gate on `b16e625` passed in 443.54 observed seconds with
+1,879,130,112-byte maximum RSS and zero swap. Its incremental privacy stage
+reported 31,797 scanned items and `frontier=cold`: the verified frontier was
+stored under the worktree root, so a newly created isolated worktree could not
+reuse the same clone's already verified immutable Git objects. The successor
+scanner keeps its default frontier under `git rev-parse --git-common-dir`, while
+retaining the explicit override, ruleset-hash invalidation, missing/corrupt-
+frontier cold scan, history-delta scan, commit-message scan, and pass-only
+frontier advancement. A linked-worktree adversarial test requires a warm scan
+at the same exact tip. This removes repeated full-history privacy work from the
+recommended isolated-gate workflow; it changes no scientific test or privacy
+predicate.
+
 ## 4. Runtime-path findings
 
 ### 4.1 The correct batch verifier already exists

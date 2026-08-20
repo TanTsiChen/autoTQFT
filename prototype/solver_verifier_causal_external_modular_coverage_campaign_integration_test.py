@@ -17,6 +17,7 @@ import time
 
 import anyonwiki_sl2_exact_source_parse_independent_profile as SOURCE_I
 import anyonwiki_sl2_exact_source_parse_primary_profile as SOURCE_P
+import anyonwiki_sl2_source_semantics as SOURCE_SEMANTICS
 import canonical_identity as CI
 import source_universe_anyonwiki as UNIVERSE
 import solver_verifier_causal_external_modular_coverage_campaign as CAMPAIGN
@@ -32,6 +33,11 @@ def main() -> None:
         raise RuntimeError("ANYONWIKI_DIR is required")
     registry = CI.loads_exact_json(
         (REPOSITORY_ROOT / "sources" / "manifest.json").read_text())
+    # Repository-local scientific-contract drift must fail before the long
+    # source-blind construction.  The external answer key itself remains
+    # unopened until the post-freeze callback below.
+    semantic_profile = SOURCE_SEMANTICS.load_profile()
+    SOURCE_SEMANTICS.validate_repository_binding(semantic_profile)
     observed = []
     started = time.monotonic()
 

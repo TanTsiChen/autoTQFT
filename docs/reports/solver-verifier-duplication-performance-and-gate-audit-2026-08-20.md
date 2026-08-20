@@ -6,6 +6,23 @@
 
 **Authority:** engineering/scientific-boundary audit; no mathematical verdict, release, writer, product, census, novelty, or external-union authority
 
+> **Current successor checkpoint (2026-08-20):** the active ordinary-push
+> inventory now binds exactly 51 ordered G0/G1 entries (22 G0 and 29 G1), 14
+> explicit transitions, 48 Python commands, two shell commands, one Julia
+> aggregate, and four Julia bodies. Eighteen entries own production surfaces,
+> 30 own qualification surfaces, and three own compatibility surfaces. The
+> inventory binds exact commands only and has no semantic-selector,
+> classification, release, or scientific-verdict authority; coordinated shell
+> and inventory changes remain human-reviewed rule evolution. The predecessor
+> proposal adapter moved to G2 qualification rather than being deleted. The
+> compact current-byte `Vec(Z2)` discover sentinel (frozen SHA prefix
+> `9ab54197`) passed in 56.96 observed
+> seconds and proves production-prefix/test-only-post-freeze composability and
+> known-match anti-false-novelty, not deployment of the post-freeze stage in
+> `DISCOVER.run`, reference completeness, or novelty. No reliable RSS/swap
+> telemetry was captured for that sentinel, so wall time is the only recorded
+> performance observation.
+
 ## 1. Why this audit occurs now
 
 The project has enough exact solver and verifier mathematics that repeated
@@ -94,8 +111,8 @@ responsibilities:
 Their different propositions matter more than their runtime.  None is removed
 from the development kernel.  A narrow execution-lifecycle successor runs the
 four unchanged bodies in four Julia modules inside one process.  The module
-boundaries prevent test globals or implementations from becoming shared
-verdict state; only Julia and package startup are amortized.  The Python
+wrappers create no shared verdict object, but Julia/package startup and runtime
+state are shared; distinct modules do not prove process isolation.  The Python
 matrix-equivalence structural checker still runs separately before the shared
 Julia battery.
 
@@ -583,13 +600,16 @@ The bounded sequence before scaling unknown-category search is:
    independent parser startup, exact-datum validation, and complete-fibre
    validation under full identity, and prove the same complete scientific
    projection on the exact successor commit;
-3. keep the ordinary pre-push gate proposition-deduplicated and run it only
-   once on the exact outbound tip;
+3. completed for static command wiring: keep the ordinary pre-push gate at its
+   checked 51-entry G0/G1 inventory and run it only once on the exact outbound
+   tip. The inventory binds commands rather than selecting semantic scope;
+   human-reviewed rule evolution and G2 scientific applicability remain
+   separate obligations;
 4. completed: implement and register the agent-facing causal F result/fresh
-   replay contract and make the causal archive-qualified batch route the sole
-   current F-category search entry; retain predecessor first-positive paths
-   only for named focused/historical consumers until their last consumer
-   migrates;
+   replay contract and make the causal archive-qualified F/R batch route the
+   current production discover prefix; retain predecessor first-positive
+   paths only for named focused/historical consumers until their last consumer
+   migrates. The predecessor proposal adapter is now G2 rather than deleted;
 5. completed for the current causal action: remove repeated immediate CLI and
    same-implementation mathematical replay while preserving fresh persisted
    replay; next replace duplicated predecessor/v2 proposal validation and
@@ -598,8 +618,13 @@ The bounded sequence before scaling unknown-category search is:
 6. introduce shared parsing/closure helpers only below the independence
    boundary, with one-fault controls proving that primary and independent
    scientific logic did not collapse;
-7. immediately build and profile one real source-blind multi-proposal
-   discovery batch, recording Julia launches,
+7. completed as a compact composability sentinel, not yet as the requested
+   multi-proposal performance batch: the frozen current-byte `Vec(Z2)` route
+   joins the production N-to-persistent-proposer-to-C4/C5 prefix to test-only
+   post-freeze survivor identity/reference composition and terminates at the
+   known match in 56.96 observed seconds. Next deploy the post-freeze stage in
+   the ordinary discover action, then build and profile one real source-blind
+   multi-proposal discovery batch, recording Julia launches,
    C1 domains, C4/C5 evaluations, retained-object high-water mark, wall time,
    and peak RSS as observations rather than limits. Run one qualified canonical
    local-validity verifier per ordinary candidate; reserve promotion-only

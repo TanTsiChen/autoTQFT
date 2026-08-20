@@ -35,6 +35,9 @@ COMPARISON_SCHEMA = "survivor-own-canon-pair-comparison@v1-candidate"
 AUTHORITY = (
     "one_repo_own_canon_v2_rational_scalar_pair_current_c4_c5_and_sp2_"
     "no_catalogue_completeness_no_novelty_no_admission_no_writer")
+COMPARISON_AUTHORITY = (
+    "one_complete_scalar_sp2_pair_disposition_no_reference_scope_closure_"
+    "no_novelty_no_admission_no_release_no_writer_no_product")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HERE)
@@ -527,9 +530,7 @@ def compare_survivor_to_reference(survivor, reference):
         candidate_identity["id"] == reference_identity["id"] and
         CI.compare_identity_for_write(candidate_identity, reference_identity))
     body = {
-        "authority": (
-            "one_complete_scalar_sp2_pair_disposition_no_reference_scope_"
-            "closure_no_novelty"),
+        "authority": COMPARISON_AUTHORITY,
         "candidate_result_id": survivor.document["result_id"],
         "reference_result_id": reference.document["result_id"],
         "candidate_identity": _copy_exact(candidate_identity),
@@ -543,6 +544,7 @@ def compare_survivor_to_reference(survivor, reference):
         "reference_scope_completeness_authority": False,
         "novelty_authority": False,
         "admission_authority": False,
+        "release_authority": False,
         "writer_authority": False,
         "product_authority": False,
     }
@@ -568,11 +570,23 @@ def _validate_comparison(document, survivor, reference):
     expected_id = "survivor-own-canon-comparison-sha256:" + _sha256(
         b"autoTQFT\0survivor-own-canon-pair-comparison@v1\0" +
         _canonical_bytes(body))
+    expected_fields = {
+        "authority", "candidate_result_id", "reference_result_id",
+        "candidate_identity", "reference_identity", "equivalence_ruleset",
+        "outcome", "proof_kind",
+        "pairwise_reference_disposition_established",
+        "reference_scope_completeness_authority", "novelty_authority",
+        "admission_authority", "release_authority", "writer_authority",
+        "product_authority",
+    }
     false_fields = (
         "reference_scope_completeness_authority", "novelty_authority",
-        "admission_authority", "writer_authority", "product_authority")
+        "admission_authority", "release_authority", "writer_authority",
+        "product_authority")
     if (
             document["comparison_id"] != expected_id or
+            not isinstance(body, dict) or set(body) != expected_fields or
+            body.get("authority") != COMPARISON_AUTHORITY or
             body.get("candidate_result_id") != survivor.document["result_id"] or
             body.get("reference_result_id") != reference.document["result_id"] or
             body.get("candidate_identity") != survivor.semantic_subject or

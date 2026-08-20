@@ -156,9 +156,34 @@ and leaves the other 75 F and 166 R actions typed unresolved. One canonical
 worker performs one C4 batch and parent-grouped C5 batches; one captured-source
 Julia process computes the F/R SP2 keys without rerunning C4/C5. Exact lookup
 uses occurrence-preserving identity buckets instead of reparsing and scanning
-the full index. The final 25F/35R requalification remains pending and claim-
-scoped; no own-canon completeness, novelty, admission, release, writer, or
-product authority follows from the focused result.
+the full index. The exact committed 25F/35R requalification passed once in an
+isolated worktree in 507.19 seconds with 1,423,032,320-byte maximum RSS and zero
+swap; all 35 batched R identities matched the singleton route. This remains
+claim-scoped and grants no own-canon completeness, novelty, admission, release,
+writer, or product authority.
+
+A compact current-byte Vec(Z2) sentinel (frozen SHA prefix `9ab54197`) now
+composes the ordinary production prefix -- source-blind exact N, one persistent
+untrusted proposer, and one persistent canonical C4/C5 verifier -- with a
+test-only post-freeze survivor-identity and own-canon lookup step. It terminates
+at the exact rank-one known match in 56.96 observed seconds and rejects source-
+variable/`KB_DIR` leakage, occurrence faults, wrong parents, and authority
+escalation. This proves that the current stages compose and that the known-
+match anti-false-novelty transition is executable. It does not mean
+`DISCOVER.run` automatically deploys the identity/reference stage, close a
+finite reference universe, or grant novelty, admission, release, writer, or
+product authority. The production source-blind environment removes all seven
+external-source variables plus `KB_DIR` before proposal and survivor
+verification. No reliable maximum-RSS or swap telemetry was captured for this
+run; telemetry is observational and never a scientific verdict.
+
+Python and Julia remain complementary rather than interchangeable theory
+stacks. Julia owns the expensive exact algebraic kernels and reusable
+mathematical contexts for their declared domains; Python owns scientific
+control, lossless source/occurrence accounting, typed contracts and failures,
+orchestration, cheap routing, and reference lookup. Cross-route execution is
+qualification or claim-selected evidence, not a routine requirement to run
+both languages for every candidate.
 
 As of the 2026-08-20 repository audit, the finite scalar category path already
 has a durable causal family package, exact finite quotients, primary and
@@ -439,6 +464,16 @@ only G0/G1 may run automatically on an ordinary push. G2--G6 require an
 explicit semantic scope, and no path or learned selector may silently omit a
 scientific dependency. The checker validates routing, not the adequacy of the
 scientific scope declaration and not any higher scientific claim.
+The active static entry inventory is
+[`scripts/development_gate_entry_inventory.json`](scripts/development_gate_entry_inventory.json):
+51 ordered G0/G1 entries (22 G0 and 29 G1), including 48 Python commands, two
+shell commands, and one Julia aggregate over four fixed bodies. Fourteen
+entries retain an explicit transition destination and blocker. The inventory
+binds exact commands; it is not a semantic impact selector, and coordinated
+shell/inventory changes are human-reviewed rule evolution. The compact
+source-blind known-match sentinel is the default discovery vertical; the older
+proposal-adapter differential remains callable at G2 and is not deleted. The
+507.19-second full own-canon qualification is never an ordinary pre-push test.
 
 Before declaring the current scalar/A1 scientific milestone complete, its
 separate gate must pass:

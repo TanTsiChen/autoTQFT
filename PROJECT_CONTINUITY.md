@@ -236,15 +236,25 @@ reopens the affected qualification. Unreleased predecessors may be retired
 after their selected consumers migrate; Git history and the qualification
 evidence preserve the development differential.
 
+Python and Julia are complementary owners rather than interchangeable complete
+theory backends. Julia owns the expensive exact algebraic kernels and reusable
+mathematical contexts for its declared domains. Python owns scientific
+control, lossless source/occurrence accounting, typed contracts and failures,
+orchestration, cheap routing, and reference lookup. Cross-route execution is a
+qualification checkpoint or claim-selected evidence, not a routine reason to
+run both stacks for every candidate. Deduplication may remove duplicate
+execution but must not erase either language's owned capability.
+
 The first process-local successor implements that distinction without
 changing the mathematics: one content-bound canonical worker serves multiple
 separately sealed F and parent-bound R batches, binds one runtime observation
 for each verifier context, and runs the existing complete C1/C4/C5 path. A
 four-request differential matched the one-shot scientific signatures exactly
 and reduced observed wall time from 42.597 to 15.080 seconds. This candidate
-still requires causal-consumer integration and qualification before
-activation; its telemetry, temporary transport, and speed measurements carry
-no verdict authority.
+is now integrated into the causal F-to-dependent-R consumer together with a
+distinct persistent untrusted proposer. Verifier-domain qualification/release
+and activation remain open; its telemetry, temporary transport, and speed
+measurements carry no verdict authority.
 
 ## Separate discovery closure from census and genesis closure
 
@@ -275,9 +285,17 @@ opened, and stops later parent work only after a proved braided child for the
 scoped existence claim. An R failure remains operationally unresolved;
 telemetry remains process-local and outside candidate identity. Fresh
 committed main-agent integration passes with the source firewall and action-
-local no-duplicate checker intact. Independent R replay and every identity/
-equivalence, novelty, admission, release, and product step remain open. Candidate
-comparison against our own canon and the three
+local no-duplicate checker intact. Independent R replay, novelty, admission,
+release, and product remain open. Separate successors now transport one
+archive-qualified survivor to exact SP2 identity and establish one exact own-
+canon rank-one known match. The complete current-v2 25F/35R action plan also
+passed its claim-scoped qualification from commit
+`0a028709547ca5f18e502983f37120ac41ab7961` in 507.19 seconds, while 75 F and
+166 R actions remain typed unresolved. A compact current-byte test composes
+the production prefix with those post-freeze stages in 56.96 observed seconds.
+This proves composability and anti-false-novelty, not automatic `DISCOVER.run`
+deployment, reference completeness, or novelty. Candidate comparison against
+our own canon and the three
 external databases has independently replayed source-local universes, but
 source-local native-claim adapters remain unreleased and profile-specific:
 GHY's 677-record legacy

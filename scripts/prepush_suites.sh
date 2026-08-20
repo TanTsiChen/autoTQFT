@@ -33,8 +33,9 @@
 # release verticals do not run here.  Tests outside this fixed kernel remain callable at
 # the claim or implementation boundary they actually validate; no scientific proposition
 # is weakened by a development-push pass.
-# `validation_gate_policy.py` runs first and mechanically prevents a stronger
-# claim-scoped gate from being wired into this ordinary-push entry.
+# The exact entry inventory and its adversarial controls run first. The
+# applicability policy then revalidates that inventory and mechanically
+# prevents a stronger claim-scoped gate from entering this ordinary-push path.
 set -e
 cd "$(dirname "$0")/.."
 
@@ -49,6 +50,10 @@ done
 
 [ -f .autotqft/env.local ] && . .autotqft/env.local
 PY="${AUTOTQFT_PYTHON:-python3}"
+echo "suite: development_gate_entry_inventory.py"
+"$PY" scripts/development_gate_entry_inventory.py --check
+echo "suite: development_gate_entry_inventory_test.py"
+"$PY" scripts/development_gate_entry_inventory_test.py
 echo "suite: validation_gate_policy.py"
 "$PY" scripts/validation_gate_policy.py --check
 echo "suite: validation_gate_policy_test.py"
@@ -92,7 +97,7 @@ for t in db_schema_test.py \
          solver_verifier_frozen_family_test.py \
          solver_verifier_equivalence_executor_test.py \
          solver_verifier_solution_domain_test.py \
-         solver_verifier_proposal_adapters_test.py \
+         source_blind_discover_own_canon_known_match_test.py \
          solver_verifier_proposal_bundle_v2_test.py \
          closed_artifact_closure_test.py \
          atlas_admission_deterministic_boundary_test.py \

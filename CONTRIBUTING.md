@@ -39,6 +39,15 @@ claim-specific policy requires them. Fresh replay protects persisted bytes and
 causality but is not automatically algorithmic independence. See
 [ADR 0046](docs/decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
 
+Python and Julia are complementary implementation layers, not replaceable
+complete theory backends. Julia owns the declared expensive exact kernels and
+reusable mathematical contexts; Python owns scientific control, lossless
+source/occurrence accounting, typed contracts and failures, orchestration,
+cheap routing, and lookup. Run a cross-route differential when it qualifies a
+changed production route or the selected claim requires that evidence. Do not
+require routine double execution for every candidate, and do not delete an
+owned language-specific capability under the label of deduplication.
+
 Scientific priority also governs task selection. State the current scientific
 claim, build its required proof and data-integrity path, and optimize that path
 before expanding optional defense, generic infrastructure, or compatibility
@@ -127,6 +136,16 @@ implicitly promoted by pre-push; G5 is `claim_selected_active` and G6 is
 dependency, and an unknown change requires explicit conservative review.
 The policy checker prevents layer misuse; it does not decide whether a
 contributor's scientific dependency analysis is adequate.
+The exact active shell sequence is separately bound by
+[`scripts/development_gate_entry_inventory.json`](scripts/development_gate_entry_inventory.json):
+51 ordered G0/G1 entries (22 G0, 29 G1), including 48 Python commands, two
+shell commands, and one Julia aggregate over four fixed bodies. Fourteen
+entries retain explicit transition blockers and destinations. The inventory
+has no semantic impact-selection authority; coordinated changes to it and the
+shell are human-reviewed rule evolution. The current G1 discovery vertical is
+the compact source-blind known-match sentinel. The predecessor proposal-
+adapter differential remains callable at G2, while the full own-canon
+qualification is never ordinary pre-push.
 
 Before closing a scientific milestone, its gate must pass:
 

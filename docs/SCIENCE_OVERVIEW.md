@@ -11,6 +11,11 @@
 > mechanisms remain mechanical). Main-agent control and the still-experimental
 > placement of AI theory proposal are specified in
 > `docs/design/agentic-theory-control-and-proposal-experiments.md`.
+> Python and Julia are complementary rather than interchangeable: Python owns
+> scientific control, orchestration, complete occurrence accounting, typed
+> failures, and cheap routing/lookup; Julia owns expensive exact kernels and
+> reusable mathematical contexts in their declared domains. Cross-route
+> execution is qualification- or claim-selected, not routine duplication.
 
 **Audience:** physicists and scientific developers
 **Status:** active research-program overview
@@ -33,6 +38,12 @@ census is a Stage-I prerequisite. [ROADMAP section 5](ROADMAP.md) owns current
 implementation status and the full remaining order. The
 [2026-08-20 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 records the current point-in-time evidence.
+The compact current-byte `Vec(Z2)` discover sentinel now proves that the real
+N-to-persistent-proposer-to-C4/C5 production prefix composes with test-only
+post-freeze identity/reference logic and terminates in an exact known match.
+It is an anti-false-novelty and composability checkpoint, not evidence that the
+post-freeze stage is deployed in `DISCOVER.run`, not a complete reference
+census, and not a novelty or release result.
 The active implementation order first proves source-blind system correctness
 against the complete scientific content of the selected three-database
 benchmark; improved unknown-category proposal coverage and efficiency become

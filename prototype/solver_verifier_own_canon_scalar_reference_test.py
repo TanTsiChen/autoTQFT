@@ -109,6 +109,7 @@ def main():
             assert known["body"][
                 "pairwise_reference_disposition_established"] is True
             assert known["body"]["novelty_authority"] is False
+            assert known["body"]["release_authority"] is False
 
             distinct = REFERENCE.compare_survivor_to_reference(
                 survivor, rank_two_reference)
@@ -144,6 +145,37 @@ def main():
             _must_fail(lambda: REFERENCE._validate_comparison(
                 forged_outcome, survivor, rank_one_reference))
 
+            forged_authority = copy.deepcopy(known)
+            forged_authority["body"]["authority"] = (
+                "one_pair_disposition_with_escalated_scope")
+            forged_authority["comparison_id"] = (
+                "survivor-own-canon-comparison-sha256:" +
+                REFERENCE._sha256(
+                    b"autoTQFT\0survivor-own-canon-pair-comparison@v1\0" +
+                    REFERENCE._canonical_bytes(forged_authority["body"])))
+            _must_fail(lambda: REFERENCE._validate_comparison(
+                forged_authority, survivor, rank_one_reference))
+
+            forged_release = copy.deepcopy(known)
+            forged_release["body"]["release_authority"] = True
+            forged_release["comparison_id"] = (
+                "survivor-own-canon-comparison-sha256:" +
+                REFERENCE._sha256(
+                    b"autoTQFT\0survivor-own-canon-pair-comparison@v1\0" +
+                    REFERENCE._canonical_bytes(forged_release["body"])))
+            _must_fail(lambda: REFERENCE._validate_comparison(
+                forged_release, survivor, rank_one_reference))
+
+            forged_extra = copy.deepcopy(known)
+            forged_extra["body"]["census_authority"] = False
+            forged_extra["comparison_id"] = (
+                "survivor-own-canon-comparison-sha256:" +
+                REFERENCE._sha256(
+                    b"autoTQFT\0survivor-own-canon-pair-comparison@v1\0" +
+                    REFERENCE._canonical_bytes(forged_extra["body"])))
+            _must_fail(lambda: REFERENCE._validate_comparison(
+                forged_extra, survivor, rank_one_reference))
+
             _must_fail(lambda: REFERENCE.compare_survivor_to_reference(
                 rank_one_reference, survivor))
             try:
@@ -161,7 +193,8 @@ def main():
         "rank-one survivor matched the rank-one reference and was exactly "
         "distinct from rank two through the shared SP2 identity, while "
         "classification, approximate-root, reference-scope, novelty, "
-        "admission, writer, and product authority stayed outside the lane")
+        "admission, release, writer, and product authority stayed outside "
+        "the lane")
 
 
 if __name__ == "__main__":

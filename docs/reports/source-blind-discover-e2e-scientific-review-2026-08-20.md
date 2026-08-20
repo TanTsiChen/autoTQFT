@@ -2,8 +2,9 @@
 
 **Date:** 2026-08-20
 
-**Status:** pre-implementation review and executable baseline; the final
-post-implementation end-to-end qualification remains open
+**Status:** staged implementation review with a compact current-path sentinel;
+the production identity/reference stage and final post-implementation
+end-to-end qualification remain open
 
 **Scope:** the category-coordinate source-blind path from an exact proposed
 `N` through `F/R`, local validity, identity/equivalence, reference-scoped
@@ -208,8 +209,9 @@ maximum RSS was 1,785,085,952 bytes, and no swap occurred. The worker-loss contr
 the durable request intent, observes no batch or terminal, and terminates as
 `PROPOSER_OPERATIONALLY_UNAVAILABLE`; it cannot become a scientific miss.
 
-This is the strongest current ordinary-discover E2E result. It stops at a
-locally valid braided positive.
+This is the production-prefix ordinary-discover result. It stops at a locally
+valid braided positive; section 4.5 records the compact test-only post-freeze
+composition that now extends this exact prefix to a known match.
 
 ### 4.3 Survivor and family identity stage
 
@@ -245,6 +247,19 @@ distinct from the rank-two `SOLVED:R2_001/1/R1` control. Source SHA, crossed
 receipt, forged-outcome, parent, and legacy approximate-root controls fail
 closed. This closes one real known-match transition, not own-canon universe
 coverage or category novelty.
+
+The complete current-v2 own-canon action plan was separately qualified from
+detached clean commit `0a028709547ca5f18e502983f37120ac41ab7961`. It accounts
+for all 5,566 current source and witness occurrences, keeps 24 historical
+negative assertions outside positive lookup, executes 25 exact F and 35 exact
+R actions over ten N domains, and retains 75 F plus 166 R actions as typed
+unresolved. One canonical worker runs one C4 batch plus 15 parent-scoped C5
+batches, and one captured-source identity process computes F/R SP2. The full
+batch-versus-singleton differential passed once in 507.19 seconds with
+1,423,032,320-byte maximum RSS and zero swap; all 35 batched R identities
+matched the singleton route. This is claim-scoped qualification only. It does
+not prove complete own-canon semantics, novelty, admission, release, writer,
+or product authority and never belongs in ordinary pre-push.
 
 The stronger family test remains useful for finite-family claims.
 
@@ -300,15 +315,43 @@ production route. Every stage review must therefore verify the proposition and
 owner actually used, rather than count languages or require symmetric feature
 coverage that does not exist.
 
-### 4.5 Whole-chain verdict
+### 4.5 Compact current-path known-match sentinel
 
-The full discover chain is **not yet implemented and not yet qualified**. The
-current evidence proves proposer equivalence, archive-qualified local
-validity, one connected survivor-specific identity, its first real own-canon
-known-match disposition, plus the separate finite-family identity
-implementation. It does not prove complete real reference-scope disposition,
-novelty, selected independent promotion evidence, or admission for the
-ordinary discover result.
+`prototype/source_blind_discover_own_canon_known_match_test.py` now composes
+the current stages in one bounded executable review:
+
+1. a source-blind exact Vec(Z2) N enters one persistent untrusted proposer;
+2. the complete opened F/R batches pass one persistent canonical C4/C5
+   verifier with their ordinary production accounting;
+3. the braided survivor is frozen; and
+4. test code, not `DISCOVER.run`, invokes the survivor SP2 and current
+   own-canon rank-one reference lookup.
+
+The frozen current-byte sentinel (SHA prefix `9ab54197`) passed in 56.96
+observed seconds and returned the exact known match. It poisons the seven
+external-source variables plus `KB_DIR` and proves that neither proposal nor
+survivor verification receives them. Omission, duplication, reorder, wrong-
+parent, source-leak, authority-escalation, and operational-stop controls fail
+closed. Every novelty, admission, release, writer, and product flag remains
+false.
+No reliable maximum-RSS or swap telemetry was captured; this operational
+telemetry is not part of the scientific verdict.
+
+This result is intentionally narrow. It proves current-stage composability and
+the known-match anti-false-novelty transition. It does not prove that the
+identity/reference stage is automatically deployed by the production discover
+entry, close any finite reference universe, or establish a novel category.
+
+### 4.6 Whole-chain verdict
+
+The full production discover chain is **not yet implemented and not yet
+qualified**. The current evidence proves proposer equivalence, archive-
+qualified local validity, survivor-specific identity, one real own-canon known
+match, complete claim-scoped current-v2 own-canon action execution, and compact
+test-harness composability. It does not deploy identity/reference disposition
+inside `DISCOVER.run` or prove complete real reference-scope disposition,
+novelty, selected independent promotion evidence, or admission for an ordinary
+discover result.
 
 This is an honest interface gap, not evidence that the underlying mathematics
 is absent. It is also why current progress can look much farther from a new
@@ -322,11 +365,14 @@ focused test remains green.
 1. **Closed at candidate scope:** the ordinary positive result now has a
    candidate-specific identity successor and does not import a complete
    solution-family quotient.
-2. **First real pair closed; full action open:** a current exact-rational
-   own-canon pair can be revalidated and directly compared by SP2. The full
-   reference action must consume the real authenticated own-canon plus
-   three-source universes. Native source profiles, selector membership, and
-   source-local replay do not by themselves prove category mapping.
+2. **Current-v2 action execution closed; semantic disposition open:** the
+   exact-rational own-canon action plan has passed its claim-scoped 25F/35R
+   differential and the compact sentinel reaches one known match. Production
+   `DISCOVER.run` still does not consume that post-freeze stage, 241 selector-
+   affected F/R actions remain typed unresolved, and the authenticated own-
+   canon plus three-source universes still need complete candidate-specific
+   disposition. Native source profiles, selector membership, and source-local
+   replay do not by themselves prove category mapping.
 3. Every source row requires an exact candidate-comparison state: theorem-level
    necessary exclusion, exact equivalent/distinct, or explicit unresolved.
    Missing data and operational failure remain unresolved.
@@ -443,14 +489,14 @@ production candidate loop.
 3. Remove only proved hot-path duplication under an exact scientific
    differential; first targets are redundant same-process archive reloads and
    repeated Julia lifecycle replay, not cheap validation assertions.
-4. **Survivor identity and first own-canon pair complete; full reference
-   comparison open:** consume the
-   ordinary positive receipt without importing global-family exhaustion, then
-   perform exact lookup or pair decision only against the selected real
-   reference scope.
-5. Expand the real candidate-reference action over the complete own-canon and
-   three-source scopes, reusing the authenticated source-local inventories
-   while proving every required source-record-to-category mapping separately.
+4. **Completed at claim-scoped/test-composition scope:** survivor identity, the
+   first own-canon pair, the 25F/35R current-v2 action qualification, and the
+   compact production-prefix-to-known-match sentinel all pass without
+   importing global-family exhaustion.
+5. Connect the post-freeze identity/reference stage to production
+   `DISCOVER.run`, then complete semantic disposition over the own-canon and
+   three-source scopes, reusing authenticated source-local inventories while
+   proving every required source-record-to-category mapping separately.
 6. Add the candidate-bound literature-review artifact and the selected
    independent/formal promotion route.
 7. Run staged E2E controls:
@@ -461,7 +507,8 @@ production candidate loop.
    - an unresolved source mapping and an operational interruption;
    - omission, duplication, reorder, stale-byte, wrong-parent, and authority
      escalation mutations.
-8. Run the complete source-blind E2E. A known Vec(`Z2`) control must terminate
+8. Extend the passing compact known-match sentinel into the complete
+   production source-blind E2E. A known Vec(`Z2`) control must still terminate
    as a known match, never as novel. A synthetic closed finite reference scope
    may exercise a scoped-novel terminal state but is not a real discovery.
 9. Perform the broad repository refactor, then rerun the staged and complete
@@ -472,11 +519,12 @@ production candidate loop.
 
 ## 9. Push checkpoint
 
-The persistent-proposer, duplicate-load reduction, shared scalar-orbit core,
-and survivor-specific identity E2E now form a local semantic checkpoint and
-should be committed. They do not yet justify the next shared push: first close
-the real reference identity/equivalence transition and its claim-scoped
-harness, integrate the intended remote-main changes without losing local
-state, then run one exact-tip development gate for that milestone stack and
-push once. Broader structural cleanup remains after the first complete
-identity/novelty E2E baseline and before scaled search.
+The survivor/index work is already frozen at semantic commit `0a02870`; the
+compact sentinel and statically bound gate inventory form the next coherent
+local semantic checkpoint after focused review. A local commit and a push are
+different events: several reviewed semantic commits may be accumulated, while
+the shared development gate runs once on the clean exact final outbound tip
+for the declared push milestone. The 507.19-second full own-canon
+qualification is not repeated inside that gate. Broader structural cleanup
+remains after the first complete identity/novelty E2E baseline and before
+scaled search.

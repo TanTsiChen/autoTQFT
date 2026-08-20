@@ -66,6 +66,11 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
    validator runs before the development suite and permits only G0/G1 to be
    automatic on an ordinary push. G2--G6 require an explicit semantic scope,
    G5 is `claim_selected_active`, and G6 remains `not_implemented`.
+   The exact active command sequence is separately bound by
+   `scripts/development_gate_entry_inventory.json`: 51 ordered G0/G1 entries,
+   including one shared-process aggregate over four Julia bodies and 14 named
+   temporary transitions. The inventory has no semantic selection authority;
+   coordinated inventory/shell changes are human-reviewed rule evolution.
 4. **No verdict collapse** — TIMEOUT, unsupported input and implementation failure are
    operational states, never refutation or acceptance; failure to find a witness is not a
    refutation. Owner: [PROJECT_CONTINUITY.md](PROJECT_CONTINUITY.md).
@@ -520,6 +525,9 @@ templates.
   `./scripts/prepush_suites.sh`
 - Gate applicability (routing policy only; grants no scientific authority):
   `"$AUTOTQFT_PYTHON" scripts/validation_gate_policy.py --check`
+- Exact ordinary-push entry binding (command inventory only; grants no
+  semantic selection authority):
+  `"$AUTOTQFT_PYTHON" scripts/development_gate_entry_inventory.py --check`
 - Current scalar/A1 scientific-milestone entrypoint (explicit package and
   previously absent output only; the finite 2026-08-15 returned-batch package
   passed, while broader fresh-end-to-end, release, external-union, genesis,

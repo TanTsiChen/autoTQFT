@@ -1,7 +1,8 @@
 # Repository science, code, and documentation audit — 2026-08-20
 
-**Status:** current point-in-time repository-wide theory audit; ROADMAP
-section 5 and the task ledger remain the mutable current-order authorities
+**Status:** dated point-in-time repository-wide theory audit with a current
+successor checkpoint; ROADMAP section 5 and the task ledger remain the mutable
+current-order authorities
 
 **Base:** `symmetry-next-dev` through exact code commit `96346bb`, followed by
 this documentation checkpoint. Other contributor branches are outside scope.
@@ -9,6 +10,32 @@ this documentation checkpoint. Other contributor branches are outside scope.
 **Authority:** audit and execution evidence only. This report grants no
 category, equivalence, novelty, census, source-correctness, external-error,
 record-disposition, release, writer, product, union, or genesis authority.
+
+> **Successor checkpoint on current bytes (2026-08-20):** the dated body below
+> remains the point-in-time audit through `96346bb`; its F-only/current-gate
+> descriptions are not current authority. Exact commit `0a02870` subsequently
+> passed the isolated full own-canon qualification: 25 exact F and 35 exact R
+> actions across ten N domains, complete occurrence accounting, one C4 batch,
+> 15 parent-scoped C5 batches, one captured-source identity process, and exact
+> agreement of all 35 batched R identities with the singleton route in 507.19
+> seconds, 1,423,032,320-byte maximum RSS, and zero swap. This remains
+> claim-scoped; it grants no completeness, novelty, admission, release, writer,
+> or product authority. The frozen current-byte compact `Vec(Z2)` sentinel
+> (SHA prefix `9ab54197`) then passed in 56.96 observed seconds: the real source-blind
+> N-to-persistent-proposer-to-C4/C5 production prefix composes with test-only
+> post-freeze survivor identity/reference logic and terminates in the exact
+> rank-one known match after scrubbing all seven external-source variables and
+> `KB_DIR`. All higher authority flags remain false. This proves
+> composability and known-match anti-false-novelty, not deployment of the
+> post-freeze stage in `DISCOVER.run`, reference completeness, novelty, or
+> release. No reliable sentinel RSS/swap telemetry was captured. The active
+> ordinary-push inventory now binds 51 ordered G0/G1 entries (22 G0 and 29 G1),
+> 14 transitions, 48 Python commands, two shell commands, one Julia aggregate,
+> and four Julia bodies. It has no semantic-selector or classification
+> authority. Python owns scientific control/orchestration/accounting/cheap
+> lookup while Julia owns expensive exact kernels and reusable mathematical
+> contexts; the stacks are complementary, and cross-route execution remains
+> qualification- or claim-selected.
 
 ## Scientific objective and acceptance boundary
 

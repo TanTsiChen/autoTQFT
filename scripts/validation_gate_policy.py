@@ -10,10 +10,18 @@ import argparse
 import json
 import os
 
+import development_gate_entry_inventory as DEVELOPMENT_INVENTORY
+
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POLICY_PATH = os.path.join(REPO, "scripts", "validation_gate_policy.json")
 PREPUSH_PATH = os.path.join(REPO, "scripts", "prepush_suites.sh")
+
+CURRENT_DEVELOPMENT_SENTINEL = (
+    "source_blind_discover_own_canon_known_match_test.py")
+PREDECESSOR_PROPOSAL_ADAPTER = "solver_verifier_proposal_adapters_test.py"
+FULL_OWN_CANON_INTEGRATION = (
+    "solver_verifier_own_canon_scalar_reference_index_integration_test.py")
 
 TOP_LEVEL_KEYS = {"schema", "policy_authority", "selection_policy", "gates"}
 GATE_KEYS = {
@@ -134,7 +142,8 @@ def load_policy(path=POLICY_PATH):
         return json.load(handle)
 
 
-def validate_policy(document, *, repo=REPO, prepush_text=None):
+def validate_policy(
+        document, *, repo=REPO, prepush_text=None, inventory_document=None):
     if not isinstance(document, dict) or set(document) != TOP_LEVEL_KEYS:
         raise ValueError("validation-gate policy has an unexpected top-level shape")
     if document["schema"] != "validation-gate-applicability@v1":
@@ -207,21 +216,64 @@ def validate_policy(document, *, repo=REPO, prepush_text=None):
         with open(os.path.join(repo, "scripts", "prepush_suites.sh"),
                   encoding="utf-8") as handle:
             prepush_text = handle.read()
+    if inventory_document is None:
+        inventory_document = DEVELOPMENT_INVENTORY.load_inventory(
+            os.path.join(
+                repo, "scripts", "development_gate_entry_inventory.json"))
+    DEVELOPMENT_INVENTORY.validate_inventory(
+        inventory_document, repo=repo, prepush_text=prepush_text)
+
     command_lines = [
         line.strip() for line in prepush_text.splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     ]
+    inventory_command = (
+        '"$PY" scripts/development_gate_entry_inventory.py --check')
+    inventory_test_command = (
+        '"$PY" scripts/development_gate_entry_inventory_test.py')
     policy_command = '"$PY" scripts/validation_gate_policy.py --check'
     policy_test_command = '"$PY" scripts/validation_gate_policy_test.py'
     privacy_command = "./scripts/test_privacy_scan.sh"
+    if command_lines.count(inventory_command) != 1:
+        raise ValueError(
+            "development gate must execute the exact inventory once")
+    if command_lines.count(inventory_test_command) != 1:
+        raise ValueError(
+            "development gate must execute the inventory regression once")
     if command_lines.count(policy_command) != 1:
         raise ValueError("development gate must execute the policy validator exactly once")
     if command_lines.count(policy_test_command) != 1:
         raise ValueError("development gate must execute the policy regression exactly once")
     if command_lines.count(privacy_command) != 1:
         raise ValueError("development gate privacy self-test ownership changed")
-    if command_lines.index(policy_command) > command_lines.index(privacy_command):
-        raise ValueError("gate applicability must be checked before expensive suites")
+    early_checks = [
+        command_lines.index(inventory_command),
+        command_lines.index(inventory_test_command),
+        command_lines.index(policy_command),
+        command_lines.index(policy_test_command),
+        command_lines.index(privacy_command),
+    ]
+    if early_checks != sorted(early_checks):
+        raise ValueError(
+            "exact inventory and gate applicability must precede expensive suites")
+    inventory_commands = [
+        entry["exact_command"] for entry in inventory_document["entries"]
+    ]
+    current_sentinel_command = (
+        '"$PY" "' + CURRENT_DEVELOPMENT_SENTINEL + '"')
+    if inventory_commands.count(current_sentinel_command) != 1:
+        raise ValueError(
+            "ordinary gate must retain the one current source-blind sentinel")
+    if any(
+            PREDECESSOR_PROPOSAL_ADAPTER in command
+            for command in inventory_commands):
+        raise ValueError(
+            "predecessor proposal adapter returned to ordinary pre-push")
+    if any(
+            FULL_OWN_CANON_INTEGRATION in command
+            for command in inventory_commands):
+        raise ValueError(
+            "full own-canon integration entered ordinary pre-push")
     for gate_id in (
             "scientific_milestone", "current_provenance",
             "compatibility_archive", "production_activation"):

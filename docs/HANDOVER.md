@@ -6,7 +6,7 @@ coordination owner — authority stays where it lives (ROADMAP = map,
 ledger = execution state, ADRs = decisions, design/ = designs). This file owns
 only the narrative and the working-style distillation.
 
-> **Current successor note (2026-08-18):** use
+> **Current successor note (2026-08-20):** use
 > [ROADMAP section 5](ROADMAP.md) for current status and full remaining order.
 > The [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 > records the current point-in-time evidence.
@@ -17,6 +17,18 @@ only the narrative and the working-style distillation.
 > production candidate. Per-result independent or formal evidence remains
 > mandatory wherever the selected claim requires it; fresh same-implementation
 > replay is lifecycle evidence. See [ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
+> The current discovery successor has advanced beyond the F-only wording in
+> the historical sections below. One persistent untrusted proposer and one
+> persistent canonical verifier now execute the production N-to-F-to-R prefix;
+> separate survivor and own-canon successors establish the exact rank-one known
+> match, and the complete current-v2 25F/35R action plan passed claim-scoped
+> qualification from commit `0a02870` in 507.19 seconds. A compact current-byte
+> sentinel composes the production prefix with those post-freeze stages only in
+> test code and passed in 56.96 observed seconds. It proves composability and
+> anti-false-novelty, not `DISCOVER.run` deployment, finite-reference closure,
+> novelty, admission, or product authority. Python and Julia remain
+> complementary/non-substitutable owners; cross-route execution is
+> qualification or claim-selected evidence rather than routine duplication.
 > Since the original narrative, the
 > scalar category lane has acquired a durable causal finite-family package,
 > family-batched independent C6/C7, lossless identity/admission grouping, and a

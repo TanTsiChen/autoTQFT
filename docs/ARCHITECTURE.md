@@ -17,6 +17,17 @@
 > records the current point-in-time evidence. The exploratory
 > planes below must not be read as an implemented monolith.
 
+> **Current execution clarification (2026-08-20):** Python owns scientific
+> control, orchestration, occurrence accounting, typed failures, and cheap
+> routing/lookup, while Julia owns expensive exact kernels and reusable
+> mathematical contexts in their declared domains. The stacks are
+> complementary rather than substitutes, and cross-route execution is
+> qualification- or claim-selected. A compact current-byte source-blind
+> `Vec(Z2)` sentinel connects the production N-to-persistent-proposer-to-C4/C5
+> prefix to test-only post-freeze identity/reference composition, returns the
+> exact known match, and rejects false novelty; it does not show that this stage is deployed in
+> `DISCOVER.run`, nor does it grant completeness or novelty authority.
+
 **Audience:** system implementers and architecture reviewers
 **Status:** draft exploratory reference design; not an implementation contract
 **Purpose:** explore logical boundaries to test through vertical slices

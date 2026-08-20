@@ -1,5 +1,14 @@
 # Historical gate scientific-yield audit — 2026-08-15
 
+> **Successor checkpoint (2026-08-20):** the 58-entry count below is the
+> audited 2026-08-15 point-in-time gate, not the current ordinary-push
+> inventory. The active checked inventory now binds exactly 51 ordered G0/G1
+> entries (22 G0 and 29 G1), 14 explicit transitions, 48 Python commands, two
+> shell commands, one Julia aggregate, and four Julia test bodies. It binds
+> exact commands and owner metadata only; it has no semantic-selector,
+> classification, release, or scientific-verdict authority. The predecessor
+> proposal adapter moved to G2 qualification rather than being deleted.
+
 ## Question and ruling
 
 This audit asks how much of the former monolithic pre-push gate protected a

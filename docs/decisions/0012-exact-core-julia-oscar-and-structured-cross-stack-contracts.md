@@ -7,6 +7,17 @@ ADR 0017 and the 2026-07-25 external-source audit: those rows are historical
 pseudo-unitary-branch classifications with T-fingerprint candidate
 corroboration, not compatible-unitarity proofs, S-matrix comparisons, or
 object-identity edges.
+
+**Scope clarification (2026-08-20):** “one exact core” identifies the owner of
+the expensive exact algebraic kernels and reusable mathematical contexts for
+their declared domains. It does not say that Julia replaces the Python
+scientific-control plane, or that Python can replace those Julia kernels.
+Python owns lossless source/occurrence accounting, typed contracts and failure
+states, orchestration, cheap routing, and reference lookup. Proposition-
+specific Python/SymPy and Julia/Nemo differentials remain qualification or
+claim-selected evidence; they do not make the two stacks feature-equivalent,
+and they need not both execute for every ordinary candidate.
+
 **Date:** 2026-07-19
 **Builds on:** [0006](0006-verification-engine.md) (propose/verify; exact→Lean; no external-DB dependency; the solver is untrusted), [0008](0008-layered-search-tooling-assurance.md) (tooling ladder; L0 exact substrate), [0009](0009-verifier-scope-and-phased-roadmap.md) (E-ladder: E2 exact / E3 cross-check / E4 Lean apex), [0011](0011-verifier-as-classifier-scope-hierarchy-julia-engine.md) (the Julia/Calcium exact engine; the classifier)
 

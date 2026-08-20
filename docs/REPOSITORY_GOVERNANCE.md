@@ -127,6 +127,18 @@ complete dependency closure; that remains an explicit scientific review
 obligation. Evolving the matrix is rule evolution, not an incidental test-list
 edit.
 
+[`scripts/development_gate_entry_inventory.json`](../scripts/development_gate_entry_inventory.json)
+is the separate static binding of the active G0/G1 shell sequence. It currently
+contains 51 ordered entries: 22 G0 and 29 G1; 48 Python commands, two shell
+commands, and one Julia aggregate; 18 production-owned, 30 qualification-
+owned, and three compatibility-owned entries. Fourteen entries are explicit
+temporary transitions with a named blocker and G2/G4/G5/G6 destination. The
+inventory and its one-fault controls reject omission, duplication, reorder,
+unknown commands, hidden work after PASS, stronger default gates, and Julia
+wrapper/body drift. It grants no semantic classification or impact-selection
+authority. A coordinated inventory and shell change is human-reviewed rule
+evolution; an unknown entry fails closed.
+
 ## Current repository validation
 
 The repository-level checks are the privacy scanner and its focused synthetic
@@ -159,6 +171,16 @@ ordinary push would repeat unreleased packaging rather than strengthen the
 current scientific kernel.  This boundary follows claim authority, never test
 duration; activation of a consumer moves its required proposition to the gate
 that owns that claim.
+
+The current discovery regression in that kernel is the compact source-blind
+Vec(Z2) production-prefix-to-known-match sentinel. The predecessor complete
+proposal-adapter differential remains callable as G2 affected-semantics or
+historical qualification and was not deleted. The complete 25F/35R own-canon
+batch-versus-singleton qualification remains an explicit claim-scoped test and
+never enters ordinary pre-push. The four fixed Julia kernel bodies run in one
+shared process through distinct wrapper modules. The aggregate creates no
+shared verdict object, but Julia/package startup and runtime state are shared;
+the wrappers are not evidence of process isolation.
 
 The measured proposition map, retained scientific boundaries, and staged
 solver--verifier refactor order are recorded in the

@@ -42,6 +42,12 @@ EXTERNAL_SOURCE_ENVIRONMENT = frozenset({
     "KAC_VALIDATION_DERIVED",
 })
 
+# A prior autoTQFT product is not an external database, so it stays distinct
+# from the seven-variable external-source firewall recorded in campaign
+# manifests.  It is nevertheless forbidden proposer input and must be removed
+# at the same source-blind execution boundary.
+PRIOR_PRODUCT_ENVIRONMENT = frozenset({"KB_DIR"})
+
 _RUNTIME_ATTESTATION = [
     "python_runtime",
     "julia_runtime",
@@ -443,11 +449,13 @@ def source_blind_environment(
     environment = dict(base_environment)
     scientific_controls = campaign["body"][
         "scientific_control_firewall"]["registry_controls"]
-    for variable in EXTERNAL_SOURCE_ENVIRONMENT | set(scientific_controls):
+    forbidden = (
+        EXTERNAL_SOURCE_ENVIRONMENT | PRIOR_PRODUCT_ENVIRONMENT |
+        set(scientific_controls))
+    for variable in forbidden:
         environment.pop(variable, None)
     environment.update(campaign["body"][
         "scientific_control_firewall"]["installed_controls"])
-    forbidden = EXTERNAL_SOURCE_ENVIRONMENT | set(scientific_controls)
     if any(variable in environment for variable in forbidden):
         raise ValueError("discovery source or claim-control firewall did not close")
     return environment

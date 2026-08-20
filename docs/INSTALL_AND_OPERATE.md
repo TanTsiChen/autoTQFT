@@ -316,6 +316,14 @@ Its first check validates the G0--G6 applicability matrix. That check is
 deliberately cheap and executes no stronger gate: only G0/G1 is automatic,
 while G2--G6 require an explicit semantic scope. It cannot infer whether the
 declared changed proposition is scientifically complete.
+Before that matrix check, the suite validates the exact active command
+inventory and its mutations. The current inventory has 51 ordered G0/G1
+entries (22 G0 and 29 G1): 48 Python commands, two shell commands, and one
+shared-process Julia aggregate over four fixed bodies. Fourteen entries retain
+explicit transition blockers/destinations. The inventory binds exact commands,
+owners, lifecycle, and aggregate bodies; it is not a path, learned, or semantic
+impact selector. Coordinated shell/inventory changes require human-reviewed
+rule evolution.
 
 Before declaring the current scalar/A1 scientific milestone complete, its
 separate gate must consume one explicit published package and write one
@@ -398,18 +406,22 @@ candidate, runtime, solver, replay, equivalence, or dossier path:
 "$AUTOTQFT_PYTHON" prototype/exact_runtime_attestation_test.py
 "$AUTOTQFT_PYTHON" prototype/first_positive_test.py
 "$AUTOTQFT_PYTHON" prototype/novelty_dossier_test.py
+"$AUTOTQFT_PYTHON" prototype/source_blind_discover_own_canon_known_match_test.py
 "$AUTOTQFT_PYTHON" harness/system/agent_system_test.py
 ```
 
-These controls invoke the pinned Julia environment. `first_positive_test.py`,
-`novelty_dossier_test.py`, and the agent-system control also run inside the
-current pre-push gate; the explicit commands remain useful for focused
-diagnosis. They exercise exact runtime binding, claimed-presentation versus
-partial-constraint identity, fresh verifier replay, pairwise equivalence,
-forged-evidence rejection, and fail-closed reference accounting. A pass
-validates the mechanisms and test fixtures only; it does not produce a
-discovery or establish novelty. Actual discovery actions require a new
-campaign made from the clean committed snapshot containing the adapters.
+These controls invoke the pinned Julia environment. The compact source-blind
+known-match sentinel is the current ordinary G1 discovery vertical; it runs
+the production N-to-persistent-proposer-to-C4/C5 prefix and then composes
+survivor identity/reference lookup only in test code. `first_positive_test.py`,
+`novelty_dossier_test.py`, the complete predecessor proposal-adapter
+differential, and the agent-system control remain focused G2/historical checks
+for their owning semantics rather than automatic members of every push. No
+file or scientific check was deleted by that reassignment. A pass validates
+the mechanisms and fixtures only; it does not deploy the post-freeze stage in
+`DISCOVER.run`, close a reference universe, produce a discovery, or establish
+novelty. Actual discovery actions require a new campaign made from the clean
+committed snapshot containing the adapters.
 
 ### 6. Optional: build the session sandbox image
 

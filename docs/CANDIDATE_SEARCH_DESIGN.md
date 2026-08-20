@@ -204,6 +204,15 @@ scientific key, no heuristic may reject a candidate, and no timeout, RAM
 condition, rank, multiplicity, or candidate-count setting becomes a theorem or
 capability boundary.
 
+The compact current-byte Vec(Z2) sentinel exercises this production prefix
+with one persistent proposer and one persistent canonical verifier, then
+composes survivor identity and own-canon lookup only after freeze and only in
+the test harness. Its 56.96-second PASS proves composability and the exact
+known-match anti-false-novelty transition. It does not deploy that post-freeze
+stage in `DISCOVER.run`, close a finite reference scope, or grant novelty or
+admission. All seven external-source variables plus `KB_DIR` are absent from
+proposal and survivor verification.
+
 ### Scientific archive and operational population
 
 Every registered candidate enters the durable, append-only proposal archive

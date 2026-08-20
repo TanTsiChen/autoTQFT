@@ -92,6 +92,16 @@ controls the production route.
 This distinction removes repeated development assurance from the hot loop
 without reducing the evidence required for the first promoted discovery.
 
+It also fixes the cross-language performance boundary. Python and Julia are
+complementary, not interchangeable complete theory engines. Julia owns the
+declared expensive exact kernels and reusable algebraic contexts; Python owns
+scientific control, lossless source/occurrence accounting, typed contracts and
+failures, orchestration, cheap routing, and immutable lookup. A Python/Julia
+differential is retained when it qualifies the production route or supplies
+claim-selected evidence. It is not scheduled routinely for every candidate,
+and removing routine double execution never authorizes deletion of a necessary
+language-specific capability.
+
 ## 4. Required hot-path order
 
 The source-blind category-coordinate path is:
@@ -241,8 +251,14 @@ startups rather than any C1, C4, or C5 computation.
 
 ## 8. Implementation order
 
-1. Land and focused-test the development-push runtime consolidation; the next
-   milestone push will run the final exact-tip gate once.
+1. **Implemented and statically bound:** the development-push kernel now has
+   exactly 51 ordered G0/G1 entries (22 G0 and 29 G1): 48 Python commands, two
+   shell commands, and one Julia aggregate over four fixed bodies. Fourteen
+   entries retain explicit transition blockers/destinations. The aggregate has
+   no shared verdict object, but Julia/package startup and runtime state are
+   shared; module wrappers do not prove process isolation. The inventory is
+   active ordinary-push enforcement, not a semantic selector. The final
+   exact-tip gate still runs once at the push milestone.
 2. Add process-local telemetry to the existing one-shot F/R proposal and
    verifier path. The persistent verifier session now reports exact execution
    and transport counters, and the registered successor checks its one-worker
@@ -298,19 +314,36 @@ startups rather than any C1, C4, or C5 computation.
    parent-scoped C5 batches, then computes 25 F plus 35 R identities in one
    captured-source process over ten N domains. The 75 F and 166 R selector-
    affected actions stay typed unresolved. Immutable occurrence-preserving
-   buckets replace per-candidate whole-index parse/scan. Focused execution
-   passes; the complete batch-versus-singleton differential remains a one-time
-   claim-scoped requalification, never a production or ordinary pre-push loop.
+   buckets replace per-candidate whole-index parse/scan. Focused execution and
+   the exact committed complete requalification pass: all 35 batched R
+   identities matched the singleton route in 507.19 observed seconds, with
+   1,423,032,320-byte maximum RSS and zero swap. The differential remains a
+   one-time claim-scoped qualification, never a production or ordinary
+   pre-push loop.
    Keep independent C6/C7 and formal evidence in the selected promotion path.
-9. Run a small source-blind pilot over declared exact N inputs to validate the
+9. **Compact current-path sentinel implemented and frozen-byte tested (SHA
+   prefix `9ab54197`):** the source-blind Vec(Z2) production prefix uses one
+   persistent proposer and one persistent canonical verifier, freezes its
+   braided survivor, and then a test-only composition performs survivor
+   identity and own-canon lookup. It passed in 56.96 observed seconds and
+   terminates at the exact known match; all seven external-source variables
+   plus `KB_DIR` are absent and every higher authority remains false. This
+   proves composability, not automatic deployment of the post-freeze stage by
+   `DISCOVER.run`. No reliable maximum-RSS or swap telemetry was captured;
+   telemetry is observational, not a verdict.
+10. Deploy the post-freeze survivor identity/reference stage in the ordinary
+   discover action, complete the staged known-match/distinct/unresolved/fault
+   controls, and qualify the connected E2E before interpreting search yield.
+11. Complete exact disposition against the frozen own-canon and complete
+   external reference scope, perform candidate-bound literature review, and
+   retain every underdetermined mapping as unresolved.
+12. Run a small source-blind pilot over declared exact N inputs to validate the
    topology, then expand to all 115 current released multiplicity-free
    rank-1--7 based rings. Those counts are frozen-pilot facts, not capability
-   ceilings.
-10. Compare candidate identities against the frozen own-canon and complete
-   external reference scope, perform candidate-bound literature review, and
-   promote the first genuinely uncatalogued category through fresh independent
-   evidence. Only then make claims about discovery yield.
-11. Add heuristic/LLM proposal experiments behind the same immutable verifier
+   ceilings. Promote any genuinely uncatalogued survivor only through the
+   selected fresh independent evidence, exact reference disposition, and
+   literature review. Only then make claims about discovery yield.
+13. Add heuristic/LLM proposal experiments behind the same immutable verifier
    boundary. Compare yield and diversity empirically; assign no completeness or
    negative authority to the model.
 

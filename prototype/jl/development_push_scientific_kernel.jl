@@ -1,10 +1,10 @@
 #!/usr/bin/env julia
 
-# Run the fixed development-push Julia propositions in one runtime without
-# merging their namespaces or scientific responsibilities.  Each included
-# file remains its own test body and fails the process normally.  The modules
-# only amortize Julia/package startup; they do not share verdicts, caches, or
-# mutable test globals.
+# Run the fixed development-push Julia propositions in one shared process.
+# Each body is included in a distinct wrapper module and fails the process
+# normally. The aggregate creates no shared verdict object. Julia/package
+# startup and runtime state are shared; wrapper modules do not prove process
+# isolation.
 
 module MatrixEquivalenceSuite
 Base.include(@__MODULE__, joinpath(@__DIR__, "matrix_equivalence_test.jl"))

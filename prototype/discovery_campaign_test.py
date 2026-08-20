@@ -190,6 +190,7 @@ def main():
             variable: "poison"
             for variable in control_firewall["registry_controls"]
         })
+        poisoned["KB_DIR"] = "prior-product-poison"
         poisoned["SAFE_CONTROL"] = "retained"
         clean = CAMPAIGN.source_blind_environment(
             campaign, poisoned, root=root, repo=REPO)

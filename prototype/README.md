@@ -781,8 +781,10 @@ profile predicates, the topological data and the record model — are what matte
   retains batch-local C1 plus full per-presentation C4/C5, exposes only
   process-local science/transport/timing telemetry, and poisons after any
   unexpected backend or protocol failure. The focused differential matches
-  the one-shot scientific signatures; causal discovery integration,
-  qualification, activation, and all higher authorities remain open.
+  the one-shot scientific signatures. The causal source-blind F-to-dependent-R
+  path now consumes this worker together with a distinct persistent untrusted
+  proposer; verifier-domain release/activation and all higher authorities
+  remain open.
   `solver_verifier_object_executor.py` now emits a typed primary receipt for
   one complete scalar or genuine-multiplicity `spec@v3`; exact Z3 braided and
   `Rep(A4)` multiplicity-two fusion controls pass.  A separately resolved
@@ -859,6 +861,11 @@ profile predicates, the topological data and the record model — are what matte
   integration and general legacy activation remain open; an interruption
   before the common batch root is `NONTERMINAL`, not a scientific result.
   These adapters release no rule or data.
+  Their complete predecessor differential remains executable as a G2 affected-
+  semantics/historical qualification test, but it is no longer the ordinary
+  G1 discovery vertical. The compact source-blind known-match sentinel owns
+  that current role. This is gate reassignment, not deletion of the adapter or
+  its scientific checks.
   `causal_discovery_positive.py` is the first agent-facing successor for the
   scalar F slice. It freezes one source-blind exact-N campaign, runs the causal
   normal-return archive, verifies the entire immutable proposal batch in one
@@ -925,13 +932,34 @@ the parent performs only exact action-local result checking, while a later
   The remaining 75 F and 166 R actions are typed unresolved. Its immutable
   identity-ID buckets preserve every source occurrence and make production
   lookup independent of whole-document parsing and full-table scans. The
-  focused 2F/3R adversarial test passes; the complete 25F/35R batch-versus-
-  singleton requalification is intentionally claim-scoped and still pending.
+  focused 2F/3R adversarial test passes. The exact committed 25F/35R batch-
+  versus-singleton requalification passed once in an isolated worktree in
+  507.19 seconds with 1,423,032,320-byte maximum RSS and zero swap; all 35
+  batched R identities matched the singleton route. It remains claim-scoped.
   The selected Python file snapshot is not claimed to equal already-loaded
   Python code or one coherent commit; Julia identity sources are executed from
   the captured private snapshot, and C4/C5 receipts retain their own runtime
   bindings. No completeness, novelty, release, writer, or product authority is
   granted.
+  `source_blind_discover_own_canon_known_match_test.py` is the compact current
+  discovery sentinel. It runs the production source-blind Vec(Z2) prefix with
+  one persistent proposer and one persistent canonical verifier, freezes the
+  survivor, and only then composes survivor identity and exact own-canon lookup
+  in test code. The frozen current-byte run (SHA prefix `9ab54197`) passed in
+  56.96 observed seconds and returned the exact rank-one known match. The
+  harness poisons all seven external-source variables and `KB_DIR`, and rejects
+  omission, duplication, reordering, wrong-parent, source-leak, and authority-
+  escalation controls. It
+  proves current-stage composability and anti-false-novelty, not automatic
+  `DISCOVER.run` deployment, complete own-canon/three-source disposition,
+  novelty, admission, release, writer, or product authority. No reliable
+  maximum-RSS or swap telemetry was captured; telemetry is not a verdict.
+  Python and Julia are complementary here: Julia owns the declared expensive
+  exact C4/C5 and scalar-orbit contexts, while Python owns scientific control,
+  occurrence accounting, typed contracts/failures, orchestration, routing,
+  and immutable lookup. A cross-route run is qualification or claim-selected
+  evidence rather than a default double execution, and neither implementation
+  stack is treated as a replacement for the other's owned capabilities.
   `solver_verifier_causal_proposal_campaign.py` is the first process-local
   persistent untrusted-proposer candidate. It snapshots the direct scalar F/R
   Julia implementation, scrubs external-source variables, executes each exact

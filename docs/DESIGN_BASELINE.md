@@ -20,6 +20,10 @@ The durable direction is summarized by the
 [system overview](SYSTEM_OVERVIEW.md):
 
 - proposals are separated from verification authority;
+- Python scientific control/orchestration/accounting and Julia exact
+  kernels/reusable mathematical contexts are complementary, non-substitutable
+  responsibilities; cross-route execution is qualification- or claim-selected,
+  not a routine duplicate candidate path;
 - exact and numerical claims use different evidence standards;
 - proof, refutation and unresolved work are distinct;
 - one main agent supplies strategic control through mechanical action guards,
@@ -42,6 +46,11 @@ ADR 0045 separates source-negative assertions from exact mathematical negative
 certificates; and ADR 0046 separates verifier qualification from ordinary
 single-candidate production execution without weakening the permanent
 solver/verifier boundary or any claim-specific independent evidence.
+ADR 0012's historical “one exact core” therefore describes ownership of exact
+algebra; it does not erase Python's scientific control-plane obligations.
+The active ordinary-push boundary is the checked 51-entry static G0/G1
+inventory. It binds exact commands but has no semantic selector,
+classification, or stronger-claim authority.
 
 ## Foundation authority
 

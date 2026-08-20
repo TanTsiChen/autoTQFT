@@ -15,6 +15,21 @@ grants no launch authority. Freezing those schemas and compilers is an
 explicit pending human decision, not an implementation closure inferred from
 this ADR.
 
+**Static-entry successor checkpoint (2026-08-20):** the accepted layering is
+now enforced against the exact ordinary-push command sequence as well as the
+G0--G6 applicability matrix. The active inventory contains 51 ordered G0/G1
+entries (22 G0 and 29 G1): 48 Python commands, two shell commands, and one
+Julia aggregate over four fixed bodies; 14 entries retain explicit transition
+blockers and destinations. The inventory binds commands, owners, lifecycle,
+and aggregate bodies but has no semantic impact-selection or classification
+authority. Its coordinated evolution with the shell entry remains human-
+reviewed rule evolution. The current G1 discovery vertical is the compact
+source-blind Vec(Z2) known-match sentinel; the predecessor proposal-adapter
+differential remains G2-callable rather than deleted, and the full own-canon
+qualification is excluded from ordinary pre-push. The Julia aggregate creates
+no shared verdict object, but its process runtime state is shared and wrapper
+modules do not establish process isolation.
+
 **Decision handle:** `VALIDATION-LAYERS-V1`
 
 **Builds on:**

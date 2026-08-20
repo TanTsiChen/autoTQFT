@@ -93,9 +93,41 @@
 > exact F and 35 exact R actions over ten N domains, and types the remaining
 > 75 F and 166 R actions unresolved. One C4 batch, parent-grouped C5 batches,
 > one captured-source Julia identity process, and occurrence-preserving O(1)
-> identity buckets replace per-pair startup and whole-index scans. Its real
-> 25F/35R differential is still pending and claim-scoped; all completeness,
-> novelty, admission, release, writer, and product authorities remain false.
+> identity buckets replace per-pair startup and whole-index scans. The exact
+> committed 25F/35R requalification passed once in an isolated worktree in
+> 507.19 seconds with 1,423,032,320-byte maximum RSS and zero swap; every one of
+> the 35 batched R identities matched the singleton route. It remains claim-
+> scoped, and all completeness, novelty, admission, release, writer, and product
+> authorities remain false.
+> A compact current-byte Vec(Z2) sentinel (frozen SHA prefix `9ab54197`) now
+> connects the real production prefix -- source-blind exact N, one persistent
+> untrusted proposer, complete
+> opened F/R accounting, and one persistent canonical C4/C5 verifier -- to a
+> test-only post-freeze survivor-identity/reference composition. The frozen
+> sentinel passed in 56.96 observed seconds and ended at the exact own-canon
+> rank-one known match, with all novelty, admission, release, writer, and
+> product authority false. It proves composability and the known-match anti-
+> false-novelty transition; it does not mean `DISCOVER.run` automatically
+> deploys this stage or that any finite reference universe is complete. The
+> source-blind environment removes all seven external-source variables plus
+> `KB_DIR` before proposal and survivor verification. No reliable maximum-RSS
+> or swap telemetry was captured; telemetry is observational, not a verdict.
+> Python and Julia are complementary, not mutually substitutable. Julia owns
+> the declared expensive exact kernels and reusable mathematical contexts;
+> Python owns scientific control, source/occurrence accounting, contracts,
+> failure typing, orchestration, cheap routing, and lookup. A cross-route
+> comparison is development qualification or claim-selected result evidence,
+> not a permanent double execution for each candidate.
+> The active ordinary-push inventory now binds exactly 51 ordered G0/G1
+> entries: 22 G0 and 29 G1, implemented by 48 Python commands, two shell
+> commands, and one shared-process Julia aggregate containing four distinct
+> module bodies. Fourteen entries are explicit transitions. The aggregate
+> creates no shared verdict object, but Julia/package startup and runtime state
+> are shared; module wrappers do not prove process isolation. The inventory has
+> no semantic selection authority, and a coordinated shell/inventory change is
+> human-reviewed rule evolution. The compact known-match sentinel replaces the
+> predecessor proposal-adapter test in G1; the predecessor remains callable at
+> G2. The full own-canon differential never enters ordinary pre-push.
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free

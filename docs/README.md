@@ -24,6 +24,7 @@ dynamic scientific state will come from structured records and generated views.
 | Why were the core design decisions made? | [Decision records](decisions/) |
 | How are the two production discovery coordinates built? | [Category-coordinate L0](design/ring-enumerator.md) and [symmetry-coordinate construction](design/symmetry-native-proposal-lane.md) |
 | How will replaceable candidate-search methods be compared, and how is the source-blind hot path made fast without weakening verification? | [Candidate search design](CANDIDATE_SEARCH_DESIGN.md) and [source-blind discover hot-path performance audit](reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md) |
+| Which staged and whole-chain executable reviews define discovery completeness, and what does the compact known-match sentinel prove or not prove? | [Source-blind discover E2E scientific review](reports/source-blind-discover-e2e-scientific-review-2026-08-20.md) |
 | How does the main agent control theory work, and should proposal be delegated? | [Agentic theory control and proposal experiments](design/agentic-theory-control-and-proposal-experiments.md) |
 | Where do characterization, derived facts, construction lineage, and category relations belong, and how do legacy records become public successor views? | [Characterization and construction lineage](design/characterization-and-construction-lineage.md), [claim storage ADR 0028](decisions/0028-normalized-immutable-claim-ledger-and-assembled-view.md), [edge ontology ADR 0029](decisions/0029-stage-i-construction-and-relation-ontology-v1.md), [migration/query ADR 0030](decisions/0030-legacy-migration-public-query-and-genesis-validation-sandwich.md), and [external-union ADR 0031](decisions/0031-native-profile-external-record-reproduction-and-union-closure.md) |
 | How can every external record be validated without pretending that partial source data uniquely identify a category? | [Native-profile external-record reproduction ADR 0031](decisions/0031-native-profile-external-record-reproduction-and-union-closure.md) |
@@ -66,6 +67,7 @@ dynamic scientific state will come from structured records and generated views.
 | How do I take over this project — science, design arc, working style? | [Handover](HANDOVER.md) |
 | How are documents organized and written? | [Documentation guide](DOCUMENTATION.md) |
 | How do I change, validate, commit or push the repository? | [Contributing](../CONTRIBUTING.md) |
+| What exactly runs on an ordinary push, and why is this inventory not a semantic selector? | [Repository governance](REPOSITORY_GOVERNANCE.md), [ADR 0044](decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md), and the executable `scripts/development_gate_entry_inventory.json` |
 
 ## By role
 

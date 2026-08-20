@@ -65,13 +65,20 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > promoted. Promotion-only equivalence, novelty, archive/release, and selected
 > independent/formal evidence do not run speculatively on every rejected
 > proposal.
-> The first runtime successor is now a focused-tested candidate: one
+> Python and Julia remain complementary rather than mutually substitutable.
+> Julia owns declared expensive exact kernels and reusable mathematical
+> contexts; Python owns scientific control, lossless source/occurrence
+> accounting, typed contracts/failures, orchestration, cheap routing, and
+> lookup. Cross-route execution is qualification- or claim-selected, not a
+> routine double execution for every candidate.
+> The runtime successor is now a focused-tested, connected candidate: one
 > content-bound canonical Julia worker serves both separately sealed F and
 > parent-bound R batches, preserves complete C1/C4/C5 scientific signatures,
 > and poisons on unexpected backend/protocol failure. On a four-request warm
 > control it reduced wall time from 42.597 to 15.080 seconds with exact
-> scientific equality. It is not yet the causal discovery consumer and grants
-> no qualification, novelty, admission, release, writer, or product authority.
+> scientific equality. It now feeds the connected causal discovery consumer,
+> but grants no verifier release/activation, novelty, admission, release,
+> writer, or product authority.
 > The connected causal consumer and persistent untrusted proposer now pass the
 > ordinary F-to-dependent-R local-validity stage. The next identity stage also
 > passes at candidate scope: one archive-qualified proved F parent plus its
@@ -90,9 +97,32 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > enter the positive-reference lane, 25 exact F plus 35 exact R actions span
 > ten N domains, and 75 F plus 166 R actions remain typed unresolved. It uses
 > one C4 batch, parent-grouped C5, one captured-source Julia SP2 process, and
-> occurrence-preserving identity buckets. The real 25F/35R requalification is
-> pending and claim-scoped, so this does not yet close own-canon disposition,
-> equivalence, novelty, admission, release, writer, or product authority.
+> occurrence-preserving identity buckets. The exact committed 25F/35R
+> requalification passed once in an isolated worktree in 507.19 seconds with
+> 1,423,032,320-byte maximum RSS and zero swap; all 35 batched R identities
+> matched the singleton route. It remains claim-scoped, so this does not close
+> own-canon disposition, equivalence, novelty, admission, release, writer, or
+> product authority.
+> A compact current-byte Vec(Z2) sentinel (frozen SHA prefix `9ab54197`) now
+> executes the real production
+> prefix -- source-blind exact N, one persistent proposer, complete opened F/R
+> accounting, and one persistent canonical C4/C5 verifier -- and then uses a
+> test-only post-freeze survivor/reference composition. It passed in 56.96
+> observed seconds and terminated at the exact own-canon rank-one known match.
+> This closes a composability and anti-false-novelty regression, not automatic
+> deployment of the stage in `DISCOVER.run`, finite-reference completeness,
+> novelty, admission, release, writer, or product authority. All seven external
+> source variables plus `KB_DIR` are absent from proposal and survivor
+> verification. No reliable maximum-RSS or swap telemetry was captured;
+> telemetry is observational and has no verdict authority.
+> The ordinary-push suite is now statically bound to 51 ordered G0/G1 entries
+> (22 G0, 29 G1; 48 Python commands, two shell commands, and one four-body Julia
+> aggregate), with 14 explicitly temporary transitions. Its inventory binds
+> exact commands and lifecycle facts but has no semantic test-selection or
+> classification authority; changing it with the shell entry is human-reviewed
+> rule evolution. The compact sentinel is the current G1 discovery vertical,
+> the predecessor proposal-adapter differential moves to G2 without deletion,
+> and the full own-canon qualification remains outside ordinary pre-push.
 > The flat current component and Runtime artifacts bind the shared scalar-
 > orbit implementation; numbered predecessor Runtime chains remain historical
 > evidence rather than current compatibility gates.
@@ -1176,8 +1206,16 @@ producer stop remains nonterminal. Its focused real-chain and attempt-identity
 controls and exact committed main-agent integration pass; the source firewall
 and action-local no-duplicate checker remain intact, while process/timing/RSS/
 transport telemetry stays outside candidate identity. Independent R promotion,
-identity/equivalence, novelty, admission, release, writer, product, and genesis
-authority remain open.
+novelty, admission, release, writer, product, and genesis authority remain
+open. A separate survivor-only successor now transports one archive-qualified
+proved F/R child into exact SP2 identity without rerunning C4/C5, and the
+current own-canon consumer establishes the exact rank-one known match. The
+complete current-v2 action plan has also passed its claim-scoped 25F/35R
+qualification on commit `0a028709547ca5f18e502983f37120ac41ab7961` in 507.19
+seconds. The compact 56.96-second G1 sentinel composes the production prefix
+with those post-freeze stages only inside the test harness; production
+`DISCOVER.run` wiring, complete finite-reference disposition, novelty, and
+promotion remain the next claim-bearing transitions.
 
 The symmetry lane has complete exact A1 `N/F/R` at levels 1--4, independent
 formula and pentagon/hexagon replay, family coverage, scalable exact

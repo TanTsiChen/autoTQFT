@@ -1,10 +1,11 @@
 # Agent-facing causal category discovery adapter
 
-**Status:** F-only proposal plus fresh independent-F replay implemented and
-clean-commit integrated; separate persistent-verifier F-to-dependent-R
-successor implemented, registered, and focused-tested; its clean-commit
-main-agent integration, independent R replay, identity/equivalence, novelty,
-and admission remain open
+**Status:** F-only proposal plus fresh independent-F replay and the persistent-
+proposer/persistent-verifier F-to-dependent-R successor are implemented and
+clean-commit integrated; survivor identity, real own-canon lookup, the
+claim-scoped current-v2 own-canon action index, and a compact test-only known-
+match composition pass; production post-freeze wiring, complete reference
+disposition, independent R promotion, novelty, and admission remain open
 
 **Scope:** source-blind Stage-I category proposal and local exact validation
 
@@ -46,8 +47,11 @@ attempt archive and one-process homogeneous local verification. The separate
 `causal-category-positive-replay@v1-candidate` action reloads the selected
 archive member and runs `AtlasFIndependent` in a fresh process. It binds the
 primary receipt only as parent evidence and does not accept the stored
-`PROVED` bit. Admission and all identity/novelty successors do not yet exist,
-so this remains a candidate chain rather than activated discovery.
+`PROVED` bit. Identity successors now exist outside this action: an archive-
+qualified F/R survivor reaches SP2, and the current own-canon lookup establishes
+one exact known match. Admission and novelty successors remain open, and the
+post-freeze stage is not automatically deployed by `DISCOVER.run`, so this
+remains a candidate chain rather than activated discovery.
 
 The registered action launches this independent mathematics exactly once.
 After normal return, the main agent may perform only the action-local exact
@@ -131,10 +135,10 @@ The proposal action is not admission.  Before object-existence admission, a
 separate registered action must freshly reopen the exact archived attempt and
 independently replay the selected local theorem from frozen bytes.  The replay
 must be implementation- and runtime-bound and must not trust a stored
-`PROVED` Boolean. The current F-only successor does this and also retains every
-explicit scalar F coordinate in its matrix transport. In particular, an
-explicit strict-unit coordinate is checked by the independent implementation;
-it is never silently dropped as “redundant.”
+`PROVED` Boolean. The separate F-only replay successor does this and also
+retains every explicit scalar F coordinate in its matrix transport. In
+particular, an explicit strict-unit coordinate is checked by the independent
+implementation; it is never silently dropped as “redundant.”
 
 Category identity, equivalence against known categories, and novelty remain
 separate claim-scoped steps.  A valid new presentation is not automatically a
@@ -180,6 +184,16 @@ successor now consumes it for the complete F batch and every opened R batch.
 No telemetry enters the result identity, and no activation or release
 authority follows.
 
+The compact current-path sentinel composes these boundaries without hiding the
+remaining production gap. It runs the source-blind Vec(Z2) production prefix
+through one persistent proposer and one persistent canonical verifier, freezes
+the survivor, and only then invokes survivor identity and own-canon lookup in
+test code. The frozen current-byte control passed in 56.96 observed seconds and
+returned the exact rank-one known match. All seven external-source variables
+and `KB_DIR` are absent; all higher authorities remain false. This proves
+composability and anti-false-novelty, not production post-freeze deployment or
+finite-reference completeness.
+
 ## Implementation order
 
 1. Completed: define the causal result schema and validator with all higher
@@ -214,13 +228,14 @@ authority follows.
    byte for byte, one worker replaces two Julia startups, and worker failure is
    operational. The observed 21.47-to-10.92-second change is telemetry, not a
    threshold or authority claim.
-10. **Next:** define the durable attempt successor for an already-running
-   proposer. Publish each intent before request dispatch, distinguish exact
-   request completion from eventual worker exit, bind the session snapshot and
-   poison state, and then measure remaining archive/transport cost. Do not
-   reinterpret the predecessor's per-process terminal fields.
-11. Add claim-scoped identity/equivalence and novelty/admission successors for
-   proved F/R survivors.
+10. Completed: the durable attempt successor publishes intent before dispatch
+   to the already-running proposer, separates request completion from worker
+   lifetime, binds snapshot/poison state, and keeps worker loss operational.
+11. **Partially complete:** survivor identity, one exact own-canon known match,
+   the current-v2 25F/35R claim-scoped qualification, and the compact test-only
+   composition pass. Next connect identity/reference disposition to production
+   `DISCOVER.run`, complete the finite reference scopes, and add novelty/
+   admission successors.
 12. Run the first source-blind multi-N pilot before expanding the declared
    input set.
 13. After the successor chain passes, stop extending the predecessor actions

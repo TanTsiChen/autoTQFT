@@ -72,9 +72,18 @@ bytes or causality but is not algorithmic independence.
 
 The current execution-topology candidate keeps that exact boundary while
 amortizing startup: one content-bound Julia worker serves separately sealed F
-and parent-bound R batches and retains complete C1/C4/C5 checks. It has passed
-a focused scientific differential against the one-shot adapter but is not yet
-the activated causal-discovery verifier or a release component.
+and parent-bound R batches and retains complete C1/C4/C5 checks. The ordinary
+source-blind F-to-dependent-R path now consumes it together with a distinct
+persistent untrusted proposer. This is an integrated candidate route, not a
+released canonical-verifier domain or release component.
+
+Python and Julia are complementary, not mutually replaceable theory stacks.
+Julia owns the expensive exact algebraic kernels and reusable mathematical
+contexts for its declared domains. Python owns scientific control, lossless
+source/occurrence accounting, typed contracts and failures, orchestration,
+cheap routing, and immutable reference lookup. A second-language route is run
+when it qualifies a changed production path or a selected claim requires that
+evidence; symmetric double execution is not a default production invariant.
 
 For a finite solution family, the current scalar architecture separates four
 cost and authority boundaries. The solver publishes a complete durable normal-
@@ -146,6 +155,18 @@ exact data. Broader product coverage, reproduction, source correctness,
 database-error review, record disposition, and stronger results remain open.
 Five manual categorification claims stay open,
 with source truth, reproduction, and disposition authority false.
+
+The compact current-byte Vec(Z2) discover sentinel (frozen SHA prefix
+`9ab54197`) now executes the production
+N-to-persistent-proposer-to-C4/C5 prefix and, after freezing its survivor,
+composes survivor identity and an own-canon lookup in test code. It passed in
+56.96 observed seconds and ended at the exact rank-one known match while all
+higher authorities remained false. This proves component composability and an
+anti-false-novelty regression. It does not mean the post-freeze stage is
+automatically deployed by `DISCOVER.run`, close a reference universe, or prove
+novelty. Proposal and survivor verification run without all seven external-
+source variables and without `KB_DIR`. No reliable maximum-RSS or swap
+telemetry was captured; telemetry is observational, not a verdict.
 
 The legacy all-entry theory-boundary v1 validator is restored. A separate
 claim-scope candidate validates caller-declared selected graphs, but has no

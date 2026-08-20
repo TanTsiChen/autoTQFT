@@ -147,6 +147,19 @@ claim-scoped: the fixed kernel proves the public route stops before mathematics,
 while the complete fault-injected candidate mechanics remain executable for
 changes to that candidate. Runtime alone never authorizes either exclusion.
 
+The same rule separates an active scientific identity regression from its
+unreleased successor packaging.  The fixed kernel retains the exact SAT
+differential over the current 115-ring rank-1--7 corpus because it checks the
+present canonical identity and complete `Aut(N)` counts.  LRAT-v2 generation
+and replay, the portable certificate package, and the claim-calibrated
+canonicalization integration remain mandatory focused checks when those
+candidate implementations or contracts change.  Until an immutable rule,
+writer, archive, or product claim consumes them, rerunning all three on every
+ordinary push would repeat unreleased packaging rather than strengthen the
+current scientific kernel.  This boundary follows claim authority, never test
+duration; activation of a consumer moves its required proposition to the gate
+that owns that claim.
+
 ```bash
 ./scripts/prepush_suites.sh   # repository checks -> conservative current
                               # scientific kernel -> explicit nonclaim

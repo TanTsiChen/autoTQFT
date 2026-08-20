@@ -56,11 +56,15 @@ def main():
     # already represented category algebra.
     for retained in (
             "kb_legacy_writer_boundary_test.py",
+            "based_ring_canonical_sat_test.py",
             "solver_verifier_proposal_adapters_test.py"):
         assert prepush_text.count(retained) == 1
     for focused_only in (
             "kb_ingest_test.py",
             "kb_native_ingest_boundary_test.py",
+            "based_ring_canonical_lrat_test.py",
+            "based_ring_canonical_evidence_package_test.py",
+            "based_ring_canonicalization_integration_test.py",
             "solver_verifier_object_executor_test.py",
             "solver_verifier_braided_child_executor_test.py",
             "solver_verifier_cr1_adapter_test.py"):

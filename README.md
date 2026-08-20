@@ -108,6 +108,12 @@ requires executable stage reviews plus a final whole-chain review. It defines
 one-object, opened-batch, reference-scope, census, and transition completeness
 separately and places broad repository refactoring after the first complete
 E2E baseline but before a scaled discovery campaign.
+The current dependency graph and parallel implementation waves are collected
+in the
+[theory-side development execution plan](docs/design/theory-development-execution-plan.md):
+external scientific profiles, production discover wiring, symmetry common-
+trunk integration, and harness/performance work proceed concurrently, while
+benchmark and discovery authority remain separate gates.
 The first verifier-session candidate now serves separately sealed F and R
 batches in one content-bound Julia process. Its four-request differential
 matched the one-shot C1/C4/C5 scientific signatures exactly while reducing

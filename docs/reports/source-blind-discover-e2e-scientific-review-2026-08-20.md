@@ -13,6 +13,12 @@ novelty, selected assurance, and candidate admission
 **Authority:** design and test evidence only; no category novelty, census,
 admission, release, writer, product, genesis, or external-database authority
 
+The current cross-lane dependency graph and implementation waves are maintained
+in the
+[theory-side development execution plan](../design/theory-development-execution-plan.md).
+This report remains the executable scientific acceptance matrix for the
+discover stages.
+
 ## 1. Decision
 
 The discover chain receives two scientific reviews, not one static review at

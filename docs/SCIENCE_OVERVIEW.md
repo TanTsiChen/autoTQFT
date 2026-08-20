@@ -38,6 +38,12 @@ census is a Stage-I prerequisite. [ROADMAP section 5](ROADMAP.md) owns current
 implementation status and the full remaining order. The
 [2026-08-20 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 records the current point-in-time evidence.
+The
+[theory-side development execution plan](design/theory-development-execution-plan.md)
+defines the current dependency graph, parallel category/symmetry/source work,
+E2E barriers, and cleanup nodes. Stage-I requires both the zero-unresolved
+three-source benchmark and one certified source-blind previously uncatalogued
+category; neither substitutes for the other.
 The compact current-byte `Vec(Z2)` discover sentinel now proves that the real
 N-to-persistent-proposer-to-C4/C5 production prefix composes with test-only
 post-freeze identity/reference logic and terminates in an exact known match.

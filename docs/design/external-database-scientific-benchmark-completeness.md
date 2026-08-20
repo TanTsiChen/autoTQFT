@@ -1,7 +1,10 @@
 # External-database scientific benchmark coverage and completeness
 
 Status: accepted Stage-1 design boundary. Current implementation evidence and
-remaining order are owned by [ROADMAP §5](../ROADMAP.md#5-current-executable-order).
+remaining order are owned by
+[ROADMAP section 5](../ROADMAP.md#5-audited-current-position-and-full-remaining-order),
+with the detailed parallel decomposition in the
+[theory-side development execution plan](theory-development-execution-plan.md).
 
 ## 1. Scientific purpose
 

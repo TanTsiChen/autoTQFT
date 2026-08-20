@@ -12,6 +12,13 @@ disposition, independent R promotion, novelty, and admission remain open
 **Authority:** design only; no category, novelty, census, admission, release,
 writer, or product verdict
 
+The current successor order and parallel category/symmetry/reference work are
+owned by the
+[theory-side development execution plan](theory-development-execution-plan.md).
+The next production increment is a versioned post-freeze identity/reference
+successor; the passing compact known-match composition is not silently treated
+as already deployed.
+
 ## Scientific target
 
 The first discovery milestone is one source-blind candidate that has a

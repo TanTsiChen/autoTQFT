@@ -36,6 +36,10 @@ record-disposition, release, writer, product, union, or genesis authority.
 > lookup while Julia owns expensive exact kernels and reusable mathematical
 > contexts; the stacks are complementary, and cross-route execution remains
 > qualification- or claim-selected.
+> The subsequent
+> [theory-side development execution plan](../design/theory-development-execution-plan.md)
+> owns the detailed dependency graph and parallel work waves. It does not
+> rewrite the dated measurements or conclusions below.
 
 ## Scientific objective and acceptance boundary
 

@@ -43,3 +43,12 @@ blind high-throughput implementation and profiling proceed now in parallel so
 the product denominator can expand without idle development. It receives no
 external rows or activation authority. Both the benchmark and a real discovery
 remain required for Stage-I activation.
+
+`checkpoint.json` remains one resumable checkpoint for the primary in-flight
+scientific lane; it is not a serialization lock on every safe parallel task.
+The task ledger and the
+[theory-side development execution plan](../docs/design/theory-development-execution-plan.md)
+track the parallel category-discover, symmetry common-trunk, source-owned
+benchmark, and harness/performance workstreams. A long test binds one exact
+commit in an isolated worktree while disjoint implementation or documentation
+continues elsewhere; its PASS never transfers to changed dependency bytes.

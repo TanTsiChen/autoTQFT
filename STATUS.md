@@ -42,6 +42,13 @@
 > duplication is inventoried now, hot-path duplication is removed under exact
 > differential as each stage lands, and broad structural cleanup follows the
 > first complete E2E baseline before scaled search.
+> The
+> [theory-side development execution plan](docs/design/theory-development-execution-plan.md)
+> now fixes the dependency graph and parallel waves. The active benchmark,
+> category post-freeze wiring, symmetry common-trunk integration, and
+> harness/performance lanes advance concurrently; early survivors remain
+> unpromoted until their complete reference, literature, assurance, and
+> admission obligations close.
 > The persistent canonical-verifier candidate is now implemented: one exact
 > worker binds the primary and child runtime contexts and serves separately
 > sealed immutable F/R batches while preserving full C1/C4/C5 execution. A

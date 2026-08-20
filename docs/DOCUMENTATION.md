@@ -96,6 +96,11 @@ section 5 or the task ledger.
 The accepted ordering correction that put complete external scientific
 validation before search optimization is retained in the
 [external scientific benchmark note](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md).
+The current detailed dependency decomposition is the
+[theory-side development execution plan](design/theory-development-execution-plan.md).
+It expands ROADMAP section 5 into parallel work waves, stage barriers, harness
+requirements, cleanup nodes, and nonclaims; it is not a second task queue and
+does not replace ROADMAP or the ledger as current-status authorities.
 The accepted assertion-scoped decision on the ten AnyonWiki FP equalities is
 recorded separately in the
 [2026-08-18 FP symbolic-assertion human review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md);

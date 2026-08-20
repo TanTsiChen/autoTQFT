@@ -619,7 +619,7 @@ Track T may preserve these seeds while Track R is frozen. They enter the
 realization proposal queue only after the Track-T DONE gate, and no seed may
 affect theory admission.
 
-## 7. Completeness, identity, and novelty
+## 7. Completeness, identity, and three-database-relative status
 
 The two first quantifiers remain separate:
 
@@ -653,21 +653,24 @@ under the equivalence relation for that richer profile. Realization seeds
 attach to the precise construction/TQFT-presentation edge and are not
 automatically transferred across a category-only equivalence.
 
-“Novel” has three independent questions:
+ADR 0047 separates three questions instead of combining them into one novelty
+gate:
 
-1. Is there no equivalent object already in our product DB under exact R3?
-2. Is there no equivalent object compatible with any pinned external record
-   after the candidate-specific exact mapping, exclusion, or exhaustive-fiber
-   evidence required by the novelty profile?
-3. Is there no known equivalent construction in the literature after a
-   versioned novelty audit?
+1. Does exact product identity show an existing internal category or a new
+   internal product identity?
+2. Does complete role-aware comparison with the authenticated AnyonWiki, GHY,
+   and finite-Kac category-reference scopes establish
+   `THREE_DATABASE_UNMATCHED`?
+3. What constructions, theorem strategies, and characterizations does the open
+   literature contribute?
 
-Only the first is an internal mathematical fact. External-database absence is
-not a proof of novelty, and even all three checks do not replace expert review
-of a publication claim. Basic WZW families are expected calibration and
-coverage objects; the stronger discovery opportunity lies in systematically
-composing extensions, condensations, gaugings, cosets, and realization
-constraints while retaining exact lineage.
+The first is internal deduplication; the second is the finite project status;
+the third is an essential knowledge capability but not a per-candidate
+admission gate. A raw external-database miss proves nothing, and the finite
+status is not a publication claim of being new to mathematics. Basic WZW
+families are expected calibration and coverage objects; the stronger discovery
+opportunity lies in systematically composing extensions, condensations,
+gaugings, cosets, and realization constraints while retaining exact lineage.
 
 ## 8. Release sequence and falsifiers
 

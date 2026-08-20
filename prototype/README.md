@@ -2258,13 +2258,16 @@ are separate propositions.
 - `novelty_dossier.py` preserves the original fail-closed v1 contract over the
   own canon, all three external source-local inventories, and a synthetic
   versioned-literature-universe model. That literature model is legacy
-  compatibility evidence, not the Stage-I target: open literature is not a
-  finitely replayable database and no repository searcher is planned. The
+  compatibility evidence, not the Stage-I target. ADR 0047 defines the finite
+  external status only against the three authenticated database category-
+  reference scopes. Open literature is an agent proposal, theorem-strategy,
+  and interpretation knowledge plane, not a replayable denominator. The
   original `novelty-reference-inventory@v1` also cannot be used for real-source
   release because it assumes every usable record is a full local `spec@v3`.
   A successor action must consume the typed finite-database substrate above,
-  separately prove universe enumeration and every record mapping, and attach a
-  documented candidate-bound open-literature audit after a positive is frozen.
+  separately prove universe enumeration, source role, and every comparison
+  mapping needed for `THREE_DATABASE_UNMATCHED`; it must not inherit a
+  candidate-bound literature gate.
   Although four source-specific replay implementations now exist, they are not
   yet wired into that successor action; GHY also retains 22 explicit
   mapping/adjudication residuals. The v1 dossier therefore remains fail-closed

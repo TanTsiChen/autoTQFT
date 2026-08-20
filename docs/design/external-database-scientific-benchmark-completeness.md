@@ -18,8 +18,9 @@ its own topological data and then either:
 2. derive an exact theorem-level refutation, replay it independently, and pass
    the external-error dossier and human-review procedure.
 
-Only after this benchmark is scientifically closed should unknown-category
-proposal quality and search throughput become the primary development focus.
+Only after this benchmark is scientifically closed should exact-verified
+category yield, proposal quality, and three-database-relative search throughput
+become the primary development focus.
 Those later search improvements may proceed experimentally in parallel, but
 they cannot substitute for benchmark closure.
 
@@ -177,7 +178,8 @@ The implementation order is scientific rather than format-driven:
 7. run two clean genesis campaigns and compare the human-approved exact
    lineage-independent roots and coverage invariants;
 8. only then declare the external scientific benchmark closed and make
-   unknown-category search quality/throughput the main optimization target.
+   exact-verified category yield and three-database-relative search
+   quality/throughput the main optimization target.
 
 The category-rank lane and the symmetry/Kac--Moody lane both remain required.
 They are complementary proposal coordinates; neither replaces the other, and

@@ -50,7 +50,8 @@ equivalence, novelty, or external-union authority. [ROADMAP section 5](../ROADMA
 owns current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 records the current point-in-time evidence.
 The active order is complete three-source scientific capability validation
-before optimizing unknown-category proposal coverage; no agent may use an
+before making exact-verified category yield and three-database-relative search
+the primary optimization target; no agent may use an
 external record as a proposal answer or mint a record disposition from a
 partial item.
 

@@ -37,12 +37,15 @@ denominator.
 
 The current active theory task is `T-EXT-OBJECT`: complete the scientific
 content and successor profiles of all three external databases, then validate
-the source-blind product against them. Unknown-category search becomes the
-primary scientific target only after that correctness gate, but its source-
-blind high-throughput implementation and profiling proceed now in parallel so
-the product denominator can expand without idle development. It receives no
-external rows or activation authority. Both the benchmark and a real discovery
-remain required for Stage-I activation.
+the database-answer-blind product against them. Exact-verified category yield
+and three-database-relative search become the primary scientific target only
+after that correctness gate, but their high-throughput implementation and
+profiling proceed now in parallel so the product denominator can expand
+without idle development. `T-LIT-KNOWLEDGE` likewise develops the essential
+open-literature proposal/theorem knowledge plane in parallel without receiving
+verdict authority or becoming a per-candidate gate. Exact external rows remain
+unavailable to proposers. Both the benchmark and a real
+`THREE_DATABASE_UNMATCHED` discovery remain required for Stage-I activation.
 
 `checkpoint.json` remains one resumable checkpoint for the primary in-flight
 scientific lane; it is not a serialization lock on every safe parallel task.

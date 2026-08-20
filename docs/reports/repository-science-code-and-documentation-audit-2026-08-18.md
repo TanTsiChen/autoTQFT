@@ -7,6 +7,14 @@
 > remaining order. This report remains point-in-time evidence; do not use an
 > older “open” or “next” statement below as current authority.
 
+> **Discovery-scope successor notice (2026-08-20):** ADR 0047 supersedes this
+> report's mandatory candidate-bound literature-review language. Current
+> discovery means a new internal product identity plus exact
+> `THREE_DATABASE_UNMATCHED` status over authenticated AnyonWiki, GHY, and
+> finite-Kac category-reference scopes. Literature is an early proposal and
+> theorem-strategy knowledge plane, not an admission gate. The dated code and
+> benchmark evidence below is unchanged.
+
 > **Current-byte successor notice:** this report remains the point-in-time
 > audit of its stated base. Its P1-A implementation findings are superseded by
 > the v2 exact-negative item interface (`OPEN`, no record disposition) and the

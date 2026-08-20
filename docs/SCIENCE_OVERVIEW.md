@@ -29,8 +29,10 @@ classification catalogue ([ADR 0013](decisions/0013-scope-axes-v1-deliverable-ma
 with stage-level closure criteria owned by [ROADMAP.md](ROADMAP.md).
 
 For the current Track-T activation, “certified complete” is claim-scoped: at
-least one source-blind previously uncatalogued complete exact category must
-close its novelty claim, and the project must twice generate its own
+least one database-answer-blind complete exact category must be a new internal
+product identity and close `THREE_DATABASE_UNMATCHED` against the frozen
+AnyonWiki, GHY, and finite-Kac category-reference scopes, and the project must
+twice generate its own
 exactly-once database from an empty state and then disposition every record in
 the frozen three-source union. Every released finite category window and
 symmetry-family manifest is exhaustive, but no unbounded all-rank category
@@ -42,8 +44,11 @@ The
 [theory-side development execution plan](design/theory-development-execution-plan.md)
 defines the current dependency graph, parallel category/symmetry/source work,
 E2E barriers, and cleanup nodes. Stage-I requires both the zero-unresolved
-three-source benchmark and one certified source-blind previously uncatalogued
-category; neither substitutes for the other.
+three-source benchmark and one certified new internal identity unmatched in
+those three database scopes; neither substitutes for the other. The status is
+not “new to mathematics.” Open literature supplies constructions, hypotheses,
+and search ideas to the agent throughout discovery, while exact verification
+and claim-selected evidence retain all scientific authority.
 The compact current-byte `Vec(Z2)` discover sentinel now proves that the real
 N-to-persistent-proposer-to-C4/C5 production prefix composes with test-only
 post-freeze identity/reference logic and terminates in an exact known match.
@@ -52,7 +57,7 @@ post-freeze stage is deployed in `DISCOVER.run`, not a complete reference
 census, and not a novelty or release result.
 The active implementation order first proves source-blind system correctness
 against the complete scientific content of the selected three-database
-benchmark; improved unknown-category proposal coverage and efficiency become
+benchmark; improved verified category proposal coverage and efficiency become
 the primary objective only after that gate passes. See the
 [external benchmark correction](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md).
 The ten accepted AnyonWiki FP equality contradictions and their deliberately

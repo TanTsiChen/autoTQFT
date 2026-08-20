@@ -130,6 +130,16 @@ frozen finite reference universe and an explicitly bounded, human-reviewed
 open-literature audit. It never becomes the complement of the atlas's current
 named families.
 
+> **Successor scope correction (2026-08-20):**
+> [ADR 0047](0047-three-database-relative-discovery-and-literature-knowledge.md)
+> replaces the literature-audit conjunct for the Stage-I discovery metric.
+> `THREE_DATABASE_UNMATCHED` is finite and relative only to the authenticated
+> AnyonWiki, GHY, and finite-Kac category-reference scopes. Literature matches
+> remain curated, provenance-bearing atlas characterizations and literature
+> remains essential proposal knowledge, but open-world coverage is not an
+> admission blocker or a mathematical complement class. The D7 text above is
+> retained as the historical ADR-0024-era rule.
+
 ### D8 — Historical assertions and current effective claims remain distinct
 
 Migration preserves historical bytes and asserted labels losslessly. Public

@@ -28,7 +28,7 @@ certificates — is [ADR 0006](decisions/0006-verification-engine.md).
 > [ADR 0008](decisions/0008-layered-search-tooling-assurance.md) (the **layered**
 > search L0 enumerate fusion rings → L1 categorify → L2 braid → L3 invariant index,
 > with typed entry points; the tooling ladder; reproduce existing low-rank
-> databases before novelty). [ADR 0019](decisions/0019-dual-discovery-coordinates-and-symmetry-lineage.md)
+> databases before reporting three-database-relative status). [ADR 0019](decisions/0019-dual-discovery-coordinates-and-symmetry-lineage.md)
 > now fixes the top-level production topology: category-coordinate L0 and
 > symmetry-coordinate construction are two mandatory, independently certified
 > search coordinates. The historical "two proposal lanes" below meant direct
@@ -68,7 +68,7 @@ become the primary optimization target.
 That ordering does not require the discovery implementation to sit idle.
 After the current external-campaign performance checkpoint, the source-blind
 proposal-to-verdict vertical should be built, profiled, and exercised in
-parallel with the remaining answer-key comparison. It gains no novelty,
+parallel with the remaining answer-key comparison. It gains no three-database-status,
 release, or product authority until the benchmark and its own promotion
 profile close. This separation prevents external rows from leaking into search
 while avoiding another long interval in which a mature verifier has no real
@@ -192,9 +192,16 @@ The first operational discovery vertical should order work as follows:
    ordinary in-domain candidate;
 5. retain every scoped proof, refutation, unresolved state, and proposal
    occurrence; and
-6. invoke exact identity/equivalence, novelty, literature review, admission,
-   and any claim-selected fresh/independent/formal promotion route only for
-   candidates that survive the preceding exact stages.
+6. invoke exact internal identity/deduplication, role-aware three-database
+   comparison, admission, and any claim-selected fresh/independent/formal
+   promotion route only for candidates that survive the preceding exact
+   stages.
+
+An inspected open-literature knowledge capability is essential before step 1:
+constructions, theorem hypotheses, ansatzes, parameter choices, and search
+strategies are untrusted candidate inputs. No particular candidate requires a
+citation or exhaustive literature search. Literature coverage is not an
+admission gate, and a retrieval result cannot bypass any exact step above.
 
 This is not a time-for-space policy: complete plans, fibres, and exact data may
 be retained for the immutable transaction when reuse avoids recomputation.
@@ -208,10 +215,11 @@ The compact current-byte Vec(Z2) sentinel exercises this production prefix
 with one persistent proposer and one persistent canonical verifier, then
 composes survivor identity and own-canon lookup only after freeze and only in
 the test harness. Its 56.96-second PASS proves composability and the exact
-known-match anti-false-novelty transition. It does not deploy that post-freeze
-stage in `DISCOVER.run`, close a finite reference scope, or grant novelty or
-admission. All seven external-source variables plus `KB_DIR` are absent from
-proposal and survivor verification.
+internal-known-match anti-false-status transition. It does not deploy that
+post-freeze stage in `DISCOVER.run`, close a finite three-database reference
+scope, or grant `THREE_DATABASE_UNMATCHED` or admission. All seven external-
+source variables plus `KB_DIR` are absent from proposal and survivor
+verification.
 
 ### Scientific archive and operational population
 

@@ -6,6 +6,14 @@ tracked in the task ledger
 **Scope:** the shared solver--verifier--agent path used to discover and admit a
 previously uncatalogued category
 
+> **ADR-0047 successor correction (2026-08-20):** the phrase “previously
+> uncatalogued” and the finite-plus-literature novelty procedure below are
+> historical. Current discovery uses a new internal product identity plus
+> `THREE_DATABASE_UNMATCHED` over authenticated AnyonWiki, GHY, and finite-Kac
+> category-reference scopes. Open literature is an early agent knowledge plane,
+> not an admission-completeness gate. The report's local-validity,
+> equivalence-capability, and claim-scoping analysis remains applicable.
+
 **Production-boundary clarification (2026-07-28):** this report intentionally
 audits the candidate-scoped path. Keeping census and genesis checks out of an
 unrelated candidate invocation does not remove them from the integrated

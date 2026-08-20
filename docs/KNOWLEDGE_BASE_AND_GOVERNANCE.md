@@ -262,7 +262,7 @@ High-impact event types declare authorization, independence, and review
 requirements in their registry. Existing events are never rewritten; an
 erroneous event is corrected by a later event.
 
-## 4. Identity, equivalence, and novelty
+## 4. Identity, equivalence, and external status
 
 Catalogue entry granularity is owned by ADR 0016 (within equivalence@v1,
 identity under `Aut(N) ⋉ Gauge` is decidable and exact); this section's caution
@@ -309,18 +309,22 @@ Entities MUST NOT be destructively merged. A proposed merge creates a reviewed
 equivalence claim and a materialized alias view. If later evidence distinguishes the
 objects, a split event can restore separate views without losing history.
 
-### 4.4 Novelty is snapshot-relative
+### 4.4 Three-database status is finite and literature is separate
 
-A novelty claim MUST name:
+`THREE_DATABASE_UNMATCHED` MUST name:
 
-- the exact catalog and literature snapshots searched;
-- the equivalence notion used;
-- the search methods and known coverage limits;
-- the time of assessment;
-- whether the result means new presentation, fusion ring, categorification, braiding,
-  UMTC/spin TQFT, Witt class, or physical realization.
+- the exact authenticated AnyonWiki, GHY, and finite-Kac snapshots;
+- the category-reference role and comparison-profile manifests;
+- the exact equivalence notion used;
+- the terminal disposition evidence for every applicable plausible match; and
+- the time of assessment.
 
-`not found in snapshot X` MUST NOT be rendered as the unconditional claim `new`.
+Own-canon identity is a separate internal deduplication fact. Open literature
+is essential agent knowledge but is not part of this finite denominator. A
+paper match may be recorded as a curated characterization with provenance; a
+literature search miss is never evidence. Neither `not found in snapshot X`
+nor `THREE_DATABASE_UNMATCHED` may be rendered as the unconditional claim
+`new to mathematics`.
 
 ## 5. Scientific entity and relation vocabulary
 
@@ -423,8 +427,8 @@ realization proof.
 
 ### 6.3 Curated labels
 
-Names, aliases, literature matches, relevance tags, benchmark difficulty, and novelty
-assessments are curated labels. They MUST include provenance and policy version. They
+Names, aliases, literature matches, relevance tags, benchmark difficulty, and
+publication-novelty assessments are curated labels. They MUST include provenance and policy version. They
 MAY be disputed without altering exact machine claims.
 
 Human-readable views MUST visually distinguish exact, numerical, and curated labels.
@@ -556,7 +560,9 @@ dependency graph is used for impact analysis. Examples include:
   implementation-conformance claims;
 - an evidence assessment depends on raw runs, extractors, analysis specs, and target
   topological data;
-- a novelty claim depends on an equivalence policy and catalog snapshot.
+- internal deduplication depends on the product equivalence and product
+  snapshot, while `THREE_DATABASE_UNMATCHED` depends on the three authenticated
+  database role/profile manifests and their exact comparison evidence.
 
 ### 10.2 Revalidation triggers
 
@@ -692,7 +698,9 @@ The knowledge base SHOULD represent open scientific tasks, such as:
 - a lattice proposal with analysis-sensitive evidence;
 - possible duplicate theories lacking an equivalence certificate;
 - missing discriminating observables;
-- a novelty claim awaiting literature review.
+- a three-database-relative status awaiting an exact category-reference
+  comparison, or a verified category awaiting optional literature
+  characterization.
 
 An open-frontier record SHOULD link the current evidence, blockers, attempted methods,
 and machine-readable next-task suggestions. This supports search without converting

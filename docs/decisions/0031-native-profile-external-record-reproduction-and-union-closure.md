@@ -264,6 +264,13 @@ exclude every plausible exact match under its own released finite-database and
 literature contract; an underdetermining record may therefore remain a novelty
 blocker even after it has passed native-profile reproduction for genesis.
 
+> **ADR-0047 successor note (2026-08-20):** the preceding literature-contract
+> clause is preserved as this ADR's historical decision text. Current
+> `THREE_DATABASE_UNMATCHED` comparison instead quantifies only over the
+> authenticated AnyonWiki, GHY, and finite-Kac category-reference scopes;
+> own-canon identity is internal deduplication, and open literature is an
+> essential knowledge plane rather than a finite admission denominator.
+
 ### D6 — Terminal union disposition is assertion-complete and nonbinary
 
 No single mutable enum may collapse reproduction, mapping, source integrity,

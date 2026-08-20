@@ -170,8 +170,9 @@ integrity; it cannot discover missing dependencies or decide that a source
 supports a claim. Prefer primary sources, label a secondary exposition when it
 only fixes an implementation convention, and keep a result nonterminal while
 its theorem bridge is unresolved. Scientific bibliography, external-database
-provenance, and candidate-bound novelty search are three separate evidence
-problems. The policy, index, and legacy backfill inventory are in
+provenance, and finite three-database comparison are separate evidence
+problems. Literature knowledge may inform proposals without becoming a
+completion gate. The policy, index, and legacy backfill inventory are in
 [the scientific reference policy](docs/SCIENTIFIC_REFERENCE_POLICY.md) and
 [the scientific-reference audit](docs/reports/scientific-reference-audit-2026-07-28.md).
 
@@ -200,10 +201,10 @@ solver answers. Current work first proves that the source-blind system can
 produce scientific data covering every assertion in all three external
 databases, or, in the rare contrary case, support a theorem-level refutation
 through independent replay and strict human review. Only after this benchmark
-closes should improved unknown-category proposal coverage and search
+closes should improved verified category proposal coverage and search
 efficiency become the primary development target. This order tests the
 instrument before optimizing its search policy; it does not waive the later
-unknown-category activation gate.
+three-database-relative discovery activation gate.
 
 Implementation need not remain idle until the benchmark verdict. After the
 current external-campaign performance checkpoint, build and profile the real
@@ -258,11 +259,19 @@ measurements carry no verdict authority.
 
 ## Separate discovery closure from census and genesis closure
 
-The later unknown-category discovery milestone is candidate-scoped: one complete
-exact category at its declared profile, independently replayed, with exact
-equivalence against the versioned known-reference universe and a documented
-literature/novelty audit. A complete candidate is not a complete search window,
-and an external-database absence is not a novelty proof.
+The later discovery milestone is candidate-scoped: one complete exact category
+at its declared profile, checked by the qualified canonical verifier and its
+claim-selected assurance, with a new internal product identity and complete
+role-aware exact comparison against the frozen AnyonWiki, GHY, and finite-Kac
+category-reference scopes. The resulting `THREE_DATABASE_UNMATCHED` status is
+not a claim that the category is new to humanity. A raw database name/search
+miss is not evidence; the complete finite comparison is.
+
+Do not make that external status a synchronous prerequisite for preserving
+every exact category. Category validity, internal exactly-once identity, and
+claim-selected admission may close first; three-database comparisons can be
+batched afterward and are required when the project reports that finite status
+or closes the selected discovery milestone.
 
 The generic Stage-I mechanism now exists, but no discovery conclusion follows
 from that fact. `theory-candidate@v1`, `discovery-campaign@v1`, predecessor
@@ -320,8 +329,8 @@ presentation mappings and candidate-specific
 pair decisions remain separate proofs. Finite database-universe enumeration,
 source-local native-claim replay, selected-membership adapter composition,
 blind-product native-profile reproduction, and each mapping are distinct;
-novelty requires every
-part applicable to the candidate.
+`THREE_DATABASE_UNMATCHED` requires every applicable category-reference
+comparison, while exact valid categories may be retained without that label.
 The active external-science successor now binds all 353 AnyonWiki based-ring
 detail pages and reconstructs the complete exact-N structural layer twice.
 Every displayed automorphism, proper subring, linked subring/adjoint claim,
@@ -395,20 +404,22 @@ coverage, and all result authority remain open. Five manual
 claims and the seven
 multiline grids' numeric interpretations,
 successor profiles, and final zero-unresolved union validation remain ahead of
-renewed unknown-category search as the primary development objective.
-The candidate-bound literature audit is a separate open-world scientific
-review performed only after a candidate is frozen. It uses available general
-search tools, citation chains, domain knowledge, and human review; the
-repository records the search log, identified citations, close-hit
-dispositions, and exact candidate comparisons, but does not implement a
-provider-specific search engine or claim exhaustive coverage of all
-literature.
+renewed broad verified category search as the primary development objective.
+Open literature is an essential continuing knowledge plane rather than a
+candidate-bound completion gate. Agents may use inspected papers, citation
+chains, general retrieval, and domain knowledge before and during proposal
+generation to obtain constructions, theorem hypotheses, ansatzes, and proof
+strategies. Those inputs remain untrusted and cannot alter an exact verifier
+result. Literature characterization after discovery is valuable but optional
+for `THREE_DATABASE_UNMATCHED`; any theorem or convention actually supporting
+a claim remains bound under the scientific-reference policy.
 
 Do not require global rank, multiplicity, family, braided-child, or database
 exhaustion before testing such a candidate unless its own data or equivalence
 case actually invokes that capability. Once invoked, the capability is a hard
 candidate blocker and may not be replaced by a weaker profile or heuristic.
-Conversely, accepting one new category does not discharge any global census,
+Conversely, accepting one exact new internal category identity does not
+discharge any global census,
 full external-union, remint, or clean-genesis obligation. The live
 task-by-task split is owned by [ROADMAP section 5](docs/ROADMAP.md).
 

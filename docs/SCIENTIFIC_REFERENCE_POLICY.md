@@ -134,14 +134,20 @@ If any answer is unknown, record the gap and keep the affected release claim
 open. Do not downgrade the question to a documentation typo when it can change
 a verdict or completeness statement.
 
-## 6. Literature novelty is separate
+## 6. Literature knowledge and three-database discovery are separate
 
-This policy indexes dependencies already used by autoTQFT. It does not build or
-define a paper search engine and does not claim that the indexed bibliography is
-the literature universe for novelty. Candidate-bound novelty review uses general
-search tools, citation chains, domain knowledge, and human review after an exact
-positive is frozen; its stated search scope and comparison evidence are separate
-artifacts.
+This policy indexes dependencies actually used to support autoTQFT claims. It
+does not define an exhaustive paper universe. Under ADR 0047, open literature
+is an early, continuing agent knowledge plane for constructions, theorem
+hypotheses, ansatzes, search strategy, and interpretation; it is not a
+candidate-bound completeness gate for `THREE_DATABASE_UNMATCHED`.
+
+A literature-derived idea may nominate an untrusted proposal without becoming
+evidence. If a theorem, formula, convention, classification, or interpretation
+is then used to support a scientific claim, its inspected source and exact
+hypothesis/convention bridge must be registered under this policy. Optional
+post-discovery literature characterization remains curated provenance and does
+not alter the exact three-database comparison verdict.
 
 ## 7. Legacy backfill
 

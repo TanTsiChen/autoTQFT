@@ -130,7 +130,8 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     dispositions after consuming every item and typed absence. A reviewed error dossier enters
     only through a content-bound independent replay of its proof/source/component/runtime/review
     closure. The current execution order proves this complete external scientific benchmark
-    before making unknown-category proposal coverage and search efficiency the primary target;
+    before making broad category proposal coverage, verified yield, and search
+    efficiency the primary target;
     external rows never seed blind proposals. Owner:
     [docs/ROADMAP.md](docs/ROADMAP.md) section 2 +
     [ADR 0010](docs/decisions/0010-db-answer-key-closed-loop-and-tower-frontier.md) +
@@ -174,16 +175,20 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     authority or completeness semantics. Owner:
     [docs/design/agentic-theory-control-and-proposal-experiments.md](docs/design/agentic-theory-control-and-proposal-experiments.md).
 16. **Discovery and census are separate claim gates** — the current discovery
-    milestone requires one complete exact category, independently verified at
-    its claimed profile, with exact candidate-specific equivalence and a
-    versioned novelty audit. It does not require an exhaustive high-rank table.
+    milestone requires one complete exact category, checked by the qualified
+    canonical verifier plus its claim-selected assurance, with a new internal
+    product identity and exact `THREE_DATABASE_UNMATCHED` status. That status is
+    relative only to the authenticated AnyonWiki, GHY, and finite-Kac category-
+    reference scopes; it is not an absolute novelty theorem and does not
+    require an exhaustive high-rank table.
     This does not waive finite-window, family-coverage, global quotient,
     external-union, or clean-genesis obligations: those still block the claims
     they support. A capability becomes a hard blocker only when it is a
     necessary proof obligation of the selected versioned claim, not merely
     because a candidate contains multiplicity or optional stronger data or an
     implementation can run it. The single verifier authority compiles separate
-    local-profile, optional-enrichment, novelty, census, and genesis lanes;
+    local-profile, optional-enrichment, three-database comparison, census, and
+    genesis lanes;
     optional failure cannot erase a proved lower profile. Capabilities already
     stronger than the current milestone are preserved and audited for their
     exact proposition, generality, future consumer, regressions, and adverse
@@ -197,24 +202,28 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md) ("Scope
     completeness to the claim without weakening it") +
     [ADR 0024](docs/decisions/0024-claim-calibrated-verification-lanes.md) +
+    [ADR 0047](docs/decisions/0047-three-database-relative-discovery-and-literature-knowledge.md) +
     [docs/ROADMAP.md](docs/ROADMAP.md) section 5.
-17. **Reference closure separates finite databases from open literature** — a
-    novelty manifest or self-hashed replay assertion is not reference evidence.
-    For our own canon and each of the three external databases, distinguish
-    complete source-local universe enumeration from authentication of every raw
-    record to its exact comparison presentation. One authenticated exact
-    equivalent can establish a scoped known match without closing unrelated
-    finite universes. A scoped novelty claim requires every finite database
-    universe replayed complete, every database mapping authenticated, and every
-    candidate pair exactly distinct under a freshly replayed terminal decision.
-    Literature is open-world: after a positive is frozen, document the search
-    scope and methods, authenticate and exactly disposition every identified
-    plausible match, and obtain scientific review without claiming an
-    exhaustive literature universe or building a repository search engine.
-    Source-local membership is never deduplicated, database or search absence
-    never proves novelty, and this lane gains no external-error, ingest, or
-    writer authority. Owner:
-    [ADR 0024](docs/decisions/0024-claim-calibrated-verification-lanes.md) +
+17. **Three-database comparison is finite; literature is a knowledge plane** —
+    a manifest or self-hashed replay assertion is not reference evidence. For
+    each external database, distinguish complete source-local enumeration from
+    authentication of every category-reference occurrence to its exact
+    comparison presentation. One authenticated exact equivalent establishes a
+    database match. `THREE_DATABASE_UNMATCHED` instead requires complete role-
+    aware disposition of every plausible category reference in all three
+    frozen scopes. Own-canon identity is a separate internal deduplication fact.
+    Exact valid categories may be retained without this external label; the
+    comparison is mandatory only for a claim that reports it or closes the
+    selected discovery milestone and may be batched after identity freeze.
+    An inspected open-literature knowledge capability is essential project
+    infrastructure and may inform proposals, constructions, theorem
+    strategies, and interpretation before or after candidate freeze. It is
+    not an exhaustive denominator or admission blocker, and no individual
+    valid candidate needs an exhaustive literature search. Search absence
+    proves nothing. Any literature result actually supporting a claim remains
+    bound under the scientific-reference policy, and no literature input gains
+    verifier, external-error, ingest, or writer authority. Owner:
+    [ADR 0047](docs/decisions/0047-three-database-relative-discovery-and-literature-knowledge.md) +
     [docs/ROADMAP.md](docs/ROADMAP.md) section 5.
 18. **External scientific dependencies are source-traceable** — every theorem,
     classification, formula, convention, algorithmic correctness result, or
@@ -471,7 +480,10 @@ templates.
   the five conceptual firewalls in ROADMAP section 2).
   Source-blind category and symmetry producers additionally remove `KB_DIR` so
   a prior product catalogue cannot become proposal input; `KB_DIR` is not one
-  of the seven external-source variables.
+  of the seven external-source variables. This is an answer-key firewall, not
+  a mathematical-knowledge embargo: general scientific literature may inform
+  untrusted proposals, but exact database rows and post-freeze comparison
+  results may not be laundered back into proposal inputs.
 - Lean lane: `prototype/lean` (lake, toolchain-pinned).
 - There is deliberately no TODO.md; coordination = docs/ROADMAP.md + the tasks/
   ledger (STATUS.md = finer phase history).

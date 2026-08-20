@@ -36,6 +36,14 @@ record-disposition, release, writer, product, union, or genesis authority.
 > lookup while Julia owns expensive exact kernels and reusable mathematical
 > contexts; the stacks are complementary, and cross-route execution remains
 > qualification- or claim-selected.
+> [ADR 0047](../decisions/0047-three-database-relative-discovery-and-literature-knowledge.md)
+> subsequently supersedes the dated body's broad “previously uncatalogued” and
+> mandatory literature-review language. The current finite status is
+> `THREE_DATABASE_UNMATCHED` over authenticated AnyonWiki, GHY, and finite-Kac
+> category-reference scopes, with own-canon identity retained separately for
+> internal deduplication. Open literature is an early agent proposal/theorem-
+> strategy/interpretation knowledge plane, not an admission completeness gate;
+> no current result has that three-database status.
 > The subsequent
 > [theory-side development execution plan](../design/theory-development-execution-plan.md)
 > owns the detailed dependency graph and parallel work waves. It does not

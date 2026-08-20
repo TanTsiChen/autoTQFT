@@ -1,9 +1,11 @@
 # 0024 — Claim-calibrated verification lanes under one scientific authority
 
 **Status:** accepted and implemented for Stage-I launch 2026-07-27; amended
-2026-07-28 to separate finite-database closure from open-literature review; no
-candidate or novelty verdict is implied, and released finite-reference
-universe plus record-mapping replayers remain open
+2026-07-28 to separate finite-database closure from open-literature review;
+the mandatory literature-review conjunct is superseded by ADR 0047 while the
+claim/profile and finite-comparison boundaries remain accepted; no candidate
+or discovery verdict is implied, and released finite-reference universe plus
+record-mapping replayers remain open
 **Refines:** ADR 0009 and ADR 0011's single complete-and-verify engine, ADR
 0017's profile separation, and ADR 0022's parent/child refinement hierarchy
 **Does not weaken:** any local axiom, candidate-specific equivalence,
@@ -276,6 +278,21 @@ exhaustion claim from being mistaken for scientific rigor. The legacy v1
 schema and tests remain available to preserve and audit their original
 fail-closed proposition; they are not the target contract for Stage-I novelty
 admission.
+
+### 2026-08-20 successor — three-database-relative discovery
+
+[ADR 0047](0047-three-database-relative-discovery-and-literature-knowledge.md)
+supersedes D5, D7, and the 2026-07-28 amendment only where they make a
+candidate-bound literature review part of the Stage-I discovery completeness
+quantifier. The current finite status is `THREE_DATABASE_UNMATCHED`: complete
+role- and profile-aware exact comparison with the authenticated AnyonWiki,
+GHY, and finite-Kac category-reference scopes. Own-canon identity remains a
+separate internal deduplication fact. Open literature is an early proposal,
+theorem-strategy, and characterization knowledge plane, not an admission
+blocker. Every theorem or convention actually used by a claim still follows
+the scientific-reference policy, and every exact finite-reference and
+claim-selected assurance obligation remains unchanged. The historical text
+above is retained to preserve the v1 design record.
 
 ## Consequences
 

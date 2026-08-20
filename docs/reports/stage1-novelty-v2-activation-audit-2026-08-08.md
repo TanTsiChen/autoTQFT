@@ -6,6 +6,14 @@ Status: read-only decision audit complete.  The unknown-category novelty path
 is not activated.  This report grants no novelty, equivalence, admission,
 writer, product, external-union, or genesis authority.
 
+> **ADR-0047 successor correction (2026-08-20):** retain this report's
+> source-role, profile, occurrence, and fail-closed consumer findings, but do
+> not carry forward its broad novelty or literature-completeness model. The
+> successor status is `THREE_DATABASE_UNMATCHED` over the authenticated
+> AnyonWiki, GHY, and finite-Kac category-reference scopes. Own-canon identity
+> is separate internal deduplication, and open literature is agent proposal and
+> theorem-strategy knowledge rather than an admission gate.
+
 ## Outcome
 
 The source-universe v2 candidate is the correct fail-closed substrate, but the

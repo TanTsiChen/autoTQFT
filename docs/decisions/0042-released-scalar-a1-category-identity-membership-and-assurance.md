@@ -273,6 +273,12 @@ It does not release or claim:
 - current-view, writer, migration, external-union, product, or genesis
   authority.
 
+> **ADR-0047 successor note (2026-08-20):** the historical novelty/literature
+> nonclaim above remains true, while the active finite external status is
+> separately named `THREE_DATABASE_UNMATCHED` over the authenticated AnyonWiki,
+> GHY, and finite-Kac category-reference scopes. Open literature is essential
+> proposal/theorem knowledge but is not a per-candidate completion gate.
+
 This is the first route-scoped immutable release unit, not the Stage-I theory
 product, a complete scalar classification, or completion of the symmetry
 lane.  Future matrix and symmetry capabilities remain additive obligations;

@@ -11,10 +11,14 @@
 > [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 > records the current point-in-time evidence.
 > Complete three-database scientific capability validation is the active
-> priority, followed by improved unknown-category search coverage and
+> priority, followed by improved verified category search coverage and
 > efficiency. External records are validation targets, never proposal or
 > solver answers; Stage-I activation still requires both this benchmark and a
-> real source-blind unknown-category discovery.
+> real database-answer-blind discovery that is a new internal product identity
+> and exactly `THREE_DATABASE_UNMATCHED` in the frozen AnyonWiki, GHY, and
+> finite-Kac category-reference scopes. This is not an absolute novelty claim.
+> Open literature is an early proposal/theorem-strategy knowledge plane and is
+> not an exhaustive admission gate.
 > ADR 0046 now distinguishes the permanent untrusted-solver/exact-verifier
 > boundary from development/release qualification of the verifier itself. One
 > versioned, domain-qualified canonical verifier checks each ordinary
@@ -37,7 +41,8 @@
 > The
 > [discover E2E scientific review](docs/reports/source-blind-discover-e2e-scientific-review-2026-08-20.md)
 > adds the executable review sequence: proposer/accounting, local validity,
-> identity/equivalence, novelty/admission, then one whole-chain review. A
+> identity/internal deduplication, three-database disposition and selected
+> assurance/admission, then one whole-chain review. A
 > stage-local PASS cannot substitute for a connected E2E result. Repository
 > duplication is inventoried now, hot-path duplication is removed under exact
 > differential as each stage lands, and broad structural cleanup follows the
@@ -46,9 +51,12 @@
 > [theory-side development execution plan](docs/design/theory-development-execution-plan.md)
 > now fixes the dependency graph and parallel waves. The active benchmark,
 > category post-freeze wiring, symmetry common-trunk integration, and
-> harness/performance lanes advance concurrently; early survivors remain
-> unpromoted until their complete reference, literature, assurance, and
-> admission obligations close.
+> harness/performance lanes advance concurrently; early survivors are retained
+> and may close category admission before external comparison. Only promotion
+> to the selected `THREE_DATABASE_UNMATCHED` milestone waits for internal
+> identity, complete three-database comparison, and selected assurance. The
+> essential literature-knowledge lane runs throughout and carries no verifier
+> authority.
 > The persistent canonical-verifier candidate is now implemented: one exact
 > worker binds the primary and child runtime contexts and serves separately
 > sealed immutable F/R batches while preserving full C1/C4/C5 execution. A
@@ -72,8 +80,8 @@
 > forbids the one-shot proposer and observes one proposer plus one verifier
 > worker; the final current-byte success and operational-stop controls passed
 > in 55.89 seconds at 1,785,085,952-byte maximum RSS with zero swap. Independent promotion replay,
-> identity/novelty, qualification, release, writer, and product authority remain
-> open.
+> identity/internal deduplication, three-database status, qualification,
+> release, writer, and product authority remain open.
 > The first completed-attempt verifier handoff also now consumes the exact
 > terminal-time fresh-loaded process-local capability once instead of reopening
 > the same three archives immediately. The focused F-to-R chain drops from six
@@ -325,7 +333,8 @@
 > released item evidence plus five-disposition assembly and exact product
 > scopes, one source-blind genesis and freeze, zero-unresolved three-source
 > post-freeze validation, an independent repeat of genesis plus validation,
-> and only then improved unknown-category search.
+> and only then improved verified category search and three-database-relative
+> yield.
 > The older 690-, 85-profile, 1,015-artifact, and fresh 1,019-artifact numbers
 > below are valid point-in-time artifacts, not current aggregate status.
 
@@ -1176,6 +1185,13 @@
 > before writer-only promotion with `FULL_CATEGORY_CROSSPATH_REPLAYED`. This
 > closes the concrete cross-path proposition only. Lossless scalable
 > based-ring identity remains required before high-level expansion.
+
+> **ADR-0047 successor correction (2026-08-20):** the 2026-07-27 discovery
+> correction below is retained as phase history. The active finite status is a
+> new internal product identity plus `THREE_DATABASE_UNMATCHED` over the frozen
+> AnyonWiki, GHY, and finite-Kac category-reference scopes, with claim-selected
+> assurance. Open literature is agent proposal/theorem-strategy knowledge, not
+> an admission gate or a universe that must be exhausted.
 
 > **Current discovery-milestone correction (2026-07-27):** the active Stage I
 > theory milestone is candidate-scoped, not a universal classification claim.

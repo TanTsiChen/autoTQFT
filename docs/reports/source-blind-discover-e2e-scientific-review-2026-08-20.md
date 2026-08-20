@@ -2,16 +2,21 @@
 
 **Date:** 2026-08-20
 
+**Revision:** current acceptance matrix revised under ADR 0047 on 2026-08-20;
+earlier measurements and implementation evidence remain point-in-time facts
+
 **Status:** staged implementation review with a compact current-path sentinel;
 the production identity/reference stage and final post-implementation
 end-to-end qualification remain open
 
 **Scope:** the category-coordinate source-blind path from an exact proposed
-`N` through `F/R`, local validity, identity/equivalence, reference-scoped
-novelty, selected assurance, and candidate admission
+`N` through `F/R`, local validity, identity/equivalence, internal
+deduplication, three-database-relative status, selected assurance, and
+candidate admission
 
-**Authority:** design and test evidence only; no category novelty, census,
-admission, release, writer, product, genesis, or external-database authority
+**Authority:** design and test evidence only; no category,
+`THREE_DATABASE_UNMATCHED`, census, admission, release, writer, product,
+genesis, or external-database authority
 
 The current cross-lane dependency graph and implementation waves are maintained
 in the
@@ -46,19 +51,21 @@ review:
 1. proposer and proposal-accounting E2E;
 2. exact local C4/C5 solver/verifier E2E;
 3. identity and candidate-equivalence E2E;
-4. finite-reference-disposition E2E;
-5. reference-scoped novelty and admission E2E; and
+4. internal-deduplication and finite three-database disposition E2E;
+5. category admission and three-database-relative status E2E; and
 6. complete source-blind discover E2E.
 
 The fourth stage is a distinct accounting and comparison boundary. It must
 retain every record in its declared finite scope and assign each record an
 exact comparison action or a typed unresolved or operational state. One
 authenticated exact equivalent may establish a monotone known match without
-claiming that the remaining reference universe was closed. A novelty result,
-by contrast, requires complete disposition of every record in the frozen
-finite scope. A synthetic closed finite scope may exercise that scoped-novel
-transition during development, but it supplies neither real-reference closure
-nor discovery authority.
+claiming that the remaining reference universe was closed. A
+`THREE_DATABASE_UNMATCHED` result, by contrast, requires complete disposition
+of every applicable category-reference occurrence in the frozen AnyonWiki,
+GHY, and finite-Kac scopes. Own-canon identity is tested separately as product
+deduplication. A synthetic closed finite scope may exercise the transition
+during development, but it supplies neither real-reference closure nor
+discovery authority.
 
 A passed stage grants evidence only for that stage. It does not automatically
 grant downstream or whole-chain authority.
@@ -116,25 +123,28 @@ This is execution and evidence closure. It does not prove that the solver
 found every mathematical solution. An interrupted or operationally failed
 request remains nonterminal and cannot be interpreted as an empty family.
 
-### 3.3 Candidate identity and reference-scope closure
+### 3.3 Candidate identity and three-database comparison closure
 
-A previously uncatalogued claim additionally requires:
+A `THREE_DATABASE_UNMATCHED` claim additionally requires:
 
 - one exact candidate identity at the claimed categorical level;
-- disposition of every own-canon and authenticated three-source record in the
-  frozen reference scope;
+- a separate exact own-canon decision for internal product deduplication;
+- disposition of every applicable category-reference occurrence in the
+  authenticated AnyonWiki, GHY, and finite-Kac scopes;
 - exact necessary-invariant exclusion where that theorem is sufficient;
 - exact candidate-specific equivalence for every remaining plausible match;
-- no merge based only on a fingerprint, modular data, failed witness search,
-  database absence, or numerical proximity; and
-- a candidate-bound literature audit that records every identified close hit
-  and its exact or unresolved comparison.
+- no merge or exclusion based only on a fingerprint, modular data, failed
+  witness search, raw database absence, or numerical proximity.
 
-The four finite database universes can have exact mechanical coverage. The
-scientific literature is open-world, so the project must not claim exhaustive
-literature completeness. Its honest claim is a versioned, documented,
-candidate-bound search and expert review scope. Any unresolved plausible match
-keeps novelty unresolved.
+The three external database universes can have exact mechanical coverage.
+Metadata and invariant-only rows remain accounted but do not become category
+references. Any unresolved plausible category-reference match keeps
+`THREE_DATABASE_UNMATCHED` unresolved. Open literature is instead an early
+proposal and theorem-strategy knowledge plane. It is not part of this finite
+quantifier, and its absence or coverage cannot change the comparison result.
+An exact new internal category may be retained under its category admission
+profile before this external status closes; the E2E must test that the pending
+status neither erases validity nor creates a duplicate product identity.
 
 ### 3.4 Search-domain and census closure
 
@@ -285,14 +295,14 @@ quotient receipts. It does not consume the selected positive emitted by the
 ordinary discover E2E path. It is therefore genuine mathematical evidence but
 not a connected existential-discovery stage.
 
-### 4.4 Candidate equivalence and novelty stage
+### 4.4 Candidate equivalence and finite external-status stage
 
 The scalar candidate-equivalence implementation can decide one frozen pair by
 exact based-ring exclusion or the complete scalar character-lattice orbit
 test. Matrix close matches remain correctly unresolved until the applicable
 `equivalence@v2` capability is released.
 
-The only general novelty dossier is the legacy v1 surface. Its own registry
+The only general novelty-named dossier is the legacy v1 surface. Its own registry
 intentionally contains no released universe or source-record mapping replayer
 for own-canon, AnyonWiki, Gannon--Höhn, Kac, or literature. Synthetic tests may
 exercise item accounting, but the real claim remains
@@ -307,9 +317,11 @@ development-assurance result, not an acceptable production novelty topology.
 
 The ordinary archive-qualified F/R result now has a candidate-specific identity
 consumer and one current consumer joins it to two real own-canon pairs. The
-rank-one control is therefore proved known end to end. No current consumer yet
-dispositions the complete own-canon or three-source reference universes, so no
-current test proves a source-blind candidate novel end to end.
+rank-one control is therefore proved an internal known match end to end. No
+current consumer yet deploys complete own-canon product deduplication or
+complete role-aware comparison with the three external database category-
+reference scopes, so no current test establishes `THREE_DATABASE_UNMATCHED`
+end to end.
 
 Python and Julia are not treated as mutually replaceable complete backends in
 this E2E. Julia owns the current expensive exact C4/C5 and scalar-orbit/SP2
@@ -344,9 +356,10 @@ No reliable maximum-RSS or swap telemetry was captured; this operational
 telemetry is not part of the scientific verdict.
 
 This result is intentionally narrow. It proves current-stage composability and
-the known-match anti-false-novelty transition. It does not prove that the
+the internal-known-match anti-false-status transition. It does not prove that the
 identity/reference stage is automatically deployed by the production discover
-entry, close any finite reference universe, or establish a novel category.
+entry, close any finite reference scope, or establish
+`THREE_DATABASE_UNMATCHED`.
 
 ### 4.6 Whole-chain verdict
 
@@ -356,8 +369,8 @@ qualified local validity, survivor-specific identity, one real own-canon known
 match, complete claim-scoped current-v2 own-canon action execution, and compact
 test-harness composability. It does not deploy identity/reference disposition
 inside `DISCOVER.run` or prove complete real reference-scope disposition,
-novelty, selected independent promotion evidence, or admission for an ordinary
-discover result.
+three-database-relative status, selected independent promotion evidence, or
+admission for an ordinary discover result.
 
 This is an honest interface gap, not evidence that the underlying mathematics
 is absent. It is also why current progress can look much farther from a new
@@ -382,15 +395,18 @@ focused test remains green.
 3. Every source row requires an exact candidate-comparison state: theorem-level
    necessary exclusion, exact equivalent/distinct, or explicit unresolved.
    Missing data and operational failure remain unresolved.
-4. The candidate-bound literature procedure must use general search tools and
-   expert review. It must not be replaced by a provider-specific search engine
-   or an absolute literature-completeness claim.
+4. Literature-informed proposal controls must prove that constructions,
+   retrieval ranking, citations, and agent suggestions remain untrusted inputs
+   and cannot bypass or alter the exact verifier. Literature coverage is not an
+   admission precondition.
 5. The first promoted discovery requires the selected fresh independent or
    formal evidence named by its assurance profile. Same-implementation fresh
    replay is lifecycle evidence, not algorithmic independence.
-6. Admission must consume the exact local-validity, identity/equivalence,
-   reference, literature, and selected-assurance receipts. No earlier result
-   may self-promote.
+6. Category admission consumes exact local-validity, internal-identity, and
+   its selected assurance. The separate three-database discovery-status
+   promotion additionally consumes all required external-reference receipts.
+   Literature provenance may be attached but cannot mint or block either
+   verdict. No earlier result may self-promote.
 
 ## 6. Performance findings subordinate to the science
 
@@ -417,11 +433,13 @@ costs.
   This is lifecycle protection, not a distinct mathematical algorithm. The
   successor must use one qualified canonical pair decision per comparison and
   add a second path only where the promotion profile requires it.
-- Novelty must examine every finite reference record, but it need not run the
-  expensive full equivalence kernel on every record. Exact cheap invariants may
-  exclude a record only when their theorem hypotheses are satisfied; every
-  remaining plausible match receives the exact pair decision.
-- Identity, reference, and novelty work runs only for locally valid survivors.
+- Three-database status must examine every applicable category-reference
+  occurrence, but it need not run the expensive full equivalence kernel on
+  every record. Exact cheap invariants may exclude an occurrence only when
+  their theorem hypotheses are satisfied; every remaining plausible match
+  receives the exact pair decision.
+- Identity, reference, and three-database comparison work runs only for
+  locally valid survivors.
   Rejected F/R proposals never enter those stages.
 
 The successor E2E harness must report stage counts, process starts, parse and
@@ -434,7 +452,8 @@ scientific identity or becomes a cap.
 Repository duplication is audited now, but broad refactoring is not performed
 without an E2E oracle.
 
-Before the first complete identity/novelty E2E, cleanup is deliberately narrow:
+Before the first complete identity/three-database-status E2E, cleanup is
+deliberately narrow:
 share the canonical survivor/reference identity core, remove measured duplicate
 C4/C5, parsing, archive-open, or process-start work, and freeze one typed
 reference/disposition interface. These are prerequisites for a usable discover
@@ -500,11 +519,13 @@ production candidate loop.
    compact production-prefix-to-known-match sentinel all pass without
    importing global-family exhaustion.
 5. Connect the post-freeze identity/reference stage to production
-   `DISCOVER.run`, then complete semantic disposition over the own-canon and
-   three-source scopes, reusing authenticated source-local inventories while
-   proving every required source-record-to-category mapping separately.
-6. Add the candidate-bound literature-review artifact and the selected
-   independent/formal promotion route.
+   `DISCOVER.run`, then complete internal own-canon deduplication and, as a
+   separate consumer, semantic disposition over the three external scopes,
+   reusing authenticated source-local inventories while proving every required
+   source-record-to-category mapping separately.
+6. Add the selected independent/formal promotion route and literature-informed
+   proposal controls; do not add a literature-completeness artifact to the
+   admission conjunction.
 7. Run staged E2E controls:
    - an exact valid positive;
    - an invalid F and invalid R child;
@@ -515,13 +536,15 @@ production candidate loop.
      escalation mutations.
 8. Extend the passing compact known-match sentinel into the complete
    production source-blind E2E. A known Vec(`Z2`) control must still terminate
-   as a known match, never as novel. A synthetic closed finite reference scope
-   may exercise a scoped-novel terminal state but is not a real discovery.
+   as a known match, never as `THREE_DATABASE_UNMATCHED`. A synthetic closed
+   three-database scope may exercise that terminal state but is not a real
+   discovery.
 9. Perform the broad repository refactor, then rerun the staged and complete
    E2E suite.
 10. Only after those gates pass, run a small multi-`N` source-blind discovery
-    pilot. A real novelty claim remains blocked until its real finite-reference
-    and literature review close.
+    pilot. A real `THREE_DATABASE_UNMATCHED` claim remains blocked until its
+    authenticated three-database category-reference comparison and selected
+    assurance close; literature review is not a blocker.
 
 ## 9. Push checkpoint
 
@@ -532,5 +555,5 @@ different events: several reviewed semantic commits may be accumulated, while
 the shared development gate runs once on the clean exact final outbound tip
 for the declared push milestone. The 507.19-second full own-canon
 qualification is not repeated inside that gate. Broader structural cleanup
-remains after the first complete identity/novelty E2E baseline and before
-scaled search.
+remains after the first complete identity/three-database-status E2E baseline
+and before scaled search.

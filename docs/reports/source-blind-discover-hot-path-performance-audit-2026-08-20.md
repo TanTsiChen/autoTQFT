@@ -2,12 +2,16 @@
 
 **Date:** 2026-08-20
 
-**Scope:** the ordinary category-coordinate `N -> F -> R -> identity/novelty`
-discovery path after canonical-verifier qualification
+**Revision:** current performance plan revised under ADR 0047 on 2026-08-20;
+earlier measurements remain point-in-time facts
+
+**Scope:** the ordinary category-coordinate
+`N -> F -> R -> internal identity -> three-database status` path after
+canonical-verifier qualification
 
 **Authority:** engineering and scientific-boundary decision; no category
-existence, novelty, census, admission, release, writer, product, or external
-database authority
+existence, `THREE_DATABASE_UNMATCHED`, census, admission, release, writer,
+product, or external-database authority
 
 **Scientific review companion:** the
 [source-blind discover E2E scientific review](source-blind-discover-e2e-scientific-review-2026-08-20.md)
@@ -27,8 +31,9 @@ Discovery engineering proceeds in parallel so that a qualified verifier has a
 real consumer when the benchmark closes. The first operational goal is not an
 unbounded census. It is a source-blind pipeline that can produce complete
 `N/F/R` presentations, verify each exact local-validity proposition, decide
-identity/equivalence and novelty for survivors, and promote at least one
-previously uncatalogued category through the stronger selected evidence route.
+identity/equivalence and three-database-relative status for survivors, and
+promote at least one complete new internal product identity that is exactly
+`THREE_DATABASE_UNMATCHED` through the stronger selected evidence route.
 
 Scientific correctness remains first. Performance work is valuable because it
 increases the exact proposal denominator that can actually be checked; it has
@@ -47,7 +52,7 @@ loop.
   full through the same persistent canonical worker. A proved braided child
   may stop later parent openings for the existence claim; operational stops
   remain unresolved. It does not execute independent R replay,
-  identity/equivalence, or novelty.
+  identity/equivalence, internal deduplication, or three-database status.
 - `solver_verifier_causal_category_attempt.py` already supports direct and
   finite-family scalar F and parent-bound R attempts. The large full-atlas
   integration demonstrates F verification, R verification, C8 coverage,
@@ -65,7 +70,7 @@ loop.
 - The scalar proposer is also a one-shot Julia command: once for an N-to-F
   request and again for every F-to-R request. Thus a category with several F
   parents pays repeated language startup and exact parsing before any
-  equivalence or novelty work begins.
+  equivalence or external-status work begins.
 
 These repetitions are execution-topology costs. They are not separate
 scientific implementations and they do not strengthen a verdict.
@@ -114,9 +119,10 @@ released/proposed exact N
   -> for each proved F parent, untrusted complete normal-return R batch
   -> qualified canonical parent-bound full C5 once per R presentation
   -> canonical identity/equivalence on survivors
-  -> novelty against the frozen own-canon and three-source reference scope
-  -> selected fresh independent/formal evidence and literature review
-  -> admission/release/writer
+  -> internal own-canon identity/deduplication
+  -> selected category assurance/admission when required
+  -> batched or claim-selected role-aware comparison with the three databases
+  -> THREE_DATABASE_UNMATCHED status when that finite scope closes
 ```
 
 An exact counterexample may stop predicates that depend on the failed
@@ -217,7 +223,8 @@ For each stage report:
 - exact parse/plan counts and C1/C4/C5 executions;
 - cache hits together with their complete key profile;
 - archive file count, bytes written, and flush time;
-- identity/equivalence, novelty, and promotion invocations;
+- identity/equivalence, internal-deduplication, three-database-comparison, and
+  promotion invocations;
 - wall time, CPU time, peak RSS, and swap; and
 - worker poison/restart and last sealed ordinal.
 
@@ -334,18 +341,26 @@ startups rather than any C1, C4, or C5 computation.
 10. Deploy the post-freeze survivor identity/reference stage in the ordinary
    discover action, complete the staged known-match/distinct/unresolved/fault
    controls, and qualify the connected E2E before interpreting search yield.
-11. Complete exact disposition against the frozen own-canon and complete
-   external reference scope, perform candidate-bound literature review, and
-   retain every underdetermined mapping as unresolved.
+11. Complete internal own-canon identity/deduplication and exact role-aware
+   disposition against the frozen AnyonWiki, GHY, and finite-Kac category-
+   reference scopes; retain every underdetermined category-reference mapping
+   as unresolved. Literature knowledge may inform proposals but is not part of
+   this finite completion gate.
 12. Run a small source-blind pilot over declared exact N inputs to validate the
    topology, then expand to all 115 current released multiplicity-free
    rank-1--7 based rings. Those counts are frozen-pilot facts, not capability
-   ceilings. Promote any genuinely uncatalogued survivor only through the
-   selected fresh independent evidence, exact reference disposition, and
-   literature review. Only then make claims about discovery yield.
+   ceilings. Promote any new internal identity as
+   `THREE_DATABASE_UNMATCHED` only through the selected fresh independent or
+   formal evidence and exact three-database disposition. Only then report
+   three-database-relative discovery yield; do not call it new to mathematics.
 13. Add heuristic/LLM proposal experiments behind the same immutable verifier
    boundary. Compare yield and diversity empirically; assign no completeness or
    negative authority to the model.
+
+Literature-informed proposal experiments belong before and during these
+campaigns, not after finite comparison. Retrieval and LLM output remain
+untrusted proposal inputs, while any theorem used by a claim must carry its
+inspected reference and exact hypotheses.
 
 This sequence reuses the existing mathematics and starts producing scientific
 candidates before a generalized high-rank census is complete. It does not

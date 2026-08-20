@@ -11,6 +11,14 @@ rule blocker is resolved by
 **Authority:** this report grants no schema, ruleset, claim, migration,
 external mapping, database write, genesis, or product-activation authority
 
+> **ADR-0047 successor correction (2026-08-20):** retain this audit's MC-1--MC-6
+> scientific and implementation boundaries, but supersede its mandatory
+> candidate-bound literature-audit wording. The finite discovery status is
+> `THREE_DATABASE_UNMATCHED` over the three authenticated external category-
+> reference scopes. Open-literature knowledge is essential project-level
+> proposal and theorem-strategy infrastructure; characterization of any one
+> candidate is optional and is not an admission gate.
+
 ## 1. Executive verdict
 
 MC-1 through MC-6 were audited against the project's final mission, the

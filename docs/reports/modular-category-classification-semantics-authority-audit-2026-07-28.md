@@ -13,6 +13,12 @@ reviewers
 and [ADR 0031](../decisions/0031-native-profile-external-record-reproduction-and-union-closure.md);
 no profile, schema, ruleset, migration, query, or product authority changed
 
+> **ADR-0047 successor correction (2026-08-20):** the open-world atlas
+> semantics remain valid, but Stage-I no longer treats literature review as a
+> discovery completeness conjunct. `THREE_DATABASE_UNMATCHED` is finite and
+> relative to AnyonWiki, GHY, and finite Kac; literature matches remain curated
+> characterizations and literature knowledge may inform untrusted proposals.
+
 > **Implementation-entry note (2026-07-28):** the subsequent
 > [MC-1 through MC-6 science-first goal-alignment
 > audit](mc1-mc6-science-first-goal-alignment-audit-2026-07-28.md) clears MC-1

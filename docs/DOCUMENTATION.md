@@ -101,6 +101,10 @@ The current detailed dependency decomposition is the
 It expands ROADMAP section 5 into parallel work waves, stage barriers, harness
 requirements, cleanup nodes, and nonclaims; it is not a second task queue and
 does not replace ROADMAP or the ledger as current-status authorities.
+[ADR 0047](decisions/0047-three-database-relative-discovery-and-literature-knowledge.md)
+owns the finite `THREE_DATABASE_UNMATCHED` discovery metric and the separate
+open-literature agent-knowledge role; summaries must not turn literature into
+an admission-completeness gate or call that finite status absolute novelty.
 The accepted assertion-scoped decision on the ten AnyonWiki FP equalities is
 recorded separately in the
 [2026-08-18 FP symbolic-assertion human review](reports/anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md);

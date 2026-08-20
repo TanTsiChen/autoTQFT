@@ -12,6 +12,14 @@ product authority.  An additive 2026-08-13 checkpoint has since implemented
 the no-authority causal scalar F/R data plane described below; that checkpoint
 does not change these release nonclaims.
 
+> **ADR-0047 successor correction (2026-08-20):** the candidate-bound
+> literature dossier in this point-in-time activation graph is no longer a
+> discovery blocker. Current discovery requires a new internal product identity
+> and exact `THREE_DATABASE_UNMATCHED` status over the three authenticated
+> external category-reference scopes, with claim-selected assurance. Literature
+> informs proposals and scientific interpretation without defining a finite
+> completeness denominator.
+
 ## Safepoint
 
 The fourth current-byte scalar/A1 full vertical exited zero after 8,183.01

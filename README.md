@@ -39,8 +39,9 @@ search is not part of the current implementation.
   exact equivalence.
 - One released verifier semantics serves multiple claim-calibrated execution
   lanes. A supplied object's declared profile selects its exact local checks;
-  candidate novelty, finite-window or family census, and product genesis add
-  separate obligations. Merely supplying multiplicity or optional stronger
+  internal identity, three-database-relative status, finite-window or family
+  census, and product genesis add separate obligations. Merely supplying
+  multiplicity or optional stronger
   data does not request solver exhaustion or a global quotient. See
   [ADR 0024](docs/decisions/0024-claim-calibrated-verification-lanes.md).
 - Every candidate crosses the permanent untrusted-solver to exact-verifier
@@ -80,10 +81,16 @@ Gannon--Hoehn--Yamauchi, and Kac. External records are validation targets, not
 proposal or solver answers: the source-blind product must cover their data, or
 exceptionally reject a source assertion through an independently replayed
 theorem-level certificate and strict human adjudication. After that benchmark
-closes, improved unknown-category proposal coverage and search efficiency
-become the primary target. Stage-I activation ultimately requires both this
-external gate and at least one exactly verified, independently replayed,
-previously uncatalogued complete category. Neither gate requires an unbounded
+closes, improved category proposal coverage and search efficiency become the
+primary target. Stage-I activation ultimately requires both this external gate
+and at least one complete exact new product identity whose role-aware
+comparison is `THREE_DATABASE_UNMATCHED` in the frozen AnyonWiki, GHY, and
+finite-Kac category-reference scopes, with its claim-selected assurance. This
+is a finite project metric, not a claim that the category is new to humanity.
+Open literature is an essential proposal and theorem-strategy knowledge plane,
+not an exhaustive admission gate. Exact valid new internal categories may be
+retained before that external label is computed; the label can be batched and
+does not gate every generated category. Neither terminal gate requires an unbounded
 census outside the released windows, family manifests, and frozen union. See
 [ROADMAP section 5](docs/ROADMAP.md) for current status and the
 [2026-08-20 repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
@@ -95,10 +102,12 @@ The source-blind discovery implementation does not wait idle for that final
 benchmark verdict. After the current external-campaign performance checkpoint,
 the next engineering lane builds and profiles the real proposal-to-qualified-
 canonical-verifier hot path in parallel with the remaining external
-comparison. It receives no novelty, release, writer, or product authority and
-cannot read external rows. Exact identity/equivalence, novelty, and any claim-
-selected independent/formal evidence run only when a candidate survives the
-ordinary exact verifier and enters promotion. The
+comparison. It receives no three-database-status, release, writer, or product
+authority and cannot read external rows. Exact internal identity/equivalence,
+batched or claim-selected three-database comparison, and any selected
+independent/formal evidence run only when a candidate survives the ordinary
+exact verifier. Literature knowledge may inform the untrusted proposal before
+that point. The
 [source-blind discover hot-path audit](docs/reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md)
 records the accepted persistent-worker, exact-cache, failure-poisoning,
 telemetry, and implementation order; it does not grant discovery authority.
@@ -413,7 +422,8 @@ profiles and comparison routes; release assertion-level evidence, the five-
 disposition assembler, and the exact product scopes; generate and freeze a
 source-blind product; validate the complete three-source union with zero
 unresolved records; independently repeat clean genesis and post-freeze
-validation; only then make unknown-category search the primary target.
+validation; only then make broad verified category search and three-database-
+relative yield the primary target.
 See the [current repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md);
 [ROADMAP section 5](docs/ROADMAP.md) owns the current order.
 

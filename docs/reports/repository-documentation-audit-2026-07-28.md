@@ -7,6 +7,12 @@ scientific discovery claim
 verification, documentation, privacy, and release boundaries before the next
 clean-snapshot campaigns
 
+> **ADR-0047 successor correction (2026-08-20):** the dated “previously
+> uncatalogued” gate below is replaced by a new internal product identity with
+> exact `THREE_DATABASE_UNMATCHED` status over AnyonWiki, GHY, and finite Kac.
+> Open literature remains essential agent knowledge, but no open-world audit is
+> part of the finite admission quantifier.
+
 > **Subsequent release note (2026-07-28):** this audit remains the checkpoint
 > it reviewed. Clean snapshot `703d0b8` has since been promoted as the complete
 > declared ranks-1--7 multiplicity-free L0 canon; snapshot `613ebcf` has been

@@ -33,7 +33,18 @@ The AI proposal-placement experiment is scientifically useful, but it is not a
 prerequisite for closing that deterministic product path.
 Nor is it ahead of the active external benchmark: first prove the system's
 scientific correctness over all three complete external profiles, then compare
-proposal strategies for unknown-category yield and efficiency.
+proposal strategies for exact-verified category yield, diversity, and
+three-database-relative discovery efficiency.
+
+ADR 0047 adds a positive capability requirement without changing authority:
+the main agent must have an inspected open-literature knowledge plane and may
+use papers, citation graphs, and general retrieval before and during proposal
+work to obtain constructions, theorem hypotheses, ansatzes, and search
+strategies. This is not an exhaustive literature audit, and no individual
+candidate needs one. Retrieval remains untrusted proposal context; exact
+external database rows and post-freeze comparison answers remain behind the
+source firewall, and every theorem actually used by a claim enters through the
+scientific-reference policy.
 
 ## Conclusion of the architecture review
 
@@ -140,7 +151,7 @@ work. The following remain separate and may dominate:
 - parsing and exact algebraic-number reconstruction;
 - proving total field/embedding and symbol coverage;
 - compatible-unitary, pivotal, spherical, balanced, and ribbon refinement;
-- exact category equivalence and novelty;
+- exact category equivalence, internal identity, and three-database comparison;
 - exhaustive enumeration of every completion or refinement; and
 - independent replay or formal assurance.
 
@@ -160,6 +171,9 @@ the AI-proposal question is empirical and representation-dependent.
   declared host-safety limits;
 - use exact verifier residues and operational diagnostics to choose the next
   proposal or repair;
+- use inspected literature and general retrieval to propose constructions,
+  theorem-driven coordinates, ansatzes, and proof strategies without treating
+  retrieval rank or search absence as evidence;
 - pause exploration to close mandatory coverage obligations; and
 - draft rule, checker, or algorithm changes for the rule-evolution gate.
 
@@ -213,8 +227,9 @@ part of the completeness certificate.
 The current discover implementation is reviewed by executable stages and then
 as one whole chain; see the
 [discover E2E scientific review](../reports/source-blind-discover-e2e-scientific-review-2026-08-20.md).
-Proposer/accounting, local validity, identity/equivalence, and
-novelty/admission have separate transition obligations. A stage-local test,
+Proposer/accounting, local validity, identity/equivalence, internal
+deduplication, three-database-relative status, and admission have separate
+transition obligations. A stage-local test,
 including an AI-yield experiment, cannot establish whole-chain correctness or
 completeness.
 

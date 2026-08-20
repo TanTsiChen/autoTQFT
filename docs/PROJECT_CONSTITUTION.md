@@ -30,9 +30,10 @@ complete scientific content of the three selected external databases. Those
 records are answer keys used only after source-blind generation. Passing means
 the system's own product covers every assertion, or exceptionally that an
 independently replayed theorem-level certificate and strict human review reject
-a source assertion. After this gate, unknown-category proposal coverage and
-search efficiency become the primary target. Stage-I activation still requires
-both the external benchmark and one real source-blind unknown-category result;
+a source assertion. After this gate, broad category proposal coverage,
+verified yield, and search efficiency become the primary target. Stage-I
+activation still requires both the external benchmark and one real database-
+answer-blind new internal identity with `THREE_DATABASE_UNMATCHED` status;
 neither substitutes for the other.
 
 ## Decision order
@@ -178,14 +179,31 @@ owned by the [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
 ### Scope completeness to the claim without weakening it
 
-Candidate completeness, candidate-specific novelty, finite-window census
-completeness, and whole-database coverage are different propositions. An
-accepted discovery must contain all exact data required by its claimed
-category profile and must pass the corresponding independent checks. Its
-novelty claim must be stated relative to a versioned known-reference universe,
-must compare the candidate under the declared exact equivalence, and must
-include a documented literature audit; absence from an external database is
-not novelty evidence by itself.
+Candidate completeness, internal product identity, three-database-relative
+discovery, finite-window census completeness, and whole-database coverage are
+different propositions. An accepted discovery must contain all exact data
+required by its claimed category profile, pass the qualified canonical
+verifier, and close every additional assurance obligation selected by its
+claim. `THREE_DATABASE_UNMATCHED` is stated only relative to the authenticated,
+versioned AnyonWiki, GHY, and finite-Kac category-reference scopes and requires
+complete role-aware exact comparison under the declared equivalence. A raw
+name or database-search miss is not evidence; the complete finite comparison
+is. Own-canon identity separately prevents duplicate product rows.
+
+Exact category validity and admission do not depend on being externally
+unmatched. Valid new internal identities may be retained first; the finite
+three-database status may be computed later or in batches and is mandatory
+only for a claim that reports that status or closes the selected discovery
+milestone.
+
+Open literature is essential agent knowledge for constructions, theorem
+selection, ansatzes, search strategy, and scientific interpretation, but it is
+not an exhaustive discovery denominator or admission gate. A literature
+search miss proves nothing, and no candidate-bound literature audit is
+required for the finite three-database status. Every theorem, formula,
+convention, or interpretation actually used to support a scientific claim
+still satisfies the scientific-reference policy. See
+[ADR 0047](decisions/0047-three-database-relative-discovery-and-literature-knowledge.md).
 
 The discovery of one such object does not require an exhaustive table of every
 object in a rank, multiplicity, or symmetry-family window. Conversely, that
@@ -204,8 +222,9 @@ match may still require a candidate-specific matrix-equivalence decision and
 remain unresolved if that decision is unavailable.
 
 The current Stage-I theory production target is conjunctive even though these
-claims use separate lanes: it requires both one certified previously
-uncatalogued category and a repeated empty-state blind product build whose
+claims use separate lanes: it requires both one certified new internal product
+identity with `THREE_DATABASE_UNMATCHED` status and a repeated empty-state blind
+product build whose
 frozen output clears the authenticated record-level union of the three
 external databases. Closing one lane never waives the other, and a repository
 commit or push is not product activation. This conjunction does not authorize
@@ -222,10 +241,12 @@ balanced/ribbon, modular, and compatible-unitary checks run only for the
 blocking claim or as explicitly nonblocking enrichment. Extra supplied data
 remain content-bound even when outside the claim. A failed stronger structure
 cannot erase a proved lower-profile object, and an unrun stronger structure
-carries no inference. Candidate novelty, finite-window or family census, and
+carries no inference. Candidate three-database comparison, finite-window or
+family census, and
 product genesis are separate scope lanes. Their obligations are compiled from
 the claim rather than appended to every verifier invocation. See
-[ADR 0024](decisions/0024-claim-calibrated-verification-lanes.md).
+[ADR 0024](decisions/0024-claim-calibrated-verification-lanes.md) and
+[ADR 0047](decisions/0047-three-database-relative-discovery-and-literature-knowledge.md).
 
 A capability already implemented beyond the current milestone is retained as
 a scientific asset. Reclassification is not authorization to delete it,

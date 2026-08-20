@@ -14,6 +14,13 @@ vertical in 8,183.01 seconds with maximum RSS 1,139,916,800 bytes and zero
 swaps. No immutable release, current-view, writer, product, external-union,
 novelty, or genesis authority is granted by this report.
 
+> **ADR-0047 successor correction (2026-08-20):** references below to a
+> literature/novelty dossier preserve this run's historical planning context.
+> Current discovery uses internal product identity plus finite exact
+> `THREE_DATABASE_UNMATCHED` comparison; open literature informs proposals and
+> theorem strategy but is not an admission-completeness gate. Solver/verifier
+> evidence and nonclaims in this report are unchanged.
+
 > **D5 amendment note (2026-08-08).** The production-accounting language in
 > this audit is governed by the subsequently accepted ADR-0039 amendment.
 > `normal_return_batch_archive_atomic@v1` is the common floor; a no-root

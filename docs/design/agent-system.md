@@ -53,6 +53,14 @@ authorities false. This proves composability and anti-false-novelty; it does
 not register an identity/reference action or make `DISCOVER.run` deploy that
 stage automatically.
 
+**ADR-0047 discovery-scope correction (2026-08-20):** the anti-false-novelty
+wording above names the historical interface. The active external status is
+`THREE_DATABASE_UNMATCHED` over the authenticated AnyonWiki, GHY, and finite-
+Kac category-reference scopes; own-canon identity is separate internal
+deduplication. The project must maintain an open-literature knowledge plane for
+proposal and theorem strategy, but literature coverage is not a per-candidate
+admission condition and carries no verifier authority.
+
 **Current product correction (2026-08-18):** the controller and these local
 discovery actions are not the autonomous theory database. The admission action
 proves only the selected object-existence proposition; it cannot write

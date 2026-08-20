@@ -5,12 +5,14 @@ proposer/persistent-verifier F-to-dependent-R successor are implemented and
 clean-commit integrated; survivor identity, real own-canon lookup, the
 claim-scoped current-v2 own-canon action index, and a compact test-only known-
 match composition pass; production post-freeze wiring, complete reference
-disposition, independent R promotion, novelty, and admission remain open
+disposition, claim-selected R assurance, three-database status, and admission
+remain open
 
-**Scope:** source-blind Stage-I category proposal and local exact validation
+**Scope:** database-answer-blind Stage-I category proposal and local exact
+validation
 
-**Authority:** design only; no category, novelty, census, admission, release,
-writer, or product verdict
+**Authority:** design only; no category, three-database status, census,
+admission, release, writer, or product verdict
 
 The current successor order and parallel category/symmetry/reference work are
 owned by the
@@ -21,18 +23,23 @@ as already deployed.
 
 ## Scientific target
 
-The first discovery milestone is one source-blind candidate that has a
-complete exact presentation for its selected profile and passes the required
-local mathematical checks, followed by genuinely independent replay and
-candidate-specific equivalence/novelty review.  It is not an unbounded
-classification theorem and does not require the proposer to prove that it has
-enumerated every category.
+The first discovery milestone is one database-answer-blind candidate that has
+a complete exact presentation for its selected profile, passes the qualified
+canonical verifier and its claim-selected assurance, is a new internal product
+identity, and closes exact role-aware comparison as
+`THREE_DATABASE_UNMATCHED` against the authenticated AnyonWiki, GHY, and
+finite-Kac category-reference scopes. It is not an unbounded classification or
+absolute novelty theorem. Open literature is an essential proposal/theorem-
+strategy knowledge plane, not a per-candidate admission gate.
 
 The external databases are validation targets, not proposal inputs.  This
-adapter must run under the existing source firewall.  Completing the external
-scientific benchmark remains the prerequisite for treating unknown-category
-search as the primary production activity, but it does not justify leaving the
-search hot path attached to a superseded single-item verifier interface.
+adapter must run under the existing answer-key firewall. General scientific
+literature may inform proposals, but exact database rows and post-freeze
+comparison answers may not. Completing the external scientific benchmark
+remains the prerequisite for treating broad exact-verified category yield and
+three-database-relative search as the primary production activity, but it does
+not justify leaving the search hot path attached to a superseded single-item
+verifier interface.
 
 ## Current gap
 
@@ -56,9 +63,10 @@ archive member and runs `AtlasFIndependent` in a fresh process. It binds the
 primary receipt only as parent evidence and does not accept the stored
 `PROVED` bit. Identity successors now exist outside this action: an archive-
 qualified F/R survivor reaches SP2, and the current own-canon lookup establishes
-one exact known match. Admission and novelty successors remain open, and the
-post-freeze stage is not automatically deployed by `DISCOVER.run`, so this
-remains a candidate chain rather than activated discovery.
+one exact internal known match. Category admission and three-database-status
+successors remain open, and the post-freeze stage is not automatically deployed
+by `DISCOVER.run`, so this remains a candidate chain rather than activated
+discovery.
 
 The registered action launches this independent mathematics exactly once.
 After normal return, the main agent may perform only the action-local exact
@@ -138,20 +146,24 @@ alter its proposition, verifier, equivalence relation, or stopping semantics.
 
 ## Replay and admission boundary
 
-The proposal action is not admission.  Before object-existence admission, a
-separate registered action must freshly reopen the exact archived attempt and
-independently replay the selected local theorem from frozen bytes.  The replay
-must be implementation- and runtime-bound and must not trust a stored
-`PROVED` Boolean. The separate F-only replay successor does this and also
-retains every explicit scalar F coordinate in its matrix transport. In
-particular, an explicit strict-unit coordinate is checked by the independent
-implementation; it is never silently dropped as “redundant.”
+The proposal action is not admission. The claim profile decides whether a
+separate fresh independent or formal assurance action is required. Every
+ordinary in-domain candidate still crosses the untrusted-proposer boundary and
+the qualified canonical verifier; a stored `PROVED` Boolean is never admission
+evidence by itself. The existing F-only replay successor is development and
+claim-selected assurance: when selected, it freshly reopens the exact archived
+attempt, reruns an implementation- and runtime-bound theorem from frozen bytes,
+and retains every explicit scalar F coordinate in its matrix transport. In
+particular, an explicit strict-unit coordinate is checked by that implementation
+and is never silently dropped as “redundant.”
 
-Category identity, equivalence against known categories, and novelty remain
-separate claim-scoped steps.  A valid new presentation is not automatically a
-new category.  Finite-family C7/C8 and quotient machinery is invoked only when
-the selected claim quantifies over that family; it is not inserted into every
-existential first-positive search.
+Category identity, internal product deduplication, and role-aware comparison
+with the three external databases remain separate claim-scoped steps. A valid
+new presentation is not automatically a new category identity, while an exact
+new internal category may be retained before its external status is computed.
+Finite-family C7/C8 and quotient machinery is invoked only when the selected
+claim quantifies over that family; it is not inserted into every existential
+first-positive search.
 
 ## Performance invariants
 
@@ -241,8 +253,11 @@ finite-reference completeness.
 11. **Partially complete:** survivor identity, one exact own-canon known match,
    the current-v2 25F/35R claim-scoped qualification, and the compact test-only
    composition pass. Next connect identity/reference disposition to production
-   `DISCOVER.run`, complete the finite reference scopes, and add novelty/
-   admission successors.
+   `DISCOVER.run`, separate internal own-canon deduplication from complete
+   role-aware comparison with the three external database category-reference
+   scopes, and add `THREE_DATABASE_UNMATCHED`/admission successors. Literature-
+   informed proposal knowledge is allowed before this stage and is not a
+   finite-completeness blocker.
 12. Run the first source-blind multi-N pilot before expanding the declared
    input set.
 13. After the successor chain passes, stop extending the predecessor actions

@@ -253,6 +253,13 @@ The selected scientific claim determines the remaining identity obligation:
 - product genesis needs exactly-once identity over every released finite
   window and family manifest.
 
+> **ADR-0047 successor note (2026-08-20):** preserve the historical claim list
+> above, but current external discovery status is
+> `THREE_DATABASE_UNMATCHED` and requires complete role-aware comparison only
+> with the authenticated AnyonWiki, GHY, and finite-Kac category-reference
+> scopes. It is separate from own-canon internal identity and has no open-
+> literature completion conjunct.
+
 Unsupported equivalence remains `UNRESOLVED`. It never causes presentation
 selection, a novelty conclusion, or an implicit merge.
 

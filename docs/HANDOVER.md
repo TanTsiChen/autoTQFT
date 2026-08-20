@@ -150,7 +150,7 @@ only the narrative and the working-style distillation.
 > the five-disposition assembler and exact product scopes, one source-blind
 > genesis and freeze, zero-unresolved post-freeze three-source validation, and
 > an independent repeat of genesis plus validation remain ahead of improved
-> unknown-category search.
+> broad verified category search and three-database-relative discovery yield.
 > Treat all older “next step” and cardinality
 > prose below as point-in-time evidence.
 
@@ -182,10 +182,11 @@ the three external databases. This is bounded by released manifests and the
 frozen union, not an absolute census. Since this point-in-time narrative was
 written, independently replayed source-local universes have landed for the
 pre-genesis own canon, AnyonWiki, GHY, and finite Kac v2; GHY retains 22
-mapping/adjudication residuals and candidate-bound literature audit remain
-open. Literature review begins only after a candidate is frozen, uses general
-search tools and human domain review, and records evidence rather than
-building a provider-specific search engine. A separate proposal-only artifact
+mapping/adjudication residuals. ADR 0047 now defines discovery status only
+relative to the three external database category-reference scopes and removes
+open-literature review from the admission completeness gate. Literature is an
+early agent knowledge plane for constructions, theorem strategies, proposals,
+and interpretation; it gains no verifier authority. A separate proposal-only artifact
 independently replays the GHY residuals as
 20 source-listing-authenticated WZW coordinates with Kac necessary-invariant
 candidates, one broken locator, and one exact source-field cardinality
@@ -955,19 +956,24 @@ writer.
 **Not done (the authoritative claim-gated order is ROADMAP §5):**
 
 Do not resume this backlog as one linear precondition chain. The current
-scientific milestone is one previously uncatalogued category with complete
-exact data at its claimed profile, independent exact replay, candidate-specific
-equivalence, and a versioned novelty audit. Exhaustive high-rank tables are not
-required for that milestone, but every global census and genesis obligation
-below remains required for the stronger catalogue claim.
+scientific milestone is one complete exact new internal product identity with
+claim-selected assurance and `THREE_DATABASE_UNMATCHED` status under complete
+role-aware comparison with the frozen AnyonWiki, GHY, and finite-Kac category-
+reference scopes. It is not an absolute novelty claim. Exhaustive high-rank
+tables or an exhaustive literature audit are not required for that milestone,
+but every global census and genesis obligation below remains required for the
+stronger catalogue claim.
 
 The immediate order is: run category-coordinate candidate exploration in
 already supported exact profiles without making an exhaustion claim; complete
 the symmetry-coordinate lane's first full exact `F/R` constructor; send every
 positive through the frozen verifier; compile matrix-coordinate, braided,
 refinement/unitary, or external-object work only when the selected profile and
-claim require it; and accept nothing until clean replay and the scoped novelty
-dossier close. `T-DISCOVERY` owns that campaign. The complete task-by-task
+claim require it; retain exact new internal categories once their own identity,
+selected assurance, and category admission close; and attach
+`THREE_DATABASE_UNMATCHED` only after the separate finite comparison closes.
+That comparison may be batched and does not gate every valid category.
+`T-DISCOVERY` owns that campaign. The complete task-by-task
 classification is ROADMAP §5.1--5.3. The detailed bullets below preserve the
 claim-required, census, genesis, and maintenance obligations and must not be
 read as universal discovery blockers. ADR 0024 fixes the trigger: the selected
@@ -979,8 +985,9 @@ The generic Stage-I launch infrastructure is closed: `T-DISC-CONTRACT`,
 claim-calibrated candidate/campaign contracts, predecessor exact first-positive
 plus fresh replay, guarded main-agent actions, candidate-centered pair
 disposition, and a
-fail-closed novelty dossier. This does not mean that a novel category has been
-found or admitted. The registered F-only causal successor retains every
+fail-closed novelty dossier. This does not mean that a new internal category
+identity or `THREE_DATABASE_UNMATCHED` status has been found or admitted. The
+registered F-only causal successor retains every
 normal-return proposal and checks the immutable batch in one verifier process,
 then a separately registered action freshly replays the selected exact F data
 through `AtlasFIndependent` without importing the primary verdict. The clean-
@@ -1000,8 +1007,10 @@ admission remain open. A new campaign must be created from the clean
 commit that contains these actions. `T-DISCOVERY` may then begin proposal and positive
 search while `T-DISC-REFS` independently closes the own-canon, AnyonWiki,
 Gannon--Hoehn--Yamauchi, and Kac external-database evidence and mappings.
-Candidate-bound literature review is separate and starts only for a frozen
-positive; no dedicated literature searcher is part of the repository plan.
+Literature-informed proposal work may start before candidate freeze and should
+improve construction coverage and search direction. It is not a finite
+reference universe or an admission blocker; literature-derived scientific
+claims still require inspected, precisely located sources.
 
 Inside `T-DISC-CONTRACT`, ADR 0024, the planning-only
 `discovery-claim-registry@v1`, generic `theory-candidate@v1`, 52-entry

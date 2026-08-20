@@ -554,10 +554,13 @@ scoped result. Do not trade time for space merely to meet the 8 GiB diagnostic
 profile: retain reusable exact state when it materially reduces recomputation,
 while keeping the run executable on available hardware.
 
-Exact identity/equivalence, novelty, literature review, and any claim-selected
-fresh/independent/formal promotion evidence run for surviving candidates, not
-speculatively for every rejected proposal. They remain mandatory when their
-profile selects them. External validation locations must remain unset for the
+Exact internal identity/equivalence, role-aware three-database comparison, and
+any claim-selected fresh/independent/formal promotion evidence run for
+surviving candidates, not speculatively for every rejected proposal. They
+remain mandatory when their profile selects them. Open literature may inform
+untrusted proposals throughout the run; its coverage is not a promotion gate,
+and any theorem used by a claim still needs a bound scientific reference.
+External validation locations must remain unset for the
 entire blind proposer/verifier process; answer-key comparison occurs only in a
 separate validation process after the product/candidate bytes freeze.
 

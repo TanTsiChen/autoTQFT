@@ -323,8 +323,10 @@ replay exactly. These are source-local claims. They do not by themselves
 prove:
 
 - equality with a mutable online source after the recorded observation;
-- resolution of the 22 GHY mapping/adjudication residuals or the separate
-  candidate-bound open-literature review required for a frozen positive;
+- resolution of the 22 GHY mapping/adjudication residuals or the complete
+  role-aware three-database comparison required for
+  `THREE_DATABASE_UNMATCHED`; open literature is proposal and interpretation
+  knowledge, not a source-universe or admission-completeness gate;
 - source correctness, category validity, or category equivalence;
 - that the finite Kac query manifest exhausts Kac's capabilities;
 - exact Kac S reconstruction, native-profile reproduction from the blind

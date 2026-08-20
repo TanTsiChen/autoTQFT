@@ -21,11 +21,12 @@ Stage-I theory has two noninterchangeable terminal gates:
    occurrence receives the applicable reproduction, proof, exact refutation,
    or strictly reviewed source-integrity evidence. The final frozen scope has
    zero unresolved record dispositions.
-2. **Certified discovery:** a source-blind category- or symmetry-coordinate
-   producer must supply at least one complete category that passes exact local
-   verification, identity/equivalence, all finite reference scopes,
-   candidate-bound literature review, the selected assurance profile, and
-   admission as previously uncatalogued.
+2. **Certified discovery:** a database-answer-blind category- or symmetry-
+   coordinate producer must supply at least one complete category that passes
+   exact local verification, internal identity/deduplication, the selected
+   assurance profile, admission as a new product identity, and complete role-
+   aware exact comparison as `THREE_DATABASE_UNMATCHED` against the frozen
+   AnyonWiki, GHY, and finite-Kac category-reference scopes.
 
 Stage-I activation requires the conjunction. Passing the benchmark does not
 discover a category, and discovering a candidate does not validate the
@@ -35,12 +36,22 @@ The scientific activation order remains benchmark first, then make unknown-
 category search the primary activity. Engineering does not wait for that
 activation boundary. The production discover chain, its harnesses, measured
 hot-path repairs, and bounded no-authority pilots proceed in parallel while
-the benchmark closes. Any early survivor is frozen and retained, but it is not
-called novel until its complete reference, literature, assurance, and
-admission obligations close.
+the benchmark closes. Any early survivor is frozen and retained, but it does
+not receive `THREE_DATABASE_UNMATCHED` until its finite three-database
+comparison closes. Category admission and internal product retention may close
+earlier under their own exact identity and claim-selected assurance profiles;
+only the selected three-database discovery milestone waits for both facts.
 
-External data never enter either proposer. They are opened only after a
-candidate and its exact identity have been frozen.
+Open literature is not delayed until that point. It is an early, continuing
+knowledge plane for the agent's constructions, theorem selection, ansatzes,
+search strategy, and interpretation. It remains untrusted proposal input, not
+an open-world completion gate or a source of verifier authority.
+
+The three external database rows, validation-derived answers, and prior
+product catalogue never enter either proposer. They are opened only after a
+candidate and its exact identity have been frozen. General scientific
+literature may inform proposal generation under ADR 0047; this answer-key
+firewall is not a mathematical-knowledge embargo.
 
 ## Current baseline
 
@@ -77,7 +88,8 @@ identity, four singleton classes, six rank-cardinality obstructions, and one
 level-1 category/symmetry cross-path. Its weakness is common-trunk integration,
 not its narrow mathematical evidence.
 
-No current result is a new category, a complete external benchmark, a
+No current result is a new internal product identity with
+`THREE_DATABASE_UNMATCHED` status, a complete external benchmark, a
 released symmetry family, or an activated product.
 
 ## Cross-language theory architecture
@@ -114,6 +126,10 @@ P0 plan/claim matrix ----+
                          +--> S1 lane-neutral verified-category handoff
                                   -> S2 A1 common-trunk E2E
 
+K1 inspected open-literature knowledge
+  -> category/symmetry constructions, ansatzes, theorem strategies
+  -> untrusted proposals entering the same D1/S1 verification boundaries
+
 D3 + S2 -----------------------> H2 broad structural cleanup
 
 E1 + E2 + E3 + S2
@@ -126,8 +142,8 @@ E1 + E2 + E3 + S2
 
 A + D3 + selected promotion profile
   -> P1 bounded two-coordinate source-blind search
-  -> P2 real candidate reference/literature/assurance closure
-  -> B certified previously uncatalogued category
+  -> P2 internal identity + three-database disposition + assurance
+  -> B certified new product identity with THREE_DATABASE_UNMATCHED status
 
 Stage-I activation = A and B
 ```
@@ -239,6 +255,26 @@ continues:
 - persistent reproduction receipts with all authority ceilings false until
   their release gates close.
 
+### Open-literature knowledge workstream
+
+Start this workstream now; it does not wait for a frozen positive or the
+external benchmark. Give the main agent access to inspected papers, books,
+citation chains, and general retrieval so it can propose constructions,
+families, exact ansatzes, theorem-driven coordinates, and equivalence
+strategies in both category and symmetry lanes.
+
+Keep two interfaces distinct:
+
+- proposal knowledge may be free-form and remains untrusted; and
+- any theorem, formula, convention, or interpretation used by a scientific
+  claim is promoted only through the scientific-reference contract with exact
+  hypotheses and locators.
+
+The harness must prove that literature provenance, retrieval ranking, or a
+model suggestion cannot alter a frozen candidate verdict or bypass the
+source firewall. There is no literature-denominator count and no completion
+barrier for this workstream.
+
 ### Wave-1 barrier
 
 Wave 1 closes only when:
@@ -255,9 +291,9 @@ Wave 1 closes only when:
 
 ### Candidate-specific finite reference disposition
 
-Build one exact action manifest over the four finite reference universes: own
-canon plus the three external databases. Every occurrence is retained in
-source order and assigned an action before comparison:
+Build one exact action manifest over the three external databases and one
+separate internal own-canon identity view. Every external occurrence is
+retained in source order and assigned a role and action before comparison:
 
 - `EXACT_CATEGORY_IDENTITY`;
 - `NECESSARY_INVARIANT_ONLY`; or
@@ -266,30 +302,43 @@ source order and assigned an action before comparison:
 An action is not a verdict. Execution produces exact equivalent, exact
 distinct, theorem-sufficient invariant exclusion, unresolved, or operational
 outcome. Cheap invariants may exclude only when their complete theorem
-hypotheses hold. Plausible matches receive a complete exact pair decision.
-An underdetermining record requires compatible-fibre exhaustion in the
-declared novelty domain or leaves novelty unresolved.
+hypotheses hold. Plausible category references receive a complete exact pair
+decision. An underdetermining category-reference record requires compatible-
+fibre exhaustion in the declared comparison domain or leaves
+`THREE_DATABASE_UNMATCHED` unresolved. Metadata, source-negative, availability,
+and invariant-only occurrences remain accounted but do not become category
+references.
 
-A known match may stop monotonically after one authenticated exact equivalent
-without claiming universe closure. A novelty result must disposition every
-occurrence in all four frozen finite scopes.
+A known external match may stop monotonically after one authenticated exact
+equivalent without claiming unrelated universe closure. A
+`THREE_DATABASE_UNMATCHED` result must disposition every applicable category-
+reference occurrence in all three frozen external scopes. Own-canon lookup is
+still exact and complete for the selected product scope, but it separately
+decides internal duplicate versus new product identity rather than external
+status.
 
-### Candidate-bound literature and assurance
+### Claim-selected assurance
 
-Add an open-world literature-review artifact that records the date, methods,
-queries, citation chains, selection reasons, plausible hits, exact comparison
-outcomes, and scientific review. Search absence never proves novelty and the
-repository does not claim exhaustive literature coverage.
+Continue the Wave-1 literature knowledge plane while finite comparison lands.
+The exact candidate bytes and verifier evidence, not retrieval rank or a
+citation, determine the result. Do not build or simulate an exhaustive
+literature universe, and do not require a candidate-bound literature artifact
+for admission.
 
 Run fresh distinct-implementation or formal assurance only for survivors whose
 selected promotion profile requires it. Ordinary in-domain candidates run one
 qualified canonical verifier. Same-implementation fresh replay remains
 lifecycle evidence rather than algorithmic independence.
 
-Add an algebra-free novelty/admission assembler that consumes exact local
-validity, identity, all finite-reference actions, literature review, and
-selected assurance receipts. Missing, unresolved, or operational evidence
-blocks promotion. A known match never enters novelty admission.
+Keep category admission and external status as two algebra-free consumers.
+Category admission consumes exact local validity, internal identity, and its
+claim-selected assurance; it may retain a valid new internal category before
+external comparison finishes. The three-database status assembler separately
+consumes every applicable external action. Missing, unresolved, or operational
+comparison evidence blocks only `THREE_DATABASE_UNMATCHED`, not the underlying
+validity result. A database match cannot receive that status, and an internal
+match cannot create a duplicate product row. Literature provenance and
+characterization may be attached without changing either verdict.
 
 ### Profile-driven capability completion
 
@@ -310,20 +359,24 @@ The staged harness must cover:
 1. proposer and opened-batch accounting;
 2. C4/C5 local validity;
 3. survivor identity/equivalence;
-4. four-universe finite disposition;
-5. literature, selected assurance, and novelty/admission; and
+4. internal deduplication plus three-database finite disposition;
+5. category assurance/admission and, separately, assembly/promotion of
+   `THREE_DATABASE_UNMATCHED`; and
 6. the complete source-blind chain.
 
-Required cases include a valid known positive, invalid F, invalid R, a
+Required cases include a valid external known positive, an internal duplicate
+with separately reported external status, invalid F, invalid R, a
 relabelled or gauge-equivalent known category, an exact-distinct synthetic
 finite scope, unresolved mapping, operational interruption, and all transition
-mutations. `Vec(Z2)` must remain a known match. A synthetic scoped-novel case
-tests wiring only and grants no real discovery authority.
+mutations. `Vec(Z2)` must remain a known match. A synthetic
+`THREE_DATABASE_UNMATCHED` case tests wiring only and grants no real discovery
+authority. Literature-informed valid and invalid proposal controls must show
+that proposal knowledge cannot bypass or change the exact verifier.
 
 ## Wave 3: structural cleanup after the E2E oracle
 
-Broad cleanup begins only after the first complete identity/reference/novelty
-E2E baseline. It may proceed in parallel with source-specific scientific
+Broad cleanup begins only after the first complete identity/reference/three-
+database-status E2E baseline. It may proceed in parallel with source-specific scientific
 profile work when file and dependency ownership are disjoint.
 
 Classify every repeated implementation by proposition and consumer:
@@ -390,9 +443,9 @@ close every record to zero unresolved.
 
 Do not force a unique category mapping where a source record does not contain
 enough information. Native-profile reproduction may close while mapping
-remains nonidentifying. If such a record is a plausible match for a discovery
-candidate, its compatible fibre must still be exhausted or that candidate's
-novelty remains unresolved.
+remains nonidentifying. If such a record is a plausible category-reference
+match for a discovery candidate, its compatible fibre must still be exhausted
+or that candidate's three-database status remains unresolved.
 
 After any reviewed rule correction, repeat clean genesis and complete
 post-freeze validation from zero. The two runs must agree under the approved
@@ -402,7 +455,7 @@ as a substitute for that decision.
 Passing this wave validates the instrument against the frozen external
 benchmark. It does not prove the universe of categories complete.
 
-## Wave 6: certify the first new category
+## Wave 6: certify the first three-database-unmatched category
 
 After benchmark acceptance, make source-blind search the primary activity in
 both required coordinate systems.
@@ -410,16 +463,22 @@ both required coordinate systems.
 - Category-coordinate campaigns use released rank/multiplicity windows and
   exact proposer manifests.
 - Symmetry-coordinate campaigns use released construction-family manifests.
-- LLM or heuristic methods may choose proposals, order, or bounded ansatzes;
-  they gain no verdict, exclusion, or coverage authority.
+- LLM, literature-informed, or heuristic methods may choose proposals, order,
+  constructions, or bounded ansatzes; they gain no verdict, exclusion, or
+  coverage authority.
 - Ordinary candidates run one qualified canonical verifier.
 - Only local-validity survivors enter identity and reference comparison.
-- Only plausible novelty survivors enter candidate-bound literature and the
-  selected independent/formal assurance route.
+- All exact new internal identities may be retained under their category
+  admission profile. Only candidates selected for the finite external status
+  and still unmatched after cheap exact exclusions enter expensive three-
+  database pair decisions. Independent/formal assurance remains selected by
+  the claim rather than by literature or database status alone.
 
-The first certified discovery is one complete category with a closed
-candidate-specific reference and literature scope. It does not imply a
-finite-window, family, all-rank, or absolute census.
+The first certified discovery is one complete new internal category identity
+with a closed `THREE_DATABASE_UNMATCHED` comparison and its selected assurance.
+It may already be known elsewhere in the literature; that does not change this
+project metric. The report must not call it new to mathematics. It does not
+imply a finite-window, family, all-rank, literature, or absolute census.
 
 ## Performance and memory order
 

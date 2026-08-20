@@ -16,6 +16,13 @@
 > is frozen. It neither builds a paper searcher nor claims exhaustive coverage
 > of all literature; see amended ADR 0024 and the current ROADMAP.
 
+> **ADR-0047 successor correction (2026-08-20):** the 2026-07-28 literature-
+> audit successor above is itself historical. Current discovery status is
+> `THREE_DATABASE_UNMATCHED` over the three authenticated external category-
+> reference scopes; own-canon identity is internal deduplication, and open
+> literature is an agent proposal/theorem-strategy/interpretation knowledge
+> plane rather than an admission gate.
+
 **Audience:** scientific maintainers, contributors, and future main-agent
 implementers
 **Status:** closure audit for the current development checkpoint; not a

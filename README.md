@@ -43,6 +43,14 @@ search is not part of the current implementation.
   separate obligations. Merely supplying multiplicity or optional stronger
   data does not request solver exhaustion or a global quotient. See
   [ADR 0024](docs/decisions/0024-claim-calibrated-verification-lanes.md).
+- Every candidate crosses the permanent untrusted-solver to exact-verifier
+  boundary. A verifier becomes the canonical production path only after
+  versioned, domain-scoped qualification; ordinary in-domain candidates then
+  run that complete verifier once. A second implementation or formal path runs
+  per result only where the selected claim requires it, while fresh same-
+  implementation replay remains lifecycle rather than independent evidence.
+  See
+  [ADR 0046](docs/decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
 - Exact mathematical claims require exact, replayable verification. Lean 4 is
   the intended highest assurance layer; symbolic packages may help construct
   witnesses but do not gain authority merely by producing them.
@@ -78,12 +86,21 @@ external gate and at least one exactly verified, independently replayed,
 previously uncatalogued complete category. Neither gate requires an unbounded
 census outside the released windows, family manifests, and frozen union. See
 [ROADMAP section 5](docs/ROADMAP.md) for current status and the
-[2026-08-18 point-in-time repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-for its recorded evidence and successor banner.
+[2026-08-20 repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+for its current point-in-time evidence.
 The [project
 status](STATUS.md) retains finer phase history.
 
-As of the 2026-08-18 repository audit, the finite scalar category path already
+The source-blind discovery implementation does not wait idle for that final
+benchmark verdict. After the current external-campaign performance checkpoint,
+the next engineering lane builds and profiles the real proposal-to-qualified-
+canonical-verifier hot path in parallel with the remaining external
+comparison. It receives no novelty, release, writer, or product authority and
+cannot read external rows. Exact identity/equivalence, novelty, and any claim-
+selected independent/formal evidence run only when a candidate survives the
+ordinary exact verifier and enters promotion.
+
+As of the 2026-08-20 repository audit, the finite scalar category path already
 has a durable causal family package, exact finite quotients, primary and
 independent identity/local-validity replay, lossless admission grouping, and a
 fresh qualification package. An authority-free current-view/common-writer
@@ -250,10 +267,15 @@ crossed pairs are exact nonmatches. This is assertion-level, process-local
 candidate evidence only. The same comparison now also passes through the
 actual live causal product-projection execution and live primary/independent
 source-parser executions, with the external source opened only after the
-source-blind product package and projections freeze. Durable comparison
-closure, the complete 46-record product-comparison campaign, source
-correctness, database-error review, record disposition, release, writer,
-product, and union closure remain open.
+source-blind product package and projections freeze. The complete current
+product/source campaign also passes over all 46 records and 410 assertions:
+780 exact comparisons over 41 complete fibres return 2 covered, 388 with no
+isomorphic based ring in the current four-assurance product denominator, and
+20 typed source-exact-datum unavailable. The optimized exact successor keeps
+that projection unchanged while reducing observed wall time from 1734.43 to
+935.78 seconds with about 1.87 GB maximum RSS and zero swap. Durable comparison
+closure, broader product coverage, source correctness, database-error review,
+record disposition, release, writer, product, and union closure remain open.
 Categorification content is partitioned as 214 absent fields, 134 source
 criterion-negative assertions, and five manual/positive prose residuals.
 Every record occurrence is exact-once accounted (351 records with five raw
@@ -294,7 +316,7 @@ disposition assembler, and the exact product scopes; generate and freeze a
 source-blind product; validate the complete three-source union with zero
 unresolved records; independently repeat clean genesis and post-freeze
 validation; only then make unknown-category search the primary target.
-See the [full point-in-time audit and its current-byte successor banner](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md);
+See the [current repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md);
 [ROADMAP section 5](docs/ROADMAP.md) owns the current order.
 
 ## Start here

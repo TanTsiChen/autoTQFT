@@ -107,7 +107,7 @@ claim. They are not automatically a prerequisite for a new production path,
 and an unreleased Runtime identity must not be aliased merely to satisfy an old
 reader. Exact current bindings receive a current-aware validator; frozen
 readers continue to validate their frozen bytes. See the
-[repository-wide science/code audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+[repository-wide science/code audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 and the
 [causal bridge audit](docs/reports/causal-full-atlas-to-database-bridge-audit-2026-08-15.md).
 
@@ -204,6 +204,37 @@ closes should improved unknown-category proposal coverage and search
 efficiency become the primary development target. This order tests the
 instrument before optimizing its search policy; it does not waive the later
 unknown-category activation gate.
+
+Implementation need not remain idle until the benchmark verdict. After the
+current external-campaign performance checkpoint, build and profile the real
+source-blind proposal-to-verifier hot path in parallel with the remaining
+answer-key comparison. Keep external source locations out of that process and
+grant it no novelty, release, writer, or product authority. This exposes real
+search bottlenecks early without confusing development readiness with
+scientific activation.
+
+## Qualify the verifier once; verify every candidate exactly
+
+The permanent independence boundary is between the coordinate-selecting
+solver/proposer and the exact verifier that judges its frozen output. It is not
+a universal requirement to run two verifier implementations on every
+production candidate. Under
+[ADR 0046](docs/decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md),
+one exact implementation becomes canonical only after versioned,
+domain-scoped qualification with complete predicate-generation controls and
+the differential, adversarial, certificate, or formal evidence required by
+its assurance profile. The ordinary in-domain production path then runs that
+complete verifier once per candidate.
+
+A second implementation remains mandatory per result wherever the selected
+claim says so; the current external-error, exact-negative, highest-formal,
+release, genesis, and first-discovery requirements are not implicitly relaxed.
+Fresh replay of the same verifier authenticates persisted bytes and causality
+but is not called algorithmic independence. Any verdict-changing code,
+component, runtime, convention, equation compiler, or supported-domain change
+reopens the affected qualification. Unreleased predecessors may be retired
+after their selected consumers migrate; Git history and the qualification
+evidence preserve the development differential.
 
 ## Separate discovery closure from census and genesis closure
 
@@ -312,10 +343,13 @@ rejects both crossed pairings. This is process-local assertion evidence only.
 The same exact comparison now passes over the
 actual live causal product-projection execution and live primary/independent
 source-parser executions, with external bytes unavailable until the source-
-blind package and projections freeze. Durable comparison closure, the complete
-46-record product-comparison campaign, source correctness,
-database-error review, record disposition, and every stronger result remain
-open. Categorification
+blind package and projections freeze. The current four-assurance denominator
+then passes the complete 46-record/410-assertion process-local campaign: 780
+exact comparisons over 41 complete fibres return 2 covered, 388 with no
+isomorphic based ring in that denominator, and 20 typed source-exact-datum
+unavailable. Durable comparison closure, broader product coverage, source
+correctness, database-error review, record disposition, and every stronger
+result remain open. Categorification
 content split into 214 absent, 134 source criterion-negative, and five manual/
 positive residuals. Its raw partition is exactly 351 records with five
 attachments and two with six. These are source-local token/availability/

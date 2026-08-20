@@ -30,6 +30,16 @@ activation, product activation, and genesis use deferred
 > set completeness, identity, admission, release, writer, product, or genesis
 > authority.
 
+> **Successor qualification correction (2026-08-20):**
+> [ADR 0046](0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md)
+> distinguishes the permanent untrusted-solver/exact-verifier boundary from a
+> second verifier implementation used to qualify that exact verifier. C6 below
+> remains “the independent implementation required by the actual assurance
+> gate”; it is not a universal second execution for every ordinary production
+> candidate. Fresh same-implementation replay remains lifecycle evidence, not
+> algorithmic independence. All claim-specific stricter requirements remain
+> unchanged.
+
 **Decision handle:** `SV-EXEC-1`
 
 **Builds on:**

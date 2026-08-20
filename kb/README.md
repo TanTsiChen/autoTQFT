@@ -2,8 +2,8 @@
 
 Current product and external-validation status are owned by
 [ROADMAP section 5](../docs/ROADMAP.md). The
-[2026-08-18 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-is point-in-time evidence with a current-byte successor banner.
+[2026-08-20 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+records the current point-in-time evidence.
 
 **Status: `phase = debug` — a debug-phase snapshot, NOT a released scientific capability.**
 The verifier is still being validated against three external answer keys:

@@ -45,6 +45,27 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > prefix required for a selected non-exactly-replayable route, immutable
 > production roots, release/bootstrap, and writer activation remain open.
 
+> **Verifier-qualification correction (2026-08-20; supersedes any blanket
+> reading that requires two verifier implementations in every production
+> candidate hot path):** the solver/verifier boundary remains mandatory for
+> every proposal. One exact verifier becomes canonical only after versioned,
+> domain-scoped qualification. Ordinary in-domain production candidates then
+> run that complete canonical verifier once; a second implementation or formal
+> path runs per result only when the selected assurance profile requires it.
+> Fresh same-implementation replay remains lifecycle evidence, not algorithmic
+> independence. Verdict-changing implementation or domain changes trigger
+> affected-scope requalification. Existing external-error, exact-negative,
+> formal, release, and genesis rules remain strict pending their own audits.
+> See [ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
+> This directly governs the next source-blind discover vertical: build and
+> profile its proposal-to-canonical-verifier hot path after the current
+> external-campaign performance checkpoint, in parallel with the remaining
+> answer-key closure. External benchmark closure remains required before
+> unknown-category search becomes the primary target or any discovery is
+> promoted. Promotion-only equivalence, novelty, archive/release, and selected
+> independent/formal evidence do not run speculatively on every rejected
+> proposal.
+
 > **Native-profile and symmetry execution correction (2026-08-17;
 > supersedes the older current-status clauses in I.b, I.e, the `T-SYM` row,
 > and dated reports):** GHY's candidate native adapter has a complete streamed
@@ -140,21 +161,25 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > anti-semion (`h=-1/4`, `c=7`) and semion (`h=1/4`, `c=1`) product subjects
 > respectively and returns exact nonmatches for the crossed
 > pairs. This is process-local assertion evidence only. The live-execution
-> comparison now also passes against the actual causal product
-> projection and primary/independent source parses, with the source opened only
-> after the source-blind package and projections freeze. Durable comparison
-> closure, the complete 46-record comparison,
-> source correctness, database-error review, record disposition, and every
-> result authority remain open. Five manual
+> comparison now also passes against the actual causal product projection and
+> primary/independent source parses, with the source opened only after the
+> source-blind package and projections freeze. The subsequent complete
+> process-local comparison freezes the current four-assurance product
+> denominator and processes all 46 records/410 assertions: 780 exact
+> comparisons over 41 complete fibres yield 2 covered, 388 with no isomorphic
+> based ring in the current denominator, and 20 typed source-data unavailable.
+> The optimized successor preserves that complete scientific projection while
+> reducing observed wall time from 1734.43 to 935.78 seconds. Durable
+> comparison closure, broader product coverage, source correctness, database-
+> error review, record disposition, and every result authority remain open.
+> Five manual
 > categorification claims and seven multiline character grids' numeric semantics remain unresolved, and no
 > source truth, reproduction, or disposition authority follows. Remaining exact
 > detail-page comparisons and successor full-union validation remain open.
 
-> **Repository-wide science/code correction (2026-08-18; current-byte
-> successor):** the
-> [point-in-time full audit and current-byte successor banner](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-> supersedes all earlier defect lists and todo ordering, but its P1-A/P1-B
-> implementation findings are point-in-time. The current v2 exact-negative
+> **Repository-wide science/code correction (2026-08-20):** the
+> [current point-in-time full audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> supersedes all earlier defect lists and todo ordering. The current v2 exact-negative
 > item interface owns no record disposition, and a typed external-error
 > admission candidate closes a synthetic fixture and the real FP assertion-
 > successor route; its receipts stay `OPEN` and no released admission exists.
@@ -1043,11 +1068,11 @@ D4 recognition + e2e clean-room → `s2_campaign`/
 
 ## 5. Audited current position and full remaining order
 
-**Authoritative current snapshot: 2026-08-18.** The detailed implementation
+**Authoritative current snapshot: 2026-08-20.** The detailed implementation
 chronology in section 6 remains evidence and dependency history. When one of
 its older “next” statements conflicts with this section, this section and the
 task ledger control current ordering. The complete supporting audit is
-[repository science, code, and documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+[repository science, code, and documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md).
 The [external scientific benchmark completeness correction](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md)
 supersedes any discovery-first ordering or interpretation of source-local
 adapter replay as complete three-database scientific validation.
@@ -1250,6 +1275,21 @@ full S/h validity census, five manual claims, seven multiline-grid numeric
 interpretations, remaining exact page comparisons, and successor full-union
 replay stay open.
 
+The first complete process-local comparison of an explicit frozen causal
+product denominator against that 46-record/410-assertion source domain also
+passes. The denominator contains four qualified braided assurances: two yield
+exact modular projections and two are typed inapplicable. The campaign executes
+780 exact source/product comparisons over 41 complete based-ring fibres and
+returns two covered assertions, 388 assertions with no isomorphic based ring
+in the current product denominator, and 20 source-exact-datum unavailable
+states. The optimized exact successor preserves every count and outcome while
+reducing observed wall time from 1734.43 to 935.78 seconds; maximum RSS remains
+about 1.87 GB with zero swap. This is performance and process-local comparison
+evidence, not benchmark closure: the denominator is far too small, the 20
+source residuals remain unresolved, no artifact is persisted, and every
+source-correctness, disposition, mapping, error, admission, release, writer,
+product, union, census, novelty, and genesis authority remains false.
+
 These algorithms isolate the structural/FP derivations from the remaining page
 answers after taking pinned external N as input. They do not establish that the
 blind product generated that N; final validation must apply the same exact
@@ -1378,7 +1418,12 @@ exact product scopes; one source-blind genesis and product freeze; complete
 post-freeze three-source validation with zero unresolved obligations; an
 independent repeat of clean genesis plus validation; and only then unknown-
 category search as the primary target. The numbered engineering dependencies
-below refine that sequence without changing it.
+below refine that sequence without changing it. Source-blind discovery
+implementation and performance profiling start earlier, after the current
+external-campaign performance checkpoint, so that the verifier has a real
+high-throughput consumer while answer-key closure continues. That parallel
+engineering lane carries no novelty, admission, release, or product authority
+and never reads external records.
 
 1. Complete the scientific-field inventory and native profile for every record
    in AnyonWiki, GHY, and Kac. Treat the existing 3,848-record stream as valid
@@ -1422,11 +1467,15 @@ below refine that sequence without changing it.
    crossed pairings exactly. Retain the passing live-execution join between the
    actual causal product projection and exact primary/independent source-parser
    executions; the source becomes available only after the source-blind package
-   and projections freeze. Next freeze an explicit current source-blind product
-   denominator and stream every applicable assertion in the current 46-record
-   source domain against every product subject, reporting exact coverage,
-   nonmatch, inapplicability, and unresolved residuals without shrinking either
-   denominator. Add an assertion-admission artifact only when a real downstream
+   and projections freeze. Retain the now-passing explicit current source-blind
+   product denominator and complete 46-record/410-assertion process-local
+   comparison: 780 exact comparisons over 41 complete fibres give two covered
+   assertions, 388 with no isomorphic based ring in the current product
+   denominator, and 20 typed source-exact-datum unavailable states. Preserve
+   the optimized one-worker/prepared-data/prepared-fibre execution only under
+   its full identity; it changes no denominator or mathematical result. Expand
+   the source-blind product capabilities and close the 20 source residuals
+   rather than shrinking either denominator. Add an assertion-admission artifact only when a real downstream
    trust or assembler consumer requires it; do not interpose a wrapper that
    merely renames this process-local candidate. Keep every downstream result
    unresolved until the applicable implementation and evidence gates pass;
@@ -1503,10 +1552,14 @@ below refine that sequence without changing it.
    complete clean genesis and post-freeze union validation, and activate only
    after this scientific benchmark gate closes.
 12. Then make unknown-category discovery the primary development target in
-   both category and symmetry coordinates. Require fresh independent exact
-   verification, exact identity/equivalence, own-canon and three-source
-   comparison, and candidate-bound literature review for any novelty claim.
-   Heuristic and AI proposals may add candidates but never coverage authority.
+   both category and symmetry coordinates, using the already profiled
+   source-blind hot path. Every ordinary candidate receives one complete run
+   of the qualified canonical verifier. For a surviving novelty claim, require
+   the current claim-selected fresh independent evidence, exact identity/
+   equivalence, own-canon and three-source comparison, and candidate-bound
+   literature review; those promotion checks are not repeated for every
+   rejected proposal. Heuristic and AI proposals may add candidates but never
+   coverage authority.
 
 The additive current88 reader remains a valid, explicitly scoped archive/
 current-provenance obligation. Finish its Layer80 successor only when a

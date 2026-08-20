@@ -20,24 +20,32 @@ This audit does not change the current scientific order.  The complete
 three-source external scientific benchmark remains the first correctness
 target.  Unknown-category search becomes the primary target after that
 benchmark closes.  Performance work is permitted now only where it preserves
-or strengthens the exact proposition, complete quantifier, independent replay,
-fail-closed state, and authority boundary.
+or strengthens the exact proposition, complete quantifier, claim-required
+independent evidence, fail-closed state, and authority boundary.
 
 ## 2. Non-negotiable scientific boundary
 
-The following are not removable duplication:
+The following are not removable duplication when selected by the actual claim:
 
-1. primary and genuinely independent implementations of a claimed theorem or
-   exact replay;
-2. full C4 pentagon and C5 hexagon evaluation for every presentation that is
+1. the untrusted solver and exact verifier for every proposed object;
+2. genuinely independent theorem implementations, certificate checkers, or
+   formal paths required by the selected assurance profile;
+3. full C4 pentagon and C5 hexagon evaluation for every presentation that is
    individually claimed valid;
-3. complete C7 equivalence and C8 set/coverage work for a claim that quantifies
+4. complete C7 equivalence and C8 set/coverage work for a claim that quantifies
    over a family or finite domain;
-4. source-specific parsing that is intentionally independent across the three
+5. source-specific parsing that is intentionally independent across the three
    external databases;
-5. fresh release replay where freshness is part of the released claim; and
-6. exact source, component, runtime, proposition, and occurrence binding at the
+6. fresh release replay where freshness is part of the released claim; and
+7. exact source, component, runtime, proposition, and occurrence binding at the
    layer that owns authority.
+
+ADR 0046 corrects the possible blanket reading of the earlier list. A second
+verifier implementation is ordinarily qualification evidence for a versioned
+canonical verifier and domain, not a permanent second execution for every
+production candidate. It remains per-result evidence exactly where a
+claim-specific policy requires it. Fresh execution of the same verifier is
+useful provenance/lifecycle replay but not algorithmic independence.
 
 An early exact counterexample may stop dependent checks for that same scoped
 claim.  A heuristic, timeout, memory condition, cached failure, or unverified
@@ -475,16 +483,63 @@ smaller field or faster nonzero certificate is useful only if every equation
 keeps its exact meaning and every inconclusive route falls back rather than
 returning a verdict.
 
+### 4.4 Complete product/source comparison campaign
+
+The first complete product-denominator run on exact commit `ae37158` took
+1734.43 seconds with maximum RSS 1,861,337,088 bytes and zero swap. It exposed
+three further repetitions outside the mathematical comparison itself:
+
+- the independent source parser started a new Julia/Nemo process for each
+  request rather than amortizing process startup over an ordered stream;
+- immutable exact source/product data were revalidated by the same path before
+  both primary and independent complete comparisons; and
+- one complete based-ring isomorphism fibre was revalidated for every datum
+  pair instead of being prepared once under its exact subject and reused.
+
+The successor at exact commit `96346bb` retains every independent request and
+comparison. One ephemeral Julia worker receives 92 complete framed requests;
+it shares no record result and aborts the whole run on a malformed or failed
+request. Immutable prepared exact data and complete fibres are
+nonserializable, content/proposition bound, and rejected after any detached
+mutation. Primary and independent `S+h` comparisons still run separately for
+every pair. Focused poison controls prove that reuse bypasses only the duplicate
+validation call, not source parsing, fibre enumeration, or either comparison.
+
+The isolated current-byte run passed in 935.78 seconds with maximum RSS
+1,869,250,560 bytes and zero swap. This is a 46.0% wall-time reduction, or
+about 1.85 times the baseline throughput, with no material memory increase and
+no time-for-space trade. Its scientific projection is identical to the
+baseline: 46 source records, 410 assertions, 780 exact comparisons, 41
+complete fibre preparations, two
+`COVERED_BY_CURRENT_PRODUCT_DENOMINATOR`, 388
+`NO_ISOMORPHIC_BASED_RING_IN_CURRENT_PRODUCT_DENOMINATOR`, and 20
+`SOURCE_EXACT_DATUM_UNAVAILABLE`. The product denominator remains four
+qualified R assurances, of which two have exact modular projections and two
+are typed inapplicable. All source-correctness, datum-truth, reproduction,
+mapping, disposition, external-error, admission, release, writer, product,
+union, census, novelty, and genesis authority remains false, and the run
+persists no campaign artifact.
+
+This measurement validates the scheduling/reuse refactor, not the external
+scientific benchmark. The tiny product denominator still covers only two
+assertions; 388 source assertions have no isomorphic based ring in that
+denominator and 20 lack a source exact datum under the current parser. Those
+outcomes are the next scientific work, not a reason to shrink either
+denominator.
+
 ## 5. Structural duplication census
 
 A diagnostic AST scan over repository Python found 140 groups of identical
 nontrivial function bodies.  Equality of syntax is not a redundancy verdict.
 The important classes are:
 
-1. **Independent scientific implementations:** preserve.  Shared canonical
-   envelope/hash utilities are allowed, but source parsing, theorem evaluation,
-   and replay logic must remain genuinely distinct where independence is
-   claimed.
+1. **Independent scientific implementations:** preserve as qualification
+   evidence or as active per-result evidence where the claim requires it.
+   Shared canonical envelope/hash utilities are allowed, but source parsing,
+   theorem evaluation, and replay logic must remain genuinely distinct where
+   independence is claimed. Once a successor is qualified and activated, an
+   unreleased predecessor need not remain in the production hot path merely to
+   repeat the development differential.
 2. **Versioned candidate/history chains:** preserve as evidence while a named
    archive, migration, or released consumer requires them.  Do not keep
    reminting every unreleased predecessor merely for ordinary development.
@@ -510,32 +565,42 @@ The bounded sequence before scaling unknown-category search is:
 1. completed: retain the primary hybrid and separate Julia/Nemo candidate
    replay and run the complete current 410-pair source-datum campaign without
    weakening any of the fourteen conditions;
-2. keep the ordinary pre-push gate proposition-deduplicated and run it only
+2. completed: amortize the complete product/source comparison campaign's
+   independent parser startup, exact-datum validation, and complete-fibre
+   validation under full identity, and prove the same complete scientific
+   projection on the exact successor commit;
+3. keep the ordinary pre-push gate proposition-deduplicated and run it only
    once on the exact outbound tip;
-3. completed: implement and register the agent-facing causal F result/fresh
+4. completed: implement and register the agent-facing causal F result/fresh
    replay contract and make the causal archive-qualified batch route the sole
    current F-category search entry; retain predecessor first-positive paths
    only for named focused/historical consumers until their last consumer
    migrates;
-4. completed for the current causal action: remove repeated immediate CLI and
+5. completed for the current causal action: remove repeated immediate CLI and
    same-implementation mathematical replay while preserving fresh persisted
    replay; next replace duplicated predecessor/v2 proposal validation and
    origin-accounting code only through explicit consumer migration, then stop
    updating the predecessor rather than preserving accidental compatibility;
-5. introduce shared parsing/closure helpers only below the independence
+6. introduce shared parsing/closure helpers only below the independence
    boundary, with one-fault controls proving that primary and independent
    scientific logic did not collapse;
-6. profile one real multi-proposal discovery batch, recording Julia launches,
+7. immediately build and profile one real source-blind multi-proposal
+   discovery batch, recording Julia launches,
    C1 domains, C4/C5 evaluations, retained-object high-water mark, wall time,
-   and peak RSS as observations rather than limits; and
-7. after the complete external benchmark passes, run the first controlled
-   source-blind unknown-category experiment through both category and symmetry
-   lanes.
+   and peak RSS as observations rather than limits. Run one qualified canonical
+   local-validity verifier per ordinary candidate; reserve promotion-only
+   identity/equivalence, novelty, and selected independent evidence for
+   survivors; and
+8. continue the complete external benchmark in parallel. After it passes,
+   make controlled source-blind unknown-category experiments through both
+   category and symmetry lanes the primary scientific target.
 
-The first discovery milestone is one complete exact independently verified
-positive with candidate-specific equivalence and novelty review.  It is not an
-unbounded census.  Conversely, any finite-window or family-completeness claim
-still requires its full declared denominator, quotient, and replay.
+The first discovery promotion milestone retains its currently selected
+independent evidence, candidate-specific equivalence, and novelty review. That
+promotion path is not executed for every rejected proposal in the hot search
+loop, and it is not an unbounded census. Conversely, any finite-window or
+family-completeness claim still requires its full declared denominator,
+quotient, and replay.
 
 ## 7. Commit, gate, and push cadence
 

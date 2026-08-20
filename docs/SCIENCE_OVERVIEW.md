@@ -1,6 +1,6 @@
 # Scientific overview
 
-> **Current scope note (audited 2026-08-18):** this is the active scientific
+> **Current scope note (audited 2026-08-20):** this is the active scientific
 > overview. Historical passages are labelled locally. Current execution order
 > and implementation status live in
 > `docs/ROADMAP.md` (stage map; Stage-I scope = the full type lattice, unitary
@@ -31,8 +31,8 @@ the frozen three-source union. Every released finite category window and
 symmetry-family manifest is exhaustive, but no unbounded all-rank category
 census is a Stage-I prerequisite. [ROADMAP section 5](ROADMAP.md) owns current
 implementation status and the full remaining order. The
-[2026-08-18 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-is point-in-time evidence with a current-byte successor banner.
+[2026-08-20 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+records the current point-in-time evidence.
 The active implementation order first proves source-blind system correctness
 against the complete scientific content of the selected three-database
 benchmark; improved unknown-category proposal coverage and efficiency become

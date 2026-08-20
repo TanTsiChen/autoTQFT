@@ -61,6 +61,15 @@ refutation or diagnostic artifacts. Lean 4 is the highest planned authority.
 Faster symbolic or compiled checkers may sit below it and must state what was
 independently checked.
 
+The permanent execution boundary is untrusted solver to exact verifier. Under
+[ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md),
+one versioned implementation becomes the canonical production verifier only
+after domain-scoped qualification. It then checks each ordinary in-domain
+candidate completely once. Differential implementations remain qualification
+evidence and per-result evidence only where a claim-specific assurance profile
+requires them. A fresh same-implementation replay authenticates persisted
+bytes or causality but is not algorithmic independence.
+
 For a finite solution family, the current scalar architecture separates four
 cost and authority boundaries. The solver publishes a complete durable normal-
 return batch. The one-object verifier checks each complete presentation. The
@@ -123,9 +132,13 @@ complete based-ring-isomorphism-fibre enumerators, and an exact two-path
 and rejects both crossed pairs exactly. That comparator now also consumes the
 actual live causal product-projection execution and live primary/independent
 source-parser executions, after the source-blind product freeze. Durable
-comparison closure, complete 46-record product coverage, reproduction, source
-correctness, database-error review, record disposition, and stronger results
-remain open. Five manual categorification claims stay open,
+comparison closure remains open, but the complete current process-local
+campaign now executes 780 exact comparisons over 41 complete fibres for all 46
+records/410 assertions: 2 are covered, 388 have no isomorphic based ring in the
+current four-assurance denominator, and 20 retain typed unavailable source
+exact data. Broader product coverage, reproduction, source correctness,
+database-error review, record disposition, and stronger results remain open.
+Five manual categorification claims stay open,
 with source truth, reproduction, and disposition authority false.
 
 The legacy all-entry theory-boundary v1 validator is restored. A separate

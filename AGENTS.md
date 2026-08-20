@@ -27,7 +27,8 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
 
 1. **Scientific correctness strictly dominates performance and resource use** — an
    optimization may preserve or strengthen the scientific contract, never narrow its
-   proposition, exactness, required coverage, independent replay or fail-closed semantics.
+   proposition, exactness, required coverage, claim-required independent
+   evidence, or fail-closed semantics.
    Resource exhaustion remains `TIMEOUT`, `UNRESOLVED` or incomplete work; it never lowers
    the evidence bar. The theory-side 8 GiB profile is only a diagnostic for
    algorithmic time/space complexity and avoidable representation/lifetime
@@ -367,8 +368,9 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     counterexample may stop a scoped claim, while heuristics and resources
     never prune a census or create a verdict. Content-bound reuse requires the
     full artifact/proposition/runtime/component binding and never substitutes
-    for an independent implementation or fresh release replay. Independent
-    evidence uses a distinct implementation in a fresh process; a global
+    for the independent implementation or fresh release replay required by the
+    selected claim. Independent evidence uses a distinct implementation in a
+    fresh process; a global
     presentation quotient requires both exact-equivalence replay and complete
     set closure, never only one of them. A validation session is
     nonserializable, binds one exact execution, rejects local
@@ -413,6 +415,21 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     not add a sixth ADR-0031 record disposition or bypass the strict external-
     error dossier. Owner:
     [ADR 0045](docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md).
+31. **Verifier qualification is distinct from production candidate checking**
+    — the untrusted solver and the exact verifier remain separate for every
+    candidate. Before activation, one exact verifier implementation is
+    qualified for a versioned semantic domain through complete predicate-
+    generation controls, adversarial and mutation evidence, and any
+    independent/formal path required by its assurance profile. The ordinary
+    production hot path then runs that qualified canonical verifier once per
+    candidate; a second verifier implementation runs per result only when the
+    selected claim explicitly requires it. Fresh same-implementation replay is
+    lifecycle evidence, not algorithmic independence. Any verdict-changing
+    code, component, runtime, convention, equation compiler, or domain change
+    triggers affected-scope requalification. Existing external-error, exact-
+    negative, formal, release, and genesis requirements remain strict until
+    separately amended. Owner:
+    [ADR 0046](docs/decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
 
 ## Environment
 

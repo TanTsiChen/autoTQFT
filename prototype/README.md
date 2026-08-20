@@ -2,7 +2,7 @@
 
 **Status:** prototype; replaceable; not released authority
 
-**Current causal boundary (audited 2026-08-18):** ADR 0039 supersedes ADR
+**Current causal boundary (audited 2026-08-20):** ADR 0039 supersedes ADR
 0009's monolithic process topology. The scalar multiplicity-free path now
 publishes a durable complete finite-family package, runs one-object validity,
 finite coverage/quotients, primary identity, independently implemented C6/C7,
@@ -42,8 +42,8 @@ not a family/category census. Released category identity/admission, transitive
 release qualification, and common-writer traversal remain open; matrix
 generality remains claim-triggered. [ROADMAP section 5](../docs/ROADMAP.md)
 owns current status and the current88 reader's claim-scoped place; the
-[repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-is point-in-time evidence with a successor banner.
+[repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+records the current point-in-time evidence.
 
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE
@@ -2097,9 +2097,15 @@ are separate propositions.
   `FR_2_1_0_1` rows respectively and rejects both crossed pairs.
   The exact comparator now also consumes the actual live causal product-
   projection execution and live primary/independent source-parser executions,
-  after the source-blind package and projections freeze. Durable comparison
-  closure, the complete current 46-record product-comparison campaign, source
-  correctness, database-error review, and record disposition remain open.
+  after the source-blind package and projections freeze. The complete current
+  process-local campaign now performs 780 exact comparisons over 41 complete
+  fibres for all 46 records/410 assertions: 2 covered, 388 with no isomorphic
+  based ring in the current four-assurance product denominator, and 20 typed
+  source-exact-datum unavailable. The optimized exact successor preserves all
+  counts/outcomes while reducing observed wall time from 1734.43 to 935.78
+  seconds with about 1.87 GB maximum RSS and zero swap. Durable comparison
+  closure, broader product coverage, source correctness, database-error review,
+  and record disposition remain open.
   Categorification content splits into
   214 absent, 134 source criterion-negative, and five manual/positive
   residuals. The exact raw partition is 351 records with five attachments and

@@ -152,6 +152,28 @@ is a lattice-realization claim. The candidate design contracts are in
 Only their mechanically enforced, versioned schema surfaces own released
 semantics.
 
+### 3.4 Verifier qualification is not candidate evidence
+
+The permanent trust boundary is between an untrusted proposer and the exact
+verifier that decides its frozen proposition. A second verifier
+implementation, certificate checker, or formal path has a separate role: it
+qualifies an implementation/domain or supplies the additional evidence
+required by a selected result profile. These claims must not be conflated.
+
+Under
+[ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md),
+an ordinary in-domain candidate is checked once by the activated qualified
+canonical verifier. The candidate records only evidence actually executed for
+that candidate; it cannot inherit an E3/E4 label from the verifier's
+qualification campaign. If its own profile requires independent or formal
+evidence, that route executes and binds the exact candidate before the result
+can reach that rung. Fresh replay of the same algorithm may close archive or
+lifecycle claims, but does not become a distinct implementation claim.
+
+Set completeness, solution-family exhaustion, equivalence, novelty, and
+record/product admission remain independent propositions. Qualifying a
+single-object verifier neither proves nor bypasses them.
+
 ## 4. Orthogonal status axes
 
 A single status field cannot faithfully represent scientific outcome, execution

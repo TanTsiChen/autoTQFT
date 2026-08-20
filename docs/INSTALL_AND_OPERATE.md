@@ -510,7 +510,7 @@ six typed receipt occurrences and two dependency edges. Frozen Layer80 rejects
 flat-current provenance profiles in the route inventory. An environment check
 cannot repair or waive the remaining scientific replay defect. The frozen 85-
 profile and fresh finite-G5 receipts remain separately valid point-in-time evidence; consult the
-[repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+[repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 before selecting a milestone package.
 
 ## Scientific run modes
@@ -521,6 +521,33 @@ Use committed fixtures and non-ingesting commands for local diagnosis. Write
 run artifacts below `AUTOTQFT_WORK`, never into the repository. A diagnostic
 prefix, bounded search, timeout, or resource-limited attempt cannot support a
 global completeness or nonexistence claim.
+
+### Verifier qualification and discovery operation
+
+Do not put every development differential into the ordinary discovery loop.
+First qualify one exact canonical verifier for a frozen proposition, versioned
+domain, implementation/component/runtime closure, and complete predicate plan
+under [ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
+The qualification campaign runs its complete finite differential or other
+selected independent/certificate/formal evidence and its adversarial controls.
+Any verdict-changing change or supported-domain expansion invalidates the
+affected qualification and blocks production until it is renewed.
+
+An ordinary source-blind discovery batch then runs that qualified canonical
+verifier once per in-domain candidate. Amortize parser and exact-kernel startup
+over an immutable homogeneous batch; prepare complete exact plans, data, and
+fibres once under their full identity; execute cheap exact necessary checks
+before dependent expensive checks; and retain every materialized proposal and
+scoped result. Do not trade time for space merely to meet the 8 GiB diagnostic
+profile: retain reusable exact state when it materially reduces recomputation,
+while keeping the run executable on available hardware.
+
+Exact identity/equivalence, novelty, literature review, and any claim-selected
+fresh/independent/formal promotion evidence run for surviving candidates, not
+speculatively for every rejected proposal. They remain mandatory when their
+profile selects them. External validation locations must remain unset for the
+entire blind proposer/verifier process; answer-key comparison occurs only in a
+separate validation process after the product/candidate bytes freeze.
 
 ### Blind production
 
@@ -1133,6 +1160,26 @@ claim-scoped scientific integration, not an ordinary pre-push test. Its PASS
 is live-execution-bound process-local assertion evidence; it persists no
 comparison closure and grants no source correctness, database-error, record-
 disposition, admission, release, writer, product, or union authority.
+
+The complete current product/source denominator campaign is a separate
+milestone command:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/solver_verifier_causal_external_modular_coverage_campaign_integration_test.py
+```
+
+Run it from an exact committed snapshot in an isolated worktree, with the
+configured external-validation environment, while ordinary development
+continues elsewhere. The current optimized exact commit processed all 46
+records/410 assertions through 780 exact comparisons over 41 complete fibres
+and returned 2 covered, 388 with no isomorphic based ring in the current
+four-assurance product denominator, and 20 typed source-exact-datum
+unavailable. Its 935.78-second wall time, roughly 1.87 GB maximum RSS, and zero
+swap are observations only. The command writes no persistent campaign result
+and grants no source correctness, mapping, error, disposition, admission,
+release, writer, product, union, census, novelty, or genesis authority.
 
 None of these commands has an elapsed-time, memory, rank, or multiplicity cutoff.
 Their pinned record counts are snapshot regression facts, not capability

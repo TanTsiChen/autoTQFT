@@ -9,8 +9,8 @@ source snapshot is moved or versioned without rebasing its identity
 
 Current scientific coverage, defects, and the ordered path from these pins to
 complete external validation are owned by [ROADMAP section 5](../docs/ROADMAP.md).
-The [2026-08-18 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-is point-in-time evidence with a current-byte successor banner.
+The [2026-08-20 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+records the current point-in-time evidence.
 
 ## Tracked and external layers
 
@@ -284,9 +284,13 @@ respectively and returns exact nonmatches for the crossed pairs. This is
 process-local assertion evidence only. The join now also passes against the
 actual live causal product projection and live primary/independent source
 parses after the source-blind product freeze. Durable comparison closure, the
-complete current 46-record product-comparison campaign, source correctness,
-database-error review, record disposition, and all released scientific receipts
-remain open.
+current four-assurance product denominator now passes a complete 46-record/
+410-assertion process-local campaign: 780 exact comparisons over 41 complete
+fibres return 2 covered, 388 with no isomorphic based ring in that denominator,
+and 20 typed source-exact-datum unavailable. The source denominator remains
+complete; the product denominator must expand and the 20 source residuals must
+close. Persistent comparison closure, source correctness, database-error
+review, record disposition, and all released scientific receipts remain open.
 The raw attachment partition is exact: 351 records have five occurrences and
 two have six. This is source-local token/availability/polarity inventory, not
 character or SL2 truth, source correctness, reproduction, or disposition. The

@@ -42,8 +42,9 @@ evidence and replay, then long-term data integrity, then coverage, then
 performance and convenience. Scientific correctness is not co-optimized with
 runtime, memory, throughput, or cost; it strictly dominates them. An
 optimization may preserve or strengthen a scientific contract, never narrow
-the proposition, exactness, required coverage, independent replay, or
-fail-closed semantics. If the available resources are insufficient, preserve
+the proposition, exactness, required coverage, claim-required independent
+evidence, or fail-closed semantics. If the available resources are
+insufficient, preserve
 the contract and report incomplete work or an operational outcome such as
 `TIMEOUT` or `UNRESOLVED`.
 
@@ -87,6 +88,15 @@ replayable audit record as appropriate.
 Use any scientifically useful method to generate candidates, including humans,
 LLMs, search programs, symbolic solvers and numerical methods. A proposer never
 accepts its own output; authority comes from an independent declared verifier.
+
+Here “independent” names the permanent solver/verifier trust boundary: the
+verifier does not inherit the proposer's verdict. It does not impose two
+verifier implementations on every production candidate. One exact canonical
+verifier is activated only after versioned, domain-scoped qualification; a
+second implementation or formal path is run per result only when the selected
+assurance profile requires it. Fresh same-implementation replay remains useful
+provenance evidence but is not renamed as algorithmic independence. ADR 0046
+owns this distinction and its requalification triggers.
 
 Autonomous operation is controlled by one main agent acting through a
 constrained, mechanically enforced action surface. This fixes where strategic

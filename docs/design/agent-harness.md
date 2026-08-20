@@ -47,8 +47,8 @@ qualification, and writer traversal remain open.
 Discovery actions
 that stop at local object-existence checks therefore have no product-admission,
 equivalence, novelty, or external-union authority. [ROADMAP section 5](../ROADMAP.md)
-owns current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-is point-in-time evidence with a successor banner.
+owns current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+records the current point-in-time evidence.
 The active order is complete three-source scientific capability validation
 before optimizing unknown-category proposal coverage; no agent may use an
 external record as a proposal answer or mint a record disposition from a

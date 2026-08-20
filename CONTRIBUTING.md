@@ -14,19 +14,30 @@ frameworks for unimplemented capabilities.
 Scientific correctness strictly dominates runtime, peak memory, throughput,
 and implementation convenience. This is an ordering, not a weighted trade-off.
 No optimization may narrow the stated mathematical claim, omit required
-equations, ideals, charts, or strata, weaken exact arithmetic or independent
-replay, turn an operational failure into a scientific verdict, or relax a
-fail-closed admission rule.
+equations, ideals, charts, or strata, weaken exact arithmetic or any
+claim-required independent evidence, turn an operational failure into a
+scientific verdict, or relax a fail-closed admission rule.
 
 When the required proof or verification exceeds the available resources, keep
 the scientific contract and report `TIMEOUT`, `UNRESOLVED`, or incomplete work;
 then change the algorithm, budget, or hardware. Never change the proposition or
 evidence threshold to make a run finish. Before accepting a performance change,
-exercise the relevant exact checker and independent replay path and show that
-the scientific contract is unchanged or stronger. Faster or smaller execution
-is not scientific evidence. If the complexity remains feasible, a resource stop
-delays the obligation; it does not retire it. A whole-set or database-completion
-claim requires zero resource-stopped residual.
+exercise the relevant exact checker and the qualification or independent path
+selected by its assurance profile, and show that the scientific contract is
+unchanged or stronger. Faster or smaller execution is not scientific evidence.
+If the complexity remains feasible, a resource stop delays the obligation; it
+does not retire it. A whole-set or database-completion claim requires zero
+resource-stopped residual.
+
+The solver/verifier trust boundary and a second verifier implementation are
+not the same requirement. Every proposal is checked by a separately declared
+exact verifier. A verifier becomes canonical only after versioned,
+domain-scoped qualification; the ordinary production hot path then runs that
+canonical verifier once per candidate. Differential implementations are
+development/release qualification evidence and remain per-result only where a
+claim-specific policy requires them. Fresh replay protects persisted bytes and
+causality but is not automatically algorithmic independence. See
+[ADR 0046](docs/decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
 
 Scientific priority also governs task selection. State the current scientific
 claim, build its required proof and data-integrity path, and optimize that path

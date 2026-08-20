@@ -87,7 +87,7 @@ dated reports preserve their point-in-time evidence and receive a successor
 note only when their title or status could mislead a current reader. Generated
 views are changed through their source and regenerated. The latest complete
 audit and its corpus classification are recorded in the
-[2026-08-18 repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+[2026-08-20 repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md).
 The accepted ordering correction that put complete external scientific
 validation before search optimization is retained in the
 [external scientific benchmark note](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md).

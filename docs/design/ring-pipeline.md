@@ -121,6 +121,26 @@ chart, terminal table, and quotient obligation below is mandatory.  The two
 lanes share exact builders and verifiers but do not inherit one another's
 claim scope.
 
+### Qualified canonical production verifier
+
+[ADR 0046](../decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md)
+separates three operations that this pipeline previously described with the
+same replay language. Every proposed presentation still crosses the permanent
+untrusted-solver to exact-verifier boundary. Before activation, the verifier
+implementation and its semantic domain receive the required differential,
+mutation, adversarial, certificate, or formal qualification. The ordinary
+production hot path then applies that qualified canonical verifier once per
+candidate. A second verifier implementation remains per-result work only when
+the selected category, equivalence, external-error, release, or genesis claim
+explicitly requires it. Fresh same-implementation replay authenticates a
+persisted result or transaction but is not counted as algorithmic independence.
+
+This does not change the chain below, its exact predicates, or its set-level
+quantifiers. It changes execution topology after qualification: development
+oracles need not remain in every candidate loop, and verdict-changing changes
+to the canonical implementation or supported domain trigger affected-scope
+requalification before production resumes.
+
 ## The chain (verify-first, propose/verify at every layer)
 
 ```

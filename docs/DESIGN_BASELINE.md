@@ -29,7 +29,7 @@ The durable direction is summarized by the
 
 The accepted decisions that fix this direction in detail are the numbered
 [decision records](decisions/) and the [credibility-grading model](CREDIBILITY_GRADING.md):
-ADR 0002--0045 (`docs/ROADMAP.md` places them and records each implementation
+ADR 0002--0046 (`docs/ROADMAP.md` places them and records each implementation
 boundary). Acceptance fixes a reviewed design baseline; it does not by itself
 release a checker, current view, writer, database, or scientific result.
 
@@ -38,8 +38,10 @@ documents: ADR 0039 replaces ADR 0009's monolithic process topology with
 solver, one-object verifier, set/equivalence, state, and writer boundaries;
 ADRs 0041--0043 define category identity and qualification; ADR 0044 makes
 validation claim-scoped rather than an all-history compatibility exercise;
-and ADR 0045 separates source-negative assertions from exact mathematical
-negative certificates.
+ADR 0045 separates source-negative assertions from exact mathematical negative
+certificates; and ADR 0046 separates verifier qualification from ordinary
+single-candidate production execution without weakening the permanent
+solver/verifier boundary or any claim-specific independent evidence.
 
 ## Foundation authority
 

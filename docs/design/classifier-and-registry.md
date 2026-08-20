@@ -17,7 +17,7 @@ note (not a decision); the current fusion/modular region is the first registered
 > or writer invocation. Release/bootstrap, symmetry-package routing,
 > activation, and repeated-genesis comparison remain open. Use
 > [characterization-and-construction-lineage.md](characterization-and-construction-lineage.md)
-> and the current [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+> and the current [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 > for those boundaries.
 
 ## The profile interface (L1)

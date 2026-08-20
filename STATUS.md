@@ -6,15 +6,30 @@
 > (ADR 0012), the catalogue equivalence convention (ADR 0016) and the S-track (#46–#49).
 > Consult ROADMAP first.
 
-> **Repository-wide successor status (2026-08-18):** the current authoritative
+> **Repository-wide successor status (2026-08-20):** the current authoritative
 > position is [ROADMAP section 5](docs/ROADMAP.md). The
-> [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-> is point-in-time evidence with a current-byte successor banner.
+> [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> records the current point-in-time evidence.
 > Complete three-database scientific capability validation is the active
 > priority, followed by improved unknown-category search coverage and
 > efficiency. External records are validation targets, never proposal or
 > solver answers; Stage-I activation still requires both this benchmark and a
 > real source-blind unknown-category discovery.
+> ADR 0046 now distinguishes the permanent untrusted-solver/exact-verifier
+> boundary from development/release qualification of the verifier itself. One
+> versioned, domain-qualified canonical verifier checks each ordinary
+> production candidate completely; a second implementation or formal path runs
+> per result only where the selected claim requires it. Fresh same-
+> implementation replay remains lifecycle evidence, and existing external-
+> error, exact-negative, formal, release, genesis, and first-discovery rules are
+> not implicitly relaxed.
+> This correction is operational for the next discover vertical. After the
+> current external-campaign performance checkpoint, a source-blind high-
+> throughput proposal-to-canonical-verifier path is built and profiled in
+> parallel with the remaining external answer-key closure. It grants no
+> novelty, release, writer, or product authority and cannot consume external
+> rows; promotion-only equivalence, novelty, and selected independent/formal
+> checks run only for surviving candidates.
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free
@@ -161,10 +176,16 @@
 > exactly rejects both crossed pairings. This remains process-local assertion
 > evidence. The exact join also passes over the live causal product-projection
 > execution and live primary/independent source-parser executions; the answer
-> key opens only after the source-blind package and projections freeze. Durable
-> comparison closure, the complete 46-record product-comparison campaign, and
-> every source-correctness, database-error, record-
-> disposition, release, writer, product, or union result remain open.
+> key opens only after the source-blind package and projections freeze. The
+> complete current process-local product/source campaign now runs all 46
+> records/410 assertions against the four-assurance denominator: 780 exact
+> comparisons over 41 complete fibres return 2 covered, 388 with no isomorphic
+> based ring in that denominator, and 20 typed source-exact-datum unavailable.
+> An exact scheduling/reuse successor preserves every count and outcome while
+> reducing observed wall time from 1734.43 to 935.78 seconds, with about 1.87
+> GB maximum RSS and zero swap. Durable comparison closure, broader product
+> coverage, and every source-correctness, database-error, record-disposition,
+> release, writer, product, or union result remain open.
 > Categorification states partition into 214 absent, 134 source
 > criterion-negative, and five manual/positive residuals. Exact raw accounting
 > is 351 records with five attachments and two with six. This closes source-

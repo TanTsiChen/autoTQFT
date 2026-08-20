@@ -18,7 +18,7 @@
 > Implement those concrete claim-required slices first;
 > shared-ledger/adversarial mechanisms below activate only under their stated
 > threat model. See the
-> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md).
 > For external-error assembly, a dossier's structural validation and human
 > state are not release evidence by themselves. A separate admission receipt
 > must replay and content-bind the mathematical certificate, source inventory,
@@ -161,6 +161,17 @@ canonicalization, exact-number, coherence, global-obstruction, and release
 paths SHOULD be advanced to level 3. The project's highest-assurance formal
 views require level 4 through Lean 4. A lower-level result remains valuable but
 MUST NOT be described as Lean-checked or formal-kernel-checked.
+
+Assurance qualification and production candidate execution are distinct under
+[ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
+One implementation becomes the canonical production verifier only after its
+versioned semantic domain and transitive evaluation identity receive the
+required package below. Ordinary candidates in that exact domain run the
+qualified canonical verifier once. A level-3 differential is rerun per result
+only when the selected claim profile requires independent result evidence;
+otherwise it qualifies the implementation and is rerun when that
+implementation or domain changes. A fresh same-implementation process replay
+is lifecycle evidence, not a level-3 implementation differential.
 
 Levels are derived descriptions of completed evidence, never claim fields or
 unnamed permissions. The initial external level-2 route binds the concrete

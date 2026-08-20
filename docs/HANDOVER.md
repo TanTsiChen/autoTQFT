@@ -8,8 +8,16 @@ only the narrative and the working-style distillation.
 
 > **Current successor note (2026-08-18):** use
 > [ROADMAP section 5](ROADMAP.md) for current status and full remaining order.
-> The [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-> is point-in-time evidence with a current-byte successor banner. Since this narrative, the
+> The [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> records the current point-in-time evidence.
+> 2026-08-20 verifier-qualification correction also applies: every proposal
+> still crosses the untrusted-solver/exact-verifier boundary, but a second
+> verifier implementation is ordinarily development/release qualification of
+> one versioned canonical verifier, not a permanent second execution for every
+> production candidate. Per-result independent or formal evidence remains
+> mandatory wherever the selected claim requires it; fresh same-implementation
+> replay is lifecycle evidence. See [ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
+> Since the original narrative, the
 > scalar category lane has acquired a durable causal finite-family package,
 > family-batched independent C6/C7, lossless identity/admission grouping, and a
 > fresh qualification package. An authority-free current-view/common-writer

@@ -37,6 +37,9 @@ denominator.
 
 The current active theory task is `T-EXT-OBJECT`: complete the scientific
 content and successor profiles of all three external databases, then validate
-the source-blind product against them. Unknown-category search optimization
-follows that correctness gate; both it and a real discovery remain required
-for Stage-I activation.
+the source-blind product against them. Unknown-category search becomes the
+primary scientific target only after that correctness gate, but its source-
+blind high-throughput implementation and profiling proceed now in parallel so
+the product denominator can expand without idle development. It receives no
+external rows or activation authority. Both the benchmark and a real discovery
+remain required for Stage-I activation.

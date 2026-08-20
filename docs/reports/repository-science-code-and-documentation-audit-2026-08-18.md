@@ -1,5 +1,12 @@
 # Repository science, code, and documentation audit — 2026-08-18
 
+> **Superseded current-status notice (2026-08-20):** the
+> [2026-08-20 repository audit](repository-science-code-and-documentation-audit-2026-08-20.md)
+> and [ROADMAP section 5](../ROADMAP.md) now own the current code status,
+> verifier-qualification correction, comparison-campaign result, and full
+> remaining order. This report remains point-in-time evidence; do not use an
+> older “open” or “next” statement below as current authority.
+
 > **Current-byte successor notice:** this report remains the point-in-time
 > audit of its stated base. Its P1-A implementation findings are superseded by
 > the v2 exact-negative item interface (`OPEN`, no record disposition) and the

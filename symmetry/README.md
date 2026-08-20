@@ -2,8 +2,8 @@
 
 Current lane status and its join into the external-first Stage-I order are
 owned by [ROADMAP section 5](../docs/ROADMAP.md). The
-[2026-08-18 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-is point-in-time evidence with a current-byte successor banner.
+[2026-08-20 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+records the current point-in-time evidence.
 
 This tree contains writer-produced, source-blind construction releases. It is
 not an external database mirror and must never be populated from AnyonWiki,

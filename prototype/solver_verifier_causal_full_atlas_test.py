@@ -251,7 +251,7 @@ def vec_z2():
     }
 
 
-def main():
+def main(*, post_modular_projection=None):
     if not (os.environ.get("JULIA_BIN") and os.environ.get(
             "JULIA_VERIFY_PROJECT")):
         print(
@@ -1003,6 +1003,10 @@ def main():
                         "artifact_id"]).decode("utf-8"))[
                             "central_charge_mod_8"]
             for projection in modular_projections) == [[1, 1], [7, 1]]
+        if post_modular_projection is not None:
+            post_modular_projection(
+                temporary, fresh_release_package,
+                tuple(modular_projections))
 
         # Withholding one indexed downstream root makes a fresh physical load
         # fail and does not permit a partially available qualification.

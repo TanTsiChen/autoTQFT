@@ -26,7 +26,12 @@ only the narrative and the working-style distillation.
 > lossless N/F/R transport, subject-bound F then R validity, primary SP2, and
 > separately implemented per-member local-validity replay. A candidate C6
 > assurance join now binds exact primary/independent evidence without
-> rerunning category algebra. Independent C7 now passes at strict candidate
+> rerunning category algebra. The current category-family and A1-symmetry
+> independent-C6 transports first validate every explicit strict-unit F/R
+> coordinate and only then remove the redundant coordinate from normalized
+> kernel input. The frozen CR1 predecessor has no such independent claim and
+> should receive a successor only if a selected current consumer needs it.
+> Independent C7 now passes at strict candidate
 > scope for all four ranks 2--5: its separate implementation replays eight F/R
 > C7 identities, closes all six cross-member pairs by rank-cardinality
 > obstruction, and recovers the unique level-1 full-category cross-path. It is

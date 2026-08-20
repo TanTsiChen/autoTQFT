@@ -57,7 +57,12 @@ The symmetry lane has raw causal attempt/package archival, typed memberships,
 primary N/F/R transport/local validity/SP2, and separately implemented per-
 member local-validity replay for all four A1 members. Its candidate C6
 assurance join now binds exact primary/independent evidence without rerunning
-category algebra. Independent C7 now passes at strict candidate scope for the
+category algebra. Its current A1 independent-C6 transport, and the current
+category-family counterpart, check any explicit strict-unit F/R coordinate
+before normalized projection; contradictions fail before the mathematical
+kernel. The frozen CR1 predecessor is not a claimed independent replay and is
+not reminted absent a selected current consumer. Independent C7 now passes at
+strict candidate scope for the
 four ranks 2--5, all eight F/R identities, all six rank-cardinality pair
 obstructions, and the unique level-1 full-category cross-path. It is not a
 family/category census. Released category identity/admission, transitive

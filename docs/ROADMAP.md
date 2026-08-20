@@ -67,7 +67,11 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > complete logical N/F/R transport, subject-bound F then R validity, primary
 > SP2, and separately implemented per-member local-validity replay pass. The
 > candidate two-path C6 assurance join now also passes without rerunning
-> category algebra. Independent C7 now replays all eight F/R subjects,
+> category algebra. Before normalized C6 projection, the current category-
+> family and A1-symmetry adapters now exactly validate every explicitly supplied
+> strict-unit F/R coordinate; the frozen CR1 predecessor remains historical and
+> is migrated only for a selected current consumer. Independent C7 now replays
+> all eight F/R subjects,
 > partitions the four distinct-rank members, and recovers the unique level-1
 > category cross-path match. Admission, transitive release, and common-writer
 > traversal remain false. ADR 0045 also has a first candidate

@@ -938,6 +938,14 @@ chart, component or invariant calculation may transform this scheme only by a
 proved lossless equivalence or a certificate-replayed cover; an operational
 miss remains unresolved.
 
+The same rule applies to coordinates removed by a normalized transport. A
+redundant strict-unit F/R coordinate must be checked against the exact unit
+closure before projection; silently discarding a supplied contradiction changes
+the proposition being verified. Do not remint a frozen predecessor stack merely
+to retrofit this check when current successors own discovery. Record the weaker
+historical trust boundary and create a successor only when an actual selected
+consumer needs that route.
+
 ## Preserve asymmetric evidence and replay admission
 
 Existence and exhaustion have different proof obligations. One independently

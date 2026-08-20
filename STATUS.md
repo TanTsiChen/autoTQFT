@@ -39,7 +39,13 @@
 > exact committed main-agent proposal-to-replay integration passes. The
 > immediate agent action executes the independent mathematics once and checks
 > the returned exact structure without repeating the same implementation;
-> persisted reuse still requires a fresh mathematical replay. It carries
+> persisted reuse still requires a fresh mathematical replay. The current
+> category-family and A1-symmetry independent-C6 transports now check any
+> explicit strict-unit F/R coordinate exactly before normalized projection;
+> valid redundant coordinates preserve the existing transport and
+> contradictions fail before the Julia kernel. The frozen CR1 predecessor is
+> not represented as an independent check and is not reminted without a
+> selected current consumer. It carries
 > no dependent-R, identity/equivalence, novelty, admission, release, writer,
 > product, or genesis authority. The
 > symmetry lane has complete exact A1 levels 1--4, one full category

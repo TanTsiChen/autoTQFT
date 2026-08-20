@@ -32,7 +32,11 @@ all F pentagons, and all parent-dependent R hexagons for each distinct member.
 A candidate two-path C6 assurance join now binds those primary and independent
 results to the same exact F/R subjects, receipts, runtimes, implementations,
 and complete process-local source inventories without recomputing category
-algebra. Independent C7 now passes at strict candidate scope for the four A1
+algebra. The A1 independent-C6 transport validates any explicitly supplied
+strict-unit F/R coordinate exactly before projecting it out of the normalized
+kernel input; valid redundant coordinates preserve prior results and
+contradictions fail before Julia execution. Independent C7 now passes at strict
+candidate scope for the four A1
 members of ranks 2--5: a separate implementation replays all eight F/R C7
 identities, all six unordered cross-member pairs close by simple-object-rank
 cardinality obstruction, and the unique level-1 full-category cross-path is

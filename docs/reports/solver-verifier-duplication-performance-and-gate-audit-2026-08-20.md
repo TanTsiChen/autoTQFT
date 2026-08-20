@@ -179,6 +179,33 @@ of about 32.8%.  The test poisons any parent-process mathematical replay and
 mechanically requires exactly one causal proposal command and one causal replay
 command.  Times and memory remain observations, not acceptance limits.
 
+### 4.1.2 A projected redundant coordinate must be checked first
+
+The same review found a scientific, rather than merely structural, duplicate-
+representation defect.  The current category-family and A1-symmetry C6
+adapters converted complete scalar presentations to strict-unit-normalized
+matrix transports by silently dropping every explicitly supplied unit-leg F or
+R coordinate.  Normal producer output omits those redundant coordinates, so
+positive integration tests did not expose the issue.  A self-consistent
+candidate that explicitly supplied a contradictory unit value could therefore
+reach a replay of the reconstructed presentation instead of the presentation
+it actually supplied.
+
+Both current adapters now check every explicit unit-leg value against the exact
+strict-unit F closure or identity R block before projecting it away.  Correct
+redundant coordinates preserve the existing transport and all equation counts;
+contradictory physical or logical F/R controls fail before the Julia kernel.
+This is not a time-for-space optimization and does not add a new cutoff.
+
+The frozen predecessor CR1 transport has the same projection shape, but its
+existing chain binds a primary logical-artifact validator that checks the
+strict-unit closure and changing its bytes would remint a large historical
+Runtime/component stack.  It is therefore not extended or represented as a
+fully independent strict-unit replay.  New discovery uses the current causal
+successors.  If a future selected consumer needs that predecessor route, it
+must migrate to a successor with the explicit check rather than updating the
+historical closure for compatibility alone.
+
 ### 4.2 Proposal startup and verifier runtime have different trust rules
 
 The configured Julia sysimage contains pinned packages only, never repository

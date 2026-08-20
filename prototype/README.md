@@ -26,8 +26,15 @@ primary SP2, and a separately implemented per-member local-validity replay.
 A candidate two-path C6 assurance join in
 `solver_verifier_causal_symmetry_a1_c6_assurance.py` now binds every exact primary and
 independent F/R subject, receipt, implementation, runtime, and complete source-
-execution inventory without rerunning category algebra. Symmetry-specific
-independent C7 now passes at strict candidate scope for the four A1 members of
+execution inventory without rerunning category algebra. Before their normalized
+projections, the current category-family and A1-symmetry independent-C6
+transports check every explicitly
+supplied strict-unit F/R coordinate against the exact unit closure. Correct
+redundant coordinates do not change the transport; contradictions fail before
+the kernel. The frozen CR1 predecessor remains a primary-dependent historical
+route, not a second independent check, and is not reminted without a selected
+consumer. Symmetry-specific independent C7 now passes at strict candidate
+scope for the four A1 members of
 ranks 2--5: the separate implementation replays all eight F/R C7 identities,
 closes all six unordered cross-member pairs by simple-object-rank cardinality
 obstruction, and recovers the unique level-1 full-category cross-path. This is

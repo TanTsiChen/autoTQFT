@@ -110,6 +110,13 @@ selected presentation, losslessly transports every explicit F coordinate
 clean-commit main-agent proposal-to-replay integration passes. The action runs
 that independent mathematics once; its immediate result check is structural,
 while any later persisted-evidence consumer must freshly replay the mathematics.
+The current category-family and A1-symmetry independent-C6 transports also
+validate every explicitly supplied strict-unit F/R coordinate before removing
+that redundant coordinate from the normalized kernel input. Correct redundant
+coordinates therefore leave the prior transport unchanged, while a
+contradiction fails before expensive algebra. The frozen CR1 predecessor does
+not claim this independent check and is migrated only if a selected current
+consumer actually needs it.
 Dependent R,
 identity/equivalence, novelty, admission, release, writer, product, and genesis
 remain open. The

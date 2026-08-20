@@ -214,10 +214,15 @@ literature/novelty audit. A complete candidate is not a complete search window,
 and an external-database absence is not a novelty proof.
 
 The generic Stage-I mechanism now exists, but no discovery conclusion follows
-from that fact. `theory-candidate@v1`, `discovery-campaign@v1`, first-positive
-exact verification, fresh replay, candidate-centered pair disposition, the
+from that fact. `theory-candidate@v1`, `discovery-campaign@v1`, predecessor
+first-positive exact verification/fresh replay, candidate-centered pair
+disposition, the
 fail-closed novelty dossier, and claim-gated main-agent actions are launch
-infrastructure. Candidate comparison against our own canon and the three
+infrastructure. A new F-only causal main-agent candidate additionally binds a
+complete normal-return proposal archive and one-process local batch
+verification, but still requires fresh independent replay and every identity,
+novelty, admission, release, and product step. Candidate comparison against
+our own canon and the three
 external databases has independently replayed source-local universes, but
 source-local native-claim adapters remain unreleased and profile-specific:
 GHY's 677-record legacy

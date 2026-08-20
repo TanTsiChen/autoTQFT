@@ -1075,6 +1075,19 @@ two to four; reopen, recovery, retry, deterministic clean replay, and the
 external/KB firewall pass. This closes the real two-package composition check,
 not release or broader-profile generality.
 
+The main-agent category proposal registry now also contains an F-only causal
+successor candidate. For one source-blind scalar exact-N input it freezes the
+campaign and candidate bytes, publishes the complete normal-return F archive,
+verifies every archived presentation in one homogeneous local-verifier
+process, and selects the first proved member in preserved solver order. The
+predecessor first-positive route remains a focused/historical differential.
+The successor currently grants only a locally verified positive candidate:
+fresh independent replay, dependent-R completion, identity/equivalence,
+novelty, admission, release, writer, product, and genesis authority remain
+open. A real frozen-main-agent integration must be run only from the clean
+commit containing this adapter; passing the module-level control is not that
+integration.
+
 The symmetry lane has complete exact A1 `N/F/R` at levels 1--4, independent
 formula and pentagon/hexagon replay, family coverage, scalable exact
 canonicalization controls, and one complete A1 level-1 category cross-path.

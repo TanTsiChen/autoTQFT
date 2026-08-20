@@ -30,7 +30,11 @@
 > scalar F/R packages traverse the real writer, while a well-formed unsupported
 > profile returns no-write `INDETERMINATE` after only the exact package root;
 > the first package in the real generation-two control traverses this router.
-> The
+> The main-agent proposal registry additionally contains an F-only causal
+> candidate that archives the complete normal-return F batch and verifies all
+> archived members in one homogeneous local process before selecting the first
+> proved member. It carries no independent-replay, dependent-R, identity,
+> novelty, admission, release, writer, product, or genesis authority. The
 > symmetry lane has complete exact A1 levels 1--4, one full category
 > cross-path, raw causal attempt/package archival, four typed construction-
 > presentation memberships, lossless N/F/R transport, fresh subject-bound

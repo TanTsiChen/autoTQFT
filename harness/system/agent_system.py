@@ -26,8 +26,13 @@ same creation-order FIFO kernel.  Session work is delegated at most one level
 to the task's already registered profile; no nomination creates a command,
 capability, scientific verdict, canonical write, or rule change.
 
-The Stage-I discovery extension registers separate first-positive proposal,
-fresh replay, and local-profile admission-check actions.  Each eligible action
+The Stage-I discovery extension registers the predecessor first-positive
+proposal, fresh replay, and local-profile admission-check actions.  It also
+registers a successor F-only causal positive candidate: the complete normal-
+return proposal batch is archived before inspection and all archived members
+are checked in one homogeneous local-verifier process.  That successor has no
+fresh-independent-replay, identity, novelty, admission, release, writer, or
+product authority.  Each eligible action
 carries the exact validated ``discovery-campaign@v1`` obligation plan as a
 claim gate.  Its fingerprint binds the campaign/candidate bytes, full frozen
 repository snapshot, source and scientific-control firewalls, adapter inputs,
@@ -111,6 +116,7 @@ _DISCOVERY_CONTRACT_FILES = (
 _FIRST_POSITIVE_IMPLEMENTATION_FILES = _DISCOVERY_CONTRACT_FILES + (
     "prototype/canonical_identity.py",
     "prototype/db_schema.py",
+    "prototype/discovery_candidate_context.py",
     "prototype/exact_runtime_attestation.py",
     "prototype/first_positive.py",
     "prototype/solver_verifier_contract.py",
@@ -129,6 +135,33 @@ _FIRST_POSITIVE_IMPLEMENTATION_FILES = _DISCOVERY_CONTRACT_FILES + (
     "prototype/schemas/"
     "scientific_verification_receipt_v1_candidate.schema.json",
     "prototype/schemas/spec_v3.schema.json",
+)
+
+_CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES = (
+    _DISCOVERY_CONTRACT_FILES + (
+        "prototype/canonical_identity.py",
+        "prototype/db_schema.py",
+        "prototype/discovery_candidate_context.py",
+        "prototype/causal_discovery_positive.py",
+        "prototype/schemas/"
+        "causal_discovery_positive_result_v1_candidate.schema.json",
+        "prototype/solver_verifier_causal_category_attempt.py",
+        "prototype/schemas/"
+        "scientific_causal_category_attempt_intent_v1_candidate.schema.json",
+        "prototype/schemas/"
+        "scientific_causal_category_attempt_terminal_v1_candidate.schema.json",
+        "prototype/solver_verifier_normal_return_batch_archive_candidate.py",
+        "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
+        "prototype/solver_verifier_local_verification_batch.py",
+        "prototype/solver_verifier_object_executor.py",
+        "prototype/solver_verifier_contract.py",
+        "prototype/schemas/"
+        "scientific_verification_receipt_v1_candidate.schema.json",
+        "prototype/jl/Project.toml",
+        "prototype/jl/Manifest.toml",
+        "prototype/jl/scientific_scalar_category_proposal_driver.jl",
+        "prototype/jl/scientific_local_verification_batch_driver.jl",
+    )
 )
 _EXTERNAL_SOURCE_VARS = (
     "AUTOTQFT_EXTERNAL_DB_ROOT",
@@ -563,6 +596,18 @@ class AgentSystem:
         visible CONTROL_GUARD skips rather than placeholder commands.
         """
         return {
+            "causal-category-positive@v1-candidate": {
+                "action_kind": "discovery-theory-proposal",
+                "operation": "causal_archive_qualified_batch_first_positive",
+                "source_phase": "source_blind",
+                "implementation_files":
+                    _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES,
+                "input_artifact_role": None,
+                "result_contract":
+                    "causal-discovery-positive-result@v1-candidate",
+                "allowed_blocking_claims": ("object_existence",),
+                "execute": self._exec_discovery_causal_positive,
+            },
             "first-positive-proposal@v1": {
                 "action_kind": "discovery-theory-proposal",
                 "operation": "untrusted_first_positive_search",
@@ -2002,6 +2047,30 @@ class AgentSystem:
                 self._discovery_runtime_attestation_binding(
                     document, context)
                 if runtime_required else None)
+        elif result_contract == (
+                "causal-discovery-positive-result@v1-candidate"):
+            import causal_discovery_positive as CAUSAL_POSITIVE
+            result_path = context.get("adapter_output_path")
+            if not result_path:
+                raise ValueError(
+                    "causal discovery adapter output accounting is absent")
+            try:
+                CAUSAL_POSITIVE.validate_result(
+                    document, context["campaign_file"],
+                    root=context["candidate_root"],
+                    result_root=os.path.dirname(result_path),
+                    repo=self.root)
+            except jsonschema.ValidationError as exc:
+                raise ValueError(
+                    "causal discovery result schema rejected: %s" %
+                    exc.message) from exc
+            observed = {
+                field: document.get(field)
+                for field in (
+                    "campaign_id", "campaign_sha256",
+                    "candidate_record_id", "obligation_plan_sha256")
+            }
+            runtime_binding = None
         else:
             observed = {
                 field: document.get(field)
@@ -2067,6 +2136,40 @@ class AgentSystem:
                 "registered discovery adapter process failed "
                 "(exit %d)" % result.returncode)
         return result
+
+    def _exec_discovery_causal_positive(
+            self, task, directive, budget_s, context, environment):
+        output_dir = self._discovery_action_output_dir(
+            task, directive["params"]["adapter"])
+        command = [
+            sys.executable,
+            self._p("prototype", "causal_discovery_positive.py"),
+            "run", context["campaign_file"],
+            "--root", context["candidate_root"],
+            "--output-dir", output_dir,
+            "--repo", self.root,
+        ]
+        self._run_discovery_command(command, budget_s, environment)
+        result_path = os.path.join(
+            output_dir, "causal_discovery_positive_result.json")
+        result_path = self._regular_local_file(
+            result_path, "causal discovery positive result")
+        validate = [
+            sys.executable,
+            self._p("prototype", "causal_discovery_positive.py"),
+            "validate", result_path, context["campaign_file"],
+            "--root", context["candidate_root"],
+            "--repo", self.root,
+        ]
+        self._run_discovery_command(validate, budget_s, environment)
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import canonical_identity as CI
+        document = CI.loads_exact_json(
+            open(result_path, "rb").read().decode("utf-8"))
+        context["adapter_output_path"] = result_path
+        context["adapter_output_artifact"] = (
+            "causal_discovery_positive_result", result_path)
+        return document, "causal_discovery_positive.validate_result"
 
     def _exec_discovery_first_positive(
             self, task, directive, budget_s, context, environment):

@@ -107,6 +107,30 @@ shape for high-throughput category search: durable normal-return archive,
 single process per homogeneous batch, item-scoped receipts, complete failure
 poisoning, and no set/equivalence/writer authority.
 
+The repository-wide consumer audit found an important activation gap: this
+production-shaped route is not yet the category-discovery entry registered by
+the main agent.  `harness/system/agent_system.py` currently registers only the
+predecessor `first-positive-*@v1` proposal/replay/admission actions.  That
+predecessor correctly archives every complete presentation already returned by
+its solver before choosing a witness, but its Julia runner then verifies the
+archived presentations sequentially inside the predecessor path.  The causal
+archive-qualified batch API is exercised by focused/integration consumers and
+family packaging, not by the agent-facing discovery action.  Therefore it is
+not yet accurate to call the causal batch path the active production discovery
+entry merely because its underlying runtime exists.
+
+The next refactor must add an explicit agent-facing causal result and fresh
+replay contract.  It must bind the frozen discovery campaign and N input, the
+complete producer archive before selection, the exact selected proposal and
+receipt, and every F-to-dependent-R parent edge.  A single immutable
+homogeneous batch receives one local-verifier process; a selected positive
+still requires a fresh independent replay before admission.  The adapter may
+stop after the first proved witness required by the selected claim, but it may
+not discard any proposal already returned in an opened normal-return batch or
+turn an empty/resource-stopped batch into a negative or exhaustion result.
+Predecessor first-positive artifacts remain historical/focused evidence; the
+new current action does not inherit their schema merely for compatibility.
+
 The first bounded follow-up removed a separate Python-side scaling defect in
 that current route.  Multi-selection previously rebuilt the complete proposal
 and origin lookup for every selected proposal even though all selections came
@@ -236,9 +260,10 @@ The bounded sequence before scaling unknown-category search is:
    weakening any of the fourteen conditions;
 2. keep the ordinary pre-push gate proposition-deduplicated and run it only
    once on the exact outbound tip;
-3. make the causal archive-qualified batch route the sole production category
-   search entry, while retaining predecessor single-item paths as focused
-   differentials until their last named consumer migrates;
+3. implement and register a new agent-facing causal result/replay contract,
+   then make the causal archive-qualified batch route the sole current category
+   search entry; retain predecessor first-positive paths only for named
+   focused/historical consumers until their last consumer migrates;
 4. replace duplicated predecessor/v2 proposal validation and origin-accounting
    code through an explicit consumer migration, then stop updating the
    predecessor rather than preserving accidental compatibility;

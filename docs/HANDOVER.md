@@ -940,10 +940,15 @@ blocking lane.
 
 The generic Stage-I launch infrastructure is closed: `T-DISC-CONTRACT`,
 `T-DISC-POSITIVE`, `T-DISC-AGENT`, and `T-DISC-NOVELTY` implement the
-claim-calibrated candidate/campaign contracts, exact first-positive plus fresh
-replay, guarded main-agent actions, candidate-centered pair disposition, and a
+claim-calibrated candidate/campaign contracts, predecessor exact first-positive
+plus fresh replay, guarded main-agent actions, candidate-centered pair
+disposition, and a
 fail-closed novelty dossier. This does not mean that a novel category has been
-found or admitted. A new campaign must be created from the clean commit that
+found or admitted. The registered F-only causal successor retains every
+normal-return proposal and checks the immutable batch in one verifier process,
+but is currently proposal-only: independent replay, dependent R, identity,
+novelty, and admission are not inherited from the predecessor. A new campaign
+must be created from the clean commit that
 contains these actions. `T-DISCOVERY` may then begin proposal and positive
 search while `T-DISC-REFS` independently closes the own-canon, AnyonWiki,
 Gannon--Hoehn--Yamauchi, and Kac external-database evidence and mappings.

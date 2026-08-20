@@ -37,8 +37,9 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agent_system import (  # noqa: E402
-    AgentSystem, BACKENDS, RunnerError, _FIRST_POSITIVE_IMPLEMENTATION_FILES,
-    _REPO_CODE, _timeout_seconds,
+    AgentSystem, BACKENDS, RunnerError,
+    _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES,
+    _FIRST_POSITIVE_IMPLEMENTATION_FILES, _REPO_CODE, _timeout_seconds,
 )
 
 
@@ -56,6 +57,24 @@ def _fake_sandbox_record():
         "extra_ro_mounts": [],
         "limits": {"mem_gb": 4, "cpus": 2, "pids": 512},
     }
+
+
+def causal_discovery_registration_test(system):
+    adapter = system._discovery_adapters[
+        "causal-category-positive@v1-candidate"]
+    assert adapter["action_kind"] == "discovery-theory-proposal"
+    assert adapter["source_phase"] == "source_blind"
+    assert adapter["allowed_blocking_claims"] == ("object_existence",)
+    assert adapter["result_contract"] == (
+        "causal-discovery-positive-result@v1-candidate")
+    files = adapter["implementation_files"]
+    assert files == _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES
+    assert len(files) == len(set(files))
+    assert "prototype/causal_discovery_positive.py" in files
+    assert "prototype/solver_verifier_local_verification_batch.py" in files
+    print(
+        "causal discovery registration: source-blind F-only archive-qualified "
+        "batch candidate is frozen separately from replay/admission")
 
 
 def _sandbox_capable_fake(system_prompt, task_prompt, budget_s, tools=(), cwd=None,
@@ -1590,6 +1609,7 @@ def main():
     print("knife-trial: allowlisted exact twin gate crosses verb plumbing")
 
     main_agent_control_test(tmp)
+    causal_discovery_registration_test(s)
     sandbox_wiring_test(tmp)
     theory_reproduction_trial_test(tmp)
     discovery_claim_gate_test(tmp)

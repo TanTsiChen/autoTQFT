@@ -842,6 +842,15 @@ profile predicates, the topological data and the record model — are what matte
   integration and general legacy activation remain open; an interruption
   before the common batch root is `NONTERMINAL`, not a scientific result.
   These adapters release no rule or data.
+  `causal_discovery_positive.py` is the first agent-facing successor for the
+  scalar F slice. It freezes one source-blind exact-N campaign, runs the causal
+  normal-return archive, verifies the entire immutable proposal batch in one
+  local Julia process, and selects the first proved archived member without an
+  exhaustion inference. Its persisted result explicitly lacks independent
+  replay, dependent-R, identity/equivalence, novelty, admission, release,
+  writer, product, and genesis authority. The separate
+  `docs/design/agent-causal-category-discovery-adapter.md` records the required
+  successor interfaces and one-fault matrix.
   `solver_verifier_causal_category_attempt.py` consumes that v2 successor and
   adds a no-authority candidate
   supervisor that durably publishes an exact prelaunch intent, invokes one

@@ -1,0 +1,151 @@
+# Agent-facing causal category discovery adapter
+
+**Status:** F-only proposal candidate implemented and registered; committed-
+snapshot main-agent integration, dependent R, and independent replay remain
+open
+
+**Scope:** source-blind Stage-I category proposal and local exact validation
+
+**Authority:** design only; no category, novelty, census, admission, release,
+writer, or product verdict
+
+## Scientific target
+
+The first discovery milestone is one source-blind candidate that has a
+complete exact presentation for its selected profile and passes the required
+local mathematical checks, followed by genuinely independent replay and
+candidate-specific equivalence/novelty review.  It is not an unbounded
+classification theorem and does not require the proposer to prove that it has
+enumerated every category.
+
+The external databases are validation targets, not proposal inputs.  This
+adapter must run under the existing source firewall.  Completing the external
+scientific benchmark remains the prerequisite for treating unknown-category
+search as the primary production activity, but it does not justify leaving the
+search hot path attached to a superseded single-item verifier interface.
+
+## Current gap
+
+The causal runtime already provides the scientific execution shape needed by
+high-throughput search:
+
+1. durable prelaunch intent;
+2. one complete normal-return proposal archive before selection;
+3. one fresh physical archive reopen;
+4. one local Julia verifier process for an immutable homogeneous F or R batch;
+5. full C4 for every selected F and full parent-bound C5 for every selected R;
+6. item-scoped receipts with no family, equivalence, admission, or writer
+   authority.
+
+The predecessor `first-positive-*@v1` actions remain registered for named
+focused and historical consumers. The new
+`causal-category-positive@v1-candidate` proposal action now binds the causal
+attempt archive and one-process homogeneous local verification. Its separate
+fresh replay and admission successors do not yet exist, so it is the current
+proposal candidate rather than an activated category-discovery chain.
+
+## Required current contract
+
+The current action must use a new contract rather than silently reminting the
+predecessor schema.  Its result must bind:
+
+- the exact discovery campaign, candidate envelope, payload, obligation plan,
+  ruleset, repository snapshot, and source firewall;
+- one exact N-only scalar input for the first implementation slice;
+- every causal F attempt that was opened, including its intent, complete
+  normal-return batch root, and terminal root;
+- the exact ordered proposal domain of each opened batch;
+- one local-verification receipt per proposal actually selected for the
+  claim, with no omitted member inside a requested batch-verification call;
+- for a braided request, the exact proved F parent and every dependent R
+  attempt opened above it;
+- the selected positive proposal bytes and their exact archive membership;
+- the implementation/runtime closure needed to interpret the result; and
+- explicit false ceilings for solution-family exhaustion, equivalence,
+  novelty, admission, release, current view, writer, product, and genesis.
+
+The first implementation may support scalar multiplicity-free N-only inputs.
+Unsupported matrix, partially supplied F, or supplied-R profiles remain typed
+nonterminal inputs.  That is a versioned capability surface, not a permanent
+scientific, rank, multiplicity, or coefficient-field boundary.
+
+## Execution and stopping semantics
+
+For a fusion-category request, the adapter supervises one causal F producer,
+reopens its complete archive, and verifies the requested archived proposal
+batch in one local-verifier process.  It may return the first `PROVED` member
+in solver order because the proposition is existential.
+
+For a braided-category request, it first verifies the archived F batch.  For
+each proved F parent in solver order, it may open one dependent causal R batch,
+archive that entire normal return, and verify that R batch in one process.  It
+may stop opening new parent batches after the first proved braided child.  It
+must not discard or hide any proposal in an already opened batch.
+
+An empty normal return, resource stop, interruption, unavailable runtime, or
+batch without a proved member is `UNRESOLVED`.  None is a negative theorem,
+NOCAT certificate, search-exhaustion result, or disposition of solver-internal
+points that never became complete presentations.
+
+The producer is untrusted.  Solver statements, origin labels, ordering claims,
+and cached values acquire no mathematical authority until the exact consumer
+checks them.  The main agent schedules this deterministic route but cannot
+alter its proposition, verifier, equivalence relation, or stopping semantics.
+
+## Replay and admission boundary
+
+The proposal action is not admission.  Before object-existence admission, a
+separate registered action must freshly reopen the exact archived attempt and
+independently replay the selected local theorem from frozen bytes.  The replay
+must be implementation- and runtime-bound and must not trust a stored
+`PROVED` Boolean.
+
+Category identity, equivalence against known categories, and novelty remain
+separate claim-scoped steps.  A valid new presentation is not automatically a
+new category.  Finite-family C7/C8 and quotient machinery is invoked only when
+the selected claim quantifies over that family; it is not inserted into every
+existential first-positive search.
+
+## Performance invariants
+
+Efficiency changes are accepted only when these scientific invariants remain
+mechanically true:
+
+- one Julia verifier process per immutable homogeneous batch, not per member;
+- C1 reuse only under the complete exact-N domain key;
+- full C4/C5 execution for every presentation receiving a positive local
+  receipt;
+- no cache of C6/C7, independent replay, or release evidence;
+- one root-bound proposal/origin index per fresh archive load;
+- no `build_many`-style retention of complete candidate closures beyond what
+  the durable normal-return archive already owns;
+- no timeout, RAM, rank, multiplicity, candidate-count, or equation-count
+  condition in a scientific verdict; and
+- timing, RSS, process count, and cache-hit measurements remain observation
+  fields, never content identity or acceptance thresholds.
+
+## Implementation order
+
+1. Completed: define the causal result schema and validator with all higher
+   authorities fixed false.
+2. Completed: implement the N-only scalar F path, whole-batch selection,
+   archive, and failure controls.
+3. Completed: register that proposal candidate in the main-agent adapter table
+   without changing solver mathematics; the real multi-proposal module-level
+   control passes.
+4. From the clean commit containing these files, run
+   `prototype/causal_discovery_positive_agent_integration_test.py` to exercise
+   the real frozen main-agent capability, source firewall, subprocess adapter,
+   result revalidation, and machine-local operational record.
+5. Add the dependent R path with exact F-parent binding.
+6. Implement a fresh independent replay result rather than importing the
+   stored local receipt as authority, then register the replay/admission
+   successors.
+7. After the successor chain passes, stop extending the predecessor actions
+   and retain them solely for named historical/focused consumers.
+
+The registration checkpoint must include one-fault controls for reordered,
+omitted, duplicated, cross-attempt, cross-parent, stale-runtime, stale-source-
+firewall, receipt-only, and resource-stopped inputs.  A clean positive control
+must prove that the agent-facing action really invokes the causal batch API;
+testing the batch API in isolation is not sufficient activation evidence.

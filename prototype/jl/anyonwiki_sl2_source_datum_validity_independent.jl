@@ -906,23 +906,34 @@ end
 execute(request) = execute_with_projection_policy(
     request; cyclotomic_projection_enabled=true)
 
-function main()
+function wire_result(raw)
     try
-        request = JSON.parse(read(stdin, String))
-        println(JSON.json(execute(request)))
+        request = JSON.parse(raw)
+        return execute(request)
     catch error
         if error isa IndependentValidityRejected ||
                 error isa IndependentFPRejected ||
                 error isa AnyonWikiSL2ExactIndependent.IndependentRejected
-            println(JSON.json(Dict(
+            return Dict(
                 "schema" => RESULT_SCHEMA,
                 "status" => "REJECTED",
                 "message" => sprint(showerror, error),
-            )))
-            return
+            )
         end
         rethrow()
     end
+end
+
+function main()
+    if ARGS == ["--stream"]
+        for raw in eachline(stdin)
+            println(JSON.json(wire_result(raw)))
+            flush(stdout)
+        end
+        return
+    end
+    isempty(ARGS) || error("unsupported independent validity kernel mode")
+    println(JSON.json(wire_result(read(stdin, String))))
 end
 
 abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()

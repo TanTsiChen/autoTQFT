@@ -110,6 +110,71 @@ def main() -> None:
                    "PROVED_SOURCE_DATUM_SELF_CONSISTENCY_CANDIDATE"
                    for candidate in independent_candidates)
 
+        # Live campaign scheduling may amortize one Julia runtime across
+        # records, but it must execute one complete request per record and
+        # must not create state-dependent evidence.  A/B/A gives identical A
+        # receipts and closures; persisted replay below still uses fresh _run.
+        with independent.live_record_stream():
+            streamed_a = list(independent.iter_record(record_id))
+            streamed_b = list(independent.iter_record(
+                "anyonwiki:based-ring:FR_2_1_0_2"))
+            streamed_a_again = list(independent.iter_record(record_id))
+            assert independent._live_worker is not None
+            assert independent._live_worker.request_count == 3
+            try:
+                with independent.live_record_stream():
+                    pass
+            except INDEPENDENT.AnyonWikiSL2IndependentValidityRejected:
+                pass
+            else:
+                raise AssertionError("a nested live Julia stream was accepted")
+        assert independent._live_worker is None
+        assert [row.receipt_raw for row in streamed_a] == [
+            row.receipt_raw for row in independent_candidates]
+        assert [row.artifact_closure() for row in streamed_a] == [
+            row.artifact_closure() for row in independent_candidates]
+        assert [row.receipt_raw for row in streamed_a_again] == [
+            row.receipt_raw for row in streamed_a]
+        assert [row.artifact_closure() for row in streamed_a_again] == [
+            row.artifact_closure() for row in streamed_a]
+        assert streamed_b
+
+        # A mid-stream operational failure must abort the ephemeral worker;
+        # it must not close normally or leave a reusable session capability.
+        worker_events = []
+
+        class FailingLiveWorker:
+            def __init__(self):
+                self.request_count = 0
+                worker_events.append("started")
+
+            def execute(self, _request):
+                self.request_count += 1
+                worker_events.append("failed")
+                raise INDEPENDENT.AnyonWikiSL2IndependentValidityOperationalUnavailable(
+                    "injected live-worker failure")
+
+            def close(self):
+                worker_events.append("closed")
+
+            def abort(self):
+                worker_events.append("aborted")
+
+        original_live_worker = INDEPENDENT._LiveJuliaWorker
+        INDEPENDENT._LiveJuliaWorker = FailingLiveWorker
+        try:
+            try:
+                with independent.live_record_stream():
+                    list(independent.iter_record(record_id))
+            except INDEPENDENT.AnyonWikiSL2IndependentValidityOperationalUnavailable:
+                pass
+            else:
+                raise AssertionError("a failed live Julia stream was accepted")
+        finally:
+            INDEPENDENT._LiveJuliaWorker = original_live_worker
+        assert worker_events == ["started", "failed", "aborted"]
+        assert independent._live_worker is None
+
         static_s_calls = 0
         field_context_calls = 0
         primary_closure_validations = 0
@@ -417,6 +482,8 @@ def main() -> None:
         "no_per_pair_record_execution_revalidation "
         "one_recursive_primary_and_independent_record_evidence_closure "
         "one_live_parse_join_per_record "
+        "one_live_julia_worker_A_B_A_exact_replay "
+        "midstream_live_worker_failure_aborts_without_close "
         "authority_false")
 
 

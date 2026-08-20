@@ -15,6 +15,7 @@ novelty, census, genesis, or union authority.
 from __future__ import annotations
 
 import copy
+from contextlib import contextmanager
 import functools
 import hashlib
 import math
@@ -523,8 +524,13 @@ def _run(request: dict[str, Any]) -> dict[str, Any]:
     if completed.returncode != 0:
         raise AnyonWikiSL2IndependentValidityOperationalUnavailable(
             "independent Julia/Nemo runtime did not complete")
+    return _validated_wire_result(completed.stdout, request)
+
+
+def _validated_wire_result(
+        raw: str, request: dict[str, Any]) -> dict[str, Any]:
     try:
-        result = CI.loads_exact_json(completed.stdout)
+        result = CI.loads_exact_json(raw)
     except (TypeError, ValueError) as exc:
         raise AnyonWikiSL2IndependentValidityOperationalUnavailable(
             "independent Julia/Nemo output is not exact JSON") from exc
@@ -536,6 +542,95 @@ def _run(request: dict[str, Any]) -> dict[str, Any]:
             _reject("independent Julia/Nemo rejection is malformed")
         _reject("independent Julia/Nemo rejected its exact predecessor")
     return _validate_kernel_result(result, request)
+
+
+class _LiveJuliaWorker:
+    """One process-local Julia worker for an ordered live record stream.
+
+    The worker amortizes runtime startup only.  Every call sends one complete
+    record request through the unchanged independent ``execute`` function and
+    validates one complete result.  It is never serialized or accepted by a
+    persisted replay path.
+    """
+
+    __slots__ = ("_process", "request_count", "_closed")
+
+    def __init__(self):
+        julia = os.environ.get("JULIA_BIN", "").strip()
+        project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
+        if not julia or not project:
+            raise AnyonWikiSL2IndependentValidityOperationalUnavailable(
+                "independent Julia/Nemo runtime is unavailable")
+        try:
+            self._process = subprocess.Popen(
+                [julia, "--startup-file=no", "--history-file=no",
+                 "--project=" + project, str(KERNEL), "--stream"],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+                errors="strict", bufsize=1,
+                cwd=REPOSITORY_ROOT)
+        except OSError as exc:
+            raise AnyonWikiSL2IndependentValidityOperationalUnavailable(
+                "independent live Julia/Nemo runtime could not start") from exc
+        self.request_count = 0
+        self._closed = False
+
+    def execute(self, request: dict[str, Any]) -> dict[str, Any]:
+        if self._closed:
+            raise AnyonWikiSL2IndependentValidityOperationalUnavailable(
+                "independent live Julia/Nemo runtime is closed")
+        stdin = self._process.stdin
+        stdout = self._process.stdout
+        if stdin is None or stdout is None:
+            raise AnyonWikiSL2IndependentValidityOperationalUnavailable(
+                "independent live Julia/Nemo pipes are unavailable")
+        try:
+            stdin.write(CI.canonical_json(request) + "\n")
+            stdin.flush()
+            raw = stdout.readline()
+        except (BrokenPipeError, OSError) as exc:
+            raise AnyonWikiSL2IndependentValidityOperationalUnavailable(
+                "independent live Julia/Nemo transport failed") from exc
+        if raw == "":
+            raise AnyonWikiSL2IndependentValidityOperationalUnavailable(
+                "independent live Julia/Nemo runtime terminated early")
+        self.request_count += 1
+        return _validated_wire_result(raw, request)
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        close_error = None
+        if self._process.stdin is not None:
+            try:
+                self._process.stdin.close()
+            except OSError as exc:
+                close_error = exc
+        returncode = self._process.wait()
+        if self._process.stdout is not None:
+            self._process.stdout.close()
+        if close_error is not None or returncode != 0:
+            raise AnyonWikiSL2IndependentValidityOperationalUnavailable(
+                "independent live Julia/Nemo runtime did not close cleanly"
+            ) from close_error
+
+    def abort(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            self._process.terminate()
+        except OSError:
+            pass
+        self._process.wait()
+        if self._process.stdin is not None:
+            try:
+                self._process.stdin.close()
+            except OSError:
+                pass
+        if self._process.stdout is not None:
+            self._process.stdout.close()
 
 
 def _runtime_document(
@@ -779,7 +874,7 @@ def replay_with_artifacts(
 class AnyonWikiSL2IndependentValiditySession:
     """Build one independent parse and one Julia execution per source record."""
 
-    __slots__ = ("_parse",)
+    __slots__ = ("_parse", "_live_worker")
 
     def __init__(
             self, universe: dict, *, root: str, artifact_root: str,
@@ -787,9 +882,32 @@ class AnyonWikiSL2IndependentValiditySession:
         self._parse = PARSE.AnyonWikiSL2IndependentParseSession(
             universe, root=root, artifact_root=artifact_root,
             source_registry=source_registry)
+        self._live_worker: _LiveJuliaWorker | None = None
 
     def supported_record_ids(self) -> tuple[str, ...]:
         return self._parse.supported_record_ids()
+
+    @contextmanager
+    def live_record_stream(self):
+        """Amortize Julia startup across one ordered, process-local stream.
+
+        Stored-evidence replay deliberately cannot consume this capability. A
+        nested stream or any exception aborts the worker and returns no
+        aggregate completion claim.
+        """
+        if self._live_worker is not None:
+            _reject("independent live record streams may not be nested")
+        worker = _LiveJuliaWorker()
+        self._live_worker = worker
+        try:
+            yield self
+        except BaseException:
+            self._live_worker = None
+            worker.abort()
+            raise
+        else:
+            self._live_worker = None
+            worker.close()
 
     def iter_record(
             self, record_id: str,
@@ -801,7 +919,9 @@ class AnyonWikiSL2IndependentValiditySession:
         parse_reference = _reference(parse_receipt["schema"], parse_raw)
         _insert(artifacts, parse_reference, parse_raw)
         request, _fp = _kernel_request(parse_receipt, artifacts)
-        result = _run(request)
+        result = (
+            _run(request) if self._live_worker is None else
+            self._live_worker.execute(request))
         result_raw = CI.canonical_bytes(result)
         result_reference = _reference(RESULT_SCHEMA, result_raw)
         _insert(artifacts, result_reference, result_raw)

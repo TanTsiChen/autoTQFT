@@ -86,6 +86,7 @@ def main() -> None:
     independent_cyclotomic_block_count = 0
     independent_cyclotomic_gauss_only_block_count = 0
     independent_qqbar_fallback_block_count = 0
+    independent_live_worker_start_count = 0
     started = time.monotonic()
     stage_timings: dict[str, int] = {}
 
@@ -95,7 +96,8 @@ def main() -> None:
     original_pari_evaluate = PRIMARY.PARI_EXACT.evaluate_if_supported
     original_pari_gauss_evaluate = (
         PRIMARY.PARI_EXACT.evaluate_gauss_if_supported)
-    original_independent_run = INDEPENDENT._run
+    original_live_worker_init = INDEPENDENT._LiveJuliaWorker.__init__
+    original_live_worker_execute = INDEPENDENT._LiveJuliaWorker.execute
     original_source_parse_join = (
         JOIN.PARSE_CONTRACT.validate_primary_independent_pair)
 
@@ -145,10 +147,15 @@ def main() -> None:
             pari_gauss_supported_blocks.add(key)
         return result
 
-    def counted_independent(request):
+    def counted_live_worker_init(worker):
+        nonlocal independent_live_worker_start_count
+        independent_live_worker_start_count += 1
+        return original_live_worker_init(worker)
+
+    def counted_independent(worker, request):
         nonlocal independent_execution_count
         independent_execution_count += 1
-        return original_independent_run(request)
+        return original_live_worker_execute(worker, request)
 
     def counted_source_parse_join(*args, **kwargs):
         nonlocal source_parse_join_count
@@ -187,129 +194,136 @@ def main() -> None:
         PRIMARY._construct_exact_field_context = counted_primary_field_context
         PRIMARY.PARI_EXACT.evaluate_if_supported = counted_pari
         PRIMARY.PARI_EXACT.evaluate_gauss_if_supported = counted_pari_gauss
-        INDEPENDENT._run = counted_independent
+        INDEPENDENT._LiveJuliaWorker.__init__ = counted_live_worker_init
+        INDEPENDENT._LiveJuliaWorker.execute = counted_independent
         JOIN.PARSE_CONTRACT.validate_primary_independent_pair = (
             counted_source_parse_join)
         stage_started = time.monotonic()
         try:
-            for record_ordinal, record_id in enumerate(primary_ids, start=1):
-                record_started = time.monotonic()
-                _progress(
-                    "record_start", started=started,
-                    record_ordinal=record_ordinal,
-                    supported_record_count=len(primary_ids),
-                    source_record_id=record_id)
-                record_execution_ids = set()
-                record_pair_count = 0
-                record_join = None
-                primary_stream = primary.iter_record(record_id)
-                independent_stream = independent.iter_record(record_id)
-                for primary_candidate, independent_candidate in zip_longest(
-                        primary_stream, independent_stream,
-                        fillvalue=_MISSING):
-                    if (
-                            primary_candidate is _MISSING or
-                            independent_candidate is _MISSING):
-                        raise AssertionError(
-                            "primary and independent pair cardinalities differ")
-                    if record_join is None:
-                        record_join = JOIN.AnyonWikiSL2LiveRecordJoinContext(
-                            primary_candidate, independent_candidate)
-                    result = record_join.join(
-                        primary_candidate, independent_candidate)
-                    if result[
-                            "primary_mathematics_freshly_replayed_by_join"] is not False:
-                        raise AssertionError("live join recomputed primary mathematics")
-                    if result[
-                            "primary_independent_exact_projection_agreement"] is not True:
-                        raise AssertionError("one exact pair did not agree")
-                    if any(value is not False for key, value in result.items()
-                           if key.endswith("_authority")):
-                        raise AssertionError("full stream escalated authority")
-                    body = independent_candidate.receipt["body"]
-                    execution_reference = body["bindings"][
-                        "independent_execution"]
-                    execution_id = execution_reference["artifact_id"]
-                    if execution_id not in record_execution_ids:
-                        if execution_id in independent_execution_ids:
+            with independent.live_record_stream():
+                for record_ordinal, record_id in enumerate(
+                        primary_ids, start=1):
+                    record_started = time.monotonic()
+                    _progress(
+                        "record_start", started=started,
+                        record_ordinal=record_ordinal,
+                        supported_record_count=len(primary_ids),
+                        source_record_id=record_id)
+                    record_execution_ids = set()
+                    record_pair_count = 0
+                    record_join = None
+                    primary_stream = primary.iter_record(record_id)
+                    independent_stream = independent.iter_record(record_id)
+                    for primary_candidate, independent_candidate in zip_longest(
+                            primary_stream, independent_stream,
+                            fillvalue=_MISSING):
+                        if (
+                                primary_candidate is _MISSING or
+                                independent_candidate is _MISSING):
                             raise AssertionError(
-                                "one independent execution crossed records")
-                        independent_execution_ids.add(execution_id)
-                        closure = independent_candidate.artifact_closure()
-                        execution = CI.loads_exact_json(
-                            closure[execution_id].decode("utf-8"))
-                        observations = execution[
-                            "implementation_observations"]
-                        independent_cyclotomic_block_count += observations[
-                            "exact_cyclotomic_block_count"]
-                        independent_cyclotomic_gauss_only_block_count += (
-                            observations[
-                                "exact_cyclotomic_gauss_only_block_count"])
-                        independent_qqbar_fallback_block_count += observations[
-                            "complete_qqbar_fallback_block_count"]
-                        del closure, execution, observations
-                    record_execution_ids.add(execution_id)
-                    pair = result["pair_identity"]
-                    pair_key = (
-                        record_id, pair["source_block_id"],
-                        pair["block_ordinal"],
-                        pair["pair_ordinal_within_block"])
-                    if pair_key in pair_identities:
-                        raise AssertionError("one physical pairing was reused")
-                    pair_identities.add(pair_key)
-                    block_identities.add((
-                        record_id, pair["source_block_id"],
-                        pair["block_ordinal"]))
-                    if result["equation_results"][1]["state"] == "PROVED":
-                        required_field_context_identities.add((
+                                "primary and independent pair cardinalities differ")
+                        if record_join is None:
+                            record_join = JOIN.AnyonWikiSL2LiveRecordJoinContext(
+                                primary_candidate, independent_candidate)
+                        result = record_join.join(
+                            primary_candidate, independent_candidate)
+                        if result[
+                                "primary_mathematics_freshly_replayed_by_join"] is not False:
+                            raise AssertionError(
+                                "live join recomputed primary mathematics")
+                        if result[
+                                "primary_independent_exact_projection_agreement"] is not True:
+                            raise AssertionError("one exact pair did not agree")
+                        if any(value is not False for key, value in result.items()
+                               if key.endswith("_authority")):
+                            raise AssertionError("full stream escalated authority")
+                        body = independent_candidate.receipt["body"]
+                        execution_reference = body["bindings"][
+                            "independent_execution"]
+                        execution_id = execution_reference["artifact_id"]
+                        if execution_id not in record_execution_ids:
+                            if execution_id in independent_execution_ids:
+                                raise AssertionError(
+                                    "one independent execution crossed records")
+                            independent_execution_ids.add(execution_id)
+                            closure = independent_candidate.artifact_closure()
+                            execution = CI.loads_exact_json(
+                                closure[execution_id].decode("utf-8"))
+                            observations = execution[
+                                "implementation_observations"]
+                            independent_cyclotomic_block_count += observations[
+                                "exact_cyclotomic_block_count"]
+                            independent_cyclotomic_gauss_only_block_count += (
+                                observations[
+                                    "exact_cyclotomic_gauss_only_block_count"])
+                            independent_qqbar_fallback_block_count += observations[
+                                "complete_qqbar_fallback_block_count"]
+                            del closure, execution, observations
+                        record_execution_ids.add(execution_id)
+                        pair = result["pair_identity"]
+                        pair_key = (
                             record_id, pair["source_block_id"],
-                            pair["block_ordinal"], result["summary"][
-                                "derived"]["common_theta_order"]))
-                        if result["equation_results"][8]["state"] == "PROVED":
-                            pari_eligible_block_identities.add((
-                                record_id, pair["source_block_id"],
-                                pair["block_ordinal"]))
-                    elif result["equation_results"][8]["state"] == "PROVED":
-                        pari_gauss_eligible_block_identities.add((
+                            pair["block_ordinal"],
+                            pair["pair_ordinal_within_block"])
+                        if pair_key in pair_identities:
+                            raise AssertionError("one physical pairing was reused")
+                        pair_identities.add(pair_key)
+                        block_identities.add((
                             record_id, pair["source_block_id"],
                             pair["block_ordinal"]))
-                    primary_id = primary_candidate.receipt["receipt_id"]
-                    independent_id = independent_candidate.receipt["receipt_id"]
-                    if primary_id in primary_receipt_ids:
-                        raise AssertionError("one primary result identity was reused")
-                    if independent_id in independent_receipt_ids:
-                        raise AssertionError("one independent result identity was reused")
-                    primary_receipt_ids.add(primary_id)
-                    independent_receipt_ids.add(independent_id)
-                    summary = result["summary"]
-                    state_census[summary["state"]] += 1
-                    total_quantifiers += summary["quantifier_total"]
-                    checked_quantifiers += summary["quantifier_checked"]
-                    unresolved_quantifiers += summary["quantifier_unresolved"]
-                    for equation in result["equation_results"]:
-                        equation_state_census[
-                            equation["equation"] + ":" + equation["state"]] += 1
-                        for failure in equation["failures"]:
-                            failure_kind_census[failure["kind"]] += 1
-                        for reason in equation["unresolved_reasons"]:
-                            unresolved_reason_census[reason] += 1
-                    science_digest.update(CI.canonical_bytes(
-                        JOIN.science_result_projection(result)))
-                    implementation_digest.update(CI.canonical_bytes(
-                        JOIN.implementation_result_projection(result)))
-                    record_pair_count += 1
-                    del result, primary_candidate, independent_candidate
-                if record_pair_count == 0 or len(record_execution_ids) != 1:
-                    raise AssertionError(
-                        "one source record lacked exactly one independent execution")
-                _progress(
-                    "record_complete", started=started,
-                    record_ordinal=record_ordinal,
-                    supported_record_count=len(primary_ids),
-                    source_record_id=record_id,
-                    physical_pair_count=record_pair_count,
-                    record_wall_milliseconds_observed=int(round(
-                        (time.monotonic() - record_started) * 1000)))
+                        if result["equation_results"][1]["state"] == "PROVED":
+                            required_field_context_identities.add((
+                                record_id, pair["source_block_id"],
+                                pair["block_ordinal"], result["summary"][
+                                    "derived"]["common_theta_order"]))
+                            if result["equation_results"][8]["state"] == "PROVED":
+                                pari_eligible_block_identities.add((
+                                    record_id, pair["source_block_id"],
+                                    pair["block_ordinal"]))
+                        elif result["equation_results"][8]["state"] == "PROVED":
+                            pari_gauss_eligible_block_identities.add((
+                                record_id, pair["source_block_id"],
+                                pair["block_ordinal"]))
+                        primary_id = primary_candidate.receipt["receipt_id"]
+                        independent_id = independent_candidate.receipt["receipt_id"]
+                        if primary_id in primary_receipt_ids:
+                            raise AssertionError(
+                                "one primary result identity was reused")
+                        if independent_id in independent_receipt_ids:
+                            raise AssertionError(
+                                "one independent result identity was reused")
+                        primary_receipt_ids.add(primary_id)
+                        independent_receipt_ids.add(independent_id)
+                        summary = result["summary"]
+                        state_census[summary["state"]] += 1
+                        total_quantifiers += summary["quantifier_total"]
+                        checked_quantifiers += summary["quantifier_checked"]
+                        unresolved_quantifiers += summary["quantifier_unresolved"]
+                        for equation in result["equation_results"]:
+                            equation_state_census[
+                                equation["equation"] + ":" +
+                                equation["state"]] += 1
+                            for failure in equation["failures"]:
+                                failure_kind_census[failure["kind"]] += 1
+                            for reason in equation["unresolved_reasons"]:
+                                unresolved_reason_census[reason] += 1
+                        science_digest.update(CI.canonical_bytes(
+                            JOIN.science_result_projection(result)))
+                        implementation_digest.update(CI.canonical_bytes(
+                            JOIN.implementation_result_projection(result)))
+                        record_pair_count += 1
+                        del result, primary_candidate, independent_candidate
+                    if record_pair_count == 0 or len(record_execution_ids) != 1:
+                        raise AssertionError(
+                            "one source record lacked exactly one independent execution")
+                    _progress(
+                        "record_complete", started=started,
+                        record_ordinal=record_ordinal,
+                        supported_record_count=len(primary_ids),
+                        source_record_id=record_id,
+                        physical_pair_count=record_pair_count,
+                        record_wall_milliseconds_observed=int(round(
+                            (time.monotonic() - record_started) * 1000)))
         finally:
             PRIMARY._evaluate_pair = original_primary_evaluate
             PRIMARY._evaluate_exact_s_conditions = original_primary_static
@@ -318,7 +332,10 @@ def main() -> None:
             PRIMARY.PARI_EXACT.evaluate_if_supported = original_pari_evaluate
             PRIMARY.PARI_EXACT.evaluate_gauss_if_supported = (
                 original_pari_gauss_evaluate)
-            INDEPENDENT._run = original_independent_run
+            INDEPENDENT._LiveJuliaWorker.__init__ = (
+                original_live_worker_init)
+            INDEPENDENT._LiveJuliaWorker.execute = (
+                original_live_worker_execute)
             JOIN.PARSE_CONTRACT.validate_primary_independent_pair = (
                 original_source_parse_join)
         stage_timings["primary_independent_stream"] = int(round(
@@ -350,6 +367,7 @@ def main() -> None:
             not pari_attempted_blocks <= block_identities or
             any(key[:3] in pari_supported_blocks for key in sympy_context_keys) or
             independent_execution_count != len(primary_ids) or
+            independent_live_worker_start_count != 1 or
             len(independent_execution_ids) != len(primary_ids) or
             source_parse_join_count != len(primary_ids) or
             independent_cyclotomic_block_count +
@@ -398,6 +416,8 @@ def main() -> None:
         "primary_exact_algebra_context_count": len(
             required_field_context_identities),
         "independent_record_execution_count": independent_execution_count,
+        "independent_live_worker_start_count": (
+            independent_live_worker_start_count),
         "independent_exact_cyclotomic_block_count": (
             independent_cyclotomic_block_count),
         "independent_exact_cyclotomic_gauss_only_block_count": (
@@ -413,6 +433,7 @@ def main() -> None:
         "one_complete_primary_backend_route_per_physical_block": True,
         "pari_unsupported_blocks_use_complete_exact_sympy_fallback": True,
         "one_independent_julia_execution_per_record": True,
+        "one_live_independent_julia_process_for_ordered_record_stream": True,
         "all_fourteen_equations_retained_per_pair": True,
         "first_error_stop_used": False,
         "persistent_assurance_artifact_created": False,

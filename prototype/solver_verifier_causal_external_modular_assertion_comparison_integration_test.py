@@ -4,7 +4,9 @@
 The complete causal Vec(Z2) package is built with poisoned external-source
 variables.  Only after its exact modular projections are frozen does the hook
 open the pinned AnyonWiki answer key, independently parse the two physical
-``FR_2_1_0_1`` rows, and join them through the package-bound comparator.
+``FR_2_1_0_1`` rows, and join them through the package-bound comparator.  The
+source rows are ordered ``h=-1/4`` then ``h=1/4``; modulo one these match the
+central-charge-seven anti-semion then central-charge-one semion.
 """
 
 from __future__ import annotations
@@ -49,6 +51,9 @@ def main():
                 source_registry=registry).build(SOURCE_RECORD_ID)
             if len(product_projections) != 2:
                 raise AssertionError("expected two modular product projections")
+            source_vectors = primary.receipt["body"]["blocks"][0]["h_vectors"]
+            if len(source_vectors) != 2:
+                raise AssertionError("expected two physical source h vectors")
             for projection in product_projections:
                 product_result = projection.result
                 if product_result["body"]["release_package"] != (
@@ -82,6 +87,8 @@ def main():
                     observed.append({
                         "central_charge_mod_8": list(central_charge),
                         "source_pair_ordinal": pair_ordinal,
+                        "source_nontrivial_h": source_vectors[
+                            pair_ordinal - 1]["coordinates"][1]["exact_value"],
                         "outcome": comparison["outcome"],
                         "based_ring_mapping_count": comparison[
                             "based_ring_mapping_count"],
@@ -96,30 +103,34 @@ def main():
         {
             "central_charge_mod_8": [1, 1],
             "source_pair_ordinal": 1,
-            "outcome": "COMPATIBLE_FIBRE",
+            "source_nontrivial_h": {"numerator": 3, "denominator": 4},
+            "outcome": "EXACT_ASSERTION_NONMATCH",
             "based_ring_mapping_count": 1,
-            "compatible_mapping_count": 1,
+            "compatible_mapping_count": 0,
         },
         {
             "central_charge_mod_8": [1, 1],
             "source_pair_ordinal": 2,
-            "outcome": "EXACT_ASSERTION_NONMATCH",
+            "source_nontrivial_h": {"numerator": 1, "denominator": 4},
+            "outcome": "COMPATIBLE_FIBRE",
             "based_ring_mapping_count": 1,
-            "compatible_mapping_count": 0,
+            "compatible_mapping_count": 1,
         },
         {
             "central_charge_mod_8": [7, 1],
             "source_pair_ordinal": 1,
-            "outcome": "EXACT_ASSERTION_NONMATCH",
+            "source_nontrivial_h": {"numerator": 3, "denominator": 4},
+            "outcome": "COMPATIBLE_FIBRE",
             "based_ring_mapping_count": 1,
-            "compatible_mapping_count": 0,
+            "compatible_mapping_count": 1,
         },
         {
             "central_charge_mod_8": [7, 1],
             "source_pair_ordinal": 2,
-            "outcome": "COMPATIBLE_FIBRE",
+            "source_nontrivial_h": {"numerator": 1, "denominator": 4},
+            "outcome": "EXACT_ASSERTION_NONMATCH",
             "based_ring_mapping_count": 1,
-            "compatible_mapping_count": 1,
+            "compatible_mapping_count": 0,
         },
     ]
     if observed != expected:

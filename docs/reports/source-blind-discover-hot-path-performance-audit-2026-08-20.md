@@ -286,13 +286,17 @@ startups rather than any C1, C4, or C5 computation.
    rejection are unchanged. The observed whole-test wall time remained within
    run-to-run noise, so this checkpoint claims reduced physical load/parse work,
    not a measured wall-time speedup.
-8. **Survivor identity candidate implemented and focused-tested:** one
+8. **Survivor identity plus first real-reference sentinel implemented and
+   focused-tested:** one
    archive-qualified proved F/R survivor now yields one exact braided SP2
    identity without rerunning C4/C5 or importing family exhaustion. The older
-   full-validity route agrees as development assurance. Next precompute the
-   same identity profile for real reference records and use exact identity
-   lookup before any claim-required pair solver. Keep independent C6/C7 and
-   formal evidence in the selected promotion path.
+   full-validity route agrees as development assurance. Current C4/C5 now
+   revalidates the real exact-rational rank-one/rank-two own-canon controls once
+   and the shared SP2 key gives a direct known match/separation. Next stream and
+   precompute this profile over every supportable own-canon reference, retain
+   approximate-root and weaker external rows as typed unresolved or necessary-
+   invariant-only, and use exact lookup before any claim-required pair solver.
+   Keep independent C6/C7 and formal evidence in the selected promotion path.
 9. Run a small source-blind pilot over declared exact N inputs to validate the
    topology, then expand to all 115 current released multiplicity-free
    rank-1--7 based rings. Those counts are frozen-pilot facts, not capability

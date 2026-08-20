@@ -224,8 +224,16 @@ historical differential, not evidence required on every current survivor. It
 must be split into current claim-scoped and explicitly historical gates rather
 than forcing current implementation bytes through every predecessor.
 
-The survivor result is process-local and intentionally stops before a real
-reference lookup. It closes one-presentation identity, not category novelty.
+The survivor result is process-local. A new current own-canon reference
+successor now performs the first real lookup without trusting historical KB
+classification: it revalidates two exact-rational `kb-entry@v2` F/R pairs
+through the current C4/C5 worker, computes their identities through the same
+SP2 core, and compares them directly to the survivor. The source-blind
+rank-one survivor is exactly equivalent to `SOLVED:R1_001/1/R1` and exactly
+distinct from the rank-two `SOLVED:R2_001/1/R1` control. Source SHA, crossed
+receipt, forged-outcome, parent, and legacy approximate-root controls fail
+closed. This closes one real known-match transition, not own-canon universe
+coverage or category novelty.
 
 The stronger family test remains useful for finite-family claims.
 
@@ -266,18 +274,20 @@ their real universe/mapping replay authority is absent. Observed wall time was
 development-assurance result, not an acceptable production novelty topology.
 
 The ordinary archive-qualified F/R result now has a candidate-specific identity
-consumer, but no current consumer joins that identity to the real own-canon or
-three-source reference universe. Therefore no current test proves a source-
-blind candidate to be known or novel end to end.
+consumer and one current consumer joins it to two real own-canon pairs. The
+rank-one control is therefore proved known end to end. No current consumer yet
+dispositions the complete own-canon or three-source reference universes, so no
+current test proves a source-blind candidate novel end to end.
 
 ### 4.5 Whole-chain verdict
 
 The full discover chain is **not yet implemented and not yet qualified**. The
 current evidence proves proposer equivalence, archive-qualified local
-validity, and one connected survivor-specific identity plus the separate
-finite-family identity implementation. It does not prove real reference-scope
-equivalence/disposition, novelty, selected independent promotion evidence, or
-admission for the ordinary discover result.
+validity, one connected survivor-specific identity, its first real own-canon
+known-match disposition, plus the separate finite-family identity
+implementation. It does not prove complete real reference-scope disposition,
+novelty, selected independent promotion evidence, or admission for the
+ordinary discover result.
 
 This is an honest interface gap, not evidence that the underlying mathematics
 is absent. It is also why current progress can look much farther from a new
@@ -291,7 +301,9 @@ focused test remains green.
 1. **Closed at candidate scope:** the ordinary positive result now has a
    candidate-specific identity successor and does not import a complete
    solution-family quotient.
-2. The reference action must consume the real authenticated own-canon plus
+2. **First real pair closed; full action open:** a current exact-rational
+   own-canon pair can be revalidated and directly compared by SP2. The full
+   reference action must consume the real authenticated own-canon plus
    three-source universes. Native source profiles, selector membership, and
    source-local replay do not by themselves prove category mapping.
 3. Every source row requires an exact candidate-comparison state: theorem-level
@@ -349,6 +361,14 @@ scientific identity or becomes a cap.
 Repository duplication is audited now, but broad refactoring is not performed
 without an E2E oracle.
 
+Before the first complete identity/novelty E2E, cleanup is deliberately narrow:
+share the canonical survivor/reference identity core, remove measured duplicate
+C4/C5, parsing, archive-open, or process-start work, and freeze one typed
+reference/disposition interface. These are prerequisites for a usable discover
+path, not the broad repository refactor. Compatibility stacks, versioned
+history, near-duplicate APIs, and unused predecessor retirement are handled
+after the first baseline exposes their real consumers and costs.
+
 An initial syntax-level inventory found 64 cross-file groups containing 172
 occurrences of large exactly equal Python function bodies. This is a diagnostic
 lower bound, not a refactoring target: it includes intentionally versioned
@@ -402,13 +422,14 @@ production candidate loop.
 3. Remove only proved hot-path duplication under an exact scientific
    differential; first targets are redundant same-process archive reloads and
    repeated Julia lifecycle replay, not cheap validation assertions.
-4. **Survivor identity complete; pair/reference comparison open:** consume the
+4. **Survivor identity and first own-canon pair complete; full reference
+   comparison open:** consume the
    ordinary positive receipt without importing global-family exhaustion, then
    perform exact lookup or pair decision only against the selected real
    reference scope.
-5. Implement the real own-canon and three-source candidate-reference action,
-   reusing the authenticated source-local inventories while proving every
-   required source-record-to-category mapping separately.
+5. Expand the real candidate-reference action over the complete own-canon and
+   three-source scopes, reusing the authenticated source-local inventories
+   while proving every required source-record-to-category mapping separately.
 6. Add the candidate-bound literature-review artifact and the selected
    independent/formal promotion route.
 7. Run staged E2E controls:

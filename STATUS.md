@@ -80,9 +80,13 @@
 > both F and R SP2 identities as development assurance. Shared scalar-orbit
 > code is bound into the flat current component and Runtime closure; the broad
 > numbered receipt-backed mega-test remains a historical differential and is
-> not a production hot-path gate. Real own-canon/three-source comparison,
-> novelty, selected promotion evidence, admission, release, writer, and
-> product authority remain open.
+> not a production hot-path gate. A current own-canon successor now revalidates
+> two real exact-rational F/R pairs through current C4/C5 and the shared SP2
+> core: the source-blind rank-one survivor is an exact known match to the
+> rank-one pair and exact-distinct from the rank-two control. This does not
+> close the own-canon universe, approximate-root reminting, any external-source
+> mapping, novelty, selected promotion evidence, admission, release, writer,
+> or product authority.
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free

@@ -138,9 +138,15 @@ R child, transports complete scalar `N/F/R`, and computes one exact braided
 SP2 identity without rerunning C4 or C5 or requiring family exhaustion. The
 older validity-replaying R route produced the identical F and R SP2 identities
 as development assurance. This closes the one-survivor identity transition,
-not reference comparison: equivalence against the real own canon and three
-external sources, novelty, selected promotion assurance, admission, release,
-writer, and product authority remain open.
+and the first real own-canon reference successor now revalidates the exact-
+rational `SOLVED:R1_001/1/R1` and `SOLVED:R2_001/1/R1` pairs under the current
+C4/C5 verifier before reusing that same SP2 core. The source-blind rank-one
+survivor is thereby classified as an exact known match to rank one and exact-
+distinct from the rank-two control. This is a two-pair, process-local reference
+sentinel, not own-canon or three-source scope closure: legacy approximate root
+selectors remain unresolved, and full reference equivalence, novelty, selected
+promotion assurance, admission, release, writer, and product authority remain
+open.
 
 As of the 2026-08-20 repository audit, the finite scalar category path already
 has a durable causal family package, exact finite quotients, primary and

@@ -77,9 +77,13 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > passes at candidate scope: one archive-qualified proved F parent plus its
 > exact proved R child yields one complete scalar braided SP2 identity without
 > rerunning C4/C5 and without requiring family exhaustion. The older validity-
-> replaying route agrees exactly as a development differential. This is
-> presentation identity only; real own-canon/three-source equivalence, novelty,
-> promotion assurance, admission, release, writer, and product remain open.
+> replaying route agrees exactly as a development differential. The first
+> narrow real-reference sentinel also passes: current C4/C5 and the shared SP2
+> core revalidate exact-rational rank-one and rank-two own-canon pairs, classify
+> the source-blind rank-one survivor as a known match, and separate it from
+> rank two. This is not an own-canon universe or three-source closure.
+> Approximate-root reminting, full reference disposition, novelty, promotion
+> assurance, admission, release, writer, and product remain open.
 > The flat current component and Runtime artifacts bind the shared scalar-
 > orbit implementation; numbered predecessor Runtime chains remain historical
 > evidence rather than current compatibility gates.

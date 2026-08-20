@@ -905,6 +905,17 @@ the parent performs only exact action-local result checking, while a later
   validity-replaying R identity route, which is development assurance rather
   than a production invocation. The result is nonpersistent and grants no
   equivalence, novelty, admission, release, writer, or product authority.
+  `solver_verifier_own_canon_scalar_reference.py` supplies the first current
+  real-reference consumer. It ignores historical classification as evidence,
+  reopens one exact `kb-entry@v2` F parent and R child, promotes only rational
+  scalar coordinates losslessly to `spec@v3`, executes current canonical C4/C5,
+  and reuses the same survivor SP2 kernel. Its focused E2E revalidates the real
+  rank-one and rank-two own-canon pairs, obtains an exact known match for the
+  source-blind rank-one survivor, and obtains exact separation from rank two.
+  A legacy `coeffs + re/im` root selector is typed unresolved, never treated as
+  an exact root. The result and pair comparison are process-local and grant no
+  source-universe completeness, catalogue quotient, novelty, admission,
+  release, writer, or product authority.
   `solver_verifier_causal_proposal_campaign.py` is the first process-local
   persistent untrusted-proposer candidate. It snapshots the direct scalar F/R
   Julia implementation, scrubs external-source variables, executes each exact

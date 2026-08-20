@@ -1149,10 +1149,11 @@ each proved F parent in solver order and serves the complete F batch plus every
 opened normal-return R batch through one persistent canonical-verifier worker.
 Every returned member is retained, every child is exact-parent bound, and an R
 producer stop remains nonterminal. Its focused real-chain and attempt-identity
-controls pass; process/timing/RSS/transport telemetry stays outside candidate
-identity. The exact clean-commit main-agent integration, independent R
-promotion, identity/equivalence, novelty, admission, release, writer, product,
-and genesis authority remain open.
+controls and exact committed main-agent integration pass; the source firewall
+and action-local no-duplicate checker remain intact, while process/timing/RSS/
+transport telemetry stays outside candidate identity. Independent R promotion,
+identity/equivalence, novelty, admission, release, writer, product, and genesis
+authority remain open.
 
 The symmetry lane has complete exact A1 `N/F/R` at levels 1--4, independent
 formula and pentagon/hexagon replay, family coverage, scalable exact
@@ -1448,9 +1449,9 @@ topology step and supplies process-local science/file/timing telemetry. The
 registered braided successor also closes the causal F-to-dependent-R handoff:
 one worker serves the complete F batch and every opened parent-bound R batch,
 all normal-return members remain accounted, and operational stops remain
-unresolved. Telemetry does not enter candidate identity. The exact clean-commit
-main-agent integration is the remaining checkpoint for this slice; proposer
-persistence and survivor-only identity/novelty follow it.
+unresolved. Telemetry does not enter candidate identity. The exact committed
+main-agent integration now passes; proposer persistence and survivor-only
+identity/novelty follow it.
 
 1. Complete the scientific-field inventory and native profile for every record
    in AnyonWiki, GHY, and Kac. Treat the existing 3,848-record stream as valid

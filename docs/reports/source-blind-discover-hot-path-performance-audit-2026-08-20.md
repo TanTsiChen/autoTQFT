@@ -250,8 +250,8 @@ startups rather than any C1, C4, or C5 computation.
 4. **Candidate implemented and focused-tested:** extend the agent-facing causal
    result from F-only to parent-bound R, using the persistent verifier while
    retaining complete normal-return F and R archives and exact parent receipts.
-   Process telemetry remains outside result identity; exact clean-commit
-   main-agent integration is the remaining checkpoint for this slice.
+   Process telemetry remains outside result identity; focused and exact
+   committed main-agent integration controls pass.
 5. **Next:** implement the separate persistent proposer session and measure filesystem
    cost. Move exact subject transport away from per-item temporary files only
    after an exact-byte differential shows that doing so is safe and useful.

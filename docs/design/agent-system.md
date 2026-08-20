@@ -38,9 +38,9 @@ uses the same complete-batch archive contract and one persistent canonical-
 verifier worker for the F batch plus every opened parent-bound R batch. It
 retains every normal return, keeps operational R stops nonterminal, and stores
 no process/timing/RSS/transport telemetry in candidate identity. Its focused
-controls pass; clean-commit main-agent integration, independent R promotion,
-category identity/equivalence, novelty, admission, release, writer, and product
-integration remain separate open actions. The
+controls and exact committed main-agent integration pass; independent R
+promotion, category identity/equivalence, novelty, admission, release, writer,
+and product integration remain separate open actions. The
 [causal discovery adapter design](agent-causal-category-discovery-adapter.md)
 owns this successor boundary.
 

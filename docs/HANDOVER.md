@@ -981,9 +981,10 @@ solver order, and sends the complete F batch plus every opened normal-return R
 batch through one persistent canonical-verifier worker. It retains every
 returned member, binds each R attempt to its exact F parent, and treats an R
 producer stop as nonterminal; process/timing/RSS/transport observations stay
-outside candidate identity. Its focused controls pass. The exact clean-commit
-main-agent integration, fresh independent R promotion, identity/equivalence,
-novelty, and admission remain open. A new campaign must be created from the clean
+outside candidate identity. Its focused controls and exact committed main-agent
+integration pass with the source firewall and action-local no-duplicate checker
+intact. Fresh independent R promotion, identity/equivalence, novelty, and
+admission remain open. A new campaign must be created from the clean
 commit that contains these actions. `T-DISCOVERY` may then begin proposal and positive
 search while `T-DISC-REFS` independently closes the own-canon, AnyonWiki,
 Gannon--Hoehn--Yamauchi, and Kac external-database evidence and mappings.

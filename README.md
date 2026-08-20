@@ -148,8 +148,9 @@ The newer registered braided successor leaves that F-only predecessor intact.
 It binds every dependent R attempt to its exact proved F parent, verifies all
 members of every opened R archive through the same persistent canonical worker
 that served the F batch, and keeps timing, RSS, process, and transport telemetry
-out of candidate identity. Its clean committed main-agent integration and
-fresh independent R promotion evidence remain open; the local positive grants
+out of candidate identity. Its exact committed main-agent integration now
+passes with the source firewall and action-local non-duplicate checker intact.
+Fresh independent R promotion evidence remains open; the local positive grants
 no identity or novelty conclusion.
 The current category-family and A1-symmetry independent-C6 transports also
 validate every explicitly supplied strict-unit F/R coordinate before removing

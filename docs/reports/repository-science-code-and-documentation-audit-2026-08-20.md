@@ -241,8 +241,8 @@ verifier, or Stage-I activation.
    requalification triggers, and activation/unsupported rules.
 3. The registered source-blind causal successor now closes the local F-to-
    dependent-R handoff with complete opened-batch accounting and one persistent
-   canonical-verifier worker. Run its exact clean-commit main-agent integration;
-   then add the separate persistent proposer/archive path, remove remaining
+   canonical-verifier worker; its exact committed main-agent integration now
+   passes. Add the separate persistent proposer/archive path, remove remaining
    repeated startup, parsing, closure validation, and same-implementation
    replay, and measure the complete stage funnel. Do not preserve predecessor
    compatibility without a named consumer, and do not persist process telemetry

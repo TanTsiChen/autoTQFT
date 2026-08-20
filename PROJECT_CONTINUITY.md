@@ -274,8 +274,9 @@ parents in solver order, retains every R normal-return member once a parent is
 opened, and stops later parent work only after a proved braided child for the
 scoped existence claim. An R failure remains operationally unresolved;
 telemetry remains process-local and outside candidate identity. Fresh
-independent R replay and every identity/equivalence, novelty, admission,
-release, and product step remain open. Candidate
+committed main-agent integration passes with the source firewall and action-
+local no-duplicate checker intact. Independent R replay and every identity/
+equivalence, novelty, admission, release, and product step remain open. Candidate
 comparison against our own canon and the three
 external databases has independently replayed source-local universes, but
 source-local native-claim adapters remain unreleased and profile-specific:

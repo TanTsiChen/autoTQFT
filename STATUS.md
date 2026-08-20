@@ -81,6 +81,10 @@
 > same persistent canonical worker, and stops only after the first proved
 > braided child. This closes the local F-to-R handoff, not independent R replay,
 > identity, novelty, admission, release, writer, product, census, or genesis.
+> Exact committed main-agent integration also passes in 38.32 observed seconds
+> with 1,895,858,176-byte maximum RSS and zero swap; the source firewall and
+> action-local no-duplicate-validation boundary remain intact. These resource
+> observations are not acceptance limits.
 > The current
 > category-family and A1-symmetry independent-C6 transports now check any
 > explicit strict-unit F/R coordinate exactly before normalized projection;

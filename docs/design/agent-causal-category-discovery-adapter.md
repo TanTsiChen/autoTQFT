@@ -208,7 +208,7 @@ authority follows.
 8. Candidate complete: add the dependent R causal path with exact F-parent
    binding, complete opened-batch accounting, one shared persistent verifier,
    and operational-stop/no-exhaustion controls. Its focused real-chain test
-   passes; the exact clean-commit main-agent integration remains to run.
+   and exact committed main-agent integration pass.
 9. **Next:** add the separate persistent proposer session and measure the remaining
    per-subject archive/transport cost.
 10. Add claim-scoped identity/equivalence and novelty/admission successors for

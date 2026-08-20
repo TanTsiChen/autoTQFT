@@ -3,8 +3,8 @@
 **Status:** accepted human science-first execution decision, 2026-08-20;
 persistent canonical C1/C4/C5 worker candidate implemented and differentially
 focused-tested; the registered causal F-to-dependent-R successor is focused-
-tested with complete opened-batch accounting, while its clean-commit main-agent
-integration, domain qualification, and activation remain open; no released
+tested with complete opened-batch accounting and its exact committed main-agent
+integration passes, while domain qualification and activation remain open; no released
 verifier, admission, writer, product, external-union, novelty, census, or
 genesis authority follows from this decision alone
 
@@ -29,9 +29,9 @@ scientific equality. This is development evidence only; the qualified-domain
 package and activation remain open. The registered source-blind causal
 consumer now uses that worker for one complete F batch and every opened
 parent-bound R batch, preserves all normal-return members, and treats an R
-producer stop as nonterminal. Its focused real-chain control passes; the exact
-clean-commit main-agent integration and selected first-discovery independent R
-evidence remain open. Process/timing/RSS/transport observations never enter
+producer stop as nonterminal. Its focused real-chain and exact committed main-
+agent integration controls pass; selected first-discovery independent R
+evidence remains open. Process/timing/RSS/transport observations never enter
 candidate identity.
 
 **Narrow successor effect:** this decision supersedes blanket readings of

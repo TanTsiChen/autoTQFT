@@ -887,9 +887,9 @@ the parent performs only exact action-local result checking, while a later
   proved braided child for this existential claim. Process/timing/RSS/transport
   observations are checked locally and do not enter candidate identity. The
   successor has no independent-R, identity/equivalence, novelty, admission,
-  release, writer, product, census, or genesis authority; its exact clean-
-  commit main-agent integration remains the checkpoint before this candidate
-  slice closes. The separate
+  release, writer, product, census, or genesis authority. Its exact committed
+  main-agent integration passes with the source firewall and action-local no-
+  duplicate checker intact. The separate
   `docs/design/agent-causal-category-discovery-adapter.md` records the required
   successor interfaces and one-fault matrix.
   `solver_verifier_causal_category_attempt.py` consumes that v2 successor and

@@ -1081,12 +1081,15 @@ campaign and candidate bytes, publishes the complete normal-return F archive,
 verifies every archived presentation in one homogeneous local-verifier
 process, and selects the first proved member in preserved solver order. The
 predecessor first-positive route remains a focused/historical differential.
-The successor currently grants only a locally verified positive candidate:
-fresh independent replay, dependent-R completion, identity/equivalence,
+The successor now also has a separately registered fresh independent F replay:
+it reloads the selected exact archive member, losslessly transports all
+explicit scalar coordinates including redundant strict-unit coordinates, and
+runs `AtlasFIndependent` in a new Julia process without accepting the stored
+primary `PROVED` bit. Focused one-fault controls and the exact clean-commit
+main-agent proposal-to-replay integration pass. This closes only independent
+F local-validity evidence; dependent-R completion, identity/equivalence,
 novelty, admission, release, writer, product, and genesis authority remain
-open. A real frozen-main-agent integration must be run only from the clean
-commit containing this adapter; passing the module-level control is not that
-integration.
+open.
 
 The symmetry lane has complete exact A1 `N/F/R` at levels 1--4, independent
 formula and pentagon/hexagon replay, family coverage, scalable exact

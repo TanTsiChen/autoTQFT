@@ -1,8 +1,8 @@
 # Agent-facing causal category discovery adapter
 
-**Status:** F-only proposal candidate implemented and registered; committed-
-snapshot main-agent integration, dependent R, and independent replay remain
-open
+**Status:** F-only proposal plus fresh independent-F replay implemented,
+registered, and passed on an exact clean-commit main-agent integration;
+dependent R, identity/equivalence, novelty, and admission remain open
 
 **Scope:** source-blind Stage-I category proposal and local exact validation
 
@@ -40,9 +40,12 @@ high-throughput search:
 The predecessor `first-positive-*@v1` actions remain registered for named
 focused and historical consumers. The new
 `causal-category-positive@v1-candidate` proposal action now binds the causal
-attempt archive and one-process homogeneous local verification. Its separate
-fresh replay and admission successors do not yet exist, so it is the current
-proposal candidate rather than an activated category-discovery chain.
+attempt archive and one-process homogeneous local verification. The separate
+`causal-category-positive-replay@v1-candidate` action reloads the selected
+archive member and runs `AtlasFIndependent` in a fresh process. It binds the
+primary receipt only as parent evidence and does not accept the stored
+`PROVED` bit. Admission and all identity/novelty successors do not yet exist,
+so this remains a candidate chain rather than activated discovery.
 
 ## Required current contract
 
@@ -98,7 +101,10 @@ The proposal action is not admission.  Before object-existence admission, a
 separate registered action must freshly reopen the exact archived attempt and
 independently replay the selected local theorem from frozen bytes.  The replay
 must be implementation- and runtime-bound and must not trust a stored
-`PROVED` Boolean.
+`PROVED` Boolean. The current F-only successor does this and also retains every
+explicit scalar F coordinate in its matrix transport. In particular, an
+explicit strict-unit coordinate is checked by the independent implementation;
+it is never silently dropped as “redundant.”
 
 Category identity, equivalence against known categories, and novelty remain
 separate claim-scoped steps.  A valid new presentation is not automatically a
@@ -133,15 +139,17 @@ mechanically true:
 3. Completed: register that proposal candidate in the main-agent adapter table
    without changing solver mathematics; the real multi-proposal module-level
    control passes.
-4. From the clean commit containing these files, run
+4. Completed: from the clean commit containing these files, run
    `prototype/causal_discovery_positive_agent_integration_test.py` to exercise
    the real frozen main-agent capability, source firewall, subprocess adapter,
    result revalidation, and machine-local operational record.
-5. Add the dependent R path with exact F-parent binding.
-6. Implement a fresh independent replay result rather than importing the
-   stored local receipt as authority, then register the replay/admission
-   successors.
-7. After the successor chain passes, stop extending the predecessor actions
+5. Completed: implement and register the fresh independent F replay, including
+   exact strict-unit transport, operational/scientific failure separation, and
+   an exact committed main-agent proposal-to-replay integration.
+6. Add the dependent R path with exact F-parent binding and its separately
+   implemented replay.
+7. Add claim-scoped identity/equivalence and novelty/admission successors.
+8. After the successor chain passes, stop extending the predecessor actions
    and retain them solely for named historical/focused consumers.
 
 The registration checkpoint must include one-fault controls for reordered,

@@ -220,9 +220,12 @@ disposition, the
 fail-closed novelty dossier, and claim-gated main-agent actions are launch
 infrastructure. A new F-only causal main-agent candidate additionally binds a
 complete normal-return proposal archive and one-process local batch
-verification, but still requires fresh independent replay and every identity,
-novelty, admission, release, and product step. Candidate comparison against
-our own canon and the three
+verification. Its separately registered fresh replay preserves every explicit
+scalar F coordinate, uses `AtlasFIndependent` in a new process, binds the
+primary receipt only as a parent rather than as a verdict, and passes the
+clean-commit main-agent integration. It still requires dependent R and every
+identity/equivalence, novelty, admission, release, and product step. Candidate
+comparison against our own canon and the three
 external databases has independently replayed source-local universes, but
 source-local native-claim adapters remain unreleased and profile-specific:
 GHY's 677-record legacy

@@ -846,9 +846,15 @@ profile predicates, the topological data and the record model — are what matte
   scalar F slice. It freezes one source-blind exact-N campaign, runs the causal
   normal-return archive, verifies the entire immutable proposal batch in one
   local Julia process, and selects the first proved archived member without an
-  exhaustion inference. Its persisted result explicitly lacks independent
-  replay, dependent-R, identity/equivalence, novelty, admission, release,
-  writer, product, and genesis authority. The separate
+  exhaustion inference. `causal_discovery_positive_replay.py` is its distinct
+  source-blind replay consumer. It reopens the exact selected spec, preserves
+  every explicit scalar F coordinate (including strict-unit coordinates that
+  must be checked rather than discarded), runs `AtlasFIndependent` in a fresh
+  process, and binds a proper independent receipt to the primary receipt and
+  implementation identities. Focused adversarial controls and the exact clean-
+  commit main-agent proposal-to-replay integration pass. Both results
+  explicitly lack dependent-R, identity/equivalence, novelty, admission,
+  release, writer, product, and genesis authority. The separate
   `docs/design/agent-causal-category-discovery-adapter.md` records the required
   successor interfaces and one-fault matrix.
   `solver_verifier_causal_category_attempt.py` consumes that v2 successor and

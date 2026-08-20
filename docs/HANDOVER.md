@@ -946,10 +946,12 @@ disposition, and a
 fail-closed novelty dossier. This does not mean that a novel category has been
 found or admitted. The registered F-only causal successor retains every
 normal-return proposal and checks the immutable batch in one verifier process,
-but is currently proposal-only: independent replay, dependent R, identity,
-novelty, and admission are not inherited from the predecessor. A new campaign
-must be created from the clean commit that
-contains these actions. `T-DISCOVERY` may then begin proposal and positive
+then a separately registered action freshly replays the selected exact F data
+through `AtlasFIndependent` without importing the primary verdict. The clean-
+commit main-agent proposal-to-replay integration passes. Dependent R,
+identity/equivalence, novelty, and admission are not inherited from the
+predecessor and remain open. A new campaign must be created from the clean
+commit that contains these actions. `T-DISCOVERY` may then begin proposal and positive
 search while `T-DISC-REFS` independently closes the own-canon, AnyonWiki,
 Gannon--Hoehn--Yamauchi, and Kac external-database evidence and mappings.
 Candidate-bound literature review is separate and starts only for a frozen

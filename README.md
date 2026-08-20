@@ -103,8 +103,13 @@ main-agent proposal registry now also has an F-only causal successor candidate:
 it freezes one source-blind exact-N campaign, retains the complete normal-
 return F batch, and checks every archived presentation in one homogeneous
 verifier process before selecting the first proved member. This is local
-positive evidence only; fresh independent replay, dependent R, identity,
-novelty, admission, release, writer, product, and genesis remain open. The
+positive evidence only. A separately registered action now reloads the exact
+selected presentation, losslessly transports every explicit F coordinate
+(including strict-unit coordinates), and obtains a fresh
+`AtlasFIndependent` receipt without trusting the primary `PROVED` bit. The
+clean-commit main-agent proposal-to-replay integration passes. Dependent R,
+identity/equivalence, novelty, admission, release, writer, product, and genesis
+remain open. The
 symmetry lane has a rigorous complete A1 levels 1--4 pilot,
 one level-1 cross-coordinate
 match, raw causal attempt/package archival, four typed construction-

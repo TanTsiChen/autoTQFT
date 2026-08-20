@@ -27,9 +27,12 @@ validator/replayer; neither the main agent nor the action label issues a
 scientific admission verdict. A separately registered F-only causal proposal
 candidate now archives the complete normal-return batch and locally checks all
 archived members in one homogeneous verifier process before selecting the first
-proved member. It does not inherit predecessor replay/admission authority:
-fresh independent replay, category identity/equivalence, novelty, admission,
-release, writer, and product integration remain separate open actions. The
+proved member. A second registered action now reopens its selected exact F
+presentation and runs a fresh `AtlasFIndependent` process, producing an
+implementation-bound independent receipt without trusting the primary result.
+It does not inherit predecessor admission authority: dependent R, category
+identity/equivalence, novelty, admission, release, writer, and product
+integration remain separate open actions. The
 [causal discovery adapter design](agent-causal-category-discovery-adapter.md)
 owns this successor boundary.
 
@@ -238,8 +241,8 @@ must content-bind them first.
 | wall-digest | orchestrator | verb (zero LLM) | `wall_digest.digest` over current run-summary residuals; quarantine is append-only evidence, not current-state authority | `proposals/ops/` | 2 |
 | knife-trial | orchestrator | verb (zero LLM) | allowlisted `exact-route-invariance@v1` twin gate: known-good reproduction, exact replay, fail-closed negatives | `proposals/ops/` | 2 |
 | harvest-commit | orchestrator | verb (zero LLM) | strict ACCEPT manifest + exact staged-set machine attestation + native hooks; local commit only | `proposals/ops/` | 2 |
-| discovery-theory-proposal | orchestrator | verb (zero LLM) | predecessor first-positive plus F-only causal archive-qualified batch candidate; only exact local positives escape, every miss remains unresolved, and independent replay/admission remain separate | `proposals/ops/` | 2 |
-| discovery-candidate-replay | orchestrator | verb (zero LLM) | independent fresh-process replay of the bound positive presentation | `proposals/ops/` | 2 |
+| discovery-theory-proposal | orchestrator | verb (zero LLM) | predecessor first-positive plus F-only causal archive-qualified batch candidate; only exact local positives escape and every miss remains unresolved | `proposals/ops/` | 2 |
+| discovery-candidate-replay | orchestrator | verb (zero LLM) | predecessor replay plus the causal successor's fresh `AtlasFIndependent` replay of the selected exact F presentation; no identity, novelty, or admission | `proposals/ops/` | 2 |
 | discovery-candidate-admission | orchestrator | verb (zero LLM) | object-existence-only local verifier/replay check; no novelty, ingest, writer, or verdict authority | `proposals/ops/` | 2 |
 
 The two trial kinds are TEST machinery end to end: their driver

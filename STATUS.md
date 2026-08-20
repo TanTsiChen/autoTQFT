@@ -33,8 +33,12 @@
 > The main-agent proposal registry additionally contains an F-only causal
 > candidate that archives the complete normal-return F batch and verifies all
 > archived members in one homogeneous local process before selecting the first
-> proved member. It carries no independent-replay, dependent-R, identity,
-> novelty, admission, release, writer, product, or genesis authority. The
+> proved member. A separate source-blind action now runs a fresh
+> `AtlasFIndependent` process over the exact selected F presentation, preserves
+> explicit strict-unit coordinates, and emits an independent receipt. The
+> exact committed main-agent proposal-to-replay integration passes. It carries
+> no dependent-R, identity/equivalence, novelty, admission, release, writer,
+> product, or genesis authority. The
 > symmetry lane has complete exact A1 levels 1--4, one full category
 > cross-path, raw causal attempt/package archival, four typed construction-
 > presentation memberships, lossless N/F/R transport, fresh subject-bound

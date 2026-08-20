@@ -223,7 +223,11 @@ complete normal-return proposal archive and one-process local batch
 verification. Its separately registered fresh replay preserves every explicit
 scalar F coordinate, uses `AtlasFIndependent` in a new process, binds the
 primary receipt only as a parent rather than as a verdict, and passes the
-clean-commit main-agent integration. It still requires dependent R and every
+clean-commit main-agent integration. The immediate action invokes this
+independent implementation once; its returned-document check reconstructs
+bindings and authority ceilings without repeating category algebra, while a
+later persisted consumer must still freshly replay it. It still requires
+dependent R and every
 identity/equivalence, novelty, admission, release, and product step. Candidate
 comparison against our own canon and the three
 external databases has independently replayed source-local universes, but

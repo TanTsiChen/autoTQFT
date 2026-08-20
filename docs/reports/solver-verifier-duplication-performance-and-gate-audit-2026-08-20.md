@@ -107,29 +107,32 @@ shape for high-throughput category search: durable normal-return archive,
 single process per homogeneous batch, item-scoped receipts, complete failure
 poisoning, and no set/equivalence/writer authority.
 
-The repository-wide consumer audit found an important activation gap: this
-production-shaped route is not yet the category-discovery entry registered by
-the main agent.  `harness/system/agent_system.py` currently registers only the
-predecessor `first-positive-*@v1` proposal/replay/admission actions.  That
+The initial repository-wide consumer audit found an important activation gap:
+this production-shaped route was not yet the category-discovery entry
+registered by the main agent.  At that point
+`harness/system/agent_system.py` registered only the predecessor
+`first-positive-*@v1` proposal/replay/admission actions.  That
 predecessor correctly archives every complete presentation already returned by
 its solver before choosing a witness, but its Julia runner then verifies the
 archived presentations sequentially inside the predecessor path.  The causal
 archive-qualified batch API is exercised by focused/integration consumers and
-family packaging, not by the agent-facing discovery action.  Therefore it is
-not yet accurate to call the causal batch path the active production discovery
-entry merely because its underlying runtime exists.
+family packaging.  It was therefore not accurate at that checkpoint to call
+the causal batch path the active production discovery entry merely because its
+underlying runtime existed.
 
-The next refactor must add an explicit agent-facing causal result and fresh
-replay contract.  It must bind the frozen discovery campaign and N input, the
+The successor refactor now adds an explicit agent-facing causal result and
+fresh replay contract.  It binds the frozen discovery campaign and N input, the
 complete producer archive before selection, the exact selected proposal and
-receipt, and every F-to-dependent-R parent edge.  A single immutable
-homogeneous batch receives one local-verifier process; a selected positive
-still requires a fresh independent replay before admission.  The adapter may
-stop after the first proved witness required by the selected claim, but it may
-not discard any proposal already returned in an opened normal-return batch or
-turn an empty/resource-stopped batch into a negative or exhaustion result.
+receipt.  A single immutable homogeneous F batch receives one local-verifier
+process, and a separately registered action freshly replays the selected
+presentation through `AtlasFIndependent`.  It may stop after the first proved
+witness required by the selected claim, but it may not discard any proposal
+already returned in an opened normal-return batch or turn an
+empty/resource-stopped batch into a negative or exhaustion result.  Dependent
+R and its exact F-parent edge remain the next scientific successor; identity,
+novelty, admission, release, writer, and product authority also remain open.
 Predecessor first-positive artifacts remain historical/focused evidence; the
-new current action does not inherit their schema merely for compatibility.
+current action does not inherit their schema merely for compatibility.
 
 The first bounded follow-up removed a separate Python-side scaling defect in
 that current route.  Multi-selection previously rebuilt the complete proposal
@@ -151,6 +154,30 @@ high-throughput scheduler.  New discovery work should enter through the causal
 archive-qualified batch route.  Their migration is not a prerequisite for the
 current route: named historical/focused consumers may retain them, while new
 production work does not wait for or extend that predecessor implementation.
+
+### 4.1.1 Immediate action checks and reusable fresh replay are different
+
+The first agent-facing replay integration exposed a concrete harness defect:
+one registered replay action ran the same `AtlasFIndependent` implementation
+three times.  The adapter builder ran it once, a second CLI process reran it to
+validate the newly written file, and the main-agent result-binding check reran
+it again.  These were not three independent scientific implementations and did
+not strengthen the primary/independent proposition.
+
+The current action now executes the frozen builder exactly once.  Its immediate
+output checker reconstructs the selected transport, implementation/component
+closure, runtime and evidence references, independent receipt, causal source
+binding, and every authority ceiling without rerunning category algebra.  This
+checker is action-local and cannot turn an arbitrary stored `PROVED` transcript
+into theorem authority.  Any later consumer of the persisted candidate must
+use the separate `validate_replay` entrypoint, which still launches a fresh
+independent process and compares the complete result.
+
+The exact committed main-agent proposal-to-replay integration fell from 57.52
+seconds to 38.67 seconds on the same development machine, an observed reduction
+of about 32.8%.  The test poisons any parent-process mathematical replay and
+mechanically requires exactly one causal proposal command and one causal replay
+command.  Times and memory remain observations, not acceptance limits.
 
 ### 4.2 Proposal startup and verifier runtime have different trust rules
 
@@ -260,13 +287,16 @@ The bounded sequence before scaling unknown-category search is:
    weakening any of the fourteen conditions;
 2. keep the ordinary pre-push gate proposition-deduplicated and run it only
    once on the exact outbound tip;
-3. implement and register a new agent-facing causal result/replay contract,
-   then make the causal archive-qualified batch route the sole current category
-   search entry; retain predecessor first-positive paths only for named
-   focused/historical consumers until their last consumer migrates;
-4. replace duplicated predecessor/v2 proposal validation and origin-accounting
-   code through an explicit consumer migration, then stop updating the
-   predecessor rather than preserving accidental compatibility;
+3. completed: implement and register the agent-facing causal F result/fresh
+   replay contract and make the causal archive-qualified batch route the sole
+   current F-category search entry; retain predecessor first-positive paths
+   only for named focused/historical consumers until their last consumer
+   migrates;
+4. completed for the current causal action: remove repeated immediate CLI and
+   same-implementation mathematical replay while preserving fresh persisted
+   replay; next replace duplicated predecessor/v2 proposal validation and
+   origin-accounting code only through explicit consumer migration, then stop
+   updating the predecessor rather than preserving accidental compatibility;
 5. introduce shared parsing/closure helpers only below the independence
    boundary, with one-fault controls proving that primary and independent
    scientific logic did not collapse;

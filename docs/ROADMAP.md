@@ -1086,7 +1086,10 @@ it reloads the selected exact archive member, losslessly transports all
 explicit scalar coordinates including redundant strict-unit coordinates, and
 runs `AtlasFIndependent` in a new Julia process without accepting the stored
 primary `PROVED` bit. Focused one-fault controls and the exact clean-commit
-main-agent proposal-to-replay integration pass. This closes only independent
+main-agent proposal-to-replay integration pass. The registered action now runs
+the independent mathematics once: immediate output validation reconstructs all
+exact bindings without repeating the same implementation, whereas persisted
+reuse retains a mandatory fresh replay. This closes only independent
 F local-validity evidence; dependent-R completion, identity/equivalence,
 novelty, admission, release, writer, product, and genesis authority remain
 open.

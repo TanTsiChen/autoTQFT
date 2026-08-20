@@ -948,7 +948,10 @@ found or admitted. The registered F-only causal successor retains every
 normal-return proposal and checks the immutable batch in one verifier process,
 then a separately registered action freshly replays the selected exact F data
 through `AtlasFIndependent` without importing the primary verdict. The clean-
-commit main-agent proposal-to-replay integration passes. Dependent R,
+commit main-agent proposal-to-replay integration passes. The action invokes
+that independent process once and then performs an action-local structural
+check; any later consumer of the recorded candidate must call the distinct
+fresh-replay validator. Dependent R,
 identity/equivalence, novelty, and admission are not inherited from the
 predecessor and remain open. A new campaign must be created from the clean
 commit that contains these actions. `T-DISCOVERY` may then begin proposal and positive

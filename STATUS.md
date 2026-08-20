@@ -36,7 +36,10 @@
 > proved member. A separate source-blind action now runs a fresh
 > `AtlasFIndependent` process over the exact selected F presentation, preserves
 > explicit strict-unit coordinates, and emits an independent receipt. The
-> exact committed main-agent proposal-to-replay integration passes. It carries
+> exact committed main-agent proposal-to-replay integration passes. The
+> immediate agent action executes the independent mathematics once and checks
+> the returned exact structure without repeating the same implementation;
+> persisted reuse still requires a fresh mathematical replay. It carries
 > no dependent-R, identity/equivalence, novelty, admission, release, writer,
 > product, or genesis authority. The
 > symmetry lane has complete exact A1 levels 1--4, one full category

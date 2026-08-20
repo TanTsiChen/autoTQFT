@@ -47,6 +47,16 @@ primary receipt only as parent evidence and does not accept the stored
 `PROVED` bit. Admission and all identity/novelty successors do not yet exist,
 so this remains a candidate chain rather than activated discovery.
 
+The registered action launches this independent mathematics exactly once.
+After normal return, the main agent may perform only the action-local exact
+structure check: source/campaign binding, lossless transport, implementation
+and runtime closure, evidence references, receipt reconstruction, and false
+authority ceilings. That check is not a reusable replay verdict. Any consumer
+loading the persisted candidate later must use the fresh `validate_replay`
+entrypoint and rerun the independent mathematics. Repeating the same
+implementation inside one immediate action is neither independence nor a
+scientific safeguard.
+
 ## Required current contract
 
 The current action must use a new contract rather than silently reminting the
@@ -146,10 +156,13 @@ mechanically true:
 5. Completed: implement and register the fresh independent F replay, including
    exact strict-unit transport, operational/scientific failure separation, and
    an exact committed main-agent proposal-to-replay integration.
-6. Add the dependent R path with exact F-parent binding and its separately
+6. Completed: separate immediate builder-output checking from reusable fresh
+   replay and mechanically reduce the main-agent action to one proposal command
+   plus one independent-replay command without weakening persisted validation.
+7. Add the dependent R path with exact F-parent binding and its separately
    implemented replay.
-7. Add claim-scoped identity/equivalence and novelty/admission successors.
-8. After the successor chain passes, stop extending the predecessor actions
+8. Add claim-scoped identity/equivalence and novelty/admission successors.
+9. After the successor chain passes, stop extending the predecessor actions
    and retain them solely for named historical/focused consumers.
 
 The registration checkpoint must include one-fault controls for reordered,

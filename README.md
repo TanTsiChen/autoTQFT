@@ -107,7 +107,10 @@ positive evidence only. A separately registered action now reloads the exact
 selected presentation, losslessly transports every explicit F coordinate
 (including strict-unit coordinates), and obtains a fresh
 `AtlasFIndependent` receipt without trusting the primary `PROVED` bit. The
-clean-commit main-agent proposal-to-replay integration passes. Dependent R,
+clean-commit main-agent proposal-to-replay integration passes. The action runs
+that independent mathematics once; its immediate result check is structural,
+while any later persisted-evidence consumer must freshly replay the mathematics.
+Dependent R,
 identity/equivalence, novelty, admission, release, writer, product, and genesis
 remain open. The
 symmetry lane has a rigorous complete A1 levels 1--4 pilot,

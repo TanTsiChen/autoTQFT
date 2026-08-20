@@ -851,9 +851,12 @@ profile predicates, the topological data and the record model — are what matte
   every explicit scalar F coordinate (including strict-unit coordinates that
   must be checked rather than discarded), runs `AtlasFIndependent` in a fresh
   process, and binds a proper independent receipt to the primary receipt and
-  implementation identities. Focused adversarial controls and the exact clean-
-  commit main-agent proposal-to-replay integration pass. Both results
-  explicitly lack dependent-R, identity/equivalence, novelty, admission,
+implementation identities. Focused adversarial controls and the exact clean-
+commit main-agent proposal-to-replay integration pass. The registered action
+runs this independent mathematics once, then checks the immediate returned
+structure without a same-implementation rerun. A later persisted consumer must
+still use the fresh mathematical replay entrypoint. Both results
+explicitly lack dependent-R, identity/equivalence, novelty, admission,
   release, writer, product, and genesis authority. The separate
   `docs/design/agent-causal-category-discovery-adapter.md` records the required
   successor interfaces and one-fault matrix.

@@ -30,7 +30,10 @@ archived members in one homogeneous verifier process before selecting the first
 proved member. A second registered action now reopens its selected exact F
 presentation and runs a fresh `AtlasFIndependent` process, producing an
 implementation-bound independent receipt without trusting the primary result.
-It does not inherit predecessor admission authority: dependent R, category
+The immediate action executes that implementation once and uses only a
+non-authoritative exact structure check after normal return; persisted use
+still invokes the separate fresh replay validator. It does not inherit
+predecessor admission authority: dependent R, category
 identity/equivalence, novelty, admission, release, writer, and product
 integration remain separate open actions. The
 [causal discovery adapter design](agent-causal-category-discovery-adapter.md)

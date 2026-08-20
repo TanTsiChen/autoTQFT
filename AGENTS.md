@@ -129,10 +129,11 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     disposition; the deterministic complete-record assembler alone mints one of the five
     dispositions after consuming every item and typed absence. A reviewed error dossier enters
     only through a content-bound independent replay of its proof/source/component/runtime/review
-    closure. The current execution order proves this complete external scientific benchmark
-    before making broad category proposal coverage, verified yield, and search
-    efficiency the primary target;
-    external rows never seed blind proposals. Owner:
+    closure. Complete external scientific validation and broad verified search
+    advance in parallel: benchmark closure remains mandatory for the benchmark
+    claim, but it is not a scheduling prerequisite for proposing, exactly
+    verifying, and retaining categories. External rows never seed blind
+    proposals. Owner:
     [docs/ROADMAP.md](docs/ROADMAP.md) section 2 +
     [ADR 0010](docs/decisions/0010-db-answer-key-closed-loop-and-tower-frontier.md) +
     [ADR 0031](docs/decisions/0031-native-profile-external-record-reproduction-and-union-closure.md) +
@@ -203,6 +204,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     completeness to the claim without weakening it") +
     [ADR 0024](docs/decisions/0024-claim-calibrated-verification-lanes.md) +
     [ADR 0047](docs/decisions/0047-three-database-relative-discovery-and-literature-knowledge.md) +
+    [ADR 0048](docs/decisions/0048-search-mainline-and-proportionate-exact-validation.md) +
     [docs/ROADMAP.md](docs/ROADMAP.md) section 5.
 17. **Three-database comparison is finite; literature is a knowledge plane** —
     a manifest or self-hashed replay assertion is not reference evidence. For
@@ -225,7 +227,18 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     verifier, external-error, ingest, or writer authority. Owner:
     [ADR 0047](docs/decisions/0047-three-database-relative-discovery-and-literature-knowledge.md) +
     [docs/ROADMAP.md](docs/ROADMAP.md) section 5.
-18. **External scientific dependencies are source-traceable** — every theorem,
+18. **Avoid defensive scope creep** — exact local validity and exact category
+    equivalence are non-negotiable for every claim that uses them. They do not
+    make complete external benchmarking, open-literature exhaustion, product
+    activation, every optional refinement, or a whole-chain rerun prerequisites
+    for generating and retaining a narrower exact category result. Tests and
+    second implementations are selected by the changed proposition and claim;
+    long exact runs use isolated commits while disjoint development continues.
+    A human-facing agent-search origin tag is useful optional metadata, never a
+    validity or admission gate. Any new blocker must name the precise false
+    claim or integrity failure it prevents and its evidence consumer. Owner:
+    [ADR 0048](docs/decisions/0048-search-mainline-and-proportionate-exact-validation.md).
+19. **External scientific dependencies are source-traceable** — every theorem,
     classification, formula, convention, algorithmic correctness result, or
     data interpretation used to support a scientific claim is bound near its
     use to an inspected source with a stable version, precise locator, role,
@@ -237,7 +250,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     backfill remains explicit rather than being hidden behind a green
     structural check. Owner:
     [docs/SCIENTIFIC_REFERENCE_POLICY.md](docs/SCIENTIFIC_REFERENCE_POLICY.md).
-19. **The Modular Category Atlas is open-world and faceted** — authoritative
+20. **The Modular Category Atlas is open-world and faceted** — authoritative
     classification consists of typed profile, intrinsic-predicate,
     construction, relation, theorem-domain, and provenance claims bound to
     exact subjects. Missing claims are unknown rather than false; closed-world
@@ -246,7 +259,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     category identity or internal construction lineage; and novelty is a
     separately evidenced scoped claim, never a catch-all class. Owner:
     [ADR 0025](docs/decisions/0025-open-world-faceted-modular-category-atlas.md).
-20. **UMTC is a same-child profile conjunction** — a current UMTC claim
+21. **UMTC is a same-child profile conjunction** — a current UMTC claim
     requires both a modular-category claim and a compatible-unitary-ribbon
     claim on the same canonical ribbon child under the released exact
     equivalence and identity rules. Pseudo-unitarity, parent unitarizability,
@@ -258,7 +271,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     to be proved false. Missing, unresolved, or proved-true conjuncts cannot
     serve as a negative premise. Owner:
     [ADR 0026](docs/decisions/0026-same-child-umtc-profile-join.md).
-21. **Exact N/F/R precede characterization** — complete exact `N/F` are the
+22. **Exact N/F/R precede characterization** — complete exact `N/F` are the
     primary data of a fusion-category object, and a braided, modular, or UMTC
     object additionally requires complete exact `R`; refinement children bind
     their own complete coordinates. `S/T`, twists, dimensions, fingerprints,
@@ -269,7 +282,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     optional R5 claims retain their full evidence bar without blocking a lower
     profile unless explicitly claimed. Owner:
     [ADR 0027](docs/decisions/0027-stage-i-core-characterization-vocabulary.md).
-22. **Claims are immutable records, not mutable object fields** — mathematical
+23. **Claims are immutable records, not mutable object fields** — mathematical
     spine identity, complete primary-coordinate artifacts, admitted scientific
     claims, nonterminal assessments, evidence, and assembled object-record
     revisions have separate content-derived identities. A proved false value
@@ -305,7 +318,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     Inline object sheets and SQL are derived views with no claim authority.
     Owner:
     [ADR 0028](docs/decisions/0028-normalized-immutable-claim-ledger-and-assembled-view.md).
-23. **Construction and relation edges are exact typed propositions** — every
+24. **Construction and relation edges are exact typed propositions** — every
     authoritative edge has a released profile, role-typed exact endpoints,
     an explicit equivalence scope, and replayed evidence. Exact equivalence
     under the selected object profile resolves identity rather than creating
@@ -316,7 +329,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     mappings remain validation-annex claims, `S/T` agreement never identifies
     a category, and a missing edge is unknown rather than false. Owner:
     [ADR 0029](docs/decisions/0029-stage-i-construction-and-relation-ontology-v1.md).
-24. **Genesis is enclosed by validation but remains source-blind** — before
+25. **Genesis is enclosed by validation but remains source-blind** — before
     genesis, route the complete source-local AnyonWiki,
     Gannon--Hoehn--Yamauchi, and finite Kac inventories through every
     legitimately supported solver/verifier path in a no-ingest qualification
@@ -336,7 +349,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     count. Owner:
     [ADR 0030](docs/decisions/0030-legacy-migration-public-query-and-genesis-validation-sandwich.md) +
     [ADR 0031](docs/decisions/0031-native-profile-external-record-reproduction-and-union-closure.md).
-25. **Artifact-role completeness is not artifact uniqueness** — every required
+26. **Artifact-role completeness is not artifact uniqueness** — every required
     semantic role has at least one fully validated artifact instance and no
     arbitrary instance cap. Every distinct supplied instance is retained and
     checked; coalescence merges only repeated obligations with the same exact
@@ -348,7 +361,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     unitary metric, while a proved negative requires affirmative negative
     evidence rather than that positive witness. Owner:
     [ADR 0032](docs/decisions/0032-artifact-role-cardinality-and-coalescence.md).
-26. **Typed-edge conflicts are global within the exact selected run** — keep
+27. **Typed-edge conflicts are global within the exact selected run** — keep
     the MC-4 CL as the edge-record identity and make every value for one exact
     edge key meet in one global conflict fold. Never let an alleged output
     spine choose the conflict domain. Independently replay and item-account the
@@ -360,7 +373,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     revision. Historical revisions replay under their own bound run contexts.
     Owner:
     [ADR 0033](docs/decisions/0033-global-selected-run-edge-catalog-assembly.md).
-27. **Solver proposals and verifier judgments are separate execution
+28. **Solver proposals and verifier judgments are separate execution
     contracts** — choosing or completing unknown coordinates belongs to an
     untrusted solver; checking one frozen closed proposition belongs to the
     single-object verifier; completeness, emptiness, and global quotient
@@ -392,7 +405,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     cannot cross into an independent or release receipt. State, assembly, and
     the guarded writer consume receipts and invoke no category algebra. Owner:
     [ADR 0039](docs/decisions/0039-solver-verifier-execution-contract-and-lossless-proposal-accounting.md).
-28. **Claim-complete release slices are not project-complete classifications**
+29. **Claim-complete release slices are not project-complete classifications**
     — `complete` for the first scalar/A1 immutable unit means complete exact
     validation and identity of each admitted presentation, not enumeration of
     all scalar categories, A1 levels, ranks, or symmetry families. That unit
@@ -404,7 +417,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     cannot create a second product identity or be hidden by routing. Owner:
     [ADR 0042](docs/decisions/0042-released-scalar-a1-category-identity-membership-and-assurance.md) +
     [release-unit audit](docs/reports/scalar-a1-route-scoped-immutable-release-unit-decision-audit-2026-08-08.md).
-29. **Release authority is an exact projection with four distinct closures** —
+30. **Release authority is an exact projection with four distinct closures** —
     the first scalar/A1 unit derives and independently reconstructs its
     authority-acceptance, execution-influence, exact source-byte, and
     artifact/typed-occurrence closures. Shared physical source remains bound
@@ -416,7 +429,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     and every authority remains false until the separate trust and immutable-
     activation decisions close. Owner:
     [ADR 0043](docs/decisions/0043-exact-authority-projection-and-four-closure-release-unit.md).
-30. **Source polarity is not mathematical truth** — preserve an authenticated
+31. **Source polarity is not mathematical truth** — preserve an authenticated
     source-negative Boolean as a scientific assertion, but grant it no theorem,
     source-correctness, external-error, or product authority. Blank, absent,
     unavailable, and parse-unresolved fields are not false. A terminal
@@ -429,7 +442,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     not add a sixth ADR-0031 record disposition or bypass the strict external-
     error dossier. Owner:
     [ADR 0045](docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md).
-31. **Verifier qualification is distinct from production candidate checking**
+32. **Verifier qualification is distinct from production candidate checking**
     — the untrusted solver and the exact verifier remain separate for every
     candidate. Before activation, one exact verifier implementation is
     qualified for a versioned semantic domain through complete predicate-

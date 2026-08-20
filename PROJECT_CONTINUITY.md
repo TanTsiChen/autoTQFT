@@ -197,22 +197,19 @@ symmetry-coordinate producer. The full contract is
 ## Validate the instrument before optimizing discovery
 
 The external databases are benchmark targets, not sources of proposals or
-solver answers. Current work first proves that the source-blind system can
-produce scientific data covering every assertion in all three external
-databases, or, in the rare contrary case, support a theorem-level refutation
-through independent replay and strict human review. Only after this benchmark
-closes should improved verified category proposal coverage and search
-efficiency become the primary development target. This order tests the
-instrument before optimizing its search policy; it does not waive the later
-three-database-relative discovery activation gate.
+solver answers. Current work proves that the source-blind system can cover
+every scientific assertion in all three external databases, or, in the rare
+contrary case, support a theorem-level refutation through independent replay
+and strict human review. In parallel, verified category search and exact
+equivalence are primary development work now. The benchmark validates the
+instrument, but it is not a scheduling prerequisite for generating, exactly
+verifying, and retaining categories.
 
-Implementation need not remain idle until the benchmark verdict. After the
-current external-campaign performance checkpoint, build and profile the real
-source-blind proposal-to-verifier hot path in parallel with the remaining
-answer-key comparison. Keep external source locations out of that process and
-grant it no novelty, release, writer, or product authority. This exposes real
-search bottlenecks early without confusing development readiness with
-scientific activation.
+Build, profile, and run bounded source-blind proposal-to-verifier-to-identity
+campaigns while the remaining answer-key comparison closes. Keep external
+source locations out of that process and grant only the claims whose exact
+evidence has closed. This exposes real search and equivalence bottlenecks
+without confusing development readiness with scientific activation.
 
 ## Qualify the verifier once; verify every candidate exactly
 
@@ -403,8 +400,8 @@ accepted; package-bound product comparison, complete current-domain product
 coverage, and all result authority remain open. Five manual
 claims and the seven
 multiline grids' numeric interpretations,
-successor profiles, and final zero-unresolved union validation remain ahead of
-renewed broad verified category search as the primary development objective.
+successor profiles, and final zero-unresolved union validation remain open in
+the parallel benchmark lane; they do not postpone verified search work.
 Open literature is an essential continuing knowledge plane rather than a
 candidate-bound completion gate. Agents may use inspected papers, citation
 chains, general retrieval, and domain knowledge before and during proposal
@@ -413,6 +410,15 @@ strategies. Those inputs remain untrusted and cannot alter an exact verifier
 result. Literature characterization after discovery is valuable but optional
 for `THREE_DATABASE_UNMATCHED`; any theorem or convention actually supporting
 a claim remains bound under the scientific-reference policy.
+
+[ADR 0048](docs/decisions/0048-search-mainline-and-proportionate-exact-validation.md)
+makes defensive proportionality explicit. Exact local validity and exact
+equivalence remain absolute for their claims, while unrelated benchmark,
+literature, release, census, and product closures do not block generation or
+retention of narrower exact categories. Focused, stage, whole-chain, and
+independent checks run only for their owning proposition and dependency
+closure. An agent-search display tag is useful but optional and has no verdict
+authority.
 
 Do not require global rank, multiplicity, family, braided-child, or database
 exhaustion before testing such a candidate unless its own data or equivalence

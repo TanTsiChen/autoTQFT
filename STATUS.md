@@ -10,9 +10,9 @@
 > position is [ROADMAP section 5](docs/ROADMAP.md). The
 > [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 > records the current point-in-time evidence.
-> Complete three-database scientific capability validation is the active
-> priority, followed by improved verified category search coverage and
-> efficiency. External records are validation targets, never proposal or
+> Complete three-database scientific capability validation and improved exact-
+> verified category search/equivalence are parallel primary development lines.
+> External records are validation targets, never proposal or
 > solver answers; Stage-I activation still requires both this benchmark and a
 > real database-answer-blind discovery that is a new internal product identity
 > and exactly `THREE_DATABASE_UNMATCHED` in the frozen AnyonWiki, GHY, and
@@ -43,10 +43,12 @@
 > adds the executable review sequence: proposer/accounting, local validity,
 > identity/internal deduplication, three-database disposition and selected
 > assurance/admission, then one whole-chain review. A
-> stage-local PASS cannot substitute for a connected E2E result. Repository
+> stage-local PASS cannot substitute for a connected E2E claim. Repository
 > duplication is inventoried now, hot-path duplication is removed under exact
-> differential as each stage lands, and broad structural cleanup follows the
-> first complete E2E baseline before scaled search.
+> differential as each stage lands, and broad structural cleanup follows a
+> stable connected discovery baseline without suspending disjoint bounded
+> search campaigns. Whole-chain review is reserved for changed whole-chain
+> claims and shared milestones, not repeated after every local edit.
 > The
 > [theory-side development execution plan](docs/design/theory-development-execution-plan.md)
 > now fixes the dependency graph and parallel waves. The active benchmark,
@@ -57,6 +59,12 @@
 > identity, complete three-database comparison, and selected assurance. The
 > essential literature-knowledge lane runs throughout and carries no verifier
 > authority.
+> ADR 0048 now makes over-defense an explicit execution defect: exact local
+> validity and exact equivalence remain absolute for their claims, while
+> unrelated benchmark, literature, release, census, product, and compatibility
+> closure cannot serialize search development. Tests and second routes are
+> selected by proposition and dependency impact. Agent-search display tags are
+> useful optional metadata and never a validity condition.
 > The persistent canonical-verifier candidate is now implemented: one exact
 > worker binds the primary and child runtime contexts and serves separately
 > sealed immutable F/R batches while preserving full C1/C4/C5 execution. A

@@ -13,9 +13,12 @@ evaluation, novelty assessment, and numerical inference.
 The current scientific validation benchmark is the complete native scientific
 content of the selected AnyonWiki, Gannon--Hoehn--Yamauchi, and Kac record
 union. It validates a source-blind product and does not provide proposal or
-solver inputs. Search-method evaluation and protected holdouts become primary
-only after this correctness benchmark closes; neither benchmark substitutes
-for the other.
+solver inputs. Search-method evaluation and protected holdouts advance in
+parallel with this correctness benchmark; neither benchmark substitutes for
+the other. Bounded search evaluation may begin once its own exact
+local-validity/identity stage is connected, without waiting for terminal
+external-benchmark closure. See
+[ADR 0048](decisions/0048-search-mainline-and-proportionate-exact-validation.md).
 
 Every released collection snapshot is defined by an immutable,
 content-addressed manifest. Where the collection policy permits manual addition,

@@ -49,11 +49,12 @@ that stop at local object-existence checks therefore have no product-admission,
 equivalence, novelty, or external-union authority. [ROADMAP section 5](../ROADMAP.md)
 owns current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 records the current point-in-time evidence.
-The active order is complete three-source scientific capability validation
-before making exact-verified category yield and three-database-relative search
-the primary optimization target; no agent may use an
-external record as a proposal answer or mint a record disposition from a
-partial item.
+Complete three-source scientific capability validation and exact-verified
+category search/equivalence are parallel primary work. Benchmark closure is
+not a scheduling prerequisite for generating and retaining exact categories;
+no agent may use an external record as a proposal answer or mint a record
+disposition from a partial item. Focused and E2E checks follow the changed
+proposition, and an optional agent-search display tag carries no authority.
 
 ## The inter-side interface (the load-bearing fact)
 

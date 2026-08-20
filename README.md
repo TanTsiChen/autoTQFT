@@ -75,14 +75,14 @@ search is not part of the current implementation.
 ## Current status
 
 The [roadmap](docs/ROADMAP.md) is the canonical map of scope, stages, current
-status and todo. The current theory milestone is to prove the system's
-scientific correctness against the complete scientific content of AnyonWiki,
-Gannon--Hoehn--Yamauchi, and Kac. External records are validation targets, not
-proposal or solver answers: the source-blind product must cover their data, or
-exceptionally reject a source assertion through an independently replayed
-theorem-level certificate and strict human adjudication. After that benchmark
-closes, improved category proposal coverage and search efficiency become the
-primary target. Stage-I activation ultimately requires both this external gate
+status and todo. The current theory program advances two primary lines in
+parallel: improve category proposal/search and exact equivalence throughput,
+and prove the system's scientific correctness against the complete scientific
+content of AnyonWiki, Gannon--Hoehn--Yamauchi, and Kac. External records are
+validation targets, not proposal or solver answers: the source-blind product
+must cover their data, or exceptionally reject a source assertion through an
+independently replayed theorem-level certificate and strict human
+adjudication. Stage-I activation ultimately requires both this external gate
 and at least one complete exact new product identity whose role-aware
 comparison is `THREE_DATABASE_UNMATCHED` in the frozen AnyonWiki, GHY, and
 finite-Kac category-reference scopes, with its claim-selected assurance. This
@@ -90,19 +90,21 @@ is a finite project metric, not a claim that the category is new to humanity.
 Open literature is an essential proposal and theorem-strategy knowledge plane,
 not an exhaustive admission gate. Exact valid new internal categories may be
 retained before that external label is computed; the label can be batched and
-does not gate every generated category. Neither terminal gate requires an unbounded
-census outside the released windows, family manifests, and frozen union. See
+does not gate every generated category. A useful `agent_generated` or
+`agent_searched` display tag is optional, non-authoritative provenance rather
+than a validity condition. Neither terminal gate requires an unbounded census
+outside the released windows, family manifests, and frozen union. See
 [ROADMAP section 5](docs/ROADMAP.md) for current status and the
 [2026-08-20 repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 for its current point-in-time evidence.
 The [project
 status](STATUS.md) retains finer phase history.
 
-The source-blind discovery implementation does not wait idle for that final
-benchmark verdict. After the current external-campaign performance checkpoint,
-the next engineering lane builds and profiles the real proposal-to-qualified-
-canonical-verifier hot path in parallel with the remaining external
-comparison. It receives no three-database-status, release, writer, or product
+The source-blind discovery implementation does not wait for that final
+benchmark verdict. The next engineering lane deploys and profiles the real
+proposal-to-qualified-canonical-verifier-to-identity hot path while external
+comparison advances in parallel. It receives no three-database-status,
+release, writer, or product
 authority and cannot read external rows. Exact internal identity/equivalence,
 batched or claim-selected three-database comparison, and any selected
 independent/formal evidence run only when a candidate survives the ordinary
@@ -115,8 +117,8 @@ The companion
 [discover E2E scientific review](docs/reports/source-blind-discover-e2e-scientific-review-2026-08-20.md)
 requires executable stage reviews plus a final whole-chain review. It defines
 one-object, opened-batch, reference-scope, census, and transition completeness
-separately and places broad repository refactoring after the first complete
-E2E baseline but before a scaled discovery campaign.
+separately. Broad repository refactoring follows a stable connected discovery
+baseline, but it does not suspend disjoint bounded search campaigns.
 The current dependency graph and parallel implementation waves are collected
 in the
 [theory-side development execution plan](docs/design/theory-development-execution-plan.md):

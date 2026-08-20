@@ -15,6 +15,13 @@ identity, the complete three-database scientific benchmark, claim-selected
 assurance, or the scientific-reference obligations of any theorem, formula,
 convention, or interpretation actually used by a claim
 
+> **ADR-0048 execution successor (2026-08-20):** benchmark closure and search
+> development are parallel primary lines. Exact equivalence remains a
+> mainline correctness obligation, while bounded search and retention of
+> narrower exact candidates do not wait for unrelated terminal gates. Test
+> selection is proposition- and dependency-scoped; agent-search display tags
+> are optional non-authoritative metadata.
+
 ## Context
 
 The project has two different reasons to use external knowledge.

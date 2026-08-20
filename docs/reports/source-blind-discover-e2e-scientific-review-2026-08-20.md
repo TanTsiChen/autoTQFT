@@ -2,8 +2,9 @@
 
 **Date:** 2026-08-20
 
-**Revision:** current acceptance matrix revised under ADR 0047 on 2026-08-20;
-earlier measurements and implementation evidence remain point-in-time facts
+**Revision:** current acceptance matrix revised under ADRs 0047 and 0048 on
+2026-08-20; earlier measurements and implementation evidence remain point-in-
+time facts
 
 **Status:** staged implementation review with a compact current-path sentinel;
 the production identity/reference stage and final post-implementation
@@ -399,9 +400,11 @@ focused test remains green.
    retrieval ranking, citations, and agent suggestions remain untrusted inputs
    and cannot bypass or alter the exact verifier. Literature coverage is not an
    admission precondition.
-5. The first promoted discovery requires the selected fresh independent or
-   formal evidence named by its assurance profile. Same-implementation fresh
-   replay is lifecycle evidence, not algorithmic independence.
+5. The first promoted discovery uses exactly its frozen assurance profile. If
+   that profile selects fresh independent or formal evidence, that evidence is
+   required; the generic “first” label adds no route by itself. Same-
+   implementation fresh replay is lifecycle evidence, not algorithmic
+   independence.
 6. Category admission consumes exact local-validity, internal-identity, and
    its selected assurance. The separate three-database discovery-status
    promotion additionally consumes all required external-reference receipts.
@@ -497,9 +500,11 @@ The cleanup order is:
 1. inventory the full repository now;
 2. remove proved hot-path execution duplication while each discover stage is
    implemented, under exact scientific differential;
-3. obtain one complete discover E2E baseline;
-4. perform the broad structural refactor and retire unused predecessors; and
-5. rerun every affected stage E2E and the complete E2E before scaling search.
+3. obtain one stable connected proposal/local-validity/identity E2E baseline;
+4. perform broad structural refactoring and retire unused predecessors without
+   suspending disjoint bounded campaigns; and
+5. rerun affected focused/stage E2E tests, plus the whole-chain E2E only when a
+   whole-chain transition or milestone dependency changed.
 
 This preserves the benefit of early architectural review without refactoring
 against an unobservable whole-chain behavior. Development-only differential
@@ -519,14 +524,16 @@ production candidate loop.
    compact production-prefix-to-known-match sentinel all pass without
    importing global-family exhaustion.
 5. Connect the post-freeze identity/reference stage to production
-   `DISCOVER.run`, then complete internal own-canon deduplication and, as a
-   separate consumer, semantic disposition over the three external scopes,
-   reusing authenticated source-local inventories while proving every required
-   source-record-to-category mapping separately.
-6. Add the selected independent/formal promotion route and literature-informed
-   proposal controls; do not add a literature-completeness artifact to the
+   `DISCOVER.run` and run the focused plus connected local-validity/identity
+   controls.
+6. Start a bounded real multi-`N` source-blind pilot. Retain exact valid
+   candidates even when external status is unresolved; use real survivors to
+   improve exact equivalence capability and hot-path complexity.
+7. In parallel, complete internal own-canon deduplication, three-database
+   disposition, selected independent/formal promotion, and literature-informed
+   proposal controls. Do not add a literature-completeness artifact to the
    admission conjunction.
-7. Run staged E2E controls:
+8. Run the applicable staged E2E controls:
    - an exact valid positive;
    - an invalid F and invalid R child;
    - a relabelled/gauge-equivalent known category;
@@ -534,17 +541,17 @@ production candidate loop.
    - an unresolved source mapping and an operational interruption;
    - omission, duplication, reorder, stale-byte, wrong-parent, and authority
      escalation mutations.
-8. Extend the passing compact known-match sentinel into the complete
+9. Extend the passing compact known-match sentinel into the complete
    production source-blind E2E. A known Vec(`Z2`) control must still terminate
    as a known match, never as `THREE_DATABASE_UNMATCHED`. A synthetic closed
    three-database scope may exercise that terminal state but is not a real
    discovery.
-9. Perform the broad repository refactor, then rerun the staged and complete
-   E2E suite.
-10. Only after those gates pass, run a small multi-`N` source-blind discovery
-    pilot. A real `THREE_DATABASE_UNMATCHED` claim remains blocked until its
-    authenticated three-database category-reference comparison and selected
-    assurance close; literature review is not a blocker.
+10. Perform broad repository refactoring from measured duplication after the
+    connected baseline. Rerun only affected stage tests and any whole-chain
+    milestone whose dependency closure changed. A real
+    `THREE_DATABASE_UNMATCHED` claim remains blocked until its authenticated
+    three-database comparison and selected assurance close; the pilot and
+    retention of narrower exact categories do not.
 
 ## 9. Push checkpoint
 
@@ -555,5 +562,6 @@ different events: several reviewed semantic commits may be accumulated, while
 the shared development gate runs once on the clean exact final outbound tip
 for the declared push milestone. The 507.19-second full own-canon
 qualification is not repeated inside that gate. Broader structural cleanup
-remains after the first complete identity/three-database-status E2E baseline
-and before scaled search.
+follows a stable connected discovery baseline and does not suspend disjoint
+bounded search. Whole-chain qualification remains a shared milestone check,
+not a per-edit tax.

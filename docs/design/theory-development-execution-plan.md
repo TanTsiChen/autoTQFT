@@ -32,15 +32,21 @@ Stage-I activation requires the conjunction. Passing the benchmark does not
 discover a category, and discovering a candidate does not validate the
 instrument against the benchmark.
 
-The scientific activation order remains benchmark first, then make unknown-
-category search the primary activity. Engineering does not wait for that
-activation boundary. The production discover chain, its harnesses, measured
-hot-path repairs, and bounded no-authority pilots proceed in parallel while
-the benchmark closes. Any early survivor is frozen and retained, but it does
-not receive `THREE_DATABASE_UNMATCHED` until its finite three-database
-comparison closes. Category admission and internal product retention may close
-earlier under their own exact identity and claim-selected assurance profiles;
-only the selected three-database discovery milestone waits for both facts.
+Activation remains conjunctive, but development is not benchmark-first.
+Verified search, exact equivalence, the external benchmark, symmetry
+integration, and literature-informed proposals are parallel primary lines.
+The production discover chain, measured hot-path repairs, and bounded real
+pilots proceed as soon as their local-validity and identity transition E2E is
+connected. Any early survivor is frozen and retained with only its proved
+claims; it does not receive `THREE_DATABASE_UNMATCHED` until its finite three-
+database comparison closes. Category admission and internal product retention
+may close earlier under their own exact identity and claim-selected assurance
+profiles.
+
+This ordering follows
+[ADR 0048](../decisions/0048-search-mainline-and-proportionate-exact-validation.md):
+absolute verification means exactness of the proposition asserted, not closure
+of unrelated open worlds or terminal project gates before useful search.
 
 Open literature is not delayed until that point. It is an early, continuing
 knowledge plane for the agent's constructions, theorem selection, ansatzes,
@@ -116,8 +122,9 @@ semantic implementations merely because they cross the language boundary.
 
 ```text
                          +--> D1 production post-freeze identity/reference
+                         |        -> P1 bounded real search pilot
                          |        -> D2 finite-reference disposition
-                         |        -> D3 staged + synthetic whole-chain E2E
+                         |        -> D3 selected staged/whole-chain E2E
 P0 plan/claim matrix ----+
                          +--> E1 three-source scientific profiles
                          |        -> E2 exact derivations/comparison routes
@@ -130,7 +137,8 @@ K1 inspected open-literature knowledge
   -> category/symmetry constructions, ansatzes, theorem strategies
   -> untrusted proposals entering the same D1/S1 verification boundaries
 
-D3 + S2 -----------------------> H2 broad structural cleanup
+D1 connected baseline --------> H2 measured structural cleanup
+P1 exact survivors -----------> equivalence capability/performance feedback
 
 E1 + E2 + E3 + S2
   -> R1 released category/symmetry admission, routing, and comparison roots
@@ -140,8 +148,7 @@ E1 + E2 + E3 + S2
   -> G2 independent clean genesis and validation repeat
   -> A external benchmark accepted
 
-A + D3 + selected promotion profile
-  -> P1 bounded two-coordinate source-blind search
+A + selected P1 survivor + D2 + selected promotion profile
   -> P2 internal identity + three-database disposition + assurance
   -> B certified new product identity with THREE_DATABASE_UNMATCHED status
 
@@ -275,9 +282,10 @@ model suggestion cannot alter a frozen candidate verdict or bypass the
 source firewall. There is no literature-denominator count and no completion
 barrier for this workstream.
 
-### Wave-1 barrier
+### Wave-1 stage exits
 
-Wave 1 closes only when:
+Wave 1 has independent stage exits rather than one global serialization
+barrier:
 
 - the ordinary category path reaches an exact known match after a real
   post-freeze boundary;
@@ -286,6 +294,11 @@ Wave 1 closes only when:
 - each external source mechanically derives its complete record, field, and
   residual denominator; and
 - every changed stage has local and connected harness coverage.
+
+The category exit authorizes a bounded real multi-`N` pilot immediately. It
+does not wait for the symmetry, external-source, writer, or benchmark exits.
+Likewise, external and symmetry work continues without waiting for pilot
+completion. Each result keeps only its stage authority.
 
 ## Wave 2: finite reference and complete profile capability
 
@@ -373,11 +386,11 @@ mutations. `Vec(Z2)` must remain a known match. A synthetic
 authority. Literature-informed valid and invalid proposal controls must show
 that proposal knowledge cannot bypass or change the exact verifier.
 
-## Wave 3: structural cleanup after the E2E oracle
+## Wave 3: measured structural cleanup after a connected discovery baseline
 
-Broad cleanup begins only after the first complete identity/reference/three-
-database-status E2E baseline. It may proceed in parallel with source-specific scientific
-profile work when file and dependency ownership are disjoint.
+Broad cleanup begins after a stable connected proposal/local-validity/identity
+baseline provides an oracle. It does not wait for complete three-database
+status and does not suspend disjoint search or source-specific scientific work.
 
 Classify every repeated implementation by proposition and consumer:
 
@@ -397,8 +410,10 @@ Shared envelope, canonical JSON, hash, source-firewall, and transport helpers
 may move below a stated correlation boundary. Primary and independent theorem
 or source-parser logic may not be merged merely because it looks similar.
 
-After cleanup, rerun every affected stage E2E and the whole-chain E2E before
-scaled search.
+After cleanup, rerun affected focused and stage E2E tests. Rerun the whole-
+chain E2E only if the cleanup changes a whole-chain transition or its declared
+milestone dependency closure. Bounded search continues on unchanged frozen
+stages; scaling decisions use measured hot-path and operational-memory data.
 
 ## Wave 4: release and genesis preparation
 
@@ -455,10 +470,11 @@ as a substitute for that decision.
 Passing this wave validates the instrument against the frozen external
 benchmark. It does not prove the universe of categories complete.
 
-## Wave 6: certify the first three-database-unmatched category
+## Wave 6: scale search and certify a three-database-unmatched category
 
-After benchmark acceptance, make source-blind search the primary activity in
-both required coordinate systems.
+Source-blind search is already active in both required coordinate systems.
+This wave scales the passing bounded campaigns and separately closes the first
+three-database-relative promotion.
 
 - Category-coordinate campaigns use released rank/multiplicity windows and
   exact proposer manifests.
@@ -474,6 +490,12 @@ both required coordinate systems.
   database pair decisions. Independent/formal assurance remains selected by
   the claim rather than by literature or database status alone.
 
+A candidate may be exactly valid and worth retaining while own-canon or
+external equivalence remains unresolved. Exact equivalence capability is
+therefore improved continuously rather than postponed to promotion: use cheap
+theorem-sufficient invariants to reduce plausible matches, then run the full
+qualified exact decision on the residual fibre.
+
 The first certified discovery is one complete new internal category identity
 with a closed `THREE_DATABASE_UNMATCHED` comparison and its selected assurance.
 It may already be known elsewhere in the literature; that does not change this
@@ -486,7 +508,7 @@ Scientific correctness fixes the proposition before optimization. Time
 complexity is the primary engineering objective; memory must remain
 operationally executable. Telemetry never changes a verdict.
 
-Before the first complete E2E, require:
+Before scaling beyond a bounded pilot, require on the candidate hot path:
 
 - one candidate SP2 and zero C4/C5 replay in identity/reference;
 - one reference-index build per frozen scope and keyed candidate lookup;
@@ -495,9 +517,10 @@ Before the first complete E2E, require:
   decision, occurrence, wall/CPU, RSS/swap, and last-sealed-ordinal telemetry;
   and
 - exact differential equality of ordered subjects, plans, outcomes, receipts,
-  and accounting for every accepted optimization.
+  and accounting for every accepted optimization that can affect those
+  outputs.
 
-After the first E2E and before scaled search:
+As the bounded pilot grows:
 
 - batch or persist the identity worker across survivors;
 - coordinate multiple source-blind `N` inputs without restarting proposer and
@@ -514,14 +537,13 @@ scientific truncation.
 
 ## Harness, documentation, and parallel execution
 
-Every semantic increment updates together:
-
-- focused local tests for its exact proposition and one-faults;
-- its stage E2E;
-- the whole-chain harness when its transition changes;
-- performance counters and nonclaim assertions;
-- current documentation, task ledger, and resumable checkpoint; and
-- the gate inventory only when the ordinary G0/G1 proposition truly changes.
+Every semantic increment receives focused local tests for its exact
+proposition and relevant one-faults. Update its stage E2E when an adjacent
+transition, serialization boundary, or authority handoff changes. Update and
+run the whole-chain harness only when a whole-chain transition or selected
+milestone changes. Performance counters, nonclaim assertions, current
+documentation, the task ledger, and gate inventory change only when their
+owned proposition changes.
 
 Long tests run from a clean detached worktree at one semantic commit, using an
 independent temporary/output root. The main worktree continues on a disjoint

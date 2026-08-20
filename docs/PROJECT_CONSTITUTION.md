@@ -30,11 +30,12 @@ complete scientific content of the three selected external databases. Those
 records are answer keys used only after source-blind generation. Passing means
 the system's own product covers every assertion, or exceptionally that an
 independently replayed theorem-level certificate and strict human review reject
-a source assertion. After this gate, broad category proposal coverage,
-verified yield, and search efficiency become the primary target. Stage-I
-activation still requires both the external benchmark and one real database-
-answer-blind new internal identity with `THREE_DATABASE_UNMATCHED` status;
-neither substitutes for the other.
+a source assertion. Broad category proposal coverage, exact equivalence,
+verified yield, and search efficiency advance now in parallel with that
+benchmark. Stage-I activation still requires both the external benchmark and
+one real database-answer-blind new internal identity with
+`THREE_DATABASE_UNMATCHED` status; neither substitutes for the other, and
+neither serializes development of the other.
 
 ## Decision order
 
@@ -204,6 +205,17 @@ required for the finite three-database status. Every theorem, formula,
 convention, or interpretation actually used to support a scientific claim
 still satisfies the scientific-reference policy. See
 [ADR 0047](decisions/0047-three-database-relative-discovery-and-literature-knowledge.md).
+
+Exactness is scoped to the proposition actually asserted. Exact local validity
+and exact category equivalence may never be replaced by heuristics, numerical
+proximity, labels, or search absence. Conversely, unrelated benchmark,
+literature, census, release, optional-enrichment, and product claims do not
+become prerequisites for retaining a narrower exact result. Search and
+equivalence capability are active development priorities while the complete
+external benchmark closes in parallel. Tests, independent routes, and closure
+work are selected by the changed claim and dependency impact rather than
+accumulated defensively on every candidate. See
+[ADR 0048](decisions/0048-search-mainline-and-proportionate-exact-validation.md).
 
 The discovery of one such object does not require an exhaustive table of every
 object in a rank, multiplicity, or symmetry-family window. Conversely, that

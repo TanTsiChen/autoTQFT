@@ -35,17 +35,19 @@ external-union, or genesis claim. Preserve every open ledger item, but execute
 it as a hard prerequisite only when the selected claim contains its proof
 denominator.
 
-The current active theory task is `T-EXT-OBJECT`: complete the scientific
-content and successor profiles of all three external databases, then validate
-the database-answer-blind product against them. Exact-verified category yield
-and three-database-relative search become the primary scientific target only
-after that correctness gate, but their high-throughput implementation and
-profiling proceed now in parallel so the product denominator can expand
-without idle development. `T-LIT-KNOWLEDGE` likewise develops the essential
+The current theory program has parallel primary lanes. `T-EXT-OBJECT` completes
+the scientific content and successor profiles of all three external databases
+and validates the database-answer-blind product against them. `T-DISCOVERY`
+now deploys and scales exact-verified category search and equivalence without
+waiting for that terminal benchmark; each candidate receives only its closed
+claims. `T-LIT-KNOWLEDGE` likewise develops the essential
 open-literature proposal/theorem knowledge plane in parallel without receiving
 verdict authority or becoming a per-candidate gate. Exact external rows remain
 unavailable to proposers. Both the benchmark and a real
 `THREE_DATABASE_UNMATCHED` discovery remain required for Stage-I activation.
+Search-origin display tags are optional metadata, not a task or admission
+gate. Test and independent-evidence work is selected by proposition and
+dependency impact rather than appended to every candidate.
 
 `checkpoint.json` remains one resumable checkpoint for the primary in-flight
 scientific lane; it is not a serialization lock on every safe parallel task.

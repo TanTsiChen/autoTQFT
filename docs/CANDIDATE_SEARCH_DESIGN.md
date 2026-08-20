@@ -59,20 +59,18 @@ protocol in the agentic-control design. It holds the canonical input and exact
 verifier fixed and separately compares mechanical generation, main-agent
 direct proposal, on-demand delegation, and specialized proposal.
 
-This experiment is retained but is not the current critical path. First prove
-the system's scientific correctness over the complete three-source external
-benchmark without using external rows as proposal answers. Only after that gate
-closes should proposal coverage and search efficiency for unknown categories
-become the primary optimization target.
+Search and exact equivalence are current primary development work alongside
+the complete three-source scientific benchmark. The benchmark validates the
+instrument and never supplies proposal answers, but its terminal closure is
+not a scheduling prerequisite for building, profiling, and running bounded
+source-blind campaigns. Each candidate gains only the exact claims whose
+verification and equivalence obligations have closed; three-database status,
+release, and product authority remain separate.
 
-That ordering does not require the discovery implementation to sit idle.
-After the current external-campaign performance checkpoint, the source-blind
-proposal-to-verdict vertical should be built, profiled, and exercised in
-parallel with the remaining answer-key comparison. It gains no three-database-status,
-release, or product authority until the benchmark and its own promotion
-profile close. This separation prevents external rows from leaking into search
-while avoiding another long interval in which a mature verifier has no real
-discovery consumer.
+This parallel order prevents external rows from leaking into search while
+ensuring that a mature verifier has real discovery consumers and performance
+evidence now. It is controlled by
+[ADR 0048](decisions/0048-search-mainline-and-proportionate-exact-validation.md).
 
 The central boundaries are:
 
@@ -130,8 +128,10 @@ feedback and diversity choices here are recorded in ADR
 
 A generator emits a typed proposal or a candidate witness. It may be an
 enumerator, a constructive routine, a restricted generated program or another
-proposal method. Its identity, inputs, search bounds and provenance are
-recorded.
+proposal method. Campaign claims record the identity, inputs, search bounds,
+and exact operational provenance they require. A human-facing
+`agent_generated` or `agent_searched` tag is recommended best-effort metadata,
+not a required category field and never a validity or admission condition.
 
 ### Search scorer
 
@@ -196,6 +196,13 @@ The first operational discovery vertical should order work as follows:
    comparison, admission, and any claim-selected fresh/independent/formal
    promotion route only for candidates that survive the preceding exact
    stages.
+
+Bounded campaigns may start once the local-validity and post-freeze identity
+transition has a connected E2E. Complete external-benchmark, common-writer,
+three-database-status, and broad-cleanup work advances in parallel and does not
+delay generation or retention of narrower exact results. Exact equivalence is
+part of the search mainline: use exact invariants for theorem-sufficient cheap
+exclusions and the full qualified equivalence decision for plausible matches.
 
 An inspected open-literature knowledge capability is essential before step 1:
 constructions, theorem hypotheses, ansatzes, parameter choices, and search

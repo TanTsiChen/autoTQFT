@@ -18,11 +18,13 @@ its own topological data and then either:
 2. derive an exact theorem-level refutation, replay it independently, and pass
    the external-error dossier and human-review procedure.
 
-Only after this benchmark is scientifically closed should exact-verified
-category yield, proposal quality, and three-database-relative search throughput
-become the primary development focus.
-Those later search improvements may proceed experimentally in parallel, but
-they cannot substitute for benchmark closure.
+Exact-verified category yield, exact equivalence, proposal quality, and three-
+database-relative comparison capability advance in parallel with this
+benchmark. Search may generate and retain narrower exact categories before
+benchmark closure; each result carries only its closed claims. The benchmark
+cannot be replaced by search yield, and it is not a scheduling prerequisite
+for discovery development. This proportional boundary is fixed by
+[ADR 0048](../decisions/0048-search-mainline-and-proportionate-exact-validation.md).
 
 This criterion does **not** require proving that the external union, the
 autoTQFT database, or all modular categories of unbounded rank are globally

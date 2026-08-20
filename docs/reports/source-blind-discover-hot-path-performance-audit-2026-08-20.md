@@ -2,8 +2,8 @@
 
 **Date:** 2026-08-20
 
-**Revision:** current performance plan revised under ADR 0047 on 2026-08-20;
-earlier measurements remain point-in-time facts
+**Revision:** current performance plan revised under ADRs 0047 and 0048 on
+2026-08-20; earlier measurements remain point-in-time facts
 
 **Scope:** the ordinary category-coordinate
 `N -> F -> R -> internal identity -> three-database status` path after
@@ -87,15 +87,15 @@ controls the production route.
    development checkpoints and returns after any verdict-changing proposition,
    parser, equation compiler, verifier, runtime, or domain change.
 4. A second implementation is executed per result only when the selected claim
-   requires it. Stage-I promotion of a proposed new category does require fresh
-   independent evidence; ordinary candidates refuted by the canonical verifier
-   do not.
+   requires it. A Stage-I promotion uses the assurance profile frozen for that
+   claim; no generic “first discovery” label silently adds a second route.
+   Ordinary candidates do not pay a development-qualification replay tax.
 5. Fresh execution of the same implementation may prove lifecycle/reopen
    integrity. It is not algorithmic independence and must not be counted as a
    second mathematical route.
 
 This distinction removes repeated development assurance from the hot loop
-without reducing the evidence required for the first promoted discovery.
+without reducing the evidence required by any selected promotion profile.
 
 It also fixes the cross-language performance boundary. Python and Julia are
 complementary, not interchangeable complete theory engines. Julia owns the
@@ -340,20 +340,25 @@ startups rather than any C1, C4, or C5 computation.
    telemetry is observational, not a verdict.
 10. Deploy the post-freeze survivor identity/reference stage in the ordinary
    discover action, complete the staged known-match/distinct/unresolved/fault
-   controls, and qualify the connected E2E before interpreting search yield.
-11. Complete internal own-canon identity/deduplication and exact role-aware
-   disposition against the frozen AnyonWiki, GHY, and finite-Kac category-
-   reference scopes; retain every underdetermined category-reference mapping
-   as unresolved. Literature knowledge may inform proposals but is not part of
-   this finite completion gate.
-12. Run a small source-blind pilot over declared exact N inputs to validate the
-   topology, then expand to all 115 current released multiplicity-free
-   rank-1--7 based rings. Those counts are frozen-pilot facts, not capability
-   ceilings. Promote any new internal identity as
-   `THREE_DATABASE_UNMATCHED` only through the selected fresh independent or
-   formal evidence and exact three-database disposition. Only then report
-   three-database-relative discovery yield; do not call it new to mathematics.
-13. Add heuristic/LLM proposal experiments behind the same immutable verifier
+   controls, and qualify that connected stage before relying on its exact
+   identity result.
+11. Immediately run a bounded multi-`N` source-blind pilot and use its exact
+   survivors to profile proposal, verifier, SP2, index lookup, and equivalence
+   costs. Retain exact valid candidates even when later status is unresolved.
+12. In parallel, complete internal own-canon identity/deduplication and exact
+   role-aware disposition against the frozen AnyonWiki, GHY, and finite-Kac
+   category-reference scopes; retain every underdetermined category-reference
+   mapping as unresolved. Literature knowledge may inform proposals but is not
+   part of this finite completion gate.
+13. Expand the pilot from declared exact N inputs toward the current 115
+   released multiplicity-free rank-1--7 based rings as measured performance
+   permits. Those counts are frozen-pilot facts, not capability ceilings.
+   Promote any new internal identity as
+   `THREE_DATABASE_UNMATCHED` only through exact three-database disposition and
+   the frozen assurance profile. Independent or formal evidence is required
+   only when that profile selects it. Only then report three-database-relative
+   discovery yield; do not call it new to mathematics.
+14. Add heuristic/LLM proposal experiments behind the same immutable verifier
    boundary. Compare yield and diversity empirically; assign no completeness or
    negative authority to the model.
 

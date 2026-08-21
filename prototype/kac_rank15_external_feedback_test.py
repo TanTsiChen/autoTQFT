@@ -89,6 +89,14 @@ def _run(offset=0):
         telemetry_probe=_Probe(offset))
 
 
+def _run_checkpoint(offset=0):
+    return FEEDBACK._run_canonicalization_checkpoint_for_test(
+        source_worker=_source_worker,
+        validity_worker=_validity,
+        canonical_worker=_canonical,
+        telemetry_probe=_Probe(offset))
+
+
 def _must_fail(action, label):
     try:
         action()
@@ -110,11 +118,19 @@ def _assert_public_route_swap_rejected(owner, attribute, sessions=None):
     setattr(owner, attribute, forged)
     try:
         _must_fail(
-            lambda: FEEDBACK.run_full_cohort(
-                primary_session=sessions[0], independent_session=sessions[1],
-                telemetry_probe=_Probe()),
-            "a one-point production-route swap of " + attribute)
+            FEEDBACK._validate_production_route_bindings,
+            "an unbound one-point production-route swap of " + attribute)
         assert entered == [], attribute
+        for entrypoint in (
+                FEEDBACK.run_full_cohort,
+                FEEDBACK.run_canonicalization_checkpoint):
+            _must_fail(
+                lambda entrypoint=entrypoint: entrypoint(
+                    primary_session=sessions[0],
+                    independent_session=sessions[1],
+                    telemetry_probe=_Probe()),
+                "a one-point production-route swap of " + attribute)
+            assert entered == [], attribute
     finally:
         setattr(owner, attribute, original)
 
@@ -174,21 +190,36 @@ def _remint_run(result):
     return result
 
 
+def _remint_checkpoint(result):
+    result["checkpoint_id"] = FEEDBACK._checkpoint_identity(result["body"])
+    return result
+
+
 def main():
-    signature = inspect.signature(FEEDBACK.run_full_cohort)
-    assert set(signature.parameters) == {
-        "primary_session", "independent_session", "telemetry_probe"}
-    assert all(name not in signature.parameters for name in (
+    forbidden_parameters = (
         "source_worker", "validity_worker", "canonical_worker",
         "fibre_worker", "record_ids", "timeout", "ram_cap", "rank_cap",
-        "mapping_cap"))
+        "mapping_cap")
+    for entrypoint in (
+            FEEDBACK.run_full_cohort,
+            FEEDBACK.run_canonicalization_checkpoint):
+        signature = inspect.signature(entrypoint)
+        assert set(signature.parameters) == {
+            "primary_session", "independent_session", "telemetry_probe"}
+        assert all(name not in signature.parameters
+                   for name in forbidden_parameters)
 
     for owner, attribute in (
             (FEEDBACK, "_run_impl"),
+            (FEEDBACK, "_run_canonicalization_checkpoint_impl"),
             (FEEDBACK, "load_manifest"),
             (FEEDBACK, "_Telemetry"),
             (FEEDBACK._Telemetry, "observe"),
+            (FEEDBACK, "_execute_record_canonicalization_core"),
+            (FEEDBACK, "_execute_fibre_core"),
+            (FEEDBACK, "_assemble_canonicalization_checkpoint"),
             (FEEDBACK, "_assemble_run"),
+            (FEEDBACK, "validate_canonicalization_checkpoint"),
             (FEEDBACK, "validate_run_result"),
             (FEEDBACK, "_validate_live_selection"),
             (FEEDBACK, "_source_registry_binding"),
@@ -219,8 +250,16 @@ def main():
             (FEEDBACK, "_run_fibre"),
             (FEEDBACK.FIBRE, "enumerate_complete_fibre"),
             (FEEDBACK, "_PRODUCTION_RUN_IMPL"),
+            (FEEDBACK, "_PRODUCTION_CANONICALIZATION_CHECKPOINT_IMPL"),
+            (FEEDBACK,
+             "_PRODUCTION_EXECUTE_RECORD_CANONICALIZATION_CORE"),
+            (FEEDBACK, "_PRODUCTION_EXECUTE_FIBRE_CORE"),
             (FEEDBACK, "_PRODUCTION_EXECUTE_CORE"),
+            (FEEDBACK,
+             "_PRODUCTION_ASSEMBLE_CANONICALIZATION_CHECKPOINT"),
             (FEEDBACK, "_PRODUCTION_ASSEMBLE_RUN"),
+            (FEEDBACK,
+             "_PRODUCTION_VALIDATE_CANONICALIZATION_CHECKPOINT"),
             (FEEDBACK, "_PRODUCTION_VALIDATE_RUN_RESULT"),
             (FEEDBACK, "_PRODUCTION_N_VALIDITY"),
             (FEEDBACK, "_PRODUCTION_CANONICALIZATION"),
@@ -266,8 +305,67 @@ def main():
     assert contract[
         "timeout_rank_map_count_or_ram_scientific_cap_applied"] is False
 
+    fibre_entered = []
+    original_fibre = FEEDBACK._PRODUCTION_FIBRE
+    original_fibre_core = FEEDBACK._PRODUCTION_EXECUTE_FIBRE_CORE
+    original_fibre_enumerate = FEEDBACK._PRODUCTION_FIBRE_ENUMERATE
+
+    def forbidden_fibre(*args, **kwargs):
+        fibre_entered.append((args, kwargs))
+        raise AssertionError("canonicalization checkpoint entered a fibre")
+
+    try:
+        FEEDBACK._PRODUCTION_FIBRE = forbidden_fibre
+        FEEDBACK._PRODUCTION_EXECUTE_FIBRE_CORE = forbidden_fibre
+        FEEDBACK._PRODUCTION_FIBRE_ENUMERATE = forbidden_fibre
+        checkpoint = _run_checkpoint()
+    finally:
+        FEEDBACK._PRODUCTION_FIBRE = original_fibre
+        FEEDBACK._PRODUCTION_EXECUTE_FIBRE_CORE = original_fibre_core
+        FEEDBACK._PRODUCTION_FIBRE_ENUMERATE = original_fibre_enumerate
+    assert fibre_entered == []
+
+    checkpoint_body = checkpoint["body"]
+    assert checkpoint_body["selected_denominator"] == {
+        "record_ids": [row["record_id"] for row in records], **totals}
+    assert len(checkpoint_body["record_results"]) == 11
+    assert checkpoint_body["ordered_pair_results"] == []
+    assert checkpoint_body["counters"] == {
+        "record_build_count": 11,
+        "independent_replay_count": 11,
+        "exact_n_count": 11,
+        "canonicalization_count": 11,
+        "ordered_pair_comparison_count": 0,
+        "complete_fibre_call_count": 0,
+    }
+    assert checkpoint_body["scope_execution"] == {
+        "full_frozen_eleven_record_selection_accounted_process_local": True,
+        "all_eleven_record_canonicalizations_accounted_process_local": True,
+        "complete_fibre_all_pairs_executed_process_local": False,
+        "scientific_benchmark_completion_authority": False,
+    }
+    assert checkpoint_body["source_pin_join_evidence_persisted"] is False
+    assert checkpoint_body["durable_replay_authority"] is False
+    assert checkpoint_body["execution_provenance_authority"] is False
+    assert all(value is False
+               for value in checkpoint_body["authority_boundaries"].values())
+    assert checkpoint_body["authority_boundaries"][
+        "reproduction_authority"] is False
+    assert checkpoint_body["authority_boundaries"][
+        "category_equivalence_authority"] is False
+    assert checkpoint_body["authority_boundaries"][
+        "full_benchmark_completion_authority"] is False
+    assert {
+        row["stage"]: row["call_count"]
+        for row in checkpoint_body["telemetry"]["stages"]
+    } == FEEDBACK._expected_stage_calls(
+        11, include_complete_fibres=False)
+    assert "source_universe_id" not in checkpoint_body
+    assert "execution_route" not in checkpoint_body
+
     result = _run()
     body = result["body"]
+    assert body["record_results"] == checkpoint_body["record_results"]
     assert body["execution_provenance"] == (
         "process_local_live_route_not_independently_replayable")
     assert body["source_pin_join_evidence_persisted"] is False
@@ -303,6 +401,21 @@ def main():
     assert FEEDBACK.verdict_inert_projection(result) == (
         FEEDBACK.verdict_inert_projection(second))
 
+    checkpoint_second = _run_checkpoint(offset=1000)
+    assert checkpoint["checkpoint_id"] != checkpoint_second["checkpoint_id"]
+    assert FEEDBACK.checkpoint_verdict_inert_projection(checkpoint) == (
+        FEEDBACK.checkpoint_verdict_inert_projection(checkpoint_second))
+
+    checkpoint_telemetry_changed = copy.deepcopy(checkpoint)
+    checkpoint_telemetry_changed["body"]["telemetry"]["stages"][0][
+        "wall_nanoseconds_observed"] += 1
+    _remint_checkpoint(checkpoint_telemetry_changed)
+    FEEDBACK.validate_canonicalization_checkpoint(
+        checkpoint_telemetry_changed)
+    assert FEEDBACK.checkpoint_verdict_inert_projection(
+        checkpoint_telemetry_changed) == (
+            FEEDBACK.checkpoint_verdict_inert_projection(checkpoint))
+
     telemetry_changed = copy.deepcopy(result)
     telemetry_changed["body"]["telemetry"]["stages"][0][
         "wall_nanoseconds_observed"] += 1
@@ -326,6 +439,20 @@ def main():
             primary_session=object(), independent_session=object(),
             telemetry_probe=_Probe()),
         "fake production sessions")
+    _must_fail(
+        lambda: FEEDBACK.run_canonicalization_checkpoint(
+            primary_session=object(), independent_session=object(),
+            telemetry_probe=_Probe()),
+        "fake checkpoint production sessions")
+
+    source_drift_sessions = _selection_valid_session_shells(manifest)
+    source_drift_sessions[0]._source_pin = {}
+    _must_fail(
+        lambda: FEEDBACK.run_canonicalization_checkpoint(
+            primary_session=source_drift_sessions[0],
+            independent_session=source_drift_sessions[1],
+            telemetry_probe=_Probe()),
+        "checkpoint live-source pin drift")
 
     missing = copy.deepcopy(manifest)
     missing["body"]["cohort"]["records"].pop()
@@ -368,6 +495,95 @@ def main():
             "a reminted scientifically capped workload")
     finally:
         capped_path.unlink(missing_ok=True)
+
+    checkpoint_missing = copy.deepcopy(checkpoint)
+    checkpoint_missing["body"]["record_results"].pop()
+    _remint_checkpoint(checkpoint_missing)
+    _must_fail(
+        lambda: FEEDBACK.validate_canonicalization_checkpoint(
+            checkpoint_missing),
+        "a checkpoint missing one frozen record")
+
+    checkpoint_duplicate = copy.deepcopy(checkpoint)
+    checkpoint_duplicate["body"]["record_results"][1]["record_id"] = (
+        checkpoint_duplicate["body"]["record_results"][0]["record_id"])
+    _remint_checkpoint(checkpoint_duplicate)
+    _must_fail(
+        lambda: FEEDBACK.validate_canonicalization_checkpoint(
+            checkpoint_duplicate),
+        "a checkpoint with a duplicate record ID")
+
+    checkpoint_reordered = copy.deepcopy(checkpoint)
+    checkpoint_reordered["body"]["record_results"][0:2] = reversed(
+        checkpoint_reordered["body"]["record_results"][0:2])
+    _remint_checkpoint(checkpoint_reordered)
+    _must_fail(
+        lambda: FEEDBACK.validate_canonicalization_checkpoint(
+            checkpoint_reordered),
+        "a checkpoint with reordered records")
+
+    checkpoint_source_drift = copy.deepcopy(checkpoint)
+    checkpoint_source_drift["body"]["record_results"][0][
+        "source_record_sha256"] = "0" * 64
+    _remint_checkpoint(checkpoint_source_drift)
+    _must_fail(
+        lambda: FEEDBACK.validate_canonicalization_checkpoint(
+            checkpoint_source_drift),
+        "a checkpoint with source-record drift")
+
+    checkpoint_route_drift = copy.deepcopy(checkpoint)
+    checkpoint_route_drift["body"]["record_results"][0][
+        "canonicalization_route"] = "FORGED"
+    _remint_checkpoint(checkpoint_route_drift)
+    _must_fail(
+        lambda: FEEDBACK.validate_canonicalization_checkpoint(
+            checkpoint_route_drift),
+        "a checkpoint with canonicalization-route drift")
+
+    checkpoint_authority = copy.deepcopy(checkpoint)
+    checkpoint_authority["body"]["authority_boundaries"][
+        "reproduction_authority"] = True
+    _remint_checkpoint(checkpoint_authority)
+    _must_fail(
+        lambda: FEEDBACK.validate_canonicalization_checkpoint(
+            checkpoint_authority),
+        "a checkpoint upgraded to reproduction authority")
+
+    checkpoint_equivalence = copy.deepcopy(checkpoint)
+    checkpoint_equivalence["body"]["record_results"][0][
+        "category_equivalence_authority"] = True
+    _remint_checkpoint(checkpoint_equivalence)
+    _must_fail(
+        lambda: FEEDBACK.validate_canonicalization_checkpoint(
+            checkpoint_equivalence),
+        "a checkpoint promoted to category equivalence")
+
+    checkpoint_with_fibre = copy.deepcopy(checkpoint)
+    checkpoint_with_fibre["body"]["ordered_pair_results"].append({})
+    _remint_checkpoint(checkpoint_with_fibre)
+    _must_fail(
+        lambda: FEEDBACK.validate_canonicalization_checkpoint(
+            checkpoint_with_fibre),
+        "a checkpoint claiming one fibre row")
+
+    checkpoint_fibre_counter = copy.deepcopy(checkpoint)
+    checkpoint_fibre_counter["body"]["counters"][
+        "complete_fibre_call_count"] = 1
+    _remint_checkpoint(checkpoint_fibre_counter)
+    _must_fail(
+        lambda: FEEDBACK.validate_canonicalization_checkpoint(
+            checkpoint_fibre_counter),
+        "a checkpoint claiming one fibre call")
+
+    checkpoint_fibre_telemetry = copy.deepcopy(checkpoint)
+    fibre_telemetry = checkpoint_fibre_telemetry["body"]["telemetry"][
+        "stages"][-1]
+    fibre_telemetry["call_count"] = 1
+    _remint_checkpoint(checkpoint_fibre_telemetry)
+    _must_fail(
+        lambda: FEEDBACK.validate_canonicalization_checkpoint(
+            checkpoint_fibre_telemetry),
+        "a checkpoint with nonzero fibre telemetry")
 
     dropped_pair = copy.deepcopy(result)
     dropped_pair["body"]["ordered_pair_results"].pop()
@@ -415,7 +631,9 @@ def main():
         lambda: FEEDBACK.validate_run_result(forged_universe),
         "an arbitrary persisted source-universe self-claim")
 
-    print("Kac rank-15 external feedback scaffold: PASS")
+    print(
+        "Kac rank-15 external feedback scaffold and zero-fibre "
+        "canonicalization checkpoint: PASS")
 
 
 if __name__ == "__main__":

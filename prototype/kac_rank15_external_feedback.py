@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Run the frozen Kac rank-15 exact-N feedback workload.
+"""Run the frozen Kac rank-15 exact-N feedback workload in exact stages.
 
-The live entrypoint is deliberately hard-bound to the existing primary Kac
+Both live entrypoints are deliberately hard-bound to the existing primary Kac
 native-profile session, its independent replay session, the current exact N
-validity replay, the proposal-only compact SAT canonicalizer, and the existing
-two-implementation complete based-ring fibre.  It has no subset, timeout,
-rank, mapping-count, or memory-cap option.
+validity replay, and the proposal-only compact SAT canonicalizer.  The full
+entrypoint then uses the existing two-implementation complete based-ring
+fibre; the canonicalization checkpoint stops before every fibre.  Neither has
+a subset, timeout, rank, mapping-count, or memory-cap option.
 
 The compact result is process-local workload evidence.  It does not retain the
 source closure, canonicalization proof blobs, or the complete fibre witnesses,
@@ -53,6 +54,15 @@ AUTHORITY = (
     "process_local_rank15_exact_n_canonicalization_and_complete_fibre_"
     "workload_summary_with_verdict_inert_telemetry_only_no_durable_replay_"
     "execution_provenance_or_category_equivalence_authority")
+CHECKPOINT_SCHEMA = (
+    "kac-rank15-external-feedback-canonicalization-checkpoint@v1-candidate")
+CHECKPOINT_PREFIX = (
+    "kac-rank15-external-feedback-canonicalization-checkpoint-sha256:")
+CHECKPOINT_AUTHORITY = (
+    "process_local_full_frozen_eleven_record_exact_n_proposal_only_"
+    "canonicalization_checkpoint_with_zero_fibre_calls_and_verdict_inert_"
+    "telemetry_only_no_durable_replay_execution_provenance_reproduction_"
+    "full_benchmark_or_category_equivalence_authority")
 SERIALIZED_EXECUTION_PROVENANCE = (
     "process_local_live_route_not_independently_replayable")
 CANONICAL_ROUTE = (
@@ -85,6 +95,10 @@ _FALSE_FIELDS = (
     "scientific_census_authority",
     "durable_replay_authority",
     "execution_provenance_authority",
+)
+_CHECKPOINT_FALSE_FIELDS = _FALSE_FIELDS + (
+    "complete_fibre_execution_authority",
+    "full_benchmark_completion_authority",
 )
 
 
@@ -575,7 +589,9 @@ class _ProductionSourceWorker:
         }
 
 
-def _expected_stage_calls(record_count: int) -> dict[str, int]:
+def _expected_stage_calls(
+        record_count: int, *, include_complete_fibres: bool = True
+        ) -> dict[str, int]:
     return {
         "BENCHMARK_TOTAL": 1,
         "PRIMARY_SOURCE_PROFILE_BUILD": record_count,
@@ -583,13 +599,14 @@ def _expected_stage_calls(record_count: int) -> dict[str, int]:
         "EXACT_N_DERIVATION": record_count,
         "EXACT_N_VALIDITY_REPLAY": record_count,
         "EXACT_N_CANONICALIZATION": record_count,
-        "COMPLETE_FIBRE_ALL_PAIRS": record_count ** 2,
+        "COMPLETE_FIBRE_ALL_PAIRS": (
+            record_count ** 2 if include_complete_fibres else 0),
     }
 
 
-def _execute_core(
+def _execute_record_canonicalization_core(
         manifest: dict[str, Any], telemetry: _Telemetry, source_worker,
-        validity_worker, canonical_worker, fibre_worker) -> dict[str, Any]:
+        validity_worker, canonical_worker) -> dict[str, Any]:
     rows = []
     internal = []
     for ordinal, record in enumerate(
@@ -616,7 +633,12 @@ def _execute_core(
             "subject": built["subject"],
             "summary": summary,
         })
+    return {"records": rows, "internal": internal}
 
+
+def _execute_fibre_core(
+        internal: list[dict[str, Any]], telemetry: _Telemetry,
+        fibre_worker) -> dict[str, Any]:
     pairs = []
     pair_ordinal = 0
     primary_candidate_count = 0
@@ -651,7 +673,6 @@ def _execute_core(
                 "category_equivalence_authority": False,
             })
     return {
-        "records": rows,
         "ordered_pair_results": pairs,
         "operational_counters": {
             "primary_candidate_bijection_count": primary_candidate_count,
@@ -661,8 +682,68 @@ def _execute_core(
     }
 
 
+def _execute_core(
+        manifest: dict[str, Any], telemetry: _Telemetry, source_worker,
+        validity_worker, canonical_worker, fibre_worker) -> dict[str, Any]:
+    record_execution = _PRODUCTION_EXECUTE_RECORD_CANONICALIZATION_CORE(
+        manifest, telemetry, source_worker, validity_worker, canonical_worker)
+    fibre_execution = _PRODUCTION_EXECUTE_FIBRE_CORE(
+        record_execution["internal"], telemetry, fibre_worker)
+    return {
+        "records": record_execution["records"],
+        **fibre_execution,
+    }
+
+
 def _run_identity(body: dict[str, Any]) -> str:
     return RUN_PREFIX + _sha256(body)
+
+
+def _checkpoint_identity(body: dict[str, Any]) -> str:
+    return CHECKPOINT_PREFIX + _sha256(body)
+
+
+def _assemble_canonicalization_checkpoint(manifest, execution, telemetry):
+    totals = manifest["body"]["cohort"]["totals"]
+    body = {
+        "authority": CHECKPOINT_AUTHORITY,
+        "manifest_id": manifest["manifest_id"],
+        "execution_provenance": SERIALIZED_EXECUTION_PROVENANCE,
+        "source_pin_join_evidence_persisted": False,
+        "durable_replay_authority": False,
+        "execution_provenance_authority": False,
+        "selected_denominator": {
+            "record_ids": list(_record_ids(manifest)),
+            **copy.deepcopy(totals),
+        },
+        "record_results": execution["records"],
+        "ordered_pair_results": [],
+        "scope_execution": {
+            "full_frozen_eleven_record_selection_accounted_process_local":
+                True,
+            "all_eleven_record_canonicalizations_accounted_process_local":
+                True,
+            "complete_fibre_all_pairs_executed_process_local": False,
+            "scientific_benchmark_completion_authority": False,
+        },
+        "telemetry": telemetry.document(),
+        "counters": {
+            "record_build_count": totals["record_count"],
+            "independent_replay_count": totals["record_count"],
+            "exact_n_count": totals["record_count"],
+            "canonicalization_count": totals["canonicalization_count"],
+            "ordered_pair_comparison_count": 0,
+            "complete_fibre_call_count": 0,
+        },
+        "authority_boundaries": {
+            field: False for field in _CHECKPOINT_FALSE_FIELDS},
+    }
+    result = {
+        "schema": CHECKPOINT_SCHEMA,
+        "checkpoint_id": _checkpoint_identity(body),
+        "body": body,
+    }
+    return _PRODUCTION_VALIDATE_CANONICALIZATION_CHECKPOINT(result)
 
 
 def _assemble_run(manifest, execution, telemetry):
@@ -723,11 +804,32 @@ def _run_impl(
     return _PRODUCTION_ASSEMBLE_RUN(manifest, execution, telemetry)
 
 
+def _run_canonicalization_checkpoint_impl(
+        *, source_worker, validity_worker, canonical_worker,
+        telemetry_probe=None):
+    manifest = _PRODUCTION_LOAD_MANIFEST()
+    telemetry = _PRODUCTION_TELEMETRY(telemetry_probe)
+    execution = telemetry.observe(
+        "BENCHMARK_TOTAL",
+        lambda: _PRODUCTION_EXECUTE_RECORD_CANONICALIZATION_CORE(
+            manifest, telemetry, source_worker, validity_worker,
+            canonical_worker))
+    return _PRODUCTION_ASSEMBLE_CANONICALIZATION_CHECKPOINT(
+        manifest, execution, telemetry)
+
+
 _PRODUCTION_RUN_IMPL = _run_impl
+_PRODUCTION_CANONICALIZATION_CHECKPOINT_IMPL = (
+    _run_canonicalization_checkpoint_impl)
 _PRODUCTION_LOAD_MANIFEST = load_manifest
 _PRODUCTION_TELEMETRY = _Telemetry
 _PRODUCTION_TELEMETRY_OBSERVE = _Telemetry.observe
+_PRODUCTION_EXECUTE_RECORD_CANONICALIZATION_CORE = (
+    _execute_record_canonicalization_core)
+_PRODUCTION_EXECUTE_FIBRE_CORE = _execute_fibre_core
 _PRODUCTION_EXECUTE_CORE = _execute_core
+_PRODUCTION_ASSEMBLE_CANONICALIZATION_CHECKPOINT = (
+    _assemble_canonicalization_checkpoint)
 _PRODUCTION_ASSEMBLE_RUN = _assemble_run
 _PRODUCTION_LIVE_SELECTION = _validate_live_selection
 _PRODUCTION_SOURCE_REGISTRY_BINDING = _source_registry_binding
@@ -762,11 +864,20 @@ _PRODUCTION_FIBRE_ENUMERATE = FIBRE.enumerate_complete_fibre
 def _validate_production_route_bindings() -> None:
     if (
             _run_impl is not _PRODUCTION_RUN_IMPL or
+            _run_canonicalization_checkpoint_impl is not
+                _PRODUCTION_CANONICALIZATION_CHECKPOINT_IMPL or
             load_manifest is not _PRODUCTION_LOAD_MANIFEST or
             _Telemetry is not _PRODUCTION_TELEMETRY or
             _Telemetry.observe is not _PRODUCTION_TELEMETRY_OBSERVE or
+            _execute_record_canonicalization_core is not
+                _PRODUCTION_EXECUTE_RECORD_CANONICALIZATION_CORE or
+            _execute_fibre_core is not _PRODUCTION_EXECUTE_FIBRE_CORE or
             _execute_core is not _PRODUCTION_EXECUTE_CORE or
+            _assemble_canonicalization_checkpoint is not
+                _PRODUCTION_ASSEMBLE_CANONICALIZATION_CHECKPOINT or
             _assemble_run is not _PRODUCTION_ASSEMBLE_RUN or
+            validate_canonicalization_checkpoint is not
+                _PRODUCTION_VALIDATE_CANONICALIZATION_CHECKPOINT or
             validate_run_result is not _PRODUCTION_VALIDATE_RUN_RESULT or
             _validate_live_selection is not _PRODUCTION_LIVE_SELECTION or
             _source_registry_binding is not
@@ -807,6 +918,29 @@ def _validate_production_route_bindings() -> None:
         _reject("Kac rank-15 production route binding changed")
 
 
+def run_canonicalization_checkpoint(
+        *, primary_session: SOURCE_PRIMARY.KacNativeClaimSession,
+        independent_session: SOURCE_INDEPENDENT.KacNativeClaimReplaySession,
+        telemetry_probe=None) -> dict[str, Any]:
+    """Run exact N validity and proposal-only canonicalization for all 11.
+
+    The exact live source sessions and frozen selection are required.  This
+    stage has no fibre, subset, truncation, timeout, or resource-cap parameter.
+    Its compact result is process-local and grants no completion or category-
+    equivalence authority.
+    """
+    _validate_production_route_bindings()
+    manifest = _PRODUCTION_LOAD_MANIFEST()
+    _PRODUCTION_LIVE_SELECTION(
+        primary_session, independent_session, manifest)
+    return _PRODUCTION_CANONICALIZATION_CHECKPOINT_IMPL(
+        source_worker=_PRODUCTION_SOURCE_WORKER(
+            primary_session, independent_session),
+        validity_worker=_PRODUCTION_N_VALIDITY,
+        canonical_worker=_PRODUCTION_CANONICALIZATION,
+        telemetry_probe=telemetry_probe)
+
+
 def run_full_cohort(
         *, primary_session: SOURCE_PRIMARY.KacNativeClaimSession,
         independent_session: SOURCE_INDEPENDENT.KacNativeClaimReplaySession,
@@ -843,9 +977,30 @@ def _run_full_cohort_for_test(
         telemetry_probe=telemetry_probe)
 
 
+def _run_canonicalization_checkpoint_for_test(
+        *, source_worker, validity_worker, canonical_worker,
+        telemetry_probe=None):
+    """Private structural seam; output gains no production-route authority."""
+    return _run_canonicalization_checkpoint_impl(
+        source_worker=source_worker,
+        validity_worker=validity_worker,
+        canonical_worker=canonical_worker,
+        telemetry_probe=telemetry_probe)
+
+
 def verdict_inert_projection(result: dict[str, Any]) -> dict[str, Any]:
     """Return workload accounting with all operational telemetry removed."""
     body = validate_run_result(result)["body"]
+    return _copy_exact({
+        key: value for key, value in body.items()
+        if key not in {"telemetry", "counters"}
+    })
+
+
+def checkpoint_verdict_inert_projection(
+        result: dict[str, Any]) -> dict[str, Any]:
+    """Return checkpoint accounting with operational telemetry removed."""
+    body = validate_canonicalization_checkpoint(result)["body"]
     return _copy_exact({
         key: value for key, value in body.items()
         if key not in {"telemetry", "counters"}
@@ -926,7 +1081,8 @@ def _validate_pair_results(body, manifest, records):
     return pairs
 
 
-def _validate_telemetry(body, record_count):
+def _validate_telemetry(
+        body, record_count, *, include_complete_fibres=True):
     telemetry = body["telemetry"]
     if (
             not isinstance(telemetry, dict) or set(telemetry) != {
@@ -941,22 +1097,93 @@ def _validate_telemetry(body, record_count):
             not isinstance(telemetry["stages"], list) or
             [row.get("stage") for row in telemetry["stages"]] != list(_STAGES)):
         _reject("Kac rank-15 telemetry envelope changed")
-    expected_calls = _expected_stage_calls(record_count)
+    expected_calls = _expected_stage_calls(
+        record_count, include_complete_fibres=include_complete_fibres)
     for row in telemetry["stages"]:
+        expected_call_count = expected_calls.get(
+            row.get("stage") if isinstance(row, dict) else None)
         if (
                 not isinstance(row, dict) or set(row) != {
                     "stage", "call_count", "wall_nanoseconds_observed",
                     "cpu_nanoseconds_observed",
                     "process_peak_rss_native_units_before",
                     "process_peak_rss_native_units_after_max"} or
-                row["call_count"] != expected_calls[row["stage"]] or
+                row["call_count"] != expected_call_count or
                 any(type(row[field]) is not int or row[field] < 0 for field in (
-                    "wall_nanoseconds_observed", "cpu_nanoseconds_observed",
-                    "process_peak_rss_native_units_before",
-                    "process_peak_rss_native_units_after_max")) or
-                row["process_peak_rss_native_units_after_max"] <
-                    row["process_peak_rss_native_units_before"]):
+                    "wall_nanoseconds_observed", "cpu_nanoseconds_observed")) or
+                (expected_call_count == 0 and (
+                    row["wall_nanoseconds_observed"] != 0 or
+                    row["cpu_nanoseconds_observed"] != 0 or
+                    row["process_peak_rss_native_units_before"] is not None or
+                    row["process_peak_rss_native_units_after_max"] is not
+                        None)) or
+                (expected_call_count != 0 and (
+                    type(row["process_peak_rss_native_units_before"]) is not
+                        int or
+                    row["process_peak_rss_native_units_before"] < 0 or
+                    type(row["process_peak_rss_native_units_after_max"]) is
+                        not int or
+                    row["process_peak_rss_native_units_after_max"] <
+                        row["process_peak_rss_native_units_before"]))):
             _reject("Kac rank-15 stage telemetry changed")
+
+
+def validate_canonicalization_checkpoint(value: Any) -> dict[str, Any]:
+    """Validate the non-durable eleven-record, zero-fibre checkpoint."""
+    result = _copy_exact(value)
+    if (
+            not isinstance(result, dict) or set(result) != {
+                "schema", "checkpoint_id", "body"} or
+            result["schema"] != CHECKPOINT_SCHEMA or
+            result["checkpoint_id"] != _checkpoint_identity(result["body"])):
+        _reject("Kac rank-15 canonicalization checkpoint envelope changed")
+    body = result["body"]
+    exact_fields = {
+        "authority", "manifest_id", "execution_provenance",
+        "source_pin_join_evidence_persisted", "durable_replay_authority",
+        "execution_provenance_authority", "selected_denominator",
+        "record_results", "ordered_pair_results", "scope_execution",
+        "telemetry", "counters", "authority_boundaries",
+    }
+    if not isinstance(body, dict) or set(body) != exact_fields:
+        _reject("Kac rank-15 canonicalization checkpoint body changed")
+    manifest = load_manifest()
+    totals = manifest["body"]["cohort"]["totals"]
+    expected_scope = {
+        "full_frozen_eleven_record_selection_accounted_process_local": True,
+        "all_eleven_record_canonicalizations_accounted_process_local": True,
+        "complete_fibre_all_pairs_executed_process_local": False,
+        "scientific_benchmark_completion_authority": False,
+    }
+    if (
+            body["authority"] != CHECKPOINT_AUTHORITY or
+            body["manifest_id"] != manifest["manifest_id"] or
+            body["execution_provenance"] !=
+                SERIALIZED_EXECUTION_PROVENANCE or
+            body["source_pin_join_evidence_persisted"] is not False or
+            body["durable_replay_authority"] is not False or
+            body["execution_provenance_authority"] is not False or
+            body["selected_denominator"] != {
+                "record_ids": list(_record_ids(manifest)), **totals} or
+            body["ordered_pair_results"] != [] or
+            body["scope_execution"] != expected_scope or
+            body["authority_boundaries"] != {
+                field: False for field in _CHECKPOINT_FALSE_FIELDS}):
+        _reject("Kac rank-15 checkpoint crossed its scope or authority")
+    _validate_record_results(body, manifest)
+    expected_counters = {
+        "record_build_count": totals["record_count"],
+        "independent_replay_count": totals["record_count"],
+        "exact_n_count": totals["record_count"],
+        "canonicalization_count": totals["canonicalization_count"],
+        "ordered_pair_comparison_count": 0,
+        "complete_fibre_call_count": 0,
+    }
+    if body["counters"] != expected_counters:
+        _reject("Kac rank-15 checkpoint counters changed")
+    _validate_telemetry(
+        body, totals["record_count"], include_complete_fibres=False)
+    return result
 
 
 def validate_run_result(value: Any) -> dict[str, Any]:
@@ -1032,3 +1259,5 @@ def validate_run_result(value: Any) -> dict[str, Any]:
 
 
 _PRODUCTION_VALIDATE_RUN_RESULT = validate_run_result
+_PRODUCTION_VALIDATE_CANONICALIZATION_CHECKPOINT = (
+    validate_canonicalization_checkpoint)

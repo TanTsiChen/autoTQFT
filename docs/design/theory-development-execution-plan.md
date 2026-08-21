@@ -1,6 +1,6 @@
 # Theory-side development execution plan
 
-> **Exact-commit `2b18a58` current operational successor (2026-08-21;
+> **Exact-commit `d23d397` current operational successor (2026-08-21;
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14
 > execution-status statement below):** the old `a2791a5` rank-four process and
 > old `feda521` finite-Kac process have exited; both termination causes are
@@ -34,9 +34,12 @@
 > an empty fibre is only an exact necessary-invariant exclusion, and every
 > nonempty fibre remains unresolved pending exact joint F/R C7. In the coequal
 > symmetry lane, the source-blind A1 level-14 A0 is qualified at 680 nonzero N
-> rows, 94,836 nonunit scalar F keys, and 651 nonunit scalar R keys. Its real
-> harness is under P0/P1 repair; real level-14 construction and Julia execution
-> remain UNRUN, so the harness is not qualified yet.
+> rows, 94,836 nonunit scalar F keys, and 651 nonunit scalar R keys. Its
+> default-unrun real harness is independently qualified. Real level-14
+> construction and Julia execution remain UNRUN. All serialized scientific and
+> lifecycle authorities remain false; only a future successful complete run or
+> durable reopen may mint the narrow registered, nonserializable, PID-bound
+> process-local capability.
 >
 > Same rank or the same N never establishes a category match, and a nonempty
 > relabelling fibre never establishes equivalence. The 426 finite-Kac

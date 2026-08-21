@@ -70,7 +70,13 @@ by fresh-session full reopen and zero fibre entry; it does not turn that harness
 into a real Kac campaign result. The durable bundle, not its capability, binds
 the certificates and blobs. Only a successful build or full reopen may mint a
 separate nonserializable production-only capability; that capability persists
-nothing. Prepared partial outputs must stay diagnostic until the complete
+nothing. Commit `d23d397` independently qualifies the default-unrun A1
+level-fourteen real harness over the complete 680/94,836/651 N/F/R denominator,
+but no real construction or Julia execution has run. Its serialized artifacts
+retain no scientific or lifecycle authority; only a future successful complete
+run or durable reopen may mint the narrow registered, nonserializable,
+PID-bound process-local capability. Prepared partial outputs must stay
+diagnostic until the complete
 denominator reopens and validates, and an advertised cache that has not been
 activated must not be reported as a performance result. Current execution
 status and ordering remain owned by [ROADMAP section 5](docs/ROADMAP.md) and

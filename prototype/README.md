@@ -2026,9 +2026,13 @@ the parent performs only exact action-local result checking, while a later
   adapter retains all four braided roots, eight F/R memberships, 20 generated
   artifacts, construction origins, and level-1-only crosspath support. Focused
   generic and four-level synthetic stage tests pass, including a cross-rank
-  physical/logical splice rejection. No real C7-connected compilation,
-  standalone durable authority, reference, admission, release, current view,
-  writer, or product path has run.
+  physical/logical splice rejection. Exact detached commit `29f11e1` then
+  passed the real levels-1--4 C7-connected compilation once: the same validated
+  C7 capability produced four R roots/eight memberships/20 artifacts while
+  post-C7 algebra, quotient, reference, admission, release, and writer
+  entrypoints remained unopened. Standalone durable, cross-lane, reference,
+  admission, release, current-view, writer, product, own-canon, three-database,
+  novelty, census, and global-quotient authority remain false.
 - `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).
 - `braided_campaign.py` — frozen historical own-canon calibration and
   reconciliation only. Its exact F/R solver/replayer remains useful, but the

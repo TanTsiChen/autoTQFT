@@ -286,10 +286,15 @@
 > chain without category algebra. The A1 adapter retains four braided roots,
 > eight F/R memberships, 20 generated artifacts, all construction origins, and
 > level-1-only crosspath support; a cross-rank physical/logical splice is
-> rejected. This remains focused scaffolding: the real C7-connected handoff has
-> not run. It is candidate identity/membership evidence, not a category/family
-> census; admission, transitive release qualification, reference consumption,
-> and common-writer traversal remain open.
+> rejected. Exact detached commit `29f11e1` then passed the real levels-1--4
+> C7-connected handoff once: the same validated C7 capability produced four
+> lane-neutral R roots, eight F/R memberships, and 20 generated artifacts while
+> post-C7 algebra, quotient, reference, admission, release, and writer
+> entrypoints remained unopened. The run observed 1,475.20 seconds,
+> 1,183,219,712-byte maximum RSS, and zero swap. It remains candidate
+> identity/membership evidence, not a category/family census or standalone
+> durable, cross-lane, reference, admission, release, writer, product,
+> own-canon, three-database, or novelty result.
 > The
 > new current88 observation has 88 profiles, 788 artifacts, and 4,251 typed
 > occurrences; one current relation and all four retained admission receipts

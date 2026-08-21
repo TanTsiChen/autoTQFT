@@ -360,9 +360,16 @@ accounts for all four levels as four braided roots, eight F/R memberships, and
 20 generated artifacts while retaining construction origins and level-1
 crosspath support outside mathematical identity. Generic and four-level
 focused tests pass, including a physical/logical cross-rank splice rejection;
-the real C7-connected handoff has not run. Category admission, transitive
-release qualification, reference consumption, and common-writer admission
-remain open.
+exact detached commit `29f11e1` then passed the real levels-1-through-4
+C7-connected handoff once. The same validated C7 capability produced four
+lane-neutral braided roots, eight F/R memberships, and 20 generated artifacts;
+post-C7 construction, C4/C5/C6/C7, quotient, reference, admission, release,
+and writer entrypoints remained unopened. The run observed 1,475.20 seconds,
+1,183,219,712-byte maximum RSS, and zero swap. This is connected candidate
+identity/membership evidence only: standalone durability, cross-lane merge,
+reference consumption, admission, release, current-view, writer, product,
+own-canon, three-database, novelty, census, and global-quotient authority
+remain false.
 
 The external lane has a full streamed primary/independent native-profile
 replay for all 677 pinned Gannon--Hoehn--Yamauchi legacy records plus 657

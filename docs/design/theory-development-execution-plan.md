@@ -269,9 +269,12 @@ validator exact-binds physical F/R and all receipt bytes to the logical N/F/R
 and SP2 identity before building the ADR-0042 F/R identity and membership
 chain. The A1 focused stage accounts for four braided roots, eight F/R
 memberships, and 20 generated artifacts; it retains level-1 crosspath evidence
-only as support. This did not run the real C7 integration and grants no
-standalone durable, reference, admission, release, current-view, or writer
-authority.
+only as support. Exact detached commit `29f11e1` then passed the real
+levels-1--4 C7-connected handoff once, consuming the same validated C7
+capability and opening no post-C7 algebra, quotient, reference, admission,
+release, or writer entrypoint. This grants no standalone durable, cross-lane,
+reference, admission, release, current-view, writer, product, own-canon,
+three-database, novelty, census, or global-quotient authority.
 
 The first completion target is the four A1 levels 1--4 members through common
 admission, release package, current view, and writer. Level 1 must merge with

@@ -235,6 +235,31 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > search, the pending real A1 connected run, and optimized Kac/high-rank
 > feedback continue in
 > parallel; external closure does not serialize source-blind search.
+> **Exact-commit `4a58d3a` successor (2026-08-21):** commit `74b5e01`
+> focused-qualifies watched-only Stage 2 without activating it. Existing
+> 115-ring G1 proves the released corpus/denominator and
+> `direct↔compact↔exhaustive` agreement, not per-ring compatibility-vs-watched
+> wrapper equality. Independent Julia, the claim-scoped 115-ring wrapper
+> differential at G2, the production switch, and optimized real 11-record Kac
+> remain open; G2 does not repeat G1. Commit
+> `b60aff8` focused-qualifies the unrun rank-three action over exactly
+> 31-by-3,848 = 119,288 occurrence pairs, factorized into four exact-N candidate
+> groups with multiplicities 16/6/6/3 and 16 unique complete-N fibres, with
+> zero candidate C4/C5/Julia-SP2 calls. Commit `4a58d3a` focused-qualifies the
+> braided-only levels-two--four theorem decision/application over six exact
+> GHY/Kac occurrences in three common-mode pairs, but performs no candidate
+> join and no real C7 run. Preserve the old `feda521` output and terminal
+> evidence before reclaiming its resources or starting a competing heavy real
+> job in the same pool; code, harness, focused qualification, and isolated-
+> resource work do not wait. Level two consumes the real rank-three action
+> dossier. Level three requires the real rank-four result, production-bound
+> rank-four adapter/action implementation and qualification, real rank-four
+> three-database dossier, then overlay; scaffolds may proceed in parallel.
+> Once those consumers are ready, consume one shared real four-level C7/handoff
+> in the level-one and levels-two--four consumers. Rank five may later supply the
+> level-four candidate overlay. Until the real routes and exact joins pass,
+> there is no exact match, per-database fold, aggregate, or
+> `THREE_DATABASE_UNMATCHED` verdict.
 > The ordinary-push suite is now statically bound to 51 ordered G0/G1 entries
 > (22 G0, 29 G1; 48 Python commands, two shell commands, and one four-body Julia
 > aggregate), with 14 explicitly temporary transitions. Its inventory binds
@@ -1417,6 +1442,29 @@ theorem edges and two-slot delta in the unchanged 34,632-pair accounting are
 qualified-route expectations only. Until the real connected integration runs,
 no actual candidate match or database fold follows. Kac-role resolution,
 rank-four/later search, and high-rank feedback remain parallel.
+
+The exact-commit `4a58d3a` successor keeps those scientific ceilings while
+preparing the next real work. Watched-only Stage 2 is focused-qualified but
+unactivated. Existing 115-ring G1 proves the released corpus/denominator and
+`direct↔compact↔exhaustive` agreement, not per-ring compatibility-vs-watched
+wrapper equality. Independent Julia, the claim-scoped 115-ring wrapper
+differential at G2, the production switch, and optimized real 11-record Kac
+remain open; G2 does not repeat G1. The rank-three action is focused-qualified
+but unrun over all 119,288 occurrence
+pairs, four exact-N candidate groups of multiplicities 16/6/6/3, and 16 unique
+complete-N fibres, with no candidate C4/C5/Julia-SP2. The levels-two--four
+braided-only theorem application is focused-qualified over six exact GHY/Kac
+occurrences in three common-mode pairs, but has no candidate join or real C7
+result. Preserve the old Kac output/terminal evidence before reclaiming its
+resources or starting another heavy real job in the same pool; code, harness,
+focused qualification, and isolated-resource work continue. Level two consumes
+the real rank-three dossier. Level three requires the real rank-four result,
+production-bound rank-four adapter/action implementation and qualification,
+real rank-four three-database dossier, then overlay; scaffolds may proceed in
+parallel. Once those consumers are ready, pay once for a shared four-level C7
+capability. A later
+rank-five result may supply the level-four overlay. No exact match, database
+fold, aggregate, or `THREE_DATABASE_UNMATCHED` exists before the real joins.
 
 The first AnyonWiki rank-nine external-feedback execution scaffold is also
 focused-qualified without a real campaign run. The frozen reviewed selection
@@ -2887,6 +2935,32 @@ the scientific projection unchanged; the optimized real cohort is unrun,
 while the older `feda521` baseline was still running after more than three
 hours at this freeze and supplies no PASS. Search, the pending real A1
 connected run, and Kac/high-rank feedback continue in parallel.
+
+**Current successor through exact commit `4a58d3a` (supersedes the present-
+status clauses in `T-DISCOVERY`, `T-DISC-REFS`, `T-SCI-REF`, and `T-SYM`
+below):** watched-only Stage 2 is focused-qualified but unactivated, with its
+existing 115-ring G1 limited to released-corpus/denominator and
+`direct↔compact↔exhaustive` proof. The open claim-scoped 115-ring
+compatibility-vs-watched wrapper differential is per-ring G2, not a repeated
+G1; independent Julia, production switch, and optimized-real-Kac also remain
+open.
+The complete rank-three external action is focused-qualified but real-unrun at
+31-by-3,848 = 119,288 occurrence pairs, four exact-N groups of multiplicities
+16/6/6/3, and 16 unique complete-N fibres; candidate C4/C5/Julia-SP2 calls are
+zero. The braided-only A1 levels-two--four decision/application is
+focused-qualified over six exact GHY/Kac occurrences in three common-mode
+pairs, with no candidate join or real C7 result. Preserve the old Kac evidence
+before reclaiming that process's resources or scheduling a competing heavy
+real job in the same pool; code, harness, focused, and isolated work do not
+wait. Level two consumes the
+real rank-three dossier. Level three requires the real rank-four result,
+production-bound rank-four adapter/action implementation and qualification,
+real rank-four three-database dossier, then overlay; scaffolds may proceed in
+parallel. Once those consumers are ready, share one sealed real four-level
+C7/handoff across the level-one and levels-two--four consumers.
+Rank-five search may later supply the level-four candidate overlay. These
+qualified surfaces establish no exact match, per-database fold, aggregate, or
+`THREE_DATABASE_UNMATCHED` verdict.
 
 | Ledger item | Gate(s) | Reclassified obligation |
 |---|---|---|

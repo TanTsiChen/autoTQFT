@@ -121,6 +121,36 @@ only the narrative and the working-style distillation.
 > sealed/process-local. Keep rank-four/later search and optimized Kac/high-rank
 > feedback parallel; external-database closure does not block source-blind
 > search or retention.
+>
+> **Successor through exact commit `4a58d3a`:** commit `74b5e01`
+> focused-qualifies watched-only Stage 2 but leaves it unactivated. Existing
+> 115-ring G1 proves the released corpus/denominator and
+> `direct↔compact↔exhaustive` agreement, not per-ring compatibility-vs-watched
+> wrapper equality. The claim-scoped per-ring G2 wrapper differential, its
+> independent Julia gate, the production switch, and the optimized real 11-record
+> Kac run remain open; G2 does not repeat G1. Commit
+> `b60aff8` focused-qualifies the unrun rank-three external action over exactly
+> 31-by-3,848 = 119,288 occurrence pairs, factorized into four exact-N groups
+> with multiplicities 16/6/6/3 and 16 unique complete-N fibres, with zero
+> candidate C4/C5/Julia-SP2 calls. Commit `4a58d3a` focused-qualifies the
+> braided-only levels-two--four application over six exact GHY/Kac occurrences
+> in three common-mode pairs, but performs no candidate join or real C7 run.
+>
+> Operationally, preserve the old `feda521` output and terminal evidence before
+> reclaiming its resources or starting a competing heavy real job in the same
+> pool, without inferring PASS. Code, harness, focused qualification, and
+> isolated-resource work do not wait. Run rank-three action and full rank-four
+> search as resources permit. Level two consumes the real rank-three dossier.
+> Level three requires the real rank-four result, production-bound rank-four
+> adapter/action implementation and qualification, a real rank-four
+> three-database dossier, then overlay; scaffolds may proceed in parallel. Once those
+> consumers are ready, run one real four-level C7/handoff and consume its same
+> sealed process-local capability in the level-one and levels-two--four
+> consumers. Rank five may later supply the
+> level-four candidate overlay. Until those real joins pass, there is no exact
+> match, per-database fold, aggregate, or `THREE_DATABASE_UNMATCHED` verdict.
+> The level-one-only command below remains a qualified predecessor diagnostic;
+> **do not execute it as the next mainline action or repay C7 per level**.
 > The connected harness in commit `65d46a8` has independent P0=0/P1=0 review
 > but remains **unrun**. Its explicit real-run contract is:
 >

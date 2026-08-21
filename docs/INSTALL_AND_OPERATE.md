@@ -520,6 +520,36 @@ invariant, not an actual candidate match
 or database-fold PASS; the real connected integration remains unrun and
 serialized overlay output remains control-only.
 
+The exact-commit `4a58d3a` successor changes the operating order without
+turning focused qualification into evidence. Commit `74b5e01` qualifies a
+watched-only Stage-2 candidate but leaves it unactivated. Existing 115-ring G1
+proves the released corpus/denominator and `direct↔compact↔exhaustive`
+agreement, not per-ring compatibility-vs-watched wrapper equality. Independent
+Julia, the claim-scoped 115-ring wrapper differential at G2, the production
+switch, and the optimized real 11-record Kac run remain open; G2 does not
+repeat G1. Commit `b60aff8` qualifies the
+unrun rank-three action over all 119,288 occurrence pairs, factorized through
+four exact-N groups of multiplicities 16/6/6/3 and 16 unique complete-N
+fibres, with zero candidate C4/C5/Julia-SP2 calls. Commit `4a58d3a` qualifies
+the braided-only levels-two--four theorem application for six exact GHY/Kac
+occurrences in three common-mode pairs, but performs no candidate join and no
+real C7 run.
+
+Preserve the old `feda521` output and terminal evidence before reclaiming its
+resources or starting another heavy real job in the same resource pool. This
+does not block code, harness, focused qualification, or isolated-resource work.
+Run the rank-three action and full rank-four campaign from selected exact clean
+commits into fresh output directories as resources permit. Level two consumes
+the real rank-three dossier. Level three requires the real rank-four result,
+production-bound rank-four adapter/action implementation and qualification,
+real rank-four three-database dossier, then overlay; scaffolds may proceed in
+parallel. Once those consumers are qualified, run one real
+four-level C7/handoff and pass the same sealed process-local capability to the
+level-one and levels-two--four consumers. Do not rerun C7 per level. A later
+rank-five result may supply the level-four candidate overlay. No exact match,
+per-database fold, aggregate, or `THREE_DATABASE_UNMATCHED` result exists until
+the corresponding real route and exact joins pass.
+
 The connected harness in commit `65d46a8` has passed independent code review
 with P0=P1=0, but the real route remains unrun. Run it only from the selected
 exact clean commit
@@ -528,6 +558,11 @@ action dossier, and bounded-rank-two candidate result either as three CLI
 paths or as all three dedicated environment variables. The explicit
 `--run-real-connected-overlay` flag is mandatory; omission is a no-run error.
 Choose one of the following forms and use a log directory that does not exist:
+
+This level-one-only invocation is retained as a qualified predecessor
+diagnostic, not as the next mainline run. Do not spend the real C7 capability
+on it before the real rank-three dossier, the full rank-four result-to-adapter-
+to-three-database-dossier chain, and all-level consumers are ready.
 
 ```bash
 AUTOTQFT_CONNECTED_OVERLAY_LOG_DIR="<fresh-output-dir>"

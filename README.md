@@ -369,6 +369,41 @@ parallel. External-database closure gates its own benchmark and selected
 `THREE_DATABASE_UNMATCHED` claims; it does not serialize source-blind search or
 retention of exact valid internal categories.
 
+Exact commits `74b5e01`, `b60aff8`, and `4a58d3a` refine that order without
+adding a real match. The watched-only Stage-2 canonical-proof validator is
+focused-qualified but not activated: production still uses the four-check
+naive/watched compatibility route. The existing 115-ring G1 already proves the
+released corpus and denominator plus `direct↔compact↔exhaustive` agreement; it
+does not compare the compatibility and watched-only wrappers ring by ring. The
+independent Julia gate, claim-scoped 115-ring compatibility-vs-watched wrapper
+differential at per-ring G2, production switch, and optimized real
+11-record/121-fibre Kac run remain open. The G2 differential is not a repeat of
+the released-corpus G1. The rank-three action
+successor is likewise focused-qualified but unrun; it preserves all
+31-by-3,848 = 119,288 occurrence pairs, four exact-N candidate groups with
+multiplicities 16/6/6/3, and 16 unique complete-N fibres, with zero candidate
+C4/C5/Julia-SP2 execution. The braided-only A1 successor covers levels 2--4
+and exactly six GHY/Kac occurrences, paired as common-mode rather than
+independent evidence. Its serialized result is still control-only, and no
+candidate occurrence has been joined or real C7 executed.
+
+The next efficient execution sequence is now explicit. Preserve the old
+`feda521` Kac process output and termination evidence unchanged before
+reclaiming that process's resources or starting another heavy real job in the
+same resource pool; this is not a PASS and does not block code, harness,
+focused qualification, or work on isolated resources. Run the real rank-three
+action and full rank-four campaign in clean exact copies as resources permit.
+The level-2 overlay consumes the real rank-three dossier. The level-3 evidence
+chain is real rank-four result, production-bound rank-four adapter/action
+implementation and qualification, real rank-four three-database dossier, then
+overlay; scaffolding that does not require the real result may proceed in
+parallel. Once those consumers are ready, execute one real four-level
+C7/handoff capability and consume it in-process through the level-1
+and levels-2--4 theorem/overlay routes; do not rerun C7 once per level. A
+level-4 candidate overlay waits for a later rank-five result. Until those real
+runs and exact joins pass, no new exact match, per-database fold, aggregate, or
+`THREE_DATABASE_UNMATCHED` conclusion exists.
+
 Python and Julia remain complementary rather than interchangeable theory
 stacks. Julia owns the expensive exact algebraic kernels and reusable
 mathematical contexts for their declared domains; Python owns scientific

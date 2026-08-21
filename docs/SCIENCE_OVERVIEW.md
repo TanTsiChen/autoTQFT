@@ -133,6 +133,36 @@ delta in unchanged 34,632-pair accounting
 are qualified-route expectations only. They are not an actual candidate match
 or database-fold PASS; serialized output remains control-only until sealed
 process-local execution of the real connected route.
+
+The current successor through exact commit `4a58d3a` broadens qualified
+interfaces, not scientific verdicts. Commit `74b5e01` focused-qualifies a
+watched-only Stage-2 candidate. Existing 115-ring G1 proves the released
+corpus/denominator and `direct↔compact↔exhaustive` agreement, not per-ring
+compatibility-vs-watched wrapper equality. Independent Julia, the claim-scoped
+115-ring wrapper differential at G2, production switch, and optimized real
+11-record Kac run remain open; G2 is not a repeated G1. Commit `b60aff8`
+focused-qualifies the unrun rank-three
+external action over all 31-by-3,848 = 119,288 occurrence pairs, factorized
+through four exact-N candidate groups of multiplicities 16/6/6/3 and 16
+unique complete-N fibres; it calls candidate C4/C5/Julia-SP2 zero times.
+Commit `4a58d3a` focused-qualifies the braided-only levels-two--four A1
+decision/application for six exact GHY/Kac occurrences in three common-mode
+pairs, but performs no candidate join and no real C7 execution.
+
+Accordingly, preserve the old `feda521` terminal/output evidence before
+reclaiming its resources or starting another heavy real job in the same pool,
+without treating elapsed time as PASS. This does not block code, harness,
+focused qualification, or isolated-resource work. Run rank-three action and
+full rank-four search as resources permit. Level two consumes the real
+rank-three dossier. Level three requires the real rank-four result,
+production-bound rank-four adapter/action implementation and qualification,
+real rank-four three-database dossier, then overlay; scaffolds may proceed in
+parallel. Once those consumers are ready, pay once for a real
+four-level C7/handoff whose sealed capability is consumed by both theorem
+applications. A future rank-five result may enable the level-four candidate
+overlay. Until the real routes and exact joins pass, there is no exact match,
+per-database fold, aggregate result, or `THREE_DATABASE_UNMATCHED` verdict.
+
 The active implementation order advances source-blind verified search and the
 complete three-database scientific benchmark in parallel. The benchmark gates
 only its own reproduction/status and Stage-I claims; bounded exact search,

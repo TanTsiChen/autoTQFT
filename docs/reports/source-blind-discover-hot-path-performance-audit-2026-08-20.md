@@ -114,6 +114,31 @@ hot-path performance policy and measurements.
 > external-database work does not block source-blind search or exact internal
 > retention.
 
+> **Exact-commit `4a58d3a` successor (2026-08-21):** commit `74b5e01` leaves
+> watched-only Stage 2 focused-qualified but unactivated. Existing 115-ring G1
+> proves the released corpus/denominator and `direct↔compact↔exhaustive`
+> agreement, not per-ring compatibility-vs-watched wrapper equality.
+> Independent Julia, the claim-scoped 115-ring wrapper differential at G2,
+> production switch, and optimized real Kac remain open; G2 does not repeat G1.
+> Commit `b60aff8` leaves the rank-three external action
+> focused-qualified but real-unrun over
+> all 119,288 occurrence pairs, four exact-N groups of multiplicities 16/6/6/3,
+> and 16 unique complete-N fibres, with zero candidate C4/C5/Julia-SP2 calls.
+> The levels-two--four braided-only theorem application is focused-qualified
+> over six exact GHY/Kac occurrences in three common-mode pairs, with no
+> candidate join and no real C7 run. Preserve the old `feda521` evidence before
+> reclaiming its resources or starting another heavy real job in the same pool;
+> code, harness, focused, and isolated-resource work do not wait. Level two
+> consumes the real rank-three dossier. Level three requires the real rank-four
+> result, production-bound rank-four adapter/action implementation and
+> qualification,
+> real rank-four three-database dossier, then overlay; scaffolds may proceed in
+> parallel. Pay once for a shared four-level C7 capability across both theorem
+> consumers; rank five may later supply level
+> four. Factorization and focused qualification are not production timing
+> evidence and establish no exact match, database fold, aggregate, or
+> `THREE_DATABASE_UNMATCHED` verdict.
+
 ## 1. Scientific objective
 
 The immediate project priority remains scientific qualification against the

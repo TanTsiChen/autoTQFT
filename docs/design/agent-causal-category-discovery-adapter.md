@@ -164,6 +164,34 @@ control-only and match/fold authority remains sealed/process-local. Rank-four/
 later search and Kac/high-rank feedback stay parallel rather than waiting on
 complete external closure.
 
+The exact-commit `4a58d3a` successor adds three qualified actions without
+minting a verdict. The watched-only Stage-2 candidate in `74b5e01` is
+focused-qualified but unactivated. Existing 115-ring G1 proves the released
+corpus/denominator and `direct↔compact↔exhaustive` agreement, not per-ring
+compatibility-vs-watched wrapper equality. Independent Julia, the claim-scoped
+115-ring wrapper differential at G2, production switch, and optimized real
+11-record Kac run remain open; G2 does not repeat G1. The `b60aff8` rank-three
+action factors all 31-by-3,848 = 119,288
+occurrence pairs through four exact-N groups (multiplicities 16/6/6/3) and 16
+unique complete-N fibres, with zero candidate C4/C5/Julia-SP2 calls, but its
+real route is unrun. The `4a58d3a` braided-only levels-two--four application
+binds six exact GHY/Kac source occurrences as three common-mode pairs; it has
+neither a candidate join nor a real C7 result.
+
+The controller should preserve the old `feda521` output and terminal evidence
+before reclaiming its resources or scheduling another heavy real job in the
+same pool. This does not block code, harness, focused qualification, or
+isolated-resource work. The real rank-three action dossier feeds level two.
+Level three requires the real rank-four result, production-bound rank-four
+adapter/action implementation and qualification, real rank-four three-database
+dossier, then overlay; scaffolds may proceed in parallel. Once those consumers
+are ready, one real four-level C7/handoff supplies a single sealed
+process-local capability to
+the level-one and levels-two--four applications; C7 is not rerun per level.
+Rank five may later supply the level-four candidate overlay. No focused result
+alone authorizes an exact match, database fold, aggregate, or
+`THREE_DATABASE_UNMATCHED` status.
+
 The registered action launches this independent mathematics exactly once.
 After normal return, the main agent may perform only the action-local exact
 structure check: source/campaign binding, lossless transport, implementation

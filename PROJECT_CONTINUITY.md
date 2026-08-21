@@ -460,6 +460,42 @@ and optimized Kac/high-rank feedback in parallel. Complete external validation
 still gates its benchmark and selected three-database status claims, never the
 source-blind generation, exact verification, or retention of internal
 categories.
+
+## Prepare consumers before replaying an expensive causal capability
+
+**Lesson:** when one verified process-local capability serves several exact
+downstream claims, qualify the downstream consumers and obtain their durable
+parents before paying for that capability, then fan the same sealed object out
+in one process. Do not rerun C7 separately for each level.
+
+**Evidence basis:** commit `74b5e01` focused-qualifies a watched-only Stage-2
+candidate without activating it. Existing 115-ring G1 evidence proves the
+released corpus/denominator and `direct↔compact↔exhaustive` agreement; it is
+not the claim-scoped per-ring compatibility-vs-watched wrapper differential.
+The claim-scoped per-ring G2 wrapper differential, its independent Julia gate,
+production switch, and the optimized real 11-record Kac run remain open; G2
+does not repeat G1. Commit
+`b60aff8` factorizes the focused-qualified but unrun
+rank-three external action into all 31-by-3,848 = 119,288 occurrence pairs,
+four exact-N candidate groups of multiplicities 16/6/6/3, and 16 unique
+complete-N fibres, with zero candidate C4/C5/Julia-SP2 calls. Commit `4a58d3a`
+extends the focused-qualified braided-only A1 theorem application to levels
+2--4 over six exact GHY/Kac occurrences, grouped into three common-mode pairs;
+it performs neither a candidate join nor a real C7 run.
+
+**Boundary and practice:** before releasing resources from a long-running
+predecessor, preserve its output and terminal evidence without inferring PASS
+from runtime. This constrains only resource reclamation and competing heavy
+real jobs in the same pool; code, harness, focused qualification, and isolated-
+resource work continue. Materialize each durable dossier through its exact
+chain before the expensive shared capability. In particular, level three
+requires a real rank-four result, a production-bound rank-four adapter/action
+qualification, and a real rank-four three-database dossier before its overlay;
+scaffolds may proceed in parallel. If one theorem consumer lacks a matching
+candidate rank, leave it pending instead of repeating the upstream capability.
+Focused qualification alone establishes no exact match, per-database fold,
+aggregate status, or `THREE_DATABASE_UNMATCHED` verdict.
+
 The active external-science successor now binds all 353 AnyonWiki based-ring
 detail pages and reconstructs the complete exact-N structural layer twice.
 Every displayed automorphism, proper subring, linked subring/adjoint claim,

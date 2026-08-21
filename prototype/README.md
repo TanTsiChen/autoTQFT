@@ -1042,6 +1042,40 @@ the parent performs only exact action-local result checking, while a later
   nine-occurrence differential and production switch are closed; singleton is
   retained only for G2 qualification.
 
+  Exact commit `74b5e01` also focused-qualifies
+  `based_ring_canonical_sat_watched_qualification_test.py` as a watched-only
+  Stage-2 candidate. It is not active production. Existing 115-ring G1 proves
+  the released corpus/denominator and `direct↔compact↔exhaustive` agreement,
+  not per-ring compatibility-vs-watched wrapper equality. Independent Julia,
+  the claim-scoped 115-ring wrapper differential at G2, production switch, and
+  optimized real 11-record Kac run remain open; G2 does not repeat G1. Exact
+  commit `b60aff8` focused-qualifies
+  `solver_verifier_bounded_rank3_three_database_action_integration.py` over the
+  full rank-three factorization: 31 candidate occurrences by 3,848 reference
+  occurrences = 119,288 pairs, four exact-N candidate groups with
+  multiplicities 16/6/6/3, and 16 unique complete-N fibres. It performs zero
+  candidate C4/C5/Julia-SP2 calls, but its real route is unrun. Exact commit
+  `4a58d3a` adds the versioned levels-two--four braided-only A1 decision and
+  theorem application for six exact GHY/Kac source occurrences in three
+  common-mode pairs. It performs neither a candidate join nor a real C7 run;
+  serialized results remain nonauthoritative controls and narrow positive
+  authority remains sealed/process-local.
+
+  Preserve the old `feda521` output and terminal evidence before reclaiming its
+  resources or starting another heavy real job in the same resource pool. This
+  does not block code, harness, focused qualification, or isolated-resource
+  work. Run the real rank-three action and full rank-four campaign as resources
+  permit. Level two consumes the real rank-three dossier. Level three requires
+  the real rank-four result, production-bound rank-four adapter/action
+  implementation and qualification, real rank-four three-database dossier,
+  then overlay; scaffolds may proceed in parallel. Once they are qualified,
+  run one real four-level C7/handoff and supply its same sealed process-local
+  capability to the level-one and
+  levels-two--four applications; do not rerun C7 per level. A future rank-five
+  result may supply the level-four candidate overlay. No exact match,
+  per-database fold, aggregate, or `THREE_DATABASE_UNMATCHED` result exists
+  until the corresponding real route and exact joins pass.
+
   `three_database_category_reference_policy.py` validates ADR 0049's candidate
   policy over all 3,848 source occurrences: 2,659 category references, 110
   existential category-reference fibres, 653 noncategory records, and 426
@@ -1111,6 +1145,12 @@ the parent performs only exact action-local result checking, while a later
   process-local execution. The pending real run and remaining Kac roles proceed
   in parallel with rank-four search and later high-rank feedback; external-
   database work does not block source-blind search or exact internal retention.
+
+  The level-one-only connected command below is retained as a qualified
+  predecessor diagnostic. It is not the next mainline run: wait until the real
+  rank-three dossier, the full rank-four result-to-adapter-to-three-database-
+  dossier chain, and all-level consumers are ready; then reuse one C7
+  capability rather than paying for C7 separately per level.
 
   The connected harness in commit `65d46a8` is independently audited at
   P0=0/P1=0, but its real path remains **unrun**. Run only from one selected

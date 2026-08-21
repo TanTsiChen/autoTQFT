@@ -101,6 +101,29 @@
 > pending real A1 connected run, and Kac/high-rank feedback remain parallel;
 > external closure does
 > not block source-blind search.
+> Exact commits `74b5e01`/`b60aff8`/`4a58d3a` add three qualified but
+> unactivated/unrun boundaries. Watched-only Stage 2 shares the complete
+> certificate kernel but is not production. Existing 115-ring G1 proves the
+> released corpus/denominator and `direct↔compact↔exhaustive` agreement, not a
+> per-ring compatibility-vs-watched wrapper comparison. Independent Julia, the
+> claim-scoped 115-ring wrapper differential at G2, the production switch, and
+> the optimized real Kac cohort remain open; G2 does not repeat G1. The generic
+> bounded-candidate batch interface factors the rank-three 31-by-3,848 action
+> into four candidate N groups and 16 unique fibres without C4/C5/SP2, but its
+> real action is unrun. The versioned A1 levels-2--4 theorem successor binds six
+> exact common-mode source occurrences to three exact handoff endpoints;
+> serialized output has no authority and neither candidate join nor real C7
+> has occurred. Preserve the old `feda521` output/terminal evidence before
+> reclaiming that process's resources or scheduling a competing heavy real job
+> in the same pool; code, harness, focused qualification, and isolated work
+> continue. The intended architecture lets scaffolds proceed independently of
+> a busy resource pool. Its evidence path materializes the real rank-three
+> dossier before level 2; for level 3 it orders the real rank-four result,
+> production-bound rank-four adapter/action implementation and qualification,
+> real rank-four three-database dossier, then overlay. It then fans one sealed
+> four-level C7/handoff capability into all level-1--4 consumers. Level 4 waits
+> for rank-five candidate evidence. Focused routes alone establish no exact
+> match, database fold, or three-database status.
 
 **Audience:** system implementers and architecture reviewers
 **Status:** draft exploratory reference design; not an implementation contract

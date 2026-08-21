@@ -176,6 +176,36 @@ scope: ten released rank-four records/214 nonzero multiplicity-one `N` rows,
 using the claim-neutral multi-rank core and an opt-in real harness. Independent
 review passes, but no real rank-four/Julia run has occurred.
 
+The exact-commit `4a58d3a` successor fixes the next efficiency order. Commit
+`74b5e01` focused-qualifies watched-only Stage 2 but does not activate it;
+existing 115-ring G1 proves the released corpus/denominator and
+`direct↔compact↔exhaustive` agreement, not per-ring compatibility-vs-watched
+wrapper equality. Independent Julia qualification, the claim-scoped 115-ring
+wrapper differential at G2, the production switch, and the optimized real
+11-record Kac campaign remain open; G2 is not a repeat of G1.
+Commit `b60aff8` focused-qualifies the rank-three external action over exactly
+31-by-3,848 = 119,288 occurrence pairs, represented by four exact-N candidate
+groups of multiplicities 16/6/6/3 and 16 unique complete-N fibres, with zero
+candidate C4/C5/Julia-SP2 calls. Its real route is unrun. Commit `4a58d3a`
+focused-qualifies the braided-only levels-two--four decision/application over
+six exact GHY/Kac occurrences in three common-mode pairs; it performs no
+candidate join and no real C7 execution.
+
+Preserve the pre-optimization `feda521` output and terminal evidence before
+reclaiming its resources or scheduling another heavy real job in the same
+pool, without treating duration as PASS. This does not block code, harness,
+focused qualification, or isolated-resource work. Run the real rank-three
+action and full rank-four campaign as resources permit. The level-two overlay
+consumes the real rank-three dossier. Level three requires, in order, the real
+rank-four result, production-bound rank-four adapter/action implementation and
+qualification, a real rank-four three-database dossier, and its overlay;
+scaffolds may proceed in parallel. Once those consumers are qualified, run one
+real four-level C7/handoff and feed its same sealed process-local capability to both
+the level-one and levels-two--four applications; do not rerun C7 per level.
+Rank-five search may later provide the level-four candidate overlay. Before the
+real routes and exact joins pass, there is no exact match, per-database fold,
+aggregate, or `THREE_DATABASE_UNMATCHED` result.
+
 The AnyonWiki rank-nine external-feedback scaffold is focused-qualified, but
 neither its real profile-trio nor its real full campaign has run. The frozen
 selection is 9 records/31 physical S blocks/151 S+h assertions, and its profile

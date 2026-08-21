@@ -314,6 +314,33 @@ parallel;
 three-database closure is not a search
 prerequisite.
 
+The exact-commit `4a58d3a` successor separates the next three costs. Commit
+`74b5e01` qualifies, but does not activate, a watched-only Stage-2 replay. The
+existing 115-ring G1 proves the released corpus/denominator and
+`direct↔compact↔exhaustive` agreement, not ring-by-ring compatibility-vs-
+watched wrapper equality. Independent Julia, the claim-scoped 115-ring wrapper
+differential at per-ring G2, production switch, and optimized real Kac
+11-record run stay open; G2 is not a rerun of G1. Commit `b60aff8` qualifies the
+rank-three 31-by-3,848 action factorization into four exact-N candidate groups
+of 16/6/6/3 occurrences and 16 unique complete-N fibres, with no candidate
+C4/C5/SP2, but has not run the real action. Commit `4a58d3a` qualifies the
+braided-only A1 levels-2--4 decision/application over six exact common-mode
+GHY/Kac occurrences; it joins no discovery candidate and has run no real C7.
+
+Preserve the old Kac run evidence before reclaiming its resources or starting
+a competing heavy real job in the same resource pool. This does not block
+code, harness, focused qualification, or isolated-resource work. Produce the
+real rank-three action dossier for level 2. Level 3 requires the real rank-four
+result, production-bound rank-four adapter/action implementation and
+qualification, real rank-four three-database dossier, then overlay; its
+scaffolds may proceed in parallel. Only after those consumers are ready should
+one real four-level C7 capability feed level 1 and levels 2--4 in the same
+process. This amortizes the
+expensive causal proof without weakening any denominator. Rank-five search is
+the later prerequisite for a level-4 candidate overlay. Focused qualification
+does not establish an exact match, database fold, aggregate, or external
+status.
+
 ### Scientific archive and operational population
 
 Every registered candidate enters the durable, append-only proposal archive

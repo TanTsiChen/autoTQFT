@@ -127,6 +127,30 @@ match/fold authority requires sealed process-local execution. Search, the
 pending real connected run, and Kac/high-rank feedback continue in parallel
 rather than waiting on external closure.
 
+**Current successor through exact commit `4a58d3a`:** commit `74b5e01`
+focused-qualifies watched-only Stage 2 without activating it. Existing
+115-ring G1 proves the released corpus/denominator and
+`direct↔compact↔exhaustive` agreement, not per-ring compatibility-vs-watched
+wrapper equality. Independent Julia, the claim-scoped 115-ring wrapper
+differential at G2, the production switch, and the optimized real 11-record
+Kac run remain open; G2 does not repeat G1. Commit `b60aff8`
+focused-qualifies an unrun rank-three action over all 119,288 occurrence pairs,
+factorized into four exact-N candidate groups of multiplicities 16/6/6/3 and
+16 unique complete-N fibres, with zero candidate C4/C5/Julia-SP2 calls.
+Commit `4a58d3a` focused-qualifies the braided-only levels-two--four theorem
+decision/application over six exact GHY/Kac occurrences in three common-mode
+pairs, but performs no candidate join or real C7 run. Preserve the old
+`feda521` output/terminal evidence before reclaiming its resources or starting
+a competing heavy real job in the same pool; this does not block code,
+harness, focused qualification, or isolated-resource work. Level two consumes
+the real rank-three action dossier. Level three requires the real rank-four
+result, production-bound rank-four adapter/action implementation and
+qualification, real rank-four three-database dossier, then overlay; scaffolds may proceed in
+parallel. Spend one shared real four-level C7 capability across the
+level-one and levels-two--four consumers. Rank five may later supply a
+level-four candidate. No exact match, database fold, aggregate, or
+`THREE_DATABASE_UNMATCHED` follows before those real joins pass.
+
 **ADR-0047 discovery-scope correction (2026-08-20):** the anti-false-novelty
 wording above names the historical interface. The active external status is
 `THREE_DATABASE_UNMATCHED` over the authenticated AnyonWiki, GHY, and finite-

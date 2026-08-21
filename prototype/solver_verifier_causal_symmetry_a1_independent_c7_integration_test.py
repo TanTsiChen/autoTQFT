@@ -5,6 +5,8 @@ import os
 import tempfile
 import time
 
+import atlas_assembly as ASSEMBLY
+import canonical_identity as CI
 import solver_verifier_causal_symmetry_a1_attempt as ATTEMPT
 import solver_verifier_causal_symmetry_a1_c6_assurance as C6_ASSURANCE
 import solver_verifier_causal_symmetry_a1_construction_membership as SOURCE
@@ -13,6 +15,15 @@ import solver_verifier_causal_symmetry_a1_independent_c6_runner as C6_RUNNER
 import solver_verifier_causal_symmetry_a1_independent_c7 as C7
 import solver_verifier_causal_symmetry_a1_package as PACKAGE
 import solver_verifier_causal_symmetry_a1_primary_qualification as PRIMARY
+import solver_verifier_causal_symmetry_a1_verified_category_adapter as HANDOFF
+import solver_verifier_causal_category_attempt as CATEGORY_ATTEMPT
+import solver_verifier_causal_family_admission as ADMISSION
+import solver_verifier_causal_family_release_package as RELEASE_PACKAGE
+import solver_verifier_causal_family_release_qualification as RELEASE_QUALIFICATION
+import solver_verifier_lane_neutral_verified_category as COMMON
+import solver_verifier_own_canon_scalar_reference as REFERENCE
+import solver_verifier_scalar_braiding_quotient as BRAIDING_QUOTIENT
+import solver_verifier_scalar_fusion_quotient as FUSION_QUOTIENT
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +38,12 @@ LEVELS = (1, 2, 3, 4)
 def _forbidden_category_algebra(*_args, **_kwargs):
     raise AssertionError(
         "A1 independent C7 attempted to rerun construction/C4/C5/C6 algebra")
+
+
+def _forbidden_post_c7_stage(*_args, **_kwargs):
+    raise AssertionError(
+        "A1 lane-neutral handoff entered algebra or a downstream authority "
+        "stage after C7")
 
 
 def _rejects(action, label):
@@ -116,6 +133,59 @@ def main():
             for (owner, name), original in zip(poisoned, originals):
                 setattr(owner, name, original)
 
+        # C7 is complete.  The lane-neutral handoff may replay exact identity,
+        # membership, and artifact-reference byte joins only; it must not
+        # restart category construction/algebra or enter later product-
+        # authority stages.  These are direct production entrypoint sentinels,
+        # not a claim against arbitrary hostile Python mutation.
+        post_c7_poisoned = (
+            (ATTEMPT, "supervise_a1_member"),
+            (SOURCE, "execute_construction_membership"),
+            (PRIMARY, "execute_primary_qualification"),
+            (PRIMARY.LOCAL, "_run_kernel"),
+            (PRIMARY.LOCAL, "execute_fusion_parent"),
+            (PRIMARY.LOCAL, "execute_braided_child"),
+            (INDEPENDENT_C6, "execute_independent_c6"),
+            (C6_RUNNER, "run_kernel"),
+            (C6_ASSURANCE, "execute_c6_assurance"),
+            (C7, "execute_independent_c7"),
+            (C7.C7, "replay_category_identity"),
+            (CATEGORY_ATTEMPT, "supervise_scalar_fusion"),
+            (CATEGORY_ATTEMPT, "supervise_scalar_braiding"),
+            (CATEGORY_ATTEMPT.ADAPTER, "_run_category_driver"),
+            (CATEGORY_ATTEMPT.ADAPTER, "_run_category_atlas_driver"),
+            (CATEGORY_ATTEMPT.ADAPTER.OBJECT,
+             "execute_closed_presentation"),
+            (CATEGORY_ATTEMPT.ADAPTER.CHILD,
+             "execute_braided_child_presentation"),
+            (FUSION_QUOTIENT, "_run_kernel"),
+            (FUSION_QUOTIENT, "execute_scalar_fusion_global_quotient"),
+            (BRAIDING_QUOTIENT, "_run_kernel"),
+            (BRAIDING_QUOTIENT, "execute_scalar_braiding_global_quotient"),
+            (REFERENCE, "build_reference_identity"),
+            (REFERENCE, "compare_survivor_to_reference"),
+            (ADMISSION, "execute_family_candidate_admission"),
+            (RELEASE_QUALIFICATION,
+             "execute_family_release_basis_qualification"),
+            (RELEASE_PACKAGE, "build_package"),
+            (RELEASE_PACKAGE, "publish_package"),
+            (ASSEMBLY, "mint_guarded_writer_proposal"),
+        )
+        post_c7_originals = [
+            getattr(owner, name) for owner, name in post_c7_poisoned]
+        try:
+            for owner, name in post_c7_poisoned:
+                setattr(owner, name, _forbidden_post_c7_stage)
+            stage = time.monotonic()
+            handoff_execution = HANDOFF.compile_verified_category_handoff(
+                execution)
+            handoff_result = HANDOFF.validate_execution(handoff_execution)
+            stages["lane_neutral_handoff"] = time.monotonic() - stage
+        finally:
+            for (owner, name), original in zip(
+                    post_c7_poisoned, post_c7_originals):
+                setattr(owner, name, original)
+
     body = result["body"]
     assert body["levels"] == [1, 2, 3, 4]
     assert body["ranks"] == [2, 3, 4, 5]
@@ -198,6 +268,46 @@ def main():
         lambda: C7._validate_execution_closure(result, changed, source_ids),
         "an expanded artifact inventory")
 
+    handoff_body = handoff_result["body"]
+    assert handoff_body["source_c7_result"] == C7.result_reference(result)
+    assert handoff_body["levels"] == [1, 2, 3, 4]
+    assert handoff_body["ranks"] == [2, 3, 4, 5]
+    assert handoff_body["member_count"] == 4
+    assert handoff_body["generated_artifact_count"] == 20
+    assert len(handoff_body["generated_artifact_index"]) == 20
+    assert len(handoff_execution.artifact_ids) == 21
+    assert all(handoff_body[field] is False for field in HANDOFF._FALSE_FIELDS)
+    assert handoff_body["members"][0][
+        "level_1_crosspath_support"] is not None
+    assert all(row["level_1_crosspath_support"] is None
+               for row in handoff_body["members"][1:])
+
+    r_roots = set()
+    memberships = set()
+    generated_ids = {
+        reference["artifact_id"]
+        for reference in handoff_body["generated_artifact_index"]}
+    for row, c7_row in zip(handoff_body["members"], body["members"]):
+        assert row["source_c7_member"] == c7_row["member"]
+        assert row["based_ring_identity"] == c7_row["based_ring_identity"]
+        member_reference = row["verified_category_member"]
+        member = COMMON.validate_member(CI.loads_exact_json(
+            handoff_execution.artifact_bytes(
+                member_reference["artifact_id"]).decode("utf-8")))
+        member_body = member["body"]
+        assert member_body["category_level"] == "R"
+        assert member_body["source_lane"] == "symmetry_coordinates"
+        assert member_body["category_algebra_not_recomputed"] is True
+        assert all(member_body[field] is False for field in COMMON._FALSE_FIELDS)
+        assert member_reference["artifact_id"] in generated_ids
+        r_roots.add(member_reference["artifact_id"])
+        for field in ("fusion_membership", "braided_membership"):
+            reference = row[field]
+            assert reference["artifact_id"] in generated_ids
+            memberships.add(reference["artifact_id"])
+    assert len(r_roots) == 4
+    assert len(memberships) == 8
+
     elapsed = time.monotonic() - started
     print(
         "solver_verifier_causal_symmetry_a1_independent_c7_integration_test: "
@@ -205,8 +315,12 @@ def main():
         "relabel/gauge C7 replays; four SP2 identities, all six rank-obstructed "
         "pairs, the unique level-one full-category cross-path intersection, "
         "source/component/runtime/inventory mutation denials, poisoned "
-        "construction/C4/C5/C6 algebra, and all downstream authority ceilings "
-        "passed in %.2fs; stages=%s" % (
+        "construction/C4/C5/C6 algebra; the same real C7 capability then "
+        "produced four lane-neutral R roots, eight F/R memberships, and 20 "
+        "generated artifacts with level-one-only cross-path support while "
+        "post-C7 algebra, quotient, reference, admission, release, and writer "
+        "entrypoints were forbidden and all downstream authority ceilings "
+        "remained false; passed in %.2fs; stages=%s" % (
             elapsed,
             ",".join("%s=%.2f" % item for item in stages.items())))
 

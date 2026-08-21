@@ -188,6 +188,20 @@ swap; all 35 batched R identities matched the singleton route. This remains
 claim-scoped and grants no own-canon completeness, novelty, admission, release,
 writer, or product authority.
 
+A focused-qualified persistence successor now freezes one already-built plan
+and occurrence-preserving index only after live-plan and deep index validation,
+then reopens that scope without rebuilding it or rerunning C4, C5, or Julia
+SP2. A bounded-rank-two aggregate consumer fully reopens the real pilot first,
+reopens the frozen reference scope once, and performs one keyed lookup per
+unique candidate identity while retaining every candidate and reference
+occurrence. Positive equality is an exact known match in that frozen scope;
+an empty lookup remains `PENDING_REFERENCE_SCOPE_UNRESOLVED`. The focused and
+adversarial checks pass, but the real 25F/35R-to-nine-identity integration has
+not run. Its harness requires the frozen `R1_001` occurrence to exercise a real
+positive match and makes no outcome assumption about the other eight.
+Own-canon-universe, three-database, novelty, admission, release, writer, and
+product authority remain false.
+
 A compact current-byte Vec(Z2) sentinel now runs the ordinary production
 prefix -- source-blind exact N, one persistent untrusted proposer, and one
 persistent canonical C4/C5 verifier -- through the real registered post-freeze
@@ -222,6 +236,17 @@ identity occurrences, not nine new-category claims: own-canon remains
 `PENDING_NOT_EVALUATED`, all three databases remain `NOT_EVALUATED`, and every
 novelty, admission, release, writer, product, census, genesis, and standalone
 durable identity authority remains false.
+
+The next bounded-search input is also frozen without yet running search. The
+complete released-L0 categorical-rank-three cohort is exactly
+`R3_001`--`R3_004`, four records with 44 nonzero `N` rows in committed canonical
+order. The manifest is derived only from released L0 source bytes and grants no
+search, local-validity, identity, reference, external-database, or lifecycle
+authority. `R3_001` may be used as a first performance profile, but it cannot
+stand in for the four-record cohort. Before the real rank-three run, the
+candidate SP2 path will replace per-occurrence Julia startup with a one-process,
+exact-`N`-grouped batch under a 9/9 rank-two exact differential; every identity
+evaluation and occurrence remains present.
 
 High-rank external validation remains a parallel scientific and algorithmic
 pressure line rather than a serial prerequisite for search. The AnyonWiki

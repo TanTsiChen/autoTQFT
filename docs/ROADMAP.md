@@ -115,6 +115,14 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > matched the singleton route. It remains claim-scoped, so this does not close
 > own-canon disposition, equivalence, novelty, admission, release, writer, or
 > product authority.
+> A persistence successor is now focused-qualified around that index: it
+> validates before writing, freezes the complete plan/index bytes, reopens once,
+> and dispositions the nine bounded-pilot occurrences with one keyed lookup per
+> unique identity. Positive equality is authoritative only as an exact known
+> match in the frozen scope; empty remains pending. The real full integration is
+> not yet run, and the harness requires only the known `R1_001` positive while
+> leaving the other eight outcomes open. No own-canon-universe, three-source,
+> novelty, admission, release, writer, or product authority follows.
 > The registered ordinary discover path now includes an action-local post-
 > freeze identity successor. It writes and canonically reloads the parent,
 > fully validates every parent archive, computes exactly one survivor SP2
@@ -151,6 +159,13 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > streamed profiles. Pilot subsets identify reusable hotspots only; each
 > completed benchmark must replay its full frozen cohort without shrinking the
 > scientific denominator or comparison fibre.
+> The complete next bounded-search input is separately frozen: released-L0
+> rank three is exactly `R3_001`--`R3_004`, four records/44 nonzero `N` rows,
+> selected only by the released canonical source order. No rank-three campaign
+> has run. `R3_001` is only a future profile checkpoint; completion still
+> requires all four. Before that run, batch the survivor SP2 kernel by exact
+> `N` so the nine-occurrence rank-two control pays one Julia startup rather than
+> nine while preserving nine evaluations and byte-exact scientific projection.
 > The ordinary-push suite is now statically bound to 51 ordered G0/G1 entries
 > (22 G0, 29 G1; 48 Python commands, two shell commands, and one four-body Julia
 > aggregate), with 14 explicitly temporary transitions. Its inventory binds

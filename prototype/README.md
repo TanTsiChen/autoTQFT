@@ -954,6 +954,19 @@ the parent performs only exact action-local result checking, while a later
   the captured private snapshot, and C4/C5 receipts retain their own runtime
   bindings. No completeness, novelty, release, writer, or product authority is
   granted.
+  `solver_verifier_own_canon_reference_scope.py` persists one already-built
+  exact plan/index only after live-plan and deep index validation. Reopen
+  reconstructs the occurrence-preserving process-local lookup without an index
+  build or C4/C5/Julia-SP2 execution. The scope has positive exact-match
+  authority but no own-canon-universe or empty-lookup authority.
+  `causal_discovery_bounded_rank2_own_canon_consumer.py` fully validates the
+  real bounded pilot before touching that scope, reopens the scope once, and
+  performs one lookup per unique candidate identity while retaining all nine
+  candidate occurrences and every matching reference occurrence. Its focused
+  adversarial test passes; the real full integration harness has not run. The
+  harness requires the unique `R1_001` occurrence to be an exact positive and
+  does not prescribe the other eight. Empty lookup remains pending, the three
+  databases remain `NOT_EVALUATED`, and all higher authority is false.
   `source_blind_discover_own_canon_known_match_test.py` is the compact current
   discovery sentinel. It runs the production source-blind Vec(Z2) prefix with
   one persistent proposer and one persistent canonical verifier, then executes
@@ -984,6 +997,11 @@ the parent performs only exact action-local result checking, while a later
   `PENDING_NOT_EVALUATED`, AnyonWiki/GHY/finite-Kac remain `NOT_EVALUATED`, and
   every higher authority remains false. The focused test still qualifies only
   the private nonproduction scaffold seam; its result is not the campaign PASS.
+  `causal_discovery_bounded_rank3_manifest.py` freezes the complete next input
+  denominator from released L0 source bytes: `R3_001`--`R3_004`, four records
+  and 44 nonzero `N` rows in canonical order. It has no search execution API
+  and no scientific-result authority. `R3_001` is a future profile only, not a
+  completion shortcut; a full rank-three result must execute all four.
 
   Run the real pilot only from an exact clean committed copy and a create-new
   output directory:

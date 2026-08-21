@@ -1,0 +1,137 @@
+{
+  "schema": "causal-discovery-bounded-rank3-manifest@v1-candidate",
+  "manifest_version": "autotqft-causal-discovery-bounded-rank3@candidate-1",
+  "manifest_id": "causal-discovery-bounded-rank3-manifest-sha256:26b0d2d9b99d3586fc93259fe6b480547bd25fa8f297b8d831249d8a19d72b03",
+  "body": {
+    "authority": "frozen_complete_released_l0_rank3_source_blind_input_cohort_only_no_search_execution_local_validity_identity_or_downstream_authority",
+    "source_binding": {
+      "coordinate_system": "category_coordinates",
+      "released_window": {
+        "file": "rings/category_l0_multfree_ranks_1_7_release_v1.json",
+        "schema": "category-coordinate-window-release@v1",
+        "sha256": "daf01d52c3caf7fc4ec7b044f334760c19ef019570285ea6da5a2acf35affa38",
+        "byte_count": 8752
+      },
+      "canon_manifest": {
+        "file": "rings/category_l0_canon_v1.json",
+        "schema": "category-l0-canon@v1",
+        "sha256": "045e3d1b1721425fabea3dfbd2d5895bd3e394bb85c52f49e6fbfe21580f70b4",
+        "byte_count": 3080
+      },
+      "rank_file": {
+        "file": "rings/rings_rank3.json",
+        "schema": "rings@v2",
+        "sha256": "1007b42f72a71f4a61b2e179c8f04d65af6983a0b15a506f6d25353e4ea07f14",
+        "byte_count": 3526
+      },
+      "categorical_rank": 3,
+      "fusion_multiplicity_window_max": 1,
+      "release_claim_grade": "REPLAYED_FINITE_WINDOW_EXHAUSTION",
+      "release_plan_id": "L0P-sha256-c3e88398012276451cbfe19ab0d70783abb4657c8d79836d43a446e3baed49aa",
+      "release_plan_sha256": "c3e88398012276451cbfe19ab0d70783abb4657c8d79836d43a446e3baed49aa",
+      "accepted_ring_list_sha256": "ee13bb08e1bdc490f1c0da913687a0d1a54141f4bb31f490bb76ae12f8bb9ee5",
+      "based_ring_identity_list_sha256": "15adfde55810c4c15a46a0af5cbfbf2e91d8819c0a713b82e14fa3f8f3279c7b"
+    },
+    "selection_contract": {
+      "selection_rule": "all_released_l0_canonical_records_at_categorical_rank_3",
+      "selection_derivation": "rings_rank3_replay_rings_in_committed_canonical_position_order",
+      "released_rank3_denominator_replayed": true,
+      "record_order_source_derived": true,
+      "historical_ring_list_used_for_selection": false,
+      "prior_product_catalogue_used_for_selection": false,
+      "external_database_used_for_selection": false,
+      "historical_solver_result_used_for_selection": false,
+      "proposal_or_verifier_outcome_used_for_selection": false,
+      "literature_or_model_output_used_for_selection": false
+    },
+    "cohort": {
+      "cohort_id": "complete-released-l0-canonical-categorical-rank3@v1",
+      "records": [
+        {
+          "cohort_ordinal": 1,
+          "ring_id": "R3_001",
+          "categorical_rank": 3,
+          "canon_position": 1,
+          "source_record_schema": "l0-accepted-ring@v1",
+          "source_record_sha256": "7b975e525ae0157f8764577de8d4d809f38bf10ff91adfb4cddef812695fe1b2",
+          "nonzero_n_row_count": 10,
+          "n_multiplicity_sum": 10,
+          "maximum_fusion_multiplicity": 1
+        },
+        {
+          "cohort_ordinal": 2,
+          "ring_id": "R3_002",
+          "categorical_rank": 3,
+          "canon_position": 2,
+          "source_record_schema": "l0-accepted-ring@v1",
+          "source_record_sha256": "1d6a032be6a57f96319433a1bec99f43d9a22599664b257b57e927b756cc1d8b",
+          "nonzero_n_row_count": 11,
+          "n_multiplicity_sum": 11,
+          "maximum_fusion_multiplicity": 1
+        },
+        {
+          "cohort_ordinal": 3,
+          "ring_id": "R3_003",
+          "categorical_rank": 3,
+          "canon_position": 3,
+          "source_record_schema": "l0-accepted-ring@v1",
+          "source_record_sha256": "b11ea3a874042b8f991659ce449b6173bcaa99cc6cd43de1bc0237823fc15665",
+          "nonzero_n_row_count": 14,
+          "n_multiplicity_sum": 14,
+          "maximum_fusion_multiplicity": 1
+        },
+        {
+          "cohort_ordinal": 4,
+          "ring_id": "R3_004",
+          "categorical_rank": 3,
+          "canon_position": 4,
+          "source_record_schema": "l0-accepted-ring@v1",
+          "source_record_sha256": "b8fd48a922125828493ce082fec84085c98c1342d74c53c13989cc06d6ae0ae4",
+          "nonzero_n_row_count": 9,
+          "n_multiplicity_sum": 9,
+          "maximum_fusion_multiplicity": 1
+        }
+      ],
+      "totals": {
+        "record_count": 4,
+        "nonzero_n_row_count": 44,
+        "n_multiplicity_sum": 44,
+        "maximum_fusion_multiplicity": 1
+      }
+    },
+    "future_execution_contract": {
+      "full_frozen_cohort_required_for_cohort_completion": true,
+      "arbitrary_subset_may_claim_cohort_completion": false,
+      "first_ordinal_profile_may_claim_cohort_completion": false,
+      "one_persistent_untrusted_proposer_for_complete_cohort_required": true,
+      "one_persistent_exact_verifier_for_complete_cohort_required": true,
+      "global_request_ordinals_required": true,
+      "every_normal_f_return_must_be_verified": true,
+      "every_proved_f_parent_must_open_dependent_r": true,
+      "every_normal_r_return_must_be_verified": true,
+      "every_proved_r_occurrence_must_be_retained": true,
+      "validity_freeze_and_reopen_before_identity_required": true,
+      "one_exact_sp2_result_per_retained_occurrence_required": true,
+      "external_or_prior_product_data_may_seed_proposals": false,
+      "timeout_ram_candidate_count_or_rank_scientific_cap_applied": false
+    },
+    "authority_boundaries": {
+      "search_execution_authority": false,
+      "local_validity_authority": false,
+      "category_identity_authority": false,
+      "candidate_search_completeness_authority": false,
+      "solution_family_exhaustion_authority": false,
+      "global_equivalence_quotient_authority": false,
+      "own_canon_reference_authority": false,
+      "three_database_comparison_authority": false,
+      "novelty_authority": false,
+      "admission_authority": false,
+      "release_authority": false,
+      "current_view_authority": false,
+      "writer_authority": false,
+      "product_authority": false,
+      "scientific_census_authority": false,
+      "genesis_authority": false
+    }
+  }
+}

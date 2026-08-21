@@ -124,6 +124,16 @@
 > the 35 batched R identities matched the singleton route. It remains claim-
 > scoped, and all completeness, novelty, admission, release, writer, and product
 > authorities remain false.
+> A focused-qualified persistence successor now validates the live plan and
+> complete index before writing one frozen occurrence-preserving reference
+> scope. Reopen and the bounded-rank-two aggregate consumer perform no index
+> rebuild and no C4/C5/Julia-SP2 replay; the aggregate does one keyed lookup per
+> unique candidate identity, retains every occurrence, accepts positive exact
+> equality as a known match, and keeps empty lookup pending. The real
+> 25F/35R-to-nine-identity integration remains unrun. Its harness requires the
+> unique frozen `R1_001` result to exercise the positive route, leaves the other
+> eight outcomes unconstrained, and grants no own-canon-universe, three-source,
+> novelty, admission, release, writer, or product authority.
 > The registered ordinary discover path now has an explicit action-local
 > post-freeze identity successor. It canonically reloads and fully validates
 > the durable parent result and archives before computing exactly one survivor
@@ -159,6 +169,14 @@
 > `PENDING_NOT_EVALUATED`, the three databases remain `NOT_EVALUATED`, and the
 > nine identities carry no novelty, admission, release, writer, product,
 > census, genesis, or standalone durable identity authority.
+> The complete released-L0 rank-three input is now separately frozen as
+> `R3_001`--`R3_004`, exactly four records and 44 nonzero `N` rows in source
+> canonical order. This is an input-denominator checkpoint only: no rank-three
+> proposal, verification, SP2 identity, own-canon lookup, or external comparison
+> has run. A future `R3_001` profile cannot claim cohort completion. Candidate
+> SP2 batching is the next performance increment before the full four-record
+> run; it must preserve every occurrence and pass the full nine-occurrence
+> rank-two differential.
 > High-rank external validation remains a parallel verifier/equivalence stress
 > line. The AnyonWiki rank-nine external-feedback scaffold is now focused-
 > qualified, but no real trio or full campaign has run. Its frozen reviewed

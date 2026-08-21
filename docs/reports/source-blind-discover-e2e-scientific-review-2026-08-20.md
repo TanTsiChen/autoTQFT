@@ -608,10 +608,15 @@ production candidate loop.
    proved R occurrences as nine distinct SP2 identities over the complete
    released rank-at-most-two cohort. Keep its exact local claim separate from
    own-canon and three-database status.
-6. Bind durable runtime/action provenance and connect occurrence-preserving
-   own-canon lookup for those identities; keep singleton reference construction
-   test-only until then. In parallel, expand bounded search beyond rank two and
-   use real survivors to improve exact equivalence and hot-path complexity.
+6. **Focused-qualified, full E2E pending:** freeze the already-built current
+   plan/index after deep validation, reopen the occurrence-preserving scope
+   once, and perform one keyed lookup per unique bounded-pilot identity with no
+   index build or C4/C5/Julia-SP2 replay. A positive match is exact; empty is
+   pending. The real integration must establish the frozen `R1_001` positive
+   while leaving the other eight results computation-determined. In parallel,
+   the complete released rank-three denominator is now frozen at four records/
+   44 nonzero `N` rows; first batch candidate SP2 under a 9/9 differential,
+   then profile `R3_001`, then execute all four without shrinking the cohort.
 7. In parallel, complete internal own-canon deduplication, three-database
    disposition, selected independent/formal promotion, and literature-informed
    proposal controls. Do not add a literature-completeness artifact to the

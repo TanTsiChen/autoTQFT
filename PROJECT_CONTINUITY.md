@@ -296,7 +296,10 @@ release, and product remain open. The archive-qualified survivor transition is
 now a registered action-local post-freeze successor: it canonically reloads
 and fully validates the durable parent, computes one SP2 identity, persists
 the outer projection, and reruns no C4/C5/SP2. The projection explicitly lacks
-standalone durable/runtime authority. A later test-only singleton reference
+standalone durable/runtime authority. Exact clean detached commit `062c97c`
+passed the registered main-agent integration once in 40.99 observed seconds
+with 1,783,480,320-byte maximum RSS and zero swap; those resource observations
+are telemetry, not limits or verdict inputs. A later test-only singleton reference
 step establishes one exact own-canon rank-one known match. The complete
 current-v2 25F/35R action plan also
 passed its claim-scoped qualification from commit

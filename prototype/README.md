@@ -906,7 +906,10 @@ the parent performs only exact action-local result checking, while a later
   and reloads an outer identity projection without rerunning C4, C5, or SP2.
   The nested survivor evidence remains nonpersistable on its own, and the outer
   projection explicitly denies standalone durable identity and runtime-
-  attestation authority. The focused Vec(Z2) transition passes; production
+  attestation authority. The focused Vec(Z2) transition passes, and exact
+  clean detached commit `062c97c` passed the registered main-agent integration
+  once in 40.99 observed seconds with 1,783,480,320-byte maximum RSS and zero
+  swap; those resource observations are non-verdict telemetry. Production
   own-canon and three-database consumers must first bind the missing durable
   runtime/action provenance.
   `solver_verifier_causal_survivor_identity.py` is the next process-local

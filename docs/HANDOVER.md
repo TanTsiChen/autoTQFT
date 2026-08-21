@@ -26,6 +26,9 @@ only the narrative and the working-style distillation.
 > sentinel now runs the production prefix through the registered action-local
 > post-freeze identity successor, then performs only singleton reference
 > construction/comparison in test code; it passed in 72.83 observed seconds.
+> Exact clean detached commit `062c97c` also passed the registered main-agent
+> integration once in 40.99 observed seconds with 1,783,480,320-byte maximum
+> RSS and zero swap; the resource values are non-verdict telemetry.
 > It proves the deployed identity transition and anti-false-novelty
 > composition, not production finite-reference disposition, closure, novelty,
 > admission, or product authority. Python and Julia remain

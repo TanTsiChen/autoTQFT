@@ -128,6 +128,9 @@
 > the durable parent result and archives before computing exactly one survivor
 > SP2 identity, then writes and reloads an outer identity projection without
 > rerunning C4, C5, or SP2. Focused execution passed in 43.26 observed seconds.
+> Exact clean detached commit `062c97c` then passed the registered main-agent
+> integration once in 40.99 observed seconds with 1,783,480,320-byte maximum
+> RSS and zero swap; those resource observations are non-verdict telemetry.
 > The projection explicitly lacks standalone durable identity and runtime-
 > attestation authority, so production reference or three-database consumers
 > remain open. The compact current-byte Vec(Z2) sentinel now exercises this

@@ -158,7 +158,10 @@ one exact braided SP2 identity without rerunning C4 or C5 or requiring family
 exhaustion. It then persists an outer identity projection and reloads it
 without rerunning SP2. That projection deliberately has no standalone durable
 identity or runtime-attestation authority; those bindings remain prerequisites
-for a production own-canon or three-database consumer. The
+for a production own-canon or three-database consumer. Exact clean detached
+commit `062c97c` passed the registered main-agent integration once in 40.99
+observed seconds with 1,783,480,320-byte maximum RSS and zero swap; those
+resource observations are telemetry, not a scientific threshold. The
 older validity-replaying R route produced the identical F and R SP2 identities
 as development assurance. This closes the one-survivor identity transition,
 and the first real own-canon reference successor now revalidates the exact-

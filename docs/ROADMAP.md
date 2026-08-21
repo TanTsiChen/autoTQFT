@@ -121,7 +121,10 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > identity, and persists an outer identity projection without rerunning C4,
 > C5, or SP2. Focused execution passed in 43.26 observed seconds. Standalone
 > durable identity/runtime authority and production reference consumption
-> remain open. The compact current-byte Vec(Z2) sentinel now runs that real
+> remain open. Exact clean detached commit `062c97c` passed the registered
+> main-agent integration once in 40.99 observed seconds, at 1,783,480,320-byte
+> maximum RSS and zero swap; those measurements are observational only. The
+> compact current-byte Vec(Z2) sentinel now runs that real
 > identity successor and keeps only singleton own-canon construction and pair
 > comparison in test code. It passed in 72.83 observed seconds and terminated
 > at the exact own-canon rank-one known match. This closes the production

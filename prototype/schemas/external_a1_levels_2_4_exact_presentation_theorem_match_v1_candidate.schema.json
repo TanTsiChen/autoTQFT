@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/schemas/external_a1_levels_2_4_exact_presentation_theorem_match_v1_candidate.schema.json",
+  "title": "External A1 levels 2--4 braided exact-presentation theorem control",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact_reference": {
+      "type": "object",
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "media_type": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "required": [
+        "level", "rank", "q_repository", "source_c7_result",
+        "source_c7_member", "source_c6_member",
+        "source_primary_qualification", "source_construction_membership",
+        "verified_category_member", "physical_fusion_presentation",
+        "physical_braided_presentation", "logical_n", "logical_f",
+        "logical_r", "complete_n_f_r_presentation", "fusion_membership",
+        "braided_membership", "source_sp2_r_identity",
+        "braided_mathematical_category_identity", "level_1_crosspath_support",
+        "complete_n_f_r_sha256", "positive_chirality",
+        "reverse_or_conjugate_braiding_matched"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "level": {"enum": [2, 3, 4]},
+        "rank": {"enum": [3, 4, 5]},
+        "q_repository": {"enum": ["exp(+pi*i/4)", "exp(+pi*i/5)", "exp(+pi*i/6)"]},
+        "source_c7_result": {"$ref": "#/$defs/artifact_reference"},
+        "source_c7_member": {"$ref": "#/$defs/artifact_reference"},
+        "source_c6_member": {"$ref": "#/$defs/artifact_reference"},
+        "source_primary_qualification": {"$ref": "#/$defs/artifact_reference"},
+        "source_construction_membership": {"$ref": "#/$defs/artifact_reference"},
+        "verified_category_member": {"$ref": "#/$defs/artifact_reference"},
+        "physical_fusion_presentation": {"$ref": "#/$defs/artifact_reference"},
+        "physical_braided_presentation": {"$ref": "#/$defs/artifact_reference"},
+        "logical_n": {"$ref": "#/$defs/artifact_reference"},
+        "logical_f": {"$ref": "#/$defs/artifact_reference"},
+        "logical_r": {"$ref": "#/$defs/artifact_reference"},
+        "complete_n_f_r_presentation": {"$ref": "#/$defs/artifact_reference"},
+        "fusion_membership": {"$ref": "#/$defs/artifact_reference"},
+        "braided_membership": {"$ref": "#/$defs/artifact_reference"},
+        "source_sp2_r_identity": {"type": "object"},
+        "braided_mathematical_category_identity": {"type": "object"},
+        "level_1_crosspath_support": {"type": "null"},
+        "complete_n_f_r_sha256": {"$ref": "#/$defs/sha256"},
+        "positive_chirality": {"const": true},
+        "reverse_or_conjugate_braiding_matched": {"const": false}
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "required": [
+        "receipt_ordinal", "level", "status", "source_occurrence",
+        "approved_role_after_decision", "source_subject", "wzw_realization",
+        "source_locator_encodes_global_form_or_chirality",
+        "equivalence_notion", "common_mode_group",
+        "independent_scientific_corroboration", "approved_decision_id",
+        "approved_theorem_binding_sha256",
+        "target_complete_n_f_r_presentation",
+        "target_physical_braided_presentation", "target_source_c6_member",
+        "target_source_c7_member", "target_source_construction_membership",
+        "target_braided_membership", "target_source_sp2_r_identity",
+        "target_braided_mathematical_category_identity",
+        "ribbon_equivalence_claimed", "umtc_equivalence_claimed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "receipt_ordinal": {"type": "integer", "minimum": 0, "maximum": 5},
+        "level": {"enum": [2, 3, 4]},
+        "status": {"const": "NONPRODUCTION_EXACT_PRESENTATION_THEOREM_CONTROL"},
+        "source_occurrence": {"type": "object"},
+        "approved_role_after_decision": {"type": "string", "minLength": 1},
+        "source_subject": {"type": "string", "pattern": "^unextended Rep_HL\\(V_sl2,[234]\\)$"},
+        "wzw_realization": {"type": "string", "pattern": "^simply-connected SU\\(2\\)_[234]$"},
+        "source_locator_encodes_global_form_or_chirality": {"const": false},
+        "equivalence_notion": {"const": "braided fusion category equivalence under equivalence@v1-joint-fr-gauge@2"},
+        "common_mode_group": {"type": "string", "pattern": "^kac-derived-a1-level-[234]$"},
+        "independent_scientific_corroboration": {"const": false},
+        "approved_decision_id": {
+          "type": "string",
+          "pattern": "^external-a1-levels-2-4-bridge-decision-sha256:[0-9a-f]{64}$"
+        },
+        "approved_theorem_binding_sha256": {"$ref": "#/$defs/sha256"},
+        "target_complete_n_f_r_presentation": {"$ref": "#/$defs/artifact_reference"},
+        "target_physical_braided_presentation": {"$ref": "#/$defs/artifact_reference"},
+        "target_source_c6_member": {"$ref": "#/$defs/artifact_reference"},
+        "target_source_c7_member": {"$ref": "#/$defs/artifact_reference"},
+        "target_source_construction_membership": {"$ref": "#/$defs/artifact_reference"},
+        "target_braided_membership": {"$ref": "#/$defs/artifact_reference"},
+        "target_source_sp2_r_identity": {"type": "object"},
+        "target_braided_mathematical_category_identity": {"type": "object"},
+        "ribbon_equivalence_claimed": {"const": false},
+        "umtc_equivalence_claimed": {"const": false}
+      }
+    }
+  },
+  "type": "object",
+  "required": ["schema", "canonicalizer", "digest_algorithm", "result_id", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "external-a1-levels-2-4-exact-presentation-theorem-match@v1-candidate"},
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "result_id": {
+      "type": "string",
+      "pattern": "^external-a1-levels-2-4-theorem-match-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "activation", "authority", "status", "production_capabilities_consumed",
+        "approved_decision", "frozen_scope", "validated_a1_handoff",
+        "match_receipts", "match_receipt_count", "matched_levels",
+        "source_occurrence_multiplicity_preserved", "common_mode_groups",
+        "independent_scientific_corroboration_count",
+        "candidate_occurrence_joined", "candidate_dossier_reference",
+        "candidate_join_p0_successor", "topology",
+        "exact_six_occurrence_braided_theorem_application_authority",
+        "category_reference_role_change_authority",
+        "exact_presentation_capability_authority",
+        "category_mapping_authority", "category_equivalence_authority",
+        "external_known_match_authority", "source_correctness_authority",
+        "ribbon_equivalence_authority", "umtc_equivalence_authority",
+        "candidate_occurrence_join_authority", "discover_overlay_authority",
+        "three_database_disposition_authority",
+        "three_database_unmatched_verdict_authority",
+        "external_error_authority", "novelty_authority",
+        "admission_authority", "release_authority", "writer_authority",
+        "product_authority", "census_authority", "scientific_authority",
+        "standalone_durable_authority", "focused_synthetic_application_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "activation": {"const": "nonproduction-focused-control"},
+        "authority": {"const": "nonauthoritative_a1_levels_2_4_theorem_application_control_process_local_execution_required"},
+        "status": {"const": "NONPRODUCTION_EXACT_PRESENTATION_THEOREM_CONTROL"},
+        "production_capabilities_consumed": {"const": false},
+        "approved_decision": {
+          "type": "object",
+          "required": ["schema", "decision_id", "canonical_sha256", "approved_theorem_binding_sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "schema": {"const": "external-a1-levels-2-4-exact-presentation-bridge-decision@v1-candidate"},
+            "decision_id": {"type": "string", "pattern": "^external-a1-levels-2-4-bridge-decision-sha256:[0-9a-f]{64}$"},
+            "canonical_sha256": {"$ref": "#/$defs/sha256"},
+            "approved_theorem_binding_sha256": {"$ref": "#/$defs/sha256"}
+          }
+        },
+        "frozen_scope": {
+          "type": "object",
+          "required": ["schema", "scope_id", "canonical_sha256", "reference_occurrence_count"],
+          "additionalProperties": false,
+          "properties": {
+            "schema": {"const": "three-database-reference-scope@v1-candidate"},
+            "scope_id": {"type": "string", "pattern": "^three-database-reference-scope-sha256:[0-9a-f]{64}$"},
+            "canonical_sha256": {"$ref": "#/$defs/sha256"},
+            "reference_occurrence_count": {"const": 3848}
+          }
+        },
+        "validated_a1_handoff": {
+          "type": "object",
+          "required": ["result", "levels", "endpoints"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {"$ref": "#/$defs/artifact_reference"},
+            "levels": {"const": [2, 3, 4]},
+            "endpoints": {
+              "type": "array", "minItems": 3, "maxItems": 3,
+              "items": {"$ref": "#/$defs/endpoint"}
+            }
+          }
+        },
+        "match_receipts": {
+          "type": "array", "minItems": 6, "maxItems": 6,
+          "items": {"$ref": "#/$defs/receipt"}
+        },
+        "match_receipt_count": {"const": 6},
+        "matched_levels": {"const": [2, 3, 4]},
+        "source_occurrence_multiplicity_preserved": {"const": true},
+        "common_mode_groups": {"const": ["kac-derived-a1-level-2", "kac-derived-a1-level-3", "kac-derived-a1-level-4"]},
+        "independent_scientific_corroboration_count": {"const": 0},
+        "candidate_occurrence_joined": {"const": false},
+        "candidate_dossier_reference": {"type": "null"},
+        "candidate_join_p0_successor": {"const": "CONTENT_BOUND_CANDIDATE_OCCURRENCE_JOIN_REQUIRED"},
+        "topology": {
+          "type": "object",
+          "required": [
+            "frozen_scope_reopen_or_focused_validation_count",
+            "a1_handoff_validation_or_focused_result_validation_count",
+            "theorem_application_receipt_count",
+            "post_handoff_candidate_c4_execution_count",
+            "post_handoff_candidate_c5_execution_count",
+            "post_handoff_candidate_julia_sp2_execution_count",
+            "post_handoff_a1_construction_execution_count"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "frozen_scope_reopen_or_focused_validation_count": {"const": 1},
+            "a1_handoff_validation_or_focused_result_validation_count": {"const": 1},
+            "theorem_application_receipt_count": {"const": 6},
+            "post_handoff_candidate_c4_execution_count": {"const": 0},
+            "post_handoff_candidate_c5_execution_count": {"const": 0},
+            "post_handoff_candidate_julia_sp2_execution_count": {"const": 0},
+            "post_handoff_a1_construction_execution_count": {"const": 0}
+          }
+        },
+        "exact_six_occurrence_braided_theorem_application_authority": {"const": false},
+        "category_reference_role_change_authority": {"const": false},
+        "exact_presentation_capability_authority": {"const": false},
+        "category_mapping_authority": {"const": false},
+        "category_equivalence_authority": {"const": false},
+        "external_known_match_authority": {"const": false},
+        "source_correctness_authority": {"const": false},
+        "ribbon_equivalence_authority": {"const": false},
+        "umtc_equivalence_authority": {"const": false},
+        "candidate_occurrence_join_authority": {"const": false},
+        "discover_overlay_authority": {"const": false},
+        "three_database_disposition_authority": {"const": false},
+        "three_database_unmatched_verdict_authority": {"const": false},
+        "external_error_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "census_authority": {"const": false},
+        "scientific_authority": {"const": false},
+        "standalone_durable_authority": {"const": false},
+        "focused_synthetic_application_authority": {"const": false}
+      }
+    }
+  }
+}

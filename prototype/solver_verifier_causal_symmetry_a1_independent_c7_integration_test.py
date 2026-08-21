@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Real A1 levels 1--4 C6-to-independent-C7 integration control."""
+"""Real A1 levels 1--4 C7-to-theorem-match integration control."""
 
+import argparse
 import os
 import tempfile
 import time
 
 import atlas_assembly as ASSEMBLY
 import canonical_identity as CI
+import external_a1_exact_presentation_theorem_match as THEOREM_MATCH
 import solver_verifier_causal_symmetry_a1_attempt as ATTEMPT
 import solver_verifier_causal_symmetry_a1_c6_assurance as C6_ASSURANCE
 import solver_verifier_causal_symmetry_a1_construction_membership as SOURCE
@@ -33,6 +35,7 @@ FAMILY_RELEASE = os.path.join(
 CROSSPATH_RELEASE = os.path.join(
     REPO, "symmetry", "a1_s1_category_crosspath_level_1_release_v1")
 LEVELS = (1, 2, 3, 4)
+REFERENCE_SCOPE_ENV = "AUTOTQFT_A1_THEOREM_REFERENCE_SCOPE"
 
 
 def _forbidden_category_algebra(*_args, **_kwargs):
@@ -54,7 +57,22 @@ def _rejects(action, label):
     raise AssertionError("A1 independent C7 accepted " + label)
 
 
-def main():
+def _argument_parser():
+    parser = argparse.ArgumentParser(description=(
+        "run the real A1 levels-1-through-4 independent-C7, lane-neutral "
+        "handoff, and braided-only theorem application"))
+    environment_scope = os.environ.get(REFERENCE_SCOPE_ENV) or None
+    parser.add_argument(
+        "--reference-scope", default=environment_scope,
+        required=environment_scope is None,
+        help=(
+            "frozen 3,848-occurrence three-database reference-scope artifact; "
+            "defaults to %s" % REFERENCE_SCOPE_ENV))
+    return parser
+
+
+def main(argv=None):
+    arguments = _argument_parser().parse_args(argv)
     started = time.monotonic()
     poison_environment = {
         "AUTOTQFT_EXTERNAL_DB_ROOT": "/forbidden/external-root",
@@ -67,7 +85,9 @@ def main():
         "KB_DIR": "/forbidden/prior-product",
     }
     environment = dict(os.environ)
+    environment.pop(REFERENCE_SCOPE_ENV, None)
     environment.update(poison_environment)
+    assert REFERENCE_SCOPE_ENV not in environment
     stages = {}
     with tempfile.TemporaryDirectory(
             prefix="autotqft-real-symmetry-a1-independent-c7-") as temporary:
@@ -181,6 +201,14 @@ def main():
                 execution)
             handoff_result = HANDOFF.validate_execution(handoff_execution)
             stages["lane_neutral_handoff"] = time.monotonic() - stage
+            stage = time.monotonic()
+            theorem_execution = (
+                THEOREM_MATCH.apply_exact_presentation_theorem(
+                    arguments.reference_scope, handoff_execution, repo=REPO))
+            assert THEOREM_MATCH.validate_execution(theorem_execution) is (
+                theorem_execution)
+            theorem_control = theorem_execution.result
+            stages["braided_theorem_match"] = time.monotonic() - stage
         finally:
             for (owner, name), original in zip(
                     post_c7_poisoned, post_c7_originals):
@@ -308,6 +336,68 @@ def main():
     assert len(r_roots) == 4
     assert len(memberships) == 8
 
+    assert type(theorem_execution) is (
+        THEOREM_MATCH.ExternalA1ExactPresentationTheoremMatchExecution)
+    assert theorem_execution._sealed is True
+    assert theorem_execution.authority == THEOREM_MATCH.AUTHORITY
+    assert theorem_execution.match_status == THEOREM_MATCH.MATCH_STATUS
+    theorem_body = theorem_control["body"]
+    assert theorem_body["authority"] == THEOREM_MATCH.SERIALIZED_AUTHORITY
+    assert theorem_body["activation"] == "nonproduction-focused-control"
+    assert theorem_body["status"] == THEOREM_MATCH.CONTROL_STATUS
+    assert theorem_body["production_capabilities_consumed"] is False
+    assert all(theorem_body[field] is False
+               for field in THEOREM_MATCH._MATCH_AUTHORITIES)
+    assert all(theorem_body[field] is False
+               for field in THEOREM_MATCH._FALSE_AUTHORITIES)
+    assert theorem_body["candidate_occurrence_joined"] is False
+    assert theorem_body["candidate_dossier_reference"] is None
+    assert theorem_body["candidate_join_p0_successor"] == (
+        "CONTENT_BOUND_CANDIDATE_OCCURRENCE_JOIN_REQUIRED")
+    assert theorem_body["validated_a1_handoff"]["result"] == (
+        HANDOFF.result_reference(handoff_result))
+    theorem_endpoint = theorem_body["validated_a1_handoff"]["endpoint"]
+    level_one_handoff = handoff_body["members"][0]
+    assert theorem_endpoint["level"] == 1
+    assert theorem_endpoint["rank"] == 2
+    for theorem_field, handoff_field in (
+            ("source_c7_member", "source_c7_member"),
+            ("source_c6_member", "source_c6_member"),
+            ("source_construction_membership",
+             "source_construction_membership"),
+            ("braided_membership", "braided_membership"),
+            ("braided_mathematical_category_identity",
+             "braided_mathematical_category_identity")):
+        assert theorem_endpoint[theorem_field] == level_one_handoff[handoff_field]
+    theorem_receipts = theorem_body["match_receipts"]
+    assert [
+        (
+            row["source_occurrence"]["source_id"],
+            row["source_occurrence"]["record_id"],
+            row["source_occurrence"]["source_locator"],
+        )
+        for row in theorem_receipts
+    ] == [
+        (
+            "gannon_hoehn",
+            "gannon_hoehn:listed-record:kmA1_1",
+            "kmA1_1",
+        ),
+        (
+            "kac",
+            "KAC:kac-single-factor-wzw-baseline-plus-ghy-v2:A:1:1",
+            "A1_1",
+        ),
+    ]
+    assert [row["receipt_ordinal"] for row in theorem_receipts] == [0, 1]
+    assert all(
+        row["status"] == THEOREM_MATCH.CONTROL_STATUS and
+        row["common_mode_group"] == THEOREM_MATCH.COMMON_MODE_GROUP and
+        row["independent_scientific_corroboration"] is False and
+        row["ribbon_equivalence_claimed"] is False and
+        row["umtc_equivalence_claimed"] is False
+        for row in theorem_receipts)
+
     elapsed = time.monotonic() - started
     print(
         "solver_verifier_causal_symmetry_a1_independent_c7_integration_test: "
@@ -317,13 +407,17 @@ def main():
         "source/component/runtime/inventory mutation denials, poisoned "
         "construction/C4/C5/C6 algebra; the same real C7 capability then "
         "produced four lane-neutral R roots, eight F/R memberships, and 20 "
-        "generated artifacts with level-one-only cross-path support while "
-        "post-C7 algebra, quotient, reference, admission, release, and writer "
-        "entrypoints were forbidden and all downstream authority ceilings "
-        "remained false; passed in %.2fs; stages=%s" % (
+        "generated artifacts with level-one-only cross-path support, then "
+        "joined the exact positive-chiral level-one endpoint to the two "
+        "common-mode A1_1/kmA1_1 source occurrences in one sealed "
+        "braided-only theorem-match capability while the serialized result "
+        "remained a nonauthoritative control; "
+        "post-C7 algebra, quotient, own-canon reference, admission, release, "
+        "and writer entrypoints were forbidden and all unrelated downstream "
+        "authority ceilings remained false; passed in %.2fs; stages=%s" % (
             elapsed,
             ",".join("%s=%.2f" % item for item in stages.items())))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

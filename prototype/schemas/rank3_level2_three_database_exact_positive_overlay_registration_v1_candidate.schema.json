@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Inactive rank-three level-two exact-positive overlay registration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "canonicalizer",
+    "digest_algorithm",
+    "registration_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rank3-level2-three-database-exact-positive-overlay-registration@v1-candidate"
+    },
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "registration_id": {
+      "type": "string",
+      "pattern": "^rank3-level2-three-database-overlay-registration-sha256:[0-9a-f]{64}$"
+    },
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nullableSha256": {
+      "oneOf": [
+        {"$ref": "#/$defs/sha256"},
+        {"type": "null"}
+      ]
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relative_path", "byte_count", "sha256"],
+      "properties": {
+        "relative_path": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "locator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "braiding_attempt_ordinal",
+        "child_receipt_id",
+        "child_verification_ordinal",
+        "cohort_ordinal",
+        "parent_receipt_id",
+        "parent_verification_ordinal",
+        "ring_id",
+        "survivor_ordinal"
+      ],
+      "properties": {
+        "braiding_attempt_ordinal": {"type": "integer", "minimum": 1},
+        "child_receipt_id": {"type": "string", "minLength": 1},
+        "child_verification_ordinal": {"type": "integer", "minimum": 1},
+        "cohort_ordinal": {"const": 1},
+        "parent_receipt_id": {"type": "string", "minLength": 1},
+        "parent_verification_ordinal": {"type": "integer", "minimum": 1},
+        "ring_id": {"const": "R3_001"},
+        "survivor_ordinal": {"enum": [3, 8]}
+      }
+    },
+    "candidateTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_occurrence_ordinal",
+        "survivor_locator",
+        "survivor_identity_result_id",
+        "logical_n_id",
+        "logical_f_id",
+        "logical_r_id",
+        "fusion_sp2_identity",
+        "candidate_sp2_r_identity",
+        "target_theorem_braided_identity"
+      ],
+      "properties": {
+        "candidate_occurrence_ordinal": {"enum": [3, 8]},
+        "survivor_locator": {"$ref": "#/$defs/locator"},
+        "survivor_identity_result_id": {
+          "type": "string",
+          "pattern": "^causal-survivor-identity-sha256:[0-9a-f]{64}$"
+        },
+        "logical_n_id": {"type": "string", "pattern": "^LP2-sha256-[0-9a-f]{64}$"},
+        "logical_f_id": {"type": "string", "pattern": "^LP2-sha256-[0-9a-f]{64}$"},
+        "logical_r_id": {"type": "string", "pattern": "^LP2-sha256-[0-9a-f]{64}$"},
+        "fusion_sp2_identity": {"type": "string", "pattern": "^SP2-sha256-[0-9a-f]{64}$"},
+        "candidate_sp2_r_identity": {"type": "string", "pattern": "^SP2-sha256-[0-9a-f]{64}$"},
+        "target_theorem_braided_identity": {"type": "string", "pattern": "^CRI2-sha256-[0-9a-f]{64}$"}
+      }
+    },
+    "targetPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pair_ordinal",
+        "candidate_occurrence_ordinal",
+        "candidate_survivor_identity_result_id",
+        "candidate_sp2_r_identity",
+        "target_theorem_braided_identity",
+        "source_id",
+        "record_id",
+        "source_locator",
+        "scope_occurrence_ordinal",
+        "common_mode_group",
+        "expected_prior_disposition",
+        "prior_disposition_receipt_reference"
+      ],
+      "properties": {
+        "pair_ordinal": {"type": "integer", "minimum": 0, "maximum": 3},
+        "candidate_occurrence_ordinal": {"enum": [3, 8]},
+        "candidate_survivor_identity_result_id": {
+          "type": "string",
+          "pattern": "^causal-survivor-identity-sha256:[0-9a-f]{64}$"
+        },
+        "candidate_sp2_r_identity": {"type": "string", "pattern": "^SP2-sha256-[0-9a-f]{64}$"},
+        "target_theorem_braided_identity": {"type": "string", "pattern": "^CRI2-sha256-[0-9a-f]{64}$"},
+        "source_id": {"enum": ["gannon_hoehn", "kac"]},
+        "record_id": {"type": "string", "minLength": 1},
+        "source_locator": {"enum": ["kmA1_2", "A1_2"]},
+        "scope_occurrence_ordinal": {"enum": [2928, 3458]},
+        "common_mode_group": {"const": "kac-derived-a1-level-2"},
+        "expected_prior_disposition": {
+          "enum": [
+            "UNRESOLVED_COMPATIBLE_RANK_NO_COMPLETE_N",
+            "UNRESOLVED_KAC_REFERENCE_ROLE"
+          ]
+        },
+        "prior_disposition_receipt_reference": {"type": "null"}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "NECESSARY_EXCLUSION_EXACT_RANK_MISMATCH",
+        "NOT_APPLICABLE_NONCATEGORY_RECORD",
+        "UNRESOLVED_COMPATIBLE_RANK_NO_COMPLETE_N",
+        "UNRESOLVED_KAC_REFERENCE_ROLE",
+        "UNRESOLVED_NO_EXACT_COMPARISON",
+        "NECESSARY_EXCLUSION_EMPTY_UNIT_FIXING_N_FIBRE",
+        "UNRESOLVED_NONEMPTY_UNIT_FIXING_N_FIBRE",
+        "complete_n_fibre_occurrence_pair_partition",
+        "cartesian_occurrence_pair_count"
+      ],
+      "properties": {
+        "NECESSARY_EXCLUSION_EXACT_RANK_MISMATCH": {"const": 81499},
+        "NOT_APPLICABLE_NONCATEGORY_RECORD": {"const": 20243},
+        "UNRESOLVED_COMPATIBLE_RANK_NO_COMPLETE_N": {"type": "integer", "minimum": 0},
+        "UNRESOLVED_KAC_REFERENCE_ROLE": {"type": "integer", "minimum": 0},
+        "UNRESOLVED_NO_EXACT_COMPARISON": {"const": 682},
+        "NECESSARY_EXCLUSION_EMPTY_UNIT_FIXING_N_FIBRE": {"type": "null"},
+        "UNRESOLVED_NONEMPTY_UNIT_FIXING_N_FIBRE": {"type": "null"},
+        "complete_n_fibre_occurrence_pair_partition": {"const": 2418},
+        "cartesian_occurrence_pair_count": {"const": 119288},
+        "EXACT_KNOWN_MATCH_BRAIDED_PRESENTATION_THEOREM": {"const": 4},
+        "unmodified_occurrence_pair_count": {"const": 119284}
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority",
+        "status",
+        "dependency_bindings",
+        "candidate_result_binding",
+        "candidate_targets",
+        "reference_scope_binding",
+        "theorem_target_binding",
+        "base_action_dossier_registration",
+        "target_pairs",
+        "base_disposition_occurrence_pair_counts",
+        "projected_overlay_counts_after_future_exact_join",
+        "activation",
+        "inactive_execution_topology",
+        "authority_boundaries"
+      ],
+      "properties": {
+        "authority": {
+          "const": "inactive_rank3_level2_overlay_registration_only_no_dossier_join_match_fold_or_scientific_authority"
+        },
+        "status": {"const": "UNAVAILABLE_PENDING_EXACT_RANK3_ACTION_DOSSIER"},
+        "dependency_bindings": {
+          "type": "array",
+          "minItems": 10,
+          "maxItems": 10,
+          "items": {"$ref": "#/$defs/dependency"}
+        },
+        "candidate_result_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "artifact_schema", "artifact_id", "byte_count", "sha256",
+            "candidate_profile", "candidate_occurrence_count",
+            "candidate_exact_n_group_multiplicities",
+            "candidate_result_frozen"
+          ],
+          "properties": {
+            "artifact_schema": {"const": "causal-discovery-bounded-rank3-result@v1-candidate"},
+            "artifact_id": {"type": "string", "pattern": "^causal-discovery-bounded-rank3-result-sha256-[0-9a-f]{64}$"},
+            "byte_count": {"const": 1763993},
+            "sha256": {"$ref": "#/$defs/sha256"},
+            "candidate_profile": {"const": "bounded-rank3-result-action-batch@v1-candidate"},
+            "candidate_occurrence_count": {"const": 31},
+            "candidate_exact_n_group_multiplicities": {"const": [16, 6, 6, 3]},
+            "candidate_result_frozen": {"const": true}
+          }
+        },
+        "candidate_targets": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"$ref": "#/$defs/candidateTarget"}
+        },
+        "reference_scope_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "artifact_schema", "artifact_id", "byte_count", "sha256",
+            "reference_occurrence_count", "scope_frozen"
+          ],
+          "properties": {
+            "artifact_schema": {"const": "three-database-reference-scope@v1-candidate"},
+            "artifact_id": {"type": "string", "pattern": "^three-database-reference-scope-sha256:[0-9a-f]{64}$"},
+            "byte_count": {"const": 6550695},
+            "sha256": {"$ref": "#/$defs/sha256"},
+            "reference_occurrence_count": {"const": 3848},
+            "scope_frozen": {"const": true}
+          }
+        },
+        "theorem_target_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "application_schema", "theorem_level",
+            "candidate_sp2_r_identity",
+            "target_braided_category_identity", "equivalence_notion",
+            "common_mode_group", "independent_scientific_corroboration",
+            "sealed_process_local_execution_required",
+            "serialized_theorem_control_is_match_authority"
+          ],
+          "properties": {
+            "application_schema": {"const": "external-a1-levels-2-4-exact-presentation-theorem-match@v1-candidate"},
+            "theorem_level": {"const": 2},
+            "candidate_sp2_r_identity": {"type": "string", "pattern": "^SP2-sha256-[0-9a-f]{64}$"},
+            "target_braided_category_identity": {"type": "string", "pattern": "^CRI2-sha256-[0-9a-f]{64}$"},
+            "equivalence_notion": {"const": "braided fusion category equivalence under equivalence@v1-joint-fr-gauge@2"},
+            "common_mode_group": {"const": "kac-derived-a1-level-2"},
+            "independent_scientific_corroboration": {"const": false},
+            "sealed_process_local_execution_required": {"const": true},
+            "serialized_theorem_control_is_match_authority": {"const": false}
+          }
+        },
+        "base_action_dossier_registration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dossier_schema", "registered_exact_dossier", "dossier_id",
+            "sha256", "byte_count", "prior_disposition_receipt_count",
+            "required_prior_disposition_receipt_count"
+          ],
+          "properties": {
+            "dossier_schema": {"const": "bounded-three-database-action-dossier@v1-candidate"},
+            "registered_exact_dossier": {"const": false},
+            "dossier_id": {"type": "null"},
+            "sha256": {"type": "null"},
+            "byte_count": {"type": "null"},
+            "prior_disposition_receipt_count": {"const": 0},
+            "required_prior_disposition_receipt_count": {"const": 4}
+          }
+        },
+        "target_pairs": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {"$ref": "#/$defs/targetPair"}
+        },
+        "base_disposition_occurrence_pair_counts": {"$ref": "#/$defs/counts"},
+        "projected_overlay_counts_after_future_exact_join": {
+          "allOf": [
+            {"$ref": "#/$defs/counts"},
+            {
+              "type": "object",
+              "required": [
+                "EXACT_KNOWN_MATCH_BRAIDED_PRESENTATION_THEOREM",
+                "unmodified_occurrence_pair_count"
+              ]
+            }
+          ]
+        },
+        "activation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status", "production_apply_available",
+            "production_validate_available",
+            "production_integration_available",
+            "exact_rank3_action_dossier_required",
+            "four_exact_prior_disposition_receipts_required",
+            "sealed_level2_theorem_execution_required",
+            "candidate_scope_theorem_or_dossier_open_before_activation",
+            "output_create_before_activation",
+            "candidate_occurrence_multiplicity_preserved",
+            "source_occurrence_multiplicity_preserved",
+            "common_mode_rows_are_independent_corroboration"
+          ],
+          "properties": {
+            "status": {"const": "UNAVAILABLE_PENDING_EXACT_RANK3_ACTION_DOSSIER"},
+            "production_apply_available": {"const": false},
+            "production_validate_available": {"const": false},
+            "production_integration_available": {"const": false},
+            "exact_rank3_action_dossier_required": {"const": true},
+            "four_exact_prior_disposition_receipts_required": {"const": true},
+            "sealed_level2_theorem_execution_required": {"const": true},
+            "candidate_scope_theorem_or_dossier_open_before_activation": {"const": false},
+            "output_create_before_activation": {"const": false},
+            "candidate_occurrence_multiplicity_preserved": {"const": true},
+            "source_occurrence_multiplicity_preserved": {"const": true},
+            "common_mode_rows_are_independent_corroboration": {"const": false}
+          }
+        },
+        "inactive_execution_topology": {
+          "type": "object",
+          "minProperties": 9,
+          "maxProperties": 9,
+          "additionalProperties": {"const": 0}
+        },
+        "authority_boundaries": {
+          "type": "object",
+          "minProperties": 22,
+          "maxProperties": 22,
+          "additionalProperties": {"const": false}
+        }
+      }
+    }
+  }
+}

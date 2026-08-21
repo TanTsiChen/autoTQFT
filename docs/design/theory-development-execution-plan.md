@@ -78,23 +78,30 @@ The current category-coordinate path already has:
 
 The post-freeze identity stage is now registered and executable, but its outer
 projection explicitly lacks standalone durable identity/runtime authority.
-Production own-canon and three-database consumers therefore remain open. The
-compact known-match control uses a test oracle to choose one reference and
-grants no reference-scope completeness, novelty, admission, release, writer,
-or product authority.
+At that compact-control checkpoint, production own-canon and three-database
+consumers remained open; the real bounded successors and their narrower
+authority ceilings are recorded below. The compact known-match control uses a
+test oracle to choose one reference and grants no reference-scope completeness,
+novelty, admission, release, writer, or product authority.
 
-The real bounded released-L0 rank-at-most-two campaign passed once on exact
-detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`. Its immutable
-`R1_001`/`R2_001`/`R2_002` cohort yielded 5 proved F parents and 9 proved R
-occurrences, retained as nine distinct current-ruleset SP2 identities. One
-persistent proposer and verifier served global ordinals 1--8 without restart
-or poison. The complete validity artifact was canonically reloaded and fully
-reopened before one Julia SP2 call per occurrence. Persisted validation replays
-deep Python F and joint-F/R identity checks but reruns neither C4/C5 nor Julia
-SP2. Own-canon is `PENDING_NOT_EVALUATED`, all three external databases are
-`NOT_EVALUATED`, and all higher authority remains false. The next search step
-uses these identities for production reference comparison while expanding the
-bounded cohort; it does not rerun this pilot as a gate.
+Production rank-at-most-two identity now uses one atomic ordered,
+occurrence-preserving Julia SP2 batch; the singleton route remains only a G2
+differential oracle. Exact detached commit
+`2ecedfae6582a74353bdb08ac42bf7dde1ee2ae3` passed the immutable
+`R1_001`/`R2_001`/`R2_002` cohort once: 5 proved F parents, 9 proved R
+occurrences retained as nine distinct identities, one proposer and verifier,
+eight globally ordered requests, C4=5, C5=9, and nine identity evaluations.
+The live run observed one batch launch; that count is process-local topology
+evidence. It took 55.55 seconds with 1,792,868,352-byte maximum RSS and zero
+swap. Persisted validation passed in 3.03 seconds with 76,988,416-byte maximum
+RSS and zero swap, replaying deep Python identity checks but no C4, C5,
+singleton SP2, or batch SP2. Compared with the predecessor's 142.72-second
+same-cohort singleton observation, this is one 2.57x/61.1% wall-time result
+with essentially unchanged RSS, not a general benchmark. The normalized
+projections are not whole-byte equal: only their commit-bound validity artifact
+ID/hash differ; every other projected scientific field is exact equal.
+The batch result keeps own-canon and all three databases not evaluated, and all
+higher authority remains false.
 
 The source-local external denominator is 3,848 records:
 
@@ -107,6 +114,53 @@ composition pass. This proves source-local membership and dispatch, not
 scientific reproduction, category mapping, or record disposition. The 657
 GHY current-support profiles remain a validation annex outside the union.
 
+Exact detached commit `d9f0fe35194da3623b217ef074ec2d94969f12f3`
+passed the real source-bound ADR-0049 scope once. It preserves all 3,848
+ordered occurrences: AnyonWiki/GHY/Kac 2,745/677/426; category/existential/
+noncategory/unresolved-Kac roles 2,659/110/653/426; rank+N/rank-only/
+unavailable capabilities 2,875/951/22; AW-FC/GHY-no-exact/Kac-full-N
+selectors 110/22/130; and rank-mismatch/fibre/no-exact/Kac/noncategory rank-two
+routes 655/2,092/22/426/653. The first shallow checkout failed before
+output because required AnyonWiki history was absent; the full-history exact
+checkout passed and reopened the scope. The concurrent 64.37-second/
+422,723,584-byte-RSS observation is verdict-inert. This is live scope/routing
+evidence only: no 3,848-record native-full benchmark, candidate comparison,
+exact positive, `THREE_DATABASE_UNMATCHED`, novelty, or lifecycle authority
+follows.
+
+Exact detached commit `1508504339bb44e4e4e0319eb43a4f08b4f6ca00`
+separately passed the complete four-record/44-N rank-three campaign. Four
+nonempty F attempts yielded 16/16 proved F presentations; all opened R, whose
+16 attempts split into 10 nonempty and six empty normal returns; 31/31 proved
+R occurrences were retained as 20 semantic subjects. One persistent proposer
+and verifier made 20 proposer invocations and 14 verifier transports. One live
+atomic SP2 batch evaluated all 31 in order; its launch count is process-local.
+The live 131.20-second/2,397,782,016-byte-RSS observation was concurrent;
+persisted
+validation passed in 7.57 seconds/92,667,904 bytes with zero C4/C5/Julia-SP2
+reruns. Own-canon and all three databases remain not evaluated.
+
+The predecessor action attempt at `8a2423c` rejected stale derived invariant
+bytes before dossier publication; preserve that as fail-closed operational
+evidence only. Exact detached commit
+`f3d5fdfb976049792b8218cfa357895165d35795` then passed the real current-root
+bundle and factorized rank-two comparison. The bundle persisted 2,745
+AnyonWiki, 655 available GHY, and 426 Kac invariant artifacts, with 22 GHY rows
+typed unavailable. The action accounted exactly once for all 9-by-3,848 =
+34,632 occurrence pairs and ran five unique complete labelled-N fibres with
+mapping counts 1/1/0/0/1. It dispositioned 24,445 rank-mismatch and 104 empty-
+complete-fibre necessary exclusions; 5,877 noncategory not-applicable; and 67
+compatible-rank/no-complete-N, 3,834 unresolved-Kac-role, 198 no-exact-
+comparison, and 107 nonempty-fibre unresolved pairs. It reran zero candidate
+C4/C5/Julia-SP2. Bundle/action observations were 18.77/25.88 seconds and
+434,946,048/263,979,008-byte maximum RSS while Kac was concurrent, hence non-
+isolated and verdict-inert. Exact positive, `THREE_DATABASE_UNMATCHED`, novelty,
+admission, release, writer, and product authority remain false. Exact-
+presentation/theorem bridges for close fibres and Kac-role resolution are the
+next reference mainline; bounded search beyond rank three, high-rank feedback,
+and internal deduplication continue in parallel. The Kac 11-record checkpoint
+remains running without a PASS.
+
 The AnyonWiki rank-nine external-feedback scaffold is focused-qualified, but
 neither its real profile-trio nor its real full campaign has run. The frozen
 selection is 9 records/31 physical S blocks/151 S+h assertions, and its profile
@@ -117,8 +171,9 @@ independently replayable execution route. Every scientific and lifecycle
 authority remains false.
 
 The Kac categorical-rank-15 external-feedback scaffold is also focused-
-qualified, while its rank-15 canonicalization and complete 121-ordered-fibre
-campaign remain unrun. The frozen pinned-query selection contains 11 full-
+qualified. An isolated real 11-record/121-fibre checkpoint is currently
+running, but no PASS or campaign-completion claim is recorded. The frozen
+pinned-query selection contains 11 full-
 fusion records and 7,948 ordered nonzero `N` rows, including the `A1_14`
 source bridge and multiplicity-eight `E8_5`. Its public route is hard-bound to
 the existing live source join, exact-N validity, proposal-only
@@ -225,15 +280,26 @@ Wave 1 starts immediately in parallel.
    bounded-pilot identities through keyed lookup without rebuilding the index
    or rerunning C4/C5/Julia SP2. Exact commit `6b23d74` produced three known
    matches and six pending occurrences; empty lookup was not promoted to new.
-   The candidate R-SP2 layer now also has a focused-qualified one-process
-   exact-`N` batch whose three-occurrence Vec(Z2) control retained a duplicate
-   mathematical identity, evaluated every occurrence, and matched the
-   singleton route with no C4/C5 replay. Production switch still requires the
-   complete 9/9 rank-two differential. In parallel, use the frozen
-   complete rank-three input (`R3_001`--`R3_004`, 4 records/44 nonzero `N`
-   rows) to expand search after a candidate-SP2 batch differential reduces
-   Julia startup without deleting any occurrence or evaluation.
-7. A validated exact equivalent may terminate monotonically as `KNOWN_MATCH`.
+   Production R-SP2 now uses the qualified atomic ordered batch. The complete
+   9/9 rank-two differential and exact-commit real run preserve every
+   occurrence and evaluation; the singleton route remains only at G2.
+7. **Completed at bounded rank-three local scope:** exact commit `1508504`
+   executed all `R3_001`--`R3_004` inputs/44 N rows and retained 31 proved R
+   occurrences as 20 semantic subjects. Keep own-canon and all three database
+   fields not evaluated.
+8. **Completed at finite source-scope/routing scope:** exact commit `d9f0fe3`
+   persisted and reopened all 3,848 ADR-0049 occurrences. This is not native-
+   full completion. The predecessor factorized action attempt failed closed on
+   stale derived invariant bytes. Exact commit `f3d5fdf` subsequently persisted
+   2,745/655/426 available AnyonWiki/GHY/Kac invariant artifacts, kept 22 GHY
+   rows typed unavailable, and passed the real rank-two action over all
+   34,632 occurrence pairs. Five unique complete labelled-N fibres had mapping
+   counts 1/1/0/0/1; 24,445 rank mismatches and 104 empty fibres were exact
+   necessary exclusions, while all other pairs stayed not-applicable or
+   unresolved. Exact positive and every database-status/lifecycle authority
+   remain false. Next close exact-presentation/theorem bridges and Kac roles;
+   later bounded search and high-rank feedback proceed in parallel.
+9. A validated exact equivalent may terminate monotonically as `KNOWN_MATCH`.
    An empty lookup remains unresolved while the reference scope contains
    unresolved actions.
 
@@ -411,23 +477,26 @@ completion. Each result keeps only its stage authority.
 
 ### Candidate-specific finite reference disposition
 
-Build one exact action manifest over the three external databases and one
-separate internal own-canon identity view. Every external occurrence is
-retained in source order and assigned a role and action before comparison:
+Build one source-bound action scope over the three external databases and one
+separate internal own-canon identity view. Replay the live 3,848-occurrence
+union and mechanically require exact agreement with ADR 0049's source-native
+role partition:
 
-- `EXACT_CATEGORY_IDENTITY`;
-- `NECESSARY_INVARIANT_ONLY`; or
-- `UNRESOLVED`.
+- 2,659 `CATEGORY_REFERENCE_OCCURRENCE`;
+- 110 `EXISTENTIAL_CATEGORY_REFERENCE_FIBRE`;
+- 653 `NONCATEGORY_ASSOCIATED_RECORD`; and
+- 426 finite-Kac `UNRESOLVED_REFERENCE_ROLE`.
 
-An action is not a verdict. Execution produces exact equivalent, exact
-distinct, theorem-sufficient invariant exclusion, unresolved, or operational
-outcome. Cheap invariants may exclude only when their complete theorem
-hypotheses hold. Plausible category references receive a complete exact pair
-decision. An underdetermining category-reference record requires compatible-
-fibre exhaustion in the declared comparison domain or leaves
-`THREE_DATABASE_UNMATCHED` unresolved. Metadata, source-negative, availability,
-and invariant-only occurrences remain accounted but do not become category
-references.
+Keep role separate from v1 comparison capability: 2,875
+`EXACT_RANK_AND_N_NECESSARY_ONLY`, 951 `EXACT_RANK_NECESSARY_ONLY`, and 22
+`NO_EXACT_COMPARISON`; `EXACT_PRESENTATION_IDENTITY` has count zero. An action
+is not a verdict. V1 may terminally exclude only through exact rank mismatch
+or an exhaustive empty unit-fixing based-ring-isomorphism fibre. Equal rank,
+equal `N`, nonempty fibres, names, twists, or central charge remain unresolved
+and never establish category equivalence. Every finite-Kac unresolved role is
+blocking for `THREE_DATABASE_UNMATCHED` until a reviewed source bridge or
+item-specific successor closes it. Noncategory occurrences remain accounted
+without becoming category references.
 
 A known external match may stop monotonically after one authenticated exact
 equivalent without claiming unrelated universe closure. A
@@ -580,10 +649,18 @@ benchmark. It does not prove the universe of categories complete.
 ## Wave 6: scale search and certify a three-database-unmatched category
 
 Source-blind search is already active in both required coordinate systems.
-The frozen rank-at-most-two category campaign has passed once and retained nine
-exact SP2 identities. This wave consumes those identities through production
-reference comparison, scales later bounded campaigns beyond rank two, and
-separately closes the first three-database-relative promotion.
+The atomic-batch rank-at-most-two campaign retained nine exact identities, and
+the complete rank-three campaign retained 31 occurrences/20 semantic subjects.
+The ADR-0049 live source-bound scope/routing freeze also passed over all 3,848
+occurrences. Exact commit `f3d5fdf` then passed the current-root bundle and
+factorized rank-two comparison over all 34,632 pairs, yielding only scoped
+necessary exclusions, not-applicable records, and typed unresolved actions;
+it yielded no exact positive or three-database status. Immediate reference
+work now closes exact-presentation or theorem bridges for close fibres and
+resolves Kac roles. In parallel, internal deduplication, later bounded
+campaigns, and high-rank feedback continue; none waits for full benchmark or
+promotion closure. This wave separately closes the first three-database-
+relative promotion.
 
 - Category-coordinate campaigns use released rank/multiplicity windows and
   exact proposer manifests.
@@ -619,9 +696,11 @@ operationally executable. Telemetry never changes a verdict.
 
 Before scaling beyond a bounded pilot, require on the candidate hot path:
 
-- one Julia SP2 execution per candidate occurrence and zero post-freeze C4/C5
-  replay; persisted validation may replay deep Python identity algebra and
-  must measure and name that replay honestly rather than call it zero algebra;
+- one atomic production Julia SP2 batch launch with one exact evaluation per
+  candidate occurrence and zero post-freeze C4/C5 replay; persisted validation
+  may replay deep Python identity algebra and must measure and name that replay
+  honestly rather than call it zero algebra; singleton SP2 remains a G2
+  differential, not an ordinary production cost;
 - one reference-index build per frozen scope and keyed candidate lookup;
 - no unconditional same-implementation pair replay;
 - complete process-start, archive-open, parse/plan, C1/C4/C5, SP2, pair-
@@ -633,7 +712,8 @@ Before scaling beyond a bounded pilot, require on the candidate hot path:
 
 As the bounded pilot grows:
 
-- batch or persist the identity worker across survivors;
+- preserve atomic ordered batch semantics while reusing exact-N contexts
+  across survivors;
 - coordinate multiple source-blind `N` inputs without restarting proposer and
   verifier workers per candidate;
 - reuse immutable exact contexts only under complete binding;

@@ -986,27 +986,44 @@ the parent performs only exact action-local result checking, while a later
   Timing telemetry is not a verdict.
   `causal_discovery_bounded_rank2_pilot.py` is the narrow production campaign
   over the three released L0 rank-at-most-two inputs `R1_001`, `R2_001`, and
-  `R2_002`. Exact detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`
-  passed once: one persistent source-blind proposer and one persistent
-  canonical verifier served global ordinals 1--8, all 5 proved F parents opened
-  R, and all 9 proved R occurrences were retained as nine distinct SP2
-  identities. The complete validity artifact was canonically reloaded and
-  fully reopened before one Julia SP2 execution per occurrence. Persisted
-  validation replays deep Python exact identity mathematics, including F and
-  joint-F/R character-lattice checks, but reruns neither C4/C5 nor Julia SP2.
-  The run observed 142.72 seconds, 1,796,653,056-byte maximum RSS, and zero
-  swap; persisted validation separately observed 3.15 seconds and 76,972,032-
-  byte maximum RSS. Telemetry is verdict-inert. Own-canon remains
-  `PENDING_NOT_EVALUATED`, AnyonWiki/GHY/finite-Kac remain `NOT_EVALUATED`, and
+  `R2_002`. Production identity now uses one atomic ordered,
+  occurrence-preserving SP2 batch; singleton execution remains a G2 oracle.
+  Exact detached commit `2ecedfae6582a74353bdb08ac42bf7dde1ee2ae3`
+  passed once: one persistent proposer and verifier served global ordinals
+  1--8, all 5 proved F parents opened R, and all 9 proved R occurrences were
+  retained as nine distinct identities. The live run observed one batch launch
+  with nine SP2 evaluations, C4=5, and C5=9; launch count is process-local
+  rather than durable telemetry. It took 55.55 seconds, 1,792,868,352-byte
+  maximum RSS, and zero swap. Persisted validation passed in 3.03 seconds with
+  76,988,416-byte maximum RSS, replaying deep Python exact identity mathematics
+  but no C4, C5, singleton SP2, or batch SP2. The earlier same-cohort singleton
+  run took 142.72 seconds, so this one observation is 2.57x/61.1% faster with
+  essentially unchanged RSS, not a general benchmark. The normalized
+  projections are not whole-byte equal: only the commit-bound validity
+  artifact ID/hash differ, with every other projected scientific field exact
+  equal. Telemetry is verdict-inert. The batch result keeps own-canon
+  `PENDING_NOT_EVALUATED` and AnyonWiki/GHY/finite-Kac `NOT_EVALUATED`;
   every higher authority remains false. The focused test still qualifies only
   the private nonproduction scaffold seam; its result is not the campaign PASS.
-  `causal_discovery_bounded_rank3_manifest.py` freezes the complete next input
-  denominator from released L0 source bytes: `R3_001`--`R3_004`, four records
-  and 44 nonzero `N` rows in canonical order. It has no search execution API
-  and no scientific-result authority. `R3_001` is a future profile only, not a
-  completion shortcut; a full rank-three result must execute all four.
-  `solver_verifier_causal_survivor_identity.py` now also exposes an R-only,
-  process-local ordered batch candidate. It reopens every F/R occurrence before
+  `causal_discovery_bounded_rank3_manifest.py` freezes the complete released
+  input denominator from L0 source bytes: `R3_001`--`R3_004`, four records and
+  44 nonzero `N` rows in canonical order.
+  `causal_discovery_bounded_rank3_runner.py` consumes exactly that manifest
+  through the production proposer/verifier/batched-identity path. Exact
+  detached commit `1508504` ran that complete denominator once: four nonempty F
+  attempts yielded 16 proved F presentations; 16 R attempts split into 10
+  nonempty and six empty returns;
+  all 31 proved R occurrences were retained as 20 semantic subjects. One
+  persistent proposer and verifier made 20 proposer invocations and 14 verifier
+  transports. One live atomic SP2 batch evaluated all 31 in order; its launch
+  count is process-local. The live run observed 131.20 seconds and
+  2,397,782,016-byte RSS while Kac was concurrent. Persisted validation passed
+  in 7.57 seconds with 92,667,904-byte RSS and zero C4/C5/Julia-SP2 reruns.
+  Those observations are
+  non-isolated and verdict-inert. Own-canon and all three databases remain not
+  evaluated; neither 31 unique categories nor a new-category verdict follows.
+  `solver_verifier_causal_survivor_identity.py` exposes the production R-only,
+  process-local ordered batch. It reopens every F/R occurrence before
   one Julia launch, groups only by complete canonical exact-N bytes, rebuilds
   one orbit context per group, and still evaluates and returns every occurrence
   in input order. A focused real Vec(Z2) differential retained three
@@ -1014,9 +1031,53 @@ the parent performs only exact action-local result checking, while a later
   one batch process, and matched the singleton route with zero C4/C5 replay.
   Empty input launches nothing; worker failure returns no partial handle.
   Diagnostics are verdict-inert and all durable, family, reference, novelty,
-  admission, release, writer, and product authorities remain false. The
-  bounded pilot has not switched; the full nine-occurrence differential is the
-  production gate.
+  admission, release, writer, and product authorities remain false. The full
+  nine-occurrence differential and production switch are closed; singleton is
+  retained only for G2 qualification.
+
+  `three_database_category_reference_policy.py` validates ADR 0049's candidate
+  policy over all 3,848 source occurrences: 2,659 category references, 110
+  existential category-reference fibres, 653 noncategory records, and 426
+  finite-Kac unresolved blocking roles. Capability counts are 2,875 exact-rank-
+  plus-complete-N, 951 exact-rank-only, and 22 unavailable; exact-presentation
+  capability count is zero. Only exact rank mismatch or a complete empty unit-
+  fixing N-fibre may terminally exclude in v1.
+
+  `three_database_reference_scope_real_integration.py` passed once at exact
+  commit `d9f0fe3` and persisted/reopened the live source-bound 3,848-occurrence
+  scope. Counts are AnyonWiki/GHY/Kac 2,745/677/426; category/existential/
+  noncategory/unresolved-Kac roles 2,659/110/653/426; rank+N/rank-only/
+  unavailable capabilities 2,875/951/22; AW-FC/GHY-no-exact/Kac-full-N
+  selectors 110/22/130; and rank-mismatch/fibre/no-exact/Kac/noncategory
+  rank-two routes 655/2,092/22/426/653. Its shallow-checkout attempt failed
+  before output because required AnyonWiki history was absent; the full-history exact
+  checkout passed. Its concurrent 64.37-second/422,723,584-byte-RSS observation
+  is verdict-inert. It did not run the 3,848-record native-full benchmark or a
+  candidate comparison and grants no database-unmatched or lifecycle authority.
+
+  `solver_verifier_rank2_three_database_action_executor.py` and its real
+  integration harness were committed at `8a2423c` and focused-qualified. Its
+  predecessor real attempt rejected stale derived invariant bytes before
+  dossier publication; preserve that empty-output event as fail-closed
+  operational evidence, not a pair disposition. Exact detached commit
+  `f3d5fdfb976049792b8218cfa357895165d35795` then passed the real current-root
+  bundle and factorized comparison. The bundle persisted 2,745 AnyonWiki, 655
+  available GHY, and 426 Kac invariant artifacts, with 22 GHY records typed
+  unavailable. The action accounted exactly once for all 9-by-3,848 = 34,632
+  candidate-reference occurrence pairs through 437 factorized groups and five
+  unique complete labelled-N fibres; their mapping counts were 1/1/0/0/1.
+  Typed dispositions were 24,445 exact-rank-mismatch and 104 empty-complete-
+  fibre necessary exclusions; 5,877 noncategory not-applicable; and 67
+  compatible-rank/no-complete-N, 3,834 unresolved-Kac-role, 198 no-exact-
+  comparison, and 107 nonempty-fibre unresolved. Build and durable replay each
+  reopened candidate and scope once, and the real route reran zero candidate
+  C4, C5, or Julia SP2. Bundle/action observations were respectively
+  18.77/25.88 seconds and 434,946,048/263,979,008-byte maximum RSS with zero
+  swap while the Kac checkpoint was concurrent, so telemetry is non-isolated
+  and verdict-inert. Exact positive, `THREE_DATABASE_UNMATCHED`, novelty,
+  admission, release, writer, and product authority remain false. Next add
+  exact-presentation or theorem bridges for close fibres and resolve Kac roles;
+  later bounded search and high-rank feedback remain parallel.
 
   Run the real pilot only from an exact clean committed copy and a create-new
   output directory:
@@ -1055,8 +1116,9 @@ the parent performs only exact action-local result checking, while a later
   over captured production source, exact-N validity, proposal-only
   canonicalization, and complete based-ring fibre callpoints and exposes no
   subset, timeout, RAM, rank, or mapping-count cap. The focused structural and
-  adversarial test passes, but no rank-15 canonicalization or 121-fibre full
-  run has executed. Compact output is process-local and persists no source-pin,
+  adversarial test passes. An isolated real 11-record/121-fibre checkpoint is
+  currently running, but no PASS or campaign-completion claim is recorded.
+  Compact output is process-local and persists no source-pin,
   certificate, or fibre closure, so it has no durable replay,
   execution-provenance, category-equivalence, reproduction, benchmark-
   completion, or lifecycle authority. This module likewise exposes an API

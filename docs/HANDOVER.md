@@ -6,7 +6,7 @@ coordination owner — authority stays where it lives (ROADMAP = map,
 ledger = execution state, ADRs = decisions, design/ = designs). This file owns
 only the narrative and the working-style distillation.
 
-> **Current successor note (2026-08-20):** use
+> **Current successor note (2026-08-21):** use
 > [ROADMAP section 5](ROADMAP.md) for current status and full remaining order.
 > The [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 > records the current point-in-time evidence.
@@ -34,17 +34,60 @@ only the narrative and the working-style distillation.
 > admission, or product authority. Python and Julia remain
 > complementary/non-substitutable owners; cross-route execution is
 > qualification or claim-selected evidence rather than routine duplication.
-> The real bounded released-L0 rank-at-most-two pilot passed once on exact
-> detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`. The complete
-> `R1_001`/`R2_001`/`R2_002` cohort yielded 5/5 proved F parents and 9/9 proved
-> R occurrences, all retained as nine distinct SP2 identities. One proposer
-> and verifier served global ordinals 1--8 with no restart or poison. The run
-> observed 142.72 seconds, 1,796,653,056-byte maximum RSS, and zero swap;
-> persisted validation separately passed in 3.15 seconds and replays deep
-> Python identity mathematics but not C4/C5 or Julia SP2. Own-canon remains
-> `PENDING_NOT_EVALUATED`, the three databases remain `NOT_EVALUATED`, and no
-> novelty, admission, release, writer, product, or durable identity authority
-> follows.
+> Production rank-at-most-two SP2 has switched to one atomic ordered batch;
+> singleton execution remains a G2 differential oracle. Exact detached commit
+> `2ecedfae6582a74353bdb08ac42bf7dde1ee2ae3` passed the complete
+> `R1_001`/`R2_001`/`R2_002` cohort once with 5/5 proved F parents, 9/9 proved
+> R occurrences retained as nine distinct identities, one proposer and
+> verifier, C4=5, C5=9, and nine SP2 evaluations. The one live batch launch is
+> process-local evidence. The run observed 55.55 seconds, 1,792,868,352-byte
+> maximum RSS, and zero swap; persisted validation passed in 3.03 seconds with
+> 76,988,416-byte maximum RSS and reran no C4, C5, singleton SP2, or batch SP2.
+> This one same-cohort observation is 2.57x/61.1% faster than the predecessor's
+> 142.72-second singleton run with essentially unchanged RSS; it is not a
+> general benchmark. Whole normalized projection bytes differ only at the
+> commit-bound validity artifact ID/hash; every other projected scientific
+> field is exact equal. The batch result keeps own-canon and all three
+> databases not evaluated,
+> and no novelty, admission, release, writer, product, or durable identity
+> authority follows.
+> Exact detached commit `d9f0fe3` passed the real source-bound ADR-0049 scope
+> once over all 3,848 ordered occurrences: AnyonWiki/GHY/Kac 2,745/677/426;
+> category/existential/noncategory/unresolved-Kac roles 2,659/110/653/426;
+> rank+N/rank-only/unavailable capabilities 2,875/951/22;
+> AW-FC/GHY-no-exact/Kac-full-N selectors 110/22/130; and
+> rank-mismatch/fibre/no-exact/Kac/noncategory rank-two routes
+> 655/2,092/22/426/653. The shallow-checkout attempt failed
+> before output; the full-history exact checkout passed. Its 64.37-second/
+> 422,723,584-byte-RSS observation was concurrent and verdict-inert. No native-
+> full benchmark, candidate comparison, database-unmatched, novelty, or
+> lifecycle authority follows.
+> Exact detached commit `1508504` separately passed all four rank-three
+> records/44 N rows: 16 proved F presentations, 16 R attempts (10 nonempty and
+> six empty), and 31 proved R occurrences retained as 20 semantic subjects,
+> under 20 proposer invocations and 14 verifier transports. One live atomic
+> SP2 batch evaluated all 31 in order; its launch count is process-local. The concurrent
+> live observation was 131.20 seconds/2,397,782,016-byte RSS; persisted
+> validation passed in 7.57 seconds/92,667,904 bytes with no C4/C5/Julia-SP2
+> rerun. Own-canon and all three databases remain not evaluated.
+> The predecessor action attempt at `8a2423c` rejected stale derived invariant
+> bytes before output; preserve that as fail-closed operational evidence only.
+> Exact detached commit `f3d5fdfb976049792b8218cfa357895165d35795`
+> then passed the real current-root bundle and factorized rank-two comparison.
+> The bundle persisted 2,745 AnyonWiki, 655 available GHY, and 426 Kac
+> invariant artifacts, with 22 GHY rows typed unavailable. The action accounted
+> exactly once for all 9-by-3,848 = 34,632 occurrence pairs and ran five unique
+> complete labelled-N fibres with mapping counts 1/1/0/0/1. It dispositioned
+> 24,445 rank-mismatch and 104 empty-complete-fibre necessary exclusions;
+> 5,877 noncategory not-applicable; and 67 compatible-rank/no-complete-N,
+> 3,834 unresolved-Kac-role, 198 no-exact-comparison, and 107 nonempty-fibre
+> unresolved pairs. It reran zero C4/C5/Julia-SP2. Bundle/action observations
+> were 18.77/25.88 seconds and 434,946,048/263,979,008-byte maximum RSS while
+> Kac was concurrent, hence non-isolated and verdict-inert. Exact positive,
+> `THREE_DATABASE_UNMATCHED`, novelty, and all lifecycle authorities remain
+> false. Next close exact-presentation/theorem bridges for close fibres and
+> Kac roles while later bounded search, high-rank feedback, and internal
+> deduplication continue in parallel.
 > The AnyonWiki rank-nine external-feedback scaffold is also
 > focused-qualified without a real trio or full run. Its frozen reviewed
 > selection is 9 records/31 physical S blocks/151 S+h assertions; the profile
@@ -52,6 +95,8 @@ only the narrative and the working-style distillation.
 > checks only a live pinned source, while serialized provenance remains
 > process-local and non-durable: no source-pin join or independently replayable
 > route is persisted. Every scientific and lifecycle authority remains false.
+> The separate frozen Kac 11-record/121-fibre real checkpoint is currently
+> running; no PASS or campaign-completion claim is recorded.
 > Since the original narrative, the
 > scalar category lane has acquired a durable causal finite-family package,
 > family-batched independent C6/C7, lossless identity/admission grouping, and a

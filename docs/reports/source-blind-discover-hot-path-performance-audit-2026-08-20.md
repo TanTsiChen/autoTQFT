@@ -19,7 +19,7 @@ owns the staged executable review, completeness definitions, transition
 qualification, and repository-cleanup node. This document owns the subordinate
 hot-path performance policy and measurements.
 
-> **Current checkpoint:** the real bounded released-L0 rank-at-most-two pilot
+> **Predecessor checkpoint (superseded below):** the real bounded released-L0 rank-at-most-two pilot
 > passed once on exact detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`.
 > The complete three-ring cohort yielded 5 proved F parents and 9 proved R
 > occurrences, retained as nine distinct SP2 identities. One proposer and
@@ -42,6 +42,46 @@ hot-path performance policy and measurements.
 > canonicalization or fibre batch has run, and compact process-local output
 > grants no durable replay, execution-provenance, category-equivalence, or
 > lifecycle authority.
+
+> **Rank-three and finite-reference successor (2026-08-21):** exact detached
+> commit `1508504` passed the complete four-record/44-N rank-three campaign:
+> four F attempts yielded 16 proved F presentations; 16 R attempts split into
+> 10 nonempty and six empty normal returns; 31 proved R occurrences were
+> retained as 20 semantic subjects. One persistent proposer and verifier made
+> 20 proposer invocations and 14 verifier transports. One live atomic SP2
+> batch evaluated all 31 in order; its launch count is process-local. The
+> concurrent live observation was 131.20 seconds/2,397,782,016-byte RSS;
+> persisted validation passed in 7.57 seconds/92,667,904 bytes with no
+> C4/C5/Julia-SP2 rerun.
+> Own-canon and all three databases remain not evaluated.
+> Exact detached commit `d9f0fe3` separately passed the live source-bound
+> ADR-0049 scope over all 3,848 ordered occurrences: AnyonWiki/GHY/Kac
+> 2,745/677/426; category/existential/noncategory/unresolved-Kac roles
+> 2,659/110/653/426; rank+N/rank-only/unavailable capabilities 2,875/951/22;
+> AW-FC/GHY-no-exact/Kac-full-N selectors 110/22/130; and rank-mismatch/fibre/
+> no-exact/Kac/noncategory rank-two routes 655/2,092/22/426/653. A shallow checkout
+> failed before output; the full-history exact checkout passed. Its concurrent
+> 64.37-second/422,723,584-byte-RSS observation is verdict-inert. No native-full
+> benchmark, candidate comparison, database-unmatched, novelty, or lifecycle
+> authority follows. The predecessor action attempt at `8a2423c` rejected
+> stale derived invariant bytes before output; preserve that as fail-closed
+> operational evidence only. Exact detached commit
+> `f3d5fdfb976049792b8218cfa357895165d35795` then passed the real current-root
+> bundle and factorized rank-two comparison. The bundle persisted 2,745
+> AnyonWiki, 655 available GHY, and 426 Kac invariant artifacts, with 22 GHY
+> rows typed unavailable. The action accounted exactly once for all
+> 9-by-3,848 = 34,632 pairs and ran five unique complete labelled-N fibres with
+> mapping counts 1/1/0/0/1. Dispositions were 24,445 rank-mismatch and 104
+> empty-complete-fibre necessary exclusions; 5,877 noncategory not-applicable;
+> and 67 compatible-rank/no-complete-N, 3,834 unresolved-Kac-role, 198 no-
+> exact-comparison, and 107 nonempty-fibre unresolved. It reran zero
+> C4/C5/Julia-SP2. Bundle/action observations were 18.77/25.88 seconds and
+> 434,946,048/263,979,008-byte maximum RSS while Kac was concurrent, hence
+> non-isolated and verdict-inert. Exact positive,
+> `THREE_DATABASE_UNMATCHED`, novelty, and every lifecycle authority remain
+> false. Exact-presentation/theorem bridges for close fibres and Kac-role
+> resolution are next; later bounded search and high-rank feedback continue in
+> parallel. The Kac 11-record/121-fibre checkpoint remains running with no PASS.
 
 ## 1. Scientific objective
 
@@ -387,20 +427,32 @@ startups rather than any C1, C4, or C5 computation.
    proves the deployed identity transition and known-match composition, not
    production finite-reference disposition. Telemetry is observational, not a
    verdict.
-10. **Bounded pilot completed:** use the measured `6c38acc` run and its nine
-   exact identities to profile proposal, verifier, Python persisted identity
-   replay, Julia SP2, index lookup, and equivalence costs. Expand the frozen
-   cohort without treating current telemetry as a scientific cutoff.
-11. Bind durable runtime/action provenance, connect the
-   occurrence-preserving own-canon lookup, and complete internal own-canon
-   identity/deduplication and exact
-   role-aware disposition against the frozen AnyonWiki, GHY, and finite-Kac
-   category-reference scopes; retain every underdetermined category-reference
-   mapping as unresolved. Literature knowledge may inform proposals but is not
-   part of this finite completion gate.
-12. Expand the pilot from declared exact N inputs toward the current 115
-   released multiplicity-free rank-1--7 based rings as measured performance
-   permits. Those counts are frozen-pilot facts, not capability ceilings.
+10. **Atomic-batch bounded pilot completed:** use the measured `2ecedfa` run
+   and its nine exact identities to profile remaining proposal, verifier,
+   Python persisted identity, lookup, and equivalence costs. The one 2.57x/
+   61.1% same-cohort wall-time observation has essentially unchanged RSS and
+   is not a general benchmark; singleton SP2 remains only at G2.
+11. **Rank-three campaign completed:** exact commit `1508504` retained 31
+   proved R occurrences/20 semantic subjects from all four records/44 N rows.
+   Use the 20 proposer/14 verifier transport topology and non-isolated resource
+   observation only for optimization, never as a theorem or cutoff.
+12. **Finite scope/routing completed:** exact commit `d9f0fe3` persisted and
+   reopened the full 3,848-occurrence ADR-0049 scope. It did not run native-full.
+   The predecessor action attempt failed closed on stale derived invariant
+   bytes; exact commit `f3d5fdf` then built the current-root invariant bundle
+   and passed the factorized real action. It accounted for all 34,632
+   occurrence pairs using 437 factorized groups and only five unique complete
+   labelled-N fibre executions, with mapping counts 1/1/0/0/1 and zero
+   candidate C4/C5/Julia-SP2 reruns. Bundle/action observations were
+   18.77/25.88 seconds and 434,946,048/263,979,008-byte maximum RSS while Kac
+   was concurrent, so they are non-isolated and cannot be generalized. The
+   action produced 24,549 necessary exclusions and kept every other pair typed
+   not-applicable or unresolved; it produced no exact positive or status
+   verdict. Next optimize exact-presentation/theorem bridges for close fibres
+   and Kac roles. In parallel, expand beyond rank three toward the remaining
+   released multiplicity-free rank-1--7 based rings and keep high-rank feedback
+   active. These frozen counts are not capability ceilings, and literature is
+   not part of the finite gate.
    Promote any new internal identity as
    `THREE_DATABASE_UNMATCHED` only through exact three-database disposition and
    the frozen assurance profile. Independent or formal evidence is required

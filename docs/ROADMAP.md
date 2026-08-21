@@ -154,24 +154,59 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > The Kac categorical-rank-15 scaffold is now focused-qualified over a frozen
 > 11-record full-fusion selection with 7,948 ordered nonzero `N` rows. It
 > retains the `A1_14` source bridge and multiplicity-eight `E8_5`, and requires
-> all 121 ordered fibres including diagonals. The rank-15 canonicalization and
-> complete fibre batch have not run. Canonicalization remains proposal-only,
+> all 121 ordered fibres including diagonals. An isolated real 11-record/121-
+> fibre checkpoint is currently running, but no PASS or campaign-completion
+> claim is recorded. Canonicalization remains proposal-only,
 > and compact output is process-local with no durable replay,
 > execution-provenance, category-equivalence, or lifecycle authority. The
 > later frozen cohorts are source-blind A1 level 14 and GHY rank-1024--2002
 > streamed profiles. Pilot subsets identify reusable hotspots only; each
 > completed benchmark must replay its full frozen cohort without shrinking the
 > scientific denominator or comparison fibre.
-> The complete next bounded-search input is separately frozen: released-L0
-> rank three is exactly `R3_001`--`R3_004`, four records/44 nonzero `N` rows,
-> selected only by the released canonical source order. No rank-three campaign
-> has run. `R3_001` is only a future profile checkpoint; completion still
-> requires all four. The survivor R-SP2 kernel now has a focused-qualified
-> exact-`N` batch: three ordered Vec(Z2) occurrences retained multiplicity and
-> all three evaluations under one N context and one Julia process, with exact
-> singleton agreement and no C4/C5 replay. Production remains on the singleton
-> route until the full nine-occurrence rank-two differential proves identical
-> scientific projection; only then may rank three consume the batch.
+> Exact detached commit `1508504339bb44e4e4e0319eb43a4f08b4f6ca00`
+> passed the complete released-L0 rank-three campaign once: all four records/
+> 44 nonzero N rows, four nonempty F attempts yielding 16/16 proved F, 16 R
+> attempts split into 10 nonempty and six empty normal returns, and 31/31 proved
+> R occurrences retained as 20 semantic subjects. One persistent proposer and
+> verifier made 20 proposer invocations and 14 verifier transports. One live
+> atomic SP2 batch evaluated all 31 in order; its launch count is process-local.
+> The live
+> 131.20-second/2,397,782,016-byte-RSS observation was concurrent with the Kac
+> checkpoint; persisted validation passed in 7.57 seconds/92,667,904 bytes with
+> zero C4/C5/Julia-SP2 reruns. Own-canon and all three databases remain not
+> evaluated; the occurrences are exact local identities, not 31 unique or new
+> categories.
+> [ADR 0049](decisions/0049-three-database-reference-roles-and-v1-comparison.md)
+> is now materialized by the real source-bound scope PASS at exact commit
+> `d9f0fe35194da3623b217ef074ec2d94969f12f3`. It preserves all 3,848 ordered
+> occurrences: AnyonWiki/GHY/Kac 2,745/677/426; category/existential/
+> noncategory/unresolved-Kac roles 2,659/110/653/426; rank+N/rank-only/
+> unavailable capabilities 2,875/951/22; AW-FC/GHY-no-exact/Kac-full-N
+> selectors 110/22/130; and rank-mismatch/fibre/no-exact/Kac/noncategory
+> rank-two routes 655/2,092/22/426/653. The shallow-checkout attempt failed before
+> output; the full-history exact checkout passed and reopened the scope. Its
+> concurrent 64.37-second/422,723,584-byte-RSS observation is verdict-inert.
+> This is scope/routing evidence only: no 3,848-record native-full benchmark,
+> candidate comparison, exact positive, database-unmatched, novelty, or
+> lifecycle authority follows.
+> The predecessor action attempt at `8a2423c` rejected stale derived invariant
+> bytes before output; preserve that as fail-closed operational evidence only.
+> Exact detached commit `f3d5fdfb976049792b8218cfa357895165d35795`
+> then passed the real current-root bundle and factorized rank-two comparison.
+> The bundle persisted 2,745 AnyonWiki, 655 available GHY, and 426 Kac
+> invariant artifacts, with 22 GHY rows typed unavailable. The action accounted
+> exactly once for all 9-by-3,848 = 34,632 pairs and ran five unique complete
+> labelled-N fibres with mapping counts 1/1/0/0/1. Its partition is 24,445
+> rank-mismatch and 104 empty-complete-fibre necessary exclusions; 5,877
+> noncategory not-applicable; and 67 compatible-rank/no-complete-N, 3,834
+> unresolved-Kac-role, 198 no-exact-comparison, and 107 nonempty-fibre
+> unresolved. It reran zero C4/C5/Julia-SP2. Bundle/action observations were
+> 18.77/25.88 seconds and 434,946,048/263,979,008-byte maximum RSS while Kac
+> was concurrent, hence non-isolated and verdict-inert. Exact positive,
+> `THREE_DATABASE_UNMATCHED`, novelty, and every lifecycle authority remain
+> false. Exact-presentation/theorem bridges for close fibres and Kac-role
+> resolution are next; search beyond rank three, high-rank feedback, and
+> internal deduplication continue in parallel.
 > The ordinary-push suite is now statically bound to 51 ordered G0/G1 entries
 > (22 G0, 29 G1; 48 Python commands, two shell commands, and one four-body Julia
 > aggregate), with 14 explicitly temporary transitions. Its inventory binds
@@ -1291,22 +1326,55 @@ singleton reference construction/comparison remains inside the test harness.
 Standalone durable identity/runtime authority, production finite-reference
 disposition, novelty, and promotion remain the next claim-bearing transitions.
 
-The real bounded released-L0 rank-at-most-two multi-`N` campaign passed once on
-exact detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`. Its complete
-`R1_001`/`R2_001`/`R2_002` cohort yielded 5/5 proved F parents; every parent
-opened its dependent R request, and all 9/9 proved R occurrences were retained
-as nine distinct SP2 identities under the current exact ruleset. One persistent
-source-blind proposer and one persistent canonical verifier served 3 F plus 5 R
-requests under global ordinals 1--8 with no restart or poison. The complete
-validity artifact was canonically reloaded and fully reopened before one Julia
-SP2 call per occurrence, with no post-freeze C4/C5 replay. The run observed
-142.72 seconds, 1,796,653,056-byte maximum RSS, and zero swap; persisted
-validation separately passed in 3.15 seconds with 76,972,032-byte maximum RSS
-and zero swap. These values are verdict-inert. Persisted validation replays deep
-Python exact identity mathematics but never reruns C4, C5, or Julia SP2.
-Own-canon remains `PENDING_NOT_EVALUATED`, all three databases remain
-`NOT_EVALUATED`, and the nine identities have no novelty, admission, release,
-writer, product, census, genesis, or standalone durable identity authority.
+The production rank-at-most-two campaign now uses one atomic ordered Julia SP2
+batch; singleton execution remains only a claim-scoped G2 differential oracle.
+Exact detached commit `2ecedfae6582a74353bdb08ac42bf7dde1ee2ae3` passed the
+complete `R1_001`/`R2_001`/`R2_002` cohort once. It retained 5/5 proved F
+parents and 9/9 proved R occurrences as nine distinct SP2 identities, with one
+persistent proposer and verifier, eight globally ordered requests, C4=5,
+C5=9, and nine SP2 evaluations. The live run observed one batch launch; this
+is process-local topology evidence, not durable telemetry. It took 55.55
+seconds with 1,792,868,352-byte maximum RSS and zero swap. Persisted validation
+passed in 3.03 seconds with 76,988,416-byte maximum RSS and zero swap, replaying
+deep Python identity validation while invoking no C4, C5, singleton SP2, or
+batch SP2. Against the earlier 142.72-second same-cohort singleton run, this is
+one 2.57x/61.1% wall-time observation with essentially unchanged peak RSS,
+not a general complexity result. The normalized projections are not whole-byte
+equal: their commit-bound validity artifact ID/hash differ, while every other
+projected scientific field is exact equal. The batch result keeps own-canon and
+all three databases not evaluated, and no novelty, admission, release, writer, product,
+census, genesis, or standalone durable identity authority follows.
+
+The complete released rank-three campaign passed once on exact detached
+commit `1508504`: all four records/44 nonzero N rows yielded 16 proved F
+presentations, 16 R attempts (10 nonempty and six empty), and 31 proved R
+occurrences representing 20 semantic subjects. The persistent proposer and
+verifier made 20 proposer invocations and 14 verifier transports. One live
+atomic SP2 batch evaluated all 31 in order; its launch count is process-local.
+The live 131.20-second/2,397,782,016-byte-RSS observation was concurrent;
+persisted
+validation passed in 7.57 seconds/92,667,904 bytes with no C4/C5/Julia-SP2
+rerun. Own-canon and all three databases remain not evaluated.
+
+The real ADR-0049 scope passed once on exact detached commit `d9f0fe3`,
+preserving all 3,848 ordered occurrences and its complete role, capability,
+selector, and rank-two action partitions. A shallow checkout failed before
+writing; the full-history exact checkout passed and reopened the scope. The
+64.37-second/422,723,584-byte-RSS observation was concurrent and verdict-inert.
+It ran neither the native-full benchmark nor candidate comparisons and grants
+no status authority. The predecessor action attempt at `8a2423c` then failed
+closed before output on stale derived invariant bytes. Exact commit `f3d5fdf`
+subsequently passed the mutually content-bound current-root bundle and the real
+factorized rank-two action over all 34,632 occurrence pairs. It persisted
+2,745/655/426 available AnyonWiki/GHY/Kac invariant artifacts, typed 22 GHY
+rows unavailable, and ran five unique complete labelled-N fibres with mapping
+counts 1/1/0/0/1. The exact outcomes were 24,445 rank-mismatch and 104 empty-
+fibre necessary exclusions; 5,877 noncategory not-applicable; and 67 no-
+complete-N, 3,834 Kac-role, 198 no-exact-comparison, and 107 nonempty-fibre
+unresolved pairs, with zero C4/C5/Julia-SP2 reruns. No exact positive, database-
+unmatched, novelty, or lifecycle authority follows. Next close exact-
+presentation/theorem bridges for close fibres and Kac roles; later bounded
+search and high-rank feedback remain parallel.
 
 The first AnyonWiki rank-nine external-feedback execution scaffold is also
 focused-qualified without a real campaign run. The frozen reviewed selection
@@ -1323,9 +1391,10 @@ execution-provenance authority remains false. The profile trio and full frozen
 selection still require separate real executions; no focused result may be
 reported as either campaign's completion.
 
-The Kac categorical-rank-15 external-feedback scaffold is focused-qualified,
-but no rank-15 canonicalization or complete-fibre campaign has run. Its frozen
-pinned-query selection contains all 11 full-fusion records, 7,948 ordered
+The Kac categorical-rank-15 external-feedback scaffold is focused-qualified.
+Its isolated real 11-record/121-fibre checkpoint is still running, and no PASS
+or campaign-completion claim is recorded. Its frozen pinned-query selection
+contains all 11 full-fusion records, 7,948 ordered
 nonzero `N` rows, the `A1_14` source bridge, multiplicity-eight `E8_5`, and all
 121 required ordered fibres including diagonals. The public route is
 fail-closed over its captured production runner, live source join, exact-N
@@ -2736,16 +2805,34 @@ the C6 assurance join is likewise superseded by the candidate levels 1--4 C7
 partition described in section 5; transitive release, category admission,
 qualification, common-writer traversal, and census authority remain open.
 
+**2026-08-21 discovery/reference successor:** the `T-DISCOVERY` and
+`T-DISC-REFS` rows below retain their claim decomposition and evidence history,
+but their “next/open” clauses are superseded. Exact commit `1508504` completed
+the four-record rank-three campaign with 31 retained occurrences/20 semantic
+subjects. Exact commit `d9f0fe3` completed the live 3,848-occurrence
+source-bound scope/routing freeze, but not native-full replay or candidate
+comparison. The predecessor action attempt at `8a2423c` rejected stale derived
+invariant bytes before output. Exact commit `f3d5fdf` then passed the real
+current-root bundle and factorized rank-two action: 2,745/655/426 available
+AnyonWiki/GHY/Kac invariant artifacts plus 22 typed-unavailable GHY rows; all
+34,632 occurrence pairs accounted exactly once; five complete labelled-N
+fibres with mapping counts 1/1/0/0/1; 24,549 exact necessary exclusions; and
+all other pairs explicitly not-applicable or unresolved. It produced no exact
+positive, `THREE_DATABASE_UNMATCHED`, novelty, or lifecycle authority. Exact-
+presentation/theorem bridges for close fibres and Kac-role resolution are next;
+search beyond rank three, high-rank feedback, and internal deduplication
+continue in parallel. Kac's 11-record checkpoint is still running with no PASS.
+
 | Ledger item | Gate(s) | Reclassified obligation |
 |---|---|---|
 | `T-STAGE1-RELEASE` | Integrated activation | Umbrella only: both `T-DISCOVERY` and the repeated `T-50`/`T-45` clean-genesis gate must close, together with the two released proposal-coordinate manifests. The product is exactly once under its released equivalence; the external gate closes the complete native-profile record union and separately reports every proved exact category mapping. Its dependency list is not inherited by individual candidate checks. `T-STAGE1-PROD` was immediately superseded because it accidentally made all of `T-46` an unconditional release gate. |
-| `T-DISCOVERY` | Discovery | Umbrella certified discovery campaign and current search mainline. The production source-blind prefix now reaches complete locally verified braided positives through persistent proposer and verifier workers, and the registered action-local post-freeze successor canonically reloads the durable parent and computes each survivor Julia SP2 identity without C4/C5 replay. Persisted identity validation may replay deep Python identity algebra, so this is not a zero-algebra claim; it does not invoke Julia SP2 again. The real bounded released-L0 rank-at-most-two pilot passed once on exact commit `6c38acc`: all 5 proved F parents over `R1_001`, `R2_001`, and `R2_002` opened R, and all 9 proved R occurrences were retained as nine distinct current-ruleset SP2 identities. One proposer and verifier served global ordinals 1--8 with zero restart or poison. Exact commit `6b23d74` then consumed all nine identities through one built-and-frozen occurrence-preserving own-canon scope: three exact known matches and six pending results, with no post-build C4/C5/Julia-SP2 replay. This is exact local search and bounded internal-dedup evidence, not a database-unmatched or new-category verdict. The identity projection and reference scope still lack standalone durable authority, and all three databases remain unevaluated. Next, apply role-aware three-database comparison while expanding bounded search beyond rank two and running high-rank feedback in parallel. Do not wait for benchmark, release, common-writer, or broad-cleanup closure. Valid exact identities are retained with only their proved claims. Closing the selected discovery milestone additionally requires selected assurance and complete exact disposition of the authenticated AnyonWiki, GHY, and finite-Kac category-reference scopes as `THREE_DATABASE_UNMATCHED`. Literature-informed proposal and theorem-strategy work may run throughout, but literature coverage is not an admission gate and the status is not absolute novelty. Agent-search display tags are recommended metadata, not a validity condition. |
+| `T-DISCOVERY` | Discovery | Umbrella certified discovery campaign and current search mainline. Persistent proposer/verifier workers produce complete locally verified braided positives; production post-freeze identity uses one atomic ordered occurrence-preserving SP2 batch and keeps singleton execution only as a G2 oracle. Exact commit `2ecedfa` retained nine distinct rank-at-most-two identities; `6b23d74` found three own-canon matches and six pending occurrences; exact commit `1508504` then completed all four rank-three records/44 N rows and retained 31 proved R occurrences as 20 semantic subjects under 20 proposer invocations and 14 verifier transports. Persisted rank-three validation reran no C4/C5/Julia SP2. Own-canon and all three databases remain not evaluated for rank three, so this is exact local search rather than a database-unmatched or new-category verdict. Continue internal deduplication and later bounded search in parallel with reference work; do not wait for benchmark, release, writer, or broad-cleanup closure. Valid identities retain only proved claims. The selected milestone still requires claim-selected assurance and complete role-aware `THREE_DATABASE_UNMATCHED` disposition against AnyonWiki, GHY, and finite Kac. Literature informs proposal/theorem strategy but is not an admission gate or absolute-novelty denominator. |
 | `T-DISC-CONTRACT` | Discovery launch (done) | ADR 0024, the claim/profile DAG, generic `theory-candidate@v1`, 52-entry claim-specific boundary disposition, and no-ingest `discovery-campaign@v1` are implemented and adversarially tested without changing `production-campaign@v2`. |
 | `T-DISC-POSITIVE` | Discovery launch (done) | The candidate-scoped exact route accepts a complete claimed presentation only byte-for-byte after direct verification and may complete only a payload declared as partial constraints. Every miss or operational stop is unresolved; no negative, exhaustion, quotient, novelty, ingest, or writer claim is emitted. The stronger all-completions route remains unchanged. |
 | `T-SV-EXEC` | Discovery + Census + Genesis infrastructure | ADR 0039 now separates coordinate-selecting solver requests, losslessly accounted untrusted proposal bundles, closed single-object verification receipts, set/equivalence certificate receipts, receipt state, and the guarded writer. Candidate schemas and a pure adversarial validator enforce four explicit solver quantifiers, path-free content binding, resource-inert scope, complete accounting of every already materialized presentation, cheap-exact trace order, exact-byte collision checks after content-address hits, full-binding reuse, distinct independent implementations, no category algebra in assurance/state receipts, and no proposal/writer/product authority. The receipt constructor surface now has distinct closed-object, fresh-independent, assurance, set, equivalence, and state entrypoints; global quotients mechanically require both C7 equivalence replay and C8 set closure. The linked route audit classifies the current production, symmetry, compatibility, and diagnostic solver surfaces by query and physical materialization behavior. Candidate first-positive and NOCAT adapters now archive each complete returned batch before inspecting its first member. NOCAT uses distinct find-one and empty-domain requests, append-only retry attempts, and a non-authoritative empty-locus candidate; the real `Vec(Z_2)` control preserves the early counterexample, while the `R4_010` control proves that producer-declared EMPTY and a historical compact grade cannot replace independent certificate-content replay. A nonserializable transaction-wide Atlas validation-session candidate now binds one exact execution, reuses one fully equal admission proof DAG, rejects local state/assembly defects before dependency replay, constructs each deterministic state/assembly once per exact parent, and preserves distinct fresh sessions for independent/release replay. The bundle-root streaming canonicalizer passes the complete unchanged-byte codec regression, and assembly round-trip comparison no longer materializes two recursively expanded byte strings. Julia now has once-loaded, scope-selected scalar fusion, braided, and classification ladders. F, R, context-bound identity, ordinary A1 spine, and refinement consumers stop at the rung they request; C7 context reconstruction follows local proof. Process-local proof states are exact-object-bound, nonserializable, and never independent evidence. The typed primary object executor now emits `one_closed_presentation` receipts for complete scalar and genuine-multiplicity `spec@v3`; exact braided Z3 and multiplicity-two `Rep(A4)` controls pass. A frozen supplied-family contract binds subject and positive parent-receipt bytes without claiming a solution domain. Its pair executor consumes exactly two parent dependencies and runs only the scalar C7 relabel/gauge decision, producing a C0/C7 receipt with no global quotient, identity, admission, or writer authority; the legacy standalone pair oracle remains unchanged. A separate declared-domain capability binds the exact enumeration request and request-domain bytes, lossless proposal bundle, every terminal object receipt, proved-positive family, and untrusted coverage candidate without inferring exhaustion. Its scalar-F C8 consumer freshly replays the rank-one, witnessed main-slice-plus-empty-strata, or full-ideal child-atlas cover while consuming rather than recomputing object validity. Rank-one, Fibonacci, and `Vec(Z_2)` controls pass; the resulting C0/C8 receipt has no equivalence, global-quotient, identity, admission, writer, or product authority. A distinct scalar global-quotient executor consumes that positive C8 receipt and all object parents, then replays the complete support-restricted character-lattice gauge classes, exhaustive `Aut(N)` list, every class-action membership, and the induced whole-family orbit partition without rerunning object validity or coverage. Rank-one and nontrivial `Vec(Z_2)` controls plus a false-membership rejection pass; its C0/C7/C8 receipt preserves every presentation and grants no category identity, admission, writer, product, independent-implementation, or release authority. Matrix braided verification also reuses one parse and pentagon result. Focused scalar, matrix, refinement, and candidate-equivalence controls pass, while legacy F/R semantic-subject suites correctly stop at stale source-bound registries only after their mathematical controls pass. The dependent scalar-R child consumes a proved F receipt and runs C5 without repeating C4. Separate positive-family and exact-empty R C8 executors, one global joint F/R quotient, and receipt-only terminal accounting now require exactly one terminal R disposition per supplied F parent; rank-one, `Vec(S_3)`, and complete `Vec(Z_2)` controls pass. Ordinary scalar N-to-F/proved-F-to-R and A1 parameter-to-N/F/R proposal adapters now share the same content-bound no-authority request/bundle interface. Their representative vertical preserves the standalone exact verdict, retains all normal-return proposals and producer origins, and reduces the tested parent-plus-child path from two C4 plans to one. The complete frozen legacy MC-4 state/assembly/no-write differential now reproduces every canonical digest. ADR 0040 accepts the `CR-1` resolved exact-byte closure boundary; its first proposal-only manifest/resolver candidate retains every typed dependency occurrence, validates exact-JSON and opaque-byte profiles separately, rejects incomplete or mistyped closure, preserves both sides of an equal-address unequal-byte collision, validates each artifact once per resolver, and grants no verdict, identity, admission, writer, independent-evidence, or product authority. The explicitly scalar-category N-to-F-to-R proposal/receipt vertical now resolves through CR-1 with both mathematical receipt byte strings unchanged, exactly one C4 parent predicate, and fatal controls proving that closure invokes no solver or one-object verifier. Its post-acceptance audit additionally binds each origin to its exact proposal row and distinct producer materialization, rejects exchanged origin ownership, and checks every route-specific outer reference profile. The explicitly A1-scoped symmetry proposal/direct-braided-receipt vertical uses the same boundary and likewise preserves its receipt while constructor and verifier entrypoints are fatal during closure. Both now use one fixed 23-schema candidate registry with explicit media and role/target rules; input bytes cannot expand the registry, unknown profiles remain typed non-verdict unsupported capabilities, and complete verifier-implementation/component bindings are checked. The real scalar-plus-A1 vertical passes with unchanged receipts. Matrix and additional symmetry profiles remain named extensions rather than implicit coverage. Exact RuntimeContract/component remint, receipt-only state/assembly, durable archive, and the actual complete-envelope A1 differential are complete at candidate-evidence scope. A standalone Julia implementation independently resolves the old 121-artifact archive and exactly compares its 6,942,387,135-byte logical root under a content-bound no-authority receipt. Its successor implements the other 22 exact-JSON profiles, exact embedded-reference binding, and scalar/A1 cross-document route replay; fresh current-A1 and representative-scalar receipts plus the historical bridge receipt mechanically exercise all 30 fixed registry descriptors. Released CR-1 profile/component and environment authority, claim-selected matrix-family set/equivalence profiles, symmetry qualification/common-writer admission, and immutable activation remain pending. The authority-free category current-view/writer now passes the full Vec(Z2) baseline and a real two-package rank-one existing-identity extension through generation two. Package-bound current scalar F/R routing and early no-write `INDETERMINATE` for every other well-formed profile pass; release/bootstrap and the canonical scientific comparison root remain open. The current vector-returning solver API also leaves arbitrary-interruption D5 closure open between in-memory return and durable batch commit. Downstream admission/current-view work may proceed against the frozen receipt interface; do not make unbounded completeness a Stage-I discovery prerequisite. Full ideal, finite exhaustion, global quotient, and fresh independent replay remain intact at the explicit claims that require them. ADR 0044 now assigns repository/current-kernel, current-provenance, explicit migration/archive, scientific-milestone, and production-activation checks to distinct gates; focused tests remain mandatory for their owning changed claim, unreleased candidates have no default compatibility promise, and a development-push pass grants no higher authority. |
 | `T-DISC-AGENT` | Discovery launch (done) | Registered proposal, replay, and local admission-check actions carry the exact claim gate and frozen repository state through the deterministic kernel. The main agent nominates only; it cannot create a verifier, equivalence rule, verdict, or writer action. |
 | `T-DISC-NOVELTY` | Three-database-relative discovery infrastructure (legacy slice done; successor activation open) | Candidate-centered exact pair disposition and `novelty-dossier@v1` are implemented, but v1's literature-universe model and broad novelty name are historical compatibility only. An authenticated valid reference based ring that is exhaustively nonisomorphic to the proved candidate is an exact necessary-invariant exclusion; same-ring scalar close matches require complete exact character-lattice decisions, and same-ring matrix close matches remain unresolved pending their claim-required method. Terminal pair results and first-positive evidence require their selected exact replay. Source-local replay implementations now exist outside the dossier, but the original full-`spec@v3` inventory contract has not yet been replaced and its validator registry intentionally remains fail-closed. The [v2 activation audit](reports/stage1-novelty-v2-activation-audit-2026-08-08.md) establishes that frozen v1 cannot select current reference roles. ADR 0047 now fixes the successor result as `THREE_DATABASE_UNMATCHED` over authenticated AnyonWiki, GHY, and finite-Kac category-reference scopes; own-canon identity is separate internal deduplication. Open literature informs proposals and characterization but is not a finite denominator or admission blocker. No current path can assert the successor status. |
-| `T-DISC-REFS` | External comparison/status | The independently replayed source-local substrate is now terminal for the pre-genesis own canon (5,569 items/5,542 records), AnyonWiki (5,393/2,745), and finite Kac v2 (426 explicit points); GHY universe enumeration is terminal at 2,038 items/677 records. Those own-canon counts describe the earlier source-local item/record universe; the separate current-v2 action plan counts 5,566 occurrences (5,560 object-tree files plus six positive-witness occurrences). Neither denominator is an absolute category census. A separately sealed proposal accounts for all 22 nonterminal GHY records: 20 source-listing-authenticated WZW coordinates bind candidate Kac necessary-invariant profiles, one `finiteGr-` locator remains broken, and one record has an exact declared-rank/weight-cardinality conflict. For that conflict, primary `.m`/`.std` and independent HTML/glossary implementations bind distinct checker hashes and compose a strong `external-error-dossier@v2` candidate; review remains `PENDING`, the staged evidence is not a released annex, and release-admissible/external-error authority remains false. Human-review the WZW adaptation rule, retain the broken locator without guessing, and route the conflict only through the strict human event path. The discovery successor must keep own-canon identity/deduplication separate, compile exact category-reference roles and comparison profiles for AnyonWiki, GHY, and finite Kac, and register the final clean-snapshot comparison action. One authenticated exact external match may terminate as a database match. `THREE_DATABASE_UNMATCHED` instead requires every applicable category-reference occurrence to be authenticated and exactly established or excluded; an underdetermining category reference needs complete compatible-fibre disposition or remains a blocker. Metadata and invariant-only rows remain accounted without becoming category references. Literature knowledge may guide proposals and later characterization but is not part of this finite denominator. |
+| `T-DISC-REFS` | External comparison/status | ADR 0049 remains the accepted v1 role/capability policy. Exact commit `d9f0fe3` passed and reopened the live source-bound scope over all 3,848 ordered occurrences: 2,745/677/426 by source; roles 2,659 category references, 110 existential fibres, 653 noncategory, and 426 unresolved Kac; capabilities 2,875 exact-rank-plus-N, 951 rank-only, and 22 unavailable; selectors 110/22/130; rank-two routes 655 rank-mismatch eligible, 2,092 complete-N-fibre, 22 no-exact, 426 unresolved Kac, and 653 noncategory. It did not run native-full replay or candidate comparisons. Exact commit `f3d5fdf` then persisted 2,745/655/426 available AnyonWiki/GHY/Kac invariant artifacts, typed the other 22 GHY rows unavailable, and passed the real factorized rank-two action over all 9-by-3,848 = 34,632 occurrence pairs. Five unique complete labelled-N fibres had mapping counts 1/1/0/0/1. Dispositions were 24,445 rank-mismatch and 104 empty-fibre necessary exclusions; 5,877 noncategory not-applicable; and 67 no-complete-N, 3,834 Kac-role, 198 no-exact-comparison, and 107 nonempty-fibre unresolved pairs. It reran zero C4/C5/Julia-SP2 and grants no exact-positive, `THREE_DATABASE_UNMATCHED`, novelty, or lifecycle authority. V1 terminal exclusions remain limited to exact rank mismatch or an exhaustive empty unit-fixing based-ring fibre; equal rank/N and nonempty fibres stay unresolved. Next close exact-presentation/theorem bridges for close fibres and resolve Kac roles while later search and high-rank feedback continue in parallel. Own-canon remains separate and open literature remains outside this finite denominator. |
 | `T-CAP-REUSE-AUDIT` | Cross-cutting assurance | The shared-path audit is recorded in the Stage-1 capability-boundary report: stronger mechanisms are preserved and classified by exact proposition, theorem domain, assurance, generality, future consumer, regressions, and adverse Stage-1 coupling. Re-audit the relevant row whenever a candidate uses it or an implementation changes. |
 | `T-GAP-CAP-AUDIT` | Discovery + Census tooling (in progress; not an unconditional release gate) | Before implementing a selected broader finite-group/group-theoretical category family, expanding the symmetry lane where group computation is a material dependency, replacing the existing exact `Aut(N)`, group-action/orbit, representation, or character-table paths, **or selecting the production high-rank/genuine-multiplicity equivalence algorithm**, audit the [official GAP system](https://www.gap-system.org/) and relevant versioned packages. Inventory the exact repository propositions and current implementations first; map only semantically matching GAP operations and hypotheses; test representative exact workloads for correctness, replayability, interoperability, provenance, and resource behavior; and record whether to adopt a backend, borrow an algorithm, or retain the current route. In particular, do not infer that finite-group functionality decides the continuous product-`GL` gauge problem. Pin all adopted core/package versions and complete input/output artifacts. GAP remains an untrusted proposer/certificate backend: the independent repository checker retains every validity, completeness, equivalence, identity, admission, writer, and product verdict. The [capability audit](reports/gap-capability-audit-2026-08-08.md), proposal-only fixed-control character-table/full-N differential, faithful-coloured-graph `Aut(N)` differential, and fixed `V4` F/R orbit/stabilizer differential now pass. The first exhausts every unit-preserving N-isomorphism for three controls while excluding backend metadata and category equivalence from its proof; the second agrees with the exhaustive repo oracle on all 16 automorphisms of four controls; and the third exhausts the complete six-element action, 108 action laws, three-point orbit, two-element stabilizer, and wrong-action negative control. All remain proposal-only with no runtime authority. HAP, content-bound interoperation, authenticated environment, scaling, and non-diagonal continuous-gauge boundary trials remain open. This work does not block earlier selected scalar/A1 claims. |
 | `T-SCI-REF` | Cross-cutting scientific assurance | The active scientific-reference policy now requires an inspected source, stable version, precise locator, repository role, hypotheses, and convention translation for every external result that supports a claim. The first high-risk pass corrected the d-number attribution and bound the A1, Kac--Peterson/Verlinde, multiplicity, `Rep(A4)`, and refinement mainlines. Terminal exact-algebra, torsion/field, L0-exhaustion, constructor/interpretation, and legacy-prose backfill remain open in the linked audit. This is not a literature searcher and a green structural binding check is not semantic citation completeness; release-relevant claim paths must close before Stage-I activation. |

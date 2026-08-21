@@ -343,17 +343,67 @@ comparison, while exact valid categories may be retained without that label.
 High-rank external replay remains a parallel scientific and performance
 feedback loop for the production implementation.
 
-A focused scaffold is not a campaign result. The real bounded category-
-coordinate pilot passed once on exact detached commit
-`6c38acc6b110088f56d1f090c69df8f83236452f`: the complete released
-`R1_001`/`R2_001`/`R2_002` cohort yielded 5 proved F parents and 9 proved R
-occurrences, all retained as nine distinct current-ruleset SP2 identities. One
-proposer and verifier served global ordinals 1--8 with no restart or poison,
-and the complete validity artifact froze before SP2. Persisted validation
-replays deep Python identity mathematics but reruns neither C4/C5 nor Julia
-SP2. Own-canon remains pending, all three external databases remain not
-evaluated, and every higher authority remains false. This is real local search
-evidence, not a database-unmatched or new-category claim.
+A focused scaffold is not a campaign result. Production rank-at-most-two SP2
+now uses one atomic ordered occurrence-preserving batch, while singleton
+execution remains a G2 differential oracle. Exact detached commit
+`2ecedfae6582a74353bdb08ac42bf7dde1ee2ae3` passed the complete released
+`R1_001`/`R2_001`/`R2_002` cohort once: 5 proved F parents, 9 proved R
+occurrences retained as nine distinct identities, one proposer and verifier,
+eight globally ordered requests, C4=5, C5=9, and nine SP2 evaluations. One live
+batch launch was observed but is process-local rather than durable evidence.
+The run took 55.55 seconds with 1,792,868,352-byte maximum RSS and zero swap;
+persisted validation took 3.03 seconds with 76,988,416-byte maximum RSS and
+reran no C4, C5, singleton SP2, or batch SP2. This one same-cohort observation
+is 2.57x/61.1% faster than the earlier 142.72-second singleton run, with
+essentially unchanged RSS; it is not a general benchmark. Whole normalized
+projection bytes differ at the commit-bound validity ID/hash, while every
+other projected scientific field is exact equal. The batch result keeps own-
+canon and all three databases not evaluated, and every higher authority false.
+
+Exact detached commit `d9f0fe35194da3623b217ef074ec2d94969f12f3`
+passed the real ADR-0049 reference-scope freeze once. It retains all 3,848
+occurrences in order: AnyonWiki/GHY/Kac 2,745/677/426; category/existential/
+noncategory/unresolved-Kac roles 2,659/110/653/426; rank+N/rank-only/
+unavailable capabilities 2,875/951/22; AW-FC/GHY-no-exact/Kac-full-N selectors
+110/22/130; and rank-mismatch/fibre/no-exact/Kac/noncategory rank-two routes
+655/2,092/22/426/653. The initial shallow checkout failed before output
+because required AnyonWiki history was absent; the full-history clean checkout
+passed and reopened the scope. Its 64.37-second/422,723,584-byte-RSS observation
+was concurrent and verdict-inert. This did not execute the 3,848-record native-
+full benchmark, candidate comparison, exact positive, database-unmatched,
+novelty, or lifecycle transition.
+
+Exact detached commit `1508504339bb44e4e4e0319eb43a4f08b4f6ca00`
+separately passed all four released rank-three records/44 nonzero N rows. Four
+nonempty F attempts yielded 16 proved F presentations; all opened R, whose 16
+attempts split into 10 nonempty and six empty returns; 31 proved R occurrences
+were retained as 20 distinct semantic subjects, and one live atomic SP2 batch
+evaluated all 31 in order. Its launch count is process-local. The persistent proposer and
+verifier made 20 proposer invocations and 14 verifier transports. The live
+131.20-second/2,397,782,016-byte-RSS observation was concurrent; persisted
+validation passed in 7.57 seconds/92,667,904 bytes and reran no C4, C5, or Julia
+SP2. Own-canon and the three databases remain not evaluated.
+
+The predecessor action attempt at `8a2423c` rejected stale derived invariant
+bytes before dossier publication; retain that as fail-closed operational
+evidence, not a scientific disposition. Exact detached commit
+`f3d5fdfb976049792b8218cfa357895165d35795` subsequently passed the real
+current-root bundle and factorized rank-two comparison. The bundle persisted
+2,745 AnyonWiki, 655 available GHY, and 426 Kac invariant artifacts, with 22
+GHY rows typed unavailable. The action accounted exactly once for all
+9-by-3,848 = 34,632 occurrence pairs and ran five unique complete labelled-N
+fibres with mapping counts 1/1/0/0/1. Its partition is 24,445 exact-rank-
+mismatch and 104 empty-complete-fibre necessary exclusions; 5,877 noncategory
+pairs not applicable; and 67 compatible-rank/no-complete-N, 3,834 unresolved-
+Kac-role, 198 no-exact-comparison, and 107 nonempty-fibre pairs unresolved.
+It reran zero C4, C5, or Julia SP2. Bundle/action observations were
+18.77/25.88 seconds and 434,946,048/263,979,008-byte maximum RSS while the Kac
+checkpoint was concurrent, so they are non-isolated and verdict-inert. Exact
+positive, `THREE_DATABASE_UNMATCHED`, novelty, admission, release, writer, and
+product authority remain false. The next reference mainline is exact-
+presentation or theorem bridges for close fibres plus Kac-role resolution;
+later bounded search, high-rank feedback, and internal deduplication remain
+parallel rather than serially blocked.
 
 The AnyonWiki rank-nine external-feedback scaffold likewise distinguishes a
 frozen benchmark selection from a source universe and a focused harness from
@@ -367,8 +417,9 @@ full-fusion selection with 7,948 ordered nonzero `N` rows and all 121 ordered
 fibres required; `A1_14` remains the source bridge and `E8_5` retains maximum
 multiplicity eight. The scaffold reuses and hard-binds the existing live source-
 replay and dual N-validity implementations; focused qualification did not
-execute the 11-record production computations, rank-15 canonicalization, or
-complete fibre batch. Its public route fails closed
+execute the 11-record production computations. An isolated real 11-record/121-
+fibre checkpoint is currently running, but no PASS or campaign-completion
+claim is recorded. Its public route fails closed
 on one-point replacement of the captured production runner, source join,
 N-validity, proposal-only canonicalizer, complete-fibre implementation, or
 direct mathematical callpoint. Its canonicalization evidence is proposal-only

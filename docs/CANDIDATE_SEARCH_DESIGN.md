@@ -229,17 +229,56 @@ disposition, close a finite three-database reference scope, or grant
 source variables plus `KB_DIR` are absent from proposal and survivor
 verification.
 
-The real bounded released-L0 campaign passed once on exact detached commit
-`6c38acc6b110088f56d1f090c69df8f83236452f`. Its immutable `R1_001`/
-`R2_001`/`R2_002` cohort yielded 5 proved F parents and 9 proved R occurrences,
-retained as nine distinct current-ruleset SP2 identities. One proposer and
-verifier served global ordinals 1--8 without restart or poison. The complete
-validity artifact froze before one Julia SP2 call per occurrence. Persisted
-validation replays deep Python F and joint-F/R identity checks but reruns
-neither C4/C5 nor Julia SP2. Own-canon remains `PENDING_NOT_EVALUATED`, all
-three databases remain `NOT_EVALUATED`, and every higher authority is false.
-This is exact local search evidence, not a database-unmatched or new-category
-claim; the focused synthetic `PASS` remains scaffold qualification only.
+Production rank-at-most-two SP2 now uses one atomic ordered batch; singleton
+execution remains a G2 differential oracle. Exact detached commit `2ecedfa`
+retained all 5 proved F parents and 9 proved R occurrences as nine distinct
+identities, with one live batch launch/nine evaluations and zero post-freeze
+C4/C5 replay. The 55.55-second same-cohort observation is 2.57x faster than the
+predecessor singleton run with essentially unchanged peak RSS, not a general
+benchmark. The commit-bound validity artifact ID/hash differ, so the whole
+normalized projections are not byte-equal; every other projected scientific
+field is exact equal. The batch result keeps own-canon and all three databases
+not evaluated.
+Exact detached commit `d9f0fe3` passed the real ADR-0049 source-bound scope
+once, preserving all 3,848 occurrences: AnyonWiki/GHY/Kac 2,745/677/426;
+category/existential/noncategory/unresolved-Kac roles 2,659/110/653/426;
+rank+N/rank-only/unavailable capabilities 2,875/951/22;
+AW-FC/GHY-no-exact/Kac-full-N selectors 110/22/130; and
+rank-mismatch/fibre/no-exact/Kac/noncategory rank-two routes
+655/2,092/22/426/653. The full-history run followed a shallow-
+checkout failure before output. Its concurrent 64.37-second/422,723,584-byte-
+RSS observation is verdict-inert. This did not run the native-full benchmark
+or any candidate comparison and grants no status or lifecycle authority.
+
+Exact detached commit `1508504` separately passed the complete four-record/
+44-N rank-three campaign: four F attempts yielded 16 proved F presentations;
+16 R attempts split into 10 nonempty and six empty returns; all 31 proved R
+occurrences were retained, representing 20 semantic subjects. One persistent
+proposer and verifier made 20 proposer invocations and 14 verifier transports;
+one live atomic SP2 batch evaluated all 31 in order, with process-local launch count.
+The 131.20-second/2,397,782,016-byte-RSS live observation was concurrent;
+persisted validation passed in 7.57 seconds/92,667,904 bytes with zero
+C4/C5/Julia-SP2 reruns. Own-canon and all three databases remain not evaluated.
+
+The predecessor action attempt at `8a2423c` failed closed before output on
+stale derived invariant bytes. Exact detached commit
+`f3d5fdfb976049792b8218cfa357895165d35795` subsequently passed the real
+current-root bundle and factorized rank-two comparison. The bundle persisted
+2,745 AnyonWiki, 655 available GHY, and 426 Kac invariant artifacts and typed
+22 GHY rows unavailable. The action accounted exactly once for all
+9-by-3,848 = 34,632 occurrence pairs through five unique complete labelled-N
+fibres with mapping counts 1/1/0/0/1. It produced 24,445 rank-mismatch and 104
+empty-complete-fibre necessary exclusions; 5,877 noncategory not-applicable;
+and 67 compatible-rank/no-complete-N, 3,834 unresolved-Kac-role, 198 no-exact-
+comparison, and 107 nonempty-fibre unresolved dispositions, with zero
+candidate C4/C5/Julia-SP2 reruns. Bundle/action observations were 18.77/25.88
+seconds and 434,946,048/263,979,008-byte maximum RSS while the Kac checkpoint
+was concurrent, so telemetry is non-isolated and verdict-inert. Exact positive,
+`THREE_DATABASE_UNMATCHED`, novelty, admission, release, writer, and product
+authority remain false. The old rejection remains operational fail-closed
+evidence, not a current blocker. Next add exact-presentation or theorem bridges
+for close fibres and resolve Kac roles while later bounded search, high-rank
+feedback, and internal deduplication continue in parallel.
 
 The parallel AnyonWiki rank-nine feedback scaffold is focused-qualified but
 has not run a real trio or full campaign. Its frozen selection is 9 records/31
@@ -247,6 +286,8 @@ physical S blocks/151 S+h assertions, and its profile trio is 3/18/111. The
 selection is not an AnyonWiki universe; a live source pin with process-local,
 non-durable provenance does not establish durable replay. All authority
 remains false.
+The separate real Kac 11-record/121-fibre checkpoint is currently running; no
+PASS or campaign-completion claim is recorded.
 
 ### Scientific archive and operational population
 

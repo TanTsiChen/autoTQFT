@@ -17,7 +17,7 @@
 > records the current point-in-time evidence. The exploratory
 > planes below must not be read as an implemented monolith.
 
-> **Current execution clarification (2026-08-20):** Python owns scientific
+> **Current execution clarification (2026-08-21):** Python owns scientific
 > control, orchestration, occurrence accounting, typed failures, and cheap
 > routing/lookup, while Julia owns expensive exact kernels and reusable
 > mathematical contexts in their declared domains. The stacks are
@@ -29,18 +29,57 @@
 > and rejects false novelty. The identity transition is deployed; production
 > finite-reference disposition, standalone durable identity/runtime authority,
 > completeness, and novelty authority remain open.
-> The real bounded released-L0 rank-at-most-two pilot passed once on exact
-> detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`: all 5 proved F
-> parents opened R and all 9 proved R occurrences were retained as nine
-> distinct SP2 identities. One proposer and verifier served global ordinals
-> 1--8 without restart or poison. Persisted validation replays deep Python
-> identity algebra but reruns neither C4/C5 nor Julia SP2. Own-canon and the
-> three external databases remain unevaluated, so these are exact locally valid
-> identities rather than database-unmatched or new-category claims.
+> Production rank-at-most-two identity now uses one atomic ordered SP2 batch;
+> singleton execution remains a G2 oracle. Exact detached commit `2ecedfa`
+> retained all 5 proved F parents and 9 proved R occurrences as nine distinct
+> identities, with one live batch launch/nine evaluations and zero post-freeze
+> C4/C5 replay. The 55.55-second same-cohort observation is 2.57x faster than
+> the predecessor singleton run with essentially unchanged RSS; this is not a
+> general benchmark. Whole normalized projection bytes differ at the commit-
+> bound validity ID/hash while every other projected scientific field is exact
+> equal. The batch result keeps own-canon and all three databases unevaluated.
+> Exact detached commit `d9f0fe3` passed the source-bound ADR-0049 scope once,
+> retaining AnyonWiki/GHY/Kac 2,745/677/426; category/existential/noncategory/
+> unresolved-Kac roles 2,659/110/653/426; rank+N/rank-only/unavailable
+> capabilities 2,875/951/22; AW-FC/GHY-no-exact/Kac-full-N selectors
+> 110/22/130; and rank-mismatch/fibre/no-exact/Kac/noncategory rank-two routes
+> 655/2,092/22/426/653. A shallow checkout failed before output; the full-
+> history exact checkout passed. The 64.37-second/422,723,584-byte-RSS
+> observation was concurrent and verdict-inert. No native-full benchmark,
+> candidate comparison, database-unmatched, novelty, or lifecycle authority
+> follows.
+> Exact detached commit `1508504` separately passed the complete four-record/
+> 44-N rank-three campaign: 16 proved F presentations, 16 R attempts (10
+> nonempty and six empty), and 31 proved R occurrences representing 20
+> semantic subjects. One live atomic SP2 batch evaluated all 31 in order; its
+> launch count is process-local. The run used 20 proposer invocations and 14 verifier transports.
+> Its 131.20-second/2,397,782,016-byte-RSS observation was concurrent; persisted
+> validation passed in 7.57 seconds/92,667,904 bytes with zero C4/C5/Julia-SP2
+> reruns. Own-canon and all three databases remain not evaluated.
+> The predecessor action attempt at `8a2423c` rejected stale derived invariant
+> bytes before output; this remains fail-closed operational evidence only.
+> Exact detached commit `f3d5fdfb976049792b8218cfa357895165d35795`
+> then passed the real current-root bundle and factorized rank-two comparison.
+> The bundle persisted 2,745 AnyonWiki, 655 available GHY, and 426 Kac
+> invariant artifacts while typing 22 GHY rows unavailable. The action
+> accounted exactly once for all 9-by-3,848 = 34,632 pairs and ran five unique
+> complete labelled-N fibres with mapping counts 1/1/0/0/1. Dispositions were
+> 24,445 rank-mismatch and 104 empty-complete-fibre necessary exclusions;
+> 5,877 noncategory not-applicable; and 67 compatible-rank/no-complete-N,
+> 3,834 unresolved-Kac-role, 198 no-exact-comparison, and 107 nonempty-fibre
+> unresolved. It reran zero C4/C5/Julia-SP2. Bundle/action observations were
+> 18.77/25.88 seconds and 434,946,048/263,979,008-byte maximum RSS while the
+> Kac checkpoint was concurrent, hence non-isolated and verdict-inert. Exact
+> positive, `THREE_DATABASE_UNMATCHED`, novelty, and every lifecycle authority
+> remain false. Exact-presentation/theorem bridges for close fibres and Kac-
+> role resolution are next; search beyond rank three and high-rank feedback
+> continue in parallel.
 > The separate AnyonWiki rank-nine feedback scaffold is focused-qualified but
 > has run neither its real 3/18/111 trio nor its real 9/31/151 frozen
 > selection. That selection is not a source universe; its live source pin and
 > process-local provenance are non-durable, and all authority remains false.
+> A separate real Kac 11-record/121-fibre checkpoint is currently running; no
+> PASS or campaign-completion claim is recorded.
 
 **Audience:** system implementers and architecture reviewers
 **Status:** draft exploratory reference design; not an implementation contract

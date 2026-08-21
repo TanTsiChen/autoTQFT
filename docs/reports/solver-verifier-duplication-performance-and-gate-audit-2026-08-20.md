@@ -26,8 +26,8 @@
 > stage now runs in production after canonical parent reload and full archive
 > validation. The current compact sentinel passed in 72.83 observed seconds;
 > only singleton reference construction/comparison remains test-only.
-> Standalone durable identity/runtime authority and production finite-reference
-> disposition remain open. The historical measurements and recommendations
+> Standalone durable identity/runtime authority and, at that checkpoint,
+> production finite-reference disposition remained open. The historical measurements and recommendations
 > below are retained as point-in-time evidence. ADR 0048 also supersedes any
 > benchmark-first scheduling language below: bounded exact search and the
 > high-rank external benchmark now advance in parallel, while each gates only
@@ -44,6 +44,46 @@
 > AnyonWiki rank-nine feedback scaffold is also focused-qualified without a
 > real 3/18/111 trio or 9/31/151 full-selection run. That selection is not the
 > source universe, and its live-pin/process-local provenance is non-durable.
+
+> **Rank-three and finite-reference successor (2026-08-21):** exact detached
+> commit `1508504` passed the complete four-record/44-N rank-three campaign:
+> four F attempts yielded 16 proved F presentations; 16 R attempts split into
+> 10 nonempty and six empty normal returns; 31 proved R occurrences were
+> retained as 20 semantic subjects. One persistent proposer and verifier made
+> 20 proposer invocations and 14 verifier transports. One live atomic SP2
+> batch evaluated all 31 in order; its launch count is process-local. The
+> concurrent live observation was 131.20 seconds/2,397,782,016-byte RSS;
+> persisted validation passed in 7.57 seconds/92,667,904 bytes with no
+> C4/C5/Julia-SP2 rerun.
+> Own-canon and all three databases remain not evaluated.
+> Exact detached commit `d9f0fe3` separately passed the live source-bound
+> ADR-0049 scope over all 3,848 ordered occurrences: AnyonWiki/GHY/Kac
+> 2,745/677/426; category/existential/noncategory/unresolved-Kac roles
+> 2,659/110/653/426; rank+N/rank-only/unavailable capabilities 2,875/951/22;
+> AW-FC/GHY-no-exact/Kac-full-N selectors 110/22/130; and rank-mismatch/fibre/
+> no-exact/Kac/noncategory rank-two routes 655/2,092/22/426/653. A shallow checkout
+> failed before output; the full-history exact checkout passed. Its concurrent
+> 64.37-second/422,723,584-byte-RSS observation is verdict-inert. No native-full
+> benchmark, candidate comparison, database-unmatched, novelty, or lifecycle
+> authority follows. The predecessor action attempt at `8a2423c` rejected
+> stale derived invariant bytes before output; preserve that as fail-closed
+> operational evidence only. Exact detached commit
+> `f3d5fdfb976049792b8218cfa357895165d35795` then passed the real current-root
+> bundle and factorized rank-two comparison. The bundle persisted 2,745
+> AnyonWiki, 655 available GHY, and 426 Kac invariant artifacts, with 22 GHY
+> rows typed unavailable. The action accounted exactly once for all
+> 9-by-3,848 = 34,632 pairs and ran five unique complete labelled-N fibres with
+> mapping counts 1/1/0/0/1. Dispositions were 24,445 rank-mismatch and 104
+> empty-complete-fibre necessary exclusions; 5,877 noncategory not-applicable;
+> and 67 compatible-rank/no-complete-N, 3,834 unresolved-Kac-role, 198 no-
+> exact-comparison, and 107 nonempty-fibre unresolved. It reran zero
+> C4/C5/Julia-SP2. Bundle/action observations were 18.77/25.88 seconds and
+> 434,946,048/263,979,008-byte maximum RSS while Kac was concurrent, hence
+> non-isolated and verdict-inert. Exact positive,
+> `THREE_DATABASE_UNMATCHED`, novelty, and every lifecycle authority remain
+> false. Exact-presentation/theorem bridges for close fibres and Kac-role
+> resolution are next; later bounded search and high-rank feedback continue in
+> parallel. The Kac 11-record/121-fibre checkpoint remains running with no PASS.
 
 ## 1. Why this audit occurs now
 

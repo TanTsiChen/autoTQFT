@@ -56,15 +56,55 @@ only in test code, with all external-source variables and `KB_DIR` absent and
 all higher authorities false. This proves the deployed identity transition and
 anti-false-novelty composition; production reference disposition remains open.
 
-The real released-L0 rank-at-most-two campaign passed once on exact detached
-commit `6c38acc6b110088f56d1f090c69df8f83236452f`. The complete three-ring
-cohort produced 5 proved F parents and 9 proved R occurrences, retained as nine
-distinct SP2 identities. One proposer and verifier served one global request
-sequence without restart or poison. Persisted result validation replays deep
-Python identity checks but not C4/C5 or Julia SP2. Own-canon remains pending,
-all three external databases remain unevaluated, and all higher authority is
-false. This is real bounded search evidence, not a database-unmatched or new-
-category claim.
+Production rank-at-most-two SP2 now uses one atomic ordered batch; singleton
+execution remains a G2 differential oracle. Exact detached commit `2ecedfa`
+passed the complete three-ring cohort with 5 proved F parents and 9 proved R
+occurrences retained as nine distinct identities. One proposer and verifier
+served the global request sequence; the live run observed one batch launch and
+nine evaluations. Persisted validation replays deep Python identity checks but
+no C4, C5, singleton SP2, or batch SP2. The 55.55-second same-cohort run is one
+2.57x/61.1% improvement over the prior singleton observation with essentially
+unchanged RSS, not a general benchmark. Whole normalized projection bytes
+differ at the commit-bound validity artifact ID/hash while every other
+projected scientific field is exact equal. The batch result keeps own-canon and
+all three external databases unevaluated, and all higher authority false.
+
+Exact detached commit `d9f0fe3` passed the live source-bound ADR-0049 scope
+once over all 3,848 ordered occurrences: AnyonWiki/GHY/Kac 2,745/677/426;
+category/existential/noncategory/unresolved-Kac roles 2,659/110/653/426;
+rank+N/rank-only/unavailable capabilities 2,875/951/22;
+AW-FC/GHY-no-exact/Kac-full-N selectors 110/22/130; and rank-mismatch/fibre/
+no-exact/Kac/noncategory rank-two routes 655/2,092/22/426/653. A shallow checkout failed before output;
+the full-history exact checkout passed. Its concurrent 64.37-second/
+422,723,584-byte-RSS observation is verdict-inert. No native-full benchmark,
+candidate comparison, status, or lifecycle authority follows.
+
+Exact detached commit `1508504` separately passed the complete four-record/
+44-N rank-three campaign: 16 proved F presentations, 16 R attempts (10
+nonempty and six empty), and 31 proved R occurrences retained as 20 semantic
+subjects, under 20 proposer invocations and 14 verifier transports. The
+live atomic SP2 batch evaluated all 31 in order; its launch count is process-
+local. The concurrent live observation was 131.20 seconds/2,397,782,016-byte RSS;
+persisted validation passed in 7.57 seconds/92,667,904 bytes with no
+C4/C5/Julia-SP2 rerun. Own-canon and all three databases remain not evaluated.
+The predecessor action attempt at `8a2423c` rejected stale derived invariant
+bytes before output; retain that as fail-closed operational evidence only.
+Exact detached commit `f3d5fdfb976049792b8218cfa357895165d35795`
+then passed the real current-root bundle and factorized rank-two comparison.
+The bundle persisted 2,745 AnyonWiki, 655 available GHY, and 426 Kac invariant
+artifacts, with 22 GHY rows typed unavailable. The action accounted exactly
+once for all 9-by-3,848 = 34,632 pairs and ran five unique complete labelled-N
+fibres with mapping counts 1/1/0/0/1. It dispositioned 24,445 rank-mismatch and
+104 empty-complete-fibre necessary exclusions; 5,877 noncategory not-
+applicable; and 67 compatible-rank/no-complete-N, 3,834 unresolved-Kac-role,
+198 no-exact-comparison, and 107 nonempty-fibre unresolved pairs, with zero
+C4/C5/Julia-SP2 reruns. Bundle/action observations were 18.77/25.88 seconds
+and 434,946,048/263,979,008-byte maximum RSS while Kac was concurrent, hence
+non-isolated and verdict-inert. Exact positive, `THREE_DATABASE_UNMATCHED`,
+novelty, and all lifecycle authorities remain false. Exact-presentation or
+theorem bridges for close fibres and Kac-role resolution are next while later
+bounded search and high-rank feedback continue in parallel. The separate Kac
+11-record/121-fibre checkpoint is still running, with no PASS claim.
 
 **ADR-0047 discovery-scope correction (2026-08-20):** the anti-false-novelty
 wording above names the historical interface. The active external status is
@@ -106,10 +146,11 @@ Stage-I integration steps; optional agent-proposal
 experiments must not displace them. [ROADMAP section 5](../ROADMAP.md) owns
 current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md)
 records the current point-in-time evidence.
-The main agent now schedules complete three-source scientific capability
-validation ahead of search-policy optimization. It cannot use external rows as
-proposal answers, decide an external-error dossier, or bypass the complete
-record assembler and exact claim-applicability gate.
+The main agent advances complete three-source scientific capability validation
+and exact verified search in parallel, choosing science-required work before
+optional search-policy optimization. It cannot use external rows as proposal
+answers, decide an external-error dossier, or bypass the complete record
+assembler and exact claim-applicability gate.
 
 ## The loop
 

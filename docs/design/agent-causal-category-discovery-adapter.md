@@ -4,11 +4,15 @@
 proposer/persistent-verifier F-to-dependent-R successor, and the registered
 action-local post-freeze identity successor are implemented; real own-canon
 lookup, the claim-scoped current-v2 own-canon action index, and a compact
-known-match composition pass; standalone durable identity/runtime authority,
-production reference disposition, claim-selected R assurance, three-database
-status, and admission remain open; the bounded rank-at-most-two production
-pilot passed once with nine exact locally valid SP2 identities, while own-canon
-and all three external databases remain unevaluated
+known-match composition pass; the factorized rank-two three-database action has
+also passed with exact necessary exclusions and typed unresolved actions;
+standalone durable identity/runtime authority, close-fibre and Kac-role
+resolution, claim-selected R assurance, three-database status, and admission
+remain open; production rank-at-most-two identity now
+uses one atomic ordered SP2 batch and passed once with nine exact locally valid
+identities; the complete rank-three campaign has also passed with 31 retained
+occurrences/20 semantic subjects, whose own-canon and external-database fields
+remain unevaluated
 
 **Scope:** database-answer-blind Stage-I category proposal and local exact
 validation
@@ -19,10 +23,11 @@ admission, release, writer, or product verdict
 The current successor order and parallel category/symmetry/reference work are
 owned by the
 [theory-side development execution plan](theory-development-execution-plan.md).
-The next production work consumes the frozen pilot identities through durable
-runtime/action provenance and occurrence-preserving own-canon lookup, expands
-bounded search beyond rank two, and builds the three-database comparison path;
-the passing singleton reference comparison remains test-only.
+The next reference work adds exact-presentation or theorem bridges for close
+fibres and resolves Kac reference roles, while internal deduplication, bounded
+search beyond rank three, and high-rank feedback continue in parallel. The
+passing singleton reference comparison remains test-only, and singleton SP2
+is now only a G2 differential oracle rather than a production cost.
 
 ## Scientific target
 
@@ -79,16 +84,61 @@ open, so this remains a candidate chain rather than activated discovery.
 
 `prototype/causal_discovery_bounded_rank2_pilot.py` supplied the first narrow
 production pilot over released L0 inputs `R1_001`, `R2_001`, and `R2_002`.
-Exact detached commit `6c38acc6b110088f56d1f090c69df8f83236452f` passed once:
+Exact detached commit `2ecedfae6582a74353bdb08ac42bf7dde1ee2ae3` passed once:
 5 proved F parents all opened R, and all 9 proved R occurrences were retained
-as nine distinct SP2 identities. One persistent proposer and verifier served
-global ordinals 1--8 without restart or poison. The complete validity artifact
-was canonically reloaded and fully reopened before one Julia SP2 call per
-occurrence. Persisted result validation replays deep Python F and joint-F/R
-identity validation but reruns neither C4/C5 nor Julia SP2. Own-canon remains
-pending, all three external databases are not evaluated, and all higher
-authority remains false. The result is real search evidence for exact local
-identities, not a database-unmatched or new-category claim.
+as nine distinct identities. One persistent proposer and verifier served
+global ordinals 1--8. Production used one atomic ordered SP2 batch; its one
+live launch/nine evaluations are process-local topology evidence. Persisted
+validation replays deep Python F and joint-F/R identity validation but reruns
+no C4, C5, singleton SP2, or batch SP2. The 55.55-second same-cohort run is one
+2.57x/61.1% improvement over the prior singleton observation with essentially
+unchanged RSS, not a general benchmark. Whole normalized projection bytes
+differ at the commit-bound validity artifact ID/hash; every other projected
+scientific field is exact equal. The batch result keeps own-canon and all three
+external databases not evaluated, and all higher authority false.
+
+Exact detached commit `d9f0fe3` passed the real source-bound ADR-0049 scope
+once over all 3,848 occurrences: AnyonWiki/GHY/Kac 2,745/677/426;
+category/existential/noncategory/unresolved-Kac roles 2,659/110/653/426;
+rank+N/rank-only/unavailable capabilities 2,875/951/22;
+AW-FC/GHY-no-exact/Kac-full-N selectors 110/22/130; and rank-mismatch/fibre/
+no-exact/Kac/noncategory rank-two routes 655/2,092/22/426/653. A shallow checkout failed before output;
+the full-history exact checkout passed and reopened the scope. Its concurrent
+64.37-second/422,723,584-byte-RSS observation is verdict-inert. No native-full
+benchmark, candidate comparison, database-unmatched, novelty, or lifecycle
+authority follows.
+
+Exact detached commit `1508504` separately passed the complete four-record/
+44-N rank-three campaign: four F attempts yielded 16 proved F presentations;
+16 R attempts split into 10 nonempty and six empty returns; 31 proved R
+occurrences were retained as 20 semantic subjects. The persistent proposer and
+verifier made 20 proposer invocations and 14 verifier transports. One live
+atomic SP2 batch evaluated all 31 in order; its launch count is process-local.
+The live 131.20-second/2,397,782,016-byte-RSS observation was concurrent;
+persisted
+validation passed in 7.57 seconds/92,667,904 bytes with no C4/C5/Julia-SP2
+rerun. Own-canon and all three databases remain not evaluated.
+
+The predecessor action attempt at `8a2423c` rejected stale derived invariant
+bytes before output; that remains fail-closed operational evidence, not a
+scientific disposition. Exact detached commit
+`f3d5fdfb976049792b8218cfa357895165d35795` then passed the real current-root
+bundle and factorized rank-two comparison. The bundle persisted 2,745
+AnyonWiki, 655 available GHY, and 426 Kac invariant artifacts and typed 22 GHY
+rows unavailable. The action accounted exactly once for all 9-by-3,848 =
+34,632 occurrence pairs and ran five unique complete labelled-N fibres with
+mapping counts 1/1/0/0/1. It produced 24,445 rank-mismatch and 104 empty-
+complete-fibre necessary exclusions; 5,877 noncategory not-applicable; and 67
+compatible-rank/no-complete-N, 3,834 unresolved-Kac-role, 198 no-exact-
+comparison, and 107 nonempty-fibre unresolved dispositions, while rerunning
+zero C4/C5/Julia-SP2. Bundle/action observations were 18.77/25.88 seconds and
+434,946,048/263,979,008-byte maximum RSS while Kac was concurrent, hence non-
+isolated and verdict-inert. Exact positive, `THREE_DATABASE_UNMATCHED`,
+novelty, admission, release, writer, and product authority remain false. Next
+close exact-presentation/theorem bridges for close fibres and Kac roles while
+later bounded search and high-rank feedback continue in parallel.
+The high-rank Kac 11-record/121-fibre checkpoint is currently running in
+parallel; no PASS or campaign-completion claim is recorded.
 
 The registered action launches this independent mathematics exactly once.
 After normal return, the main agent may perform only the action-local exact

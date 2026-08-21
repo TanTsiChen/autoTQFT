@@ -522,9 +522,9 @@ def _run_n_validity(subject: dict[str, Any]) -> dict[str, Any]:
 
 
 def _run_canonicalization(subject: dict[str, Any]) -> dict[str, Any]:
-    certificate, blobs = _PRODUCTION_CANONICAL_BUILD(
+    certificate, blobs = _PRODUCTION_CANONICAL_PROPOSE(
         subject["labels"], subject["unit"], subject["N"])
-    _PRODUCTION_CANONICAL_VALIDATE(certificate, blobs)
+    certificate = _PRODUCTION_CANONICAL_VALIDATE(certificate, blobs)
     payload = certificate["canonical_payload"]
     return {
         "canonicalization_route": CANONICAL_ROUTE,
@@ -855,7 +855,8 @@ _PRODUCTION_N_BUILD_ADMISSION = (
 _PRODUCTION_N_REPLAY_ADMISSION = (
     CANONICAL_INTEGRATION.replay_n_validity_admission)
 _PRODUCTION_CANONICALIZATION = _run_canonicalization
-_PRODUCTION_CANONICAL_BUILD = CANONICAL.build_certificate_bundle
+_PRODUCTION_CANONICAL_PROPOSE = (
+    CANONICAL.propose_certificate_bundle_untrusted)
 _PRODUCTION_CANONICAL_VALIDATE = CANONICAL.validate_certificate_bundle
 _PRODUCTION_FIBRE = _run_fibre
 _PRODUCTION_FIBRE_ENUMERATE = FIBRE.enumerate_complete_fibre
@@ -908,8 +909,8 @@ def _validate_production_route_bindings() -> None:
             CANONICAL_INTEGRATION.replay_n_validity_admission is not
                 _PRODUCTION_N_REPLAY_ADMISSION or
             _run_canonicalization is not _PRODUCTION_CANONICALIZATION or
-            CANONICAL.build_certificate_bundle is not
-                _PRODUCTION_CANONICAL_BUILD or
+            CANONICAL.propose_certificate_bundle_untrusted is not
+                _PRODUCTION_CANONICAL_PROPOSE or
             CANONICAL.validate_certificate_bundle is not
                 _PRODUCTION_CANONICAL_VALIDATE or
             _run_fibre is not _PRODUCTION_FIBRE or

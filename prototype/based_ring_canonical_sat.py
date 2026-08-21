@@ -1094,8 +1094,13 @@ def _source_mapping_labels(problem, mapping):
     return [problem.labels[source] for source in mapping]
 
 
-def build_certificate_bundle(labels, unit, fusion_tensor):
-    """Construct and internally replay one portable proposal certificate."""
+def propose_certificate_bundle_untrusted(labels, unit, fusion_tensor):
+    """Construct one portable certificate without granting replay authority.
+
+    The SAT searches and proof producer are untrusted.  Callers that consume
+    the returned payload must pass the complete certificate and all four blobs
+    to :func:`validate_certificate_bundle` before using any scientific field.
+    """
     problem = prepare_problem(labels, unit, fusion_tensor)
     result = solve_lexmin_compact_with_pysat(problem)
     candidate = result["candidate"]
@@ -1111,10 +1116,6 @@ def build_certificate_bundle(labels, unit, fusion_tensor):
     lex_proof = prove_challenge_with_pysat(lex_challenge)
     minimizer_proof = prove_minimizer_completeness_with_pysat(
         minimizer_challenge)
-    check_drup_naive(lex_challenge, lex_proof)
-    check_drup(lex_challenge, lex_proof)
-    check_drup_naive(minimizer_challenge, minimizer_proof)
-    check_drup(minimizer_challenge, minimizer_proof)
 
     lex_cnf, lex_clause_count = _dimacs_bytes(lex_challenge)
     minimizer_cnf, minimizer_clause_count = _dimacs_bytes(
@@ -1186,7 +1187,14 @@ def build_certificate_bundle(labels, unit, fusion_tensor):
             "resource_exhaustion_is_refutation": False,
         },
     }
-    validate_certificate_bundle(certificate, blobs)
+    return certificate, blobs
+
+
+def build_certificate_bundle(labels, unit, fusion_tensor):
+    """Construct and internally replay one portable proposal certificate."""
+    certificate, blobs = propose_certificate_bundle_untrusted(
+        labels, unit, fusion_tensor)
+    certificate = validate_certificate_bundle(certificate, blobs)
     return certificate, blobs
 
 

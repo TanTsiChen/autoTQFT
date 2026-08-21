@@ -245,7 +245,8 @@ def main():
             (FEEDBACK.CANONICAL_INTEGRATION,
              "replay_n_validity_admission"),
             (FEEDBACK, "_run_canonicalization"),
-            (FEEDBACK.CANONICAL, "build_certificate_bundle"),
+            (FEEDBACK.CANONICAL,
+             "propose_certificate_bundle_untrusted"),
             (FEEDBACK.CANONICAL, "validate_certificate_bundle"),
             (FEEDBACK, "_run_fibre"),
             (FEEDBACK.FIBRE, "enumerate_complete_fibre"),
@@ -263,6 +264,8 @@ def main():
             (FEEDBACK, "_PRODUCTION_VALIDATE_RUN_RESULT"),
             (FEEDBACK, "_PRODUCTION_N_VALIDITY"),
             (FEEDBACK, "_PRODUCTION_CANONICALIZATION"),
+            (FEEDBACK, "_PRODUCTION_CANONICAL_PROPOSE"),
+            (FEEDBACK, "_PRODUCTION_CANONICAL_VALIDATE"),
             (FEEDBACK, "_PRODUCTION_FIBRE")):
         _assert_public_route_swap_rejected(owner, attribute)
 

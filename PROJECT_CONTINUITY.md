@@ -495,11 +495,20 @@ released corpus/denominator and `direct↔compact↔exhaustive` agreement; it is
 not the claim-scoped per-ring compatibility-vs-watched wrapper differential.
 The claim-scoped per-ring G2 wrapper differential, its independent Julia gate,
 production switch, and the optimized real 11-record Kac run remain open; G2
-does not repeat G1. Commit
-`b60aff8` factorizes the focused-qualified but unrun
-rank-three external action into all 31-by-3,848 = 119,288 occurrence pairs,
-four exact-N candidate groups of multiplicities 16/6/6/3, and 16 unique
-complete-N fibres, with zero candidate C4/C5/Julia-SP2 calls. Commit `4a58d3a`
+does not repeat G1. At clean computation commit `b9cd285`, the exact
+historical rank-three replay first reopened the complete frozen archive once,
+replayed all 31 Python identities in groups 16/6/6/3, and observed zero C4,
+C5, Julia-SP2, or fibre calls. Two earlier guard failures occurred before the
+historical child and therefore were not scientific replay attempts. The real
+versioned action then retained all 31-by-3,848 = 119,288 occurrence pairs in
+592 factorized groups and executed 16 complete-N fibres: 12 empty, three with
+one mapping, and one with two. Build and durable replay each reopened the
+candidate and scope once, replayed all 31 identities, and ran zero candidate
+C4/C5/Julia-SP2. Only the 81,499 rank-mismatch and 1,683 empty-fibre pairs have
+scoped necessary-exclusion authority; the remaining 36,106 pairs are typed
+unresolved or noncategory-not-applicable, not exact positives. Equivalence,
+database-unmatched, novelty, and lifecycle authority remain false. Commit
+`4a58d3a`
 extends the focused-qualified braided-only A1 theorem application to levels
 2--4 over six exact GHY/Kac occurrences, grouped into three common-mode pairs;
 it performs neither a candidate join nor a real C7 run.
@@ -514,8 +523,10 @@ requires a real rank-four result, a production-bound rank-four adapter/action
 qualification, and a real rank-four three-database dossier before its overlay;
 scaffolds may proceed in parallel. If one theorem consumer lacks a matching
 candidate rank, leave it pending instead of repeating the upstream capability.
-Focused qualification alone establishes no exact match, per-database fold,
-aggregate status, or `THREE_DATABASE_UNMATCHED` verdict.
+The exact legacy level-two overlay successor is being implemented and
+qualified against the now-real dossier, but the real overlay and C7 execution
+remain unrun. A passed factorized action alone establishes no exact match,
+per-database fold, aggregate status, or `THREE_DATABASE_UNMATCHED` verdict.
 
 The active external-science successor now binds all 353 AnyonWiki based-ring
 detail pages and reconstructs the complete exact-N structural layer twice.

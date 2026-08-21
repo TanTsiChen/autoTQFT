@@ -1,7 +1,43 @@
 # Prototype: the exact verifier
 
-> **Exact-commit `8d0d3a8` successor (2026-08-21; supersedes earlier current-
-> order text):** commit `3aeb99e` qualifies only the rank-five runner contract
+> **Exact-commit `99564d7` successor (2026-08-21; supersedes earlier current-
+> order and rank-three-action-unrun text):** exact clean computation commit
+> `b9cd285` passed Phase 1 historical validation-only replay of the frozen
+> rank-three result: 1,763,993 bytes, SHA-256
+> `e126b08103a7c6730cff1e4309a8594849474cde664f378415efb8ba2bfee2fb`, ID
+> `causal-discovery-bounded-rank3-result-sha256-9a35801f85f331859fe3f24d2c4ce38926b911fac3e4d9ef71685d3878c35d4f`.
+> The clean detached `1508504` public validator reopened its complete archive
+> once, replayed all 31 Python identities in groups 16/6/6/3, and observed zero
+> C4, C5, Julia-SP2, or fibre calls. The zero-authority receipt ID is
+> `bounded-rank3-1508504-replay-sha256-fb35d59ab9f5f0e578cdf76fde98e2b03d8be451c6e11e1af4edec2015513009`;
+> receipt and candidate capability remain process-local. Two earlier
+> invocations failed before the historical child and were not scientific
+> replay or action attempts.
+>
+> Phase 2 then passed the real versioned rank-three-by-three-database action
+> and durable validation. Its atomic dossier is 2,775,663 bytes, SHA-256
+> `33fde3bd33e703278a02f9ca64835d80abbbfa750a1b37c198d89b8704bcfb9b`, ID
+> `bounded-rank3-historical-three-db-action-sha256-cd5c589cde16beb9e9da09ff456fdb0d171a3c11c144724b791eed25e5dc5df4`.
+> Build and replay each reopened the candidate and frozen 3,848-row scope once
+> and replayed 31 identities. All 119,288 ordered pairs are retained through
+> 592 groups and 16 complete-N fibres: 12 empty, three one-map, one two-map.
+> Dispositions are 81,499 rank mismatch; 1,683 empty-fibre exclusion; 735
+> nonempty-fibre unresolved; 1,240 compatible-rank unresolved; 13,206 Kac-role
+> unresolved; 682 no-exact-comparison unresolved; and 20,243 noncategory.
+> Only the two scoped necessary-exclusion classes have scientific authority;
+> exact-positive, equivalence, `THREE_DATABASE_UNMATCHED`, novelty, admission,
+> release, writer, product, and broader benchmark authority remain false.
+> Build and replay ran zero candidate C4, C5, or Julia-SP2.
+>
+> Historical replay observed 10.03 seconds/131,612,672-byte maximum RSS and
+> action plus replay 163.54 seconds/1,548,222,464-byte maximum RSS, both with
+> zero swap but non-isolated alongside old Kac and therefore verdict-inert.
+> The exact legacy level-two overlay successor is in implementation and
+> qualification; real C7 and overlay remain UNRUN. Rank-four, rank-five, and
+> Kac order is unchanged and continues in parallel.
+>
+> **Superseded exact-commit `8d0d3a8` status (retained historical context):**
+> commit `3aeb99e` qualifies only the rank-five runner contract
 > over the frozen 16-record/620-nonzero-N source-A0 denominator. It preserves
 > every normal F/R return, opens every PROVED F parent, retains every PROVED R
 > occurrence, and routes the complete survivor batch atomically to SP2. Its
@@ -17,7 +53,8 @@
 > nonpersisted process-local values. No real Kac 11-record, Julia, or 121-pair
 > execution has occurred.
 >
-> Kac production remains on the compatibility route. Current order is preserve
+> Kac production remains on the compatibility route. At that predecessor freeze,
+> the recorded order was to preserve
 > the old Kac evidence, run independent Julia plus the claim-scoped 115-ring G2
 > differential, switch watched-only only after exact qualification, run the
 > ready v2 real-eleven harness, then run all 121 pairs separately. The two-lane
@@ -1081,8 +1118,12 @@ the parent performs only exact action-local result checking, while a later
   `solver_verifier_bounded_rank3_three_database_action_integration.py` over the
   full rank-three factorization: 31 candidate occurrences by 3,848 reference
   occurrences = 119,288 pairs, four exact-N candidate groups with
-  multiplicities 16/6/6/3, and 16 unique complete-N fibres. It performs zero
-  candidate C4/C5/Julia-SP2 calls, but its real route is unrun. Exact commit
+  multiplicities 16/6/6/3, and 16 complete-N fibres. Exact clean computation
+  commit `b9cd285` has now passed its historical replay plus real action and
+  durable replay through 592 factorized groups, with zero candidate
+  C4/C5/Julia-SP2 calls. Only rank mismatch and empty fibres carry scoped
+  necessary-exclusion authority; no exact positive or database fold follows.
+  Exact commit
   `4a58d3a` adds the versioned levels-two--four braided-only A1 decision and
   theorem application for six exact GHY/Kac source occurrences in three
   common-mode pairs. It performs neither a candidate join nor a real C7 run;
@@ -1092,8 +1133,9 @@ the parent performs only exact action-local result checking, while a later
   Preserve the old `feda521` output and terminal evidence before reclaiming its
   resources or starting another heavy real job in the same resource pool. This
   does not block code, harness, focused qualification, or isolated-resource
-  work. Run the real rank-three action and full rank-four campaign as resources
-  permit. Level two consumes the real rank-three dossier. Level three requires
+  work. The exact legacy level-two overlay successor is being implemented and
+  qualified against the passed rank-three dossier; real overlay and C7 remain
+  unrun. Run the full rank-four campaign as resources permit. Level three requires
   the real rank-four result, production-bound rank-four adapter/action
   implementation and qualification, real rank-four three-database dossier,
   then overlay; scaffolds may proceed in parallel. Once they are qualified,

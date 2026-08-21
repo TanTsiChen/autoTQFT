@@ -277,9 +277,16 @@
 > without rerunning category algebra. Independent C7 now separately replays
 > all eight F/R subjects for the four ranks, agrees with primary identities,
 > quantifies all six cross-member pairs, and recovers the unique level-1
-> cross-path match. This is candidate identity/equivalence evidence, not a
-> category/family census; admission, transitive release qualification, and
-> common-writer traversal remain open.
+> cross-path match. A focused lane-neutral candidate handoff now binds each
+> physical F/R presentation and its six receipts to the same logical N/F/R and
+> SP2 identities, then builds the ADR-0042 F/R identities and membership parent
+> chain without category algebra. The A1 adapter retains four braided roots,
+> eight F/R memberships, 20 generated artifacts, all construction origins, and
+> level-1-only crosspath support; a cross-rank physical/logical splice is
+> rejected. This remains focused scaffolding: the real C7-connected handoff has
+> not run. It is candidate identity/membership evidence, not a category/family
+> census; admission, transitive release qualification, reference consumption,
+> and common-writer traversal remain open.
 > The
 > new current88 observation has 88 profiles, 788 artifacts, and 4,251 typed
 > occurrences; one current relation and all four retained admission receipts

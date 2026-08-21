@@ -347,9 +347,18 @@ category algebra. A further independent C7 pass now replays all eight F/R
 subjects, agrees with the primary identities, partitions the four distinct-
 rank members into four singleton classes, quantifies all six cross-member
 pairs, and recovers the unique level-1 category-coordinate match. This is
-candidate identity/equivalence evidence, not a family or category census;
-category admission, transitive release qualification, and common-writer
-admission remain open.
+candidate identity/equivalence evidence, not a family or category census. A
+focused lane-neutral handoff candidate now content-binds the physical
+presentations and six exact receipts to the same logical N/F/R and SP2
+identities, then remints the existing ADR-0042 F/R mathematical identities and
+membership parent chain without rerunning category algebra. Its A1 adapter
+accounts for all four levels as four braided roots, eight F/R memberships, and
+20 generated artifacts while retaining construction origins and level-1
+crosspath support outside mathematical identity. Generic and four-level
+focused tests pass, including a physical/logical cross-rank splice rejection;
+the real C7-connected handoff has not run. Category admission, transitive
+release qualification, reference consumption, and common-writer admission
+remain open.
 
 The external lane has a full streamed primary/independent native-profile
 replay for all 677 pinned Gannon--Hoehn--Yamauchi legacy records plus 657

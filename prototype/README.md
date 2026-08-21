@@ -2005,6 +2005,18 @@ the parent performs only exact action-local result checking, while a later
   before writer promotion with `FULL_CATEGORY_CROSSPATH_REPLAYED`. This is one
   complete N/F/R cross-path, not a unitarity, novelty, realization, family
   expansion, or category-census claim.
+- `solver_verifier_lane_neutral_verified_category.py` and
+  `solver_verifier_causal_symmetry_a1_verified_category_adapter.py` form the
+  first candidate common handoff above the causal A1 C7 boundary. The generic
+  validator content-binds physical F/R and six receipt paths to the same
+  logical N/F/R and SP2 identities, then builds the route-neutral ADR-0042 F/R
+  identities and membership parent chain without category algebra. The A1
+  adapter retains all four braided roots, eight F/R memberships, 20 generated
+  artifacts, construction origins, and level-1-only crosspath support. Focused
+  generic and four-level synthetic stage tests pass, including a cross-rank
+  physical/logical splice rejection. No real C7-connected compilation,
+  standalone durable authority, reference, admission, release, current view,
+  writer, or product path has run.
 - `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).
 - `braided_campaign.py` — frozen historical own-canon calibration and
   reconciliation only. Its exact F/R solver/replayer remains useful, but the

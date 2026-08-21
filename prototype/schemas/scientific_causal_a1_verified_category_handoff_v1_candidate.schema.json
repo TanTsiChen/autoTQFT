@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/schemas/scientific_causal_a1_verified_category_handoff_v1_candidate.schema.json",
+  "title": "Causal A1 verified-category handoff candidate",
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "media_type": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "schema", "namespace", "domain", "canonicalizer",
+        "digest_algorithm", "digest", "id", "payload"
+      ],
+      "properties": {
+        "schema": {"type": "string", "minLength": 1},
+        "namespace": {"type": "string", "minLength": 1},
+        "domain": {"type": "string", "minLength": 1},
+        "canonicalizer": {"type": "string", "minLength": 1},
+        "digest_algorithm": {"type": "string", "minLength": 1},
+        "digest": {"type": "string", "minLength": 1},
+        "id": {"type": "string", "minLength": 1},
+        "payload": {"type": "object"}
+      }
+    }
+  },
+  "type": "object",
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "result_id", "body"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "scientific-causal-a1-verified-category-handoff@v1-candidate"
+    },
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "result_id": {"type": "string", "minLength": 1},
+    "body": {
+      "type": "object",
+      "required": [
+        "activation", "authority", "source_lane", "source_c7_result",
+        "levels", "ranks", "members", "member_count",
+        "generated_artifact_index", "generated_artifact_count",
+        "generated_artifact_index_sha256",
+        "exact_four_member_source_scope_bound",
+        "exact_a1_level_rank_bijection_bound",
+        "source_c7_process_local_capability_required",
+        "source_c7_member_identity_join_replayed",
+        "source_c6_two_path_validity_join_replayed",
+        "primary_transport_construction_origin_chain_bound",
+        "lane_neutral_adr0042_f_and_r_memberships_built",
+        "all_four_braided_members_retained",
+        "level_1_crosspath_support_retained",
+        "category_algebra_not_recomputed",
+        "standalone_durable_authority",
+        "focused_synthetic_compilation_authority",
+        "cross_lane_common_membership_merge_established",
+        "construction_recomputed", "c6_recomputed", "c7_recomputed",
+        "global_equivalence_quotient_authority",
+        "category_admission_authority", "release_qualification_established",
+        "release_authority", "own_canon_reference_authority",
+        "three_database_comparison_authority", "novelty_authority",
+        "current_view_authority", "writer_authority", "product_authority",
+        "solution_family_exhaustion_authority",
+        "symmetry_family_exhaustion_authority",
+        "category_rank_census_authority", "external_union_authority",
+        "genesis_authority", "scientific_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "activation": {"const": "scientific-milestone-candidate"},
+        "authority": {"type": "string", "minLength": 1},
+        "source_lane": {"const": "symmetry_coordinates"},
+        "source_c7_result": {"$ref": "#/$defs/reference"},
+        "levels": {"const": [1, 2, 3, 4]},
+        "ranks": {"const": [2, 3, 4, 5]},
+        "members": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "level", "rank", "based_ring_identity", "source_c7_member",
+              "source_c6_member", "source_primary_qualification",
+              "source_construction_membership", "verified_category_member",
+              "fusion_membership", "braided_membership",
+              "braided_mathematical_category_identity",
+              "level_1_crosspath_support"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "level": {"type": "integer", "minimum": 1, "maximum": 4},
+              "rank": {"type": "integer", "minimum": 2, "maximum": 5},
+              "based_ring_identity": {"$ref": "#/$defs/reference"},
+              "source_c7_member": {"$ref": "#/$defs/reference"},
+              "source_c6_member": {"$ref": "#/$defs/reference"},
+              "source_primary_qualification": {
+                "$ref": "#/$defs/reference"
+              },
+              "source_construction_membership": {
+                "$ref": "#/$defs/reference"
+              },
+              "verified_category_member": {"$ref": "#/$defs/reference"},
+              "fusion_membership": {"$ref": "#/$defs/reference"},
+              "braided_membership": {"$ref": "#/$defs/reference"},
+              "braided_mathematical_category_identity": {
+                "$ref": "#/$defs/identity"
+              },
+              "level_1_crosspath_support": {
+                "oneOf": [
+                  {"$ref": "#/$defs/reference"},
+                  {"type": "null"}
+                ]
+              }
+            }
+          }
+        },
+        "member_count": {"const": 4},
+        "generated_artifact_index": {
+          "type": "array",
+          "minItems": 20,
+          "maxItems": 20,
+          "items": {"$ref": "#/$defs/reference"}
+        },
+        "generated_artifact_count": {"const": 20},
+        "generated_artifact_index_sha256": {
+          "type": "string", "pattern": "^[0-9a-f]{64}$"
+        },
+        "exact_four_member_source_scope_bound": {"type": "boolean"},
+        "exact_a1_level_rank_bijection_bound": {"type": "boolean"},
+        "source_c7_process_local_capability_required": {"type": "boolean"},
+        "source_c7_member_identity_join_replayed": {"type": "boolean"},
+        "source_c6_two_path_validity_join_replayed": {"type": "boolean"},
+        "primary_transport_construction_origin_chain_bound": {
+          "type": "boolean"
+        },
+        "lane_neutral_adr0042_f_and_r_memberships_built": {
+          "type": "boolean"
+        },
+        "all_four_braided_members_retained": {"type": "boolean"},
+        "level_1_crosspath_support_retained": {"type": "boolean"},
+        "category_algebra_not_recomputed": {"type": "boolean"},
+        "standalone_durable_authority": {"type": "boolean"},
+        "focused_synthetic_compilation_authority": {"type": "boolean"},
+        "cross_lane_common_membership_merge_established": {"type": "boolean"},
+        "construction_recomputed": {"type": "boolean"},
+        "c6_recomputed": {"type": "boolean"},
+        "c7_recomputed": {"type": "boolean"},
+        "global_equivalence_quotient_authority": {"type": "boolean"},
+        "category_admission_authority": {"type": "boolean"},
+        "release_qualification_established": {"type": "boolean"},
+        "release_authority": {"type": "boolean"},
+        "own_canon_reference_authority": {"type": "boolean"},
+        "three_database_comparison_authority": {"type": "boolean"},
+        "novelty_authority": {"type": "boolean"},
+        "current_view_authority": {"type": "boolean"},
+        "writer_authority": {"type": "boolean"},
+        "product_authority": {"type": "boolean"},
+        "solution_family_exhaustion_authority": {"type": "boolean"},
+        "symmetry_family_exhaustion_authority": {"type": "boolean"},
+        "category_rank_census_authority": {"type": "boolean"},
+        "external_union_authority": {"type": "boolean"},
+        "genesis_authority": {"type": "boolean"},
+        "scientific_authority": {"type": "boolean"}
+      }
+    }
+  }
+}

@@ -212,8 +212,13 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > is migrated only for a selected current consumer. Independent C7 now replays
 > all eight F/R subjects,
 > partitions the four distinct-rank members, and recovers the unique level-1
-> category cross-path match. Admission, transitive release, and common-writer
-> traversal remain false. ADR 0045 also has a first candidate
+> category cross-path match. A focused lane-neutral handoff candidate now
+> content-binds physical F/R and receipt evidence to logical N/F/R and SP2,
+> remints the existing ADR-0042 F/R identities and memberships without category
+> algebra, and accounts for four A1 braided roots, eight F/R memberships, and
+> 20 generated artifacts. The physical/logical cross-rank splice control fails
+> closed. A real C7-connected handoff, admission, transitive release, reference,
+> and common-writer traversal remain false. ADR 0045 also has a first candidate
 > complete-N noncommutativity theorem route with independent replay and real
 > AnyonWiki applicability; the v2 item result is `OPEN`, owns no record
 > disposition, and grants no

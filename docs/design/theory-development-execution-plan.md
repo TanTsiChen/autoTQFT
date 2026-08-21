@@ -260,6 +260,15 @@ receipts, exact SP2 identity, selected assurance, origins, lane, profile, and
 parent closure. Category C8/global-quotient evidence and symmetry
 family-manifest/construction evidence remain distinct typed inputs.
 
+The first generic member and A1 compiler are now focused-qualified. The common
+validator exact-binds physical F/R and all receipt bytes to the logical N/F/R
+and SP2 identity before building the ADR-0042 F/R identity and membership
+chain. The A1 focused stage accounts for four braided roots, eight F/R
+memberships, and 20 generated artifacts; it retains level-1 crosspath evidence
+only as support. This did not run the real C7 integration and grants no
+standalone durable, reference, admission, release, current-view, or writer
+authority.
+
 The first completion target is the four A1 levels 1--4 members through common
 admission, release package, current view, and writer. Level 1 must merge with
 the exact category-coordinate identity while retaining both origins; levels

@@ -156,10 +156,25 @@ C4/C5/Julia-SP2. Bundle/action observations were 18.77/25.88 seconds and
 434,946,048/263,979,008-byte maximum RSS while Kac was concurrent, hence non-
 isolated and verdict-inert. Exact positive, `THREE_DATABASE_UNMATCHED`, novelty,
 admission, release, writer, and product authority remain false. Exact-
-presentation/theorem bridges for close fibres and Kac-role resolution are the
-next reference mainline; bounded search beyond rank three, high-rank feedback,
-and internal deduplication continue in parallel. The Kac 11-record checkpoint
-remains running without a PASS.
+presentation work has approved and implemented the braided-only common-mode A1
+bridge. Its serialized result remains a nonauthoritative control, while narrow
+positive authority requires the sealed process-local execution. The connected
+real C7-to-handoff-to-theorem harness is audited but unrun. Commit `30ac2e5`
+completes and focused-qualifies the occurrence-preserving overlay, with
+independent audit P0=P1=0. Commit `65d46a8` connects it to the explicit opt-in
+harness; independent harness audit also passes with P0=P1=0. Its two potential
+common-mode theorem edges and two-
+slot delta inside unchanged 34,632-pair accounting are qualified-route
+expectations only. Until the real connected integration runs, there is no
+actual candidate match or database-fold PASS; serialized output remains
+control-only and match/fold authority remains sealed/process-local. Bounded
+search, that connected run, Kac-role resolution, and high-rank feedback
+continue in parallel.
+
+Commits `594eea5`/`c54324a` freeze and focused-qualify the next complete search
+scope: ten released rank-four records/214 nonzero multiplicity-one `N` rows,
+using the claim-neutral multi-rank core and an opt-in real harness. Independent
+review passes, but no real rank-four/Julia run has occurred.
 
 The AnyonWiki rank-nine external-feedback scaffold is focused-qualified, but
 neither its real profile-trio nor its real full campaign has run. The frozen
@@ -171,8 +186,13 @@ independently replayable execution route. Every scientific and lifecycle
 authority remains false.
 
 The Kac categorical-rank-15 external-feedback scaffold is also focused-
-qualified. An isolated real 11-record/121-fibre checkpoint is currently
-running, but no PASS or campaign-completion claim is recorded. The frozen
+qualified. At this documentation freeze, the pre-optimization `feda521` real
+11-record/121-fibre checkpoint was still running after more than three hours.
+That concurrent, non-isolated observation is operational only; no PASS,
+campaign-completion, or per-stage telemetry is recorded. Commit `c6eb483`
+reduces canonical proof replay from 12 to four checks per record; the focused
+exact differential found the certificate, proof blobs, and scientific
+projection unchanged. The optimized real run is unrun. The frozen
 pinned-query selection contains 11 full-
 fusion records and 7,948 ordered nonzero `N` rows, including the `A1_14`
 source bridge and multiplicity-eight `E8_5`. Its public route is hard-bound to
@@ -186,8 +206,13 @@ completion, or lifecycle authority.
 The symmetry-coordinate A1 levels 1--4 slice has complete exact `N/F/R`,
 primary validity, separate formula replay, C6 assurance, independent C7/SP2
 identity, four singleton classes, six rank-cardinality obstructions, and one
-level-1 category/symmetry cross-path. Its weakness is common-trunk integration,
-not its narrow mathematical evidence.
+level-1 category/symmetry cross-path. Its lane-neutral handoff and braided-only
+external theorem application are now connected at harness level, but that real
+connected run is unrun. The candidate overlay implementation is focused-
+qualified and independently audited at `30ac2e5`; commit `65d46a8` connects it
+to the explicit opt-in harness, whose independent audit also passes. Its
+qualified expected edges are not a real fold result. Its remaining
+weakness is common-trunk activation, not its narrow mathematical evidence.
 
 No current result is a new internal product identity with
 `THREE_DATABASE_UNMATCHED` status, a complete external benchmark, a
@@ -297,8 +322,16 @@ Wave 1 starts immediately in parallel.
    counts 1/1/0/0/1; 24,445 rank mismatches and 104 empty fibres were exact
    necessary exclusions, while all other pairs stayed not-applicable or
    unresolved. Exact positive and every database-status/lifecycle authority
-   remain false. Next close exact-presentation/theorem bridges and Kac roles;
-   later bounded search and high-rank feedback proceed in parallel.
+   remain false. The braided-fusion-only A1 level-one exact-presentation
+   theorem bridge is now approved and committed; its candidate-occurrence
+   overlay implementation is complete and focused-qualified at `30ac2e5`, with
+   independent audit P0=P1=0. Commit `65d46a8` connects it to the explicit opt-
+   in harness; independent harness audit also passes with P0=P1=0. Its two
+   potential common-mode theorem edges and
+   two-slot delta inside unchanged 34,632-pair accounting remain qualified-
+   route expectations because the real connected integration is unrun. No
+   actual candidate match or database fold follows. Kac roles remain
+   unresolved. Rank-four search and high-rank feedback proceed in parallel.
 9. A validated exact equivalent may terminate monotonically as `KNOWN_MATCH`.
    An empty lookup remains unresolved while the reference scope contains
    unresolved actions.
@@ -656,11 +689,15 @@ occurrences. Exact commit `f3d5fdf` then passed the current-root bundle and
 factorized rank-two comparison over all 34,632 pairs, yielding only scoped
 necessary exclusions, not-applicable records, and typed unresolved actions;
 it yielded no exact positive or three-database status. Immediate reference
-work now closes exact-presentation or theorem bridges for close fibres and
-resolves Kac roles. In parallel, internal deduplication, later bounded
-campaigns, and high-rank feedback continue; none waits for full benchmark or
-promotion closure. This wave separately closes the first three-database-
-relative promotion.
+work now executes the already focused-qualified occurrence-preserving overlay
+through the still-unrun real C7-to-theorem connected route and resolves the
+remaining Kac roles. Its two potential common-mode edges and two-slot change
+inside unchanged 34,632-pair accounting are route expectations, not a real
+candidate/database-fold result. In parallel, the complete
+rank-four runner awaits its first real campaign, internal deduplication and
+later bounded campaigns continue, and high-rank feedback remains active; none
+waits for full benchmark or promotion closure. This wave separately closes
+the first three-database-relative promotion.
 
 - Category-coordinate campaigns use released rank/multiplicity windows and
   exact proposer manifests.

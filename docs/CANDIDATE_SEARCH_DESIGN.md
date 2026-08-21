@@ -276,9 +276,10 @@ seconds and 434,946,048/263,979,008-byte maximum RSS while the Kac checkpoint
 was concurrent, so telemetry is non-isolated and verdict-inert. Exact positive,
 `THREE_DATABASE_UNMATCHED`, novelty, admission, release, writer, and product
 authority remain false. The old rejection remains operational fail-closed
-evidence, not a current blocker. Next add exact-presentation or theorem bridges
-for close fibres and resolve Kac roles while later bounded search, high-rank
-feedback, and internal deduplication continue in parallel.
+evidence, not a current blocker. At that factorized-comparison freeze, exact-
+presentation or theorem bridges for close fibres and Kac roles were next while
+later bounded search, high-rank feedback, and internal deduplication continued
+in parallel.
 
 The parallel AnyonWiki rank-nine feedback scaffold is focused-qualified but
 has not run a real trio or full campaign. Its frozen selection is 9 records/31
@@ -286,8 +287,32 @@ physical S blocks/151 S+h assertions, and its profile trio is 3/18/111. The
 selection is not an AnyonWiki universe; a live source pin with process-local,
 non-durable provenance does not establish durable replay. All authority
 remains false.
-The separate real Kac 11-record/121-fibre checkpoint is currently running; no
-PASS or campaign-completion claim is recorded.
+At this documentation freeze, the pre-optimization `feda521` Kac 11-record/
+121-fibre checkpoint was still running after more than three hours. The
+observation is concurrent, non-isolated, and operational only; it grants no
+PASS, completion, or per-stage telemetry. Commit `c6eb483` reduces canonical
+proof replay from 12 to four checks per record; the focused exact differential
+found the certificate, proof blobs, and scientific projection unchanged. The
+optimized real run is unrun.
+
+Current search code through `65d46a8` freezes the complete released rank-four
+denominator at ten records/214 nonzero multiplicity-one `N` rows and provides
+a focused-qualified, independently reviewed multi-rank runner and opt-in real
+harness. The real rank-four/Julia campaign is unrun. The braided-only
+common-mode A1 theorem bridge is approved and connected to the real C7 handoff;
+its serialized output remains a nonauthoritative control, positive authority
+is sealed and process-local, and the connected real run is unrun. Commit
+`30ac2e5` completes and focused-qualifies the occurrence-preserving overlay;
+independent audit passes with P0=P1=0. Commit `65d46a8` connects it to the
+explicit opt-in harness, whose independent audit also passes with P0=P1=0. The
+qualified route expects two common-
+mode potential theorem edges as a two-slot delta inside unchanged 34,632-pair
+accounting. This is not an observed candidate match or database-fold PASS:
+the real connected integration remains unrun. Continue rank-four and later
+search, that pending connected run, and optimized Kac/high-rank feedback in
+parallel;
+three-database closure is not a search
+prerequisite.
 
 ### Scientific archive and operational population
 

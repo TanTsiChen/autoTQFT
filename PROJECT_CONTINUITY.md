@@ -417,9 +417,14 @@ full-fusion selection with 7,948 ordered nonzero `N` rows and all 121 ordered
 fibres required; `A1_14` remains the source bridge and `E8_5` retains maximum
 multiplicity eight. The scaffold reuses and hard-binds the existing live source-
 replay and dual N-validity implementations; focused qualification did not
-execute the 11-record production computations. An isolated real 11-record/121-
-fibre checkpoint is currently running, but no PASS or campaign-completion
-claim is recorded. Its public route fails closed
+execute the 11-record production computations. A real 11-record/121-
+fibre checkpoint on the pre-optimization `feda521` baseline was still running
+at this documentation freeze after more than three hours. That concurrent,
+non-isolated observation is operational only; no PASS, campaign-completion, or
+per-stage telemetry is recorded. Commit `c6eb483` reduces redundant canonical
+proof replay from 12 to four checks per record; the focused exact differential
+found the certificate, proof blobs, and scientific projection unchanged. The
+optimized real 11-record run is unrun. Its public route fails closed
 on one-point replacement of the captured production runner, source join,
 N-validity, proposal-only canonicalizer, complete-fibre implementation, or
 direct mathematical callpoint. Its canonicalization evidence is proposal-only
@@ -429,6 +434,32 @@ level 14 and streamed GHY rank-1024--2002 profiles. Pilots locate general
 hotspots only; accepted improvements must preserve the full frozen denominator
 and exact projection and must flow back into general verifier, equivalence, and
 search components.
+
+Current code through exact commit `65d46a8` also advances the two other
+parallel successors. The complete released rank-four scope is frozen at ten
+records/214 nonzero multiplicity-one `N` rows; its claim-neutral multi-rank
+runner and opt-in real harness have passed focused qualification and
+independent review, but no real rank-four/Julia campaign has run. The
+braided-only A1 theorem decision and application are committed for exactly the
+common-mode Kac `A1_1` and GHY `kmA1_1` occurrences. A serialized theorem
+document is permanently a nonauthoritative control; positive authority exists
+only in its sealed process-local execution capability. The connected real
+C7-to-handoff-to-theorem harness is structurally audited but unrun. Commit
+`30ac2e5` completes the occurrence-preserving sparse overlay implementation;
+focused qualification and independent audit pass with P0=P1=0. Commit
+`65d46a8` connects that route to the explicit opt-in harness; its independent
+audit also passes with P0=P1=0. The expectation is two common-mode potential
+theorem edges as a two-slot
+disposition delta inside unchanged 34,632-pair accounting. The real connected
+integration remains unrun, so neither edge is an observed result and no actual
+discover-candidate match or database-fold PASS follows yet. Serialized output
+remains a control; match/fold authority is sealed and process-local.
+
+Continue rank-four and later bounded search, the pending real A1 connected run,
+and optimized Kac/high-rank feedback in parallel. Complete external validation
+still gates its benchmark and selected three-database status claims, never the
+source-blind generation, exact verification, or retention of internal
+categories.
 The active external-science successor now binds all 353 AnyonWiki based-ring
 detail pages and reconstructs the complete exact-N structural layer twice.
 Every displayed automorphism, proper subring, linked subring/adjoint claim,

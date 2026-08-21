@@ -299,9 +299,34 @@ observations were respectively 18.77/25.88 seconds and
 434,946,048/263,979,008-byte maximum RSS, concurrent with the Kac checkpoint
 and therefore non-isolated and verdict-inert. Exact positive,
 `THREE_DATABASE_UNMATCHED`, novelty, admission, release, writer, and product
-authority all remain false. Next close exact-presentation or theorem bridges
-for the close fibres and resolve Kac reference roles; search beyond rank three,
-high-rank feedback, and internal deduplication continue in parallel.
+authority all remain false. At that factorized-comparison freeze, exact-
+presentation or theorem bridges for the close fibres and Kac reference roles
+were next; search beyond rank three, high-rank feedback, and internal
+deduplication continued in parallel.
+
+Current code through exact commit `65d46a8` advances each of those parallel
+lines without changing their authority. Commits `594eea5` and `c54324a` freeze
+the complete released rank-four denominator at ten records/214 nonzero
+multiplicity-one `N` rows and provide the claim-neutral multi-rank runner plus
+an opt-in real harness. Focused qualification and independent review pass, but
+the real rank-four/Julia campaign is **unrun**. Commit `12b18ec` approves and
+implements the narrowly scoped braided-only theorem bridge for the common-mode
+Kac `A1_1` and GHY `kmA1_1` occurrences. Its serialized document is always a
+nonauthoritative control; positive theorem-match authority exists only in the
+sealed process-local execution capability. Commit `fd20fe4` connects the real
+C7-to-lane-neutral handoff to that application and has been structurally
+audited, but the connected real run is also **unrun**. Commit `30ac2e5`
+completes the content-bound, occurrence-preserving sparse overlay
+implementation; focused qualification and independent audit pass with
+P0=P1=0. Commit `65d46a8` connects it to the explicit opt-in harness; the
+connected-harness audit also passes with P0=P1=0. Its qualified-route
+expectation is exactly two common-mode potential
+theorem edges as a two-slot disposition delta inside the unchanged 34,632-pair
+accounting. The real C7-to-theorem-to-overlay integration remains unrun, so
+those edges are not observed results and no actual candidate match or database-
+fold PASS has been established. Serialized theorem and overlay documents remain
+controls; positive match/fold authority requires the sealed process-local
+execution capability.
 
 High-rank external validation remains a parallel scientific and algorithmic
 pressure line rather than a serial prerequisite for search. The AnyonWiki
@@ -314,8 +339,14 @@ checks the pinned source only through live concrete parser sessions and emits
 process-local, non-durable execution provenance; no source-pin join or
 independently replayable route provenance is persisted, and every scientific
 and lifecycle authority remains false. The Kac categorical-rank-15 scaffold is
-also focused-qualified. An isolated real 11-record/121-fibre checkpoint is in
-progress, but no campaign PASS or completion authority is recorded yet. Its
+also focused-qualified. A real 11-record/121-fibre checkpoint is in
+progress on the pre-optimization `feda521` baseline and, at this documentation
+freeze, had exceeded three hours; that concurrent, non-isolated observation is
+operational only and supplies no PASS, completion, or per-stage telemetry.
+Commit `c6eb483` reduces redundant canonical proof replay from 12 to four proof
+checks per record; the focused exact differential found the certificate, proof
+blobs, and scientific projection unchanged. The optimized real 11-record
+checkpoint has not run. Its
 frozen pinned-query selection contains
 11 full-fusion records and 7,948 ordered nonzero `N` rows, retaining the
 `A1_14` source bridge and multiplicity-eight `E8_5`. The scaffold reuses and
@@ -331,6 +362,12 @@ Pilot records locate general hot paths; each completion still replays its full
 frozen cohort without reducing records, assertions, exactness, or comparison
 fibres. Optimizations must be reusable in the production verifier/equivalence/
 search path and pass exact before/after differentials.
+
+The immediate order therefore keeps rank-four and later bounded search, the
+pending real A1 connected run, and optimized Kac/high-rank feedback active in
+parallel. External-database closure gates its own benchmark and selected
+`THREE_DATABASE_UNMATCHED` claims; it does not serialize source-blind search or
+retention of exact valid internal categories.
 
 Python and Julia remain complementary rather than interchangeable theory
 stacks. Julia owns the expensive exact algebraic kernels and reusable

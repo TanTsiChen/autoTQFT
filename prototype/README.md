@@ -1022,6 +1022,13 @@ the parent performs only exact action-local result checking, while a later
   Those observations are
   non-isolated and verdict-inert. Own-canon and all three databases remain not
   evaluated; neither 31 unique categories nor a new-category verdict follows.
+  `causal_discovery_bounded_rank4_runner.py` reuses the claim-neutral
+  multi-rank core over the complete released rank-four denominator: 10 input
+  records and 214 nonzero multiplicity-one `N` rows, with every F/R occurrence
+  retained and one atomic ordered SP2 batch. Its runner, schemas, focused
+  qualification, and exact-commit real harness are independently audited.
+  The real rank-four/Julia campaign remains unrun, so no rank-four result,
+  timing, retention count, or external-database status follows.
   `solver_verifier_causal_survivor_identity.py` exposes the production R-only,
   process-local ordered batch. It reopens every F/R occurrence before
   one Julia launch, groups only by complete canonical exact-N bytes, rebuilds
@@ -1075,9 +1082,74 @@ the parent performs only exact action-local result checking, while a later
   18.77/25.88 seconds and 434,946,048/263,979,008-byte maximum RSS with zero
   swap while the Kac checkpoint was concurrent, so telemetry is non-isolated
   and verdict-inert. Exact positive, `THREE_DATABASE_UNMATCHED`, novelty,
-  admission, release, writer, and product authority remain false. Next add
-  exact-presentation or theorem bridges for close fibres and resolve Kac roles;
-  later bounded search and high-rank feedback remain parallel.
+  admission, release, writer, and product authority remain false.
+
+  `external_a1_exact_presentation_theorem_match.py` now implements the
+  approved braided-fusion-only A1 level-one theorem bridge for the two
+  common-mode source occurrences Kac `A1_1` and GHY `kmA1_1`. It grants no
+  ribbon, global-form, candidate-join, three-database, novelty, or lifecycle
+  conclusion. Its ordinary serialized result is always a nonauthoritative
+  control; positive braided authority is available only through the sealed
+  process-local execution capability. The connected
+  `solver_verifier_causal_symmetry_a1_independent_c7_integration_test.py`
+  harness carries a real C7 capability through the lane-neutral handoff and
+  theorem application. It is focused-qualified and independently audited but
+  has not run its real C7 path.
+  `rank2_three_database_exact_positive_overlay.py` is complete and focused-
+  qualified at commit `30ac2e5`; independent audit reports P0=P1=0. Commit
+  `65d46a8` connects it to the explicit opt-in harness; independent harness
+  audit also reports P0=P1=0. It content-binds the existing candidate, 3,848-
+  occurrence scope, base dossier,
+  and sealed theorem capability without replaying C4/C5/SP2 or the five N
+  fibres. The qualified route expects two common-mode potential theorem edges
+  for one candidate occurrence, moving exactly two typed disposition slots
+  inside the unchanged 34,632-pair accounting while leaving 34,630 slots
+  untouched. This is a focused route expectation, not a real result: the
+  connected C7-to-theorem-to-overlay integration remains unrun, so no actual
+  candidate match or per-database fold has passed. Ordinary serialized output
+  remains control-only; positive overlay/fold authority requires the sealed
+  process-local execution. The pending real run and remaining Kac roles proceed
+  in parallel with rank-four search and later high-rank feedback; external-
+  database work does not block source-blind search or exact internal retention.
+
+  The connected harness in commit `65d46a8` is independently audited at
+  P0=0/P1=0, but its real path remains **unrun**. Run only from one selected
+  exact clean commit and unchanged checkout, and choose either the three-path
+  CLI form:
+
+  ```bash
+  "$AUTOTQFT_PYTHON" \
+    prototype/solver_verifier_causal_symmetry_a1_independent_c7_integration_test.py \
+    --run-real-connected-overlay \
+    --reference-scope "<absolute-frozen-3db-scope-path>" \
+    --base-action-dossier "<absolute-frozen-rank2-action-dossier-path>" \
+    --candidate-result "<absolute-frozen-rank2-candidate-result-path>"
+  ```
+
+  or the equivalent three-variable form:
+
+  ```bash
+  AUTOTQFT_A1_THEOREM_REFERENCE_SCOPE="<absolute-frozen-3db-scope-path>" \
+  AUTOTQFT_RANK2_THREE_DATABASE_ACTION_DOSSIER="<absolute-frozen-rank2-action-dossier-path>" \
+  AUTOTQFT_RANK2_CANDIDATE_RESULT="<absolute-frozen-rank2-candidate-result-path>" \
+  "$AUTOTQFT_PYTHON" \
+    prototype/solver_verifier_causal_symmetry_a1_independent_c7_integration_test.py \
+    --run-real-connected-overlay
+  ```
+
+  The opt-in flag is mandatory. Before executing either form, create a new log
+  directory that does not exist and capture stdout/stderr there; the complete
+  logging recipe is in
+  [INSTALL_AND_OPERATE](../docs/INSTALL_AND_OPERATE.md). The harness removes all
+  three comparison-path variables and poisons external-source variables in the
+  source-blind construction environment, then introduces the frozen parents
+  only after C7 and the lane-neutral handoff. Its internal work directory is
+  temporary and it persists no independently replayable result. Preserve a
+  failed log directory unchanged and retry only from the same exact commit in
+  a different fresh directory. Never replace the exact parents with synthetic
+  or subset inputs, shrink the four-level or 34,632-pair denominator, or report
+  `--help`, focused qualification, stdout, or a failed run as either potential
+  theorem edge, a candidate match, or a database fold.
 
   Run the real pilot only from an exact clean committed copy and a create-new
   output directory:
@@ -1116,8 +1188,14 @@ the parent performs only exact action-local result checking, while a later
   over captured production source, exact-N validity, proposal-only
   canonicalization, and complete based-ring fibre callpoints and exposes no
   subset, timeout, RAM, rank, or mapping-count cap. The focused structural and
-  adversarial test passes. An isolated real 11-record/121-fibre checkpoint is
-  currently running, but no PASS or campaign-completion claim is recorded.
+  adversarial test passes. Canonical replay deduplication reduces exact proof
+  checks from 12 to 4 per record; the focused exact differential found the
+  certificate, proof blobs, and scientific projection unchanged. The optimized
+  real 11-record/121-
+  fibre run has not started. At this documentation freeze, the older exact-
+  commit `feda521` baseline has exceeded three hours and remains only a
+  concurrent, non-isolated operational observation; it supplies no PASS,
+  campaign-completion claim, or per-stage telemetry.
   Compact output is process-local and persists no source-pin,
   certificate, or fibre closure, so it has no durable replay,
   execution-provenance, category-equivalence, reproduction, benchmark-

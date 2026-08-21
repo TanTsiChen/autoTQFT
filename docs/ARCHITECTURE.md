@@ -78,8 +78,29 @@
 > has run neither its real 3/18/111 trio nor its real 9/31/151 frozen
 > selection. That selection is not a source universe; its live source pin and
 > process-local provenance are non-durable, and all authority remains false.
-> A separate real Kac 11-record/121-fibre checkpoint is currently running; no
-> PASS or campaign-completion claim is recorded.
+> The pre-optimization `feda521` Kac 11-record/121-fibre checkpoint was still
+> running at this documentation freeze after more than three hours; this
+> concurrent, non-isolated observation is operational only and grants no PASS,
+> completion, or per-stage telemetry. Commit `c6eb483` reduces canonical proof
+> replay from 12 to four checks per record; the focused exact differential found
+> the certificate, proof blobs, and scientific projection unchanged. The
+> optimized real run is unrun. Commits `594eea5`/`c54324a` freeze and
+> focused-qualify the complete ten-record/214-row rank-four runner and opt-in
+> harness, but its real Julia campaign is unrun. Commits `12b18ec`/`fd20fe4`
+> approve the braided-only common-mode A1 theorem bridge and connect it to the
+> real C7 handoff. Serialized output remains a nonauthoritative control and
+> positive authority is sealed/process-local; the connected real run is unrun.
+> Commit `30ac2e5` completes and focused-qualifies the occurrence-preserving
+> overlay, with independent audit P0=P1=0. Commit `65d46a8` connects it to the
+> explicit opt-in harness; independent harness audit also passes with P0=P1=0.
+> Its two potential common-mode theorem edges and two-slot delta in unchanged
+> 34,632-pair accounting are qualified-
+> route expectations only, not an actual candidate match or database-fold PASS.
+> Serialized overlay output remains control-only; match/fold authority requires
+> sealed process-local execution. Search,
+> pending real A1 connected run, and Kac/high-rank feedback remain parallel;
+> external closure does
+> not block source-blind search.
 
 **Audience:** system implementers and architecture reviewers
 **Status:** draft exploratory reference design; not an implementation contract

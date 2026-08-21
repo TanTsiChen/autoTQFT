@@ -215,9 +215,10 @@
 > 434,946,048/263,979,008-byte maximum RSS while the Kac checkpoint was
 > concurrent, so they are non-isolated and verdict-inert. Exact positive,
 > `THREE_DATABASE_UNMATCHED`, novelty, admission, release, writer, and product
-> authority remain false. Next close exact-presentation or theorem bridges for
-> close fibres and Kac roles while later bounded search, high-rank feedback,
-> and internal deduplication continue in parallel.
+> authority remain false. At that factorized-comparison freeze, exact-
+> presentation or theorem bridges for close fibres and Kac roles were next,
+> while later bounded search, high-rank feedback, and internal deduplication
+> continued in parallel.
 > High-rank external validation remains a parallel verifier/equivalence stress
 > line. The AnyonWiki rank-nine external-feedback scaffold is now focused-
 > qualified, but no real trio or full campaign has run. Its frozen reviewed
@@ -233,9 +234,15 @@
 > multiplicity-eight `E8_5`, and 121 required ordered fibres including the
 > diagonal. The scaffold reuses and hard-binds the existing live source-replay
 > and dual N-validity implementations; focused qualification did not execute
-> the 11-record production computations. An isolated real 11-record/121-fibre
-> checkpoint is currently running, but no PASS or campaign-completion claim is
-> recorded. Canonicalization is proposal-only,
+> the 11-record production computations. A real 11-record/121-fibre
+> checkpoint on the pre-optimization `feda521` baseline was still running at
+> this documentation freeze after more than three hours. That concurrent,
+> non-isolated observation is operational only; no PASS, campaign-completion,
+> or per-stage telemetry is recorded. Commit `c6eb483` removes duplicate
+> canonical proof replay, reducing 12 checks to four per record; the focused
+> exact differential found the certificate, proof blobs, and scientific
+> projection unchanged. The optimized real 11-record run is unrun. Canonicalization is
+> proposal-only,
 > and the public route fails closed on one-point replacement of its captured
 > production runner, source join, N-validity, proposal-only canonicalizer,
 > complete-fibre implementation, or direct mathematical callpoint. The compact
@@ -245,6 +252,30 @@
 > streamed profiles. Pilot subsets only locate general hotspots; completion
 > replays each full frozen cohort without weakening its denominator, exactness,
 > or scientific proposition.
+> Commits `594eea5` and `c54324a` now freeze and focused-qualify the complete
+> rank-four search scope: ten released records and 214 nonzero multiplicity-one
+> `N` rows, with one claim-neutral multi-rank runner and opt-in real harness.
+> Independent review passes, but no real rank-four or Julia run has occurred.
+> Commit `12b18ec` separately approves and implements only the braided-fusion
+> A1 theorem bridge for the common-mode Kac `A1_1` and GHY `kmA1_1`
+> occurrences. Serialized output remains a control with every match and
+> downstream authority false; only the sealed process-local capability can
+> carry the narrow theorem-match authority. Commit `fd20fe4` connects the real
+> C7 handoff to that application and is structurally audited, but its real C7
+> execution is unrun. Commit `30ac2e5` completes and focused-qualifies the
+> occurrence-preserving sparse overlay; independent audit passes with P0=P1=0.
+> Commit `65d46a8` connects it to the explicit opt-in harness; independent
+> harness audit also passes with P0=P1=0. The qualified route expects two
+> common-mode potential theorem edges as a
+> two-slot delta inside unchanged 34,632-pair accounting. Because the real
+> C7-to-theorem-to-overlay integration remains unrun, that expectation is not
+> an observed candidate match or database-fold PASS. Serialized results remain
+> controls, and positive match/fold authority remains sealed and process-local.
+> Rank-four and later bounded search, the pending real A1 connected run, and
+> optimized Kac/high-
+> rank feedback remain parallel. Three-database closure does not block source-
+> blind proposal, exact validation, or retention; it gates only the benchmark
+> and claims that request the finite `THREE_DATABASE_UNMATCHED` status.
 > Python and Julia are complementary, not mutually substitutable. Julia owns
 > the declared expensive exact kernels and reusable mathematical contexts;
 > Python owns scientific control, source/occurrence accounting, contracts,

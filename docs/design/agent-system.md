@@ -101,10 +101,31 @@ applicable; and 67 compatible-rank/no-complete-N, 3,834 unresolved-Kac-role,
 C4/C5/Julia-SP2 reruns. Bundle/action observations were 18.77/25.88 seconds
 and 434,946,048/263,979,008-byte maximum RSS while Kac was concurrent, hence
 non-isolated and verdict-inert. Exact positive, `THREE_DATABASE_UNMATCHED`,
-novelty, and all lifecycle authorities remain false. Exact-presentation or
-theorem bridges for close fibres and Kac-role resolution are next while later
-bounded search and high-rank feedback continue in parallel. The separate Kac
-11-record/121-fibre checkpoint is still running, with no PASS claim.
+novelty, and all lifecycle authorities remain false. At that factorized-
+comparison freeze, exact-presentation or theorem bridges for close fibres and
+Kac-role resolution were next while later bounded search and high-rank
+feedback continued in parallel. The separate Kac
+11-record/121-fibre checkpoint on the pre-optimization `feda521` baseline was
+still running at this documentation freeze after more than three hours. That
+concurrent, non-isolated observation grants no PASS, completion, or per-stage
+telemetry. Commit `c6eb483` reduces canonical proof replay from 12 to four
+checks per record; the focused exact differential found the certificate, proof
+blobs, and scientific projection unchanged. The optimized real run is unrun.
+Commits `594eea5`/`c54324a` freeze and focused-qualify the
+complete ten-record/214-row rank-four search surface, but its real Julia run is
+unrun. Commits `12b18ec`/`fd20fe4` approve the braided-only common-mode A1
+theorem bridge and connect it to the real C7 handoff. Serialized output remains
+a nonauthoritative control and positive authority is sealed/process-local; the
+connected real run is unrun. Commit `30ac2e5` completes and focused-qualifies
+the occurrence-preserving overlay, with independent audit P0=P1=0. Commit
+`65d46a8` connects it to the explicit opt-in harness; independent harness audit
+also passes with P0=P1=0. Its two
+potential common-mode theorem edges and two-slot delta inside unchanged
+34,632-pair accounting are qualified-route expectations only, not an actual
+candidate match or database-fold PASS. Serialized output remains control-only;
+match/fold authority requires sealed process-local execution. Search, the
+pending real connected run, and Kac/high-rank feedback continue in parallel
+rather than waiting on external closure.
 
 **ADR-0047 discovery-scope correction (2026-08-20):** the anti-false-novelty
 wording above names the historical interface. The active external status is

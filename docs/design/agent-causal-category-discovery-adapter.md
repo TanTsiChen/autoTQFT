@@ -134,11 +134,35 @@ comparison, and 107 nonempty-fibre unresolved dispositions, while rerunning
 zero C4/C5/Julia-SP2. Bundle/action observations were 18.77/25.88 seconds and
 434,946,048/263,979,008-byte maximum RSS while Kac was concurrent, hence non-
 isolated and verdict-inert. Exact positive, `THREE_DATABASE_UNMATCHED`,
-novelty, admission, release, writer, and product authority remain false. Next
-close exact-presentation/theorem bridges for close fibres and Kac roles while
-later bounded search and high-rank feedback continue in parallel.
-The high-rank Kac 11-record/121-fibre checkpoint is currently running in
-parallel; no PASS or campaign-completion claim is recorded.
+novelty, admission, release, writer, and product authority remain false. At
+that factorized-comparison freeze, exact-presentation/theorem bridges for close
+fibres and Kac roles were next while later bounded search and high-rank
+feedback continued in parallel.
+The pre-optimization `feda521` high-rank Kac 11-record/121-fibre checkpoint
+was still running at this documentation freeze after more than three hours;
+that concurrent, non-isolated observation is operational only and grants no
+PASS, completion, or per-stage telemetry. Commit `c6eb483` reduces canonical
+proof replay from 12 to four checks per record; the focused exact differential
+found the certificate, proof blobs, and scientific projection unchanged. The
+optimized real run is unrun.
+
+Current code through `65d46a8` also freezes the complete released rank-four
+scope at ten records/214 nonzero multiplicity-one `N` rows and supplies a
+focused-qualified, independently reviewed multi-rank runner plus opt-in real
+harness. The real rank-four/Julia campaign is unrun. The braided-only,
+common-mode A1 theorem bridge is approved and connected to the same-process
+real C7 handoff. Its serialized output is always a nonauthoritative control;
+only the sealed process-local capability carries the narrow theorem-match
+authority. The connected real run is unrun. Commit `30ac2e5` completes and
+focused-qualifies the occurrence-preserving overlay; independent audit passes
+with P0=P1=0. Commit `65d46a8` connects it to the explicit opt-in harness;
+independent harness audit also passes with P0=P1=0. The qualified route expects
+two common-mode potential theorem
+edges as a two-slot delta inside unchanged 34,632-pair accounting. This is not
+an observed candidate match or database-fold PASS; serialized output remains
+control-only and match/fold authority remains sealed/process-local. Rank-four/
+later search and Kac/high-rank feedback stay parallel rather than waiting on
+complete external closure.
 
 The registered action launches this independent mathematics exactly once.
 After normal return, the main agent may perform only the action-local exact

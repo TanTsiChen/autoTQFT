@@ -85,9 +85,9 @@ only the narrative and the working-style distillation.
 > were 18.77/25.88 seconds and 434,946,048/263,979,008-byte maximum RSS while
 > Kac was concurrent, hence non-isolated and verdict-inert. Exact positive,
 > `THREE_DATABASE_UNMATCHED`, novelty, and all lifecycle authorities remain
-> false. Next close exact-presentation/theorem bridges for close fibres and
-> Kac roles while later bounded search, high-rank feedback, and internal
-> deduplication continue in parallel.
+> false. At that factorized-comparison freeze, exact-presentation/theorem
+> bridges for close fibres and Kac roles were next, while later bounded search,
+> high-rank feedback, and internal deduplication continued in parallel.
 > The AnyonWiki rank-nine external-feedback scaffold is also
 > focused-qualified without a real trio or full run. Its frozen reviewed
 > selection is 9 records/31 physical S blocks/151 S+h assertions; the profile
@@ -95,8 +95,58 @@ only the narrative and the working-style distillation.
 > checks only a live pinned source, while serialized provenance remains
 > process-local and non-durable: no source-pin join or independently replayable
 > route is persisted. Every scientific and lifecycle authority remains false.
-> The separate frozen Kac 11-record/121-fibre real checkpoint is currently
-> running; no PASS or campaign-completion claim is recorded.
+> At this documentation freeze, the pre-optimization `feda521` Kac 11-record/
+> 121-fibre checkpoint was still running after more than three hours. That
+> concurrent, non-isolated observation is operational only and grants no PASS,
+> completion, or per-stage telemetry. Commit `c6eb483` reduces canonical proof
+> replay from 12 to four checks per record; the focused exact differential found
+> the certificate, proof blobs, and scientific projection unchanged;
+> the optimized real run is unrun.
+> Commits `594eea5`/`c54324a` freeze and focused-qualify the complete released
+> rank-four scope of ten records/214 nonzero multiplicity-one `N` rows through
+> a claim-neutral multi-rank runner and opt-in real harness. Independent review
+> passes, but the real rank-four/Julia campaign is unrun.
+> Commits `12b18ec`/`fd20fe4` approve the braided-only, common-mode A1 theorem
+> bridge and connect the same-process real C7 handoff to its application. A
+> serialized result is always a nonauthoritative control; only the sealed
+> process-local execution can carry the narrow theorem-match authority. The
+> connected real run is unrun. Commit `30ac2e5` completes and focused-qualifies
+> the occurrence-preserving sparse overlay, with independent audit P0=P1=0.
+> Commit `65d46a8` connects it to the explicit opt-in harness; independent
+> harness audit also passes with P0=P1=0. Its two potential common-mode theorem
+> edges and two-slot delta inside unchanged 34,632-pair accounting are
+> qualified-route expectations only. No
+> actual candidate match or database-fold PASS exists until the connected run;
+> serialized output remains control-only and match/fold authority remains
+> sealed/process-local. Keep rank-four/later search and optimized Kac/high-rank
+> feedback parallel; external-database closure does not block source-blind
+> search or retention.
+> The connected harness in commit `65d46a8` has independent P0=0/P1=0 review
+> but remains **unrun**. Its explicit real-run contract is:
+>
+> ```bash
+> "$AUTOTQFT_PYTHON" \
+>   prototype/solver_verifier_causal_symmetry_a1_independent_c7_integration_test.py \
+>   --run-real-connected-overlay \
+>   --reference-scope "<absolute-frozen-3db-scope-path>" \
+>   --base-action-dossier "<absolute-frozen-rank2-action-dossier-path>" \
+>   --candidate-result "<absolute-frozen-rank2-candidate-result-path>"
+> ```
+>
+> Or bind the same three exact paths with
+> `AUTOTQFT_A1_THEOREM_REFERENCE_SCOPE`,
+> `AUTOTQFT_RANK2_THREE_DATABASE_ACTION_DOSSIER`, and
+> `AUTOTQFT_RANK2_CANDIDATE_RESULT`, then invoke the same script with the
+> mandatory `--run-real-connected-overlay` flag. Follow the fresh-log-directory
+> recipe in [INSTALL_AND_OPERATE](INSTALL_AND_OPERATE.md): use one selected exact
+> clean commit and unchanged checkout, preserve failed logs, and retry only into
+> a different fresh directory. The harness scrubs all three path variables and
+> poisons external-source variables in the source-blind construction
+> environment; comparison begins only after C7/handoff. Never substitute a
+> synthetic/subset parent or shrink the four-level or 34,632-pair denominator.
+> The harness persists no independently replayable result, so stdout, `--help`,
+> focused qualification, or a failed run cannot establish either potential
+> edge, a candidate match, or a database fold.
 > Since the original narrative, the
 > scalar category lane has acquired a durable causal finite-family package,
 > family-batched independent C6/C7, lossless identity/admission grouping, and a

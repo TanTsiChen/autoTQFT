@@ -111,8 +111,28 @@ real run. Its frozen reviewed selection is 9 records/31 physical S blocks/151
 S+h assertions, while the profile trio is 3/18/111. The selection is not a
 source universe. Live source-pin checking and process-local, non-durable
 provenance grant no scientific or lifecycle authority.
-The separate real Kac 11-record/121-fibre checkpoint is currently running; no
-PASS or campaign-completion claim is recorded.
+At this documentation freeze, the pre-optimization `feda521` Kac 11-record/
+121-fibre checkpoint was still running after more than three hours. That
+concurrent, non-isolated observation is operational only and grants no PASS,
+completion, or per-stage telemetry. Commit `c6eb483` reduces canonical proof
+replay from 12 to four checks per record; the focused exact differential found
+the certificate, proof blobs, and scientific projection unchanged. The
+optimized real run is unrun.
+
+Current code through `65d46a8` freezes and focused-qualifies the complete
+released rank-four scope of ten records/214 nonzero multiplicity-one `N` rows,
+but its opt-in real Julia campaign is unrun. It also approves the braided-only
+common-mode `A1_1`/`kmA1_1` theorem bridge and connects the real C7 handoff to
+the application. The serialized theorem document remains a nonauthoritative
+control; positive authority is sealed and process-local. The connected real
+run is unrun. Commit `30ac2e5` completes and focused-qualifies the occurrence-
+preserving sparse overlay, with independent audit P0=P1=0. Its two common-mode
+potential theorem edges are connected to the explicit opt-in harness by commit
+`65d46a8`; independent harness audit also passes with P0=P1=0. Their two-slot
+delta in unchanged 34,632-pair accounting
+are qualified-route expectations only. They are not an actual candidate match
+or database-fold PASS; serialized output remains control-only until sealed
+process-local execution of the real connected route.
 The active implementation order advances source-blind verified search and the
 complete three-database scientific benchmark in parallel. The benchmark gates
 only its own reproduction/status and Stage-I claims; bounded exact search,

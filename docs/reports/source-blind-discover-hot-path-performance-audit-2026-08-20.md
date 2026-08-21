@@ -81,7 +81,38 @@ hot-path performance policy and measurements.
 > `THREE_DATABASE_UNMATCHED`, novelty, and every lifecycle authority remain
 > false. Exact-presentation/theorem bridges for close fibres and Kac-role
 > resolution are next; later bounded search and high-rank feedback continue in
-> parallel. The Kac 11-record/121-fibre checkpoint remains running with no PASS.
+> parallel. At that predecessor freeze, the Kac 11-record/121-fibre checkpoint
+> was still running with no PASS.
+
+> **Exact-commit `65d46a8` successor (2026-08-21):** the complete released
+> rank-four denominator is frozen at 10 inputs/214 nonzero multiplicity-one
+> `N` rows. Its claim-neutral runner and real harness are focused-qualified and
+> independently audited, but no real rank-four/Julia campaign has run. The Kac
+> canonical replay deduplication reduces proof checks from 12 to 4 per record;
+> the focused exact differential found the certificate, proof blobs, and
+> scientific projection unchanged. The optimized real 11-record/121-fibre run
+> has not started; at
+> this documentation freeze, the older `feda521` baseline has exceeded three
+> hours and remains only a concurrent, non-isolated operational observation,
+> with no PASS, campaign-completion authority, or per-stage telemetry. The
+> braided-fusion-only A1
+> level-one exact-presentation theorem bridge is approved and committed. Its
+> serialized result is a nonauthoritative control; positive braided authority
+> exists only in the sealed process-local capability. The connected real
+> C7-to-lane-neutral-handoff-to-theorem harness is audited but unrun. Commit
+> `30ac2e5` completes and focused-qualifies its occurrence-preserving sparse
+> overlay; independent audit passes with P0=P1=0. Commit `65d46a8` connects it
+> to the explicit opt-in harness; independent harness audit also passes with
+> P0=P1=0. The qualified route expects
+> two common-mode potential theorem edges as a two-slot delta inside unchanged
+> 34,632-pair accounting. Because the real connected integration remains unrun,
+> these are not observed edges, a candidate match, or a database-fold PASS;
+> serialized output remains control-only and match/fold authority remains
+> sealed/process-local.
+> Rank-four search, the pending real A1 connected run, and Kac/high-rank
+> feedback remain parallel;
+> external-database work does not block source-blind search or exact internal
+> retention.
 
 ## 1. Scientific objective
 

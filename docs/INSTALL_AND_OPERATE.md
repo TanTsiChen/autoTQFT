@@ -497,9 +497,75 @@ Bundle/action observations were 18.77/25.88 seconds and
 434,946,048/263,979,008-byte maximum RSS while the Kac checkpoint was
 concurrent, so they are non-isolated and verdict-inert. Exact positive,
 `THREE_DATABASE_UNMATCHED`, novelty, admission, release, writer, and product
-authority remain false. Next implement exact-presentation or theorem bridges
-for close fibres and resolve Kac roles; search beyond rank three, high-rank
-feedback, and internal deduplication remain parallel work.
+authority remain false. At that factorized-comparison freeze, exact-
+presentation or theorem bridges for close fibres and Kac roles were next;
+search beyond rank three, high-rank feedback, and internal deduplication
+remained parallel work.
+
+Current code through exact commit `65d46a8` adds two unrun real surfaces. The
+complete released rank-four denominator is ten records/214 nonzero
+multiplicity-one `N` rows; the claim-neutral multi-rank runner and opt-in real
+harness are focused-qualified and independently reviewed, but no real rank-
+four/Julia campaign has run. The braided-only theorem application for the
+common-mode Kac `A1_1` and GHY `kmA1_1` occurrences is approved and connected
+to the same-process real A1 C7 handoff. Serialized output remains a
+nonauthoritative control and the positive authority is sealed/process-local.
+The connected real harness is structurally audited but unrun. Commit `30ac2e5`
+completes and focused-qualifies the occurrence-preserving sparse overlay;
+independent audit passes with P0=P1=0. Its expected two common-mode potential
+theorem edges are connected to the explicit opt-in harness by commit `65d46a8`;
+independent harness audit also passes with P0=P1=0. They change two disposition
+slots inside unchanged 34,632-pair accounting. That is a qualified-route
+invariant, not an actual candidate match
+or database-fold PASS; the real connected integration remains unrun and
+serialized overlay output remains control-only.
+
+The connected harness in commit `65d46a8` has passed independent code review
+with P0=P1=0, but the real route remains unrun. Run it only from the selected
+exact clean commit
+in an unchanged checkout. Supply the same frozen reference scope, factorized
+action dossier, and bounded-rank-two candidate result either as three CLI
+paths or as all three dedicated environment variables. The explicit
+`--run-real-connected-overlay` flag is mandatory; omission is a no-run error.
+Choose one of the following forms and use a log directory that does not exist:
+
+```bash
+AUTOTQFT_CONNECTED_OVERLAY_LOG_DIR="<fresh-output-dir>"
+mkdir "$AUTOTQFT_CONNECTED_OVERLAY_LOG_DIR" &&
+  "$AUTOTQFT_PYTHON" \
+    prototype/solver_verifier_causal_symmetry_a1_independent_c7_integration_test.py \
+    --run-real-connected-overlay \
+    --reference-scope "<absolute-frozen-3db-scope-path>" \
+    --base-action-dossier "<absolute-frozen-rank2-action-dossier-path>" \
+    --candidate-result "<absolute-frozen-rank2-candidate-result-path>" \
+    >"$AUTOTQFT_CONNECTED_OVERLAY_LOG_DIR/stdout.log" \
+    2>"$AUTOTQFT_CONNECTED_OVERLAY_LOG_DIR/stderr.log"
+```
+
+```bash
+AUTOTQFT_CONNECTED_OVERLAY_LOG_DIR="<different-fresh-output-dir>"
+mkdir "$AUTOTQFT_CONNECTED_OVERLAY_LOG_DIR" &&
+  AUTOTQFT_A1_THEOREM_REFERENCE_SCOPE="<absolute-frozen-3db-scope-path>" \
+  AUTOTQFT_RANK2_THREE_DATABASE_ACTION_DOSSIER="<absolute-frozen-rank2-action-dossier-path>" \
+  AUTOTQFT_RANK2_CANDIDATE_RESULT="<absolute-frozen-rank2-candidate-result-path>" \
+  "$AUTOTQFT_PYTHON" \
+    prototype/solver_verifier_causal_symmetry_a1_independent_c7_integration_test.py \
+    --run-real-connected-overlay \
+    >"$AUTOTQFT_CONNECTED_OVERLAY_LOG_DIR/stdout.log" \
+    2>"$AUTOTQFT_CONNECTED_OVERLAY_LOG_DIR/stderr.log"
+```
+
+The harness removes all three comparison-input path variables from the source-
+blind construction environment and poisons the external-source variables there;
+the frozen files enter only after real C7 and the lane-neutral handoff. The
+external directory above retains stdout/stderr only; the harness uses a fresh
+internal temporary work directory and does not persist an independently
+replayable scientific result. On interruption or failure, preserve the log
+directory unchanged, diagnose it, and retry only from the same exact commit and
+unchanged checkout with a different fresh directory. Do not restart in place,
+substitute synthetic or subset inputs, shrink the four-level or 34,632-pair
+denominator, alter the expected two-edge route, or describe focused
+qualification, `--help`, or a failed run as a real C7/theorem/overlay result.
 
 The AnyonWiki scaffold freezes a reviewed selection of 9 records, 31 physical
 S blocks, and 151 S+h assertions, plus a 3/18/111 profile trio. That selection
@@ -519,8 +585,14 @@ cap. The compact result persists no source-pin, certificate, or fibre closure
 and therefore has only process-local provenance, with no durable replay,
 execution-provenance, category-equivalence, reproduction, benchmark-
 completion, or lifecycle authority. The focused command above is scaffold
-qualification only. An isolated real 11-record/121-fibre checkpoint is
-currently running, but no PASS or campaign-completion claim is recorded.
+qualification only. A real 11-record/121-fibre checkpoint is
+running on the pre-optimization `feda521` baseline and, at this documentation
+freeze, had exceeded three hours. That concurrent, non-isolated observation is
+operational only; no PASS, campaign-completion claim, or per-stage telemetry is
+recorded. Commit `c6eb483` reduces canonical proof replay from 12 to four
+checks per record; the focused exact differential found the certificate, proof
+blobs, and scientific projection unchanged. The optimized real 11-record run
+is unrun.
 
 Run the real bounded pilot only from an exact clean committed copy, with a new
 output directory that does not already exist:

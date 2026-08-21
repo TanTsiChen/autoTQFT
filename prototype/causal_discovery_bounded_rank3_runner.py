@@ -26,6 +26,7 @@ from typing import Any
 import jsonschema
 
 import canonical_identity as CI
+import causal_discovery_bounded_multi_n_runner_core as CORE
 import causal_discovery_bounded_rank2_pilot as BASE
 import causal_discovery_bounded_rank3_manifest as MANIFEST
 import causal_discovery_bounded_scientific_projection as PROJECTION
@@ -113,6 +114,7 @@ def _require_repository(
         prototype_root = os.path.join(_expected_root, "prototype")
         actual_modules = (
             os.path.realpath(__file__),
+            os.path.realpath(CORE.__file__),
             os.path.realpath(BASE.__file__),
             os.path.realpath(MANIFEST.__file__),
             os.path.realpath(PROJECTION.__file__),
@@ -121,6 +123,9 @@ def _require_repository(
             os.path.join(
                 prototype_root,
                 "causal_discovery_bounded_rank3_runner.py"),
+            os.path.join(
+                prototype_root,
+                "causal_discovery_bounded_multi_n_runner_core.py"),
             os.path.join(
                 prototype_root,
                 "causal_discovery_bounded_rank2_pilot.py"),
@@ -233,6 +238,13 @@ _PRODUCTION_BASE_GUARD_OUTPUT_DIRECTORY = (
 _PRODUCTION_BASE_WRITE_NEW = BASE._write_new
 _PRODUCTION_BASE_LOAD_EXACT = BASE._load_exact
 _PRODUCTION_BASE_CLOSE_SESSIONS = BASE._close_sessions
+_PRODUCTION_CORE_EXECUTE_SEARCH_PHASE = CORE.execute_search_phase
+_PRODUCTION_CORE_VERIFICATION_INVOCATION_PROFILE = (
+    CORE.verification_invocation_profile)
+_PRODUCTION_CORE_TOPOLOGY_OBSERVATION = CORE.topology_observation
+_PRODUCTION_CORE_IDENTITY_OCCURRENCE_IDS = CORE.identity_occurrence_ids
+_PRODUCTION_CORE_EXECUTE_IDENTITY_BATCH_PHASE = (
+    CORE.execute_identity_batch_phase)
 _PRODUCTION_MANIFEST_LOAD = MANIFEST.load_manifest
 _PRODUCTION_MANIFEST_COHORT = MANIFEST.load_cohort
 _PRODUCTION_SCIENTIFIC_PROJECTION = PROJECTION.scientific_projection
@@ -336,15 +348,24 @@ def _execute_search_phase(
         cohort, *, base_directory, environment, proposer, verifier,
         supervise_fusion, supervise_braiding, summarize):
     try:
-        return _PRODUCTION_BASE_EXECUTE_SEARCH_PHASE(
+        return _PRODUCTION_CORE_EXECUTE_SEARCH_PHASE(
             cohort, base_directory=base_directory, environment=environment,
             proposer=proposer, verifier=verifier,
             supervise_fusion=supervise_fusion,
             supervise_braiding=supervise_braiding, summarize=summarize,
-            attempt_namespace="rank3-bounded")
-    except BASE.BoundedRank2PilotUnavailable as exc:
+            attempt_namespace="rank3-bounded",
+            canonical_bytes=_canonical_bytes, sha256=_sha256,
+            copy_exact=_copy_exact, survivor_locator=_survivor_locator,
+            nonterminal_exception_types=(
+                BASE.ATTEMPT.CausalCategoryAttemptNonterminal,),
+            unavailable_fusion_message=(
+                "fusion producer did not complete a normal-return archive"),
+            unavailable_braiding_message=(
+                "dependent R producer did not complete a normal-return "
+                "archive"))
+    except CORE.BoundedMultiNCoreUnavailable as exc:
         raise BoundedRank3RunnerUnavailable(str(exc)) from exc
-    except BASE.BoundedRank2PilotRejected as exc:
+    except CORE.BoundedMultiNCoreRejected as exc:
         raise BoundedRank3RunnerRejected(str(exc)) from exc
 
 
@@ -382,122 +403,35 @@ def _nonproduction_injected_search_phase(
 def _verification_invocation_profile(ring_runs):
     """Separate every verify call from nonempty worker transports."""
     try:
-        fusion_summaries = [run["fusion_attempt"] for run in ring_runs]
-        braided_summaries = [
-            row["attempt"]
-            for run in ring_runs for row in run["braiding_attempts"]]
-        for summary in fusion_summaries + braided_summaries:
-            proposal_ids = summary["proposal_ids"]
-            verification_rows = summary["verification_rows"]
-            if (
-                    type(proposal_ids) is not list or
-                    type(verification_rows) is not list or
-                    len(proposal_ids) != len(verification_rows) or
-                    summary["all_archived_proposals_locally_verified"]
-                    is not True):
-                raise BoundedRank3RunnerUnavailable(
-                    "rank-3 verification invocation summary is incomplete")
-    except BoundedRank3RunnerUnavailable:
-        raise
-    except (KeyError, TypeError) as exc:
+        return _PRODUCTION_CORE_VERIFICATION_INVOCATION_PROFILE(ring_runs)
+    except CORE.BoundedMultiNCoreUnavailable as exc:
         raise BoundedRank3RunnerUnavailable(
             "rank-3 verification invocation summary is incomplete") from exc
-    return {
-        "primary_verification_invocation_count": len(fusion_summaries),
-        "braided_child_verification_invocation_count":
-            len(braided_summaries),
-        "primary_empty_verification_invocation_count": sum(
-            not summary["proposal_ids"] for summary in fusion_summaries),
-        "braided_child_empty_verification_invocation_count": sum(
-            not summary["proposal_ids"] for summary in braided_summaries),
-    }
 
 
 _PRODUCTION_VERIFICATION_INVOCATION_PROFILE = _verification_invocation_profile
 
 
 def _topology_observation(proposer_telemetry, verifier_telemetry, ring_runs):
-    invocation_profile = _PRODUCTION_VERIFICATION_INVOCATION_PROFILE(
-        ring_runs)
     try:
-        observation = {
-            "persistent_proposer_session_count": 1,
-            "persistent_verifier_session_count": 1,
-            "proposer_worker_process_started_count":
-                proposer_telemetry["worker_process_started_count"],
-            "proposer_worker_restart_count":
-                proposer_telemetry["worker_restart_count"],
-            "proposer_worker_poison_count":
-                proposer_telemetry["worker_poison_count"],
-            "global_request_count": proposer_telemetry["request_count"],
-            "fusion_request_count":
-                proposer_telemetry["fusion_request_count"],
-            "braiding_request_count":
-                proposer_telemetry["braiding_request_count"],
-            "verifier_worker_process_started_count":
-                verifier_telemetry["worker_process_started_count"],
-            "verifier_worker_restart_count":
-                verifier_telemetry["worker_restart_count"],
-            "verifier_worker_poison_count":
-                verifier_telemetry["worker_poison_count"],
-            # Persistent verifier telemetry counts only nonempty transports.
-            # The invocation fields retain every empty normal-return call.
-            "primary_verification_batch_count":
-                verifier_telemetry["primary_batch_count"],
-            "braided_child_verification_batch_count":
-                verifier_telemetry["braided_child_batch_count"],
-            **invocation_profile,
-        }
-    except (KeyError, TypeError) as exc:
+        return _PRODUCTION_CORE_TOPOLOGY_OBSERVATION(
+            proposer_telemetry, verifier_telemetry, ring_runs,
+            diagnostic_schema=(
+                "causal-discovery-bounded-rank3-topology-mismatch@v1-"
+                "diagnostic"))
+    except CORE.BoundedMultiNCoreTopologyUnavailable as exc:
+        raise BoundedRank3TopologyUnavailable(exc.diagnostic) from exc
+    except CORE.BoundedMultiNCoreUnavailable as exc:
         raise BoundedRank3RunnerUnavailable(
             "rank-3 persistent campaign topology telemetry is incomplete") \
             from exc
-    expected = {
-        "persistent_proposer_session_count": 1,
-        "persistent_verifier_session_count": 1,
-        "proposer_worker_process_started_count": 1,
-        "proposer_worker_restart_count": 0,
-        "proposer_worker_poison_count": 0,
-        "global_request_count": (
-            invocation_profile["primary_verification_invocation_count"] +
-            invocation_profile[
-                "braided_child_verification_invocation_count"]),
-        "fusion_request_count":
-            invocation_profile["primary_verification_invocation_count"],
-        "braiding_request_count": invocation_profile[
-            "braided_child_verification_invocation_count"],
-        "verifier_worker_process_started_count": 1,
-        "verifier_worker_restart_count": 0,
-        "verifier_worker_poison_count": 0,
-        "primary_verification_batch_count": (
-            invocation_profile["primary_verification_invocation_count"] -
-            invocation_profile[
-                "primary_empty_verification_invocation_count"]),
-        "braided_child_verification_batch_count": (
-            invocation_profile[
-                "braided_child_verification_invocation_count"] -
-            invocation_profile[
-                "braided_child_empty_verification_invocation_count"]),
-        **invocation_profile,
-    }
-    if observation != expected:
-        raise BoundedRank3TopologyUnavailable({
-            "schema": (
-                "causal-discovery-bounded-rank3-topology-mismatch@v1-"
-                "diagnostic"),
-            "actual": observation,
-            "expected": expected,
-            "scientific_authority": False,
-            "verdict_authority": False,
-            "persistent_artifact_authority": False,
-        })
-    return observation
 
 
 def _implementation_binding(repo: str = REPO) -> dict[str, Any]:
     root = _require_repository(repo)
     files = (
         "prototype/causal_discovery_bounded_rank3_runner.py",
+        "prototype/causal_discovery_bounded_multi_n_runner_core.py",
         "prototype/schemas/"
         "causal_discovery_bounded_rank3_runner_v1_candidate.schema.json",
         "prototype/causal_discovery_bounded_rank2_pilot.py",
@@ -828,17 +762,25 @@ def _execute_identity_batch_phase(
         frozen_validity, live_survivors, *, environment, resolve_batch,
         validate_immediate_batch, validate_join):
     try:
-        return _PRODUCTION_BASE_EXECUTE_IDENTITY_BATCH_PHASE(
+        return _PRODUCTION_CORE_EXECUTE_IDENTITY_BATCH_PHASE(
             frozen_validity, live_survivors, environment=environment,
             resolve_batch=resolve_batch,
             validate_immediate_batch=validate_immediate_batch,
             validate_join=validate_join,
-            occurrence_id_prefix="bounded-rank3-survivor-")
-    except BASE.BoundedRank2PilotUnavailable as exc:
+            occurrence_id_prefix="bounded-rank3-survivor-",
+            copy_exact=_copy_exact,
+            unavailable_exception_types=(
+                BASE.SURVIVOR.CausalSurvivorIdentityUnavailable,),
+            disagreement_exception_types=(
+                BASE.SURVIVOR.CausalSurvivorIdentityDisagreement,
+                CI.IdentityCollisionError),
+            rejected_exception_types=(
+                BASE.SURVIVOR.CausalSurvivorIdentityRejected,))
+    except CORE.BoundedMultiNCoreUnavailable as exc:
         raise BoundedRank3RunnerUnavailable(str(exc)) from exc
-    except BASE.BoundedRank2PilotDisagreement as exc:
+    except CORE.BoundedMultiNCoreDisagreement as exc:
         raise BoundedRank3RunnerDisagreement(str(exc)) from exc
-    except BASE.BoundedRank2PilotRejected as exc:
+    except CORE.BoundedMultiNCoreRejected as exc:
         raise BoundedRank3RunnerRejected(str(exc)) from exc
 
 
@@ -1089,6 +1031,13 @@ _FROZEN_EXTERNAL_CALLPOINTS = (
     MANIFEST.load_cohort,
     PROJECTION.scientific_projection,
 )
+_FROZEN_CORE_CALLPOINTS = (
+    CORE.execute_search_phase,
+    CORE.verification_invocation_profile,
+    CORE.topology_observation,
+    CORE.identity_occurrence_ids,
+    CORE.execute_identity_batch_phase,
+)
 _FROZEN_BASE_CALLPOINTS = (
     BASE._ring_spec,
     BASE._source_blind_environment,
@@ -1134,6 +1083,7 @@ _FROZEN_INTERNAL_CALLPOINTS = (
 def _require_production_callpoints(
         _closure_expected=_PRODUCTION_BASE_CALLPOINT_CLOSURE,
         _external_expected=_FROZEN_EXTERNAL_CALLPOINTS,
+        _core_expected=_FROZEN_CORE_CALLPOINTS,
         _base_expected=_FROZEN_BASE_CALLPOINTS,
         _internal_expected=_FROZEN_INTERNAL_CALLPOINTS):
     external_definitions = (
@@ -1145,6 +1095,20 @@ def _require_production_callpoints(
         _PRODUCTION_MANIFEST_LOAD,
         _PRODUCTION_MANIFEST_COHORT,
         _PRODUCTION_SCIENTIFIC_PROJECTION,
+    )
+    core_definitions = (
+        CORE.execute_search_phase,
+        CORE.verification_invocation_profile,
+        CORE.topology_observation,
+        CORE.identity_occurrence_ids,
+        CORE.execute_identity_batch_phase,
+    )
+    core_aliases = (
+        _PRODUCTION_CORE_EXECUTE_SEARCH_PHASE,
+        _PRODUCTION_CORE_VERIFICATION_INVOCATION_PROFILE,
+        _PRODUCTION_CORE_TOPOLOGY_OBSERVATION,
+        _PRODUCTION_CORE_IDENTITY_OCCURRENCE_IDS,
+        _PRODUCTION_CORE_EXECUTE_IDENTITY_BATCH_PHASE,
     )
     base_definitions = (
         BASE._ring_spec,
@@ -1214,6 +1178,8 @@ def _require_production_callpoints(
             _PRODUCTION_BASE_CALLPOINT_CLOSURE is not _closure_expected or
             len(external_definitions) != len(_external_expected) or
             len(external_aliases) != len(_external_expected) or
+            len(core_definitions) != len(_core_expected) or
+            len(core_aliases) != len(_core_expected) or
             len(base_definitions) != len(_base_expected) or
             len(base_aliases) != len(_base_expected) or
             len(internal_definitions) != len(_internal_expected) or
@@ -1222,6 +1188,10 @@ def _require_production_callpoints(
                 external_definitions, _external_expected)) or
             any(current is not expected for current, expected in zip(
                 external_aliases, _external_expected)) or
+            any(current is not expected for current, expected in zip(
+                core_definitions, _core_expected)) or
+            any(current is not expected for current, expected in zip(
+                core_aliases, _core_expected)) or
             any(current is not expected for current, expected in zip(
                 base_definitions, _base_expected)) or
             any(current is not expected for current, expected in zip(

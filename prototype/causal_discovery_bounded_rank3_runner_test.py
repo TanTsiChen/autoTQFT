@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import inspect
 import os
 import sys
@@ -32,6 +33,9 @@ _BRAIDING_OUTCOMES = {
     ("R3_002", 2): (),
     ("R3_004", 1): ("PROVED", "PROVED", "DISPROVED"),
 }
+_PRE_CORE_SCIENTIFIC_PROJECTION_SHA256 = (
+    "b93f7be84870479c0a37e3bef61f5a3003955869a482c75e5bf2c60e7026f07f")
+_PRE_CORE_SCIENTIFIC_PROJECTION_BYTE_COUNT = 79671
 
 
 class _Rank3Attempt(BASE_TEST._Attempt):
@@ -296,6 +300,14 @@ def main():
         finally:
             RANK3.PROJECTION.__file__ = original_projection_file
 
+        original_core_file = RANK3.CORE.__file__
+        RANK3.CORE.__file__ = os.path.join(
+            foreign, "causal_discovery_bounded_multi_n_runner_core.py")
+        try:
+            _must_fail(lambda: RANK3.load_cohort())
+        finally:
+            RANK3.CORE.__file__ = original_core_file
+
         foreign_environment = dict(hostile)
         foreign_environment["JULIA_VERIFY_PROJECT"] = foreign
         search_entries = []
@@ -381,6 +393,19 @@ def main():
     validity = RANK3._validity_document(
         cohort, session_binding, ring_runs, live_survivors, topology)
     RANK3._schema_validator().validate(validity)
+    implementation_paths = [
+        row["relative_path"]
+        for row in validity["body"]["implementation"]["files"]]
+    assert len(implementation_paths) == 6
+    assert implementation_paths.count(
+        "prototype/causal_discovery_bounded_multi_n_runner_core.py") == 1
+    core_implementation_row = next(
+        row for row in validity["body"]["implementation"]["files"]
+        if row["relative_path"].endswith("bounded_multi_n_runner_core.py"))
+    with open(RANK3.CORE.__file__, "rb") as core_handle:
+        core_raw = core_handle.read()
+    assert core_implementation_row["byte_count"] == len(core_raw)
+    assert core_implementation_row["sha256"] == RANK3._sha256(core_raw)
     assert validity["body"]["operational_scope"] == {
         "operational_rank_cap_applied": False,
         "operational_count_cap_applied": False,
@@ -520,6 +545,10 @@ def main():
         projection = RANK3.scientific_projection(result, frozen)
         assert projection["identity_occurrence_count"] == 5
         assert len(projection["validity"]["ring_runs"]) == 4
+        projection_raw = CI.canonical_bytes(projection)
+        assert len(projection_raw) == _PRE_CORE_SCIENTIFIC_PROJECTION_BYTE_COUNT
+        assert hashlib.sha256(projection_raw).hexdigest() == (
+            _PRE_CORE_SCIENTIFIC_PROJECTION_SHA256)
 
         result_path = os.path.join(root, RANK3.RESULT_FILE)
         RANK3._write_new(result_path, result)
@@ -608,6 +637,24 @@ def main():
         novelty = copy.deepcopy(result)
         novelty["body"]["novelty_authority"] = True
         _must_fail(lambda: RANK3._schema_validator().validate(novelty))
+        core_path_drift = copy.deepcopy(validity)
+        core_path_row = next(
+            row for row in core_path_drift["body"]["implementation"]["files"]
+            if row["relative_path"].endswith(
+                "bounded_multi_n_runner_core.py"))
+        core_path_row["relative_path"] += ".forged"
+        _must_fail(lambda: RANK3.validate_validity_freeze(
+            _remint_validity(core_path_drift), result_root=root,
+            full_archive_reopen=False))
+        core_digest_drift = copy.deepcopy(validity)
+        core_digest_row = next(
+            row for row in core_digest_drift["body"]["implementation"]["files"]
+            if row["relative_path"].endswith(
+                "bounded_multi_n_runner_core.py"))
+        core_digest_row["sha256"] = "0" * 64
+        _must_fail(lambda: RANK3.validate_validity_freeze(
+            _remint_validity(core_digest_drift), result_root=root,
+            full_archive_reopen=False))
 
     entered = []
 
@@ -651,6 +698,18 @@ def main():
         RANK3.MANIFEST, "load_cohort",
         RANK3, "_PRODUCTION_MANIFEST_COHORT")
     rejected_public_dual_patch(
+        RANK3.CORE, "execute_search_phase",
+        RANK3, "_PRODUCTION_CORE_EXECUTE_SEARCH_PHASE")
+    rejected_public_dual_patch(
+        RANK3.CORE, "topology_observation",
+        RANK3, "_PRODUCTION_CORE_TOPOLOGY_OBSERVATION")
+    rejected_public_dual_patch(
+        RANK3.CORE, "identity_occurrence_ids",
+        RANK3, "_PRODUCTION_CORE_IDENTITY_OCCURRENCE_IDS")
+    rejected_public_dual_patch(
+        RANK3.CORE, "execute_identity_batch_phase",
+        RANK3, "_PRODUCTION_CORE_EXECUTE_IDENTITY_BATCH_PHASE")
+    rejected_public_dual_patch(
         RANK3.BASE, "_execute_identity_batch_phase",
         RANK3, "_PRODUCTION_BASE_EXECUTE_IDENTITY_BATCH_PHASE")
     rejected_public_dual_patch(
@@ -668,6 +727,14 @@ def main():
 
     rejected_public_patch(
         RANK3.MANIFEST, "load_cohort", synthetic_callpoint)
+    rejected_public_patch(
+        RANK3.CORE, "execute_search_phase", synthetic_callpoint)
+    rejected_public_patch(
+        RANK3.CORE, "topology_observation", synthetic_callpoint)
+    rejected_public_patch(
+        RANK3.CORE, "identity_occurrence_ids", synthetic_callpoint)
+    rejected_public_patch(
+        RANK3.CORE, "execute_identity_batch_phase", synthetic_callpoint)
     rejected_public_patch(
         RANK3, "_execute_search_phase", synthetic_callpoint)
     rejected_public_patch(
@@ -687,8 +754,9 @@ def main():
 
     print(
         "causal_discovery_bounded_rank3_runner_test: rank2 scientific "
-        "projection differential + complete rank3 synthetic search/freeze + "
-        "one atomic occurrence-preserving SP2 batch + authority controls PASS")
+        "projection differential + pre-core rank3 exact projection + "
+        "complete rank3 synthetic search/freeze + one atomic occurrence-"
+        "preserving SP2 batch + authority controls PASS")
 
 
 if __name__ == "__main__":

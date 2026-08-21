@@ -1,7 +1,42 @@
 # Candidate search design
 
-> **Exact-commit `99564d7` successor (2026-08-21; supersedes earlier current-
-> order and rank-three-action-unrun text):** exact clean computation commit
+> **Exact-commit `a2791a5` successor (2026-08-21; supersedes every earlier
+> overlay-in-progress and real-C7/connected-run-unrun statement):** commits
+> `a997444` and `4a3119d` implement, qualify, and independently audit the
+> exact historical rank-three level-two overlay and its connected consumer.
+> The real connected execution then passed at exact clean computation commit
+> `4a3119d7652704423c12ef22b29bcc30447c5e8c`. One four-level C7 capability
+> produced one lane-neutral handoff with four R roots, eight F/R memberships,
+> and 20 generated artifacts.
+>
+> The same sealed handoff validated the level-one braided theorem and existing
+> rank-two overlay with two exact matches inside the unchanged 34,632-pair
+> denominator. It then validated the levels-two-through-four theorem and
+> historical rank-three overlay: candidate occurrences 3 and 8 each matched
+> the common-mode Gannon--Höhn ordinal 2928 and finite-Kac ordinal 3458, giving
+> four braided exact matches inside the unchanged 119,288-pair denominator and
+> leaving 119,284 prior pair dispositions unchanged. Common-mode provenance is
+> not independent corroboration. Both target database folds remain
+> not-unmatched; neither gains `THREE_DATABASE_UNMATCHED` or novelty.
+>
+> Positive match authority existed only in sealed process-local theorem and
+> overlay executions. Serialized controls remain nonauthoritative and no match
+> artifact was persisted. The post-C7 boundary recorded zero action rebuild,
+> action durable validation, complete-N fibre, C4, C5, Julia-SP2, construction,
+> quotient, own-canon, admission, release, or writer entry. Product and other
+> lifecycle authorities remain false. The connected harness reported 2,329.33
+> seconds; `/usr/bin/time` reported 2,333.26 seconds,
+> 1,193,279,488-byte maximum RSS, and zero swap. The old Kac run was concurrent,
+> so these are verdict-inert non-isolated observations.
+>
+> Next run rank-four search, qualify/run its action, and build the level-three
+> overlay; independently complete rank-five focused qualification and search.
+> Preserve the established old-Kac evidence → Julia/G2 → watched-only switch →
+> optimized eleven-record → separate 121-fibre order. These lines continue in
+> parallel.
+>
+> **Superseded exact-commit `99564d7` status (retained historical context):**
+> exact clean computation commit
 > `b9cd285` passed Phase 1 historical validation-only replay of the frozen
 > rank-three result: 1,763,993 bytes, SHA-256
 > `e126b08103a7c6730cff1e4309a8594849474cde664f378415efb8ba2bfee2fb`, ID
@@ -362,7 +397,7 @@ proof replay from 12 to four checks per record; the focused exact differential
 found the certificate, proof blobs, and scientific projection unchanged. The
 optimized real run is unrun.
 
-Current search code through `65d46a8` freezes the complete released rank-four
+Historical predecessor status through `65d46a8` froze the complete released rank-four
 denominator at ten records/214 nonzero multiplicity-one `N` rows and provides
 a focused-qualified, independently reviewed multi-rank runner and opt-in real
 harness. The real rank-four/Julia campaign is unrun. The braided-only
@@ -381,7 +416,7 @@ parallel;
 three-database closure is not a search
 prerequisite.
 
-The exact-commit `4a58d3a` successor separates the next three costs. Commit
+The superseded exact-commit `4a58d3a` status separated the next three costs. Commit
 `74b5e01` qualifies, but does not activate, a watched-only Stage-2 replay. The
 existing 115-ring G1 proves the released corpus/denominator and
 `direct↔compact↔exhaustive` agreement, not ring-by-ring compatibility-vs-

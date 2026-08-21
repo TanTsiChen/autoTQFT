@@ -1,7 +1,42 @@
 # Install and operate autoTQFT
 
-> **Exact-commit `99564d7` successor (2026-08-21; supersedes earlier current-
-> order and rank-three-action-unrun text):** exact clean computation commit
+> **Exact-commit `a2791a5` successor (2026-08-21; supersedes every earlier
+> overlay-in-progress and real-C7/connected-run-unrun statement):** commits
+> `a997444` and `4a3119d` implement, qualify, and independently audit the
+> exact historical rank-three level-two overlay and its connected consumer.
+> The real connected execution then passed at exact clean computation commit
+> `4a3119d7652704423c12ef22b29bcc30447c5e8c`. One four-level C7 capability
+> produced one lane-neutral handoff with four R roots, eight F/R memberships,
+> and 20 generated artifacts.
+>
+> The same sealed handoff validated the level-one braided theorem and existing
+> rank-two overlay with two exact matches inside the unchanged 34,632-pair
+> denominator. It then validated the levels-two-through-four theorem and
+> historical rank-three overlay: candidate occurrences 3 and 8 each matched
+> the common-mode Gannon--Höhn ordinal 2928 and finite-Kac ordinal 3458, giving
+> four braided exact matches inside the unchanged 119,288-pair denominator and
+> leaving 119,284 prior pair dispositions unchanged. Common-mode provenance is
+> not independent corroboration. Both target database folds remain
+> not-unmatched; neither gains `THREE_DATABASE_UNMATCHED` or novelty.
+>
+> Positive match authority existed only in sealed process-local theorem and
+> overlay executions. Serialized controls remain nonauthoritative and no match
+> artifact was persisted. The post-C7 boundary recorded zero action rebuild,
+> action durable validation, complete-N fibre, C4, C5, Julia-SP2, construction,
+> quotient, own-canon, admission, release, or writer entry. Product and other
+> lifecycle authorities remain false. The connected harness reported 2,329.33
+> seconds; `/usr/bin/time` reported 2,333.26 seconds,
+> 1,193,279,488-byte maximum RSS, and zero swap. The old Kac run was concurrent,
+> so these are verdict-inert non-isolated observations.
+>
+> Next run rank-four search, qualify/run its action, and build the level-three
+> overlay; independently complete rank-five focused qualification and search.
+> Preserve the established old-Kac evidence → Julia/G2 → watched-only switch →
+> optimized eleven-record → separate 121-fibre order. These lines continue in
+> parallel.
+>
+> **Superseded exact-commit `99564d7` status (retained historical context):**
+> exact clean computation commit
 > `b9cd285` passed Phase 1 historical validation-only replay of the frozen
 > rank-three result: 1,763,993 bytes, SHA-256
 > `e126b08103a7c6730cff1e4309a8594849474cde664f378415efb8ba2bfee2fb`, ID
@@ -567,7 +602,7 @@ presentation or theorem bridges for close fibres and Kac roles were next;
 search beyond rank three, high-rank feedback, and internal deduplication
 remained parallel work.
 
-Current code through exact commit `65d46a8` adds two unrun real surfaces. The
+Historical predecessor status through exact commit `65d46a8` added two unrun real surfaces. The
 complete released rank-four denominator is ten records/214 nonzero
 multiplicity-one `N` rows; the claim-neutral multi-rank runner and opt-in real
 harness are focused-qualified and independently reviewed, but no real rank-
@@ -585,7 +620,7 @@ invariant, not an actual candidate match
 or database-fold PASS; the real connected integration remains unrun and
 serialized overlay output remains control-only.
 
-The exact-commit `4a58d3a` successor changes the operating order without
+The superseded exact-commit `4a58d3a` status changed the operating order without
 turning focused qualification into evidence. Commit `74b5e01` qualifies a
 watched-only Stage-2 candidate but leaves it unactivated. Existing 115-ring G1
 proves the released corpus/denominator and `direct↔compact↔exhaustive`
@@ -617,19 +652,22 @@ rank-five result may supply the level-four candidate overlay. No exact match,
 per-database fold, aggregate, or `THREE_DATABASE_UNMATCHED` result exists until
 the corresponding real route and exact joins pass.
 
-The connected harness in commit `65d46a8` has passed independent code review
-with P0=P1=0, but the real route remains unrun. Run it only from the selected
-exact clean commit
-in an unchanged checkout. Supply the same frozen reference scope, factorized
-action dossier, and bounded-rank-two candidate result either as three CLI
-paths or as all three dedicated environment variables. The explicit
+The connected harness passed once at exact clean computation commit
+`4a3119d7652704423c12ef22b29bcc30447c5e8c`; the current evidence and
+authority boundary are summarized at the top of this document. The commands
+below are retained only as exact-route reproduction diagnostics, not as the
+next mainline run and not as a way to recover the prior nonserializable
+capability. Run them only from the selected exact clean commit in an unchanged
+checkout. Supply the same frozen reference scope, factorized action dossier,
+and bounded-rank-two candidate result either as three CLI paths or as all three
+dedicated environment variables. The explicit
 `--run-real-connected-overlay` flag is mandatory; omission is a no-run error.
 Choose one of the following forms and use a log directory that does not exist:
 
-This level-one-only invocation is retained as a qualified predecessor
-diagnostic, not as the next mainline run. Do not spend the real C7 capability
-on it before the real rank-three dossier, the full rank-four result-to-adapter-
-to-three-database-dossier chain, and all-level consumers are ready.
+This invocation is not the next mainline run. The completed process-local
+capability cannot be persisted or reused; the next theorem consumer follows
+the real rank-four result -> qualified action -> real three-database dossier ->
+level-three overlay chain and must mint its own fresh sealed capability.
 
 ```bash
 AUTOTQFT_CONNECTED_OVERLAY_LOG_DIR="<fresh-output-dir>"
@@ -665,9 +703,10 @@ internal temporary work directory and does not persist an independently
 replayable scientific result. On interruption or failure, preserve the log
 directory unchanged, diagnose it, and retry only from the same exact commit and
 unchanged checkout with a different fresh directory. Do not restart in place,
-substitute synthetic or subset inputs, shrink the four-level or 34,632-pair
-denominator, alter the expected two-edge route, or describe focused
-qualification, `--help`, or a failed run as a real C7/theorem/overlay result.
+substitute synthetic or subset inputs, shrink the four-level or either exact
+pair denominator, alter the expected two-rank-two/four-rank-three match route,
+or describe focused qualification, `--help`, or a failed run as a real
+C7/theorem/overlay result.
 
 The AnyonWiki scaffold freezes a reviewed selection of 9 records, 31 physical
 S blocks, and 151 S+h assertions, plus a 3/18/111 profile trio. That selection

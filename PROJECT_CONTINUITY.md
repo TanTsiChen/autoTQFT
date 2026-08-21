@@ -456,7 +456,7 @@ hotspots only; accepted improvements must preserve the full frozen denominator
 and exact projection and must flow back into general verifier, equivalence, and
 search components.
 
-Current code through exact commit `65d46a8` also advances the two other
+Current code through exact commit `a2791a5` also advances the two other
 parallel successors. The complete released rank-four scope is frozen at ten
 records/214 nonzero multiplicity-one `N` rows; its claim-neutral multi-rank
 runner and opt-in real harness have passed focused qualification and
@@ -464,19 +464,20 @@ independent review, but no real rank-four/Julia campaign has run. The
 braided-only A1 theorem decision and application are committed for exactly the
 common-mode Kac `A1_1` and GHY `kmA1_1` occurrences. A serialized theorem
 document is permanently a nonauthoritative control; positive authority exists
-only in its sealed process-local execution capability. The connected real
-C7-to-handoff-to-theorem harness is structurally audited but unrun. Commit
-`30ac2e5` completes the occurrence-preserving sparse overlay implementation;
-focused qualification and independent audit pass with P0=P1=0. Commit
-`65d46a8` connects that route to the explicit opt-in harness; its independent
-audit also passes with P0=P1=0. The expectation is two common-mode potential
-theorem edges as a two-slot
-disposition delta inside unchanged 34,632-pair accounting. The real connected
-integration remains unrun, so neither edge is an observed result and no actual
-discover-candidate match or database-fold PASS follows yet. Serialized output
-remains a control; match/fold authority is sealed and process-local.
+only in its sealed process-local execution capability. Exact clean computation
+commit `4a3119d7652704423c12ef22b29bcc30447c5e8c` passed the real connected
+four-level C7/handoff once: four R roots, eight F/R memberships, and 20
+generated artifacts causally supported two exact
+rank-two matches among 34,632 pairs plus four common-mode rank-three level-two
+matches among 119,288 pairs, leaving 119,284 rank-three dispositions unchanged.
+Both target folds remain not-unmatched. Serialized controls remain
+nonauthoritative, no match artifact persists, and match authority existed only
+inside the sealed process-local theorem and overlay executions. The harness
+reported 2,329.33 seconds; the external time wrapper reported 2,333.26 seconds,
+1,193,279,488-byte maximum RSS, and zero swap. Because the old Kac process was
+concurrent, these observations are non-isolated and verdict-inert.
 
-Continue rank-four and later bounded search, the pending real A1 connected run,
+Continue rank-four and later bounded search, rank-five qualification/search,
 and optimized Kac/high-rank feedback in parallel. Complete external validation
 still gates its benchmark and selected three-database status claims, never the
 source-blind generation, exact verification, or retention of internal
@@ -508,10 +509,13 @@ C4/C5/Julia-SP2. Only the 81,499 rank-mismatch and 1,683 empty-fibre pairs have
 scoped necessary-exclusion authority; the remaining 36,106 pairs are typed
 unresolved or noncategory-not-applicable, not exact positives. Equivalence,
 database-unmatched, novelty, and lifecycle authority remain false. Commit
-`4a58d3a`
-extends the focused-qualified braided-only A1 theorem application to levels
-2--4 over six exact GHY/Kac occurrences, grouped into three common-mode pairs;
-it performs neither a candidate join nor a real C7 run.
+`4a58d3a` extends the braided-only A1 theorem application to levels 2--4 over
+six exact GHY/Kac occurrences grouped into three common-mode pairs. Commits
+`a997444`/`4a3119d` then qualified the historical rank-three overlay and exact
+connected consumer. The real `4a3119d` execution used one four-level C7
+capability for the rank-two and rank-three matches, while its post-C7 boundary
+entered no action rebuild or durable validation, fibre, C4/C5/Julia-SP2,
+construction, quotient, own-canon, admission, release, or writer route.
 
 **Boundary and practice:** before releasing resources from a long-running
 predecessor, preserve its output and terminal evidence without inferring PASS
@@ -523,10 +527,12 @@ requires a real rank-four result, a production-bound rank-four adapter/action
 qualification, and a real rank-four three-database dossier before its overlay;
 scaffolds may proceed in parallel. If one theorem consumer lacks a matching
 candidate rank, leave it pending instead of repeating the upstream capability.
-The exact legacy level-two overlay successor is being implemented and
-qualified against the now-real dossier, but the real overlay and C7 execution
-remain unrun. A passed factorized action alone establishes no exact match,
-per-database fold, aggregate status, or `THREE_DATABASE_UNMATCHED` verdict.
+The exact legacy level-two overlay has now run, but its sealed capability was
+process-local and no match artifact persisted. A later level-three overlay must
+therefore obtain its own freshly validated capability after the real rank-four
+result, action, and dossier exist; serialized controls cannot stand in for it.
+The observed exact matches establish neither a database-unmatched fold nor a
+`THREE_DATABASE_UNMATCHED` or novelty verdict.
 
 The active external-science successor now binds all 353 AnyonWiki based-ring
 detail pages and reconstructs the complete exact-N structural layer twice.

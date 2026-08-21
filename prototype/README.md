@@ -1,7 +1,42 @@
 # Prototype: the exact verifier
 
-> **Exact-commit `99564d7` successor (2026-08-21; supersedes earlier current-
-> order and rank-three-action-unrun text):** exact clean computation commit
+> **Exact-commit `a2791a5` successor (2026-08-21; supersedes every earlier
+> overlay-in-progress and real-C7/connected-run-unrun statement):** commits
+> `a997444` and `4a3119d` implement, qualify, and independently audit the
+> exact historical rank-three level-two overlay and its connected consumer.
+> The real connected execution then passed at exact clean computation commit
+> `4a3119d7652704423c12ef22b29bcc30447c5e8c`. One four-level C7 capability
+> produced one lane-neutral handoff with four R roots, eight F/R memberships,
+> and 20 generated artifacts.
+>
+> The same sealed handoff validated the level-one braided theorem and existing
+> rank-two overlay with two exact matches inside the unchanged 34,632-pair
+> denominator. It then validated the levels-two-through-four theorem and
+> historical rank-three overlay: candidate occurrences 3 and 8 each matched
+> the common-mode Gannon--Höhn ordinal 2928 and finite-Kac ordinal 3458, giving
+> four braided exact matches inside the unchanged 119,288-pair denominator and
+> leaving 119,284 prior pair dispositions unchanged. Common-mode provenance is
+> not independent corroboration. Both target database folds remain
+> not-unmatched; neither gains `THREE_DATABASE_UNMATCHED` or novelty.
+>
+> Positive match authority existed only in sealed process-local theorem and
+> overlay executions. Serialized controls remain nonauthoritative and no match
+> artifact was persisted. The post-C7 boundary recorded zero action rebuild,
+> action durable validation, complete-N fibre, C4, C5, Julia-SP2, construction,
+> quotient, own-canon, admission, release, or writer entry. Product and other
+> lifecycle authorities remain false. The connected harness reported 2,329.33
+> seconds; `/usr/bin/time` reported 2,333.26 seconds,
+> 1,193,279,488-byte maximum RSS, and zero swap. The old Kac run was concurrent,
+> so these are verdict-inert non-isolated observations.
+>
+> Next run rank-four search, qualify/run its action, and build the level-three
+> overlay; independently complete rank-five focused qualification and search.
+> Preserve the established old-Kac evidence → Julia/G2 → watched-only switch →
+> optimized eleven-record → separate 121-fibre order. These lines continue in
+> parallel.
+>
+> **Superseded exact-commit `99564d7` status (retained historical context):**
+> exact clean computation commit
 > `b9cd285` passed Phase 1 historical validation-only replay of the frozen
 > rank-three result: 1,763,993 bytes, SHA-256
 > `e126b08103a7c6730cff1e4309a8594849474cde664f378415efb8ba2bfee2fb`, ID
@@ -1107,7 +1142,8 @@ the parent performs only exact action-local result checking, while a later
   nine-occurrence differential and production switch are closed; singleton is
   retained only for G2 qualification.
 
-  Exact commit `74b5e01` also focused-qualifies
+  **Superseded predecessor status through `4a58d3a` (retained for route
+  history):** exact commit `74b5e01` also focused-qualifies
   `based_ring_canonical_sat_watched_qualification_test.py` as a watched-only
   Stage-2 candidate. It is not active production. Existing 115-ring G1 proves
   the released corpus/denominator and `direct↔compact↔exhaustive` agreement,
@@ -1196,9 +1232,9 @@ the parent performs only exact action-local result checking, while a later
   control; positive braided authority is available only through the sealed
   process-local execution capability. The connected
   `solver_verifier_causal_symmetry_a1_independent_c7_integration_test.py`
-  harness carries a real C7 capability through the lane-neutral handoff and
-  theorem application. It is focused-qualified and independently audited but
-  has not run its real C7 path.
+  harness carried a real C7 capability through the lane-neutral handoff and
+  theorem application. At that predecessor freeze it was focused-qualified
+  and independently audited but had not run its real C7 path.
   `rank2_three_database_exact_positive_overlay.py` is complete and focused-
   qualified at commit `30ac2e5`; independent audit reports P0=P1=0. Commit
   `65d46a8` connects it to the explicit opt-in harness; independent harness
@@ -1216,16 +1252,19 @@ the parent performs only exact action-local result checking, while a later
   in parallel with rank-four search and later high-rank feedback; external-
   database work does not block source-blind search or exact internal retention.
 
-  The level-one-only connected command below is retained as a qualified
-  predecessor diagnostic. It is not the next mainline run: wait until the real
-  rank-three dossier, the full rank-four result-to-adapter-to-three-database-
-  dossier chain, and all-level consumers are ready; then reuse one C7
-  capability rather than paying for C7 separately per level.
+  The connected command below is retained as an exact-route reproduction
+  diagnostic. It is not the next mainline run. The completed capability was
+  process-local and cannot be reused; after the real rank-four result/action/
+  dossier chain validates, its level-three consumer must mint a fresh sealed
+  capability rather than treating this stdout as evidence.
 
-  The connected harness in commit `65d46a8` is independently audited at
-  P0=0/P1=0, but its real path remains **unrun**. Run only from one selected
-  exact clean commit and unchanged checkout, and choose either the three-path
-  CLI form:
+  The connected harness passed once at exact clean computation commit
+  `4a3119d7652704423c12ef22b29bcc30447c5e8c`; the current evidence and
+  authority boundary are summarized at the top of this document. The commands
+  below are reproduction diagnostics only, not the next mainline run and not
+  a way to recover the prior nonserializable capability. Run only from one
+  selected exact clean commit and unchanged checkout, and choose either the
+  three-path CLI form:
 
   ```bash
   "$AUTOTQFT_PYTHON" \
@@ -1257,9 +1296,11 @@ the parent performs only exact action-local result checking, while a later
   temporary and it persists no independently replayable result. Preserve a
   failed log directory unchanged and retry only from the same exact commit in
   a different fresh directory. Never replace the exact parents with synthetic
-  or subset inputs, shrink the four-level or 34,632-pair denominator, or report
-  `--help`, focused qualification, stdout, or a failed run as either potential
-  theorem edge, a candidate match, or a database fold.
+  or subset inputs, shrink the four-level or either exact pair denominator, or
+  report `--help`, focused qualification, stdout, or a failed run as a theorem
+  match, candidate match, or database fold. A later level-three consumer must
+  mint a fresh sealed process-local capability after its real rank-four action
+  dossier validates.
 
   Run the real pilot only from an exact clean committed copy and a create-new
   output directory:

@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/bounded_three_database_action_dossier_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "canonicalizer", "digest_algorithm", "dossier_id", "body"],
+  "properties": {
+    "schema": {"const": "bounded-three-database-action-dossier@v1-candidate"},
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "dossier_id": {"type": "string", "pattern": "^bounded-three-database-action-dossier-sha256:[0-9a-f]{64}$"},
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "positiveInteger": {"type": "integer", "minimum": 1},
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "artifact_id", "artifact_schema", "media_type", "byte_count", "sha256"],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "media_type": {"const": "application/json"},
+        "byte_count": {"$ref": "#/$defs/positiveInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "fileBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relative_path", "byte_count", "sha256"],
+      "properties": {
+        "relative_path": {"type": "string", "minLength": 1},
+        "byte_count": {"$ref": "#/$defs/positiveInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "files", "complete_transitive_component_closure_claimed"],
+      "properties": {
+        "profile": {"const": "bounded-three-database-action-executor@candidate-v1"},
+        "files": {"type": "array", "minItems": 9, "maxItems": 9, "items": {"$ref": "#/$defs/fileBinding"}},
+        "complete_transitive_component_closure_claimed": {"const": false}
+      }
+    },
+    "candidateOrdinalArray": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "integer", "minimum": 1, "maximum": 31}
+    },
+    "referenceOrdinalArray": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "integer", "minimum": 0, "maximum": 3847}
+    },
+    "candidateGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_group_id", "candidate_subject_sha256", "exact_rank", "logical_n_ids", "candidate_occurrence_ordinals"],
+      "properties": {
+        "candidate_group_id": {"type": "string", "pattern": "^candidate-labelled-n-group-sha256:[0-9a-f]{64}$"},
+        "candidate_subject_sha256": {"$ref": "#/$defs/sha256"},
+        "exact_rank": {"const": 3},
+        "logical_n_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "candidate_occurrence_ordinals": {"$ref": "#/$defs/candidateOrdinalArray"}
+      }
+    },
+    "candidateOccurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_occurrence_ordinal", "survivor_locator", "survivor_identity_result_id", "logical_n_id", "candidate_subject_sha256", "candidate_group_id"],
+      "properties": {
+        "candidate_occurrence_ordinal": {"type": "integer", "minimum": 1, "maximum": 31},
+        "survivor_locator": {"type": "object"},
+        "survivor_identity_result_id": {"type": "string", "minLength": 1},
+        "logical_n_id": {"type": "string", "minLength": 1},
+        "candidate_subject_sha256": {"$ref": "#/$defs/sha256"},
+        "candidate_group_id": {"type": "string", "pattern": "^candidate-labelled-n-group-sha256:[0-9a-f]{64}$"}
+      }
+    },
+    "referenceArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_binding_id", "source_id", "relative_path", "byte_count", "sha256", "profile_id", "occurrence_ordinals"],
+      "properties": {
+        "artifact_binding_id": {"type": "string", "minLength": 1},
+        "source_id": {"enum": ["anyonwiki", "gannon_hoehn", "kac"]},
+        "relative_path": {"type": "string", "minLength": 1},
+        "byte_count": {"$ref": "#/$defs/positiveInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "profile_id": {"type": "string", "minLength": 1},
+        "occurrence_ordinals": {"$ref": "#/$defs/referenceOrdinalArray"}
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["receipt_schema", "receipt_id", "body"],
+      "properties": {
+        "receipt_schema": {"type": "string", "minLength": 1},
+        "receipt_id": {"type": "string", "minLength": 1},
+        "body": {"type": "object"}
+      }
+    },
+    "unresolvedGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group_id", "candidate_result_id", "reference_scope_id", "candidate_group_id", "candidate_occurrence_ordinals", "reference_occurrence_ordinals", "occurrence_pair_count", "disposition", "necessary_exclusion_established", "exact_positive_allowed"],
+      "properties": {
+        "group_id": {"type": "string", "minLength": 1},
+        "candidate_result_id": {"type": "string", "minLength": 1},
+        "reference_scope_id": {"type": "string", "minLength": 1},
+        "candidate_group_id": {"type": "string", "minLength": 1},
+        "candidate_occurrence_ordinals": {"$ref": "#/$defs/candidateOrdinalArray"},
+        "reference_occurrence_ordinals": {"$ref": "#/$defs/referenceOrdinalArray"},
+        "occurrence_pair_count": {"$ref": "#/$defs/positiveInteger"},
+        "disposition": {"enum": ["UNRESOLVED_COMPATIBLE_RANK_NO_COMPLETE_N", "UNRESOLVED_REFERENCE_EXACT_DATA_UNAVAILABLE", "UNRESOLVED_NO_EXACT_COMPARISON", "UNRESOLVED_KAC_REFERENCE_ROLE", "NOT_APPLICABLE_NONCATEGORY_RECORD"]},
+        "necessary_exclusion_established": {"const": false},
+        "exact_positive_allowed": {"const": false}
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_occurrence_count", "reference_occurrence_count", "cartesian_occurrence_pair_count", "factorized_group_count", "disposition_occurrence_pair_counts", "every_candidate_reference_occurrence_accounted_exactly_once", "occurrence_multiplicity_preserved", "expanded_occurrence_pairs_materialized"],
+      "properties": {
+        "candidate_occurrence_count": {"const": 31},
+        "reference_occurrence_count": {"const": 3848},
+        "cartesian_occurrence_pair_count": {"const": 119288},
+        "factorized_group_count": {"$ref": "#/$defs/positiveInteger"},
+        "disposition_occurrence_pair_counts": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/positiveInteger"}},
+        "every_candidate_reference_occurrence_accounted_exactly_once": {"const": true},
+        "occurrence_multiplicity_preserved": {"const": true},
+        "expanded_occurrence_pairs_materialized": {"const": false}
+      }
+    },
+    "topology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_result_full_reopen_count", "reference_scope_reopen_count", "reference_invariant_artifact_reopen_count", "candidate_exact_n_group_count", "reference_complete_n_subject_group_count", "complete_n_unique_pair_execution_count", "complete_n_pair_execution_per_occurrence", "candidate_c4_execution_count", "candidate_c5_execution_count", "candidate_julia_sp2_execution_count", "reference_scope_or_index_rebuild_count", "all_pair_results_completed_before_dossier_construction", "telemetry_verdict_authority"],
+      "properties": {
+        "candidate_result_full_reopen_count": {"const": 1},
+        "reference_scope_reopen_count": {"const": 1},
+        "reference_invariant_artifact_reopen_count": {"type": "integer", "minimum": 0, "maximum": 3848},
+        "candidate_exact_n_group_count": {"const": 4},
+        "reference_complete_n_subject_group_count": {"const": 4},
+        "complete_n_unique_pair_execution_count": {"const": 16},
+        "complete_n_pair_execution_per_occurrence": {"const": false},
+        "candidate_c4_execution_count": {"const": 0},
+        "candidate_c5_execution_count": {"const": 0},
+        "candidate_julia_sp2_execution_count": {"const": 0},
+        "reference_scope_or_index_rebuild_count": {"const": 0},
+        "all_pair_results_completed_before_dossier_construction": {"const": true},
+        "telemetry_verdict_authority": {"const": false}
+      }
+    },
+    "claimBoundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exact_positive_allowed", "rank_mismatch_is_necessary_exclusion", "empty_complete_unit_fixing_n_fibre_is_necessary_exclusion", "nonempty_complete_unit_fixing_n_fibre_is_exact_positive", "nonempty_complete_unit_fixing_n_fibre_status", "persisted_validator_replays_each_unique_fibre_once", "different_source_coordinate_n_key_is_exclusion", "kac_reference_role_is_blocking", "all_database_unmatched_verdicts_forbidden"],
+      "properties": {
+        "exact_positive_allowed": {"const": false},
+        "rank_mismatch_is_necessary_exclusion": {"const": true},
+        "empty_complete_unit_fixing_n_fibre_is_necessary_exclusion": {"const": true},
+        "nonempty_complete_unit_fixing_n_fibre_is_exact_positive": {"const": false},
+        "nonempty_complete_unit_fixing_n_fibre_status": {"const": "UNRESOLVED"},
+        "persisted_validator_replays_each_unique_fibre_once": {"const": true},
+        "different_source_coordinate_n_key_is_exclusion": {"const": false},
+        "kac_reference_role_is_blocking": {"const": true},
+        "all_database_unmatched_verdicts_forbidden": {"const": true}
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authority", "implementation", "candidate_profile", "candidate_result", "candidate_occurrence_index", "reference_scope", "candidate_groups", "reference_invariant_artifact_bindings", "rank_mismatch_receipts", "complete_n_fibre_receipts", "typed_unresolved_action_groups", "coverage", "execution_topology", "claim_boundaries", "scoped_exact_necessary_exclusion_authority", "standalone_without_bound_inputs_authority", "persistent_artifact_emitted", "exact_positive_reference_authority", "category_equivalence_authority", "three_database_unmatched_verdict_authority", "source_authentication_authority", "source_universe_completeness_authority", "native_profile_reproduction_authority", "novelty_authority", "external_error_authority", "admission_authority", "release_authority", "current_view_authority", "writer_authority", "product_authority"],
+      "properties": {
+        "authority": {"const": "exact_candidate_reference_occurrence_necessary_exclusions_and_typed_unresolved_actions_no_exact_positive_no_database_unmatched_no_novelty_no_admission_no_release_no_writer_no_product"},
+        "implementation": {"$ref": "#/$defs/implementation"},
+        "candidate_profile": {"const": "bounded-rank3-result-action-batch@v1-candidate"},
+        "candidate_result": {"$ref": "#/$defs/artifactReference"},
+        "candidate_occurrence_index": {"type": "array", "minItems": 31, "maxItems": 31, "items": {"$ref": "#/$defs/candidateOccurrence"}},
+        "reference_scope": {"$ref": "#/$defs/artifactReference"},
+        "candidate_groups": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/candidateGroup"}},
+        "reference_invariant_artifact_bindings": {"type": "array", "items": {"$ref": "#/$defs/referenceArtifact"}},
+        "rank_mismatch_receipts": {"type": "array", "items": {"$ref": "#/$defs/receipt"}},
+        "complete_n_fibre_receipts": {"type": "array", "minItems": 16, "maxItems": 16, "items": {"$ref": "#/$defs/receipt"}},
+        "typed_unresolved_action_groups": {"type": "array", "items": {"$ref": "#/$defs/unresolvedGroup"}},
+        "coverage": {"$ref": "#/$defs/coverage"},
+        "execution_topology": {"$ref": "#/$defs/topology"},
+        "claim_boundaries": {"$ref": "#/$defs/claimBoundaries"},
+        "scoped_exact_necessary_exclusion_authority": {"const": true},
+        "standalone_without_bound_inputs_authority": {"const": false},
+        "persistent_artifact_emitted": {"const": true},
+        "exact_positive_reference_authority": {"const": false},
+        "category_equivalence_authority": {"const": false},
+        "three_database_unmatched_verdict_authority": {"const": false},
+        "source_authentication_authority": {"const": false},
+        "source_universe_completeness_authority": {"const": false},
+        "native_profile_reproduction_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "external_error_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "current_view_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

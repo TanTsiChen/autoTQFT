@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/bounded_rank3_historical_three_database_action_dossier_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "canonicalizer", "digest_algorithm", "dossier_id", "body"],
+  "properties": {
+    "schema": {"const": "bounded-rank3-historical-three-database-action-dossier@v1-candidate"},
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "dossier_id": {"type": "string", "pattern": "^bounded-rank3-historical-three-db-action-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "implementation", "candidate_profile",
+        "candidate_validation_profile", "candidate_historical_replay",
+        "candidate_historical_replay_implementation",
+        "candidate_result", "candidate_occurrence_index", "reference_scope",
+        "candidate_groups", "reference_invariant_artifact_bindings",
+        "rank_mismatch_receipts", "complete_n_fibre_receipts",
+        "typed_unresolved_action_groups", "coverage", "execution_topology",
+        "claim_boundaries", "scoped_exact_necessary_exclusion_authority",
+        "standalone_without_bound_inputs_authority",
+        "persistent_artifact_emitted", "exact_positive_reference_authority",
+        "category_equivalence_authority",
+        "three_database_unmatched_verdict_authority",
+        "source_authentication_authority",
+        "source_universe_completeness_authority",
+        "native_profile_reproduction_authority", "novelty_authority",
+        "external_error_authority", "admission_authority",
+        "release_authority", "current_view_authority", "writer_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "authority": {},
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["profile", "files", "complete_transitive_component_closure_claimed"],
+          "properties": {
+            "profile": {"const": "bounded-rank3-historical-three-database-action-executor@candidate-v1"},
+            "files": {"type": "array", "minItems": 1},
+            "complete_transitive_component_closure_claimed": {"const": false}
+          }
+        },
+        "candidate_profile": {"const": "bounded-rank3-result-action-batch@v1-candidate"},
+        "candidate_validation_profile": {"const": "bounded-rank3-result-1508504-historical-replay@v1-candidate"},
+        "candidate_historical_replay": {"type": "object"},
+        "candidate_historical_replay_implementation": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["relative_path", "byte_count", "sha256"],
+            "properties": {
+              "relative_path": {"type": "string", "pattern": "^prototype/"},
+              "byte_count": {"type": "integer", "minimum": 1},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+            }
+          }
+        },
+        "candidate_result": {},
+        "candidate_occurrence_index": {},
+        "reference_scope": {},
+        "candidate_groups": {},
+        "reference_invariant_artifact_bindings": {},
+        "rank_mismatch_receipts": {},
+        "complete_n_fibre_receipts": {},
+        "typed_unresolved_action_groups": {},
+        "coverage": {},
+        "execution_topology": {},
+        "claim_boundaries": {},
+        "scoped_exact_necessary_exclusion_authority": {},
+        "standalone_without_bound_inputs_authority": {},
+        "persistent_artifact_emitted": {},
+        "exact_positive_reference_authority": {},
+        "category_equivalence_authority": {},
+        "three_database_unmatched_verdict_authority": {},
+        "source_authentication_authority": {},
+        "source_universe_completeness_authority": {},
+        "native_profile_reproduction_authority": {},
+        "novelty_authority": {},
+        "external_error_authority": {},
+        "admission_authority": {},
+        "release_authority": {},
+        "current_view_authority": {},
+        "writer_authority": {},
+        "product_authority": {}
+      }
+    }
+  }
+}

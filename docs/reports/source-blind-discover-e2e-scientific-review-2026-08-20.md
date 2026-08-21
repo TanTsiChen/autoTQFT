@@ -460,14 +460,16 @@ focused test remains green.
 1. **Closed at candidate scope:** the ordinary positive result now has a
    candidate-specific identity successor and does not import a complete
    solution-family quotient.
-2. **Current-v2 action execution closed; semantic disposition open:** the
+2. **Bounded rank-two own-canon disposition closed; broader semantics open:** the
    exact-rational own-canon action plan has passed its claim-scoped 25F/35R
-   differential and the compact sentinel reaches one known match. Production
-   identity is now connected, while durable reference consumption is not;
-   241 selector-affected F/R actions remain typed unresolved, and the authenticated own-
-   canon plus three-source universes still need complete candidate-specific
-   disposition. Native source profiles, selector membership, and source-local
-   replay do not by themselves prove category mapping.
+   differential. Exact commit `6b23d74` then built that index once and
+   dispositioned all nine bounded-pilot occurrences through one persisted
+   scope: three exact known matches and six pending results, with no post-build
+   C4/C5/Julia-SP2 replay. The 241 selector-affected F/R actions remain typed
+   unresolved, so this is not own-canon-universe closure; the authenticated
+   three-source scopes still need candidate-specific disposition. Native source
+   profiles, selector membership, and source-local replay do not by themselves
+   prove category mapping.
 3. Every source row requires an exact candidate-comparison state: theorem-level
    necessary exclusion, exact equivalent/distinct, or explicit unresolved.
    Missing data and operational failure remain unresolved.
@@ -608,12 +610,12 @@ production candidate loop.
    proved R occurrences as nine distinct SP2 identities over the complete
    released rank-at-most-two cohort. Keep its exact local claim separate from
    own-canon and three-database status.
-6. **Focused-qualified, full E2E pending:** freeze the already-built current
-   plan/index after deep validation, reopen the occurrence-preserving scope
-   once, and perform one keyed lookup per unique bounded-pilot identity with no
-   index build or C4/C5/Julia-SP2 replay. A positive match is exact; empty is
-   pending. The real integration must establish the frozen `R1_001` positive
-   while leaving the other eight results computation-determined. In parallel,
+6. **Bounded rank-two reference E2E completed:** exact commit `6b23d74` froze
+   the already-built current plan/index after deep validation, reopened the
+   occurrence-preserving scope once, and performed one keyed lookup per unique
+   bounded-pilot identity with no post-build C4/C5/Julia-SP2 replay. `R1_001`
+   and two `R2_001` occurrences matched exactly; six empty lookups remained
+   pending rather than becoming novelty claims. In parallel,
    the complete released rank-three denominator is now frozen at four records/
    44 nonzero `N` rows; first batch candidate SP2 under a 9/9 differential,
    then profile `R3_001`, then execute all four without shrinking the cohort.

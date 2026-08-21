@@ -195,12 +195,15 @@ SP2. A bounded-rank-two aggregate consumer fully reopens the real pilot first,
 reopens the frozen reference scope once, and performs one keyed lookup per
 unique candidate identity while retaining every candidate and reference
 occurrence. Positive equality is an exact known match in that frozen scope;
-an empty lookup remains `PENDING_REFERENCE_SCOPE_UNRESOLVED`. The focused and
-adversarial checks pass, but the real 25F/35R-to-nine-identity integration has
-not run. Its harness requires the frozen `R1_001` occurrence to exercise a real
-positive match and makes no outcome assumption about the other eight.
-Own-canon-universe, three-database, novelty, admission, release, writer, and
-product authority remain false.
+an empty lookup remains `PENDING_REFERENCE_SCOPE_UNRESOLVED`. Exact detached
+commit `6b23d74` then passed the real 25F/35R-to-nine-identity integration once:
+the `R1_001` occurrence and two `R2_001` occurrences were exact known matches,
+while the other six occurrences remained pending. The run built the index
+once, reopened the scope once, and performed zero post-build C4, C5, or Julia
+SP2 executions. It observed 175.76 seconds, 1,430,290,432-byte maximum RSS, and
+zero swap; those resource values are verdict-inert. Own-canon-universe,
+three-database, novelty, admission, release, writer, and product authority
+remain false.
 
 A compact current-byte Vec(Z2) sentinel now runs the ordinary production
 prefix -- source-blind exact N, one persistent untrusted proposer, and one

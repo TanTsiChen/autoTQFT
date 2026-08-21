@@ -129,11 +129,14 @@
 > scope. Reopen and the bounded-rank-two aggregate consumer perform no index
 > rebuild and no C4/C5/Julia-SP2 replay; the aggregate does one keyed lookup per
 > unique candidate identity, retains every occurrence, accepts positive exact
-> equality as a known match, and keeps empty lookup pending. The real
-> 25F/35R-to-nine-identity integration remains unrun. Its harness requires the
-> unique frozen `R1_001` result to exercise the positive route, leaves the other
-> eight outcomes unconstrained, and grants no own-canon-universe, three-source,
-> novelty, admission, release, writer, or product authority.
+> equality as a known match, and keeps empty lookup pending. Exact detached
+> commit `6b23d74` passed the real integration once: `R1_001` and two
+> `R2_001` occurrences were exact known matches, while six occurrences remained
+> `PENDING_REFERENCE_SCOPE_UNRESOLVED`. One index build and one scope reopen
+> served all nine lookups, with zero post-build C4, C5, or Julia SP2 execution.
+> The run observed 175.76 seconds, 1,430,290,432-byte maximum RSS, and zero
+> swap; telemetry is verdict-inert. It grants no own-canon-universe,
+> three-source, novelty, admission, release, writer, or product authority.
 > The registered ordinary discover path now has an explicit action-local
 > post-freeze identity successor. It canonically reloads and fully validates
 > the durable parent result and archives before computing exactly one survivor

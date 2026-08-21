@@ -962,10 +962,13 @@ the parent performs only exact action-local result checking, while a later
   `causal_discovery_bounded_rank2_own_canon_consumer.py` fully validates the
   real bounded pilot before touching that scope, reopens the scope once, and
   performs one lookup per unique candidate identity while retaining all nine
-  candidate occurrences and every matching reference occurrence. Its focused
-  adversarial test passes; the real full integration harness has not run. The
-  harness requires the unique `R1_001` occurrence to be an exact positive and
-  does not prescribe the other eight. Empty lookup remains pending, the three
+  candidate occurrences and every matching reference occurrence. Exact
+  detached commit `6b23d74` passed the real full integration once: `R1_001`
+  and two `R2_001` occurrences matched exactly, while six remained pending.
+  The run built the 25F/35R index once, reopened the scope once, and executed
+  zero post-build C4, C5, or Julia SP2. It observed 175.76 seconds,
+  1,430,290,432-byte maximum RSS, and zero swap; telemetry is verdict-inert.
+  Empty lookup remains pending, the three
   databases remain `NOT_EVALUATED`, and all higher authority is false.
   `source_blind_discover_own_canon_known_match_test.py` is the compact current
   discovery sentinel. It runs the production source-blind Vec(Z2) prefix with

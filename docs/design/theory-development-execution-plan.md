@@ -219,13 +219,13 @@ Wave 1 starts immediately in parallel.
    campaign retained all nine proved R occurrences as nine distinct SP2
    identities. Use them as exact local search evidence, not as database-
    unmatched or new-category claims.
-6. **Focused-qualified; real integration pending:** validate the already-built
-   current own-canon index before freezing one occurrence-preserving scope,
-   reopen it once, and disposition the nine bounded-pilot identities through
-   keyed lookup without rebuilding the index or rerunning C4/C5/Julia SP2.
-   Positive matches are exact; empty lookup remains pending. Run the real
-   25F/35R-to-nine integration from a clean exact commit before promoting this
-   consumer as the production reference milestone. In parallel, use the frozen
+6. **Completed at the bounded rank-two reference scope:** validate the
+   already-built current own-canon index before freezing one
+   occurrence-preserving scope, reopen it once, and disposition the nine
+   bounded-pilot identities through keyed lookup without rebuilding the index
+   or rerunning C4/C5/Julia SP2. Exact commit `6b23d74` produced three known
+   matches and six pending occurrences; empty lookup was not promoted to new.
+   In parallel, use the frozen
    complete rank-three input (`R3_001`--`R3_004`, 4 records/44 nonzero `N`
    rows) to expand search after a candidate-SP2 batch differential reduces
    Julia startup without deleting any occurrence or evaluation.

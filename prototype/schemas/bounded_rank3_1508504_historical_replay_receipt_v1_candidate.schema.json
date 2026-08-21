@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/bounded_rank3_1508504_historical_replay_receipt_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "canonicalizer", "digest_algorithm", "receipt_id", "body"],
+  "properties": {
+    "schema": {"const": "bounded-rank3-1508504-historical-replay-receipt@v1-candidate"},
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "receipt_id": {"type": "string", "pattern": "^bounded-rank3-1508504-replay-sha256-[0-9a-f]{64}$"},
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nonnegativeInteger": {"type": "integer", "minimum": 0},
+    "positiveInteger": {"type": "integer", "minimum": 1},
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "artifact_id", "artifact_schema", "media_type", "byte_count", "sha256"],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "media_type": {"const": "application/json"},
+        "byte_count": {"$ref": "#/$defs/positiveInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "fileBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relative_path", "byte_count", "sha256"],
+      "properties": {
+        "relative_path": {"type": "string", "pattern": "^prototype/"},
+        "byte_count": {"$ref": "#/$defs/positiveInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "files", "complete_transitive_component_closure_claimed"],
+      "properties": {
+        "profile": {"const": "causal-discovery-bounded-rank3-runner@candidate-v1"},
+        "files": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {"$ref": "#/$defs/fileBinding"}
+        },
+        "complete_transitive_component_closure_claimed": {"const": false}
+      }
+    },
+    "projectionReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["byte_count", "sha256"],
+      "properties": {
+        "byte_count": {"$ref": "#/$defs/positiveInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "runtimeReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "implementation", "cache_tag", "version", "executable_sha256",
+        "launcher_kind", "launcher_control_byte_count",
+        "launcher_control_sha256", "pyvenv_cfg_byte_count",
+        "pyvenv_cfg_sha256",
+        "runtime_fingerprint_sha256", "isolated_mode",
+        "bytecode_writes_disabled"
+      ],
+      "properties": {
+        "implementation": {"const": "cpython"},
+        "cache_tag": {"type": "string", "minLength": 1},
+        "version": {
+          "type": "array",
+          "prefixItems": [
+            {"const": 3}, {"const": 12}, {"type": "integer", "minimum": 0},
+            {"type": "string", "minLength": 1},
+            {"type": "integer", "minimum": 0}
+          ],
+          "minItems": 5,
+          "maxItems": 5
+        },
+        "executable_sha256": {"$ref": "#/$defs/sha256"},
+        "launcher_kind": {"enum": ["symbolic-link", "regular-file"]},
+        "launcher_control_byte_count": {"$ref": "#/$defs/positiveInteger"},
+        "launcher_control_sha256": {"$ref": "#/$defs/sha256"},
+        "pyvenv_cfg_byte_count": {"$ref": "#/$defs/positiveInteger"},
+        "pyvenv_cfg_sha256": {"$ref": "#/$defs/sha256"},
+        "runtime_fingerprint_sha256": {"$ref": "#/$defs/sha256"},
+        "isolated_mode": {"const": true},
+        "bytecode_writes_disabled": {"const": true}
+      }
+    },
+    "executionTopology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "persisted_validator_execution_count",
+        "full_archive_reopen_count",
+        "python_identity_validation_replay_count",
+        "candidate_c4_execution_count",
+        "candidate_c5_execution_count",
+        "candidate_julia_sp2_execution_count",
+        "complete_n_fibre_execution_count"
+      ],
+      "properties": {
+        "persisted_validator_execution_count": {"const": 1},
+        "full_archive_reopen_count": {"const": 1},
+        "python_identity_validation_replay_count": {"const": 31},
+        "candidate_c4_execution_count": {"const": 0},
+        "candidate_c5_execution_count": {"const": 0},
+        "candidate_julia_sp2_execution_count": {"const": 0},
+        "complete_n_fibre_execution_count": {"const": 0}
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "legacy_commit", "result", "validity",
+        "historical_implementation", "historical_scientific_projection",
+        "historical_replay_runtime",
+        "identity_occurrence_count", "identity_occurrence_order_preserved",
+        "execution_topology", "serialized_scientific_authority",
+        "candidate_batch_authority", "three_database_action_authority",
+        "exact_positive_authority", "category_equivalence_authority",
+        "three_database_unmatched_authority", "novelty_authority",
+        "admission_authority", "release_authority", "writer_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "authority": {"const": "historical_rank3_persisted_validation_observation_only_no_standalone_candidate_action_comparison_or_higher_authority"},
+        "legacy_commit": {"const": "1508504339bb44e4e4e0319eb43a4f08b4f6ca00"},
+        "result": {"$ref": "#/$defs/artifactReference"},
+        "validity": {"$ref": "#/$defs/artifactReference"},
+        "historical_implementation": {"$ref": "#/$defs/implementation"},
+        "historical_scientific_projection": {"$ref": "#/$defs/projectionReference"},
+        "historical_replay_runtime": {"$ref": "#/$defs/runtimeReceipt"},
+        "identity_occurrence_count": {"const": 31},
+        "identity_occurrence_order_preserved": {"const": true},
+        "execution_topology": {"$ref": "#/$defs/executionTopology"},
+        "serialized_scientific_authority": {"const": false},
+        "candidate_batch_authority": {"const": false},
+        "three_database_action_authority": {"const": false},
+        "exact_positive_authority": {"const": false},
+        "category_equivalence_authority": {"const": false},
+        "three_database_unmatched_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

@@ -225,7 +225,11 @@ Wave 1 starts immediately in parallel.
    bounded-pilot identities through keyed lookup without rebuilding the index
    or rerunning C4/C5/Julia SP2. Exact commit `6b23d74` produced three known
    matches and six pending occurrences; empty lookup was not promoted to new.
-   In parallel, use the frozen
+   The candidate R-SP2 layer now also has a focused-qualified one-process
+   exact-`N` batch whose three-occurrence Vec(Z2) control retained a duplicate
+   mathematical identity, evaluated every occurrence, and matched the
+   singleton route with no C4/C5 replay. Production switch still requires the
+   complete 9/9 rank-two differential. In parallel, use the frozen
    complete rank-three input (`R3_001`--`R3_004`, 4 records/44 nonzero `N`
    rows) to expand search after a candidate-SP2 batch differential reduces
    Julia startup without deleting any occurrence or evaluation.

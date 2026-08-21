@@ -1005,6 +1005,18 @@ the parent performs only exact action-local result checking, while a later
   and 44 nonzero `N` rows in canonical order. It has no search execution API
   and no scientific-result authority. `R3_001` is a future profile only, not a
   completion shortcut; a full rank-three result must execute all four.
+  `solver_verifier_causal_survivor_identity.py` now also exposes an R-only,
+  process-local ordered batch candidate. It reopens every F/R occurrence before
+  one Julia launch, groups only by complete canonical exact-N bytes, rebuilds
+  one orbit context per group, and still evaluates and returns every occurrence
+  in input order. A focused real Vec(Z2) differential retained three
+  occurrences including a repeated mathematical identity, used one context and
+  one batch process, and matched the singleton route with zero C4/C5 replay.
+  Empty input launches nothing; worker failure returns no partial handle.
+  Diagnostics are verdict-inert and all durable, family, reference, novelty,
+  admission, release, writer, and product authorities remain false. The
+  bounded pilot has not switched; the full nine-occurrence differential is the
+  production gate.
 
   Run the real pilot only from an exact clean committed copy and a create-new
   output directory:

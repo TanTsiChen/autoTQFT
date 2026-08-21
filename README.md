@@ -246,10 +246,14 @@ complete released-L0 categorical-rank-three cohort is exactly
 order. The manifest is derived only from released L0 source bytes and grants no
 search, local-validity, identity, reference, external-database, or lifecycle
 authority. `R3_001` may be used as a first performance profile, but it cannot
-stand in for the four-record cohort. Before the real rank-three run, the
-candidate SP2 path will replace per-occurrence Julia startup with a one-process,
-exact-`N`-grouped batch under a 9/9 rank-two exact differential; every identity
-evaluation and occurrence remains present.
+stand in for the four-record cohort. The candidate R-SP2 layer now has a
+focused-qualified one-process, exact-`N`-grouped batch API. A real Vec(Z2)
+control retained three ordered occurrences, including a repeated mathematical
+identity, performed all three identity evaluations under one N context and one
+Julia process, and agreed with the singleton route without C4/C5 replay. The
+production pilot has not switched to it. Before the real rank-three run, the
+batch must pass a complete 9/9 rank-two differential; every identity evaluation
+and occurrence remains present.
 
 High-rank external validation remains a parallel scientific and algorithmic
 pressure line rather than a serial prerequisite for search. The AnyonWiki

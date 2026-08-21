@@ -1,48 +1,77 @@
 #!/usr/bin/env julia
 
-"""Compute one scalar braided SP2 identity from an upstream-valid survivor.
+"""Compute scalar braided SP2 identities from upstream-valid survivors.
 
-The Python caller binds one exact archive-qualified F receipt and its exact
-dependent R receipt to the supplied complete ``spec@v3`` bytes.  This kernel
-therefore computes only the one-presentation orbit identity.  It deliberately
-does not rerun pentagon/hexagon certification, enumerate a solution family,
-compare a catalogue, admit a category, or write product state.
+The Python caller binds each exact archive-qualified F receipt and its exact
+dependent R receipt to complete ``spec@v3`` bytes before this process starts.
+The singleton and batch entrypoints below therefore share one mathematical
+kernel and compute only one-presentation orbit identities.  Batch mode groups
+by complete exact N in Python, rechecks every grouped N here, constructs one
+orbit context per group, and still evaluates every occurrence.  Neither mode
+reruns pentagon/hexagon certification, enumerates a solution family, compares
+a catalogue, admits a category, or writes product state.
 """
 
 include(joinpath(@__DIR__, "src", "Spine.jl"))
 include(joinpath(@__DIR__, "src", "ScalarOrbitIdentity.jl"))
 using .Spine
 using .ScalarOrbitIdentity
+import JSON
 
 const Verify = Spine.Solve.Verify
 const OUTPUT_SCHEMA =
     "causal-survivor-scalar-identity-kernel@v1-candidate"
+const BATCH_REQUEST_SCHEMA =
+    "causal-survivor-scalar-identity-batch-request@v1-candidate"
+const BATCH_OUTPUT_SCHEMA =
+    "causal-survivor-scalar-identity-batch-kernel@v1-candidate"
 
 # The complete multiplicity-free character-lattice invariant and the
 # simultaneous F/R gauge action are the mathematical identity route.
 # scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
 # scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
 
-function main()
-    length(ARGS) == 1 ||
-        error("usage: causal_survivor_scalar_identity_driver.jl SPEC_V3")
+function _within_root(root, value)
+    value isa String && !isempty(value) ||
+        error("causal survivor batch input path is absent")
+    direct = abspath(value)
+    relative = relpath(direct, root)
+    (relative == ".." || startswith(relative, "../") ||
+     startswith(relative, "..\\")) &&
+        error("causal survivor batch input escapes its private root")
+    isfile(direct) || error("causal survivor batch input is absent")
+    realpath(direct) == direct ||
+        error("causal survivor batch input traverses a symlink")
+    direct
+end
+
+function _load_scalar(path)
     loaded, input_error =
-        Verify._safe_load(Verify._load_scalar_spec_envelope, only(ARGS))
+        Verify._safe_load(Verify._load_scalar_spec_envelope, path)
     input_error === nothing ||
         error(
             "causal survivor identity input failed: " *
             String(input_error[1]))
     loaded.schema == "spec@v3" ||
         error("causal survivor identity requires scalar spec@v3")
-    labels, unit, Nd, F, R = loaded.data
-    Nrows = Any[
+    loaded
+end
+
+function _nrows(labels, Nd)
+    Any[
         Any[a, b, c, get(Nd, (a, b, c), 0)]
         for a in labels for b in labels for c in labels
         if get(Nd, (a, b, c), 0) > 0
     ]
-    context = Spine._canonical_orbit_context(labels, unit, Nrows)
+end
+
+function _braided_kernel(loaded, context=nothing)
+    labels, unit, Nd, F, R = loaded.data
+    Nrows = _nrows(labels, Nd)
+    orbit_context = context === nothing ?
+        Spine._canonical_orbit_context(labels, unit, Nrows) : context
     orbit = ScalarOrbitIdentity.braided_orbit_fields(
-        Spine, labels, unit, Nd, F, R, Nrows, context)
+        Spine, labels, unit, Nd, F, R, Nrows, orbit_context)
     output = Dict{String,Any}(
         "schema" => OUTPUT_SCHEMA,
         "profile_outcome" => "PROVED",
@@ -60,7 +89,118 @@ function main()
         "product_authority" => false,
     )
     merge!(output, orbit)
-    write(stdout, Spine.CanonicalIdentity.canonical_bytes(output))
+    output
+end
+
+function _batch(request_path, root)
+    request = JSON.parsefile(request_path)
+    request isa AbstractDict ||
+        error("causal survivor batch request is not an object")
+    Set(keys(request)) == Set(["schema", "occurrence_ids", "n_groups"]) ||
+        error("causal survivor batch request fields changed")
+    request["schema"] == BATCH_REQUEST_SCHEMA ||
+        error("causal survivor batch request schema changed")
+    occurrence_ids = request["occurrence_ids"]
+    occurrence_ids isa AbstractVector && !isempty(occurrence_ids) ||
+        error("causal survivor batch occurrence identities are absent")
+    all(value -> value isa String && !isempty(value), occurrence_ids) ||
+        error("causal survivor batch occurrence identity is invalid")
+    length(Set(occurrence_ids)) == length(occurrence_ids) ||
+        error("causal survivor batch occurrence identity is repeated")
+    declared = Set(String.(occurrence_ids))
+
+    groups = request["n_groups"]
+    groups isa AbstractVector && !isempty(groups) ||
+        error("causal survivor batch N groups are absent")
+    seen = Set{String}()
+    result_by_occurrence = Dict{String,Any}()
+    for group in groups
+        group isa AbstractDict ||
+            error("causal survivor batch N group is malformed")
+        Set(keys(group)) == Set(["n_identity_id", "items"]) ||
+            error("causal survivor batch N-group fields changed")
+        n_identity_id = group["n_identity_id"]
+        n_identity_id isa String && !isempty(n_identity_id) ||
+            error("causal survivor batch N identity is absent")
+        items = group["items"]
+        items isa AbstractVector && !isempty(items) ||
+            error("causal survivor batch N group is empty")
+
+        first = items[1]
+        first isa AbstractDict ||
+            error("causal survivor batch item is malformed")
+        Set(keys(first)) == Set(["occurrence_id", "spec_path"]) ||
+            error("causal survivor batch item fields changed")
+        first_loaded = _load_scalar(
+            _within_root(root, first["spec_path"]))
+        labels, unit, Nd, _F, _R = first_loaded.data
+        context = Spine._canonical_orbit_context(
+            labels, unit, _nrows(labels, Nd))
+
+        for item in items
+            item isa AbstractDict ||
+                error("causal survivor batch item is malformed")
+            Set(keys(item)) == Set(["occurrence_id", "spec_path"]) ||
+                error("causal survivor batch item fields changed")
+            occurrence_id = item["occurrence_id"]
+            occurrence_id isa String && occurrence_id in declared ||
+                error("causal survivor batch item identity is undeclared")
+            occurrence_id in seen &&
+                error("causal survivor batch item identity is repeated")
+            loaded = _load_scalar(
+                _within_root(root, item["spec_path"]))
+            child_labels, child_unit, child_Nd, _child_F, _child_R =
+                loaded.data
+            child_labels == labels && child_unit == unit && child_Nd == Nd ||
+                error("causal survivor batch item changed its exact N domain")
+            push!(seen, occurrence_id)
+            result_by_occurrence[occurrence_id] = Dict{String,Any}(
+                "occurrence_id" => occurrence_id,
+                "kernel" => _braided_kernel(loaded, context))
+        end
+    end
+    seen == declared ||
+        error("causal survivor batch lost an occurrence")
+    ordered_ids = String.(occurrence_ids)
+    results = Any[result_by_occurrence[value] for value in ordered_ids]
+    Dict{String,Any}(
+        "schema" => BATCH_OUTPUT_SCHEMA,
+        "occurrence_ids" => ordered_ids,
+        "occurrence_count" => length(ordered_ids),
+        "result_count" => length(results),
+        "results" => results,
+        "diagnostics" => Dict{String,Any}(
+            "n_domain_count" => length(groups),
+            "orbit_context_construction_count" => length(groups),
+            "braided_identity_evaluation_count" => length(results),
+            "one_process_for_complete_batch" => true,
+            "n_context_reused_within_group" => true,
+            "local_category_algebra_recomputed" => false,
+            "pairwise_comparison_computed" => false,
+            "catalogue_loaded" => false,
+        ))
+end
+
+function main()
+    if length(ARGS) == 1
+        loaded = _load_scalar(only(ARGS))
+        write(stdout, Spine.CanonicalIdentity.canonical_bytes(
+            _braided_kernel(loaded)))
+        return
+    end
+    if length(ARGS) == 3 && ARGS[1] == "--batch"
+        root = abspath(ARGS[3])
+        isdir(root) || error("causal survivor batch private root is absent")
+        realpath(root) == root ||
+            error("causal survivor batch private root traverses a symlink")
+        request_path = _within_root(root, ARGS[2])
+        write(stdout, Spine.CanonicalIdentity.canonical_bytes(
+            _batch(request_path, root)))
+        return
+    end
+    error(
+        "usage: causal_survivor_scalar_identity_driver.jl SPEC_V3 | " *
+        "--batch REQUEST_JSON PRIVATE_ROOT")
 end
 
 main()

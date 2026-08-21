@@ -166,9 +166,12 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > rank three is exactly `R3_001`--`R3_004`, four records/44 nonzero `N` rows,
 > selected only by the released canonical source order. No rank-three campaign
 > has run. `R3_001` is only a future profile checkpoint; completion still
-> requires all four. Before that run, batch the survivor SP2 kernel by exact
-> `N` so the nine-occurrence rank-two control pays one Julia startup rather than
-> nine while preserving nine evaluations and byte-exact scientific projection.
+> requires all four. The survivor R-SP2 kernel now has a focused-qualified
+> exact-`N` batch: three ordered Vec(Z2) occurrences retained multiplicity and
+> all three evaluations under one N context and one Julia process, with exact
+> singleton agreement and no C4/C5 replay. Production remains on the singleton
+> route until the full nine-occurrence rank-two differential proves identical
+> scientific projection; only then may rank three consume the batch.
 > The ordinary-push suite is now statically bound to 51 ordered G0/G1 entries
 > (22 G0, 29 G1; 48 Python commands, two shell commands, and one four-body Julia
 > aggregate), with 14 explicitly temporary transitions. Its inventory binds

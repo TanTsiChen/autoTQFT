@@ -177,9 +177,12 @@
 > canonical order. This is an input-denominator checkpoint only: no rank-three
 > proposal, verification, SP2 identity, own-canon lookup, or external comparison
 > has run. A future `R3_001` profile cannot claim cohort completion. Candidate
-> SP2 batching is the next performance increment before the full four-record
-> run; it must preserve every occurrence and pass the full nine-occurrence
-> rank-two differential.
+> R-SP2 batching is now focused-qualified: three ordered Vec(Z2) occurrences,
+> including a repeated mathematical identity, retained full multiplicity and
+> performed three evaluations under one exact-N context and one Julia process,
+> with exact singleton agreement and zero C4/C5 replay. Production has not
+> switched. The batch must still preserve all nine rank-two occurrences under
+> a complete differential before the full four-record rank-three run.
 > High-rank external validation remains a parallel verifier/equivalence stress
 > line. The AnyonWiki rank-nine external-feedback scaffold is now focused-
 > qualified, but no real trio or full campaign has run. Its frozen reviewed

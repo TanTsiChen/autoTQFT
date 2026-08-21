@@ -27,9 +27,23 @@ _FUSION_OUTCOMES = {
 _BRAIDING_OUTCOMES = {
     ("R3_001", 1): ("PROVED", "DISPROVED"),
     ("R3_002", 1): ("PROVED", "PROVED"),
-    ("R3_002", 2): ("DISPROVED",),
+    # Production verify_many retains this normal return, but intentionally
+    # sends no persistent-worker transport for its empty selected batch.
+    ("R3_002", 2): (),
     ("R3_004", 1): ("PROVED", "PROVED", "DISPROVED"),
 }
+
+
+class _Rank3Attempt(BASE_TEST._Attempt):
+    def verify_many(self, **keywords):
+        if self.verifications:
+            return super().verify_many(**keywords)
+        assert keywords["verifier_session"] is self.verifier
+        if self.role == "fusion":
+            assert "parent_verification" not in keywords
+        else:
+            assert keywords["parent_verification"] is not None
+        return ()
 
 
 def _must_fail(action):
@@ -67,7 +81,7 @@ def _supervisors(cohort, proposer, verifier):
             for ordinal, outcome in enumerate(
                 _FUSION_OUTCOMES[ring_id], 1)
         ]
-        return BASE_TEST._Attempt(
+        return _Rank3Attempt(
             "synthetic-rank3-%s-f" % ring_id.lower(), "fusion", rows,
             verifier)
 
@@ -82,7 +96,7 @@ def _supervisors(cohort, proposer, verifier):
             for ordinal, outcome in enumerate(
                 _BRAIDING_OUTCOMES[(parent.ring_id, parent.ordinal)], 1)
         ]
-        return BASE_TEST._Attempt(
+        return _Rank3Attempt(
             "synthetic-rank3-%s-r-%02d" % (
                 parent.ring_id.lower(), parent.ordinal),
             "braiding", rows, verifier)
@@ -256,6 +270,13 @@ def main():
 
     with tempfile.TemporaryDirectory(
             prefix="autotqft-bounded-rank3-foreign-") as foreign:
+        missing_julia = dict(hostile)
+        missing_julia.pop("JULIA_BIN", None)
+        missing_julia_output = os.path.join(foreign, "missing-julia-output")
+        _must_fail(lambda: RANK3.run(
+            output_dir=missing_julia_output, environment=missing_julia))
+        assert not os.path.lexists(missing_julia_output)
+
         _must_fail(lambda: RANK3.load_cohort(repo=foreign))
         _must_fail(lambda: RANK3._implementation_binding(repo=foreign))
         foreign_output = os.path.join(foreign, "foreign-repo-output")
@@ -318,13 +339,43 @@ def main():
     assert proposer.fusion_count == 4
     assert proposer.braiding_count == 4
     assert verifier.primary_batches == 4
-    assert verifier.child_batches == 4
+    assert verifier.child_batches == 3
     assert len(live_survivors) == 5
     assert [row[0]["survivor_ordinal"] for row in live_survivors] == (
         list(range(1, 6)))
 
     topology = RANK3._topology_observation(
         proposer.telemetry, verifier.telemetry, ring_runs)
+    assert topology["primary_verification_invocation_count"] == 4
+    assert topology["braided_child_verification_invocation_count"] == 4
+    assert topology["primary_empty_verification_invocation_count"] == 0
+    assert topology[
+        "braided_child_empty_verification_invocation_count"] == 1
+    assert topology["primary_verification_batch_count"] == 4
+    assert topology["braided_child_verification_batch_count"] == 3
+
+    # An observed worker count outside the exact nonempty-batch relation
+    # remains fail-closed.  Actual/expected are exact, verdict-inert evidence.
+    mismatched_telemetry = verifier.telemetry
+    mismatched_telemetry["braided_child_batch_count"] += 1
+    try:
+        RANK3._topology_observation(
+            proposer.telemetry, mismatched_telemetry, ring_runs)
+    except RANK3.BoundedRank3TopologyUnavailable as exc:
+        diagnostic = exc.diagnostic
+    else:
+        raise AssertionError("rank-3 topology mismatch became PASS")
+    assert diagnostic["actual"][
+        "braided_child_verification_batch_count"] == 4
+    assert diagnostic["expected"][
+        "braided_child_verification_batch_count"] == 3
+    assert diagnostic["expected"][
+        "braided_child_verification_invocation_count"] == 4
+    assert diagnostic["expected"][
+        "braided_child_empty_verification_invocation_count"] == 1
+    assert diagnostic["scientific_authority"] is False
+    assert diagnostic["verdict_authority"] is False
+    assert diagnostic["persistent_artifact_authority"] is False
     session_binding = BASE_TEST._reference(
         "synthetic-rank3-session", BASE.PROPOSER_CAMPAIGN.SNAPSHOT_SCHEMA)
     validity = RANK3._validity_document(
@@ -606,6 +657,9 @@ def main():
         RANK3, "_execute_search_phase",
         RANK3, "_PRODUCTION_EXECUTE_SEARCH_PHASE")
     rejected_public_dual_patch(
+        RANK3, "_verification_invocation_profile",
+        RANK3, "_PRODUCTION_VERIFICATION_INVOCATION_PROFILE")
+    rejected_public_dual_patch(
         RANK3, "_require_repository",
         RANK3, "_PRODUCTION_REQUIRE_REPOSITORY")
     rejected_public_dual_patch(
@@ -623,6 +677,7 @@ def main():
     for production_alias in (
             "_PRODUCTION_LOAD_COHORT",
             "_PRODUCTION_EXECUTE_SEARCH_PHASE",
+            "_PRODUCTION_VERIFICATION_INVOCATION_PROFILE",
             "_PRODUCTION_VALIDATE_VALIDITY_FREEZE",
             "_PRODUCTION_EXECUTE_IDENTITY_BATCH_PHASE",
             "_PRODUCTION_IDENTITY_PHASE",

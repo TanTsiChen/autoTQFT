@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import shutil
 import sys
 from typing import Any
 
@@ -76,6 +77,24 @@ class BoundedRank3RunnerUnavailable(RuntimeError):
     """A required proposer, verifier, archive, or SP2 runtime is unavailable."""
 
 
+class BoundedRank3TopologyUnavailable(BoundedRank3RunnerUnavailable):
+    """Exact operational topology differed without creating a verdict."""
+
+    def __init__(self, diagnostic):
+        try:
+            raw = CI.canonical_json(diagnostic)
+            self._diagnostic_raw = raw
+        except (TypeError, ValueError) as exc:
+            raise BoundedRank3RunnerUnavailable(
+                "rank-3 topology diagnostic is not exact JSON") from exc
+        super().__init__(
+            "rank-3 persistent topology mismatch diagnostic=" + raw)
+
+    @property
+    def diagnostic(self):
+        return CI.loads_exact_json(self._diagnostic_raw)
+
+
 class BoundedRank3RunnerDisagreement(RuntimeError):
     """Completed exact identity components disagree."""
 
@@ -130,18 +149,25 @@ def _require_repository(
 
 
 def _require_julia_project(environment, repo: str) -> str:
-    """Bind SP2 to this repository's pinned Julia project before output."""
+    """Bind the Julia executable/project before creating an output root."""
     root = _require_repository(repo)
     expected = os.path.realpath(os.path.join(root, "prototype", "jl"))
     try:
+        configured_julia = environment["JULIA_BIN"].strip()
         configured = environment["JULIA_VERIFY_PROJECT"]
         actual = os.path.realpath(os.fspath(configured))
-    except (KeyError, TypeError, ValueError) as exc:
+        resolved_julia = shutil.which(
+            configured_julia, path=environment.get("PATH"))
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
         raise BoundedRank3RunnerRejected(
-            "bounded rank-3 Julia project is absent or malformed") from exc
-    if actual != expected or not os.path.isdir(expected):
+            "bounded rank-3 Julia runtime is absent or malformed") from exc
+    if (
+            not configured_julia or resolved_julia is None or
+            not os.access(resolved_julia, os.X_OK) or
+            actual != expected or not os.path.isdir(expected)):
         raise BoundedRank3RunnerRejected(
-            "bounded rank-3 Julia project is not the repository project")
+            "bounded rank-3 Julia runtime is not executable or does not use "
+            "the repository project")
     return expected
 
 
@@ -353,13 +379,119 @@ def _nonproduction_injected_search_phase(
         supervise_braiding=supervise_braiding, summarize=summarize)
 
 
-def _topology_observation(proposer_telemetry, verifier_telemetry, ring_runs):
+def _verification_invocation_profile(ring_runs):
+    """Separate every verify call from nonempty worker transports."""
     try:
-        return _PRODUCTION_BASE_TOPOLOGY_OBSERVATION(
-            proposer_telemetry, verifier_telemetry, ring_runs)
-    except BASE.BoundedRank2PilotUnavailable as exc:
+        fusion_summaries = [run["fusion_attempt"] for run in ring_runs]
+        braided_summaries = [
+            row["attempt"]
+            for run in ring_runs for row in run["braiding_attempts"]]
+        for summary in fusion_summaries + braided_summaries:
+            proposal_ids = summary["proposal_ids"]
+            verification_rows = summary["verification_rows"]
+            if (
+                    type(proposal_ids) is not list or
+                    type(verification_rows) is not list or
+                    len(proposal_ids) != len(verification_rows) or
+                    summary["all_archived_proposals_locally_verified"]
+                    is not True):
+                raise BoundedRank3RunnerUnavailable(
+                    "rank-3 verification invocation summary is incomplete")
+    except BoundedRank3RunnerUnavailable:
+        raise
+    except (KeyError, TypeError) as exc:
         raise BoundedRank3RunnerUnavailable(
-            "rank-3 persistent topology was not observed") from exc
+            "rank-3 verification invocation summary is incomplete") from exc
+    return {
+        "primary_verification_invocation_count": len(fusion_summaries),
+        "braided_child_verification_invocation_count":
+            len(braided_summaries),
+        "primary_empty_verification_invocation_count": sum(
+            not summary["proposal_ids"] for summary in fusion_summaries),
+        "braided_child_empty_verification_invocation_count": sum(
+            not summary["proposal_ids"] for summary in braided_summaries),
+    }
+
+
+_PRODUCTION_VERIFICATION_INVOCATION_PROFILE = _verification_invocation_profile
+
+
+def _topology_observation(proposer_telemetry, verifier_telemetry, ring_runs):
+    invocation_profile = _PRODUCTION_VERIFICATION_INVOCATION_PROFILE(
+        ring_runs)
+    try:
+        observation = {
+            "persistent_proposer_session_count": 1,
+            "persistent_verifier_session_count": 1,
+            "proposer_worker_process_started_count":
+                proposer_telemetry["worker_process_started_count"],
+            "proposer_worker_restart_count":
+                proposer_telemetry["worker_restart_count"],
+            "proposer_worker_poison_count":
+                proposer_telemetry["worker_poison_count"],
+            "global_request_count": proposer_telemetry["request_count"],
+            "fusion_request_count":
+                proposer_telemetry["fusion_request_count"],
+            "braiding_request_count":
+                proposer_telemetry["braiding_request_count"],
+            "verifier_worker_process_started_count":
+                verifier_telemetry["worker_process_started_count"],
+            "verifier_worker_restart_count":
+                verifier_telemetry["worker_restart_count"],
+            "verifier_worker_poison_count":
+                verifier_telemetry["worker_poison_count"],
+            # Persistent verifier telemetry counts only nonempty transports.
+            # The invocation fields retain every empty normal-return call.
+            "primary_verification_batch_count":
+                verifier_telemetry["primary_batch_count"],
+            "braided_child_verification_batch_count":
+                verifier_telemetry["braided_child_batch_count"],
+            **invocation_profile,
+        }
+    except (KeyError, TypeError) as exc:
+        raise BoundedRank3RunnerUnavailable(
+            "rank-3 persistent campaign topology telemetry is incomplete") \
+            from exc
+    expected = {
+        "persistent_proposer_session_count": 1,
+        "persistent_verifier_session_count": 1,
+        "proposer_worker_process_started_count": 1,
+        "proposer_worker_restart_count": 0,
+        "proposer_worker_poison_count": 0,
+        "global_request_count": (
+            invocation_profile["primary_verification_invocation_count"] +
+            invocation_profile[
+                "braided_child_verification_invocation_count"]),
+        "fusion_request_count":
+            invocation_profile["primary_verification_invocation_count"],
+        "braiding_request_count": invocation_profile[
+            "braided_child_verification_invocation_count"],
+        "verifier_worker_process_started_count": 1,
+        "verifier_worker_restart_count": 0,
+        "verifier_worker_poison_count": 0,
+        "primary_verification_batch_count": (
+            invocation_profile["primary_verification_invocation_count"] -
+            invocation_profile[
+                "primary_empty_verification_invocation_count"]),
+        "braided_child_verification_batch_count": (
+            invocation_profile[
+                "braided_child_verification_invocation_count"] -
+            invocation_profile[
+                "braided_child_empty_verification_invocation_count"]),
+        **invocation_profile,
+    }
+    if observation != expected:
+        raise BoundedRank3TopologyUnavailable({
+            "schema": (
+                "causal-discovery-bounded-rank3-topology-mismatch@v1-"
+                "diagnostic"),
+            "actual": observation,
+            "expected": expected,
+            "scientific_authority": False,
+            "verdict_authority": False,
+            "persistent_artifact_authority": False,
+        })
+    return observation
 
 
 def _implementation_binding(repo: str = REPO) -> dict[str, Any]:
@@ -637,8 +769,23 @@ def validate_validity_freeze(
         "verifier_worker_process_started_count": 1,
         "verifier_worker_restart_count": 0,
         "verifier_worker_poison_count": 0,
-        "primary_verification_batch_count": len(ring_runs),
-        "braided_child_verification_batch_count": proved_parent_count,
+        "primary_verification_batch_count": (
+            len(ring_runs) - sum(
+                not run["fusion_attempt"]["proposal_ids"]
+                for run in ring_runs)),
+        "braided_child_verification_batch_count": (
+            proved_parent_count - sum(
+                not row["attempt"]["proposal_ids"]
+                for run in ring_runs
+                for row in run["braiding_attempts"])),
+        "primary_verification_invocation_count": len(ring_runs),
+        "braided_child_verification_invocation_count": proved_parent_count,
+        "primary_empty_verification_invocation_count": sum(
+            not run["fusion_attempt"]["proposal_ids"]
+            for run in ring_runs),
+        "braided_child_empty_verification_invocation_count": sum(
+            not row["attempt"]["proposal_ids"]
+            for run in ring_runs for row in run["braiding_attempts"]),
     }
     if body["execution_topology_observation"] != expected_topology:
         raise BoundedRank3RunnerRejected(
@@ -966,6 +1113,7 @@ _FROZEN_INTERNAL_CALLPOINTS = (
     _session_binding,
     _execute_search_phase,
     _search_phase,
+    _verification_invocation_profile,
     _topology_observation,
     _validity_document,
     validate_validity_freeze,
@@ -1033,7 +1181,8 @@ def _require_production_callpoints(
     internal_definitions = (
         _require_repository, _require_julia_project,
         load_cohort, _source_blind_environment, _session_binding,
-        _execute_search_phase, _search_phase, _topology_observation,
+        _execute_search_phase, _search_phase,
+        _verification_invocation_profile, _topology_observation,
         _validity_document,
         validate_validity_freeze, _execute_identity_batch_phase,
         _identity_phase, _validate_identity_document,
@@ -1047,6 +1196,7 @@ def _require_production_callpoints(
         _PRODUCTION_LOAD_COHORT, _PRODUCTION_SOURCE_BLIND_ENVIRONMENT,
         _PRODUCTION_SESSION_BINDING, _PRODUCTION_EXECUTE_SEARCH_PHASE,
         _PRODUCTION_SEARCH_PHASE,
+        _PRODUCTION_VERIFICATION_INVOCATION_PROFILE,
         _PRODUCTION_TOPOLOGY_OBSERVATION,
         _PRODUCTION_VALIDITY_DOCUMENT,
         _PRODUCTION_VALIDATE_VALIDITY_FREEZE,

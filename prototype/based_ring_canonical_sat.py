@@ -1527,8 +1527,27 @@ def _proof_lines_from_blob(raw):
     return lines
 
 
-def validate_certificate_bundle(certificate, blobs):
-    """Rebuild and replay a complete proposal certificate without a solver."""
+def _validate_certificate_bundle_kernel(
+        certificate, blobs, proof_checker_plan):
+    """Rebuild one proposal certificate under an explicit proof-check plan.
+
+    The plan is private execution policy, not certificate input.  Both public
+    wrappers below share every envelope, witness, CNF, and blob check in this
+    kernel; they differ only in whether the retained development oracle also
+    replays each DRUP proposition.
+    """
+    if (
+            not isinstance(proof_checker_plan, tuple) or
+            not proof_checker_plan or
+            any(
+                not isinstance(entry, tuple) or len(entry) != 2 or
+                not isinstance(entry[0], str) or not entry[0] or
+                not callable(entry[1])
+                for entry in proof_checker_plan
+            ) or
+            len({entry[0] for entry in proof_checker_plan}) !=
+                len(proof_checker_plan)):
+        raise TypeError("canonicalization proof-check plan is invalid")
     try:
         certificate = CI.loads_exact_json(CI.canonical_json(certificate))
     except (TypeError, ValueError) as exc:
@@ -1670,8 +1689,111 @@ def validate_certificate_bundle(certificate, blobs):
     if CI.canonical_bytes(statements) != CI.canonical_bytes(
             expected_statements):
         raise ValueError("canonicalization statement/blob binding is stale")
-    check_drup_naive(lex_challenge, lex_proof)
-    check_drup(lex_challenge, lex_proof)
-    check_drup_naive(minimizer_challenge, minimizer_proof)
-    check_drup(minimizer_challenge, minimizer_proof)
-    return certificate
+    replay_trace = []
+    for proof_role, challenge, proof_lines in (
+            ("lex_minimality", lex_challenge, lex_proof),
+            ("minimizer_completeness",
+             minimizer_challenge, minimizer_proof)):
+        for checker_role, checker in proof_checker_plan:
+            checker(challenge, proof_lines)
+            replay_trace.append((checker_role, proof_role))
+    return certificate, tuple(replay_trace)
+
+
+_COMPATIBILITY_VALIDATION_KERNEL = _validate_certificate_bundle_kernel
+_COMPATIBILITY_NAIVE_CHECKER = check_drup_naive
+_COMPATIBILITY_WATCHED_CHECKER = check_drup
+_COMPATIBILITY_PROOF_CHECKER_PLAN = (
+    ("naive", _COMPATIBILITY_NAIVE_CHECKER),
+    ("watched", _COMPATIBILITY_WATCHED_CHECKER),
+)
+_WATCHED_ONLY_VALIDATION_KERNEL = _validate_certificate_bundle_kernel
+_WATCHED_ONLY_CHECKER = check_drup
+_WATCHED_ONLY_PROOF_CHECKER_PLAN = (("watched", _WATCHED_ONLY_CHECKER),)
+
+
+def _bind_compatibility_validator(
+        frozen_kernel, frozen_naive, frozen_watched, frozen_plan):
+    """Close the current four-check route over immutable expected objects."""
+    expected_trace = (
+        ("naive", "lex_minimality"),
+        ("watched", "lex_minimality"),
+        ("naive", "minimizer_completeness"),
+        ("watched", "minimizer_completeness"),
+    )
+
+    def validate_certificate_bundle(certificate, blobs):
+        """Replay with the retained naive/watched development differential."""
+        live_plan = _COMPATIBILITY_PROOF_CHECKER_PLAN
+        if (
+                _validate_certificate_bundle_kernel is not frozen_kernel or
+                _COMPATIBILITY_VALIDATION_KERNEL is not frozen_kernel or
+                check_drup_naive is not frozen_naive or
+                _COMPATIBILITY_NAIVE_CHECKER is not frozen_naive or
+                check_drup is not frozen_watched or
+                _COMPATIBILITY_WATCHED_CHECKER is not frozen_watched or
+                live_plan is not frozen_plan or
+                len(live_plan) != 2 or
+                live_plan[0] != ("naive", frozen_naive) or
+                live_plan[1] != ("watched", frozen_watched)):
+            raise RuntimeError(
+                "compatibility canonicalization validation binding changed")
+        validated, replay_trace = frozen_kernel(
+            certificate, blobs, frozen_plan)
+        if replay_trace != expected_trace:
+            raise RuntimeError(
+                "compatibility canonicalization replay topology changed")
+        return validated
+
+    return validate_certificate_bundle
+
+
+def _bind_watched_only_validator(
+        frozen_kernel, frozen_watched, frozen_plan):
+    """Close the watched-only candidate over immutable expected objects."""
+    expected_trace = (
+        ("watched", "lex_minimality"),
+        ("watched", "minimizer_completeness"),
+    )
+
+    def validate_certificate_bundle_watched_only_candidate(certificate, blobs):
+        """Replay both exact propositions once with the watched RUP checker.
+
+        This hard-bound qualification candidate is not an activated production
+        route.  It grants exactly the proposal-only authority already encoded
+        by the certificate and no identity, equivalence, reproduction, or
+        product authority.
+        """
+        live_plan = _WATCHED_ONLY_PROOF_CHECKER_PLAN
+        if (
+                _validate_certificate_bundle_kernel is not frozen_kernel or
+                _WATCHED_ONLY_VALIDATION_KERNEL is not frozen_kernel or
+                check_drup is not frozen_watched or
+                _WATCHED_ONLY_CHECKER is not frozen_watched or
+                live_plan is not frozen_plan or
+                len(live_plan) != 1 or
+                live_plan[0] != ("watched", frozen_watched)):
+            raise RuntimeError(
+                "watched-only canonicalization validation binding changed")
+        validated, replay_trace = frozen_kernel(
+            certificate, blobs, frozen_plan)
+        if replay_trace != expected_trace:
+            raise RuntimeError(
+                "watched-only canonicalization replay topology changed")
+        return validated
+
+    return validate_certificate_bundle_watched_only_candidate
+
+
+validate_certificate_bundle = _bind_compatibility_validator(
+    _COMPATIBILITY_VALIDATION_KERNEL,
+    _COMPATIBILITY_NAIVE_CHECKER,
+    _COMPATIBILITY_WATCHED_CHECKER,
+    _COMPATIBILITY_PROOF_CHECKER_PLAN,
+)
+validate_certificate_bundle_watched_only_candidate = (
+    _bind_watched_only_validator(
+        _WATCHED_ONLY_VALIDATION_KERNEL,
+        _WATCHED_ONLY_CHECKER,
+        _WATCHED_ONLY_PROOF_CHECKER_PLAN,
+    ))

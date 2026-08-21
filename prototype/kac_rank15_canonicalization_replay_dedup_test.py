@@ -46,14 +46,6 @@ def _projection(certificate):
     }
 
 
-def _role(challenge):
-    if isinstance(challenge, SAT.CompactStrictlySmallerChallenge):
-        return "lex_minimality"
-    if isinstance(challenge, SAT.CompactMinimizerCompletenessChallenge):
-        return "minimizer_completeness"
-    raise AssertionError("unexpected DRUP challenge type")
-
-
 def _with_proposal(proposal, action):
     original = FEEDBACK._PRODUCTION_CANONICAL_PROPOSE
     entered = []
@@ -115,34 +107,23 @@ def main():
     # One Kac record consumes one untrusted proposal and exactly one complete
     # validator.  The retained development differential is role-aware: both
     # proof propositions are checked once by naive RUP and once by watched RUP.
-    original_naive = SAT.check_drup_naive
-    original_watched = SAT.check_drup
-    replay_calls = []
-
-    def counted_naive(challenge, proof_lines):
-        replay_calls.append(("naive", _role(challenge)))
-        return original_naive(challenge, proof_lines)
-
-    def counted_watched(challenge, proof_lines):
-        replay_calls.append(("watched", _role(challenge)))
-        return original_watched(challenge, proof_lines)
-
-    try:
-        SAT.check_drup_naive = counted_naive
-        SAT.check_drup = counted_watched
-        observed, proposer_calls = _with_proposal(
-            (proposed_certificate, proposed_blobs),
-            lambda: FEEDBACK._run_canonicalization(subject))
-    finally:
-        SAT.check_drup_naive = original_naive
-        SAT.check_drup = original_watched
+    traced_certificate, replay_calls = (
+        SAT._COMPATIBILITY_VALIDATION_KERNEL(
+            copy.deepcopy(proposed_certificate),
+            dict(proposed_blobs),
+            SAT._COMPATIBILITY_PROOF_CHECKER_PLAN,
+        ))
+    assert traced_certificate == proposed_certificate
+    observed, proposer_calls = _with_proposal(
+        (proposed_certificate, proposed_blobs),
+        lambda: FEEDBACK._run_canonicalization(subject))
     assert len(proposer_calls) == 1
-    assert replay_calls == [
+    assert replay_calls == (
         ("naive", "lex_minimality"),
         ("watched", "lex_minimality"),
         ("naive", "minimizer_completeness"),
         ("watched", "minimizer_completeness"),
-    ]
+    )
     assert observed == legacy_projection
 
     # A forged proposer cannot turn a stale source binding into a Kac result;
@@ -155,18 +136,20 @@ def main():
         proof_entered.append((args, kwargs))
         raise AssertionError("stale source binding reached proof replay")
 
-    try:
-        SAT.check_drup_naive = forbidden_checker
-        SAT.check_drup = forbidden_checker
-        _must_fail(
-            lambda: _with_proposal(
-                (forged_certificate, proposed_blobs),
-                lambda: FEEDBACK._run_canonicalization(subject)),
-            "a forged proposal with a stale source binding")
-    finally:
-        SAT.check_drup_naive = original_naive
-        SAT.check_drup = original_watched
+    _must_fail(
+        lambda: SAT._COMPATIBILITY_VALIDATION_KERNEL(
+            forged_certificate,
+            proposed_blobs,
+            (("naive", forbidden_checker),
+             ("watched", forbidden_checker)),
+        ),
+        "a forged proposal with a stale source binding")
     assert proof_entered == []
+    _must_fail(
+        lambda: _with_proposal(
+            (forged_certificate, proposed_blobs),
+            lambda: FEEDBACK._run_canonicalization(subject)),
+        "a forged Kac proposal with a stale source binding")
 
     # A proof mutation whose physical binding is consistently reminted still
     # fails the exact logical replay; hashes are never proof authority.

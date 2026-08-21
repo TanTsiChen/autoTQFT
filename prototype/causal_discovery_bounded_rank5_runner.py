@@ -1524,7 +1524,9 @@ def _run_core(*, output_dir, repo=REPO, environment=None):
 _PRODUCTION_RUN_CORE = _run_core
 
 
-def _seal_public_run(core, guard):
+def _seal_public_run(
+        core, guard, cohort_loader, validity_validator,
+        immediate_validator):
     def public(*, output_dir, repo=REPO, environment=None):
         """Run the complete sixteen-record rank-five bounded cohort."""
         if (
@@ -1532,6 +1534,14 @@ def _seal_public_run(core, guard):
                 _PRODUCTION_RUN is not public or
                 _run_core is not core or
                 _PRODUCTION_RUN_CORE is not core or
+                load_cohort is not cohort_loader or
+                _PRODUCTION_LOAD_COHORT is not cohort_loader or
+                validate_validity_freeze is not validity_validator or
+                _PRODUCTION_VALIDATE_VALIDITY_FREEZE is not
+                    validity_validator or
+                validate_immediate_result is not immediate_validator or
+                _PRODUCTION_VALIDATE_IMMEDIATE_RESULT is not
+                    immediate_validator or
                 _require_production_callpoints is not guard or
                 _PRODUCTION_REQUIRE_PRODUCTION_CALLPOINTS is not guard):
             raise BoundedRank5RunnerRejected(
@@ -1543,7 +1553,12 @@ def _seal_public_run(core, guard):
 
 
 run = _seal_public_run(
-    _PRODUCTION_RUN_CORE, _PRODUCTION_REQUIRE_PRODUCTION_CALLPOINTS)
+    _PRODUCTION_RUN_CORE,
+    _PRODUCTION_REQUIRE_PRODUCTION_CALLPOINTS,
+    _PRODUCTION_LOAD_COHORT,
+    _PRODUCTION_VALIDATE_VALIDITY_FREEZE,
+    _PRODUCTION_VALIDATE_IMMEDIATE_RESULT,
+)
 run.__name__ = "run"
 _PRODUCTION_RUN = run
 

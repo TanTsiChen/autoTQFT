@@ -133,12 +133,19 @@ def main():
         _call_name(node) for node in ast.walk(tree)
         if isinstance(node, ast.Call)]
     assert calls.count("_PRODUCTION_SEARCH_PHASE") == 1
-    assert calls.count("_PRODUCTION_IDENTITY_PHASE") == 1
+    assert calls.count("_G2_DEVELOPMENT_SINGLETON_IDENTITY_PHASE") == 1
+    assert calls.count("_PRODUCTION_IDENTITY_PHASE") == 0
     assert calls.count("resolve_braided_survivor_identity_batch") == 1
     production_identity_source = inspect.getsource(PILOT._identity_phase)
-    assert "_PRODUCTION_RESOLVE_IDENTITY" in production_identity_source
-    assert "resolve_braided_survivor_identity_batch" not in (
+    assert "_PRODUCTION_RESOLVE_IDENTITY_BATCH" in production_identity_source
+    assert "_PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH" in (
         production_identity_source)
+    singleton_identity_source = inspect.getsource(
+        PILOT._g2_development_singleton_identity_phase)
+    assert "_G2_DEVELOPMENT_RESOLVE_SINGLETON_IDENTITY" in (
+        singleton_identity_source)
+    assert "_G2_DEVELOPMENT_VALIDATE_IMMEDIATE_SINGLETON_IDENTITY" in (
+        singleton_identity_source)
     assert "ArchiveQualifiedProposalVerification" in source
     assert "verification_after_complete_archive_observed" in source
 
@@ -336,8 +343,8 @@ def main():
         "causal_discovery_bounded_rank2_sp2_batch_differential_test: PASS; "
         "single search/freeze, nine ordered occurrence-preserving singleton/"
         "batch comparisons, full-document and semantic-subject equality, "
-        "topology and post-freeze algebra replay controls, production route "
-        "unchanged")
+        "topology and post-freeze algebra replay controls, production batch "
+        "binding, G2 singleton oracle retained")
     return 0
 
 

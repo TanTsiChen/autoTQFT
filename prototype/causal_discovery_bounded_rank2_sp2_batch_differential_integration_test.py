@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Unrun real rank<=2 singleton-versus-batch SP2 differential.
+"""Claim-scoped real rank<=2 singleton-versus-batch SP2 differential.
 
 This development harness performs the released-L0 rank-one/two search and
 validity freeze exactly once.  It retains the nine live archive-qualified
-F/R occurrence capabilities, evaluates the current singleton production
-route nine times as the oracle, and evaluates the candidate batch route once.
-It grants no production-switch, persistence, admission, or release authority.
+F/R occurrence capabilities, evaluates the retained development singleton
+route nine times as the oracle, and evaluates the batch route once.  It grants
+no persistence, admission, or release authority.
 
 Run this only from a clean exact committed copy with a fresh output path.  It
 requires that output path to resolve outside the repository and observes the
@@ -358,7 +358,7 @@ def _run_identity_differential(
     OBJECT.execute_closed_presentation = forbidden_c4
     CHILD.execute_braided_child_presentation = forbidden_c5
     try:
-        singleton_documents = PILOT._PRODUCTION_IDENTITY_PHASE(
+        singleton_documents = PILOT._G2_DEVELOPMENT_SINGLETON_IDENTITY_PHASE(
             frozen, live_survivors, environment=environment)
         batch = IDENTITY.resolve_braided_survivor_identity_batch(
             batch_inputs, environment=environment)
@@ -432,8 +432,9 @@ def main(argv=None):
         "search/freeze with 5 C4 and 9 C5 evaluations, singleton 9 launches, "
         "batch 1 launch and 9 evaluations, exact documents/subjects/order/"
         "multiplicity/projection equal, zero post-freeze C4/C5; development "
-        "differential only, same clean commit observed at start/end, "
-        "production unchanged" % (
+        "differential only, same clean commit observed at start/end, G2 "
+        "singleton oracle retained; no persistence/admission/release "
+        "authority" % (
             commit, frozen["validity_freeze_id"]))
     return 0
 

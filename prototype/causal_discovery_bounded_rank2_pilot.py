@@ -8,11 +8,11 @@ proved F return opens its dependent R request, every normal-return batch is
 verified in full, and every proved R occurrence is retained.
 
 The complete validity/archive document is written, canonically reloaded, and
-freshly reopened before any identity work begins.  The post-freeze phase runs
-SP2 exactly once per retained occurrence.  Persisted validators never rerun
-C4, C5, or the Julia SP2 kernel, but they do replay the Python exact identity
-validator.  Own-canon and the three external databases are intentionally not
-read by this pilot.
+freshly reopened before any identity work begins.  The post-freeze phase uses
+one atomic Julia batch while evaluating SP2 exactly once per retained
+occurrence.  Persisted validators never rerun C4, C5, or the Julia SP2 kernel,
+but they do replay the Python exact identity validator.  Own-canon and the
+three external databases are intentionally not read by this pilot.
 """
 
 import argparse
@@ -84,8 +84,14 @@ _PRODUCTION_VERIFIER_SESSION = (
 _PRODUCTION_SUPERVISE_FUSION = ATTEMPT.supervise_scalar_fusion
 _PRODUCTION_SUPERVISE_BRAIDING = ATTEMPT.supervise_scalar_braiding
 _PRODUCTION_ATTEMPT_SUMMARY = BRAIDED._attempt_summary
-_PRODUCTION_RESOLVE_IDENTITY = SURVIVOR.resolve_braided_survivor_identity
-_PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY = SURVIVOR.validate_immediate_result
+_PRODUCTION_RESOLVE_IDENTITY_BATCH = (
+    SURVIVOR.resolve_braided_survivor_identity_batch)
+_PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH = (
+    SURVIVOR.validate_immediate_batch_result)
+_G2_DEVELOPMENT_RESOLVE_SINGLETON_IDENTITY = (
+    SURVIVOR.resolve_braided_survivor_identity)
+_G2_DEVELOPMENT_VALIDATE_IMMEDIATE_SINGLETON_IDENTITY = (
+    SURVIVOR.validate_immediate_result)
 _PRODUCTION_VALIDATE_ATTEMPT_SUMMARY = BRAIDED._validate_attempt_summary
 _PRODUCTION_VALIDATE_PARENT_JOIN = BRAIDED._validate_parent_join
 _PRODUCTION_REOPEN_ATTEMPT_SUMMARY = BRAIDED._reopen_attempt_summary
@@ -830,7 +836,7 @@ def _result_document(validity, identities, repo=REPO):
     }
 
 
-def _execute_identity_phase(
+def _execute_singleton_identity_phase(
         frozen_validity, live_survivors, *, environment, resolve,
         validate_immediate, validate_join):
     locators = frozen_validity["body"]["survivor_locators"]
@@ -858,25 +864,125 @@ def _execute_identity_phase(
     return identities
 
 
-def _identity_phase(frozen_validity, live_survivors, *, environment):
-    """Production one-SP2-per-frozen-occurrence successor."""
-    return _execute_identity_phase(
+def _g2_development_singleton_identity_phase(
+        frozen_validity, live_survivors, *, environment):
+    """Development-only singleton oracle for the claim-scoped G2 differential."""
+    return _execute_singleton_identity_phase(
         frozen_validity, live_survivors, environment=environment,
-        resolve=_PRODUCTION_RESOLVE_IDENTITY,
-        validate_immediate=_PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY,
+        resolve=_G2_DEVELOPMENT_RESOLVE_SINGLETON_IDENTITY,
+        validate_immediate=(
+            _G2_DEVELOPMENT_VALIDATE_IMMEDIATE_SINGLETON_IDENTITY),
+        validate_join=_PRODUCTION_IDENTITY_ARCHIVE_JOIN)
+
+
+_G2_DEVELOPMENT_SINGLETON_IDENTITY_PHASE = (
+    _g2_development_singleton_identity_phase)
+
+
+def _identity_occurrence_ids(locators):
+    try:
+        ordinals = [row["survivor_ordinal"] for row in locators]
+    except (KeyError, TypeError) as exc:
+        raise BoundedRank2PilotRejected(
+            "frozen survivor locators are malformed") from exc
+    if ordinals != list(range(1, len(locators) + 1)):
+        raise BoundedRank2PilotRejected(
+            "frozen survivor occurrence order or multiplicity changed")
+    return [
+        "bounded-rank2-survivor-%04d" % ordinal for ordinal in ordinals]
+
+
+def _execute_identity_batch_phase(
+        frozen_validity, live_survivors, *, environment, resolve_batch,
+        validate_immediate_batch, validate_join):
+    locators = frozen_validity["body"]["survivor_locators"]
+    if [row[0] for row in live_survivors] != locators:
+        raise BoundedRank2PilotRejected(
+            "live survivor capabilities differ from the frozen occurrences")
+    occurrence_ids = _identity_occurrence_ids(locators)
+    occurrences = [
+        {
+            "occurrence_id": occurrence_id,
+            "fusion_verification": fusion,
+            "braided_verification": braided,
+        }
+        for occurrence_id, (_locator, fusion, braided) in zip(
+            occurrence_ids, live_survivors)
+    ]
+    try:
+        handle = resolve_batch(occurrences, environment=environment)
+        batch_document = validate_immediate_batch(handle)
+    except SURVIVOR.CausalSurvivorIdentityUnavailable as exc:
+        raise BoundedRank2PilotUnavailable(
+            "bounded-rank2 SP2 identity batch runtime is unavailable") from exc
+    except (SURVIVOR.CausalSurvivorIdentityDisagreement,
+            CI.IdentityCollisionError) as exc:
+        raise BoundedRank2PilotDisagreement(
+            "bounded-rank2 exact SP2 batch components disagree") from exc
+    except SURVIVOR.CausalSurvivorIdentityRejected as exc:
+        raise BoundedRank2PilotRejected(
+            "bounded-rank2 survivors cannot enter the SP2 batch") from exc
+
+    try:
+        body = batch_document["body"]
+        rows = body["occurrence_results"]
+        if (
+                body["occurrence_ids"] != occurrence_ids or
+                [row["occurrence_id"] for row in rows] != occurrence_ids or
+                body["occurrence_count"] != len(occurrence_ids) or
+                len(rows) != len(occurrence_ids) or
+                body["kernel_process_launch_count"] !=
+                    (1 if occurrence_ids else 0) or
+                body["braided_identity_evaluation_count"] !=
+                    len(occurrence_ids) or
+                body["c4_execution_count"] != 0 or
+                body["c5_execution_count"] != 0 or
+                body["all_occurrences_reopened_before_kernel_launch"] is not
+                    True or
+                body["all_occurrences_evaluated"] is not True or
+                body["occurrence_order_preserved"] is not True or
+                body["mathematical_identity_deduplication_used"] is not False or
+                body["atomic_full_batch_result"] is not True):
+            raise BoundedRank2PilotRejected(
+                "SP2 batch lost occurrence order, multiplicity, or topology")
+        identities = [_copy_exact(row["result"]) for row in rows]
+    except BoundedRank2PilotRejected:
+        raise
+    except (KeyError, TypeError, ValueError) as exc:
+        raise BoundedRank2PilotRejected(
+            "SP2 batch result is malformed") from exc
+
+    for locator, identity in zip(locators, identities):
+        validate_join(
+            identity, locator, frozen_validity["body"]["cohort"],
+            frozen_validity["body"]["ring_runs"])
+    return identities
+
+
+_PRODUCTION_EXECUTE_IDENTITY_BATCH_PHASE = _execute_identity_batch_phase
+
+
+def _identity_phase(frozen_validity, live_survivors, *, environment):
+    """Production one-batch, one-SP2-evaluation-per-occurrence successor."""
+    return _PRODUCTION_EXECUTE_IDENTITY_BATCH_PHASE(
+        frozen_validity, live_survivors, environment=environment,
+        resolve_batch=_PRODUCTION_RESOLVE_IDENTITY_BATCH,
+        validate_immediate_batch=(
+            _PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH),
         validate_join=_PRODUCTION_IDENTITY_ARCHIVE_JOIN)
 
 
 def _nonproduction_injected_identity_phase(
-        frozen_validity, live_survivors, *, environment, resolve,
-        validate_immediate, validate_join, _token=None):
+        frozen_validity, live_survivors, *, environment, resolve_batch,
+        validate_immediate_batch, validate_join, _token=None):
     """Private synthetic SP2 seam; it cannot enter public ``run``."""
     if _token is not _NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN:
         raise BoundedRank2PilotRejected(
             "nonproduction injected identity lacks its private test capability")
-    return _execute_identity_phase(
+    return _execute_identity_batch_phase(
         frozen_validity, live_survivors, environment=environment,
-        resolve=resolve, validate_immediate=validate_immediate,
+        resolve_batch=resolve_batch,
+        validate_immediate_batch=validate_immediate_batch,
         validate_join=validate_join)
 
 
@@ -1055,8 +1161,8 @@ _PRODUCTION_EXTERNAL_CALLPOINTS = (
     _PRODUCTION_SUPERVISE_FUSION,
     _PRODUCTION_SUPERVISE_BRAIDING,
     _PRODUCTION_ATTEMPT_SUMMARY,
-    _PRODUCTION_RESOLVE_IDENTITY,
-    _PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY,
+    _PRODUCTION_RESOLVE_IDENTITY_BATCH,
+    _PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH,
     _PRODUCTION_VALIDATE_ATTEMPT_SUMMARY,
     _PRODUCTION_VALIDATE_PARENT_JOIN,
     _PRODUCTION_REOPEN_ATTEMPT_SUMMARY,
@@ -1075,6 +1181,7 @@ _PRODUCTION_INTERNAL_CALLPOINTS = (
     _PRODUCTION_TOPOLOGY_OBSERVATION,
     _PRODUCTION_VALIDITY_DOCUMENT,
     _PRODUCTION_VALIDATE_VALIDITY_FREEZE,
+    _PRODUCTION_EXECUTE_IDENTITY_BATCH_PHASE,
     _PRODUCTION_IDENTITY_PHASE,
     _PRODUCTION_IDENTITY_ARCHIVE_JOIN,
     _PRODUCTION_IDENTITY_JOIN,
@@ -1097,8 +1204,8 @@ def _require_production_callpoints(
         ATTEMPT.supervise_scalar_fusion,
         ATTEMPT.supervise_scalar_braiding,
         BRAIDED._attempt_summary,
-        SURVIVOR.resolve_braided_survivor_identity,
-        SURVIVOR.validate_immediate_result,
+        SURVIVOR.resolve_braided_survivor_identity_batch,
+        SURVIVOR.validate_immediate_batch_result,
         BRAIDED._validate_attempt_summary,
         BRAIDED._validate_parent_join,
         BRAIDED._reopen_attempt_summary,
@@ -1115,8 +1222,8 @@ def _require_production_callpoints(
         _PRODUCTION_SUPERVISE_FUSION,
         _PRODUCTION_SUPERVISE_BRAIDING,
         _PRODUCTION_ATTEMPT_SUMMARY,
-        _PRODUCTION_RESOLVE_IDENTITY,
-        _PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY,
+        _PRODUCTION_RESOLVE_IDENTITY_BATCH,
+        _PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH,
         _PRODUCTION_VALIDATE_ATTEMPT_SUMMARY,
         _PRODUCTION_VALIDATE_PARENT_JOIN,
         _PRODUCTION_REOPEN_ATTEMPT_SUMMARY,
@@ -1130,9 +1237,10 @@ def _require_production_callpoints(
     internal_definitions = (
         load_cohort, _source_blind_environment, _session_binding,
         _search_phase, _topology_observation, _validity_document,
-        validate_validity_freeze, _identity_phase, _identity_archive_join,
-        _identity_join, _result_document, validate_immediate_result,
-        _guard_output, _write_new, _load_exact, _close_sessions,
+        validate_validity_freeze, _execute_identity_batch_phase,
+        _identity_phase, _identity_archive_join, _identity_join,
+        _result_document, validate_immediate_result, _guard_output,
+        _write_new, _load_exact, _close_sessions,
     )
     internal_aliases = (
         _PRODUCTION_LOAD_COHORT_CALL,
@@ -1141,6 +1249,7 @@ def _require_production_callpoints(
         _PRODUCTION_TOPOLOGY_OBSERVATION,
         _PRODUCTION_VALIDITY_DOCUMENT,
         _PRODUCTION_VALIDATE_VALIDITY_FREEZE,
+        _PRODUCTION_EXECUTE_IDENTITY_BATCH_PHASE,
         _PRODUCTION_IDENTITY_PHASE, _PRODUCTION_IDENTITY_ARCHIVE_JOIN,
         _PRODUCTION_IDENTITY_JOIN, _PRODUCTION_RESULT_DOCUMENT,
         _PRODUCTION_VALIDATE_IMMEDIATE_RESULT, _PRODUCTION_GUARD_OUTPUT,

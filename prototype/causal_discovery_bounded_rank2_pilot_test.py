@@ -422,23 +422,59 @@ def main():
 
         verifier_counts_before_identity = (
             verifier.primary_batches, verifier.child_batches)
-        identity_calls = []
+        batch_calls = []
+        immediate_batch_calls = []
 
-        def resolve(fusion_parent, braided_child, *, environment):
+        def resolve_batch(occurrences, *, environment):
             assert freeze_validated
             assert environment is clean
             assert (verifier.primary_batches, verifier.child_batches) == (
                 verifier_counts_before_identity)
-            identity_calls.append((fusion_parent, braided_child))
+            expected_ids = [
+                "bounded-rank2-survivor-%04d" % ordinal
+                for ordinal in range(1, len(live_survivors) + 1)
+            ]
+            assert [row["occurrence_id"] for row in occurrences] == expected_ids
+            assert [
+                (row["fusion_verification"], row["braided_verification"])
+                for row in occurrences
+            ] == [(row[1], row[2]) for row in live_survivors]
+            batch_calls.append(tuple(expected_ids))
             return {
-                "schema": "synthetic-sp2-handle@v1",
-                "call_ordinal": len(identity_calls),
+                "schema": "synthetic-sp2-batch-handle@v1",
+                "occurrences": list(occurrences),
             }
 
-        def immediate(handle):
+        def immediate_batch(handle):
+            immediate_batch_calls.append(handle["schema"])
+            occurrence_ids = [
+                row["occurrence_id"] for row in handle["occurrences"]]
+            occurrence_results = [
+                {
+                    "occurrence_id": occurrence_id,
+                    "result": {
+                        "schema": "synthetic-survivor-identity@v1",
+                        "call_ordinal": ordinal,
+                    },
+                }
+                for ordinal, occurrence_id in enumerate(occurrence_ids, 1)
+            ]
             return {
-                "schema": "synthetic-survivor-identity@v1",
-                "call_ordinal": handle["call_ordinal"],
+                "schema": "synthetic-survivor-identity-batch@v1",
+                "body": {
+                    "occurrence_ids": occurrence_ids,
+                    "occurrence_results": occurrence_results,
+                    "occurrence_count": len(occurrence_ids),
+                    "kernel_process_launch_count": 1 if occurrence_ids else 0,
+                    "braided_identity_evaluation_count": len(occurrence_ids),
+                    "c4_execution_count": 0,
+                    "c5_execution_count": 0,
+                    "all_occurrences_reopened_before_kernel_launch": True,
+                    "all_occurrences_evaluated": True,
+                    "occurrence_order_preserved": True,
+                    "mathematical_identity_deduplication_used": False,
+                    "atomic_full_batch_result": True,
+                },
             }
 
         joined = []
@@ -450,16 +486,70 @@ def main():
             joined.append(locator["survivor_ordinal"])
 
         _must_fail(lambda: PILOT._nonproduction_injected_identity_phase(
-            frozen, live_survivors, environment=clean, resolve=resolve,
-            validate_immediate=immediate, validate_join=join))
+            frozen, live_survivors, environment=clean,
+            resolve_batch=resolve_batch,
+            validate_immediate_batch=immediate_batch,
+            validate_join=join))
         identities = PILOT._nonproduction_injected_identity_phase(
-            frozen, live_survivors, environment=clean, resolve=resolve,
-            validate_immediate=immediate, validate_join=join,
+            frozen, live_survivors, environment=clean,
+            resolve_batch=resolve_batch,
+            validate_immediate_batch=immediate_batch,
+            validate_join=join,
             _token=PILOT._NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN)
-        assert len(identity_calls) == len(live_survivors) == 6
+        assert len(batch_calls) == len(immediate_batch_calls) == 1
+        assert len(identities) == len(live_survivors) == 6
+        assert [row["call_ordinal"] for row in identities] == list(
+            range(1, 7))
         assert joined == list(range(1, 7))
         assert (verifier.primary_batches, verifier.child_batches) == (
             verifier_counts_before_identity)
+
+        # A batch-worker failure is operational.  It cannot expose a partial
+        # occurrence list, enter one archive join, or mint a result artifact.
+        failed_worker_calls = []
+        failed_worker_validation_calls = []
+        failed_worker_joins = []
+
+        def unavailable_batch(occurrences, *, environment):
+            assert environment is clean
+            failed_worker_calls.append(len(occurrences))
+            raise PILOT.SURVIVOR.CausalSurvivorIdentityUnavailable(
+                "synthetic batch worker unavailable")
+
+        def forbidden_failed_worker_validation(_handle):
+            failed_worker_validation_calls.append(True)
+            raise AssertionError("failed batch worker produced a handle")
+
+        _must_be_unavailable(
+            lambda: PILOT._nonproduction_injected_identity_phase(
+                frozen, live_survivors, environment=clean,
+                resolve_batch=unavailable_batch,
+                validate_immediate_batch=forbidden_failed_worker_validation,
+                validate_join=lambda *_arguments: failed_worker_joins.append(
+                    True),
+                _token=PILOT._NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN))
+        assert failed_worker_calls == [len(live_survivors)]
+        assert failed_worker_validation_calls == []
+        assert failed_worker_joins == []
+        assert not os.path.lexists(os.path.join(root, PILOT.RESULT_FILE))
+
+        # Even a validator-returned batch cannot release a prefix: topology is
+        # checked in full before the first occurrence archive join.
+        malformed_joins = []
+
+        def dropped_occurrence_batch(handle):
+            document = immediate_batch(handle)
+            document["body"]["occurrence_results"].pop()
+            return document
+
+        _must_fail(lambda: PILOT._nonproduction_injected_identity_phase(
+            frozen, live_survivors, environment=clean,
+            resolve_batch=resolve_batch,
+            validate_immediate_batch=dropped_occurrence_batch,
+            validate_join=lambda *_arguments: malformed_joins.append(True),
+            _token=PILOT._NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN))
+        assert malformed_joins == []
+
         result = PILOT._result_document(frozen, identities)
         PILOT._schema_validator().validate(result)
         _must_fail(lambda: PILOT.validate_immediate_result(
@@ -504,9 +594,14 @@ def main():
             PILOT._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT)
         lattice = PILOT.SURVIVOR.R_SUBJECT.GAUGE_LATTICE
         original_lattice = lattice.canonical_saturated_left_kernel
-        original_sp2 = PILOT.SURVIVOR._run_kernel
+        original_singleton_sp2 = PILOT.SURVIVOR._run_kernel
+        original_batch_sp2 = PILOT.SURVIVOR._run_kernel_batch
+        original_c4 = PILOT.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation
+        original_c5 = (
+            PILOT.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation)
         deep_identity_validation_calls = []
         python_identity_algebra_calls = []
+        forbidden_post_freeze_execution_calls = []
 
         def focused_validity_without_archive_io(
                 document, *, result_root, repo=PILOT.REPO,
@@ -524,16 +619,22 @@ def main():
             python_identity_algebra_calls.append(copy.deepcopy(matrix))
             return original_lattice(matrix)
 
-        def forbidden_sp2(*_arguments, **_keywords):
+        def forbidden_post_freeze_execution(*_arguments, **_keywords):
+            forbidden_post_freeze_execution_calls.append(True)
             raise AssertionError(
-                "persisted result validation reran the Julia SP2 kernel")
+                "persisted result validation reran C4, C5, or Julia SP2")
 
         PILOT._PRODUCTION_VALIDATE_VALIDITY_FREEZE = (
             focused_validity_without_archive_io)
         PILOT._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = (
             counted_identity_validation)
         lattice.canonical_saturated_left_kernel = counted_identity_algebra
-        PILOT.SURVIVOR._run_kernel = forbidden_sp2
+        PILOT.SURVIVOR._run_kernel = forbidden_post_freeze_execution
+        PILOT.SURVIVOR._run_kernel_batch = forbidden_post_freeze_execution
+        PILOT.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = (
+            forbidden_post_freeze_execution)
+        PILOT.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation = (
+            forbidden_post_freeze_execution)
         try:
             assert PILOT.validate_result(
                 reopened_result, result_root=root) == reopened_result
@@ -543,12 +644,17 @@ def main():
             PILOT._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = (
                 original_identity_validator)
             lattice.canonical_saturated_left_kernel = original_lattice
-            PILOT.SURVIVOR._run_kernel = original_sp2
+            PILOT.SURVIVOR._run_kernel = original_singleton_sp2
+            PILOT.SURVIVOR._run_kernel_batch = original_batch_sp2
+            PILOT.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = original_c4
+            PILOT.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation = (
+                original_c5)
         assert len(deep_identity_validation_calls) == len(exact_identities) == 6
         # Each deep survivor validation replays both the F and joint F/R
         # saturated-character-lattice checks.  This is deliberately honest
         # Python identity-validation replay, not a second Julia SP2 execution.
         assert len(python_identity_algebra_calls) == 2 * len(exact_identities)
+        assert forbidden_post_freeze_execution_calls == []
 
         missing = copy.deepcopy(validity)
         missing["body"]["survivor_locators"].pop()
@@ -643,10 +749,11 @@ def main():
     rejected_public_patch(
         PILOT.BRAIDED, "_reopen_attempt_summary", synthetic_callpoint)
     rejected_public_patch(
-        PILOT.SURVIVOR, "resolve_braided_survivor_identity",
+        PILOT.SURVIVOR, "resolve_braided_survivor_identity_batch",
         synthetic_callpoint)
     rejected_public_patch(
-        PILOT.SURVIVOR, "validate_immediate_result", synthetic_callpoint)
+        PILOT.SURVIVOR, "validate_immediate_batch_result",
+        synthetic_callpoint)
     rejected_public_patch(
         PILOT, "validate_validity_freeze", synthetic_callpoint)
     rejected_public_patch(
@@ -661,6 +768,9 @@ def main():
             "_PRODUCTION_PROPOSER_SESSION",
             "_PRODUCTION_SEARCH_PHASE",
             "_PRODUCTION_VALIDATE_VALIDITY_FREEZE",
+            "_PRODUCTION_RESOLVE_IDENTITY_BATCH",
+            "_PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH",
+            "_PRODUCTION_EXECUTE_IDENTITY_BATCH_PHASE",
             "_PRODUCTION_IDENTITY_PHASE",
             "_PRODUCTION_IDENTITY_JOIN",
             "_PRODUCTION_RESULT_DOCUMENT"):
@@ -669,7 +779,8 @@ def main():
     print(
         "causal_discovery_bounded_rank2_pilot_test: exact L0 cohort + "
         "synthetic multi-parent/multi-survivor freeze-before-SP2 controls + "
-        "deep persisted identity-validation replay pass")
+        "one atomic occurrence-preserving SP2 batch + deep persisted "
+        "identity-validation replay pass")
 
 
 if __name__ == "__main__":

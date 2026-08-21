@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/three_database_reference_scope_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "canonicalizer", "digest_algorithm", "scope_id", "body"],
+  "properties": {
+    "schema": {"const": "three-database-reference-scope@v1-candidate"},
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "scope_id": {"type": "string", "pattern": "^three-database-reference-scope-sha256:[0-9a-f]{64}$"},
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "fileBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["relative_path", "byte_count", "sha256"],
+      "properties": {
+        "relative_path": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "implementation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profile", "files", "complete_transitive_component_closure_claimed"],
+      "properties": {
+        "profile": {"const": "three-database-reference-scope@candidate-v1"},
+        "files": {"type": "array", "minItems": 7, "maxItems": 7, "items": {"$ref": "#/$defs/fileBinding"}},
+        "complete_transitive_component_closure_claimed": {"const": false}
+      }
+    },
+    "artifactBinding": {
+      "type": ["object", "null"]
+    },
+    "invariantEvidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "mapping_id", "unavailable_reason", "artifact_binding", "profile_id", "rank", "fusion_tensor_state", "source_coordinate_n_key"],
+      "properties": {
+        "state": {"enum": ["AVAILABLE", "UNAVAILABLE"]},
+        "mapping_id": {"type": "string", "minLength": 1},
+        "unavailable_reason": {"type": ["string", "null"]},
+        "artifact_binding": {"$ref": "#/$defs/artifactBinding"},
+        "profile_id": {"type": ["string", "null"]},
+        "rank": {"type": ["integer", "null"], "minimum": 1},
+        "fusion_tensor_state": {"enum": ["COMPLETE_SOURCE_COORDINATE_N", "UNAVAILABLE"]},
+        "source_coordinate_n_key": {"type": ["string", "null"]}
+      }
+    },
+    "occurrence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["occurrence_ordinal", "source_id", "membership_projection_id", "record_id", "source_locator", "channel", "reference_role", "novelty_applicability", "comparison_capability", "native_selector_memberships", "exact_invariant_evidence", "reference_action"],
+      "properties": {
+        "occurrence_ordinal": {"type": "integer", "minimum": 0, "maximum": 3847},
+        "source_id": {"enum": ["anyonwiki", "gannon_hoehn", "kac"]},
+        "membership_projection_id": {"type": "string", "minLength": 1},
+        "record_id": {"type": "string", "minLength": 1},
+        "source_locator": {"type": "string", "minLength": 1},
+        "channel": {"type": "string", "minLength": 1},
+        "reference_role": {"enum": ["CATEGORY_REFERENCE_OCCURRENCE", "EXISTENTIAL_CATEGORY_REFERENCE_FIBRE", "NONCATEGORY_ASSOCIATED_RECORD", "UNRESOLVED_REFERENCE_ROLE"]},
+        "novelty_applicability": {"enum": ["REQUIRED", "NOT_APPLICABLE", "UNRESOLVED_BLOCKING"]},
+        "comparison_capability": {"enum": ["EXACT_RANK_AND_N_NECESSARY_ONLY", "EXACT_RANK_NECESSARY_ONLY", "NO_EXACT_COMPARISON"]},
+        "native_selector_memberships": {"type": "array", "uniqueItems": true, "items": {"enum": ["anyonwiki_fc_positive_record_ids", "ghy_no_exact_comparison_record_ids", "kac_full_n_record_ids"]}},
+        "exact_invariant_evidence": {"$ref": "#/$defs/invariantEvidence"},
+        "reference_action": {"enum": ["UNRESOLVED_KAC_REFERENCE_ROLE", "NOT_APPLICABLE_NONCATEGORY_RECORD", "UNRESOLVED_NO_EXACT_COMPARISON", "UNRESOLVED_REFERENCE_EXACT_RANK_UNAVAILABLE", "AWAIT_CANDIDATE_RANK_THEN_COMPLETE_UNIT_FIXING_N_FIBRE", "AWAIT_CANDIDATE_RANK"]}
+      }
+    },
+    "rankBucket": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rank", "occurrence_ordinals"],
+      "properties": {
+        "rank": {"type": "integer", "minimum": 1},
+        "occurrence_ordinals": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 0, "maximum": 3847}}
+      }
+    },
+    "nBucket": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rank", "source_coordinate_n_key", "occurrence_ordinals"],
+      "properties": {
+        "rank": {"type": "integer", "minimum": 1},
+        "source_coordinate_n_key": {"type": "string", "pattern": "^source-coordinate-n-sha256:[0-9a-f]{64}$"},
+        "occurrence_ordinals": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 0, "maximum": 3847}}
+      }
+    },
+    "body": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "authority", "implementation", "policy_binding", "live_union_replay_binding", "native_selector_evidence", "reference_occurrences", "rank_n_routing_index", "action_semantics", "summary", "scope_built_once", "occurrence_multiplicity_preserved", "per_candidate_scope_rebuild", "candidate_c4_rerun", "candidate_c5_rerun", "candidate_julia_sp2_rerun", "persistent_artifact_emitted", "standalone_source_replay_authority", "source_authentication_authority", "source_universe_completeness_authority", "native_profile_completeness_authority", "native_profile_reproduction_authority", "category_equivalence_authority", "exact_positive_reference_authority", "three_database_unmatched_verdict_authority", "novelty_authority", "external_error_authority", "admission_authority", "release_authority", "writer_authority", "product_authority"
+      ],
+      "properties": {
+        "authority": {"const": "frozen_live_replayed_three_database_reference_scope_and_rank_n_routing_plan_no_exact_positive_no_unmatched_no_novelty_no_admission_no_release_no_writer_no_product"},
+        "implementation": {"$ref": "#/$defs/implementation"},
+        "policy_binding": {"type": "object"},
+        "live_union_replay_binding": {"type": "object"},
+        "native_selector_evidence": {"type": "array", "minItems": 3, "maxItems": 3},
+        "reference_occurrences": {"type": "array", "minItems": 3848, "maxItems": 3848, "items": {"$ref": "#/$defs/occurrence"}},
+        "rank_n_routing_index": {
+          "type": "object", "additionalProperties": false,
+          "required": ["rank_buckets", "source_coordinate_n_routing_buckets", "exact_rank_unavailable_occurrence_ordinals", "different_source_coordinate_n_key_is_exclusion", "n_key_is_category_identity"],
+          "properties": {
+            "rank_buckets": {"type": "array", "items": {"$ref": "#/$defs/rankBucket"}},
+            "source_coordinate_n_routing_buckets": {"type": "array", "items": {"$ref": "#/$defs/nBucket"}},
+            "exact_rank_unavailable_occurrence_ordinals": {"type": "array", "uniqueItems": true, "items": {"type": "integer", "minimum": 0, "maximum": 3847}},
+            "different_source_coordinate_n_key_is_exclusion": {"const": false},
+            "n_key_is_category_identity": {"const": false}
+          }
+        },
+        "action_semantics": {"type": "object"},
+        "summary": {"type": "object"},
+        "scope_built_once": {"const": true},
+        "occurrence_multiplicity_preserved": {"const": true},
+        "per_candidate_scope_rebuild": {"const": false},
+        "candidate_c4_rerun": {"const": false},
+        "candidate_c5_rerun": {"const": false},
+        "candidate_julia_sp2_rerun": {"const": false},
+        "persistent_artifact_emitted": {"const": true},
+        "standalone_source_replay_authority": {"const": false},
+        "source_authentication_authority": {"const": false},
+        "source_universe_completeness_authority": {"const": false},
+        "native_profile_completeness_authority": {"const": false},
+        "native_profile_reproduction_authority": {"const": false},
+        "category_equivalence_authority": {"const": false},
+        "exact_positive_reference_authority": {"const": false},
+        "three_database_unmatched_verdict_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "external_error_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

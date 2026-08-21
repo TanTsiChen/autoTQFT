@@ -34,6 +34,24 @@ only the narrative and the working-style distillation.
 > admission, or product authority. Python and Julia remain
 > complementary/non-substitutable owners; cross-route execution is
 > qualification or claim-selected evidence rather than routine duplication.
+> The bounded released-L0 rank-at-most-two production scaffold is now
+> focused-qualified, but no real pilot has run. Its exact cohort is
+> `R1_001`, `R2_001`, and `R2_002`; one persistent proposer and one persistent
+> verifier serve the cohort under one global request sequence. Every proved F
+> parent opens R, every normal-return member is verified, and every proved R
+> occurrence is retained. The validity artifact is written, canonically
+> reloaded, and fully reopened before SP2. Persisted result validation replays
+> deep Python identity algebra, including the F and joint-F/R character-lattice
+> checks, but never reruns C4/C5 or the Julia SP2 kernel. Own-canon remains
+> `PENDING_NOT_EVALUATED`, the three external databases remain
+> `NOT_EVALUATED`, and all higher authority remains false.
+> The AnyonWiki rank-nine external-feedback scaffold is also
+> focused-qualified without a real trio or full run. Its frozen reviewed
+> selection is 9 records/31 physical S blocks/151 S+h assertions; the profile
+> trio is 3/18/111. The selection is not an AnyonWiki universe. Production
+> checks only a live pinned source, while serialized provenance remains
+> process-local and non-durable: no source-pin join or independently replayable
+> route is persisted. Every scientific and lifecycle authority remains false.
 > Since the original narrative, the
 > scalar category lane has acquired a durable causal finite-family package,
 > family-batched independent C6/C7, lossless identity/admission grouping, and a

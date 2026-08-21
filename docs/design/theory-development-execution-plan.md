@@ -67,8 +67,9 @@ The current category-coordinate path already has:
 - complete normal-return proposal accounting;
 - one persistent canonical C4/C5 verifier;
 - a registered action-local post-freeze successor that canonically reloads and
-  fully validates the durable parent before one survivor SP2 identity, with no
-  C4/C5 or SP2 replay;
+  fully validates the durable parent before one survivor Julia SP2 identity;
+  C4/C5 are not rerun, and persisted identity validation may replay the deep
+  Python exact identity algebra without invoking Julia SP2 again;
 - a complete current-v2 own-canon action index over one immutable plan
   snapshot; and
 - a compact composition from the production identity successor to an exact
@@ -82,6 +83,19 @@ compact known-match control uses a test oracle to choose one reference and
 grants no reference-scope completeness, novelty, admission, release, writer,
 or product authority.
 
+The bounded released-L0 rank-at-most-two campaign now has a focused-qualified
+production scaffold, not a real pilot result. Its immutable cohort is exactly
+`R1_001`, `R2_001`, and `R2_002`. One persistent proposer and one persistent
+verifier serve the complete cohort under one global request ordinal; every
+proved F parent opens R, every normal-return member is verified, and every
+proved R occurrence is retained. The complete validity artifact is written,
+canonically reloaded, and fully reopened before one Julia SP2 call per retained
+occurrence. Its persisted result validator deliberately replays the deep
+Python F and joint-F/R identity checks but reruns neither C4/C5 nor Julia SP2.
+Own-canon is `PENDING_NOT_EVALUATED`, all three external databases are
+`NOT_EVALUATED`, and all higher authority remains false. The real pilot has
+not run.
+
 The source-local external denominator is 3,848 records:
 
 - 2,745 AnyonWiki records;
@@ -92,6 +106,15 @@ The ordered selector and source-specific primary/independent adapter
 composition pass. This proves source-local membership and dispatch, not
 scientific reproduction, category mapping, or record disposition. The 657
 GHY current-support profiles remain a validation annex outside the union.
+
+The AnyonWiki rank-nine external-feedback scaffold is focused-qualified, but
+neither its real profile-trio nor its real full campaign has run. The frozen
+selection is 9 records/31 physical S blocks/151 S+h assertions, and its profile
+trio is 3/18/111. The selection is not an AnyonWiki universe. The production
+surface checks only live pinned-source parser sessions; serialized provenance
+is process-local and non-durable, with no persisted source-pin join or
+independently replayable execution route. Every scientific and lifecycle
+authority remains false.
 
 The symmetry-coordinate A1 levels 1--4 slice has complete exact `N/F/R`,
 primary validity, separate formula replay, C6 assurance, independent C7/SP2
@@ -180,9 +203,10 @@ Wave 1 starts immediately in parallel.
 4. **Completed:** register the successor in the ordinary discovery action.
    Its projection remains explicitly non-standalone because complete runtime
    and action provenance are not yet bound.
-5. Immediately after the exact-commit connected identity integration, run the
-   bounded real multi-`N` pilot and retain every exact valid identity with only
-   its proved claims.
+5. **Scaffold focused-qualified; real run pending:** execute the bounded real
+   multi-`N` pilot over `R1_001`, `R2_001`, and `R2_002`, then retain every
+   exact valid identity with only its proved claims. The focused synthetic
+   harness is not search evidence and must not be reported as the pilot.
 6. In parallel, bind the durable runtime/action provenance required by a
    production reference consumer, then build the current own-canon index once
    per frozen reference scope and use
@@ -240,10 +264,12 @@ shared primary/independent scientific parser implementation.
 
 **AnyonWiki**
 
-- use the complete nine-record rank-nine S+h cohort as the next exact
-  equivalence/parser/cache benchmark; begin with `FR_9_1_8_2`,
-  `FR_9_1_0_19`, and `FR_9_1_0_3` for profiling, then replay all 31 physical S
-  blocks and 151 S+h assertions;
+- execute the already focused-qualified rank-nine scaffold first on the real
+  `FR_9_1_8_2`, `FR_9_1_0_19`, and `FR_9_1_0_3` profile trio (3 records/18
+  physical S blocks/111 S+h assertions), then on the complete frozen selection
+  of 9/31/151. Neither real run has happened. The selection is a reviewed
+  benchmark denominator, not an AnyonWiki universe, and its current live pin
+  plus process-local provenance is not durable replay evidence;
 - close the five manual categorification propositions;
 - resolve or explicitly type the numerical/character semantics of the seven
   lossless multiline character grids;
@@ -519,8 +545,10 @@ benchmark. It does not prove the universe of categories complete.
 ## Wave 6: scale search and certify a three-database-unmatched category
 
 Source-blind search is already active in both required coordinate systems.
-This wave scales the passing bounded campaigns and separately closes the first
-three-database-relative promotion.
+The rank-at-most-two category scaffold is focused-qualified but has not run a
+real campaign. This wave first executes that frozen three-N pilot, then scales
+passing real bounded campaigns and separately closes the first three-database-
+relative promotion.
 
 - Category-coordinate campaigns use released rank/multiplicity windows and
   exact proposer manifests.
@@ -556,7 +584,9 @@ operationally executable. Telemetry never changes a verdict.
 
 Before scaling beyond a bounded pilot, require on the candidate hot path:
 
-- one candidate SP2 and zero C4/C5 replay in identity/reference;
+- one Julia SP2 execution per candidate occurrence and zero post-freeze C4/C5
+  replay; persisted validation may replay deep Python identity algebra and
+  must measure and name that replay honestly rather than call it zero algebra;
 - one reference-index build per frozen scope and keyed candidate lookup;
 - no unconditional same-implementation pair replay;
 - complete process-start, archive-open, parse/plan, C1/C4/C5, SP2, pair-

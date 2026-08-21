@@ -204,15 +204,39 @@ external-source variables plus `KB_DIR` before proposal and survivor
 verification. The reported timing is observational and never a scientific
 verdict.
 
+A bounded released-L0 rank-at-most-two multi-`N` campaign scaffold is now
+focused-qualified, but the real pilot has not run. Its immutable cohort is the
+three released exact-N inputs `R1_001`, `R2_001`, and `R2_002`. The candidate
+public run surface hard-binds one persistent source-blind proposer and one
+persistent canonical verifier, uses one global request ordinal, opens an R
+request for every `PROVED` F parent, verifies every member of each normal-
+return batch, and retains every `PROVED` R occurrence. It writes, canonically
+reloads, and fully reopens the complete validity freeze before running one
+Julia SP2 kernel per retained occurrence. C4 and C5 are not replayed after the
+freeze. Persisted result validation deliberately replays the deep Python exact
+identity validator, including its F and joint-F/R character-lattice checks;
+it does not rerun C4, C5, or the Julia SP2 kernel. Own-canon remains
+`PENDING_NOT_EVALUATED`, all three external databases remain `NOT_EVALUATED`,
+and every novelty, admission, release, writer, product, census, and genesis
+authority remains false.
+
 High-rank external validation remains a parallel scientific and algorithmic
-pressure line rather than a serial prerequisite for search. The next frozen
-profiling cohorts are the nine AnyonWiki rank-nine S+h records (31 physical S
-blocks and 151 S+h assertions), the eleven Kac categorical-rank-15 full-fusion
-records including multiplicity-eight `E8_5`, source-blind A1 level 14, and GHY
-rank-1024--2002 streamed profiles. Pilot records locate general hot paths; each
-completion still replays its full frozen cohort without reducing records,
-assertions, exactness, or comparison fibres. Optimizations must be reusable in
-the production verifier/equivalence/search path and pass exact before/after
+pressure line rather than a serial prerequisite for search. The AnyonWiki
+rank-nine external-feedback scaffold is focused-qualified, but neither its
+real three-record profile scope nor its real full scope has run. The frozen
+reviewed selection contains nine records, 31 physical S blocks, and 151 S+h
+assertions; its registered profile trio contains 3/18/111 respectively. That
+selection is explicitly not an AnyonWiki universe selector. The scaffold
+checks the pinned source only through live concrete parser sessions and emits
+process-local, non-durable execution provenance; no source-pin join or
+independently replayable route provenance is persisted, and every scientific
+and lifecycle authority remains false. The remaining pressure cohorts are the
+eleven Kac categorical-rank-15 full-fusion records including multiplicity-
+eight `E8_5`, source-blind A1 level 14, and GHY rank-1024--2002 streamed
+profiles. Pilot records locate general hot paths; each completion still
+replays its full frozen cohort without reducing records, assertions,
+exactness, or comparison fibres. Optimizations must be reusable in the
+production verifier/equivalence/search path and pass exact before/after
 differentials.
 
 Python and Julia remain complementary rather than interchangeable theory

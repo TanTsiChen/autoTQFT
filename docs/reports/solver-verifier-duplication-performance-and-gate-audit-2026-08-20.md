@@ -32,6 +32,17 @@
 > benchmark-first scheduling language below: bounded exact search and the
 > high-rank external benchmark now advance in parallel, while each gates only
 > its own claims.
+> **Campaign-scaffold correction:** the released-L0 rank-at-most-two
+> production scaffold is focused-qualified over `R1_001`, `R2_001`, and
+> `R2_002`, but the real pilot has not run. It uses one persistent proposer and
+> verifier, opens R for every proved F, verifies every normal return, retains
+> every proved R, and freezes validity before Julia SP2. Its persisted
+> validator intentionally replays deep Python identity algebra while rerunning
+> no C4/C5 or Julia SP2; profile this replay honestly before scale. Own-canon
+> and the three databases remain unevaluated and all authority false. The
+> AnyonWiki rank-nine feedback scaffold is also focused-qualified without a
+> real 3/18/111 trio or 9/31/151 full-selection run. That selection is not the
+> source universe, and its live-pin/process-local provenance is non-durable.
 
 ## 1. Why this audit occurs now
 

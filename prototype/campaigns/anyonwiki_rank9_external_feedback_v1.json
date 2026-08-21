@@ -1,0 +1,184 @@
+{
+  "schema": "anyonwiki-rank9-external-feedback-manifest@v1-candidate",
+  "manifest_version": "autotqft-anyonwiki-rank9-external-feedback@candidate-1",
+  "manifest_id": "anyonwiki-rank9-external-feedback-manifest-sha256:be561cbbbf3a0888f285c1420d3ff9254542ebcec4a51c67f61a1555297e4ec3",
+  "body": {
+    "authority": "frozen_nine_record_external_validation_benchmark_execution_and_verdict_inert_telemetry_only_no_source_universe_completeness_or_scientific_verdict",
+    "source_binding": {
+      "source_id": "anyonwiki",
+      "git_head": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+      "public_membership_snapshot_identity": "anyonwiki-public-membership-snapshot@v1",
+      "public_membership_snapshot_sha256": "02f277a88244fb6759c71fcaefa3eba29c62d53f47454926a4be3bffe6913ee3",
+      "source_universe_contract_id": "anyonwiki-public-record-universe-v1",
+      "source_universe_contract_schema": "anyonwiki-source-universe-manifest@v1",
+      "source_universe_contract_sha256": "3b24df0f922dc1f90c03e18eff206921f9e7984697745bb8d02e83b1df077f10"
+    },
+    "cohort": {
+      "cohort_id": "anyonwiki-frozen-nine-record-rank9-sl2-benchmark-selection@v1",
+      "selection_scope": {
+        "selection_role": "FROZEN_REVIEWED_NINE_RECORD_BENCHMARK_SELECTION_NOT_A_SOURCE_UNIVERSE_SELECTOR",
+        "source_id": "anyonwiki",
+        "categorical_rank": 9,
+        "exact_complete_source_n_required": true,
+        "physical_s_block_required": true,
+        "source_universe_selector_runtime_replayed": false,
+        "source_universe_completeness_authority": false
+      },
+      "records": [
+        {
+          "record_id": "anyonwiki:based-ring:FR_9_1_0_3",
+          "categorical_rank": 9,
+          "physical_s_block_count": 1,
+          "source_assertion_count": 64,
+          "nonzero_n_csv_row_count": 100
+        },
+        {
+          "record_id": "anyonwiki:based-ring:FR_9_1_0_14",
+          "categorical_rank": 9,
+          "physical_s_block_count": 1,
+          "source_assertion_count": 16,
+          "nonzero_n_csv_row_count": 140
+        },
+        {
+          "record_id": "anyonwiki:based-ring:FR_9_1_0_19",
+          "categorical_rank": 9,
+          "physical_s_block_count": 10,
+          "source_assertion_count": 40,
+          "nonzero_n_csv_row_count": 151
+        },
+        {
+          "record_id": "anyonwiki:based-ring:FR_9_1_0_27",
+          "categorical_rank": 9,
+          "physical_s_block_count": 2,
+          "source_assertion_count": 8,
+          "nonzero_n_csv_row_count": 165
+        },
+        {
+          "record_id": "anyonwiki:based-ring:FR_9_1_0_34",
+          "categorical_rank": 9,
+          "physical_s_block_count": 1,
+          "source_assertion_count": 4,
+          "nonzero_n_csv_row_count": 196
+        },
+        {
+          "record_id": "anyonwiki:based-ring:FR_9_1_0_44",
+          "categorical_rank": 9,
+          "physical_s_block_count": 1,
+          "source_assertion_count": 2,
+          "nonzero_n_csv_row_count": 285
+        },
+        {
+          "record_id": "anyonwiki:based-ring:FR_9_1_6_10",
+          "categorical_rank": 9,
+          "physical_s_block_count": 2,
+          "source_assertion_count": 4,
+          "nonzero_n_csv_row_count": 126
+        },
+        {
+          "record_id": "anyonwiki:based-ring:FR_9_1_8_1",
+          "categorical_rank": 9,
+          "physical_s_block_count": 6,
+          "source_assertion_count": 6,
+          "nonzero_n_csv_row_count": 81
+        },
+        {
+          "record_id": "anyonwiki:based-ring:FR_9_1_8_2",
+          "categorical_rank": 9,
+          "physical_s_block_count": 7,
+          "source_assertion_count": 7,
+          "nonzero_n_csv_row_count": 81
+        }
+      ],
+      "totals": {
+        "record_count": 9,
+        "physical_s_block_count": 31,
+        "source_assertion_count": 151
+      }
+    },
+    "execution_scopes": [
+      {
+        "scope_id": "PROFILE_TRIO_PILOT",
+        "record_ids": [
+          "anyonwiki:based-ring:FR_9_1_8_2",
+          "anyonwiki:based-ring:FR_9_1_0_19",
+          "anyonwiki:based-ring:FR_9_1_0_3"
+        ],
+        "totals": {
+          "record_count": 3,
+          "physical_s_block_count": 18,
+          "source_assertion_count": 111
+        },
+        "pilot_only": true,
+        "full_frozen_selection_execution": false
+      },
+      {
+        "scope_id": "FULL_FROZEN_NINE_RECORD_SELECTION",
+        "record_ids": [
+          "anyonwiki:based-ring:FR_9_1_0_3",
+          "anyonwiki:based-ring:FR_9_1_0_14",
+          "anyonwiki:based-ring:FR_9_1_0_19",
+          "anyonwiki:based-ring:FR_9_1_0_27",
+          "anyonwiki:based-ring:FR_9_1_0_34",
+          "anyonwiki:based-ring:FR_9_1_0_44",
+          "anyonwiki:based-ring:FR_9_1_6_10",
+          "anyonwiki:based-ring:FR_9_1_8_1",
+          "anyonwiki:based-ring:FR_9_1_8_2"
+        ],
+        "totals": {
+          "record_count": 9,
+          "physical_s_block_count": 31,
+          "source_assertion_count": 151
+        },
+        "pilot_only": false,
+        "full_frozen_selection_execution": true
+      }
+    ],
+    "execution_contract": {
+      "registered_scope_only": true,
+      "arbitrary_subset_allowed": false,
+      "external_source_opened_only_after_source_blind_product_freeze": true,
+      "external_source_used_as_proposal_input": false,
+      "every_selected_record_required": true,
+      "every_selected_assertion_required": true,
+      "every_applicable_fibre_required": true,
+      "timeout_or_ram_scientific_cap_applied": false,
+      "pilot_may_claim_full_frozen_selection_execution": false
+    },
+    "telemetry_contract": {
+      "verdict_inert": true,
+      "stages": [
+        "CAMPAIGN_TOTAL",
+        "PRIMARY_SOURCE_PROFILE_BUILD",
+        "INDEPENDENT_SOURCE_PROFILE_BUILD"
+      ],
+      "counters": [
+        "record_build_count",
+        "source_assertion_count",
+        "exact_comparison_count",
+        "complete_fibre_preparation_count",
+        "fibre_cache_hit_count",
+        "fibre_cache_miss_count"
+      ],
+      "wall_clock_semantics": "perf_counter_ns_observation_only",
+      "cpu_clock_semantics": "process_time_ns_observation_only",
+      "rss_semantics": "process_peak_rss_in_platform_native_units_observation_only",
+      "stage_observations_overlap": true
+    },
+    "authority_boundaries": {
+      "scientific_verdict_authority": false,
+      "source_truth_authority": false,
+      "source_correctness_authority": false,
+      "reproduction_authority": false,
+      "category_mapping_authority": false,
+      "category_equivalence_authority": false,
+      "external_error_authority": false,
+      "admission_authority": false,
+      "release_authority": false,
+      "writer_authority": false,
+      "product_authority": false,
+      "novelty_authority": false,
+      "scientific_census_authority": false,
+      "source_universe_completeness_authority": false
+    }
+  }
+}

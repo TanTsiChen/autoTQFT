@@ -295,8 +295,12 @@ local no-duplicate checker intact. Independent R replay, novelty, admission,
 release, and product remain open. The archive-qualified survivor transition is
 now a registered action-local post-freeze successor: it canonically reloads
 and fully validates the durable parent, computes one SP2 identity, persists
-the outer projection, and reruns no C4/C5/SP2. The projection explicitly lacks
-standalone durable/runtime authority. Exact clean detached commit `062c97c`
+the outer projection, and does not rerun C4/C5 or the Julia SP2 kernel while
+validating that persisted projection. Persisted identity validation may still
+replay the complete exact Python identity algebra; that is lifecycle
+validation, not zero algebra and not a second Julia SP2 execution. The
+projection explicitly lacks standalone durable/runtime authority. Exact clean
+detached commit `062c97c`
 passed the registered main-agent integration once in 40.99 observed seconds
 with 1,783,480,320-byte maximum RSS and zero swap; those resource observations
 are telemetry, not limits or verdict inputs. A later test-only singleton reference
@@ -337,12 +341,30 @@ blind-product native-profile reproduction, and each mapping are distinct;
 `THREE_DATABASE_UNMATCHED` requires every applicable category-reference
 comparison, while exact valid categories may be retained without that label.
 High-rank external replay remains a parallel scientific and performance
-feedback loop for the production implementation. The next frozen cohorts are
-the nine AnyonWiki rank-nine S+h records, eleven Kac categorical-rank-15 full-
-fusion records, source-blind A1 level 14, and streamed GHY rank-1024--2002
-profiles. Pilots locate general hotspots only; accepted improvements must
-preserve the full frozen denominator and exact projection and must flow back
-into general verifier, equivalence, and search components.
+feedback loop for the production implementation.
+
+A focused scaffold is not a campaign result. The bounded category-coordinate
+scaffold freezes the three released rank-at-most-two L0 inputs `R1_001`,
+`R2_001`, and `R2_002`, serves the whole cohort with one persistent proposer
+and one persistent verifier, opens R for every proved F parent, checks every
+normal-return member, retains every proved R occurrence, and freezes the
+complete validity artifact before SP2. Its persisted validator deliberately
+replays deep Python identity validation but reruns neither C4/C5 nor Julia
+SP2. Until a real campaign executes, own-canon is pending, all three external
+databases are not evaluated, and every higher authority remains false.
+
+The AnyonWiki rank-nine external-feedback scaffold likewise distinguishes a
+frozen benchmark selection from a source universe and a focused harness from
+a real run. The reviewed selection is 9 records, 31 physical S blocks, and 151
+S+h assertions; its profiling trio is 3/18/111. Live source-pin checking gives
+only process-local, non-durable provenance when neither the pin join nor an
+independently replayable route is persisted. No real trio or full campaign has
+run, and all scientific and lifecycle authorities remain false. The remaining
+frozen cohorts are eleven Kac categorical-rank-15 full-fusion records,
+source-blind A1 level 14, and streamed GHY rank-1024--2002 profiles. Pilots
+locate general hotspots only; accepted improvements must preserve the full
+frozen denominator and exact projection and must flow back into general
+verifier, equivalence, and search components.
 The active external-science successor now binds all 353 AnyonWiki based-ring
 detail pages and reconstructs the complete exact-N structural layer twice.
 Every displayed automorphism, proper subring, linked subring/adjoint claim,

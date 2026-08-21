@@ -19,6 +19,22 @@ owns the staged executable review, completeness definitions, transition
 qualification, and repository-cleanup node. This document owns the subordinate
 hot-path performance policy and measurements.
 
+> **Current checkpoint:** the bounded released-L0 rank-at-most-two production
+> scaffold is focused-qualified, but the real pilot has not run. Its exact
+> cohort is `R1_001`, `R2_001`, and `R2_002`; one persistent proposer and one
+> persistent verifier serve every request under one global ordinal. Every
+> proved F parent opens R, every normal-return member is verified, and every
+> proved R occurrence is retained. The validity freeze is written,
+> canonically reloaded, and fully reopened before one Julia SP2 call per
+> retained occurrence. Persisted result validation deliberately replays deep
+> Python F and joint-F/R identity validation, but reruns neither C4/C5 nor
+> Julia SP2. Own-canon is pending, the three databases are not evaluated, and
+> all authority remains false. The AnyonWiki rank-nine external-feedback
+> scaffold is also focused-qualified without a real trio or full run: its
+> frozen selection is 9 records/31 physical S blocks/151 S+h assertions, its
+> trio is 3/18/111, the selection is not a source universe, and its live source
+> pin plus process-local provenance is non-durable.
+
 ## 1. Scientific objective
 
 The immediate project priority remains scientific qualification against the
@@ -54,9 +70,11 @@ loop.
   remain unresolved. It does not execute independent R replay,
   internal deduplication or three-database status. A registered action-local
   successor now canonically reloads and fully validates the durable parent,
-  computes one survivor SP2 identity, and persists the outer projection with
-  zero C4/C5/SP2 replay. Its standalone durable runtime/reference authority is
-  still false.
+  computes one survivor Julia SP2 identity, and persists the outer projection
+  without rerunning C4/C5 or Julia SP2. Persisted identity validation can still
+  replay exact Python identity algebra; that lifecycle work is not a second
+  Julia kernel and must not be described as zero algebra. Its standalone
+  durable runtime/reference authority is still false.
 - `solver_verifier_causal_category_attempt.py` already supports direct and
   finite-family scalar F and parent-bound R attempts. The large full-atlas
   integration demonstrates F verification, R verification, C8 coverage,
@@ -80,9 +98,12 @@ These repetitions are execution-topology costs. They are not separate
 scientific implementations and they do not strengthen a verdict.
 
 External high-rank replay is the standing performance stress harness for the
-same general components. The next sequence is the AnyonWiki rank-nine S+h
-cohort, the Kac categorical-rank-15 exact-N cohort, source-blind A1 level 14,
-and streamed GHY rank-1024--2002 profiles. Each optimization follows one
+same general components. The AnyonWiki rank-nine scaffold is focused-qualified
+but has not executed its real 3/18/111 profile trio or complete 9/31/151 frozen
+selection; that selection is not the source universe, and its current live
+pin/process-local provenance is non-durable. The later sequence is the Kac
+categorical-rank-15 exact-N cohort, source-blind A1 level 14, and streamed GHY
+rank-1024--2002 profiles. Each optimization follows one
 fixed loop: frozen real batch, complete exact baseline, profile, general
 implementation improvement, exact projection differential, and complete
 frozen replay. Pilot subsets may guide engineering but cannot replace the
@@ -354,12 +375,14 @@ startups rather than any C1, C4, or C5 computation.
    proves the deployed identity transition and known-match composition, not
    production finite-reference disposition. Telemetry is observational, not a
    verdict.
-10. **Identity half completed:** the post-freeze survivor identity stage is
-   registered in the ordinary discover action and its focused/known-match
-   controls pass. After the exact-commit connected integration, immediately
-   run a bounded multi-`N` source-blind pilot and use its exact
-   survivors to profile proposal, verifier, SP2, index lookup, and equivalence
-   costs. Retain exact valid candidates even when later status is unresolved.
+10. **Pilot scaffold focused-qualified; real execution pending:** the
+   post-freeze identity stage, focused bounded-rank scaffold, and known-match
+   controls pass, but no real bounded pilot result exists. Execute the frozen
+   `R1_001`/`R2_001`/`R2_002` cohort and use its exact survivors to profile
+   proposal, verifier, Python persisted identity replay, Julia SP2, index
+   lookup, and equivalence costs. Retain exact valid candidates even when
+   later status is unresolved. Never infer throughput from the synthetic
+   scaffold fixture.
 11. In parallel, bind durable runtime/action provenance, connect the
    occurrence-preserving own-canon lookup, and complete internal own-canon
    identity/deduplication and exact

@@ -46,13 +46,25 @@ owns this successor boundary.
 
 A registered action-local successor now computes survivor SP2 identity after
 the durable parent is canonically reloaded and fully validated; it persists an
-outer projection with no standalone durable/runtime authority and never
-reruns C4/C5/SP2. The complete current-v2 25F/35R action plan has passed claim-
+outer projection with no standalone durable/runtime authority. It reruns no
+C4/C5 or Julia SP2 during persisted validation, but may replay deep Python
+identity algebra; that replay is lifecycle validation, not zero algebra. The
+complete current-v2 25F/35R action plan has passed claim-
 scoped qualification. A compact 72.83-second sentinel executes that production
 identity stage, then performs singleton own-canon construction and comparison
 only in test code, with all external-source variables and `KB_DIR` absent and
 all higher authorities false. This proves the deployed identity transition and
 anti-false-novelty composition; production reference disposition remains open.
+
+The released-L0 rank-at-most-two campaign now has a focused-qualified
+production scaffold over `R1_001`, `R2_001`, and `R2_002`, but the real pilot
+has not run. One persistent proposer and one persistent verifier serve one
+global request sequence; every proved F parent opens R, every normal-return
+member is verified, every proved R occurrence is retained, and the complete
+validity artifact freezes before SP2. Persisted result validation replays deep
+Python identity checks but not C4/C5 or Julia SP2. Own-canon remains pending,
+all three external databases remain unevaluated, and all higher authority is
+false. A focused synthetic `PASS` grants no search evidence.
 
 **ADR-0047 discovery-scope correction (2026-08-20):** the anti-false-novelty
 wording above names the historical interface. The active external status is

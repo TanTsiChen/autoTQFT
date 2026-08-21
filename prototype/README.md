@@ -968,6 +968,50 @@ the parent performs only exact action-local result checking, while a later
   not production reference disposition, complete own-canon/three-source
   disposition, novelty, admission, release, writer, or product authority.
   Timing telemetry is not a verdict.
+  `causal_discovery_bounded_rank2_pilot.py` is the narrow production campaign
+  scaffold over the three released L0 rank-at-most-two inputs `R1_001`,
+  `R2_001`, and `R2_002`. One persistent source-blind proposer and one
+  persistent canonical verifier serve the entire cohort under a global request
+  ordinal. Every proved F parent opens R, every member of each normal return is
+  verified, and every proved R occurrence is retained. The complete validity
+  artifact is written, canonically reloaded, and fully reopened before one
+  Julia SP2 execution per retained occurrence. Persisted result validation
+  deliberately replays deep Python exact identity validation, including F and
+  joint-F/R character-lattice checks, but reruns neither C4/C5 nor Julia SP2.
+  Own-canon remains `PENDING_NOT_EVALUATED`, AnyonWiki/GHY/finite-Kac remain
+  `NOT_EVALUATED`, and every higher authority remains false. Its focused test
+  qualifies the scaffold through a private nonproduction seam; the real pilot
+  has not run and no search yield may be inferred from that `PASS`.
+
+  Run the real pilot only from an exact clean committed copy and a create-new
+  output directory:
+
+  ```bash
+  "$AUTOTQFT_PYTHON" prototype/causal_discovery_bounded_rank2_pilot.py run \
+    --output-dir "<fresh-output-dir>"
+  "$AUTOTQFT_PYTHON" prototype/causal_discovery_bounded_rank2_pilot.py validate \
+    "<fresh-output-dir>/causal_discovery_bounded_rank2_pilot_result.json"
+  ```
+
+  On interruption or failure, retain the output until it is diagnosed and
+  reported, then use the same exact commit in an unchanged checkout with a
+  different fresh directory. Use an isolated worktree only when parallel
+  development would otherwise change that checkout. Never restart in place,
+  silently shrink the frozen three-N cohort, or add timeout, RAM, rank, or
+  count cutoffs.
+
+  `anyonwiki_rank9_external_feedback.py` is a separate production-shaped
+  high-rank feedback scaffold. Its frozen reviewed selection contains 9
+  records, 31 physical S blocks, and 151 S+h assertions, while its registered
+  profile trio contains 3/18/111. That selection is not an AnyonWiki universe.
+  Production accepts only live concrete parser sessions and checks the pinned
+  source at runtime; its serialized provenance remains process-local and non-
+  durable because neither the source-pin join nor an independently replayable
+  route is persisted. The focused test qualifies the scaffold only. Neither a
+  real trio nor a real full run has executed, and every scientific and
+  lifecycle authority remains false. This artifact currently exposes an API
+  scaffold, not a full campaign CLI; do not fabricate a command before that
+  public production interface exists.
   Python and Julia are complementary here: Julia owns the declared expensive
   exact C4/C5 and scalar-orbit contexts, while Python owns scientific control,
   occurrence accounting, typed contracts/failures, orchestration, routing,

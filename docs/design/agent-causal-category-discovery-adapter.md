@@ -6,7 +6,8 @@ action-local post-freeze identity successor are implemented; real own-canon
 lookup, the claim-scoped current-v2 own-canon action index, and a compact
 known-match composition pass; standalone durable identity/runtime authority,
 production reference disposition, claim-selected R assurance, three-database
-status, and admission remain open
+status, and admission remain open; the bounded rank-at-most-two production
+scaffold is focused-qualified, but the real pilot has not run
 
 **Scope:** database-answer-blind Stage-I category proposal and local exact
 validation
@@ -17,9 +18,10 @@ admission, release, writer, or product verdict
 The current successor order and parallel category/symmetry/reference work are
 owned by the
 [theory-side development execution plan](theory-development-execution-plan.md).
-The next production increment binds durable runtime/action provenance and
-occurrence-preserving own-canon lookup to the versioned post-freeze identity
-successor; the passing singleton reference comparison remains test-only.
+The next production work runs the frozen bounded pilot and, in parallel, binds
+durable runtime/action provenance and occurrence-preserving own-canon lookup to
+the versioned post-freeze identity successor; the passing singleton reference
+comparison remains test-only.
 
 ## Scientific target
 
@@ -65,12 +67,27 @@ primary receipt only as parent evidence and does not accept the stored
 `PROVED` bit. The registered
 `causal-category-braided-identity@v1-candidate` successor now writes and
 canonically reloads the parent result, fully validates the parent archives,
-and computes one archive-qualified survivor SP2 identity with no C4/C5 replay.
-Its persisted projection is action-local and explicitly lacks standalone
-durable/runtime authority. Current own-canon lookup establishes one exact
+and computes one archive-qualified survivor Julia SP2 identity without
+rerunning C4/C5. Persisted identity validation may replay deep Python identity
+algebra but does not invoke Julia SP2 a second time. Its persisted projection
+is action-local and explicitly lacks standalone durable/runtime authority.
+Current own-canon lookup establishes one exact
 internal known match only in the compact test composition. Production
 reference, category admission, and three-database-status successors remain
 open, so this remains a candidate chain rather than activated discovery.
+
+`prototype/causal_discovery_bounded_rank2_pilot.py` now supplies the narrow
+production
+campaign scaffold over released L0 inputs `R1_001`, `R2_001`, and `R2_002`.
+One persistent proposer and verifier serve one global request sequence; every
+proved F parent opens R, every normal-return member is verified, and every
+proved R occurrence is retained. The complete validity artifact is written,
+canonically reloaded, and fully reopened before one Julia SP2 call per retained
+occurrence. Persisted result validation deliberately replays deep Python F and
+joint-F/R identity validation but reruns neither C4/C5 nor Julia SP2.
+Own-canon is pending, all three external databases are not evaluated, and all
+higher authority remains false. The focused harness qualifies this scaffold
+through a private nonproduction seam; it is not a real pilot result.
 
 The registered action launches this independent mathematics exactly once.
 After normal return, the main agent may perform only the action-local exact

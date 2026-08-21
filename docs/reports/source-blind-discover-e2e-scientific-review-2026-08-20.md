@@ -7,9 +7,10 @@
 time facts
 
 **Status:** staged implementation review with a registered action-local
-post-freeze identity stage and compact current-path known-match sentinel;
-production finite-reference disposition and final post-implementation end-to-
-end qualification remain open
+post-freeze identity stage, compact current-path known-match sentinel, and
+focused-qualified bounded-rank scaffold; the real pilot, production finite-
+reference disposition, and final post-implementation end-to-end qualification
+remain open
 
 **Scope:** the category-coordinate source-blind path from an exact proposed
 `N` through `F/R`, local validity, identity/equivalence, internal
@@ -25,6 +26,26 @@ in the
 [theory-side development execution plan](../design/theory-development-execution-plan.md).
 This report remains the executable scientific acceptance matrix for the
 discover stages.
+
+> **Current checkpoint:** the released-L0 rank-at-most-two scaffold has passed
+> its focused synthetic harness, but the real pilot has not run. Its exact
+> cohort is `R1_001`, `R2_001`, and `R2_002`; one persistent proposer and one
+> persistent verifier serve the full cohort under one global request ordinal.
+> Every proved F parent opens R, every normal-return member is verified, and
+> every proved R occurrence is retained. The complete validity artifact is
+> written, canonically reloaded, and fully reopened before one Julia SP2 call
+> per retained occurrence. Persisted result validation deliberately replays
+> deep Python F and joint-F/R identity checks while rerunning neither C4/C5 nor
+> Julia SP2. Own-canon remains `PENDING_NOT_EVALUATED`, all three databases
+> remain `NOT_EVALUATED`, and all authority remains false.
+>
+> The AnyonWiki rank-nine feedback scaffold is separately focused-qualified,
+> but no real trio or full campaign has run. Its frozen selection is 9 records,
+> 31 physical S blocks, and 151 S+h assertions; its profile trio is 3/18/111.
+> The selection is not an AnyonWiki universe. Its live source pin and process-
+> local execution provenance are non-durable because no source-pin join or
+> independently replayable execution route is persisted. All scientific and
+> lifecycle authority remains false.
 
 ## 1. Decision
 
@@ -95,8 +116,11 @@ are recurring E2E pressure cases for the same exact parsers, canonical fibres,
 equivalence routines, caches, and workers used by discovery. A pilot may
 identify the hotspot, but the optimized route must reproduce the full frozen
 batch with the same records, assertions, fibres, and exact verdict projection.
-The next planned cases are AnyonWiki rank nine, Kac categorical rank 15,
-source-blind A1 level 14, and streamed GHY rank 1024--2002 profiles.
+The AnyonWiki rank-nine scaffold is ready only for its first real 3/18/111
+profile-trio run and then its complete 9/31/151 frozen-selection run; neither
+has executed, and the frozen selection is not a source universe. The later
+planned cases are Kac categorical rank 15, source-blind A1 level 14, and
+streamed GHY rank 1024--2002 profiles.
 
 An optimization is accepted only when the ordered scientific subjects,
 predicate plans, outcomes, receipts, authority ceilings, and terminal
@@ -331,8 +355,11 @@ development-assurance result, not an acceptable production novelty topology.
 The ordinary archive-qualified F/R result now has a registered action-local
 identity successor. It canonically reloads and fully validates the durable
 parent before exactly one SP2 computation, then persists and reloads an outer
-identity projection without C4/C5/SP2 replay. The current projection explicitly
-lacks standalone durable identity and runtime-attestation authority. The
+identity projection without rerunning C4/C5 or the Julia SP2 kernel. Persisted
+identity validation can still replay the exact Python identity algebra; that
+is lifecycle validation, not zero algebra or a second Julia SP2 execution. The
+current projection explicitly lacks standalone durable identity and runtime-
+attestation authority. The
 compact sentinel consumes that production stage, while its later singleton
 own-canon construction and pair comparison remain test-only. The rank-one
 control is therefore proved an internal known match through the connected
@@ -383,16 +410,33 @@ durable/runtime authority, and reference construction/comparison remains
 test-only. It does not close any finite reference scope or establish
 `THREE_DATABASE_UNMATCHED`.
 
-### 4.6 Whole-chain verdict
+### 4.6 Bounded multi-N campaign scaffold
+
+`prototype/causal_discovery_bounded_rank2_pilot_test.py` qualifies the narrow
+production scaffold with explicit nonproduction synthetic sessions. It proves
+the frozen three-N cohort, single proposer/verifier topology, global request
+ordering, all-proved-F-to-R opening rule, complete normal-return verification,
+all-proved-R retention, freeze-before-SP2 order, typed operational failure,
+and false authority ceilings. It also exercises persisted result validation
+and counts the deep Python identity replay while proving that C4, C5, and the
+Julia SP2 kernel are not rerun there.
+
+This focused result is not a pilot execution. No real survivor, yield,
+throughput, own-canon decision, external comparison, novelty, or admission
+follows. The local stage exit is a real run over `R1_001`, `R2_001`, and
+`R2_002` with those same invariants and all telemetry verdict-inert.
+
+### 4.7 Whole-chain verdict
 
 The full production discover chain is **not yet implemented and not yet
 qualified**. The current evidence proves proposer equivalence, archive-
 qualified local validity, survivor-specific identity, one real own-canon known
-match, complete claim-scoped current-v2 own-canon action execution, and compact
-test-harness composability. It does not deploy identity/reference disposition
-inside `DISCOVER.run` or prove complete real reference-scope disposition,
-three-database-relative status, selected independent promotion evidence, or
-admission for an ordinary discover result.
+match, complete claim-scoped current-v2 own-canon action execution, compact
+test-harness composability, and focused qualification of the bounded campaign
+scaffold. It does not prove that the real pilot ran, deploy identity/reference
+disposition inside `DISCOVER.run`, or prove complete real reference-scope
+disposition, three-database-relative status, selected independent promotion
+evidence, or admission for an ordinary discover result.
 
 This is an honest interface gap, not evidence that the underlying mathematics
 is absent. It is also why current progress can look much farther from a new
@@ -442,6 +486,12 @@ costs.
   exact development differential and is mechanically forbidden in production.
 - The persistent canonical verifier already removes repeated Julia startup
   across F/R batches and does not repeat C4 when checking an R child.
+- The bounded scaffold's persisted validator intentionally replays complete
+  Python identity validation, including two character-lattice validations per
+  retained braided occurrence. It reruns no C4/C5 or Julia SP2. This replay is
+  currently a scientific lifecycle check; profile it explicitly before scale
+  and optimize only under exact persisted-document differential or a stronger
+  content-bound receipt design.
 - The first post-terminal verifier handoff now consumes the already fresh-
   loaded process-local attempt state once. The focused F-to-R chain performs
   four complete attempt opens instead of six while retaining both cross-attempt
@@ -544,9 +594,11 @@ production candidate loop.
    first own-canon pair, the 25F/35R current-v2 action qualification, and the
    compact production-prefix-to-known-match sentinel all pass without
    importing global-family exhaustion.
-5. **Identity half completed:** the registered post-freeze identity action and
-   connected local-validity/identity controls pass. After its exact-commit
-   integration, start a bounded real multi-`N` source-blind pilot immediately.
+5. **Pilot scaffold focused-qualified; real execution pending:** the
+   registered post-freeze identity action, connected local-validity/identity
+   controls, and bounded-rank scaffold checks pass. Execute the real frozen
+   `R1_001`/`R2_001`/`R2_002` pilot next; do not report the synthetic focused
+   harness as search evidence.
 6. In parallel with that pilot, bind durable runtime/action provenance and
    connect occurrence-preserving own-canon lookup; keep singleton reference
    construction test-only until then. Retain exact valid

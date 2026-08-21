@@ -408,12 +408,58 @@ candidate, runtime, solver, replay, equivalence, or dossier path:
 "$AUTOTQFT_PYTHON" prototype/novelty_dossier_test.py
 "$AUTOTQFT_PYTHON" prototype/causal_discovery_braided_identity_test.py
 "$AUTOTQFT_PYTHON" prototype/source_blind_discover_own_canon_known_match_test.py
+"$AUTOTQFT_PYTHON" prototype/causal_discovery_bounded_rank2_pilot_test.py
+"$AUTOTQFT_PYTHON" prototype/anyonwiki_rank9_external_feedback_test.py
 "$AUTOTQFT_PYTHON" harness/system/agent_system_test.py
 ```
 
-These controls invoke the pinned Julia environment. The post-freeze identity
+The algebra-bearing controls invoke the pinned Julia environment. The two
+scaffold tests use explicit nonproduction seams and cheap exact fixtures; they
+qualify orchestration, accounting, authority ceilings, and one-fault controls
+only. They do not execute either the real bounded rank-at-most-two pilot or the
+real AnyonWiki rank-nine profile/full campaign, and a focused `PASS` must never
+be reported as either campaign result.
+
+The post-freeze identity
 focused control runs the registered action-local transition after a durable,
-fully reopened parent and proves that C4/C5/SP2 are not replayed. The compact
+fully reopened parent. The bounded scaffold freezes the three released L0
+inputs `R1_001`, `R2_001`, and `R2_002`, uses one persistent proposer and one
+persistent verifier, opens R for every proved F parent, checks every member of
+every normal return, and retains all proved R occurrences. It freezes the
+complete validity artifact before one Julia SP2 execution per retained
+occurrence. Persisted result validation deliberately replays deep Python exact
+identity validation, including its F and joint-F/R character-lattice work; it
+does not rerun C4, C5, or Julia SP2. Own-canon remains
+`PENDING_NOT_EVALUATED`, the three databases remain `NOT_EVALUATED`, and all
+higher authority remains false.
+
+The AnyonWiki scaffold freezes a reviewed selection of 9 records, 31 physical
+S blocks, and 151 S+h assertions, plus a 3/18/111 profile trio. That selection
+is not a source universe. Only a live pinned source is checked, and the emitted
+provenance is process-local and non-durable because neither the source-pin
+join nor an independently replayable route is persisted. All scientific and
+lifecycle authority remains false.
+
+Run the real bounded pilot only from an exact clean committed copy, with a new
+output directory that does not already exist:
+
+```bash
+"$AUTOTQFT_PYTHON" prototype/causal_discovery_bounded_rank2_pilot.py run \
+  --output-dir "<fresh-output-dir>"
+"$AUTOTQFT_PYTHON" prototype/causal_discovery_bounded_rank2_pilot.py validate \
+  "<fresh-output-dir>/causal_discovery_bounded_rank2_pilot_result.json"
+```
+
+The runner is create-new. If it fails or is interrupted, preserve that output
+until it is diagnosed and reported, then use the same exact commit in an
+unchanged checkout with a different fresh output directory. Use an isolated
+worktree only when parallel development would otherwise change that checkout.
+Do not restart in place, silently shrink the three-N cohort, or add timeout,
+RAM, rank, or count cutoffs. The rank-nine AnyonWiki artifact currently exposes
+an API scaffold rather than a full campaign CLI. Do not invent or document a
+command until that public production interface exists.
+
+The compact
 source-blind known-match sentinel is the current ordinary G1 discovery
 vertical; it runs the production N-to-persistent-proposer-to-C4/C5 prefix and
 the real post-freeze identity successor, then performs only singleton reference

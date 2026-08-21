@@ -1,27 +1,32 @@
 # Prototype: the exact verifier
 
-> **Exact-commit `4746797` successor (2026-08-21; supersedes earlier current-
-> order text):** commit `d96b55e` registers an inactive rank-three/level-two
-> overlay that still requires the real rank-three action dossier; `d498c3b`
-> freezes only the rank-five source-A0 denominator (16 records and 620 nonzero
-> N rows), with no runner or real result; and `4746797` adds only an
-> unactivated Kac v2 durable zero-authority prepared-record bundle (11 records
-> and 44 blobs) plus fixed 121-pair fibre-only scaffold. Successful bundle
-> build or full reopen may mint a separate nonserializable production-only
-> capability; that capability does not persist certificates or blobs.
-> Production remains on the compatibility route: the
-> independent Julia gate, per-ring G2 differential, watched-only switch,
-> optimized real 11-record prepared-bundle run, and separate uncapped 121-pair
-> run remain open. The two-lane cache is interface-only, and partial pair files
-> have no final authority.
+> **Exact-commit `8d0d3a8` successor (2026-08-21; supersedes earlier current-
+> order text):** commit `3aeb99e` qualifies only the rank-five runner contract
+> over the frozen 16-record/620-nonzero-N source-A0 denominator. It preserves
+> every normal F/R return, opens every PROVED F parent, retains every PROVED R
+> occurrence, and routes the complete survivor batch atomically to SP2. Its
+> scientific focused test, real rank-five run, and Julia execution are still
+> UNRUN; it is not a rank-five scientific result. Commit `8d0d3a8` qualifies
+> only the explicit default-unrun Kac v2 optimized-eleven integration harness.
+> On a selected clean detached exact commit, that harness performs one public
+> 11-record/44-proof-blob build, persists the canonical zero-downstream-
+> authority bundle, then uses fresh primary and independent sessions for one
+> public full reopen. The build accounts for 11 proposer and 11 validator
+> executions; reopen repeats full validation without a proposer, and every
+> complete-fibre entrypoint is monitored at zero. The capabilities are
+> nonpersisted process-local values. No real Kac 11-record, Julia, or 121-pair
+> execution has occurred.
 >
-> Current order is preserve the old Kac evidence, run Julia plus G2, switch
-> watched-only after exact qualification, build/reopen the v2 production
-> 11-record bundle, then run all 121 pairs separately. In parallel: real
-> rank-three action then level-two overlay; full rank-four then adapter/action,
-> real dossier, and level-three overlay; qualify a rank-five runner and perform
-> its full real run before any rank-five consumer. These scaffolds mint no
-> match, database fold, three-database status, or novelty.
+> Kac production remains on the compatibility route. Current order is preserve
+> the old Kac evidence, run independent Julia plus the claim-scoped 115-ring G2
+> differential, switch watched-only only after exact qualification, run the
+> ready v2 real-eleven harness, then run all 121 pairs separately. The two-lane
+> cache is unactivated and partial pair files have no final authority. In
+> parallel: real rank-three action then level-two overlay; full rank-four then
+> adapter/action, real dossier, and level-three overlay; complete the rank-five
+> scientific focused qualification and full real run before any rank-five
+> consumer. These qualified contracts mint no match, database fold, three-
+> database status, category equivalence, benchmark completion, or novelty.
 
 **Status:** prototype; replaceable; not released authority
 

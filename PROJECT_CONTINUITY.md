@@ -55,18 +55,24 @@ Promotion to a project principle requires a stronger, cross-project invariant.
 
 ### Freeze interfaces without promoting them to evidence
 
-A frozen denominator, inactive overlay, or prepared-execution scaffold is not
-a real scientific result. Commits `d96b55e`, `d498c3b`, and `4746797`
-respectively exemplify an overlay waiting for its real upstream dossier, a
-source-A0 denominator without a runner, and an unactivated durable zero-
-authority prepared-record bundle plus fibre-only interface. The durable bundle,
-not its capability, binds the certificates and blobs. Only a successful build
-or full reopen may mint a separate nonserializable production-only capability;
-that capability persists nothing. Prepared partial outputs must stay
-diagnostic until the complete denominator reopens and validates, and an
-advertised cache that has not been activated must not be reported as a
-performance result. Current execution status and ordering remain owned by
-[ROADMAP section 5](docs/ROADMAP.md) and the task ledger.
+A frozen denominator, inactive overlay, qualified runner contract, or prepared-
+execution scaffold is not a real scientific result. At their exact commits,
+`d96b55e`, `d498c3b`, and `4746797` respectively exemplify an overlay waiting
+for its real upstream dossier, a source-A0 denominator that then had no runner,
+and an unactivated durable zero-authority prepared-record bundle plus fibre-only
+interface. Commit `3aeb99e` qualifies the rank-five runner contract over the
+complete 16-record/620-row denominator, but its scientific focused test, real
+run, and Julia execution remain unrun. Commit `8d0d3a8` qualifies the explicit
+default-unrun Kac v2 real harness for an 11-record/44-proof-blob build followed
+by fresh-session full reopen and zero fibre entry; it does not turn that harness
+into a real Kac campaign result. The durable bundle, not its capability, binds
+the certificates and blobs. Only a successful build or full reopen may mint a
+separate nonserializable production-only capability; that capability persists
+nothing. Prepared partial outputs must stay diagnostic until the complete
+denominator reopens and validates, and an advertised cache that has not been
+activated must not be reported as a performance result. Current execution
+status and ordering remain owned by [ROADMAP section 5](docs/ROADMAP.md) and
+the task ledger.
 
 ## Maintain the scientific center
 

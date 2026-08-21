@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/schemas/external_a1_exact_presentation_bridge_decision_v1_candidate.schema.json",
+  "title": "Approved braided-only external A1 exact-presentation bridge decision",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "input_binding": {
+      "type": "object",
+      "required": ["relative_path", "role", "byte_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "relative_path": {"type": "string", "minLength": 1},
+        "role": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "source_occurrence": {
+      "type": "object",
+      "required": [
+        "source_id", "record_id", "source_locator",
+        "scope_occurrence_cardinality_required", "role_before_decision",
+        "role_after_decision", "common_mode_group"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {"enum": ["gannon_hoehn", "kac"]},
+        "record_id": {"type": "string", "minLength": 1},
+        "source_locator": {"type": "string", "minLength": 1},
+        "scope_occurrence_cardinality_required": {"const": 1},
+        "role_before_decision": {"type": "string", "minLength": 1},
+        "role_after_decision": {"type": "string", "minLength": 1},
+        "common_mode_group": {"const": "kac-derived-a1-level-1"}
+      }
+    }
+  },
+  "type": "object",
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "decision_id", "body"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "external-a1-exact-presentation-bridge-decision@v1-candidate"
+    },
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "decision_id": {
+      "type": "string",
+      "pattern": "^external-a1-bridge-decision-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "activation", "authority", "status", "decision_scope",
+        "approved_mathematical_statement", "approved_theorem_binding",
+        "required_runtime_application_hypotheses", "approval_blockers",
+        "non_equivalence_evidence", "execution_contract",
+        "selected_input_bindings", "selected_input_semantic_projection",
+        "braided_bridge_scientific_approval_authority",
+        "source_coordinate_semantics_authority",
+        "category_reference_role_change_authority",
+        "exact_presentation_capability_authority",
+        "source_correctness_authority", "category_mapping_authority",
+        "category_equivalence_authority", "external_known_match_authority",
+        "ribbon_equivalence_authority", "umtc_equivalence_authority",
+        "three_database_disposition_authority",
+        "three_database_unmatched_verdict_authority",
+        "external_error_authority", "novelty_authority",
+        "admission_authority", "release_authority", "writer_authority",
+        "product_authority", "census_authority", "scientific_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "activation": {"const": "scientific-decision-approved"},
+        "authority": {
+          "const": "approved_exact_two_occurrence_braided_theorem_bridge_decision_no_runtime_match_no_ribbon_no_disposition"
+        },
+        "status": {"const": "APPROVED_BRAIDED_ONLY"},
+        "decision_scope": {
+          "type": "object",
+          "required": [
+            "source_occurrences", "source_occurrence_count",
+            "source_occurrence_multiplicity_preserved",
+            "kac_and_ghy_are_independent_scientific_evidence",
+            "other_kac_occurrences_changed_by_this_decision",
+            "other_ghy_occurrences_changed_by_this_decision",
+            "source_locator_encodes_global_form", "internal_coordinate",
+            "internal_simple_object_rank", "internal_categorical_profile",
+            "internal_equivalence_ruleset", "internal_handoff_profile",
+            "internal_member_profile"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "source_occurrences": {
+              "type": "array", "minItems": 2, "maxItems": 2,
+              "items": {"$ref": "#/$defs/source_occurrence"}
+            },
+            "source_occurrence_count": {"const": 2},
+            "source_occurrence_multiplicity_preserved": {"const": true},
+            "kac_and_ghy_are_independent_scientific_evidence": {"const": false},
+            "other_kac_occurrences_changed_by_this_decision": {"const": 0},
+            "other_ghy_occurrences_changed_by_this_decision": {"const": 0},
+            "source_locator_encodes_global_form": {"const": false},
+            "internal_coordinate": {
+              "type": "object",
+              "required": ["root_datum", "global_form", "chiral_orientation", "level"],
+              "additionalProperties": false,
+              "properties": {
+                "root_datum": {"const": "A1"},
+                "global_form": {"const": "simply_connected_SU2"},
+                "chiral_orientation": {"const": "positive_standard_zeta"},
+                "level": {"const": 1}
+              }
+            },
+            "internal_simple_object_rank": {"const": 2},
+            "internal_categorical_profile": {"const": "braided-fusion-category@v1"},
+            "internal_equivalence_ruleset": {"const": "equivalence@v1-joint-fr-gauge@2"},
+            "internal_handoff_profile": {"const": "scientific-causal-a1-verified-category-handoff@v1-candidate"},
+            "internal_member_profile": {"const": "scientific-lane-neutral-verified-category-member@v1-candidate"}
+          }
+        },
+        "approved_mathematical_statement": {
+          "type": "object",
+          "required": [
+            "approval_state", "source_subject", "wzw_realization",
+            "wzw_realization_is_not_locator_encoded_global_form",
+            "internal_subject", "equivalence_notion", "executed_conclusion",
+            "ribbon_equivalence_claimed", "umtc_equivalence_claimed",
+            "family_wide_or_all_kac_claimed"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "approval_state": {"const": "APPROVED_BRAIDED_ONLY"},
+            "source_subject": {"const": "unextended Rep_HL(V_sl2,1)"},
+            "wzw_realization": {"const": "simply-connected SU(2)_1"},
+            "wzw_realization_is_not_locator_encoded_global_form": {"const": true},
+            "internal_subject": {"type": "string", "minLength": 1},
+            "equivalence_notion": {"const": "braided fusion category equivalence under equivalence@v1-joint-fr-gauge@2"},
+            "executed_conclusion": {"const": "EXACT_PRESENTATION_THEOREM_MATCH"},
+            "ribbon_equivalence_claimed": {"const": false},
+            "umtc_equivalence_claimed": {"const": false},
+            "family_wide_or_all_kac_claimed": {"const": false}
+          }
+        },
+        "approved_theorem_binding": {"type": "object"},
+        "required_runtime_application_hypotheses": {
+          "type": "array", "minItems": 6, "maxItems": 6,
+          "uniqueItems": true, "items": {"type": "string", "minLength": 1}
+        },
+        "approval_blockers": {"const": []},
+        "non_equivalence_evidence": {
+          "type": "array", "minItems": 7, "maxItems": 7,
+          "uniqueItems": true, "items": {"type": "string", "minLength": 1}
+        },
+        "execution_contract": {"type": "object"},
+        "selected_input_bindings": {
+          "type": "array", "minItems": 8, "maxItems": 8,
+          "items": {"$ref": "#/$defs/input_binding"}
+        },
+        "selected_input_semantic_projection": {"type": "object"},
+        "braided_bridge_scientific_approval_authority": {"const": true},
+        "source_coordinate_semantics_authority": {"const": true},
+        "category_reference_role_change_authority": {"const": true},
+        "exact_presentation_capability_authority": {"const": true},
+        "source_correctness_authority": {"const": false},
+        "category_mapping_authority": {"const": false},
+        "category_equivalence_authority": {"const": false},
+        "external_known_match_authority": {"const": false},
+        "ribbon_equivalence_authority": {"const": false},
+        "umtc_equivalence_authority": {"const": false},
+        "three_database_disposition_authority": {"const": false},
+        "three_database_unmatched_verdict_authority": {"const": false},
+        "external_error_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "census_authority": {"const": false},
+        "scientific_authority": {"const": false}
+      }
+    }
+  }
+}

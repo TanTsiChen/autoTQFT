@@ -41,6 +41,22 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** explicit convention source for the positive-chiral `A1` WZW `N/F/R` constructor and its independent reconstruction.
 - **Applicability:** Bonderson uses half-integer spins and `q_B=exp(2*pi*i/(k+2))`; autoTQFT uses doubled spins and `q=q_B^(1/2)=exp(pi*i/(k+2))`, with `zeta=exp(2*pi*i/(8(k+2)))`. The code records this translation and independently checks every exact pentagon and both hexagons, so the thesis is a formula/convention source rather than verifier authority.
 
+### `Ciamprone_Giannone_Pinzari_KLF@arxiv_2101.10016v15`
+
+- **Source:** Sergio Ciamprone, Marco Valerio Giannone, and Claudia Pinzari, [*Weak quasi-Hopf algebras, C*-tensor categories and conformal field theory, and the Kazhdan-Lusztig-Finkelberg theorem*](https://arxiv.org/abs/2101.10016v15).
+- **Pin:** arXiv:2101.10016v15, revised 8 June 2026; inspected [version-15 PDF](https://arxiv.org/pdf/2101.10016v15), SHA-256 `9745a0fae2453be2afc907742db7499b80aa06fa1286af47bb5608b8d1553e37`.
+- **Locator:** Theorem 2.11(c), specialized to type `A1`, physical level `k=1`, shifted level `l=3`, and `q=exp(+pi*i/3)`.
+- **Repository role:** direct theorem authority for the braided equivalence connecting the unextended affine source subject `Rep_HL(V_sl2,1)` to the relevant quantum-group fusion category, after the repository's exact convention and presentation hypotheses are joined.
+- **Applicability:** the theorem is used only for the two exact `A1_1`/`kmA1_1` source occurrences and the validated positive-chiral level-one `N/F/R` handoff. It grants braided-category equivalence only. It does not establish ribbon or UMTC equivalence, authenticate either database occurrence, classify other Kac or Gannon--Höhn records, join a discovery candidate, or grant novelty, admission, release, census, or source-completeness authority.
+
+### `Schellekens_Kac_manual@version_7`
+
+- **Source:** Bert Schellekens, [*Kac Manual*](https://www.nikhef.nl/~t58/KacMan.pdf), linked from the [official Kac program page](https://www.nikhef.nl/~t58/kac.html).
+- **Pin:** manual for Kac program version 7.0; inspected PDF SHA-256 `c0d67370aa53d4a71ffe580b86930a4038c7a35f322466575df4768ead29061f`.
+- **Locator:** Getting started and Sections 1, 1.3, and 2.1: `Algebra Type [rank r] [level k]` creates the untwisted affine algebra, while `Current` is the separate simple-current extension operation.
+- **Repository role:** source-coordinate semantics for interpreting the exact Kac command `Algebra A 1 1` as the unextended affine `A1` level-one subject used by the braided theorem bridge.
+- **Applicability:** this manual distinguishes the base algebra command from a later `Current` extension. It does not prove a braided, ribbon, or UMTC equivalence; authenticate the generated record; determine chirality; extend the interpretation to other Kac roles; or grant matching, novelty, admission, release, census, or source-completeness authority.
+
 ### `EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://math.mit.edu/~etingof/egnobookfinal.pdf), Mathematical Surveys and Monographs 205, AMS (2015).

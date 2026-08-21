@@ -1,0 +1,344 @@
+{
+  "schema": "three-database-category-reference-policy@v1-candidate",
+  "policy_id": "three-database-category-reference-policy-sha256:692d885311dfe5ac00cc296c116379135671706cf2b227fc26912fec206f139d",
+  "body": {
+    "authority": "candidate_exact_three_database_reference_role_and_comparison_policy_no_source_authentication_no_category_equivalence_no_unmatched_verdict_no_admission_no_release_no_writer_no_product",
+    "scope": {
+      "status_name": "THREE_DATABASE_UNMATCHED",
+      "external_union_record_count": 3848,
+      "deduplicated_before_accounting": false,
+      "own_canon_in_denominator": false,
+      "open_literature_in_denominator": false,
+      "external_records_available_to_proposers": false
+    },
+    "bindings": {
+      "source_registry": {
+        "path": "sources/manifest.json",
+        "projection": {
+          "schema": "sources-manifest@v3",
+          "external_database_membership_sources": [
+            "anyonwiki",
+            "gannon_hoehn",
+            "kac"
+          ],
+          "universes": [
+            {
+              "source_id": "anyonwiki",
+              "snapshot": {
+                "identity_kind": "external_tree_sha256",
+                "identity": "anyonwiki-public-membership-snapshot@v1",
+                "sha256": "02f277a88244fb6759c71fcaefa3eba29c62d53f47454926a4be3bffe6913ee3"
+              },
+              "schema": "source-local-universe@v1",
+              "universe_id": "source-local-universe-sha256:111d6552633ed559fedadb449283815b6d065f93410d839c218a1dc9487854ff",
+              "universe_definition_id": "anyonwiki-public-record-universe-v1",
+              "source_item_count": 5393,
+              "source_record_count": 2745,
+              "universe_enumeration_complete": true,
+              "independent_replay_complete": true
+            },
+            {
+              "source_id": "gannon_hoehn",
+              "snapshot": {
+                "identity_kind": "external_tree_sha256",
+                "identity": "gannon-hoehn-online-capture-root@v1",
+                "sha256": "788c8744b1b71ae13e50dc1af393797e9fe3e416493b5c4de01aafd2e4e3faca"
+              },
+              "schema": "source-local-universe@v1",
+              "universe_id": "source-local-universe-sha256:9a61e03dd2eeb21de8658dee1cdb8b2940b2225931c12483f8a541012688cdad",
+              "universe_definition_id": "gannon-hoehn-online-listing-universe-v1",
+              "source_item_count": 2038,
+              "source_record_count": 677,
+              "universe_enumeration_complete": true,
+              "independent_replay_complete": true
+            },
+            {
+              "source_id": "kac",
+              "snapshot": {
+                "identity_kind": "external_capture_sha256",
+                "identity": "KacSourceCapture@v1",
+                "sha256": "d34b58489b31db98798ec56f20cc1182e7fefa786fff781a3b9d37d8f5499e14"
+              },
+              "schema": "source-local-universe@v1",
+              "universe_id": "source-local-universe-sha256:416c847d7e4e374381aaea07bf541800ecbca0ef4b50ad8246711f38ae12a3a2",
+              "universe_definition_id": "kac-versioned-query-universe:kac-single-factor-wzw-baseline-plus-ghy-v2",
+              "source_item_count": 1,
+              "source_record_count": 426,
+              "universe_enumeration_complete": true,
+              "independent_replay_complete": true
+            }
+          ]
+        },
+        "projection_sha256": "bffa9694295fc21cdacd0638489cdfd85f0a1a96d29805ef444c538f9c7781fd"
+      },
+      "native_semantics": [
+        {
+          "source_id": "anyonwiki",
+          "path": "sources/anyonwiki_native_claim_semantics_v1_candidate.json",
+          "byte_length": 12715,
+          "sha256": "d3ea90d467caa1b439d0583206f8dd38e58ea49e633d3585cff4bda762589c52",
+          "schema": "anyonwiki-native-claim-semantics@v1-candidate"
+        },
+        {
+          "source_id": "gannon_hoehn",
+          "path": "sources/ghy_legacy_native_claim_semantics_v1_candidate.json",
+          "byte_length": 6262,
+          "sha256": "263f9e581e1ddf3150b5bafb6a67190e5d9e6b977a67dd52fc1c0f92758cc01b",
+          "schema": "ghy-legacy-native-claim-semantics@v1-candidate"
+        },
+        {
+          "source_id": "kac",
+          "path": "sources/kac_native_claim_semantics_v1_candidate.json",
+          "byte_length": 5441,
+          "sha256": "42b57d4ce94f46bd81eccb7fc4350e2f118a04a859009a87fd6d46bd3b239d90",
+          "schema": "kac-native-claim-semantics@v1-candidate"
+        }
+      ],
+      "union_selector": {
+        "path": "prototype/external_record_union_selector.py",
+        "byte_length": 23906,
+        "sha256": "dbf1d628aaa7e334cb6cf8940c1445fce76adff0c866cc16a9d086a4d897e465",
+        "selection_schema": "external-record-union-selection@v1-candidate",
+        "selection_role": "EXTERNAL_RECORD_UNION_DENOMINATOR_CANDIDATE",
+        "membership_sources": [
+          "anyonwiki",
+          "gannon_hoehn",
+          "kac"
+        ]
+      },
+      "ghy_validation_support_annex": {
+        "path": "sources/ghy_current_support_adapter_contract_v1_candidate.json",
+        "byte_length": 593,
+        "sha256": "58e2bd88d19a55c1c605ee173be1436e0e8956161b1632d4ea1c848a8ffdbf85",
+        "schema": "ghy-current-support-adapter-contract@v1-candidate",
+        "annex_role": "VALIDATION_SUPPORT_ANNEX",
+        "profile_count": 657,
+        "external_union_member": false
+      }
+    },
+    "record_id_expansion": {
+      "source_order": ["anyonwiki", "gannon_hoehn", "kac"],
+      "encoding": "zlib-base64-utf8-lines@v1",
+      "record_count": 3848,
+      "uncompressed_byte_count": 182540,
+      "compressed_byte_count": 11206,
+      "uncompressed_sha256": "7fb3b3466c72dbb4af8ac1c42e760db02fdc50dddf3fbc454ac225552269d7df",
+      "compressed_sha256": "7545f786fbc45721a4046adc454852be5b23be9ae47f4b0c7b0d77f2a81c54b4",
+      "payload": "eNqtnd2S3UaOre/nXcqhApBIUndNcqsuTsS5mAdohdpWqxWtlqYl2z19nv6Ufsoqe+S9uD5PSCE7YgMEFoBEAiCZfPH23+/e/uv1318/ffHq1fuXr178+PLm+/t/Xr17//qvr+//7/W7t0+f/efz2/s/T57fPv3439v/eHGSK/4wVwCuQLICyAqEKxCuQLgC4Arkr0CWD2TDMK2RKA4TxWGiOEwUh1+5EslKJKuQrAKyAvkrkL9YRAXyVyB/BfJXIH8F8Feg9RVopQSK+UARFU8TcCWyRiJrJMKVKOYTWiNtWYEydqCMHShjB8rYgTJ2oIwdKIsGyqIfuRLJSktWod280G7+mCsRVwGuQLgC4QqEK5GGiTRMpGEhDQtpWEjDgTQcSMOBNGykYSMNG2ror69AeSNQ3giUNwJlgEAZINBaDrSWA63KQKsy0KpMFBts/0oUG4U0LKBhoB020A4baNcLtOsF2r8C7V+BdqJAO1GgzBYoswXKUYFyVKAcFShHBcpRgXJUoGwTKNuE2X895iKyEslKJKuQLOKvQv5iubeQvwr5q5C/CvmrkL8K+CvR/pVoJ0q0pyTK2InyRiFrFNJwIFkDWX4gyw+IK5CGATUswJUIVyJcJM83io1GsdHIy4283MjyDSwfaPYVaPYVaPYVaIoVaIoVaIoVaIoVaIoVaIoVaIoVaIoVaIoVaJYSaJYSaJYSaJYSaJbywEU0TKRhIg0TaVhIw0IakjhMFIeJ4jBRHBbSsJCGBTQMtKcE2lMC5Y1AeSNQbASKjUBeDuTlQv4qZPlCNizTGuPzrPKJCewRWxC2YNKCSUsmLZk06IBi0gaTNog0FiRmthrojuxAd2QHurc60L3Vge6SDnSXdKD7nQPd7xzozuVAdy4Hups40N3Ege4LDnRfcKD7ggPdFxzovuBA9wUHusM30B2+r1yBZAWSlUhWIlmFZBF/oS3MrKi+cgWSFUhWIlmJZBWSxfw1kKyBZDWS5ef5RPVGonojUb2RqN5ItH8l2r8S7V+J9q9C/ipk+UI1WyHLF9q/WCdWqKCvp424JuBq5OVGlp9I1kQRNaGG/voK1EkF6qQCVcuBquVAlV6gSi9QlRKoSgm0EwXaiQLtDoF2h0AZO1AWLRTzhWK+7PtnX7kCaRhIw0AaJtIwgYbMy4H8FchfiTRMpKF3B6I/173uAnvEFowtGVsRtmDYgmELhi0YtmTYkmFLhi0ZtmLYimErhq0YtsGwDYZtMGyDYWuGrRm2ZtiaYGuWJ5vlyWaZq1nmWhi2hWFbGLaFYksmLZm0YtKKSRtM2mDSmklDq5uFpFmLN3qPs9F7nI3uGja6a9joPc7HXARXIlyJcCXClQhXIVyFcBXCVQjXQLgGwjUQroFwNcLVCFcjXI1wTYRrIlwT4ZoI14JwLQjXgnAtABcqcszZRKP3iRs9N9DouYHHXExDYvlEuBLhSoSrkIaFNCyk4UAaDqThgBqS2GiEqxEusjugdsWcGDZ617zR8yuNnl95zMU0LMCVCFciXIlwFdKwkIaFNBxIw4E0HFBDEhuNcDXCRfIGGjyY9xofczENfcujEccnrkBcPi40FvnEFYjL1TDQLCXQLCXQfCPQfCPQzCHQzCHQHCDQHCBQbx6oNw/ULwfqlwP1RIF6okDdTaDuJlDHEajjCNQ7BOodAnUBgbqAQJV5oMo8UI0dqMYOtC8H2pcD7ZWB9spAu16gXY89olBo/2LPNRTav9jDEIX2L/YERaH9q9D+VWj/KrR/Fdq/Cs1gC81gC81FC81F2WMyhfZl9mxNoX2ZPZBTaF9mT/EU2pcL7cuF9uVC+3Khffkj10SyJpK1IFlkfSVaX4nWV6L1lWh9JVpfidZXovWVaH0lWl+J1lei9ZVofSVaX4nWV6L1lWh9FVpfhdZXofVVaH0VWl+F1leh9VVofRVaX4XWV6H1VWh9FVpfhdZXofVVYH0N1H8N1EkN1BMN1N0M1KcM1HEMVGMPVC0PVPcOVMEOVIsOVFWyR3AbzQHYc7uN5gCNYr7RHKDRSmk0B2APMTfqK9mTz436ykbrq1Ff2WhVNuorG/UpjfqURn1Koz6lUZ/SqE9p1Kc06lMa1b2N6t5GdW+jurdR3duo7m1U9zaqexvN5xvN5xs94/+Zi8hKJCuRrEKyiL8a+auRvxr5q5G/Gvmrkb8a+auBvyaqDyeq9Caq2SaqvibqUyaqviaqASbaiSbKh+xlNfau2oK8vCAvL8jL7GU69lIce7mNvaS2Ii+vqNdbkQ1X1KesyPIrqrFX5K8V1IeB3tcL9L5eoHcrAr1bEeh57EDPYwd6hjPQM5yBnqsM9FxloCckAz0hGehZx0DPOj5wpc0VSMNAGgbWsGyuRLgS4UqEq5CGhTQsrKFv+YFwDYRrIFyNNGQZoIGGifJGoryRKG8kqGDDPv/xMRfRMJGGiTRMpGEhDQtpWEjDgTQcSMOBNGykYSMNG2k4kYYTaTiRhgvScEEaLkDDQPkwUD4kVUqhjF0oYxfKvYVyb6EsWiiLFsqHhfJhocxWKLMVylGFclShlVJopZCnZwM9PRvo6dlAT88Geno20NOzgZ6eDfT0bKCnZwM9PRvoKdNAT5kGeuIu0BN38bxQd1OouynUpxTqUybavybavybKURPlqAXhWpCGC4p5MscuNOEsNOEsdCJZoRPJCp1IVuhEskInkhU6kazQiWSFTiQrdCJZoRPJCp1IVuhEskInkhU6kazQiWSFTiQrdCJZoRPJCp1IVuhEskInkhU6kazQXZhCd2EKnXD1wEVwBcIVCFcgXIFwJcKVCFciXIlwFcJVCFchXIVwDYRrIFwD4RoIVyNcjXA1wkXyYaJ8mCgfJsqHifIhq5YL4SqEqxCugXANhGsgXAPhaoSrEa5GuBrgCtR/Beq/AvVfgSqiQBVRoIooUI4KlKMC5ahA2SZQtgmUbRLFYaI4TBRRiSIqUWwkio1EXk7k5YH8NZC/BpqlDDRLGWi+MdB8Y6CZw0Azh4HmAAPNAQbqzQfqzQdaywOt5YF62IF62IH6yoH6yoF6vYF6vYH6r4H6r4F6ooF6ooHy/EB5fqA8P2CeH0jWQLIayfJq7Mm+0DbZF9om+2baZN9Mm+wrZpN9xewL22SWnMySk1lyMktOZslJLVlMWhFpzG1mBTfR93km+j7PRN/MmeibORN9x2ai79hM9O2Lib59MdFXLCb6isVEX5aY6MsSE30jYqJvREz0zYGJvjkw0dcDJvp6wEQn+k90ov9EZ/NPdDb/RKfsT3TK/kQn30908v1XrolkTSRrQbIWIAttlmYV/JUrkKxAshLJSiSrkKxCsgaSNZCsRrIayZpI1kSyFiSLrK+B1tdA66uRLNT5PZ1I1kSyFiRrAbIa1fONKvNGNXajCrZRHcWa0om6G9bJTtTdTGT5ibqbibqbibob1tZP1N2wWcBE3c1E3c1E3c1E3c1E3c2C1teC1teC1teC1teC4nBBcbigOFxAHN5LIeOeL2zB2JKxFWELhi0YtmDYgmFLhi0ZtmTYkmErhq0YtmLYimALtt4CZMhPbMGkBZCWCFoiZImAJcSVSFYiWYVkFZI1kKyBZDWS1UjWRLImkrUgWQuQVWh9FVpfhfb3ArWV/w72RO9gT/QO9kTvYE/0DvZE72BP9A72RO9gf+WaSNZEshYkawGyAq2vQOsrkaxEsgrJ8veUQnePC909LnTns9Cdz0J37QrdtSt0B6PQHYxCNVuhmq1QzVaoZitUsxWq2QrVbIVqtkbrq9H6avu96MdcBbgC4QqEKxCuQLgS4UqAK1BsBIqNQLERKDYS4UqEKxGu377r9ZcXH17+cPP+9dtXH6luP9+/+d3f49Tv8bu/p+DPU/x59fe4cv0S8kvILyH/8+8lfh/i9776u8IXQv8Q+scV/Yew35ffnwiCEL+n+F0pOMTvLX6f4vdF/L5e/T2EAUPYJ4R9lAND2Keu6NciAFoFwBcCeYVQBKkIShEMRdCKYCqCRRGsgkCZIZSllZmUlZSRlI2UiZSFrhsoRCiGCsVQoRjCBSEsHMLCISwcwsIhLBzCwiEsrJJBCfuUsE8J+5SwTwn7lLBPXbHPFMluqmQ3VbKbKtlNleymSnZTJbupkt1UyW6qZDdFLpsiVU2RqqZIVVOkqilS1RSpaopUNUWqmipVTZWqHu6HKYJUBKUIhiJoRTAFgQKhMCgICoECoPRfxO/X46REnJSwTwn7lLBPCfuUsE8J+/QVfItIuItKuItKuItKuItKuItKuItKuItKuItKuItKuIuqLheRkRdVXX4hUJYOKUJZOpSlQ1k6lKVDWTqUpUNZWqFMZelUlk5l6ZQ6KEunsnQqS6eydCpLKx2VikpDpaDS73oghEhuoZJbqOQWKrmFSm6hkluo5BYquYVKbqGSW6jkFs+VGUJZOpSlQ4pQlg5l6VCWDmXpUJYOZelQllYoU1laWUEZQdlAmUBZ4LoBSizqUou61KIutahLLepSi7rUoi61qEst6lKLup4rlAqkwqggKoQKoMJ3PZBUadwqkFoYsIUBWxiwhQFbGLCFAVsYsK8YcBW9w6p6h1X1DqvqHVbVO6yqd1hV77Cq3mFVvcOqeodV9Q6r6B1W1TusqndYVe+wqt5hVb3DqnqHVfUOq+odVtU7rKp3WEXvsKreYVW9w6p6h1X1DqvqHVbVO6yqd1hV77Cq3uELgbK0AlHK0qUsXcrSpSxdUkll6VKWVhdQ/MpRyk/X3RQiyYdK8qGSfKgkHyrJh0ryoZJ8qCQfKsmHSvKhknw8V2YIZelQlg4pQlk6lKVDWTqUpUNZOpSlQ1laoUxl6VSWTmXplDooS6eydCpLp7J0KkunsrQCUcrSpSxdytKlLF1SSWVp9btyhPKDcsN1L5TI4aVyeKkcXiqHl8rhpXJ4qRxeKoeXyuGlcnipHF7PlRlCWTqUpUOKUJYOZelQlg5l6VCWDmXpUJZWKFNZOpWlU1k6lQ7K0MrOyszKysrI123cIm+0yhut8karvNEqb7TKG63yRqu80c+VjkpFpaFSUOk3xe+L+P16GCwiDH79StWb1x9+vCf41lPRt79zkuQVlvhjLOGyhC8lXCnhYwkfS/hYwsUSvl/CN3L4FgsHfvoxln6MpR9j6cdY/s6hpidZbCnlSylXSvh+Cd8vIGDC90v4fgnfL+H7JVy/hL9ewg/+8CP549p/4rKky5I+/PThpx/86Ufy/3wr8hSLJSX8BBt+gg0/wYafYMNPsOEn2Pi0Kp+4UuI3d4tOsKQvJc9LKX97LX97fcySLkv4ioWvWPpS0pdSvpQiUkwjh+/98L0fvvfD93743v/tJ0ZPspTLkj6W9LGkj6V8xcpXDITl8BUbvmKDKGZ7v30s7WNpF4uxvzxmCZ/FVKx8xcpVLPyNL/yNL/xdLPxdLPxdLPxdLPxdLPxdLPwtKfwtKfz9Jfz9JfzMH37mDz+Nh5/Gw2lGHrPYUsKXEr6U9KWkL6V8KbZfyvdL+X4p3y/l+6V8v5Tvl/L9Uq5f0t9f0t8s0s/86XSv9ctUwWQpH375mX/4UoZv5OEbeRAs4SsWRLFyWdLHkj4WOye37/32vd++K9t3ZftGbtfI4U97wp/2hD/tCX/aE/60J75xlNgplvQVS1+x9BUrX7HyFStXsfBjLPwYCz/Gwo+x8GMs/BgLP8bCj7HwYyz8GAs/xsKPMbMgAbPx8GcX4c8uwp9dPLBYin3sxE3FPrOExxK+lPClpC8lfSnlS7FdWb5fyjdy+RYrB/7DiXdOefGIJ2yeAHICyEkgJ4GcAnIKyBlAzrDlgDBwqszh3yAc/g3C4d8gHP4NwuHfIBz+DcLh3+0b/t2+4d+6G/6tu+HfVBv+TbXh3yEb/h2y8TvfGD7JYksJX0r4UtKXkr6U8qUAvwxfyvCltC+lXSn+FuOMicfvfGH3JIstJX0p6UspX0r5UoYvZfhS2pdixlj6+376+376+376+376e2X6e2X6e2X6e2X5finfyOVXSlYn88CSLkv78Nv3/vSlTN/Ikyhmxtjnqd8TwhIeS/hSwpeSvpT0pZQvpVwp6fslfb+k75f0/VI+FjtdlN+Klt+KlnfD4ytL+IqFr1j4iqWvWLqKAVeaMfbAYsJPX7H0FTMmyw8n+Tuh/IgnAE8CnrJ5AuAJgCcAngB4EuBJgCcBngR4CuApgKcAngJ4BsAzAJ4B8AyApwGeBnga4GkbT4P81iC/Ncg7DfLOAvAsAM8C8CwITwI5CeQUkFNAzgByBpDTQI6/TkG4OZVu+y9yPWYplwXADx9L+FjCx5I+lvSxpI8lfSzlYykfS/lYyscyfCzDxzJ8LMPH0j6W9rG0j6V9LNPHMn0s08cyfSyLj2XxsSw+lsXF4pcZzkC8/VdFH7PYWMLHEj6W8LGEjyV9LOljSR9L+YqVr1j5ig1fseErNnzF2lesfcXsNO6X/s4DCo9ZgGLlsoSPJXws4WMJH0v6WNLHkj6W8hUrX7HyFRu+YsNXbPiKta9Y+4rZa9+4s9X+29iPWYBi5noZPpbhYxk+lvYVa1+xdhULf6oQ/lQh/H4//H4//E48/E48/B45/B45/O41/O41/L4y/L4y/M4i/M4i/Jo//Jo//Go8/Go8/NI6/NI6/Do5/Do5/KI3/KLXemXkMYsppXwp5UsZvpThS2lfir0lgZva5e8v4DZ4+fsLuHFe/v4CbrWXv7+Uv7+Uv7+Uv7+Uv7+UP1Esf6JY/qyv/FkfeGii/L0SPGZR/l4JHswof68Ej3KUv1eWv1eWv1eWv1eWv1d+ZJm+lOlLWXwp9npJf72kv17SXy/pr5f010v66yX99ZL+ekl/vaS/XtJfL+mvl/TXS/rrJf31kv56KX+9lL9eyl8v5a+X8tdL+eul/PVS/nopf72Uv17KXy/lr5fy10v566X89VLuehl+/zL8ZmT4ncXw24Th1/zDL+CHX8EOvxwdfm05/EJx+FXf8Es48GBk+z0yeJSy/R65/Uhuv0duP/jb75HBg6Tt92Lg0dP2e7H210v7vVj7S6z9Xqz9mr/9mr/9mr/9mr/9mr/9mr/9mr/9mr/92rL92rL92rL92rL92rL92rL92rL92rL9B6E/s9hSwpcSvpT0paQvpXwptl/a90v7fmnfL+37pX2/tO+X9v3Srl+mX49Nv7iafqU0/bJn+jX/dF7dfGBJn6V8Fvu+GHhHB7yis/iuXHxXLr4rF9+Vi+/KxXfl4rty9V25+l3S6tf8q1/zr34Fu/oV7OrXY6tbj5lnSbR/lkT7Z0m0f5ZE+2dJtH+WRPtnSbR/lsQDy/ClDF9K+1LalRJ+jIUfY59Z0mMJX7HwFQtfsfQVS1+xZIqVx1I+lvKxlI9l+IoNX7HhK9a+YmBVNlPM8n66+354h449ZkmXJXzFwlcsfMXSVyx9xdJXrHzFylesfMWGr9jwFRu+Yu0r1r5i7Ss2fcWmr9j0FVt8xRZfscVVzC4V0i8V0i8Vyk+w5SfY8rNl+dmy/NRXfuorP4+Vn8fKT0rlJ6XyM0z5GcZ+rDH8xxrDf6wx/Mcaw3+sMfzHGsN/rDH8xxrDf6wx/Mcaw3+sMfzHGs1vIDxmMaWUL6V8KcOXMnwp7Uux24TpN+/Tb96nv71Of3tdfCyLr9jiR7I9gy3/QKHyDxQq/0Ch8g8UKv9AofIPFCr/QKHyDxQq/0Ch8g8UKv9AofIPFCr/QKHyDxQq/0Ch8g8UKv9AofIPFCr/QKHyDxQq/0Ch8g8UKv9AofIPFCr/4JryD64p/+Ca8g+uKf/gmvIPrin/4JryD64p/+Ca8g+uKf/gmgcWG0v5WMrHUj6W8rEMH8vwsQwfy/CxtI+lfSztY7HzWPolnNm/gJOpH1hMLKAcLR9L+VjKxzJ8LMPHMnwsw8fSPpb2sbSPpV0s9k3h8m8Kl39TuPybwuXfFC7/pnD5N4XLvylc/k3h8u/wln+Ht/w7vOV9kOMxS3gs4UsJX0r6UtKXUr4U25XDn10Mf3Yx/KnC8KcKw+/3h9/vD78TH34nPvweefg98vC71+F3r8PvK4ffVw6/4xt+xzf8Xmz4vdjwu6Thd0nD71+G378Mv7MYfmcx/Jw8/Jw8/Jw8SE4evpThS2lfilHBTvAxngk+xjPBR3Im+EjOBB+vmeDjNV94JrDbBHabwG4T2G0Cu01ktwJyypYD3OPUTdP/vMP0P+8w/Q8vTP/DC9P/JML0P4kw/Y8VTP9jBdP/jMD0PyMw/QP+p3/A//SP3p/+0fvTPxR/+ofiT/+4+ukfVz/9g+Snf5D89E+Fn/6p8NM/4n36R7xP/7z26Z/X/pVl+lKmL2Xxpdjrxd8unRebpn/E+/SPeJ/+4evTP3x9+iepT/8k9el/HX76X4ef/tfhp/91+Ol/HX76X4ef/tfhp/91+OkfWD79A8unf/r49E8ff2CZvpTpS1l8KYsrpf06uf2it/0Ktp1R8fzlJA+TBXRx028TQN83/TZh+kaefpsw/TZh+m0C6HqnX46CPnn65ej0y9Hpl6PTL0enX44u/npZ/PWy+Otl8dfL4sfY4sfY4sfY4sbY/fXteccXngA8CXjK5gmAJwCeAHgC4EmAJwGeBHgS4CmApwCeAnjKxmM9Y/ErnjB5AsgJV076cNJHkz6YJFjSl5K+lPKllC9l+FKGL6V9Ke1Lmb6U6UtZfCmLK6X87bPcusZ8NXT6r4ZO/9XQ6b8aOv1XQ6f/auj0Xw2d/quh0381dPqvhn5lmb6U6UtZfCmLK8XO/OVn/vIzf/mZv/zMX27mL+/0qMcsppTwpYQvJX0p6UspX4rtl/T9kr5f0vdL+n5J3y/p+yV9v9iVUvs38Nu/gd/eS5uPWcplCR9L+FjCxxI+lvSxpIvFXC/t57EHlvRZTIuljyV9LOlj+e3rLv9498NPb168v/nhxY8vPtLdfrmt8Jc3777/+83t0/fv/nVze4U+/hfoQ9KHef04ff009U9T/2/Rp0lfJv0w6duknyb9IunTtH9a9g/Tv1/pQ9KXGT9lxk+Z8VNm/Pya3sUbpv5h6h8n9Q/T/mHaP0z7h2n/Yeo/TP2Hqf8w9W9T/7b0D3N9hbm+3PUeRvyPz/H85DSAbzJoCWkKyD90/TTp6zR9mPqHqX+Y+scp/cuI0F/Ta7z98MT6WQHfZAiXIV2G0gyLi2FxMbgCfk3/xGWwJdgQ0mUol2G4DG0yuJhdyC5iF7CLd5r0i0m/Sno3V5S7DMpdBuUug3KXQbnLoNxlUO4ycDOwm4Dd/FvmMihzGZS5DMpcBmUugzaXQZv+atNfbfprNfVfTf1XU/8V6h+m/mHqH6b+Yeqfpv5p6p+m/mnqX6b+Zepfpv51Sv8yuuJv0cdp+jCvr+Pzl7cYzwL4JoOW4Ar4Y9dPk75O04epf5j6h6l/nNR/Me2/mPZfTPsvpv0X0/6Laf/FtP8C7Z+m/mnqn6b+aepfpv5l6l+m/mXqP0z9h6n/MPUfpv5t6t+m/m3q36f0//Tgq5OA/gdDuAzpMhgYwsUQLoZwMZzLQ/3cc0Mb07/lc2Fwfrz7TYZwGdJlqPMMNuhwMYSLIVwM6WJIF0O6GNLFUC6GcjGUi6FcDMPFMFwMw8UwXAztYmgXQ7sY+iyGcvNSuXmp3LxUbl4qNy+Vm5fKzUvl5qVy81K5eancvFRuXio3L5Wbl8rNS+XmpeGuh+Guh+Guh+GuBxeCi8AF8If0HyZ9m/TTpF8kfYTpgAjTAxGmCyJMH/yGYbgM7TJMl+GEH6brh+n6Ybp+mK4fXAguAhfAH9J/mPRt0k+TfjlNH6b9w7R/mPYP0/5h2j9M+4dp/zhp/2xzAWSbK8BNEvMPXT9N+jLph0nfJv006ZWHy6xWyqxWyqxWyqxW2szQbWboNjNQmxnoK32a10/z+mVeX/cEq9vBfpvhic3hy/BhpM1RNsewOdrlsIHbuG3YNmob9HQZFpdh1Qy/POvx5Oy6+A1H2Bxpc5TBYcOwUdggXAzhYggXQ7gYwsWQLoZ0MaSLIV0M5WIoF0O5GMrFMFwMw8UwXAzDxdAuhnYxtIuhXQzTxTBdDNPFMF0Mi4thcTEsLobFxbC6GFYXw+piWE9iMAZVqzuoWt1B1eoOqn7DEC6GcDGEi+HsHpduK5FusZtusZtusZsuBLcZSrcXSrcVSrcTSrcRSrcPSrcN+g3DdBkWl2E1GVw3hBsZ4UZG2Cq5kRFuZIQbGeFGRriREW5khBsZrlXTjYx0IyPdyEgbgxsZ6UZGupGRbmSkGxnpRoZrpHIjo9zIKDcyyo2MskG7kVFuZJQbGeVGRrmR4WIebmQMNzKGGxnDjYzhRsawreRGxnAjY7iRMdzIcCG0GxntRka7kdFuZLQbGa7bXK9pp5Xb+pTX+rRzgsY3GQwJ4Uo414Iuxr3KX9OHSZ8mfZn0w6Tvk/Rh2idM+4RpnzDtE6Z9AtrnYWb46sXbt+/ePv/bu5d/e/tw9tv7l9+/e//D0/zr65dvfvjw32dobk4RffeP12/zry++H1fJ64TcOiN3nLjQOHOh/3t7r/itpniiSU5cJTRJapLSJEOTtCaZmmTRJKsk0Zg1ZI1YA9Z4NdzraEPHUuhYCh1LIc0a0qwhzRrSrCHNGtKsocz6sn9499Nf3rw8Q3M1G/z19dvXP768e3+O6Pbjn3OUT+7/PjGI+zTtcrPUWeLbullPXzlubus8bYZFGydpn9zkevrCT25mGcTLcpY423Ff3cTpK1fd9DhL3PfdvEUbBm2epT1vtk+0YdA6OpRBOwzaPkn75GY9HWy9GOvjnnicvvK9HTzaOEs7zyocN2c1uF9zEedpuyzaOEnrpOK4vYlxmvY+fk5fOAx49VGP07QV52lHn6ddPNowaM+t+zByT96c3TbyPhhO76AfV/Hp4PlCHA5xOsTlEJ/LgXm/1Z3ekO5ps8/Tng74vE+up9PafX1wWuE6X1h9Ij3nujJKic+0J6/rBNs98WmT1XJ+4X+mjbO0i6HDUuevuxrXXc9ed5xP7iNuxlkf3+/ep83wmTYM2nMZYoybOpsB7/17Gpux4u+z9VlKoy64pz29Ed1XUqcX5jxvr2l0O/e0/eQ87en+5SPttGjPxdhczqfp5bzXPpHGSVJDgdNl3yfSc0vnvoabZyNsvVluHdJzyt736Kfb9M+0znXToL1aYfztxYtXL9//9F/XJ1Ffqa4OVV5/eP321a2m0BcJTaEvkppCX6Q0xdWL/P0ff7r9+J0YSRKaJBXJrRZ0qwXdakGhBYUWFFpQakGpBaUWVFpQaUGlBQ0taGhBra/S+ipTX2Xqqyz6Kou+yqqvsuqr6Is8vz66/0xy4ionVElNUppkaJLWJFOTLJpklSTaLKHtH9r+cUKQtn9o+4e2f2j7h7Z/aPuHtr/GnNr+2iraKNom2iTaIsogoffe0Htv6LwSOvRD75qhd83QW2LoLTH0fhd6vzsBSKfbE5BlVN9TfHfmeYhPpCUphqRoSTElxSIpVHTrUEhtfx0sunxKadSURk1p1JRGTWnUlEbVK6O0UfXa0aViSaOWNGpJo5Y0akmjljSqrnp10TukxYa02JAW05W1LqxbatpS05aa6updF+9TajqlplNqqjsE3SAsUtNFarpITXUXopuQVWq6Sk1Xpemmpwqbnipseqqw6anCpqcKm54qbHqqsOmpwqanCpueKmx6qrDpqcKmpwqbnipseqqw6anCpqcKm54qbHqqsOmpwqanCpueKmx6qrDpqcKmpwqbbiI23URsuonYdBOx6SZi003EppuITTcRm24iNt1EbCcAyXprOwFZLiLZGWyyM9hkZ7DJzmCTncEmO4NN+1d3BpuOAJ0CZWewyc5gk53BJjuDTXYGm+wMNh3uujPY9ILQ6V52BpvsDDbZGWyyM9hkZ7DJzmDTO5feuGRnsMnOYJOdwaZ3R705ys5gk53BJjuDTe/AegOWncEmO4NNdgab3uX1Ji87g012BpvsDDZdSehCQnYGm+wMNtkZ7Loz2HVnsOvOYNedwa47g113BrvuDHbdGey6M9h1Z7DrzmDXncGuO4Nddwa77gx23RnsujPYdWew685g153BrjuDXXcGu+4Mdt0Z7Loz2HVnsOvOYNedwa47g113BrvuDHbdGey6M9h1Z7DrzmDXqugids8TYlJSlKQYkqIlxZQUi6QQ9dauPaOL2F37TmcmWcTusojdZRG7yyJ2l0XsrlOozqCyRN1librLEnXXaVpnaVmi7rJE3WWJuuutQO8EskTdZYm6yxJ119uN3m1kibrLEnWXJequtzS9o8kSdZcl6i5L1EOXqIcuUQ9doh66RD10iXroEvXQJeqhS9RDl6iHLlEPXaIeukQ9dIl66BL10CXqoUvUQ5eohy5RD12iHrpEPXSJeugS9dAl6qFL1EOXqIcuUQ9doh66RD10iXroEvXQJeqhS9RDl6iHLlEPXaIe+iK6mjrOiElJUZJiSIqWFFNSLJJClKiHzgc6Hch665D11iHrrUPnHJ1yZL11yHrrkPXWofOaTmuy3jpkvXXIeuvQuVOnTllvHbLeOmS9dej8rNOzrLcOWW8dst66yDi9yDi9yDi9yDi9yDi9yDi9yDi9yDi9yDi9yDi9yDi9yDi9yDi9yDi9yDh9JjepZ3qTeiY3qWdyk3omN6lndQJMS4opKRZJITapO1nK3Onb1ney2LmTDcGdvG19J29b38nb1nfytvWdvG19J25bv3n58vm/X7x9dYbm5hTRd/oVrq+0//wpThH+Ob7754c6pcB3p85f+4X64fi1a8TqpDN5NtUngnsprYikmFAEqQhKEUhTSBRTESyKYBUEygyh3BHK0iFFKEuHsnQoS4eydChLh7K0AnFmbSicil+hVCAVxqvB9E+xZP4p4v3j7zeCYF7//Xoc3P8uAGSo34WCKRQs8bO4fN1e/13AH8I/LS7fpX4X+k+hwCJ+FpdfhHvX6975cH3T+Pj7jSBI8Xur35UAhWBVvwsBIX5W7DffnamDfkUoL/lnpdRZmadFfncCaarf1QWG+H2q35UAEQuh7CoQKoB5NhbyXKH5kfCkA/NW/a4uoEyjwkNsBB9K/CwuLzaCD5XqdyVA6a+ir1b1u7iAWB5iL/swVvW7kC82ww9iM/ygNsMPPdXv4gKCX7Lfqt/VBYQL5qp+FwIW8bNiv1W/qwuk+l1dQFhA/SwuL+qZ6xOB+5//fH2N/XQ9wn+67p6fr0v/+frFf7568R/fv/759Ys3//F//rQ//fuL728+zknevLy577B+fPf+5l//7183f3nx4eWb129f3vzXm58+3Lz6279vfo6nf3p6++TpLeIKxJWA6xZpeIs0vEUaBtIwkIaBNEykYSINE2lYSMNCGhbScCANB9KwkaxGsiaSNZGsBclakKwVyVqRLCTqPiEiLiaLwUrEVYhrIK5GXBNxLYhrJVzIXYECKlBABdMQBVSggAoUUIECKlBABQqoQAGFDJ8ooJC3kLOQr5CrkKeAowIV5IEK8kD7VqDkFKhIDlQkByp3A5W7gQrXQIUrMyEqM5jdSZIJki6CpIsg6SJIugiSLoKkCxTpiUICLQ/UDCYJiSQhkSQkkoREkpBIEhIoIRUKCZTFUPddJCSKhESRkCgSEkVCokhIoNEFmlwM4txBnDuIcwdx7iDOHcS5aOyDpj5N/NTET0381MRPTfzUxE9oZIYmZpP4aRI/TeKnSfw0iZ8m8RMaN6Jp40L8tBA/LcRPC/HTQvy0ED+hUS2a1K7ETyvx0+r7aUO34zZ0O25Dt+M2dDtuQ7fjNnQ7bkO34zZ0O25Dt+M2dDtuQ7fjNnQ7bkO34zZ0O25Dt+M2dDtuQ7fjNnQ7bkO34zZ0O25Dt+M2dDtuQ7fjNnQ7bkO34zY0Q93QDHVDM9QNzVA3NEPd0Ax1QzPUDc1QNzRD3dAMdXvKTAimI9tTZneSDMEMdSMz1I3MUDcyQ93IDHUjM9TtKYr0RCGBlgfawZOERJKQSBISSUIiSUgkCQmUkAqFBMpiqGQqEhJFQqJISBQJiSIhUSQkUL2Jys1BnDuIcwdxLiqGUS3cxBBNDNHEEKhSR4X6JIaYxBCTGAK1EaiLWIghFmKIhRgC9TioxVmJIVZiCDDH2tEca0dzrB3NsXY0x9rRHGtHc6wdzbF2NMfa0RxrR3OsHc2xdjTH2tEca0dzrB3NsXY0x9rRHGtHc6wdzbF2NMfa0RxrR3OsHc2xdjTH2tEca0dzrB3NsXY0x9rRHGtHc6wdzbF2NMfa0RxrR3OsHc2x9qfMhExSEqYiTIMwNWGahGnxmVD4keHS/hTFLNpWk3g3iXeTeDeJd5N5d/WZUJYoFBIotaA6pkhIFAmJIiFRJCSKhASq51A5N4ifBvHTIH5CxSaqNZsYookhmhgCVcKoEJ7EEJMYYhJDoDIdVekLMcRCDLEQQ6AeArUQKzHESgwB5kQHmhMdaE50oDnRgeZEB5oTHWhOdKA50YHmRAeaEx1oTnSgOdGB5kQHmhMdaE50oDnRgeZEB5oTHWhOdKA50YHmRAeaEx1oTnSgOdGB5kQHmhMdaE50oDnRgeZEB5oTHWhOdKA50YHmRAeaEx1oTnSgOdHxFIkizebxFOqXhKkI0yBMTZgmYVoI0+ozoZ0EbSSDOHcQ5w7i3EGcO4hzB3Eu2oXRJtzET0381MRPqERAFcIkhpjEEJMYAtUvqHxZiCEWYoiFGAIVV6i2WokhVmII0EBfSI64kBxxITniQnLEheSIC3lj9ELeGL2QN0YvJIVdSAq7kBR2ISnsQlLYhbwxeiFvjF7IG6MXkmEvJMNeSIa9kAx7IRn2Qt4YvZA3Ri/kjdFnpK15htqaZ6SteUbammekrXlG2ppnpK15RtqaZ6SteUbamjvyRMQderPnjjxHcUeeo7gjz1Hckeco7shzFHfkOYo78hzF3ac3e/4/hJJgsA=="
+    },
+    "selector_sets": {
+      "anyonwiki_fc_positive_record_ids": {
+        "encoding": "zlib-base64-utf8-lines@v1",
+        "record_count": 110,
+        "uncompressed_byte_count": 3549,
+        "compressed_byte_count": 317,
+        "uncompressed_sha256": "9f1cca5bb5554170702c5e1d3a5259a32c4121c80af37d350261133f1db536d6",
+        "compressed_sha256": "4679d8273f0976ecd8eda55acba8ff5a19f8d1f3d281cf89660631a12f36fa2d",
+        "payload": "eNqN1U1KA0EQxfG9dxGS6pruaQ/gAbxAiCgShAi6EG9vILNN/cIs/6/r4/Vr5nj++zr/nj5PT6/Hn/e3x+/T+ePp+eWwv3y7w/7heIPHXTxu8obz7a7zreRR1E/0T/RP9L/yBF/Ae8m1X2D+KOZb4M/GdxA0cA3QwUfJAwsE5pNBWdTvMHDjKUGXYIUgwDXBAq4BB7jmnyUPWBzYv4pARwSufIDX+ylCifkT82dxfwMRHYroJhgQdHCdX0t+ScBegoCggdcWJDxM1O/F+RV3tHEKmgQpwSJBhyDEKRgSTAjkQpOPTUvKRrlYrxhIQsDkQP9E/VSQUjnJgwoM8PqO9ZY6HOrFfBNvceolbYIJQewkCAkGBFqyaQly2ZSq0MHrFav/7kTSJ3I6rznbQRDgC3htwIoF1kv/f++1yGk="
+      },
+      "ghy_no_exact_comparison_record_ids": {
+        "encoding": "zlib-base64-utf8-lines@v1",
+        "record_count": 22,
+        "uncompressed_byte_count": 766,
+        "compressed_byte_count": 135,
+        "uncompressed_sha256": "e22e3c4851fec8472026229857bb2c8b50ac5449d1f7c4bf4ec050c2843dc27a",
+        "compressed_sha256": "64a9cb15a8f902d716407b6b6f748f7c47cdd7477de530cb8250127ee9b595d1",
+        "payload": "eNqF0kEOgjAQRuE9d6kRqFrYmSHxGBMiYyFiGysuvL1ewLz9l0n/l8YxpZx0zjanfl1em02u2DWXqb8tadnsUlwV/6P741w32hJpmXgkXus9kg5E0AOITj0KuCE8WHiw8OAfCSCO+NgTikBJBLMKZhXMOnCQAX7AaqafMUW3e76b6gtQ0BlI"
+      },
+      "kac_full_n_record_ids": {
+        "encoding": "zlib-base64-utf8-lines@v1",
+        "record_count": 130,
+        "uncompressed_byte_count": 6937,
+        "compressed_byte_count": 407,
+        "uncompressed_sha256": "e086b33746173dee9865664e51e4951b08db61486bed47a1f4b8ff85f482018d",
+        "compressed_sha256": "a1fe0d830648c0b794efc9839d852f42ac420ce6c1fbbd6cd1e89083bedc82a8",
+        "payload": "eNqd2EtuwkAQhOE9d7GEZ/wYvAOP8YJTEEQICiJRSIKS00fkBvMd4Ff1tLu6S96tx+F1f6hu5+vpcqye94fPt4/q/nuvnva34+V8PVbvl69bdXr5qb7DsB7q5VAvdsVUTVQgKhLVEIXQkijTCkRFohqhqECqj8prBeoE6gVKAq3KIfJikI8b5OMG+bi0KaK8ibZLI0qtKHUC9QIlgVbl0IYu1T8VgKpJqyatQFqRqIaolqiOqJ6oRBTNYaA5DDRRgWYj0GwEmg0rUHwCZ2QjZ2QzUPuivCnKm+g7NVIe+b4VJdoVnSjRfulFiXZSEiXaY6typZGO8EjndKTDONJhHOkwjkMwKAgUBWrKIWpflDdRyxtRakWpE6gXKAkEns9k30z2zWTfTPbNZN9MuTZTrs2UazPl2ky5NlOuzZRrM+XaTLk2U67NA0KhHKIhbEWJBrcTJRr2XpTIIEmUwFSTtHySlk/S8kla/oBiOZSkvCTlJSuvEaj4X/JWFstWFssDKm7ELJF2lkg7S6SdJdI+oHbxB0VDR8Y="
+      }
+    },
+    "rules": {
+      "reference_role_rules": [
+        {
+          "source_id": "anyonwiki",
+          "channel": "listed_categorification",
+          "selector": "ALL_CHANNEL_RECORDS",
+          "reference_role": "CATEGORY_REFERENCE_OCCURRENCE",
+          "novelty_applicability": "REQUIRED"
+        },
+        {
+          "source_id": "anyonwiki",
+          "channel": "aggregate_categorification",
+          "selector": "ALL_CHANNEL_RECORDS",
+          "reference_role": "CATEGORY_REFERENCE_OCCURRENCE",
+          "novelty_applicability": "REQUIRED"
+        },
+        {
+          "source_id": "anyonwiki",
+          "channel": "based_ring",
+          "selector": "ID_IN_ANYONWIKI_FC_POSITIVE_SET",
+          "reference_role": "EXISTENTIAL_CATEGORY_REFERENCE_FIBRE",
+          "novelty_applicability": "REQUIRED"
+        },
+        {
+          "source_id": "anyonwiki",
+          "channel": "based_ring",
+          "selector": "ID_NOT_IN_ANYONWIKI_FC_POSITIVE_SET",
+          "reference_role": "NONCATEGORY_ASSOCIATED_RECORD",
+          "novelty_applicability": "NOT_APPLICABLE"
+        },
+        {
+          "source_id": "anyonwiki",
+          "channel": "modular_data",
+          "selector": "ALL_CHANNEL_RECORDS",
+          "reference_role": "NONCATEGORY_ASSOCIATED_RECORD",
+          "novelty_applicability": "NOT_APPLICABLE"
+        },
+        {
+          "source_id": "gannon_hoehn",
+          "channel": "legacy_listed_mtc",
+          "selector": "ALL_CHANNEL_RECORDS",
+          "reference_role": "CATEGORY_REFERENCE_OCCURRENCE",
+          "novelty_applicability": "REQUIRED"
+        },
+        {
+          "source_id": "kac",
+          "channel": "finite_kac_query",
+          "selector": "ALL_CHANNEL_RECORDS",
+          "reference_role": "UNRESOLVED_REFERENCE_ROLE",
+          "novelty_applicability": "UNRESOLVED_BLOCKING"
+        }
+      ],
+      "comparison_capability_rules": [
+        {
+          "source_id": "anyonwiki",
+          "channel": "listed_categorification",
+          "selector": "ALL_CHANNEL_RECORDS",
+          "comparison_capability": "EXACT_RANK_AND_N_NECESSARY_ONLY"
+        },
+        {
+          "source_id": "anyonwiki",
+          "channel": "aggregate_categorification",
+          "selector": "ALL_CHANNEL_RECORDS",
+          "comparison_capability": "EXACT_RANK_AND_N_NECESSARY_ONLY"
+        },
+        {
+          "source_id": "anyonwiki",
+          "channel": "based_ring",
+          "selector": "ALL_CHANNEL_RECORDS",
+          "comparison_capability": "EXACT_RANK_AND_N_NECESSARY_ONLY"
+        },
+        {
+          "source_id": "anyonwiki",
+          "channel": "modular_data",
+          "selector": "ALL_CHANNEL_RECORDS",
+          "comparison_capability": "EXACT_RANK_AND_N_NECESSARY_ONLY"
+        },
+        {
+          "source_id": "gannon_hoehn",
+          "channel": "legacy_listed_mtc",
+          "selector": "ID_IN_GHY_NO_EXACT_COMPARISON_SET",
+          "comparison_capability": "NO_EXACT_COMPARISON"
+        },
+        {
+          "source_id": "gannon_hoehn",
+          "channel": "legacy_listed_mtc",
+          "selector": "ID_NOT_IN_GHY_NO_EXACT_COMPARISON_SET",
+          "comparison_capability": "EXACT_RANK_NECESSARY_ONLY"
+        },
+        {
+          "source_id": "kac",
+          "channel": "finite_kac_query",
+          "selector": "ID_IN_KAC_FULL_N_SET",
+          "comparison_capability": "EXACT_RANK_AND_N_NECESSARY_ONLY"
+        },
+        {
+          "source_id": "kac",
+          "channel": "finite_kac_query",
+          "selector": "ID_NOT_IN_KAC_FULL_N_SET",
+          "comparison_capability": "EXACT_RANK_NECESSARY_ONLY"
+        }
+      ],
+      "terminal_exclusion_theorems": [
+        {
+          "theorem_id": "EXACT_RANK_MISMATCH",
+          "requires": ["candidate_exact_rank", "reference_exact_rank"],
+          "terminal_disposition": "NECESSARY_EXCLUSION"
+        },
+        {
+          "theorem_id": "COMPLETE_UNIT_FIXING_BASED_RING_N_FIBRE_EMPTY",
+          "requires": [
+            "candidate_exact_fusion_tensor",
+            "reference_exact_fusion_tensor",
+            "all_unit_fixing_label_bijections_exhausted"
+          ],
+          "terminal_disposition": "NECESSARY_EXCLUSION"
+        }
+      ],
+      "nonterminal_semantics": {
+        "unit_fixing_n_isomorphism_exists": "COMPATIBLE_EXACT_N_FIBRE_UNRESOLVED",
+        "rank_equal_reference_without_n": "COMPATIBLE_RANK_FIBRE_UNRESOLVED",
+        "no_exact_comparison": "UNRESOLVED_NO_EXACT_COMPARISON",
+        "rank_or_n_equality_is_external_match": false,
+        "unresolved_reference_role_blocks_unmatched": true
+      },
+      "verdict_fields": {
+        "enabled_necessary_fields": ["rank", "fusion_tensor"],
+        "disabled_exact_fields": [
+          "twist_exponents_mod_1_multiset",
+          "central_charge_mod_8"
+        ],
+        "exact_positive_reference_count": 0,
+        "exact_positive_allowed": false
+      }
+    },
+    "summary": {
+      "source_record_counts": {
+        "anyonwiki": 2745,
+        "gannon_hoehn": 677,
+        "kac": 426
+      },
+      "channel_record_counts": {
+        "aggregate_categorification": 993,
+        "based_ring": 353,
+        "finite_kac_query": 426,
+        "legacy_listed_mtc": 677,
+        "listed_categorification": 989,
+        "modular_data": 410
+      },
+      "reference_role_counts": {
+        "CATEGORY_REFERENCE_OCCURRENCE": 2659,
+        "EXISTENTIAL_CATEGORY_REFERENCE_FIBRE": 110,
+        "NONCATEGORY_ASSOCIATED_RECORD": 653,
+        "UNRESOLVED_REFERENCE_ROLE": 426
+      },
+      "novelty_applicability_counts": {
+        "NOT_APPLICABLE": 653,
+        "REQUIRED": 2769,
+        "UNRESOLVED_BLOCKING": 426
+      },
+      "comparison_capability_counts": {
+        "EXACT_RANK_AND_N_NECESSARY_ONLY": 2875,
+        "EXACT_RANK_NECESSARY_ONLY": 951,
+        "NO_EXACT_COMPARISON": 22
+      },
+      "gate_relevant_or_blocking_record_count": 3195,
+      "exact_presentation_record_count": 0,
+      "twist_verdict_enabled_record_count": 0,
+      "central_charge_verdict_enabled_record_count": 0,
+      "external_union_record_count": 3848,
+      "assignment_projection_sha256": "51b7bbe15cf23f7e8c19c900941c54a261136a18540837ae8bbfa1169b5e62ea",
+      "every_external_record_id_accounted_exactly_once": true
+    },
+    "claim_boundaries": {
+      "source_authentication_authority": false,
+      "source_universe_replay_authority": false,
+      "category_reference_policy_release_authority": false,
+      "category_equivalence_authority": false,
+      "three_database_unmatched_verdict_authority": false,
+      "external_error_authority": false,
+      "admission_authority": false,
+      "release_authority": false,
+      "writer_authority": false,
+      "product_authority": false
+    }
+  }
+}

@@ -1,0 +1,504 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "three-database-category-reference-policy@v1-candidate",
+  "title": "Candidate role and comparison policy for the frozen three-database record union",
+  "type": "object",
+  "required": ["schema", "policy_id", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "three-database-category-reference-policy@v1-candidate"
+    },
+    "policy_id": {
+      "type": "string",
+      "pattern": "^three-database-category-reference-policy-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority",
+        "scope",
+        "bindings",
+        "record_id_expansion",
+        "selector_sets",
+        "rules",
+        "summary",
+        "claim_boundaries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "const": "candidate_exact_three_database_reference_role_and_comparison_policy_no_source_authentication_no_category_equivalence_no_unmatched_verdict_no_admission_no_release_no_writer_no_product"
+        },
+        "scope": {
+          "const": {
+            "status_name": "THREE_DATABASE_UNMATCHED",
+            "external_union_record_count": 3848,
+            "deduplicated_before_accounting": false,
+            "own_canon_in_denominator": false,
+            "open_literature_in_denominator": false,
+            "external_records_available_to_proposers": false
+          }
+        },
+        "bindings": {
+          "const": {
+            "source_registry": {
+              "path": "sources/manifest.json",
+              "projection": {
+                "schema": "sources-manifest@v3",
+                "external_database_membership_sources": [
+                  "anyonwiki",
+                  "gannon_hoehn",
+                  "kac"
+                ],
+                "universes": [
+                  {
+                    "source_id": "anyonwiki",
+                    "snapshot": {
+                      "identity_kind": "external_tree_sha256",
+                      "identity": "anyonwiki-public-membership-snapshot@v1",
+                      "sha256": "02f277a88244fb6759c71fcaefa3eba29c62d53f47454926a4be3bffe6913ee3"
+                    },
+                    "schema": "source-local-universe@v1",
+                    "universe_id": "source-local-universe-sha256:111d6552633ed559fedadb449283815b6d065f93410d839c218a1dc9487854ff",
+                    "universe_definition_id": "anyonwiki-public-record-universe-v1",
+                    "source_item_count": 5393,
+                    "source_record_count": 2745,
+                    "universe_enumeration_complete": true,
+                    "independent_replay_complete": true
+                  },
+                  {
+                    "source_id": "gannon_hoehn",
+                    "snapshot": {
+                      "identity_kind": "external_tree_sha256",
+                      "identity": "gannon-hoehn-online-capture-root@v1",
+                      "sha256": "788c8744b1b71ae13e50dc1af393797e9fe3e416493b5c4de01aafd2e4e3faca"
+                    },
+                    "schema": "source-local-universe@v1",
+                    "universe_id": "source-local-universe-sha256:9a61e03dd2eeb21de8658dee1cdb8b2940b2225931c12483f8a541012688cdad",
+                    "universe_definition_id": "gannon-hoehn-online-listing-universe-v1",
+                    "source_item_count": 2038,
+                    "source_record_count": 677,
+                    "universe_enumeration_complete": true,
+                    "independent_replay_complete": true
+                  },
+                  {
+                    "source_id": "kac",
+                    "snapshot": {
+                      "identity_kind": "external_capture_sha256",
+                      "identity": "KacSourceCapture@v1",
+                      "sha256": "d34b58489b31db98798ec56f20cc1182e7fefa786fff781a3b9d37d8f5499e14"
+                    },
+                    "schema": "source-local-universe@v1",
+                    "universe_id": "source-local-universe-sha256:416c847d7e4e374381aaea07bf541800ecbca0ef4b50ad8246711f38ae12a3a2",
+                    "universe_definition_id": "kac-versioned-query-universe:kac-single-factor-wzw-baseline-plus-ghy-v2",
+                    "source_item_count": 1,
+                    "source_record_count": 426,
+                    "universe_enumeration_complete": true,
+                    "independent_replay_complete": true
+                  }
+                ]
+              },
+              "projection_sha256": "bffa9694295fc21cdacd0638489cdfd85f0a1a96d29805ef444c538f9c7781fd"
+            },
+            "native_semantics": [
+              {
+                "source_id": "anyonwiki",
+                "path": "sources/anyonwiki_native_claim_semantics_v1_candidate.json",
+                "byte_length": 12715,
+                "sha256": "d3ea90d467caa1b439d0583206f8dd38e58ea49e633d3585cff4bda762589c52",
+                "schema": "anyonwiki-native-claim-semantics@v1-candidate"
+              },
+              {
+                "source_id": "gannon_hoehn",
+                "path": "sources/ghy_legacy_native_claim_semantics_v1_candidate.json",
+                "byte_length": 6262,
+                "sha256": "263f9e581e1ddf3150b5bafb6a67190e5d9e6b977a67dd52fc1c0f92758cc01b",
+                "schema": "ghy-legacy-native-claim-semantics@v1-candidate"
+              },
+              {
+                "source_id": "kac",
+                "path": "sources/kac_native_claim_semantics_v1_candidate.json",
+                "byte_length": 5441,
+                "sha256": "42b57d4ce94f46bd81eccb7fc4350e2f118a04a859009a87fd6d46bd3b239d90",
+                "schema": "kac-native-claim-semantics@v1-candidate"
+              }
+            ],
+            "union_selector": {
+              "path": "prototype/external_record_union_selector.py",
+              "byte_length": 23906,
+              "sha256": "dbf1d628aaa7e334cb6cf8940c1445fce76adff0c866cc16a9d086a4d897e465",
+              "selection_schema": "external-record-union-selection@v1-candidate",
+              "selection_role": "EXTERNAL_RECORD_UNION_DENOMINATOR_CANDIDATE",
+              "membership_sources": [
+                "anyonwiki",
+                "gannon_hoehn",
+                "kac"
+              ]
+            },
+            "ghy_validation_support_annex": {
+              "path": "sources/ghy_current_support_adapter_contract_v1_candidate.json",
+              "byte_length": 593,
+              "sha256": "58e2bd88d19a55c1c605ee173be1436e0e8956161b1632d4ea1c848a8ffdbf85",
+              "schema": "ghy-current-support-adapter-contract@v1-candidate",
+              "annex_role": "VALIDATION_SUPPORT_ANNEX",
+              "profile_count": 657,
+              "external_union_member": false
+            }
+          }
+        },
+        "record_id_expansion": {
+          "$ref": "#/$defs/membershipPackage"
+        },
+        "selector_sets": {
+          "type": "object",
+          "required": [
+            "anyonwiki_fc_positive_record_ids",
+            "ghy_no_exact_comparison_record_ids",
+            "kac_full_n_record_ids"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "anyonwiki_fc_positive_record_ids": {
+              "$ref": "#/$defs/anyonwikiFcPositivePackage"
+            },
+            "ghy_no_exact_comparison_record_ids": {
+              "$ref": "#/$defs/ghyNoExactPackage"
+            },
+            "kac_full_n_record_ids": {
+              "$ref": "#/$defs/kacFullNPackage"
+            }
+          }
+        },
+        "rules": {
+          "const": {
+            "reference_role_rules": [
+              {
+                "source_id": "anyonwiki",
+                "channel": "listed_categorification",
+                "selector": "ALL_CHANNEL_RECORDS",
+                "reference_role": "CATEGORY_REFERENCE_OCCURRENCE",
+                "novelty_applicability": "REQUIRED"
+              },
+              {
+                "source_id": "anyonwiki",
+                "channel": "aggregate_categorification",
+                "selector": "ALL_CHANNEL_RECORDS",
+                "reference_role": "CATEGORY_REFERENCE_OCCURRENCE",
+                "novelty_applicability": "REQUIRED"
+              },
+              {
+                "source_id": "anyonwiki",
+                "channel": "based_ring",
+                "selector": "ID_IN_ANYONWIKI_FC_POSITIVE_SET",
+                "reference_role": "EXISTENTIAL_CATEGORY_REFERENCE_FIBRE",
+                "novelty_applicability": "REQUIRED"
+              },
+              {
+                "source_id": "anyonwiki",
+                "channel": "based_ring",
+                "selector": "ID_NOT_IN_ANYONWIKI_FC_POSITIVE_SET",
+                "reference_role": "NONCATEGORY_ASSOCIATED_RECORD",
+                "novelty_applicability": "NOT_APPLICABLE"
+              },
+              {
+                "source_id": "anyonwiki",
+                "channel": "modular_data",
+                "selector": "ALL_CHANNEL_RECORDS",
+                "reference_role": "NONCATEGORY_ASSOCIATED_RECORD",
+                "novelty_applicability": "NOT_APPLICABLE"
+              },
+              {
+                "source_id": "gannon_hoehn",
+                "channel": "legacy_listed_mtc",
+                "selector": "ALL_CHANNEL_RECORDS",
+                "reference_role": "CATEGORY_REFERENCE_OCCURRENCE",
+                "novelty_applicability": "REQUIRED"
+              },
+              {
+                "source_id": "kac",
+                "channel": "finite_kac_query",
+                "selector": "ALL_CHANNEL_RECORDS",
+                "reference_role": "UNRESOLVED_REFERENCE_ROLE",
+                "novelty_applicability": "UNRESOLVED_BLOCKING"
+              }
+            ],
+            "comparison_capability_rules": [
+              {
+                "source_id": "anyonwiki",
+                "channel": "listed_categorification",
+                "selector": "ALL_CHANNEL_RECORDS",
+                "comparison_capability": "EXACT_RANK_AND_N_NECESSARY_ONLY"
+              },
+              {
+                "source_id": "anyonwiki",
+                "channel": "aggregate_categorification",
+                "selector": "ALL_CHANNEL_RECORDS",
+                "comparison_capability": "EXACT_RANK_AND_N_NECESSARY_ONLY"
+              },
+              {
+                "source_id": "anyonwiki",
+                "channel": "based_ring",
+                "selector": "ALL_CHANNEL_RECORDS",
+                "comparison_capability": "EXACT_RANK_AND_N_NECESSARY_ONLY"
+              },
+              {
+                "source_id": "anyonwiki",
+                "channel": "modular_data",
+                "selector": "ALL_CHANNEL_RECORDS",
+                "comparison_capability": "EXACT_RANK_AND_N_NECESSARY_ONLY"
+              },
+              {
+                "source_id": "gannon_hoehn",
+                "channel": "legacy_listed_mtc",
+                "selector": "ID_IN_GHY_NO_EXACT_COMPARISON_SET",
+                "comparison_capability": "NO_EXACT_COMPARISON"
+              },
+              {
+                "source_id": "gannon_hoehn",
+                "channel": "legacy_listed_mtc",
+                "selector": "ID_NOT_IN_GHY_NO_EXACT_COMPARISON_SET",
+                "comparison_capability": "EXACT_RANK_NECESSARY_ONLY"
+              },
+              {
+                "source_id": "kac",
+                "channel": "finite_kac_query",
+                "selector": "ID_IN_KAC_FULL_N_SET",
+                "comparison_capability": "EXACT_RANK_AND_N_NECESSARY_ONLY"
+              },
+              {
+                "source_id": "kac",
+                "channel": "finite_kac_query",
+                "selector": "ID_NOT_IN_KAC_FULL_N_SET",
+                "comparison_capability": "EXACT_RANK_NECESSARY_ONLY"
+              }
+            ],
+            "terminal_exclusion_theorems": [
+              {
+                "theorem_id": "EXACT_RANK_MISMATCH",
+                "requires": [
+                  "candidate_exact_rank",
+                  "reference_exact_rank"
+                ],
+                "terminal_disposition": "NECESSARY_EXCLUSION"
+              },
+              {
+                "theorem_id": "COMPLETE_UNIT_FIXING_BASED_RING_N_FIBRE_EMPTY",
+                "requires": [
+                  "candidate_exact_fusion_tensor",
+                  "reference_exact_fusion_tensor",
+                  "all_unit_fixing_label_bijections_exhausted"
+                ],
+                "terminal_disposition": "NECESSARY_EXCLUSION"
+              }
+            ],
+            "nonterminal_semantics": {
+              "unit_fixing_n_isomorphism_exists": "COMPATIBLE_EXACT_N_FIBRE_UNRESOLVED",
+              "rank_equal_reference_without_n": "COMPATIBLE_RANK_FIBRE_UNRESOLVED",
+              "no_exact_comparison": "UNRESOLVED_NO_EXACT_COMPARISON",
+              "rank_or_n_equality_is_external_match": false,
+              "unresolved_reference_role_blocks_unmatched": true
+            },
+            "verdict_fields": {
+              "enabled_necessary_fields": ["rank", "fusion_tensor"],
+              "disabled_exact_fields": [
+                "twist_exponents_mod_1_multiset",
+                "central_charge_mod_8"
+              ],
+              "exact_positive_reference_count": 0,
+              "exact_positive_allowed": false
+            }
+          }
+        },
+        "summary": {
+          "const": {
+            "source_record_counts": {
+              "anyonwiki": 2745,
+              "gannon_hoehn": 677,
+              "kac": 426
+            },
+            "channel_record_counts": {
+              "aggregate_categorification": 993,
+              "based_ring": 353,
+              "finite_kac_query": 426,
+              "legacy_listed_mtc": 677,
+              "listed_categorification": 989,
+              "modular_data": 410
+            },
+            "reference_role_counts": {
+              "CATEGORY_REFERENCE_OCCURRENCE": 2659,
+              "EXISTENTIAL_CATEGORY_REFERENCE_FIBRE": 110,
+              "NONCATEGORY_ASSOCIATED_RECORD": 653,
+              "UNRESOLVED_REFERENCE_ROLE": 426
+            },
+            "novelty_applicability_counts": {
+              "NOT_APPLICABLE": 653,
+              "REQUIRED": 2769,
+              "UNRESOLVED_BLOCKING": 426
+            },
+            "comparison_capability_counts": {
+              "EXACT_RANK_AND_N_NECESSARY_ONLY": 2875,
+              "EXACT_RANK_NECESSARY_ONLY": 951,
+              "NO_EXACT_COMPARISON": 22
+            },
+            "gate_relevant_or_blocking_record_count": 3195,
+            "exact_presentation_record_count": 0,
+            "twist_verdict_enabled_record_count": 0,
+            "central_charge_verdict_enabled_record_count": 0,
+            "external_union_record_count": 3848,
+            "assignment_projection_sha256": "51b7bbe15cf23f7e8c19c900941c54a261136a18540837ae8bbfa1169b5e62ea",
+            "every_external_record_id_accounted_exactly_once": true
+          }
+        },
+        "claim_boundaries": {
+          "const": {
+            "source_authentication_authority": false,
+            "source_universe_replay_authority": false,
+            "category_reference_policy_release_authority": false,
+            "category_equivalence_authority": false,
+            "three_database_unmatched_verdict_authority": false,
+            "external_error_authority": false,
+            "admission_authority": false,
+            "release_authority": false,
+            "writer_authority": false,
+            "product_authority": false
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "base64Payload": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+    },
+    "membershipPackage": {
+      "type": "object",
+      "required": [
+        "source_order",
+        "encoding",
+        "record_count",
+        "uncompressed_byte_count",
+        "compressed_byte_count",
+        "uncompressed_sha256",
+        "compressed_sha256",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_order": {
+          "const": ["anyonwiki", "gannon_hoehn", "kac"]
+        },
+        "encoding": {"const": "zlib-base64-utf8-lines@v1"},
+        "record_count": {"const": 3848},
+        "uncompressed_byte_count": {"const": 182540},
+        "compressed_byte_count": {"const": 11206},
+        "uncompressed_sha256": {
+          "const": "7fb3b3466c72dbb4af8ac1c42e760db02fdc50dddf3fbc454ac225552269d7df"
+        },
+        "compressed_sha256": {
+          "const": "7545f786fbc45721a4046adc454852be5b23be9ae47f4b0c7b0d77f2a81c54b4"
+        },
+        "payload": {
+          "allOf": [
+            {"$ref": "#/$defs/base64Payload"},
+            {"minLength": 14944, "maxLength": 14944}
+          ]
+        }
+      }
+    },
+    "anyonwikiFcPositivePackage": {
+      "type": "object",
+      "required": [
+        "encoding",
+        "record_count",
+        "uncompressed_byte_count",
+        "compressed_byte_count",
+        "uncompressed_sha256",
+        "compressed_sha256",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "encoding": {"const": "zlib-base64-utf8-lines@v1"},
+        "record_count": {"const": 110},
+        "uncompressed_byte_count": {"const": 3549},
+        "compressed_byte_count": {"const": 317},
+        "uncompressed_sha256": {
+          "const": "9f1cca5bb5554170702c5e1d3a5259a32c4121c80af37d350261133f1db536d6"
+        },
+        "compressed_sha256": {
+          "const": "4679d8273f0976ecd8eda55acba8ff5a19f8d1f3d281cf89660631a12f36fa2d"
+        },
+        "payload": {
+          "allOf": [
+            {"$ref": "#/$defs/base64Payload"},
+            {"minLength": 424, "maxLength": 424}
+          ]
+        }
+      }
+    },
+    "ghyNoExactPackage": {
+      "type": "object",
+      "required": [
+        "encoding",
+        "record_count",
+        "uncompressed_byte_count",
+        "compressed_byte_count",
+        "uncompressed_sha256",
+        "compressed_sha256",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "encoding": {"const": "zlib-base64-utf8-lines@v1"},
+        "record_count": {"const": 22},
+        "uncompressed_byte_count": {"const": 766},
+        "compressed_byte_count": {"const": 135},
+        "uncompressed_sha256": {
+          "const": "e22e3c4851fec8472026229857bb2c8b50ac5449d1f7c4bf4ec050c2843dc27a"
+        },
+        "compressed_sha256": {
+          "const": "64a9cb15a8f902d716407b6b6f748f7c47cdd7477de530cb8250127ee9b595d1"
+        },
+        "payload": {
+          "allOf": [
+            {"$ref": "#/$defs/base64Payload"},
+            {"minLength": 180, "maxLength": 180}
+          ]
+        }
+      }
+    },
+    "kacFullNPackage": {
+      "type": "object",
+      "required": [
+        "encoding",
+        "record_count",
+        "uncompressed_byte_count",
+        "compressed_byte_count",
+        "uncompressed_sha256",
+        "compressed_sha256",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "encoding": {"const": "zlib-base64-utf8-lines@v1"},
+        "record_count": {"const": 130},
+        "uncompressed_byte_count": {"const": 6937},
+        "compressed_byte_count": {"const": 407},
+        "uncompressed_sha256": {
+          "const": "e086b33746173dee9865664e51e4951b08db61486bed47a1f4b8ff85f482018d"
+        },
+        "compressed_sha256": {
+          "const": "a1fe0d830648c0b794efc9839d852f42ac420ce6c1fbbd6cd1e89083bedc82a8"
+        },
+        "payload": {
+          "allOf": [
+            {"$ref": "#/$defs/base64Payload"},
+            {"minLength": 544, "maxLength": 544}
+          ]
+        }
+      }
+    }
+  }
+}

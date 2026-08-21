@@ -1,5 +1,28 @@
 # Scope, stages, status — the canonical map
 
+> **Exact-commit `4746797` successor (2026-08-21; supersedes earlier current-
+> order text):** commit `d96b55e` registers an inactive rank-three/level-two
+> overlay that still requires the real rank-three action dossier; `d498c3b`
+> freezes only the rank-five source-A0 denominator (16 records and 620 nonzero
+> N rows), with no runner or real result; and `4746797` adds only an
+> unactivated Kac v2 durable zero-authority prepared-record bundle (11 records
+> and 44 blobs) plus fixed 121-pair fibre-only scaffold. Successful bundle
+> build or full reopen may mint a separate nonserializable production-only
+> capability; that capability does not persist certificates or blobs.
+> Production remains on the compatibility route: the
+> independent Julia gate, per-ring G2 differential, watched-only switch,
+> optimized real 11-record prepared-bundle run, and separate uncapped 121-pair
+> run remain open. The two-lane cache is interface-only, and partial pair files
+> have no final authority.
+>
+> Current order is preserve the old Kac evidence, run Julia plus G2, switch
+> watched-only after exact qualification, build/reopen the v2 production
+> 11-record bundle, then run all 121 pairs separately. In parallel: real
+> rank-three action then level-two overlay; full rank-four then adapter/action,
+> real dossier, and level-three overlay; qualify a rank-five runner and perform
+> its full real run before any rank-five consumer. These scaffolds mint no
+> match, database fold, three-database status, or novelty.
+
 **Audience:** everyone. **Role:** the single canonical view of the project's ultimate scope, its
 stages, each stage's design anchors, status, and todo. Decision records live in
 `docs/decisions/`; designs in `docs/design/`; this file is the map that places them. It

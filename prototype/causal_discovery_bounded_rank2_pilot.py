@@ -296,7 +296,11 @@ def _survivor_locator(
 
 def _execute_search_phase(
         cohort, *, base_directory, environment, proposer, verifier,
-        supervise_fusion, supervise_braiding, summarize):
+        supervise_fusion, supervise_braiding, summarize,
+        attempt_namespace="rank2-pilot"):
+    if type(attempt_namespace) is not str or not attempt_namespace:
+        raise BoundedRank2PilotRejected(
+            "bounded search attempt namespace is absent")
     ring_runs = []
     live_survivors = []
     for ring in cohort["rings"]:
@@ -307,8 +311,9 @@ def _execute_search_phase(
             fusion = supervise_fusion(
                 ring["input_reference"], input_raw,
                 base_directory=base_directory,
-                attempt_nonce=("rank2-pilot-%s-f-%s" %
-                               (ring["ring_id"].lower(), nonce_root)),
+                attempt_nonce=("%s-%s-f-%s" %
+                               (attempt_namespace,
+                                ring["ring_id"].lower(), nonce_root)),
                 invocation_ordinal=ordinal, environment=environment,
                 source_mode="source_blind_discovery",
                 proposal_session=proposer)
@@ -330,8 +335,9 @@ def _execute_search_phase(
             try:
                 braided = supervise_braiding(
                     parent, base_directory=base_directory,
-                    attempt_nonce=("rank2-pilot-%s-r-%06d-%s" %
-                                   (ring["ring_id"].lower(), parent_ordinal,
+                    attempt_nonce=("%s-%s-r-%06d-%s" %
+                                   (attempt_namespace,
+                                    ring["ring_id"].lower(), parent_ordinal,
                                     nonce_root)),
                     invocation_ordinal=request_ordinal,
                     environment=environment,
@@ -879,7 +885,11 @@ _G2_DEVELOPMENT_SINGLETON_IDENTITY_PHASE = (
     _g2_development_singleton_identity_phase)
 
 
-def _identity_occurrence_ids(locators):
+def _identity_occurrence_ids(
+        locators, *, occurrence_id_prefix="bounded-rank2-survivor-"):
+    if type(occurrence_id_prefix) is not str or not occurrence_id_prefix:
+        raise BoundedRank2PilotRejected(
+            "survivor occurrence-ID prefix is absent")
     try:
         ordinals = [row["survivor_ordinal"] for row in locators]
     except (KeyError, TypeError) as exc:
@@ -889,17 +899,19 @@ def _identity_occurrence_ids(locators):
         raise BoundedRank2PilotRejected(
             "frozen survivor occurrence order or multiplicity changed")
     return [
-        "bounded-rank2-survivor-%04d" % ordinal for ordinal in ordinals]
+        "%s%04d" % (occurrence_id_prefix, ordinal) for ordinal in ordinals]
 
 
 def _execute_identity_batch_phase(
         frozen_validity, live_survivors, *, environment, resolve_batch,
-        validate_immediate_batch, validate_join):
+        validate_immediate_batch, validate_join,
+        occurrence_id_prefix="bounded-rank2-survivor-"):
     locators = frozen_validity["body"]["survivor_locators"]
     if [row[0] for row in live_survivors] != locators:
         raise BoundedRank2PilotRejected(
             "live survivor capabilities differ from the frozen occurrences")
-    occurrence_ids = _identity_occurrence_ids(locators)
+    occurrence_ids = _identity_occurrence_ids(
+        locators, occurrence_id_prefix=occurrence_id_prefix)
     occurrences = [
         {
             "occurrence_id": occurrence_id,

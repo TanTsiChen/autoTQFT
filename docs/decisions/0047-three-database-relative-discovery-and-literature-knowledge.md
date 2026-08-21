@@ -22,6 +22,13 @@ convention, or interpretation actually used by a claim
 > selection is proposition- and dependency-scoped; agent-search display tags
 > are optional non-authoritative metadata.
 
+> **ADR-0049 comparison-policy refinement (2026-08-20):** the frozen external
+> union is occurrence preserving and assigns source-native reference role,
+> exact comparison capability, and novelty applicability on separate axes.
+> V1 permits only exact rank mismatch and exhaustive empty based-ring fibre as
+> terminal exclusions; it has no invariant-only positive match route. The
+> candidate policy itself has no source-authentication or unmatched authority.
+
 ## Context
 
 The project has two different reasons to use external knowledge.

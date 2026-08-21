@@ -60,15 +60,15 @@ record-disposition, release, writer, product, union, or genesis authority.
 > after the connected exact-identity integration, bounded verified search
 > starts immediately while durable reference work and high-rank external
 > validation proceed in parallel. Each workstream gates only its own claims.
-> **Campaign-scaffold correction:** the bounded released-L0 rank-at-most-two
-> production scaffold is now focused-qualified, but no real pilot has run. Its
-> cohort is exactly `R1_001`, `R2_001`, and `R2_002`; one persistent proposer
-> and verifier serve all requests, every proved F opens R, every normal-return
-> member is verified, and every proved R occurrence is retained before the
-> validity freeze and Julia SP2. Persisted result validation replays deep
-> Python identity algebra but reruns neither C4/C5 nor Julia SP2. Own-canon and
-> the three external databases remain unevaluated, and all authority remains
-> false. The AnyonWiki rank-nine feedback scaffold is separately focused-
+> **Campaign successor:** the real bounded released-L0 rank-at-most-two pilot
+> passed once on exact detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`.
+> Its complete three-ring cohort yielded 5 proved F parents and 9 proved R
+> occurrences, retained as nine distinct SP2 identities; one proposer and
+> verifier served global ordinals 1--8 with zero restart or poison. Persisted
+> validation replays deep Python identity algebra but reruns neither C4/C5 nor
+> Julia SP2. Own-canon and all three external databases remain unevaluated, so
+> this is exact local search evidence rather than a novelty or product claim.
+> The AnyonWiki rank-nine feedback scaffold is separately focused-
 > qualified without a real trio or full run: 9/31/151 frozen-selection counts,
 > 3/18/111 trio counts, no source-universe claim, and only process-local,
 > non-durable live-pin provenance. This correction updates current status; the

@@ -229,17 +229,17 @@ disposition, close a finite three-database reference scope, or grant
 source variables plus `KB_DIR` are absent from proposal and survivor
 verification.
 
-The next bounded campaign has a focused-qualified production scaffold but no
-real run. Its immutable released-L0 cohort is `R1_001`, `R2_001`, and
-`R2_002`. One persistent proposer and one persistent verifier serve the whole
-cohort with a global request ordinal; every proved F parent opens R, every
-normal-return member is verified, and every proved R occurrence is retained.
-The complete validity artifact freezes before one Julia SP2 call per retained
-occurrence. Persisted result validation deliberately replays the deep Python F
-and joint-F/R identity checks but reruns neither C4/C5 nor Julia SP2. Own-canon
-is `PENDING_NOT_EVALUATED`, all three databases are `NOT_EVALUATED`, and every
-higher authority is false. The focused synthetic `PASS` is scaffold
-qualification, not search evidence.
+The real bounded released-L0 campaign passed once on exact detached commit
+`6c38acc6b110088f56d1f090c69df8f83236452f`. Its immutable `R1_001`/
+`R2_001`/`R2_002` cohort yielded 5 proved F parents and 9 proved R occurrences,
+retained as nine distinct current-ruleset SP2 identities. One proposer and
+verifier served global ordinals 1--8 without restart or poison. The complete
+validity artifact froze before one Julia SP2 call per occurrence. Persisted
+validation replays deep Python F and joint-F/R identity checks but reruns
+neither C4/C5 nor Julia SP2. Own-canon remains `PENDING_NOT_EVALUATED`, all
+three databases remain `NOT_EVALUATED`, and every higher authority is false.
+This is exact local search evidence, not a database-unmatched or new-category
+claim; the focused synthetic `PASS` remains scaffold qualification only.
 
 The parallel AnyonWiki rank-nine feedback scaffold is focused-qualified but
 has not run a real trio or full campaign. Its frozen selection is 9 records/31

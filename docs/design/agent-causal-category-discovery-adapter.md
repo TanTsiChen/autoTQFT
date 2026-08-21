@@ -7,7 +7,8 @@ lookup, the claim-scoped current-v2 own-canon action index, and a compact
 known-match composition pass; standalone durable identity/runtime authority,
 production reference disposition, claim-selected R assurance, three-database
 status, and admission remain open; the bounded rank-at-most-two production
-scaffold is focused-qualified, but the real pilot has not run
+pilot passed once with nine exact locally valid SP2 identities, while own-canon
+and all three external databases remain unevaluated
 
 **Scope:** database-answer-blind Stage-I category proposal and local exact
 validation
@@ -18,10 +19,10 @@ admission, release, writer, or product verdict
 The current successor order and parallel category/symmetry/reference work are
 owned by the
 [theory-side development execution plan](theory-development-execution-plan.md).
-The next production work runs the frozen bounded pilot and, in parallel, binds
-durable runtime/action provenance and occurrence-preserving own-canon lookup to
-the versioned post-freeze identity successor; the passing singleton reference
-comparison remains test-only.
+The next production work consumes the frozen pilot identities through durable
+runtime/action provenance and occurrence-preserving own-canon lookup, expands
+bounded search beyond rank two, and builds the three-database comparison path;
+the passing singleton reference comparison remains test-only.
 
 ## Scientific target
 
@@ -76,18 +77,18 @@ internal known match only in the compact test composition. Production
 reference, category admission, and three-database-status successors remain
 open, so this remains a candidate chain rather than activated discovery.
 
-`prototype/causal_discovery_bounded_rank2_pilot.py` now supplies the narrow
-production
-campaign scaffold over released L0 inputs `R1_001`, `R2_001`, and `R2_002`.
-One persistent proposer and verifier serve one global request sequence; every
-proved F parent opens R, every normal-return member is verified, and every
-proved R occurrence is retained. The complete validity artifact is written,
-canonically reloaded, and fully reopened before one Julia SP2 call per retained
-occurrence. Persisted result validation deliberately replays deep Python F and
-joint-F/R identity validation but reruns neither C4/C5 nor Julia SP2.
-Own-canon is pending, all three external databases are not evaluated, and all
-higher authority remains false. The focused harness qualifies this scaffold
-through a private nonproduction seam; it is not a real pilot result.
+`prototype/causal_discovery_bounded_rank2_pilot.py` supplied the first narrow
+production pilot over released L0 inputs `R1_001`, `R2_001`, and `R2_002`.
+Exact detached commit `6c38acc6b110088f56d1f090c69df8f83236452f` passed once:
+5 proved F parents all opened R, and all 9 proved R occurrences were retained
+as nine distinct SP2 identities. One persistent proposer and verifier served
+global ordinals 1--8 without restart or poison. The complete validity artifact
+was canonically reloaded and fully reopened before one Julia SP2 call per
+occurrence. Persisted result validation replays deep Python F and joint-F/R
+identity validation but reruns neither C4/C5 nor Julia SP2. Own-canon remains
+pending, all three external databases are not evaluated, and all higher
+authority remains false. The result is real search evidence for exact local
+identities, not a database-unmatched or new-category claim.
 
 The registered action launches this independent mathematics exactly once.
 After normal return, the main agent may perform only the action-local exact

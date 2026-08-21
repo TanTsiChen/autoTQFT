@@ -969,19 +969,21 @@ the parent performs only exact action-local result checking, while a later
   disposition, novelty, admission, release, writer, or product authority.
   Timing telemetry is not a verdict.
   `causal_discovery_bounded_rank2_pilot.py` is the narrow production campaign
-  scaffold over the three released L0 rank-at-most-two inputs `R1_001`,
-  `R2_001`, and `R2_002`. One persistent source-blind proposer and one
-  persistent canonical verifier serve the entire cohort under a global request
-  ordinal. Every proved F parent opens R, every member of each normal return is
-  verified, and every proved R occurrence is retained. The complete validity
-  artifact is written, canonically reloaded, and fully reopened before one
-  Julia SP2 execution per retained occurrence. Persisted result validation
-  deliberately replays deep Python exact identity validation, including F and
+  over the three released L0 rank-at-most-two inputs `R1_001`, `R2_001`, and
+  `R2_002`. Exact detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`
+  passed once: one persistent source-blind proposer and one persistent
+  canonical verifier served global ordinals 1--8, all 5 proved F parents opened
+  R, and all 9 proved R occurrences were retained as nine distinct SP2
+  identities. The complete validity artifact was canonically reloaded and
+  fully reopened before one Julia SP2 execution per occurrence. Persisted
+  validation replays deep Python exact identity mathematics, including F and
   joint-F/R character-lattice checks, but reruns neither C4/C5 nor Julia SP2.
-  Own-canon remains `PENDING_NOT_EVALUATED`, AnyonWiki/GHY/finite-Kac remain
-  `NOT_EVALUATED`, and every higher authority remains false. Its focused test
-  qualifies the scaffold through a private nonproduction seam; the real pilot
-  has not run and no search yield may be inferred from that `PASS`.
+  The run observed 142.72 seconds, 1,796,653,056-byte maximum RSS, and zero
+  swap; persisted validation separately observed 3.15 seconds and 76,972,032-
+  byte maximum RSS. Telemetry is verdict-inert. Own-canon remains
+  `PENDING_NOT_EVALUATED`, AnyonWiki/GHY/finite-Kac remain `NOT_EVALUATED`, and
+  every higher authority remains false. The focused test still qualifies only
+  the private nonproduction scaffold seam; its result is not the campaign PASS.
 
   Run the real pilot only from an exact clean committed copy and a create-new
   output directory:
@@ -1012,6 +1014,20 @@ the parent performs only exact action-local result checking, while a later
   lifecycle authority remains false. This artifact currently exposes an API
   scaffold, not a full campaign CLI; do not fabricate a command before that
   public production interface exists.
+  `kac_rank15_external_feedback.py` is the corresponding production-shaped
+  Kac pressure scaffold. Its frozen pinned-query denominator is all 11
+  categorical-rank-15 full-fusion records, 7,948 ordered nonzero `N` rows, and
+  all 121 ordered record pairs including diagonals; it retains the `A1_14`
+  source bridge and multiplicity-eight `E8_5`. Its public entry is fail-closed
+  over captured production source, exact-N validity, proposal-only
+  canonicalization, and complete based-ring fibre callpoints and exposes no
+  subset, timeout, RAM, rank, or mapping-count cap. The focused structural and
+  adversarial test passes, but no rank-15 canonicalization or 121-fibre full
+  run has executed. Compact output is process-local and persists no source-pin,
+  certificate, or fibre closure, so it has no durable replay,
+  execution-provenance, category-equivalence, reproduction, benchmark-
+  completion, or lifecycle authority. This module likewise exposes an API
+  scaffold rather than a full campaign CLI; do not invent one.
   Python and Julia are complementary here: Julia owns the declared expensive
   exact C4/C5 and scalar-orbit contexts, while Python owns scientific control,
   occurrence accounting, typed contracts/failures, orchestration, routing,

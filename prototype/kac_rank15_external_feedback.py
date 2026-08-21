@@ -308,26 +308,26 @@ def _validate_live_selection(
         independent_session: SOURCE_INDEPENDENT.KacNativeClaimReplaySession,
         manifest: dict[str, Any]) -> None:
     if (
-            type(primary_session) is not
-                SOURCE_PRIMARY.KacNativeClaimSession or
+            type(primary_session) is not _PRODUCTION_PRIMARY_SESSION_TYPE or
             type(independent_session) is not
-                SOURCE_INDEPENDENT.KacNativeClaimReplaySession):
+                _PRODUCTION_INDEPENDENT_SESSION_TYPE):
         _reject("Kac rank-15 production run requires the exact live sessions")
-    source = _source_registry_binding(manifest)
+    source = _PRODUCTION_SOURCE_REGISTRY_BINDING(manifest)
     try:
         primary_records = primary_session._capture_records
         independent_records = independent_session._records
         selected = tuple(
             record_id for record_id, record in primary_records.items()
-            if _selection_predicate(record))
-        primary_domain = tuple(primary_session.supported_record_ids())
+            if _PRODUCTION_SELECTION_PREDICATE(record))
+        primary_domain = tuple(
+            _PRODUCTION_PRIMARY_SUPPORTED_IDS(primary_session))
         independent_domain = tuple(sorted(independent_records))
         universe = primary_session._universe
     except (AttributeError, KeyError, TypeError) as exc:
         raise KacRank15ExternalFeedbackRejected(
             "Kac rank-15 live source selection cannot be replayed") from exc
     if (
-            selected != _record_ids(manifest) or
+            selected != _PRODUCTION_RECORD_IDS(manifest) or
             primary_domain != independent_domain or
             set(primary_domain) != set(primary_records) or
             set(primary_records) != set(independent_records) or
@@ -491,14 +491,14 @@ def _logical_n(subject: dict[str, Any]) -> dict[str, Any]:
             for row in subject["N"]
         ],
     }
-    return N_ARTIFACT.decode_n_blob(
+    return _PRODUCTION_N_DECODE(
         CI.canonical_bytes(blob))["logical_presentation"]
 
 
 def _run_n_validity(subject: dict[str, Any]) -> dict[str, Any]:
-    logical = _logical_n(subject)
-    admission = CANONICAL_INTEGRATION.build_n_validity_admission(logical)
-    CANONICAL_INTEGRATION.replay_n_validity_admission(admission)
+    logical = _PRODUCTION_LOGICAL_N(subject)
+    admission = _PRODUCTION_N_BUILD_ADMISSION(logical)
+    _PRODUCTION_N_REPLAY_ADMISSION(admission)
     if admission["payload"]["outcome"] != "PROVED_VALID":
         _reject("Kac rank-15 exact N failed the two-path validity replay")
     return {
@@ -508,9 +508,9 @@ def _run_n_validity(subject: dict[str, Any]) -> dict[str, Any]:
 
 
 def _run_canonicalization(subject: dict[str, Any]) -> dict[str, Any]:
-    certificate, blobs = CANONICAL.build_certificate_bundle(
+    certificate, blobs = _PRODUCTION_CANONICAL_BUILD(
         subject["labels"], subject["unit"], subject["N"])
-    CANONICAL.validate_certificate_bundle(certificate, blobs)
+    _PRODUCTION_CANONICAL_VALIDATE(certificate, blobs)
     payload = certificate["canonical_payload"]
     return {
         "canonicalization_route": CANONICAL_ROUTE,
@@ -522,7 +522,8 @@ def _run_canonicalization(subject: dict[str, Any]) -> dict[str, Any]:
 
 
 def _run_fibre(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
-    fibre = FIBRE.enumerate_complete_fibre(left["subject"], right["subject"])
+    fibre = _PRODUCTION_FIBRE_ENUMERATE(
+        left["subject"], right["subject"])
     return {
         "mapping_count": fibre["mapping_count"],
         "primary_enumerated_candidate_bijection_count": fibre[
@@ -542,10 +543,12 @@ class _ProductionSourceWorker:
     def __call__(self, record: dict[str, Any], telemetry: _Telemetry):
         candidate = telemetry.observe(
             "PRIMARY_SOURCE_PROFILE_BUILD",
-            lambda: self._primary.build(record["record_id"]))
+            lambda: _PRODUCTION_PRIMARY_BUILD(
+                self._primary, record["record_id"]))
         replay = telemetry.observe(
             "INDEPENDENT_SOURCE_PROFILE_REPLAY",
-            lambda: self._independent.replay(
+            lambda: _PRODUCTION_INDEPENDENT_REPLAY(
+                self._independent,
                 candidate.profile_raw, candidate.artifact_closure()))
         if (
                 replay.get("source_record_id") != record["record_id"] or
@@ -560,7 +563,7 @@ class _ProductionSourceWorker:
             _reject("independent Kac source-profile replay changed")
         subject = telemetry.observe(
             "EXACT_N_DERIVATION",
-            lambda: _source_subject(candidate, record))
+            lambda: _PRODUCTION_SOURCE_SUBJECT(candidate, record))
         return {
             "subject": subject,
             "summary": {
@@ -704,20 +707,104 @@ def _assemble_run(manifest, execution, telemetry):
         "authority_boundaries": {field: False for field in _FALSE_FIELDS},
     }
     result = {"schema": RUN_SCHEMA, "run_id": _run_identity(body), "body": body}
-    return validate_run_result(result)
+    return _PRODUCTION_VALIDATE_RUN_RESULT(result)
 
 
 def _run_impl(
         *, source_worker, validity_worker, canonical_worker, fibre_worker,
         telemetry_probe=None):
-    manifest = load_manifest()
-    telemetry = _Telemetry(telemetry_probe)
+    manifest = _PRODUCTION_LOAD_MANIFEST()
+    telemetry = _PRODUCTION_TELEMETRY(telemetry_probe)
     execution = telemetry.observe(
         "BENCHMARK_TOTAL",
-        lambda: _execute_core(
+        lambda: _PRODUCTION_EXECUTE_CORE(
             manifest, telemetry, source_worker, validity_worker,
             canonical_worker, fibre_worker))
-    return _assemble_run(manifest, execution, telemetry)
+    return _PRODUCTION_ASSEMBLE_RUN(manifest, execution, telemetry)
+
+
+_PRODUCTION_RUN_IMPL = _run_impl
+_PRODUCTION_LOAD_MANIFEST = load_manifest
+_PRODUCTION_TELEMETRY = _Telemetry
+_PRODUCTION_TELEMETRY_OBSERVE = _Telemetry.observe
+_PRODUCTION_EXECUTE_CORE = _execute_core
+_PRODUCTION_ASSEMBLE_RUN = _assemble_run
+_PRODUCTION_LIVE_SELECTION = _validate_live_selection
+_PRODUCTION_SOURCE_REGISTRY_BINDING = _source_registry_binding
+_PRODUCTION_SELECTION_PREDICATE = _selection_predicate
+_PRODUCTION_RECORD_IDS = _record_ids
+_PRODUCTION_SOURCE_WORKER = _ProductionSourceWorker
+_PRODUCTION_SOURCE_WORKER_INIT = _ProductionSourceWorker.__init__
+_PRODUCTION_SOURCE_WORKER_CALL = _ProductionSourceWorker.__call__
+_PRODUCTION_SOURCE_SUBJECT = _source_subject
+_PRODUCTION_PRIMARY_SESSION_TYPE = SOURCE_PRIMARY.KacNativeClaimSession
+_PRODUCTION_INDEPENDENT_SESSION_TYPE = (
+    SOURCE_INDEPENDENT.KacNativeClaimReplaySession)
+_PRODUCTION_PRIMARY_SUPPORTED_IDS = (
+    SOURCE_PRIMARY.KacNativeClaimSession.supported_record_ids)
+_PRODUCTION_PRIMARY_BUILD = SOURCE_PRIMARY.KacNativeClaimSession.build
+_PRODUCTION_INDEPENDENT_REPLAY = (
+    SOURCE_INDEPENDENT.KacNativeClaimReplaySession.replay)
+_PRODUCTION_N_VALIDITY = _run_n_validity
+_PRODUCTION_LOGICAL_N = _logical_n
+_PRODUCTION_N_DECODE = N_ARTIFACT.decode_n_blob
+_PRODUCTION_N_BUILD_ADMISSION = (
+    CANONICAL_INTEGRATION.build_n_validity_admission)
+_PRODUCTION_N_REPLAY_ADMISSION = (
+    CANONICAL_INTEGRATION.replay_n_validity_admission)
+_PRODUCTION_CANONICALIZATION = _run_canonicalization
+_PRODUCTION_CANONICAL_BUILD = CANONICAL.build_certificate_bundle
+_PRODUCTION_CANONICAL_VALIDATE = CANONICAL.validate_certificate_bundle
+_PRODUCTION_FIBRE = _run_fibre
+_PRODUCTION_FIBRE_ENUMERATE = FIBRE.enumerate_complete_fibre
+
+
+def _validate_production_route_bindings() -> None:
+    if (
+            _run_impl is not _PRODUCTION_RUN_IMPL or
+            load_manifest is not _PRODUCTION_LOAD_MANIFEST or
+            _Telemetry is not _PRODUCTION_TELEMETRY or
+            _Telemetry.observe is not _PRODUCTION_TELEMETRY_OBSERVE or
+            _execute_core is not _PRODUCTION_EXECUTE_CORE or
+            _assemble_run is not _PRODUCTION_ASSEMBLE_RUN or
+            validate_run_result is not _PRODUCTION_VALIDATE_RUN_RESULT or
+            _validate_live_selection is not _PRODUCTION_LIVE_SELECTION or
+            _source_registry_binding is not
+                _PRODUCTION_SOURCE_REGISTRY_BINDING or
+            _selection_predicate is not _PRODUCTION_SELECTION_PREDICATE or
+            _record_ids is not _PRODUCTION_RECORD_IDS or
+            _ProductionSourceWorker is not _PRODUCTION_SOURCE_WORKER or
+            _ProductionSourceWorker.__init__ is not
+                _PRODUCTION_SOURCE_WORKER_INIT or
+            _ProductionSourceWorker.__call__ is not
+                _PRODUCTION_SOURCE_WORKER_CALL or
+            _source_subject is not _PRODUCTION_SOURCE_SUBJECT or
+            SOURCE_PRIMARY.KacNativeClaimSession is not
+                _PRODUCTION_PRIMARY_SESSION_TYPE or
+            SOURCE_INDEPENDENT.KacNativeClaimReplaySession is not
+                _PRODUCTION_INDEPENDENT_SESSION_TYPE or
+            SOURCE_PRIMARY.KacNativeClaimSession.supported_record_ids is not
+                _PRODUCTION_PRIMARY_SUPPORTED_IDS or
+            SOURCE_PRIMARY.KacNativeClaimSession.build is not
+                _PRODUCTION_PRIMARY_BUILD or
+            SOURCE_INDEPENDENT.KacNativeClaimReplaySession.replay is not
+                _PRODUCTION_INDEPENDENT_REPLAY or
+            _run_n_validity is not _PRODUCTION_N_VALIDITY or
+            _logical_n is not _PRODUCTION_LOGICAL_N or
+            N_ARTIFACT.decode_n_blob is not _PRODUCTION_N_DECODE or
+            CANONICAL_INTEGRATION.build_n_validity_admission is not
+                _PRODUCTION_N_BUILD_ADMISSION or
+            CANONICAL_INTEGRATION.replay_n_validity_admission is not
+                _PRODUCTION_N_REPLAY_ADMISSION or
+            _run_canonicalization is not _PRODUCTION_CANONICALIZATION or
+            CANONICAL.build_certificate_bundle is not
+                _PRODUCTION_CANONICAL_BUILD or
+            CANONICAL.validate_certificate_bundle is not
+                _PRODUCTION_CANONICAL_VALIDATE or
+            _run_fibre is not _PRODUCTION_FIBRE or
+            FIBRE.enumerate_complete_fibre is not
+                _PRODUCTION_FIBRE_ENUMERATE):
+        _reject("Kac rank-15 production route binding changed")
 
 
 def run_full_cohort(
@@ -731,14 +818,16 @@ def run_full_cohort(
     parameter.  A resource failure remains unresolved and is never converted
     into a mathematical verdict.
     """
-    manifest = load_manifest()
-    _validate_live_selection(primary_session, independent_session, manifest)
-    return _run_impl(
-        source_worker=_ProductionSourceWorker(
+    _validate_production_route_bindings()
+    manifest = _PRODUCTION_LOAD_MANIFEST()
+    _PRODUCTION_LIVE_SELECTION(
+        primary_session, independent_session, manifest)
+    return _PRODUCTION_RUN_IMPL(
+        source_worker=_PRODUCTION_SOURCE_WORKER(
             primary_session, independent_session),
-        validity_worker=_run_n_validity,
-        canonical_worker=_run_canonicalization,
-        fibre_worker=_run_fibre,
+        validity_worker=_PRODUCTION_N_VALIDITY,
+        canonical_worker=_PRODUCTION_CANONICALIZATION,
+        fibre_worker=_PRODUCTION_FIBRE,
         telemetry_probe=telemetry_probe)
 
 
@@ -940,3 +1029,6 @@ def validate_run_result(value: Any) -> dict[str, Any]:
         _reject("Kac rank-15 run counters differ from exact rows")
     _validate_telemetry(body, totals["record_count"])
     return result
+
+
+_PRODUCTION_VALIDATE_RUN_RESULT = validate_run_result

@@ -56,15 +56,15 @@ only in test code, with all external-source variables and `KB_DIR` absent and
 all higher authorities false. This proves the deployed identity transition and
 anti-false-novelty composition; production reference disposition remains open.
 
-The released-L0 rank-at-most-two campaign now has a focused-qualified
-production scaffold over `R1_001`, `R2_001`, and `R2_002`, but the real pilot
-has not run. One persistent proposer and one persistent verifier serve one
-global request sequence; every proved F parent opens R, every normal-return
-member is verified, every proved R occurrence is retained, and the complete
-validity artifact freezes before SP2. Persisted result validation replays deep
+The real released-L0 rank-at-most-two campaign passed once on exact detached
+commit `6c38acc6b110088f56d1f090c69df8f83236452f`. The complete three-ring
+cohort produced 5 proved F parents and 9 proved R occurrences, retained as nine
+distinct SP2 identities. One proposer and verifier served one global request
+sequence without restart or poison. Persisted result validation replays deep
 Python identity checks but not C4/C5 or Julia SP2. Own-canon remains pending,
 all three external databases remain unevaluated, and all higher authority is
-false. A focused synthetic `PASS` grants no search evidence.
+false. This is real bounded search evidence, not a database-unmatched or new-
+category claim.
 
 **ADR-0047 discovery-scope correction (2026-08-20):** the anti-false-novelty
 wording above names the historical interface. The active external status is

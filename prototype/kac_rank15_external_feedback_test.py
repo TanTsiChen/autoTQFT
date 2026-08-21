@@ -97,6 +97,64 @@ def _must_fail(action, label):
     raise AssertionError("Kac rank-15 scaffold accepted " + label)
 
 
+def _assert_public_route_swap_rejected(owner, attribute, sessions=None):
+    original = getattr(owner, attribute)
+    entered = []
+    if sessions is None:
+        sessions = (object(), object())
+
+    def forged(*args, **kwargs):
+        entered.append((args, kwargs))
+        return {}
+
+    setattr(owner, attribute, forged)
+    try:
+        _must_fail(
+            lambda: FEEDBACK.run_full_cohort(
+                primary_session=sessions[0], independent_session=sessions[1],
+                telemetry_probe=_Probe()),
+            "a one-point production-route swap of " + attribute)
+        assert entered == [], attribute
+    finally:
+        setattr(owner, attribute, original)
+
+
+def _selection_valid_session_shells(manifest):
+    source = FEEDBACK._source_registry_binding(manifest)
+    records = {}
+    for row in manifest["body"]["cohort"]["records"]:
+        records[row["record_id"]] = {
+            "n_primaries": 15,
+            "capture_depth": "FULL_S_AND_FUSION_REQUESTED",
+            "canonical_observation": "full_capture",
+            "observations": {
+                "full_capture": {
+                    "fields": {
+                        "fusion": {"state": "SOURCE_PRESENT_PARSED"},
+                    },
+                },
+            },
+        }
+    binding = manifest["body"]["source_binding"]
+    primary = object.__new__(
+        FEEDBACK.SOURCE_PRIMARY.KacNativeClaimSession)
+    primary._capture_records = records
+    primary._source_pin = source
+    primary._universe = {
+        "universe_id": binding["source_universe_id"],
+        "body": {
+            "universe_definition_id": binding[
+                "source_universe_definition_id"],
+        },
+    }
+    independent = object.__new__(
+        FEEDBACK.SOURCE_INDEPENDENT.KacNativeClaimReplaySession)
+    independent._records = {record_id: {} for record_id in records}
+    independent._source = source
+    FEEDBACK._validate_live_selection(primary, independent, manifest)
+    return primary, independent
+
+
 def _write_reminted(document):
     document["manifest_id"] = FEEDBACK.manifest_identity(document["body"])
     temporary = tempfile.NamedTemporaryFile(
@@ -125,7 +183,54 @@ def main():
         "fibre_worker", "record_ids", "timeout", "ram_cap", "rank_cap",
         "mapping_cap"))
 
+    for owner, attribute in (
+            (FEEDBACK, "_run_impl"),
+            (FEEDBACK, "load_manifest"),
+            (FEEDBACK, "_Telemetry"),
+            (FEEDBACK._Telemetry, "observe"),
+            (FEEDBACK, "_assemble_run"),
+            (FEEDBACK, "validate_run_result"),
+            (FEEDBACK, "_validate_live_selection"),
+            (FEEDBACK, "_source_registry_binding"),
+            (FEEDBACK, "_selection_predicate"),
+            (FEEDBACK, "_record_ids"),
+            (FEEDBACK, "_ProductionSourceWorker"),
+            (FEEDBACK._ProductionSourceWorker, "__init__"),
+            (FEEDBACK._ProductionSourceWorker, "__call__"),
+            (FEEDBACK, "_source_subject"),
+            (FEEDBACK.SOURCE_PRIMARY, "KacNativeClaimSession"),
+            (FEEDBACK.SOURCE_INDEPENDENT,
+             "KacNativeClaimReplaySession"),
+            (FEEDBACK.SOURCE_PRIMARY.KacNativeClaimSession,
+             "supported_record_ids"),
+            (FEEDBACK.SOURCE_PRIMARY.KacNativeClaimSession, "build"),
+            (FEEDBACK.SOURCE_INDEPENDENT.KacNativeClaimReplaySession,
+             "replay"),
+            (FEEDBACK, "_run_n_validity"),
+            (FEEDBACK, "_logical_n"),
+            (FEEDBACK.N_ARTIFACT, "decode_n_blob"),
+            (FEEDBACK.CANONICAL_INTEGRATION,
+             "build_n_validity_admission"),
+            (FEEDBACK.CANONICAL_INTEGRATION,
+             "replay_n_validity_admission"),
+            (FEEDBACK, "_run_canonicalization"),
+            (FEEDBACK.CANONICAL, "build_certificate_bundle"),
+            (FEEDBACK.CANONICAL, "validate_certificate_bundle"),
+            (FEEDBACK, "_run_fibre"),
+            (FEEDBACK.FIBRE, "enumerate_complete_fibre"),
+            (FEEDBACK, "_PRODUCTION_RUN_IMPL"),
+            (FEEDBACK, "_PRODUCTION_EXECUTE_CORE"),
+            (FEEDBACK, "_PRODUCTION_ASSEMBLE_RUN"),
+            (FEEDBACK, "_PRODUCTION_VALIDATE_RUN_RESULT"),
+            (FEEDBACK, "_PRODUCTION_N_VALIDITY"),
+            (FEEDBACK, "_PRODUCTION_CANONICALIZATION"),
+            (FEEDBACK, "_PRODUCTION_FIBRE")):
+        _assert_public_route_swap_rejected(owner, attribute)
+
     manifest = FEEDBACK.load_manifest()
+    selection_valid_sessions = _selection_valid_session_shells(manifest)
+    _assert_public_route_swap_rejected(
+        FEEDBACK, "_execute_core", selection_valid_sessions)
     cohort = manifest["body"]["cohort"]
     records = cohort["records"]
     totals = cohort["totals"]

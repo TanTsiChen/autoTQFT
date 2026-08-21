@@ -19,21 +19,29 @@ owns the staged executable review, completeness definitions, transition
 qualification, and repository-cleanup node. This document owns the subordinate
 hot-path performance policy and measurements.
 
-> **Current checkpoint:** the bounded released-L0 rank-at-most-two production
-> scaffold is focused-qualified, but the real pilot has not run. Its exact
-> cohort is `R1_001`, `R2_001`, and `R2_002`; one persistent proposer and one
-> persistent verifier serve every request under one global ordinal. Every
-> proved F parent opens R, every normal-return member is verified, and every
-> proved R occurrence is retained. The validity freeze is written,
-> canonically reloaded, and fully reopened before one Julia SP2 call per
-> retained occurrence. Persisted result validation deliberately replays deep
-> Python F and joint-F/R identity validation, but reruns neither C4/C5 nor
-> Julia SP2. Own-canon is pending, the three databases are not evaluated, and
-> all authority remains false. The AnyonWiki rank-nine external-feedback
+> **Current checkpoint:** the real bounded released-L0 rank-at-most-two pilot
+> passed once on exact detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`.
+> The complete three-ring cohort yielded 5 proved F parents and 9 proved R
+> occurrences, retained as nine distinct SP2 identities. One proposer and
+> verifier served global ordinals 1--8 with no restart or poison. The run
+> observed 142.72 seconds, 1,796,653,056-byte maximum RSS, and zero swap;
+> persisted validation separately observed 3.15 seconds and 76,972,032-byte
+> maximum RSS. Telemetry is verdict-inert. Persisted validation replays deep
+> Python F and joint-F/R identity mathematics but reruns neither C4/C5 nor
+> Julia SP2. Own-canon and the three databases remain unevaluated, and no
+> higher authority follows. The AnyonWiki rank-nine external-feedback
 > scaffold is also focused-qualified without a real trio or full run: its
 > frozen selection is 9 records/31 physical S blocks/151 S+h assertions, its
 > trio is 3/18/111, the selection is not a source universe, and its live source
-> pin plus process-local provenance is non-durable.
+> pin plus process-local provenance is non-durable. The Kac categorical-rank-
+> 15 scaffold is likewise focused-qualified over 11 full-fusion records, 7,948
+> ordered nonzero `N` rows, and 121 required ordered fibres including
+> diagonals; `A1_14` is the source bridge and `E8_5` retains maximum
+> multiplicity eight. Its public route is fail-closed over the existing exact
+> source/N-validity/proposal-canonicalization/fibre implementations. No rank-15
+> canonicalization or fibre batch has run, and compact process-local output
+> grants no durable replay, execution-provenance, category-equivalence, or
+> lifecycle authority.
 
 ## 1. Scientific objective
 
@@ -101,9 +109,13 @@ External high-rank replay is the standing performance stress harness for the
 same general components. The AnyonWiki rank-nine scaffold is focused-qualified
 but has not executed its real 3/18/111 profile trio or complete 9/31/151 frozen
 selection; that selection is not the source universe, and its current live
-pin/process-local provenance is non-durable. The later sequence is the Kac
-categorical-rank-15 exact-N cohort, source-blind A1 level 14, and streamed GHY
-rank-1024--2002 profiles. Each optimization follows one
+pin/process-local provenance is non-durable. The next complete execution is the
+Kac categorical-rank-15 exact-N cohort, whose 11-record/7,948-nonzero-N/121-fibre
+scaffold is focused-qualified but whose proposal-only canonicalization and
+complete fibre batch have not run, followed by source-blind A1 level 14 and
+streamed GHY rank-1024--2002 profiles. Kac profile agreement remains strictly
+below category equivalence, and its compact process-local output has no
+durable replay or execution-provenance authority. Each optimization follows one
 fixed loop: frozen real batch, complete exact baseline, profile, general
 implementation improvement, exact projection differential, and complete
 frozen replay. Pilot subsets may guide engineering but cannot replace the
@@ -375,15 +387,11 @@ startups rather than any C1, C4, or C5 computation.
    proves the deployed identity transition and known-match composition, not
    production finite-reference disposition. Telemetry is observational, not a
    verdict.
-10. **Pilot scaffold focused-qualified; real execution pending:** the
-   post-freeze identity stage, focused bounded-rank scaffold, and known-match
-   controls pass, but no real bounded pilot result exists. Execute the frozen
-   `R1_001`/`R2_001`/`R2_002` cohort and use its exact survivors to profile
-   proposal, verifier, Python persisted identity replay, Julia SP2, index
-   lookup, and equivalence costs. Retain exact valid candidates even when
-   later status is unresolved. Never infer throughput from the synthetic
-   scaffold fixture.
-11. In parallel, bind durable runtime/action provenance, connect the
+10. **Bounded pilot completed:** use the measured `6c38acc` run and its nine
+   exact identities to profile proposal, verifier, Python persisted identity
+   replay, Julia SP2, index lookup, and equivalence costs. Expand the frozen
+   cohort without treating current telemetry as a scientific cutoff.
+11. Bind durable runtime/action provenance, connect the
    occurrence-preserving own-canon lookup, and complete internal own-canon
    identity/deduplication and exact
    role-aware disposition against the frozen AnyonWiki, GHY, and finite-Kac

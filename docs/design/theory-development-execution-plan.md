@@ -83,18 +83,18 @@ compact known-match control uses a test oracle to choose one reference and
 grants no reference-scope completeness, novelty, admission, release, writer,
 or product authority.
 
-The bounded released-L0 rank-at-most-two campaign now has a focused-qualified
-production scaffold, not a real pilot result. Its immutable cohort is exactly
-`R1_001`, `R2_001`, and `R2_002`. One persistent proposer and one persistent
-verifier serve the complete cohort under one global request ordinal; every
-proved F parent opens R, every normal-return member is verified, and every
-proved R occurrence is retained. The complete validity artifact is written,
-canonically reloaded, and fully reopened before one Julia SP2 call per retained
-occurrence. Its persisted result validator deliberately replays the deep
-Python F and joint-F/R identity checks but reruns neither C4/C5 nor Julia SP2.
-Own-canon is `PENDING_NOT_EVALUATED`, all three external databases are
-`NOT_EVALUATED`, and all higher authority remains false. The real pilot has
-not run.
+The real bounded released-L0 rank-at-most-two campaign passed once on exact
+detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`. Its immutable
+`R1_001`/`R2_001`/`R2_002` cohort yielded 5 proved F parents and 9 proved R
+occurrences, retained as nine distinct current-ruleset SP2 identities. One
+persistent proposer and verifier served global ordinals 1--8 without restart
+or poison. The complete validity artifact was canonically reloaded and fully
+reopened before one Julia SP2 call per occurrence. Persisted validation replays
+deep Python F and joint-F/R identity checks but reruns neither C4/C5 nor Julia
+SP2. Own-canon is `PENDING_NOT_EVALUATED`, all three external databases are
+`NOT_EVALUATED`, and all higher authority remains false. The next search step
+uses these identities for production reference comparison while expanding the
+bounded cohort; it does not rerun this pilot as a gate.
 
 The source-local external denominator is 3,848 records:
 
@@ -115,6 +115,18 @@ surface checks only live pinned-source parser sessions; serialized provenance
 is process-local and non-durable, with no persisted source-pin join or
 independently replayable execution route. Every scientific and lifecycle
 authority remains false.
+
+The Kac categorical-rank-15 external-feedback scaffold is also focused-
+qualified, while its rank-15 canonicalization and complete 121-ordered-fibre
+campaign remain unrun. The frozen pinned-query selection contains 11 full-
+fusion records and 7,948 ordered nonzero `N` rows, including the `A1_14`
+source bridge and multiplicity-eight `E8_5`. Its public route is hard-bound to
+the existing live source join, exact-N validity, proposal-only
+canonicalization, and complete-fibre implementations with no subset or
+scientific resource cap. Compact output remains process-local and persists no
+source-pin, certificate, or fibre closure; it grants no durable replay,
+execution-provenance, category-equivalence, reproduction, benchmark-
+completion, or lifecycle authority.
 
 The symmetry-coordinate A1 levels 1--4 slice has complete exact `N/F/R`,
 primary validity, separate formula replay, C6 assurance, independent C7/SP2
@@ -203,15 +215,16 @@ Wave 1 starts immediately in parallel.
 4. **Completed:** register the successor in the ordinary discovery action.
    Its projection remains explicitly non-standalone because complete runtime
    and action provenance are not yet bound.
-5. **Scaffold focused-qualified; real run pending:** execute the bounded real
-   multi-`N` pilot over `R1_001`, `R2_001`, and `R2_002`, then retain every
-   exact valid identity with only its proved claims. The focused synthetic
-   harness is not search evidence and must not be reported as the pilot.
-6. In parallel, bind the durable runtime/action provenance required by a
+5. **Completed at bounded-pilot scope:** the real `R1_001`/`R2_001`/`R2_002`
+   campaign retained all nine proved R occurrences as nine distinct SP2
+   identities. Use them as exact local search evidence, not as database-
+   unmatched or new-category claims.
+6. Bind the durable runtime/action provenance required by a
    production reference consumer, then build the current own-canon index once
    per frozen reference scope and use
    keyed, occurrence-preserving lookup. Remove the test-only `Vec(Z2)` ID
-   oracle from production routing.
+   oracle from production routing. In parallel, expand bounded search beyond
+   rank two and continue the high-rank feedback campaigns.
 7. A validated exact equivalent may terminate monotonically as `KNOWN_MATCH`.
    An empty lookup remains unresolved while the reference scope contains
    unresolved actions.
@@ -296,10 +309,12 @@ shared primary/independent scientific parser implementation.
 
 **Kac**
 
-- profile the complete eleven-record categorical-rank-15 full-fusion cohort,
-  including multiplicity-eight `E8_5`, through general exact-N
-  canonicalization and the complete isomorphism fibre; this is necessary-
-  profile evidence rather than F/R category equivalence;
+- run proposal-only exact-N canonicalization for every member of the now
+  focused-qualified frozen 11-record categorical-rank-15 full-fusion scaffold,
+  then enumerate all 121 ordered complete based-ring fibres including
+  diagonals. Preserve its 7,948 ordered nonzero `N` rows, `A1_14` source
+  bridge, and multiplicity-eight `E8_5`; this is necessary-profile evidence,
+  never F/R category equivalence;
 - complete the source semantics for the 130 full-depth and 296 metadata-depth
   records;
 - qualify the pinned generator, query, and result chain;
@@ -545,10 +560,10 @@ benchmark. It does not prove the universe of categories complete.
 ## Wave 6: scale search and certify a three-database-unmatched category
 
 Source-blind search is already active in both required coordinate systems.
-The rank-at-most-two category scaffold is focused-qualified but has not run a
-real campaign. This wave first executes that frozen three-N pilot, then scales
-passing real bounded campaigns and separately closes the first three-database-
-relative promotion.
+The frozen rank-at-most-two category campaign has passed once and retained nine
+exact SP2 identities. This wave consumes those identities through production
+reference comparison, scales later bounded campaigns beyond rank two, and
+separately closes the first three-database-relative promotion.
 
 - Category-coordinate campaigns use released rank/multiplicity windows and
   exact proposer manifests.

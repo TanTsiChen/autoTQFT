@@ -204,21 +204,24 @@ external-source variables plus `KB_DIR` before proposal and survivor
 verification. The reported timing is observational and never a scientific
 verdict.
 
-A bounded released-L0 rank-at-most-two multi-`N` campaign scaffold is now
-focused-qualified, but the real pilot has not run. Its immutable cohort is the
-three released exact-N inputs `R1_001`, `R2_001`, and `R2_002`. The candidate
-public run surface hard-binds one persistent source-blind proposer and one
-persistent canonical verifier, uses one global request ordinal, opens an R
-request for every `PROVED` F parent, verifies every member of each normal-
-return batch, and retains every `PROVED` R occurrence. It writes, canonically
-reloads, and fully reopens the complete validity freeze before running one
-Julia SP2 kernel per retained occurrence. C4 and C5 are not replayed after the
-freeze. Persisted result validation deliberately replays the deep Python exact
-identity validator, including its F and joint-F/R character-lattice checks;
-it does not rerun C4, C5, or the Julia SP2 kernel. Own-canon remains
-`PENDING_NOT_EVALUATED`, all three external databases remain `NOT_EVALUATED`,
-and every novelty, admission, release, writer, product, census, and genesis
-authority remains false.
+The real bounded released-L0 rank-at-most-two multi-`N` pilot passed once on
+exact clean detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`.
+Across the complete `R1_001`/`R2_001`/`R2_002` cohort, 5/5 proved F parents
+all opened R and all 9/9 proved R occurrences were retained as nine distinct
+SP2 semantic identities under the current exact ruleset. One persistent
+source-blind proposer and one persistent canonical verifier served the 3 F
+plus 5 R requests under global ordinals 1--8 with zero restart or poison. The
+complete validity freeze was canonically reloaded and fully reopened before
+one Julia SP2 call per occurrence; C4 and C5 were not replayed. The run took
+142.72 observed seconds with 1,796,653,056-byte maximum RSS and zero swap;
+persisted validation separately passed in 3.15 seconds with 76,972,032-byte
+maximum RSS and zero swap. These resource values are verdict-inert. Persisted
+validation replays deep Python exact identity mathematics but not C4, C5, or
+Julia SP2. This is real search evidence for nine exact locally valid frozen
+identity occurrences, not nine new-category claims: own-canon remains
+`PENDING_NOT_EVALUATED`, all three databases remain `NOT_EVALUATED`, and every
+novelty, admission, release, writer, product, census, genesis, and standalone
+durable identity authority remains false.
 
 High-rank external validation remains a parallel scientific and algorithmic
 pressure line rather than a serial prerequisite for search. The AnyonWiki
@@ -230,14 +233,23 @@ selection is explicitly not an AnyonWiki universe selector. The scaffold
 checks the pinned source only through live concrete parser sessions and emits
 process-local, non-durable execution provenance; no source-pin join or
 independently replayable route provenance is persisted, and every scientific
-and lifecycle authority remains false. The remaining pressure cohorts are the
-eleven Kac categorical-rank-15 full-fusion records including multiplicity-
-eight `E8_5`, source-blind A1 level 14, and GHY rank-1024--2002 streamed
-profiles. Pilot records locate general hot paths; each completion still
-replays its full frozen cohort without reducing records, assertions,
-exactness, or comparison fibres. Optimizations must be reusable in the
-production verifier/equivalence/search path and pass exact before/after
-differentials.
+and lifecycle authority remains false. The Kac categorical-rank-15 scaffold is
+also focused-qualified, but its rank-15 canonicalization and complete 121-
+ordered-fibre run have not executed. Its frozen pinned-query selection contains
+11 full-fusion records and 7,948 ordered nonzero `N` rows, retaining the
+`A1_14` source bridge and multiplicity-eight `E8_5`. The scaffold reuses and
+hard-binds the existing live source-replay and dual N-validity implementations;
+focused qualification did not execute the 11-record production computations.
+The public route now fails closed if its captured
+production runner, live source join, N-validity, proposal-only canonicalizer,
+complete-fibre implementation, or direct mathematical callpoint is replaced.
+The compact result is process-local with no durable replay,
+execution-provenance, or category-equivalence authority. The later pressure
+cohorts are source-blind A1 level 14 and GHY rank-1024--2002 streamed profiles.
+Pilot records locate general hot paths; each completion still replays its full
+frozen cohort without reducing records, assertions, exactness, or comparison
+fibres. Optimizations must be reusable in the production verifier/equivalence/
+search path and pass exact before/after differentials.
 
 Python and Julia remain complementary rather than interchangeable theory
 stacks. Julia owns the expensive exact algebraic kernels and reusable

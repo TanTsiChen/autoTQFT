@@ -29,13 +29,14 @@
 > and rejects false novelty. The identity transition is deployed; production
 > finite-reference disposition, standalone durable identity/runtime authority,
 > completeness, and novelty authority remain open.
-> A bounded released-L0 rank-at-most-two campaign scaffold is now focused-
-> qualified over `R1_001`, `R2_001`, and `R2_002`, but the real pilot has not
-> run. One persistent proposer and verifier cover the cohort, every proved F
-> opens R, every normal-return member is verified, and every proved R is
-> retained before freeze-then-SP2. Persisted result validation replays deep
-> Python identity algebra but reruns neither C4/C5 nor Julia SP2; own-canon and
-> the three external databases remain unevaluated and all authority false.
+> The real bounded released-L0 rank-at-most-two pilot passed once on exact
+> detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`: all 5 proved F
+> parents opened R and all 9 proved R occurrences were retained as nine
+> distinct SP2 identities. One proposer and verifier served global ordinals
+> 1--8 without restart or poison. Persisted validation replays deep Python
+> identity algebra but reruns neither C4/C5 nor Julia SP2. Own-canon and the
+> three external databases remain unevaluated, so these are exact locally valid
+> identities rather than database-unmatched or new-category claims.
 > The separate AnyonWiki rank-nine feedback scaffold is focused-qualified but
 > has run neither its real 3/18/111 trio nor its real 9/31/151 frozen
 > selection. That selection is not a source universe; its live source pin and

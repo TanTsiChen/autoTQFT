@@ -8,9 +8,8 @@ time facts
 
 **Status:** staged implementation review with a registered action-local
 post-freeze identity stage, compact current-path known-match sentinel, and
-focused-qualified bounded-rank scaffold; the real pilot, production finite-
-reference disposition, and final post-implementation end-to-end qualification
-remain open
+passing real bounded-rank pilot; production finite-reference disposition and
+final post-implementation end-to-end qualification remain open
 
 **Scope:** the category-coordinate source-blind path from an exact proposed
 `N` through `F/R`, local validity, identity/equivalence, internal
@@ -27,17 +26,17 @@ in the
 This report remains the executable scientific acceptance matrix for the
 discover stages.
 
-> **Current checkpoint:** the released-L0 rank-at-most-two scaffold has passed
-> its focused synthetic harness, but the real pilot has not run. Its exact
-> cohort is `R1_001`, `R2_001`, and `R2_002`; one persistent proposer and one
-> persistent verifier serve the full cohort under one global request ordinal.
-> Every proved F parent opens R, every normal-return member is verified, and
-> every proved R occurrence is retained. The complete validity artifact is
-> written, canonically reloaded, and fully reopened before one Julia SP2 call
-> per retained occurrence. Persisted result validation deliberately replays
-> deep Python F and joint-F/R identity checks while rerunning neither C4/C5 nor
-> Julia SP2. Own-canon remains `PENDING_NOT_EVALUATED`, all three databases
-> remain `NOT_EVALUATED`, and all authority remains false.
+> **Current checkpoint:** the real released-L0 rank-at-most-two pilot passed
+> once on exact detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`.
+> The complete `R1_001`/`R2_001`/`R2_002` cohort yielded 5 proved F parents and
+> 9 proved R occurrences, all retained as nine distinct SP2 identities. One
+> proposer and verifier served global ordinals 1--8 with zero restart or
+> poison. The validity artifact was fully reopened before one Julia SP2 call
+> per occurrence. Persisted validation replays deep Python identity checks but
+> reruns neither C4/C5 nor Julia SP2. Own-canon remains
+> `PENDING_NOT_EVALUATED`, all three databases remain `NOT_EVALUATED`, and no
+> higher authority follows. This is exact local search evidence, not a new-
+> category or database-unmatched result.
 >
 > The AnyonWiki rank-nine feedback scaffold is separately focused-qualified,
 > but no real trio or full campaign has run. Its frozen selection is 9 records,
@@ -45,7 +44,15 @@ discover stages.
 > The selection is not an AnyonWiki universe. Its live source pin and process-
 > local execution provenance are non-durable because no source-pin join or
 > independently replayable execution route is persisted. All scientific and
-> lifecycle authority remains false.
+> lifecycle authority remains false. The Kac categorical-rank-15 scaffold is
+> also focused-qualified over 11 frozen full-fusion records, 7,948 ordered
+> nonzero `N` rows, and all 121 ordered fibres including diagonals, retaining
+> the `A1_14` bridge and multiplicity-eight `E8_5`. Its production surface is
+> fail-closed over the captured exact source/N-validity/proposal-
+> canonicalization/fibre callpoints. No rank-15 canonicalization or full fibre
+> batch has run; process-local compact output has no durable replay,
+> execution-provenance, category-equivalence, benchmark-completion, or
+> lifecycle authority.
 
 ## 1. Decision
 
@@ -119,8 +126,11 @@ batch with the same records, assertions, fibres, and exact verdict projection.
 The AnyonWiki rank-nine scaffold is ready only for its first real 3/18/111
 profile-trio run and then its complete 9/31/151 frozen-selection run; neither
 has executed, and the frozen selection is not a source universe. The later
-planned cases are Kac categorical rank 15, source-blind A1 level 14, and
-streamed GHY rank 1024--2002 profiles.
+Kac categorical-rank-15 case now has a focused-qualified 11-record scaffold
+that freezes 7,948 ordered nonzero `N` rows and all 121 ordered fibres; its
+proposal-only canonicalization and complete fibre batch remain unrun, and no
+N/profile match has category-equivalence authority. Source-blind A1 level 14
+and streamed GHY rank 1024--2002 profiles follow.
 
 An optimization is accepted only when the ordered scientific subjects,
 predicate plans, outcomes, receipts, authority ceilings, and terminal
@@ -594,16 +604,14 @@ production candidate loop.
    first own-canon pair, the 25F/35R current-v2 action qualification, and the
    compact production-prefix-to-known-match sentinel all pass without
    importing global-family exhaustion.
-5. **Pilot scaffold focused-qualified; real execution pending:** the
-   registered post-freeze identity action, connected local-validity/identity
-   controls, and bounded-rank scaffold checks pass. Execute the real frozen
-   `R1_001`/`R2_001`/`R2_002` pilot next; do not report the synthetic focused
-   harness as search evidence.
-6. In parallel with that pilot, bind durable runtime/action provenance and
-   connect occurrence-preserving own-canon lookup; keep singleton reference
-   construction test-only until then. Retain exact valid
-   candidates even when external status is unresolved; use real survivors to
-   improve exact equivalence capability and hot-path complexity.
+5. **Bounded pilot completed:** exact detached commit `6c38acc` retained nine
+   proved R occurrences as nine distinct SP2 identities over the complete
+   released rank-at-most-two cohort. Keep its exact local claim separate from
+   own-canon and three-database status.
+6. Bind durable runtime/action provenance and connect occurrence-preserving
+   own-canon lookup for those identities; keep singleton reference construction
+   test-only until then. In parallel, expand bounded search beyond rank two and
+   use real survivors to improve exact equivalence and hot-path complexity.
 7. In parallel, complete internal own-canon deduplication, three-database
    disposition, selected independent/formal promotion, and literature-informed
    proposal controls. Do not add a literature-completeness artifact to the

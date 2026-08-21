@@ -55,14 +55,15 @@ action-local post-freeze identity successor and terminates in an exact known
 match through a later test-only singleton reference. It is an anti-false-
 novelty and composability checkpoint, not production finite-reference
 disposition, a complete reference census, or a novelty or release result.
-The bounded released-L0 rank-at-most-two campaign scaffold is focused-
-qualified, but the real pilot has not run. It freezes `R1_001`, `R2_001`, and
-`R2_002`, uses one persistent proposer and verifier, opens R for every proved F
-parent, verifies every normal-return member, retains every proved R occurrence,
-and freezes the complete validity artifact before SP2. Persisted result
-validation deliberately replays deep Python identity algebra but not C4/C5 or
-the Julia SP2 kernel. Own-canon is pending, the three external databases are
-not evaluated, and all authority remains false.
+The real bounded released-L0 rank-at-most-two pilot passed once on exact
+detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`. Its complete
+`R1_001`/`R2_001`/`R2_002` cohort yielded 5 proved F parents and 9 proved R
+occurrences, all retained as nine distinct SP2 identities under the current
+exact ruleset. One proposer and verifier handled global ordinals 1--8 with no
+restart or poison. Persisted validation replays deep Python identity algebra
+but not C4/C5 or Julia SP2. Own-canon and the three external databases remain
+unevaluated, so the result establishes exact local identities, not database-
+relative novelty, admission, release, or product authority.
 The AnyonWiki rank-nine feedback scaffold is also focused-qualified without a
 real run. Its frozen reviewed selection is 9 records/31 physical S blocks/151
 S+h assertions, while the profile trio is 3/18/111. The selection is not a

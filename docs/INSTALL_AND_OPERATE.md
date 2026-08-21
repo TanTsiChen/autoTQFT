@@ -410,15 +410,22 @@ candidate, runtime, solver, replay, equivalence, or dossier path:
 "$AUTOTQFT_PYTHON" prototype/source_blind_discover_own_canon_known_match_test.py
 "$AUTOTQFT_PYTHON" prototype/causal_discovery_bounded_rank2_pilot_test.py
 "$AUTOTQFT_PYTHON" prototype/anyonwiki_rank9_external_feedback_test.py
+"$AUTOTQFT_PYTHON" prototype/kac_rank15_external_feedback_test.py
 "$AUTOTQFT_PYTHON" harness/system/agent_system_test.py
 ```
 
-The algebra-bearing controls invoke the pinned Julia environment. The two
-scaffold tests use explicit nonproduction seams and cheap exact fixtures; they
-qualify orchestration, accounting, authority ceilings, and one-fault controls
-only. They do not execute either the real bounded rank-at-most-two pilot or the
-real AnyonWiki rank-nine profile/full campaign, and a focused `PASS` must never
-be reported as either campaign result.
+The algebra-bearing controls invoke the pinned Julia environment. The bounded
+pilot and two external-feedback focused tests use explicit nonproduction seams
+and cheap exact fixtures; they qualify orchestration, accounting, authority
+ceilings, and one-fault controls only. Those commands do not execute the real
+bounded pilot, the real AnyonWiki rank-nine profile/full campaign, or Kac rank-
+15 canonicalization plus the 121-fibre full campaign. A focused `PASS` must
+never be reported as a campaign result. Separately, exact detached commit
+`6c38acc6b110088f56d1f090c69df8f83236452f` ran the real bounded pilot once:
+the complete three-ring cohort produced 5 proved F parents and 9 proved R
+occurrences, retained as nine distinct SP2 identities. Own-canon and the three
+external databases were not evaluated, so this is local exact search evidence,
+not a novelty or release result.
 
 The post-freeze identity
 focused control runs the registered action-local transition after a durable,
@@ -440,6 +447,19 @@ provenance is process-local and non-durable because neither the source-pin
 join nor an independently replayable route is persisted. All scientific and
 lifecycle authority remains false.
 
+The Kac scaffold freezes all 11 categorical-rank-15 full-fusion records in the
+pinned finite query, with 7,948 ordered nonzero `N` rows and all 121 ordered
+fibres including diagonals. `A1_14` is retained as the source bridge and
+`E8_5` retains maximum fusion multiplicity eight. The public API is fail-closed
+over the captured production runner, live source join, exact-N validity,
+proposal-only canonicalization, complete-fibre implementation, and their
+direct mathematical callpoints; it exposes no subset or scientific resource
+cap. The compact result persists no source-pin, certificate, or fibre closure
+and therefore has only process-local provenance, with no durable replay,
+execution-provenance, category-equivalence, reproduction, benchmark-
+completion, or lifecycle authority. The focused command above is scaffold
+qualification only; rank-15 canonicalization and all 121 fibres have not run.
+
 Run the real bounded pilot only from an exact clean committed copy, with a new
 output directory that does not already exist:
 
@@ -455,9 +475,9 @@ until it is diagnosed and reported, then use the same exact commit in an
 unchanged checkout with a different fresh output directory. Use an isolated
 worktree only when parallel development would otherwise change that checkout.
 Do not restart in place, silently shrink the three-N cohort, or add timeout,
-RAM, rank, or count cutoffs. The rank-nine AnyonWiki artifact currently exposes
-an API scaffold rather than a full campaign CLI. Do not invent or document a
-command until that public production interface exists.
+RAM, rank, or count cutoffs. The rank-nine AnyonWiki and rank-15 Kac artifacts
+currently expose API scaffolds rather than full campaign CLIs. Do not invent or
+document a command until each public production interface exists.
 
 The compact
 source-blind known-match sentinel is the current ordinary G1 discovery

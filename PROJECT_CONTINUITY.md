@@ -343,15 +343,17 @@ comparison, while exact valid categories may be retained without that label.
 High-rank external replay remains a parallel scientific and performance
 feedback loop for the production implementation.
 
-A focused scaffold is not a campaign result. The bounded category-coordinate
-scaffold freezes the three released rank-at-most-two L0 inputs `R1_001`,
-`R2_001`, and `R2_002`, serves the whole cohort with one persistent proposer
-and one persistent verifier, opens R for every proved F parent, checks every
-normal-return member, retains every proved R occurrence, and freezes the
-complete validity artifact before SP2. Its persisted validator deliberately
-replays deep Python identity validation but reruns neither C4/C5 nor Julia
-SP2. Until a real campaign executes, own-canon is pending, all three external
-databases are not evaluated, and every higher authority remains false.
+A focused scaffold is not a campaign result. The real bounded category-
+coordinate pilot passed once on exact detached commit
+`6c38acc6b110088f56d1f090c69df8f83236452f`: the complete released
+`R1_001`/`R2_001`/`R2_002` cohort yielded 5 proved F parents and 9 proved R
+occurrences, all retained as nine distinct current-ruleset SP2 identities. One
+proposer and verifier served global ordinals 1--8 with no restart or poison,
+and the complete validity artifact froze before SP2. Persisted validation
+replays deep Python identity mathematics but reruns neither C4/C5 nor Julia
+SP2. Own-canon remains pending, all three external databases remain not
+evaluated, and every higher authority remains false. This is real local search
+evidence, not a database-unmatched or new-category claim.
 
 The AnyonWiki rank-nine external-feedback scaffold likewise distinguishes a
 frozen benchmark selection from a source universe and a focused harness from
@@ -359,12 +361,23 @@ a real run. The reviewed selection is 9 records, 31 physical S blocks, and 151
 S+h assertions; its profiling trio is 3/18/111. Live source-pin checking gives
 only process-local, non-durable provenance when neither the pin join nor an
 independently replayable route is persisted. No real trio or full campaign has
-run, and all scientific and lifecycle authorities remain false. The remaining
-frozen cohorts are eleven Kac categorical-rank-15 full-fusion records,
-source-blind A1 level 14, and streamed GHY rank-1024--2002 profiles. Pilots
-locate general hotspots only; accepted improvements must preserve the full
-frozen denominator and exact projection and must flow back into general
-verifier, equivalence, and search components.
+run, and all scientific and lifecycle authorities remain false. The Kac
+categorical-rank-15 scaffold is now focused-qualified over a frozen 11-record
+full-fusion selection with 7,948 ordered nonzero `N` rows and all 121 ordered
+fibres required; `A1_14` remains the source bridge and `E8_5` retains maximum
+multiplicity eight. The scaffold reuses and hard-binds the existing live source-
+replay and dual N-validity implementations; focused qualification did not
+execute the 11-record production computations, rank-15 canonicalization, or
+complete fibre batch. Its public route fails closed
+on one-point replacement of the captured production runner, source join,
+N-validity, proposal-only canonicalizer, complete-fibre implementation, or
+direct mathematical callpoint. Its canonicalization evidence is proposal-only
+and its compact output has no durable replay, execution-provenance, or
+category-equivalence authority. The later frozen cohorts are source-blind A1
+level 14 and streamed GHY rank-1024--2002 profiles. Pilots locate general
+hotspots only; accepted improvements must preserve the full frozen denominator
+and exact projection and must flow back into general verifier, equivalence, and
+search components.
 The active external-science successor now binds all 353 AnyonWiki based-ring
 detail pages and reconstructs the complete exact-N structural layer twice.
 Every displayed automorphism, proper subring, linked subring/adjoint claim,

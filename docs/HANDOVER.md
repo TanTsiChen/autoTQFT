@@ -34,17 +34,17 @@ only the narrative and the working-style distillation.
 > admission, or product authority. Python and Julia remain
 > complementary/non-substitutable owners; cross-route execution is
 > qualification or claim-selected evidence rather than routine duplication.
-> The bounded released-L0 rank-at-most-two production scaffold is now
-> focused-qualified, but no real pilot has run. Its exact cohort is
-> `R1_001`, `R2_001`, and `R2_002`; one persistent proposer and one persistent
-> verifier serve the cohort under one global request sequence. Every proved F
-> parent opens R, every normal-return member is verified, and every proved R
-> occurrence is retained. The validity artifact is written, canonically
-> reloaded, and fully reopened before SP2. Persisted result validation replays
-> deep Python identity algebra, including the F and joint-F/R character-lattice
-> checks, but never reruns C4/C5 or the Julia SP2 kernel. Own-canon remains
-> `PENDING_NOT_EVALUATED`, the three external databases remain
-> `NOT_EVALUATED`, and all higher authority remains false.
+> The real bounded released-L0 rank-at-most-two pilot passed once on exact
+> detached commit `6c38acc6b110088f56d1f090c69df8f83236452f`. The complete
+> `R1_001`/`R2_001`/`R2_002` cohort yielded 5/5 proved F parents and 9/9 proved
+> R occurrences, all retained as nine distinct SP2 identities. One proposer
+> and verifier served global ordinals 1--8 with no restart or poison. The run
+> observed 142.72 seconds, 1,796,653,056-byte maximum RSS, and zero swap;
+> persisted validation separately passed in 3.15 seconds and replays deep
+> Python identity mathematics but not C4/C5 or Julia SP2. Own-canon remains
+> `PENDING_NOT_EVALUATED`, the three databases remain `NOT_EVALUATED`, and no
+> novelty, admission, release, writer, product, or durable identity authority
+> follows.
 > The AnyonWiki rank-nine external-feedback scaffold is also
 > focused-qualified without a real trio or full run. Its frozen reviewed
 > selection is 9 records/31 physical S blocks/151 S+h assertions; the profile

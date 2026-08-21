@@ -1,6 +1,56 @@
 # Theory-side development execution plan
 
-> **Exact-commit `a2791a5` successor (2026-08-21; supersedes every earlier
+> **Exact-commit `2b18a58` current operational successor (2026-08-21;
+> supersedes every earlier live/current/next or rank-four/rank-five/A1-14
+> execution-status statement below):** the old `a2791a5` rank-four process and
+> old `feda521` finite-Kac process have exited; both termination causes are
+> `UNKNOWN`, so neither exit is a PASS or a mathematical failure. Preserve both
+> sites read-only. The old rank-four site contains 45 intents and 44
+> deep-closed normal-return attempts. Old ordinal 45 is intent-only
+> `NONTERMINAL`, with no validity result, result artifact, or SP2 execution.
+> The old Kac baseline persisted no record checkpoint or result, so it contains
+> zero recoverable scientific records.
+>
+> The independently qualified rank-four resume artifact is a plan validator
+> only, not an executable resume. It fixes a future new attempt at operational
+> ordinal 46, with a new nonce and `retry_of` old 45, mapped to scientific
+> position 45; it has created no fresh output, published no retry, executed no
+> remaining request, and run no final differential. All execution, result, and
+> lifecycle authorities remain false. Commit `05c9eea` separately qualifies
+> the durable supervisor with P0/P1=0: hash-chained state, heartbeat/wait
+> status, and protected-root checks are operational integrity evidence and
+> grant no scientific authority.
+>
+> A new fresh full rank-four 10-record/214-row campaign,
+> `rank4-full-05c9eea-20260821`, was launched under that supervisor from an
+> exact clean detached `05c9eea`. It is `RUNNING` only, currently at 45
+> intents, 44 batches, and 44 terminals. No PASS, completed result, validity
+> conclusion, SP2 conclusion, database action, identity, novelty, admission,
+> release, writer, or product authority exists yet.
+>
+> In the coequal category lane, the complete source-derived rank-five
+> 16-record/620-row synthetic focused test passes, while the real rank-five
+> search remains UNRUN. The complete-N-fibre-to-F/R handoff is qualified:
+> an empty fibre is only an exact necessary-invariant exclusion, and every
+> nonempty fibre remains unresolved pending exact joint F/R C7. In the coequal
+> symmetry lane, the source-blind A1 level-14 A0 is qualified at 680 nonzero N
+> rows, 94,836 nonunit scalar F keys, and 651 nonunit scalar R keys. Its real
+> harness is under P0/P1 repair; real level-14 construction and Julia execution
+> remain UNRUN, so the harness is not qualified yet.
+>
+> Same rank or the same N never establishes a category match, and a nonempty
+> relabelling fibre never establishes equivalence. The 426 finite-Kac
+> category-reference roles remain unresolved and block terminal
+> `THREE_DATABASE_UNMATCHED` wherever that complete scope is claimed. Kac next
+> remains watched qualification, audited switch to watched-only, durable v2
+> real execution over 11 records, then the separate complete 121-pair stage.
+> Own-canon identity, three-database status, scoped novelty, admission, and
+> release remain independent layers; none follows from the current operational
+> campaign or from the other layers.
+
+> **Superseded exact-commit `a2791a5` status (2026-08-21; retained as
+> historical context and superseded by the current block above; it superseded
+> every earlier
 > overlay-in-progress and real-C7/connected-run-unrun statement):** commits
 > `a997444` and `4a3119d` implement, qualify, and independently audit the
 > exact historical rank-three level-two overlay and its connected consumer.

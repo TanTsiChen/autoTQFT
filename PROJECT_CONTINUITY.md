@@ -61,8 +61,10 @@ execution scaffold is not a real scientific result. At their exact commits,
 for its real upstream dossier, a source-A0 denominator that then had no runner,
 and an unactivated durable zero-authority prepared-record bundle plus fibre-only
 interface. Commit `3aeb99e` qualifies the rank-five runner contract over the
-complete 16-record/620-row denominator, but its scientific focused test, real
-run, and Julia execution remain unrun. Commit `8d0d3a8` qualifies the explicit
+complete 16-record/620-row denominator. The later source-derived synthetic
+focused test passes over that complete denominator, but it remains
+qualification evidence rather than a real rank-five result; the real search
+is still unrun. Commit `8d0d3a8` qualifies the explicit
 default-unrun Kac v2 real harness for an 11-record/44-proof-blob build followed
 by fresh-session full reopen and zero fibre entry; it does not turn that harness
 into a real Kac campaign result. The durable bundle, not its capability, binds
@@ -73,6 +75,25 @@ denominator reopens and validates, and an advertised cache that has not been
 activated must not be reported as a performance result. Current execution
 status and ordering remain owned by [ROADMAP section 5](docs/ROADMAP.md) and
 the task ledger.
+
+The interrupted rank-four prefix adds two reusable boundaries. First, an
+intent-only final attempt is `NONTERMINAL`: forty-four deep-closed attempts out
+of forty-five allocated intents do not create a result, a PASS, or a partial
+validity/SP2 conclusion. Second, a qualified continuation plan is not an
+executable continuation. Its new-attempt mapping (operational ordinal 46 to
+scientific position 45) can be audited while fresh output, retry publication,
+remaining work, final differential, and all scientific/lifecycle authorities
+remain false. A durable supervisor may separately protect execution integrity
+through hash-chained state, heartbeat/wait status, and protected-root checks;
+that operational evidence never grants scientific authority.
+
+For category comparison, same rank or the same complete `N` is never a match.
+An empty complete unit/dual-preserving relabelling fibre is only a necessary-
+invariant exclusion; every nonempty fibre remains unresolved until exact joint
+`F/R` C7 closes it. Own-canon identity, three-database comparison, scoped
+novelty, admission, and release are separate layers and must not be promoted by
+one another. Category-coordinate search and symmetry-coordinate construction
+remain coequal scientific lanes.
 
 ## Maintain the scientific center
 

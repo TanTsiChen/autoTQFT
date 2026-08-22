@@ -89,9 +89,13 @@ validity/SP2 conclusion. Second, a qualified continuation plan is not an
 executable continuation. Its new-attempt mapping (operational ordinal 46 to
 scientific position 45) can be audited while fresh output, retry publication,
 remaining work, final differential, and all scientific/lifecycle authorities
-remain false. A durable supervisor may separately protect execution integrity
-through hash-chained state, heartbeat/wait status, and protected-root checks;
-that operational evidence never grants scientific authority.
+remain false. The generic durable long-task supervisor is retired from active
+architecture. Preserve its already recorded state as historical operational
+evidence only; do not use or reconstruct it for future launches. Claim-specific
+harnesses continue to own fresh-output, exact pre/post binding, COMPLETE-last,
+and public-reopen contracts. Ordinary external process monitoring may report
+liveness or exit, but that operational observation never grants scientific
+authority.
 
 For category comparison, same rank or the same complete `N` is never a match.
 An empty complete unit/dual-preserving relabelling fibre is only a necessary-

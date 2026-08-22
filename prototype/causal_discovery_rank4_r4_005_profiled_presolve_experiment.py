@@ -255,7 +255,7 @@ def _require_repository(repo: str | os.PathLike[str], expected_commit: str) -> P
         _reject("profiled presolve repository or expected commit is malformed")
     if _git(root, "rev-parse", "HEAD") != expected_commit:
         _reject("profiled presolve repository is not at the expected commit")
-    # A real experiment is launched only from the supervisor's detached checkout.
+    # A real experiment requires a selected clean detached checkout.
     symbolic = subprocess.run(
         ["git", "-C", str(root), "symbolic-ref", "-q", "HEAD"],
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,

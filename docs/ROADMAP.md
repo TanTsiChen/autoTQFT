@@ -12,15 +12,20 @@
 > The old Kac baseline persisted no record checkpoint or result, so it contains
 > zero recoverable scientific records.
 >
-> The independently qualified rank-four resume artifact is a plan validator
-> only, not an executable resume. It fixes a future new attempt at operational
+> The old-prefix rank-four resume artifact is a plan validator only, not an
+> executable continuation. It fixes a hypothetical new attempt at operational
 > ordinal 46, with a new nonce and `retry_of` old 45, mapped to scientific
-> position 45; it has created no fresh output, published no retry, executed no
-> remaining request, and run no final differential. All execution, result, and
-> lifecycle authorities remain false. Commit `05c9eea` separately qualifies
-> the durable supervisor with P0/P1=0: hash-chained state, heartbeat/wait
-> status, and protected-root checks are operational integrity evidence and
-> grant no scientific authority.
+> position 45; it has created no fresh output or scientific result. The newer
+> rank-four-specific v2 campaign instead implements conservative per-ring
+> recovery for future campaigns: only an exact deep-reopened root-last COMPLETE
+> ring from the same frozen campaign may be reused, an incomplete ring restarts
+> from fusion, and all ten rings undergo fresh C4/C5 replay before one SP2
+> batch. It does not authorize reuse of the old 44+1 v1 prefix, and no real v2
+> campaign has run. The generic durable supervisor from commit `05c9eea` is
+> retired from active architecture; its preserved state is historical
+> operational evidence only. Future launches use visible terminal sessions and
+> claim-specific fresh-output, COMPLETE-last, public-reopen, and local-resume
+> contracts.
 >
 > The fresh full rank-four 10-record/214-row campaign,
 > `rank4-full-05c9eea-20260821`, has now terminated operationally
@@ -40,15 +45,19 @@
 >
 > In the coequal symmetry lane, the singleton A1 level-five real construction
 > prerequisite completed and passed independent audit at exact clean commit
-> `00d0d3d90246af90f6fbd45610300705391f018f`. Its durable supervisor exited
-> zero with the child process group drained, and the public durable reopen
-> passed. The canonical primary SHA-256 is
+> `00d0d3d90246af90f6fbd45610300705391f018f`. Its public durable reopen passed.
+> The canonical primary SHA-256 is
 > `93fe6b7662eb496e8a8c65b7c15083cb518528eadb1a4bab49253e66a524a46d`,
 > with exact N/F/R counts 56/633/45. One independent general-verifier replay
-> passed the pentagon and both hexagons. This closes only the construction
-> prerequisite: the path candidate was not invoked, its differential remains
-> unqualified, and every higher scientific and lifecycle authority remains
-> false.
+> passed the pentagon and both hexagons. The corrected exact clean commit
+> `44ef5a0492b47330491a80d8f0bfd6cba04567a6` then ran one dense verifier and
+> one unactivated path candidate over the same extracted scalar `spec@v3`.
+> Both returned fusion and braided `PROVED`, no first failure, and identical
+> `MTC_pseudounitary` classification; the exact result passed public durable
+> reopen. This is a real positive correctness differential, not a production
+> activation or a separate dense/path timing comparison. The candidate remains
+> unactivated, its serialized qualification and every higher scientific and
+> lifecycle authority remain false.
 >
 > In the coequal category lane, the complete source-derived rank-five
 > 16-record/620-row synthetic focused test passes, while the real rank-five

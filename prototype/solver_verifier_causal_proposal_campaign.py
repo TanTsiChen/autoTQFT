@@ -62,6 +62,10 @@ class CausalProposalCampaignRejected(ValueError):
 class CausalProposalCampaignUnavailable(RuntimeError):
     """The bound persistent proposer worker is operationally unavailable."""
 
+    def __init__(self, detail, *, worker_exit=None):
+        super().__init__(detail)
+        self.worker_exit = worker_exit
+
 
 def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
@@ -174,13 +178,14 @@ def _write_snapshot(root, sources):
 
 def _launch_worker(arguments, *, environment):
     """Single instrumentable launch point for the untrusted proposer worker."""
-    return subprocess.Popen(
-        arguments, cwd=_REPO, env=environment,
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-        stderr=(
-            None if environment.get("AUTOTQFT_REPLAY_DEBUG", "0") == "1"
-            else subprocess.DEVNULL),
-        text=True, encoding="utf-8", bufsize=1)
+    stderr_path = os.path.join(os.path.realpath(arguments[-1]),
+                               "worker.stderr.log")
+    with open(stderr_path, "xb") as stderr_handle:
+        return subprocess.Popen(
+            arguments, cwd=_REPO, env=environment,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=stderr_handle,
+            text=True, encoding="utf-8", bufsize=1)
 
 
 class CausalProposalCampaignSession:
@@ -272,6 +277,8 @@ class CausalProposalCampaignSession:
             self._temporary = tempfile.TemporaryDirectory(
                 prefix="autotqft-causal-proposal-campaign-")
             self._root = os.path.realpath(self._temporary.name)
+            self._stderr_path = os.path.join(
+                self._root, "worker.stderr.log")
             snapshot_root = os.path.join(self._root, "jl")
             _write_snapshot(snapshot_root, self._sources)
             driver = os.path.join(
@@ -378,12 +385,53 @@ class CausalProposalCampaignSession:
             self._temporary.cleanup()
             self._temporary = None
 
+    def _worker_exit_observation(self):
+        """Capture one already-available worker wait status and exact stderr.
+
+        This is operational evidence only.  A live worker whose stdout closed
+        without an available wait status is killed by ``_abort`` but is not
+        relabelled as an observed process exit.
+        """
+        process = self._process
+        if process is None:
+            return None
+        returncode = process.poll()
+        if returncode is None:
+            try:
+                returncode = process.wait(timeout=0.05)
+            except subprocess.TimeoutExpired:
+                return None
+        try:
+            with open(self._stderr_path, "rb") as handle:
+                stderr_raw = handle.read()
+        except OSError:
+            return None
+        if returncode < 0:
+            wait_status_kind = "SIGNAL"
+            exit_code = None
+            signal_number = -returncode
+        else:
+            wait_status_kind = "EXIT_CODE"
+            exit_code = returncode
+            signal_number = None
+        return {
+            "producer_session_id": self._session_id,
+            "request_ordinal": self._request_ordinal,
+            "wait_status_kind": wait_status_kind,
+            "process_returncode": returncode,
+            "exit_code": exit_code,
+            "signal_number": signal_number,
+            "stderr_raw": stderr_raw,
+        }
+
     def _poison(self, detail, exc=None):
         if not self._poisoned:
             self._poisoned = True
             self._telemetry["worker_poison_count"] += 1
+        worker_exit = self._worker_exit_observation()
         self._abort()
-        error = CausalProposalCampaignUnavailable(detail)
+        error = CausalProposalCampaignUnavailable(
+            detail, worker_exit=worker_exit)
         if exc is None:
             raise error
         raise error from exc

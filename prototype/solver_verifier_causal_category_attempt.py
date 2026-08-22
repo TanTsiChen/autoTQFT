@@ -42,6 +42,10 @@ import solver_verifier_scalar_braiding_coverage as R_COVERAGE
 INTENT_SCHEMA = "scientific-causal-category-attempt-intent@v1-candidate"
 TERMINAL_SCHEMA = "scientific-causal-category-attempt-terminal@v1-candidate"
 COMPONENT_SCHEMA = "producer-component-bytes@v1-candidate"
+PERSISTENT_WORKER_EXIT_SCHEMA = (
+    "persistent-proposer-worker-exit@v1-candidate")
+PERSISTENT_WORKER_STDERR_SCHEMA = (
+    "persistent-proposer-worker-stderr@v1-candidate")
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _BRAIDING_COUNT_DRIVER = os.path.join(
     _HERE, "jl", "scientific_scalar_braiding_count_candidate_driver.jl")
@@ -58,9 +62,13 @@ TERMINAL_AUTHORITY = (
 _INTENT_PREFIX = "causal-category-attempt-sha256-"
 _TERMINAL_PREFIX = "causal-category-terminal-sha256-"
 _COMPONENT_PREFIX = "producer-component-sha256-"
+_WORKER_EXIT_PREFIX = "persistent-proposer-worker-exit-sha256-"
+_WORKER_STDERR_PREFIX = "persistent-proposer-worker-stderr-sha256-"
 _INTENT_TAG = "autotqft-causal-category-attempt-intent@v1"
 _TERMINAL_TAG = "autotqft-causal-category-attempt-terminal@v1"
 _COMPONENT_TAG = "autotqft-producer-component-bytes@v1"
+_WORKER_EXIT_TAG = "autotqft-persistent-proposer-worker-exit@v1"
+_WORKER_STDERR_TAG = "autotqft-persistent-proposer-worker-stderr@v1"
 _OPAQUE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
 
 _SCHEMA_PATHS = {
@@ -629,6 +637,208 @@ def _attempt_directory(base_directory, attempt_id):
     return os.path.join(
         os.path.abspath(base_directory),
         "attempt-" + _sha256(attempt_id.encode("ascii")))
+
+
+def _worker_stderr_reference(stderr_raw):
+    artifact_id = _WORKER_STDERR_PREFIX + _sha256(CI.canonical_bytes([
+        _WORKER_STDERR_TAG, len(stderr_raw), _sha256(stderr_raw)]))
+    return CONTRACT.artifact_reference(
+        artifact_id, PERSISTENT_WORKER_STDERR_SCHEMA, stderr_raw,
+        media_type="application/octet-stream")
+
+
+def _validate_persistent_worker_exit_observation(document, stderr_raw):
+    if not isinstance(stderr_raw, bytes):
+        raise CausalCategoryAttemptRejected(
+            "persistent worker stderr is not exact bytes")
+    required = {
+        "schema", "canonicalizer", "digest_algorithm", "observation_id",
+        "body",
+    }
+    body_required = {
+        "authority", "attempt_id", "intent_archive_manifest_id",
+        "producer_session_id", "invocation_ordinal", "observation_phase",
+        "wait_status_kind", "process_returncode", "exit_code",
+        "signal_number", "stderr_artifact",
+        "request_identity_influence", "proposal_result_identity_influence",
+        "batch_published", "terminal_published", "scientific_verdict",
+        "scientific_authority", "coverage_authority", "identity_authority",
+        "admission_authority", "release_authority", "writer_authority",
+        "product_authority",
+    }
+    if (
+            not isinstance(document, dict) or set(document) != required or
+            document.get("schema") != PERSISTENT_WORKER_EXIT_SCHEMA or
+            document.get("canonicalizer") != CONTRACT.CANONICALIZER or
+            document.get("digest_algorithm") != CONTRACT.DIGEST_ALGORITHM or
+            not isinstance(document.get("body"), dict) or
+            set(document["body"]) != body_required):
+        raise CausalCategoryAttemptRejected(
+            "persistent worker exit observation changed shape")
+    body = document["body"]
+    if (
+            body["authority"] !=
+                "operational_worker_exit_only_no_request_or_result_identity_"
+                "no_scientific_or_lifecycle_authority" or
+            not isinstance(body["attempt_id"], str) or
+            not body["attempt_id"].startswith(_INTENT_PREFIX) or
+            not isinstance(body["intent_archive_manifest_id"], str) or
+            not body["intent_archive_manifest_id"] or
+            not isinstance(body["producer_session_id"], str) or
+            not body["producer_session_id"].startswith(
+                "causal-proposal-campaign-session-sha256-") or
+            isinstance(body["invocation_ordinal"], bool) or
+            not isinstance(body["invocation_ordinal"], int) or
+            body["invocation_ordinal"] <= 0 or
+            body["observation_phase"] !=
+                "after_durable_intent_before_valid_response" or
+            isinstance(body["process_returncode"], bool) or
+            not isinstance(body["process_returncode"], int) or
+            body["request_identity_influence"] is not False or
+            body["proposal_result_identity_influence"] is not False or
+            body["batch_published"] is not False or
+            body["terminal_published"] is not False or
+            body["scientific_verdict"] != "NONE" or
+            any(body[field] is not False for field in (
+                "scientific_authority", "coverage_authority",
+                "identity_authority", "admission_authority",
+                "release_authority", "writer_authority",
+                "product_authority"))):
+        raise CausalCategoryAttemptRejected(
+            "persistent worker exit observation crossed its authority boundary")
+    if body["wait_status_kind"] == "EXIT_CODE":
+        if (
+                isinstance(body["exit_code"], bool) or
+                not isinstance(body["exit_code"], int) or
+                body["exit_code"] < 0 or
+                body["signal_number"] is not None or
+                body["process_returncode"] != body["exit_code"]):
+            raise CausalCategoryAttemptRejected(
+                "persistent worker exit code observation is inconsistent")
+    elif body["wait_status_kind"] == "SIGNAL":
+        if (
+                body["exit_code"] is not None or
+                isinstance(body["signal_number"], bool) or
+                not isinstance(body["signal_number"], int) or
+                body["signal_number"] <= 0 or
+                body["process_returncode"] != -body["signal_number"]):
+            raise CausalCategoryAttemptRejected(
+                "persistent worker signal observation is inconsistent")
+    else:
+        raise CausalCategoryAttemptRejected(
+            "persistent worker wait status is unsupported")
+    try:
+        CONTRACT._validate_artifact_reference(body["stderr_artifact"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalCategoryAttemptRejected(
+            "persistent worker stderr reference is invalid") from exc
+    expected_stderr = _worker_stderr_reference(stderr_raw)
+    if body["stderr_artifact"] != expected_stderr:
+        raise CausalCategoryAttemptRejected(
+            "persistent worker stderr bytes differ from their exact reference")
+    expected_id = _document_id(
+        _WORKER_EXIT_PREFIX, _WORKER_EXIT_TAG,
+        PERSISTENT_WORKER_EXIT_SCHEMA, body)
+    if document["observation_id"] != expected_id:
+        raise CausalCategoryAttemptRejected(
+            "persistent worker exit observation identity is stale")
+    return document
+
+
+def _publish_persistent_worker_exit_observation(
+        intent, intent_manifest_id, worker_exit, attempt_directory):
+    if (
+            not isinstance(worker_exit, dict) or
+            set(worker_exit) != {
+                "producer_session_id", "request_ordinal",
+                "wait_status_kind", "process_returncode", "exit_code",
+                "signal_number", "stderr_raw"} or
+            worker_exit["producer_session_id"] !=
+                intent["body"]["producer_session_binding"]["artifact_id"] or
+            worker_exit["request_ordinal"] !=
+                intent["body"]["invocation_ordinal"]):
+        raise CausalCategoryAttemptRejected(
+            "persistent worker exit differs from its durable intent")
+    stderr_raw = worker_exit["stderr_raw"]
+    stderr_reference = _worker_stderr_reference(stderr_raw)
+    body = {
+        "authority": (
+            "operational_worker_exit_only_no_request_or_result_identity_no_"
+            "scientific_or_lifecycle_authority"),
+        "attempt_id": intent["attempt_id"],
+        "intent_archive_manifest_id": intent_manifest_id,
+        "producer_session_id": worker_exit["producer_session_id"],
+        "invocation_ordinal": worker_exit["request_ordinal"],
+        "observation_phase": "after_durable_intent_before_valid_response",
+        "wait_status_kind": worker_exit["wait_status_kind"],
+        "process_returncode": worker_exit["process_returncode"],
+        "exit_code": worker_exit["exit_code"],
+        "signal_number": worker_exit["signal_number"],
+        "stderr_artifact": stderr_reference,
+        "request_identity_influence": False,
+        "proposal_result_identity_influence": False,
+        "batch_published": False,
+        "terminal_published": False,
+        "scientific_verdict": "NONE",
+        "scientific_authority": False,
+        "coverage_authority": False,
+        "identity_authority": False,
+        "admission_authority": False,
+        "release_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+    document = {
+        "schema": PERSISTENT_WORKER_EXIT_SCHEMA,
+        "canonicalizer": CONTRACT.CANONICALIZER,
+        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "observation_id": _document_id(
+            _WORKER_EXIT_PREFIX, _WORKER_EXIT_TAG,
+            PERSISTENT_WORKER_EXIT_SCHEMA, body),
+        "body": body,
+    }
+    _validate_persistent_worker_exit_observation(document, stderr_raw)
+    operational_directory = os.path.join(attempt_directory, "operational")
+    try:
+        os.mkdir(operational_directory)
+        ARCHIVE._fsync_directory(attempt_directory)
+        ARCHIVE._write_new_fsynced(
+            os.path.join(operational_directory, "worker.stderr.log"),
+            stderr_raw)
+        ARCHIVE._fsync_directory(operational_directory)
+        ARCHIVE._write_new_fsynced(
+            os.path.join(operational_directory, "worker-exit.json"),
+            CI.canonical_bytes(document))
+        ARCHIVE._fsync_directory(operational_directory)
+        ARCHIVE._fsync_directory(attempt_directory)
+    except OSError as exc:
+        raise CausalCategoryAttemptRejected(
+            "persistent worker exit observation could not be published") \
+            from exc
+    reopened = load_persistent_worker_exit_observation(
+        os.path.dirname(attempt_directory), intent["attempt_id"])
+    if reopened != document:
+        raise CausalCategoryAttemptRejected(
+            "persistent worker exit observation did not reopen exactly")
+    return document
+
+
+def load_persistent_worker_exit_observation(base_directory, attempt_id):
+    """Reopen one operational-only worker exit without reading science state."""
+    directory = os.path.join(
+        _attempt_directory(base_directory, attempt_id), "operational")
+    try:
+        with open(os.path.join(directory, "worker.stderr.log"), "rb") as handle:
+            stderr_raw = handle.read()
+        with open(os.path.join(directory, "worker-exit.json"), "rb") as handle:
+            document_raw = handle.read()
+    except OSError as exc:
+        raise CausalCategoryAttemptRejected(
+            "persistent worker exit observation is incomplete") from exc
+    document = _parse_canonical(
+        document_raw, "persistent worker exit observation")
+    return _copy_exact(_validate_persistent_worker_exit_observation(
+        document, stderr_raw))
 
 
 def _build_intent(
@@ -1729,6 +1939,20 @@ def _supervise_prepared(
                 prepared["mode"], prepared["driver_input_raw"],
                 prepared["environment"], launch_observer=launch_observer)
             witness_bytes = None
+    except PROPOSAL_CAMPAIGN.CausalProposalCampaignUnavailable as exc:
+        if proposal_session is not None and exc.worker_exit is not None:
+            try:
+                _publish_persistent_worker_exit_observation(
+                    intent, intent_manifest_id, exc.worker_exit,
+                    attempt_directory)
+            except Exception as operational_exc:
+                raise CausalCategoryAttemptNonterminal(
+                    "producer process failed and its operational exit did not "
+                    "publish completely",
+                    intent["attempt_id"], intent_manifest_id) from operational_exc
+        raise CausalCategoryAttemptNonterminal(
+            "producer process did not yield a completed normal-return batch",
+            intent["attempt_id"], intent_manifest_id) from exc
     except Exception as exc:
         raise CausalCategoryAttemptNonterminal(
             "producer process did not yield a completed normal-return batch",

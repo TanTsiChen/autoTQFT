@@ -12,6 +12,129 @@ import solver_verifier_contract as CONTRACT
 import solver_verifier_local_verification_campaign as VERIFIER
 
 
+class _ExitedProcess:
+    def __init__(self, returncode):
+        self.returncode = returncode
+
+    def poll(self):
+        return self.returncode
+
+
+def _captured_worker_exit(returncode, stderr_raw, request_ordinal):
+    with tempfile.TemporaryDirectory() as temporary:
+        session = object.__new__(PROPOSER.CausalProposalCampaignSession)
+        session._process = _ExitedProcess(returncode)
+        session._temporary = None
+        session._closed = False
+        session._poisoned = False
+        session._request_ordinal = request_ordinal
+        session._session_id = (
+            "causal-proposal-campaign-session-sha256-" + "1" * 64)
+        session._root = temporary
+        session._stderr_path = os.path.join(temporary, "worker.stderr.log")
+        session._telemetry = {"worker_poison_count": 0}
+        with open(session._stderr_path, "wb") as handle:
+            handle.write(stderr_raw)
+        try:
+            session._poison("focused pre-response worker exit")
+        except PROPOSER.CausalProposalCampaignUnavailable as exc:
+            assert session._poisoned
+            assert session._process is None
+            assert session._telemetry["worker_poison_count"] == 1
+            return exc.worker_exit
+    raise AssertionError("focused worker exit did not poison the session")
+
+
+def _cheap_operational_exit_controls():
+    exit_failure = _captured_worker_exit(7, b"focused exit stderr\n", 3)
+    signal_failure = _captured_worker_exit(
+        -9, b"focused signal stderr\n", 4)
+    assert exit_failure["wait_status_kind"] == "EXIT_CODE"
+    assert exit_failure["process_returncode"] == 7
+    assert exit_failure["exit_code"] == 7
+    assert exit_failure["signal_number"] is None
+    assert signal_failure["wait_status_kind"] == "SIGNAL"
+    assert signal_failure["process_returncode"] == -9
+    assert signal_failure["exit_code"] is None
+    assert signal_failure["signal_number"] == 9
+
+    with tempfile.TemporaryDirectory() as temporary:
+        session = object.__new__(PROPOSER.CausalProposalCampaignSession)
+        session._process = _ExitedProcess(7)
+        session._request_ordinal = 5
+        session._session_id = (
+            "causal-proposal-campaign-session-sha256-" + "2" * 64)
+        session._stderr_path = os.path.join(temporary, "missing.stderr.log")
+        assert session._worker_exit_observation() is None
+
+    with tempfile.TemporaryDirectory() as temporary:
+        documents = []
+        for index, failure in enumerate((exit_failure, signal_failure), 2):
+            attempt_id = ATTEMPT._INTENT_PREFIX + str(index) * 64
+            attempt_directory = ATTEMPT._new_attempt_directory(
+                temporary, attempt_id)
+            intent = {
+                "attempt_id": attempt_id,
+                "body": {
+                    "invocation_ordinal": failure["request_ordinal"],
+                    "producer_session_binding": {
+                        "artifact_id": failure["producer_session_id"],
+                    },
+                },
+            }
+            document = ATTEMPT._publish_persistent_worker_exit_observation(
+                intent, "focused-intent-manifest", failure,
+                attempt_directory)
+            assert ATTEMPT.load_persistent_worker_exit_observation(
+                temporary, attempt_id) == document
+            documents.append((attempt_id, document, failure))
+            body = document["body"]
+            assert body["stderr_artifact"]["byte_count"] == len(
+                failure["stderr_raw"])
+            assert body["request_identity_influence"] is False
+            assert body["proposal_result_identity_influence"] is False
+            assert body["batch_published"] is False
+            assert body["terminal_published"] is False
+            attempt_path = ATTEMPT._attempt_directory(temporary, attempt_id)
+            assert not os.path.exists(os.path.join(attempt_path, "batch"))
+            assert not os.path.exists(os.path.join(attempt_path, "terminal"))
+
+        exit_body = documents[0][1]["body"]
+        signal_body = documents[1][1]["body"]
+        assert exit_body["wait_status_kind"] == "EXIT_CODE"
+        assert exit_body["process_returncode"] == 7
+        assert exit_body["exit_code"] == 7
+        assert exit_body["signal_number"] is None
+        assert signal_body["wait_status_kind"] == "SIGNAL"
+        assert signal_body["process_returncode"] == -9
+        assert signal_body["exit_code"] is None
+        assert signal_body["signal_number"] == 9
+
+        crossed = CI.loads_exact_json(CI.canonical_json(documents[1][1]))
+        crossed["body"]["exit_code"] = 9
+        try:
+            ATTEMPT._validate_persistent_worker_exit_observation(
+                crossed, signal_failure["stderr_raw"])
+        except ATTEMPT.CausalCategoryAttemptRejected:
+            pass
+        else:
+            raise AssertionError("signal observation accepted an exit code")
+
+        attempt_id = documents[1][0]
+        attempt_path = ATTEMPT._attempt_directory(temporary, attempt_id)
+        with open(os.path.join(
+                attempt_path, "operational", "worker.stderr.log"), "ab") as handle:
+            handle.write(b"tamper")
+        try:
+            ATTEMPT.load_persistent_worker_exit_observation(
+                temporary, attempt_id)
+        except ATTEMPT.CausalCategoryAttemptRejected:
+            pass
+        else:
+            raise AssertionError(
+                "persistent worker stderr tamper reopened successfully")
+
+
 def _layout(base, attempt_id):
     path = ATTEMPT._attempt_directory(base, attempt_id)
     return tuple(
@@ -20,6 +143,7 @@ def _layout(base, attempt_id):
 
 
 def main():
+    _cheap_operational_exit_controls()
     if not (
             os.environ.get("JULIA_BIN") and
             os.environ.get("JULIA_VERIFY_PROJECT")):
@@ -167,6 +291,13 @@ def main():
             except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
                 assert dispatched == [True]
                 assert _layout(temporary, exc.attempt_id) == (1, 0, 0)
+                operational = (
+                    ATTEMPT.load_persistent_worker_exit_observation(
+                        temporary, exc.attempt_id))
+                assert operational["body"]["wait_status_kind"] == "SIGNAL"
+                assert operational["body"]["signal_number"] == 9
+                assert operational["body"]["batch_published"] is False
+                assert operational["body"]["terminal_published"] is False
             else:
                 raise AssertionError(
                     "persistent worker loss acquired a terminal attempt")
@@ -179,7 +310,8 @@ def main():
         "persistent proposer served request-causal F/R attempts; each exact "
         "intent preceded its dispatch and complete batch archive, terminals "
         "did not invent worker exit, dependent verification remained archive "
-        "bound, and worker loss left only a nonterminal intent")
+        "bound, and worker loss left a nonterminal intent plus an operational "
+        "returncode-or-signal and exact stderr reference")
 
 
 if __name__ == "__main__":

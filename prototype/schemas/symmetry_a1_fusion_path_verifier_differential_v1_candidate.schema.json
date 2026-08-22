@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/schemas/symmetry_a1_fusion_path_verifier_differential_v1_candidate.schema.json",
+  "title": "Unactivated exact A1 dense-versus-path verifier differential",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "level",
+    "candidate_activated",
+    "verify_source_sha256",
+    "scheduler_qualification_id",
+    "scheduler_qualification_sha256",
+    "dense_full_verifier_invocation_count",
+    "path_candidate_invocation_count",
+    "dense_and_path_verdicts_exactly_equal",
+    "first_failure_coordinate_and_message_equal",
+    "dense_first_equation_failure",
+    "path_first_equation_failure",
+    "dense",
+    "path_candidate",
+    "full_pentagon_equation_set_semantics",
+    "both_full_hexagon_equation_sets_semantics",
+    "preserves_dense_label_traversal_order",
+    "sample_or_cap_used",
+    "timeout_used",
+    "authority_boundaries"
+  ],
+  "properties": {
+    "schema": {
+      "const": "symmetry-a1-fusion-path-verifier-differential@v1-candidate"
+    },
+    "level": {
+      "type": "integer",
+      "enum": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    },
+    "candidate_activated": {"const": false},
+    "verify_source_sha256": {
+      "const": "343cbdc2c5faedf758b2a174756ad6cb238a5af18b6291c2f62ceb1f7ff82ba6"
+    },
+    "scheduler_qualification_id": {
+      "const": "symmetry-a1-fusion-path-scheduler-qualification-sha256:a27ad1d878a2a38015508f372724ed8e304a5e37e9b17071a2dc0e4a4ca2496d"
+    },
+    "scheduler_qualification_sha256": {
+      "const": "8d452452ccf607332a32dba421b812b9012e0d0b0c156c42ca198745272cadf6"
+    },
+    "dense_full_verifier_invocation_count": {"const": 1},
+    "path_candidate_invocation_count": {"const": 1},
+    "dense_and_path_verdicts_exactly_equal": {"type": "boolean"},
+    "first_failure_coordinate_and_message_equal": {"type": "boolean"},
+    "dense_first_equation_failure": {"$ref": "#/$defs/nullableFailure"},
+    "path_first_equation_failure": {"$ref": "#/$defs/nullableFailure"},
+    "dense": {"$ref": "#/$defs/verificationSummary"},
+    "path_candidate": {"$ref": "#/$defs/verificationSummary"},
+    "full_pentagon_equation_set_semantics": {"const": true},
+    "both_full_hexagon_equation_sets_semantics": {"const": true},
+    "preserves_dense_label_traversal_order": {"const": true},
+    "sample_or_cap_used": {"const": false},
+    "timeout_used": {"const": false},
+    "authority_boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "production_verifier_change_authority",
+        "construction_execution_authority",
+        "local_validity_authority",
+        "category_identity_authority",
+        "category_equivalence_authority",
+        "external_database_comparison_authority",
+        "novelty_authority",
+        "admission_authority",
+        "release_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "production_verifier_change_authority": {"const": false},
+        "construction_execution_authority": {"const": false},
+        "local_validity_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "category_equivalence_authority": {"const": false},
+        "external_database_comparison_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "verdictSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "message"],
+      "properties": {
+        "status": {"type": "string", "minLength": 1},
+        "message": {"type": "string"}
+      }
+    },
+    "nullableVerdict": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/verdictSummary"}
+      ]
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rung", "status", "message"],
+      "properties": {
+        "rung": {"enum": ["fusion", "braided"]},
+        "status": {"type": "string", "minLength": 1},
+        "message": {"type": "string"}
+      }
+    },
+    "nullableFailure": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/failure"}
+      ]
+    },
+    "verificationSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "fusion", "braided", "classification"],
+      "properties": {
+        "scope": {"const": "single_exact_scalar_presentation"},
+        "fusion": {"$ref": "#/$defs/verdictSummary"},
+        "braided": {"$ref": "#/$defs/nullableVerdict"},
+        "classification": {"$ref": "#/$defs/nullableVerdict"}
+      }
+    }
+  }
+}

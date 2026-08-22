@@ -377,6 +377,7 @@ def main():
     assert "AUTOTQFT_PROFILED_PROPOSAL_CAMPAIGN_READY" in driver_source
     assert "startup-attestation.json" in driver_source
     assert "result = proposal_request" in driver_source
+    assert "JSON.parse(String(copy(raw)))" in driver_source
 
     # Direct, adapter-alias, and dual callpoint substitution all fail closed.
     original_launch = EXPERIMENT._launch_worker

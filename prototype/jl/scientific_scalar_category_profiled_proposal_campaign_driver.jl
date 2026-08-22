@@ -20,7 +20,9 @@ _sha256hex(raw) = bytes2hex(SHA.sha256(raw))
 
 function _read_exact_json(path)
     raw = read(path)
-    document = JSON.parse(String(raw))
+    # String(::Vector{UInt8}) may take ownership and empty the vector.  Keep
+    # the original bytes intact for the exact canonical-byte comparison.
+    document = JSON.parse(String(copy(raw)))
     Vector{UInt8}(codeunits(Solve._cjson(document))) == raw ||
         error("profiled proposal driver input is not canonical JSON")
     document

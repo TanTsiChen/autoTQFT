@@ -341,8 +341,22 @@ end
 """Run one dense and one path-scheduled verifier invocation independently."""
 function differential_closed_a1_path_candidate(path, level::Int)
     _verify_source_gate()
+    dense_started_ns = time_ns()
     dense = Verify.verify_closed_scalar_object(path)
+    dense_elapsed_ns = time_ns() - dense_started_ns
+    println(
+        stderr,
+        "AUTOTQFT_ORDERED_NONISOLATED_DENSE_ELAPSED_NS ",
+        dense_elapsed_ns)
+    flush(stderr)
+    candidate_started_ns = time_ns()
     candidate = verify_closed_a1_path_candidate(path, level)
+    candidate_elapsed_ns = time_ns() - candidate_started_ns
+    println(
+        stderr,
+        "AUTOTQFT_ORDERED_NONISOLATED_PATH_ELAPSED_NS ",
+        candidate_elapsed_ns)
+    flush(stderr)
     dense_failure = _first_equation_failure(dense)
     candidate_failure = _first_equation_failure(candidate)
     exact_equal = dense == candidate

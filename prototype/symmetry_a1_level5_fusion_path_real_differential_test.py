@@ -292,6 +292,20 @@ def _static_contract() -> None:
     assert 'dense["braided"]["status"] == "PROVED"' in driver_source
     assert 'dense["classification"]["status"] == "MTC_pseudounitary"' in (
         driver_source)
+    candidate_source = (
+        DIFF.REPO / "prototype" / "jl" / "src" /
+        "SymmetryA1FusionPathVerifierCandidate.jl").read_text(
+            encoding="utf-8")
+    assert "dense_started_ns = time_ns()" in candidate_source
+    assert "candidate_started_ns = time_ns()" in candidate_source
+    assert (
+        "AUTOTQFT_ORDERED_NONISOLATED_DENSE_ELAPSED_NS" in
+        candidate_source)
+    assert (
+        "AUTOTQFT_ORDERED_NONISOLATED_PATH_ELAPSED_NS" in
+        candidate_source)
+    assert '"dense_elapsed_ns"' not in candidate_source
+    assert '"path_elapsed_ns"' not in candidate_source
     assert "positive || exit(2)" in driver_source
     assert len(DIFF._STAGES) == 10
     assert DIFF._STAGES[-1] == "COMPLETE_PUBLISH"

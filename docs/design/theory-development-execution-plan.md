@@ -1,6 +1,7 @@
 # Theory-side development execution plan
 
-> **Exact-commit `d23d397` current operational successor (2026-08-21;
+> **2026-08-22 current operational successor
+> (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14
 > execution-status statement below):** the old `a2791a5` rank-four process and
 > old `feda521` finite-Kac process have exited; both termination causes are
@@ -21,12 +22,33 @@
 > status, and protected-root checks are operational integrity evidence and
 > grant no scientific authority.
 >
-> A new fresh full rank-four 10-record/214-row campaign,
-> `rank4-full-05c9eea-20260821`, was launched under that supervisor from an
-> exact clean detached `05c9eea`. It is `RUNNING` only, currently at 45
-> intents, 44 batches, and 44 terminals. No PASS, completed result, validity
-> conclusion, SP2 conclusion, database action, identity, novelty, admission,
-> release, writer, or product authority exists yet.
+> The fresh full rank-four 10-record/214-row campaign,
+> `rank4-full-05c9eea-20260821`, has now terminated operationally
+> `INCOMPLETE`. The durable supervisor recorded `exit_code=1`; at the terminal
+> boundary the sole active request was the `R4_005` fusion request, whose
+> proposer had not returned a response. The preserved output contains exactly
+> 45 intents, 44 complete canonical batch-plus-terminal closures, and ordinal
+> 45 as intent-only. The child process group is drained. No validity freeze,
+> final result, Julia SP2 artifact, PASS, database action, identity, novelty,
+> admission, release, writer, or product authority exists. This establishes
+> the terminal boundary, not the deeper cause: termination cause remains
+> `UNKNOWN`, and the proposer-pre-response location is neither a mathematical
+> failure nor a solver diagnosis. It neither invalidates nor authorizes reuse
+> of the 44 closed operational units; preserve the exact worktree, output, and
+> supervisor state read-only pending a separately reviewed continuation or
+> fresh-rerun decision.
+>
+> In the coequal symmetry lane, the singleton A1 level-five real construction
+> prerequisite completed and passed independent audit at exact clean commit
+> `00d0d3d90246af90f6fbd45610300705391f018f`. Its durable supervisor exited
+> zero with the child process group drained, and the public durable reopen
+> passed. The canonical primary SHA-256 is
+> `93fe6b7662eb496e8a8c65b7c15083cb518528eadb1a4bab49253e66a524a46d`,
+> with exact N/F/R counts 56/633/45. One independent general-verifier replay
+> passed the pentagon and both hexagons. This closes only the construction
+> prerequisite: the path candidate was not invoked, its differential remains
+> unqualified, and every higher scientific and lifecycle authority remains
+> false.
 >
 > In the coequal category lane, the complete source-derived rank-five
 > 16-record/620-row synthetic focused test passes, while the real rank-five

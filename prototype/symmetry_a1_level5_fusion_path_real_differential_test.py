@@ -30,7 +30,10 @@ AUTHORITY_FIELDS = (
 )
 
 
-def _candidate(*, equal: bool = True) -> dict:
+def _candidate(*, kind: str = "positive") -> dict:
+    if kind not in {"positive", "mismatch", "input_invalid"}:
+        raise AssertionError("unknown synthetic candidate kind")
+    equal = kind != "mismatch"
     verdict = {"status": "PROVED", "message": "exact gate passed"}
     summary = {
         "scope": "single_exact_scalar_presentation",
@@ -41,6 +44,22 @@ def _candidate(*, equal: bool = True) -> dict:
             "message": "exact classification",
         },
     }
+    first_failure = None
+    if kind == "input_invalid":
+        summary = {
+            "scope": "single_exact_scalar_presentation",
+            "fusion": {
+                "status": "INPUT_INVALID",
+                "message": "synthetic invalid scalar input",
+            },
+            "braided": None,
+            "classification": None,
+        }
+        first_failure = {
+            "rung": "fusion",
+            "status": "INPUT_INVALID",
+            "message": "synthetic invalid scalar input",
+        }
     return {
         "schema": (
             "symmetry-a1-fusion-path-verifier-differential@v1-candidate"),
@@ -57,9 +76,9 @@ def _candidate(*, equal: bool = True) -> dict:
         "path_candidate_invocation_count": 1,
         "dense_and_path_verdicts_exactly_equal": equal,
         "first_failure_coordinate_and_message_equal": equal,
-        "dense_first_equation_failure": None,
+        "dense_first_equation_failure": first_failure,
         "path_first_equation_failure": (
-            None if equal else {
+            deepcopy(first_failure) if equal else {
                 "rung": "fusion", "status": "REJECTED",
                 "message": "synthetic path mismatch"}),
         "dense": summary,
@@ -113,7 +132,31 @@ def _runtime_profile() -> dict:
     }
 
 
+def _synthetic_scalar_spec() -> dict:
+    return {
+        "schema": "spec@v3",
+        "indexing": "scalar@v1",
+        "multiplicity_free": True,
+        "cat": "synthetic-level-5-test-only",
+        "unit": "0",
+        "labels": [str(index) for index in range(6)],
+        "N": [["n%d" % index, "1"] for index in range(56)],
+        "F": {"f%d" % index: "1" for index in range(633)},
+        "R": {"r%d" % index: "1" for index in range(45)},
+        "ring": {},
+        "unrecognised": [],
+    }
+
+
 def _context(construction_primary: Path) -> dict:
+    scalar_spec = _synthetic_scalar_spec()
+    payload = CI.canonical_bytes(scalar_spec) + b"\n"
+    construction_input = deepcopy(DIFF._CONSTRUCTION_INPUT)
+    construction_input["canonical_scalar_spec"] = {
+        "relative_name": DIFF.SCALAR_SPEC_FILE,
+        "byte_count": len(payload),
+        "sha256": DIFF.SINGLE.FAMILY._PRODUCTION_SHA256(payload),
+    }
     return {
         "expected_commit": "1" * 40,
         "source_bindings": [
@@ -132,31 +175,37 @@ def _context(construction_primary: Path) -> dict:
             },
         },
         "construction_primary": construction_primary,
-        "construction_input": deepcopy(DIFF._CONSTRUCTION_INPUT),
+        "construction_input": construction_input,
+        "construction_scalar_spec": scalar_spec,
     }
 
 
 class _FakeWorker:
-    def __init__(self, *, equal: bool = True) -> None:
-        self.equal = equal
+    def __init__(
+            self, *, kind: str = "positive", tamper_scalar: bool = False
+            ) -> None:
+        self.kind = kind
+        self.tamper_scalar = tamper_scalar
         self.calls: list[list[str]] = []
 
     def run(self, command, stdout_path, stderr_path, _environment):
         self.calls.append([str(item) for item in command])
         stdout_path.write_bytes(CI.canonical_bytes(
-            _candidate(equal=self.equal)) + b"\n")
+            _candidate(kind=self.kind)) + b"\n")
         stderr_path.write_bytes(b"synthetic retained stderr\n")
+        if self.tamper_scalar:
+            Path(command[-1]).write_bytes(b"{}\n")
         return {
             "wall_nanoseconds": 1,
             "user_cpu_microseconds": 2,
             "system_cpu_microseconds": 3,
             "max_rss_native_units_after": 4,
-            "returncode": 0 if self.equal else 2,
+            "returncode": 0 if self.kind == "positive" else 2,
         }
 
 
 def _run_fake(
-        root: Path, *, equal: bool = True,
+        root: Path, *, kind: str = "positive", tamper_scalar: bool = False,
         stage_hook=lambda _stage: None,
         finish_context=lambda _context: None) -> tuple[dict | None, Path, _FakeWorker]:
     root = root.resolve()
@@ -165,16 +214,22 @@ def _run_fake(
     primary = construction / "primary-output.json"
     primary.write_bytes(b"synthetic exact input")
     output = root / "output"
-    worker = _FakeWorker(equal=equal)
+    worker = _FakeWorker(kind=kind, tamper_scalar=tamper_scalar)
+    context = _context(primary)
+    original_construction_input = DIFF._PRODUCTION_CONSTRUCTION_INPUT
+    DIFF._PRODUCTION_CONSTRUCTION_INPUT = context["construction_input"]
     try:
-        result = DIFF._execute_prepared(
-            context=_context(primary), output=output,
-            run_worker=worker.run, finish_context=finish_context,
-            stage_hook=stage_hook)
-    except DIFF.A1Level5FusionPathDifferentialMismatch:
-        if equal:
-            raise
-        result = None
+        try:
+            result = DIFF._execute_prepared(
+                context=context, output=output,
+                run_worker=worker.run, finish_context=finish_context,
+                stage_hook=stage_hook)
+        except DIFF.A1Level5FusionPathDifferentialMismatch:
+            if kind == "positive":
+                raise
+            result = None
+    finally:
+        DIFF._PRODUCTION_CONSTRUCTION_INPUT = original_construction_input
     return result, output, worker
 
 
@@ -214,6 +269,14 @@ def _static_contract() -> None:
         "00d0d3d90246af90f6fbd45610300705391f018f")
     assert DIFF._CONSTRUCTION_INPUT["canonical_primary"]["sha256"] == (
         "93fe6b7662eb496e8a8c65b7c15083cb518528eadb1a4bab49253e66a524a46d")
+    assert DIFF._CONSTRUCTION_INPUT["canonical_scalar_spec"] == {
+        "relative_name": "exact-scalar-spec.json",
+        "byte_count": 50685,
+        "sha256": (
+            "657adc8bf372b6b9dbb05c958e838463ec8fc3a6e895f89eec5c4136f22302e7"),
+    }
+    assert DIFF._CONSTRUCTION_INPUT["upstream_modular_class"] == (
+        "MTC_pseudounitary")
     assert DIFF._SOURCE_FILES[:3] == (
         "prototype/symmetry_a1_level5_fusion_path_real_differential.py",
         "prototype/schemas/"
@@ -223,6 +286,13 @@ def _static_contract() -> None:
     )
     assert "prototype/campaigns/symmetry_a1_fusion_path_scheduler_qualification_v1.json" in DIFF._SOURCE_FILES
     assert "prototype/jl/src/Verify.jl" in DIFF._SOURCE_FILES
+    driver_source = DIFF.DRIVER.read_text(encoding="utf-8")
+    assert 'result["dense_first_equation_failure"] === nothing' in driver_source
+    assert 'dense["fusion"]["status"] == "PROVED"' in driver_source
+    assert 'dense["braided"]["status"] == "PROVED"' in driver_source
+    assert 'dense["classification"]["status"] == "MTC_pseudounitary"' in (
+        driver_source)
+    assert "positive || exit(2)" in driver_source
     assert len(DIFF._STAGES) == 10
     assert DIFF._STAGES[-1] == "COMPLETE_PUBLISH"
     assert DIFF._PRODUCTION_RUNTIME_PROFILE is (
@@ -245,6 +315,21 @@ def _default_unrun() -> None:
             assert exc.code == 2
         else:
             raise AssertionError("differential ran without explicit opt-in")
+
+
+def _positive_gate_semantics() -> None:
+    positive = _candidate(kind="positive")
+    assert DIFF._positive_success_gate(positive, "MTC_pseudounitary")
+    assert not DIFF._positive_success_gate(positive, "MTC_nonunitary")
+    wrong_classification = deepcopy(positive)
+    for role in ("dense", "path_candidate"):
+        wrong_classification[role]["classification"]["status"] = (
+            "MTC_nonunitary")
+    assert DIFF._exact_equality_observed(wrong_classification)
+    assert not DIFF._positive_success_gate(
+        wrong_classification, "MTC_pseudounitary")
+    assert not DIFF._positive_success_gate(
+        _candidate(kind="input_invalid"), "MTC_pseudounitary")
 
 
 def _public_guard_direct_alias_dual() -> None:
@@ -336,12 +421,12 @@ def _successful_lifecycle() -> None:
         assert len(worker.calls) == 1
         command = worker.calls[0]
         assert command.count(str(DIFF.DRIVER)) == 1
-        assert command[-2:] == ["5", str(root / "construction" /
-                                             "primary-output.json")]
+        assert command[-2:] == [
+            "5", str(output / DIFF.SCALAR_SPEC_FILE)]
         assert publications[-1] == output / DIFF.COMPLETE_FILE
         assert {path.name for path in output.iterdir()} == DIFF._FINAL_FILES
         assert (output / DIFF.RAW_STDOUT_FILE).read_bytes() == (
-            CI.canonical_bytes(_candidate()) + b"\n")
+            CI.canonical_bytes(_candidate(kind="positive")) + b"\n")
         assert (output / DIFF.STDERR_FILE).read_bytes() == (
             b"synthetic retained stderr\n")
         receipt = DIFF._PRODUCTION_LOAD_JSON(
@@ -349,7 +434,11 @@ def _successful_lifecycle() -> None:
         complete = DIFF._PRODUCTION_LOAD_JSON(
             output / DIFF.COMPLETE_FILE, canonical=True)
         assert receipt["body"]["execution"] == DIFF._execution()
-        assert result["body"]["observed_differential"] == _candidate()
+        assert result["body"]["observed_differential"] == _candidate(
+            kind="positive")
+        assert result["body"]["positive_success_gate_passed"] is True
+        assert result["body"]["scalar_spec_artifact"] == (
+            receipt["body"]["artifacts"][DIFF.SCALAR_SPEC_FILE])
         assert result["body"]["candidate_activated"] is False
         assert result["body"]["path_differential_qualified"] is False
         assert all(value is False for value in
@@ -360,6 +449,7 @@ def _successful_lifecycle() -> None:
         DIFF._validate_success_closure(
             output, expected_context=_context(
                 root / "construction" / "primary-output.json"),
+            expected_scalar_spec=_synthetic_scalar_spec(),
             include_complete=True)
 
 
@@ -372,7 +462,7 @@ def _mismatch_is_observation_only() -> None:
             finish_count += 1
 
         result, output, worker = _run_fake(
-            Path(temporary), equal=False,
+            Path(temporary), kind="mismatch",
             finish_context=observed_finish)
         assert result is None
         assert len(worker.calls) == 1
@@ -385,10 +475,47 @@ def _mismatch_is_observation_only() -> None:
         mismatch = DIFF._validate_envelope(DIFF._PRODUCTION_LOAD_JSON(
             output / DIFF.MISMATCH_FILE, canonical=True))
         assert mismatch["body"]["exact_equality_observed"] is False
+        assert mismatch["body"]["positive_success_gate_passed"] is False
         assert mismatch["body"]["execution"] == DIFF._execution()
         assert mismatch["body"]["path_differential_qualified"] is False
         assert all(value is False for value in
                    mismatch["body"]["authority_boundaries"].values())
+
+
+def _identical_input_invalid_is_observation_only() -> None:
+    with tempfile.TemporaryDirectory() as temporary:
+        result, output, worker = _run_fake(
+            Path(temporary), kind="input_invalid")
+        assert result is None
+        assert len(worker.calls) == 1
+        assert {path.name for path in output.iterdir()} == DIFF._MISMATCH_FILES
+        assert not (output / DIFF.RECEIPT_FILE).exists()
+        assert not (output / DIFF.RESULT_FILE).exists()
+        assert not (output / DIFF.COMPLETE_FILE).exists()
+        mismatch = DIFF._validate_envelope(DIFF._PRODUCTION_LOAD_JSON(
+            output / DIFF.MISMATCH_FILE, canonical=True))
+        assert mismatch["body"]["exact_equality_observed"] is True
+        assert mismatch["body"]["positive_success_gate_passed"] is False
+        assert mismatch["body"]["observed_differential"]["dense"][
+            "fusion"]["status"] == "INPUT_INVALID"
+
+
+def _input_artifact_tamper_rejected() -> None:
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary).resolve()
+        try:
+            _run_fake(root, tamper_scalar=True)
+        except DIFF.A1Level5FusionPathDifferentialRejected:
+            pass
+        else:
+            raise AssertionError("tampered scalar input artifact was accepted")
+        output = root / "output"
+        assert not (output / DIFF.RECEIPT_FILE).exists()
+        assert not (output / DIFF.RESULT_FILE).exists()
+        assert not (output / DIFF.COMPLETE_FILE).exists()
+        failure = DIFF._validate_envelope(DIFF._PRODUCTION_LOAD_JSON(
+            output / DIFF.FAILURE_FILE, canonical=True))
+        assert failure["final_complete_published"] is False
 
 
 def _fault_prefixes() -> None:
@@ -459,7 +586,9 @@ def _tamper_and_bool_as_int() -> None:
             output / DIFF.COMPLETE_FILE, changed_complete)
         try:
             DIFF._validate_success_closure(
-                output, expected_context=context, include_complete=True)
+                output, expected_context=context,
+                expected_scalar_spec=_synthetic_scalar_spec(),
+                include_complete=True)
         except DIFF.A1Level5FusionPathDifferentialRejected:
             pass
         else:
@@ -478,16 +607,20 @@ def _tamper_and_bool_as_int() -> None:
 def main() -> int:
     _static_contract()
     _default_unrun()
+    _positive_gate_semantics()
     _public_guard_direct_alias_dual()
     _successful_lifecycle()
     _mismatch_is_observation_only()
+    _identical_input_invalid_is_observation_only()
+    _input_artifact_tamper_rejected()
     _fault_prefixes()
     _tamper_and_bool_as_int()
     print(
         "symmetry_a1_level5_fusion_path_real_differential_test=PASS "
         "worker=1 dense=1 path=1 direct_alias_dual=true "
         "local_callpoints=%d dependency_callpoints=%d forged_entered=0 "
-        "fault_prefixes=10 mismatch_complete=false tamper=true "
+        "fault_prefixes=10 mismatch_complete=false "
+        "identical_input_invalid_complete=false input_tamper=true tamper=true "
         "bool_as_int=false candidate_activated=false "
         "path_differential_qualified=false authority=false" % (
             len(DIFF._LOCAL_CALLPOINT_PAIRS), len(DIFF._DEPENDENCY_PAIRS)))

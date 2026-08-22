@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Default-unrun real level-5 dense-versus-path differential successor.
 
-The harness consumes one exact, already completed singleton construction and
-launches the committed differential driver once.  That worker invokes the
-dense verifier once and the unactivated path candidate once.  A matching run
-is durably closed by receipt/result/COMPLETE; a mismatch is retained as an
-explicit observation but can never publish those success documents.
+The harness consumes one exact, already completed singleton construction,
+extracts its nested exact scalar specification, and launches the committed
+differential driver once.  That worker invokes the dense verifier once and the
+unactivated path candidate once.  Only matching full positive proofs are
+durably closed by receipt/result/COMPLETE; mismatches and identical early
+rejections are retained as explicit observations without success documents.
 
 No document produced here qualifies or activates the candidate, mints a
 capability, resumes work, changes a database, or carries scientific authority.
@@ -43,6 +44,10 @@ CONSTRUCTION_RESULT_ID = (
 CONSTRUCTION_COMPLETE_ID = (
     "symmetry-a1-level5-construction-complete-sha256:"
     "b91264154b7fd1221edfbcbec2172c41d600497e2741715deff294cfbe5b61bf")
+UPSTREAM_MODULAR_CLASS = "MTC_pseudounitary"
+CONSTRUCTION_REPLAY_FILE = "independent-replay.json"
+CONSTRUCTION_REPLAY_SCHEMA = (
+    "symmetry-a1-levels-5-13-member-independent-replay@v1")
 
 ATTEMPT_SCHEMA = (
     "symmetry-a1-level5-fusion-path-real-differential-attempt@v1-candidate")
@@ -59,6 +64,7 @@ COMPLETE_SCHEMA = (
 RAW_STDOUT_FILE = "differential-stdout.raw.json"
 STDERR_FILE = "differential-stderr.log"
 DIFFERENTIAL_FILE = "differential.json"
+SCALAR_SPEC_FILE = "exact-scalar-spec.json"
 ATTEMPT_FILE = "attempt.json"
 RECEIPT_FILE = "receipt.json"
 RESULT_FILE = "result.json"
@@ -92,7 +98,8 @@ _SOURCE_FILES = tuple(dict.fromkeys((
     *SINGLE._SOURCE_FILES,
 )))
 
-_ARTIFACT_FILES = (RAW_STDOUT_FILE, STDERR_FILE, DIFFERENTIAL_FILE)
+_ARTIFACT_FILES = (
+    SCALAR_SPEC_FILE, RAW_STDOUT_FILE, STDERR_FILE, DIFFERENTIAL_FILE)
 _PRE_RECEIPT_FILES = frozenset((*_ARTIFACT_FILES, ATTEMPT_FILE))
 _PRE_COMPLETE_FILES = frozenset((
     *_ARTIFACT_FILES, ATTEMPT_FILE, RECEIPT_FILE, RESULT_FILE))
@@ -154,6 +161,14 @@ _CONSTRUCTION_INPUT = {
             "c5d34e94008d83534f112944f7f61d7d26e15310e0201b99a6f670890ae07b3c"),
         "document_id": CONSTRUCTION_COMPLETE_ID,
     },
+    "canonical_scalar_spec": {
+        "relative_name": SCALAR_SPEC_FILE,
+        "byte_count": 50685,
+        "sha256": (
+            "657adc8bf372b6b9dbb05c958e838463ec8fc3a6e895f89eec5c4136f22302e7"),
+    },
+    "scalar_spec_source": "primary-output.json#/spec",
+    "upstream_modular_class": UPSTREAM_MODULAR_CLASS,
     "public_durable_reopen_passed": True,
     "path_differential_qualified": False,
     "serialized_authority": False,
@@ -243,8 +258,131 @@ def _document_reference(
             "document_id": document_id}
 
 
+def _extract_construction_scalar_spec(primary: Path) -> dict[str, Any]:
+    wrapper = _PRODUCTION_LOAD_JSON(primary, canonical=True)
+    if (
+            wrapper.get("schema") != "symmetry-a1-s1-primary-output@v1" or
+            wrapper.get("level") != _PRODUCTION_LEVEL or
+            wrapper.get("qfactorial_index_max") != 11 or
+            wrapper.get("coverage") != {
+                "emitted_all_nonunit_F_key_count": 633,
+                "emitted_all_nonunit_R_key_count": 45,
+                "fusion_nonzero_row_count": 56,
+                "required_all_nonunit_F_key_count": 633,
+                "required_all_nonunit_R_key_count": 45,
+            } or
+            wrapper.get("producer_checks") != {
+                "complete_allowed_nonunit_F_key_universe": True,
+                "complete_allowed_nonunit_R_key_universe": True,
+                "exact_level_fusion_rule": True,
+                "pentagon_or_hexagon_authority_claimed": False,
+                "positive_qfactorials_fix_square_root_gauge": True,
+            }):
+        _reject("construction canonical primary scalar wrapper changed")
+    spec = wrapper.get("spec")
+    if (
+            not isinstance(spec, Mapping) or
+            spec.get("schema") != "spec@v3" or
+            spec.get("indexing") != "scalar@v1" or
+            spec.get("multiplicity_free") is not True or
+            spec.get("cat") != "A1-level-5-positive-q6j-gauge" or
+            spec.get("unit") != "0" or
+            spec.get("unrecognised") != [] or
+            not isinstance(spec.get("labels"), list) or
+            len(spec["labels"]) != 6 or
+            not isinstance(spec.get("N"), list) or
+            len(spec["N"]) != 56 or
+            not isinstance(spec.get("F"), Mapping) or
+            len(spec["F"]) != 633 or
+            not isinstance(spec.get("R"), Mapping) or
+            len(spec["R"]) != 45):
+        _reject("construction nested exact scalar specification changed")
+    exact = _PRODUCTION_COPY_EXACT(spec)
+    payload = _PRODUCTION_CANONICAL_BYTES(exact) + b"\n"
+    scalar_reference = {
+        "relative_name": _PRODUCTION_SCALAR_SPEC_FILE,
+        "byte_count": len(payload),
+        "sha256": _PRODUCTION_SHA256(payload),
+    }
+    if scalar_reference != _PRODUCTION_CONSTRUCTION_INPUT[
+            "canonical_scalar_spec"]:
+        _reject("construction nested scalar exact-byte identity changed")
+
+    replay_path = _PRODUCTION_REQUIRE_CONTAINED_FILE(
+        primary.parent, _PRODUCTION_CONSTRUCTION_REPLAY_FILE,
+        "level-5 differential construction replay")
+    replay = _PRODUCTION_LOAD_JSON(replay_path, canonical=True)
+    if replay != {
+            "all_nonunit_F_key_count": 633,
+            "all_nonunit_R_key_count": 45,
+            "both_hexagons_passed": True,
+            "categorical_rank": 6,
+            "family_member_identity_constructed": False,
+            "fusion_nonzero_row_count": 56,
+            "general_closed_object_verifier_invocation_count": 1,
+            "independent_formula_reconstruction_passed": True,
+            "level": 5,
+            "modular_class": _PRODUCTION_UPSTREAM_MODULAR_CLASS,
+            "pentagon_passed": True,
+            "primary_full_table_compared": True,
+            "release_identity_consumed": False,
+            "schema": _PRODUCTION_CONSTRUCTION_REPLAY_SCHEMA,
+            "serialized_result_product_authority": False,
+            "serialized_result_release_authority": False,
+            "serialized_result_scientific_authority": False,
+            }:
+        _reject("construction independent replay modular result changed")
+    return exact
+
+
+def _validate_scalar_spec_artifact(
+        path: Path, expected_spec: Mapping[str, Any],
+        expected_reference: Mapping[str, Any]) -> dict[str, Any]:
+    exact = _PRODUCTION_LOAD_JSON(path, canonical=True)
+    if (
+            exact != expected_spec or
+            _PRODUCTION_CANONICAL_BYTES(exact) + b"\n" !=
+                _PRODUCTION_PATH_READ_BYTES(path) or
+            _PRODUCTION_ARTIFACT_REFERENCE(path) != expected_reference):
+        _reject("persisted exact scalar specification changed")
+    return exact
+
+
+def _exact_equality_observed(differential: Mapping[str, Any]) -> bool:
+    return (
+        differential["dense_and_path_verdicts_exactly_equal"] is True and
+        differential["first_failure_coordinate_and_message_equal"] is True and
+        differential["dense"] == differential["path_candidate"] and
+        differential["dense_first_equation_failure"] ==
+            differential["path_first_equation_failure"])
+
+
+def _positive_success_gate(
+        differential: Mapping[str, Any], upstream_modular_class: str) -> bool:
+    if (
+            upstream_modular_class != _PRODUCTION_UPSTREAM_MODULAR_CLASS or
+            not _PRODUCTION_EXACT_EQUALITY_OBSERVED(differential) or
+            differential["dense_first_equation_failure"] is not None or
+            differential["path_first_equation_failure"] is not None):
+        return False
+    dense = differential["dense"]
+    path = differential["path_candidate"]
+    return (
+        dense["fusion"]["status"] == "PROVED" and
+        path["fusion"]["status"] == "PROVED" and
+        isinstance(dense["braided"], Mapping) and
+        dense["braided"].get("status") == "PROVED" and
+        isinstance(path["braided"], Mapping) and
+        path["braided"].get("status") == "PROVED" and
+        isinstance(dense["classification"], Mapping) and
+        dense["classification"].get("status") == upstream_modular_class and
+        isinstance(path["classification"], Mapping) and
+        path["classification"].get("status") == upstream_modular_class)
+
+
 def _validate_construction_input(
-        construction_output_dir: str | Path) -> tuple[Path, dict[str, Any]]:
+        construction_output_dir: str | Path
+        ) -> tuple[Path, dict[str, Any], dict[str, Any]]:
     reopened = _PRODUCTION_REOPEN_CONSTRUCTION_ARTIFACT(
         construction_output_dir)
     expected_public = {
@@ -291,7 +429,8 @@ def _validate_construction_input(
             _reject("construction exact-byte binding changed")
     if primary != construction / names["canonical_primary"]:
         _reject("construction canonical primary route changed")
-    return primary, binding
+    scalar_spec = _PRODUCTION_EXTRACT_CONSTRUCTION_SCALAR_SPEC(primary)
+    return primary, binding, scalar_spec
 
 
 def _prepare_context(
@@ -311,8 +450,8 @@ def _prepare_context(
     runtime["_python_dependencies"] = dependencies
     observed = _PRODUCTION_OBSERVE_LIVE_JULIA(runtime, root)
     runtime["_effective_julia"] = observed
-    primary, construction_input = _PRODUCTION_VALIDATE_CONSTRUCTION_INPUT(
-        construction_output_dir)
+    primary, construction_input, scalar_spec = (
+        _PRODUCTION_VALIDATE_CONSTRUCTION_INPUT(construction_output_dir))
     return {
         "repo_argument": repo,
         "root": root,
@@ -326,6 +465,7 @@ def _prepare_context(
         "construction_output_argument": construction_output_dir,
         "construction_primary": primary,
         "construction_input": construction_input,
+        "construction_scalar_spec": scalar_spec,
     }
 
 
@@ -349,11 +489,13 @@ def _finish_context(context: Mapping[str, Any]) -> None:
     ]
     if end_root != root or end_bindings != context["source_bindings"]:
         _reject("differential source closure changed during execution")
-    primary, construction_input = _PRODUCTION_VALIDATE_CONSTRUCTION_INPUT(
-        context["construction_output_argument"])
+    primary, construction_input, scalar_spec = (
+        _PRODUCTION_VALIDATE_CONSTRUCTION_INPUT(
+            context["construction_output_argument"]))
     if (
             primary != context["construction_primary"] or
-            construction_input != context["construction_input"]):
+            construction_input != context["construction_input"] or
+            scalar_spec != context["construction_scalar_spec"]):
         _reject("construction input changed during differential execution")
     if _PRODUCTION_RUNTIME_PROFILE(runtime) != context["runtime_profile"]:
         _reject("differential runtime profile changed during execution")
@@ -394,8 +536,14 @@ def _run_worker(
 
 
 def _validate_observation(
-        output: Path, paths: Mapping[str, Path]
+        output: Path, paths: Mapping[str, Path], *,
+        expected_scalar_spec: Mapping[str, Any],
+        expected_scalar_reference: Mapping[str, Any]
         ) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    del output
+    _PRODUCTION_VALIDATE_SCALAR_SPEC_ARTIFACT(
+        paths[_PRODUCTION_SCALAR_SPEC_FILE], expected_scalar_spec,
+        expected_scalar_reference)
     raw = _PRODUCTION_LOAD_JSON(paths[_PRODUCTION_RAW_STDOUT_FILE],
                                 canonical=False)
     candidate = _PRODUCTION_VALIDATE_CANDIDATE(raw)
@@ -423,6 +571,10 @@ def _execution() -> dict[str, Any]:
         "live_runtime_pre_post_equal": True,
         "source_closure_pre_post_equal": True,
         "construction_input_pre_post_equal": True,
+        "canonical_scalar_spec_extracted": True,
+        "worker_consumed_scalar_spec_artifact": True,
+        "positive_success_gate_evaluated": True,
+        "upstream_modular_class_observed": _PRODUCTION_UPSTREAM_MODULAR_CLASS,
         "resource_or_key_cap_applied": False,
         "timeout_applied": False,
         "candidate_activated": False,
@@ -461,6 +613,8 @@ def _receipt_document(
         "telemetry": _PRODUCTION_COPY_EXACT(telemetry),
         "execution": _PRODUCTION_EXECUTION(),
         "exact_equality_observed": True,
+        "positive_success_gate_passed": True,
+        "upstream_modular_class_observed": _PRODUCTION_UPSTREAM_MODULAR_CLASS,
         "authority_boundaries": _PRODUCTION_AUTHORITIES(),
     }
     return _PRODUCTION_VALIDATE_ENVELOPE({
@@ -488,6 +642,8 @@ def _result_document(
             receipt_path, receipt["receipt_id"]),
         "differential_artifact": _PRODUCTION_ARTIFACT_REFERENCE(
             differential_path),
+        "scalar_spec_artifact": _PRODUCTION_COPY_EXACT(
+            context["construction_input"]["canonical_scalar_spec"]),
         "observed_differential": _PRODUCTION_COPY_EXACT(differential),
         "execution_binding": {
             "source_files": _PRODUCTION_COPY_EXACT(
@@ -496,6 +652,8 @@ def _result_document(
         },
         "execution": _PRODUCTION_EXECUTION(),
         "exact_equality_observed": True,
+        "positive_success_gate_passed": True,
+        "upstream_modular_class_observed": _PRODUCTION_UPSTREAM_MODULAR_CLASS,
         "candidate_activated": False,
         "path_differential_qualified": False,
         "authority_boundaries": _PRODUCTION_AUTHORITIES(),
@@ -524,8 +682,11 @@ def _mismatch_document(
         "observed_differential": _PRODUCTION_COPY_EXACT(differential),
         "telemetry": _PRODUCTION_COPY_EXACT(telemetry),
         "execution": _PRODUCTION_EXECUTION(),
-        "disposition": "RETAINED_NONQUALIFYING_MISMATCH",
-        "exact_equality_observed": False,
+        "disposition": "RETAINED_NONQUALIFYING_MISMATCH_OR_INVALID",
+        "exact_equality_observed": _PRODUCTION_EXACT_EQUALITY_OBSERVED(
+            differential),
+        "positive_success_gate_passed": False,
+        "upstream_modular_class_observed": _PRODUCTION_UPSTREAM_MODULAR_CLASS,
         "candidate_activated": False,
         "path_differential_qualified": False,
         "final_complete_published": False,
@@ -556,6 +717,8 @@ def _complete_document(
             result_path, result["result_id"]),
         "root_complete_published_last": True,
         "exact_equality_observed": True,
+        "positive_success_gate_passed": True,
+        "upstream_modular_class_observed": _PRODUCTION_UPSTREAM_MODULAR_CLASS,
         "public_durable_reopen_required": True,
         "candidate_activated": False,
         "path_differential_qualified": False,
@@ -608,19 +771,24 @@ def _validate_document_id(
 
 def _validate_success_closure(
         output: Path, *, expected_context: Mapping[str, Any] | None,
-        include_complete: bool
+        expected_scalar_spec: Mapping[str, Any], include_complete: bool
         ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any] | None]:
     paths = _PRODUCTION_REQUIRE_EXACT_TOPOLOGY(
         output,
         _PRODUCTION_FINAL_FILES if include_complete else
         _PRODUCTION_PRE_COMPLETE_FILES,
         "final" if include_complete else "pre-complete")
-    differential, artifacts = _PRODUCTION_VALIDATE_OBSERVATION(output, paths)
-    if not (
-            differential["dense_and_path_verdicts_exactly_equal"] is True and
-            differential["first_failure_coordinate_and_message_equal"] is
-                True):
-        _reject("mismatch cannot enter the success durable closure")
+    expected_construction_input = (
+        _PRODUCTION_CONSTRUCTION_INPUT if expected_context is None else
+        expected_context["construction_input"])
+    differential, artifacts = _PRODUCTION_VALIDATE_OBSERVATION(
+        output, paths, expected_scalar_spec=expected_scalar_spec,
+        expected_scalar_reference=expected_construction_input[
+            "canonical_scalar_spec"])
+    if not _PRODUCTION_POSITIVE_SUCCESS_GATE(
+            differential,
+            expected_construction_input["upstream_modular_class"]):
+        _reject("nonpositive observation cannot enter success durable closure")
     attempt = _PRODUCTION_VALIDATE_ENVELOPE(_PRODUCTION_LOAD_JSON(
         paths[_PRODUCTION_ATTEMPT_FILE], canonical=True))
     if attempt["stage"] != "RESULT_COMPLETE":
@@ -635,7 +803,7 @@ def _validate_success_closure(
     if (
             receipt["body"]["artifacts"] != artifacts or
             receipt["body"]["construction_input"] !=
-                _PRODUCTION_CONSTRUCTION_INPUT or
+                expected_construction_input or
             receipt["body"]["telemetry"]["returncode"] != 0):
         _reject("differential durable receipt join changed")
     result = _PRODUCTION_VALIDATE_ENVELOPE(_PRODUCTION_LOAD_JSON(
@@ -651,9 +819,11 @@ def _validate_success_closure(
                     paths[_PRODUCTION_RECEIPT_FILE], receipt["receipt_id"]) or
             result["body"]["differential_artifact"] !=
                 artifacts[_PRODUCTION_DIFFERENTIAL_FILE] or
+            result["body"]["scalar_spec_artifact"] !=
+                artifacts[_PRODUCTION_SCALAR_SPEC_FILE] or
             result["body"]["observed_differential"] != differential or
             result["body"]["construction_input"] !=
-                _PRODUCTION_CONSTRUCTION_INPUT or
+                expected_construction_input or
             tuple(row["relative_path"] for row in
                   result["body"]["execution_binding"]["source_files"]) !=
                 _PRODUCTION_SOURCE_FILES):
@@ -687,7 +857,7 @@ def _validate_success_closure(
                     _PRODUCTION_DOCUMENT_REFERENCE(
                         paths[_PRODUCTION_RESULT_FILE], result["result_id"]) or
                 complete["body"]["construction_input"] !=
-                    _PRODUCTION_CONSTRUCTION_INPUT):
+                    expected_construction_input):
             _reject("differential COMPLETE join changed")
     return receipt, result, complete
 
@@ -722,6 +892,13 @@ def _execute_prepared(
                 not _PRODUCTION_PATH_IS_FILE(context["construction_primary"])):
             _reject("prepared construction input is not exact")
         _PRODUCTION_ATOMIC_JSON(
+            output / _PRODUCTION_SCALAR_SPEC_FILE,
+            context["construction_scalar_spec"])
+        _PRODUCTION_VALIDATE_SCALAR_SPEC_ARTIFACT(
+            output / _PRODUCTION_SCALAR_SPEC_FILE,
+            context["construction_scalar_spec"],
+            context["construction_input"]["canonical_scalar_spec"])
+        _PRODUCTION_ATOMIC_JSON(
             output / _PRODUCTION_ATTEMPT_FILE,
             _PRODUCTION_ATTEMPT_DOCUMENT(
                 commit=context["expected_commit"],
@@ -736,19 +913,19 @@ def _execute_prepared(
             [runtime["_julia_locator"], "--startup-file=no",
              "--history-file=no", "--project=" + str(_PRODUCTION_PROJECT),
              str(_PRODUCTION_DRIVER), str(_PRODUCTION_LEVEL),
-             str(context["construction_primary"])],
+             str(output / _PRODUCTION_SCALAR_SPEC_FILE)],
             raw_temporary, output / _PRODUCTION_STDERR_FILE,
             runtime["_scientific_environment"])
         candidate = _PRODUCTION_VALIDATE_CANDIDATE(
             _PRODUCTION_LOAD_JSON(raw_temporary, canonical=False))
-        equal = (
-            candidate["dense_and_path_verdicts_exactly_equal"] is True and
-            candidate["first_failure_coordinate_and_message_equal"] is True)
+        positive = _PRODUCTION_POSITIVE_SUCCESS_GATE(
+            candidate,
+            context["construction_input"]["upstream_modular_class"])
         returncode = telemetry.get("returncode")
         if (
                 type(returncode) is not int or
-                not ((equal and returncode == 0) or
-                     (not equal and returncode == 2))):
+                not ((positive and returncode == 0) or
+                     (not positive and returncode == 2))):
             _reject("differential worker status contradicts its observation")
         _PRODUCTION_ATOMIC_JSON(
             output / _PRODUCTION_ATTEMPT_FILE,
@@ -776,13 +953,26 @@ def _execute_prepared(
         paths = _PRODUCTION_REQUIRE_EXACT_TOPOLOGY(
             output, _PRODUCTION_PRE_RECEIPT_FILES, "pre-receipt")
         durable_candidate, artifacts = _PRODUCTION_VALIDATE_OBSERVATION(
-            output, paths)
+            output, paths,
+            expected_scalar_spec=context["construction_scalar_spec"],
+            expected_scalar_reference=context["construction_input"]
+                ["canonical_scalar_spec"])
 
         stage = _PRODUCTION_STAGES[6]
         stage_hook(stage)
         finish_context(context)
+        durable_candidate_after, artifacts_after = (
+            _PRODUCTION_VALIDATE_OBSERVATION(
+                output, paths,
+                expected_scalar_spec=context["construction_scalar_spec"],
+                expected_scalar_reference=context["construction_input"]
+                    ["canonical_scalar_spec"]))
+        if (
+                durable_candidate_after != durable_candidate or
+                artifacts_after != artifacts):
+            _reject("differential observation changed during finish checks")
 
-        if not equal:
+        if not positive:
             mismatch = _PRODUCTION_MISMATCH_DOCUMENT(
                 context=context, artifacts=artifacts,
                 differential=durable_candidate, telemetry=telemetry)
@@ -800,7 +990,8 @@ def _execute_prepared(
             if reopened != mismatch:
                 _reject("durable mismatch observation changed")
             raise A1Level5FusionPathDifferentialMismatch(
-                "dense/path mismatch retained without qualification or COMPLETE")
+                "dense/path nonpositive observation retained without "
+                "qualification or COMPLETE")
 
         stage = _PRODUCTION_STAGES[7]
         stage_hook(stage)
@@ -830,7 +1021,9 @@ def _execute_prepared(
         stage_hook(stage)
         reopened_receipt, reopened_result, _ = (
             _PRODUCTION_VALIDATE_SUCCESS_CLOSURE(
-                output, expected_context=context, include_complete=False))
+                output, expected_context=context,
+                expected_scalar_spec=context["construction_scalar_spec"],
+                include_complete=False))
         complete = _PRODUCTION_COMPLETE_DOCUMENT(
             context=context, receipt_path=receipt_path,
             receipt=reopened_receipt, result_path=result_path,
@@ -838,7 +1031,9 @@ def _execute_prepared(
         _PRODUCTION_ATOMIC_JSON(output / _PRODUCTION_COMPLETE_FILE, complete)
         final_receipt, final_result, final_complete = (
             _PRODUCTION_VALIDATE_SUCCESS_CLOSURE(
-                output, expected_context=context, include_complete=True))
+                output, expected_context=context,
+                expected_scalar_spec=context["construction_scalar_spec"],
+                include_complete=True))
         if (
                 final_receipt != reopened_receipt or
                 final_result != reopened_result or
@@ -887,6 +1082,9 @@ def _execute_real_core(
             reopened["construction_complete_id"] !=
                 _PRODUCTION_CONSTRUCTION_COMPLETE_ID or
             reopened["exact_equality_observed"] is not True or
+            reopened["positive_success_gate_passed"] is not True or
+            reopened["upstream_modular_class_observed"] !=
+                _PRODUCTION_UPSTREAM_MODULAR_CLASS or
             reopened["public_durable_reopen_passed"] is not True):
         _reject("public durable differential reopen changed")
     return result
@@ -897,11 +1095,12 @@ def _reopen_differential_artifact_core(
         construction_output_dir: str | Path) -> dict[str, Any]:
     output = _PRODUCTION_FAMILY_REQUIRE_EXISTING_OUTPUT(
         output_dir, _PRODUCTION_REPOSITORY)
-    primary, construction_input = _PRODUCTION_VALIDATE_CONSTRUCTION_INPUT(
-        construction_output_dir)
+    primary, construction_input, scalar_spec = (
+        _PRODUCTION_VALIDATE_CONSTRUCTION_INPUT(construction_output_dir))
     del primary
     receipt, result, complete = _PRODUCTION_VALIDATE_SUCCESS_CLOSURE(
-        output, expected_context=None, include_complete=True)
+        output, expected_context=None, expected_scalar_spec=scalar_spec,
+        include_complete=True)
     current_bindings = [
         _PRODUCTION_FAMILY_FILE_BINDING(
             _PRODUCTION_REPOSITORY, result["body"]["exact_commit"], relative)
@@ -921,6 +1120,8 @@ def _reopen_differential_artifact_core(
         "result_id": result["result_id"],
         "complete_id": complete["complete_id"],
         "exact_equality_observed": True,
+        "positive_success_gate_passed": True,
+        "upstream_modular_class_observed": _PRODUCTION_UPSTREAM_MODULAR_CLASS,
         "public_durable_reopen_passed": True,
         "candidate_activated": False,
         "path_differential_qualified": False,
@@ -995,6 +1196,9 @@ _PRODUCTION_CONSTRUCTION_PRIMARY_SHA256 = CONSTRUCTION_PRIMARY_SHA256
 _PRODUCTION_CONSTRUCTION_RECEIPT_ID = CONSTRUCTION_RECEIPT_ID
 _PRODUCTION_CONSTRUCTION_RESULT_ID = CONSTRUCTION_RESULT_ID
 _PRODUCTION_CONSTRUCTION_COMPLETE_ID = CONSTRUCTION_COMPLETE_ID
+_PRODUCTION_UPSTREAM_MODULAR_CLASS = UPSTREAM_MODULAR_CLASS
+_PRODUCTION_CONSTRUCTION_REPLAY_FILE = CONSTRUCTION_REPLAY_FILE
+_PRODUCTION_CONSTRUCTION_REPLAY_SCHEMA = CONSTRUCTION_REPLAY_SCHEMA
 _PRODUCTION_ATTEMPT_SCHEMA = ATTEMPT_SCHEMA
 _PRODUCTION_RECEIPT_SCHEMA = RECEIPT_SCHEMA
 _PRODUCTION_RESULT_SCHEMA = RESULT_SCHEMA
@@ -1004,6 +1208,7 @@ _PRODUCTION_COMPLETE_SCHEMA = COMPLETE_SCHEMA
 _PRODUCTION_RAW_STDOUT_FILE = RAW_STDOUT_FILE
 _PRODUCTION_STDERR_FILE = STDERR_FILE
 _PRODUCTION_DIFFERENTIAL_FILE = DIFFERENTIAL_FILE
+_PRODUCTION_SCALAR_SPEC_FILE = SCALAR_SPEC_FILE
 _PRODUCTION_ATTEMPT_FILE = ATTEMPT_FILE
 _PRODUCTION_RECEIPT_FILE = RECEIPT_FILE
 _PRODUCTION_RESULT_FILE = RESULT_FILE
@@ -1034,6 +1239,11 @@ _PRODUCTION_VALIDATE_CANDIDATE = _validate_candidate
 _PRODUCTION_RUNTIME_PROFILE = SINGLE._PRODUCTION_RUNTIME_PROFILE
 _PRODUCTION_ARTIFACT_REFERENCE = _artifact_reference
 _PRODUCTION_DOCUMENT_REFERENCE = _document_reference
+_PRODUCTION_EXTRACT_CONSTRUCTION_SCALAR_SPEC = (
+    _extract_construction_scalar_spec)
+_PRODUCTION_VALIDATE_SCALAR_SPEC_ARTIFACT = _validate_scalar_spec_artifact
+_PRODUCTION_EXACT_EQUALITY_OBSERVED = _exact_equality_observed
+_PRODUCTION_POSITIVE_SUCCESS_GATE = _positive_success_gate
 _PRODUCTION_VALIDATE_CONSTRUCTION_INPUT = _validate_construction_input
 _PRODUCTION_PREPARE_CONTEXT = _prepare_context
 _PRODUCTION_FINISH_CONTEXT = _finish_context
@@ -1068,6 +1278,13 @@ _LOCAL_CALLPOINT_PAIRS = (
     ("_validate_candidate", "_PRODUCTION_VALIDATE_CANDIDATE"),
     ("_artifact_reference", "_PRODUCTION_ARTIFACT_REFERENCE"),
     ("_document_reference", "_PRODUCTION_DOCUMENT_REFERENCE"),
+    ("_extract_construction_scalar_spec",
+     "_PRODUCTION_EXTRACT_CONSTRUCTION_SCALAR_SPEC"),
+    ("_validate_scalar_spec_artifact",
+     "_PRODUCTION_VALIDATE_SCALAR_SPEC_ARTIFACT"),
+    ("_exact_equality_observed",
+     "_PRODUCTION_EXACT_EQUALITY_OBSERVED"),
+    ("_positive_success_gate", "_PRODUCTION_POSITIVE_SUCCESS_GATE"),
     ("_validate_construction_input",
      "_PRODUCTION_VALIDATE_CONSTRUCTION_INPUT"),
     ("_prepare_context", "_PRODUCTION_PREPARE_CONTEXT"),
@@ -1173,9 +1390,12 @@ def _make_public_guard():
         return (
             LEVEL, MODE, CONSTRUCTION_COMMIT, CONSTRUCTION_PRIMARY_SHA256,
             CONSTRUCTION_RECEIPT_ID, CONSTRUCTION_RESULT_ID,
-            CONSTRUCTION_COMPLETE_ID, ATTEMPT_SCHEMA, RECEIPT_SCHEMA,
+            CONSTRUCTION_COMPLETE_ID, UPSTREAM_MODULAR_CLASS,
+            CONSTRUCTION_REPLAY_FILE, CONSTRUCTION_REPLAY_SCHEMA,
+            ATTEMPT_SCHEMA, RECEIPT_SCHEMA,
             RESULT_SCHEMA, MISMATCH_SCHEMA, FAILURE_SCHEMA, COMPLETE_SCHEMA,
-            RAW_STDOUT_FILE, STDERR_FILE, DIFFERENTIAL_FILE, ATTEMPT_FILE,
+            RAW_STDOUT_FILE, STDERR_FILE, DIFFERENTIAL_FILE,
+            SCALAR_SPEC_FILE, ATTEMPT_FILE,
             RECEIPT_FILE, RESULT_FILE, MISMATCH_FILE, FAILURE_FILE,
             COMPLETE_FILE, tuple(_SOURCE_FILES), tuple(_ARTIFACT_FILES),
             frozenset(_PRE_RECEIPT_FILES), frozenset(_PRE_COMPLETE_FILES),
@@ -1189,11 +1409,15 @@ def _make_public_guard():
             _PRODUCTION_CONSTRUCTION_RECEIPT_ID,
             _PRODUCTION_CONSTRUCTION_RESULT_ID,
             _PRODUCTION_CONSTRUCTION_COMPLETE_ID,
+            _PRODUCTION_UPSTREAM_MODULAR_CLASS,
+            _PRODUCTION_CONSTRUCTION_REPLAY_FILE,
+            _PRODUCTION_CONSTRUCTION_REPLAY_SCHEMA,
             _PRODUCTION_ATTEMPT_SCHEMA, _PRODUCTION_RECEIPT_SCHEMA,
             _PRODUCTION_RESULT_SCHEMA, _PRODUCTION_MISMATCH_SCHEMA,
             _PRODUCTION_FAILURE_SCHEMA, _PRODUCTION_COMPLETE_SCHEMA,
             _PRODUCTION_RAW_STDOUT_FILE, _PRODUCTION_STDERR_FILE,
-            _PRODUCTION_DIFFERENTIAL_FILE, _PRODUCTION_ATTEMPT_FILE,
+            _PRODUCTION_DIFFERENTIAL_FILE, _PRODUCTION_SCALAR_SPEC_FILE,
+            _PRODUCTION_ATTEMPT_FILE,
             _PRODUCTION_RECEIPT_FILE, _PRODUCTION_RESULT_FILE,
             _PRODUCTION_MISMATCH_FILE, _PRODUCTION_FAILURE_FILE,
             _PRODUCTION_COMPLETE_FILE, tuple(_PRODUCTION_SOURCE_FILES),
@@ -1342,6 +1566,7 @@ def _bind_public_main(guard, reject, parser_factory, execute_route):
         print(
             "symmetry_a1_level5_fusion_path_real_differential=PASS "
             "level=5 worker=1 dense=1 path=1 exact_equal=true "
+            "full_positive=true upstream_class=MTC_pseudounitary "
             "candidate_activated=false path_differential_qualified=false "
             "authority=false result_id=%s" % result["result_id"])
         return 0

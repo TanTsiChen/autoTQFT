@@ -30,10 +30,26 @@ result = differential_closed_a1_path_candidate(ARGS[2], level)
 JSON.print(stdout, result, 2)
 println()
 
-# A mismatch remains a durable, schema-valid non-authoritative observation,
-# while the nonzero process status prevents a supervisor from treating it as
-# a successful qualification gate.
-(
+# Equality of two early rejections is not success.  Exit zero only for the
+# exact full-positive result; the Python harness independently rechecks the
+# same gate before it can publish receipt/result/COMPLETE.
+dense = result["dense"]
+path = result["path_candidate"]
+positive = (
     result["dense_and_path_verdicts_exactly_equal"] &&
-    result["first_failure_coordinate_and_message_equal"]
-) || exit(2)
+    result["first_failure_coordinate_and_message_equal"] &&
+    result["dense_first_equation_failure"] === nothing &&
+    result["path_first_equation_failure"] === nothing &&
+    dense == path &&
+    dense["fusion"]["status"] == "PROVED" &&
+    path["fusion"]["status"] == "PROVED" &&
+    dense["braided"] !== nothing &&
+    path["braided"] !== nothing &&
+    dense["braided"]["status"] == "PROVED" &&
+    path["braided"]["status"] == "PROVED" &&
+    dense["classification"] !== nothing &&
+    path["classification"] !== nothing &&
+    dense["classification"]["status"] == "MTC_pseudounitary" &&
+    path["classification"]["status"] == "MTC_pseudounitary"
+)
+positive || exit(2)

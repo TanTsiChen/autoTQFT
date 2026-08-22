@@ -37,7 +37,7 @@
     "constructionInput": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["construction_commit", "level", "canonical_primary", "receipt", "result", "complete", "public_durable_reopen_passed", "path_differential_qualified", "serialized_authority"],
+      "required": ["construction_commit", "level", "canonical_primary", "receipt", "result", "complete", "canonical_scalar_spec", "scalar_spec_source", "upstream_modular_class", "public_durable_reopen_passed", "path_differential_qualified", "serialized_authority"],
       "properties": {
         "construction_commit": {"const": "00d0d3d90246af90f6fbd45610300705391f018f"},
         "level": {"const": 5},
@@ -76,6 +76,14 @@
             "document_id": {"const": "symmetry-a1-level5-construction-complete-sha256:b91264154b7fd1221edfbcbec2172c41d600497e2741715deff294cfbe5b61bf"}
           }
         },
+        "canonical_scalar_spec": {
+          "allOf": [{"$ref": "#/$defs/artifact"}],
+          "properties": {
+            "relative_name": {"const": "exact-scalar-spec.json"}
+          }
+        },
+        "scalar_spec_source": {"const": "primary-output.json#/spec"},
+        "upstream_modular_class": {"const": "MTC_pseudounitary"},
         "public_durable_reopen_passed": {"const": true},
         "path_differential_qualified": {"const": false},
         "serialized_authority": {"const": false}
@@ -155,10 +163,11 @@
     },
     "execution": {
       "type": "object", "additionalProperties": false,
-      "required": ["differential_worker_process_count", "dense_full_verifier_invocation_count", "path_candidate_invocation_count", "live_runtime_observation_count", "live_runtime_pre_post_equal", "source_closure_pre_post_equal", "construction_input_pre_post_equal", "resource_or_key_cap_applied", "timeout_applied", "candidate_activated", "path_differential_qualified", "serialized_result_can_qualify_or_activate"],
+      "required": ["differential_worker_process_count", "dense_full_verifier_invocation_count", "path_candidate_invocation_count", "live_runtime_observation_count", "live_runtime_pre_post_equal", "source_closure_pre_post_equal", "construction_input_pre_post_equal", "canonical_scalar_spec_extracted", "worker_consumed_scalar_spec_artifact", "positive_success_gate_evaluated", "upstream_modular_class_observed", "resource_or_key_cap_applied", "timeout_applied", "candidate_activated", "path_differential_qualified", "serialized_result_can_qualify_or_activate"],
       "properties": {
         "differential_worker_process_count": {"const": 1}, "dense_full_verifier_invocation_count": {"const": 1}, "path_candidate_invocation_count": {"const": 1}, "live_runtime_observation_count": {"const": 2},
         "live_runtime_pre_post_equal": {"const": true}, "source_closure_pre_post_equal": {"const": true}, "construction_input_pre_post_equal": {"const": true},
+        "canonical_scalar_spec_extracted": {"const": true}, "worker_consumed_scalar_spec_artifact": {"const": true}, "positive_success_gate_evaluated": {"const": true}, "upstream_modular_class_observed": {"const": "MTC_pseudounitary"},
         "resource_or_key_cap_applied": {"const": false}, "timeout_applied": {"const": false}, "candidate_activated": {"const": false}, "path_differential_qualified": {"const": false}, "serialized_result_can_qualify_or_activate": {"const": false}
       }
     },
@@ -176,11 +185,11 @@
       "type": "object", "additionalProperties": false, "required": ["schema", "receipt_id", "body"],
       "properties": {
         "schema": {"const": "symmetry-a1-level5-fusion-path-real-differential-receipt@v1-candidate"}, "receipt_id": {"type": "string", "pattern": "^symmetry-a1-level5-fusion-path-real-differential-receipt-sha256:[0-9a-f]{64}$"},
-        "body": {"type": "object", "additionalProperties": false, "required": ["exact_commit", "level", "construction_input", "artifacts", "telemetry", "execution", "exact_equality_observed", "authority_boundaries"],
+        "body": {"type": "object", "additionalProperties": false, "required": ["exact_commit", "level", "construction_input", "artifacts", "telemetry", "execution", "exact_equality_observed", "positive_success_gate_passed", "upstream_modular_class_observed", "authority_boundaries"],
           "properties": {
             "exact_commit": {"$ref": "#/$defs/commit"}, "level": {"const": 5}, "construction_input": {"$ref": "#/$defs/constructionInput"},
-            "artifacts": {"type": "object", "additionalProperties": false, "required": ["differential-stdout.raw.json", "differential-stderr.log", "differential.json"], "properties": {"differential-stdout.raw.json": {"$ref": "#/$defs/artifact"}, "differential-stderr.log": {"$ref": "#/$defs/artifact"}, "differential.json": {"$ref": "#/$defs/artifact"}}},
-            "telemetry": {"$ref": "#/$defs/telemetry"}, "execution": {"$ref": "#/$defs/execution"}, "exact_equality_observed": {"const": true}, "authority_boundaries": {"$ref": "#/$defs/authorities"}
+            "artifacts": {"type": "object", "additionalProperties": false, "required": ["exact-scalar-spec.json", "differential-stdout.raw.json", "differential-stderr.log", "differential.json"], "properties": {"exact-scalar-spec.json": {"$ref": "#/$defs/artifact"}, "differential-stdout.raw.json": {"$ref": "#/$defs/artifact"}, "differential-stderr.log": {"$ref": "#/$defs/artifact"}, "differential.json": {"$ref": "#/$defs/artifact"}}},
+            "telemetry": {"$ref": "#/$defs/telemetry"}, "execution": {"$ref": "#/$defs/execution"}, "exact_equality_observed": {"const": true}, "positive_success_gate_passed": {"const": true}, "upstream_modular_class_observed": {"const": "MTC_pseudounitary"}, "authority_boundaries": {"$ref": "#/$defs/authorities"}
           }}
       }
     },
@@ -188,13 +197,13 @@
       "type": "object", "additionalProperties": false, "required": ["schema", "result_id", "body"],
       "properties": {
         "schema": {"const": "symmetry-a1-level5-fusion-path-real-differential-result@v1-candidate"}, "result_id": {"type": "string", "pattern": "^symmetry-a1-level5-fusion-path-real-differential-result-sha256:[0-9a-f]{64}$"},
-        "body": {"type": "object", "additionalProperties": false, "required": ["mode", "exact_commit", "level", "construction_input", "receipt", "differential_artifact", "observed_differential", "execution_binding", "execution", "exact_equality_observed", "candidate_activated", "path_differential_qualified", "authority_boundaries"],
+        "body": {"type": "object", "additionalProperties": false, "required": ["mode", "exact_commit", "level", "construction_input", "receipt", "scalar_spec_artifact", "differential_artifact", "observed_differential", "execution_binding", "execution", "exact_equality_observed", "positive_success_gate_passed", "upstream_modular_class_observed", "candidate_activated", "path_differential_qualified", "authority_boundaries"],
           "properties": {
             "mode": {"const": "LEVEL5_SINGLE_WORKER_DENSE_PATH_EXACT_DIFFERENTIAL"}, "exact_commit": {"$ref": "#/$defs/commit"}, "level": {"const": 5}, "construction_input": {"$ref": "#/$defs/constructionInput"},
-            "receipt": {"$ref": "#/$defs/documentReference"}, "differential_artifact": {"$ref": "#/$defs/artifact"},
+            "receipt": {"$ref": "#/$defs/documentReference"}, "scalar_spec_artifact": {"$ref": "#/$defs/artifact"}, "differential_artifact": {"$ref": "#/$defs/artifact"},
             "observed_differential": {"$ref": "symmetry_a1_fusion_path_verifier_differential_v1_candidate.schema.json"},
             "execution_binding": {"type": "object", "additionalProperties": false, "required": ["source_files", "runtime"], "properties": {"source_files": {"type": "array", "items": {"$ref": "#/$defs/sourceBinding"}, "minItems": 1, "uniqueItems": true}, "runtime": {"$ref": "#/$defs/runtime"}}},
-            "execution": {"$ref": "#/$defs/execution"}, "exact_equality_observed": {"const": true}, "candidate_activated": {"const": false}, "path_differential_qualified": {"const": false}, "authority_boundaries": {"$ref": "#/$defs/authorities"}
+            "execution": {"$ref": "#/$defs/execution"}, "exact_equality_observed": {"const": true}, "positive_success_gate_passed": {"const": true}, "upstream_modular_class_observed": {"const": "MTC_pseudounitary"}, "candidate_activated": {"const": false}, "path_differential_qualified": {"const": false}, "authority_boundaries": {"$ref": "#/$defs/authorities"}
           }}
       }
     },
@@ -202,12 +211,12 @@
       "type": "object", "additionalProperties": false, "required": ["schema", "mismatch_id", "body"],
       "properties": {
         "schema": {"const": "symmetry-a1-level5-fusion-path-real-differential-mismatch@v1-candidate"}, "mismatch_id": {"type": "string", "pattern": "^symmetry-a1-level5-fusion-path-real-differential-mismatch-sha256:[0-9a-f]{64}$"},
-        "body": {"type": "object", "additionalProperties": false, "required": ["mode", "exact_commit", "level", "construction_input", "artifacts", "observed_differential", "telemetry", "execution", "disposition", "exact_equality_observed", "candidate_activated", "path_differential_qualified", "final_complete_published", "authority_boundaries"],
+        "body": {"type": "object", "additionalProperties": false, "required": ["mode", "exact_commit", "level", "construction_input", "artifacts", "observed_differential", "telemetry", "execution", "disposition", "exact_equality_observed", "positive_success_gate_passed", "upstream_modular_class_observed", "candidate_activated", "path_differential_qualified", "final_complete_published", "authority_boundaries"],
           "properties": {
             "mode": {"const": "LEVEL5_SINGLE_WORKER_DENSE_PATH_EXACT_DIFFERENTIAL"}, "exact_commit": {"$ref": "#/$defs/commit"}, "level": {"const": 5}, "construction_input": {"$ref": "#/$defs/constructionInput"},
-            "artifacts": {"type": "object", "additionalProperties": false, "required": ["differential-stdout.raw.json", "differential-stderr.log", "differential.json"], "properties": {"differential-stdout.raw.json": {"$ref": "#/$defs/artifact"}, "differential-stderr.log": {"$ref": "#/$defs/artifact"}, "differential.json": {"$ref": "#/$defs/artifact"}}},
+            "artifacts": {"type": "object", "additionalProperties": false, "required": ["exact-scalar-spec.json", "differential-stdout.raw.json", "differential-stderr.log", "differential.json"], "properties": {"exact-scalar-spec.json": {"$ref": "#/$defs/artifact"}, "differential-stdout.raw.json": {"$ref": "#/$defs/artifact"}, "differential-stderr.log": {"$ref": "#/$defs/artifact"}, "differential.json": {"$ref": "#/$defs/artifact"}}},
             "observed_differential": {"$ref": "symmetry_a1_fusion_path_verifier_differential_v1_candidate.schema.json"}, "telemetry": {"$ref": "#/$defs/telemetry"}, "execution": {"$ref": "#/$defs/execution"},
-            "disposition": {"const": "RETAINED_NONQUALIFYING_MISMATCH"}, "exact_equality_observed": {"const": false}, "candidate_activated": {"const": false}, "path_differential_qualified": {"const": false}, "final_complete_published": {"const": false}, "authority_boundaries": {"$ref": "#/$defs/authorities"}
+            "disposition": {"const": "RETAINED_NONQUALIFYING_MISMATCH_OR_INVALID"}, "exact_equality_observed": {"type": "boolean"}, "positive_success_gate_passed": {"const": false}, "upstream_modular_class_observed": {"const": "MTC_pseudounitary"}, "candidate_activated": {"const": false}, "path_differential_qualified": {"const": false}, "final_complete_published": {"const": false}, "authority_boundaries": {"$ref": "#/$defs/authorities"}
           }}
       }
     },
@@ -226,10 +235,10 @@
       "type": "object", "additionalProperties": false, "required": ["schema", "complete_id", "body"],
       "properties": {
         "schema": {"const": "symmetry-a1-level5-fusion-path-real-differential-complete@v1-candidate"}, "complete_id": {"type": "string", "pattern": "^symmetry-a1-level5-fusion-path-real-differential-complete-sha256:[0-9a-f]{64}$"},
-        "body": {"type": "object", "additionalProperties": false, "required": ["level", "construction_input", "receipt", "result", "root_complete_published_last", "exact_equality_observed", "public_durable_reopen_required", "candidate_activated", "path_differential_qualified", "serialized_authority"],
+        "body": {"type": "object", "additionalProperties": false, "required": ["level", "construction_input", "receipt", "result", "root_complete_published_last", "exact_equality_observed", "positive_success_gate_passed", "upstream_modular_class_observed", "public_durable_reopen_required", "candidate_activated", "path_differential_qualified", "serialized_authority"],
           "properties": {
             "level": {"const": 5}, "construction_input": {"$ref": "#/$defs/constructionInput"}, "receipt": {"$ref": "#/$defs/documentReference"}, "result": {"$ref": "#/$defs/documentReference"},
-            "root_complete_published_last": {"const": true}, "exact_equality_observed": {"const": true}, "public_durable_reopen_required": {"const": true}, "candidate_activated": {"const": false}, "path_differential_qualified": {"const": false}, "serialized_authority": {"const": false}
+            "root_complete_published_last": {"const": true}, "exact_equality_observed": {"const": true}, "positive_success_gate_passed": {"const": true}, "upstream_modular_class_observed": {"const": "MTC_pseudounitary"}, "public_durable_reopen_required": {"const": true}, "candidate_activated": {"const": false}, "path_differential_qualified": {"const": false}, "serialized_authority": {"const": false}
           }}
       }
     }

@@ -1803,6 +1803,32 @@ function solve_pentagon(labels, unit, Nc)
             _c4_observed_std(I, progress)
         end
     end
+    exact_gb_progress = (
+            event, iteration, selected, basis_size, remaining;
+            dimension = nothing, seconds = nothing,
+            added = nothing, input_count = nothing,
+            candidate_count = nothing,
+            processed_count = nothing) -> begin
+        println(
+            "pentagon: exact GB ", event,
+            " iteration=", iteration,
+            " selected=", selected,
+            " basis=", basis_size,
+            " remaining=", remaining,
+            added === nothing ?
+                "" : " added=$(added)",
+            processed_count === nothing ?
+                "" : " processed=$(processed_count)",
+            input_count === nothing ?
+                "" : " inputs=$(input_count)",
+            candidate_count === nothing ?
+                "" : " candidates=$(candidate_count)",
+            dimension === nothing ?
+                "" : " dim=$(dimension)",
+            seconds === nothing ?
+                "" : " t=$(round(seconds; digits=3))s")
+        flush(stdout)
+    end
     # msolve engine lane (opt-in via AUTOTQFT_PENTAGON_ENGINE=msolve): the UNTRUSTED
     # proposer path -- solutions reconstructed exactly and individually checker-verified
     # downstream like every proposal; STRICT (no silent Singular fallback, so benches
@@ -2471,32 +2497,6 @@ function solve_pentagon(labels, unit, Nc)
                 ", gens=", length(solver_gens), ")")
             flush(stdout)
             affine_gb_started = time()
-            exact_gb_progress = (
-                    event, iteration, selected, basis_size, remaining;
-                    dimension = nothing, seconds = nothing,
-                    added = nothing, input_count = nothing,
-                    candidate_count = nothing,
-                    processed_count = nothing) -> begin
-                println(
-                    "presolve: exact GB ", event,
-                    " iteration=", iteration,
-                    " selected=", selected,
-                    " basis=", basis_size,
-                    " remaining=", remaining,
-                    added === nothing ?
-                        "" : " added=$(added)",
-                    processed_count === nothing ?
-                        "" : " processed=$(processed_count)",
-                    input_count === nothing ?
-                        "" : " inputs=$(input_count)",
-                    candidate_count === nothing ?
-                        "" : " candidates=$(candidate_count)",
-                    dimension === nothing ?
-                        "" : " dim=$(dimension)",
-                    seconds === nothing ?
-                        "" : " t=$(round(seconds; digits=3))s")
-                flush(stdout)
-            end
             exact_gb = _c4_exact_standard_basis(
                 S, solver_gens, solver_indices;
                 strategy = exact_gb_strategy,
@@ -2750,8 +2750,21 @@ function solve_pentagon(labels, unit, Nc)
                 strata_candidates = strata_candidates,
                 gauge_basis_source = gauge_basis_source))
     end
-    G = _gb(Singular.Ideal(R, gens))
-    if Singular.dimension(G) == -1
+    println(
+        "pentagon: singular lex GB start (presolve=false, vars=",
+        length(keys), ", gens=", length(gens), ")")
+    flush(stdout)
+    plain_gb_started = time()
+    G = _gb(
+        Singular.Ideal(R, gens);
+        progress = exact_gb_progress)
+    plain_dimension = Singular.dimension(G)
+    println(
+        "pentagon: singular lex GB done (presolve=false, dim=",
+        plain_dimension, ", basis=", Singular.ngens(G), ", t=",
+        round(time() - plain_gb_started; digits = 3), "s)")
+    flush(stdout)
+    if plain_dimension == -1
         return PentagonEmptyCandidate(
             Dict{String,Any}("engine" => "Singular", "method" => "gauge_slice_dim",
                              "dim" => -1, "presolve" => false),
@@ -2762,7 +2775,7 @@ function solve_pentagon(labels, unit, Nc)
                 :strata_candidates => strata_candidates,
                 :gauge_basis_source => gauge_basis_source))
     end
-    if Singular.dimension(G) != 0
+    if plain_dimension != 0
         # ON-DEMAND nondegeneracy saturation: a positive-dimensional component usually means a
         # DEGENERATE pentagon branch (vanishing F-blocks -- not a fusion category; a genuine one has
         # every bubble F^{a a* a}_a nonzero, since 1/bubble = the FS-signed dimension).  Saturating by
@@ -2783,12 +2796,28 @@ function solve_pentagon(labels, unit, Nc)
         end
         saturation_power = nothing
         if !isone(bub)
-            sat_ideal, sat_power = Singular.saturation(
-                Singular.Ideal(R, gens), Singular.Ideal(R, bub))
+            println(
+                "pentagon: singular bubble saturation start ",
+                "(presolve=false, vars=", length(keys),
+                ", gens=", length(gens), ")")
+            flush(stdout)
+            plain_saturation_started = time()
+            sat_ideal, sat_power = _c4_observed_saturation(
+                Singular.Ideal(R, gens), Singular.Ideal(R, bub),
+                exact_gb_progress)
             saturation_power = Int(sat_power)
-            G = _gb(sat_ideal)
+            G = _gb(sat_ideal; progress = exact_gb_progress)
+            plain_dimension = Singular.dimension(G)
+            println(
+                "pentagon: singular bubble saturation done ",
+                "(presolve=false, dim=", plain_dimension,
+                ", basis=", Singular.ngens(G), ", t=",
+                round(
+                    time() - plain_saturation_started;
+                    digits = 3), "s)")
+            flush(stdout)
         end
-        if Singular.dimension(G) == -1
+        if plain_dimension == -1
             return PentagonEmptyCandidate(
                 Dict{String,Any}("engine" => "Singular",
                                  "method" => "gauge_slice_bubble_saturated_dim",
@@ -2800,14 +2829,25 @@ function solve_pentagon(labels, unit, Nc)
                     :strata_candidates => strata_candidates,
                     :gauge_basis_source => gauge_basis_source))
         end
-        Singular.dimension(G) == 0 || return _unresolved(
+        plain_dimension == 0 || return _unresolved(
             "gauge-fixed pentagon ideal is not zero-dimensional after nondegeneracy saturation";
             evidence = Dict("engine" => "Singular", "presolve" => false,
-                            "dim" => Singular.dimension(G)))
+                            "dim" => plain_dimension))
     end
+    extraction_started = time()
+    println(
+        "pentagon: exact solution extraction start (presolve=false, vars=",
+        length(keys), ", basis=", Singular.ngens(G), ")")
+    flush(stdout)
     raw = solutions_from_gb(G, length(keys))
     # 0-dim but NOT triangular (the FR_4_1_0_5 / FR_5_1_0_1 shape): triangular-decomposition fallback
-    raw === nothing && (raw = solutions_via_triang(G, length(keys)))
+    raw === nothing && (raw = solutions_via_triang(
+        G, length(keys); progress = exact_gb_progress))
+    println(
+        "pentagon: exact solution extraction done (presolve=false, candidates=",
+        raw === nothing ? "none" : length(raw), ", t=",
+        round(time() - extraction_started; digits = 3), "s)")
+    flush(stdout)
     raw === nothing && return _unresolved(
         "zero-dimensional pentagon solution extraction failed after triangular fallback";
         evidence = Dict("engine" => "Singular", "presolve" => false))

@@ -40,7 +40,7 @@
     },
     "citation": {
       "type": "object",
-      "required": ["title", "creators", "publication_year", "source_kind", "stable_locator"],
+      "required": ["title", "creators", "publication_year", "source_kind", "stable_locator", "repository_reference_id"],
       "properties": {
         "title": {"type": "string", "minLength": 1, "maxLength": 500},
         "creators": {
@@ -51,7 +51,12 @@
         },
         "publication_year": {"type": "integer", "minimum": 1800, "maximum": 2200},
         "source_kind": {"enum": ["paper", "preprint", "book", "thesis", "proceedings", "repository_reference"]},
-        "stable_locator": {"type": "string", "minLength": 5, "maxLength": 1000}
+        "stable_locator": {"type": "string", "minLength": 5, "maxLength": 1000},
+        "repository_reference_id": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z0-9_.:@+-]+$",
+          "maxLength": 200
+        }
       },
       "additionalProperties": false
     },

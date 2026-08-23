@@ -35,6 +35,7 @@ def _entries(reverse_ranking=False):
                 "publication_year": 2025,
                 "source_kind": "paper",
                 "stable_locator": "https://example.invalid/paper",
+                "repository_reference_id": None,
             },
             "inspection": {
                 "status": "inspected_for_proposal_context",
@@ -61,6 +62,7 @@ def _entries(reverse_ranking=False):
                 "publication_year": 2024,
                 "source_kind": "preprint",
                 "stable_locator": "arxiv:0000.00000",
+                "repository_reference_id": None,
             },
             "inspection": {
                 "status": "inspected_for_proposal_context",

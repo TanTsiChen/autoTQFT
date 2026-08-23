@@ -39,9 +39,11 @@
 > already frozen theory candidate.  Retrieval order and provenance are absent
 > from the fixed-candidate verifier projection, and an absent or invalid
 > context sidecar does not invalidate that candidate.  The remaining work is
-> to populate reviewed contexts, connect an explicitly bounded proposer, and
-> measure exact-verified yield and diversity; no retrieval corpus or model
-> session is claimed by this interface alone.
+> to broaden reviewed contexts, connect an explicitly bounded proposer, and
+> measure exact-verified yield and diversity.  The initial seed contains three
+> already inspected repository references: an `A1` construction, an
+> adjoint/universal-grading search strategy, and an exact d-number obstruction.
+> No broad retrieval corpus or model session is claimed by this interface.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
@@ -747,8 +749,10 @@ and prior-product environment variables, and projects a fixed candidate to
 exactly its original payload and claim request.  Focused controls rerank and
 reprovenance the same context, corrupt or omit the sidecar, and retain the
 same candidate bytes and verifier input.  This closes the input boundary only;
-reviewed context population, retrieval integration, a registered proposer,
-and verified-yield/diversity experiments remain open.
+the initial context seed joins three entries back to exact locators in the
+existing inspected scientific-reference index.  Broader reviewed context
+population, retrieval integration, a registered proposer, and verified-yield/
+diversity experiments remain open.
 
 ### Wave-1 stage exits
 

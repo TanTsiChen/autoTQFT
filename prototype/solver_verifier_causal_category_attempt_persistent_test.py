@@ -302,7 +302,9 @@ def _cheap_progress_controls():
         "hilbert_criteria=1" in event["message"] and
         "latest leading-term degree=12" in event["message"] and
         "latest critical-pair queue=31" in event["message"] and
-        "[42:7]12(31)sss--.h" in event["message"]
+        "raw protocol tail: [42:7]12(31)sss--.h" in event["message"] and
+        event["message"].index("internal events") <
+        event["message"].index("raw protocol tail")
         for event in fragment_progress)
     assert all(event["state"] == "PROGRESS" for event in fragment_progress)
     assert fragment_events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"

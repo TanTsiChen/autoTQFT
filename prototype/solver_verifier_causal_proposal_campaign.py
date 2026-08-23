@@ -633,9 +633,8 @@ class CausalProposalCampaignSession:
                             message = (
                                 "Singular native protocol advanced by %d "
                                 "characters to %d total since its last "
-                                "complete line; tail: %s" % (
-                                    partial_delta, partial_count,
-                                    partial_tail))
+                                "complete line" % (
+                                    partial_delta, partial_count))
                             native_deltas = tuple(
                                 current - previous for current, previous in
                                 zip(native_counts, reported_native_counts))
@@ -649,6 +648,11 @@ class CausalProposalCampaignSession:
                                 _singular_native_tail_summary(partial_tail)
                             if native_tail_summary:
                                 message += "; " + native_tail_summary
+                            # Keep the bounded raw tail last: terminal
+                            # renderers may truncate long messages, while the
+                            # interpreted internal counters must remain
+                            # visible near the front.
+                            message += "; raw protocol tail: " + partial_tail
                             if last_worker_message is not None:
                                 message += (
                                     "; enclosing worker stage: " +

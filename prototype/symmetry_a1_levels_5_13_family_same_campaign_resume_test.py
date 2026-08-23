@@ -279,6 +279,8 @@ def _default_unrun() -> None:
 def _public_guard_one_faults() -> None:
     for direct_owner, direct_name, alias_name in (
             (RESUME, "_run_member", "_PRODUCTION_RUN_MEMBER"),
+            (RESUME, "_reopen_completed_family_prepared",
+             "_PRODUCTION_REOPEN_COMPLETED_FAMILY_PREPARED"),
             (RESUME.BASE, "_run_julia", "_PRODUCTION_RUN_JULIA"),
             (RESUME.BASE, "_PRODUCTION_RUN_JULIA", "_PRODUCTION_RUN_JULIA"),
             (RESUME.BASE, "_validate_replay", "_PRODUCTION_VALIDATE_REPLAY"),
@@ -518,6 +520,46 @@ def _terminal_publication_is_not_resumable() -> None:
             _context(), prior, root / "orphan-root-must-not-resume")
 
 
+def _completed_family_public_reopen_boundary() -> None:
+    with tempfile.TemporaryDirectory() as temporary, _FakeProduction() as fake:
+        root = Path(temporary).resolve()
+        output = (root / "complete-family").resolve()
+        context = _context()
+        result = RESUME._run_prepared(
+            context=context, output=output,
+            finish_check=lambda _context: None)
+        reopened = RESUME._reopen_completed_family_prepared(
+            context=context, output=output,
+            finish_check=lambda _context: None)
+        assert reopened["campaign_id"] == result["campaign_id"]
+        assert reopened["campaign"] == context["campaign"]
+        assert reopened["result"] == result
+        assert reopened["public_durable_reopen_passed"] is True
+        assert reopened["scientific_authority"] is False
+        assert reopened["release_authority"] is False
+        assert reopened["product_authority"] is False
+        assert sorted(reopened["canonical_primary_paths"]) == list(
+            range(5, 14))
+        assert all(
+            path == output / RESUME.MEMBERS_DIR /
+                ("level-%04d" % level) / RESUME.PRIMARY_FILE
+            for level, path in reopened["canonical_primary_paths"].items())
+
+        complete_path = output / RESUME.ROOT_COMPLETE_FILE
+        complete = RESUME._load_json(complete_path, canonical=True)
+        complete["body"]["ordered_member_receipt_ids"][0] = (
+            "symmetry-a1-levels-5-13-resume-member-sha256:" + "0" * 64)
+        RESUME._atomic_json(complete_path, complete)
+        try:
+            RESUME._reopen_completed_family_prepared(
+                context=context, output=output,
+                finish_check=lambda _context: None)
+        except RESUME.A1Levels5Through13ResumeRejected as exc:
+            assert "COMPLETE join changed" in str(exc)
+        else:
+            raise AssertionError("tampered completed family root reopened")
+
+
 def _expect_incompatible(context: dict, prior: Path, output: Path) -> None:
     try:
         RESUME._run_prepared(
@@ -590,12 +632,13 @@ def main() -> int:
     _fresh_and_resume()
     _resume_with_zero_complete_members()
     _terminal_publication_is_not_resumable()
+    _completed_family_public_reopen_boundary()
     _corruption_and_drift_reject()
     print(
         "symmetry_a1_levels_5_13_family_same_campaign_resume_test=PASS "
         "family_only=true levels=9 same_campaign_only=true "
         "per_level_complete_atomic=true resume_incompatible_fail_closed=true "
-        "level14_resume=false capability=false")
+        "terminal_public_reopen=true level14_resume=false capability=false")
     return 0
 
 

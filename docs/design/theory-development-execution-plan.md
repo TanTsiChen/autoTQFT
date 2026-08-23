@@ -44,6 +44,21 @@
 > already inspected repository references: an `A1` construction, an
 > adjoint/universal-grading search strategy, and an exact d-number obstruction.
 > No broad retrieval corpus or model session is claimed by this interface.
+>
+> The levels-five-through-thirteen symmetry execution boundary is now
+> implemented locally without widening resume.  The construction campaign
+> exposes a strict public terminal reopen, and the downstream dense-versus-
+> path campaign accepts only that complete family as immutable input.  Its
+> nine fixed work items are whole levels: a reusable level must have an exact
+> root-last COMPLETE over the extracted scalar input, raw/canonical
+> differential, diagnostics, and full-positive dense/path receipt.  An
+> incomplete level restarts and a finalized campaign is never a resume root.
+> The next heavy symmetry sequence, after the current category diagnostic
+> releases the sole heavy slot, is therefore one clean detached family
+> construction followed by the same-commit family differential; level
+> fourteen remains later.  The current implementation has only cheap
+> fake-runtime evidence and grants no qualification, activation, scientific,
+> or lifecycle authority.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and

@@ -5,6 +5,8 @@ This is deliberately lane-specific.  A completed work item is one level's
 raw primary, canonical primary, and independent replay closure.  Durable
 receipts and every serialized result have zero scientific or lifecycle
 authority.  This module does not provide a process-local validity capability.
+The terminal public reopen route is validation-only: once result/COMPLETE
+exists, the root is never accepted as a resume source.
 """
 
 from __future__ import annotations
@@ -602,7 +604,7 @@ def _require_fresh_output(path: str | Path, repo: Path) -> Path:
         direct = _PRODUCTION_PATH_ABSOLUTE(Path(path))
         resolved = _PRODUCTION_PATH_RESOLVE(
             direct.parent, strict=True) / direct.name
-    except (OSError, TypeError, ValueError) as exc:
+    except (KeyError, IndexError, OSError, TypeError, ValueError) as exc:
         raise A1Levels5Through13ResumeRejected(
             "resume output path is malformed") from exc
     if (
@@ -1161,6 +1163,107 @@ def _root_complete_document(
     return document
 
 
+def _reopen_completed_family_prepared(
+        *, context: Mapping[str, Any], output: Path,
+        finish_check: Callable[[Mapping[str, Any]], None]
+        ) -> dict[str, Any]:
+    campaign = _PRODUCTION_VALIDATE_CAMPAIGN(context["campaign"])
+    campaign_id = campaign["campaign_id"]
+    expected_root_components = {
+        _PRODUCTION_CAMPAIGN_FILE,
+        _PRODUCTION_MEMBERS_DIR,
+        _PRODUCTION_ATTEMPT_FILE,
+        _PRODUCTION_RESULT_FILE,
+        _PRODUCTION_ROOT_COMPLETE_FILE,
+    }
+    try:
+        if set(_PRODUCTION_OS_LISTDIR(output)) != expected_root_components:
+            _reject("completed family root topology changed")
+        paths = {
+            name: _PRODUCTION_REQUIRE_CONTAINED_FILE(
+                output, name, "completed family root component")
+            for name in expected_root_components
+            if name != _PRODUCTION_MEMBERS_DIR
+        }
+        members_root = _PRODUCTION_REQUIRE_CONTAINED_DIRECTORY(
+            output, _PRODUCTION_MEMBERS_DIR, "completed family member root")
+        expected_member_names = {
+            "level-%04d" % level for level in _PRODUCTION_LEVELS}
+        if set(_PRODUCTION_OS_LISTDIR(members_root)) != expected_member_names:
+            _reject("completed family member denominator changed")
+
+        stored_campaign = _PRODUCTION_VALIDATE_CAMPAIGN(
+            _PRODUCTION_LOAD_JSON(
+                paths[_PRODUCTION_CAMPAIGN_FILE], canonical=True))
+        if stored_campaign != campaign:
+            _reject("completed family campaign binding changed")
+
+        receipts: dict[int, dict[str, Any]] = {}
+        primary_paths: dict[int, Path] = {}
+        for level in _PRODUCTION_LEVELS:
+            member = _PRODUCTION_REQUIRE_CONTAINED_DIRECTORY(
+                members_root, "level-%04d" % level,
+                "completed family member")
+            receipts[level] = _PRODUCTION_VALIDATE_RECEIPT(
+                member=member, campaign_id=campaign_id, level=level)
+            primary_paths[level] = _PRODUCTION_REQUIRE_CONTAINED_FILE(
+                member, _PRODUCTION_PRIMARY_FILE,
+                "completed family canonical primary")
+
+        result = _PRODUCTION_VALIDATE_RESULT(_PRODUCTION_LOAD_JSON(
+            paths[_PRODUCTION_RESULT_FILE], canonical=True))
+        if (
+                result["campaign_id"] != campaign_id or
+                result["exact_commit"] != campaign["body"]["exact_commit"] or
+                result["manifest_id"] != campaign["body"]["manifest_id"]):
+            _reject("completed family result binding changed")
+        reused_levels = {
+            member["level"] for member in result["members"]
+            if member["origin"] == "REUSED_COMPLETE"}
+        expected_result = _PRODUCTION_RESULT_DOCUMENT(
+            campaign=campaign, receipts=receipts,
+            reused_levels=reused_levels, mode=result["mode"])
+        if result != expected_result:
+            _reject("completed family result/member join changed")
+
+        attempt = _PRODUCTION_LOAD_JSON(
+            paths[_PRODUCTION_ATTEMPT_FILE], canonical=True)
+        _PRODUCTION_VALIDATE_OPERATIONAL(
+            attempt, campaign_id=campaign_id,
+            allowed_schemas=(_PRODUCTION_ATTEMPT_SCHEMA,))
+        expected_attempt = _PRODUCTION_ATTEMPT_DOCUMENT(
+            campaign_id=campaign_id, mode=result["mode"],
+            stage="FINALIZING_EXACT_9_OF_9")
+        if attempt != expected_attempt:
+            _reject("completed family final attempt changed")
+
+        complete = _PRODUCTION_LOAD_JSON(
+            paths[_PRODUCTION_ROOT_COMPLETE_FILE], canonical=True)
+        expected_complete = _PRODUCTION_ROOT_COMPLETE_DOCUMENT(
+            campaign_id=campaign_id,
+            result_path=paths[_PRODUCTION_RESULT_FILE], receipts=receipts)
+        if complete != expected_complete:
+            _reject("completed family root COMPLETE join changed")
+
+        finish_check(context)
+        return {
+            "campaign_id": campaign_id,
+            "complete_id": complete["complete_id"],
+            "campaign": _PRODUCTION_COPY_EXACT(campaign),
+            "result": _PRODUCTION_COPY_EXACT(result),
+            "canonical_primary_paths": dict(primary_paths),
+            "public_durable_reopen_passed": True,
+            "scientific_authority": False,
+            "release_authority": False,
+            "product_authority": False,
+        }
+    except A1Levels5Through13ResumeRejected:
+        raise
+    except (OSError, TypeError, ValueError) as exc:
+        raise A1Levels5Through13ResumeRejected(
+            "completed family durable reopen failed") from exc
+
+
 def _run_prepared(
         *, context: Mapping[str, Any], output: Path,
         prior: Path | None = None,
@@ -1245,6 +1348,20 @@ def resume_real(
     _PRODUCTION_REQUIRE_DISJOINT(output, prior, context["runtime"])
     return _PRODUCTION_RUN_PREPARED(
         context=context, output=output, prior=prior)
+
+
+def reopen_completed_family(
+        *, repo: str | Path, expected_commit: str,
+        output_dir: str | Path,
+        environment: Mapping[str, str] | None = None) -> dict[str, Any]:
+    context = _PRODUCTION_PREPARE_CONTEXT(
+        repo=repo, expected_commit=expected_commit, environment=environment)
+    output = _PRODUCTION_REQUIRE_EXISTING_OUTPUT(
+        output_dir, context["root"])
+    _PRODUCTION_REQUIRE_DISJOINT(output, None, context["runtime"])
+    return _PRODUCTION_REOPEN_COMPLETED_FAMILY_PREPARED(
+        context=context, output=output,
+        finish_check=_PRODUCTION_FINISH_CONTEXT)
 
 
 def _argument_parser() -> argparse.ArgumentParser:
@@ -1372,6 +1489,8 @@ _PRODUCTION_MEMBER_RESULT = _member_result
 _PRODUCTION_RESULT_DOCUMENT = _result_document
 _PRODUCTION_VALIDATE_RESULT = _validate_result
 _PRODUCTION_ROOT_COMPLETE_DOCUMENT = _root_complete_document
+_PRODUCTION_REOPEN_COMPLETED_FAMILY_PREPARED = (
+    _reopen_completed_family_prepared)
 _PRODUCTION_RUN_PREPARED = _run_prepared
 _PRODUCTION_EXECUTE_REAL = execute_real
 _PRODUCTION_RESUME_REAL = resume_real
@@ -1475,6 +1594,8 @@ _LOCAL_CALLPOINT_PAIRS = (
     ("_result_document", "_PRODUCTION_RESULT_DOCUMENT"),
     ("_validate_result", "_PRODUCTION_VALIDATE_RESULT"),
     ("_root_complete_document", "_PRODUCTION_ROOT_COMPLETE_DOCUMENT"),
+    ("_reopen_completed_family_prepared",
+     "_PRODUCTION_REOPEN_COMPLETED_FAMILY_PREPARED"),
     ("_run_prepared", "_PRODUCTION_RUN_PREPARED"),
     ("_argument_parser", "_PRODUCTION_ARGUMENT_PARSER"),
 )
@@ -1744,26 +1865,41 @@ _PUBLIC_GUARD = _make_public_guard()
 _PRODUCTION_PUBLIC_GUARD = _PUBLIC_GUARD
 _EXECUTE_REAL_CORE = execute_real
 _RESUME_REAL_CORE = resume_real
+_REOPEN_COMPLETED_FAMILY_CORE = reopen_completed_family
 _MAIN_CORE = main
 
 
-def _bind_public_routes(guard, execute_core, resume_core):
+def _bind_public_routes(guard, execute_core, resume_core, reopen_core):
     def guarded_execute_real(**arguments):
+        if globals().get("execute_real") is not guarded_execute_real:
+            _reject("resume public execute route changed")
         guard()
         return execute_core(**arguments)
 
     def guarded_resume_real(**arguments):
+        if globals().get("resume_real") is not guarded_resume_real:
+            _reject("resume public resume route changed")
         guard()
         return resume_core(**arguments)
 
-    return guarded_execute_real, guarded_resume_real
+    def guarded_reopen_completed_family(**arguments):
+        if (globals().get("reopen_completed_family") is not
+                guarded_reopen_completed_family):
+            _reject("resume public reopen route changed")
+        guard()
+        return reopen_core(**arguments)
+
+    return (guarded_execute_real, guarded_resume_real,
+            guarded_reopen_completed_family)
 
 
-execute_real, resume_real = _bind_public_routes(
-    _PUBLIC_GUARD, _EXECUTE_REAL_CORE, _RESUME_REAL_CORE)
+execute_real, resume_real, reopen_completed_family = _bind_public_routes(
+    _PUBLIC_GUARD, _EXECUTE_REAL_CORE, _RESUME_REAL_CORE,
+    _REOPEN_COMPLETED_FAMILY_CORE)
 del _bind_public_routes
 _PRODUCTION_EXECUTE_REAL = execute_real
 _PRODUCTION_RESUME_REAL = resume_real
+_PRODUCTION_REOPEN_COMPLETED_FAMILY = reopen_completed_family
 
 
 def main(

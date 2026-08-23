@@ -51,6 +51,21 @@
 > adjoint/universal-grading search structure, and the Frobenius--Perron
 > d-number obstruction.  This is not a broad literature corpus, retrieval
 > connector, theory-proposer profile, or verified-yield experiment.
+>
+> The symmetry mainline now also has a local, default-unrun levels-five-
+> through-thirteen successor ready for review.  The existing construction
+> campaign gained a public read-only terminal reopen; it still accepts only
+> its own exact same-commit/runtime root and never treats a completed result
+> or released database as a resume root.  A separate dense-versus-path
+> campaign consumes that reopened family as immutable input and uses one
+> entire level as its only resume unit.  Each COMPLETE level binds the exact
+> extracted scalar `spec@v3`, one dense invocation, one unactivated path
+> invocation, exact full-positive equality, raw output, diagnostics, and a
+> root-last receipt.  Incomplete levels restart, final publication is reopened
+> from disk, and common early rejection cannot publish COMPLETE.  Cheap fake-
+> runtime and adversarial gates pass; no levels-five-through-thirteen family
+> construction or differential has run, the candidate remains unactivated,
+> and all serialized authorities are false.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and

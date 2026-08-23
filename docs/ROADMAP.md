@@ -1,5 +1,29 @@
 # Scope, stages, status — the canonical map
 
+> **2026-08-23 current operational successor (supersedes the 2026-08-22
+> block immediately below):** the generic durable supervisor is retired and
+> unavailable for future launches.  The active heavy task is one explicitly
+> requested, visible-terminal, no-authority `R4_005` profiled-presolve
+> diagnostic in an exact detached `b6124eb` checkout.  Its presolve reduced
+> the fixed input to 121 variables and 5,504 solver generators; the child is
+> still inside the opaque Singular `std` call.  It has published no proposal,
+> result, failure, or diagnostic-complete leaf.  High CPU and native stack
+> samples establish only that the process is executing, not convergence,
+> completed fraction, or an ETA.  No ATTEMPT, verifier, SP2, category verdict,
+> or lifecycle authority follows.
+>
+> Local commits through `742d630` separately fix an authority-free exact-GB
+> profile pair (`std` versus `incremental_std_v1`) and route both arms through
+> the existing single-F profiled session and ATTEMPT interface.  No exact-GB
+> arm or backend differential has run.  If the current opaque arm remains
+> nonterminal, a future incremental arm may supply positive-object evidence
+> only after fresh unchanged-verifier acceptance; it cannot by itself prove
+> backend equivalence or complete proposal-set equality.  The committed
+> rank-four v2 local resume mechanism remains future-campaign-only: it may
+> reuse only root-last COMPLETE rings from the identical campaign and cannot
+> import the historical v1 44-complete-plus-one-intent prefix.  A fresh v2
+> rank-four campaign therefore remains pending the solver-profile decision.
+
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14

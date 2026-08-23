@@ -1,5 +1,23 @@
 # Theory-side development execution plan
 
+> **2026-08-23 current operational successor (supersedes the 2026-08-22
+> block immediately below):** future heavy launches use visible terminal
+> sessions; the generic durable supervisor is retired.  The sole active heavy
+> task is the no-authority `R4_005` profiled-presolve diagnostic at frozen
+> commit `b6124eb`.  Presolve reached 121 variables and 5,504 solver generators
+> and the child remains inside the opaque Singular `std` call, with no
+> proposal, result, failure, or diagnostic-complete leaf.  Process activity is
+> not a convergence claim or ETA.
+>
+> Development may continue in the main worktree while that detached checkout
+> remains immutable.  Local commits through `742d630` fix the two exact-GB
+> profiles and reuse the existing single-F session/ATTEMPT route; neither arm
+> has run.  Next choose the smallest claim-specific incremental observation or
+> differential only after preserving the current terminal/nonterminal
+> evidence.  Then select a solver profile before launching a fresh rank-four
+> v2 campaign.  That campaign may locally resume only its own root-last
+> COMPLETE rings; the historical v1 44+1 prefix remains ineligible.
+
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14

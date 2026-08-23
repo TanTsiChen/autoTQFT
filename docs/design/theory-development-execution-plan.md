@@ -1109,6 +1109,19 @@ second scientific protocol. A missing or broken optional display sink does not
 change the computation's verdict; the retained scientific artifacts and their
 claim-specific validators remain the authority boundary.
 
+Observability is also an iterative requirement of performance experiments.
+The first measured run may reveal that a nominal phase boundary still hides a
+multi-hour kernel. That observation must feed the next experiment design: if
+the stage is instrumentable, add exact inner iteration or denominator events,
+or split it at meaningful algorithmic transitions, before running the same
+route again. An hour-scale silent interval is a reason to investigate and
+improve the progress surface, not by itself evidence of deadlock and not a
+scientific timeout. When a third-party exact kernel offers no callback, state
+the opaque boundary and exact input dimensions honestly and investigate a
+versioned observable strategy; do not manufacture progress from CPU time or
+repeat the blind configuration indefinitely. Measure and bound logging
+overhead so that observability does not become the performance bottleneck.
+
 The read-only renderer may start before a claim-specific attempt directory
 exists.  For example, the following visible terminal discovers regular
 `producer-progress.jsonl` sidecars as they appear below one fresh output root:

@@ -612,6 +612,17 @@ eligibility, and use stderr or an operational sidecar when stdout is a result
 protocol. Stable user-facing summaries are dynamically paced from prior and
 current evidence rather than a universal fixed interval.
 
+Progress boundaries are themselves evidence-driven and must be revised as a
+performance experiment reveals its real bottlenecks. An observed hour-scale
+silent interval is an operational escalation signal, not proof of a stuck
+process and not a kill threshold. Before repeating the same instrumentable
+stage, split it into algorithmically meaningful phases or expose exact
+iteration/denominator events with bounded, measured overhead. If the exact
+library call is genuinely opaque, record that limitation and its input
+dimensions explicitly; prefer a separately versioned exact strategy with
+observable substeps when one is available. Do not accept repeated hour-scale
+silence merely because an outer process remains alive.
+
 ## Delegation policy
 
 Core repository development is owned by the active main agent. Do not create

@@ -338,6 +338,7 @@ def main():
     assert "exact_gb_incremental_coverage_std_v2" in driver_raw
     assert "exact_gb_incremental_term_coverage_std_v3" in driver_raw
     assert "exact_gb_incremental_batch8_std_v4" in driver_raw
+    assert "exact_gb_incremental_batch8_mstd_v5" in driver_raw
     assert "exact_backend_equivalence_authority" in driver_raw
     assert "registry = JSON.parse(String(copy(registry_raw)))" in driver_raw
     assert "registry = _read_exact_json(registry_path)" not in driver_raw
@@ -620,6 +621,9 @@ def main():
     assert D._parser().parse_args([
         "--run-arm", "exact_gb_incremental_batch8_std_v4",
     ]).run_arm == "exact_gb_incremental_batch8_std_v4"
+    assert D._parser().parse_args([
+        "--run-arm", "exact_gb_incremental_batch8_mstd_v5",
+    ]).run_arm == "exact_gb_incremental_batch8_mstd_v5"
 
     original_core = ATTEMPT._supervise_prepared
     core_entered = []

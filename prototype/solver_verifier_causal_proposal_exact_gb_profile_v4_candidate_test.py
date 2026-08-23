@@ -27,18 +27,25 @@ def main() -> None:
         "exact_gb_incremental_term_coverage_std_v3")
     batch8 = PROFILE.profile_document(
         "exact_gb_incremental_batch8_std_v4")
+    batch8_mstd = PROFILE.profile_document(
+        "exact_gb_incremental_batch8_mstd_v5")
     assert tuple(PROFILE.ARMS) == (
         "exact_gb_std", "exact_gb_incremental_std_v1",
         "exact_gb_incremental_coverage_std_v2",
         "exact_gb_incremental_term_coverage_std_v3",
-        "exact_gb_incremental_batch8_std_v4")
+        "exact_gb_incremental_batch8_std_v4",
+        "exact_gb_incremental_batch8_mstd_v5")
     assert standard["experimental_value"] == "std"
     assert incremental["experimental_value"] == "incremental_std_v1"
     assert coverage["experimental_value"] == "incremental_coverage_std_v2"
     assert term_coverage["experimental_value"] == (
         "incremental_term_coverage_std_v3")
     assert batch8["experimental_value"] == "incremental_batch8_std_v4"
-    for document in (standard, incremental, coverage, term_coverage, batch8):
+    assert batch8_mstd["experimental_value"] == (
+        "incremental_batch8_mstd_v5")
+    for document in (
+            standard, incremental, coverage, term_coverage, batch8,
+            batch8_mstd):
         environment = document["solver_environment"]
         assert len(environment) == 15
         assert environment[PROFILE.PRESOLVE_CONTROL] == "1"
@@ -79,6 +86,11 @@ def main() -> None:
         if incremental["solver_environment"][key] !=
             batch8["solver_environment"][key]
     } == {PROFILE.EXACT_GB_CONTROL}
+    assert {
+        key for key in batch8["solver_environment"]
+        if batch8["solver_environment"][key] !=
+            batch8_mstd["solver_environment"][key]
+    } == {PROFILE.EXACT_GB_CONTROL}
 
     hostile = dict(os.environ)
     for key in PROFILE.SCRUB_KEYS:
@@ -111,6 +123,12 @@ def main() -> None:
         PROFILE.validate_profiled_environment(
             batch8_built,
             "exact_gb_incremental_batch8_std_v4") == batch8_built)
+    batch8_mstd_built = PROFILE.build_profiled_environment(
+        hostile, "exact_gb_incremental_batch8_mstd_v5")
+    assert (
+        PROFILE.validate_profiled_environment(
+            batch8_mstd_built,
+            "exact_gb_incremental_batch8_mstd_v5") == batch8_mstd_built)
 
     _expect_rejected(lambda: PROFILE.profile_document("incremental"))
     forbidden = next(

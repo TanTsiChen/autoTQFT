@@ -1050,6 +1050,7 @@ const C4_EXACT_GB_STRATEGIES = (
     "incremental_coverage_std_v2",
     "incremental_term_coverage_std_v3",
     "incremental_batch8_std_v4",
+    "incremental_batch8_mstd_v5",
     "subset_unit_then_std_v1")
 
 """Emit verdict-inert exact-GB operational progress.
@@ -1070,6 +1071,55 @@ function _c4_emit_progress(progress, event, iteration, selected,
     nothing
 end
 
+"""Render one exact-GB phase event without constraining future detail keys."""
+function _c4_exact_gb_progress_message(
+        event, iteration, selected, basis_size, remaining; details...)
+    detail(key) = get(details, key, nothing)
+    added = detail(:added)
+    processed_count = detail(:processed_count)
+    input_count = detail(:input_count)
+    candidate_count = detail(:candidate_count)
+    added_term_count = detail(:added_term_count)
+    added_min_terms = detail(:added_min_terms)
+    added_max_terms = detail(:added_max_terms)
+    added_variable_count = detail(:added_variable_count)
+    selected_variable_count = detail(:selected_variable_count)
+    candidate_ordering = detail(:candidate_ordering)
+    basis_engine = detail(:basis_engine)
+    carrier_size = detail(:carrier_size)
+    dimension = detail(:dimension)
+    seconds = detail(:seconds)
+    string(
+        "pentagon: exact GB ", event,
+        " iteration=", iteration,
+        " selected=", selected,
+        " basis=", basis_size,
+        " remaining=", remaining,
+        added === nothing ? "" : " added=$(added)",
+        processed_count === nothing ?
+            "" : " processed=$(processed_count)",
+        input_count === nothing ? "" : " inputs=$(input_count)",
+        candidate_count === nothing ?
+            "" : " candidates=$(candidate_count)",
+        added_term_count === nothing ?
+            "" : " added_terms=$(added_term_count)",
+        added_min_terms === nothing ?
+            "" : " added_term_range=$(added_min_terms)-$(added_max_terms)",
+        added_variable_count === nothing ?
+            "" : " added_variables=$(added_variable_count)",
+        selected_variable_count === nothing ?
+            "" : " selected_variables=$(selected_variable_count)",
+        candidate_ordering === nothing ?
+            "" : " candidate_ordering=$(candidate_ordering)",
+        basis_engine === nothing ?
+            "" : " basis_engine=$(basis_engine)",
+        carrier_size === nothing ?
+            "" : " carrier=$(carrier_size)",
+        dimension === nothing ? "" : " dim=$(dimension)",
+        seconds === nothing ?
+            "" : " t=$(round(seconds; digits=3))s")
+end
+
 """Run Singular's exact standard basis with native protocol visibility.
 
 `with_prot` changes only libSingular's operational output and restores the
@@ -1085,6 +1135,11 @@ end
 function _c4_observed_slimgb(ideal, progress)
     progress === nothing && return Singular.slimgb(ideal)
     Singular.with_prot(() -> Singular.slimgb(ideal), true)
+end
+
+function _c4_observed_mstd(ideal, progress)
+    progress === nothing && return Singular.mstd(ideal)
+    Singular.with_prot(() -> Singular.mstd(ideal), true)
 end
 
 function _c4_observed_stdfglm(ideal, progress)
@@ -1211,6 +1266,12 @@ generators.  Every nonterminal iteration strictly enlarges that ideal and adds
 at least one member of the finite input list.  Termination therefore returns a
 Groebner basis of the complete input ideal, not a bounded approximation.
 
+With `basis_engine=:mstd`, Singular additionally returns a minimal generating
+set `M_k` for exactly the same ideal as `G_k`.  Pending rows are still reduced
+against the full Groebner basis; only the next presentation is formed from
+`M_k` plus the new exact remainders.  Thus this option changes representation
+size, never the ideal, the finite denominator, or the terminal criterion.
+
 `original_indices` binds compact scalar-class representatives back to the
 complete generator list.  If the unit ideal appears early, the returned
 `core_indices` are a sound candidate core for later exact cofactor extraction;
@@ -1222,6 +1283,7 @@ function _c4_incremental_std(
         initial_batch::Int = 0,
         max_batch::Int = C4_INCREMENTAL_GB_MAX_BATCH,
         candidate_ordering::Symbol = :term_count,
+        basis_engine::Symbol = :std,
         progress = nothing)
     length(original_indices) == length(generators) ||
         error("incremental Groebner generator-index map has the wrong length")
@@ -1232,6 +1294,8 @@ function _c4_incremental_std(
     candidate_ordering in (
         :term_count, :variable_coverage, :term_count_coverage) ||
         error("unsupported incremental Groebner candidate ordering")
+    basis_engine in (:std, :mstd) ||
+        error("unsupported incremental Groebner basis engine")
     isempty(generators) &&
         return (
             basis = Singular.std(Singular.Ideal(R, [zero(R)])),
@@ -1252,6 +1316,7 @@ function _c4_incremental_std(
     selected = Int[]
     selected_variable_support = BitSet()
     basis = nothing
+    basis_carrier = nothing
     iteration = 0
     batch_size = effective_initial
 
@@ -1360,7 +1425,8 @@ function _c4_incremental_std(
         inputs = basis === nothing ?
             chosen_generators :
             vcat(
-                [basis[i] for i in 1:Singular.ngens(basis)],
+                [basis_carrier[i]
+                 for i in 1:Singular.ngens(basis_carrier)],
                 chosen_generators)
         _c4_emit_progress(
             progress, "ideal_start", iteration, length(selected),
@@ -1378,22 +1444,56 @@ function _c4_incremental_std(
                 progress, "basis_start", iteration, length(selected),
                 prior_basis_size, length(pending);
                 added = take, input_count = length(inputs),
+                basis_engine = String(basis_engine),
                 candidate_ordering = String(candidate_ordering))
         else
             _c4_emit_progress(
                 progress, "basis_start", iteration, length(selected),
                 prior_basis_size, length(pending);
                 added = take, input_count = length(inputs),
+                basis_engine = String(basis_engine),
                 candidate_ordering = String(candidate_ordering),
                 batch_shape...)
         end
         started = time()
-        basis = _c4_observed_std(ideal, progress)
+        if basis_engine == :mstd
+            mstd_started = time()
+            mstd_basis, basis_carrier =
+                _c4_observed_mstd(ideal, progress)
+            _c4_emit_progress(
+                progress, "basis_mstd_returned", iteration,
+                length(selected), Singular.ngens(mstd_basis),
+                length(pending);
+                carrier_size = Singular.ngens(basis_carrier),
+                seconds = time() - mstd_started)
+            _c4_emit_progress(
+                progress, "basis_normalize_start", iteration,
+                length(selected), Singular.ngens(mstd_basis),
+                length(pending);
+                carrier_size = Singular.ngens(basis_carrier))
+            normalize_started = time()
+            # Singular.mstd documents its first result as a Groebner basis,
+            # but Singular.jl does not mark the returned sideal as `isGB`.
+            # Re-entering the public std route normalizes that wrapper state;
+            # no private flag is forged and the represented ideal is unchanged.
+            basis = _c4_observed_std(mstd_basis, progress)
+            _c4_emit_progress(
+                progress, "basis_normalize_returned", iteration,
+                length(selected), Singular.ngens(basis),
+                length(pending);
+                carrier_size = Singular.ngens(basis_carrier),
+                seconds = time() - normalize_started)
+        else
+            basis = _c4_observed_std(ideal, progress)
+            basis_carrier = basis
+        end
         seconds = time() - started
         _c4_emit_progress(
             progress, "basis_returned", iteration, length(selected),
             Singular.ngens(basis), length(pending);
-            seconds = seconds)
+            seconds = seconds,
+            basis_engine = String(basis_engine),
+            carrier_size = Singular.ngens(basis_carrier))
         _c4_emit_progress(
             progress, "dimension_start", iteration, length(selected),
             Singular.ngens(basis), length(pending))
@@ -1461,6 +1561,15 @@ function _c4_exact_standard_basis(
             original_indices = original_indices,
             initial_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
             max_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
+            progress = progress)
+    end
+    if strategy == "incremental_batch8_mstd_v5"
+        return _c4_incremental_std(
+            R, generators;
+            original_indices = original_indices,
+            initial_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
+            max_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
+            basis_engine = :mstd,
             progress = progress)
     end
     if strategy == "subset_unit_then_std_v1" &&
@@ -2030,44 +2139,9 @@ function solve_pentagon(labels, unit, Nc)
     end
     exact_gb_progress = (
             event, iteration, selected, basis_size, remaining;
-            dimension = nothing, seconds = nothing,
-            added = nothing, input_count = nothing,
-            candidate_count = nothing,
-            processed_count = nothing,
-            added_term_count = nothing,
-            added_min_terms = nothing,
-            added_max_terms = nothing,
-            added_variable_count = nothing,
-            selected_variable_count = nothing,
-            candidate_ordering = nothing) -> begin
-        println(
-            "pentagon: exact GB ", event,
-            " iteration=", iteration,
-            " selected=", selected,
-            " basis=", basis_size,
-            " remaining=", remaining,
-            added === nothing ?
-                "" : " added=$(added)",
-            processed_count === nothing ?
-                "" : " processed=$(processed_count)",
-            input_count === nothing ?
-                "" : " inputs=$(input_count)",
-            candidate_count === nothing ?
-                "" : " candidates=$(candidate_count)",
-            added_term_count === nothing ?
-                "" : " added_terms=$(added_term_count)",
-            added_min_terms === nothing ?
-                "" : " added_term_range=$(added_min_terms)-$(added_max_terms)",
-            added_variable_count === nothing ?
-                "" : " added_variables=$(added_variable_count)",
-            selected_variable_count === nothing ?
-                "" : " selected_variables=$(selected_variable_count)",
-            candidate_ordering === nothing ?
-                "" : " candidate_ordering=$(candidate_ordering)",
-            dimension === nothing ?
-                "" : " dim=$(dimension)",
-            seconds === nothing ?
-                "" : " t=$(round(seconds; digits=3))s")
+            details...) -> begin
+        println(_c4_exact_gb_progress_message(
+            event, iteration, selected, basis_size, remaining; details...))
         flush(stdout)
     end
     # msolve engine lane (opt-in via AUTOTQFT_PENTAGON_ENGINE=msolve): the UNTRUSTED

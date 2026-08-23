@@ -33,7 +33,9 @@ const PROFILE_NAMES = Dict(
     "exact_gb_incremental_term_coverage_std_v3" =>
         "fixed-experimental-exact-scalar-fr-gb-incremental-term-coverage-std-v3@v4-candidate",
     "exact_gb_incremental_batch8_std_v4" =>
-        "fixed-experimental-exact-scalar-fr-gb-incremental-batch8-std-v4@v4-candidate")
+        "fixed-experimental-exact-scalar-fr-gb-incremental-batch8-std-v4@v4-candidate",
+    "exact_gb_incremental_batch8_mstd_v5" =>
+        "fixed-experimental-exact-scalar-fr-gb-incremental-batch8-mstd-v5@v4-candidate")
 
 function _profile_contract(arm)
     if arm == "presolve_off" || arm == "presolve_on"
@@ -48,7 +50,8 @@ function _profile_contract(arm)
             "exact_gb_std", "exact_gb_incremental_std_v1",
             "exact_gb_incremental_coverage_std_v2",
             "exact_gb_incremental_term_coverage_std_v3",
-            "exact_gb_incremental_batch8_std_v4")
+            "exact_gb_incremental_batch8_std_v4",
+            "exact_gb_incremental_batch8_mstd_v5")
         return (
             schema = PROFILE_V4_SCHEMA,
             tag = PROFILE_V4_TAG,
@@ -61,7 +64,9 @@ function _profile_contract(arm)
                 "exact_gb_incremental_term_coverage_std_v3" =>
                     "incremental_term_coverage_std_v3",
                 "exact_gb_incremental_batch8_std_v4" =>
-                    "incremental_batch8_std_v4")[arm],
+                    "incremental_batch8_std_v4",
+                "exact_gb_incremental_batch8_mstd_v5" =>
+                    "incremental_batch8_mstd_v5")[arm],
             environment_count = 15,
             fixed_presolve = true)
     end

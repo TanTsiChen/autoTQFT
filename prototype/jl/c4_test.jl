@@ -79,6 +79,7 @@ positive_gens = [xprobe^2 - 1, yprobe - xprobe, 2 * (yprobe - xprobe)]
     "incremental_coverage_std_v2",
     "incremental_term_coverage_std_v3",
     "incremental_batch8_std_v4",
+    "incremental_batch8_mstd_v5",
     "subset_unit_then_std_v1"])
 incremental_progress = Any[]
 incremental_positive = Solve._c4_incremental_std(
@@ -176,6 +177,58 @@ batch8_basis_starts = filter(
 @assert all(iszero(Singular.reduce(
             production_one_shot[i], batch8_incremental.basis))
             for i in 1:Singular.ngens(production_one_shot))
+
+# The mstd successor uses the full exact basis for membership and dimension,
+# but carries Singular's minimal generating set into the next presentation.
+# Eight duplicate first-batch rows therefore collapse to one carrier before
+# the ninth row is added; the final ideal still agrees in both directions with
+# a one-shot exact standard basis.
+batch8_mstd_progress = Any[]
+batch8_mstd_gens = vcat(
+    [xprobe^2 - 1 for _ in 1:batch8_size],
+    [yprobe - xprobe])
+batch8_mstd = Solve._c4_exact_standard_basis(
+    Rprobe, batch8_mstd_gens, collect(eachindex(batch8_mstd_gens));
+    strategy = "incremental_batch8_mstd_v5",
+    progress = (
+        event, iteration, selected, basis_size, remaining; details...) ->
+            push!(batch8_mstd_progress, (
+                event = event,
+                iteration = iteration,
+                selected = selected,
+                basis_size = basis_size,
+                remaining = remaining,
+                details = Dict(details))))
+batch8_mstd_starts = filter(
+    event -> event.event == "basis_start", batch8_mstd_progress)
+batch8_mstd_returns = filter(
+    event -> event.event == "basis_returned", batch8_mstd_progress)
+batch8_mstd_normalized = filter(
+    event -> event.event == "basis_normalize_returned",
+    batch8_mstd_progress)
+@assert length(batch8_mstd_starts) == 2
+@assert length(batch8_mstd_returns) == 2
+@assert length(batch8_mstd_normalized) == 2
+@assert batch8_mstd_starts[1].details[:basis_engine] == "mstd"
+@assert batch8_mstd_returns[1].details[:carrier_size] == 1
+@assert batch8_mstd_normalized[1].details[:carrier_size] == 1
+@assert batch8_mstd_starts[2].details[:input_count] == 2
+mstd_message = Solve._c4_exact_gb_progress_message(
+    "basis_mstd_returned", 1, 8, 10727, 5496;
+    basis_engine = "mstd", carrier_size = 8, seconds = 45.5)
+@assert occursin("basis_mstd_returned", mstd_message)
+@assert occursin("basis_engine=mstd", mstd_message)
+@assert occursin("carrier=8", mstd_message)
+batch8_mstd_one_shot = Singular.std(Singular.Ideal(
+    Rprobe, batch8_mstd_gens))
+@assert all(iszero(Singular.reduce(g, batch8_mstd.basis))
+            for g in batch8_mstd_gens)
+@assert all(iszero(Singular.reduce(
+            batch8_mstd.basis[i], batch8_mstd_one_shot))
+            for i in 1:Singular.ngens(batch8_mstd.basis))
+@assert all(iszero(Singular.reduce(
+            batch8_mstd_one_shot[i], batch8_mstd.basis))
+            for i in 1:Singular.ngens(batch8_mstd_one_shot))
 
 # Coverage-aware ordering is a deterministic operational optimization: a
 # nonzero constant wins immediately, otherwise each greedy choice maximizes

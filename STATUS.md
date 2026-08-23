@@ -12,10 +12,12 @@
 > completed fraction, or an ETA.  No ATTEMPT, verifier, SP2, category verdict,
 > or lifecycle authority follows.
 >
-> Local commits through `742d630` separately fix an authority-free exact-GB
+> Local commits through `02c3c21` separately fix an authority-free exact-GB
 > profile pair (`std` versus `incremental_std_v1`) and route both arms through
-> the existing single-F profiled session and ATTEMPT interface.  No exact-GB
-> arm or backend differential has run.  The committed rank-four v2 local
+> the existing single-F profiled session and ATTEMPT interface.  The existing
+> arm runner now also provides the same durable archive, complete C4 replay,
+> and public reopen contract for either exact-GB arm.  No exact-GB arm or
+> backend differential has run.  The committed rank-four v2 local
 > resume mechanism remains future-campaign-only: it may reuse only root-last
 > COMPLETE rings from the identical campaign and cannot import the historical
 > v1 44-complete-plus-one-intent prefix.  A fresh v2 rank-four campaign remains

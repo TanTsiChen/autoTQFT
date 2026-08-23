@@ -104,7 +104,8 @@
                 "arm": {
                   "enum": [
                     "presolve_off", "presolve_on", "exact_gb_std",
-                    "exact_gb_incremental_std_v1"
+                    "exact_gb_incremental_std_v1",
+                    "exact_gb_incremental_coverage_std_v2"
                   ]
                 },
                 "wait_status_kind": {
@@ -153,7 +154,8 @@
                 "arm": {
                   "enum": [
                     "presolve_off", "presolve_on", "exact_gb_std",
-                    "exact_gb_incremental_std_v1"
+                    "exact_gb_incremental_std_v1",
+                    "exact_gb_incremental_coverage_std_v2"
                   ]
                 },
                 "rank4_manifest_id": {"type": "string", "minLength": 1},
@@ -229,7 +231,8 @@
                 "arm": {
                   "enum": [
                     "presolve_off", "presolve_on", "exact_gb_std",
-                    "exact_gb_incremental_std_v1"
+                    "exact_gb_incremental_std_v1",
+                    "exact_gb_incremental_coverage_std_v2"
                   ]
                 },
                 "proposal": {"$ref": "#/$defs/artifactReference"},
@@ -284,7 +287,8 @@
                 "arm": {
                   "enum": [
                     "presolve_off", "presolve_on", "exact_gb_std",
-                    "exact_gb_incremental_std_v1"
+                    "exact_gb_incremental_std_v1",
+                    "exact_gb_incremental_coverage_std_v2"
                   ]
                 },
                 "profile_reference": {"$ref": "#/$defs/artifactReference"},
@@ -373,7 +377,8 @@
                 "arm": {
                   "enum": [
                     "presolve_off", "presolve_on", "exact_gb_std",
-                    "exact_gb_incremental_std_v1"
+                    "exact_gb_incremental_std_v1",
+                    "exact_gb_incremental_coverage_std_v2"
                   ]
                 },
                 "immutable_complete_arm_only": {"const": true},

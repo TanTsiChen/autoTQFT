@@ -138,6 +138,65 @@ production_one_shot = Singular.std(Singular.Ideal(
 @assert all(iszero(Singular.reduce(
             production_one_shot[i], production_incremental.basis))
             for i in 1:Singular.ngens(production_one_shot))
+
+# Coverage-aware ordering is a deterministic operational optimization: a
+# nonzero constant wins immediately, otherwise each greedy choice maximizes
+# newly covered variables.  The batch partition remains complete and the
+# resulting incremental basis generates the same exact ideal as one-shot std.
+Rcoverage, coverage_vars = Singular.polynomial_ring(
+    Singular.QQ, ["c$i" for i in 1:3]; ordering = :degrevlex)
+c1, c2, c3 = coverage_vars
+coverage_gens = [c1, c1^2, c1^3, c1^4, c2, c3]
+coverage_candidates = collect(enumerate(coverage_gens))
+coverage_partition = Solve._c4_select_candidate_batch(
+    coverage_candidates, collect(eachindex(coverage_gens)), 3;
+    ordering = :variable_coverage)
+@assert first.(coverage_partition.chosen) == [1, 5, 6]
+@assert sort!(vcat(
+    first.(coverage_partition.chosen),
+    first.(coverage_partition.remaining))) ==
+        collect(eachindex(coverage_gens))
+constant_partition = Solve._c4_select_candidate_batch(
+    vcat(coverage_candidates, [(7, one(Rcoverage))]),
+    collect(1:7), 1; ordering = :variable_coverage)
+@assert first.(constant_partition.chosen) == [7]
+coverage_progress = Any[]
+coverage_incremental = Solve._c4_incremental_std(
+    Rcoverage, coverage_gens;
+    initial_batch = 3, max_batch = 3,
+    candidate_ordering = :variable_coverage,
+    progress = (
+        event, iteration, selected, basis_size, remaining; details...) ->
+            push!(coverage_progress, (
+                event = event,
+                iteration = iteration,
+                selected = selected,
+                basis_size = basis_size,
+                remaining = remaining,
+                details = Dict(details))))
+coverage_one_shot = Singular.std(Singular.Ideal(
+    Rcoverage, coverage_gens))
+coverage_basis_start = only(filter(
+    event -> event.event == "basis_start",
+    coverage_progress))
+@assert coverage_basis_start.details[:candidate_ordering] ==
+        "variable_coverage"
+@assert coverage_basis_start.details[:added_variable_count] == 3
+@assert coverage_basis_start.details[:selected_variable_count] == 3
+@assert all(iszero(Singular.reduce(g, coverage_incremental.basis))
+            for g in coverage_gens)
+@assert all(iszero(Singular.reduce(
+            coverage_incremental.basis[i], coverage_one_shot))
+            for i in 1:Singular.ngens(coverage_incremental.basis))
+@assert all(iszero(Singular.reduce(
+            coverage_one_shot[i], coverage_incremental.basis))
+            for i in 1:Singular.ngens(coverage_one_shot))
+coverage_late = Solve._c4_incremental_std(
+    Rcoverage, [c1, c1 - 1];
+    initial_batch = 1, max_batch = 1,
+    candidate_ordering = :variable_coverage)
+@assert coverage_late.selected == 2
+@assert Singular.dimension(coverage_late.basis) == -1
 for scan_start_index in findall(
         event -> event.event == "scan_start", incremental_progress)
     scan_start = incremental_progress[scan_start_index]
@@ -711,6 +770,16 @@ prefix_shapes = Solve._c4_sparse_prefix_shapes(
      min_terms = 1, max_terms = 1),
     (generators = 2, variables = 2, terms = 2,
      min_terms = 1, max_terms = 1),
+    (generators = 3, variables = 4, terms = 4,
+     min_terms = 1, max_terms = 2),
+]
+coverage_prefix_shapes = Solve._c4_sparse_prefix_shapes(
+    prefix_shape_system, (1, 2, 4); ordering = :variable_coverage)
+@assert coverage_prefix_shapes == [
+    (generators = 1, variables = 2, terms = 2,
+     min_terms = 2, max_terms = 2),
+    (generators = 2, variables = 3, terms = 3,
+     min_terms = 1, max_terms = 2),
     (generators = 3, variables = 4, terms = 4,
      min_terms = 1, max_terms = 2),
 ]

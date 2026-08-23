@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Focused cheap controls for the fixed exact-GB profile pair."""
+"""Focused cheap controls for the fixed exact-GB profile family."""
 
 from __future__ import annotations
 
@@ -21,11 +21,15 @@ def _expect_rejected(function) -> None:
 
 def main() -> None:
     standard, incremental = PROFILE.validate_exact_pair()
+    coverage = PROFILE.profile_document(
+        "exact_gb_incremental_coverage_std_v2")
     assert tuple(PROFILE.ARMS) == (
-        "exact_gb_std", "exact_gb_incremental_std_v1")
+        "exact_gb_std", "exact_gb_incremental_std_v1",
+        "exact_gb_incremental_coverage_std_v2")
     assert standard["experimental_value"] == "std"
     assert incremental["experimental_value"] == "incremental_std_v1"
-    for document in (standard, incremental):
+    assert coverage["experimental_value"] == "incremental_coverage_std_v2"
+    for document in (standard, incremental, coverage):
         environment = document["solver_environment"]
         assert len(environment) == 15
         assert environment[PROFILE.PRESOLVE_CONTROL] == "1"
@@ -51,6 +55,11 @@ def main() -> None:
         if standard["solver_environment"][key] !=
             incremental["solver_environment"][key]}
     assert differences == {PROFILE.EXACT_GB_CONTROL}
+    assert {
+        key for key in incremental["solver_environment"]
+        if incremental["solver_environment"][key] !=
+            coverage["solver_environment"][key]
+    } == {PROFILE.EXACT_GB_CONTROL}
 
     hostile = dict(os.environ)
     for key in PROFILE.SCRUB_KEYS:
@@ -64,6 +73,12 @@ def main() -> None:
     assert built["UNRELATED_OPERATIONAL_KEY"] == "DROP_TOO"
     assert PROFILE.validate_profiled_environment(
         built, "exact_gb_incremental_std_v1") == built
+    coverage_built = PROFILE.build_profiled_environment(
+        hostile, "exact_gb_incremental_coverage_std_v2")
+    assert (
+        PROFILE.validate_profiled_environment(
+            coverage_built, "exact_gb_incremental_coverage_std_v2") ==
+        coverage_built)
 
     _expect_rejected(lambda: PROFILE.profile_document("incremental"))
     forbidden = next(
@@ -109,7 +124,7 @@ def main() -> None:
         finally:
             setattr(PROFILE, name, original)
     PROFILE.validate_exact_pair()
-    print("PASS: exact C4 Groebner profile pair is fixed and authority-free")
+    print("PASS: exact C4 Groebner profiles are fixed and authority-free")
 
 
 if __name__ == "__main__":

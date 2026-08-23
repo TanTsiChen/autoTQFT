@@ -1768,8 +1768,8 @@
       "id": "incremental_groebner_batch_size",
       "semantic_class": "lossless_route_switch",
       "status": "active",
-      "summary": "The production incremental exact Groebner route fixes each blocking standard-basis batch at 16 generators. The generic helper retains its independent explicit batch parameters and 64-generator adaptive minimum for focused and probe callers. Every pending original generator is still reduced and the route grows to the complete finite ideal.",
-      "current_scope": "production incremental_std_v1 initial_batch=max_batch=16; generic helper defaults MIN_INITIAL_BATCH=64, GENERATORS_PER_VARIABLE=16, MAX_BATCH=4096",
+      "summary": "The production incremental exact Groebner route fixes each blocking standard-basis batch at 16 generators. Its candidate coverage-aware successor greedily broadens variable support within the same 16-generator boundary while retaining every unchosen row for exact later reduction. The generic helper retains its independent explicit batch parameters and 64-generator adaptive minimum for focused and probe callers. Every pending original generator is still reduced and each route grows to the complete finite ideal.",
+      "current_scope": "production incremental_std_v1 initial_batch=max_batch=16; candidate incremental_coverage_std_v2 uses the same batch boundary with deterministic variable-coverage ordering; generic helper defaults MIN_INITIAL_BATCH=64, GENERATORS_PER_VARIABLE=16, MAX_BATCH=4096",
       "locations": [
         "prototype/jl/src/Solve.jl"
       ],
@@ -1785,6 +1785,10 @@
         {
           "path": "prototype/jl/src/Solve.jl",
           "token": "Every pending original generator is reduced exactly"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "incremental_coverage_std_v2"
         }
       ],
       "controls": [],
@@ -1793,6 +1797,7 @@
       "autonomous_db_action": "Do not set the batch size to infinity merely to remove a numerical constant. Preserve the termination proof and test batch-size invariance.",
       "required_tests": [
         "small and default batches generate the same ideal",
+        "coverage-aware and term-count ordering generate the same ideal",
         "a late indispensable generator is never dropped",
         "complete-input witness replay"
       ]

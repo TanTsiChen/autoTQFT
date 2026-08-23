@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Two exact, authority-free profiles for one C4 Groebner differential.
+"""Exact, authority-free profiles for focused C4 Groebner experiments.
 
-Both arms reuse the reviewed presolve-on scalar F/R environment.  The sole
+All arms reuse the reviewed presolve-on scalar F/R environment.  The sole
 experimental dimension is ``AUTOTQFT_C4_EXACT_GB``: one arm selects the
-ordinary complete ``std`` computation and the other selects the complete
-``incremental_std_v1`` computation.  This module only fixes profiles; it does
-not launch a solver, validate a proposal, or authorize a strategy switch.
+ordinary complete ``std`` computation, the complete ``incremental_std_v1``
+computation, or its complete coverage-ordered successor.  This module only
+fixes profiles; it does not launch a solver, validate a proposal, or authorize
+a strategy switch.
 """
 
 from __future__ import annotations
@@ -21,17 +22,29 @@ PROFILE_SCHEMA = "causal-proposal-exact-gb-profile@v4-candidate"
 PROFILE_TAG = "autotqft-causal-proposal-exact-gb-profile@v4"
 EXACT_GB_CONTROL = "AUTOTQFT_C4_EXACT_GB"
 PRESOLVE_CONTROL = V3.PRESOLVE_CONTROL
-ARMS = ("exact_gb_std", "exact_gb_incremental_std_v1")
+ARMS = (
+    "exact_gb_std",
+    "exact_gb_incremental_std_v1",
+    "exact_gb_incremental_coverage_std_v2",
+)
 _PROFILE_NAME_ITEMS = (
     ("exact_gb_std", "fixed-experimental-exact-scalar-fr-gb-std@v4-candidate"),
     (
         "exact_gb_incremental_std_v1",
         "fixed-experimental-exact-scalar-fr-gb-incremental-std-v1@v4-candidate",
     ),
+    (
+        "exact_gb_incremental_coverage_std_v2",
+        "fixed-experimental-exact-scalar-fr-gb-incremental-coverage-std-v2@v4-candidate",
+    ),
 )
 _STRATEGY_ITEMS = (
     ("exact_gb_std", "std"),
     ("exact_gb_incremental_std_v1", "incremental_std_v1"),
+    (
+        "exact_gb_incremental_coverage_std_v2",
+        "incremental_coverage_std_v2",
+    ),
 )
 
 SCRUB_KEYS = tuple(V3.SCRUB_KEYS)

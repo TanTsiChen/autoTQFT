@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""Render verdict-inert scientific progress events in a visible terminal.
+
+This reader does not launch, supervise, resume, validate, or stop scientific
+work.  It accepts complete canonical JSON lines from an operational sidecar or
+``AUTOTQFT_PROGRESS ``-prefixed stderr transcript.  A truncated final line is
+retained until more bytes arrive and is never interpreted as an event.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import re
+import sys
+import time
+from typing import Any
+
+
+PREFIX = b"AUTOTQFT_PROGRESS "
+SCHEMA = "scientific-operational-progress-event@v1-candidate"
+_PORTABLE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+\-]*\Z")
+_STATE = frozenset({"STARTED", "OBSERVED", "PROGRESS", "RETURNED", "FAILED"})
+_FALSE_AUTHORITIES = (
+    "scientific_authority",
+    "execution_authority",
+    "resume_authority",
+    "standalone_authority",
+)
+
+
+class OperationalProgressRejected(ValueError):
+    """One display event is malformed or could overstate its authority."""
+
+
+def _loads_unique(raw: bytes) -> dict[str, Any]:
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise OperationalProgressRejected(
+                    "progress event repeats a JSON field")
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise OperationalProgressRejected(
+            "progress event uses a non-finite JSON constant: " + value)
+
+    try:
+        text = raw.decode("utf-8")
+        document = json.loads(
+            text, object_pairs_hook=unique, parse_constant=reject_constant)
+    except OperationalProgressRejected:
+        raise
+    except (UnicodeDecodeError, json.JSONDecodeError, TypeError) as exc:
+        raise OperationalProgressRejected(
+            "progress event is not exact UTF-8 JSON") from exc
+    if type(document) is not dict:
+        raise OperationalProgressRejected("progress event is not an object")
+    try:
+        canonical = json.dumps(
+            document, allow_nan=False, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":")).encode("utf-8")
+    except (TypeError, ValueError, UnicodeEncodeError) as exc:
+        raise OperationalProgressRejected(
+            "progress event cannot be canonical UTF-8 JSON") from exc
+    if canonical != raw:
+        raise OperationalProgressRejected(
+            "progress event is not canonical JSON")
+    return document
+
+
+def parse_event(raw_line: bytes) -> dict[str, Any] | None:
+    """Parse one complete line; unrelated stderr text is ignored."""
+    if not raw_line.endswith(b"\n"):
+        raise OperationalProgressRejected("progress line is incomplete")
+    payload = raw_line[:-1]
+    if payload.startswith(PREFIX):
+        payload = payload[len(PREFIX):]
+    elif not payload.startswith(b"{"):
+        return None
+    document = _loads_unique(payload)
+    required = {
+        "schema", "lane", "context", "phase", "unit_kind", "unit_id",
+        "unit_ordinal", "unit_count", "state", *_FALSE_AUTHORITIES,
+    }
+    if not required.issubset(document):
+        raise OperationalProgressRejected(
+            "progress event omits its common display contract")
+    if document["schema"] != SCHEMA:
+        raise OperationalProgressRejected("progress event schema changed")
+    for field in ("lane", "context", "phase", "unit_kind", "unit_id"):
+        value = document[field]
+        if type(value) is not str or _PORTABLE.fullmatch(value) is None:
+            raise OperationalProgressRejected(
+                "progress event has a nonportable " + field)
+    ordinal = document["unit_ordinal"]
+    count = document["unit_count"]
+    if type(ordinal) is not int or ordinal < 1:
+        raise OperationalProgressRejected(
+            "progress event unit ordinal is not a positive integer")
+    if count is not None and (
+            type(count) is not int or count < ordinal):
+        raise OperationalProgressRejected(
+            "progress event unit count is not an exact upper bound")
+    if type(document["state"]) is not str or document["state"] not in _STATE:
+        raise OperationalProgressRejected("progress event state is unsupported")
+    if any(document[field] is not False for field in _FALSE_AUTHORITIES):
+        raise OperationalProgressRejected(
+            "progress event acquired authority")
+    return document
+
+
+def _display_text(value: str, limit: int = 512) -> str:
+    rendered = []
+    for character in value:
+        ordinal = ord(character)
+        if character.isprintable() and ordinal != 127:
+            rendered.append(character)
+        elif ordinal <= 0xff:
+            rendered.append("\\x%02x" % ordinal)
+        else:
+            rendered.append("\\u%04x" % ordinal)
+    result = "".join(rendered)
+    if len(result) > limit:
+        return result[:limit] + "...<truncated>"
+    return result
+
+
+def render_event(document: dict[str, Any], source: str) -> str:
+    count = document["unit_count"]
+    position = "%d/%s" % (
+        document["unit_ordinal"], "?" if count is None else count)
+    rendered = (
+        "[%s] %s %s %s %s=%s %s" % (
+            document["lane"], document["context"], document["phase"],
+            document["state"], document["unit_kind"], document["unit_id"],
+            position))
+    message = document.get("message")
+    if type(message) is str and message:
+        rendered += " message=" + _display_text(message)
+    return "%s source=%s" % (rendered, _display_text(source))
+
+
+class _Tail:
+    def __init__(self, path: str):
+        self.path = os.path.abspath(path)
+        self.offset = 0
+        self.pending = b""
+
+    def read_complete_lines(self) -> list[bytes]:
+        try:
+            size = os.path.getsize(self.path)
+            if size < self.offset:
+                self.offset = 0
+                self.pending = b""
+            with open(self.path, "rb") as handle:
+                handle.seek(self.offset)
+                chunk = handle.read()
+                self.offset = handle.tell()
+        except OSError:
+            return []
+        combined = self.pending + chunk
+        pieces = combined.splitlines(keepends=True)
+        if pieces and not pieces[-1].endswith(b"\n"):
+            self.pending = pieces.pop()
+        else:
+            self.pending = b""
+        return pieces
+
+
+def _render_new(tails: list[_Tail]) -> int:
+    emitted = 0
+    for tail in tails:
+        for raw_line in tail.read_complete_lines():
+            try:
+                event = parse_event(raw_line)
+            except OperationalProgressRejected as exc:
+                print(
+                    "progress_reader_rejected source=%s reason=%s" % (
+                        _display_text(tail.path), exc),
+                    file=sys.stderr, flush=True)
+                continue
+            if event is not None:
+                print(render_event(event, tail.path), flush=True)
+                emitted += 1
+    return emitted
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("files", nargs="+", help="JSONL sidecar or stderr log")
+    parser.add_argument(
+        "--follow", action="store_true",
+        help="continue reading appended complete lines")
+    parser.add_argument(
+        "--stable-seconds", type=float,
+        help="with --follow, emit a stable summary at this task-chosen interval")
+    parser.add_argument(
+        "--poll-seconds", type=float, default=1.0,
+        help="silent file polling interval (default: 1 second)")
+    arguments = parser.parse_args(argv)
+    if not math.isfinite(arguments.poll_seconds) or arguments.poll_seconds <= 0:
+        parser.error("--poll-seconds must be positive")
+    if arguments.follow and (
+            arguments.stable_seconds is None or
+            not math.isfinite(arguments.stable_seconds) or
+            arguments.stable_seconds <= 0):
+        parser.error(
+            "--follow requires a positive task-chosen --stable-seconds")
+    if not arguments.follow and arguments.stable_seconds is not None:
+        parser.error("--stable-seconds is meaningful only with --follow")
+
+    tails = [_Tail(path) for path in arguments.files]
+    _render_new(tails)
+    if not arguments.follow:
+        return 0
+    last_visible = time.monotonic()
+    try:
+        while True:
+            time.sleep(arguments.poll_seconds)
+            if _render_new(tails):
+                last_visible = time.monotonic()
+            elif time.monotonic() - last_visible >= arguments.stable_seconds:
+                print(
+                    "operational_progress_stable no_new_complete_events "
+                    "sources=%d" % len(tails),
+                    flush=True)
+                last_visible = time.monotonic()
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

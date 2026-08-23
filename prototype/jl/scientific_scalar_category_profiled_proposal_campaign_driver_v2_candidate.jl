@@ -143,7 +143,12 @@ function _validate_profile(root)
     registry_digest = _sha256hex(registry_raw)
     registry_digest == profile["registry_sha256"] ||
         error("profiled v2 registry digest changed")
-    registry = _read_exact_json(registry_path)
+    # The committed theory-boundary registry is an exact raw source file, not
+    # a canonical artifact envelope: its reviewed bytes are pretty-printed
+    # JSON.  The raw SHA check above closes that source binding before parse.
+    # Keep canonical-byte enforcement for the child profile, commands,
+    # attestation, and scientific result transports.
+    registry = JSON.parse(String(copy(registry_raw)))
     controls = Set{String}()
     for entry in registry["entries"], control in entry["controls"]
         control isa String || error("profiled v2 registry control changed type")

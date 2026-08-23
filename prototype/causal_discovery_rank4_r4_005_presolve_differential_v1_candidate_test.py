@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -335,6 +336,11 @@ def main():
     assert "exact_gb_std" in driver_raw
     assert "exact_gb_incremental_std_v1" in driver_raw
     assert "exact_backend_equivalence_authority" in driver_raw
+    assert "registry = JSON.parse(String(copy(registry_raw)))" in driver_raw
+    assert "registry = _read_exact_json(registry_path)" not in driver_raw
+    registry_raw = (D._HERE / "theory_boundary_registry.json").read_bytes()
+    assert b"\n" in registry_raw
+    assert CI.canonical_bytes(json.loads(registry_raw)) != registry_raw
 
     with tempfile.TemporaryDirectory() as temporary:
         # macOS may spell the system temporary root through /var -> /private/var.

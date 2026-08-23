@@ -264,7 +264,7 @@ def _cheap_progress_controls():
     fragment_events = []
     marker = "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000008\n"
     fragment_stream = [
-        (0, character) for character in "[42:7]sss"
+        (0, character) for character in "[42:7]12(31)sss--.h"
     ] + [(0.02, character) for character in "\n" + marker]
     fragment_session = object.__new__(
         PROPOSER.CausalProposalCampaignSession)
@@ -295,8 +295,14 @@ def _cheap_progress_controls():
     assert fragment_progress
     assert any(
         "Singular native protocol advanced by" in event["message"] and
-        "to 10 total" in event["message"] and
-        "[42:7]sss" in event["message"]
+        "to 19 total" in event["message"] and
+        "new_standard_basis_elements=3" in event["message"] and
+        "reductions_to_zero=2" in event["message"] and
+        "postponed_reductions=1" in event["message"] and
+        "hilbert_criteria=1" in event["message"] and
+        "latest leading-term degree=12" in event["message"] and
+        "latest critical-pair queue=31" in event["message"] and
+        "[42:7]12(31)sss--.h" in event["message"]
         for event in fragment_progress)
     assert all(event["state"] == "PROGRESS" for event in fragment_progress)
     assert fragment_events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"

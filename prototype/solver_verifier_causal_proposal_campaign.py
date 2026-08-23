@@ -62,6 +62,9 @@ _PROGRESS_SILENCE_MEDIUM_NS = 15 * 60 * _NS_PER_SECOND
 _PROGRESS_SILENCE_LONG_NS = 30 * 60 * _NS_PER_SECOND
 _PROGRESS_SILENCE_MEDIUM_AFTER_NS = 30 * 60 * _NS_PER_SECOND
 _PROGRESS_SILENCE_LONG_AFTER_NS = 2 * 60 * 60 * _NS_PER_SECOND
+_SINGULAR_NATIVE_TOKEN = re.compile(
+    r"\[\d+:\d+\]|H\(\d+\)|\(S:\d+\)|\(\d+\)|"
+    r"M\[\d+,[be]*\d+\]|[s\-.hbe]|\d+")
 
 
 class CausalProposalCampaignRejected(ValueError):
@@ -96,6 +99,35 @@ def _progress_silence_interval_ns(elapsed_nanoseconds):
     if elapsed_nanoseconds < _PROGRESS_SILENCE_LONG_AFTER_NS:
         return _PROGRESS_SILENCE_MEDIUM_NS
     return _PROGRESS_SILENCE_LONG_NS
+
+
+def _singular_native_tail_summary(tail):
+    """Summarize only documented, complete Singular protocol tokens.
+
+    A protocol snapshot can start or end halfway through a token, so bare
+    degree tokens touching either boundary are deliberately ignored.  The
+    summary is operational only: the critical-pair queue can grow as new
+    basis elements are found and is not a completion percentage.
+    """
+    latest_degree = None
+    latest_critical_pairs = None
+    for match in _SINGULAR_NATIVE_TOKEN.finditer(tail):
+        token = match.group(0)
+        if token.startswith("(") and token.endswith(")"):
+            inner = token[1:-1]
+            if inner.isdigit():
+                latest_critical_pairs = int(inner)
+        elif (
+                token.isdigit() and match.start() > 0 and
+                match.end() < len(tail)):
+            latest_degree = int(token)
+    fields = []
+    if latest_degree is not None:
+        fields.append("latest leading-term degree=%d" % latest_degree)
+    if latest_critical_pairs is not None:
+        fields.append(
+            "latest critical-pair queue=%d" % latest_critical_pairs)
+    return "; ".join(fields)
 
 
 def validate_snapshot_manifest(document):
@@ -486,6 +518,10 @@ class CausalProposalCampaignSession:
         partial_line = {
             "character_count": 0,
             "tail": "",
+            "new_basis_element_count": 0,
+            "zero_reduction_count": 0,
+            "postponed_reduction_count": 0,
+            "hilbert_criterion_count": 0,
         }
 
         def read_until_marker():
@@ -507,6 +543,10 @@ class CausalProposalCampaignSession:
                             with partial_lock:
                                 partial_line["character_count"] = 0
                                 partial_line["tail"] = ""
+                                partial_line["new_basis_element_count"] = 0
+                                partial_line["zero_reduction_count"] = 0
+                                partial_line["postponed_reduction_count"] = 0
+                                partial_line["hilbert_criterion_count"] = 0
                             received.put(("line", line))
                             if line.rstrip("\n") == expected:
                                 return
@@ -515,6 +555,17 @@ class CausalProposalCampaignSession:
                             partial_line["character_count"] += 1
                             partial_line["tail"] = (
                                 partial_line["tail"] + character)[-512:]
+                            if character == "s":
+                                partial_line[
+                                    "new_basis_element_count"] += 1
+                            elif character == "-":
+                                partial_line["zero_reduction_count"] += 1
+                            elif character == ".":
+                                partial_line[
+                                    "postponed_reduction_count"] += 1
+                            elif character == "h":
+                                partial_line[
+                                    "hilbert_criterion_count"] += 1
                 while True:
                     line = self._process.stdout.readline()
                     received.put(("line", line))
@@ -531,6 +582,7 @@ class CausalProposalCampaignSession:
         event_ordinal = first_event_ordinal
         last_worker_message = None
         reported_partial_count = 0
+        reported_native_counts = (0, 0, 0, 0)
         silent_since = time.perf_counter_ns()
         while True:
             now = time.perf_counter_ns()
@@ -568,6 +620,12 @@ class CausalProposalCampaignSession:
                         with partial_lock:
                             partial_count = partial_line["character_count"]
                             partial_tail = partial_line["tail"]
+                            native_counts = (
+                                partial_line["new_basis_element_count"],
+                                partial_line["zero_reduction_count"],
+                                partial_line["postponed_reduction_count"],
+                                partial_line["hilbert_criterion_count"],
+                            )
                         partial_delta = max(
                             0, partial_count - reported_partial_count)
                         if partial_delta:
@@ -578,11 +636,25 @@ class CausalProposalCampaignSession:
                                 "complete line; tail: %s" % (
                                     partial_delta, partial_count,
                                     partial_tail))
+                            native_deltas = tuple(
+                                current - previous for current, previous in
+                                zip(native_counts, reported_native_counts))
+                            message += (
+                                "; internal events since last report: "
+                                "new_standard_basis_elements=%d, "
+                                "reductions_to_zero=%d, "
+                                "postponed_reductions=%d, "
+                                "hilbert_criteria=%d" % native_deltas)
+                            native_tail_summary = \
+                                _singular_native_tail_summary(partial_tail)
+                            if native_tail_summary:
+                                message += "; " + native_tail_summary
                             if last_worker_message is not None:
                                 message += (
                                     "; enclosing worker stage: " +
                                     last_worker_message)
                             reported_partial_count = partial_count
+                            reported_native_counts = native_counts
                         else:
                             event_kind = "WORKER_RESPONSE_PENDING"
                         progress_observer = self._emit_progress(
@@ -624,6 +696,7 @@ class CausalProposalCampaignSession:
             self._telemetry["worker_protocol_log_line_count"] += 1
             last_worker_message = value
             reported_partial_count = 0
+            reported_native_counts = (0, 0, 0, 0)
             silent_since = time.perf_counter_ns()
             elapsed = (
                 silent_since - started_nanoseconds

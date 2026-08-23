@@ -295,11 +295,14 @@ def main():
         interruption_count = [0]
 
         def interrupted_execute(
-                self, mode, raw, *, dispatch_observer=None):
+                self, mode, raw, *, dispatch_observer=None,
+                progress_observer=None):
             if mode == "fusion":
                 return original_proposer_execute(
-                    self, mode, raw, dispatch_observer=dispatch_observer)
+                    self, mode, raw, dispatch_observer=dispatch_observer,
+                    progress_observer=progress_observer)
             interruption_count[0] += 1
+            del progress_observer
             self._request_ordinal += 1
             dispatch_observer()
             self._poison("synthetic R worker interruption after intent")

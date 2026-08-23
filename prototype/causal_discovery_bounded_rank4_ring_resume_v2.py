@@ -420,6 +420,11 @@ def _inventory_tree(root: Path) -> list[dict[str, Any]]:
         rows = []
         for current, directories, files in os.walk(root, followlinks=False):
             current_path = Path(current)
+            # Operational progress and worker-exit observations are retained
+            # in the prior site for diagnosis, but they never enter a reusable
+            # producer closure, its identity, or its imported bytes.
+            directories[:] = sorted(
+                name for name in directories if name != "operational")
             for name in directories:
                 path = current_path / name
                 if path.is_symlink() or not path.is_dir():

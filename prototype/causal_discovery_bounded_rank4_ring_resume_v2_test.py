@@ -264,6 +264,25 @@ def main():
             prefix="autotqft-rank4-ring-resume-test-") as temporary:
         root = Path(temporary)
 
+        # Verdict-inert progress bytes stay in the prior site for inspection,
+        # but never perturb a reusable attempt inventory or copied closure.
+        inventory_source = root / "inventory-source"
+        (inventory_source / "intent").mkdir(parents=True)
+        (inventory_source / "intent" / "root.json").write_bytes(b"science")
+        (inventory_source / "operational").mkdir()
+        progress_path = (
+            inventory_source / "operational" / "producer-progress.jsonl")
+        progress_path.write_bytes(b'{"elapsed_nanoseconds":1}\n')
+        scientific_inventory = RESUME._inventory_tree(inventory_source)
+        assert [row["relative_path"] for row in scientific_inventory] == [
+            "intent/root.json"]
+        progress_path.write_bytes(b'{"elapsed_nanoseconds":999}\n')
+        assert RESUME._inventory_tree(inventory_source) == scientific_inventory
+        inventory_copy = root / "inventory-copy"
+        RESUME._copy_inventory(
+            inventory_source, inventory_copy, scientific_inventory)
+        assert not (inventory_copy / "operational").exists()
+
         fake_julia = root / "julia"
         fake_julia.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         fake_julia.chmod(0o700)

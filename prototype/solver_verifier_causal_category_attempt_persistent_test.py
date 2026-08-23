@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Request-causal archive controls for the persistent direct F/R proposer."""
 
+import io
 import os
 import tempfile
+import time
 
 import canonical_identity as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
@@ -18,6 +20,127 @@ class _ExitedProcess:
 
     def poll(self):
         return self.returncode
+
+
+class _ProgressProcess:
+    def __init__(self, lines):
+        self.stdout = io.StringIO("".join(lines))
+
+
+class _ShortProgressWriter(io.BytesIO):
+    def write(self, raw):
+        return super().write(bytes(raw[:7]))
+
+
+def _cheap_progress_controls():
+    short_writer = _ShortProgressWriter()
+    short_event = {
+        "schema": PROPOSER.PROGRESS_SCHEMA,
+        "scientific_authority": False,
+        "message": "short-write control",
+    }
+    ATTEMPT._write_persistent_worker_progress_event(
+        short_writer, short_event)
+    assert short_writer.getvalue() == CI.canonical_bytes(short_event) + b"\n"
+
+    events = []
+    session = object.__new__(PROPOSER.CausalProposalCampaignSession)
+    session._process = _ProgressProcess([
+        "presolve: vars 335 -> 121\n",
+        "presolve: singular degrevlex GB start\n",
+        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000003\n",
+    ])
+    session._session_id = (
+        "causal-proposal-campaign-session-sha256-" + "3" * 64)
+    session._request_ordinal = 3
+    session._telemetry = {
+        "worker_protocol_log_line_count": 0,
+        "worker_progress_event_count": 0,
+        "worker_progress_observer_failure_count": 0,
+    }
+    dispatched = session._progress_event(
+        event_kind="REQUEST_DISPATCHED", request_id="request-000003",
+        mode="fusion", event_ordinal=1, elapsed_nanoseconds=7,
+        message=None)
+    assert dispatched["phase"] == "producer_request"
+    assert dispatched["state"] == "STARTED"
+    assert dispatched["unit_count"] is None
+    session._read_marker(
+        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000003",
+        progress_observer=events.append,
+        progress_context={
+            "request_id": "request-000003",
+            "mode": "fusion",
+        },
+        first_event_ordinal=2,
+        started_nanoseconds=time.perf_counter_ns())
+    assert [event["event_kind"] for event in events] == [
+        "WORKER_PROGRESS", "WORKER_PROGRESS",
+        "REQUEST_RESPONSE_RECEIVED"]
+    assert [event["event_ordinal"] for event in events] == [2, 3, 4]
+    assert events[0]["message"] == "presolve: vars 335 -> 121"
+    assert events[1]["message"] == (
+        "presolve: singular degrevlex GB start")
+    assert events[2]["message"] is None
+    assert all(event["schema"] == PROPOSER.PROGRESS_SCHEMA for event in events)
+    assert all(event["lane"] == "category_persistent_proposer"
+               for event in events)
+    assert all(event["context"] == session._session_id for event in events)
+    assert [event["phase"] for event in events] == [
+        "producer_worker", "producer_worker", "producer_request"]
+    assert [event["state"] for event in events] == [
+        "OBSERVED", "OBSERVED", "RETURNED"]
+    assert all(event["unit_kind"] == "proposal_request" for event in events)
+    assert all(event["unit_id"] == "request-000003" for event in events)
+    assert all(event["unit_ordinal"] == 3 for event in events)
+    assert all(event["unit_count"] is None for event in events)
+    assert all(event["request_ordinal"] == 3 for event in events)
+    assert all(event["request_id"] == "request-000003" for event in events)
+    assert all(event["mode"] == "fusion" for event in events)
+    assert all(event["elapsed_nanoseconds"] >= 0 for event in events)
+    assert all(
+        event["request_identity_influence"] is False and
+        event["proposal_result_identity_influence"] is False and
+        event["scientific_authority"] is False and
+        event["execution_authority"] is False and
+        event["resume_authority"] is False and
+        event["standalone_authority"] is False and
+        event["coverage_authority"] is False and
+        event["identity_authority"] is False
+        for event in events)
+    assert session._telemetry["worker_protocol_log_line_count"] == 2
+    assert session._telemetry["worker_progress_event_count"] == 3
+    assert session._telemetry[
+        "worker_progress_observer_failure_count"] == 0
+
+    failed_session = object.__new__(PROPOSER.CausalProposalCampaignSession)
+    failed_session._process = _ProgressProcess([
+        "one operational line\n",
+        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000004\n",
+    ])
+    failed_session._session_id = (
+        "causal-proposal-campaign-session-sha256-" + "4" * 64)
+    failed_session._request_ordinal = 4
+    failed_session._telemetry = {
+        "worker_protocol_log_line_count": 0,
+        "worker_progress_event_count": 0,
+        "worker_progress_observer_failure_count": 0,
+    }
+
+    def broken_observer(_event):
+        raise OSError("focused progress sink failure")
+
+    failed_session._read_marker(
+        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000004",
+        progress_observer=broken_observer,
+        progress_context={
+            "request_id": "request-000004",
+            "mode": "fusion",
+        },
+        started_nanoseconds=time.perf_counter_ns())
+    assert failed_session._telemetry[
+        "worker_progress_observer_failure_count"] == 1
+    assert failed_session._telemetry["worker_progress_event_count"] == 2
 
 
 def _captured_worker_exit(returncode, stderr_raw, request_ordinal):
@@ -82,6 +205,17 @@ def _cheap_operational_exit_controls():
                     },
                 },
             }
+            if index == 2:
+                progress = ATTEMPT._open_persistent_worker_progress_log(
+                    attempt_directory)
+                assert progress is not None
+                progress.write(CI.canonical_bytes({
+                    "schema": PROPOSER.PROGRESS_SCHEMA,
+                    "scientific_authority": False,
+                    "message": "retained before worker exit",
+                }) + b"\n")
+                ATTEMPT._close_persistent_worker_progress_log(
+                    progress, attempt_directory)
             document = ATTEMPT._publish_persistent_worker_exit_observation(
                 intent, "focused-intent-manifest", failure,
                 attempt_directory)
@@ -98,6 +232,12 @@ def _cheap_operational_exit_controls():
             attempt_path = ATTEMPT._attempt_directory(temporary, attempt_id)
             assert not os.path.exists(os.path.join(attempt_path, "batch"))
             assert not os.path.exists(os.path.join(attempt_path, "terminal"))
+            if index == 2:
+                progress_path = os.path.join(
+                    attempt_path, "operational", "producer-progress.jsonl")
+                assert os.path.isfile(progress_path)
+                with open(progress_path, "rb") as handle:
+                    assert handle.read().endswith(b"\n")
 
         exit_body = documents[0][1]["body"]
         signal_body = documents[1][1]["body"]
@@ -143,6 +283,7 @@ def _layout(base, attempt_id):
 
 
 def main():
+    _cheap_progress_controls()
     _cheap_operational_exit_controls()
     if not (
             os.environ.get("JULIA_BIN") and
@@ -172,14 +313,17 @@ def main():
         order.append("intent")
         return result
 
-    def traced_execute(self, mode, raw, *, dispatch_observer=None):
+    def traced_execute(
+            self, mode, raw, *, dispatch_observer=None,
+            progress_observer=None):
         def observed():
             assert order and order[-1] == "intent"
             dispatch_observer()
             order.append("dispatch-" + mode)
 
         return original_execute(
-            self, mode, raw, dispatch_observer=observed)
+            self, mode, raw, dispatch_observer=observed,
+            progress_observer=progress_observer)
 
     def traced_archive(self, *arguments, **keywords):
         result = original_archive(self, *arguments, **keywords)
@@ -273,7 +417,10 @@ def main():
             session_nonce="persistent-causal-failure")
         dispatched = []
 
-        def die_after_intent(self, _mode, _raw, *, dispatch_observer=None):
+        def die_after_intent(
+                self, _mode, _raw, *, dispatch_observer=None,
+                progress_observer=None):
+            del progress_observer
             dispatch_observer()
             dispatched.append(True)
             self._process.kill()

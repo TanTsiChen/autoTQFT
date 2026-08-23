@@ -984,11 +984,65 @@ milestone changes. Performance counters, nonclaim assertions, current
 documentation, the task ledger, and gate inventory change only when their
 owned proposition changes.
 
-Long tests run from a clean detached worktree at one semantic commit, using an
-independent temporary/output root. The main worktree continues on a disjoint
-module or documentation task; it does not wait for the long process. A PASS
-belongs only to the exact tested OID/tree. If a file in that test's complete
-dependency closure changes, rerun only the affected qualification.
+**Mandatory evidence-driven long-test safe-copy rule.** A test, qualification,
+or scientific run uses a clean isolated worktree or equivalent immutable code
+snapshot when prior executions of the same route or heavy stage have already
+shown long wall time, or when its structure enters a known opaque/unbounded
+algebra stage, large complete verifier denominator, or full-corpus pass. The
+rule does not depend on predicting a precise wall time before launch. With no
+stronger evidence, roughly thirty minutes is an operational escalation
+reference, not a scientific cutoff or a universal hard threshold.
+
+If a plausible short test unexpectedly becomes long in the mutable
+development worktree, do not kill it merely to rearrange work. Freeze that
+worktree against edits for the remainder of the run and move continuing
+development to a new isolated worktree. Every long run uses a fresh independent
+output root, and its running checkout remains read-only. The main development
+worktree continues on a disjoint module, harness, review, or documentation
+task; development does not wait for the long process. This parallelism permits
+only cheap or resource-disjoint work, not a second memory-heavy scientific job
+in the same resource pool.
+
+Prefer a visible terminal session with active, dynamically paced monitoring;
+safe-copy isolation does not imply detached execution or a generic
+supervisor. A PASS belongs only to the exact tested OID/tree. If a file in that
+test's complete dependency closure changes, assign a new run identity and
+rerun only the affected qualification. Do not copy a live run's partial output
+back into the development worktree or silently combine generations.
+
+Every route already known to be long must expose operational progress before
+its next launch. The reporting contract is deliberately smaller than a job
+supervisor or resume framework:
+
+- publish phase entry, phase completion, failure, and terminal changes
+  immediately;
+- for a finite exact loop, publish the exact unit or row ordinal and exact
+  denominator; choose reporting granularity from observed wall time and unit
+  cost rather than a repository-wide fixed interval;
+- for an opaque algebra kernel or external process, publish no fabricated
+  percentage or ETA: retain the last confirmed phase, exact input dimensions,
+  elapsed wall time, and operational CPU/RSS observations instead;
+- send progress to stderr when stdout carries a machine-readable result, or to
+  an append-only operational sidecar when interruption evidence must survive;
+- keep every progress event, timestamp, counter, resource observation, and
+  display summary outside scientific identities, verdicts, coverage claims,
+  resume eligibility, and release authority; and
+- render stable black-box phases infrequently, with immediate output on a
+  stage, file-topology, resource, or terminal change. Prior runs of the same
+  stage are the primary evidence for choosing the stable interval.
+
+This contract makes long work inspectable without turning monitoring into a
+second scientific protocol. A missing or broken optional display sink does not
+change the computation's verdict; the retained scientific artifacts and their
+claim-specific validators remain the authority boundary.
+
+Python and Julia lanes should converge on the minimal
+`scientific-operational-progress-event@v1-candidate` shape: `lane`, `context`,
+`phase`, `unit_kind`, `unit_id`, exact `unit_ordinal`, exact `unit_count` when
+known, `state`, and explicit false scientific/execution/resume/standalone
+authority fields. Lane-specific details may be added locally. This is a shared
+display vocabulary, not a shared execution module, schema authority, or
+checkpoint format.
 
 Do not run multiple memory-heavy Julia or external campaigns concurrently on
 one machine without measured headroom. The useful default is one heavy exact

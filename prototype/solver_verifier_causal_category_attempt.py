@@ -647,6 +647,49 @@ def _worker_stderr_reference(stderr_raw):
         media_type="application/octet-stream")
 
 
+def _open_persistent_worker_progress_log(attempt_directory):
+    """Open one verdict-inert request progress stream if storage permits."""
+    operational_directory = os.path.join(attempt_directory, "operational")
+    try:
+        os.mkdir(operational_directory)
+        ARCHIVE._fsync_directory(attempt_directory)
+        handle = open(
+            os.path.join(operational_directory, "producer-progress.jsonl"),
+            "xb", buffering=0)
+    except OSError:
+        return None
+    return handle
+
+
+def _close_persistent_worker_progress_log(handle, attempt_directory):
+    """Best-effort close; progress durability never changes a science result."""
+    if handle is None:
+        return
+    try:
+        os.fsync(handle.fileno())
+    except OSError:
+        pass
+    try:
+        handle.close()
+    except OSError:
+        pass
+    try:
+        ARCHIVE._fsync_directory(os.path.join(attempt_directory, "operational"))
+        ARCHIVE._fsync_directory(attempt_directory)
+    except OSError:
+        pass
+
+
+def _write_persistent_worker_progress_event(handle, event):
+    """Append one complete canonical line or raise to disable this observer."""
+    pending = memoryview(CI.canonical_bytes(event) + b"\n")
+    while pending:
+        written = handle.write(pending)
+        if written is None or written <= 0:
+            raise OSError("persistent worker progress write did not advance")
+        pending = pending[written:]
+
+
 def _validate_persistent_worker_exit_observation(document, stderr_raw):
     if not isinstance(stderr_raw, bytes):
         raise CausalCategoryAttemptRejected(
@@ -800,8 +843,15 @@ def _publish_persistent_worker_exit_observation(
     _validate_persistent_worker_exit_observation(document, stderr_raw)
     operational_directory = os.path.join(attempt_directory, "operational")
     try:
-        os.mkdir(operational_directory)
-        ARCHIVE._fsync_directory(attempt_directory)
+        try:
+            os.mkdir(operational_directory)
+            ARCHIVE._fsync_directory(attempt_directory)
+        except FileExistsError:
+            if (
+                    os.path.islink(operational_directory) or
+                    not os.path.isdir(operational_directory)):
+                raise CausalCategoryAttemptRejected(
+                    "persistent worker operational directory changed kind")
         ARCHIVE._write_new_fsynced(
             os.path.join(operational_directory, "worker.stderr.log"),
             stderr_raw)
@@ -1914,6 +1964,7 @@ def _supervise_prepared(
         proposal_session, os.path.join(attempt_directory, "intent"))
 
     launched = {"observed": False}
+    progress_handle = None
 
     def launch_observer():
         if launched["observed"]:
@@ -1926,9 +1977,19 @@ def _supervise_prepared(
 
     try:
         if proposal_session is not None:
+            progress_handle = _open_persistent_worker_progress_log(
+                attempt_directory)
+
+            def progress_observer(event):
+                if progress_handle is None:
+                    return
+                _write_persistent_worker_progress_event(
+                    progress_handle, event)
+
             output = proposal_session.execute(
                 prepared["mode"], prepared["driver_input_raw"],
-                dispatch_observer=launch_observer)
+                dispatch_observer=launch_observer,
+                progress_observer=progress_observer)
             witness_bytes = None
         elif prepared["mode"] == "fusion_atlas":
             output, witness_bytes = ADAPTER._run_category_atlas_driver(
@@ -1957,6 +2018,9 @@ def _supervise_prepared(
         raise CausalCategoryAttemptNonterminal(
             "producer process did not yield a completed normal-return batch",
             intent["attempt_id"], intent_manifest_id) from exc
+    finally:
+        _close_persistent_worker_progress_log(
+            progress_handle, attempt_directory)
     if not launched["observed"]:
         raise CausalCategoryAttemptNonterminal(
             "producer returned without a supervisor launch observation",

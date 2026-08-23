@@ -24,6 +24,7 @@ COMMAND_SCHEMA = (
 SNAPSHOT_SCHEMA = (
     "scientific-causal-proposal-campaign-snapshot@v1-candidate")
 SESSION_PROFILE = "persistent-untrusted-direct-scalar-fr-proposer@v1-candidate"
+PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HERE)
@@ -218,6 +219,8 @@ class CausalProposalCampaignSession:
             "temporary_output_byte_count": 0,
             "request_directory_cleanup_count": 0,
             "worker_protocol_log_line_count": 0,
+            "worker_progress_event_count": 0,
+            "worker_progress_observer_failure_count": 0,
             "worker_poison_count": 0,
             "snapshot_elapsed_ns": 0,
             "worker_startup_elapsed_ns": 0,
@@ -358,10 +361,63 @@ class CausalProposalCampaignSession:
     def product_authority(self):
         return False
 
-    def _read_marker(self, expected):
+    def _progress_event(
+            self, *, event_kind, request_id, mode, event_ordinal,
+            elapsed_nanoseconds, message):
+        phase, state = {
+            "REQUEST_DISPATCHED": ("producer_request", "STARTED"),
+            "WORKER_PROGRESS": ("producer_worker", "OBSERVED"),
+            "REQUEST_RESPONSE_RECEIVED": ("producer_request", "RETURNED"),
+        }[event_kind]
+        return {
+            "schema": PROGRESS_SCHEMA,
+            "lane": "category_persistent_proposer",
+            "context": self._session_id,
+            "phase": phase,
+            "unit_kind": "proposal_request",
+            "unit_id": request_id,
+            "unit_ordinal": self._request_ordinal,
+            "unit_count": None,
+            "state": state,
+            "event_kind": event_kind,
+            "request_ordinal": self._request_ordinal,
+            "request_id": request_id,
+            "mode": mode,
+            "event_ordinal": event_ordinal,
+            "elapsed_nanoseconds": elapsed_nanoseconds,
+            "message": message,
+            "request_identity_influence": False,
+            "proposal_result_identity_influence": False,
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+            "coverage_authority": False,
+            "identity_authority": False,
+        }
+
+    def _emit_progress(self, observer, event):
+        self._telemetry["worker_progress_event_count"] += 1
+        if observer is None:
+            return None
+        try:
+            observer(_copy_exact(event))
+        except Exception:
+            # Progress is operational and verdict-inert.  A broken observer is
+            # disabled for the rest of this request without changing the
+            # producer request or its scientific result.
+            self._telemetry["worker_progress_observer_failure_count"] += 1
+            return None
+        return observer
+
+    def _read_marker(
+            self, expected, *, progress_observer=None,
+            progress_context=None, first_event_ordinal=1,
+            started_nanoseconds=None):
         if self._process is None or self._process.stdout is None:
             raise CausalProposalCampaignUnavailable(
                 "persistent proposer worker has no response channel")
+        event_ordinal = first_event_ordinal
         while True:
             line = self._process.stdout.readline()
             if line == "":
@@ -369,8 +425,33 @@ class CausalProposalCampaignSession:
                     "persistent proposer worker ended before its response")
             value = line.rstrip("\n")
             if value == expected:
+                if progress_context is not None:
+                    elapsed = (
+                        time.perf_counter_ns() - started_nanoseconds
+                        if started_nanoseconds is not None else 0)
+                    self._emit_progress(
+                        progress_observer,
+                        self._progress_event(
+                            event_kind="REQUEST_RESPONSE_RECEIVED",
+                            event_ordinal=event_ordinal,
+                            elapsed_nanoseconds=elapsed,
+                            message=None,
+                            **progress_context))
                 return
             self._telemetry["worker_protocol_log_line_count"] += 1
+            if progress_context is not None:
+                elapsed = (
+                    time.perf_counter_ns() - started_nanoseconds
+                    if started_nanoseconds is not None else 0)
+                progress_observer = self._emit_progress(
+                    progress_observer,
+                    self._progress_event(
+                        event_kind="WORKER_PROGRESS",
+                        event_ordinal=event_ordinal,
+                        elapsed_nanoseconds=elapsed,
+                        message=value,
+                        **progress_context))
+                event_ordinal += 1
 
     def _abort(self):
         process = self._process
@@ -444,7 +525,9 @@ class CausalProposalCampaignSession:
             raise CausalProposalCampaignUnavailable(
                 "persistent proposer worker is poisoned or unavailable")
 
-    def execute(self, mode, input_raw, *, dispatch_observer=None):
+    def execute(
+            self, mode, input_raw, *, dispatch_observer=None,
+            progress_observer=None):
         """Execute one complete direct F or R proposal request."""
         self._require_live()
         if mode not in _MODES:
@@ -459,6 +542,9 @@ class CausalProposalCampaignSession:
         if dispatch_observer is not None and not callable(dispatch_observer):
             raise CausalProposalCampaignRejected(
                 "persistent proposer dispatch observer is not callable")
+        if progress_observer is not None and not callable(progress_observer):
+            raise CausalProposalCampaignRejected(
+                "persistent proposer progress observer is not callable")
         self._request_ordinal += 1
         request_id = "request-%06d" % self._request_ordinal
         request_directory = os.path.join(self._root, request_id)
@@ -475,6 +561,10 @@ class CausalProposalCampaignSession:
                 time.perf_counter_ns() - transport_started)
             if dispatch_observer is not None:
                 dispatch_observer()
+            progress_context = {
+                "request_id": request_id,
+                "mode": mode,
+            }
             command = {
                 "schema": COMMAND_SCHEMA,
                 "command": "propose",
@@ -486,8 +576,21 @@ class CausalProposalCampaignSession:
             roundtrip_started = time.perf_counter_ns()
             self._process.stdin.write(CI.canonical_json(command) + "\n")
             self._process.stdin.flush()
+            progress_observer = self._emit_progress(
+                progress_observer,
+                self._progress_event(
+                    event_kind="REQUEST_DISPATCHED",
+                    event_ordinal=1,
+                    elapsed_nanoseconds=(
+                        time.perf_counter_ns() - roundtrip_started),
+                    message=None,
+                    **progress_context))
             self._read_marker(
-                "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT " + request_id)
+                "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT " + request_id,
+                progress_observer=progress_observer,
+                progress_context=progress_context,
+                first_event_ordinal=2,
+                started_nanoseconds=roundtrip_started)
             self._telemetry["proposal_roundtrip_elapsed_ns"] += (
                 time.perf_counter_ns() - roundtrip_started)
             read_started = time.perf_counter_ns()

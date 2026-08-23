@@ -369,7 +369,10 @@ def main():
         interrupted_output = os.path.join(root, "interrupted")
         original_execute = proposer_class.execute
 
-        def interrupted_execute(self, _mode, _raw, *, dispatch_observer=None):
+        def interrupted_execute(
+                self, _mode, _raw, *, dispatch_observer=None,
+                progress_observer=None):
+            del progress_observer
             self._request_ordinal += 1
             dispatch_observer()
             self._poison("synthetic pre-return operational stop")

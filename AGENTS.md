@@ -573,6 +573,45 @@ templates.
   acknowledgment — the pre-commit guard asks for it).
 - Dashboard (read-only status view): `python3 scripts/dashboard.py build | serve | json`
 
+## Long-test safe-copy rule
+
+A test, qualification, or scientific run must use a clean isolated worktree or
+equivalent immutable code snapshot when prior executions of the same route or
+the same heavy stage have already shown long wall time, or when the execution
+enters a known opaque/unbounded algebra stage, large complete verifier
+denominator, or full-corpus pass. Do not rely on a precise pre-run duration
+guess. In the absence of stronger evidence, roughly thirty minutes is an
+operational escalation reference, not a scientific cutoff or a universal hard
+threshold.
+
+If an initially plausible short test becomes unexpectedly long in the mutable
+development worktree, do not kill it merely to rearrange work. Freeze that
+worktree against edits for the remainder of the run and move continuing
+development to a new isolated worktree. Every long run uses a fresh output root
+outside the mutable development worktree, and its running checkout remains
+read-only.
+
+The main development worktree remains available for disjoint code,
+documentation, review, and cheap focused tests while the long job runs. This
+does not authorize a second memory-heavy scientific job on the same resource
+pool. The long job stays bound to its exact tested commit and receives a new
+run identity after any affected dependency change. Prefer a visible terminal
+session with active, dynamically paced monitoring; an isolated worktree does
+not imply detached execution or a generic supervisor. See
+`docs/design/theory-development-execution-plan.md` under "Harness,
+documentation, and parallel execution".
+
+A known-long route must also declare an operational progress surface before it
+runs. Emit phase changes and failures immediately. For exact finite loops,
+report an exact completed/total denominator at a pace chosen for the observed
+wall time and cost per unit. For opaque algebra or external black boxes, report
+only the last confirmed phase, exact input dimensions, elapsed time, and
+resource observations; never invent a percentage or ETA. Progress events and
+summaries are verdict-inert, must not affect scientific identities or resume
+eligibility, and use stderr or an operational sidecar when stdout is a result
+protocol. Stable user-facing summaries are dynamically paced from prior and
+current evidence rather than a universal fixed interval.
+
 ## The vendor-neutral frame
 
 The framework survives model/vendor change because nothing load-bearing lives in a vendor

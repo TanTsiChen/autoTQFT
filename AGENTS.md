@@ -612,6 +612,27 @@ eligibility, and use stderr or an operational sidecar when stdout is a result
 protocol. Stable user-facing summaries are dynamically paced from prior and
 current evidence rather than a universal fixed interval.
 
+## Delegation policy
+
+Core repository development is owned by the active main agent. Do not create
+subagents merely to occupy parallel capacity, to divide one coupled edit, or
+to compensate for a long scientific process. Multiple agents do not share one
+continuous working memory, their independent error risks accumulate, and
+their intermediate decisions are harder for a human to inspect and redirect.
+
+Delegation is appropriate only when the boundary is both explicit and
+independent: for example, separate read-only reproductions of different
+external databases, a small self-contained module or contract with a fixed
+file surface, or an exact-byte read-only audit of already frozen work. Before
+delegation, state the immutable inputs, permitted files, expected output,
+authority boundary, test budget, and whether any heavy process is allowed.
+Overlapping edits in one shared worktree are prohibited; use an isolated
+worktree when an authorized delegated edit genuinely requires one. Subagent
+output is never accepted by status alone: the main agent reviews the exact
+bytes, reruns claim-scoped checks, and performs any integration into the main
+development worktree. If those conditions are absent, continue sequentially
+in the main agent while independent heavy computation runs in its safe copy.
+
 ## The vendor-neutral frame
 
 The framework survives model/vendor change because nothing load-bearing lives in a vendor

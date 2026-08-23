@@ -4,9 +4,9 @@
 All arms reuse the reviewed presolve-on scalar F/R environment.  The sole
 experimental dimension is ``AUTOTQFT_C4_EXACT_GB``: one arm selects the
 ordinary complete ``std`` computation, the complete ``incremental_std_v1``
-computation, or its complete coverage-ordered successor.  This module only
-fixes profiles; it does not launch a solver, validate a proposal, or authorize
-a strategy switch.
+computation, one of its complete coverage-ordered successors, or the complete
+batch-8 experiment.  This module only fixes profiles; it does not launch a
+solver, validate a proposal, or authorize a strategy switch.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ ARMS = (
     "exact_gb_incremental_std_v1",
     "exact_gb_incremental_coverage_std_v2",
     "exact_gb_incremental_term_coverage_std_v3",
+    "exact_gb_incremental_batch8_std_v4",
 )
 _PROFILE_NAME_ITEMS = (
     ("exact_gb_std", "fixed-experimental-exact-scalar-fr-gb-std@v4-candidate"),
@@ -42,6 +43,10 @@ _PROFILE_NAME_ITEMS = (
         "exact_gb_incremental_term_coverage_std_v3",
         "fixed-experimental-exact-scalar-fr-gb-incremental-term-coverage-std-v3@v4-candidate",
     ),
+    (
+        "exact_gb_incremental_batch8_std_v4",
+        "fixed-experimental-exact-scalar-fr-gb-incremental-batch8-std-v4@v4-candidate",
+    ),
 )
 _STRATEGY_ITEMS = (
     ("exact_gb_std", "std"),
@@ -53,6 +58,10 @@ _STRATEGY_ITEMS = (
     (
         "exact_gb_incremental_term_coverage_std_v3",
         "incremental_term_coverage_std_v3",
+    ),
+    (
+        "exact_gb_incremental_batch8_std_v4",
+        "incremental_batch8_std_v4",
     ),
 )
 

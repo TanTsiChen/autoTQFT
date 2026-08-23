@@ -1768,8 +1768,8 @@
       "id": "incremental_groebner_batch_size",
       "semantic_class": "lossless_route_switch",
       "status": "active",
-      "summary": "The production incremental exact Groebner route fixes each blocking standard-basis batch at 16 generators. Its coverage-aware candidates retain every unchosen row for exact later reduction: v2 maximizes new variable support first, while v3 preserves the lowest term count first and maximizes new support only within that cost class. The generic helper retains its independent explicit batch parameters and 64-generator adaptive minimum for focused and probe callers. Every pending original generator is still reduced and each route grows to the complete finite ideal.",
-      "current_scope": "production incremental_std_v1 initial_batch=max_batch=16; candidate incremental_coverage_std_v2 uses variable-coverage-first ordering; candidate incremental_term_coverage_std_v3 uses term-count-first then coverage ordering; both retain the same batch boundary; generic helper defaults MIN_INITIAL_BATCH=64, GENERATORS_PER_VARIABLE=16, MAX_BATCH=4096",
+      "summary": "The production incremental exact Groebner route fixes each blocking standard-basis batch at 16 generators. Its coverage-aware candidates retain every unchosen row for exact later reduction: v2 maximizes new variable support first, while v3 preserves the lowest term count first and maximizes new support only within that cost class. The v4 experiment retains the original low-term ordering but reduces the fixed batch to 8. The generic helper retains its independent explicit batch parameters and 64-generator adaptive minimum for focused and probe callers. Every pending original generator is still reduced and each route grows to the complete finite ideal.",
+      "current_scope": "production incremental_std_v1 initial_batch=max_batch=16; candidate incremental_coverage_std_v2 uses variable-coverage-first ordering; candidate incremental_term_coverage_std_v3 uses term-count-first then coverage ordering; candidate incremental_batch8_std_v4 uses the original term-count ordering with initial_batch=max_batch=8; generic helper defaults MIN_INITIAL_BATCH=64, GENERATORS_PER_VARIABLE=16, MAX_BATCH=4096",
       "locations": [
         "prototype/jl/src/Solve.jl"
       ],
@@ -1793,6 +1793,10 @@
         {
           "path": "prototype/jl/src/Solve.jl",
           "token": "incremental_term_coverage_std_v3"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "incremental_batch8_std_v4"
         }
       ],
       "controls": [],

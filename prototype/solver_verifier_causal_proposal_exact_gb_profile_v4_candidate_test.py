@@ -25,16 +25,20 @@ def main() -> None:
         "exact_gb_incremental_coverage_std_v2")
     term_coverage = PROFILE.profile_document(
         "exact_gb_incremental_term_coverage_std_v3")
+    batch8 = PROFILE.profile_document(
+        "exact_gb_incremental_batch8_std_v4")
     assert tuple(PROFILE.ARMS) == (
         "exact_gb_std", "exact_gb_incremental_std_v1",
         "exact_gb_incremental_coverage_std_v2",
-        "exact_gb_incremental_term_coverage_std_v3")
+        "exact_gb_incremental_term_coverage_std_v3",
+        "exact_gb_incremental_batch8_std_v4")
     assert standard["experimental_value"] == "std"
     assert incremental["experimental_value"] == "incremental_std_v1"
     assert coverage["experimental_value"] == "incremental_coverage_std_v2"
     assert term_coverage["experimental_value"] == (
         "incremental_term_coverage_std_v3")
-    for document in (standard, incremental, coverage, term_coverage):
+    assert batch8["experimental_value"] == "incremental_batch8_std_v4"
+    for document in (standard, incremental, coverage, term_coverage, batch8):
         environment = document["solver_environment"]
         assert len(environment) == 15
         assert environment[PROFILE.PRESOLVE_CONTROL] == "1"
@@ -70,6 +74,11 @@ def main() -> None:
         if coverage["solver_environment"][key] !=
             term_coverage["solver_environment"][key]
     } == {PROFILE.EXACT_GB_CONTROL}
+    assert {
+        key for key in incremental["solver_environment"]
+        if incremental["solver_environment"][key] !=
+            batch8["solver_environment"][key]
+    } == {PROFILE.EXACT_GB_CONTROL}
 
     hostile = dict(os.environ)
     for key in PROFILE.SCRUB_KEYS:
@@ -96,6 +105,12 @@ def main() -> None:
             term_coverage_built,
             "exact_gb_incremental_term_coverage_std_v3") ==
         term_coverage_built)
+    batch8_built = PROFILE.build_profiled_environment(
+        hostile, "exact_gb_incremental_batch8_std_v4")
+    assert (
+        PROFILE.validate_profiled_environment(
+            batch8_built,
+            "exact_gb_incremental_batch8_std_v4") == batch8_built)
 
     _expect_rejected(lambda: PROFILE.profile_document("incremental"))
     forbidden = next(

@@ -1044,6 +1044,7 @@ const C4_INCREMENTAL_GB_MIN_INITIAL_BATCH = 64
 const C4_INCREMENTAL_GB_GENERATORS_PER_VARIABLE = 16
 const C4_INCREMENTAL_GB_MAX_BATCH = 4096
 const C4_INCREMENTAL_GB_PRODUCTION_BATCH = 16
+const C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8 = 8
 
 """Emit verdict-inert exact-GB operational progress.
 
@@ -1422,6 +1423,7 @@ function _c4_exact_standard_basis(
             "std", "slimgb", "incremental_std_v1",
             "incremental_coverage_std_v2",
             "incremental_term_coverage_std_v3",
+            "incremental_batch8_std_v4",
             "subset_unit_then_std_v1") ||
         error("unsupported exact C4 Groebner strategy")
     probe_budget_seconds >= 0 ||
@@ -1450,6 +1452,14 @@ function _c4_exact_standard_basis(
             initial_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
             max_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
             candidate_ordering = :term_count_coverage,
+            progress = progress)
+    end
+    if strategy == "incremental_batch8_std_v4"
+        return _c4_incremental_std(
+            R, generators;
+            original_indices = original_indices,
+            initial_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
+            max_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
             progress = progress)
     end
     if strategy == "subset_unit_then_std_v1" &&

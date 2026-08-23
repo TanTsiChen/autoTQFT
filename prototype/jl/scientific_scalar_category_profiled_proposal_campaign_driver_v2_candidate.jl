@@ -3,10 +3,9 @@
 """One-request exact-profile scalar-F worker for fixed solver differentials.
 
 The existing proposal implementation remains the sole solver.  This successor
-only validates one of two explicitly versioned two-arm source-blind profile
-families, attests the pinned runtime before READY, and accepts exactly one
-fusion request.  It grants no verdict, equivalence, identity, coverage, or
-lifecycle authority.
+only validates an explicitly versioned source-blind profile family, attests the
+pinned runtime before READY, and accepts exactly one fusion request.  It grants
+no verdict, equivalence, identity, coverage, or lifecycle authority.
 """
 
 include(joinpath(
@@ -32,7 +31,9 @@ const PROFILE_NAMES = Dict(
     "exact_gb_incremental_coverage_std_v2" =>
         "fixed-experimental-exact-scalar-fr-gb-incremental-coverage-std-v2@v4-candidate",
     "exact_gb_incremental_term_coverage_std_v3" =>
-        "fixed-experimental-exact-scalar-fr-gb-incremental-term-coverage-std-v3@v4-candidate")
+        "fixed-experimental-exact-scalar-fr-gb-incremental-term-coverage-std-v3@v4-candidate",
+    "exact_gb_incremental_batch8_std_v4" =>
+        "fixed-experimental-exact-scalar-fr-gb-incremental-batch8-std-v4@v4-candidate")
 
 function _profile_contract(arm)
     if arm == "presolve_off" || arm == "presolve_on"
@@ -46,7 +47,8 @@ function _profile_contract(arm)
     elseif arm in (
             "exact_gb_std", "exact_gb_incremental_std_v1",
             "exact_gb_incremental_coverage_std_v2",
-            "exact_gb_incremental_term_coverage_std_v3")
+            "exact_gb_incremental_term_coverage_std_v3",
+            "exact_gb_incremental_batch8_std_v4")
         return (
             schema = PROFILE_V4_SCHEMA,
             tag = PROFILE_V4_TAG,
@@ -57,7 +59,9 @@ function _profile_contract(arm)
                 "exact_gb_incremental_coverage_std_v2" =>
                     "incremental_coverage_std_v2",
                 "exact_gb_incremental_term_coverage_std_v3" =>
-                    "incremental_term_coverage_std_v3")[arm],
+                    "incremental_term_coverage_std_v3",
+                "exact_gb_incremental_batch8_std_v4" =>
+                    "incremental_batch8_std_v4")[arm],
             environment_count = 15,
             fixed_presolve = true)
     end

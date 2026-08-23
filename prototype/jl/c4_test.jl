@@ -139,6 +139,38 @@ production_one_shot = Singular.std(Singular.Ideal(
             production_one_shot[i], production_incremental.basis))
             for i in 1:Singular.ngens(production_one_shot))
 
+# The batch-8 experiment changes only the finite ideal-growth partition.  A
+# ninth redundant row remains pending, is reduced against the exact first
+# basis, and the returned basis generates the same one-shot ideal.
+batch8_progress = Any[]
+batch8_size = Solve.C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8
+batch8_gens = [xprobe for _ in 1:(batch8_size + 1)]
+batch8_incremental = Solve._c4_exact_standard_basis(
+    Rprobe, batch8_gens, collect(eachindex(batch8_gens));
+    strategy = "incremental_batch8_std_v4",
+    progress = (
+        event, iteration, selected, basis_size, remaining; details...) ->
+            push!(batch8_progress, (
+                event = event,
+                iteration = iteration,
+                selected = selected,
+                basis_size = basis_size,
+                remaining = remaining,
+                details = Dict(details))))
+batch8_basis_starts = filter(
+    event -> event.event == "basis_start", batch8_progress)
+@assert length(batch8_basis_starts) == 1
+@assert batch8_basis_starts[1].details[:added] == batch8_size == 8
+@assert batch8_incremental.selected == batch8_size
+@assert all(iszero(Singular.reduce(g, batch8_incremental.basis))
+            for g in batch8_gens)
+@assert all(iszero(Singular.reduce(
+            batch8_incremental.basis[i], production_one_shot))
+            for i in 1:Singular.ngens(batch8_incremental.basis))
+@assert all(iszero(Singular.reduce(
+            production_one_shot[i], batch8_incremental.basis))
+            for i in 1:Singular.ngens(production_one_shot))
+
 # Coverage-aware ordering is a deterministic operational optimization: a
 # nonzero constant wins immediately, otherwise each greedy choice maximizes
 # newly covered variables.  The batch partition remains complete and the

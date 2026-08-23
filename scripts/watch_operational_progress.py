@@ -14,6 +14,7 @@ import json
 import math
 import os
 import re
+import stat
 import sys
 import time
 from typing import Any
@@ -152,16 +153,37 @@ class _Tail:
         self.pending = b""
 
     def read_complete_lines(self) -> list[bytes]:
+        descriptor = None
         try:
-            size = os.path.getsize(self.path)
+            observed = os.lstat(self.path)
+            if (not stat.S_ISREG(observed.st_mode) or
+                    stat.S_ISLNK(observed.st_mode)):
+                return []
+            descriptor = os.open(
+                self.path,
+                os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+            opened = os.fstat(descriptor)
+            if (
+                    not stat.S_ISREG(opened.st_mode) or
+                    (opened.st_dev, opened.st_ino) !=
+                    (observed.st_dev, observed.st_ino)):
+                os.close(descriptor)
+                return []
+            size = opened.st_size
             if size < self.offset:
                 self.offset = 0
                 self.pending = b""
-            with open(self.path, "rb") as handle:
+            with os.fdopen(descriptor, "rb") as handle:
+                descriptor = None
                 handle.seek(self.offset)
                 chunk = handle.read()
                 self.offset = handle.tell()
         except OSError:
+            if descriptor is not None:
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    pass
             return []
         combined = self.pending + chunk
         pieces = combined.splitlines(keepends=True)
@@ -170,6 +192,48 @@ class _Tail:
         else:
             self.pending = b""
         return pieces
+
+
+def _discover_progress_paths(roots: list[str]) -> list[str]:
+    """Find regular sidecars without following directory or file symlinks."""
+    discovered = []
+    for token in roots:
+        root = os.path.abspath(token)
+        try:
+            root_stat = os.lstat(root)
+        except OSError:
+            # A task output root may legitimately appear after the watcher.
+            continue
+        if not stat.S_ISDIR(root_stat.st_mode) or stat.S_ISLNK(
+                root_stat.st_mode):
+            continue
+        for directory, names, files in os.walk(root, followlinks=False):
+            retained_names = []
+            for name in names:
+                path = os.path.join(directory, name)
+                try:
+                    mode = os.lstat(path).st_mode
+                except OSError:
+                    continue
+                if stat.S_ISDIR(mode) and not stat.S_ISLNK(mode):
+                    retained_names.append(name)
+            names[:] = retained_names
+            if "producer-progress.jsonl" not in files:
+                continue
+            path = os.path.join(directory, "producer-progress.jsonl")
+            try:
+                mode = os.lstat(path).st_mode
+            except OSError:
+                continue
+            if stat.S_ISREG(mode) and not stat.S_ISLNK(mode):
+                discovered.append(os.path.abspath(path))
+    return sorted(set(discovered))
+
+
+def _refresh_tails(
+        tails: dict[str, _Tail], discovery_roots: list[str]) -> None:
+    for path in _discover_progress_paths(discovery_roots):
+        tails.setdefault(path, _Tail(path))
 
 
 def _render_new(tails: list[_Tail]) -> int:
@@ -192,7 +256,12 @@ def _render_new(tails: list[_Tail]) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="+", help="JSONL sidecar or stderr log")
+    parser.add_argument("files", nargs="*", help="JSONL sidecar or stderr log")
+    parser.add_argument(
+        "--discover-under", action="append", default=[], metavar="OUTPUT_ROOT",
+        help=(
+            "read-only discovery of producer-progress.jsonl below an output "
+            "root, including roots or sidecars created after startup"))
     parser.add_argument(
         "--follow", action="store_true",
         help="continue reading appended complete lines")
@@ -213,21 +282,27 @@ def main(argv: list[str] | None = None) -> int:
             "--follow requires a positive task-chosen --stable-seconds")
     if not arguments.follow and arguments.stable_seconds is not None:
         parser.error("--stable-seconds is meaningful only with --follow")
+    if not arguments.files and not arguments.discover_under:
+        parser.error("provide a progress file or --discover-under output root")
 
-    tails = [_Tail(path) for path in arguments.files]
-    _render_new(tails)
+    tails = {
+        os.path.abspath(path): _Tail(path) for path in arguments.files}
+    _refresh_tails(tails, arguments.discover_under)
+    _render_new(list(tails.values()))
     if not arguments.follow:
         return 0
     last_visible = time.monotonic()
     try:
         while True:
             time.sleep(arguments.poll_seconds)
-            if _render_new(tails):
+            _refresh_tails(tails, arguments.discover_under)
+            if _render_new(list(tails.values())):
                 last_visible = time.monotonic()
             elif time.monotonic() - last_visible >= arguments.stable_seconds:
                 print(
                     "operational_progress_stable no_new_complete_events "
-                    "sources=%d" % len(tails),
+                    "sources=%d discovery_roots=%d" % (
+                        len(tails), len(arguments.discover_under)),
                     flush=True)
                 last_visible = time.monotonic()
     except KeyboardInterrupt:

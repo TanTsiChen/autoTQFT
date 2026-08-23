@@ -103,6 +103,49 @@ def main() -> int:
         assert "\x1b" not in diagnostic.getvalue()
         assert "bad\\x0a\\x1b[2J.log" in diagnostic.getvalue()
 
+        discovery_root = os.path.join(temporary, "future-output")
+        tails = {}
+        WATCH._refresh_tails(tails, [discovery_root])
+        assert tails == {}
+        sidecar_directory = os.path.join(
+            discovery_root, "attempt-0001", "operational")
+        os.makedirs(sidecar_directory)
+        sidecar = os.path.join(
+            sidecar_directory, "producer-progress.jsonl")
+        with open(sidecar, "wb") as handle:
+            handle.write(raw + b"\n")
+        WATCH._refresh_tails(tails, [discovery_root])
+        assert list(tails) == [os.path.abspath(sidecar)]
+        WATCH._refresh_tails(tails, [discovery_root])
+        assert len(tails) == 1
+        discovered_output = io.StringIO()
+        with contextlib.redirect_stdout(discovered_output):
+            assert WATCH.main([
+                "--discover-under", discovery_root]) == 0
+        assert discovered_output.getvalue().count(
+            "CANONICAL_VALIDATOR STARTED") == 1
+
+        outside = os.path.join(temporary, "outside-progress.jsonl")
+        with open(outside, "wb") as handle:
+            handle.write(raw + b"\n")
+        linked_directory = os.path.join(discovery_root, "linked-attempt")
+        os.symlink(os.path.dirname(outside), linked_directory)
+        linked_file = os.path.join(
+            sidecar_directory, "linked-producer-progress.jsonl")
+        os.symlink(outside, linked_file)
+        assert WATCH._discover_progress_paths([discovery_root]) == [
+            os.path.abspath(sidecar)]
+        explicit_link = os.path.join(temporary, "explicit-progress-link")
+        os.symlink(outside, explicit_link)
+        assert WATCH._Tail(explicit_link).read_complete_lines() == []
+        replaced = os.path.join(temporary, "replaced-progress.jsonl")
+        with open(replaced, "wb") as handle:
+            handle.write(raw + b"\n")
+        replaced_tail = WATCH._Tail(replaced)
+        os.unlink(replaced)
+        os.symlink(outside, replaced)
+        assert replaced_tail.read_complete_lines() == []
+
         for arguments in (
                 ["--poll-seconds", "nan", path],
                 ["--poll-seconds", "inf", path],
@@ -117,9 +160,19 @@ def main() -> int:
                     raise AssertionError(
                         "progress reader accepted a non-finite interval")
 
+        with contextlib.redirect_stderr(io.StringIO()):
+            try:
+                WATCH.main([])
+            except SystemExit as exc:
+                assert exc.code == 2
+            else:
+                raise AssertionError(
+                    "progress reader accepted no file and no discovery root")
+
     print(
         "watch_operational_progress_test=PASS canonical=true "
         "duplicate=false authority=false partial_tail=deferred "
+        "late_discovery=true symlink_follow=false "
         "supervision=false resume=false")
     return 0
 

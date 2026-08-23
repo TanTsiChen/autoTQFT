@@ -1054,6 +1054,23 @@ second scientific protocol. A missing or broken optional display sink does not
 change the computation's verdict; the retained scientific artifacts and their
 claim-specific validators remain the authority boundary.
 
+The read-only renderer may start before a claim-specific attempt directory
+exists.  For example, the following visible terminal discovers regular
+`producer-progress.jsonl` sidecars as they appear below one fresh output root:
+
+```bash
+"$AUTOTQFT_PYTHON" scripts/watch_operational_progress.py \
+  --follow --poll-seconds 2 --stable-seconds 1200 \
+  --discover-under /absolute/path/to/fresh-output
+```
+
+The 1,200-second stable interval is an example for a previously observed
+multi-hour opaque stage, not a project default.  Choose it from the route's
+prior wall time and current event cadence.  The renderer never launches,
+signals, resumes, or validates the task.  Discovery ignores a root that is
+itself a symlink, never descends into symlinked directories, and never opens a
+symlinked sidecar.
+
 ### Opaque exact-kernel escalation
 
 A long silent exact kernel is neither declared healthy nor declared stuck from

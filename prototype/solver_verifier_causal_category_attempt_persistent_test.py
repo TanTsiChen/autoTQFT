@@ -26,6 +26,29 @@ class _ProgressProcess:
     def __init__(self, lines):
         self.stdout = io.StringIO("".join(lines))
 
+    def poll(self):
+        return None
+
+
+class _DelayedProgressStream:
+    def __init__(self, delayed_lines):
+        self._delayed_lines = list(delayed_lines)
+
+    def readline(self):
+        if not self._delayed_lines:
+            return ""
+        delay_seconds, line = self._delayed_lines.pop(0)
+        time.sleep(delay_seconds)
+        return line
+
+
+class _DelayedProgressProcess:
+    def __init__(self, delayed_lines):
+        self.stdout = _DelayedProgressStream(delayed_lines)
+
+    def poll(self):
+        return None
+
 
 class _ShortProgressWriter(io.BytesIO):
     def write(self, raw):
@@ -113,6 +136,33 @@ def _cheap_progress_controls():
     assert session._telemetry[
         "worker_progress_observer_failure_count"] == 0
 
+    # No observer means no operational heartbeat, but the pre-existing
+    # telemetry still counts dispatch-external worker lines and the response.
+    counted_session = object.__new__(PROPOSER.CausalProposalCampaignSession)
+    counted_session._process = _ProgressProcess([
+        "one worker line\n",
+        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000006\n",
+    ])
+    counted_session._session_id = (
+        "causal-proposal-campaign-session-sha256-" + "6" * 64)
+    counted_session._request_ordinal = 6
+    counted_session._telemetry = {
+        "worker_protocol_log_line_count": 0,
+        "worker_progress_event_count": 0,
+        "worker_progress_observer_failure_count": 0,
+    }
+    counted_session._read_marker(
+        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000006",
+        progress_context={
+            "request_id": "request-000006",
+            "mode": "fusion",
+        },
+        started_nanoseconds=time.perf_counter_ns())
+    assert counted_session._telemetry["worker_protocol_log_line_count"] == 1
+    assert counted_session._telemetry["worker_progress_event_count"] == 2
+    assert counted_session._telemetry[
+        "worker_progress_observer_failure_count"] == 0
+
     failed_session = object.__new__(PROPOSER.CausalProposalCampaignSession)
     failed_session._process = _ProgressProcess([
         "one operational line\n",
@@ -141,6 +191,88 @@ def _cheap_progress_controls():
     assert failed_session._telemetry[
         "worker_progress_observer_failure_count"] == 1
     assert failed_session._telemetry["worker_progress_event_count"] == 2
+
+    delayed_events = []
+    delayed_session = object.__new__(PROPOSER.CausalProposalCampaignSession)
+    delayed_session._process = _DelayedProgressProcess(
+        [
+            (0, "presolve: singular degrevlex GB start "
+                "(strategy=std, vars=121, gens=5504)\n"),
+            (0.03,
+             "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000005\n"),
+        ])
+    delayed_session._session_id = (
+        "causal-proposal-campaign-session-sha256-" + "5" * 64)
+    delayed_session._request_ordinal = 5
+    delayed_session._telemetry = {
+        "worker_protocol_log_line_count": 0,
+        "worker_progress_event_count": 0,
+        "worker_progress_observer_failure_count": 0,
+    }
+    original_interval = PROPOSER._progress_silence_interval_ns
+    PROPOSER._progress_silence_interval_ns = lambda _elapsed: 5_000_000
+    try:
+        delayed_session._read_marker(
+            "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000005",
+            progress_observer=delayed_events.append,
+            progress_context={
+                "request_id": "request-000005",
+                "mode": "fusion",
+            },
+            started_nanoseconds=time.perf_counter_ns())
+    finally:
+        PROPOSER._progress_silence_interval_ns = original_interval
+    assert delayed_events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
+    pending = [
+        event for event in delayed_events
+        if event["event_kind"] == "WORKER_RESPONSE_PENDING"]
+    assert pending
+    assert all(event["phase"] == "producer_worker" for event in pending)
+    assert all(event["state"] == "OBSERVED" for event in pending)
+    assert all("response pending" in event["message"] for event in pending)
+    assert all("last confirmed worker message: presolve: singular "
+               "degrevlex GB start" in event["message"] for event in pending)
+    assert all(event["scientific_authority"] is False for event in pending)
+    assert all(event["execution_authority"] is False for event in pending)
+    assert all(event["resume_authority"] is False for event in pending)
+    assert all(event["standalone_authority"] is False for event in pending)
+
+    # The real cadence starts relatively close to an unexpectedly silent
+    # request and widens for a demonstrated long-running opaque stage.
+    assert PROPOSER._progress_silence_interval_ns(0) == 5 * 60 * 10**9
+    assert PROPOSER._progress_silence_interval_ns(
+        30 * 60 * 10**9) == 15 * 60 * 10**9
+    assert PROPOSER._progress_silence_interval_ns(
+        2 * 60 * 60 * 10**9) == 30 * 60 * 10**9
+
+    delayed_failure = object.__new__(
+        PROPOSER.CausalProposalCampaignSession)
+    delayed_failure._process = _DelayedProgressProcess([
+        (0.02, "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000007\n"),
+    ])
+    delayed_failure._session_id = (
+        "causal-proposal-campaign-session-sha256-" + "7" * 64)
+    delayed_failure._request_ordinal = 7
+    delayed_failure._telemetry = {
+        "worker_protocol_log_line_count": 0,
+        "worker_progress_event_count": 0,
+        "worker_progress_observer_failure_count": 0,
+    }
+    PROPOSER._progress_silence_interval_ns = lambda _elapsed: 5_000_000
+    try:
+        delayed_failure._read_marker(
+            "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000007",
+            progress_observer=broken_observer,
+            progress_context={
+                "request_id": "request-000007",
+                "mode": "fusion",
+            },
+            started_nanoseconds=time.perf_counter_ns())
+    finally:
+        PROPOSER._progress_silence_interval_ns = original_interval
+    assert delayed_failure._telemetry[
+        "worker_progress_observer_failure_count"] == 1
+    assert delayed_failure._telemetry["worker_progress_event_count"] == 2
 
 
 def _captured_worker_exit(returncode, stderr_raw, request_ordinal):

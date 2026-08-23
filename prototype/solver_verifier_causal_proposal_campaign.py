@@ -9,10 +9,12 @@ release, writer, or product authority.
 
 import hashlib
 import os
+import queue
 import re
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 
 import canonical_identity as CI
@@ -54,6 +56,12 @@ _SNAPSHOT_FILES = (
 _SESSION_COMPONENT_FILES = _CONTROLLER_SNAPSHOT_FILES + _SNAPSHOT_FILES
 _MODES = {"fusion", "braiding"}
 _OPAQUE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
+_NS_PER_SECOND = 1_000_000_000
+_PROGRESS_SILENCE_SHORT_NS = 5 * 60 * _NS_PER_SECOND
+_PROGRESS_SILENCE_MEDIUM_NS = 15 * 60 * _NS_PER_SECOND
+_PROGRESS_SILENCE_LONG_NS = 30 * 60 * _NS_PER_SECOND
+_PROGRESS_SILENCE_MEDIUM_AFTER_NS = 30 * 60 * _NS_PER_SECOND
+_PROGRESS_SILENCE_LONG_AFTER_NS = 2 * 60 * 60 * _NS_PER_SECOND
 
 
 class CausalProposalCampaignRejected(ValueError):
@@ -74,6 +82,20 @@ def _sha256(raw):
 
 def _copy_exact(value):
     return CI.loads_exact_json(CI.canonical_json(value))
+
+
+def _progress_silence_interval_ns(elapsed_nanoseconds):
+    """Choose a dynamically paced observation interval for a silent worker.
+
+    This is an operational display cadence, not a timeout, budget, progress
+    percentage, or scientific input.  The interval widens after the request
+    has demonstrated that it belongs to a long opaque stage.
+    """
+    if elapsed_nanoseconds < _PROGRESS_SILENCE_MEDIUM_AFTER_NS:
+        return _PROGRESS_SILENCE_SHORT_NS
+    if elapsed_nanoseconds < _PROGRESS_SILENCE_LONG_AFTER_NS:
+        return _PROGRESS_SILENCE_MEDIUM_NS
+    return _PROGRESS_SILENCE_LONG_NS
 
 
 def validate_snapshot_manifest(document):
@@ -367,6 +389,7 @@ class CausalProposalCampaignSession:
         phase, state = {
             "REQUEST_DISPATCHED": ("producer_request", "STARTED"),
             "WORKER_PROGRESS": ("producer_worker", "OBSERVED"),
+            "WORKER_RESPONSE_PENDING": ("producer_worker", "OBSERVED"),
             "REQUEST_RESPONSE_RECEIVED": ("producer_request", "RETURNED"),
         }[event_kind]
         return {
@@ -417,9 +440,115 @@ class CausalProposalCampaignSession:
         if self._process is None or self._process.stdout is None:
             raise CausalProposalCampaignUnavailable(
                 "persistent proposer worker has no response channel")
+
+        # Startup, close, and scientific requests without an observer retain
+        # the original blocking protocol path.  A request with an operational
+        # sink uses one daemon reader so the controlling thread can report a
+        # long silent native call without changing the worker protocol.
+        if progress_context is None or progress_observer is None:
+            event_ordinal = first_event_ordinal
+            while True:
+                line = self._process.stdout.readline()
+                if line == "":
+                    raise CausalProposalCampaignUnavailable(
+                        "persistent proposer worker ended before its response")
+                value = line.rstrip("\n")
+                elapsed = (
+                    time.perf_counter_ns() - started_nanoseconds
+                    if started_nanoseconds is not None else 0)
+                if value == expected:
+                    if progress_context is not None:
+                        self._emit_progress(
+                            None,
+                            self._progress_event(
+                                event_kind="REQUEST_RESPONSE_RECEIVED",
+                                event_ordinal=event_ordinal,
+                                elapsed_nanoseconds=elapsed,
+                                message=None,
+                                **progress_context))
+                    return
+                self._telemetry["worker_protocol_log_line_count"] += 1
+                if progress_context is not None:
+                    self._emit_progress(
+                        None,
+                        self._progress_event(
+                            event_kind="WORKER_PROGRESS",
+                            event_ordinal=event_ordinal,
+                            elapsed_nanoseconds=elapsed,
+                            message=value,
+                            **progress_context))
+                    event_ordinal += 1
+
+        received = queue.Queue(maxsize=128)
+
+        def read_until_marker():
+            try:
+                while True:
+                    line = self._process.stdout.readline()
+                    received.put(("line", line))
+                    if line == "" or line.rstrip("\n") == expected:
+                        return
+            except Exception as exc:
+                received.put(("error", exc))
+
+        reader = threading.Thread(
+            target=read_until_marker,
+            name="autotqft-proposer-protocol-reader",
+            daemon=True)
+        reader.start()
         event_ordinal = first_event_ordinal
+        last_worker_message = None
+        silent_since = time.perf_counter_ns()
         while True:
-            line = self._process.stdout.readline()
+            now = time.perf_counter_ns()
+            elapsed = (
+                now - started_nanoseconds
+                if started_nanoseconds is not None else 0)
+            silence_interval = _progress_silence_interval_ns(elapsed)
+            wait_nanoseconds = max(
+                0, silence_interval - (now - silent_since))
+            if progress_observer is None:
+                kind, payload = received.get()
+            else:
+                try:
+                    kind, payload = received.get(
+                        timeout=wait_nanoseconds / _NS_PER_SECOND)
+                except queue.Empty:
+                    # ``poll() is None`` establishes only that the process has
+                    # not exited.  It does not claim mathematical progress, a
+                    # live solver queue, or eventual termination.
+                    worker_present = self._process.poll() is None
+                    if worker_present:
+                        now = time.perf_counter_ns()
+                        elapsed = (
+                            now - started_nanoseconds
+                            if started_nanoseconds is not None else 0)
+                        silence_seconds = (
+                            now - silent_since) // _NS_PER_SECOND
+                        message = (
+                            "worker process remains present; response pending "
+                            "after %d seconds without a protocol line" %
+                            silence_seconds)
+                        if last_worker_message is not None:
+                            message += "; last confirmed worker message: " + \
+                                last_worker_message
+                        progress_observer = self._emit_progress(
+                            progress_observer,
+                            self._progress_event(
+                                event_kind="WORKER_RESPONSE_PENDING",
+                                event_ordinal=event_ordinal,
+                                elapsed_nanoseconds=elapsed,
+                                message=message,
+                                **progress_context))
+                        event_ordinal += 1
+                        silent_since = now
+                    if progress_observer is None or not worker_present:
+                        kind, payload = received.get()
+                    else:
+                        continue
+            if kind == "error":
+                raise payload
+            line = payload
             if line == "":
                 raise CausalProposalCampaignUnavailable(
                     "persistent proposer worker ended before its response")
@@ -437,21 +566,23 @@ class CausalProposalCampaignSession:
                             elapsed_nanoseconds=elapsed,
                             message=None,
                             **progress_context))
+                reader.join()
                 return
             self._telemetry["worker_protocol_log_line_count"] += 1
-            if progress_context is not None:
-                elapsed = (
-                    time.perf_counter_ns() - started_nanoseconds
-                    if started_nanoseconds is not None else 0)
-                progress_observer = self._emit_progress(
-                    progress_observer,
-                    self._progress_event(
-                        event_kind="WORKER_PROGRESS",
-                        event_ordinal=event_ordinal,
-                        elapsed_nanoseconds=elapsed,
-                        message=value,
-                        **progress_context))
-                event_ordinal += 1
+            last_worker_message = value
+            silent_since = time.perf_counter_ns()
+            elapsed = (
+                silent_since - started_nanoseconds
+                if started_nanoseconds is not None else 0)
+            progress_observer = self._emit_progress(
+                progress_observer,
+                self._progress_event(
+                    event_kind="WORKER_PROGRESS",
+                    event_ordinal=event_ordinal,
+                    elapsed_nanoseconds=elapsed,
+                    message=value,
+                    **progress_context))
+            event_ordinal += 1
 
     def _abort(self):
         process = self._process

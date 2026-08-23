@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/literature-proposal-context-v1-candidate.schema.json",
+  "oneOf": [
+    {"$ref": "#/$defs/context"},
+    {"$ref": "#/$defs/attribution"}
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "authority_boundaries": {
+      "type": "object",
+      "required": [
+        "scientific_authority",
+        "verifier_authority",
+        "equivalence_authority",
+        "three_database_comparison_authority",
+        "novelty_authority",
+        "admission_authority",
+        "release_authority",
+        "writer_authority",
+        "product_authority",
+        "standalone_evidence_authority"
+      ],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "verifier_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "three_database_comparison_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "standalone_evidence_authority": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "citation": {
+      "type": "object",
+      "required": ["title", "creators", "publication_year", "source_kind", "stable_locator"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1, "maxLength": 500},
+        "creators": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {"type": "string", "minLength": 1, "maxLength": 200}
+        },
+        "publication_year": {"type": "integer", "minimum": 1800, "maximum": 2200},
+        "source_kind": {"enum": ["paper", "preprint", "book", "thesis", "proceedings", "repository_reference"]},
+        "stable_locator": {"type": "string", "minLength": 5, "maxLength": 1000}
+      },
+      "additionalProperties": false
+    },
+    "knowledge": {
+      "type": "object",
+      "required": ["roles", "summary", "proposal_cues", "hypotheses", "convention_notes", "verbatim_excerpt_included"],
+      "properties": {
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"enum": ["construction", "family", "parameterization", "ansatz", "obstruction", "equivalence_strategy", "proof_strategy", "interpretation", "campaign_direction"]}
+        },
+        "summary": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "proposal_cues": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+        },
+        "hypotheses": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+        },
+        "convention_notes": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+        },
+        "verbatim_excerpt_included": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "entry": {
+      "type": "object",
+      "required": ["entry_id", "citation", "inspection", "retrieval", "knowledge", "context_use_status"],
+      "properties": {
+        "entry_id": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{0,99}$"},
+        "citation": {"$ref": "#/$defs/citation"},
+        "inspection": {
+          "type": "object",
+          "required": ["status", "inspected_on", "locator_within_source"],
+          "properties": {
+            "status": {"const": "inspected_for_proposal_context"},
+            "inspected_on": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+            "locator_within_source": {"type": "string", "minLength": 1, "maxLength": 1000}
+          },
+          "additionalProperties": false
+        },
+        "retrieval": {
+          "type": "object",
+          "required": ["method", "ordinal"],
+          "properties": {
+            "method": {"enum": ["manual", "open_search", "citation_graph", "repository_reference"]},
+            "ordinal": {"type": "integer", "minimum": 1}
+          },
+          "additionalProperties": false
+        },
+        "knowledge": {"$ref": "#/$defs/knowledge"},
+        "context_use_status": {"const": "proposal_context_only_no_claim_promotion"}
+      },
+      "additionalProperties": false
+    },
+    "source_firewall": {
+      "type": "object",
+      "required": [
+        "exact_external_database_rows_included",
+        "post_freeze_comparison_answers_included",
+        "prior_product_catalogue_entries_included",
+        "literature_search_miss_is_evidence",
+        "open_literature_is_exhaustive",
+        "candidate_citation_required",
+        "scientific_reference_promotion_is_automatic"
+      ],
+      "properties": {
+        "exact_external_database_rows_included": {"const": false},
+        "post_freeze_comparison_answers_included": {"const": false},
+        "prior_product_catalogue_entries_included": {"const": false},
+        "literature_search_miss_is_evidence": {"const": false},
+        "open_literature_is_exhaustive": {"const": false},
+        "candidate_citation_required": {"const": false},
+        "scientific_reference_promotion_is_automatic": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "context": {
+      "type": "object",
+      "required": ["schema", "context_id", "body"],
+      "properties": {
+        "schema": {"const": "literature-proposal-context@v1-candidate"},
+        "context_id": {"type": "string", "pattern": "^literature-context-sha256:[0-9a-f]{64}$"},
+        "body": {
+          "type": "object",
+          "required": ["purpose", "source_firewall", "entries", "authority_boundaries"],
+          "properties": {
+            "purpose": {"type": "string", "minLength": 1, "maxLength": 1000},
+            "source_firewall": {"$ref": "#/$defs/source_firewall"},
+            "entries": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {"$ref": "#/$defs/entry"}
+            },
+            "authority_boundaries": {"$ref": "#/$defs/authority_boundaries"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "fixed_projection": {
+      "type": "object",
+      "required": ["candidate_record_id", "candidate_payload_sha256", "candidate_payload_byte_length", "requested_claim"],
+      "properties": {
+        "candidate_record_id": {"type": "string", "pattern": "^theory-candidate-sha256:[0-9a-f]{64}$"},
+        "candidate_payload_sha256": {"$ref": "#/$defs/sha256"},
+        "candidate_payload_byte_length": {"type": "integer", "minimum": 1},
+        "requested_claim": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "attribution": {
+      "type": "object",
+      "required": ["schema", "attribution_id", "body"],
+      "properties": {
+        "schema": {"const": "literature-candidate-attribution@v1-candidate"},
+        "attribution_id": {"type": "string", "pattern": "^literature-attribution-sha256:[0-9a-f]{64}$"},
+        "body": {
+          "type": "object",
+          "required": ["context", "candidate", "verification_boundary", "authority_boundaries"],
+          "properties": {
+            "context": {
+              "type": "object",
+              "required": ["context_id", "canonical_document_sha256", "canonical_document_byte_length"],
+              "properties": {
+                "context_id": {"type": "string", "pattern": "^literature-context-sha256:[0-9a-f]{64}$"},
+                "canonical_document_sha256": {"$ref": "#/$defs/sha256"},
+                "canonical_document_byte_length": {"type": "integer", "minimum": 1}
+              },
+              "additionalProperties": false
+            },
+            "candidate": {
+              "type": "object",
+              "required": ["candidate_record_id", "canonical_envelope_sha256", "canonical_envelope_byte_length", "fixed_verification_projection"],
+              "properties": {
+                "candidate_record_id": {"type": "string", "pattern": "^theory-candidate-sha256:[0-9a-f]{64}$"},
+                "canonical_envelope_sha256": {"$ref": "#/$defs/sha256"},
+                "canonical_envelope_byte_length": {"type": "integer", "minimum": 1},
+                "fixed_verification_projection": {"$ref": "#/$defs/fixed_projection"}
+              },
+              "additionalProperties": false
+            },
+            "verification_boundary": {
+              "type": "object",
+              "required": ["literature_context_is_optional", "literature_context_consumed_by_verifier", "retrieval_rank_consumed_by_verifier", "provenance_consumed_by_verifier", "candidate_bytes_are_only_proposal_input_to_verifier", "claim_support_requires_separate_scientific_reference"],
+              "properties": {
+                "literature_context_is_optional": {"const": true},
+                "literature_context_consumed_by_verifier": {"const": false},
+                "retrieval_rank_consumed_by_verifier": {"const": false},
+                "provenance_consumed_by_verifier": {"const": false},
+                "candidate_bytes_are_only_proposal_input_to_verifier": {"const": true},
+                "claim_support_requires_separate_scientific_reference": {"const": true}
+              },
+              "additionalProperties": false
+            },
+            "authority_boundaries": {"$ref": "#/$defs/authority_boundaries"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

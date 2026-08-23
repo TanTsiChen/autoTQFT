@@ -31,6 +31,17 @@
 > only production switch, optimized real 11-record Kac execution, and all 121
 > ordered fibres remain open in exactly that order.  Every candidate document
 > is authority-false, and no Julia was run while adding this checkpoint route.
+>
+> The open-literature workstream has also reached its first code boundary.
+> A standalone candidate contract now validates non-exhaustive inspected-source
+> metadata and concise non-verbatim proposal notes, renders them only as
+> untrusted proposer context, and optionally records their attribution to an
+> already frozen theory candidate.  Retrieval order and provenance are absent
+> from the fixed-candidate verifier projection, and an absent or invalid
+> context sidecar does not invalidate that candidate.  The remaining work is
+> to populate reviewed contexts, connect an explicitly bounded proposer, and
+> measure exact-verified yield and diversity; no retrieval corpus or model
+> session is claimed by this interface alone.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
@@ -727,6 +738,17 @@ The harness must prove that literature provenance, retrieval ranking, or a
 model suggestion cannot alter a frozen candidate verdict or bypass the
 source firewall. There is no literature-denominator count and no completion
 barrier for this workstream.
+
+The first candidate interface now enforces that split without modifying the
+existing theory-candidate or verifier contracts.  It content-binds one
+non-exhaustive context and one optional attribution sidecar, excludes embedded
+source documents and verbatim excerpts, scrubs the existing external-source
+and prior-product environment variables, and projects a fixed candidate to
+exactly its original payload and claim request.  Focused controls rerank and
+reprovenance the same context, corrupt or omit the sidecar, and retain the
+same candidate bytes and verifier input.  This closes the input boundary only;
+reviewed context population, retrieval integration, a registered proposer,
+and verified-yield/diversity experiments remain open.
 
 ### Wave-1 stage exits
 

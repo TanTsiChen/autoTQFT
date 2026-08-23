@@ -121,6 +121,12 @@ production_basis_starts = filter(
 @assert length(production_basis_starts) == 1
 @assert production_basis_starts[1].details[:added] ==
         production_batch == 16
+@assert production_basis_starts[1].details[:added_term_count] ==
+        production_batch
+@assert production_basis_starts[1].details[:added_min_terms] == 1
+@assert production_basis_starts[1].details[:added_max_terms] == 1
+@assert production_basis_starts[1].details[:added_variable_count] == 1
+@assert production_basis_starts[1].details[:selected_variable_count] == 1
 @assert production_incremental.selected == production_batch
 @assert all(iszero(Singular.reduce(g, production_incremental.basis))
             for g in production_incremental_gens)

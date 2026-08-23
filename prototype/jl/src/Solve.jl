@@ -1034,6 +1034,16 @@ function _c4_generator_variable_count(generators)
     length(exponent_vectors[1])
 end
 
+function _c4_generator_support(generator)
+    support = BitSet()
+    for exponents in Singular.exponent_vectors(generator)
+        for (index, exponent) in enumerate(exponents)
+            iszero(exponent) || push!(support, index)
+        end
+    end
+    support
+end
+
 function _c4_adaptive_initial_count(generators, maximum::Int)
     maximum > 0 || error("exact C4 Groebner batch maximum must be positive")
     min(
@@ -1095,6 +1105,7 @@ function _c4_incremental_std(
             length(Singular.coefficients(generators[i])),
             original_indices[i]))
     selected = Int[]
+    selected_variable_support = BitSet()
     basis = nothing
     iteration = 0
     batch_size = effective_initial
@@ -1164,16 +1175,48 @@ function _c4_incremental_std(
         take = min(batch_size, length(candidates))
         chosen = candidates[1:take]
         chosen_local = first.(chosen)
+        chosen_generators = last.(chosen)
+        batch_shape = nothing
+        if progress !== nothing
+            try
+                chosen_term_counts = [
+                    length(Singular.coefficients(generator))
+                    for generator in chosen_generators]
+                chosen_variable_support = BitSet()
+                for generator in chosen_generators
+                    union!(
+                        chosen_variable_support,
+                        _c4_generator_support(generator))
+                end
+                union!(
+                    selected_variable_support,
+                    chosen_variable_support)
+                batch_shape = (
+                    added_term_count = sum(chosen_term_counts),
+                    added_min_terms = minimum(chosen_term_counts),
+                    added_max_terms = maximum(chosen_term_counts),
+                    added_variable_count = length(chosen_variable_support),
+                    selected_variable_count =
+                        length(selected_variable_support))
+            catch err
+                (err isa InterruptException || err isa OutOfMemoryError) &&
+                    rethrow()
+                # Shape reporting is operational only.  If libSingular cannot
+                # expose one support summary, retain the exact computation and
+                # its ordinary progress events without the optional fields.
+                batch_shape = nothing
+            end
+        end
         append!(selected, chosen_local)
         chosen_set = Set(chosen_local)
         pending = [
             row[1] for row in candidates
             if !(row[1] in chosen_set)]
         inputs = basis === nothing ?
-            last.(chosen) :
+            chosen_generators :
             vcat(
                 [basis[i] for i in 1:Singular.ngens(basis)],
-                last.(chosen))
+                chosen_generators)
         _c4_emit_progress(
             progress, "ideal_start", iteration, length(selected),
             prior_basis_size, length(pending);
@@ -1185,10 +1228,18 @@ function _c4_incremental_std(
             prior_basis_size, length(pending);
             added = take, input_count = length(inputs),
             seconds = time() - ideal_started)
-        _c4_emit_progress(
-            progress, "basis_start", iteration, length(selected),
-            prior_basis_size, length(pending);
-            added = take, input_count = length(inputs))
+        if batch_shape === nothing
+            _c4_emit_progress(
+                progress, "basis_start", iteration, length(selected),
+                prior_basis_size, length(pending);
+                added = take, input_count = length(inputs))
+        else
+            _c4_emit_progress(
+                progress, "basis_start", iteration, length(selected),
+                prior_basis_size, length(pending);
+                added = take, input_count = length(inputs),
+                batch_shape...)
+        end
         started = time()
         basis = _c4_observed_std(ideal, progress)
         seconds = time() - started
@@ -1811,7 +1862,12 @@ function solve_pentagon(labels, unit, Nc)
             dimension = nothing, seconds = nothing,
             added = nothing, input_count = nothing,
             candidate_count = nothing,
-            processed_count = nothing) -> begin
+            processed_count = nothing,
+            added_term_count = nothing,
+            added_min_terms = nothing,
+            added_max_terms = nothing,
+            added_variable_count = nothing,
+            selected_variable_count = nothing) -> begin
         println(
             "pentagon: exact GB ", event,
             " iteration=", iteration,
@@ -1826,6 +1882,14 @@ function solve_pentagon(labels, unit, Nc)
                 "" : " inputs=$(input_count)",
             candidate_count === nothing ?
                 "" : " candidates=$(candidate_count)",
+            added_term_count === nothing ?
+                "" : " added_terms=$(added_term_count)",
+            added_min_terms === nothing ?
+                "" : " added_term_range=$(added_min_terms)-$(added_max_terms)",
+            added_variable_count === nothing ?
+                "" : " added_variables=$(added_variable_count)",
+            selected_variable_count === nothing ?
+                "" : " selected_variables=$(selected_variable_count)",
             dimension === nothing ?
                 "" : " dim=$(dimension)",
             seconds === nothing ?

@@ -13,6 +13,7 @@ import causal_discovery_rank4_r4_005_presolve_differential_v1_candidate as D
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_profiled_proposal_campaign_v2_candidate as SESSION
 import solver_verifier_causal_proposal_campaign as BASE_SESSION
+import solver_verifier_causal_proposal_exact_gb_profile_v4_candidate as EXACT_PROFILE
 import solver_verifier_causal_proposal_profile_v3_candidate as PROFILE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
@@ -297,6 +298,29 @@ def main():
     mutated = PROFILE.profile_document("presolve_off")
     mutated["solver_environment"][PROFILE.PRESOLVE_CONTROL] = "1"
     assert PROFILE.profile_document("presolve_off") != mutated
+
+    standard, incremental = EXACT_PROFILE.validate_exact_pair()
+    assert {
+        key for key in standard["solver_environment"]
+        if standard["solver_environment"][key] !=
+            incremental["solver_environment"][key]
+    } == {EXACT_PROFILE.EXACT_GB_CONTROL}
+    for arm in EXACT_PROFILE.ARMS:
+        strategy_snapshot = snapshot(arm)
+        assert strategy_snapshot["body"]["arm"] == arm
+        assert strategy_snapshot["body"]["solver_profile"] == (
+            EXACT_PROFILE.profile_document(arm))
+        assert strategy_snapshot["body"]["solver_profile_reference"] == (
+            EXACT_PROFILE.profile_reference(arm))
+        assert strategy_snapshot["body"]["child_profile"][
+            "experimental_control"] == EXACT_PROFILE.EXACT_GB_CONTROL
+    driver_raw = (
+        D._HERE / "jl" /
+        "scientific_scalar_category_profiled_proposal_campaign_"
+        "driver_v2_candidate.jl").read_text(encoding="utf-8")
+    assert "exact_gb_std" in driver_raw
+    assert "exact_gb_incremental_std_v1" in driver_raw
+    assert "exact_backend_equivalence_authority" in driver_raw
 
     with tempfile.TemporaryDirectory() as temporary:
         # macOS may spell the system temporary root through /var -> /private/var.

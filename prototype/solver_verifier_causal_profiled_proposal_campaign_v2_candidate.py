@@ -2,9 +2,10 @@
 """Fresh, single-F profiled proposer session for the R4_005 differential.
 
 This process-local session reuses the existing proposer transport and output
-validation.  Its immutable snapshot additionally binds one of the two exact
-v3 solver profiles and the child's pre-dispatch runtime attestation.  It owns
-no scientific, execution, coverage, identity, or lifecycle authority.
+validation.  Its immutable snapshot additionally binds one profile from a
+small, versioned, fixed profile family and the child's pre-dispatch runtime
+attestation.  It owns no scientific, execution, coverage, identity, or
+lifecycle authority.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ import tomllib
 import canonical_identity as CI
 import production_specs as PRODUCTION
 import solver_verifier_causal_proposal_campaign as BASE
+import solver_verifier_causal_proposal_exact_gb_profile_v4_candidate as EXACT_PROFILE
 import solver_verifier_causal_proposal_profile_v3_candidate as PROFILE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
@@ -59,6 +61,7 @@ _JULIA_FILES = (
 _CONTROLLER_FILES = (
     "prototype/solver_verifier_causal_profiled_proposal_campaign_v2_candidate.py",
     "prototype/solver_verifier_causal_proposal_campaign.py",
+    "prototype/solver_verifier_causal_proposal_exact_gb_profile_v4_candidate.py",
     "prototype/solver_verifier_causal_proposal_profile_v3_candidate.py",
     "prototype/solver_verifier_causal_proposal_profile_v2_candidate.py",
     "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
@@ -82,6 +85,15 @@ class ProfiledProposalCampaignRejected(BASE.CausalProposalCampaignRejected):
 
 class ProfiledProposalCampaignUnavailable(BASE.CausalProposalCampaignUnavailable):
     """The fresh profiled proposer worker is operationally unavailable."""
+
+
+def _profile_contract(arm: str):
+    if type(arm) is str and arm in PROFILE.ARMS:
+        return PROFILE
+    if type(arm) is str and arm in EXACT_PROFILE.ARMS:
+        return EXACT_PROFILE
+    raise ProfiledProposalCampaignRejected(
+        "profiled proposer session selector is invalid")
 
 
 def _sha256(raw: bytes) -> str:
@@ -142,16 +154,17 @@ def _runtime_expectation(sources: dict[str, bytes]) -> dict:
 
 
 def _child_profile(arm: str) -> dict:
-    profile = PROFILE.profile_document(arm)
+    contract = _profile_contract(arm)
+    profile = contract.profile_document(arm)
     return {
         "schema": CHILD_PROFILE_SCHEMA,
         "profile": profile["profile"],
         "arm": arm,
-        "experimental_control": PROFILE.PRESOLVE_CONTROL,
+        "experimental_control": profile["experimental_control"],
         "profile_environment": _copy_exact(profile["solver_environment"]),
         "profile_sha256": profile["solver_environment_sha256"],
         "profile_document": _copy_exact(profile),
-        "profile_reference": PROFILE.profile_reference(arm),
+        "profile_reference": contract.profile_reference(arm),
         "registry_sha256": profile["theory_boundary_registry_sha256"],
         "scrub_keys": list(PROFILE.SCRUB_KEYS),
         "thread_environment": dict(_THREAD_ITEMS),
@@ -290,7 +303,8 @@ def _manifest_body(
         session_nonce: str, arm: str, component_digest: str,
         components: list, child: dict, startup: dict,
         runtime_expectation: dict) -> dict:
-    profile_document = PROFILE.profile_document(arm)
+    contract = _profile_contract(arm)
+    profile_document = contract.profile_document(arm)
     startup_raw = CI.canonical_bytes(startup)
     return {
         "session_profile": SESSION_PROFILE,
@@ -301,7 +315,7 @@ def _manifest_body(
             {"logical_name": row[0], "byte_count": row[1], "sha256": row[2]}
             for row in components],
         "solver_profile": profile_document,
-        "solver_profile_reference": PROFILE.profile_reference(arm),
+        "solver_profile_reference": contract.profile_reference(arm),
         "child_profile": _copy_exact(child),
         "startup_attestation": _copy_exact(startup),
         "startup_attestation_reference": _reference(
@@ -346,7 +360,7 @@ def validate_snapshot_manifest(document: dict) -> dict:
             body.get("session_profile") != SESSION_PROFILE or
             not isinstance(body.get("session_nonce"), str) or
             not _OPAQUE.fullmatch(body["session_nonce"]) or
-            body.get("arm") not in PROFILE.ARMS or
+            body.get("arm") not in PROFILE.ARMS + EXACT_PROFILE.ARMS or
             body.get("source_blind") is not True or
             body.get("request_count") != 0 or
             any(body.get(field) is not False for field in (
@@ -358,9 +372,10 @@ def validate_snapshot_manifest(document: dict) -> dict:
         raise ProfiledProposalCampaignRejected(
             "profiled proposer snapshot changed authority or identity")
     arm = body["arm"]
-    PROFILE.validate_profile_document(body["solver_profile"], arm)
+    contract = _profile_contract(arm)
+    contract.validate_profile_document(body["solver_profile"], arm)
     profile_raw = CI.canonical_bytes(body["solver_profile"])
-    if body["solver_profile_reference"] != PROFILE.profile_reference(arm):
+    if body["solver_profile_reference"] != contract.profile_reference(arm):
         raise ProfiledProposalCampaignRejected(
             "profiled proposer snapshot changed solver profile binding")
     child = _child_profile(arm)
@@ -416,7 +431,7 @@ def validate_snapshot_manifest(document: dict) -> dict:
         raise ProfiledProposalCampaignRejected(
             "profiled proposer session identity is stale")
     # The explicit reference check above also proves these exact bytes.
-    if profile_raw != CI.canonical_bytes(PROFILE.profile_document(arm)):
+    if profile_raw != CI.canonical_bytes(contract.profile_document(arm)):
         raise ProfiledProposalCampaignRejected(
             "profiled proposer profile bytes changed")
     return document
@@ -473,7 +488,7 @@ class ProfiledCausalProposalCampaignSession(BASE.CausalProposalCampaignSession):
             if (
                     not isinstance(session_nonce, str) or
                     not _OPAQUE.fullmatch(session_nonce) or
-                    arm not in PROFILE.ARMS):
+                    arm not in PROFILE.ARMS + EXACT_PROFILE.ARMS):
                 raise ProfiledProposalCampaignRejected(
                     "profiled proposer session selector is invalid")
             started = time.perf_counter_ns()
@@ -488,10 +503,11 @@ class ProfiledCausalProposalCampaignSession(BASE.CausalProposalCampaignSession):
             self._telemetry["implementation_snapshot_byte_count"] = sum(
                 row[1] for row in component_rows)
             clean = ADAPTER._scrubbed_environment(environment)
-            self._environment = PROFILE.build_profiled_environment(clean, arm)
+            contract = _profile_contract(arm)
+            self._environment = contract.build_profiled_environment(clean, arm)
             self._environment.update(dict(_THREAD_ITEMS))
             self._environment.pop("JULIA_SYSIMAGE", None)
-            PROFILE.validate_profiled_environment(self._environment, arm)
+            contract.validate_profiled_environment(self._environment, arm)
             julia, project = ADAPTER._julia_runtime(self._environment)
             self._temporary = tempfile.TemporaryDirectory(
                 prefix="autotqft-profiled-proposal-campaign-")

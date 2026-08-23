@@ -1,11 +1,12 @@
 #!/usr/bin/env julia
 
-"""One-request exact-profile scalar-F worker for the presolve differential.
+"""One-request exact-profile scalar-F worker for fixed solver differentials.
 
 The existing proposal implementation remains the sole solver.  This successor
-only validates one of two exact source-blind environments, attests the pinned
-runtime before READY, and accepts exactly one fusion request.  It grants no
-verdict, equivalence, identity, coverage, or lifecycle authority.
+only validates one of two explicitly versioned two-arm source-blind profile
+families, attests the pinned runtime before READY, and accepts exactly one
+fusion request.  It grants no verdict, equivalence, identity, coverage, or
+lifecycle authority.
 """
 
 include(joinpath(
@@ -18,10 +19,37 @@ const PROFILED_V2_STARTUP_SCHEMA =
 const PROFILED_V2_READY = "AUTOTQFT_PROFILED_PROPOSAL_CAMPAIGN_V2_READY"
 const PROFILE_V3_SCHEMA = "causal-proposal-solver-profile@v3-candidate"
 const PROFILE_V3_TAG = "autotqft-causal-proposal-solver-profile@v3"
+const PROFILE_V4_SCHEMA = "causal-proposal-exact-gb-profile@v4-candidate"
+const PROFILE_V4_TAG = "autotqft-causal-proposal-exact-gb-profile@v4"
 const PRESOLVE_CONTROL = "AUTOTQFT_PENTAGON_PRESOLVE"
+const EXACT_GB_CONTROL = "AUTOTQFT_C4_EXACT_GB"
 const PROFILE_NAMES = Dict(
     "presolve_off" => "reviewed-exact-scalar-fr-presolve-off@v3-candidate",
-    "presolve_on" => "reviewed-exact-scalar-fr-presolve-on@v3-candidate")
+    "presolve_on" => "reviewed-exact-scalar-fr-presolve-on@v3-candidate",
+    "exact_gb_std" => "fixed-experimental-exact-scalar-fr-gb-std@v4-candidate",
+    "exact_gb_incremental_std_v1" =>
+        "fixed-experimental-exact-scalar-fr-gb-incremental-std-v1@v4-candidate")
+
+function _profile_contract(arm)
+    if arm == "presolve_off" || arm == "presolve_on"
+        return (
+            schema = PROFILE_V3_SCHEMA,
+            tag = PROFILE_V3_TAG,
+            control = PRESOLVE_CONTROL,
+            value = arm == "presolve_off" ? "0" : "1",
+            environment_count = 14,
+            fixed_presolve = false)
+    elseif arm == "exact_gb_std" || arm == "exact_gb_incremental_std_v1"
+        return (
+            schema = PROFILE_V4_SCHEMA,
+            tag = PROFILE_V4_TAG,
+            control = EXACT_GB_CONTROL,
+            value = arm == "exact_gb_std" ? "std" : "incremental_std_v1",
+            environment_count = 15,
+            fixed_presolve = true)
+    end
+    error("profiled v2 proposal driver arm changed")
+end
 
 function _authority_false(document, fields, label)
     all(field -> get(document, field, nothing) === false, fields) ||
@@ -33,14 +61,17 @@ function _profile_reference(document)
     digest = _sha256hex(raw)
     Dict{String,Any}(
         "schema" => "scientific-artifact-reference@v1",
-        "artifact_id" => "causal-proposal-solver-profile-sha256-" * digest,
-        "artifact_schema" => PROFILE_V3_SCHEMA,
+        "artifact_id" =>
+            (document["schema"] == PROFILE_V4_SCHEMA ?
+                "causal-proposal-exact-gb-profile-sha256-" :
+                "causal-proposal-solver-profile-sha256-") * digest,
+        "artifact_schema" => document["schema"],
         "media_type" => "application/json",
         "byte_count" => length(raw),
         "sha256" => digest)
 end
 
-function _validate_profile_v3(root)
+function _validate_profile(root)
     profile_path = _campaign_path(
         root, joinpath(root, "child-profile.json"); must_exist = true)
     profile = _read_exact_json(profile_path)
@@ -60,9 +91,10 @@ function _validate_profile_v3(root)
     arm = profile["arm"]
     arm isa String && haskey(PROFILE_NAMES, arm) ||
         error("profiled v2 proposal driver arm changed")
+    contract = _profile_contract(arm)
     profile["profile"] == PROFILE_NAMES[arm] ||
         error("profiled v2 proposal driver name changed")
-    profile["experimental_control"] == PRESOLVE_CONTROL ||
+    profile["experimental_control"] == contract.control ||
         error("profiled v2 experimental control changed")
     profile["source_blind"] === true &&
         profile["diagnostic_only"] === false &&
@@ -77,11 +109,13 @@ function _validate_profile_v3(root)
 
     installed = _string_dict(
         profile["profile_environment"], "profiled v2 environment")
-    length(installed) == 14 ||
-        error("profiled v2 environment is not exact 14-key")
-    get(installed, PRESOLVE_CONTROL, nothing) ==
-        (arm == "presolve_off" ? "0" : "1") ||
-        error("profiled v2 arm selected the wrong presolve value")
+    length(installed) == contract.environment_count ||
+        error("profiled v2 environment has the wrong exact denominator")
+    get(installed, contract.control, nothing) == contract.value ||
+        error("profiled v2 arm selected the wrong experimental value")
+    (!contract.fixed_presolve ||
+        get(installed, PRESOLVE_CONTROL, nothing) == "1") ||
+        error("profiled v2 exact-GB arm changed the presolve-on baseline")
     scrub_keys = _string_vector(profile["scrub_keys"], "profiled v2 scrub keys")
     threads = _string_dict(
         profile["thread_environment"], "profiled v2 thread environment")
@@ -98,7 +132,7 @@ function _validate_profile_v3(root)
     end
     rows = Any[[key, installed[key]] for key in sort(collect(keys(installed)))]
     profile_digest = _sha256hex(Vector{UInt8}(codeunits(Solve._cjson(Any[
-        PROFILE_V3_TAG, arm, rows]))))
+        contract.tag, arm, rows]))))
     profile_digest == profile["profile_sha256"] ||
         error("profiled v2 environment digest changed")
 
@@ -118,19 +152,21 @@ function _validate_profile_v3(root)
 
     document = profile["profile_document"]
     document isa AbstractDict || error("profiled v2 document is not an object")
-    document_false = (
+    document_false = String[
         "scientific_authority", "execution_authority",
         "categorifiability_authority", "category_validity_authority",
         "candidate_search_completeness_authority",
         "category_equivalence_authority", "admission_authority",
         "release_authority", "writer_authority", "product_authority",
-        "standalone_authority")
+        "standalone_authority"]
+    contract.fixed_presolve &&
+        push!(document_false, "exact_backend_equivalence_authority")
     expected_document = Dict{String,Any}(
-        "schema" => PROFILE_V3_SCHEMA,
+        "schema" => contract.schema,
         "profile" => PROFILE_NAMES[arm],
         "arm" => arm,
-        "experimental_control" => PRESOLVE_CONTROL,
-        "experimental_value" => installed[PRESOLVE_CONTROL],
+        "experimental_control" => contract.control,
+        "experimental_value" => installed[contract.control],
         "solver_environment" => installed,
         "solver_environment_sha256" => profile_digest,
         "theory_boundary_registry_sha256" => registry_digest,
@@ -139,6 +175,10 @@ function _validate_profile_v3(root)
         "source_blind" => true,
         "solver_executed" => false,
         "verifier_executed" => false)
+    if contract.fixed_presolve
+        expected_document["fixed_presolve_control"] = PRESOLVE_CONTROL
+        expected_document["fixed_presolve_value"] = "1"
+    end
     for field in document_false
         expected_document[field] = false
     end
@@ -155,7 +195,7 @@ function main_profiled_campaign_v2()
     session_root = realpath(ARGS[1])
     isdir(session_root) || error("profiled v2 proposal session root is absent")
     profile, profile_digest, registry_digest =
-        _validate_profile_v3(session_root)
+        _validate_profile(session_root)
 
     runtime = ExactRuntimeProbe.observe_julia_runtime()
     attestation = Dict{String,Any}(

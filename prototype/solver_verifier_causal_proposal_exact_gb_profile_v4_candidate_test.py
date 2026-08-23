@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Focused cheap controls for the fixed exact-GB profile pair."""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import os
+
+import canonical_identity as CI
+import solver_verifier_causal_proposal_exact_gb_profile_v4_candidate as PROFILE
+
+
+def _expect_rejected(function) -> None:
+    try:
+        function()
+    except PROFILE.CausalProposalExactGBProfileV4Rejected:
+        return
+    raise AssertionError("exact-GB profile fault was accepted")
+
+
+def main() -> None:
+    standard, incremental = PROFILE.validate_exact_pair()
+    assert tuple(PROFILE.ARMS) == (
+        "exact_gb_std", "exact_gb_incremental_std_v1")
+    assert standard["experimental_value"] == "std"
+    assert incremental["experimental_value"] == "incremental_std_v1"
+    for document in (standard, incremental):
+        environment = document["solver_environment"]
+        assert len(environment) == 15
+        assert environment[PROFILE.PRESOLVE_CONTROL] == "1"
+        assert set(environment) <= set(PROFILE.SCRUB_KEYS)
+        assert all(
+            document[field] is False for field in (
+                "scientific_authority", "execution_authority",
+                "categorifiability_authority", "category_validity_authority",
+                "candidate_search_completeness_authority",
+                "exact_backend_equivalence_authority",
+                "category_equivalence_authority", "admission_authority",
+                "release_authority", "writer_authority",
+                "product_authority", "standalone_authority"))
+        arm = document["arm"]
+        assert PROFILE.validate_profile_document(document, arm) == document
+        reference = PROFILE.profile_reference(arm)
+        raw = CI.canonical_bytes(document)
+        assert reference["byte_count"] == len(raw)
+        assert reference["sha256"] == hashlib.sha256(raw).hexdigest()
+
+    differences = {
+        key for key in standard["solver_environment"]
+        if standard["solver_environment"][key] !=
+            incremental["solver_environment"][key]}
+    assert differences == {PROFILE.EXACT_GB_CONTROL}
+
+    hostile = dict(os.environ)
+    for key in PROFILE.SCRUB_KEYS:
+        hostile[key] = "HOSTILE"
+    hostile["UNRELATED_OPERATIONAL_KEY"] = "DROP_TOO"
+    built = PROFILE.build_profiled_environment(
+        hostile, "exact_gb_incremental_std_v1")
+    assert all(
+        built[key] == value
+        for key, value in incremental["solver_environment"].items())
+    assert built["UNRELATED_OPERATIONAL_KEY"] == "DROP_TOO"
+    assert PROFILE.validate_profiled_environment(
+        built, "exact_gb_incremental_std_v1") == built
+
+    _expect_rejected(lambda: PROFILE.profile_document("incremental"))
+    forbidden = next(
+        key for key in PROFILE.SCRUB_KEYS
+        if key not in incremental["solver_environment"])
+    _expect_rejected(lambda: PROFILE.validate_profiled_environment(
+        {**built, forbidden: "1"}, "exact_gb_incremental_std_v1"))
+    mutated = copy.deepcopy(incremental)
+    mutated["solver_environment"][PROFILE.PRESOLVE_CONTROL] = "0"
+    _expect_rejected(lambda: PROFILE.validate_profile_document(
+        mutated, "exact_gb_incremental_std_v1"))
+
+    public_faults = (
+        ("profile_document", lambda original: original("exact_gb_std")),
+        (
+            "validate_profile_document",
+            lambda original: original(standard, "exact_gb_std"),
+        ),
+        ("profile_reference", lambda original: original("exact_gb_std")),
+        (
+            "build_profiled_environment",
+            lambda original: original({}, "exact_gb_std"),
+        ),
+        (
+            "validate_profiled_environment",
+            lambda original: original(
+                standard["solver_environment"], "exact_gb_std"),
+        ),
+        ("validate_exact_pair", lambda original: original()),
+    )
+    for name, invoke in public_faults:
+        original = getattr(PROFILE, name)
+        entered = {"value": False}
+
+        def forged(*_args, **_kwargs):
+            entered["value"] = True
+            return incremental
+
+        try:
+            setattr(PROFILE, name, forged)
+            _expect_rejected(lambda original=original, invoke=invoke: invoke(original))
+            assert entered["value"] is False
+        finally:
+            setattr(PROFILE, name, original)
+    PROFILE.validate_exact_pair()
+    print("PASS: exact C4 Groebner profile pair is fixed and authority-free")
+
+
+if __name__ == "__main__":
+    main()

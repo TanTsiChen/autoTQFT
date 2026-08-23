@@ -81,6 +81,7 @@ _SOURCE_FILES = (
     "requirements.txt",
     "prototype/causal_discovery_rank4_r4_005_presolve_differential_v1_candidate.py",
     "prototype/schemas/causal_discovery_rank4_r4_005_presolve_differential_v1_candidate.schema.json",
+    "prototype/solver_verifier_causal_proposal_exact_gb_profile_v4_candidate.py",
     "prototype/solver_verifier_causal_proposal_profile_v3_candidate.py",
     "prototype/solver_verifier_causal_profiled_proposal_campaign_v2_candidate.py",
     "prototype/jl/scientific_scalar_category_profiled_proposal_campaign_driver_v2_candidate.jl",
@@ -1199,7 +1200,7 @@ def _make_guard():
             profiled_type, profiled_type.__init__, profiled_type.execute,
             profiled_type.close, profiled_type.session_id.fget,
             profiled_type.snapshot_manifest.fget,
-            SESSION.validate_snapshot_manifest,
+            SESSION._profile_contract, SESSION.validate_snapshot_manifest,
             PROFILE.profile_document, PROFILE.profile_reference,
             PROFILE.validate_profile_document, PROFILE.validate_exact_pair,
             PROFILE.build_profiled_environment,
@@ -1225,7 +1226,8 @@ def _make_guard():
         function_state(function) for function in external_state
         if hasattr(getattr(function, "__wrapped__", function), "__code__"))
     constants = (
-        tuple(PROFILE.ARMS), tuple(_SOURCE_FILES), tuple(_AUTHORITY_FIELDS),
+        tuple(PROFILE.ARMS), tuple(SESSION.EXACT_PROFILE.ARMS),
+        tuple(_SOURCE_FILES), tuple(_AUTHORITY_FIELDS),
         ARM_PLAN_SCHEMA, ARM_RESULT_SCHEMA, ARM_COMPLETE_SCHEMA,
         VERIFICATION_SCHEMA, DIFFERENTIAL_PLAN_SCHEMA,
         DIFFERENTIAL_RESULT_SCHEMA, DIFFERENTIAL_COMPLETE_SCHEMA,
@@ -1259,7 +1261,8 @@ def _make_guard():
                     name)
         current_external = external_bindings()
         if current_external != external_state or constants != (
-                tuple(PROFILE.ARMS), tuple(_SOURCE_FILES),
+                tuple(PROFILE.ARMS), tuple(SESSION.EXACT_PROFILE.ARMS),
+                tuple(_SOURCE_FILES),
                 tuple(_AUTHORITY_FIELDS), ARM_PLAN_SCHEMA, ARM_RESULT_SCHEMA,
                 ARM_COMPLETE_SCHEMA, VERIFICATION_SCHEMA,
                 DIFFERENTIAL_PLAN_SCHEMA, DIFFERENTIAL_RESULT_SCHEMA,

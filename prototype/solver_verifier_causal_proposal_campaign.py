@@ -389,6 +389,8 @@ class CausalProposalCampaignSession:
         phase, state = {
             "REQUEST_DISPATCHED": ("producer_request", "STARTED"),
             "WORKER_PROGRESS": ("producer_worker", "OBSERVED"),
+            "WORKER_NATIVE_PROTOCOL_PROGRESS":
+                ("producer_worker", "PROGRESS"),
             "WORKER_RESPONSE_PENDING": ("producer_worker", "OBSERVED"),
             "REQUEST_RESPONSE_RECEIVED": ("producer_request", "RETURNED"),
         }[event_kind]
@@ -528,6 +530,7 @@ class CausalProposalCampaignSession:
         reader.start()
         event_ordinal = first_event_ordinal
         last_worker_message = None
+        reported_partial_count = 0
         silent_since = time.perf_counter_ns()
         while True:
             now = time.perf_counter_ns()
@@ -565,15 +568,27 @@ class CausalProposalCampaignSession:
                         with partial_lock:
                             partial_count = partial_line["character_count"]
                             partial_tail = partial_line["tail"]
-                        if partial_count:
-                            message += (
-                                "; native protocol partial line has %d "
-                                "characters; tail: %s" %
-                                (partial_count, partial_tail))
+                        partial_delta = max(
+                            0, partial_count - reported_partial_count)
+                        if partial_delta:
+                            event_kind = "WORKER_NATIVE_PROTOCOL_PROGRESS"
+                            message = (
+                                "Singular native protocol advanced by %d "
+                                "characters to %d total since its last "
+                                "complete line; tail: %s" % (
+                                    partial_delta, partial_count,
+                                    partial_tail))
+                            if last_worker_message is not None:
+                                message += (
+                                    "; enclosing worker stage: " +
+                                    last_worker_message)
+                            reported_partial_count = partial_count
+                        else:
+                            event_kind = "WORKER_RESPONSE_PENDING"
                         progress_observer = self._emit_progress(
                             progress_observer,
                             self._progress_event(
-                                event_kind="WORKER_RESPONSE_PENDING",
+                                event_kind=event_kind,
                                 event_ordinal=event_ordinal,
                                 elapsed_nanoseconds=elapsed,
                                 message=message,
@@ -608,6 +623,7 @@ class CausalProposalCampaignSession:
                 return
             self._telemetry["worker_protocol_log_line_count"] += 1
             last_worker_message = value
+            reported_partial_count = 0
             silent_since = time.perf_counter_ns()
             elapsed = (
                 silent_since - started_nanoseconds

@@ -289,14 +289,16 @@ def _cheap_progress_controls():
             started_nanoseconds=time.perf_counter_ns())
     finally:
         PROPOSER._progress_silence_interval_ns = original_interval
-    fragment_pending = [
+    fragment_progress = [
         event for event in fragment_events
-        if event["event_kind"] == "WORKER_RESPONSE_PENDING"]
-    assert fragment_pending
+        if event["event_kind"] == "WORKER_NATIVE_PROTOCOL_PROGRESS"]
+    assert fragment_progress
     assert any(
-        "native protocol partial line has" in event["message"] and
+        "Singular native protocol advanced by" in event["message"] and
+        "to 10 total" in event["message"] and
         "[42:7]sss" in event["message"]
-        for event in fragment_pending)
+        for event in fragment_progress)
+    assert all(event["state"] == "PROGRESS" for event in fragment_progress)
     assert fragment_events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
 
     # The real cadence starts relatively close to an unexpectedly silent

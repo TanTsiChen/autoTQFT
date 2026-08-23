@@ -102,7 +102,12 @@
               ],
               "properties": {
                 "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-                "arm": {"enum": ["presolve_off", "presolve_on"]},
+                "arm": {
+                  "enum": [
+                    "presolve_off", "presolve_on", "exact_gb_std",
+                    "exact_gb_incremental_std_v1"
+                  ]
+                },
                 "rank4_manifest_id": {"type": "string", "minLength": 1},
                 "rank4_manifest_sha256": {
                   "type": "string", "pattern": "^[0-9a-f]{64}$"
@@ -173,7 +178,12 @@
                 "artifacts", "complete_receipt_artifact_closure_retained"
               ],
               "properties": {
-                "arm": {"enum": ["presolve_off", "presolve_on"]},
+                "arm": {
+                  "enum": [
+                    "presolve_off", "presolve_on", "exact_gb_std",
+                    "exact_gb_incremental_std_v1"
+                  ]
+                },
                 "proposal": {"$ref": "#/$defs/artifactReference"},
                 "selected_origin_count": {"type": "integer", "minimum": 1},
                 "selection_qualification": {"type": "object"},
@@ -223,7 +233,12 @@
               ],
               "properties": {
                 "plan": {"$ref": "#/$defs/artifactReference"},
-                "arm": {"enum": ["presolve_off", "presolve_on"]},
+                "arm": {
+                  "enum": [
+                    "presolve_off", "presolve_on", "exact_gb_std",
+                    "exact_gb_incremental_std_v1"
+                  ]
+                },
                 "profile_reference": {"$ref": "#/$defs/artifactReference"},
                 "session_snapshot": {"type": "object"},
                 "session_snapshot_reference": {"$ref": "#/$defs/artifactReference"},
@@ -307,7 +322,12 @@
               "properties": {
                 "plan": {"$ref": "#/$defs/artifactReference"},
                 "result": {"$ref": "#/$defs/artifactReference"},
-                "arm": {"enum": ["presolve_off", "presolve_on"]},
+                "arm": {
+                  "enum": [
+                    "presolve_off", "presolve_on", "exact_gb_std",
+                    "exact_gb_incremental_std_v1"
+                  ]
+                },
                 "immutable_complete_arm_only": {"const": true},
                 "partial_worker_state_reusable": {"const": false},
                 "public_durable_reopen_required": {"const": true}

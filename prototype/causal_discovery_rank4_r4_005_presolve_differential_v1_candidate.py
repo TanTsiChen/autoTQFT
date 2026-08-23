@@ -3,10 +3,12 @@
 
 Each arm is one immutable natural work item: one exact profiled producer
 session, one ordinary causal ATTEMPT archive, and one fresh complete C4
-verification pass over every returned proposal.  A crash discards only the
-incomplete arm.  The comparison consumes two COMPLETE arm roots with the same
-commit/input/runtime contract.  It never resumes a worker, migrates evidence,
-or consumes a released/final database.
+verification pass over every returned proposal.  The reusable arm runner
+accepts either the two fixed presolve profiles or the two fixed exact-GB
+profiles.  A crash discards only the incomplete arm.  The comparison remains
+strictly presolve-off versus presolve-on and consumes two COMPLETE arm roots
+with the same commit/input/runtime contract.  It never resumes a worker,
+migrates evidence, or consumes a released/final database.
 
 All documents remain candidate observations with every authority false.  A
 green comparison is reviewable evidence for a later profile activation; it is
@@ -31,6 +33,7 @@ import causal_discovery_bounded_rank4_manifest as RANK4_MANIFEST
 import causal_discovery_rank4_r4_005_profiled_presolve_experiment as DIAGNOSTIC
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_profiled_proposal_campaign_v2_candidate as SESSION
+import solver_verifier_causal_proposal_exact_gb_profile_v4_candidate as EXACT_PROFILE
 import solver_verifier_causal_proposal_profile_v3_candidate as PROFILE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
@@ -76,6 +79,8 @@ _AUTHORITY_FIELDS = (
     "resume_authority",
     "standalone_authority",
 )
+
+_ARM_VALUES = tuple(PROFILE.ARMS) + tuple(EXACT_PROFILE.ARMS)
 
 _SOURCE_FILES = (
     "requirements.txt",
@@ -145,6 +150,19 @@ def _copy_exact(value: Any) -> Any:
 
 def _authorities() -> dict[str, bool]:
     return {field: False for field in _AUTHORITY_FIELDS}
+
+
+def _profile_contract(arm: str):
+    if type(arm) is not str:
+        raise PresolveDifferentialRejected(
+            "profiled R4_005 arm selector is not exact text")
+    contract = SESSION._profile_contract(arm)
+    if arm in PROFILE.ARMS and contract is PROFILE:
+        return PROFILE
+    if arm in EXACT_PROFILE.ARMS and contract is EXACT_PROFILE:
+        return EXACT_PROFILE
+    raise PresolveDifferentialRejected(
+        "profiled R4_005 arm contract routing changed")
 
 
 def _document_id(prefix: str, tag: str, body: dict[str, Any]) -> str:
@@ -528,7 +546,8 @@ def _arm_plan(
         commit: str, arm: str, input_context: dict[str, Any],
         source_rows: list[dict[str, Any]],
         controller_runtime: dict[str, Any]) -> dict[str, Any]:
-    profile = PROFILE.profile_document(arm)
+    contract = _profile_contract(arm)
+    profile = contract.profile_document(arm)
     body = {
         "commit": commit,
         "arm": arm,
@@ -540,7 +559,7 @@ def _arm_plan(
         "ring_id": "R4_005",
         "input_artifact": _copy_exact(input_context["reference"]),
         "solver_profile": profile,
-        "solver_profile_reference": PROFILE.profile_reference(arm),
+        "solver_profile_reference": contract.profile_reference(arm),
         "source_closure": _copy_exact(source_rows),
         "controller_runtime": _copy_exact(controller_runtime),
         "execution_contract": {
@@ -576,8 +595,10 @@ def _validate_arm_plan(document: dict[str, Any]) -> dict[str, Any]:
         "autotqft-r4-005-presolve-arm-plan@v1", body)
     if document["plan_id"] != expected:
         raise PresolveDifferentialRejected("presolve arm plan identity is stale")
-    PROFILE.validate_profile_document(body["solver_profile"], body["arm"])
-    if body["solver_profile_reference"] != PROFILE.profile_reference(body["arm"]):
+    contract = _profile_contract(body["arm"])
+    contract.validate_profile_document(body["solver_profile"], body["arm"])
+    if body["solver_profile_reference"] != contract.profile_reference(
+            body["arm"]):
         raise PresolveDifferentialRejected("presolve arm profile reference changed")
     return document
 
@@ -700,8 +721,8 @@ def _arm_complete(plan: dict, result: dict) -> dict[str, Any]:
 def _run_arm_core(
         repo_token, expected_commit: str, output_token, arm: str,
         environment: dict[str, str] | None) -> dict[str, Any]:
-    if arm not in PROFILE.ARMS:
-        raise PresolveDifferentialRejected("presolve arm is unsupported")
+    if arm not in _ARM_VALUES:
+        raise PresolveDifferentialRejected("profiled R4_005 arm is unsupported")
     if environment is None:
         environment = dict(os.environ)
     repo = DIAGNOSTIC._require_repository(repo_token, expected_commit)
@@ -914,6 +935,11 @@ def _reopen_arm_core(
 def _differential_plan(
         commit: str, off: dict[str, Any], on: dict[str, Any],
         source_rows: list[dict[str, Any]]) -> dict[str, Any]:
+    if (
+            off["plan"]["body"]["arm"] != "presolve_off" or
+            on["plan"]["body"]["arm"] != "presolve_on"):
+        raise PresolveDifferentialRejected(
+            "presolve comparison received a non-presolve arm")
     body = {
         "commit": commit,
         "ring_id": "R4_005",
@@ -957,6 +983,11 @@ def _receipt_map(opened: dict[str, Any]) -> dict[str, bytes]:
 
 def _differential_result(
         plan: dict[str, Any], off: dict[str, Any], on: dict[str, Any]) -> dict:
+    if (
+            off["plan"]["body"]["arm"] != "presolve_off" or
+            on["plan"]["body"]["arm"] != "presolve_on"):
+        raise PresolveDifferentialRejected(
+            "presolve result received a non-presolve arm")
     off_result = off["result"]["body"]
     on_result = on["result"]["body"]
     proposal_equal = off_result["proposal_multiset"] == on_result[
@@ -1119,7 +1150,7 @@ def _reopen_differential_core(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--run-arm", choices=PROFILE.ARMS)
+    parser.add_argument("--run-arm", choices=_ARM_VALUES)
     parser.add_argument("--compare", action="store_true")
     parser.add_argument("--repo")
     parser.add_argument("--expected-commit")
@@ -1133,7 +1164,8 @@ def _main_core(argv, run_arm_public, compare_public) -> int:
     arguments = _parser().parse_args(argv)
     if arguments.run_arm is None and not arguments.compare:
         print(
-            "UNRUN: R4_005 presolve arms/comparison require explicit opt-in")
+            "UNRUN: R4_005 profiled arms/presolve comparison require "
+            "explicit opt-in")
         return 0
     if arguments.run_arm is not None and arguments.compare:
         raise PresolveDifferentialRejected(
@@ -1163,7 +1195,7 @@ def _main_core(argv, run_arm_public, compare_public) -> int:
 
 def _make_guard():
     local = (
-        _sha256, _copy_exact, _authorities, _document_id,
+        _sha256, _copy_exact, _authorities, _profile_contract, _document_id,
         _document_reference, _sync_directory, _write_new, _write_json,
         _load_json, _schema_validator, _validate_schema, _file_row,
         _source_rows, _input_context, _paths_overlap, _direct_directory,
@@ -1205,6 +1237,11 @@ def _make_guard():
             PROFILE.validate_profile_document, PROFILE.validate_exact_pair,
             PROFILE.build_profiled_environment,
             PROFILE.validate_profiled_environment,
+            EXACT_PROFILE.profile_document, EXACT_PROFILE.profile_reference,
+            EXACT_PROFILE.validate_profile_document,
+            EXACT_PROFILE.validate_exact_pair,
+            EXACT_PROFILE.build_profiled_environment,
+            EXACT_PROFILE.validate_profiled_environment,
             verifier_type, verifier_type.__init__,
             verifier_type.execute_primary_batch, verifier_type.close,
             BATCH_ARCHIVE.loads_selection_qualification,
@@ -1226,7 +1263,8 @@ def _make_guard():
         function_state(function) for function in external_state
         if hasattr(getattr(function, "__wrapped__", function), "__code__"))
     constants = (
-        tuple(PROFILE.ARMS), tuple(SESSION.EXACT_PROFILE.ARMS),
+        tuple(PROFILE.ARMS), tuple(EXACT_PROFILE.ARMS),
+        tuple(_ARM_VALUES),
         tuple(_SOURCE_FILES), tuple(_AUTHORITY_FIELDS),
         ARM_PLAN_SCHEMA, ARM_RESULT_SCHEMA, ARM_COMPLETE_SCHEMA,
         VERIFICATION_SCHEMA, DIFFERENTIAL_PLAN_SCHEMA,
@@ -1261,7 +1299,8 @@ def _make_guard():
                     name)
         current_external = external_bindings()
         if current_external != external_state or constants != (
-                tuple(PROFILE.ARMS), tuple(SESSION.EXACT_PROFILE.ARMS),
+                tuple(PROFILE.ARMS), tuple(EXACT_PROFILE.ARMS),
+                tuple(_ARM_VALUES),
                 tuple(_SOURCE_FILES),
                 tuple(_AUTHORITY_FIELDS), ARM_PLAN_SCHEMA, ARM_RESULT_SCHEMA,
                 ARM_COMPLETE_SCHEMA, VERIFICATION_SCHEMA,

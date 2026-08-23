@@ -332,13 +332,18 @@ def main():
             exercise_arm(temporary, "presolve_off"))
         on_completed, on_snapshot, on_verification, on_reference = (
             exercise_arm(temporary, "presolve_on"))
+        exact_observations = {}
         for arm in EXACT_PROFILE.ARMS:
-            exact_completed, exact_snapshot, exact_verification, _unused = (
-                exercise_arm(
-                    temporary, arm, persist_verification=False))
+            exact_completed, exact_snapshot, exact_verification, exact_reference = (
+                exercise_arm(temporary, arm))
             assert exact_completed.attempt_id
             assert exact_snapshot["body"]["arm"] == arm
-            assert exact_verification.receipt["body"]["outcome"] == "PROVED"
+            assert exact_verification["body"]["receipt"]["body"][
+                "outcome"] == "PROVED"
+            assert exact_verification["body"]["arm"] == arm
+            exact_observations[arm] = (
+                exact_completed, exact_snapshot, exact_verification,
+                exact_reference)
 
         # The profiled session cannot enter either ordinary persistent route.
         n_raw = CI.canonical_bytes(rank_one_n())
@@ -395,6 +400,41 @@ def main():
             off_plan, off_snapshot, CompletedView(off_completed), off_rows)
         on_result = D._arm_result(
             on_plan, on_snapshot, CompletedView(on_completed), on_rows)
+        exact_opened = {}
+        for arm in EXACT_PROFILE.ARMS:
+            completed, strategy_snapshot, verification, verification_reference = (
+                exact_observations[arm])
+            strategy_plan = D._arm_plan(
+                commit, arm, input_context, source_rows, controller_runtime)
+            assert strategy_plan["body"]["solver_profile"] == (
+                EXACT_PROFILE.profile_document(arm))
+            assert strategy_plan["body"]["solver_profile_reference"] == (
+                EXACT_PROFILE.profile_reference(arm))
+            strategy_rows = [{
+                "directory": "verification-000001",
+                "reference": verification_reference,
+                "proposal": verification["body"]["proposal"],
+                "selected_origin_count": 2,
+                "receipt": verification["body"]["receipt"],
+                "receipt_reference": verification["body"][
+                    "receipt_reference"],
+            }]
+            strategy_result = D._arm_result(
+                strategy_plan, strategy_snapshot, CompletedView(completed),
+                strategy_rows)
+            assert strategy_result["body"][
+                "all_returned_proposals_terminally_proved"] is True
+            assert strategy_result["body"][
+                "cross_arm_comparison_performed"] is False
+            strategy_complete = D._arm_complete(
+                strategy_plan, strategy_result)
+            assert strategy_complete["body"]["arm"] == arm
+            assert strategy_complete["body"]["qualification_authority"] is False
+            exact_opened[arm] = {
+                "plan": strategy_plan,
+                "result": strategy_result,
+                "verification_documents": (verification,),
+            }
         off_opened = {
             "plan": off_plan,
             "result": off_result,
@@ -407,6 +447,11 @@ def main():
         }
         differential_plan = D._differential_plan(
             commit, off_opened, on_opened, source_rows)
+        rejects(
+            lambda: D._differential_plan(
+                commit, exact_opened["exact_gb_std"],
+                exact_opened["exact_gb_incremental_std_v1"], source_rows),
+            "exact GB arms through presolve comparison")
         differential = D._differential_result(
             differential_plan, off_opened, on_opened)
         assert differential["body"]["comparison_satisfied"] is True
@@ -482,6 +527,24 @@ def main():
         PROFILE.profile_document = original
     assert entered == []
     D._require_callpoints()
+
+    original_exact = EXACT_PROFILE.profile_document
+    exact_entered = []
+
+    def forged_exact(*args, **kwargs):
+        exact_entered.append((args, kwargs))
+        return original_exact(*args, **kwargs)
+
+    EXACT_PROFILE.profile_document = forged_exact
+    try:
+        rejects(D._require_callpoints, "exact profile function replacement")
+    finally:
+        EXACT_PROFILE.profile_document = original_exact
+    assert exact_entered == []
+    D._require_callpoints()
+    assert D._parser().parse_args([
+        "--run-arm", "exact_gb_incremental_std_v1",
+    ]).run_arm == "exact_gb_incremental_std_v1"
 
     original_core = ATTEMPT._supervise_prepared
     core_entered = []

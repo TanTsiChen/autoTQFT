@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
+import sys
 import tempfile
 from typing import Any, Mapping
 
@@ -80,6 +81,17 @@ _SYNTHETIC_SEAL_TOKEN = object()
 _PRODUCTION_MINT_TOKEN = object()
 _NONPRODUCTION_TEST_TOKEN = object()
 
+_PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+_PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
+_PROGRESS_LANE = "kac_rank15_prepared_record_bundle_v2"
+_PROGRESS_CONTEXTS = frozenset({"BUILD", "REOPEN"})
+_PROGRESS_PHASES = frozenset({
+    "RECORD_EVIDENCE",
+    "CANONICAL_PROPOSER",
+    "CANONICAL_VALIDATOR",
+})
+_PROGRESS_STATES = frozenset({"STARTED", "RETURNED"})
+
 
 class KacRank15PreparedRecordRejected(ValueError):
     """A bundle, route, path, or process-local capability is malformed."""
@@ -111,6 +123,42 @@ def _canonical_bytes(value: Any) -> bytes:
 
 def _sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
+
+
+def _emit_operational_progress(
+        *, context: str, phase: str, record_id: str, record_ordinal: int,
+        state: str) -> None:
+    """Best-effort stderr observation with no scientific control role."""
+    try:
+        if (
+                context not in _PROGRESS_CONTEXTS or
+                phase not in _PROGRESS_PHASES or
+                state not in _PROGRESS_STATES or
+                type(record_id) is not str or not record_id or
+                type(record_ordinal) is not int or
+                not 1 <= record_ordinal <= RECORD_COUNT):
+            return
+        event = {
+            "schema": _PROGRESS_SCHEMA,
+            "lane": _PROGRESS_LANE,
+            "context": context,
+            "phase": phase,
+            "unit_kind": "KAC_RECORD",
+            "unit_id": record_id,
+            "unit_ordinal": record_ordinal,
+            "unit_count": RECORD_COUNT,
+            "state": state,
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+        }
+        sys.stderr.write(
+            _PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        # Progress is intentionally unable to change a scientific execution.
+        return
 
 
 def _domain_id(prefix: str, domain: bytes, value: Any) -> str:
@@ -404,11 +452,17 @@ def _canonical_summary(certificate: Mapping[str, Any]) -> dict[str, Any]:
 
 def _record_evidence(
         record: Mapping[str, Any], primary, independent, *, propose: bool,
+        record_ordinal: int,
         stored: Mapping[str, Any] | None = None,
         artifact_root: str | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
-    candidate = _PRODUCTION_PRIMARY_BUILD(primary, record["record_id"])
+    context = "BUILD" if propose else "REOPEN"
+    record_id = record["record_id"]
+    _PRODUCTION_EMIT_PROGRESS(
+        context=context, phase="RECORD_EVIDENCE", record_id=record_id,
+        record_ordinal=record_ordinal, state="STARTED")
+    candidate = _PRODUCTION_PRIMARY_BUILD(primary, record_id)
     replay = _PRODUCTION_VALIDATE_INDEPENDENT_REPLAY(
-        candidate, independent, record["record_id"])
+        candidate, independent, record_id)
     subject = _PRODUCTION_SOURCE_SUBJECT(candidate, record)
     subject_raw = _PRODUCTION_CANONICAL_BYTES(subject)
     if _PRODUCTION_SHA256(subject_raw) != record["exact_subject_sha256"]:
@@ -422,8 +476,14 @@ def _record_evidence(
                 "logical_n_id": logical["id"]}):
         _reject("Kac prepared-record N-validity projection changed")
     if propose:
+        _PRODUCTION_EMIT_PROGRESS(
+            context=context, phase="CANONICAL_PROPOSER", record_id=record_id,
+            record_ordinal=record_ordinal, state="STARTED")
         certificate, blobs = _PRODUCTION_CANONICAL_PROPOSE(
             subject["labels"], subject["unit"], subject["N"])
+        _PRODUCTION_EMIT_PROGRESS(
+            context=context, phase="CANONICAL_PROPOSER", record_id=record_id,
+            record_ordinal=record_ordinal, state="RETURNED")
     else:
         if stored is None or artifact_root is None:
             _reject("Kac prepared-record reopen omitted stored artifacts")
@@ -434,11 +494,17 @@ def _record_evidence(
                 artifact_root, stored["canonical_blobs"][name])
             for name in PHYSICAL_BLOB_NAMES
         }
+    _PRODUCTION_EMIT_PROGRESS(
+        context=context, phase="CANONICAL_VALIDATOR", record_id=record_id,
+        record_ordinal=record_ordinal, state="STARTED")
     validated = _PRODUCTION_CANONICAL_VALIDATE(certificate, blobs)
     if _PRODUCTION_CANONICAL_BYTES(
             validated) != _PRODUCTION_CANONICAL_BYTES(certificate):
         raise KacRank15PreparedRecordDisagreement(
             "Kac prepared-record canonical validator changed its certificate")
+    _PRODUCTION_EMIT_PROGRESS(
+        context=context, phase="CANONICAL_VALIDATOR", record_id=record_id,
+        record_ordinal=record_ordinal, state="RETURNED")
     evidence = {
         "candidate": candidate,
         "replay": replay,
@@ -459,6 +525,9 @@ def _record_evidence(
         "canonical_summary": _PRODUCTION_COPY_EXACT(
             evidence["canonical_summary"]),
     }
+    _PRODUCTION_EMIT_PROGRESS(
+        context=context, phase="RECORD_EVIDENCE", record_id=record_id,
+        record_ordinal=record_ordinal, state="RETURNED")
     return evidence, prepared
 
 
@@ -797,7 +866,8 @@ def _build_prepared_record_bundle_core(
     for ordinal, record in enumerate(
             manifest["body"]["cohort"]["records"], start=1):
         evidence, prepared_row = _PRODUCTION_RECORD_EVIDENCE(
-            record, primary_session, independent_session, propose=True)
+            record, primary_session, independent_session, propose=True,
+            record_ordinal=ordinal)
         rows.append(_PRODUCTION_RECORD_ROW(
             ordinal, record, evidence, output, written))
         prepared.append(prepared_row)
@@ -831,12 +901,13 @@ def _reopen_prepared_record_bundle_core(
     manifest = _PRODUCTION_LOAD_MANIFEST()
     _PRODUCTION_LIVE_SELECTION(primary_session, independent_session, manifest)
     prepared = []
-    for stored, record in zip(
+    for ordinal, (stored, record) in enumerate(zip(
             exact["body"]["records"],
-            manifest["body"]["cohort"]["records"]):
+            manifest["body"]["cohort"]["records"]), start=1):
         evidence, prepared_row = _PRODUCTION_RECORD_EVIDENCE(
             record, primary_session, independent_session, propose=False,
-            stored=stored, artifact_root=expected_root)
+            record_ordinal=ordinal, stored=stored,
+            artifact_root=expected_root)
         candidate = evidence["candidate"]
         if bytes(candidate.profile_raw) != _PRODUCTION_LOAD_ARTIFACT(
                 expected_root, stored["source_profile"]):
@@ -876,6 +947,7 @@ def _reopen_prepared_record_bundle_core(
 _PRODUCTION_COPY_EXACT = _copy_exact
 _PRODUCTION_CANONICAL_BYTES = _canonical_bytes
 _PRODUCTION_SHA256 = _sha256
+_PRODUCTION_EMIT_PROGRESS = _emit_operational_progress
 _PRODUCTION_DOMAIN_ID = _domain_id
 _PRODUCTION_BUNDLE_ID = _bundle_id
 _PRODUCTION_REQUIRE_REPOSITORY = _require_repository
@@ -914,6 +986,7 @@ _FROZEN_CALLPOINTS = (
     _copy_exact,
     _canonical_bytes,
     _sha256,
+    _emit_operational_progress,
     _domain_id,
     _bundle_id,
     FEEDBACK.load_manifest,
@@ -959,6 +1032,7 @@ def _require_callpoints_core(_expected=_FROZEN_CALLPOINTS) -> None:
         _copy_exact,
         _canonical_bytes,
         _sha256,
+        _emit_operational_progress,
         _domain_id,
         _bundle_id,
         FEEDBACK.load_manifest,
@@ -1001,6 +1075,7 @@ def _require_callpoints_core(_expected=_FROZEN_CALLPOINTS) -> None:
         _PRODUCTION_COPY_EXACT,
         _PRODUCTION_CANONICAL_BYTES,
         _PRODUCTION_SHA256,
+        _PRODUCTION_EMIT_PROGRESS,
         _PRODUCTION_DOMAIN_ID,
         _PRODUCTION_BUNDLE_ID,
         _PRODUCTION_LOAD_MANIFEST,

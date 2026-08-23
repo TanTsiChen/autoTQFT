@@ -84,6 +84,209 @@ def _synthetic_complete_bundle():
     }
 
 
+def _progress_events(stream: io.StringIO) -> list[dict]:
+    events = []
+    for line in stream.getvalue().splitlines():
+        assert line.startswith(RECORD._PROGRESS_PREFIX)
+        events.append(CI.loads_exact_json(
+            line.removeprefix(RECORD._PROGRESS_PREFIX)))
+    return events
+
+
+def _exercise_record_progress() -> None:
+    assert RECORD._PROGRESS_PREFIX == "AUTOTQFT_PROGRESS "
+    assert RECORD._PROGRESS_SCHEMA == (
+        "scientific-operational-progress-event@v1-candidate")
+    subject = {
+        "labels": ["1"],
+        "unit": "1",
+        "N": [["1", "1", "1", 1]],
+    }
+    certificate = {"canonical_payload": {"automorphism_order": 1}}
+    blobs = {name: (name + "\n").encode("ascii")
+             for name in RECORD.PHYSICAL_BLOB_NAMES}
+    proposal_calls = []
+    validator_calls = []
+    records = [
+        {
+            "record_id": "synthetic-kac-record-%02d" % ordinal,
+            "source_record_sha256": "%064x" % ordinal,
+            "source_fusion_field_sha256": "%064x" % (ordinal + 20),
+            "exact_subject_sha256": RECORD._sha256(
+                RECORD._canonical_bytes(subject)),
+        }
+        for ordinal in range(1, RECORD.RECORD_COUNT + 1)
+    ]
+    stored = {
+        "canonical_certificate": {},
+        "canonical_blobs": {
+            name: {} for name in RECORD.PHYSICAL_BLOB_NAMES},
+    }
+
+    def propose(*_arguments):
+        proposal_calls.append("propose")
+        return copy.deepcopy(certificate), copy.deepcopy(blobs)
+
+    def validate(value, _blobs):
+        validator_calls.append("validate")
+        return copy.deepcopy(value)
+
+    aliases = {
+        "_PRODUCTION_PRIMARY_BUILD": lambda _session, _record_id: object(),
+        "_PRODUCTION_VALIDATE_INDEPENDENT_REPLAY": (
+            lambda _candidate, _session, record_id: {
+                "source_record_id": record_id}),
+        "_PRODUCTION_SOURCE_SUBJECT": (
+            lambda _candidate, _record: copy.deepcopy(subject)),
+        "_PRODUCTION_N_VALIDITY": (
+            lambda _subject: {
+                "n_validity_outcome": "PROVED_VALID",
+                "logical_n_id": "synthetic-logical-n"}),
+        "_PRODUCTION_LOGICAL_N": (
+            lambda _subject: {"id": "synthetic-logical-n"}),
+        "_PRODUCTION_CANONICAL_PROPOSE": propose,
+        "_PRODUCTION_CANONICAL_VALIDATE": validate,
+        "_PRODUCTION_ARTIFACT_DOCUMENT": (
+            lambda _root, _reference: copy.deepcopy(certificate)),
+        "_PRODUCTION_LOAD_ARTIFACT": (
+            lambda _root, _reference: b"synthetic-blob\n"),
+    }
+    originals = {name: getattr(RECORD, name) for name in aliases}
+    for name, value in aliases.items():
+        setattr(RECORD, name, value)
+    try:
+        progress = io.StringIO()
+        build_rows = []
+        reopen_rows = []
+        with contextlib.redirect_stderr(progress):
+            for ordinal, record in enumerate(records, start=1):
+                _evidence, prepared = RECORD._record_evidence(
+                    record, None, None, propose=True,
+                    record_ordinal=ordinal)
+                build_rows.append(prepared)
+            for ordinal, record in enumerate(records, start=1):
+                _evidence, prepared = RECORD._record_evidence(
+                    record, None, None, propose=False,
+                    record_ordinal=ordinal, stored=stored,
+                    artifact_root="/synthetic-artifact-root")
+                reopen_rows.append(prepared)
+
+        events = _progress_events(progress)
+        assert len(proposal_calls) == RECORD.RECORD_COUNT
+        assert len(validator_calls) == RECORD.RECORD_COUNT * 2
+        assert RECORD._canonical_bytes(build_rows) == RECORD._canonical_bytes(
+            reopen_rows)
+        assert len(events) == RECORD.RECORD_COUNT * (6 + 4)
+        assert all(set(event) == {
+            "schema", "lane", "context", "phase", "unit_kind",
+            "unit_id", "unit_ordinal", "unit_count", "state",
+            "scientific_authority", "execution_authority",
+            "resume_authority", "standalone_authority",
+        } for event in events)
+        assert all(
+            event["schema"] == RECORD._PROGRESS_SCHEMA and
+            event["lane"] == RECORD._PROGRESS_LANE and
+            event["unit_kind"] == "KAC_RECORD" and
+            event["unit_count"] == RECORD.RECORD_COUNT and
+            event["state"] in {"STARTED", "RETURNED"} and
+            all(event[field] is False for field in (
+                "scientific_authority", "execution_authority",
+                "resume_authority", "standalone_authority"))
+            for event in events)
+        for context in ("BUILD", "REOPEN"):
+            record_events = [
+                event for event in events
+                if event["context"] == context and
+                event["phase"] == "RECORD_EVIDENCE"]
+            assert [(event["unit_ordinal"], event["state"])
+                    for event in record_events] == [
+                (ordinal, state)
+                for ordinal in range(1, RECORD.RECORD_COUNT + 1)
+                for state in ("STARTED", "RETURNED")]
+        assert not any(
+            event["context"] == "REOPEN" and
+            event["phase"] == "CANONICAL_PROPOSER"
+            for event in events)
+        assert sum(
+            event["context"] == "BUILD" and
+            event["phase"] == "CANONICAL_PROPOSER" and
+            event["state"] == "STARTED"
+            for event in events) == RECORD.RECORD_COUNT
+        assert sum(
+            event["phase"] == "CANONICAL_VALIDATOR" and
+            event["state"] == "STARTED"
+            for event in events) == RECORD.RECORD_COUNT * 2
+        assert all(word not in progress.getvalue()
+                   for word in ("PASS", "COMPLETE", "ETA", "%"))
+
+        class BrokenStderr:
+            def write(self, _value):
+                raise OSError("synthetic stderr failure")
+
+            def flush(self):
+                raise OSError("synthetic stderr failure")
+
+        original_stderr = RECORD.sys.stderr
+        try:
+            RECORD.sys.stderr = BrokenStderr()
+            _evidence, fail_open_prepared = RECORD._record_evidence(
+                records[0], None, None, propose=True, record_ordinal=1)
+        finally:
+            RECORD.sys.stderr = original_stderr
+        assert RECORD._canonical_bytes(fail_open_prepared) == (
+            RECORD._canonical_bytes(build_rows[0]))
+
+        def interrupted_proposer(*_arguments):
+            raise RuntimeError("synthetic proposer interruption")
+
+        RECORD._PRODUCTION_CANONICAL_PROPOSE = interrupted_proposer
+        interrupted = io.StringIO()
+        with contextlib.redirect_stderr(interrupted):
+            try:
+                RECORD._record_evidence(
+                    records[0], None, None, propose=True,
+                    record_ordinal=1)
+            except RuntimeError as exc:
+                assert "synthetic proposer interruption" in str(exc)
+            else:
+                raise AssertionError("interrupted proposer returned")
+        interrupted_events = _progress_events(interrupted)
+        assert [(event["phase"], event["state"])
+                for event in interrupted_events] == [
+            ("RECORD_EVIDENCE", "STARTED"),
+            ("CANONICAL_PROPOSER", "STARTED"),
+        ]
+    finally:
+        for name, value in originals.items():
+            setattr(RECORD, name, value)
+    RECORD._require_production_callpoints()
+
+    original_definition = RECORD._emit_operational_progress
+    original_alias = RECORD._PRODUCTION_EMIT_PROGRESS
+    for mode in ("definition", "alias", "dual"):
+        entered = []
+
+        def forged_progress(**_kwargs):
+            entered.append(mode)
+
+        try:
+            if mode in {"definition", "dual"}:
+                RECORD._emit_operational_progress = forged_progress
+            if mode in {"alias", "dual"}:
+                RECORD._PRODUCTION_EMIT_PROGRESS = forged_progress
+            try:
+                RECORD._require_production_callpoints()
+            except RECORD.KacRank15PreparedRecordRejected:
+                pass
+            else:
+                raise AssertionError("progress callpoint replacement accepted")
+            assert entered == []
+        finally:
+            RECORD._emit_operational_progress = original_definition
+            RECORD._PRODUCTION_EMIT_PROGRESS = original_alias
+    RECORD._require_production_callpoints()
+
+
 def _public_arguments(output: str) -> list[str]:
     return [
         "--run-real-prepared-records",
@@ -193,6 +396,7 @@ def main():
         for name in (
             "record_ids", "subset", "first_ordinal", "timeout", "ram_cap",
             "record_cap", "pair_cap", "fibre_worker"))
+    _exercise_record_progress()
 
     source = inspect.getsource(HARNESS)
     tree = ast.parse(source)
@@ -381,7 +585,8 @@ def main():
     print(
         "kac_rank15_prepared_record_bundle_v2_real_integration_test: "
         "default-unrun + clean-detached binding + exact source/runtime/output "
-        "+ public build/reopen/guard closure + 11/44/zero-fibre boundaries PASS")
+        "+ public build/reopen/guard closure + 11/44/zero-fibre boundaries "
+        "+ verdict-inert build/reopen progress PASS")
 
 
 if __name__ == "__main__":

@@ -623,7 +623,8 @@ the returned counts choose no generator and carry no solver or verdict force.
 """
 function _c4_sparse_prefix_shapes(
         gens, requested_sizes; ordering::Symbol = :term_count)
-    ordering in (:term_count, :variable_coverage) ||
+    ordering in (
+        :term_count, :variable_coverage, :term_count_coverage) ||
         error("unsupported sparse-prefix ordering")
     seen = Set{String}()
     representatives = Int[]
@@ -638,7 +639,7 @@ function _c4_sparse_prefix_shapes(
         for size in requested_sizes if Int(size) > 0))
     isempty(sizes) && return NamedTuple[]
     sort!(representatives; by = index -> (length(gens[index]), index))
-    if ordering == :variable_coverage
+    if ordering in (:variable_coverage, :term_count_coverage)
         supports = Dict(
             index => BitSet(
                 variable for (monomial, _) in gens[index]
@@ -650,11 +651,11 @@ function _c4_sparse_prefix_shapes(
         while length(ordered) < maximum(sizes)
             sort!(available; by = index -> begin
                 support = supports[index]
-                (
-                    isempty(support) ? 0 : 1,
-                    -length(setdiff(support, covered)),
-                    length(gens[index]),
-                    index)
+                new_support = length(setdiff(support, covered))
+                score = ordering == :variable_coverage ?
+                    (-new_support, length(gens[index])) :
+                    (length(gens[index]), -new_support)
+                (isempty(support) ? 0 : 1, score..., index)
             end)
             index = popfirst!(available)
             push!(ordered, index)
@@ -1125,7 +1126,8 @@ function _c4_select_candidate_batch(
         ordering::Symbol = :term_count)
     0 <= take <= length(candidates) ||
         error("invalid exact C4 candidate batch size")
-    ordering in (:term_count, :variable_coverage) ||
+    ordering in (
+        :term_count, :variable_coverage, :term_count_coverage) ||
         error("unsupported exact C4 candidate ordering")
     base_order = sort!(
         collect(eachindex(candidates));
@@ -1152,10 +1154,13 @@ function _c4_select_candidate_batch(
             local_index, generator = candidates[position]
             support = supports[position]
             new_support = length(setdiff(support, covered))
+            term_count = length(Singular.coefficients(generator))
+            score = ordering == :variable_coverage ?
+                (-new_support, term_count) :
+                (term_count, -new_support)
             (
                 isempty(support) ? 0 : 1,
-                -new_support,
-                length(Singular.coefficients(generator)),
+                score...,
                 original_indices[local_index])
         end)
         position = popfirst!(available)
@@ -1217,7 +1222,8 @@ function _c4_incremental_std(
         error("incremental Groebner initial batch must be nonnegative")
     max_batch > 0 ||
         error("incremental Groebner maximum batch must be positive")
-    candidate_ordering in (:term_count, :variable_coverage) ||
+    candidate_ordering in (
+        :term_count, :variable_coverage, :term_count_coverage) ||
         error("unsupported incremental Groebner candidate ordering")
     isempty(generators) &&
         return (
@@ -1415,6 +1421,7 @@ function _c4_exact_standard_basis(
     strategy in (
             "std", "slimgb", "incremental_std_v1",
             "incremental_coverage_std_v2",
+            "incremental_term_coverage_std_v3",
             "subset_unit_then_std_v1") ||
         error("unsupported exact C4 Groebner strategy")
     probe_budget_seconds >= 0 ||
@@ -1434,6 +1441,15 @@ function _c4_exact_standard_basis(
             initial_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
             max_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
             candidate_ordering = :variable_coverage,
+            progress = progress)
+    end
+    if strategy == "incremental_term_coverage_std_v3"
+        return _c4_incremental_std(
+            R, generators;
+            original_indices = original_indices,
+            initial_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
+            max_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
+            candidate_ordering = :term_count_coverage,
             progress = progress)
     end
     if strategy == "subset_unit_then_std_v1" &&
@@ -2171,6 +2187,7 @@ function solve_pentagon(labels, unit, Nc)
         exact_gb_strategy in (
             "std", "slimgb", "incremental_std_v1",
             "incremental_coverage_std_v2",
+            "incremental_term_coverage_std_v3",
             "subset_unit_then_std_v1") ||
             return _unresolved("invalid exact C4 Groebner strategy";
                 evidence = Dict("stage" => "C4.config"))
@@ -2220,13 +2237,17 @@ function solve_pentagon(labels, unit, Nc)
                 red, (16, 64, 16 * variable_count))
             coverage_prefix_shapes = _c4_sparse_prefix_shapes(
                 red, (16, 64); ordering = :variable_coverage)
+            term_coverage_prefix_shapes = _c4_sparse_prefix_shapes(
+                red, (16, 64); ordering = :term_count_coverage)
             println("presolve: incidence components=", length(components),
                     " top_shapes=",
                     component_shapes[1:min(end, 8)],
                     " scalar_classes=", scalar_classes,
                     " scalar_duplicates=", length(red) - scalar_classes,
                     " term_ordered_prefix_shapes=", prefix_shapes,
-                    " coverage_prefix_shapes=", coverage_prefix_shapes)
+                    " coverage_prefix_shapes=", coverage_prefix_shapes,
+                    " term_coverage_prefix_shapes=",
+                    term_coverage_prefix_shapes)
             flush(stdout)
         end
         get(ENV, "AUTOTQFT_PRESOLVE_STATS_ONLY", "") == "1" &&

@@ -23,13 +23,18 @@ def main() -> None:
     standard, incremental = PROFILE.validate_exact_pair()
     coverage = PROFILE.profile_document(
         "exact_gb_incremental_coverage_std_v2")
+    term_coverage = PROFILE.profile_document(
+        "exact_gb_incremental_term_coverage_std_v3")
     assert tuple(PROFILE.ARMS) == (
         "exact_gb_std", "exact_gb_incremental_std_v1",
-        "exact_gb_incremental_coverage_std_v2")
+        "exact_gb_incremental_coverage_std_v2",
+        "exact_gb_incremental_term_coverage_std_v3")
     assert standard["experimental_value"] == "std"
     assert incremental["experimental_value"] == "incremental_std_v1"
     assert coverage["experimental_value"] == "incremental_coverage_std_v2"
-    for document in (standard, incremental, coverage):
+    assert term_coverage["experimental_value"] == (
+        "incremental_term_coverage_std_v3")
+    for document in (standard, incremental, coverage, term_coverage):
         environment = document["solver_environment"]
         assert len(environment) == 15
         assert environment[PROFILE.PRESOLVE_CONTROL] == "1"
@@ -60,6 +65,11 @@ def main() -> None:
         if incremental["solver_environment"][key] !=
             coverage["solver_environment"][key]
     } == {PROFILE.EXACT_GB_CONTROL}
+    assert {
+        key for key in coverage["solver_environment"]
+        if coverage["solver_environment"][key] !=
+            term_coverage["solver_environment"][key]
+    } == {PROFILE.EXACT_GB_CONTROL}
 
     hostile = dict(os.environ)
     for key in PROFILE.SCRUB_KEYS:
@@ -79,6 +89,13 @@ def main() -> None:
         PROFILE.validate_profiled_environment(
             coverage_built, "exact_gb_incremental_coverage_std_v2") ==
         coverage_built)
+    term_coverage_built = PROFILE.build_profiled_environment(
+        hostile, "exact_gb_incremental_term_coverage_std_v3")
+    assert (
+        PROFILE.validate_profiled_environment(
+            term_coverage_built,
+            "exact_gb_incremental_term_coverage_std_v3") ==
+        term_coverage_built)
 
     _expect_rejected(lambda: PROFILE.profile_document("incremental"))
     forbidden = next(

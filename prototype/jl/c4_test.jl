@@ -152,6 +152,10 @@ coverage_partition = Solve._c4_select_candidate_batch(
     coverage_candidates, collect(eachindex(coverage_gens)), 3;
     ordering = :variable_coverage)
 @assert first.(coverage_partition.chosen) == [1, 5, 6]
+term_coverage_partition = Solve._c4_select_candidate_batch(
+    coverage_candidates, collect(eachindex(coverage_gens)), 3;
+    ordering = :term_count_coverage)
+@assert first.(term_coverage_partition.chosen) == [1, 5, 6]
 @assert sort!(vcat(
     first.(coverage_partition.chosen),
     first.(coverage_partition.remaining))) ==
@@ -783,6 +787,17 @@ coverage_prefix_shapes = Solve._c4_sparse_prefix_shapes(
     (generators = 3, variables = 4, terms = 4,
      min_terms = 1, max_terms = 2),
 ]
+term_coverage_system = [
+    spterm(3, [(1, 1)]),
+    spterm(3, [(1, 2)]),
+    spterm(3, [(2, 1)]),
+    spterm(3, [(3, 1)]),
+]
+term_coverage_shapes = Solve._c4_sparse_prefix_shapes(
+    term_coverage_system, (3,); ordering = :term_count_coverage)
+@assert only(term_coverage_shapes) == (
+    generators = 3, variables = 3, terms = 3,
+    min_terms = 1, max_terms = 1)
 @assert Solve._c4_sparse_direct_possible(
     direct_pair_system, [1, 2, 3], Set([1, 2]), 1)
 @assert !Solve._c4_sparse_direct_possible(

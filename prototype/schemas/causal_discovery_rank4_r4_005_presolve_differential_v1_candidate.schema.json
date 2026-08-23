@@ -105,7 +105,8 @@
                   "enum": [
                     "presolve_off", "presolve_on", "exact_gb_std",
                     "exact_gb_incremental_std_v1",
-                    "exact_gb_incremental_coverage_std_v2"
+                    "exact_gb_incremental_coverage_std_v2",
+                    "exact_gb_incremental_term_coverage_std_v3"
                   ]
                 },
                 "wait_status_kind": {
@@ -155,7 +156,8 @@
                   "enum": [
                     "presolve_off", "presolve_on", "exact_gb_std",
                     "exact_gb_incremental_std_v1",
-                    "exact_gb_incremental_coverage_std_v2"
+                    "exact_gb_incremental_coverage_std_v2",
+                    "exact_gb_incremental_term_coverage_std_v3"
                   ]
                 },
                 "rank4_manifest_id": {"type": "string", "minLength": 1},
@@ -232,7 +234,8 @@
                   "enum": [
                     "presolve_off", "presolve_on", "exact_gb_std",
                     "exact_gb_incremental_std_v1",
-                    "exact_gb_incremental_coverage_std_v2"
+                    "exact_gb_incremental_coverage_std_v2",
+                    "exact_gb_incremental_term_coverage_std_v3"
                   ]
                 },
                 "proposal": {"$ref": "#/$defs/artifactReference"},
@@ -288,7 +291,8 @@
                   "enum": [
                     "presolve_off", "presolve_on", "exact_gb_std",
                     "exact_gb_incremental_std_v1",
-                    "exact_gb_incremental_coverage_std_v2"
+                    "exact_gb_incremental_coverage_std_v2",
+                    "exact_gb_incremental_term_coverage_std_v3"
                   ]
                 },
                 "profile_reference": {"$ref": "#/$defs/artifactReference"},
@@ -378,7 +382,8 @@
                   "enum": [
                     "presolve_off", "presolve_on", "exact_gb_std",
                     "exact_gb_incremental_std_v1",
-                    "exact_gb_incremental_coverage_std_v2"
+                    "exact_gb_incremental_coverage_std_v2",
+                    "exact_gb_incremental_term_coverage_std_v3"
                   ]
                 },
                 "immutable_complete_arm_only": {"const": true},

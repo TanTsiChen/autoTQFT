@@ -30,7 +30,9 @@ const PROFILE_NAMES = Dict(
     "exact_gb_incremental_std_v1" =>
         "fixed-experimental-exact-scalar-fr-gb-incremental-std-v1@v4-candidate",
     "exact_gb_incremental_coverage_std_v2" =>
-        "fixed-experimental-exact-scalar-fr-gb-incremental-coverage-std-v2@v4-candidate")
+        "fixed-experimental-exact-scalar-fr-gb-incremental-coverage-std-v2@v4-candidate",
+    "exact_gb_incremental_term_coverage_std_v3" =>
+        "fixed-experimental-exact-scalar-fr-gb-incremental-term-coverage-std-v3@v4-candidate")
 
 function _profile_contract(arm)
     if arm == "presolve_off" || arm == "presolve_on"
@@ -43,7 +45,8 @@ function _profile_contract(arm)
             fixed_presolve = false)
     elseif arm in (
             "exact_gb_std", "exact_gb_incremental_std_v1",
-            "exact_gb_incremental_coverage_std_v2")
+            "exact_gb_incremental_coverage_std_v2",
+            "exact_gb_incremental_term_coverage_std_v3")
         return (
             schema = PROFILE_V4_SCHEMA,
             tag = PROFILE_V4_TAG,
@@ -52,7 +55,9 @@ function _profile_contract(arm)
                 "exact_gb_std" => "std",
                 "exact_gb_incremental_std_v1" => "incremental_std_v1",
                 "exact_gb_incremental_coverage_std_v2" =>
-                    "incremental_coverage_std_v2")[arm],
+                    "incremental_coverage_std_v2",
+                "exact_gb_incremental_term_coverage_std_v3" =>
+                    "incremental_term_coverage_std_v3")[arm],
             environment_count = 15,
             fixed_presolve = true)
     end

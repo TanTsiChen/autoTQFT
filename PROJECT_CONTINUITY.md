@@ -525,9 +525,17 @@ in one process. Do not rerun C7 separately for each level.
 candidate without activating it. Existing 115-ring G1 evidence proves the
 released corpus/denominator and `direct↔compact↔exhaustive` agreement; it is
 not the claim-scoped per-ring compatibility-vs-watched wrapper differential.
-The claim-scoped per-ring G2 wrapper differential, its independent Julia gate,
-production switch, and the optimized real 11-record Kac run remain open; G2
-does not repeat G1. At clean computation commit `b9cd285`, the exact
+The claim-scoped 115-ring G2 candidate now has a conservative per-ring
+checkpoint route: only an atomic root-last COMPLETE ring with the exact same
+commit, source/runtime plan, certificate, four blobs, Python compatibility and
+watched validations, and independent Julia replay may be skipped. An
+incomplete ring restarts from its beginning, a completed or released result is
+not a resume root, and the route has no production-switch or scientific
+authority. A result-only crash boundary may only deep-reopen the completed
+rings and finish atomic publication without rerunning a ring.
+Its real independent Julia campaign, audited result, production switch, and
+optimized real 11-record Kac run remain open; G2 does not repeat G1. At clean
+computation commit `b9cd285`, the exact
 historical rank-three replay first reopened the complete frozen archive once,
 replayed all 31 Python identities in groups 16/6/6/3, and observed zero C4,
 C5, Julia-SP2, or fibre calls. Two earlier guard failures occurred before the

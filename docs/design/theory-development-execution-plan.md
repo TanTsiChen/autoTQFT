@@ -17,6 +17,20 @@
 > arm.  Then select a solver profile before launching a fresh rank-four
 > v2 campaign.  That campaign may locally resume only its own root-last
 > COMPLETE rings; the historical v1 44+1 prefix remains ineligible.
+>
+> The finite-Kac G2 prerequisite now has a lane-specific 115-ring candidate:
+> one released ring is the only resume unit, and a reusable unit must close the
+> existing Python compatibility validator, watched-only validator, the same
+> certificate and four proof blobs, and one independent Julia replay before an
+> atomic ring COMPLETE.  A same-commit/runtime restart deep-reopens complete
+> rings and recomputes an incomplete ring from its start; it performs no
+> cross-version reuse and never treats a completed campaign or a released DB as
+> a resume root.  Cheap synthetic coverage proves a 3-ring prefix skips three
+> Julia calls and recomputes the remaining 112, including the interrupted
+> fourth ring.  The real 115-ring Julia run, independent result audit, watched-
+> only production switch, optimized real 11-record Kac execution, and all 121
+> ordered fibres remain open in exactly that order.  Every candidate document
+> is authority-false, and no Julia was run while adding this checkpoint route.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and

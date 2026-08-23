@@ -25,6 +25,16 @@
 > reuse only root-last COMPLETE rings from the identical campaign and cannot
 > import the historical v1 44-complete-plus-one-intent prefix.  A fresh v2
 > rank-four campaign therefore remains pending the solver-profile decision.
+>
+> The finite-Kac G2 lane now has a default-unrun, per-ring 115-record
+> candidate.  Its only resumable unit is one exact released ring after the
+> existing compatibility and watched validators, the same certificate and
+> four proof blobs, and one independent Julia replay close under an atomic
+> COMPLETE.  Same-campaign restart deep-reopens complete rings and recomputes
+> an incomplete ring from its beginning; changed code/runtime, completed
+> campaigns, and released databases are ineligible.  Cheap synthetic coverage
+> reused three rings and recomputed 112, but no real Julia campaign or watched-
+> only switch has run and every serialized authority remains false.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
@@ -102,8 +112,9 @@
 > relabelling fibre never establishes equivalence. The 426 finite-Kac
 > category-reference roles remain unresolved and block terminal
 > `THREE_DATABASE_UNMATCHED` wherever that complete scope is claimed. Kac next
-> remains watched qualification, audited switch to watched-only, durable v2
-> real execution over 11 records, then the separate complete 121-pair stage.
+> is the real 115-ring independent-Julia campaign and result audit through the
+> new local-resume route, then the audited watched-only switch, v2 real
+> execution over 11 records, and the separate complete 121-pair stage.
 > Own-canon identity, three-database status, scoped novelty, admission, and
 > release remain independent layers; none follows from the current operational
 > campaign or from the other layers.

@@ -2,8 +2,10 @@
 
 import closed_artifact_closure as CLOSURE
 import scalar_a1_release_current_profile_registry as CURRENT
-import scalar_a1_release_direct_profile_registry as FROZEN
+import scalar_a1_release_profile_registry_snapshot as FROZEN_SNAPSHOT
 import solver_verifier_category_v2_release_candidate as RELEASE
+import solver_verifier_category_v2_release_origin_support_profile_registry \
+    as FROZEN_SOURCE
 import solver_verifier_cr1_adapter as CR1
 
 
@@ -15,7 +17,11 @@ def _rows(registry):
 
 
 def main():
-    frozen = FROZEN.compile_scalar_a1_release_profile_registry_direct_candidate()
+    frozen = (
+        FROZEN_SOURCE.
+        compile_category_v2_release_origin_support_profile_registry_candidate())
+    frozen_snapshot, _frozen_snapshot_raw = FROZEN_SNAPSHOT.load_registry()
+    assert frozen.document == frozen_snapshot
     current = CURRENT.compile_current_origin_support_profile_registry_candidate()
     frozen_rows = _rows(frozen)
     current_rows = _rows(current)

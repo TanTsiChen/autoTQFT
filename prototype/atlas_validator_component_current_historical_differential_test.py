@@ -33,6 +33,38 @@ CR1_CURRENT_DEPENDENCIES = {
     "prototype/identity_domain_registry_current_candidate.py",
     "prototype/identity_domain_registry_current_candidate.json",
 }
+CURRENT_PROFILE_COMPONENTS = {
+    "closed_artifact_scalar_a1_receipt_backed_successor":
+        "compile_current_successor_profile_registry_candidate",
+    "closed_artifact_scalar_a1_receipt_backed_independent_c6":
+        "compile_current_c6_profile_registry_candidate",
+    "closed_artifact_scalar_a1_c6_assurance":
+        "compile_current_c6_assurance_profile_registry_candidate",
+    "closed_artifact_scalar_a1_native_n_context_claim_validation":
+        "compile_current_native_profile_registry_candidate",
+    "closed_artifact_scalar_a1_candidate_admission":
+        "compile_current_admission_profile_registry_candidate",
+    "closed_artifact_scalar_a1_category_identity_membership":
+        "compile_current_membership_profile_registry_candidate",
+    "closed_artifact_scalar_a1_independent_c7_category_identity":
+        "compile_current_independent_c7_profile_registry_candidate",
+}
+CURRENT_PROFILE_REQUIRED_DATA = {
+    "prototype/identity_domain_registry_current_candidate.json",
+    "prototype/atlas_subject_artifact_current_candidate.json",
+    "prototype/scalar_a1_release_current_profile_registry_v1_candidate.json",
+    "prototype/scalar_a1_release_current_profile_callback_binding_v1_"
+    "candidate.json",
+    "prototype/schemas/"
+    "scalar_a1_release_current_profile_callback_binding_v1_candidate."
+    "schema.json",
+}
+SCALAR_ORBIT_DRIVERS = {
+    "prototype/jl/atlas_f_scalar_subject_driver.jl",
+    "prototype/jl/atlas_r_scalar_subject_driver.jl",
+    "prototype/jl/atlas_fr_receipt_backed_subject_driver.jl",
+}
+SCALAR_ORBIT_SHARED = "prototype/jl/src/ScalarOrbitIdentity.jl"
 
 
 def _copy_exact(value):
@@ -98,6 +130,31 @@ def _assert_current_cr1_extension(old, new):
         "validation-and-dependency-extraction@v1")
 
 
+def _assert_current_profile_projection(old, new, callable_name, expected_paths):
+    assert old["source_registry"] == new["source_registry"]
+    old_component = old["component"]
+    new_component = new["component"]
+    unchanged = {
+        "call_signature", "component_profile", "role", "supported_scopes",
+        "unsupported_scope_semantics",
+    }
+    assert {field: old_component[field] for field in unchanged} == {
+        field: new_component[field] for field in unchanged}
+    assert new_component["entrypoint"] == {
+        "module": "scalar_a1_release_current_direct_profile_registry",
+        "callable": callable_name,
+    }
+    assert new_component["implementation_status"] == (
+        "flat_current_scalar_a1_additive_profile_projection_candidate_"
+        "not_released")
+    assert new_component["semantic_contract"] == (
+        "persisted-exact-88-profile-current-snapshot-and-176-callback-"
+        "binding-with-frozen-mathematical-record-prefix-plus-three-typed-"
+        "provenance-profiles@v1")
+    assert new_component["dependency_paths"] == sorted(expected_paths)
+    assert CURRENT_PROFILE_REQUIRED_DATA <= expected_paths
+
+
 def _unscoped_semantic_key(row):
     return CI.canonical_bytes({
         "role": row["role"],
@@ -148,6 +205,8 @@ def main():
     changed_dependency_digests = 0
     historical_id_to_key = {}
     current_id_to_key = {}
+    current_profile_paths = None
+    observed_current_profile_scopes = set()
     for key in historical_rows:
         old = historical_rows[key]
         new = current_rows[key]
@@ -155,9 +214,30 @@ def main():
         current_id_to_key[new["implementation_id"]] = key
         if key == CR1_PROFILE_KEY:
             _assert_current_cr1_extension(old, new)
+        elif (
+                key[0] == "atlas_profile_registry_validator" and
+                len(key[1]) == 1 and
+                key[1][0] in CURRENT_PROFILE_COMPONENTS):
+            paths = set(new["component"]["dependency_paths"])
+            if current_profile_paths is None:
+                current_profile_paths = paths
+            assert paths == current_profile_paths
+            observed_current_profile_scopes.add(key[1][0])
+            _assert_current_profile_projection(
+                old, new, CURRENT_PROFILE_COMPONENTS[key[1][0]], paths)
         else:
-            assert _implementation_semantic_key(old) == (
-                _implementation_semantic_key(new))
+            assert old["source_registry"] == new["source_registry"]
+            old_component = _copy_exact(old["component"])
+            new_component = _copy_exact(new["component"])
+            old_paths = set(old_component.pop("dependency_paths"))
+            new_paths = set(new_component.pop("dependency_paths"))
+            del old_component["dependency_sha256"]
+            del new_component["dependency_sha256"]
+            assert old_component == new_component
+            expected_paths = set(old_paths)
+            if old_paths & SCALAR_ORBIT_DRIVERS:
+                expected_paths.add(SCALAR_ORBIT_SHARED)
+            assert new_paths == expected_paths
         if old["component"]["dependency_sha256"] != new["component"][
                 "dependency_sha256"]:
             changed_dependency_digests += 1
@@ -169,6 +249,7 @@ def main():
         })).hexdigest()
         assert new["implementation_id"] == expected_id
     assert changed_dependency_digests == 43
+    assert observed_current_profile_scopes == set(CURRENT_PROFILE_COMPONENTS)
 
     historical_scopes = {
         (row["role"], row["scope"]):
@@ -227,8 +308,10 @@ def main():
         "atlas_validator_component_current_historical_differential_test: "
         "exact frozen effective-v25 bytes retain all 14 roles, 43 scientific "
         "implementations, 57 scopes, four unscoped components, open roles, "
-        "and blockers; 42 implementation semantics are exact, the CR-1 "
-        "profile compiler has the one reviewed typed-provenance extension, "
+        "and blockers; non-profile semantics are exact apart from the one "
+        "shared scalar-orbit source closure, the CR-1 compiler has its typed-"
+        "provenance extension, seven additive profile compilers select one "
+        "current 88-profile callback/source boundary, "
         "all 43 dependency digests are rebound to live current sources, "
         "callbacks remain inactive, and no downstream authority is granted")
 

@@ -1,10 +1,11 @@
 """Flat-current scalar/A1 profile registries with exact provenance closure.
 
-The frozen direct compiler remains the exact 85-profile description of the
-pre-migration scientific and record graph.  The flat-current CR-1 Runtime
-adds three typed provenance artifacts and one corresponding Runtime
-dependency occurrence.  A current terminal closure therefore has 88, not
-85, profiles.
+The frozen descriptor snapshot remains the exact 85-profile description of
+the pre-migration scientific and record graph.  Its historical callback
+binding stays tied to the source snapshot that created it and is not a
+current-runtime prerequisite.  The flat-current CR-1 Runtime adds three typed
+provenance artifacts and one corresponding Runtime dependency occurrence.  A
+current terminal closure therefore has 88, not 85, profiles.
 
 This module changes no mathematical, admission, membership, equivalence, or
 release semantics.  It replaces the historical CR-1 base with the reviewed
@@ -19,9 +20,11 @@ remains a no-authority candidate.
 from functools import lru_cache
 
 import closed_artifact_closure as CLOSURE
-import scalar_a1_release_direct_profile_registry as FROZEN
+import scalar_a1_release_profile_registry_snapshot as FROZEN_SNAPSHOT
 import solver_verifier_category_v2_release_origin_support_candidate \
     as ORIGIN_SUPPORT
+import solver_verifier_category_v2_release_origin_support_profile_registry \
+    as FROZEN_SOURCE
 import solver_verifier_category_v2_release_profile_registry as RELEASE_PROFILE
 import solver_verifier_category_v2_release_qualification_candidate \
     as QUALIFICATION
@@ -168,7 +171,14 @@ def _assert_exact_rule_target_extension(old_row, new_row, expanded_roles):
 
 @lru_cache(maxsize=1)
 def _compiled_current_pair():
-    frozen = FROZEN.compile_scalar_a1_release_profile_registry_direct_candidate()
+    frozen = (
+        FROZEN_SOURCE.
+        compile_category_v2_release_origin_support_profile_registry_candidate())
+    frozen_snapshot, _frozen_snapshot_raw = FROZEN_SNAPSHOT.load_registry()
+    if frozen.document != frozen_snapshot:
+        raise ScalarA1ReleaseCurrentProfileRegistryRejected(
+            "live 85-profile descriptor compiler differs from its frozen "
+            "snapshot")
     historical_cr1 = CR1.compile_scalar_a1_profile_registry_candidate()
     current_cr1 = CR1.compile_scalar_a1_profile_registry_current_candidate()
     frozen_rows = _rows(frozen)
@@ -179,7 +189,7 @@ def _compiled_current_pair():
     current_schemas = frozenset(current_rows)
     provenance_schemas = current_schemas - historical_schemas
     if (
-            len(frozen_rows) != FROZEN.PROFILE_COUNT or
+            len(frozen_rows) != FROZEN_SOURCE.COMBINED_PROFILE_COUNT or
             historical_schemas !=
                 frozenset(CR1.FIXED_SCALAR_A1_PROFILE_SCHEMAS) or
             len(current_rows) != CURRENT_CR1_PROFILE_COUNT or

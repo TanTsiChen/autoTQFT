@@ -6,8 +6,11 @@
 
 ## 1. Scope and authority
 
-- This contract governs `lattice_numerics/`. Do not modify another repository
-  directory unless the current user request explicitly requires that change.
+- This contract governs `lattice_numerics/`. `lattice_contract/` is an additional
+  permitted work surface; keep it standalone from `lattice_numerics/` unless the
+  current user request explicitly requires integration. Do not modify any other
+  repository directory unless the current user request explicitly requires that
+  change.
 - Resolve requirements in this order: current user request; normalized model
   snapshot; selected observable workflow manifests; selected method stages and
   adapters; implementation and environment registries; selected resource

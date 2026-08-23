@@ -693,6 +693,27 @@ direct_pair_system = [
         spterm(3, [(2, 1)]),
         spterm(3, [(3, 1)])),
 ]
+
+# Term-ordered sparse-prefix diagnostics remove scalar duplicates and report
+# only execution-shape counts; they do not choose a scientific subset.
+prefix_shape_system = [
+    spterm(4, [(1, 1)]),
+    spterm(4, [(1, 1)], Q(2)),
+    spterm(4, [(2, 1)]),
+    spsum(
+        spterm(4, [(3, 1)]),
+        spterm(4, [(4, 1)])),
+]
+prefix_shapes = Solve._c4_sparse_prefix_shapes(
+    prefix_shape_system, (1, 2, 4))
+@assert prefix_shapes == [
+    (generators = 1, variables = 1, terms = 1,
+     min_terms = 1, max_terms = 1),
+    (generators = 2, variables = 2, terms = 2,
+     min_terms = 1, max_terms = 1),
+    (generators = 3, variables = 4, terms = 4,
+     min_terms = 1, max_terms = 2),
+]
 @assert Solve._c4_sparse_direct_possible(
     direct_pair_system, [1, 2, 3], Set([1, 2]), 1)
 @assert !Solve._c4_sparse_direct_possible(

@@ -615,6 +615,44 @@ function _generator_components(gens)
     sort!(collect(values(groups)); by = g -> (length(g), first(g)))
 end
 
+"""Describe term-ordered scalar-class prefixes without entering Singular.
+
+This mirrors the initial deterministic order used by `_c4_incremental_std` on
+the reduced sparse presentation.  It is an operational performance diagnostic:
+the returned counts choose no generator and carry no solver or verdict force.
+"""
+function _c4_sparse_prefix_shapes(gens, requested_sizes)
+    seen = Set{String}()
+    representatives = Int[]
+    for (index, generator) in enumerate(gens)
+        signature = _toric_generator_signature(generator)
+        signature in seen && continue
+        push!(seen, signature)
+        push!(representatives, index)
+    end
+    sort!(representatives; by = index -> (length(gens[index]), index))
+    sizes = sort!(unique(
+        min(length(representatives), Int(size))
+        for size in requested_sizes if Int(size) > 0))
+    [
+        begin
+            selected = representatives[1:size]
+            term_counts = [length(gens[index]) for index in selected]
+            variables = unique(
+                variable for index in selected
+                for (monomial, _) in gens[index]
+                for (variable, _) in monomial)
+            (
+                generators = size,
+                variables = length(variables),
+                terms = sum(term_counts),
+                min_terms = minimum(term_counts),
+                max_terms = maximum(term_counts))
+        end
+        for size in sizes
+    ]
+end
+
 """Mathematical M1 units: indices of keys living in 1x1 F-blocks.  This function is
 environment-independent because certificate replay must reconstruct the theorem scope from N."""
 function m1_unit_keys(keys)
@@ -2048,6 +2086,10 @@ function solve_pentagon(labels, unit, Nc)
             localized_monomial_zeros = !toric_config.enabled)
         if get(ENV, "AUTOTQFT_PRESOLVE_COMPONENTS", "0") == "1"
             components = _generator_components(red)
+            variable_count = length(unique(
+                v for generator in red
+                for (monomial, _) in generator
+                for (v, _) in monomial))
             component_shapes = sort!(
                 [
                     (
@@ -2064,11 +2106,14 @@ function solve_pentagon(labels, unit, Nc)
             scalar_classes = length(Set(
                 _toric_generator_signature(generator)
                 for generator in red))
+            prefix_shapes = _c4_sparse_prefix_shapes(
+                red, (16, 64, 16 * variable_count))
             println("presolve: incidence components=", length(components),
                     " top_shapes=",
                     component_shapes[1:min(end, 8)],
                     " scalar_classes=", scalar_classes,
-                    " scalar_duplicates=", length(red) - scalar_classes)
+                    " scalar_duplicates=", length(red) - scalar_classes,
+                    " term_ordered_prefix_shapes=", prefix_shapes)
             flush(stdout)
         end
         get(ENV, "AUTOTQFT_PRESOLVE_STATS_ONLY", "") == "1" &&

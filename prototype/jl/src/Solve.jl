@@ -1236,6 +1236,8 @@ function _c4_exact_standard_basis(
         return _c4_incremental_std(
             R, generators;
             original_indices = original_indices,
+            initial_batch = C4_INCREMENTAL_GB_MIN_INITIAL_BATCH,
+            max_batch = C4_INCREMENTAL_GB_MIN_INITIAL_BATCH,
             progress = progress)
     end
     if strategy == "subset_unit_then_std_v1" &&

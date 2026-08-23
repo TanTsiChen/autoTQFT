@@ -1,24 +1,27 @@
 # Scope, stages, status — the canonical map
 
 > **2026-08-23 current operational successor (supersedes the 2026-08-22
-> block immediately below):** the generic durable supervisor is retired and
-> unavailable for future launches.  The active heavy task is one explicitly
-> requested, visible-terminal, no-authority `R4_005` profiled-presolve
-> diagnostic in an exact detached `b6124eb` checkout.  Its presolve reduced
-> the fixed input to 121 variables and 5,504 solver generators; the child is
-> still inside the opaque Singular `std` call.  It has published no proposal,
-> result, failure, or diagnostic-complete leaf.  High CPU and native stack
-> samples establish only that the process is executing, not convergence,
-> completed fraction, or an ETA.  No ATTEMPT, verifier, SP2, category verdict,
-> or lifecycle authority follows.
+> block immediately below):** no heavy scientific process is currently
+> active.  The visible-terminal, no-authority `R4_005` standard-basis
+> diagnostic was interrupted with its Codex-owned process tree after roughly
+> twenty-seven hours.  Its retained incomplete root still contains only the
+> seven pre-result files: presolve reduced the fixed input to 121 variables
+> and 5,504 solver generators, then all remaining wall time was spent in one
+> `Singular.std` call with no native progress line, proposal, result, failure,
+> or COMPLETE.  A later incremental-arm launch failed during worker startup
+> before request dispatch and retained only its plan.  Neither event is a
+> mathematical result, and neither incomplete root is reusable.
 >
 > Local commits through `02c3c21` separately fix an authority-free exact-GB
 > profile pair (`std` versus `incremental_std_v1`) and route both arms through
 > the existing single-F profiled session and ATTEMPT interface.  The existing
 > arm runner now also provides the same durable archive, complete C4 replay,
 > and public reopen contract for either exact-GB arm.  No exact-GB arm or
-> backend differential has run.  If the current opaque arm remains
-> nonterminal, a future incremental arm may supply positive-object evidence
+> backend differential has run.  Before either arm is relaunched, its exact
+> observation path must pass small exact and failure controls, including
+> native Singular protocol forwarding, staged structural/timing events,
+> durable startup stderr, and observer-failure result invariance.  A future
+> incremental arm may supply positive-object evidence
 > only after fresh unchanged-verifier acceptance; it cannot by itself prove
 > backend equivalence or complete proposal-set equality.  The committed
 > rank-four v2 local resume mechanism remains future-campaign-only: it may

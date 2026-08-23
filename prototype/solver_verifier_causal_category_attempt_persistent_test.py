@@ -42,6 +42,26 @@ class _DelayedProgressStream:
         return line
 
 
+class _DelayedCharacterStream:
+    def __init__(self, characters):
+        self._characters = list(characters)
+
+    def read(self, _count):
+        if not self._characters:
+            return ""
+        delay_seconds, character = self._characters.pop(0)
+        time.sleep(delay_seconds)
+        return character
+
+
+class _DelayedCharacterProcess:
+    def __init__(self, characters):
+        self.stdout = _DelayedCharacterStream(characters)
+
+    def poll(self):
+        return None
+
+
 class _DelayedProgressProcess:
     def __init__(self, delayed_lines):
         self.stdout = _DelayedProgressStream(delayed_lines)
@@ -236,6 +256,48 @@ def _cheap_progress_controls():
     assert all(event["execution_authority"] is False for event in pending)
     assert all(event["resume_authority"] is False for event in pending)
     assert all(event["standalone_authority"] is False for event in pending)
+
+    # Native Singular protocol may advance through individual characters
+    # without a newline.  The reader retains a bounded partial-line tail and
+    # reports it only at the dynamically paced observation interval rather
+    # than either hiding it behind readline() or emitting one event per byte.
+    fragment_events = []
+    marker = "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000008\n"
+    fragment_stream = [
+        (0, character) for character in "[42:7]sss"
+    ] + [(0.02, character) for character in "\n" + marker]
+    fragment_session = object.__new__(
+        PROPOSER.CausalProposalCampaignSession)
+    fragment_session._process = _DelayedCharacterProcess(fragment_stream)
+    fragment_session._session_id = (
+        "causal-proposal-campaign-session-sha256-" + "8" * 64)
+    fragment_session._request_ordinal = 8
+    fragment_session._telemetry = {
+        "worker_protocol_log_line_count": 0,
+        "worker_progress_event_count": 0,
+        "worker_progress_observer_failure_count": 0,
+    }
+    PROPOSER._progress_silence_interval_ns = lambda _elapsed: 5_000_000
+    try:
+        fragment_session._read_marker(
+            marker.rstrip("\n"),
+            progress_observer=fragment_events.append,
+            progress_context={
+                "request_id": "request-000008",
+                "mode": "fusion",
+            },
+            started_nanoseconds=time.perf_counter_ns())
+    finally:
+        PROPOSER._progress_silence_interval_ns = original_interval
+    fragment_pending = [
+        event for event in fragment_events
+        if event["event_kind"] == "WORKER_RESPONSE_PENDING"]
+    assert fragment_pending
+    assert any(
+        "native protocol partial line has" in event["message"] and
+        "[42:7]sss" in event["message"]
+        for event in fragment_pending)
+    assert fragment_events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
 
     # The real cadence starts relatively close to an unexpectedly silent
     # request and widens for a demonstrated long-running opaque stage.

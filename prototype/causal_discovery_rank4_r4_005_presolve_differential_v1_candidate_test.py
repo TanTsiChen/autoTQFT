@@ -155,6 +155,18 @@ class FakeProcess:
         return None
 
 
+class FakeExitedProcess:
+    def __init__(self, returncode):
+        self.returncode = returncode
+
+    def poll(self):
+        return self.returncode
+
+    def wait(self, timeout):
+        del timeout
+        return self.returncode
+
+
 def fake_profiled_session(arm):
     instance = object.__new__(SESSION.ProfiledCausalProposalCampaignSession)
     instance._closed = False
@@ -380,6 +392,51 @@ def main():
         on_plan = D._arm_plan(
             commit, "presolve_on", input_context, source_rows,
             controller_runtime)
+        startup_session = object.__new__(
+            SESSION.ProfiledCausalProposalCampaignSession)
+        startup_session._process = FakeExitedProcess(7)
+        startup_session._stderr_path = os.path.join(
+            temporary, "focused-startup.stderr.log")
+        startup_stderr = b"focused profiled startup failure\n"
+        Path(startup_session._stderr_path).write_bytes(startup_stderr)
+        startup_observation = (
+            startup_session._startup_failure_observation())
+        assert startup_observation == {
+            "wait_status_kind": "EXIT_CODE",
+            "process_returncode": 7,
+            "exit_code": 7,
+            "signal_number": None,
+            "stderr_raw": startup_stderr,
+        }
+        startup_exception = SESSION.ProfiledProposalCampaignUnavailable(
+            "focused startup failure",
+            startup_failure=startup_observation)
+        startup_observation["stderr_raw"] = b"mutated caller bytes"
+        assert startup_exception.startup_failure["stderr_raw"] == startup_stderr
+        startup_output = Path(temporary) / "startup-failure-output"
+        startup_output.mkdir()
+        D._write_json(startup_output / "plan.json", off_plan)
+        startup_failure = D._persist_startup_failure(
+            startup_output, off_plan, "presolve_off",
+            startup_exception.startup_failure)
+        assert startup_failure["schema"] == D.STARTUP_FAILURE_SCHEMA
+        assert startup_failure["body"]["wait_status_kind"] == "EXIT_CODE"
+        assert startup_failure["body"]["stderr"]["sha256"] == (
+            D._sha256(startup_stderr))
+        assert (startup_output / "worker-startup.stderr.log").read_bytes() == (
+            startup_stderr)
+        assert (startup_output / "WORKER_STARTUP_FAILURE.json").is_file()
+        assert not (startup_output / "result.json").exists()
+        assert not (startup_output / "COMPLETE.json").exists()
+        assert all(
+            startup_failure["body"][field] is False
+            for field in D._AUTHORITY_FIELDS)
+        invalid_startup = copy.deepcopy(startup_exception.startup_failure)
+        invalid_startup["exit_code"] = True
+        rejects(
+            lambda: D._startup_failure_document(
+                off_plan, "presolve_off", invalid_startup),
+            "bool startup exit code")
         off_rows = [{
             "directory": "verification-000001",
             "reference": off_reference,

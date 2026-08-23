@@ -480,9 +480,39 @@ class CausalProposalCampaignSession:
                     event_ordinal += 1
 
         received = queue.Queue(maxsize=128)
+        partial_lock = threading.Lock()
+        partial_line = {
+            "character_count": 0,
+            "tail": "",
+        }
 
         def read_until_marker():
             try:
+                read_character = getattr(self._process.stdout, "read", None)
+                if callable(read_character):
+                    buffered = []
+                    while True:
+                        character = read_character(1)
+                        if character == "":
+                            if buffered:
+                                received.put(("line", "".join(buffered)))
+                            received.put(("line", ""))
+                            return
+                        buffered.append(character)
+                        if character == "\n":
+                            line = "".join(buffered)
+                            buffered.clear()
+                            with partial_lock:
+                                partial_line["character_count"] = 0
+                                partial_line["tail"] = ""
+                            received.put(("line", line))
+                            if line.rstrip("\n") == expected:
+                                return
+                            continue
+                        with partial_lock:
+                            partial_line["character_count"] += 1
+                            partial_line["tail"] = (
+                                partial_line["tail"] + character)[-512:]
                 while True:
                     line = self._process.stdout.readline()
                     received.put(("line", line))
@@ -532,6 +562,14 @@ class CausalProposalCampaignSession:
                         if last_worker_message is not None:
                             message += "; last confirmed worker message: " + \
                                 last_worker_message
+                        with partial_lock:
+                            partial_count = partial_line["character_count"]
+                            partial_tail = partial_line["tail"]
+                        if partial_count:
+                            message += (
+                                "; native protocol partial line has %d "
+                                "characters; tail: %s" %
+                                (partial_count, partial_tail))
                         progress_observer = self._emit_progress(
                             progress_observer,
                             self._progress_event(

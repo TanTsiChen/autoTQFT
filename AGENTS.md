@@ -584,6 +584,14 @@ guess. In the absence of stronger evidence, roughly thirty minutes is an
 operational escalation reference, not a scientific cutoff or a universal hard
 threshold.
 
+Before launch, inspect the ledger, checkpoint, retained run logs, and the
+entrypoint's transitive Julia/external driver for prior wall-time evidence. A
+wrapper rename, successor module, narrower public entrypoint, `focused` test
+label, or small input cardinality does not reset known-long status when it
+reaches the same heavy stage. If a route can enter opaque exact algebra and no
+same-stage evidence establishes a short bound, classify it as known-long by
+default. Unknown duration is not evidence of a cheap run.
+
 If an initially plausible short test becomes unexpectedly long in the mutable
 development worktree, do not kill it merely to rearrange work. Freeze that
 worktree against edits for the remainder of the run and move continuing
@@ -593,11 +601,17 @@ read-only.
 
 The main development worktree remains available for disjoint code,
 documentation, review, and cheap focused tests while the long job runs. This
-does not authorize a second memory-heavy scientific job on the same resource
-pool. The long job stays bound to its exact tested commit and receives a new
-run identity after any affected dependency change. Prefer a visible terminal
-session with active, dynamically paced monitoring; an isolated worktree does
-not imply detached execution or a generic supervisor. See
+does not prohibit controlled heavy-task concurrency: admit another task only
+after measuring core and memory capacity, fixing independent writable roots,
+and deciding which task yields at a natural local-resume boundary if pressure
+rises. The long job stays bound to its exact tested commit and receives a new
+run identity after any affected dependency change. The computation itself,
+not merely the Codex client, runs directly in a named `tmux` session so a
+Codex restart cannot destroy its process tree. Codex attaches to that session
+for a visible terminal and active, dynamically paced monitoring. Running Codex
+inside `tmux` alone is not a substitute because Codex-managed child sessions
+may still end with the Codex process. An isolated worktree does not imply a
+generic supervisor. See
 `docs/design/theory-development-execution-plan.md` under "Harness,
 documentation, and parallel execution".
 
@@ -622,6 +636,19 @@ library call is genuinely opaque, record that limitation and its input
 dimensions explicitly; prefer a separately versioned exact strategy with
 observable substeps when one is available. Do not accept repeated hour-scale
 silence merely because an outer process remains alive.
+
+**Observability-before-launch gate.** Do not launch or relaunch a known-long
+route merely because its code, clean checkout, `tmux` session, or local resume
+boundary is ready. First exercise the exact progress path with fake failures
+and the smallest representative exact input. The gate must prove that each
+known expensive transition has a pre-call event, that instrumentable native
+kernel progress reaches stderr or the operational sidecar, that returned
+events carry exact input/output sizes and operational elapsed time, and that a
+broken observation sink leaves the scientific bytes unchanged. Use those
+early events to review performance without waiting for the complete heavy
+task. Once a real run starts its code and controls remain immutable; interim
+performance evidence guides a later version and never hot-patches the running
+process or grants a scientific verdict.
 
 ## Delegation policy
 

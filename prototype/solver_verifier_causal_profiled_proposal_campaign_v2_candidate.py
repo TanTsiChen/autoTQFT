@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import subprocess
 import tempfile
 import time
 import tomllib
@@ -85,6 +86,14 @@ class ProfiledProposalCampaignRejected(BASE.CausalProposalCampaignRejected):
 
 class ProfiledProposalCampaignUnavailable(BASE.CausalProposalCampaignUnavailable):
     """The fresh profiled proposer worker is operationally unavailable."""
+
+    def __init__(self, detail, *, startup_failure=None, worker_exit=None):
+        super().__init__(detail, worker_exit=worker_exit)
+        self.startup_failure = (
+            None if startup_failure is None else {
+                **startup_failure,
+                "stderr_raw": bytes(startup_failure["stderr_raw"]),
+            })
 
 
 def _profile_contract(arm: str):
@@ -445,6 +454,43 @@ def loads_snapshot_manifest(raw: bytes) -> dict:
 class ProfiledCausalProposalCampaignSession(BASE.CausalProposalCampaignSession):
     """One fresh, exactly profiled, single scalar-F proposer worker."""
 
+    def _startup_failure_observation(self):
+        """Capture exact pre-session worker failure before temp cleanup."""
+        process = self._process
+        stderr_path = getattr(self, "_stderr_path", None)
+        if process is None or stderr_path is None:
+            return None
+        returncode = process.poll()
+        if returncode is None:
+            try:
+                returncode = process.wait(timeout=0.05)
+            except subprocess.TimeoutExpired:
+                returncode = None
+        try:
+            with open(stderr_path, "rb") as handle:
+                stderr_raw = handle.read()
+        except OSError:
+            return None
+        if returncode is None:
+            wait_status_kind = "UNKNOWN"
+            exit_code = None
+            signal_number = None
+        elif returncode < 0:
+            wait_status_kind = "SIGNAL"
+            exit_code = None
+            signal_number = -returncode
+        else:
+            wait_status_kind = "EXIT_CODE"
+            exit_code = returncode
+            signal_number = None
+        return {
+            "wait_status_kind": wait_status_kind,
+            "process_returncode": returncode,
+            "exit_code": exit_code,
+            "signal_number": signal_number,
+            "stderr_raw": stderr_raw,
+        }
+
     def __init__(self, *, session_nonce: str, arm: str, environment=None):
         self._process = None
         self._temporary = None
@@ -572,9 +618,11 @@ class ProfiledCausalProposalCampaignSession(BASE.CausalProposalCampaignSession):
             self._abort()
             raise
         except BASE.CausalProposalCampaignUnavailable as exc:
+            startup_failure = self._startup_failure_observation()
             self._abort()
             raise ProfiledProposalCampaignUnavailable(
-                "profiled proposer worker ended during startup") from exc
+                "profiled proposer worker ended during startup",
+                startup_failure=startup_failure) from exc
         except (OSError, TypeError, ValueError) as exc:
             self._abort()
             raise ProfiledProposalCampaignUnavailable(

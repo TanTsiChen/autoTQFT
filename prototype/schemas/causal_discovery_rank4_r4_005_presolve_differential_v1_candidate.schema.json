@@ -6,6 +6,7 @@
     {"$ref": "#/$defs/armPlan"},
     {"$ref": "#/$defs/armResult"},
     {"$ref": "#/$defs/armComplete"},
+    {"$ref": "#/$defs/startupFailure"},
     {"$ref": "#/$defs/verification"},
     {"$ref": "#/$defs/differentialPlan"},
     {"$ref": "#/$defs/differentialResult"},
@@ -76,6 +77,53 @@
         "relative_path": {"type": "string", "minLength": 1},
         "byte_count": {"type": "integer", "minimum": 0},
         "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "startupFailure": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "failure_id", "body"],
+      "properties": {
+        "schema": {
+          "const": "rank4-r4-005-profiled-worker-startup-failure@v1-candidate"
+        },
+        "failure_id": {
+          "type": "string",
+          "pattern": "^r4-005-startup-failure-sha256-[0-9a-f]{64}$"
+        },
+        "body": {
+          "allOf": [
+            {"$ref": "#/$defs/authorities"},
+            {
+              "type": "object",
+              "required": [
+                "plan", "arm", "wait_status_kind", "process_returncode",
+                "exit_code", "signal_number", "stderr_file", "stderr"
+              ],
+              "properties": {
+                "plan": {"$ref": "#/$defs/artifactReference"},
+                "arm": {
+                  "enum": [
+                    "presolve_off", "presolve_on", "exact_gb_std",
+                    "exact_gb_incremental_std_v1"
+                  ]
+                },
+                "wait_status_kind": {
+                  "enum": ["EXIT_CODE", "SIGNAL", "UNKNOWN"]
+                },
+                "process_returncode": {
+                  "type": ["integer", "null"]
+                },
+                "exit_code": {"type": ["integer", "null"], "minimum": 0},
+                "signal_number": {
+                  "type": ["integer", "null"], "minimum": 1
+                },
+                "stderr_file": {"const": "worker-startup.stderr.log"},
+                "stderr": {"$ref": "#/$defs/artifactReference"}
+              }
+            }
+          ],
+          "unevaluatedProperties": false
+        }
       }
     },
     "armPlan": {

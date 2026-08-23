@@ -1,21 +1,24 @@
 # Theory-side development execution plan
 
 > **2026-08-23 current operational successor (supersedes the 2026-08-22
-> block immediately below):** future heavy launches use visible terminal
-> sessions; the generic durable supervisor is retired.  The sole active heavy
-> task is the no-authority `R4_005` profiled-presolve diagnostic at frozen
-> commit `b6124eb`.  Presolve reached 121 variables and 5,504 solver generators
-> and the child remains inside the opaque Singular `std` call, with no
-> proposal, result, failure, or diagnostic-complete leaf.  Process activity is
-> not a convergence claim or ETA.
+> block immediately below):** future heavy launches run directly in visible
+> `tmux` sessions; the generic durable supervisor is retired.  No heavy task is
+> currently active.  The no-authority `R4_005` standard-basis diagnostic was
+> interrupted after roughly twenty-seven hours in one `Singular.std` call,
+> with no proposal, result, failure, or COMPLETE.  Its exact presolve boundary
+> was 121 variables and 5,504 solver generators.  A later incremental-arm
+> attempt failed during worker startup before request dispatch and retained
+> only its plan.  Both roots remain incomplete operational evidence.
 >
 > Development may continue in the main worktree while that detached checkout
 > remains immutable.  Local commits through `02c3c21` fix the two exact-GB
 > profiles and reuse the existing single-F session, ATTEMPT, complete C4,
 > durable arm, and public-reopen route; neither arm has run.  Preserve the
-> current terminal/nonterminal evidence before running the fixed incremental
-> arm.  Then select a solver profile before launching a fresh rank-four
-> v2 campaign.  That campaign may locally resume only its own root-last
+> retained interruption evidence before running the fixed incremental arm.
+> First prove native Singular protocol forwarding, staged structural/timing
+> events, durable startup failure logs, and observer-failure result invariance
+> on small exact fixtures.  Then select a solver profile before launching a
+> fresh rank-four v2 campaign.  That campaign may locally resume only its own root-last
 > COMPLETE rings; the historical v1 44+1 prefix remains ineligible.
 >
 > The finite-Kac G2 prerequisite now has a lane-specific 115-ring candidate:
@@ -1066,22 +1069,37 @@ rule does not depend on predicting a precise wall time before launch. With no
 stronger evidence, roughly thirty minutes is an operational escalation
 reference, not a scientific cutoff or a universal hard threshold.
 
+Preflight must search the task ledger, checkpoint, retained run logs, and the
+transitive Julia or external driver for same-stage runtime evidence. Labels
+such as `focused`, `test`, `single`, a new wrapper name, or a smaller outer
+denominator do not make a route cheap when it still reaches a previously slow
+kernel. If an exact-algebra path has no trustworthy same-stage short-run
+evidence, treat its unknown duration as known-long rather than first probing it
+in the mutable development worktree.
+
 If a plausible short test unexpectedly becomes long in the mutable
 development worktree, do not kill it merely to rearrange work. Freeze that
 worktree against edits for the remainder of the run and move continuing
 development to a new isolated worktree. Every long run uses a fresh independent
 output root, and its running checkout remains read-only. The main development
 worktree continues on a disjoint module, harness, review, or documentation
-task; development does not wait for the long process. This parallelism permits
-only cheap or resource-disjoint work, not a second memory-heavy scientific job
-in the same resource pool.
+task; development does not wait for the long process. Multiple heavy tasks may
+run concurrently when measured cores and memory support them, every writable
+root is independent, and the launch plan identifies a natural local-resume
+boundary for yielding the newer task if sustained pressure develops. Unknown
+resource demand is not silently treated as disjoint.
 
-Prefer a visible terminal session with active, dynamically paced monitoring;
-safe-copy isolation does not imply detached execution or a generic
-supervisor. A PASS belongs only to the exact tested OID/tree. If a file in that
-test's complete dependency closure changes, assign a new run identity and
-rerun only the affected qualification. Do not copy a live run's partial output
-back into the development worktree or silently combine generations.
+Run the long computation itself directly in a named `tmux` session and attach
+Codex to it for a visible terminal with active, dynamically paced monitoring.
+Putting only Codex inside `tmux` is insufficient: a Codex restart may still
+end Codex-managed child process groups. `tmux` supplies process survival and
+reattachment; the claim-specific harness supplies fresh output, local resume,
+COMPLETE-last publication, and public reopen. Safe-copy isolation does not
+imply a generic supervisor. A PASS belongs only to the exact tested OID/tree.
+If a file in that test's complete dependency closure changes, assign a new run
+identity and rerun only the affected qualification. Do not copy a live run's
+partial output back into the development worktree or silently combine
+generations.
 
 Every route already known to be long must expose operational progress before
 its next launch. The reporting contract is deliberately smaller than a job
@@ -1121,6 +1139,19 @@ the opaque boundary and exact input dimensions honestly and investigate a
 versioned observable strategy; do not manufacture progress from CPU time or
 repeat the blind configuration indefinitely. Measure and bound logging
 overhead so that observability does not become the performance bottleneck.
+
+This is a launch gate, not a request to optimize a live run repeatedly. Before
+the next real execution of a known-long route, use fake worker failures and
+the smallest representative exact instance to prove the complete observation
+path: a pre-call event for every known expensive transition, native progress
+for every instrumentable library kernel, exact structural input/output sizes,
+operational elapsed time, durable startup stderr, and result-byte invariance
+when the observation sink fails. The resulting early-stage measurements must
+be sufficient to reject an ineffective strategy or identify a migrated
+bottleneck without waiting for terminal science output. After launch, freeze
+the code, profile, and controls. Mid-run measurements inform only a new run
+identity or a predeclared safe stop decision; they never hot-switch the active
+calculation, become resume evidence, or decide a mathematical verdict.
 
 The read-only renderer may start before a claim-specific attempt directory
 exists.  For example, the following visible terminal discovers regular

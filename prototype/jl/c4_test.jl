@@ -74,13 +74,88 @@ one_shot_empty = Singular.std(Singular.Ideal(Rprobe, probe_gens))
     Rprobe, probe_gens[incremental_empty.core_indices]))) == -1
 
 positive_gens = [xprobe^2 - 1, yprobe - xprobe, 2 * (yprobe - xprobe)]
+incremental_progress = Any[]
 incremental_positive = Solve._c4_incremental_std(
     Rprobe, positive_gens;
-    initial_batch = 1, max_batch = 2)
+    initial_batch = 1, max_batch = 2,
+    progress = (
+        event, iteration, selected, basis_size, remaining; details...) ->
+            push!(incremental_progress, (
+                event = event,
+                iteration = iteration,
+                selected = selected,
+                basis_size = basis_size,
+                remaining = remaining,
+                details = Dict(details))))
 one_shot_positive = Singular.std(Singular.Ideal(Rprobe, positive_gens))
 @assert Singular.dimension(incremental_positive.basis) ==
         Singular.dimension(one_shot_positive) == 0
 @assert all(iszero(Singular.reduce(g, incremental_positive.basis))
+            for g in positive_gens)
+@assert !isempty(incremental_progress)
+@assert incremental_progress[1].event == "scan_start"
+first_basis_start = only(filter(
+    event -> event.event == "basis_start" && event.iteration == 1,
+    incremental_progress))
+@assert first_basis_start.details[:added] == 1
+@assert first_basis_start.details[:input_count] == 1
+for (index, event) in enumerate(incremental_progress)
+    event.event == "basis_returned" || continue
+    @assert index > 1
+    start = incremental_progress[index - 1]
+    @assert start.event == "basis_start"
+    @assert start.iteration == event.iteration
+    @assert event.details[:seconds] >= 0
+end
+
+# The same tiny exact ideal supplies an early performance-comparison window
+# for one-shot versus incremental execution.  Native Singular protocol output
+# is retained, but remains operational: even a callback that always fails
+# cannot change the exact returned basis.
+one_shot_progress = Any[]
+protocol_path, protocol_handle = mktemp()
+close(protocol_handle)
+observed_one_shot = open(protocol_path, "w") do handle
+    redirect_stdout(handle) do
+        Solve._c4_exact_standard_basis(
+            Rprobe, positive_gens, collect(eachindex(positive_gens));
+            strategy = "std",
+            progress = (
+                event, iteration, selected, basis_size, remaining;
+                details...) -> push!(one_shot_progress, (
+                    event = event,
+                    iteration = iteration,
+                    selected = selected,
+                    basis_size = basis_size,
+                    remaining = remaining,
+                    details = Dict(details))))
+    end
+end
+protocol_raw = read(protocol_path, String)
+rm(protocol_path)
+@assert !isempty(protocol_raw)
+@assert occursin("criterion", protocol_raw)
+@assert [event.event for event in one_shot_progress] ==
+        ["ideal_start", "ideal_returned", "basis_start", "basis_returned"]
+@assert one_shot_progress[1].details[:input_count] ==
+        length(positive_gens)
+@assert one_shot_progress[2].details[:seconds] >= 0
+@assert one_shot_progress[4].details[:seconds] >= 0
+broken_progress_calls = Ref(0)
+broken_observer = Solve._c4_incremental_std(
+    Rprobe, positive_gens;
+    initial_batch = 1, max_batch = 2,
+    progress = (_args...; _details...) -> begin
+        broken_progress_calls[] += 1
+        error("focused broken operational progress sink")
+    end)
+@assert broken_progress_calls[] > 0
+@assert Singular.dimension(broken_observer.basis) ==
+        Singular.dimension(incremental_positive.basis)
+@assert broken_observer.core_indices == incremental_positive.core_indices
+@assert all(iszero(Singular.reduce(g, broken_observer.basis))
+            for g in positive_gens)
+@assert all(iszero(Singular.reduce(g, observed_one_shot.basis))
             for g in positive_gens)
 
 # Zero disables proposer-only limits rather than disabling the complete route.

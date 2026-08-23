@@ -43,6 +43,10 @@ import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 ARM_PLAN_SCHEMA = "rank4-r4-005-presolve-arm-plan@v1-candidate"
 ARM_RESULT_SCHEMA = "rank4-r4-005-presolve-arm-result@v1-candidate"
 ARM_COMPLETE_SCHEMA = "rank4-r4-005-presolve-arm-complete@v1-candidate"
+STARTUP_FAILURE_SCHEMA = (
+    "rank4-r4-005-profiled-worker-startup-failure@v1-candidate")
+STARTUP_STDERR_SCHEMA = (
+    "rank4-r4-005-profiled-worker-startup-stderr@v1-candidate")
 VERIFICATION_SCHEMA = (
     "rank4-r4-005-presolve-verification-closure@v1-candidate")
 DIFFERENTIAL_PLAN_SCHEMA = (
@@ -209,6 +213,85 @@ def _write_json(path: Path, document: dict[str, Any]) -> bytes:
     raw = CI.canonical_bytes(document)
     _write_new(path, raw)
     return raw
+
+
+def _startup_failure_document(
+        plan: dict[str, Any], arm: str,
+        observation: dict[str, Any]) -> dict[str, Any]:
+    required = {
+        "wait_status_kind", "process_returncode", "exit_code",
+        "signal_number", "stderr_raw",
+    }
+    if (
+            type(observation) is not dict or set(observation) != required or
+            observation.get("wait_status_kind") not in (
+                "EXIT_CODE", "SIGNAL", "UNKNOWN") or
+            type(observation.get("stderr_raw")) is not bytes or
+            any(
+                value is not None and (
+                    isinstance(value, bool) or not isinstance(value, int))
+                for value in (
+                    observation.get("process_returncode"),
+                    observation.get("exit_code"),
+                    observation.get("signal_number")))):
+        raise PresolveDifferentialRejected(
+            "profiled worker startup failure observation changed shape")
+    kind = observation["wait_status_kind"]
+    returncode = observation["process_returncode"]
+    exit_code = observation["exit_code"]
+    signal_number = observation["signal_number"]
+    if (
+            (kind == "EXIT_CODE" and not (
+                returncode is not None and returncode >= 0 and
+                exit_code == returncode and signal_number is None)) or
+            (kind == "SIGNAL" and not (
+                returncode is not None and returncode < 0 and
+                exit_code is None and signal_number == -returncode)) or
+            (kind == "UNKNOWN" and not (
+                returncode is None and exit_code is None and
+                signal_number is None))):
+        raise PresolveDifferentialRejected(
+            "profiled worker startup wait status is inconsistent")
+    stderr_raw = observation["stderr_raw"]
+    stderr_digest = _sha256(stderr_raw)
+    stderr_reference = CONTRACT.artifact_reference(
+        "r4-005-profiled-worker-startup-stderr-sha256-" + _sha256(
+            CI.canonical_bytes([
+                "autotqft-r4-005-profiled-worker-startup-stderr@v1",
+                len(stderr_raw), stderr_digest,
+            ])),
+        STARTUP_STDERR_SCHEMA, stderr_raw,
+        media_type="application/octet-stream")
+    body = {
+        "plan": _document_reference(plan, "plan_id"),
+        "arm": arm,
+        "wait_status_kind": kind,
+        "process_returncode": returncode,
+        "exit_code": exit_code,
+        "signal_number": signal_number,
+        "stderr_file": "worker-startup.stderr.log",
+        "stderr": stderr_reference,
+        **_authorities(),
+    }
+    document = {
+        "schema": STARTUP_FAILURE_SCHEMA,
+        "failure_id": _document_id(
+            "r4-005-startup-failure-sha256-",
+            "autotqft-r4-005-profiled-worker-startup-failure@v1", body),
+        "body": body,
+    }
+    return _validate_schema(document)
+
+
+def _persist_startup_failure(
+        output: Path, plan: dict[str, Any], arm: str,
+        observation: dict[str, Any]) -> dict[str, Any]:
+    document = _startup_failure_document(plan, arm, observation)
+    _write_new(
+        output / document["body"]["stderr_file"],
+        observation["stderr_raw"])
+    _write_json(output / "WORKER_STARTUP_FAILURE.json", document)
+    return document
 
 
 def _load_json(path: Path, label: str) -> tuple[dict[str, Any], bytes]:
@@ -752,8 +835,13 @@ def _run_arm_core(
             attempt_nonce="r4-005-" + arm + "-attempt-" + nonce,
             invocation_ordinal=1, proposal_session=proposal_session,
             environment=environment, source_mode="source_blind_discovery")
-    except (ATTEMPT.CausalCategoryAttemptNonterminal,
-            SESSION.ProfiledProposalCampaignUnavailable) as exc:
+    except SESSION.ProfiledProposalCampaignUnavailable as exc:
+        if exc.startup_failure is not None:
+            _persist_startup_failure(
+                output, plan, arm, exc.startup_failure)
+        raise PresolveDifferentialUnavailable(
+            "profiled producer arm did not start one fresh worker") from exc
+    except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
         raise PresolveDifferentialUnavailable(
             "profiled producer arm did not complete one normal-return attempt") \
             from exc
@@ -1197,6 +1285,7 @@ def _make_guard():
     local = (
         _sha256, _copy_exact, _authorities, _profile_contract, _document_id,
         _document_reference, _sync_directory, _write_new, _write_json,
+        _startup_failure_document, _persist_startup_failure,
         _load_json, _schema_validator, _validate_schema, _file_row,
         _source_rows, _input_context, _paths_overlap, _direct_directory,
         _fresh_output,
@@ -1230,6 +1319,7 @@ def _make_guard():
             completed_type, completed_type.reopen_intent,
             completed_type.verify_many,
             profiled_type, profiled_type.__init__, profiled_type.execute,
+            profiled_type._startup_failure_observation,
             profiled_type.close, profiled_type.session_id.fget,
             profiled_type.snapshot_manifest.fget,
             SESSION._profile_contract, SESSION.validate_snapshot_manifest,
@@ -1267,6 +1357,7 @@ def _make_guard():
         tuple(_ARM_VALUES),
         tuple(_SOURCE_FILES), tuple(_AUTHORITY_FIELDS),
         ARM_PLAN_SCHEMA, ARM_RESULT_SCHEMA, ARM_COMPLETE_SCHEMA,
+        STARTUP_FAILURE_SCHEMA, STARTUP_STDERR_SCHEMA,
         VERIFICATION_SCHEMA, DIFFERENTIAL_PLAN_SCHEMA,
         DIFFERENTIAL_RESULT_SCHEMA, DIFFERENTIAL_COMPLETE_SCHEMA,
         os.fspath(SCHEMA_PATH),
@@ -1303,7 +1394,8 @@ def _make_guard():
                 tuple(_ARM_VALUES),
                 tuple(_SOURCE_FILES),
                 tuple(_AUTHORITY_FIELDS), ARM_PLAN_SCHEMA, ARM_RESULT_SCHEMA,
-                ARM_COMPLETE_SCHEMA, VERIFICATION_SCHEMA,
+                ARM_COMPLETE_SCHEMA, STARTUP_FAILURE_SCHEMA,
+                STARTUP_STDERR_SCHEMA, VERIFICATION_SCHEMA,
                 DIFFERENTIAL_PLAN_SCHEMA, DIFFERENTIAL_RESULT_SCHEMA,
                 DIFFERENTIAL_COMPLETE_SCHEMA, os.fspath(SCHEMA_PATH)):
             raise PresolveDifferentialRejected(

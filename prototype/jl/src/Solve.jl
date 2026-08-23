@@ -976,6 +976,41 @@ const C4_INCREMENTAL_GB_MIN_INITIAL_BATCH = 64
 const C4_INCREMENTAL_GB_GENERATORS_PER_VARIABLE = 16
 const C4_INCREMENTAL_GB_MAX_BATCH = 4096
 
+"""Emit verdict-inert exact-GB operational progress.
+
+The callback is an optional observation sink, never part of the solver
+contract.  A broken sink therefore cannot change the selected generators,
+the ideal, the returned basis, or any downstream scientific result.
+"""
+function _c4_emit_progress(progress, event, iteration, selected,
+                           basis_size, remaining; details...)
+    progress === nothing && return nothing
+    try
+        progress(
+            event, iteration, selected, basis_size, remaining; details...)
+    catch
+        nothing
+    end
+    nothing
+end
+
+"""Run Singular's exact standard basis with native protocol visibility.
+
+`with_prot` changes only libSingular's operational output and restores the
+global option in a `finally` block.  It is enabled only when the caller has
+already requested progress, so ordinary result-only routes retain their prior
+stdout behavior.
+"""
+function _c4_observed_std(ideal, progress)
+    progress === nothing && return Singular.std(ideal)
+    Singular.with_prot(() -> Singular.std(ideal), true)
+end
+
+function _c4_observed_slimgb(ideal, progress)
+    progress === nothing && return Singular.slimgb(ideal)
+    Singular.with_prot(() -> Singular.slimgb(ideal), true)
+end
+
 function _c4_generator_variable_count(generators)
     isempty(generators) && return 0
     exponent_vectors =
@@ -1052,6 +1087,12 @@ function _c4_incremental_std(
 
     while true
         iteration += 1
+        prior_basis_size = basis === nothing ? 0 : Singular.ngens(basis)
+        _c4_emit_progress(
+            progress, "scan_start", iteration, length(selected),
+            prior_basis_size, length(pending);
+            input_count = length(pending))
+        scan_started = time()
         candidates = Tuple{Int,typeof(generators[1])}[]
         if basis === nothing
             for i in pending
@@ -1069,12 +1110,16 @@ function _c4_incremental_std(
             by = row -> (
                 length(Singular.coefficients(row[2])),
                 original_indices[row[1]]))
+        _c4_emit_progress(
+            progress, "scan_returned", iteration, length(selected),
+            prior_basis_size, length(pending);
+            candidate_count = length(candidates),
+            seconds = time() - scan_started)
 
         if isempty(candidates)
-            progress === nothing ||
-                progress(
-                    "complete", iteration, length(selected),
-                    Singular.ngens(basis), 0)
+            _c4_emit_progress(
+                progress, "complete", iteration, length(selected),
+                Singular.ngens(basis), 0)
             return (
                 basis = basis,
                 core_indices = sort!(original_indices[selected]),
@@ -1095,16 +1140,38 @@ function _c4_incremental_std(
             vcat(
                 [basis[i] for i in 1:Singular.ngens(basis)],
                 last.(chosen))
+        _c4_emit_progress(
+            progress, "ideal_start", iteration, length(selected),
+            prior_basis_size, length(pending);
+            added = take, input_count = length(inputs))
+        ideal_started = time()
+        ideal = Singular.Ideal(R, inputs)
+        _c4_emit_progress(
+            progress, "ideal_returned", iteration, length(selected),
+            prior_basis_size, length(pending);
+            added = take, input_count = length(inputs),
+            seconds = time() - ideal_started)
+        _c4_emit_progress(
+            progress, "basis_start", iteration, length(selected),
+            prior_basis_size, length(pending);
+            added = take, input_count = length(inputs))
         started = time()
-        basis = Singular.std(Singular.Ideal(R, inputs))
+        basis = _c4_observed_std(ideal, progress)
         seconds = time() - started
+        _c4_emit_progress(
+            progress, "basis_returned", iteration, length(selected),
+            Singular.ngens(basis), length(pending);
+            seconds = seconds)
+        _c4_emit_progress(
+            progress, "dimension_start", iteration, length(selected),
+            Singular.ngens(basis), length(pending))
+        dimension_started = time()
         dimension = Singular.dimension(basis)
-        progress === nothing ||
-            progress(
-                "basis", iteration, length(selected),
-                Singular.ngens(basis), length(pending);
-                dimension = dimension,
-                seconds = seconds)
+        _c4_emit_progress(
+            progress, "dimension_returned", iteration, length(selected),
+            Singular.ngens(basis), length(pending);
+            dimension = dimension,
+            seconds = time() - dimension_started)
         if dimension == -1 || isempty(pending)
             return (
                 basis = basis,
@@ -1151,10 +1218,9 @@ function _c4_exact_standard_basis(
         selected_count = _c4_adaptive_initial_count(
             generators, C4_INCREMENTAL_GB_MAX_BATCH)
         selected = order[1:selected_count]
-        progress === nothing ||
-            progress(
-                "subset_probe_start", 0, selected_count, 0,
-                length(generators) - selected_count)
+        _c4_emit_progress(
+            progress, "subset_probe_start", 0, selected_count, 0,
+            length(generators) - selected_count)
         started = time()
         unit_hit = try
             Witness._unit_ideal_probe_isolated(
@@ -1162,23 +1228,22 @@ function _c4_exact_standard_basis(
                 probe_budget_seconds)
         catch err
             if err isa Witness.ExactProbeBudgetExceeded
-                progress === nothing ||
-                    progress(
-                        "subset_probe_timeout", 0, selected_count, 0,
-                        length(generators) - selected_count;
-                        seconds = time() - started)
+                _c4_emit_progress(
+                    progress, "subset_probe_timeout", 0,
+                    selected_count, 0,
+                    length(generators) - selected_count;
+                    seconds = time() - started)
                 false
             else
                 rethrow()
             end
         end
         if unit_hit
-            progress === nothing ||
-                progress(
-                    "subset_probe_unit", 0, selected_count, 1,
-                    length(generators) - selected_count;
-                    dimension = -1,
-                    seconds = time() - started)
+            _c4_emit_progress(
+                progress, "subset_probe_unit", 0, selected_count, 1,
+                length(generators) - selected_count;
+                dimension = -1,
+                seconds = time() - started)
             return (
                 basis = Singular.std(
                     Singular.Ideal(R, [one(R)])),
@@ -1187,17 +1252,33 @@ function _c4_exact_standard_basis(
                 selected = selected_count,
                 iterations = 1)
         end
-        progress === nothing ||
-            progress(
-                "subset_probe_fallback", 0, selected_count, 0,
-                length(generators) - selected_count;
-                seconds = time() - started)
+        _c4_emit_progress(
+            progress, "subset_probe_fallback", 0, selected_count, 0,
+            length(generators) - selected_count;
+            seconds = time() - started)
     end
+    _c4_emit_progress(
+        progress, "ideal_start", 1, length(generators), 0, 0;
+        added = length(generators), input_count = length(generators))
+    ideal_started = time()
+    ideal = Singular.Ideal(R, generators)
+    _c4_emit_progress(
+        progress, "ideal_returned", 1, length(generators), 0, 0;
+        added = length(generators), input_count = length(generators),
+        seconds = time() - ideal_started)
+    _c4_emit_progress(
+        progress, "basis_start", 1, length(generators), 0, 0;
+        added = length(generators), input_count = length(generators))
+    started = time()
     basis = strategy == "std" ?
-        Singular.std(Singular.Ideal(R, generators)) :
+        _c4_observed_std(ideal, progress) :
         strategy == "slimgb" ?
-        Singular.slimgb(Singular.Ideal(R, generators)) :
-        Singular.std(Singular.Ideal(R, generators))
+        _c4_observed_slimgb(ideal, progress) :
+        _c4_observed_std(ideal, progress)
+    _c4_emit_progress(
+        progress, "basis_returned", 1, length(generators),
+        Singular.ngens(basis), 0;
+        seconds = time() - started)
     (
         basis = basis,
         core_indices = nothing,
@@ -2346,7 +2427,6 @@ function solve_pentagon(labels, unit, Nc)
             # affine and saturated dimensions in the already-built degree
             # ordering.  Construct a lex presentation only if nonempty
             # zero-dimensional solutions actually have to be extracted.
-            I2 = Singular.Ideal(S, solver_gens)
             println(
                 "presolve: singular degrevlex GB start (strategy=",
                 exact_gb_strategy, ", vars=", length(kept),
@@ -2359,13 +2439,21 @@ function solve_pentagon(labels, unit, Nc)
                 probe_budget_seconds = exact_gb_probe_budget,
                 progress = (
                     event, iteration, selected, basis_size, remaining;
-                    dimension = nothing, seconds = nothing) -> begin
+                    dimension = nothing, seconds = nothing,
+                    added = nothing, input_count = nothing,
+                    candidate_count = nothing) -> begin
                         println(
                             "presolve: incremental GB ", event,
                             " iteration=", iteration,
                             " selected=", selected,
                             " basis=", basis_size,
                             " remaining=", remaining,
+                            added === nothing ?
+                                "" : " added=$(added)",
+                            input_count === nothing ?
+                                "" : " inputs=$(input_count)",
+                            candidate_count === nothing ?
+                                "" : " candidates=$(candidate_count)",
                             dimension === nothing ?
                                 "" : " dim=$(dimension)",
                             seconds === nothing ?

@@ -63,6 +63,72 @@ exactly once. Direction, reversal, and endpoint order do not apply to a unary
 support. A torus contains exactly `Ncell` `SITE` supports. `SITE_A` is an exact
 alias because `A` is the only basis label.
 
+### Derived edge objects
+
+The square cellulation has two anchor-keyed one-cell classes. For every
+integer cell `(i,j)`, define
+
+```text
+HORIZONTAL_EDGE(i,j): A(i,j) -> A(i+1,j)
+VERTICAL_EDGE(i,j):   A(i,j) -> A(i,j+1)
+```
+
+The displayed positive direction names each edge object; it does not add a
+second object with the reverse direction. The endpoint sets and midpoints are
+
+\[
+\begin{aligned}
+\partial\operatorname{HORIZONTAL\_EDGE}(i,j)
+  &=\{A(i,j),A(i+1,j)\},
+&\mathbf m_H(i,j)&=\left(i+\frac12,j\right),\\
+\partial\operatorname{VERTICAL\_EDGE}(i,j)
+  &=\{A(i,j),A(i,j+1)\},
+&\mathbf m_V(i,j)&=\left(i,j+\frac12\right).
+\end{aligned}
+\]
+
+`EDGE` is the disjoint union of `HORIZONTAL_EDGE` and `VERTICAL_EDGE`. On the
+standard torus it contains exactly `2*Ncell` edge objects. The anchor and edge
+class are part of an object's identity: at circumference two, two distinct
+edge objects can have the same unordered endpoint set and must not be
+deduplicated.
+
+### `STAR_INCIDENT_EDGES`
+
+For every vertex `A(i,j)`, define the four-edge support
+
+```text
+[
+  HORIZONTAL_EDGE(i,j),
+  HORIZONTAL_EDGE(i-1,j),
+  VERTICAL_EDGE(i,j),
+  VERTICAL_EDGE(i,j-1)
+]
+```
+
+The list order is the canonical factor order, not a cyclic orientation. There
+is one anchored star support per vertex. On a torus with `Lx,Ly >= 2`, all
+four entries are distinct edge objects.
+
+### `PLAQUETTE_BOUNDARY_EDGES_CCW`
+
+The edge-resolved counterclockwise boundary of the elementary plaquette
+anchored at `(i,j)` is
+
+```text
+[
+  HORIZONTAL_EDGE(i,j),
+  VERTICAL_EDGE(i+1,j),
+  HORIZONTAL_EDGE(i,j+1),
+  VERTICAL_EDGE(i,j)
+]
+```
+
+The traversal orientations relative to the positive edge-label orientations
+are respectively `(+1,+1,-1,-1)`. There is one such support per cell. Cyclic
+shifts and reversal do not add supports. On a torus with `Lx,Ly >= 2`, the
+four boundary entries are distinct edge objects.
+
 ### `NN`
 
 `NN` is an **undirected, exact-once** relation. For every anchor `(i,j,A)`,
@@ -115,11 +181,15 @@ with positive integers `Lx` and `Ly`.
 - Open boundaries keep only supports whose endpoints all lie in the domain.
 - The standard torus identifies `(i+Lx,j,A)` with `(i,j,A)` and
   `(i,j+Ly,A)` with `(i,j,A)`.
-- For all catalog rows above to retain their stated infinite-lattice
-  exact-once multiplicities after periodic identification, require
-  `Lx >= 3` and `Ly >= 3`. Smaller periodic quotients are outside these named
-  support-class conventions because a positive displacement can coincide with
-  its reverse.
+- `HORIZONTAL_EDGE`, `VERTICAL_EDGE`, `EDGE`, `STAR_INCIDENT_EDGES`,
+  `SQUARE_PLAQUETTE_CCW`, and `PLAQUETTE_BOUNDARY_EDGES_CCW` retain their
+  anchor-keyed definitions for `Lx,Ly >= 2`. When a circumference is two,
+  parallel edge objects with equal unordered endpoint sets remain distinct.
+- For the site-pair classes `NN` and `NNN` to retain their infinite-lattice
+  undirected exact-once multiplicities after periodic identification, require
+  `Lx >= 3` and `Ly >= 3`. At circumference two, a positive displacement can
+  coincide with its reverse; a consumer needing those site-pair channels must
+  state a separate multiplicity-preserving quotient convention.
 
 Additional restrictions for point-group maps are stated in
 [symmetries.md](symmetries.md).

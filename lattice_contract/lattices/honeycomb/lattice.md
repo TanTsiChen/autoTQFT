@@ -81,11 +81,27 @@ arrow direction, these rows enumerate every nearest-neighbor edge exactly
 once. A collision-free torus has exactly `3*Ncell` `NN_AB` arrows, where
 `Ncell=Lx*Ly`; every site is incident on three such geometric edges.
 
+### `THIRD_NEIGHBOR_AB`
+
+`THIRD_NEIGHBOR_AB` is a directed A-to-B channel class for the physical
+third-neighbor shell. For every `A(i,j)`, generate
+
+| Source | Destination | `(di,dj)` | Displacement vector |
+|---|---|---:|---|
+| `A` | `B` | `(-1,-1)` | `(-2,0)` |
+| `A` | `B` | `(-1,1)` | \((1,-\sqrt3)\) |
+| `A` | `B` | `(1,-1)` | \((1,\sqrt3)\) |
+
+Every displacement has length two in the nearest-neighbor length unit. The
+B-to-A reverses are absent. On a collision-free torus this class contains
+exactly `3*Ncell` channel records and enumerates every geometric third-neighbor
+A-B edge once when direction is forgotten.
+
 ### Oriented next-nearest-neighbor classes
 
-Both classes below are directed. Each row selects one orientation of an
-otherwise undirected same-sublattice next-nearest-neighbor edge. Reverses are
-clockwise arrows and are absent.
+The counterclockwise classes below are directed. Each row selects one
+orientation of an otherwise undirected same-sublattice next-nearest-neighbor
+edge.
 
 `NNN_A_CCW`:
 
@@ -107,6 +123,30 @@ Each class has exactly `3*Ncell` arrows on a collision-free torus. Within one
 class, every underlying same-sublattice NNN edge occurs once, in the displayed
 direction. The opposite choices on `A` and `B` make both names mean
 counterclockwise traversal of the same hexagon convention below.
+
+The explicitly named reverse classes are clockwise:
+
+`NNN_A_CW`:
+
+| Source | Destination | `(di,dj)` |
+|---|---|---:|
+| `A` | `A` | `(1,-1)` |
+| `A` | `A` | `(-1,0)` |
+| `A` | `A` | `(0,1)` |
+
+`NNN_B_CW`:
+
+| Source | Destination | `(di,dj)` |
+|---|---|---:|
+| `B` | `B` | `(-1,1)` |
+| `B` | `B` | `(1,0)` |
+| `B` | `B` | `(0,-1)` |
+
+`NNN_A_CW` is exactly the arrow reversal of `NNN_A_CCW`, and `NNN_B_CW` is
+exactly the arrow reversal of `NNN_B_CCW`. Each reverse class separately has
+`3*Ncell` arrows on a collision-free torus. Selecting a clockwise class does
+not also select its counterclockwise partner; a consumer must cite every class
+it uses.
 
 ### `HEXAGON_CCW`
 
@@ -148,10 +188,34 @@ The standard domain is
 - The standard torus reduces both cell coordinates modulo `(Lx,Ly)` without
   changing `A` or `B`.
 - `Lx >= 2` and `Ly >= 2` keep the NN and hexagon vertices distinct.
-- Require `Lx >= 3` and `Ly >= 3` when citing the complete catalog including
-  the directed NNN classes. At size two, a selected NNN arrow can coincide
-  with its nominal reverse on the quotient, so the stated orientation contract
-  is not available.
+- Require `Lx >= 3` and `Ly >= 3` for the quotient supports of every directed
+  NNN class to remain exact once without reverse collisions. The same bounds
+  make all three `THIRD_NEIGHBOR_AB` rows distinct after quotienting.
+
+### `GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY`
+
+For a standard torus with `Lx,Ly >= 2`, a consumer may instead cite the named
+`GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY` convention. A channel record is
+identified by `(support_class, table_row, anchor_cell)`. Generate the complete
+record list on the integer lattice first and only then reduce endpoint cell
+coordinates modulo `(Lx,Ly)`. Records that acquire equal reduced endpoints, or
+that become reverses of one another, remain distinct. Each record contributes
+separately; endpoint deduplication is forbidden.
+
+Under this convention the generated counts remain `3*Ncell` for `NN_AB`,
+`3*Ncell` for `THIRD_NEIGHBOR_AB`, and `3*Ncell` for each selected NNN arrow
+class. The reduced multiplicities are:
+
+- `NN_AB` has no endpoint collision for `Lx,Ly >= 2`.
+- In `THIRD_NEIGHBOR_AB`, the first and third rows coincide when `Lx=2`, the
+  first and second rows coincide when `Ly=2`, and all three coincide when
+  `Lx=Ly=2`. Their multiplicities are therefore two, two, or three on the
+  affected reduced ordered pair, respectively.
+- In `NNN_A_CW` and `NNN_B_CCW`, the `(-1,0)` row becomes its own quotient
+  reverse when `Lx=2`, the `(0,1)` row does so when `Ly=2`, and the `(1,-1)`
+  row does so when both lengths are two. The reverse statements hold for the
+  opposite arrow classes. A directed term and any separately specified
+  adjoint must therefore be aggregated record by record.
 
 Point-group size restrictions are in [symmetries.md](symmetries.md).
 

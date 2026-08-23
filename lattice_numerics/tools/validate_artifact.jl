@@ -9,6 +9,9 @@ Base.find_package("JSON3") === nothing && error(
 import JSON3
 
 include(joinpath(@__DIR__, "validate_diagnostic_report.jl"))
+# Bundle construction is defined in `lattice_numerics/tools/model_source.jl`.
+isdefined(@__MODULE__, :ModelSource) ||
+  include(joinpath(@__DIR__, "model_source.jl"))
 
 if Base.find_package("HDF5") !== nothing
   import HDF5
@@ -549,6 +552,75 @@ function require_contained_nonlink_file(repository_root, relative_path, role)
   return require_contained_file(repository_root, relative_path, role)
 end
 
+function validate_model_snapshot_bundle!(
+  artifact;
+  repository_root = nothing,
+)
+  data = artifact["data"]
+  has_files = haskey(data, "snapshot_files")
+  has_bundle_hash = haskey(data, "bundle_sha256")
+  has_files == has_bundle_hash ||
+    error("Model snapshot bundle fields must be present together.")
+  has_files || return true
+
+  snapshot_files = data["snapshot_files"]
+  bundle_hash = ModelSource.canonical_bundle_sha256(snapshot_files)
+  bundle_hash == String(data["bundle_sha256"]) ||
+    error("Model snapshot bundle SHA-256 does not replay from its file list.")
+  bundle_hash == String(artifact["model_snapshot_sha256"]) ||
+    error("Model snapshot identity differs from the bundle SHA-256.")
+
+  primary_files = [
+    entry for entry in snapshot_files if String(entry["bundle_path"]) == "model.md"
+  ]
+  length(primary_files) == 1 ||
+    error("A model snapshot bundle requires exactly one model.md entry.")
+  String(only(primary_files)["sha256"]) == String(data["normalized_sha256"]) ||
+    error("Normalized model SHA-256 differs from the model.md bundle entry.")
+
+  snapshot_path = String(data["snapshot_path"])
+  snapshot_root = replace(dirname(snapshot_path), '\\' => '/')
+  expected_primary_path = snapshot_root * "/model.md"
+  snapshot_path == expected_primary_path ||
+    error("Bundled model snapshot_path must name inputs/model/model.md.")
+
+  root = repository_root === nothing ? find_repository_root() : repository_root
+  verified_files = Dict{String, String}()
+  for entry in snapshot_files
+    bundle_path = String(entry["bundle_path"])
+    file_path = snapshot_root * "/" * bundle_path
+    snapshot_file = require_contained_nonlink_file(
+      root,
+      file_path,
+      "Model snapshot bundle file",
+    )
+    file_sha256(snapshot_file) == String(entry["sha256"]) ||
+      error("Model snapshot bundle file hash mismatch: $(bundle_path)")
+    verified_files[bundle_path] = snapshot_file
+  end
+
+  expected_bundle_paths = sort!(vcat(
+    ["model.md"],
+    ModelSource.discover_contract_dependencies(read(verified_files["model.md"])),
+  ))
+  actual_bundle_paths = sort!([
+    String(entry["bundle_path"]) for entry in snapshot_files
+  ])
+  actual_bundle_paths == expected_bundle_paths ||
+    error("Model snapshot bundle does not exactly match model.md contract dependencies.")
+  if String(data["validation_status"]) == "PASS"
+    contract_issues = ModelSource.model_source_contract_issues(
+      read(verified_files["model.md"]),
+      actual_bundle_paths,
+    )
+    isempty(contract_issues) || error(
+      "PASS model snapshot violates MODEL_SPEC.md: " *
+      join(contract_issues, "; "),
+    )
+  end
+  return true
+end
+
 function validate_export_archive_closure(artifact, repository_root)
   data = artifact["data"]
   archive = data["archive"]
@@ -920,7 +992,9 @@ function validate_artifact_semantics(artifact)
   artifact_type = String(artifact["artifact_type"])
   data = artifact["data"]
 
-  if artifact_type == "observable-diagnostic-v2"
+  if artifact_type == "model-snapshot-v1"
+    validate_model_snapshot_bundle!(artifact)
+  elseif artifact_type == "observable-diagnostic-v2"
     for criterion in data["criteria"]
       LatticeNumericsHarness.validate_v2_criterion!(
         criterion;

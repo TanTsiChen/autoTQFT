@@ -104,6 +104,41 @@ Their reverses are not generated. Each class contains exactly `Ncell`
 supports on a collision-free torus. Their union, `CROSS_DIAGONAL`, contains
 the two diagonals of every crossed square exactly once.
 
+### Same-sublattice axis NNN classes
+
+The four undirected, exact-once component classes are
+
+```text
+NNN_A_A1: A(i,j) -- A(i+1,j)
+NNN_A_A2: A(i,j) -- A(i,j+1)
+NNN_B_A1: B(i,j) -- B(i+1,j)
+NNN_B_A2: B(i,j) -- B(i,j+1)
+```
+
+No reverse row is generated. `SAME_SUBLATTICE_NNN` is the union of these four
+component classes and contains `4*Ncell` supports on a collision-free torus.
+As undirected support sets, `CROSS_DIAGONAL_A` is an alias of `NNN_A_A1`, and
+`CROSS_DIAGONAL_B` is an alias of `NNN_B_A2` after reversing and shifting its
+anchor. The positive rows displayed above remain the canonical channel records
+when their row identities matter.
+
+### Same-sublattice NNNN classes
+
+For each sublattice, take the two undirected positive representatives
+
+```text
+NNNN_A:
+  A(i,j) -- A(i+1,j+1)
+  A(i,j) -- A(i+1,j-1)
+
+NNNN_B:
+  B(i,j) -- B(i+1,j+1)
+  B(i,j) -- B(i+1,j-1)
+```
+
+Reverse rows are absent. `SAME_SUBLATTICE_NNNN` is the union of `NNNN_A` and
+`NNNN_B`. It contains `4*Ncell` supports on a collision-free torus.
+
 ### `CROSSED_SQUARE_CCW`
 
 For every cell `(i,j)`, define
@@ -140,10 +175,30 @@ Use
 - The standard torus reduces `(i,j)` modulo `(Lx,Ly)` and retains the basis
   label.
 - `Lx,Ly >= 2` keep the displayed NN and square vertices distinct.
-- The complete catalog, including both undirected cross-diagonal classes with
-  their stated exact-once orientation representatives, requires
-  `Lx,Ly >= 3`. At length two, a diagonal representative coincides with its
-  reverse after quotienting.
+- The undirected same-sublattice NNN and NNNN component classes retain their
+  collision-free exact-once interpretation for `Lx,Ly >= 3`. At length two, a
+  positive representative can coincide with its reverse or with another row.
+
+### `GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY`
+
+For a standard torus with `Lx,Ly >= 2`, the named
+`GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY` convention retains the intended
+channel list. A record is identified by `(support_class, table_row,
+anchor_cell)`. Generate every record on the integer lattice before reducing
+its endpoints modulo `(Lx,Ly)`, and retain every record after reduction even
+when endpoint sets agree. Do not deduplicate by reduced endpoints.
+
+The generated counts remain `4*Ncell` for `NN_AB`, `4*Ncell` for
+`SAME_SUBLATTICE_NNN`, and `4*Ncell` for `SAME_SUBLATTICE_NNNN`. Their reduced
+multiplicities are:
+
+- `NN_AB` has no endpoint collision for `Lx,Ly >= 2`.
+- When `Lx=2`, every reduced unordered support from `NNN_A_A1` or `NNN_B_A1`
+  has multiplicity two. When `Ly=2`, the same holds for `NNN_A_A2` and
+  `NNN_B_A2`. Both statements apply on a `2` by `2` torus.
+- For `SAME_SUBLATTICE_NNNN`, every reduced unordered support has multiplicity
+  two when exactly one circumference is two, and multiplicity four when both
+  are two.
 
 See [symmetries.md](symmetries.md) for additional size conditions.
 

@@ -28,8 +28,12 @@
 
 Read only the components selected by the request:
 
-1. `lattice_numerics/models/MODEL_SPEC.md` and, for a built-in source,
-   `lattice_numerics/models/INDEX.md` plus the selected `model.md`;
+1. `lattice_numerics/models/MODEL_SPEC.md`,
+   `lattice_contract/hamiltonian_specs/STANDARD.md`,
+   `lattice_contract/hamiltonian_specs/TEMPLATE.md`, the exact lattice,
+   symmetry, local-space, and support files cited by the model, and, for a
+   built-in source, `lattice_numerics/models/INDEX.md` plus the selected
+   `model.md`;
 2. `lattice_numerics/library/INDEX.md` and the requested observable workflow
    manifest and contract;
 3. the selected method index, stages, and applicability-matched adapters;
@@ -55,13 +59,20 @@ Model sources have three kinds:
 - `external`: read a caller-supplied path at runtime without persisting that
   path.
 
-Before planning a run, validate the source against `models/MODEL_SPEC.md`, copy
-its normalized bytes to `inputs/model/`, and content-hash the snapshot. All
-later stages read only that snapshot. An artifact records source kind, snapshot
-path, content hash, and an optional opaque external source identifier; it never
-records an external absolute path. A source without a stable model identifier
-uses `external-<short-content-hash>` as its run namespace and is not promoted
-to `models/` automatically.
+Before planning a run, validate the source against `models/MODEL_SPEC.md`, the
+Hamiltonian standard, and its template; resolve the literal
+`lattice_contract/**/*.md` references appearing directly in `model.md`; and
+copy the complete dependency bundle to `inputs/model/`. Preserve each contract
+file's repository-relative path, hash every file, and bind the snapshot to the
+deterministic path-sorted bundle hash. Do not recursively discover dependencies
+from cited files. All
+later stages read only that snapshot. An artifact records source kind,
+repository-relative snapshot paths, per-file hashes, bundle hash, and an
+optional opaque external source identifier; it never records an external
+absolute path. A source without a stable model identifier uses
+`external-<short-bundle-hash>` as its run namespace and is not promoted to
+`models/` automatically. Legacy single-file artifacts remain readable without
+changing the historical meaning of their entrypoint hash.
 
 Candidate topology documents and benchmark oracles are downstream
 interpretation or comparison inputs. They are forbidden during Hamiltonian
@@ -138,7 +149,8 @@ criteria remain in a separate post-seal appendix.
 After an explicit calculation request, continue through the applicable steps:
 
 1. resolve the request and requested observables;
-2. resolve, normalize, snapshot, hash, and validate the model source;
+2. resolve, normalize, snapshot, hash, and validate the model dependency
+   bundle;
 3. derive model capabilities without assuming a symmetry from the model name;
 4. select observable workflows by manifest constraints;
 5. select method stages and geometry/representation adapters;

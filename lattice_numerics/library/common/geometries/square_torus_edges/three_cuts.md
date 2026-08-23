@@ -1,5 +1,23 @@
 # Three Cuts for Square-Torus Edge Degrees of Freedom
 
+## Contract references and ownership
+
+- Canonical lattice and edge supports:
+  `lattice_contract/lattices/square/lattice.md`
+- Candidate geometric actions:
+  `lattice_contract/lattices/square/symmetries.md`
+
+The contract owns the primitive geometry, the edge objects, and their generic
+symmetry actions. This adapter uses the exact label mapping
+
+```text
+h[x,y] <-> HORIZONTAL_EDGE(x,y)
+v[x,y] <-> VERTICAL_EDGE(x,y)
+```
+
+and owns only the finite cuts, homology data, and numerical index mappings
+below. Parallel edge objects remain distinct through their contract labels.
+
 ## Adapter ID and applicability
 
 `square_torus_edges_three_cuts_v1` applies when:

@@ -57,6 +57,140 @@ function validation_report()
   )
 end
 
+include("model_source_tests.jl") # lattice_numerics/tools/tests/model_source_tests.jl
+include(joinpath(@__DIR__, "..", "model_contract.jl"))
+using .ModelContractValidation: model_contract_issues
+
+function contract_test_files()
+  root = joinpath(REPOSITORY_ROOT, "lattice_contract")
+  return Set(
+    replace(relpath(joinpath(directory, filename), REPOSITORY_ROOT), '\\' => '/')
+    for (directory, _, filenames) in walkdir(root) for filename in filenames
+    if isfile(joinpath(directory, filename))
+  )
+end
+
+function valid_model_contract_fixture()
+  headings = join(ModelContractValidation.REQUIRED_MODEL_HEADINGS, "\n\n")
+  references = join((
+    "lattice_contract/lattices/honeycomb/lattice.md",
+    "lattice_contract/lattices/honeycomb/symmetries.md",
+    "lattice_contract/local_hilbert_spaces/bosons/hardcore_boson.md",
+  ), "\n")
+  return headings * "\n\n" * references
+end
+
+@testset "model contract structural validation" begin
+  known_files = contract_test_files()
+  valid_fixture = valid_model_contract_fixture()
+  @test isempty(model_contract_issues(valid_fixture, known_files))
+
+  without_lattice = replace(
+    valid_fixture,
+    "lattice_contract/lattices/honeycomb/lattice.md" => "",
+  )
+  @test any(
+    issue -> occursin("must cite exactly one lattice_contract lattice.md", issue),
+    model_contract_issues(without_lattice, known_files),
+  )
+
+  without_local_space = replace(
+    valid_fixture,
+    "lattice_contract/local_hilbert_spaces/bosons/hardcore_boson.md" => "",
+  )
+  @test any(
+    issue -> occursin("must cite at least one concrete", issue),
+    model_contract_issues(without_local_space, known_files),
+  )
+
+  nonexistent_reference =
+    "lattice_" * "contract/lattices/not_registered/extra.md"
+  nonexistent = valid_fixture * "\n" * nonexistent_reference
+  @test "missing contract reference: $(nonexistent_reference)" in
+    model_contract_issues(nonexistent, known_files)
+
+  old_headings = join((
+    "## Model metadata",
+    "## Lattice and boundary conditions",
+    "## Local Hilbert space",
+    "## Canonical labels and indexing",
+    "## Physical parameters and constraints",
+    "## Symmetries and conserved quantities",
+    "## Geometry-dependent identities",
+  ), "\n\n") * "\n" * join((
+    "lattice_contract/lattices/honeycomb/lattice.md",
+    "lattice_contract/lattices/honeycomb/symmetries.md",
+    "lattice_contract/local_hilbert_spaces/bosons/hardcore_boson.md",
+  ), "\n")
+  old_issues = model_contract_issues(old_headings, known_files)
+  @test any(issue -> occursin("missing model heading", issue), old_issues)
+
+  reordered = replace(
+    valid_fixture,
+    "## Hamiltonian Metadata\n\n## Lattice Reference" =>
+      "## Lattice Reference\n\n## Hamiltonian Metadata";
+    count = 1,
+  )
+  @test "model headings must appear exactly once in the required order" in
+    model_contract_issues(reordered, known_files)
+
+  repeated = valid_fixture * "\n\n## Hamiltonian Metadata\n"
+  @test any(
+    issue -> occursin("repeated model heading", issue),
+    model_contract_issues(repeated, known_files),
+  )
+
+  unexpected = valid_fixture * "\n\n## Extra Model Section\n"
+  @test "unexpected model heading: ## Extra Model Section" in
+    model_contract_issues(unexpected, known_files)
+
+  for transform in (
+    reference -> "../$(reference)",
+    reference -> "..\\$(reference)",
+    reference -> "prefix$(reference)",
+    reference -> "$(reference).bak",
+    reference -> "$(reference)/extra",
+  )
+    false_references = foldl(
+      (content, reference) -> replace(
+        content,
+        reference => transform(reference),
+      ),
+      (
+        "lattice_contract/lattices/honeycomb/lattice.md",
+        "lattice_contract/lattices/honeycomb/symmetries.md",
+        "lattice_contract/local_hilbert_spaces/bosons/hardcore_boson.md",
+      );
+      init = valid_fixture,
+    )
+    false_issues = model_contract_issues(false_references, known_files)
+    @test any(
+      issue -> occursin("must cite exactly one lattice_contract lattice.md", issue),
+      false_issues,
+    )
+    @test any(
+      issue -> occursin("must cite at least one concrete", issue),
+      false_issues,
+    )
+  end
+
+  for model_id in (
+    "toric_code",
+    "honeycomb_hardcore_boson",
+    "honeycomb_spinless_fermion",
+    "checkerboard_hardcore_boson",
+  )
+    content = read(joinpath(
+      REPOSITORY_ROOT,
+      "lattice_numerics",
+      "models",
+      model_id,
+      "model.md",
+    ), String)
+    @test isempty(model_contract_issues(content, known_files))
+  end
+end
+
 @testset "registered artifact schema" begin
   schema_path = joinpath(SCHEMA_ROOT, "validation-report-v1.schema.json")
   artifact = validation_report()
@@ -2165,6 +2299,24 @@ function lifted_fermion_permutation(mode_count, permutation)
   return matrix
 end
 
+function restricted_fermion_permutation(basis, permutation)
+  row_of = Dict(state => row for (row, state) in enumerate(basis))
+  matrix = zeros(ComplexF64, length(basis), length(basis))
+  for (column, state) in enumerate(basis)
+    source_modes = [
+      mode for mode in 0:(length(permutation) - 1) if occupied(state, mode)
+    ]
+    destination_modes = [permutation[mode + 1] for mode in source_modes]
+    output = foldl(
+      (bits, mode) -> bits | (1 << mode),
+      destination_modes;
+      init = 0,
+    )
+    matrix[row_of[output], column] = permutation_parity(destination_modes)
+  end
+  return matrix
+end
+
 @testset "fermionic translation lift" begin
   mode_count = 4
   translation = [1, 2, 3, 0]
@@ -2388,6 +2540,151 @@ function honeycomb_channels(Lx, Ly, t, t_prime, t_double_prime, phi)
   return channels
 end
 
+function contract_honeycomb_channels(Lx, Ly, t, t_prime, t_double_prime, phi)
+  channels = NamedTuple[]
+  nn_ab = ((0, 0), (-1, 0), (0, -1))
+  third_neighbor_ab = ((-1, -1), (-1, 1), (1, -1))
+  nnn_a_cw = ((1, -1), (-1, 0), (0, 1))
+  nnn_b_ccw = ((1, -1), (-1, 0), (0, 1))
+  for y in 0:(Ly - 1), x in 0:(Lx - 1)
+    source_a = checkerboard_site(Lx, Ly, x, y, 0)
+    for (row, (dx, dy)) in enumerate(nn_ab)
+      push!(channels, (
+        shell = :NN,
+        generator_id = (:NN_AB, x, y, row),
+        source = source_a,
+        destination = checkerboard_site(Lx, Ly, x + dx, y + dy, 1),
+        coefficient = complex(-t),
+      ))
+    end
+    for (row, (dx, dy)) in enumerate(third_neighbor_ab)
+      push!(channels, (
+        shell = :NNNN,
+        generator_id = (:THIRD_NEIGHBOR_AB, x, y, row),
+        source = source_a,
+        destination = checkerboard_site(Lx, Ly, x + dx, y + dy, 1),
+        coefficient = complex(-t_double_prime),
+      ))
+    end
+    for (sublattice, support_class, displacements, phase_sign) in (
+      (0, :NNN_A_CW, nnn_a_cw, 1),
+      (1, :NNN_B_CCW, nnn_b_ccw, -1),
+    )
+      source = checkerboard_site(Lx, Ly, x, y, sublattice)
+      for (row, (dx, dy)) in enumerate(displacements)
+        push!(channels, (
+          shell = :NNN,
+          generator_id = (support_class, x, y, row),
+          source = source,
+          destination = checkerboard_site(
+            Lx,
+            Ly,
+            x + dx,
+            y + dy,
+            sublattice,
+          ),
+          coefficient = -t_prime * cis(phase_sign * phi),
+        ))
+      end
+    end
+  end
+  return channels
+end
+
+function contract_checkerboard_channels(
+  Lx,
+  Ly,
+  t,
+  t_prime,
+  t_double_prime,
+  phi,
+)
+  channels = NamedTuple[]
+  nn_ab = ((0, 0), (-1, -1), (0, -1), (-1, 0))
+  nn_chirality = Dict(
+    (0, 0) => -1,
+    (-1, -1) => -1,
+    (0, -1) => 1,
+    (-1, 0) => 1,
+  )
+  nnn_classes = (
+    (0, :NNN_A_A1, 1, 0, 1),
+    (0, :NNN_A_A2, 0, 1, -1),
+    (1, :NNN_B_A1, 1, 0, -1),
+    (1, :NNN_B_A2, 0, 1, 1),
+  )
+  for y in 0:(Ly - 1), x in 0:(Lx - 1)
+    source_a = checkerboard_site(Lx, Ly, x, y, 0)
+    for (row, (dx, dy)) in enumerate(nn_ab)
+      push!(channels, (
+        shell = :NN,
+        generator_id = (:NN_AB, x, y, row),
+        source = source_a,
+        destination = checkerboard_site(Lx, Ly, x + dx, y + dy, 1),
+        coefficient = -t * cis(nn_chirality[(dx, dy)] * phi),
+      ))
+    end
+    for (sublattice, support_class, dx, dy, coefficient_sign) in nnn_classes
+      push!(channels, (
+        shell = :NNN,
+        generator_id = (support_class, x, y),
+        source = checkerboard_site(Lx, Ly, x, y, sublattice),
+        destination = checkerboard_site(
+          Lx,
+          Ly,
+          x + dx,
+          y + dy,
+          sublattice,
+        ),
+        coefficient = complex(coefficient_sign * t_prime),
+      ))
+    end
+    for (sublattice, support_class) in ((0, :NNNN_A), (1, :NNNN_B))
+      for (row, (dx, dy)) in enumerate(((1, 1), (1, -1)))
+        push!(channels, (
+          shell = :NNNN,
+          generator_id = (support_class, x, y, row),
+          source = checkerboard_site(Lx, Ly, x, y, sublattice),
+          destination = checkerboard_site(
+            Lx,
+            Ly,
+            x + dx,
+            y + dy,
+            sublattice,
+          ),
+          coefficient = complex(-t_double_prime),
+        ))
+      end
+    end
+  end
+  return channels
+end
+
+function channel_multiset(channels)
+  result = Dict{Tuple, Int}()
+  for channel in channels
+    signature = (
+      channel.shell,
+      channel.source,
+      channel.destination,
+      round(real(channel.coefficient); digits = 14),
+      round(imag(channel.coefficient); digits = 14),
+    )
+    result[signature] = get(result, signature, 0) + 1
+  end
+  return result
+end
+
+function undirected_support_multiplicities(channels, shell)
+  result = Dict{Tuple{Int, Int}, Int}()
+  for channel in channels
+    channel.shell == shell || continue
+    support = minmax(channel.source, channel.destination)
+    result[support] = get(result, support, 0) + 1
+  end
+  return result
+end
+
 function checkerboard_direct_bloch(k1, k2, t, t_prime, t_double_prime, phi)
   matrix = zeros(ComplexF64, 2, 2)
   orbital = ((0.0, 0.0), (0.5, 0.5))
@@ -2471,6 +2768,83 @@ function checkerboard_fhs_chern(grid_size, parameters)
   return flux / (2pi)
 end
 
+function honeycomb_contract_bloch(k1, k2, t, t_prime, t_double_prime, phi)
+  matrix = zeros(ComplexF64, 2, 2)
+  channels = Tuple{Int, Int, Int, Int, ComplexF64}[]
+  for (dx, dy) in ((0, 0), (-1, 0), (0, -1))
+    push!(channels, (0, 1, dx, dy, complex(-t)))
+  end
+  for (dx, dy) in ((-1, -1), (-1, 1), (1, -1))
+    push!(channels, (0, 1, dx, dy, complex(-t_double_prime)))
+  end
+  for (sublattice, phase_sign) in ((0, 1), (1, -1))
+    for (dx, dy) in ((1, -1), (-1, 0), (0, 1))
+      push!(channels, (
+        sublattice,
+        sublattice,
+        dx,
+        dy,
+        -t_prime * cis(phase_sign * phi),
+      ))
+    end
+  end
+  for (source, destination, dx, dy, coefficient) in channels
+    phased_coefficient = coefficient * cis(-(k1 * dx + k2 * dy))
+    matrix[destination + 1, source + 1] += phased_coefficient
+    matrix[source + 1, destination + 1] += conj(phased_coefficient)
+  end
+  return matrix
+end
+
+function honeycomb_physical_bloch(k1, k2, t, t_prime, t_double_prime, phi)
+  cell_periodic = honeycomb_contract_bloch(
+    k1,
+    k2,
+    t,
+    t_prime,
+    t_double_prime,
+    phi,
+  )
+  orbital_gauge = Diagonal(ComplexF64[1, cis(-(k1 + k2) / 3)])
+  return orbital_gauge * cell_periodic * orbital_gauge'
+end
+
+function honeycomb_fhs_chern(grid_size, parameters)
+  t, t_prime, t_double_prime, phi = parameters
+  vectors = Array{Vector{ComplexF64}}(undef, grid_size, grid_size)
+  for first_index in 0:(grid_size - 1), second_index in 0:(grid_size - 1)
+    k1 = 2pi * first_index / grid_size
+    k2 = 2pi * second_index / grid_size
+    vectors[first_index + 1, second_index + 1] = eigen(Hermitian(
+      honeycomb_physical_bloch(k1, k2, t, t_prime, t_double_prime, phi),
+    )).vectors[:, 1]
+  end
+  sewing = Diagonal(ComplexF64[1, cis(-2pi / 3)])
+  link_1 = zeros(ComplexF64, grid_size, grid_size)
+  link_2 = zeros(ComplexF64, grid_size, grid_size)
+  for first_index in 1:grid_size, second_index in 1:grid_size
+    vector = vectors[first_index, second_index]
+    next_1 = first_index == grid_size ?
+      sewing * vectors[1, second_index] : vectors[first_index + 1, second_index]
+    next_2 = second_index == grid_size ?
+      sewing * vectors[first_index, 1] : vectors[first_index, second_index + 1]
+    overlap_1 = dot(vector, next_1)
+    overlap_2 = dot(vector, next_2)
+    link_1[first_index, second_index] = overlap_1 / abs(overlap_1)
+    link_2[first_index, second_index] = overlap_2 / abs(overlap_2)
+  end
+  flux = 0.0
+  for first_index in 1:grid_size, second_index in 1:grid_size
+    next_first = mod1(first_index + 1, grid_size)
+    next_second = mod1(second_index + 1, grid_size)
+    plaquette =
+      link_1[first_index, second_index] * link_2[next_first, second_index] *
+      conj(link_1[first_index, next_second]) * conj(link_2[first_index, second_index])
+    flux += angle(plaquette)
+  end
+  return flux / (2pi)
+end
+
 function site_translation_matrix(Lx, Ly, dx, dy)
   site_count = 2 * Lx * Ly
   matrix = zeros(ComplexF64, site_count, site_count)
@@ -2480,6 +2854,17 @@ function site_translation_matrix(Lx, Ly, dx, dy)
     matrix[destination + 1, site + 1] = 1
   end
   return matrix
+end
+
+function site_translation_permutation(Lx, Ly, dx, dy)
+  site_count = 2 * Lx * Ly
+  return [
+    begin
+      x, y, sublattice = checkerboard_decode(Lx, site)
+      checkerboard_site(Lx, Ly, x + dx, y + dy, sublattice)
+    end
+    for site in 0:(site_count - 1)
+  ]
 end
 
 @testset "checkerboard bonds, Bloch identity, and Chern sign" begin
@@ -2494,7 +2879,23 @@ end
     @test checkerboard_site(Lx, Ly, x, y, sublattice) == site
   end
 
-  channels = checkerboard_channels(Lx, Ly, t, t_prime, t_double_prime, phi)
+  legacy_channels = checkerboard_channels(
+    Lx,
+    Ly,
+    t,
+    t_prime,
+    t_double_prime,
+    phi,
+  )
+  channels = contract_checkerboard_channels(
+    Lx,
+    Ly,
+    t,
+    t_prime,
+    t_double_prime,
+    phi,
+  )
+  @test channel_multiset(channels) == channel_multiset(legacy_channels)
   @test count(channel -> channel.shell == :NN, channels) == 4 * Lx * Ly
   @test count(channel -> channel.shell == :NNN, channels) == 4 * Lx * Ly
   @test count(channel -> channel.shell == :NNNN, channels) == 4 * Lx * Ly
@@ -2514,6 +2915,274 @@ end
   end
   @test checkerboard_fhs_chern(31, (t, t_prime, t_double_prime, phi)) ≈
     -1.0 atol = 1.0e-10
+
+  for (small_Lx, small_Ly) in ((2, 2), (2, 3), (3, 2), (3, 4))
+    legacy = checkerboard_channels(
+      small_Lx,
+      small_Ly,
+      t,
+      t_prime,
+      t_double_prime,
+      phi,
+    )
+    contract = contract_checkerboard_channels(
+      small_Lx,
+      small_Ly,
+      t,
+      t_prime,
+      t_double_prime,
+      phi,
+    )
+    @test channel_multiset(contract) == channel_multiset(legacy)
+    @test undirected_support_multiplicities(contract, :NN) ==
+      undirected_support_multiplicities(legacy, :NN)
+    @test undirected_support_multiplicities(contract, :NNN) ==
+      undirected_support_multiplicities(legacy, :NNN)
+    @test length(contract) == 12 * small_Lx * small_Ly
+    @test length(unique(channel.generator_id for channel in contract)) ==
+      length(contract)
+  end
+  two_by_two = contract_checkerboard_channels(
+    2,
+    2,
+    t,
+    t_prime,
+    t_double_prime,
+    phi,
+  )
+  @test maximum(values(undirected_support_multiplicities(two_by_two, :NNN))) == 2
+  @test maximum(values(undirected_support_multiplicities(two_by_two, :NNNN))) == 4
+  two_by_three = contract_checkerboard_channels(
+    2,
+    3,
+    t,
+    t_prime,
+    t_double_prime,
+    phi,
+  )
+  @test maximum(values(undirected_support_multiplicities(two_by_three, :NNNN))) == 2
+end
+
+toric_edge(Lx, Ly, kind, x, y) = (kind, mod(x, Lx), mod(y, Ly))
+
+function toric_star_support(Lx, Ly, x, y)
+  return [
+    toric_edge(Lx, Ly, :H, x, y),
+    toric_edge(Lx, Ly, :H, x - 1, y),
+    toric_edge(Lx, Ly, :V, x, y),
+    toric_edge(Lx, Ly, :V, x, y - 1),
+  ]
+end
+
+function toric_plaquette_support(Lx, Ly, x, y)
+  return [
+    toric_edge(Lx, Ly, :H, x, y),
+    toric_edge(Lx, Ly, :V, x + 1, y),
+    toric_edge(Lx, Ly, :H, x, y + 1),
+    toric_edge(Lx, Ly, :V, x, y),
+  ]
+end
+
+function toric_stabilizer_terms(Lx, Ly, J_e, J_m)
+  return vcat(
+    [
+      (
+        kind = :star,
+        support = toric_star_support(Lx, Ly, x, y),
+        coefficient = -J_e,
+      )
+      for y in 0:(Ly - 1), x in 0:(Lx - 1)
+    ],
+    [
+      (
+        kind = :plaquette,
+        support = toric_plaquette_support(Lx, Ly, x, y),
+        coefficient = -J_m,
+      )
+      for y in 0:(Ly - 1), x in 0:(Lx - 1)
+    ],
+  )
+end
+
+function toric_edge_endpoints(Lx, Ly, edge)
+  kind, x, y = edge
+  first_endpoint = (mod(x, Lx), mod(y, Ly))
+  second_endpoint = kind == :H ?
+    (mod(x + 1, Lx), mod(y, Ly)) :
+    (mod(x, Lx), mod(y + 1, Ly))
+  return minmax(first_endpoint, second_endpoint)
+end
+
+function toric_transform_edge(Lx, Ly, operation, edge)
+  kind, x, y = edge
+  transformed = if operation == :T1
+    (kind, x + 1, y)
+  elseif operation == :T2
+    (kind, x, y + 1)
+  elseif operation == :C4
+    kind == :H ? (:V, -y, x) : (:H, -y - 1, x)
+  elseif operation == :C2
+    kind == :H ? (:H, -x - 1, -y) : (:V, -x, -y - 1)
+  elseif operation == :Mx
+    kind == :H ? (:H, x, -y) : (:V, x, -y - 1)
+  elseif operation == :My
+    kind == :H ? (:H, -x - 1, y) : (:V, -x, y)
+  elseif operation == :Md
+    kind == :H ? (:V, y, x) : (:H, y, x)
+  else
+    error("Unknown toric edge operation: $(operation)")
+  end
+  return toric_edge(Lx, Ly, transformed...)
+end
+
+toric_support_key(support) = Tuple(sort(
+  support;
+  by = edge -> (String(edge[1]), edge[2], edge[3]),
+))
+
+function toric_pauli_commutes(first, second)
+  first_x, first_z = first
+  second_x, second_z = second
+  crossings = length(intersect(first_x, second_z)) +
+    length(intersect(first_z, second_x))
+  return iseven(crossings)
+end
+
+@testset "square edge-cell contract preserves toric stabilizers" begin
+  for (Lx, Ly) in ((2, 2), (2, 3), (3, 4))
+    edges = [
+      toric_edge(Lx, Ly, kind, x, y)
+      for y in 0:(Ly - 1), x in 0:(Lx - 1), kind in (:H, :V)
+    ]
+    stars = [
+      toric_star_support(Lx, Ly, x, y)
+      for y in 0:(Ly - 1), x in 0:(Lx - 1)
+    ]
+    plaquettes = [
+      toric_plaquette_support(Lx, Ly, x, y)
+      for y in 0:(Ly - 1), x in 0:(Lx - 1)
+    ]
+    @test length(edges) == length(unique(edges)) == 2 * Lx * Ly
+    @test all(support -> length(unique(support)) == 4, stars)
+    @test all(support -> length(unique(support)) == 4, plaquettes)
+    @test all(
+      edge -> count(support -> edge in support, stars) == 2,
+      edges,
+    )
+    @test all(
+      edge -> count(support -> edge in support, plaquettes) == 2,
+      edges,
+    )
+    @test all(
+      iseven(length(intersect(Set(star), Set(plaquette))))
+      for star in stars, plaquette in plaquettes
+    )
+
+    empty_edges = Set{Tuple{Symbol, Int, Int}}()
+    star_paulis = [(Set(support), empty_edges) for support in stars]
+    plaquette_paulis = [(empty_edges, Set(support)) for support in plaquettes]
+    loops = (
+      wx_z = (empty_edges, Set(toric_edge(Lx, Ly, :H, x, 0) for x in 0:(Lx - 1))),
+      wy_z = (empty_edges, Set(toric_edge(Lx, Ly, :V, 0, y) for y in 0:(Ly - 1))),
+      wx_x = (Set(toric_edge(Lx, Ly, :V, x, 0) for x in 0:(Lx - 1)), empty_edges),
+      wy_x = (Set(toric_edge(Lx, Ly, :H, 0, y) for y in 0:(Ly - 1)), empty_edges),
+    )
+    @test all(
+      toric_pauli_commutes(loop, stabilizer)
+      for loop in loops, stabilizer in vcat(star_paulis, plaquette_paulis)
+    )
+    @test !toric_pauli_commutes(loops.wx_z, loops.wy_x)
+    @test !toric_pauli_commutes(loops.wy_z, loops.wx_x)
+    @test toric_pauli_commutes(loops.wx_z, loops.wx_x)
+    @test toric_pauli_commutes(loops.wy_z, loops.wy_x)
+
+    J_e, J_m = 1.3, 0.7
+    terms = toric_stabilizer_terms(Lx, Ly, J_e, J_m)
+    @test count(term -> term.kind == :star, terms) == Lx * Ly
+    @test count(term -> term.kind == :plaquette, terms) == Lx * Ly
+    @test all(term -> term.coefficient == -J_e, filter(
+      term -> term.kind == :star,
+      terms,
+    ))
+    @test all(term -> term.coefficient == -J_m, filter(
+      term -> term.kind == :plaquette,
+      terms,
+    ))
+    @test all(term -> isreal(term.coefficient), terms)
+  end
+
+  for (Lx, Ly, operations) in (
+    (3, 4, (:T1, :T2, :C2, :Mx, :My)),
+    (4, 4, (:T1, :T2, :C4, :C2, :Mx, :My, :Md)),
+  )
+    edges = [
+      toric_edge(Lx, Ly, kind, x, y)
+      for y in 0:(Ly - 1), x in 0:(Lx - 1), kind in (:H, :V)
+    ]
+    stars = [
+      toric_star_support(Lx, Ly, x, y)
+      for y in 0:(Ly - 1), x in 0:(Lx - 1)
+    ]
+    plaquettes = [
+      toric_plaquette_support(Lx, Ly, x, y)
+      for y in 0:(Ly - 1), x in 0:(Lx - 1)
+    ]
+    star_keys = Set(toric_support_key(support) for support in stars)
+    plaquette_keys = Set(toric_support_key(support) for support in plaquettes)
+    for operation in operations
+      transformed_edges = [
+        toric_transform_edge(Lx, Ly, operation, edge) for edge in edges
+      ]
+      @test Set(transformed_edges) == Set(edges)
+      @test Set(
+        toric_support_key([
+          toric_transform_edge(Lx, Ly, operation, edge) for edge in support
+        ]) for support in stars
+      ) == star_keys
+      @test Set(
+        toric_support_key([
+          toric_transform_edge(Lx, Ly, operation, edge) for edge in support
+        ]) for support in plaquettes
+      ) == plaquette_keys
+    end
+  end
+
+  @test toric_star_support(5, 4, 2, 1) ==
+    [(:H, 2, 1), (:H, 1, 1), (:V, 2, 1), (:V, 2, 0)]
+  @test toric_plaquette_support(5, 4, 2, 1) ==
+    [(:H, 2, 1), (:V, 3, 1), (:H, 2, 2), (:V, 2, 1)]
+  @test toric_edge(2, 3, :H, 0, 1) != toric_edge(2, 3, :H, 1, 1)
+  @test toric_edge_endpoints(2, 3, toric_edge(2, 3, :H, 0, 1)) ==
+    toric_edge_endpoints(2, 3, toric_edge(2, 3, :H, 1, 1))
+  @test toric_edge(3, 2, :V, 1, 0) != toric_edge(3, 2, :V, 1, 1)
+  @test toric_edge_endpoints(3, 2, toric_edge(3, 2, :V, 1, 0)) ==
+    toric_edge_endpoints(3, 2, toric_edge(3, 2, :V, 1, 1))
+
+  sigma_x = ComplexF64[0 1; 1 0]
+  sigma_z = ComplexF64[1 0; 0 -1]
+  spin_x = sigma_x / 2
+  spin_z = sigma_z / 2
+  @test kron(2spin_x, 2spin_x, 2spin_x, 2spin_x) ==
+    kron(sigma_x, sigma_x, sigma_x, sigma_x)
+  @test kron(2spin_z, 2spin_z, 2spin_z, 2spin_z) ==
+    kron(sigma_z, sigma_z, sigma_z, sigma_z)
+
+  toric_model = read(joinpath(
+    REPOSITORY_ROOT,
+    "lattice_numerics",
+    "models",
+    "toric_code",
+    "model.md",
+  ), String)
+  for stable_name in (
+    "HORIZONTAL_EDGE",
+    "VERTICAL_EDGE",
+    "STAR_INCIDENT_EDGES",
+    "PLAQUETTE_BOUNDARY_EDGES_CCW",
+  )
+    @test occursin(stable_name, toric_model)
+  end
+  @test occursin("\\sigma^a=2S^a", toric_model)
 end
 
 function hard_core_fixed_hamiltonian(
@@ -2547,6 +3216,43 @@ function hard_core_fixed_hamiltonian(
   return matrix, basis
 end
 
+function checkerboard_fixed_hamiltonian(
+  Lx,
+  Ly,
+  particle_count,
+  channels,
+  V1,
+  V2,
+)
+  mode_count = 2 * Lx * Ly
+  empty_channels = NamedTuple[]
+  kinetic, basis = hard_core_fixed_hamiltonian(
+    mode_count,
+    particle_count,
+    channels,
+    empty_channels,
+    0.0,
+  )
+  nn_channels = filter(channel -> channel.shell == :NN, channels)
+  nnn_channels = filter(channel -> channel.shell == :NNN, channels)
+  density_1, basis_1 = hard_core_fixed_hamiltonian(
+    mode_count,
+    particle_count,
+    empty_channels,
+    nn_channels,
+    V1,
+  )
+  density_2, basis_2 = hard_core_fixed_hamiltonian(
+    mode_count,
+    particle_count,
+    empty_channels,
+    nnn_channels,
+    V2,
+  )
+  basis == basis_1 == basis_2 || error("Fixed hard-core bases differ.")
+  return kinetic + density_1 + density_2, basis
+end
+
 function checkerboard_cut_sites(Lx, Ly)
   cut_I = sort(vec([
     checkerboard_site(Lx, Ly, x, y, sublattice)
@@ -2563,7 +3269,8 @@ end
   Lx, Ly = 2, 2
   mode_count = 2 * Lx * Ly
   parameters = (-1.0, 1 / (2 + sqrt(2)), -1 / (2 + 2sqrt(2)), pi / 4)
-  channels = checkerboard_channels(Lx, Ly, parameters...)
+  legacy_channels = checkerboard_channels(Lx, Ly, parameters...)
+  channels = contract_checkerboard_channels(Lx, Ly, parameters...)
   nn_channels = filter(channel -> channel.shell == :NN, channels)
   matrix_free, basis = hard_core_fixed_hamiltonian(
     mode_count,
@@ -2590,6 +3297,60 @@ end
   end
   @test matrix_free ≈ Matrix(dense_reference[basis .+ 1, basis .+ 1]) atol = 1.0e-12
   @test matrix_free ≈ matrix_free' atol = 1.0e-12
+
+  legacy_nn = filter(channel -> channel.shell == :NN, legacy_channels)
+  legacy_matrix, legacy_basis = hard_core_fixed_hamiltonian(
+    mode_count,
+    2,
+    legacy_channels,
+    legacy_nn,
+    0.8,
+  )
+  @test basis == legacy_basis
+  @test matrix_free ≈ legacy_matrix atol = 1.0e-12
+
+  legal_matrix_free, legal_basis = hard_core_fixed_hamiltonian(
+    mode_count,
+    1,
+    channels,
+    nn_channels,
+    0.8,
+  )
+  @test legal_matrix_free ≈
+    Matrix(dense_reference[legal_basis .+ 1, legal_basis .+ 1]) atol = 1.0e-12
+
+  legal_Lx, legal_Ly = 2, 4
+  legal_particle_count = 2
+  legacy_legal_channels = checkerboard_channels(
+    legal_Lx,
+    legal_Ly,
+    parameters...,
+  )
+  contract_legal_channels = contract_checkerboard_channels(
+    legal_Lx,
+    legal_Ly,
+    parameters...,
+  )
+  legacy_legal_hamiltonian, legacy_legal_basis =
+    checkerboard_fixed_hamiltonian(
+      legal_Lx,
+      legal_Ly,
+      legal_particle_count,
+      legacy_legal_channels,
+      0.8,
+      0.3,
+    )
+  contract_legal_hamiltonian, contract_legal_basis =
+    checkerboard_fixed_hamiltonian(
+      legal_Lx,
+      legal_Ly,
+      legal_particle_count,
+      contract_legal_channels,
+      0.8,
+      0.3,
+    )
+  @test contract_legal_basis == legacy_legal_basis
+  @test contract_legal_hamiltonian ≈ legacy_legal_hamiltonian atol = 1.0e-12
 end
 
 @testset "model channels, cuts, and reference dimensions" begin
@@ -2607,18 +3368,55 @@ end
     "honeycomb_hardcore_boson",
     "model.md",
   ), String)
-  for channel_table in (
-    "NN_AB = [(0, 0), (-1, 0), (0, -1)]",
-    "NNNN_AB = [(-1, -1), (-1, +1), (+1, -1)]",
-    "NNN_POS = [(+1, -1), (-1, 0), (0, +1)]",
-  )
-    @test occursin(channel_table, honeycomb_fermion)
-    @test occursin(channel_table, honeycomb_boson)
+  for content in (honeycomb_fermion, honeycomb_boson)
+    @test occursin(
+      "lattice_contract/lattices/honeycomb/lattice.md",
+      content,
+    )
+    @test occursin(
+      "lattice_contract/lattices/honeycomb/symmetries.md",
+      content,
+    )
+    for support_class in (
+      "NN_AB",
+      "THIRD_NEIGHBOR_AB",
+      "NNN_A_CW",
+      "NNN_B_CCW",
+      "GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY",
+    )
+      @test occursin(support_class, content)
+    end
+    @test !occursin("NN_AB = [", content)
+    @test !occursin("NNNN_AB = [", content)
+    @test !occursin("NNN_POS = [", content)
   end
   @test binomial(48, 8) == 377348994
   @test binomial(40, 5) == 658008
 
-  honeycomb_map = honeycomb_channels(3, 2, 1.0, 0.6, -0.58, 0.4pi)
+  parameters = (1.0, 0.6, -0.58, 0.4pi)
+  for (Lx, Ly) in ((2, 2), (2, 3), (3, 2), (3, 4))
+    legacy = honeycomb_channels(Lx, Ly, parameters...)
+    contract = contract_honeycomb_channels(Lx, Ly, parameters...)
+    @test channel_multiset(contract) == channel_multiset(legacy)
+    @test undirected_support_multiplicities(contract, :NN) ==
+      undirected_support_multiplicities(legacy, :NN)
+    @test count(channel -> channel.shell == :NN, contract) == 3 * Lx * Ly
+    @test count(channel -> channel.shell == :NNN, contract) == 6 * Lx * Ly
+    @test count(channel -> channel.shell == :NNNN, contract) == 3 * Lx * Ly
+    @test length(unique(channel.generator_id for channel in contract)) ==
+      length(contract)
+  end
+  two_by_two_honeycomb = contract_honeycomb_channels(2, 2, parameters...)
+  third_neighbor_directed_multiplicity = Dict{Tuple{Int, Int}, Int}()
+  for channel in two_by_two_honeycomb
+    channel.shell == :NNNN || continue
+    key = (channel.source, channel.destination)
+    third_neighbor_directed_multiplicity[key] =
+      get(third_neighbor_directed_multiplicity, key, 0) + 1
+  end
+  @test maximum(values(third_neighbor_directed_multiplicity)) == 3
+
+  honeycomb_map = contract_honeycomb_channels(3, 2, parameters...)
   @test count(channel -> channel.shell == :NN, honeycomb_map) == 3 * 3 * 2
   @test count(channel -> channel.shell == :NNN, honeycomb_map) == 6 * 3 * 2
   @test count(channel -> channel.shell == :NNNN, honeycomb_map) == 3 * 3 * 2
@@ -2648,6 +3446,112 @@ end
   @test fermion_basis == boson_basis == [1 << mode for mode in 0:11]
   @test fermion_one_particle ≈ boson_one_particle atol = 1.0e-12
   @test fermion_one_particle ≈ aggregate_one_body(12, honeycomb_map) atol = 1.0e-12
+  for displacement in ((1, 0), (0, 1))
+    translation = site_translation_matrix(3, 2, displacement...)
+    @test translation * fermion_one_particle * translation' ≈
+      fermion_one_particle atol = 1.0e-12
+  end
+  nn_interactions = [
+    (channel.source, channel.destination, 0.7)
+    for channel in honeycomb_map if channel.shell == :NN
+  ]
+  two_particle_hamiltonian, two_particle_basis = fixed_fermion_hamiltonian(
+    12,
+    2,
+    honeycomb_directed,
+    nn_interactions,
+  )
+  legal_legacy_map = honeycomb_channels(3, 2, parameters...)
+  legal_legacy_directed = vcat(
+    [
+      (channel.source, channel.destination, channel.coefficient)
+      for channel in legal_legacy_map
+    ],
+    [
+      (channel.destination, channel.source, conj(channel.coefficient))
+      for channel in legal_legacy_map
+    ],
+  )
+  legal_legacy_interactions = [
+    (channel.source, channel.destination, 0.7)
+    for channel in legal_legacy_map if channel.shell == :NN
+  ]
+  legacy_two_particle_hamiltonian, legacy_two_particle_basis =
+    fixed_fermion_hamiltonian(
+      12,
+      2,
+      legal_legacy_directed,
+      legal_legacy_interactions,
+    )
+  @test two_particle_basis == legacy_two_particle_basis
+  @test two_particle_hamiltonian ≈ legacy_two_particle_hamiltonian atol = 1.0e-12
+  translation_1 = restricted_fermion_permutation(
+    two_particle_basis,
+    site_translation_permutation(3, 2, 1, 0),
+  )
+  translation_2 = restricted_fermion_permutation(
+    two_particle_basis,
+    site_translation_permutation(3, 2, 0, 1),
+  )
+  fixed_identity = Matrix{ComplexF64}(
+    I,
+    length(two_particle_basis),
+    length(two_particle_basis),
+  )
+  @test translation_1^3 ≈ fixed_identity atol = 1.0e-12
+  @test translation_2^2 ≈ fixed_identity atol = 1.0e-12
+  @test translation_1 * translation_2 ≈ translation_2 * translation_1 atol = 1.0e-12
+  @test translation_1 * two_particle_hamiltonian * translation_1' ≈
+    two_particle_hamiltonian atol = 1.0e-12
+  @test translation_2 * two_particle_hamiltonian * translation_2' ≈
+    two_particle_hamiltonian atol = 1.0e-12
+  honeycomb_sewing = Diagonal(ComplexF64[1, cis(-2pi / 3)])
+  for (k1, k2) in ((0.37, -1.11), (2.1, 0.8), (-2.7, 2.4))
+    physical = honeycomb_physical_bloch(k1, k2, parameters...)
+    @test physical ≈ physical' atol = 1.0e-12
+    @test honeycomb_physical_bloch(k1 + 2pi, k2, parameters...) ≈
+      honeycomb_sewing * physical * honeycomb_sewing' atol = 1.0e-12
+    @test honeycomb_physical_bloch(k1, k2 + 2pi, parameters...) ≈
+      honeycomb_sewing * physical * honeycomb_sewing' atol = 1.0e-12
+  end
+  @test honeycomb_fhs_chern(31, parameters) ≈ -1.0 atol = 1.0e-10
+
+  small_legacy = honeycomb_channels(2, 2, parameters...)
+  small_contract = contract_honeycomb_channels(2, 2, parameters...)
+  small_legacy_directed = vcat(
+    [
+      (channel.source, channel.destination, channel.coefficient)
+      for channel in small_legacy
+    ],
+    [
+      (channel.destination, channel.source, conj(channel.coefficient))
+      for channel in small_legacy
+    ],
+  )
+  small_contract_directed = vcat(
+    [
+      (channel.source, channel.destination, channel.coefficient)
+      for channel in small_contract
+    ],
+    [
+      (channel.destination, channel.source, conj(channel.coefficient))
+      for channel in small_contract
+    ],
+  )
+  small_fermion_legacy, small_basis_legacy = fixed_fermion_hamiltonian(
+    8,
+    2,
+    small_legacy_directed,
+    Tuple{Int, Int, Float64}[],
+  )
+  small_fermion_contract, small_basis_contract = fixed_fermion_hamiltonian(
+    8,
+    2,
+    small_contract_directed,
+    Tuple{Int, Int, Float64}[],
+  )
+  @test small_basis_contract == small_basis_legacy
+  @test small_fermion_contract ≈ small_fermion_legacy atol = 1.0e-12
 
   cut_I, cut_II = checkerboard_cut_sites(4, 5)
   expected_cut_I = collect(0:15)

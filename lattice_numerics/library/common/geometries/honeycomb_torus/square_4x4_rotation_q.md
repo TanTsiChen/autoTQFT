@@ -1,5 +1,16 @@
 # Honeycomb `4x4` Microscopic Rotation `Q`
 
+## Contract references and ownership
+
+- Canonical lattice, site order, and supports:
+  `lattice_contract/lattices/honeycomb/lattice.md`
+- Candidate translations and point actions:
+  `lattice_contract/lattices/honeycomb/symmetries.md`
+
+The contract owns the primitive geometry and the generic `T2` and `C6` site
+actions. This adapter owns the fixed finite translation compensation, cut
+mapping, homology action, and numerical ground-space mapping required below.
+
 ## Adapter ID and strict applicability
 
 `honeycomb_square_4x4_rotation_q_v1` applies only when:
@@ -22,7 +33,12 @@ With `delta(s,B) = 1` on sublattice B and zero on A,
 Q: (x,y,s) -> (x + y + delta(s,B), 1 - x, 1 - s)
 ```
 
-with coordinates reduced modulo four. The permutation has exact order six,
+This is exactly the contract composition \(Q=T_2\circ C_6\), with `C6`
+applied first and the fixed `T2` translation applied second. The cited
+symmetry contract remains authoritative for both generic site actions; the
+displayed `Q` formula is retained here only as the finite numerical
+permutation consumed by this adapter. Coordinates are reduced modulo four.
+The permutation has exact order six,
 maps `cut_I` to `cut_II`, and acts on homology as
 
 ```text

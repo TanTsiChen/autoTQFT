@@ -70,6 +70,10 @@ set is invariant under the affine action about `c`. A hexagon-centered regular
 patch can have this property; the uncentered rectangular cell range generally
 does not. Translations are unavailable on a nonempty finite open patch.
 
-For the support classes to retain the exact orientation and multiplicity used
-in [lattice.md](lattice.md), also apply its lower bounds (`Lx,Ly >= 3` when
-directed NNN classes are used).
+The collision-free exact-once interpretation of directed NNN and
+`THIRD_NEIGHBOR_AB` supports additionally requires `Lx,Ly >= 3`, as stated in
+[lattice.md](lattice.md). At `Lx,Ly >= 2`, a consumer may instead cite
+`GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY`. The site maps above still descend
+under their tabulated size conditions, but Hamiltonian invariance must then be
+checked on the complete multiplicity-preserving channel records and their
+coefficients, not on deduplicated endpoint pairs.

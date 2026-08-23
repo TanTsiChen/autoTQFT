@@ -59,5 +59,10 @@ cell range is generally not invariant under the displayed negative-coordinate
 maps. No nonempty finite open patch has either primitive translation as a
 symmetry.
 
-The full exact-once support catalog additionally uses `Lx,Ly >= 3`, as stated
-in [lattice.md](lattice.md).
+The collision-free exact-once interpretation of same-sublattice NNN and NNNN
+supports additionally requires `Lx,Ly >= 3`, as stated in
+[lattice.md](lattice.md). At `Lx,Ly >= 2`, a consumer may instead cite
+`GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY`. The site maps above still descend
+under their tabulated size conditions, but Hamiltonian invariance must then be
+checked on the complete multiplicity-preserving channel records and their
+coefficients, not on deduplicated endpoint pairs.

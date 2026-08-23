@@ -1768,8 +1768,8 @@
       "id": "incremental_groebner_batch_size",
       "semantic_class": "lossless_route_switch",
       "status": "active",
-      "summary": "The production incremental exact Groebner route fixes each blocking standard-basis batch at 64 generators. The generic helper retains explicit batch parameters for focused and probe callers. Every pending original generator is still reduced and the route grows to the complete finite ideal.",
-      "current_scope": "production incremental_std_v1 initial_batch=max_batch=64; generic helper defaults MIN_INITIAL_BATCH=64, GENERATORS_PER_VARIABLE=16, MAX_BATCH=4096",
+      "summary": "The production incremental exact Groebner route fixes each blocking standard-basis batch at 16 generators. The generic helper retains its independent explicit batch parameters and 64-generator adaptive minimum for focused and probe callers. Every pending original generator is still reduced and the route grows to the complete finite ideal.",
+      "current_scope": "production incremental_std_v1 initial_batch=max_batch=16; generic helper defaults MIN_INITIAL_BATCH=64, GENERATORS_PER_VARIABLE=16, MAX_BATCH=4096",
       "locations": [
         "prototype/jl/src/Solve.jl"
       ],
@@ -1780,7 +1780,7 @@
         },
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "max_batch = C4_INCREMENTAL_GB_MIN_INITIAL_BATCH"
+          "token": "max_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH"
         },
         {
           "path": "prototype/jl/src/Solve.jl",

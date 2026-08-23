@@ -96,11 +96,12 @@ one_shot_positive = Singular.std(Singular.Ideal(Rprobe, positive_gens))
 @assert incremental_progress[1].event == "scan_start"
 
 # The production incremental selector keeps each blocking Singular.std call
-# at the reviewed 64-generator observation boundary.  A 65th redundant input
+# at the reviewed finite observation boundary.  One additional redundant input
 # is not dropped: it is reconsidered against the returned exact basis and the
 # complete ideal still agrees with a one-shot standard basis.
 production_incremental_progress = Any[]
-production_incremental_gens = [xprobe for _ in 1:65]
+production_batch = Solve.C4_INCREMENTAL_GB_PRODUCTION_BATCH
+production_incremental_gens = [xprobe for _ in 1:(production_batch + 1)]
 production_incremental = Solve._c4_exact_standard_basis(
     Rprobe, production_incremental_gens,
     collect(eachindex(production_incremental_gens));
@@ -119,8 +120,8 @@ production_basis_starts = filter(
     production_incremental_progress)
 @assert length(production_basis_starts) == 1
 @assert production_basis_starts[1].details[:added] ==
-        Solve.C4_INCREMENTAL_GB_MIN_INITIAL_BATCH == 64
-@assert production_incremental.selected == 64
+        production_batch == 16
+@assert production_incremental.selected == production_batch
 @assert all(iszero(Singular.reduce(g, production_incremental.basis))
             for g in production_incremental_gens)
 production_one_shot = Singular.std(Singular.Ideal(

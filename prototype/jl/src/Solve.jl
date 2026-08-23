@@ -975,6 +975,7 @@ end
 const C4_INCREMENTAL_GB_MIN_INITIAL_BATCH = 64
 const C4_INCREMENTAL_GB_GENERATORS_PER_VARIABLE = 16
 const C4_INCREMENTAL_GB_MAX_BATCH = 4096
+const C4_INCREMENTAL_GB_PRODUCTION_BATCH = 16
 
 """Emit verdict-inert exact-GB operational progress.
 
@@ -1236,8 +1237,8 @@ function _c4_exact_standard_basis(
         return _c4_incremental_std(
             R, generators;
             original_indices = original_indices,
-            initial_batch = C4_INCREMENTAL_GB_MIN_INITIAL_BATCH,
-            max_batch = C4_INCREMENTAL_GB_MIN_INITIAL_BATCH,
+            initial_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
+            max_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
             progress = progress)
     end
     if strategy == "subset_unit_then_std_v1" &&

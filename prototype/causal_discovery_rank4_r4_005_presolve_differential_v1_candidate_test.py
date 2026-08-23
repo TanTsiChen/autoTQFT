@@ -251,7 +251,7 @@ class CompletedView:
         self.terminal_manifest_id = completed.terminal_manifest_id
 
 
-def exercise_arm(temporary, arm):
+def exercise_arm(temporary, arm, *, persist_verification=True):
     session = fake_profiled_session(arm)
     n_raw = CI.canonical_bytes(rank_one_n())
     n_reference = CONTRACT.artifact_reference(
@@ -280,6 +280,8 @@ def exercise_arm(temporary, arm):
         ATTEMPT.LOCAL_BATCH.execute_primary_batch = original
     assert len(verified) == 1
     assert verified[0].receipt["body"]["outcome"] == "PROVED"
+    if not persist_verification:
+        return completed, session.snapshot_manifest, verified[0], None
     directory = Path(temporary) / ("verification-" + arm)
     document, verification_reference = D._persist_verification(
         directory, arm, verified[0])
@@ -330,6 +332,13 @@ def main():
             exercise_arm(temporary, "presolve_off"))
         on_completed, on_snapshot, on_verification, on_reference = (
             exercise_arm(temporary, "presolve_on"))
+        for arm in EXACT_PROFILE.ARMS:
+            exact_completed, exact_snapshot, exact_verification, _unused = (
+                exercise_arm(
+                    temporary, arm, persist_verification=False))
+            assert exact_completed.attempt_id
+            assert exact_snapshot["body"]["arm"] == arm
+            assert exact_verification.receipt["body"]["outcome"] == "PROVED"
 
         # The profiled session cannot enter either ordinary persistent route.
         n_raw = CI.canonical_bytes(rank_one_n())

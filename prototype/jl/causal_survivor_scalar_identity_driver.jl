@@ -25,6 +25,36 @@ const BATCH_REQUEST_SCHEMA =
     "causal-survivor-scalar-identity-batch-request@v1-candidate"
 const BATCH_OUTPUT_SCHEMA =
     "causal-survivor-scalar-identity-batch-kernel@v1-candidate"
+const PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+const PROGRESS_SCHEMA =
+    "scientific-operational-progress-event@v1-candidate"
+
+function _emit_progress(
+        phase, unit_kind, unit_id, unit_ordinal, unit_count, state)
+    try
+        event = Dict{String,Any}(
+            "schema" => PROGRESS_SCHEMA,
+            "lane" => "sp2_identity_batch",
+            "context" => "BATCH_KERNEL",
+            "phase" => String(phase),
+            "unit_kind" => String(unit_kind),
+            "unit_id" => String(unit_id),
+            "unit_ordinal" => unit_ordinal,
+            "unit_count" => unit_count,
+            "state" => String(state),
+            "scientific_authority" => false,
+            "execution_authority" => false,
+            "resume_authority" => false,
+            "standalone_authority" => false,
+        )
+        write(stderr, PROGRESS_PREFIX)
+        write(stderr, Spine.CanonicalIdentity.canonical_bytes(event))
+        write(stderr, "\n")
+        flush(stderr)
+    catch
+        nothing
+    end
+end
 
 # The complete multiplicity-free character-lattice invariant and the
 # simultaneous F/R gauge action are the mathematical identity route.
@@ -114,7 +144,10 @@ function _batch(request_path, root)
         error("causal survivor batch N groups are absent")
     seen = Set{String}()
     result_by_occurrence = Dict{String,Any}()
-    for group in groups
+    occurrence_ordinal = 0
+    group_count = length(groups)
+    occurrence_count = length(occurrence_ids)
+    for (group_ordinal, group) in enumerate(groups)
         group isa AbstractDict ||
             error("causal survivor batch N group is malformed")
         Set(keys(group)) == Set(["n_identity_id", "items"]) ||
@@ -125,6 +158,9 @@ function _batch(request_path, root)
         items = group["items"]
         items isa AbstractVector && !isempty(items) ||
             error("causal survivor batch N group is empty")
+        _emit_progress(
+            "N_GROUP", "EXACT_N_GROUP", n_identity_id,
+            group_ordinal, group_count, "STARTED")
 
         first = items[1]
         first isa AbstractDict ||
@@ -147,6 +183,10 @@ function _batch(request_path, root)
                 error("causal survivor batch item identity is undeclared")
             occurrence_id in seen &&
                 error("causal survivor batch item identity is repeated")
+            occurrence_ordinal += 1
+            _emit_progress(
+                "OCCURRENCE", "SP2_OCCURRENCE", occurrence_id,
+                occurrence_ordinal, occurrence_count, "STARTED")
             loaded = _load_scalar(
                 _within_root(root, item["spec_path"]))
             child_labels, child_unit, child_Nd, _child_F, _child_R =
@@ -157,7 +197,13 @@ function _batch(request_path, root)
             result_by_occurrence[occurrence_id] = Dict{String,Any}(
                 "occurrence_id" => occurrence_id,
                 "kernel" => _braided_kernel(loaded, context))
+            _emit_progress(
+                "OCCURRENCE", "SP2_OCCURRENCE", occurrence_id,
+                occurrence_ordinal, occurrence_count, "RETURNED")
         end
+        _emit_progress(
+            "N_GROUP", "EXACT_N_GROUP", n_identity_id,
+            group_ordinal, group_count, "RETURNED")
     end
     seen == declared ||
         error("causal survivor batch lost an occurrence")

@@ -2,8 +2,10 @@
 """Focused exact and adversarial checks for candidate R-SP2 batching."""
 
 import copy
+import hashlib
 import inspect
 import os
+import re
 import tempfile
 import types
 
@@ -73,6 +75,46 @@ def _kernel_envelope(occurrence_ids, n_domain_count):
         "diagnostics": IDENTITY._expected_batch_diagnostics(
             len(occurrence_ids), n_domain_count),
     }
+
+
+def _normalized_julia_batch_sha256(driver):
+    """Remove only progress statements from the pinned Julia batch body."""
+    start = driver.index("function _batch(")
+    body = driver[start:driver.index("\nfunction main()", start)]
+    for line in (
+            "    occurrence_ordinal = 0\n",
+            "    group_count = length(groups)\n",
+            "    occurrence_count = length(occurrence_ids)\n",
+            "            occurrence_ordinal += 1\n"):
+        assert body.count(line) == 1
+        body = body.replace(line, "")
+    original_loop = "    for (group_ordinal, group) in enumerate(groups)\n"
+    assert body.count(original_loop) == 1
+    body = body.replace(original_loop, "    for group in groups\n")
+    calls = (
+        (
+            r'        _emit_progress\(\n'
+            r'            "N_GROUP", "EXACT_N_GROUP", n_identity_id,\n'
+            r'            group_ordinal, group_count, "STARTED"\)\n'),
+        (
+            r'            _emit_progress\(\n'
+            r'                "OCCURRENCE", "SP2_OCCURRENCE", occurrence_id,\n'
+            r'                occurrence_ordinal, occurrence_count, '
+            r'"STARTED"\)\n'),
+        (
+            r'            _emit_progress\(\n'
+            r'                "OCCURRENCE", "SP2_OCCURRENCE", occurrence_id,\n'
+            r'                occurrence_ordinal, occurrence_count, '
+            r'"RETURNED"\)\n'),
+        (
+            r'        _emit_progress\(\n'
+            r'            "N_GROUP", "EXACT_N_GROUP", n_identity_id,\n'
+            r'            group_ordinal, group_count, "RETURNED"\)\n'),
+    )
+    for pattern in calls:
+        body, count = re.subn(pattern, "", body)
+        assert count == 1
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
 def main():
@@ -306,8 +348,17 @@ def main():
     # A nonzero worker exit rejects even syntactically complete partial stdout.
     original_run = IDENTITY.subprocess.run
     partial = CI.canonical_json(_kernel_envelope(["candidate-a"], 1))
-    IDENTITY.subprocess.run = lambda *_args, **_keywords: types.SimpleNamespace(
-        returncode=7, stdout=partial, stderr="synthetic worker stop")
+    worker_calls = []
+
+    def nonzero_worker(*arguments, **keywords):
+        worker_calls.append((arguments, keywords))
+        assert keywords["stdout"] is IDENTITY.subprocess.PIPE
+        assert keywords["stderr"] is None
+        assert "capture_output" not in keywords
+        return types.SimpleNamespace(
+            returncode=7, stdout=partial, stderr=None)
+
+    IDENTITY.subprocess.run = nonzero_worker
     try:
         synthetic_environment = dict(os.environ)
         synthetic_environment["JULIA_BIN"] = "synthetic-julia"
@@ -318,6 +369,20 @@ def main():
             (IDENTITY.CausalSurvivorIdentityUnavailable,))
     finally:
         IDENTITY.subprocess.run = original_run
+    assert len(worker_calls) == 1
+
+    # Removing only the operational statements restores the exact base batch
+    # body.  This locks the validation order, file-read count, mathematical
+    # kernel calls, result construction, diagnostics, and canonical output.
+    driver = open(IDENTITY.JULIA_DRIVER, encoding="utf-8").read()
+    assert _normalized_julia_batch_sha256(driver) == (
+        "35c1fe7e6cf764f1cac66ef2271b8cddde3a7d6aa656f3b2141325892d76a15e")
+    assert driver.count('"N_GROUP", "EXACT_N_GROUP"') == 2
+    assert driver.count('"OCCURRENCE", "SP2_OCCURRENCE"') == 2
+    assert '"scientific_authority" => false' in driver
+    assert '"execution_authority" => false' in driver
+    assert '"resume_authority" => false' in driver
+    assert '"standalone_authority" => false' in driver
 
     if not (
             os.environ.get("JULIA_BIN") and
@@ -436,7 +501,6 @@ def main():
     _must_fail(lambda: IDENTITY._validate_batch_document(
         _remint_batch(reordered_result)))
 
-    driver = open(IDENTITY.JULIA_DRIVER, encoding="utf-8").read()
     assert driver.count("ScalarOrbitIdentity.braided_orbit_fields(") == 1
     assert "_braided_kernel(loaded" in driver
     assert "_certify_scalar_fusion_loaded" not in driver

@@ -536,14 +536,17 @@ def _run_kernel_batch(prepared, environment):
                 cwd=_REPO,
                 env=clean,
                 text=True,
-                capture_output=True,
+                stdout=subprocess.PIPE,
+                stderr=None,
                 check=False)
         except OSError as exc:
             raise CausalSurvivorIdentityUnavailable(
                 "the exact survivor identity batch process could not start") \
                 from exc
     if completed.returncode != 0:
-        detail = completed.stderr.strip().splitlines()
+        detail = (
+            completed.stderr.strip().splitlines()
+            if isinstance(completed.stderr, str) else [])
         suffix = ": " + detail[-1] if detail else ""
         raise CausalSurvivorIdentityUnavailable(
             "the exact survivor identity batch process did not close; no "

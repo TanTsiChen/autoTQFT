@@ -1036,6 +1036,37 @@ second scientific protocol. A missing or broken optional display sink does not
 change the computation's verdict; the retained scientific artifacts and their
 claim-specific validators remain the authority boundary.
 
+### Opaque exact-kernel escalation
+
+A long silent exact kernel is neither declared healthy nor declared stuck from
+CPU utilization alone.  Non-invasive process, resource, output-topology, and
+occasional stack observations may establish that the process remains present
+and that native subroutines change over time.  They do not establish
+convergence, mathematical progress, a remaining-work fraction, or an ETA.  Do
+not signal or replace the frozen run merely to obtain a cleaner experiment;
+preserve any eventual terminal boundary under its original identity.
+
+When a distinct exact algorithm is already implemented, development of its
+versioned profile and focused gates may proceed in the main worktree while the
+frozen run continues.  Evidence from the successor is interpreted narrowly:
+
+- two independently closed arms with equal scientific projections may support
+  an exact-output optimization claim;
+- a positive candidate produced by only one arm and freshly accepted by the
+  unchanged exact verifier supports that positive object claim, but does not
+  establish backend equivalence or complete proposal-set equality;
+- a timeout, process loss, or non-return from either arm leaves the intended
+  backend differential nonterminal; and
+- a production backend switch requires a separately reviewed versioned
+  profile, source/runtime binding, complete returned-proposal accounting, and
+  the verifier and downstream receipts required by the selected claim.
+
+In particular, an exact incremental ideal-growth route may be scientifically
+sound without being operationally equivalent to a one-shot standard-basis
+implementation.  Its progress boundaries and smaller intermediate ideals are
+performance evidence only; no prior partial one-shot computation is imported
+across the strategy change.
+
 Python and Julia lanes should converge on the minimal
 `scientific-operational-progress-event@v1-candidate` shape: `lane`, `context`,
 `phase`, `unit_kind`, `unit_id`, exact `unit_ordinal`, exact `unit_count` when

@@ -1,250 +1,392 @@
 # Honeycomb Spinless-Fermion Haldane Model at Filling One Third
 
-## Model metadata
+**Audience:** model authors, implementers, and reviewers
 
-- Model ID: `honeycomb_spinless_fermion`
-- Statistics: spinless fermions
-- Spatial dimension: two
-- Boundary topology: torus
-- Filling convention: \(\nu=N_f/N_c=1/3\), with
-  \(N_c=L_xL_y\) and \(N_s=2N_c\)
+**Status:** active
 
-Thus \(N_f/N_s=1/6\). Here \(\nu\) means fermions per unit cell. This is the
-full two-sublattice real-space Hamiltonian, not a lowest-band projection.
+**Purpose:** define the full interacting spinless-fermion Hamiltonian through
+literal contracts while preserving its Fock-order, phase, multiplicity, and
+chirality conventions
 
-## Lattice and boundary conditions
+## Hamiltonian Metadata
 
-The Bravais lattice is triangular, with primitive vectors
+| Field | Value |
+|---|---|
+| Hamiltonian ID | `honeycomb_spinless_fermion` |
+| Title | Honeycomb spinless-fermion Haldane model at filling one third |
+| Description | Spinless fermions with the honeycomb Haldane one-body map, NN repulsion, and on-site potential |
+| Specification status | `complete` |
+| Revision | `contract-migration-2026-08-24` |
 
-\[
-\mathbf a_1=\left(\frac{\sqrt3}{2},\frac32\right),
-\qquad
-\mathbf a_2=\left(-\frac{\sqrt3}{2},\frac32\right).
-\]
+The filling is \(\nu=N_f/N_c=1/3\), with \(N_c=L_xL_y\) and
+\(N_s=2N_c\), so \(N_f/N_s=1/6\). This is the full real-space model, not a
+lowest-band projection.
 
-Each cell `(x,y)` contains sublattices `A` and `B`, at
+## Lattice Reference
 
-\[
-\mathbf r_A=(0,0),\qquad \mathbf r_B=(0,1).
-\]
+- Lattice definition:
+  `lattice_contract/lattices/honeycomb/lattice.md`
+- Geometric candidate symmetries:
+  `lattice_contract/lattices/honeycomb/symmetries.md`
+- Selected support classes: `SITE`, `NN_AB`, `THIRD_NEIGHBOR_AB`,
+  `NNN_A_CW`, and `NNN_B_CCW`.
+- Finite-torus rule: `GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY`.
 
-Cell coordinates lie in
-\(\mathbb Z_{L_x}\times\mathbb Z_{L_y}\), and
+`SITE` supports the potential, `NN_AB` supports NN hopping and interaction,
+`THIRD_NEIGHBOR_AB` supports third-neighbor hopping, and the two selected NNN
+classes support the Haldane phases. Their geometry and generated record tables
+are inherited literally.
 
-\[
-\mathbf r(x,y,A)=x\mathbf a_1+y\mathbf a_2,
-\qquad
-\mathbf r(x,y,B)=x\mathbf a_1+y\mathbf a_2+\mathbf r_B.
-\]
+## Finite Geometry and Site Labels
 
-Both primitive directions are periodic:
+Use \(s=(i,j,\alpha)\), \(\alpha\in\{A,B\}\), on
+\(0\le i<L_x\), \(0\le j<L_y\), with contract site index
+\(2(i+L_xj)+{\rm basis\_index}(\alpha)\) and \(A\) before \(B\).
+Require \(L_x,L_y\ge2\). Circumference-two collisions retain distinct
+generated records.
 
-\[
-(x+L_x,y,s)\equiv(x,y,s),\qquad
-(x,y+L_y,s)\equiv(x,y,s).
-\]
-
-## Local Hilbert space
-
-Every canonical site is one spinless-fermion mode,
-
-\[
-\{c_i,c_j^\dagger\}=\delta_{ij},\qquad
-\{c_i,c_j\}=0,\qquad n_i=c_i^\dagger c_i\in\{0,1\}.
-\]
-
-The canonical Fock phase convention is
+The selected global fermion order is increasing contract site index:
 
 \[
-|n_0,\ldots,n_{N_s-1}\rangle=
-(c_0^\dagger)^{n_0}\cdots(c_{N_s-1}^\dagger)^{n_{N_s-1}}|0\rangle.
+|\{n_x\}\rangle=\prod_{x=0}^{N_s-1}(c_x^\dagger)^{n_x}
+|{\rm vac}\rangle .
 \]
 
-Equal local occupation dimensions do not make this a hard-core-boson model;
-fermionic exchange signs are part of every many-body operator and symmetry.
+Every site permutation, including translations and subsystem reorderings, is
+lifted to Fock space with the occupied-mode permutation parity implied by this
+order.
 
-## Canonical labels and indexing
-
-Use `A = 0` and `B = 1`. The canonical zero-based site index is
-
-```text
-site(x,y,s) = 2 * ((x mod Lx) + Lx * (y mod Ly)) + s
-```
-
-with inverse
-
-```text
-s = site mod 2
-cell = site div 2
-x = cell mod Lx
-y = cell div Lx
-```
-
-Primitive label translations are
-
-```text
-T1: (x,y,s) -> (x+1,y,s)
-T2: (x,y,s) -> (x,y+1,s)
-```
-
-They obey `T1^Lx = identity`, `T2^Ly = identity`, and commute as site
-permutations. Their second-quantized fermionic actions include occupied-mode
-permutation parity. Implementation bit endianness and row order are separate
-hashed mappings.
-
-## Hamiltonian
-
-A directed channel `source -> destination` with coefficient \(J\) denotes
-\(Jc_{\rm destination}^\dagger c_{\rm source}\), followed by its explicitly
-added Hermitian conjugate. Cell arithmetic is periodic.
-
-### Nearest-neighbor A-B channels
-
-For every `A(x,y)`, generate `B(x+dx,y+dy)` for
-
-```text
-NN_AB = [(0, 0), (-1, 0), (0, -1)]
-```
-
-with coefficient \(J_{\rm NN}=-t\).
-
-### Third-neighbor A-B channels
-
-For every `A(x,y)`, generate
-
-```text
-NNNN_AB = [(-1, -1), (-1, +1), (+1, -1)]
-```
-
-with coefficient \(J_{\rm NNNN}=-t''\). The stable label `NNNN` denotes
-the physical third-neighbor A-B shell used in the source Hamiltonian.
-
-### Oriented next-nearest-neighbor channels
-
-The positive-arrow displacements are
-
-```text
-NNN_POS = [(+1, -1), (-1, 0), (0, +1)]
-```
-
-For each displacement, use
+The pre-migration and contract Cartesian frames obey
 
 \[
-J_{{\rm NNN},A}=-t'e^{+i\phi}
+\mathbf r_{\rm old}=
+\begin{pmatrix}0&1\\1&0\end{pmatrix}\mathbf r_{\rm contract}.
 \]
 
-from `A(x,y)` to the translated A site, and
+This preserves labels but has determinant \(-1\), so it reverses Cartesian
+orientation. Arrow and Chern orientation are recorded explicitly below.
 
-\[
-J_{{\rm NNN},B}=-t'e^{-i\phi}
-\]
+## Local Hilbert Space
 
-from `B(x,y)` to the translated B site. This is exactly the canonical
-one-body bond and arrow convention used by the hard-core-boson honeycomb
-model; only the local algebra and many-body action differ.
+| Repository-relative definition | Assigned sites | Exact dimension | Ordered basis | Statistics |
+|---|---|---:|---|---|
+| `lattice_contract/local_hilbert_spaces/fermions/spinless_fermion.md` | every `A` and `B` mode | 2 | \((|0\rangle,|1\rangle)\) | fermion |
 
-### Density and on-site terms
+| Symbol | Meaning/action | Normalization | Adjoint |
+|---|---|---|---|
+| \(c_x\) | annihilation | \(c_x|1\rangle=|0\rangle\), with global CAR signs fixed above | \(c_x^\dagger\) |
+| \(c_x^\dagger\) | creation | \(c_x^\dagger|0\rangle=|1\rangle\), with global CAR signs fixed above | \(c_x\) |
+| \(n_x\) | occupation | \(n_x=c_x^\dagger c_x\), spectrum \(\{0,1\}\) | \(n_x\) |
 
-Use the same undirected NN shell generated by `NN_AB` for
-\(V_1n_in_j\), counted once before periodic aggregation, and one real
-on-site coefficient \(\epsilon_i\) per canonical site.
+The CAR and all remaining algebra are inherited from the cited local-space
+contract; equal local dimensions do not identify this with the boson model.
 
-### Periodic-image multiplicity
+## Parameters
 
-Generate displacement channels before combining equal periodic site pairs.
-Distinct channels that fold to one pair on a small torus retain and sum their
-multiplicity. Pair deduplication would change the Hamiltonian.
+| Symbol | Meaning | Domain | Units | Uniformity and constraints |
+|---|---|---|---|---|
+| \(L_x,L_y\) | torus circumferences | integers | cells | \(L_x,L_y\ge2\) |
+| \(N_c,N_s\) | cell/mode counts | integers | none | \(N_c=L_xL_y\), \(N_s=2N_c\) |
+| \(N_f\) | conserved fermion number | integer | particles | \(3N_f=N_c\), so \(N_c\) is divisible by three |
+| \(t\) | NN hopping parameter | real, finite | energy | directed coefficient \(-t\) |
+| \(t'\) | oriented NNN magnitude | real, finite | energy | uniform on both named NNN classes |
+| \(t''\) | third-neighbor parameter | real, finite | energy | directed coefficient \(-t''\) |
+| \(\phi\) | Haldane phase | real modulo \(2\pi\) | angle | attached to the named arrows |
+| \(V_1\) | NN density coupling | real, finite | energy | uniform on `NN_AB` |
+| \(\epsilon_x\) | on-site potential | real, finite | energy | one value per canonical mode |
 
-The full model is
-
-\[
-\begin{aligned}
-H={}&-t\sum_{\langle i,j\rangle}
-(c_i^\dagger c_j+\mathrm{h.c.})\\
-&-t'\sum_{\langle\!\langle i,j\rangle\!\rangle}
-(e^{i\nu_{ij}\phi}c_i^\dagger c_j+\mathrm{h.c.})\\
-&-t''\sum_{\langle\!\langle\!\langle i,j\rangle\!\rangle\!\rangle}
-(c_i^\dagger c_j+\mathrm{h.c.})\\
-&+V_1\sum_{\langle i,j\rangle}n_i n_j+\sum_i\epsilon_i n_i.
-\end{aligned}
-\]
-
-Here \(\nu_{ij}=+1\) on a canonical A-sublattice positive arrow and
-\(-1\) on a canonical B-sublattice positive arrow. Reversing every NNN arrow
-complex-conjugates the one-body coefficient map and reverses its Chern sign;
-it is a different convention branch.
-
-## Physical parameters and constraints
-
-| Name | Type | Constraint | Meaning |
-| --- | --- | --- | --- |
-| `Lx` | Integer | `Lx >= 2` | Cells along the first primitive direction |
-| `Ly` | Integer | `Ly >= 2` | Cells along the second primitive direction |
-| `Nf` | Integer | `3 * Nf = Lx * Ly` | Conserved fermion number at one third per cell |
-| `t` | Real | finite | NN hopping parameter; channel coefficient is `-t` |
-| `t_prime` | Real | finite | Oriented NNN hopping magnitude |
-| `t_double_prime` | Real | finite | Third-neighbor hopping parameter |
-| `phi` | Real | finite modulo `2*pi` | Haldane phase in the canonical arrow convention |
-| `V1` | Real | finite | Uniform NN density interaction |
-| `epsilon` | Real array | one finite value per site | On-site potential |
-
-The filling requires `Lx * Ly` divisible by three. The exact fixed-particle
-dimension is
+No energy unit is fixed. The exact fixed-number dimension is
 
 \[
 \dim\mathcal H_{N_f}=\binom{2L_xL_y}{N_f}.
 \]
 
-## Symmetries and conserved quantities
+## Boundary Conditions
 
-| Symmetry or conserved quantity | Boundary condition | Parameter condition | Generator or action | Model status |
-| --- | --- | --- | --- | --- |
-| Particle number | Any supported boundary | No number-nonconserving terms | \(N_f=\sum_i n_i\) | Exact conserved quantity |
-| Translation `T1` | Periodic first direction | Couplings and `epsilon` invariant under `T1` | Fermionic lift of the canonical site permutation | Candidate runtime symmetry; verify the resolved Hamiltonian |
-| Translation `T2` | Periodic second direction | Couplings and `epsilon` invariant under `T2` | Fermionic lift of the canonical site permutation | Candidate runtime symmetry; verify the resolved Hamiltonian |
-| Time reversal | Any | `sin(phi) = 0` in the resolved arrow convention | Spinless complex conjugation | Conditional candidate; verify resolved coefficients |
-| Point-group or microscopic rotation | Geometry-specific | Size, boundary, coefficient, arrow, and on-site pattern invariant | Explicit fermionic lift of a reviewed site permutation | Never inferred from lattice family; verify at runtime |
+\[
+(i,j,\alpha)\sim(i+L_x,j,\alpha),\qquad
+(i,j,\alpha)\sim(i,j+L_y,\alpha).
+\]
 
-The rectangular `4x6` reference does not use the honeycomb `4x4` rotation
-adapter.
+| Cycle | Generator | Transformation |
+|---|---|---|
+| first | \(c,c^\dagger\) | \(c_{i+L_x,j,\alpha}=c_{i,j,\alpha}\), \(c^\dagger_{i+L_x,j,\alpha}=c^\dagger_{i,j,\alpha}\) |
+| second | \(c,c^\dagger\) | \(c_{i,j+L_y,\alpha}=c_{i,j,\alpha}\), \(c^\dagger_{i,j+L_y,\alpha}=c^\dagger_{i,j,\alpha}\) |
 
-## Geometry-dependent identities
+Number operators are periodic and the untwisted cycles commute. Generate
+integer-lattice records first, reduce endpoints, and then aggregate equal
+reduced bilinears. Each record and its separately specified adjoint
+contributes. The operator equalities above do not remove Fock-space signs from
+the second-quantized lift of a mode permutation.
 
-Before periodic aggregation, the undirected channel counts are `3 * Nc` NN,
-`6 * Nc` NNN, and `3 * Nc` NNNN bonds. The one-particle Hamiltonian is
-identical to the canonical honeycomb hard-core-boson one-particle Hamiltonian
-at equal couplings. Many-body actions differ through fermionic parity.
+## Hamiltonian
+
+A directed record \(x\to y\) with coefficient \(J\) denotes
+\(Jc_y^\dagger c_x\). Let \({\cal R}_S\) be the complete generated record list
+of named class \(S\). Then
+
+\[
+H=H_{\rm NN}+H_{\rm NNN}+H_{\rm third}+H_{V_1}+H_\epsilon .
+\]
+
+### Term 1: nearest-neighbor hopping
+
+\[
+H_{\rm NN}=\sum_{{\cal R}_{\tt NN\_AB}}
+[-t\,c_y^\dagger c_x+\mathrm{h.c.}].
+\]
+
+| Required item | Definition |
+|---|---|
+| Coefficient | \(-t\) |
+| Cited support class | `NN_AB` |
+| Exact summation domain | every anchor and class row, then boundary reduction |
+| Operator product order | \(c_y^\dagger c_x\) |
+| Direction | literal A-to-B arrow |
+| Reverse support rule | reverse row excluded |
+| Counting rule | all \(3N_c\) records once |
+| Hermitian-conjugate rule | exactly once per record |
+| Orientation/phase rule | real |
+
+### Term 2: oriented next-nearest-neighbor hopping
+
+\[
+\begin{aligned}
+H_{\rm NNN}={}&\sum_{{\cal R}_{\tt NNN\_A\_CW}}
+[-t'e^{+i\phi}c_y^\dagger c_x+\mathrm{h.c.}]\\
+&+\sum_{{\cal R}_{\tt NNN\_B\_CCW}}
+[-t'e^{-i\phi}c_y^\dagger c_x+\mathrm{h.c.}].
+\end{aligned}
+\]
+
+| Required item | Definition |
+|---|---|
+| Coefficient | \(-t'e^{+i\phi}\) on `NNN_A_CW`; \(-t'e^{-i\phi}\) on `NNN_B_CCW` |
+| Cited support class | `NNN_A_CW` and `NNN_B_CCW` |
+| Exact summation domain | every anchor and row in both classes |
+| Operator product order | \(c_y^\dagger c_x\) |
+| Direction | literal named arrow |
+| Reverse support rule | reverse classes excluded |
+| Counting rule | \(3N_c\) records per class |
+| Hermitian-conjugate rule | exactly once per record |
+| Orientation/phase rule | phase attached before quotienting |
+
+### Term 3: third-neighbor hopping
+
+\[
+H_{\rm third}=\sum_{{\cal R}_{\tt THIRD\_NEIGHBOR\_AB}}
+[-t''\,c_y^\dagger c_x+\mathrm{h.c.}].
+\]
+
+| Required item | Definition |
+|---|---|
+| Coefficient | \(-t''\) |
+| Cited support class | `THIRD_NEIGHBOR_AB` |
+| Exact summation domain | every anchor and class row |
+| Operator product order | \(c_y^\dagger c_x\) |
+| Direction | literal A-to-B arrow |
+| Reverse support rule | reverse row excluded |
+| Counting rule | all \(3N_c\) records, including \(L=2\) collisions |
+| Hermitian-conjugate rule | exactly once per record |
+| Orientation/phase rule | real |
+
+### Term 4: nearest-neighbor density interaction
+
+\[
+H_{V_1}=V_1\sum_{{\cal R}_{\tt NN\_AB}}n_xn_y .
+\]
+
+| Required item | Definition |
+|---|---|
+| Coefficient | \(V_1\) |
+| Cited support class | `NN_AB` |
+| Exact summation domain | the \(3N_c\) NN records |
+| Operator product order | \(n_xn_y\) |
+| Direction | ignored after record selection |
+| Reverse support rule | reverse row excluded |
+| Counting rule | one per generated record, multiplicity retained |
+| Hermitian-conjugate rule | absent; product Hermitian |
+| Orientation/phase rule | not applicable |
+
+### Term 5: on-site potential
+
+\[
+H_\epsilon=\sum_{{\cal R}_{\tt SITE}}\epsilon_xn_x .
+\]
+
+| Required item | Definition |
+|---|---|
+| Coefficient | real \(\epsilon_x\) |
+| Cited support class | `SITE` |
+| Exact summation domain | every canonical mode |
+| Operator product order | \(n_x\) |
+| Direction | not applicable |
+| Reverse support rule | not applicable |
+| Counting rule | exactly \(2N_c\) records |
+| Hermitian-conjugate rule | absent; term Hermitian |
+| Orientation/phase rule | not applicable |
+
+## Hermiticity
+
+Each hopping record includes
+\((Jc_y^\dagger c_x)^\dagger=J^*c_x^\dagger c_y\). This remains valid for
+self-reverse reduced records because records and adjoints are accumulated
+separately. Density and potential terms are Hermitian for real
+\(V_1,\epsilon_x\). Thus \(H^\dagger=H\).
+
+## Candidate Symmetries
+
+### Geometric candidates
+
+The cited file supplies `T1`, `T2`, `C6`, `C3`, `C2` (and alias `I`),
+`Mh`, and `Mv`. `C6`, `C3`, `Mh`, and `Mv` require \(L_x=L_y\);
+the others are geometrically available at every supported size. Each site
+permutation uses its exact second-quantized fermionic lift.
+
+### Internal candidates
+
+The local-space file supplies `particle_number_u1` and
+`fermion_parity_z2f`, acting as \(c\mapsto e^{-i\theta}c\) and
+\(c\mapsto-c\), respectively.
+
+### Additional defined candidates
+
+`K` is spinless complex conjugation in the ordered occupation basis. `MhK`
+and `MvK` are the named fermionic mirror lift followed by `K`.
+
+## Preserved, Broken, and Conditional Symmetries
+
+| Candidate | Availability on this finite boundary | Term-by-term result | Status | Condition or breaking witness |
+|---|---|---|---|---|
+| `T1` | all sizes | support terms invariant; potential checked separately | `CONDITIONAL` | \(\epsilon_{T1(x)}=\epsilon_x\) |
+| `T2` | all sizes | support terms invariant; potential checked separately | `CONDITIONAL` | \(\epsilon_{T2(x)}=\epsilon_x\) |
+| `C6` | \(L_x=L_y\) | uniform support and phase map invariant under fermionic lift | `CONDITIONAL` | available boundary and invariant \(\epsilon\) |
+| `C3` | \(L_x=L_y\) | same as `C6` | `CONDITIONAL` | available boundary and invariant \(\epsilon\) |
+| `C2` | all sizes | uniform support and phase map invariant | `CONDITIONAL` | invariant \(\epsilon\) |
+| `I` | identical to `C2` | identical result | `CONDITIONAL` | alias, not independent |
+| `Mh` | \(L_x=L_y\) | reverses NNN chirality | `CONDITIONAL` | invariant \(\epsilon\) and \(t'\sin\phi=0\) |
+| `Mv` | \(L_x=L_y\) | reverses NNN chirality | `CONDITIONAL` | invariant \(\epsilon\) and \(t'\sin\phi=0\) |
+| `particle_number_u1` | every boundary | all terms have net charge zero | `PRESERVED` | none |
+| `fermion_parity_z2f` | every boundary | every term is fermion-even | `PRESERVED` | redundant as a \(U(1)\) subgroup here |
+| `K` | every boundary | conjugates NNN coefficients | `CONDITIONAL` | \(t'\sin\phi=0\) |
+| `MhK` | \(L_x=L_y\) | mirror and \(K\) both reverse chirality | `CONDITIONAL` | invariant \(\epsilon\) |
+| `MvK` | \(L_x=L_y\) | mirror and \(K\) both reverse chirality | `CONDITIONAL` | invariant \(\epsilon\) |
+
+## Full Exact Symmetry Set
+
+For arbitrary \(\epsilon_x\), the guaranteed exact symmetry is
+particle-number \(U(1)\); fermion parity is its \(\theta=\pi\) element and
+also the intrinsic grading.
+
+- Generator relations and semidirect actions:
+  \(U(\theta)U(\eta)=U(\theta+\eta)\); every preserved even fermionic
+  permutation lift commutes with \(N\).
+- Conserved quantities: \(N=\sum_xn_x\) and \(H\).
+- Antiunitary elements: none guaranteed.
+- Conditional enhancements excluded from the guaranteed set: the geometric
+  and antiunitary cases in the table.
+- Scope of fullness: all candidates in both cited contract files plus `K`,
+  `MhK`, and `MvK`.
+
+## Maximum Commuting Set for Numerical Sectorization
+
+For arbitrary \(\epsilon\), select
+
+\[
+\{N\}.
+\]
+
+Parity is determined by \(N\), and no spatial or antiunitary candidate is
+guaranteed. This is maximum by cardinality among guaranteed checked
+independent candidates. If both translations preserve \(\epsilon\), their
+fermionic lifts commute with one another and \(N\), so \(\{N,T1,T2\}\) is a
+justified commuting subset. Point operations generally conjugate momenta.
+
+## Convention Summary
+
+| Convention | Resolved definition |
+|---|---|
+| Site label and representative domain | contract \((i,j,\alpha)\) and cell range |
+| Basis/component order | `A` then `B` |
+| Local operator normalization | cited spinless-fermion contract |
+| Global fermion order | increasing contract site index |
+| Support orientation | literal selected class arrows |
+| Boundary phases/twists | untwisted periodic |
+| Hermitian-conjugate convention | one adjoint per hopping record |
+| Counting convention | `GENERATE_THEN_QUOTIENT_WITH_MULTIPLICITY` |
+| Full preserved symmetry set | guaranteed \(U(1)\), fermion parity redundant |
+| Commuting sector labels | guaranteed \(\{N\}\); conditional translation labels |
+
+The old arrow displacement list \((1,-1),(-1,0),(0,1)\) equals the contract
+row list of both selected NNN classes. The coefficients are
+\(-t'e^{+i\phi}\) on `NNN_A_CW` and \(-t'e^{-i\phi}\) on
+`NNN_B_CCW`. Reversing every arrow complex-conjugates the one-body map and
+reverses its Chern sign.
+
+The cited circumference-two multiplicities remain literal: in
+`THIRD_NEIGHBOR_AB`, rows one and three coincide at \(L_x=2\), rows one and
+two coincide at \(L_y=2\), and all three coincide on the \(2\times2\) torus.
+In `NNN_A_CW` and `NNN_B_CCW`, the \((-1,0)\) row becomes its own
+quotient reverse at \(L_x=2\), the \((0,1)\) row does so at \(L_y=2\), and
+the \((1,-1)\) row does so when both circumferences are two. Each affected
+record and its adjoint is still counted separately.
+
+For a Bloch reconstruction, use physical positions,
+
+\[
+c_{\mathbf k,\alpha}=N_c^{-1/2}\sum_{i,j}
+e^{-i\mathbf k\cdot\mathbf r(i,j,\alpha)}c_{i,j,\alpha},
+\]
+
+and ordered basis \((A,B)\). With \(k_\ell=\mathbf k\cdot\mathbf a_\ell\),
+the reciprocal-boundary sewing is
+\[
+D_1=D_2=\operatorname{diag}(1,e^{-2\pi i/3}),\qquad
+h(\mathbf k+\mathbf b_\ell)=D_\ell h(\mathbf k)D_\ell^\dagger .
+\]
+Because the coordinate migration is a reflection, a Chern result must state
+the oriented reciprocal frame and arrow branch.
+
+At equal \(t,t',t'',\phi,\epsilon\), the complete one-particle matrix is
+identical to that of `honeycomb_hardcore_boson`. Their many-body actions
+differ through CAR and fermionic permutation parity.
+
+## Missing or Unresolved Definitions
+
+Hamiltonian-defining missing or unresolved items: `None.`
+
+Explicitly scoped unresolved symmetry classifications: `None.`
+Parameter-dependent cases are explicitly `CONDITIONAL`.
 
 ## Optional candidate topological orders
 
 Interpretive candidates are isolated in
-`lattice_numerics/models/honeycomb_spinless_fermion/topology_candidates.md`.
-They cannot select sectors, states, MES coordinates, vacuum labels, or
-chirality.
+`lattice_numerics/models/honeycomb_spinless_fermion/topology_candidates.md`
+and cannot select sectors, states, vacuum labels, or chirality.
 
 ## Optional benchmark entry points
 
-The paper-scale `4x6` profile and post-seal oracles are indexed by
+The paper-scale \(4\times6\) profile and sealed comparison oracles are indexed
+by
 `lattice_numerics/models/honeycomb_spinless_fermion/benchmarks/INDEX.md`.
 
 ## Model-level validation invariants
 
 A normalized instance must establish:
 
-- site encode/decode bijection over exactly `2 * Lx * Ly` modes;
-- legal filling and independently computed binomial dimension;
-- canonical channel counts, no omitted channel, and retained folded
-  multiplicities;
-- Hermiticity of the complete resolved coefficient map;
-- resolved translation invariance before sector construction;
-- equality of the one-particle matrix with the honeycomb boson map at equal
-  one-body parameters;
-- agreement of a direct real-space Fourier sum with the recorded Bloch
-  convention;
-- agreement of the lower-band Chern sign with the canonical NNN arrows; and
+- the site/mode bijection, \(3N_f=L_xL_y\), and the binomial dimension;
+- generated counts \(3N_c\) for `NN_AB` and `THIRD_NEIGHBOR_AB` and
+  \(3N_c\) for each selected NNN class;
+- every circumference-two multiplicity and record-by-record adjoint;
+- Hermiticity, number conservation, and resolved symmetry claims;
+- equality to the honeycomb boson one-particle matrix at equal one-body
+  parameters;
+- direct real-space Fourier agreement including the displayed sewing;
+- agreement of the lower-band Chern sign with the oriented frame and arrow
+  branch; and
 - dense-reference fermionic hopping, translation, and subsystem-reordering
   parity checks on legal small tori.
 
-The physical and finite-size reference is Eq. (1), Fig. 1, and the fermionic
-discussion of arXiv:1305.2255v1. That source supplies benchmark context but is
-not an implementation input.
+The physical and finite-size comparison source is Eq. (1), Fig. 1, and the
+fermionic discussion of <https://arxiv.org/abs/1305.2255>. It is benchmark
+context, not an implementation input.

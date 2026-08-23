@@ -1,5 +1,20 @@
 # Two Paper-Oriented Cuts for Canonical Checkerboard Sites
 
+## Contract references and ownership
+
+- Canonical lattice, site order, and supports:
+  `lattice_contract/lattices/checkerboard/lattice.md`
+- Candidate geometric actions:
+  `lattice_contract/lattices/checkerboard/symmetries.md`
+
+The contract owns the primitive vectors, basis positions, A/B site labels,
+support classes, and generic symmetry maps. Here numerical coordinates
+`(x,y)` are the contract cell coordinates `(i,j)`. The paper names `w1` and
+`w2` refer respectively to the first and second contract primitive directions;
+they do not define a competing lattice geometry. This adapter owns the cut
+placement, oriented homology frames, explicit site lists, and odd-width side
+choice.
+
 ## Adapter ID and applicability
 
 `checkerboard_torus_two_half_cuts_v1` applies to a periodic two-sublattice

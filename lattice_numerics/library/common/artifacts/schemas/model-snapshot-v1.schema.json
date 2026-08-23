@@ -21,6 +21,24 @@
               "pattern": "^lattice_numerics/work/[a-z0-9][a-z0-9._-]*/(?:ed|dmrg)/[a-z0-9][a-z0-9._-]*/inputs/model/[A-Za-z0-9][A-Za-z0-9._-]*$"
             },
             "normalized_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "snapshot_files": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["bundle_path", "sha256"],
+                "properties": {
+                  "bundle_path": {
+                    "type": "string",
+                    "pattern": "^(?:model\\.md|lattice_contract/[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*\\.md)$"
+                  },
+                  "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+                }
+              }
+            },
+            "bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
             "validation_status": {"enum": ["PASS", "INPUT_INCOMPLETE", "INPUT_INVALID"]}
           },
           "allOf": [
@@ -35,6 +53,14 @@
             {
               "if": {"properties": {"source_kind": {"const": "external"}}, "required": ["source_kind"]},
               "then": {"not": {"required": ["source_uri"]}}
+            },
+            {
+              "if": {"required": ["snapshot_files"]},
+              "then": {"required": ["bundle_sha256"]}
+            },
+            {
+              "if": {"required": ["bundle_sha256"]},
+              "then": {"required": ["snapshot_files"]}
             }
           ]
         }

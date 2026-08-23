@@ -1,7 +1,12 @@
 # Hard-Core-Boson Occupation Adapter
 
-Use local order `|0>`, `|1>`, with occupation zero and one. In a Pauli
-representation where these are the `+1` and `-1` eigenstates of `Z`,
+The exact ordered basis, local operators, hard-core algebra, adjoints,
+distinct-factor statistics, and internal-symmetry candidates are owned by
+`lattice_contract/local_hilbert_spaces/bosons/hardcore_boson.md`.
+
+This adapter maps that contract to a Pauli-bit representation. Use bit value
+zero for `|0>` and bit value one for `|1>`; these are respectively the `+1`
+and `-1` eigenstates of `Z`. The representation-specific operator map is
 
 \[
 n=\frac{1-Z}{2},\qquad

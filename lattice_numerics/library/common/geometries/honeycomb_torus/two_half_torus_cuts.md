@@ -1,5 +1,17 @@
 # Two Half-Torus Cuts for Canonical Honeycomb Sites
 
+## Contract references and ownership
+
+- Canonical lattice, site order, and supports:
+  `lattice_contract/lattices/honeycomb/lattice.md`
+- Candidate geometric actions:
+  `lattice_contract/lattices/honeycomb/symmetries.md`
+
+The contract owns the primitive vectors, basis positions, canonical A/B site
+labels, support classes, and generic symmetry maps. This adapter owns only the
+finite site partitions, oriented homology frames, explicit site lists, and
+their numerical validation.
+
 ## Adapter ID and applicability
 
 `honeycomb_torus_two_half_cuts_v1` applies to a periodic two-sublattice

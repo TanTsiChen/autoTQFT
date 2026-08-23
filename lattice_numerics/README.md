@@ -18,22 +18,26 @@ A run may use:
 - any repository model document addressed by a normalized `repo://` URI; or
 - an external model document supplied at runtime.
 
-Every source is normalized, copied to the ignored run's `inputs/model/`
-directory, and content-hashed before workflow selection. Downstream code reads
-only the snapshot. External absolute paths are never stored. The complete
-contract is `lattice_numerics/models/MODEL_SPEC.md`.
+Every source is normalized, and `model.md` plus its directly cited
+`lattice_contract/**/*.md` files are copied to the ignored run's
+`inputs/model/` directory before workflow selection. Per-file hashes and a
+deterministic bundle hash bind downstream code to the whole snapshot. External
+absolute paths are never stored. The complete contract is
+`lattice_numerics/models/MODEL_SPEC.md`; the focused source resolver and bundle
+writer are `lattice_numerics/tools/model_source.jl`.
 
 ## Architecture
 
 | Layer | Responsibility | Tracked state |
 | --- | --- | --- |
-| `models/` | Canonical physics, geometry, conditional symmetries, optional candidate topology and benchmark entry points | Built-in knowledge |
+| `lattice_contract/` | Reusable lattice geometry, named support classes, local Hilbert spaces, and candidate symmetry actions | Standalone cross-method contract |
+| `models/` | Concrete Hamiltonians that bind contract supports to coefficients, boundaries, exact symmetry classifications, optional candidate topology, and benchmark entry points | Built-in knowledge |
 | `library/common/observables/` | Method-independent scientific workflows such as ground-space grouping, spatial Renyi-2, MES, modular data, and TEE | Contracts and manifests |
 | `library/common/diagnostics/` | Stable criterion suites, mechanical claim rules, and objective comprehensive-report contracts | Contracts and registries |
 | `harness/` | Callable source-blind diagnostics, campaign/topology post-processing, validation, bounded rendering, and deterministic export | Versioned Julia package and focused regressions |
 | `library/common/implementations/` | Callable common post-processing capability registry | Truthful promotion status and smoke gates |
 | `library/ed/` and `library/dmrg/` | Method stages, representation adapters, composite workflows, schemas, and implementation registries | Contracts; status is explicit |
-| `library/common/geometries/` | Geometry-specific cuts, homology frames, and microscopic operators | Applicability-scoped adapters |
+| `library/common/geometries/` | Numerical cut layouts, homology frames, finite-index maps, and representation-specific microscopic adapters | Applicability-scoped adapters |
 | `environments/` | Portable dependency declarations and capability metadata | Project declarations only |
 | `resources/` | Resource-profile schema, generic examples, probe and remote lifecycle | Real profiles remain ignored |
 | `work/` | Model snapshots, generated code, tests, logs, checkpoints, typed outputs, and provenance | Always ignored |
@@ -193,6 +197,8 @@ lattice_numerics/work/<model-or-source-id>/<method>/<run_id>/
 ├── run.toml
 ├── generated/
 ├── inputs/model/
+│   ├── model.md
+│   └── lattice_contract/...
 ├── checkpoints/
 ├── outputs/
 ├── logs/
@@ -200,9 +206,11 @@ lattice_numerics/work/<model-or-source-id>/<method>/<run_id>/
 ```
 
 The base run manifest and each typed stage artifact bind their producer,
-implementation, environment, model snapshot hash, parent hashes, numerical
-controls, limitations, and repository-relative payload paths. Large states and
-tensors stay in HDF5; JSON contains compact metadata, mappings, and diagnostics.
+implementation, environment, model dependency-bundle hash, parent hashes,
+numerical controls, limitations, and repository-relative payload paths. Each
+new model snapshot also records the entrypoint hash and every cited contract
+file hash. Large states and tensors stay in HDF5; JSON contains compact
+metadata, mappings, and diagnostics.
 
 ## Benchmark firewall
 
@@ -213,8 +221,11 @@ an invalid benchmark objective, not a physical refutation.
 
 ## Extending the knowledge base
 
-- Add a built-in model only when its document satisfies `MODEL_SPEC.md`; list
-  it in the model index and keep numerical strategy out of the model layer.
+- Add a built-in model only when its document satisfies `MODEL_SPEC.md` and
+  `lattice_contract/hamiltonian_specs/STANDARD.md`, using
+  `lattice_contract/hamiltonian_specs/TEMPLATE.md` as its structure; cite its
+  exact lattice, symmetry, local-space, and support contracts, list it in the
+  model index, and keep numerical strategy out of the model layer.
 - Add a workflow with `workflow.md`, `manifest.toml`, explicit applicability,
   required and produced artifact types, failure semantics, and status.
 - Add an adapter only for a real representation or geometry difference, with
@@ -231,6 +242,9 @@ Validate a produced artifact from its selected environment with
 `julia --project=<ignored-environment> lattice_numerics/tools/validate_artifact.jl <artifact.json>`.
 Focused validator regression tests run with
 `julia lattice_numerics/tools/tests/runtests.jl`.
+The reusable model-heading and contract-reference checks are isolated in
+`lattice_numerics/tools/model_contract.jl`; they deliberately perform no
+mathematical-expression or symmetry proof.
 The integrated additive harness suite runs with
 `julia --project=<ignored-diagnostics-environment> lattice_numerics/harness/test/runtests.jl`
 after initializing the local environment described in

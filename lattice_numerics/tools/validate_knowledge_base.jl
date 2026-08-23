@@ -3,19 +3,8 @@
 using SHA
 using TOML
 
-const REQUIRED_MODEL_HEADINGS = [
-  "## Model metadata",
-  "## Lattice and boundary conditions",
-  "## Local Hilbert space",
-  "## Canonical labels and indexing",
-  "## Hamiltonian",
-  "## Physical parameters and constraints",
-  "## Symmetries and conserved quantities",
-  "## Geometry-dependent identities",
-  "## Optional candidate topological orders",
-  "## Optional benchmark entry points",
-  "## Model-level validation invariants",
-]
+include(joinpath(@__DIR__, "model_contract.jl"))
+using .ModelContractValidation: model_contract_issues
 
 const REQUIRED_WORKFLOW_HEADINGS = [
   "## Purpose",
@@ -313,7 +302,7 @@ const REQUIRED_DIAGNOSTIC_CLAIMS = Set([
 ])
 
 const ROOT_REFERENCE_PATTERN =
-  r"lattice_numerics/[A-Za-z0-9_./<>*-]+"
+  r"(?:lattice_numerics|lattice_contract)/[A-Za-z0-9_./<>*-]+"
 
 mutable struct JsonCursor
   bytes::Vector{UInt8}
@@ -546,6 +535,22 @@ function knowledge_files(repository_root)
   return sort!(unique(files))
 end
 
+function reference_files(repository_root)
+  git_command = Sys.which("git")
+  git_command === nothing && error("Git is required.")
+  output = read(
+    `$git_command -C $repository_root ls-files --cached --others --exclude-standard -- lattice_numerics lattice_contract`,
+    String,
+  )
+  files = String[]
+  for relative_path in split(chomp(output), '\n')
+    isempty(relative_path) && continue
+    absolute_path = joinpath(repository_root, split(relative_path, '/')...)
+    isfile(absolute_path) && push!(files, relative_path)
+  end
+  return sort!(unique(files))
+end
+
 function add_error!(errors, relative_path, message)
   push!(errors, "$(relative_path): $(message)")
 end
@@ -681,10 +686,11 @@ end
 function reference_graph(
   repository_root,
   files,
+  resolution_files,
   json_documents,
   errors,
 )
-  known_files = Set(files)
+  known_files = Set(resolution_files)
   graph = Dict(relative_path => Set{String}() for relative_path in files)
   markdown_link_pattern = r"\[[^\]]*\]\(([^)]+)\)"
 
@@ -717,7 +723,10 @@ function reference_graph(
         target = first(split(target, '#'; limit = 2))
         isempty(target) && continue
         any(prefix -> startswith(target, prefix), ("http://", "https://", "mailto:")) && continue
-        candidate = if startswith(target, "lattice_numerics/")
+        candidate = if any(
+          prefix -> startswith(target, prefix),
+          ("lattice_numerics/", "lattice_contract/"),
+        )
           target
         else
           replace(normpath(joinpath(dirname(source_relative_path), target)), '\\' => '/')
@@ -810,7 +819,7 @@ function validate_root_contract!(repository_root, files, errors)
   end
 end
 
-function validate_models!(repository_root, files, errors)
+function validate_models!(repository_root, files, resolution_files, errors)
   models_root = joinpath(repository_root, "lattice_numerics", "models")
   for (directory, _, _) in walkdir(models_root)
     basename(directory) == "methods" &&
@@ -823,21 +832,17 @@ function validate_models!(repository_root, files, errors)
   ))
   isempty(model_files) && add_error!(errors, "lattice_numerics/models", "no built-in model documents found")
   forbidden = r"\b(?:Dmax|Lanczos|Krylov|sweep|scheduler|slurm|MES grid)\b"i
+  known_files = Set(resolution_files)
   for relative_path in model_files
     content = read(
       joinpath(repository_root, split(relative_path, '/')...),
       String,
     )
-    for heading in REQUIRED_MODEL_HEADINGS
-      occursin(heading, content) ||
-        add_error!(errors, relative_path, "missing model heading: $(heading)")
+    for issue in model_contract_issues(content, known_files)
+      add_error!(errors, relative_path, issue)
     end
     occursin(forbidden, content) &&
       add_error!(errors, relative_path, "contains method, optimizer, or resource controls")
-    occursin("Boundary condition", content) ||
-      add_error!(errors, relative_path, "symmetry table lacks boundary conditions")
-    occursin("Parameter condition", content) ||
-      add_error!(errors, relative_path, "symmetry table lacks parameter conditions")
 
     model_directory = dirname(relative_path)
     topology_path = joinpath(model_directory, "topology_candidates.md")
@@ -2499,15 +2504,16 @@ function run_validator()
   repository_root = find_repository_root()
   errors = String[]
   files = knowledge_files(repository_root)
+  resolution_files = reference_files(repository_root)
   isempty(files) && error("No lattice_numerics knowledge files were found.")
 
   toml_documents, json_documents =
     parse_all_files(repository_root, files, errors)
   validate_root_contract!(repository_root, files, errors)
   validate_text_policy!(repository_root, files, errors)
-  graph = reference_graph(repository_root, files, json_documents, errors)
+  graph = reference_graph(repository_root, files, resolution_files, json_documents, errors)
   validate_reachability!(files, graph, errors)
-  validate_models!(repository_root, files, errors)
+  validate_models!(repository_root, files, resolution_files, errors)
   artifact_types = validate_artifacts!(
     repository_root,
     files,

@@ -16,6 +16,7 @@ release, current-view, writer, product, or census authority.
 
 import hashlib
 import os
+import sys
 
 import atlas_f_primary_artifact as F_ARTIFACT
 import atlas_fr_independent_c7 as INDEPENDENT
@@ -47,6 +48,13 @@ IMPLEMENTATION_TAG = (
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HERE)
+
+_PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+_PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
+_PROGRESS_LANE = "category_independent_c7"
+_PROGRESS_CONTEXT = "FAMILY_REPLAY"
+_PROGRESS_PHASES = frozenset({"OUTER_UNIT", "CANONICAL_MINIMIZER_ATLAS"})
+_PROGRESS_STATES = frozenset({"STARTED", "RETURNED"})
 
 _COMPONENT_FILES = (
     "prototype/solver_verifier_causal_family_independent_c7.py",
@@ -121,6 +129,43 @@ def _sha256(value):
     return hashlib.sha256(raw).hexdigest()
 
 
+def _emit_operational_progress(
+        *, phase, unit_kind, unit_id, unit_ordinal, unit_count, state):
+    """Best-effort stderr observation with no scientific control role."""
+    try:
+        if (
+                phase not in _PROGRESS_PHASES or
+                state not in _PROGRESS_STATES or
+                not isinstance(unit_kind, str) or not unit_kind or
+                not isinstance(unit_id, str) or not unit_id or
+                not isinstance(unit_ordinal, int) or
+                isinstance(unit_ordinal, bool) or
+                not isinstance(unit_count, int) or
+                isinstance(unit_count, bool) or
+                not 1 <= unit_ordinal <= unit_count):
+            return
+        event = {
+            "schema": _PROGRESS_SCHEMA,
+            "lane": _PROGRESS_LANE,
+            "context": _PROGRESS_CONTEXT,
+            "phase": phase,
+            "unit_kind": unit_kind,
+            "unit_id": unit_id,
+            "unit_ordinal": unit_ordinal,
+            "unit_count": unit_count,
+            "state": state,
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+        }
+        sys.stderr.write(
+            _PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        return
+
+
 def _content_id(prefix, tag, body):
     return prefix + _sha256([tag, body])
 
@@ -137,6 +182,11 @@ def _same_identity(left, right, label):
         raise CausalFamilyIndependentC7Rejected(
             label + " changed complete identity")
     return left
+
+
+def _signature_candidate_id(level, scientific_ordinal, minimizer_index):
+    return "%s-%06d-%08d" % (
+        level, scientific_ordinal, minimizer_index)
 
 
 def _registered_based_ring_from_canonical_payload(payload):
@@ -417,6 +467,7 @@ def _batch_replay(fusion, braided, primary_result):
     primary_f, primary_r = _primary_rows(primary_result)
     logical_f = {}
     logical_r = {}
+    unit_count = len(fusion) + len(braided)
     for row in fusion:
         presentation_id = row["presentation"]["artifact_id"]
         logical_f[presentation_id] = _logical_coordinates(
@@ -440,8 +491,16 @@ def _batch_replay(fusion, braided, primary_result):
         _same_identity(
             state["N"], common_n,
             "independent C7 family based-ring logical parent")
+    _emit_operational_progress(
+        phase="CANONICAL_MINIMIZER_ATLAS", unit_kind="ATLAS_STAGE",
+        unit_id="family-canonical-minimizer-atlas", unit_ordinal=1,
+        unit_count=1, state="STARTED")
     canonical_payload, minimizers = (
         INDEPENDENT._canonical_ring_and_minimizers(labels, unit, tensor))
+    _emit_operational_progress(
+        phase="CANONICAL_MINIMIZER_ATLAS", unit_kind="ATLAS_STAGE",
+        unit_id="family-canonical-minimizer-atlas", unit_ordinal=1,
+        unit_count=1, state="RETURNED")
     common_based_ring = _registered_based_ring_from_canonical_payload(
         canonical_payload)
     canonical_labels = canonical_payload["labels"]
@@ -461,6 +520,10 @@ def _batch_replay(fusion, braided, primary_result):
     joint_kernel_cache = {}
     for ordinal, row in enumerate(fusion, 1):
         presentation_id = row["presentation"]["artifact_id"]
+        _emit_operational_progress(
+            phase="OUTER_UNIT", unit_kind="F_PRESENTATION",
+            unit_id=presentation_id, unit_ordinal=ordinal,
+            unit_count=unit_count, state="STARTED")
         primary_identity = primary_f[presentation_id]["category_identity"]
         if common_based_ring != primary_identity[
                 "payload"]["based_ring_identity"]:
@@ -473,15 +536,25 @@ def _batch_replay(fusion, braided, primary_result):
         for minimizer_index, minimizer in enumerate(minimizers):
             values = INDEPENDENT._pull_values(fkeys, source_f, minimizer)
             f_values[presentation_id].append(values)
-            candidate_id = "F-%06d-%08d" % (ordinal, minimizer_index)
+            candidate_id = _signature_candidate_id(
+                "F", ordinal, minimizer_index)
             descriptor, row_metadata = INDEPENDENT._signature_candidate(
                 candidate_id, values, f_matrix, f_kernel_cache)
             evaluator_candidates.append(descriptor)
             metadata.append(row_metadata)
             candidate_ids["F"][presentation_id].append(candidate_id)
+        _emit_operational_progress(
+            phase="OUTER_UNIT", unit_kind="F_PRESENTATION",
+            unit_id=presentation_id, unit_ordinal=ordinal,
+            unit_count=unit_count, state="RETURNED")
 
-    for ordinal, row in enumerate(braided, 1):
+    for scientific_ordinal, row in enumerate(braided, 1):
+        progress_ordinal = len(fusion) + scientific_ordinal
         presentation_id = row["presentation"]["artifact_id"]
+        _emit_operational_progress(
+            phase="OUTER_UNIT", unit_kind="R_PRESENTATION",
+            unit_id=presentation_id, unit_ordinal=progress_ordinal,
+            unit_count=unit_count, state="STARTED")
         parent_id = row["parent_fusion_presentation"]["artifact_id"]
         primary_identity = primary_r[presentation_id]["category_identity"]
         if common_based_ring != primary_identity[
@@ -493,7 +566,8 @@ def _batch_replay(fusion, braided, primary_result):
         candidate_ids["R"][presentation_id] = []
         for minimizer_index, minimizer in enumerate(minimizers):
             r_values = INDEPENDENT._pull_values(rkeys, source_r, minimizer)
-            candidate_id = "R-%06d-%08d" % (ordinal, minimizer_index)
+            candidate_id = _signature_candidate_id(
+                "R", scientific_ordinal, minimizer_index)
             descriptor, row_metadata = INDEPENDENT._signature_candidate(
                 candidate_id,
                 f_values[parent_id][minimizer_index] + r_values,
@@ -501,6 +575,10 @@ def _batch_replay(fusion, braided, primary_result):
             evaluator_candidates.append(descriptor)
             metadata.append(row_metadata)
             candidate_ids["R"][presentation_id].append(candidate_id)
+        _emit_operational_progress(
+            phase="OUTER_UNIT", unit_kind="R_PRESENTATION",
+            unit_id=presentation_id, unit_ordinal=progress_ordinal,
+            unit_count=unit_count, state="RETURNED")
 
     evaluator_candidates.sort(key=lambda row: row["candidate_id"])
     metadata.sort(key=lambda row: row["candidate_id"])

@@ -405,7 +405,8 @@ def _run_evaluator(document, *, julia_bin=None, julia_project=None):
                 cwd=_REPO,
                 env=environment,
                 text=True,
-                capture_output=True,
+                stdout=subprocess.PIPE,
+                stderr=None,
                 check=False)
     except OSError as exc:
         raise IndependentC7Unavailable(

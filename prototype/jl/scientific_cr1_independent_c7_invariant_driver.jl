@@ -20,6 +20,35 @@ const INPUT_SCHEMA =
     "scientific-cr1-independent-c7-invariant-input@v1-candidate"
 const OUTPUT_SCHEMA =
     "scientific-cr1-independent-c7-invariant-output@v1-candidate"
+const PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+const PROGRESS_SCHEMA =
+    "scientific-operational-progress-event@v1-candidate"
+
+function _emit_progress(candidate_id, ordinal, count, state)
+    try
+        event = Dict{String,Any}(
+            "schema" => PROGRESS_SCHEMA,
+            "lane" => "category_independent_c7",
+            "context" => "JULIA_EVALUATOR",
+            "phase" => "CANDIDATE",
+            "unit_kind" => "INVARIANT_CANDIDATE",
+            "unit_id" => String(candidate_id),
+            "unit_ordinal" => ordinal,
+            "unit_count" => count,
+            "state" => String(state),
+            "scientific_authority" => false,
+            "execution_authority" => false,
+            "resume_authority" => false,
+            "standalone_authority" => false,
+        )
+        write(stderr, PROGRESS_PREFIX)
+        write(stderr, CanonicalIdentity.canonical_bytes(event))
+        write(stderr, "\n")
+        flush(stderr)
+    catch
+        nothing
+    end
+end
 
 function _reject(message)
     error("independent C7 invariant evaluator: " * String(message))
@@ -125,7 +154,15 @@ function main()
     all(id -> id isa AbstractString, candidate_ids) &&
         candidate_ids == sort(unique(String.(candidate_ids))) ||
         _reject("candidate IDs are duplicated or unordered")
-    results = [_evaluate_candidate(candidate) for candidate in candidates]
+    results = Any[]
+    for (ordinal, candidate) in enumerate(candidates)
+        candidate_id = String(candidate["candidate_id"])
+        _emit_progress(
+            candidate_id, ordinal, length(candidates), "STARTED")
+        push!(results, _evaluate_candidate(candidate))
+        _emit_progress(
+            candidate_id, ordinal, length(candidates), "RETURNED")
+    end
     output = Dict{String,Any}(
         "schema" => OUTPUT_SCHEMA,
         "input_sha256" => bytes2hex(SHA.sha256(raw)),

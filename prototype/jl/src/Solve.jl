@@ -2478,7 +2478,7 @@ function solve_pentagon(labels, unit, Nc)
                     candidate_count = nothing,
                     processed_count = nothing) -> begin
                 println(
-                    "presolve: incremental GB ", event,
+                    "presolve: exact GB ", event,
                     " iteration=", iteration,
                     " selected=", selected,
                     " basis=", basis_size,

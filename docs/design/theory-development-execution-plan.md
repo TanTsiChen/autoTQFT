@@ -1091,6 +1091,12 @@ resource demand is not silently treated as disjoint.
 
 Run the long computation itself directly in a named `tmux` session and attach
 Codex to it for a visible terminal with active, dynamically paced monitoring.
+Use one session per heavy task, with descriptively named `compute` and
+`progress` windows or panes rather than separate anonymous background
+terminals.  Before launch, report the session name, exact commit, checkout,
+output root, compute command, progress-reader command, and the purpose of each
+pane.  A status update names the same session and pane so the human does not
+have to infer which terminal owns which process.
 Putting only Codex inside `tmux` is insufficient: a Codex restart may still
 end Codex-managed child process groups. `tmux` supplies process survival and
 reattachment; the claim-specific harness supplies fresh output, local resume,

@@ -615,6 +615,12 @@ generic supervisor. See
 `docs/design/theory-development-execution-plan.md` under "Harness,
 documentation, and parallel execution".
 
+Use one descriptively named `tmux` session per heavy task and name its
+`compute` and `progress` panes or windows. Before launch, expose the exact
+commit, checkout, output root, command, progress reader, and pane purpose to
+the human; later status reports reuse those names. Do not create several
+anonymous background terminals and ask the human to infer their ownership.
+
 A known-long route must also declare an operational progress surface before it
 runs. Emit phase changes and failures immediately. For exact finite loops,
 report an exact completed/total denominator at a pace chosen for the observed

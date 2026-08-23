@@ -114,7 +114,8 @@
         "invocation_topology_profile": {
           "enum": [
             "direct-single-producer-invocation@v1",
-            "persistent-worker-request@v1"
+            "persistent-worker-request@v1",
+            "profiled-single-f-worker-request@v2-candidate"
           ]
         },
         "process_boundary_outcome": {

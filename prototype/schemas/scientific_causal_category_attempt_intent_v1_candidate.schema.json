@@ -203,13 +203,15 @@
         "command_profile": {
           "enum": [
             "julia-category-driver-no-startup-no-history@v1",
-            "persistent-julia-category-campaign@v1"
+            "persistent-julia-category-campaign@v1",
+            "profiled-persistent-julia-category-campaign@v2-candidate"
           ]
         },
         "invocation_topology_profile": {
           "enum": [
             "direct-single-producer-invocation@v1",
-            "persistent-worker-request@v1"
+            "persistent-worker-request@v1",
+            "profiled-single-f-worker-request@v2-candidate"
           ]
         },
         "retention_profile": {
@@ -228,7 +230,8 @@
         "process_failure_model": {
           "enum": [
             "one-supervised-local-subprocess-candidate",
-            "one-request-in-one-poison-on-failure-persistent-worker-candidate"
+            "one-request-in-one-poison-on-failure-persistent-worker-candidate",
+            "one-request-in-one-poison-on-failure-profiled-worker-candidate"
           ]
         },
         "selected_component_bytes_bound": {"type": "boolean"},

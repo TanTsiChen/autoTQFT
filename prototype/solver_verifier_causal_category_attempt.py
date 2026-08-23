@@ -22,6 +22,7 @@ import os
 import re
 import subprocess
 import tempfile
+from types import MappingProxyType
 
 import jsonschema
 
@@ -34,6 +35,7 @@ import solver_verifier_local_verification_batch as LOCAL_BATCH
 import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_causal_proposal_campaign as PROPOSAL_CAMPAIGN
+import solver_verifier_causal_profiled_proposal_campaign_v2_candidate as PROFILED_CAMPAIGN
 import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 import solver_verifier_real_batch_v2_bridge_candidate as BRIDGE
 import solver_verifier_scalar_braiding_coverage as R_COVERAGE
@@ -70,6 +72,27 @@ _COMPONENT_TAG = "autotqft-producer-component-bytes@v1"
 _WORKER_EXIT_TAG = "autotqft-persistent-proposer-worker-exit@v1"
 _WORKER_STDERR_TAG = "autotqft-persistent-proposer-worker-stderr@v1"
 _OPAQUE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
+
+_PERSISTENT_SESSION_CONTRACTS = MappingProxyType({
+    PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA: (
+        PROPOSAL_CAMPAIGN.CausalProposalCampaignSession,
+        PROPOSAL_CAMPAIGN.loads_snapshot_manifest,
+        "persistent-julia-category-campaign@v1",
+        "persistent-worker-request@v1",
+        "one-request-in-one-poison-on-failure-persistent-worker-candidate",
+        frozenset({"fusion", "braiding"}),
+    ),
+    PROFILED_CAMPAIGN.SNAPSHOT_SCHEMA: (
+        PROFILED_CAMPAIGN.ProfiledCausalProposalCampaignSession,
+        PROFILED_CAMPAIGN.loads_snapshot_manifest,
+        "profiled-persistent-julia-category-campaign@v2-candidate",
+        "profiled-single-f-worker-request@v2-candidate",
+        "one-request-in-one-poison-on-failure-profiled-worker-candidate",
+        frozenset({"fusion"}),
+    ),
+})
+_PERSISTENT_TOPOLOGIES = frozenset(
+    contract[3] for contract in _PERSISTENT_SESSION_CONTRACTS.values())
 
 _SCHEMA_PATHS = {
     INTENT_SCHEMA: os.path.join(
@@ -260,17 +283,14 @@ def validate_intent(document):
     persistent = body["producer_session_binding"] is not None
     if persistent:
         session_binding = body["producer_session_binding"]
+        contract = _PERSISTENT_SESSION_CONTRACTS.get(
+            session_binding["artifact_schema"])
         if (
-                body["mode"] not in {"fusion", "braiding"} or
-                session_binding["artifact_schema"] !=
-                    PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA or
-                body["command_profile"] !=
-                    "persistent-julia-category-campaign@v1" or
-                body["invocation_topology_profile"] !=
-                    "persistent-worker-request@v1" or
-                body["process_failure_model"] !=
-                    "one-request-in-one-poison-on-failure-persistent-worker-"
-                    "candidate" or
+                contract is None or
+                body["mode"] not in contract[5] or
+                body["command_profile"] != contract[2] or
+                body["invocation_topology_profile"] != contract[3] or
+                body["process_failure_model"] != contract[4] or
                 body["selected_component_bytes_bound"] is not False):
             raise CausalCategoryAttemptRejected(
                 "persistent causal intent changed its request topology")
@@ -363,8 +383,7 @@ def validate_terminal(document):
         raise CausalCategoryAttemptRejected(
             "causal attempt terminal identity is stale")
     _validate_no_authority(body)
-    persistent = body["invocation_topology_profile"] == (
-        "persistent-worker-request@v1")
+    persistent = body["invocation_topology_profile"] in _PERSISTENT_TOPOLOGIES
     if (
             body["producer_declared_execution_outcome"] != "COMPLETED" or
             body["request_dispatch_observed_after_intent"] is not True or
@@ -562,6 +581,8 @@ def _intent_registry():
             BATCH_ARCHIVE.loads_selection_qualification,
         PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA:
             PROPOSAL_CAMPAIGN.loads_snapshot_manifest,
+        PROFILED_CAMPAIGN.SNAPSHOT_SCHEMA:
+            PROFILED_CAMPAIGN.loads_snapshot_manifest,
     }
     json_schemas = tuple(loaders)
     profiles = [
@@ -920,20 +941,22 @@ def _build_intent(
         invocation_topology = "direct-single-producer-invocation@v1"
         process_failure_model = "one-supervised-local-subprocess-candidate"
     else:
+        contract = next((
+            value for value in _PERSISTENT_SESSION_CONTRACTS.values()
+            if type(proposal_session) is value[0]), None)
         if (
-                type(proposal_session) is not
-                    PROPOSAL_CAMPAIGN.CausalProposalCampaignSession or
-                prepared["mode"] not in {"fusion", "braiding"} or
+                contract is None or
+                prepared["mode"] not in contract[5] or
                 proposal_session.next_request_ordinal != invocation_ordinal):
             raise CausalCategoryAttemptRejected(
                 "persistent proposal session does not match this request")
         producer_session_binding = CONTRACT.artifact_reference(
-            proposal_session.session_id, PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA,
+            proposal_session.session_id,
+            proposal_session.snapshot_manifest["schema"],
             proposal_session.snapshot_manifest_raw)
-        command_profile = "persistent-julia-category-campaign@v1"
-        invocation_topology = "persistent-worker-request@v1"
-        process_failure_model = (
-            "one-request-in-one-poison-on-failure-persistent-worker-candidate")
+        command_profile = contract[2]
+        invocation_topology = contract[3]
+        process_failure_model = contract[4]
     body = {
         "authority": INTENT_AUTHORITY,
         "attempt_nonce": attempt_nonce,
@@ -1089,7 +1112,12 @@ def _validate_loaded_intent_closure(loaded):
             raw = loaded.artifact_bytes(session_reference["artifact_id"])
             _reference_matches_raw(
                 session_reference, raw, "persistent producer session snapshot")
-            session_manifest = PROPOSAL_CAMPAIGN.loads_snapshot_manifest(raw)
+            contract = _PERSISTENT_SESSION_CONTRACTS.get(
+                session_reference["artifact_schema"])
+            if contract is None:
+                raise CausalCategoryAttemptRejected(
+                    "persistent producer session schema is unsupported")
+            session_manifest = contract[1](raw)
         except (KeyError, TypeError, ValueError) as exc:
             raise CausalCategoryAttemptRejected(
                 "persistent producer session snapshot is incomplete") from exc
@@ -1319,6 +1347,10 @@ class CompletedCausalCategoryAttempt:
             self, proposal_ids, parent_verification=parent_verification,
             environment=environment, verifier_session=verifier_session)
 
+    def reopen_intent(self):
+        """Freshly reopen and return the validated prelaunch intent."""
+        return reopen_completed_attempt_intent(self)
+
 
 _FACTORY_TOKEN = object()
 
@@ -1527,6 +1559,20 @@ def load_completed_attempt(base_directory, attempt_id, terminal_manifest_id):
         state["base_directory"], state["attempt_id"],
         state["terminal_manifest_id"], state["terminal_raw"],
         state["batch_capability"], state, _factory_token=_FACTORY_TOKEN)
+
+
+def reopen_completed_attempt_intent(completed_attempt):
+    """Freshly reopen one completed attempt and expose only its exact intent.
+
+    This is a read-only durable join primitive.  It does not rehydrate a
+    proposer/verifier capability and grants no scientific or lifecycle
+    authority.
+    """
+    if type(completed_attempt) is not CompletedCausalCategoryAttempt:
+        raise CausalCategoryAttemptRejected(
+            "intent reopen requires an exact completed attempt capability")
+    state = _fresh_completed_attempt_state(completed_attempt)
+    return _copy_exact(state["intent"])
 
 
 def _validate_parent_matches_request(parent_execution, request):
@@ -2082,11 +2128,62 @@ def supervise_scalar_fusion(
         invocation_ordinal, retry_of_attempt_id=None, environment=None,
         source_mode="source_blind_discovery", proposal_session=None):
     """Supervise one direct scalar-F producer invocation and archive it."""
+    if (
+            proposal_session is not None and
+            type(proposal_session) is not
+                PROPOSAL_CAMPAIGN.CausalProposalCampaignSession):
+        raise CausalCategoryAttemptRejected(
+            "ordinary scalar F requires the ordinary persistent session")
     prepared = ADAPTER._prepare_scalar_fusion_children(
         n_reference, n_raw, environment=environment, source_mode=source_mode)
     return _supervise_prepared(
         prepared, base_directory, attempt_nonce, invocation_ordinal,
         retry_of_attempt_id, proposal_session=proposal_session)
+
+
+def _make_profiled_scalar_fusion_route(session_type, prepare, supervise):
+    rejected = CausalCategoryAttemptRejected
+    def state(function):
+        return (
+            function.__code__, function.__defaults__,
+            tuple(sorted((function.__kwdefaults__ or {}).items())))
+
+    prepare_state = state(prepare)
+    supervise_state = (
+        state(supervise))
+
+    def supervise_profiled_scalar_fusion(
+            n_reference, n_raw, *, base_directory, attempt_nonce,
+            invocation_ordinal, proposal_session, retry_of_attempt_id=None,
+            environment=None, source_mode="source_blind_discovery"):
+        """Archive one exact-profile F arm through the existing attempt path."""
+        if (
+                globals().get("supervise_profiled_scalar_fusion") is not
+                    supervise_profiled_scalar_fusion or
+                PROFILED_CAMPAIGN.ProfiledCausalProposalCampaignSession is not
+                    session_type or
+                ADAPTER._prepare_scalar_fusion_children is not prepare or
+                globals().get("_supervise_prepared") is not supervise or
+                state(prepare) != prepare_state or
+                state(supervise) != supervise_state):
+            raise rejected("profiled scalar F route binding changed")
+        if type(proposal_session) is not session_type:
+            raise rejected(
+                "profiled scalar F requires the exact profiled session")
+        prepared = prepare(
+            n_reference, n_raw, environment=environment,
+            source_mode=source_mode)
+        return supervise(
+            prepared, base_directory, attempt_nonce, invocation_ordinal,
+            retry_of_attempt_id, proposal_session=proposal_session)
+
+    return supervise_profiled_scalar_fusion
+
+
+supervise_profiled_scalar_fusion = _make_profiled_scalar_fusion_route(
+    PROFILED_CAMPAIGN.ProfiledCausalProposalCampaignSession,
+    ADAPTER._prepare_scalar_fusion_children, _supervise_prepared)
+del _make_profiled_scalar_fusion_route
 
 
 def supervise_scalar_fusion_atlas(
@@ -2106,6 +2203,12 @@ def supervise_scalar_braiding(
         invocation_ordinal, retry_of_attempt_id=None, environment=None,
         source_mode="source_blind_discovery", proposal_session=None):
     """Supervise one direct scalar-R producer invocation and archive it."""
+    if (
+            proposal_session is not None and
+            type(proposal_session) is not
+                PROPOSAL_CAMPAIGN.CausalProposalCampaignSession):
+        raise CausalCategoryAttemptRejected(
+            "ordinary scalar R requires the ordinary persistent session")
     upstream_parent = _fusion_parent_binding(parent_verification)
     prepared = ADAPTER._prepare_scalar_braiding_children(
         upstream_parent["execution"], environment=environment,

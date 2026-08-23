@@ -1,0 +1,478 @@
+#!/usr/bin/env python3
+"""Cheap no-Julia qualification for the R4_005 presolve differential."""
+
+from __future__ import annotations
+
+import copy
+import os
+from pathlib import Path
+import tempfile
+
+import canonical_identity as CI
+import causal_discovery_rank4_r4_005_presolve_differential_v1_candidate as D
+import solver_verifier_causal_category_attempt as ATTEMPT
+import solver_verifier_causal_profiled_proposal_campaign_v2_candidate as SESSION
+import solver_verifier_causal_proposal_campaign as BASE_SESSION
+import solver_verifier_causal_proposal_profile_v3_candidate as PROFILE
+import solver_verifier_contract as CONTRACT
+import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
+
+
+def rejects(action, label):
+    try:
+        action()
+    except (ATTEMPT.CausalCategoryAttemptRejected,
+            D.PresolveDifferentialRejected,
+            SESSION.ProfiledProposalCampaignRejected):
+        return
+    raise AssertionError("accepted " + label)
+
+
+def rank_one_n(cat="r4-005-profiled-differential-focused"):
+    return {
+        "schema": "spec@v3",
+        "indexing": "scalar@v1",
+        "ring": "R4_005",
+        "cat": cat,
+        "labels": ["1"],
+        "unit": "1",
+        "N": [["1", "1", "1", 1]],
+        "F": {},
+        "R": {},
+        "unrecognised": [],
+        "multiplicity_free": True,
+    }
+
+
+def scalar_output():
+    return {
+        "schema": ADAPTER.CATEGORY_OUTPUT_SCHEMA,
+        "authority": ADAPTER._OUTPUT_AUTHORITY,
+        "mode": "fusion",
+        "execution_outcome": "COMPLETED",
+        "detail": "focused exact-profile normal return",
+        "raw_engine_candidates_seen": 2,
+        "complete_presentations": [
+            {
+                "origin_id": "focused/profiled/point-000001",
+                "spec": rank_one_n(),
+            },
+            {
+                "origin_id": "focused/profiled/point-000002",
+                "spec": rank_one_n(),
+            },
+        ],
+        "scientific_verdict": "NONE",
+        "solution_family_exhaustion_authority": False,
+        "empty_locus_authority": False,
+        "exact_equivalence_authority": False,
+        "category_identity_authority": False,
+        "admission_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+
+
+def runtime_fixture(child, expected):
+    pinned = expected["package_versions"]
+    return {
+        "julia_runtime": {
+            "implementation": "Julia",
+            "version": expected["julia_version"],
+        },
+        "oscar_environment": {
+            "project_identity": "prototype/jl/Project.toml+Manifest.toml",
+            "project_toml_sha256": expected["project_toml_sha256"],
+            "manifest_toml_sha256": expected["manifest_toml_sha256"],
+            "manifest_julia_version": expected["julia_version"],
+            "package_versions": {
+                name: {"manifest": pinned[name], "runtime": pinned[name]}
+                for name in ("Hecke", "Nemo", "Singular")
+            } | {
+                "Oscar": {
+                    "manifest": "NOT_IN_PINNED_MANIFEST",
+                    "runtime": "NOT_IN_PINNED_PROJECT",
+                }
+            },
+        },
+        "singular_runtime": {
+            "julia_package_version": pinned["Singular"],
+            "singular_jll_manifest_version": pinned["Singular_jll"],
+        },
+        "platform": {
+            "kernel": "focused",
+            "architecture": "focused",
+            "word_size_bits": 64,
+        },
+        "thread_environment": {
+            "julia_threads": 1,
+            "variables": copy.deepcopy(child["thread_environment"]),
+        },
+    }
+
+
+def snapshot(arm):
+    sources, rows, digest = SESSION._snapshot_sources()
+    expected = SESSION._runtime_expectation(sources)
+    child = SESSION._child_profile(arm)
+    startup = {
+        "schema": SESSION.STARTUP_SCHEMA,
+        "profile": child["profile"],
+        "arm": arm,
+        "profile_sha256": child["profile_sha256"],
+        "registry_sha256": child["registry_sha256"],
+        "profile_environment": copy.deepcopy(child["profile_environment"]),
+        "thread_environment": copy.deepcopy(child["thread_environment"]),
+        "runtime": runtime_fixture(child, expected),
+        "source_blind": True,
+        "diagnostic_only": False,
+        "scientific_authority": False,
+        "execution_authority": False,
+        "coverage_authority": False,
+        "identity_authority": False,
+        "admission_authority": False,
+        "release_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+        "standalone_authority": False,
+    }
+    body = SESSION._manifest_body(
+        "focused-" + arm, arm, digest, rows, child, startup, expected)
+    session_id = "causal-proposal-campaign-session-sha256-" + SESSION._sha256(
+        CI.canonical_bytes([
+            "autotqft-profiled-proposer-campaign-session@v2", body]))
+    document = {
+        "schema": SESSION.SNAPSHOT_SCHEMA,
+        "session_id": session_id,
+        "body": body,
+    }
+    return SESSION.validate_snapshot_manifest(document)
+
+
+class FakeProcess:
+    def poll(self):
+        return None
+
+
+def fake_profiled_session(arm):
+    instance = object.__new__(SESSION.ProfiledCausalProposalCampaignSession)
+    instance._closed = False
+    instance._poisoned = False
+    instance._request_ordinal = 0
+    instance._process = FakeProcess()
+    instance._snapshot_manifest = snapshot(arm)
+    instance._session_id = instance._snapshot_manifest["session_id"]
+    instance._snapshot_manifest_raw = CI.canonical_bytes(
+        instance._snapshot_manifest)
+
+    def execute(mode, input_raw, *, dispatch_observer=None,
+                progress_observer=None):
+        assert mode == "fusion"
+        assert input_raw == CI.canonical_bytes(rank_one_n())
+        assert progress_observer is not None
+        if dispatch_observer is not None:
+            dispatch_observer()
+        instance._request_ordinal = 1
+        return scalar_output()
+
+    instance.execute = execute
+    return instance
+
+
+def reference(name, schema, raw=None):
+    if raw is None:
+        raw = CI.canonical_bytes({"schema": schema, "name": name})
+    return CONTRACT.artifact_reference(name, schema, raw), raw
+
+
+def fake_verifier_batch(items, categorical_profile="fusion_category",
+                        environment=None):
+    del environment
+    assert categorical_profile == "fusion_category"
+    values = []
+    for subject, subject_raw in items:
+        runtime, runtime_raw = reference(
+            "focused-runtime", "exact-runtime-attestation@v1")
+        implementation, implementation_raw = reference(
+            "focused-implementation", "scientific-closed-object-implementation@v1-candidate")
+        component, component_raw = reference(
+            "focused-component", "python-source@v1", b"focused source\n")
+        evidence, evidence_raw = reference(
+            "focused-evidence", "scientific-closed-object-kernel@v1-candidate")
+        plan = [
+            {
+                "predicate_id": "contract",
+                "cost_class": "C0_contract_bytes",
+                "depends_on": [],
+                "proposition": "exact-contract-and-indexing@v1",
+            },
+            {
+                "predicate_id": "pentagon",
+                "cost_class": "C4_global_coherence",
+                "depends_on": ["contract"],
+                "proposition": "exact-pentagon-validity@v1",
+            },
+        ]
+        trace = [
+            {
+                "predicate_id": row["predicate_id"],
+                "outcome": "PROVED",
+                "evidence_artifacts": [evidence],
+            }
+            for row in plan]
+        receipt = CONTRACT.build_primary_object_receipt(
+            subject=subject,
+            proposition_profile="fusion-category-validity@v1",
+            verification_route_profile="focused-full-c4@v1",
+            runtime_contract=runtime,
+            implementation=implementation,
+            component_closure=[component],
+            predicate_plan=plan,
+            execution_trace=trace,
+            outcome="PROVED")
+        receipt_raw = CI.canonical_bytes(receipt)
+        artifacts = {
+            subject["artifact_id"]: subject_raw,
+            runtime["artifact_id"]: runtime_raw,
+            implementation["artifact_id"]: implementation_raw,
+            component["artifact_id"]: component_raw,
+            evidence["artifact_id"]: evidence_raw,
+            receipt["receipt_id"]: receipt_raw,
+        }
+        values.append(ATTEMPT.LOCAL_BATCH.OBJECT.ClosedObjectExecution(
+            receipt_raw, artifacts))
+    return tuple(values)
+
+
+class CompletedView:
+    def __init__(self, completed):
+        self.attempt_id = completed.attempt_id
+        self.terminal_manifest_id = completed.terminal_manifest_id
+
+
+def exercise_arm(temporary, arm):
+    session = fake_profiled_session(arm)
+    n_raw = CI.canonical_bytes(rank_one_n())
+    n_reference = CONTRACT.artifact_reference(
+        "focused-r4-005-n", "complete-exact-n-presentation@v1", n_raw)
+    base = os.path.join(temporary, "attempt-" + arm)
+    completed = ATTEMPT.supervise_profiled_scalar_fusion(
+        n_reference, n_raw, base_directory=base,
+        attempt_nonce="focused-" + arm, invocation_ordinal=1,
+        proposal_session=session, environment={},
+        source_mode="synthetic_regression")
+    reopened = ATTEMPT.load_completed_attempt(
+        base, completed.attempt_id, completed.terminal_manifest_id)
+    assert reopened.terminal["body"]["invocation_topology_profile"] == (
+        "profiled-single-f-worker-request@v2-candidate")
+    intent = reopened.reopen_intent()
+    assert intent["body"]["producer_session_binding"] == (
+        CONTRACT.artifact_reference(
+            session.session_id, SESSION.SNAPSHOT_SCHEMA,
+            session.snapshot_manifest_raw))
+    assert intent["body"]["input_artifacts"] == [n_reference]
+    original = ATTEMPT.LOCAL_BATCH.execute_primary_batch
+    ATTEMPT.LOCAL_BATCH.execute_primary_batch = fake_verifier_batch
+    try:
+        verified = reopened.verify_many()
+    finally:
+        ATTEMPT.LOCAL_BATCH.execute_primary_batch = original
+    assert len(verified) == 1
+    assert verified[0].receipt["body"]["outcome"] == "PROVED"
+    directory = Path(temporary) / ("verification-" + arm)
+    document, verification_reference = D._persist_verification(
+        directory, arm, verified[0])
+    assert D._reopen_verification(directory) == document
+    assert document["body"]["selected_origin_count"] == 2
+    return completed, session.snapshot_manifest, document, verification_reference
+
+
+def main():
+    off_profile, on_profile = PROFILE.validate_exact_pair()
+    differences = {
+        key for key in off_profile["solver_environment"]
+        if off_profile["solver_environment"][key] !=
+            on_profile["solver_environment"][key]}
+    assert differences == {PROFILE.PRESOLVE_CONTROL}
+    mutated = PROFILE.profile_document("presolve_off")
+    mutated["solver_environment"][PROFILE.PRESOLVE_CONTROL] = "1"
+    assert PROFILE.profile_document("presolve_off") != mutated
+
+    with tempfile.TemporaryDirectory() as temporary:
+        # macOS may spell the system temporary root through /var -> /private/var.
+        # The production contract deliberately requires the resolved spelling.
+        temporary = os.path.realpath(temporary)
+        off_completed, off_snapshot, off_verification, off_reference = (
+            exercise_arm(temporary, "presolve_off"))
+        on_completed, on_snapshot, on_verification, on_reference = (
+            exercise_arm(temporary, "presolve_on"))
+
+        # The profiled session cannot enter either ordinary persistent route.
+        n_raw = CI.canonical_bytes(rank_one_n())
+        n_reference = CONTRACT.artifact_reference(
+            "focused-r4-005-n", "complete-exact-n-presentation@v1", n_raw)
+        rejects(
+            lambda: ATTEMPT.supervise_scalar_fusion(
+                n_reference, n_raw, base_directory=os.path.join(temporary, "bad1"),
+                attempt_nonce="bad", invocation_ordinal=1,
+                proposal_session=fake_profiled_session("presolve_on"),
+                environment={}),
+            "profiled session through ordinary F route")
+        ordinary = object.__new__(BASE_SESSION.CausalProposalCampaignSession)
+        rejects(
+            lambda: ATTEMPT.supervise_profiled_scalar_fusion(
+                n_reference, n_raw, base_directory=os.path.join(temporary, "bad2"),
+                attempt_nonce="bad", invocation_ordinal=1,
+                proposal_session=ordinary, environment={}),
+            "ordinary session through profiled F route")
+        assert not os.path.exists(os.path.join(temporary, "bad1"))
+        assert not os.path.exists(os.path.join(temporary, "bad2"))
+
+        source_rows = D._source_rows(D._HERE.parent)
+        input_context = {
+            "manifest_id": "focused-rank4-manifest",
+            "manifest_sha256": "0" * 64,
+            "reference": n_reference,
+        }
+        controller_runtime = {"focused_exact_runtime": True}
+        commit = "1" * 40
+        off_plan = D._arm_plan(
+            commit, "presolve_off", input_context, source_rows,
+            controller_runtime)
+        on_plan = D._arm_plan(
+            commit, "presolve_on", input_context, source_rows,
+            controller_runtime)
+        off_rows = [{
+            "directory": "verification-000001",
+            "reference": off_reference,
+            "proposal": off_verification["body"]["proposal"],
+            "selected_origin_count": 2,
+            "receipt": off_verification["body"]["receipt"],
+            "receipt_reference": off_verification["body"]["receipt_reference"],
+        }]
+        on_rows = [{
+            "directory": "verification-000001",
+            "reference": on_reference,
+            "proposal": on_verification["body"]["proposal"],
+            "selected_origin_count": 2,
+            "receipt": on_verification["body"]["receipt"],
+            "receipt_reference": on_verification["body"]["receipt_reference"],
+        }]
+        off_result = D._arm_result(
+            off_plan, off_snapshot, CompletedView(off_completed), off_rows)
+        on_result = D._arm_result(
+            on_plan, on_snapshot, CompletedView(on_completed), on_rows)
+        off_opened = {
+            "plan": off_plan,
+            "result": off_result,
+            "verification_documents": (off_verification,),
+        }
+        on_opened = {
+            "plan": on_plan,
+            "result": on_result,
+            "verification_documents": (on_verification,),
+        }
+        differential_plan = D._differential_plan(
+            commit, off_opened, on_opened, source_rows)
+        differential = D._differential_result(
+            differential_plan, off_opened, on_opened)
+        assert differential["body"]["comparison_satisfied"] is True
+        assert differential["body"]["qualification_authority"] is False
+        D._differential_complete(differential_plan, differential)
+
+        changed = copy.deepcopy(on_opened)
+        changed["result"]["body"]["proposal_multiset"][0]["multiplicity"] = 3
+        mismatch = D._differential_result(
+            differential_plan, off_opened, changed)
+        assert mismatch["body"]["comparison_satisfied"] is False
+        rejects(
+            lambda: D._differential_complete(differential_plan, mismatch),
+            "nonmatching differential COMPLETE")
+
+        boolean_count = copy.deepcopy(off_result)
+        boolean_count["body"]["proposal_count"] = True
+        rejects(
+            lambda: D._validate_arm_result(boolean_count),
+            "bool-as-int proposal count")
+
+        duplicate = copy.deepcopy(off_result)
+        duplicate["body"]["verifications"].append(copy.deepcopy(
+            duplicate["body"]["verifications"][0]))
+        duplicate["body"]["proposal_multiset"].append(copy.deepcopy(
+            duplicate["body"]["proposal_multiset"][0]))
+        duplicate["body"]["proposal_count"] = 2
+        duplicate["result_id"] = D._document_id(
+            "r4-005-arm-result-sha256-",
+            "autotqft-r4-005-presolve-arm-result@v1",
+            duplicate["body"])
+        rejects(
+            lambda: D._validate_arm_result(duplicate),
+            "duplicate durable verification row")
+
+        differential_root = Path(temporary) / "differential-root"
+        differential_root.mkdir()
+        D._write_json(differential_root / "plan.json", differential_plan)
+        D._write_json(differential_root / "result.json", differential)
+        precomplete = D._reopen_differential_core(
+            differential_root, D._HERE.parent, commit,
+            off_opened, on_opened, require_complete=False)
+        assert precomplete["complete"] is None
+        complete = D._differential_complete(
+            differential_plan, differential)
+        D._write_json(differential_root / "COMPLETE.json", complete)
+        reopened_differential = D._reopen_differential_core(
+            differential_root, D._HERE.parent, commit,
+            off_opened, on_opened, require_complete=True)
+        assert reopened_differential["complete"] == complete
+
+        direct = Path(temporary) / "direct-directory"
+        direct.mkdir()
+        indirect = Path(temporary) / "indirect-directory"
+        indirect.symlink_to(direct, target_is_directory=True)
+        rejects(
+            lambda: D._direct_directory(
+                indirect, "focused indirect directory"),
+            "symlinked durable directory")
+
+    # Direct replacement of a bound scientific leaf is rejected pre-entry.
+    original = PROFILE.profile_document
+    entered = []
+
+    def forged(*args, **kwargs):
+        entered.append((args, kwargs))
+        return original(*args, **kwargs)
+
+    PROFILE.profile_document = forged
+    try:
+        rejects(D._require_callpoints, "profile function replacement")
+    finally:
+        PROFILE.profile_document = original
+    assert entered == []
+    D._require_callpoints()
+
+    original_core = ATTEMPT._supervise_prepared
+    core_entered = []
+
+    def forged_core(*args, **kwargs):
+        core_entered.append((args, kwargs))
+        return original_core(*args, **kwargs)
+
+    ATTEMPT._supervise_prepared = forged_core
+    try:
+        rejects(
+            lambda: ATTEMPT.supervise_profiled_scalar_fusion(
+                n_reference, n_raw,
+                base_directory=os.path.join(temporary, "bad-core"),
+                attempt_nonce="bad-core", invocation_ordinal=1,
+                proposal_session=fake_profiled_session("presolve_on"),
+                environment={}),
+            "profiled attempt core replacement")
+    finally:
+        ATTEMPT._supervise_prepared = original_core
+    assert core_entered == []
+    assert D.main([]) == 0
+    print("R4_005 presolve differential focused controls: PASS")
+
+
+if __name__ == "__main__":
+    main()

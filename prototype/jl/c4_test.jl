@@ -94,6 +94,34 @@ one_shot_positive = Singular.std(Singular.Ideal(Rprobe, positive_gens))
             for g in positive_gens)
 @assert !isempty(incremental_progress)
 @assert incremental_progress[1].event == "scan_start"
+for scan_start_index in findall(
+        event -> event.event == "scan_start", incremental_progress)
+    scan_start = incremental_progress[scan_start_index]
+    scan_return_index = findnext(
+        event -> event.event == "scan_returned" &&
+                 event.iteration == scan_start.iteration,
+        incremental_progress,
+        scan_start_index + 1)
+    @assert scan_return_index !== nothing
+    scan_events = filter(
+        event -> event.event == "scan_progress" &&
+                 event.iteration == scan_start.iteration,
+        incremental_progress[
+            scan_start_index + 1:scan_return_index - 1])
+    @assert !isempty(scan_events)
+    input_count = scan_start.details[:input_count]
+    cadence = max(1, cld(input_count, 20))
+    @assert last(scan_events).details[:processed_count] == input_count
+    @assert last(scan_events).remaining == 0
+    @assert all(
+        event.details[:input_count] == input_count &&
+        event.details[:processed_count] > 0 &&
+        (event.details[:processed_count] == input_count ||
+         event.details[:processed_count] % cadence == 0) &&
+        event.remaining ==
+            input_count - event.details[:processed_count]
+        for event in scan_events)
+end
 first_basis_start = only(filter(
     event -> event.event == "basis_start" && event.iteration == 1,
     incremental_progress))
@@ -157,6 +185,29 @@ broken_observer = Solve._c4_incremental_std(
             for g in positive_gens)
 @assert all(iszero(Singular.reduce(g, observed_one_shot.basis))
             for g in positive_gens)
+
+# The later localized branches use the same native-protocol wrappers.  Their
+# exact basis and saturation results agree with ordinary Singular calls, while
+# a broken observation sink remains irrelevant to the algebra.
+saturation_input = Singular.Ideal(
+    Rprobe, [xprobe * yprobe, xprobe^2])
+saturation_denominator = Singular.Ideal(Rprobe, xprobe)
+plain_saturation, plain_power = Singular.saturation(
+    saturation_input, saturation_denominator)
+observed_saturation, observed_power = Solve._c4_observed_saturation(
+    saturation_input, saturation_denominator,
+    (_args...; _details...) -> error("broken saturation observer"))
+@assert observed_power == plain_power
+plain_saturation_basis = Singular.std(plain_saturation)
+observed_saturation_basis = Solve._c4_observed_std(
+    observed_saturation,
+    (_args...; _details...) -> error("broken std observer"))
+@assert all(iszero(Singular.reduce(
+    plain_saturation_basis[i], observed_saturation_basis))
+    for i in 1:Singular.ngens(plain_saturation_basis))
+@assert all(iszero(Singular.reduce(
+    observed_saturation_basis[i], plain_saturation_basis))
+    for i in 1:Singular.ngens(observed_saturation_basis))
 
 # Zero disables proposer-only limits rather than disabling the complete route.
 old_presolve_budget = get(ENV, "AUTOTQFT_PRESOLVE_BUDGET", nothing)

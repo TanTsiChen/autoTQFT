@@ -1011,6 +1011,19 @@ function _c4_observed_slimgb(ideal, progress)
     Singular.with_prot(() -> Singular.slimgb(ideal), true)
 end
 
+function _c4_observed_stdfglm(ideal, progress)
+    progress === nothing && return Singular.LibStandard.stdfglm(ideal)
+    Singular.with_prot(
+        () -> Singular.LibStandard.stdfglm(ideal), true)
+end
+
+function _c4_observed_saturation(ideal, denominator_ideal, progress)
+    progress === nothing &&
+        return Singular.saturation(ideal, denominator_ideal)
+    Singular.with_prot(
+        () -> Singular.saturation(ideal, denominator_ideal), true)
+end
+
 function _c4_generator_variable_count(generators)
     isempty(generators) && return 0
     exponent_vectors =
@@ -1094,15 +1107,35 @@ function _c4_incremental_std(
             input_count = length(pending))
         scan_started = time()
         candidates = Tuple{Int,typeof(generators[1])}[]
+        scan_total = length(pending)
+        scan_cadence = max(1, cld(scan_total, 20))
         if basis === nothing
-            for i in pending
+            for (processed, i) in enumerate(pending)
                 push!(candidates, (i, generators[i]))
+                if processed == scan_total || processed % scan_cadence == 0
+                    _c4_emit_progress(
+                        progress, "scan_progress", iteration,
+                        length(selected), prior_basis_size,
+                        scan_total - processed;
+                        processed_count = processed,
+                        input_count = scan_total,
+                        candidate_count = length(candidates))
+                end
             end
         else
-            for i in pending
+            for (processed, i) in enumerate(pending)
                 remainder = Singular.reduce(generators[i], basis)
                 iszero(remainder) ||
                     push!(candidates, (i, remainder))
+                if processed == scan_total || processed % scan_cadence == 0
+                    _c4_emit_progress(
+                        progress, "scan_progress", iteration,
+                        length(selected), prior_basis_size,
+                        scan_total - processed;
+                        processed_count = processed,
+                        input_count = scan_total,
+                        candidate_count = length(candidates))
+                end
             end
         end
         sort!(
@@ -1599,9 +1632,14 @@ each component, and UNION the solutions with exact QQBar dedup (components may s
 All-or-nothing: if ANY component resists extraction the whole call returns `nothing` -- a partial
 union would silently break the enumeration-completeness accounting -- so UNRESOLVED stays honest.
 Runs only on the fallback path; the fast path never pays for the decomposition."""
-function solutions_via_triang(G, nvars; conv = c -> QQBAR(_qq(c)))
+function solutions_via_triang(
+        G, nvars; conv = c -> QQBAR(_qq(c)), progress = nothing)
     Gr = try
-        Singular.std(G; complete_reduction = true)         # triang.lib REQUIRES a reduced lex GB
+        progress === nothing ?
+        Singular.std(G; complete_reduction = true) :
+        Singular.with_prot(
+            () -> Singular.std(G; complete_reduction = true), true)
+        # triang.lib REQUIRES a reduced lex GB
     catch
         return nothing
     end
@@ -1756,13 +1794,13 @@ function solve_pentagon(labels, unit, Nc)
     # faster than a direct lex std on the larger pentagon systems (e.g. FR_3_1_0_3's 64 variables:
     # lex-direct grinds >15 min, stdfglm is seconds -- same escalation the Python Singular path used).
     # Fall back to direct std if it errors (stdfglm requires 0-dim).
-    function _gb(I)
+    function _gb(I; progress = nothing)
         try
-            Gf = Singular.LibStandard.stdfglm(I)
+            Gf = _c4_observed_stdfglm(I, progress)
             Gf.isGB = true   # library procs return plain ideals; the result IS a lex GB -- mark it
             Gf
         catch
-            Singular.std(I)
+            _c4_observed_std(I, progress)
         end
     end
     # msolve engine lane (opt-in via AUTOTQFT_PENTAGON_ENGINE=msolve): the UNTRUSTED
@@ -2433,33 +2471,37 @@ function solve_pentagon(labels, unit, Nc)
                 ", gens=", length(solver_gens), ")")
             flush(stdout)
             affine_gb_started = time()
+            exact_gb_progress = (
+                    event, iteration, selected, basis_size, remaining;
+                    dimension = nothing, seconds = nothing,
+                    added = nothing, input_count = nothing,
+                    candidate_count = nothing,
+                    processed_count = nothing) -> begin
+                println(
+                    "presolve: incremental GB ", event,
+                    " iteration=", iteration,
+                    " selected=", selected,
+                    " basis=", basis_size,
+                    " remaining=", remaining,
+                    added === nothing ?
+                        "" : " added=$(added)",
+                    processed_count === nothing ?
+                        "" : " processed=$(processed_count)",
+                    input_count === nothing ?
+                        "" : " inputs=$(input_count)",
+                    candidate_count === nothing ?
+                        "" : " candidates=$(candidate_count)",
+                    dimension === nothing ?
+                        "" : " dim=$(dimension)",
+                    seconds === nothing ?
+                        "" : " t=$(round(seconds; digits=3))s")
+                flush(stdout)
+            end
             exact_gb = _c4_exact_standard_basis(
                 S, solver_gens, solver_indices;
                 strategy = exact_gb_strategy,
                 probe_budget_seconds = exact_gb_probe_budget,
-                progress = (
-                    event, iteration, selected, basis_size, remaining;
-                    dimension = nothing, seconds = nothing,
-                    added = nothing, input_count = nothing,
-                    candidate_count = nothing) -> begin
-                        println(
-                            "presolve: incremental GB ", event,
-                            " iteration=", iteration,
-                            " selected=", selected,
-                            " basis=", basis_size,
-                            " remaining=", remaining,
-                            added === nothing ?
-                                "" : " added=$(added)",
-                            input_count === nothing ?
-                                "" : " inputs=$(input_count)",
-                            candidate_count === nothing ?
-                                "" : " candidates=$(candidate_count)",
-                            dimension === nothing ?
-                                "" : " dim=$(dimension)",
-                            seconds === nothing ?
-                                "" : " t=$(round(seconds; digits=3))s")
-                        flush(stdout)
-                    end)
+                progress = exact_gb_progress)
             G2 = exact_gb.basis
             d2 = Singular.dimension(G2)
             println(
@@ -2471,6 +2513,7 @@ function solve_pentagon(labels, unit, Nc)
             flush(stdout)
             saturated_empty = false
             saturation_power = nothing
+            full_reduced_ideal = nothing
             if d2 == -1
                 return PentagonEmptyCandidate(
                     Dict{String,Any}("engine" => "Singular", "method" => "reduced_ideal_dim",
@@ -2487,9 +2530,15 @@ function solve_pentagon(labels, unit, Nc)
                 saturation_started = time()
                 println("presolve: reduced-ideal saturation start")
                 flush(stdout)
+                full_reduced_ideal =
+                    Singular.Ideal(S, solver_gens)
                 sat_ideal, sat_power =
-                    Singular.saturation(I2, Singular.Ideal(S, lambda))
-                Gsat = Singular.std(sat_ideal)
+                    _c4_observed_saturation(
+                        full_reduced_ideal,
+                        Singular.Ideal(S, lambda),
+                        exact_gb_progress)
+                Gsat = _c4_observed_std(
+                    sat_ideal, exact_gb_progress)
                 saturated_dim = Singular.dimension(Gsat)
                 saturated_empty = saturated_dim == -1
                 saturation_power = Int(sat_power)
@@ -2522,7 +2571,8 @@ function solve_pentagon(labels, unit, Nc)
                 flush(stdout)
                 lex_started = time()
                 solve_gb = _gb(Singular.Ideal(
-                    lex_system.ring, lex_system.solver_generators))
+                    lex_system.ring, lex_system.solver_generators);
+                    progress = exact_gb_progress)
                 println(
                     "presolve: zero-dimensional lex conversion done (t=",
                     round(time() - lex_started; digits = 3), "s)")
@@ -2539,9 +2589,11 @@ function solve_pentagon(labels, unit, Nc)
                         length(localized_probe.vars), ", factors=",
                         localization_factor_count, ")"); flush(stdout)
                 localized_gb_started = time()
-                localized_probe_gb = Singular.std(Singular.Ideal(
-                    localized_probe.ring,
-                    localized_probe.gens))
+                localized_probe_gb = _c4_observed_std(
+                    Singular.Ideal(
+                        localized_probe.ring,
+                        localized_probe.gens),
+                    exact_gb_progress)
                 dloc = Singular.dimension(localized_probe_gb)
                 println(
                     "presolve: all-M1 localization degrevlex GB done (dim=",
@@ -2597,7 +2649,8 @@ function solve_pentagon(labels, unit, Nc)
                 flush(stdout)
                 localized_lex_started = time()
                 solve_gb = _gb(Singular.Ideal(
-                    localized.ring, localized.gens))
+                    localized.ring, localized.gens);
+                    progress = exact_gb_progress)
                 println(
                     "presolve: all-M1 localization lex conversion done (t=",
                     round(time() - localized_lex_started; digits = 3), "s)")
@@ -2607,7 +2660,9 @@ function solve_pentagon(labels, unit, Nc)
             end
             extraction_started = time()
             rr = solutions_from_gb(solve_gb, solve_nvars)
-            rr === nothing && (rr = solutions_via_triang(solve_gb, solve_nvars))
+            rr === nothing && (rr = solutions_via_triang(
+                solve_gb, solve_nvars;
+                progress = exact_gb_progress))
             println(
                 "presolve: exact solution extraction done (candidates=",
                 rr === nothing ? "none" : length(rr), ", t=",
@@ -2622,10 +2677,29 @@ function solve_pentagon(labels, unit, Nc)
                 _extend_by_trace(raw0, trace, keys, nvv), keys)
             if isempty(tables)
                 if !isone(lambda) && !saturated_empty
+                    retry_saturation_started = time()
+                    println(
+                        "presolve: reduced-ideal final saturation start")
+                    flush(stdout)
+                    full_reduced_ideal === nothing &&
+                        (full_reduced_ideal =
+                            Singular.Ideal(S, solver_gens))
                     sat_ideal, sat_power =
-                        Singular.saturation(I2, Singular.Ideal(S, lambda))
-                    Gsat = Singular.std(sat_ideal)
-                    if Singular.dimension(Gsat) == -1
+                        _c4_observed_saturation(
+                            full_reduced_ideal,
+                            Singular.Ideal(S, lambda),
+                            exact_gb_progress)
+                    Gsat = _c4_observed_std(
+                        sat_ideal, exact_gb_progress)
+                    final_saturated_dim = Singular.dimension(Gsat)
+                    println(
+                        "presolve: reduced-ideal final saturation done (dim=",
+                        final_saturated_dim, ", t=",
+                        round(
+                            time() - retry_saturation_started;
+                            digits = 3), "s)")
+                    flush(stdout)
+                    if final_saturated_dim == -1
                         return PentagonEmptyCandidate(
                             Dict{String,Any}("engine" => "Singular",
                                              "method" => "reduced_localized_ideal_dim",

@@ -1045,6 +1045,12 @@ const C4_INCREMENTAL_GB_GENERATORS_PER_VARIABLE = 16
 const C4_INCREMENTAL_GB_MAX_BATCH = 4096
 const C4_INCREMENTAL_GB_PRODUCTION_BATCH = 16
 const C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8 = 8
+const C4_EXACT_GB_STRATEGIES = (
+    "std", "slimgb", "incremental_std_v1",
+    "incremental_coverage_std_v2",
+    "incremental_term_coverage_std_v3",
+    "incremental_batch8_std_v4",
+    "subset_unit_then_std_v1")
 
 """Emit verdict-inert exact-GB operational progress.
 
@@ -1419,12 +1425,7 @@ function _c4_exact_standard_basis(
         strategy::String = "std",
         probe_budget_seconds::Int = 300,
         progress = nothing)
-    strategy in (
-            "std", "slimgb", "incremental_std_v1",
-            "incremental_coverage_std_v2",
-            "incremental_term_coverage_std_v3",
-            "incremental_batch8_std_v4",
-            "subset_unit_then_std_v1") ||
+    strategy in C4_EXACT_GB_STRATEGIES ||
         error("unsupported exact C4 Groebner strategy")
     probe_budget_seconds >= 0 ||
         error("exact C4 proposer budget must be nonnegative")
@@ -2194,11 +2195,7 @@ function solve_pentagon(labels, unit, Nc)
             return _unresolved("invalid C4 toric configuration";
                 evidence = Dict("stage" => "C4.config"))
         exact_gb_strategy = get(ENV, "AUTOTQFT_C4_EXACT_GB", "std")
-        exact_gb_strategy in (
-            "std", "slimgb", "incremental_std_v1",
-            "incremental_coverage_std_v2",
-            "incremental_term_coverage_std_v3",
-            "subset_unit_then_std_v1") ||
+        exact_gb_strategy in C4_EXACT_GB_STRATEGIES ||
             return _unresolved("invalid exact C4 Groebner strategy";
                 evidence = Dict("stage" => "C4.config"))
         exact_gb_probe_budget = tryparse(

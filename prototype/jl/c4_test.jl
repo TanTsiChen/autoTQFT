@@ -74,6 +74,12 @@ one_shot_empty = Singular.std(Singular.Ideal(Rprobe, probe_gens))
     Rprobe, probe_gens[incremental_empty.core_indices]))) == -1
 
 positive_gens = [xprobe^2 - 1, yprobe - xprobe, 2 * (yprobe - xprobe)]
+@assert Set(Solve.C4_EXACT_GB_STRATEGIES) == Set([
+    "std", "slimgb", "incremental_std_v1",
+    "incremental_coverage_std_v2",
+    "incremental_term_coverage_std_v3",
+    "incremental_batch8_std_v4",
+    "subset_unit_then_std_v1"])
 incremental_progress = Any[]
 incremental_positive = Solve._c4_incremental_std(
     Rprobe, positive_gens;

@@ -142,15 +142,20 @@ def _display_text(value: str, limit: int = 512) -> str:
     return result
 
 
-def render_event(document: dict[str, Any], source: str) -> str:
+def render_event(
+        document: dict[str, Any], source: str,
+        *, returned_units: int | None = None) -> str:
     count = document["unit_count"]
     position = "%d/%s" % (
         document["unit_ordinal"], "?" if count is None else count)
     rendered = (
-        "[%s] %s %s %s %s=%s %s" % (
+        "[%s] %s %s %s %s=%s ordinal=%s" % (
             document["lane"], document["context"], document["phase"],
             document["state"], document["unit_kind"], document["unit_id"],
             position))
+    if returned_units is not None:
+        rendered += " returned_units=%d/%s" % (
+            returned_units, "?" if count is None else count)
     message = document.get("message")
     if type(message) is str and message:
         rendered += " message=" + _display_text(message)
@@ -270,8 +275,13 @@ def _refresh_tails(
 def _render_new(
         tails: list[_Tail],
         singular_history: dict[str, list[dict[str, Any]]] | None = None,
+        returned_unit_ids: dict[
+            tuple[str, str, str, str, str, int | None], set[str]
+        ] | None = None,
         ) -> int:
     emitted = 0
+    if returned_unit_ids is None:
+        returned_unit_ids = {}
     for tail in tails:
         for raw_line in tail.read_complete_lines():
             try:
@@ -283,7 +293,16 @@ def _render_new(
                     file=sys.stderr, flush=True)
                 continue
             if event is not None:
-                print(render_event(event, tail.path), flush=True)
+                group = (
+                    tail.path, event["lane"], event["context"],
+                    event["phase"], event["unit_kind"], event["unit_count"])
+                returned = returned_unit_ids.setdefault(group, set())
+                if event["state"] == "RETURNED":
+                    returned.add(event["unit_id"])
+                print(
+                    render_event(
+                        event, tail.path, returned_units=len(returned)),
+                    flush=True)
                 if singular_history is not None:
                     try:
                         observation = \
@@ -410,8 +429,9 @@ def main(argv: list[str] | None = None) -> int:
     tails = {
         os.path.abspath(path): _Tail(path) for path in arguments.files}
     singular_history = {} if arguments.singular_trends else None
+    returned_unit_ids = {}
     _refresh_tails(tails, arguments.discover_under, discovery_basenames)
-    _render_new(list(tails.values()), singular_history)
+    _render_new(list(tails.values()), singular_history, returned_unit_ids)
     if not arguments.follow:
         return 0
     last_visible = time.monotonic()
@@ -420,7 +440,9 @@ def main(argv: list[str] | None = None) -> int:
             time.sleep(arguments.poll_seconds)
             _refresh_tails(
                 tails, arguments.discover_under, discovery_basenames)
-            if _render_new(list(tails.values()), singular_history):
+            if _render_new(
+                    list(tails.values()), singular_history,
+                    returned_unit_ids):
                 last_visible = time.monotonic()
             elif time.monotonic() - last_visible >= arguments.stable_seconds:
                 if singular_history is not None:

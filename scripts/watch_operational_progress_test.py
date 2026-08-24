@@ -103,6 +103,38 @@ def main() -> int:
         assert "CANONICAL_VALIDATOR STARTED" in output.getvalue()
         assert "operational_progress_stable" not in output.getvalue()
 
+        concurrent_path = os.path.join(
+            temporary, "concurrent-progress.jsonl")
+        with open(concurrent_path, "wb") as handle:
+            handle.write(_raw(
+                context="RUN", phase="SUBTREE", unit_kind="subtree",
+                unit_id="subtree-0001", unit_ordinal=1, unit_count=1024,
+                state="STARTED") + b"\n")
+            handle.write(_raw(
+                context="RUN", phase="SUBTREE", unit_kind="subtree",
+                unit_id="subtree-1024", unit_ordinal=1024, unit_count=1024,
+                state="RETURNED") + b"\n")
+            handle.write(_raw(
+                context="RUN", phase="SUBTREE", unit_kind="subtree",
+                unit_id="subtree-1024", unit_ordinal=1024, unit_count=1024,
+                state="RETURNED") + b"\n")
+            handle.write(_raw(
+                context="RUN", phase="SUBTREE", unit_kind="subtree",
+                unit_id="subtree-0001", unit_ordinal=1, unit_count=1024,
+                state="OBSERVED") + b"\n")
+        concurrent_output = io.StringIO()
+        with contextlib.redirect_stdout(concurrent_output):
+            assert WATCH.main([concurrent_path]) == 0
+        concurrent_lines = concurrent_output.getvalue().splitlines()
+        assert "ordinal=1024/1024 returned_units=1/1024" in \
+            concurrent_lines[1]
+        assert "ordinal=1024/1024 returned_units=1/1024" in \
+            concurrent_lines[2]
+        assert "ordinal=1/1024 returned_units=1/1024" in \
+            concurrent_lines[3]
+        assert "returned_units=1024/1024" not in \
+            concurrent_output.getvalue()
+
         hostile_path = os.path.join(temporary, "bad\n\x1b[2J.log")
         with open(hostile_path, "wb") as handle:
             handle.write(_raw(scientific_authority=True) + b"\n")

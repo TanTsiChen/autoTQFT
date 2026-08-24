@@ -298,6 +298,7 @@ def _assert_fibre_helper_closure(capability, parent: str) -> None:
         ("_canonical_bytes", "_PRODUCTION_CANONICAL_BYTES"),
         ("_sha256", "_PRODUCTION_SHA256"),
         ("_emit_operational_progress", "_PRODUCTION_EMIT_PROGRESS"),
+        ("_pair_progress_observer", "_PRODUCTION_PAIR_PROGRESS_OBSERVER"),
         ("_domain_id", "_PRODUCTION_DOMAIN_ID"),
         ("_pair_id", "_PRODUCTION_PAIR_ID"),
         ("_run_id", "_PRODUCTION_RUN_ID"),
@@ -424,6 +425,75 @@ def _progress_events(raw: str):
     return events
 
 
+def _assert_inner_progress_cadence() -> None:
+    times = iter((0.0, 1.0, 1199.0, 1200.0, 2999.0, 3000.0,
+                  8000.0, 8001.0))
+    emitted = []
+    original = SUCCESSOR._PRODUCTION_EMIT_PROGRESS
+    try:
+        SUCCESSOR._PRODUCTION_EMIT_PROGRESS = lambda **row: emitted.append(row)
+        observer = SUCCESSOR._pair_progress_observer(
+            ordinal=7, source_record_id="KAC:S", target_record_id="KAC:T",
+            clock=lambda: next(times))
+        base = {
+            "phase": "PRIMARY_CONSTRAINT_BACKTRACK",
+            "colour_preserving_candidate_bijection_count": 10000,
+            "search_nodes_visited": 0,
+        }
+        observer(dict(
+            base, state="STARTED", complete_candidates_checked=0))
+        for completed, nodes in ((100, 1000), (200, 2000), (300, 3000),
+                                 (400, 4000), (500, 5000)):
+            observer(dict(
+                base, state="OBSERVED",
+                complete_candidates_checked=completed,
+                search_nodes_visited=nodes))
+        observer(dict(
+            base, state="RETURNED", complete_candidates_checked=600,
+            search_nodes_visited=6000))
+    finally:
+        SUCCESSOR._PRODUCTION_EMIT_PROGRESS = original
+    assert [row["state"] for row in emitted] == [
+        "STARTED", "OBSERVED", "OBSERVED", "OBSERVED", "RETURNED"]
+    assert all(row["ordinal"] == 7 for row in emitted)
+    assert all(row["phase"] == "PRIMARY_CONSTRAINT_BACKTRACK"
+               for row in emitted)
+    assert "search_nodes_visited=6000" in emitted[-1]["message"]
+
+
+def _assert_observed_production_loop(
+        capability, parent: str, expected_result) -> None:
+    output = os.path.join(parent, "observed-production-loop")
+    prepared = SUCCESSOR._synthetic_prepared(
+        capability, _token=SUCCESSOR._TEST_TOKEN)
+    capture = io.StringIO()
+    original_stderr = sys.stderr
+    try:
+        sys.stderr = capture
+        SUCCESSOR._PRODUCTION_GUARD()
+        observed = SUCCESSOR._PRODUCTION_RUN_PREPARED_CORE(
+            prepared=prepared, output_root=output, repo=SUCCESSOR.REPO,
+            worker=SUCCESSOR.FIBRE.enumerate_complete_fibre,
+            observe_inner_fibre=True)
+    finally:
+        sys.stderr = original_stderr
+    assert CI.canonical_bytes(observed) == CI.canonical_bytes(expected_result)
+    events = _progress_events(capture.getvalue())
+    expected = [
+        ("COMPLETE_N_FIBRE", "STARTED"),
+        ("PRIMARY_CONSTRAINT_BACKTRACK", "STARTED"),
+        ("PRIMARY_CONSTRAINT_BACKTRACK", "RETURNED"),
+        ("INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS", "STARTED"),
+        ("INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS", "RETURNED"),
+        ("COMPLETE_N_FIBRE", "RETURNED"),
+    ]
+    assert len(events) == 121 * len(expected)
+    for ordinal in range(1, 122):
+        rows = events[(ordinal - 1) * len(expected):ordinal * len(expected)]
+        assert [(row["phase"], row["state"]) for row in rows] == expected
+        assert all(row["unit_ordinal"] == ordinal for row in rows)
+
+
 class _BrokenStderr:
     def write(self, _value):
         raise OSError("synthetic stderr failure")
@@ -514,6 +584,7 @@ def _assert_tamper_and_callpoint_rejection(
 def main() -> None:
     started = time.perf_counter()
     capability = _capability()
+    _assert_inner_progress_cadence()
     _assert_prepared_boundary(capability)
     signature = inspect.signature(SUCCESSOR.run_fibre_only)
     assert "subset" not in signature.parameters
@@ -552,6 +623,8 @@ def main() -> None:
                 "resume_authority", "standalone_authority"))
             for row in events)
         _assert_complete_result(result, output, capability)
+        _assert_observed_production_loop(
+            capability, parent, expected_result=result)
         _assert_progress_is_verdict_inert(capability, parent, result)
         _assert_atomic_failure(capability, parent)
         _assert_tamper_and_callpoint_rejection(

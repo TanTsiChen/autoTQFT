@@ -23,6 +23,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import time
 from typing import Any, Callable, Mapping
 
 import jsonschema
@@ -42,6 +43,10 @@ PAIR_COUNT = RECORD_COUNT * RECORD_COUNT
 _PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
 _PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
 _PROGRESS_LANE = "kac_rank15_prepared_record_fibre_only_v2"
+_FIBRE_PROGRESS_PHASES = frozenset({
+    "PRIMARY_CONSTRAINT_BACKTRACK",
+    "INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS",
+})
 
 HERE = Path(__file__).resolve().parent
 REPO = str(HERE.parent)
@@ -118,20 +123,23 @@ def _sha256(raw: bytes) -> str:
 
 def _emit_operational_progress(
         *, ordinal: int, source_record_id: str, target_record_id: str,
-        state: str) -> None:
+        phase: str, state: str, message: str | None) -> None:
     """Best-effort ordered-pair observation with no scientific control role."""
     try:
         if (
                 type(ordinal) is not int or not 1 <= ordinal <= PAIR_COUNT or
                 type(source_record_id) is not str or not source_record_id or
                 type(target_record_id) is not str or not target_record_id or
-                state not in {"STARTED", "RETURNED"}):
+                type(phase) is not str or not phase or
+                state not in {"STARTED", "OBSERVED", "RETURNED"} or
+                (message is not None and
+                 (type(message) is not str or not message))):
             return
         event = {
             "schema": _PROGRESS_SCHEMA,
             "lane": _PROGRESS_LANE,
             "context": "FIBRE_ONLY",
-            "phase": "COMPLETE_N_FIBRE",
+            "phase": phase,
             "unit_kind": "ORDERED_RECORD_PAIR",
             "unit_id": source_record_id + "->" + target_record_id,
             "unit_ordinal": ordinal,
@@ -142,11 +150,82 @@ def _emit_operational_progress(
             "resume_authority": False,
             "standalone_authority": False,
         }
+        if message is not None:
+            event["message"] = message
         sys.stderr.write(
             _PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
         sys.stderr.flush()
     except Exception:
         return
+
+
+def _pair_progress_observer(
+        *, ordinal: int, source_record_id: str, target_record_id: str,
+        clock: Callable[[], float]) -> Callable[[dict[str, Any]], None]:
+    """Translate inner fibre activity without controlling its computation."""
+    started = clock()
+    next_observation = started + 20 * 60
+
+    def observe(event: dict[str, Any]) -> None:
+        nonlocal next_observation
+        try:
+            if type(event) is not dict:
+                return
+            fields = set(event)
+            phase = event["phase"]
+            state = event["state"]
+            if (
+                    phase not in _FIBRE_PROGRESS_PHASES or
+                    state not in {"STARTED", "OBSERVED", "RETURNED"}):
+                return
+            if phase == "PRIMARY_CONSTRAINT_BACKTRACK":
+                if fields != {
+                        "phase", "state", "search_nodes_visited",
+                        "complete_candidates_checked",
+                        "colour_preserving_candidate_bijection_count"}:
+                    return
+                nodes = event["search_nodes_visited"]
+                checked = event["complete_candidates_checked"]
+                denominator = event[
+                    "colour_preserving_candidate_bijection_count"]
+                if any(type(value) is not int or value < 0 for value in (
+                        nodes, checked, denominator)):
+                    return
+                message = (
+                    "search_nodes_visited=%d;complete_candidates_checked=%d;"
+                    "colour_preserving_candidate_bijection_count=%d" % (
+                        nodes, checked, denominator))
+            else:
+                if fields != {
+                        "phase", "state", "candidate_bijections_checked",
+                        "candidate_bijection_count"}:
+                    return
+                checked = event["candidate_bijections_checked"]
+                denominator = event["candidate_bijection_count"]
+                if (
+                        type(checked) is not int or checked < 0 or
+                        type(denominator) is not int or
+                        denominator < checked):
+                    return
+                message = (
+                    "candidate_bijections_checked=%d;"
+                    "candidate_bijection_count=%d" % (
+                        checked, denominator))
+            now = clock()
+            if state == "OBSERVED":
+                if now < next_observation:
+                    return
+                elapsed = now - started
+                next_observation = now + (
+                    30 * 60 if elapsed < 2 * 60 * 60 else 60 * 60)
+            _PRODUCTION_EMIT_PROGRESS(
+                ordinal=ordinal, source_record_id=source_record_id,
+                target_record_id=target_record_id, phase=phase,
+                state=state, message=message)
+        except Exception:
+            return
+
+    return observe
 
 
 def _domain_id(prefix: str, domain: bytes, value: Any) -> str:
@@ -531,7 +610,8 @@ def _validate_run_core(
 
 def _run_prepared_core(
         *, prepared: Mapping[str, Any], output_root: str,
-        repo: str, worker: Callable[[Any, Any], Any]) -> dict[str, Any]:
+        repo: str, worker: Callable[..., Any],
+        observe_inner_fibre: bool) -> dict[str, Any]:
     root = _PRODUCTION_REQUIRE_REPOSITORY(repo)
     _PRODUCTION_SCHEMA_VALIDATOR()
     output = _PRODUCTION_PREPARE_OUTPUT(output_root, root)
@@ -540,13 +620,24 @@ def _run_prepared_core(
             prepared["records"]):
         _PRODUCTION_EMIT_PROGRESS(
             ordinal=ordinal, source_record_id=source["record_id"],
-            target_record_id=target["record_id"], state="STARTED")
-        result = worker(source["subject"], target["subject"])
+            target_record_id=target["record_id"],
+            phase="COMPLETE_N_FIBRE", state="STARTED", message=None)
+        if observe_inner_fibre:
+            result = worker(
+                source["subject"], target["subject"],
+                progress=_PRODUCTION_PAIR_PROGRESS_OBSERVER(
+                    ordinal=ordinal,
+                    source_record_id=source["record_id"],
+                    target_record_id=target["record_id"],
+                    clock=_PRODUCTION_MONOTONIC))
+        else:
+            result = worker(source["subject"], target["subject"])
         pair = _PRODUCTION_PAIR_DOCUMENT(
             prepared["bundle_id"], ordinal, source, target, result)
         _PRODUCTION_EMIT_PROGRESS(
             ordinal=ordinal, source_record_id=source["record_id"],
-            target_record_id=target["record_id"], state="RETURNED")
+            target_record_id=target["record_id"],
+            phase="COMPLETE_N_FIBRE", state="RETURNED", message=None)
         relative = "pairs/pair_%03d.json" % ordinal
         raw = _PRODUCTION_PUBLISH(output, relative, pair)
         bindings.append({
@@ -574,10 +665,11 @@ def _run_prepared_core(
 
 def _run_core(
         *, capability: RECORD.PreparedRecordCohort, output_root: str,
-        repo: str, worker: Callable[[Any, Any], Any]) -> dict[str, Any]:
+        repo: str, worker: Callable[..., Any]) -> dict[str, Any]:
     prepared = _PRODUCTION_PREPARED(capability)
     return _PRODUCTION_RUN_PREPARED_CORE(
-        prepared=prepared, output_root=output_root, repo=repo, worker=worker)
+        prepared=prepared, output_root=output_root, repo=repo, worker=worker,
+        observe_inner_fibre=True)
 
 
 # Freeze direct scientific, capability, storage, and validation callpoints.
@@ -585,6 +677,8 @@ _PRODUCTION_COPY_EXACT = _copy_exact
 _PRODUCTION_CANONICAL_BYTES = _canonical_bytes
 _PRODUCTION_SHA256 = _sha256
 _PRODUCTION_EMIT_PROGRESS = _emit_operational_progress
+_PRODUCTION_PAIR_PROGRESS_OBSERVER = _pair_progress_observer
+_PRODUCTION_MONOTONIC = time.monotonic
 _PRODUCTION_DOMAIN_ID = _domain_id
 _PRODUCTION_PAIR_ID = _pair_id
 _PRODUCTION_RUN_ID = _run_id
@@ -614,6 +708,8 @@ _FROZEN_CALLPOINTS = (
     _canonical_bytes,
     _sha256,
     _emit_operational_progress,
+    _pair_progress_observer,
+    time.monotonic,
     _domain_id,
     _pair_id,
     _run_id,
@@ -650,6 +746,8 @@ def _require_callpoints_core(_expected=_FROZEN_CALLPOINTS) -> None:
         _canonical_bytes,
         _sha256,
         _emit_operational_progress,
+        _pair_progress_observer,
+        time.monotonic,
         _domain_id,
         _pair_id,
         _run_id,
@@ -683,6 +781,8 @@ def _require_callpoints_core(_expected=_FROZEN_CALLPOINTS) -> None:
         _PRODUCTION_CANONICAL_BYTES,
         _PRODUCTION_SHA256,
         _PRODUCTION_EMIT_PROGRESS,
+        _PRODUCTION_PAIR_PROGRESS_OBSERVER,
+        _PRODUCTION_MONOTONIC,
         _PRODUCTION_DOMAIN_ID,
         _PRODUCTION_PAIR_ID,
         _PRODUCTION_RUN_ID,
@@ -787,7 +887,8 @@ def _run_fibre_only_for_test(
     _PRODUCTION_GUARD()
     prepared = _synthetic_prepared(capability, _token=_TEST_TOKEN)
     return _PRODUCTION_RUN_PREPARED_CORE(
-        prepared=prepared, output_root=output_root, repo=repo, worker=worker)
+        prepared=prepared, output_root=output_root, repo=repo, worker=worker,
+        observe_inner_fibre=False)
 
 
 def _validate_run_result_for_test(

@@ -3,6 +3,7 @@
 
 import copy
 
+import canonical_identity as CI
 import solver_verifier_complete_based_ring_isomorphism as FIBRE
 import solver_verifier_complete_based_ring_isomorphism_independent as INDEPENDENT
 
@@ -48,6 +49,52 @@ def main():
             for row in fibre["complete_mapping_fibre"]] == [
                 ["u", "y", "x"], ["u", "x", "y"]]
     assert fibre["primary_independent_exact_fibre_equal"] is True
+
+    progress = []
+    observed_fibre = FIBRE.enumerate_complete_fibre(
+        z3, renamed, progress=progress.append)
+    assert CI.canonical_bytes(observed_fibre) == CI.canonical_bytes(fibre)
+    assert [(row["phase"], row["state"]) for row in progress] == [
+        ("PRIMARY_CONSTRAINT_BACKTRACK", "STARTED"),
+        ("PRIMARY_CONSTRAINT_BACKTRACK", "RETURNED"),
+        ("INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS", "STARTED"),
+        ("INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS", "RETURNED"),
+    ]
+    assert all(row.get(
+        "colour_preserving_candidate_bijection_count",
+        row.get("candidate_bijection_count")) == 2 for row in progress)
+    assert [progress[index]["complete_candidates_checked"]
+            for index in (0, 1)] == [0, 2]
+    assert [progress[index]["candidate_bijections_checked"]
+            for index in (2, 3)] == [0, 2]
+    assert progress[0]["search_nodes_visited"] == 0
+    assert progress[1]["search_nodes_visited"] > 0
+    assert all("search_nodes_visited" not in row for row in progress[2:])
+
+    chunked_progress = []
+    primary_chunk = FIBRE._PRIMARY_PROGRESS_CHUNK
+    independent_chunk = INDEPENDENT._PROGRESS_CHUNK
+    try:
+        FIBRE._PRIMARY_PROGRESS_CHUNK = 1
+        INDEPENDENT._PROGRESS_CHUNK = 1
+        chunked_fibre = FIBRE.enumerate_complete_fibre(
+            z3, renamed, progress=chunked_progress.append)
+    finally:
+        FIBRE._PRIMARY_PROGRESS_CHUNK = primary_chunk
+        INDEPENDENT._PROGRESS_CHUNK = independent_chunk
+    assert CI.canonical_bytes(chunked_fibre) == CI.canonical_bytes(fibre)
+    assert {row["phase"] for row in chunked_progress
+            if row["state"] == "OBSERVED"} == {
+                "PRIMARY_CONSTRAINT_BACKTRACK",
+                "INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS",
+            }
+
+    def broken_progress(_event):
+        raise OSError("synthetic progress sink failure")
+
+    broken_observed = FIBRE.enumerate_complete_fibre(
+        z3, renamed, progress=broken_progress)
+    assert CI.canonical_bytes(broken_observed) == CI.canonical_bytes(fibre)
 
     # V4 has S3 based-ring automorphisms; every one must be retained.
     v4 = _group(("1", "a", "b", "c"), (

@@ -10,13 +10,15 @@ from __future__ import annotations
 
 import hashlib
 import itertools
-from typing import Any
+import math
+from typing import Any, Callable
 
 import canonical_identity as CI
 
 
 SCHEMA = "complete-based-ring-isomorphism-fibre@v1-candidate"
 PROFILE = "unit-dual-preserving-complete-exact-N-isomorphism@v1"
+_PROGRESS_CHUNK = 1 << 10
 
 
 class CompleteBasedRingIndependentRejected(ValueError):
@@ -25,6 +27,20 @@ class CompleteBasedRingIndependentRejected(ValueError):
 
 def _reject(message: str) -> None:
     raise CompleteBasedRingIndependentRejected(message)
+
+
+def _observe(
+        progress: Callable[[dict[str, Any]], Any] | None, *, phase: str,
+        state: str, metrics: dict[str, int]) -> None:
+    """Best-effort operational observation with no mathematical control role."""
+    try:
+        if progress is None or not callable(progress):
+            return
+        event = {"phase": phase, "state": state}
+        event.update(metrics)
+        progress(event)
+    except Exception:
+        return
 
 
 def _copy_exact(value: Any) -> Any:
@@ -141,7 +157,10 @@ def _subject_digest(document: dict[str, Any]) -> str:
     return hashlib.sha256(CI.canonical_bytes(document)).hexdigest()
 
 
-def reconstruct(source_value: Any, product_value: Any) -> dict[str, Any]:
+def reconstruct(
+        source_value: Any, product_value: Any, *,
+        progress: Callable[[dict[str, Any]], Any] | None = None,
+        ) -> dict[str, Any]:
     """Enumerate the complete exact fibre by colour-block permutations."""
     source = _subject(source_value)
     product = _subject(product_value)
@@ -149,6 +168,7 @@ def reconstruct(source_value: Any, product_value: Any) -> dict[str, Any]:
     product_labels = product["labels"]
     mappings: list[dict] = []
     candidate_count = 0
+    candidate_denominator = 0
     if len(source_labels) == len(product_labels):
         source_blocks: dict[tuple[Any, ...], list[str]] = {}
         product_blocks: dict[tuple[Any, ...], list[str]] = {}
@@ -161,11 +181,30 @@ def reconstruct(source_value: Any, product_value: Any) -> dict[str, Any]:
                 all(len(source_blocks[key]) == len(product_blocks[key])
                     for key in source_blocks)):
             ordered_colours = sorted(source_blocks, key=CI.canonical_json)
+            candidate_denominator = math.prod(
+                math.factorial(len(source_blocks[colour]))
+                for colour in ordered_colours)
+            _observe(
+                progress, phase="INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS",
+                state="STARTED", metrics={
+                    "candidate_bijections_checked": 0,
+                    "candidate_bijection_count": candidate_denominator,
+                })
             permutation_factors = [
                 list(itertools.permutations(product_blocks[colour]))
                 for colour in ordered_colours]
             for choices in itertools.product(*permutation_factors):
                 candidate_count += 1
+                if (
+                        progress is not None and
+                        candidate_count % _PROGRESS_CHUNK == 0):
+                    _observe(
+                        progress,
+                        phase="INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS",
+                        state="OBSERVED", metrics={
+                            "candidate_bijections_checked": candidate_count,
+                            "candidate_bijection_count": candidate_denominator,
+                        })
                 mapping: dict[str, str] = {}
                 for colour, targets in zip(ordered_colours, choices):
                     mapping.update(zip(source_blocks[colour], targets))
@@ -182,6 +221,12 @@ def reconstruct(source_value: Any, product_value: Any) -> dict[str, Any]:
                         for c in source_labels):
                     continue
                 mappings.append(_mapping_row(source_labels, mapping))
+            _observe(
+                progress, phase="INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS",
+                state="RETURNED", metrics={
+                    "candidate_bijections_checked": candidate_count,
+                    "candidate_bijection_count": candidate_denominator,
+                })
     positions = {label: index for index, label in enumerate(product_labels)}
     mappings.sort(key=lambda row: tuple(
         positions[item["product_label"]] for item in row["images"]))

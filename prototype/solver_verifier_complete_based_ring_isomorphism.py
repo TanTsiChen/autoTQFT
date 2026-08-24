@@ -8,7 +8,9 @@ agreement nor a based-ring isomorphism is promoted to category equivalence.
 
 from __future__ import annotations
 
-from typing import Any
+from collections import Counter
+import math
+from typing import Any, Callable
 
 import canonical_identity as CI
 import solver_verifier_complete_based_ring_isomorphism_independent as INDEPENDENT
@@ -16,6 +18,7 @@ import solver_verifier_complete_based_ring_isomorphism_independent as INDEPENDEN
 
 SCHEMA = INDEPENDENT.SCHEMA
 PROFILE = INDEPENDENT.PROFILE
+_PRIMARY_PROGRESS_CHUNK = 1 << 14
 
 
 class CompleteBasedRingIsomorphismRejected(ValueError):
@@ -47,20 +50,39 @@ def _colour(parsed: dict[str, Any], label: str) -> tuple[Any, ...]:
     )
 
 
-def _complete_primary(source_value: Any, product_value: Any) -> dict[str, Any]:
+def _complete_primary(
+        source_value: Any, product_value: Any, *,
+        progress: Callable[[dict[str, Any]], Any] | None = None,
+        ) -> dict[str, Any]:
     source = _parsed(source_value)
     product = _parsed(product_value)
     source_labels = source["labels"]
     product_labels = product["labels"]
     solutions: list[dict[str, str]] = []
     candidate_count = 0
+    search_nodes = 0
+    candidate_denominator = 0
     if len(source_labels) == len(product_labels):
         candidates = {
             a: [b for b in product_labels
                 if _colour(source, a) == _colour(product, b)]
             for a in source_labels}
+        source_colours = Counter(_colour(source, a) for a in source_labels)
+        product_colours = Counter(_colour(product, b) for b in product_labels)
+        if source_colours == product_colours:
+            candidate_denominator = math.prod(
+                math.factorial(size) for size in source_colours.values())
         mapping: dict[str, str] = {}
         used: set[str] = set()
+
+        INDEPENDENT._observe(
+            progress, phase="PRIMARY_CONSTRAINT_BACKTRACK",
+            state="STARTED", metrics={
+                "search_nodes_visited": 0,
+                "complete_candidates_checked": 0,
+                "colour_preserving_candidate_bijection_count":
+                    candidate_denominator,
+            })
 
         def compatible(a: str, target: str) -> bool:
             if (a == source["unit"]) != (target == product["unit"]):
@@ -79,7 +101,7 @@ def _complete_primary(source_value: Any, product_value: Any) -> dict[str, Any]:
                 for x in domain for y in domain for z in domain)
 
         def search() -> None:
-            nonlocal candidate_count
+            nonlocal candidate_count, search_nodes
             if len(mapping) == len(source_labels):
                 candidate_count += 1
                 if all(
@@ -95,6 +117,18 @@ def _complete_primary(source_value: Any, product_value: Any) -> dict[str, Any]:
                 sum(target not in used for target in candidates[row]),
                 source_labels.index(row)))
             for target in candidates[a]:
+                search_nodes += 1
+                if (
+                        progress is not None and
+                        search_nodes % _PRIMARY_PROGRESS_CHUNK == 0):
+                    INDEPENDENT._observe(
+                        progress, phase="PRIMARY_CONSTRAINT_BACKTRACK",
+                        state="OBSERVED", metrics={
+                            "search_nodes_visited": search_nodes,
+                            "complete_candidates_checked": candidate_count,
+                            "colour_preserving_candidate_bijection_count":
+                                candidate_denominator,
+                        })
                 if target in used or not compatible(a, target):
                     continue
                 mapping[a] = target
@@ -105,6 +139,14 @@ def _complete_primary(source_value: Any, product_value: Any) -> dict[str, Any]:
 
         if all(candidates[a] for a in source_labels):
             search()
+        INDEPENDENT._observe(
+            progress, phase="PRIMARY_CONSTRAINT_BACKTRACK",
+            state="RETURNED", metrics={
+                "search_nodes_visited": search_nodes,
+                "complete_candidates_checked": candidate_count,
+                "colour_preserving_candidate_bijection_count":
+                    candidate_denominator,
+            })
     positions = {label: index for index, label in enumerate(product_labels)}
     solutions.sort(key=lambda mapping: tuple(
         positions[mapping[label]] for label in source_labels))
@@ -143,11 +185,15 @@ def _complete_primary(source_value: Any, product_value: Any) -> dict[str, Any]:
 
 
 def enumerate_complete_fibre(
-        source_subject: Any, product_subject: Any) -> dict[str, Any]:
+        source_subject: Any, product_subject: Any, *,
+        progress: Callable[[dict[str, Any]], Any] | None = None,
+        ) -> dict[str, Any]:
     """Require exact equality of two complete enumeration implementations."""
-    primary = _complete_primary(source_subject, product_subject)
+    primary = _complete_primary(
+        source_subject, product_subject, progress=progress)
     try:
-        independent = INDEPENDENT.reconstruct(source_subject, product_subject)
+        independent = INDEPENDENT.reconstruct(
+            source_subject, product_subject, progress=progress)
     except INDEPENDENT.CompleteBasedRingIndependentRejected as exc:
         raise CompleteBasedRingIsomorphismRejected(str(exc)) from exc
     # Candidate-count telemetry is algorithm-specific; every scientific field

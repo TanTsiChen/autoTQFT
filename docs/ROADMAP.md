@@ -36,8 +36,15 @@
 > search branch or result if reporting fails.  The complete ranks-two-through-
 > seven differential and Lean proof were rerun after this source change; the
 > counters and accepted rings remained exact.
-> A worst-subtree rank-eight baseline-versus-incremental timing differential
-> is active; performance is not inferred from the correctness qualification.
+> The first worst-subtree rank-eight timing differential has now returned on
+> the same 61,523,269-node tree with exact counter and ring equality.  The
+> qualified partial-canonical baseline took 1,583.117350875 seconds; the
+> incremental search took 1,072.466846125 seconds and its once-per-layout plan
+> took 0.268410458 seconds.  This is an observed 1.476x search speedup and a
+> 32.256% wall reduction.  The run binds the immediately preceding candidate
+> bytes, before the verdict-inert dynamic-reporting source change, so it is
+> useful performance evidence but not the current source's final performance
+> closure.  A current-byte formal rerun remains required before activation.
 >
 > The optimized real eleven-record Kac build did publish a canonical bundle
 > containing all 11 records.  A clean detached audit at its exact commit is

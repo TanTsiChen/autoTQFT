@@ -154,6 +154,32 @@ function main()
     @test ring_key.(broken.state.rings) == ring_key.(ordinary.state.rings)
     @test broken.state.nodes == ordinary.state.nodes
 
+    minute = UInt64(60 * 1_000_000_000)
+    clock_start = UInt64(100)
+    wall_probe = L0IncrementalAssociativityCandidate.IncrementalProgress(
+        _event -> nothing,
+        typemax(Int),
+        L0IncrementalAssociativityCandidate._PROGRESS_CLOCK_SAMPLE_NODES,
+        clock_start,
+        10 * minute,
+        2,
+    )
+    @test !L0IncrementalAssociativityCandidate._wall_observation_due!(
+        wall_probe, 999_999, clock_start + 20 * minute)
+    @test !L0IncrementalAssociativityCandidate._wall_observation_due!(
+        wall_probe, 1_000_000, clock_start + 9 * minute)
+    @test L0IncrementalAssociativityCandidate._wall_observation_due!(
+        wall_probe, 2_000_000, clock_start + 10 * minute)
+    @test wall_probe.next_elapsed_observation_nanoseconds == 40 * minute
+    @test !L0IncrementalAssociativityCandidate._wall_observation_due!(
+        wall_probe, 3_000_000, clock_start + 39 * minute)
+    @test L0IncrementalAssociativityCandidate._wall_observation_due!(
+        wall_probe, 4_000_000, clock_start + 40 * minute)
+    @test wall_probe.next_elapsed_observation_nanoseconds == 100 * minute
+    @test L0IncrementalAssociativityCandidate._wall_observation_due!(
+        wall_probe, 5_000_000, clock_start + 100 * minute)
+    @test wall_probe.next_elapsed_observation_nanoseconds == 160 * minute
+
     println(
         "l0_incremental_associativity_candidate_test: PASS ranks=2:",
         maximum_rank,

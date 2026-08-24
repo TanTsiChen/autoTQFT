@@ -45,7 +45,18 @@ end
 mutable struct IncrementalProgress
     callback
     next_node_milestone::Int
+    next_clock_sample_node::Int
+    started_nanoseconds::UInt64
+    next_elapsed_observation_nanoseconds::UInt64
+    wall_interval_index::Int
 end
+
+const _PROGRESS_CLOCK_SAMPLE_NODES = 1_000_000
+const _PROGRESS_WALL_INTERVAL_NANOSECONDS = UInt64[
+    10 * 60 * 1_000_000_000,
+    30 * 60 * 1_000_000_000,
+    60 * 60 * 1_000_000_000,
+]
 
 """Build the exact orbit-to-equation incidence relation for partial checks."""
 function build_associativity_watch_plan(n::Int, orbits)
@@ -233,12 +244,39 @@ function _emit!(progress::IncrementalProgress, event)
     nothing
 end
 
+function _wall_observation_due!(
+        progress::IncrementalProgress,
+        node_count::Int,
+        observed_nanoseconds::UInt64)
+    node_count >= progress.next_clock_sample_node || return false
+    progress.next_clock_sample_node = Base.Checked.checked_add(
+        node_count, _PROGRESS_CLOCK_SAMPLE_NODES)
+    elapsed = observed_nanoseconds - progress.started_nanoseconds
+    elapsed >= progress.next_elapsed_observation_nanoseconds || return false
+    interval_index = min(
+        progress.wall_interval_index,
+        length(_PROGRESS_WALL_INTERVAL_NANOSECONDS))
+    progress.next_elapsed_observation_nanoseconds +=
+        _PROGRESS_WALL_INTERVAL_NANOSECONDS[interval_index]
+    progress.wall_interval_index = Base.Checked.checked_add(
+        progress.wall_interval_index, 1)
+    true
+end
+
 function _node_progress!(progress, search, counters)
     progress.callback === nothing && return nothing
-    search.nodes == progress.next_node_milestone || return nothing
+    node_due = search.nodes == progress.next_node_milestone
+    wall_due = false
+    if search.nodes >= progress.next_clock_sample_node
+        wall_due = _wall_observation_due!(
+            progress, search.nodes, time_ns())
+    end
+    (node_due || wall_due) || return nothing
     _emit!(progress, _progress_event("OBSERVED", search, counters))
-    progress.next_node_milestone = Base.Checked.checked_mul(
-        progress.next_node_milestone, 10)
+    if node_due
+        progress.next_node_milestone = Base.Checked.checked_mul(
+            progress.next_node_milestone, 10)
+    end
     nothing
 end
 
@@ -314,7 +352,15 @@ function enumerate_incremental_subtree(
         end
     end
     counters = IncrementalCounters(0, 0)
-    progress = IncrementalProgress(progress_callback, 1)
+    started_nanoseconds = time_ns()
+    progress = IncrementalProgress(
+        progress_callback,
+        1,
+        _PROGRESS_CLOCK_SAMPLE_NODES,
+        started_nanoseconds,
+        _PROGRESS_WALL_INTERVAL_NANOSECONDS[1],
+        2,
+    )
     _emit!(progress, _progress_event("STARTED", state, counters))
     if L0PartialCanonicalPruningCandidate.partial_canonical_ok(
             state, layout.canonical)

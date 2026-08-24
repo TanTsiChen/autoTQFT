@@ -323,7 +323,12 @@ function _parallel_each!(action, items)
             action(index)
         end
     else
-        Threads.@threads :static for index in eachindex(items)
+        # Subtree costs are highly skewed.  Greedy scheduling lets an idle
+        # worker claim the next ordinal instead of being stranded after its
+        # static half of the plan finishes.  Callers retain deterministic
+        # result slots and immutable per-subtree artifact paths, so completion
+        # order remains operational only.
+        Threads.@threads :greedy for index in eachindex(items)
             action(index)
         end
     end

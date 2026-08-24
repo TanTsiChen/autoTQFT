@@ -46,6 +46,25 @@ function main()
     @test plan["runtime_profile"] == V2._runtime_profile()
     @test plan["runtime_profile"]["julia_threads"] == Threads.nthreads()
 
+    if Threads.nthreads() > 1
+        # A blocked first item must not strand the next item in the same
+        # static chunk.  The timer is only a deadlock guard: the assertion is
+        # the causal observation that item 2 itself released item 1.
+        release_first = Base.Event()
+        second_released_first = Ref(false)
+        fallback = Timer(_timer -> notify(release_first), 2.0)
+        V2._parallel_each!(collect(1:8)) do index
+            if index == 1
+                wait(release_first)
+            elseif index == 2
+                second_released_first[] = true
+                notify(release_first)
+            end
+        end
+        close(fallback)
+        @test second_released_first[]
+    end
+
     progress_line = mktemp() do _path, io
         redirect_stderr(io) do
             CLI._progress_callback()((

@@ -10,12 +10,15 @@ include(joinpath(
     @__DIR__, "src", "L0PartialCanonicalPruningCandidate.jl"))
 include(joinpath(
     @__DIR__, "src", "L0PartialCanonicalExhaustionCandidate.jl"))
+include(joinpath(
+    @__DIR__, "l0_partial_canonical_exhaustion_candidate_campaign.jl"))
 
 using .CanonicalIdentity: canonical_json
 using .L0Exhaustion
 using .L0PartialCanonicalExhaustionCandidate
 
 const V2 = L0PartialCanonicalExhaustionCandidate
+const CLI = L0PartialCanonicalExhaustionCandidateCampaign
 
 function rejects(action)
     try
@@ -36,6 +39,54 @@ function main()
         row["path"] ==
             "prototype/jl/src/L0PartialCanonicalPruningCandidate.jl"
         for row in plan["implementation_sources"])
+    @test any(
+        row["path"] ==
+            "prototype/jl/l0_partial_canonical_exhaustion_candidate_campaign.jl"
+        for row in plan["implementation_sources"])
+    @test plan["runtime_profile"] == V2._runtime_profile()
+    @test plan["runtime_profile"]["julia_threads"] == 1
+
+    progress_line = mktemp() do _path, io
+        redirect_stderr(io) do
+            CLI._progress_callback()((
+                phase = "L0_PARTIAL_CANONICAL_SUBTREE",
+                state = "OBSERVED",
+                nodes = 100,
+                associativity_prunes = 2,
+                canonical_prunes = 3,
+                leaves = 4,
+                accepts = 1,
+                percentage = nothing,
+                eta = nothing,
+                scientific_authority = false,
+                execution_authority = false,
+                resume_authority = false,
+                standalone_authority = false,
+                context = "RUN",
+                unit_kind = "subtree",
+                unit_id = "L0PC2S-sha256-" * repeat("a", 64),
+                unit_ordinal = 2,
+                unit_count = 7,
+                layout_index = 1,
+                subtree_index = 2,
+            ))
+        end
+        flush(io)
+        seekstart(io)
+        read(io, String)
+    end
+    @test startswith(progress_line, CLI.PROGRESS_PREFIX)
+    progress_document = CanonicalIdentity.loads_exact_json(chomp(
+        progress_line[length(CLI.PROGRESS_PREFIX) + 1:end]))
+    @test progress_document["schema"] == CLI.PROGRESS_SCHEMA
+    @test progress_document["unit_ordinal"] == 2
+    @test progress_document["unit_count"] == 7
+    @test progress_document["scientific_authority"] === false
+    rejects(() -> CLI._parse_options(["--unknown", "1"], ("--known",)))
+    rejects(() -> CLI._parse_options(
+        ["--known", "1", "--known", "2"], ("--known",)))
+    rejects(() -> CLI._require_external_target(CLI.REPO))
+    @test CLI._require_runtime() === nothing
 
     mktempdir() do root
         partial = V2.run_campaign(

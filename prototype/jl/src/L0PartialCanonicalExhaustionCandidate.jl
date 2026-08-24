@@ -17,7 +17,7 @@ using ..Enumerate
 using ..L0Exhaustion
 using ..L0PartialCanonicalPruningCandidate
 
-export build_plan, validate_plan, run_campaign, replay_candidate,
+export build_plan, validate_plan, campaign_status, run_campaign, replay_candidate,
        load_canonical_document, write_replay,
        PLAN_SCHEMA, SUBTREE_SCHEMA, INDEX_SCHEMA, REPLAY_SCHEMA
 
@@ -53,6 +53,12 @@ const IMPLEMENTATION_FILES = [
     (
         "prototype/jl/src/L0PartialCanonicalExhaustionCandidate.jl",
         @__FILE__,
+    ),
+    (
+        "prototype/jl/l0_partial_canonical_exhaustion_candidate_campaign.jl",
+        normpath(joinpath(
+            @__DIR__, "..",
+            "l0_partial_canonical_exhaustion_candidate_campaign.jl")),
     ),
     (
         "prototype/jl/Project.toml",
@@ -98,6 +104,25 @@ function _implementation_sources()
         )
         for (label, path) in IMPLEMENTATION_FILES
     ]
+end
+
+function _runtime_profile()
+    executable = realpath(joinpath(Sys.BINDIR, Base.julia_exename()))
+    Dict{String,Any}(
+        "julia" => Dict{String,Any}(
+            "implementation" => "Julia",
+            "version" => string(VERSION),
+            "executable_sha256" => _sha256_bytes(read(executable)),
+        ),
+        "platform" => Dict{String,Any}(
+            "kernel" => string(Sys.KERNEL),
+            "architecture" => string(Sys.ARCH),
+            "word_size_bits" => Sys.WORD_SIZE,
+        ),
+        "project_identity" => "prototype/jl/Project.toml+Manifest.toml",
+        "json_package_version" => string(Base.pkgversion(L0Exhaustion.JSON)),
+        "julia_threads" => Threads.nthreads(),
+    )
 end
 
 function _subtree_id(rank, dual, prefix)
@@ -156,6 +181,7 @@ function build_plan(
         "enumerator_ruleset" => ENUMERATOR_RULESET,
         "code_snapshot" => snapshot,
         "implementation_sources" => _implementation_sources(),
+        "runtime_profile" => _runtime_profile(),
         "requested_prefix_depth" => prefix_depth,
         "layouts" => layouts,
         "authorities" => deepcopy(_FALSE_AUTHORITIES),
@@ -173,7 +199,8 @@ function validate_plan(plan)
             [
                 "schema", "rank", "fusion_multiplicity_window_max",
                 "search_profile", "enumerator_ruleset", "code_snapshot",
-                "implementation_sources", "requested_prefix_depth",
+                "implementation_sources", "runtime_profile",
+                "requested_prefix_depth",
                 "layouts", "authorities", "plan_sha256", "plan_id",
             ],
             "L0 partial-canonical plan")
@@ -625,6 +652,22 @@ function _validate_existing_index(plan, root)
     index
 end
 
+"""Deep-validate the current immutable subtree inventory without computing."""
+function campaign_status(plan, root::AbstractString)
+    validate_plan(plan)
+    root_path = _require_existing_directory_chain(String(root))
+    persisted_plan = load_canonical_document(joinpath(root_path, "plan.json"))
+    canonical_json(persisted_plan) == canonical_json(plan) ||
+        reject("persisted v2 plan differs from the current exact contract")
+    _validate_existing_index(plan, root_path)
+    expected = L0Exhaustion._expected_subtrees(plan)
+    expected_paths = Set(String(row.subtree["artifact"]) for row in expected)
+    actual_paths = Set(L0Exhaustion._actual_subtree_files(root_path))
+    isempty(setdiff(actual_paths, expected_paths)) ||
+        reject("unexpected v2 subtree artifact is present")
+    _campaign_index(plan, root_path)
+end
+
 function run_campaign(
         plan,
         root::AbstractString;
@@ -635,20 +678,11 @@ function run_campaign(
         error("operational subtree stop must be nonnegative")
     root_path = _ensure_directory(String(root))
     _write_new_canonical(joinpath(root_path, "plan.json"), plan)
-    _validate_existing_index(plan, root_path)
+    current = campaign_status(plan, root_path)
     expected = L0Exhaustion._expected_subtrees(plan)
-    expected_paths = Set(String(row.subtree["artifact"]) for row in expected)
-    actual_paths = Set(L0Exhaustion._actual_subtree_files(root_path))
-    isempty(setdiff(actual_paths, expected_paths)) ||
-        reject("unexpected v2 subtree artifact is present")
     missing = Any[]
-    for (ordinal, row) in enumerate(expected)
-        path = joinpath(
-            root_path, split(String(row.subtree["artifact"]), '/')...)
-        if isfile(path)
-            artifact = load_canonical_document(path)
-            _validate_subtree_artifact(plan, row.layout, row.subtree, artifact)
-        else
+    for (ordinal, (row, item)) in enumerate(zip(expected, current["items"]))
+        if item["state"] == "PENDING"
             push!(missing, (ordinal = ordinal, row = row))
         end
     end

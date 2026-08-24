@@ -20,6 +20,30 @@ function ring_key(ring)
      automorphisms)
 end
 
+function independently_check_watch_support(rank, layout, watch)
+    orbit_of = Dict{NTuple{3,Int},Int}()
+    for (orbit_index, orbit) in enumerate(layout.orbits), coordinate in orbit
+        @test !haskey(orbit_of, coordinate)
+        orbit_of[coordinate] = orbit_index
+    end
+    for (equation_index, equation) in enumerate(watch.equations)
+        a, b, c, d = equation
+        expected = Set{Int}()
+        for e in 1:rank
+            for coordinate in (
+                    (a, b, e), (e, c, d),
+                    (b, c, e), (a, e, d))
+                orbit_index = get(orbit_of, coordinate, 0)
+                orbit_index == 0 || push!(expected, orbit_index)
+            end
+        end
+        observed = Set(
+            orbit_index for orbit_index in eachindex(layout.orbits)
+            if equation_index in watch.watched_by_orbit[orbit_index])
+        @test observed == expected
+    end
+end
+
 function emit_progress(state, ordinal, total, rank, layout, message)
     document = Dict{String,Any}(
         "schema" => "scientific-operational-progress-event@v1-candidate",
@@ -71,6 +95,7 @@ function main()
             @test length(watch.equations) == (rank - 1)^3 * rank
             @test length(watch.watched_by_orbit) == length(partition.orbits)
             @test all(issorted, watch.watched_by_orbit)
+            independently_check_watch_support(rank, layout, watch)
             for (subtree_index, prefix) in enumerate(partition.prefixes)
                 baseline = enumerate_candidate_subtree(
                     rank, dual, prefix;

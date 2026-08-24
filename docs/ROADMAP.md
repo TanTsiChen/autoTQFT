@@ -60,6 +60,17 @@
 > bytes, before the verdict-inert dynamic-reporting source change, so it is
 > useful performance evidence but not the current source's final performance
 > closure.  A current-byte formal rerun remains required before activation.
+> An authority-free activation-review consumer is now ready for that exact
+> rerun.  It first invokes the existing public validator over the complete
+> current-byte performance artifact and its fixed rank-eight subtree, then
+> joins the already frozen ranks-two-through-seven correctness qualification.
+> A non-positive timing observation deterministically recommends retaining the
+> current implementation; a positive observation only becomes
+> `REVIEW_FOR_SEPARATE_ACTIVATION`.  The review cannot activate code, claims no
+> whole-rank timing result, uses no performance threshold, and requires any
+> eventual switch to be a separate versioned change.  Until the active timing
+> run publishes and validates its artifact, no review or activation conclusion
+> exists.
 >
 > The optimized real eleven-record Kac build published a canonical bundle
 > containing all 11 records, and the clean detached public full-reopen has now

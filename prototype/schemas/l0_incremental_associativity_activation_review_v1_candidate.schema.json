@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/schemas/l0_incremental_associativity_activation_review_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "review_id", "body"],
+  "properties": {
+    "schema": {"const": "l0-incremental-associativity-activation-review@v1-candidate"},
+    "review_id": {"type": "string", "pattern": "^l0-incremental-associativity-activation-review-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code_snapshot", "performance_qualification", "review_source_bindings", "decision", "review_state", "authorities"],
+      "properties": {
+        "code_snapshot": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+        "performance_qualification": {"$ref": "#/$defs/performanceReference"},
+        "review_source_bindings": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {"$ref": "#/$defs/fileBinding"}
+        },
+        "decision": {"enum": ["REVIEW_FOR_SEPARATE_ACTIVATION", "RETAIN_CURRENT_IMPLEMENTATION"]},
+        "review_state": {"$ref": "#/$defs/reviewState"},
+        "authorities": {"$ref": "#/$defs/authorities"}
+      }
+    }
+  },
+  "$defs": {
+    "nonnegativeInteger": {"type": "integer", "minimum": 0},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "snapshot": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+    "fileBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "byte_count", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "performanceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "qualification_id", "byte_count", "sha256", "code_snapshot", "correctness_qualification_id", "stress_subtree_id", "baseline_wall_nanoseconds", "incremental_plan_wall_nanoseconds", "incremental_search_wall_nanoseconds", "incremental_total_wall_nanoseconds", "wall_nanoseconds_saved", "candidate_faster_observed", "scientific_projection_exact_equal"],
+      "properties": {
+        "schema": {"const": "l0-incremental-associativity-performance-qualification@v1-candidate"},
+        "qualification_id": {"type": "string", "pattern": "^l0-incremental-associativity-performance-qualification-sha256-[0-9a-f]{64}$"},
+        "byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "code_snapshot": {"$ref": "#/$defs/snapshot"},
+        "correctness_qualification_id": {"const": "l0-incremental-associativity-qualification-sha256-cfc91051f7f6b9d131a0012ddc625daa7de751398bb0642143f6a4011b17f447"},
+        "stress_subtree_id": {"const": "L0PC2S-sha256-5c9ac339a2325913e956a59efc2afef68ecb23ab73a9b83cbef6b51e2bf27e65"},
+        "baseline_wall_nanoseconds": {"$ref": "#/$defs/nonnegativeInteger"},
+        "incremental_plan_wall_nanoseconds": {"$ref": "#/$defs/nonnegativeInteger"},
+        "incremental_search_wall_nanoseconds": {"$ref": "#/$defs/nonnegativeInteger"},
+        "incremental_total_wall_nanoseconds": {"$ref": "#/$defs/nonnegativeInteger"},
+        "wall_nanoseconds_saved": {"type": "integer"},
+        "candidate_faster_observed": {"type": "boolean"},
+        "scientific_projection_exact_equal": {"const": true}
+      }
+    },
+    "reviewState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complete_correctness_qualification_reopened", "current_byte_performance_qualification_reopened", "rank_independent_formal_kernel_previously_typechecked", "fixed_rank_eight_stress_subtree_exact_equal", "candidate_faster_observed", "whole_rank_performance_claimed", "performance_threshold_used", "human_scientific_review_recorded", "ready_for_human_review", "separate_versioned_activation_change_required", "candidate_activated"],
+      "properties": {
+        "complete_correctness_qualification_reopened": {"const": true},
+        "current_byte_performance_qualification_reopened": {"const": true},
+        "rank_independent_formal_kernel_previously_typechecked": {"const": true},
+        "fixed_rank_eight_stress_subtree_exact_equal": {"const": true},
+        "candidate_faster_observed": {"type": "boolean"},
+        "whole_rank_performance_claimed": {"const": false},
+        "performance_threshold_used": {"const": false},
+        "human_scientific_review_recorded": {"const": false},
+        "ready_for_human_review": {"type": "boolean"},
+        "separate_versioned_activation_change_required": {"const": true},
+        "candidate_activated": {"const": false}
+      }
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scientific_authority", "exhaustion_authority", "release_authority", "activation_authority", "performance_activation_authority", "writer_authority", "product_authority", "resume_authority", "standalone_authority"],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "exhaustion_authority": {"const": false},
+        "release_authority": {"const": false},
+        "activation_authority": {"const": false},
+        "performance_activation_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false}
+      }
+    }
+  }
+}

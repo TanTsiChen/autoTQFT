@@ -18,6 +18,8 @@ from collections import defaultdict, deque
 import hashlib
 import io
 import itertools
+import sys
+import time
 from types import MappingProxyType
 
 import canonical_identity as CI
@@ -32,6 +34,12 @@ CERTIFICATE_CANONICALIZER = "autotqft-exact-json@v1"
 CERTIFICATE_DIGEST_ALGORITHM = "sha256"
 CHALLENGE_ENCODING = "shared-relabeling-bit-circuit@proposal-v1"
 
+_PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+_PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
+_PROGRESS_LANE = "based_ring_canonical_sat"
+_PROGRESS_OPERATION_CHUNK = 1 << 18
+_PROGRESS_MONOTONIC = time.monotonic
+
 # DRUP grammar and the RUP redundancy condition.  The mathematical binding of
 # each generated CNF is independently reconstructed in Julia.
 # scientific-ref: Wetzler_Heule_Hunt_DRAT_trim@doi_10.1007_978-3-319-09284-3_31
@@ -39,6 +47,154 @@ CHALLENGE_ENCODING = "shared-relabeling-bit-circuit@proposal-v1"
 
 def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _emit_watched_drup_progress(
+        *, unit_id, unit_ordinal, unit_count, state, message):
+    """Write one best-effort, verdict-inert watched-DRUP observation."""
+    try:
+        if (
+                type(unit_id) is not str or not unit_id or
+                type(unit_ordinal) is not int or
+                type(unit_count) is not int or
+                not 1 <= unit_ordinal <= unit_count or
+                state not in {"STARTED", "OBSERVED", "RETURNED"} or
+                type(message) is not str or not message):
+            return
+        event = {
+            "schema": _PROGRESS_SCHEMA,
+            "lane": _PROGRESS_LANE,
+            "context": "DRUP_REPLAY",
+            "phase": "WATCHED_RUP",
+            "unit_kind": "DRUP_PROOF_LINE",
+            "unit_id": unit_id,
+            "unit_ordinal": unit_ordinal,
+            "unit_count": unit_count,
+            "state": state,
+            "message": message,
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+        }
+        sys.stderr.write(
+            _PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        # Reporting must never change proof acceptance or rejection.
+        return
+
+
+def _watched_progress_interval(elapsed_seconds):
+    """Dynamically thin long traces without claiming an ETA or percentage."""
+    if elapsed_seconds < 60 * 60:
+        return 10 * 60
+    if elapsed_seconds < 6 * 60 * 60:
+        return 30 * 60
+    return 60 * 60
+
+
+class _WatchedDRUPProgress:
+    """Operational-only reporter for one finite watched-DRUP proof replay."""
+
+    def __init__(self, unit_id, unit_count):
+        self.unit_id = unit_id
+        self.unit_count = unit_count
+        self.started_at = self._now()
+        self.last_observed_at = self.started_at
+
+    @staticmethod
+    def _now():
+        try:
+            observed = _PROGRESS_MONOTONIC()
+            if type(observed) not in (int, float):
+                return None
+            return observed
+        except Exception:
+            return None
+
+    def _message(
+            self, *, proof_lines_completed, database_clauses,
+            queue_pops, watch_visits, queue_remaining, now):
+        elapsed = None
+        if now is not None and self.started_at is not None:
+            elapsed = max(0, int(now - self.started_at))
+        fields = (
+            ("proof_lines_completed", proof_lines_completed),
+            ("database_clauses", database_clauses),
+            ("queue_pops", queue_pops),
+            ("watch_visits", watch_visits),
+            ("queue_remaining", queue_remaining),
+        )
+        message = ";".join("%s=%d" % item for item in fields)
+        if elapsed is not None:
+            message += ";elapsed_seconds=%d" % elapsed
+        return message
+
+    def started(self):
+        try:
+            _emit_watched_drup_progress(
+                unit_id=self.unit_id,
+                unit_ordinal=1,
+                unit_count=self.unit_count,
+                state="STARTED",
+                message=(
+                    "proof_lines_completed=0;database_clauses=0;"
+                    "queue_pops=0;watch_visits=0;queue_remaining=0"),
+            )
+        except Exception:
+            return
+
+    def observe(
+            self, *, line_number, proof_lines_completed, database_clauses,
+            queue_pops=0, watch_visits=0, queue_remaining=0, force=False):
+        try:
+            now = self._now()
+            if not force:
+                if now is None or self.last_observed_at is None:
+                    return
+                elapsed = max(0, now - self.started_at)
+                if now - self.last_observed_at < _watched_progress_interval(
+                        elapsed):
+                    return
+            _emit_watched_drup_progress(
+                unit_id=self.unit_id,
+                unit_ordinal=max(1, min(line_number, self.unit_count)),
+                unit_count=self.unit_count,
+                state="OBSERVED",
+                message=self._message(
+                    proof_lines_completed=proof_lines_completed,
+                    database_clauses=database_clauses,
+                    queue_pops=queue_pops,
+                    watch_visits=watch_visits,
+                    queue_remaining=queue_remaining,
+                    now=now,
+                ),
+            )
+            if now is not None:
+                self.last_observed_at = now
+        except Exception:
+            return
+
+    def returned(self, database_clauses):
+        try:
+            now = self._now()
+            _emit_watched_drup_progress(
+                unit_id=self.unit_id,
+                unit_ordinal=self.unit_count,
+                unit_count=self.unit_count,
+                state="RETURNED",
+                message=self._message(
+                    proof_lines_completed=self.unit_count,
+                    database_clauses=database_clauses,
+                    queue_pops=0,
+                    watch_visits=0,
+                    queue_remaining=0,
+                    now=now,
+                ),
+            )
+        except Exception:
+            return
 
 
 def _normalize_clause(literals):
@@ -1389,7 +1545,7 @@ class _WatchedRUPDatabase:
             self.watched_by_literal[clause[0]].append(clause_id)
             self.watched_by_literal[clause[1]].append(clause_id)
 
-    def is_rup(self, clause):
+    def is_rup(self, clause, *, _progress=None):
         if self.contains_empty_clause:
             return True
         self.assignment_epoch += 1
@@ -1397,6 +1553,22 @@ class _WatchedRUPDatabase:
         stamps = self.assignment_stamps
         values = self.assignment_values
         queue = deque()
+        queue_pops = 0
+        watch_visits = 0
+        next_progress_watch_visit = _PROGRESS_OPERATION_CHUNK
+
+        def report_progress():
+            if _progress is None:
+                return
+            try:
+                _progress(
+                    queue_pops=queue_pops,
+                    watch_visits=watch_visits,
+                    queue_remaining=len(queue),
+                )
+            except Exception:
+                return
+
         for literal in self.unit_literals:
             variable = abs(literal)
             value = literal > 0
@@ -1421,7 +1593,9 @@ class _WatchedRUPDatabase:
 
         while queue:
             false_literal = -queue.popleft()
+            queue_pops += 1
             watching = self.watched_by_literal[false_literal]
+            scheduled_watch_visits = len(watching)
             cursor = 0
             while cursor < len(watching):
                 clause_id = watching[cursor]
@@ -1478,6 +1652,15 @@ class _WatchedRUPDatabase:
                     values[other_variable] = other_literal > 0
                     queue.append(other_literal)
                 cursor += 1
+            # Each watcher present at entry is processed exactly once: a
+            # replacement removes one item, while every retained watcher
+            # advances the cursor.  Aggregate once per queue pop so progress
+            # accounting does not burden the critical inner clause scan.
+            watch_visits += scheduled_watch_visits
+            if watch_visits >= next_progress_watch_visit:
+                report_progress()
+                next_progress_watch_visit = (
+                    watch_visits + _PROGRESS_OPERATION_CHUNK)
         return False
 
 
@@ -1495,22 +1678,49 @@ def check_drup(challenge, proof_lines):
         proof_lines[-1], challenge.num_vars)
     if final_deleting or final_clause:
         raise ValueError("DRUP trace does not end with the empty clause")
+    progress = _WatchedDRUPProgress(
+        type(challenge).__name__, len(proof_lines))
+    progress.started()
     database = _WatchedRUPDatabase(
         challenge.clauses(), challenge.num_vars)
+    progress.observe(
+        line_number=1,
+        proof_lines_completed=0,
+        database_clauses=len(database.clauses),
+        force=True,
+    )
+    current_line_number = 1
+
+    def observe_query(**counters):
+        progress.observe(
+            line_number=current_line_number,
+            proof_lines_completed=current_line_number - 1,
+            database_clauses=len(database.clauses),
+            **counters,
+        )
+
     saw_empty = False
     for line_number, raw_line in enumerate(proof_lines, start=1):
+        current_line_number = line_number
         deleting, clause = _parse_drup_line(
             raw_line, challenge.num_vars)
         if deleting:
             continue
-        if not database.is_rup(clause):
+        if not database.is_rup(clause, _progress=observe_query):
             raise ValueError(
                 "DRUP addition is not RUP at line %d" % line_number)
         database.add_clause(clause)
         if not clause:
             saw_empty = True
+        if line_number % 256 == 0:
+            progress.observe(
+                line_number=line_number,
+                proof_lines_completed=line_number,
+                database_clauses=len(database.clauses),
+            )
     if not saw_empty:
         raise ValueError("DRUP trace does not derive the empty clause")
+    progress.returned(len(database.clauses))
     return True
 
 

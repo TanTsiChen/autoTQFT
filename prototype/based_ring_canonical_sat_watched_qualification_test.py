@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import io
 import inspect
 import json
 from pathlib import Path
@@ -120,6 +121,17 @@ def _checker_outcome(checker, challenge, proof_lines):
     except ValueError as exc:
         return ("REJECTED", type(exc).__name__, str(exc))
     return ("ACCEPTED", result)
+
+
+def _progress_events(raw):
+    events = []
+    for line in raw.splitlines():
+        assert line.startswith(SAT._PROGRESS_PREFIX)
+        payload = line[len(SAT._PROGRESS_PREFIX):]
+        event = json.loads(payload)
+        assert CI.canonical_json(event) == payload
+        events.append(event)
+    return tuple(events)
 
 
 def _validator_outcome(validator, certificate, blobs):
@@ -350,6 +362,114 @@ def main():
                 SAT.check_drup, challenge, malformed)
             assert naive == watched
             assert naive[0] == "REJECTED"
+
+    # Operational watched-RUP events expose the finite proof denominator and
+    # the exact propagation counters without changing the public checker
+    # signature or its accepted result.  A broken observer remains fail-open.
+    _role, _blob_name, _statement_name, challenge, proof_lines = proof_cases[0]
+    progress_output = io.StringIO()
+    original_stderr = SAT.sys.stderr
+    try:
+        SAT.sys.stderr = progress_output
+        progress_outcome = _checker_outcome(
+            SAT.check_drup, challenge, proof_lines)
+    finally:
+        SAT.sys.stderr = original_stderr
+    assert progress_outcome == ("ACCEPTED", True)
+    events = _progress_events(progress_output.getvalue())
+    assert tuple(event["state"] for event in events) == (
+        "STARTED", "OBSERVED", "RETURNED")
+    assert all(event["unit_count"] == len(proof_lines) for event in events)
+    assert events[0]["unit_ordinal"] == 1
+    assert events[-1]["unit_ordinal"] == len(proof_lines)
+    assert events[-1]["message"].startswith(
+        "proof_lines_completed=%d;" % len(proof_lines))
+    for event in events:
+        assert event["schema"] == SAT._PROGRESS_SCHEMA
+        assert event["lane"] == SAT._PROGRESS_LANE
+        assert event["context"] == "DRUP_REPLAY"
+        assert event["phase"] == "WATCHED_RUP"
+        assert event["unit_kind"] == "DRUP_PROOF_LINE"
+        assert event["unit_id"] == type(challenge).__name__
+        assert event["scientific_authority"] is False
+        assert event["execution_authority"] is False
+        assert event["resume_authority"] is False
+        assert event["standalone_authority"] is False
+
+    timed_output = io.StringIO()
+    monotonic_values = iter((0.0, 599.0, 600.0))
+    original_monotonic = SAT._PROGRESS_MONOTONIC
+    try:
+        SAT.sys.stderr = timed_output
+        SAT._PROGRESS_MONOTONIC = lambda: next(monotonic_values)
+        timed_progress = SAT._WatchedDRUPProgress("SyntheticChallenge", 7)
+        timed_progress.observe(
+            line_number=3, proof_lines_completed=2, database_clauses=19,
+            queue_pops=11, watch_visits=101, queue_remaining=5)
+        timed_progress.observe(
+            line_number=3, proof_lines_completed=2, database_clauses=19,
+            queue_pops=13, watch_visits=137, queue_remaining=8)
+    finally:
+        SAT._PROGRESS_MONOTONIC = original_monotonic
+        SAT.sys.stderr = original_stderr
+    timed_events = _progress_events(timed_output.getvalue())
+    assert len(timed_events) == 1
+    assert timed_events[0]["state"] == "OBSERVED"
+    assert timed_events[0]["unit_ordinal"] == 3
+    assert timed_events[0]["unit_count"] == 7
+    assert timed_events[0]["message"] == (
+        "proof_lines_completed=2;database_clauses=19;queue_pops=13;"
+        "watch_visits=137;queue_remaining=8;elapsed_seconds=600")
+
+    class BrokenStderr:
+        def write(self, _value):
+            raise OSError("synthetic progress sink failure")
+
+        def flush(self):
+            raise OSError("synthetic progress sink failure")
+
+    original_monotonic = SAT._PROGRESS_MONOTONIC
+    try:
+        SAT.sys.stderr = BrokenStderr()
+        SAT._PROGRESS_MONOTONIC = lambda: (_ for _ in ()).throw(
+            RuntimeError("synthetic monotonic failure"))
+        broken_progress_outcome = _checker_outcome(
+            SAT.check_drup, challenge, proof_lines)
+    finally:
+        SAT._PROGRESS_MONOTONIC = original_monotonic
+        SAT.sys.stderr = original_stderr
+    assert broken_progress_outcome == progress_outcome
+
+    # The observer reaches the formerly black-box watched propagation loop.
+    # Its exact counters move monotonically, while an observer exception is
+    # unable to alter the RUP result.
+    counter_formula = ((1, 2),)
+    counters = []
+    original_chunk = SAT._PROGRESS_OPERATION_CHUNK
+    try:
+        SAT._PROGRESS_OPERATION_CHUNK = 1
+        observed_rup = SAT._WatchedRUPDatabase(
+            counter_formula, 2).is_rup(
+                (1,), _progress=lambda **row: counters.append(dict(row)))
+        broken_rup = SAT._WatchedRUPDatabase(
+            counter_formula, 2).is_rup(
+                (1,), _progress=lambda **_row: (_ for _ in ()).throw(
+                    RuntimeError("synthetic observer failure")))
+    finally:
+        SAT._PROGRESS_OPERATION_CHUNK = original_chunk
+    assert observed_rup is broken_rup is False
+    assert counters
+    counter_tuples = tuple(
+        (row["queue_pops"], row["watch_visits"])
+        for row in counters)
+    assert counter_tuples == tuple(sorted(counter_tuples))
+    assert counter_tuples[-1][0] >= 1
+    assert counter_tuples[-1][1] >= 1
+    assert SAT._watched_progress_interval(0) == 600
+    assert SAT._watched_progress_interval(3599) == 600
+    assert SAT._watched_progress_interval(3600) == 1800
+    assert SAT._watched_progress_interval(21599) == 1800
+    assert SAT._watched_progress_interval(21600) == 3600
 
     # Both proof roles reject exact valid-grammar non-RUP insertions at early
     # and middle positions, plus a corrupted final clause.  Rebinding the

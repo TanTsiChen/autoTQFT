@@ -227,6 +227,55 @@ def main():
         OB.sympy.minimal_polynomial = original_minpoly
         OB.sympy.nsimplify = original_nsimplify
 
+    # Ostrik Lemma 2.7(v)'s minimal-polynomial coefficient criterion is exact
+    # and agrees with the former Lemma 2.7(ii) quotient-of-conjugates route on
+    # small independently tractable algebraic integers.  The coefficient route
+    # avoids a fresh minimal-polynomial factorization for every quotient.
+    def quotient_of_conjugates_reference(value):
+        t = sympy.Symbol("t")
+        conjugates = sympy.Poly(
+            sympy.minimal_polynomial(value, t), t).all_roots()
+        undecided = False
+        for conjugate in conjugates:
+            integral = OB._is_algebraic_integer(
+                sympy.simplify(value / conjugate))
+            if integral is False:
+                return False
+            undecided = undecided or integral is None
+        return None if undecided else True
+
+    d_number_examples = (
+        sympy.Integer(2),
+        sympy.sqrt(2),
+        2 + sympy.sqrt(2),
+        (1 + sympy.sqrt(13)) / 2,
+        sympy.CRootOf(
+            sympy.Symbol("x") ** 3 - 26 * sympy.Symbol("x") ** 2
+            + 148 * sympy.Symbol("x") - 148,
+            2),
+    )
+    for example in d_number_examples:
+        assert OB._is_d_number(example) == quotient_of_conjugates_reference(
+            example)
+    assert OB._is_d_number(2 + sympy.sqrt(2)) is True
+    assert OB._is_d_number((1 + sympy.sqrt(13)) / 2) is False
+    # Ostrik's Example 1.6 uses this polynomial and Lemma 2.7(v) to rule out
+    # categorification; every root has the same minimal polynomial.
+    assert OB._is_d_number(d_number_examples[-1]) is False
+    original_obstruction_minpoly = OB._minpoly
+    obstruction_minpoly_calls = []
+
+    def counted_obstruction_minpoly(*args, **kwargs):
+        obstruction_minpoly_calls.append((args, kwargs))
+        return original_obstruction_minpoly(*args, **kwargs)
+
+    OB._minpoly = counted_obstruction_minpoly
+    try:
+        assert OB._is_d_number(d_number_examples[-1]) is False
+        assert len(obstruction_minpoly_calls) == 1
+    finally:
+        OB._minpoly = original_obstruction_minpoly
+
     # Common-field construction failure is a typed unresolved scientific state,
     # not a silent fallback to QQ and not an uncaught checker crash.
     original_field = FC.NF.Field

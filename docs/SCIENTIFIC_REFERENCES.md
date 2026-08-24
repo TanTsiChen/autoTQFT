@@ -13,9 +13,9 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Victor Ostrik, [*On formal codegrees of fusion categories*](https://arxiv.org/abs/0810.3242) (2008).
 - **Pin:** arXiv:0810.3242v2.
-- **Locator:** Theorem 1.2 and Corollary 1.3; Section 2.3, Lemma 2.7 for the equivalent quotient-of-conjugates criterion.
+- **Locator:** Theorem 1.2 and Corollary 1.3; Section 2.3, Lemma 2.7 for the equivalent quotient-of-conjugates and minimal-polynomial coefficient-divisibility criteria.
 - **Repository role:** `FPdim(C)` is a d-number for every fusion category, so an exact failure is a categorifiability obstruction.
-- **Applicability:** the implementation must establish the exact Frobenius--Perron dimension as an algebraic integer and decide the Lemma 2.7 criterion exactly; an undecidable algebraic-number operation remains unresolved.
+- **Applicability:** the implementation must establish the exact Frobenius--Perron dimension as an algebraic integer and decide a Lemma 2.7 criterion exactly. The current cheap obstruction uses condition (v): for the monic minimal polynomial `x^n + a_1 x^(n-1) + ... + a_n`, every `a_n^i` must divide `a_i^n`. An undecidable algebraic-number operation remains unresolved.
 
 ### `Kac_Peterson_affine_modular_S@doi_10.1016_0001-8708_84_90032-X`
 

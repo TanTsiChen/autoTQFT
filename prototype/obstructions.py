@@ -94,23 +94,40 @@ def _is_algebraic_integer(x):
 
 
 def _is_d_number(x):
-    """Decide Ostrik's quotient-of-conjugates d-number criterion exactly.
+    """Decide Ostrik's minimal-polynomial d-number criterion exactly.
 
-    An algebraic integer x is a d-number iff x / sigma(x) is an algebraic
-    integer for every Galois conjugate sigma(x) (arXiv:0810.3242v2,
-    Section 2.3, Lemma 2.7). Corollary 1.3 proves that FPdim(C) has this
+    If the minimal polynomial is
+
+        p(t) = t**n + a_1*t**(n-1) + ... + a_n,
+
+    Lemma 2.7(v) of arXiv:0810.3242v2 says that ``x`` is a d-number iff
+    ``a_n**i`` divides ``a_i**n`` for every ``i=1,...,n``.  This is
+    equivalent to the quotient-of-conjugates condition in Lemma 2.7(ii), but
+    avoids constructing and factoring a new minimal polynomial for every
+    quotient ``x / sigma(x)``.  Corollary 1.3 proves that FPdim(C) has this
     property for every fusion category. Returns True/False/None.
     """
     try:
         t = sympy.Symbol("t")
-        conj = sympy.Poly(_minpoly(x, t), t).all_roots()
-        undecided = False
-        for r in conj:
-            integral = _is_algebraic_integer(sympy.simplify(x / r))
-            if integral is False:
+        polynomial = sympy.Poly(_minpoly(x, t), t)
+        coefficients = polynomial.all_coeffs()
+        degree = polynomial.degree()
+        if degree < 1 or coefficients[0] != 1:
+            return False
+        if any(coefficient.is_integer is False for coefficient in coefficients):
+            return False
+        if any(coefficient.is_integer is None for coefficient in coefficients):
+            return None
+        constant = int(coefficients[-1])
+        if constant == 0:
+            # FPdim is strictly positive, so this branch is outside the caller's
+            # scientific domain.  Keep the generic helper three-valued rather
+            # than assigning a quotient-of-zero convention.
+            return None
+        for index, coefficient in enumerate(coefficients[1:], 1):
+            if int(coefficient) ** degree % abs(constant ** index) != 0:
                 return False
-            undecided = undecided or integral is None
-        return None if undecided else True
+        return True
     except Exception:                                  # noqa: BLE001
         return None
 

@@ -16,9 +16,16 @@ function ring_key(ring)
 end
 
 function main()
-    ranks = "--rank6" in ARGS ? (2:6) : (2:5)
-    all(argument == "--rank6" for argument in ARGS) ||
-        error("supported test argument is --rank6")
+    maximum_rank = if isempty(ARGS)
+        5
+    elseif ARGS == ["--rank6"]
+        6
+    elseif ARGS == ["--rank7"]
+        7
+    else
+        error("supported test arguments are --rank6 and --rank7")
+    end
+    ranks = 2:maximum_rank
     total_baseline_nodes = 0
     total_candidate_nodes = 0
     total_canonical_prunes = 0
@@ -42,6 +49,9 @@ function main()
 
     for rank in ranks
         for dual in Enumerate.duality_layouts(rank)
+            layout_baseline_nodes = 0
+            layout_candidate_nodes = 0
+            layout_canonical_prunes = 0
             partition = Enumerate.layout_partition(rank, dual)
             candidate_plan =
                 L0PartialCanonicalPruningCandidate._partial_canonical_plan(
@@ -61,6 +71,9 @@ function main()
                 total_baseline_nodes += baseline.nodes
                 total_candidate_nodes += candidate.state.nodes
                 total_canonical_prunes += candidate.canonical_prunes
+                layout_baseline_nodes += baseline.nodes
+                layout_candidate_nodes += candidate.state.nodes
+                layout_canonical_prunes += candidate.canonical_prunes
                 @test candidate.state.nodes <= baseline.nodes
                 @test candidate.state.accepts == baseline.accepts
             end
@@ -68,6 +81,15 @@ function main()
             candidate_keys = sort!(ring_key.(candidate_rings))
             @test candidate_keys == baseline_keys
             total_rings += length(candidate_keys)
+            println(
+                "l0_partial_canonical_layout_returned ",
+                "rank=", rank,
+                " dual=", join(dual, ","),
+                " subtrees=", length(partition.prefixes),
+                " rings=", length(candidate_keys),
+                " baseline_nodes=", layout_baseline_nodes,
+                " candidate_nodes=", layout_candidate_nodes,
+                " canonical_prunes=", layout_canonical_prunes)
         end
     end
 

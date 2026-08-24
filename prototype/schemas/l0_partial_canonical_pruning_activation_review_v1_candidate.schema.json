@@ -1,0 +1,189 @@
+{
+  "$id": "https://example.invalid/autotqft/schemas/l0_partial_canonical_pruning_activation_review_v1_candidate.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "authorities": {
+      "additionalProperties": false,
+      "properties": {
+        "activation_authority": {"const": false},
+        "exhaustion_authority": {"const": false},
+        "product_authority": {"const": false},
+        "release_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "scientific_authority": {"const": false},
+        "standalone_authority": {"const": false},
+        "writer_authority": {"const": false}
+      },
+      "required": [
+        "scientific_authority",
+        "exhaustion_authority",
+        "release_authority",
+        "activation_authority",
+        "writer_authority",
+        "product_authority",
+        "resume_authority",
+        "standalone_authority"
+      ],
+      "type": "object"
+    },
+    "binding": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_count": {"minimum": 1, "type": "integer"},
+        "path": {"minLength": 1, "type": "string"},
+        "sha256": {"pattern": "^[0-9a-f]{64}$", "type": "string"}
+      },
+      "required": ["path", "byte_count", "sha256"],
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "body": {
+      "additionalProperties": false,
+      "properties": {
+        "authorities": {"$ref": "#/$defs/authorities"},
+        "code_snapshot": {
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+          "type": "string"
+        },
+        "formal_execution": {
+          "additionalProperties": false,
+          "properties": {
+            "executable_sha256": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+            "implementation": {"const": "Lean"},
+            "theorem_names": {
+              "const": [
+                "AutoTQFT.firstGreaterAt_excludes_every_completion",
+                "AutoTQFT.firstGreaterAt_not_canonical"
+              ]
+            },
+            "typecheck_exit_zero": {"const": true},
+            "typecheck_stderr_empty": {"const": true},
+            "typecheck_stdout_empty": {"const": true},
+            "version": {"const": "4.32.0"},
+            "version_observation": {
+              "pattern": "^Lean \\(version 4\\.32\\.0,",
+              "type": "string"
+            }
+          },
+          "required": [
+            "implementation",
+            "version",
+            "version_observation",
+            "executable_sha256",
+            "theorem_names",
+            "typecheck_exit_zero",
+            "typecheck_stdout_empty",
+            "typecheck_stderr_empty"
+          ],
+          "type": "object"
+        },
+        "formal_source_bindings": {
+          "items": {"$ref": "#/$defs/binding"},
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "implementation_mapping": {
+          "additionalProperties": false,
+          "properties": {
+            "current_greater_than_relabel_action": {"const": "PRUNE"},
+            "current_less_than_relabel_action": {"const": "KEEP"},
+            "formal_theorem_rank_independent": {"const": true},
+            "lexical_source": {"const": "plan.lexical_indices"},
+            "one_value": {"const": 1},
+            "relabelled_source": {"const": "plan.relabelled_indices"},
+            "unknown_earlier_coordinate_action": {"const": "FAIL_OPEN_KEEP"},
+            "unknown_value": {"const": -1},
+            "zero_value": {"const": 0}
+          },
+          "required": [
+            "unknown_value",
+            "zero_value",
+            "one_value",
+            "unknown_earlier_coordinate_action",
+            "current_less_than_relabel_action",
+            "current_greater_than_relabel_action",
+            "lexical_source",
+            "relabelled_source",
+            "formal_theorem_rank_independent"
+          ],
+          "type": "object"
+        },
+        "implementation_source_bindings": {
+          "items": {"$ref": "#/$defs/binding"},
+          "maxItems": 5,
+          "minItems": 5,
+          "type": "array"
+        },
+        "qualification": {
+          "additionalProperties": false,
+          "properties": {
+            "accepted_ring_count": {"const": 114},
+            "baseline_nodes": {"const": 283488462},
+            "byte_count": {"minimum": 1, "type": "integer"},
+            "candidate_nodes": {"const": 3108072},
+            "canonical_prunes": {"const": 179159},
+            "qualification_id": {
+              "const": "l0-partial-canonical-pruning-qualification-sha256-a374343f9907304f1ad40710042fc8a65ec32ab2dd6d5bfd51106375cbbd5558"
+            },
+            "qualified_ranks": {"const": [2, 3, 4, 5, 6, 7]},
+            "schema": {"const": "l0-partial-canonical-pruning-qualification@v1-candidate"},
+            "sha256": {"const": "d0008b80376b458c40a5f72cebc99a93d3b1d6ac0b6415fc099652fabbe0d5cf"}
+          },
+          "required": [
+            "schema",
+            "qualification_id",
+            "byte_count",
+            "sha256",
+            "qualified_ranks",
+            "accepted_ring_count",
+            "baseline_nodes",
+            "candidate_nodes",
+            "canonical_prunes"
+          ],
+          "type": "object"
+        },
+        "review_state": {
+          "additionalProperties": false,
+          "properties": {
+            "candidate_activated": {"const": false},
+            "complete_finite_differential_reopened": {"const": true},
+            "human_scientific_review_recorded": {"const": false},
+            "implementation_mapping_declared": {"const": true},
+            "rank_independent_formal_kernel_typechecked": {"const": true},
+            "ready_for_human_review": {"const": true}
+          },
+          "required": [
+            "complete_finite_differential_reopened",
+            "rank_independent_formal_kernel_typechecked",
+            "implementation_mapping_declared",
+            "human_scientific_review_recorded",
+            "ready_for_human_review",
+            "candidate_activated"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "code_snapshot",
+        "qualification",
+        "formal_source_bindings",
+        "implementation_source_bindings",
+        "formal_execution",
+        "implementation_mapping",
+        "review_state",
+        "authorities"
+      ],
+      "type": "object"
+    },
+    "review_id": {
+      "pattern": "^l0-partial-canonical-pruning-activation-review-sha256-[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {"const": "l0-partial-canonical-pruning-activation-review@v1-candidate"}
+  },
+  "required": ["schema", "review_id", "body"],
+  "type": "object"
+}

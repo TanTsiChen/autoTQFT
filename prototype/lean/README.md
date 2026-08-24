@@ -26,6 +26,19 @@ separately graded claims in the roadmap.
   No mathlib: finite integer arithmetic only. mathlib enters at the
   fusion-category / number-field layer, not here.
 
+- **`PartialCanonical.lean` -- rank-independent pruning soundness.**
+  - models an L0 partial binary table as fixed or unknown coordinates;
+  - models the current and one relabelled lexical coordinate order;
+  - proves that a fixed first difference `current=1`, `relabel=0`, preceded
+    only by fixed equal coordinates, survives every completion;
+  - therefore proves that every such completion is noncanonical under the
+    relabelling. Unknown earlier coordinates establish no witness and remain
+    fail-open.
+
+  The theorem is the generic mathematical reason the Julia partial-canonical
+  candidate may prune; finite ranks-two-through-seven differential evidence
+  remains a separate implementation-qualification obligation.
+
 - **`../gen_lean_cert.py` -- the generator.** Reads a `BasedRingPresentationSpec@v1`
   JSON -- the *same artifact* the exact engine and the store consume -- decides
   the outcome with the exact engine, and emits a `certs/<name>.lean` that builds
@@ -46,7 +59,7 @@ separately graded claims in the roadmap.
 ```
 ./check_certs.sh        # regenerate every cert from its fixture and check it
 # or manually:
-lake build                       # build the kernel
+lake build                       # build both generic kernels
 python3 ../gen_lean_cert.py ../fixtures/fibonacci.json
 lake env lean certs/fibonacci.lean
 ```

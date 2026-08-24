@@ -1,5 +1,5 @@
 name = "autotqft-basedring"
-defaultTargets = ["BasedRing"]
+defaultTargets = ["BasedRing", "PartialCanonical"]
 
 # No dependencies: the based-ring profile needs only Lean 4 core (finite
 # decidable arithmetic). mathlib enters later, at the fusion-category /
@@ -7,3 +7,6 @@ defaultTargets = ["BasedRing"]
 
 [[lean_lib]]
 name = "BasedRing"
+
+[[lean_lib]]
+name = "PartialCanonical"

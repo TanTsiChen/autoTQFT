@@ -1,5 +1,6 @@
 """Complete-tree differential for incremental associativity checking."""
 
+include(joinpath(@__DIR__, "src", "CanonicalIdentity.jl"))
 include(joinpath(@__DIR__, "src", "Enumerate.jl"))
 include(joinpath(
     @__DIR__, "src", "L0PartialCanonicalPruningCandidate.jl"))
@@ -7,6 +8,7 @@ include(joinpath(
     @__DIR__, "src", "L0IncrementalAssociativityCandidate.jl"))
 
 using Test
+using .CanonicalIdentity: canonical_json
 using .Enumerate
 using .L0PartialCanonicalPruningCandidate
 using .L0IncrementalAssociativityCandidate
@@ -18,6 +20,27 @@ function ring_key(ring)
      automorphisms)
 end
 
+function emit_progress(state, ordinal, total, rank, layout, message)
+    document = Dict{String,Any}(
+        "schema" => "scientific-operational-progress-event@v1-candidate",
+        "lane" => "category_l0",
+        "context" => "L0_INCREMENTAL_ASSOCIATIVITY_DIFFERENTIAL",
+        "phase" => "COMPLETE_LAYOUT_TREE_DIFFERENTIAL",
+        "unit_kind" => "duality_layout",
+        "unit_id" => "rank-$(rank)-layout-$(layout)",
+        "unit_ordinal" => ordinal,
+        "unit_count" => total,
+        "state" => state,
+        "message" => message,
+        "scientific_authority" => false,
+        "execution_authority" => false,
+        "resume_authority" => false,
+        "standalone_authority" => false,
+    )
+    println(stderr, "AUTOTQFT_PROGRESS ", canonical_json(document))
+    flush(stderr)
+end
+
 function main()
     maximum_rank = isempty(ARGS) ? 5 :
         ARGS == ["--rank7"] ? 7 :
@@ -26,9 +49,18 @@ function main()
     node_count = 0
     equation_checks = 0
     accepted_count = 0
+    total_layouts = sum(
+        length(Enumerate.duality_layouts(rank)) for rank in 2:maximum_rank)
+    layout_ordinal = 0
 
     for rank in 2:maximum_rank
-        for dual in Enumerate.duality_layouts(rank)
+        layouts = Enumerate.duality_layouts(rank)
+        for (rank_layout_index, dual) in enumerate(layouts)
+            layout_ordinal += 1
+            emit_progress(
+                "STARTED", layout_ordinal, total_layouts,
+                rank, rank_layout_index,
+                "rank=$(rank) layout=$(rank_layout_index) started")
             partition = Enumerate.layout_partition(rank, dual)
             layout = build_incremental_layout_plan(rank, dual)
             @test layout.prefixes == partition.prefixes
@@ -72,6 +104,11 @@ function main()
                 accepted_count += candidate.state.accepts
                 subtree_index > 0 || error("unreachable subtree ordinal")
             end
+            emit_progress(
+                "RETURNED", layout_ordinal, total_layouts,
+                rank, rank_layout_index,
+                "rank=$(rank) layout=$(rank_layout_index) " *
+                "subtrees=$(length(partition.prefixes)) returned")
         end
     end
 

@@ -27,6 +27,14 @@ import verify_modular as MOD
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def _assert_raises(exception_type, action):
+    try:
+        action()
+    except exception_type:
+        return
+    raise AssertionError("expected %s" % exception_type.__name__)
+
+
 def _fixture(name):
     with open(os.path.join(_HERE, "fixtures", "braided", name + ".json")) as fh:
         return json.load(fh)
@@ -281,6 +289,26 @@ def main():
              "divisible": True},
         ],
     }
+    assert OB.validate_d_number_certificate(
+        d_number_examples[-1], paper_certificate) is False
+    changed_coefficient = copy.deepcopy(paper_certificate)
+    changed_coefficient["minimal_polynomial_coefficients"][1] = -25
+    _assert_raises(
+        ValueError,
+        lambda: OB.validate_d_number_certificate(
+            d_number_examples[-1], changed_coefficient))
+    changed_check = copy.deepcopy(paper_certificate)
+    changed_check["coefficient_divisibility_checks"][0]["divisible"] = True
+    _assert_raises(
+        ValueError,
+        lambda: OB.validate_d_number_certificate(
+            d_number_examples[-1], changed_check))
+    bool_degree = copy.deepcopy(paper_certificate)
+    bool_degree["degree"] = True
+    _assert_raises(
+        ValueError,
+        lambda: OB.validate_d_number_certificate(
+            d_number_examples[-1], bool_degree))
     # Without a monic integral minimal polynomial the theorem premise has not
     # been established; this remains unresolved rather than becoming a false
     # obstruction.

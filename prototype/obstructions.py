@@ -153,6 +153,71 @@ def _is_d_number(x):
     return _d_number_decision(x)[0]
 
 
+def validate_d_number_certificate(x, certificate):
+    """Replay an exact coefficient-divisibility certificate for ``x``.
+
+    A certificate is not trusted merely because its arithmetic rows divide.
+    This routine first recomputes the exact minimal polynomial of the supplied
+    algebraic number and requires byte-for-value equality with the retained
+    coefficients.  It then reconstructs every Lemma 2.7(v) power and
+    divisibility result.  Malformed, non-integral, or unbound evidence is
+    rejected; the returned boolean is the replayed d-number decision.
+
+    This is a deterministic replay of the same exact implementation, not an
+    independent second algebra system.  A later claim that uses a negative to
+    skip a solver must bind this replay and whatever independent assurance its
+    claim profile requires.
+    """
+    if not isinstance(certificate, dict) or set(certificate) != {
+            "criterion", "degree", "minimal_polynomial_coefficients",
+            "coefficient_divisibility_checks"}:
+        raise ValueError("d-number certificate has the wrong shape")
+    if certificate["criterion"] != \
+            "Ostrik-arXiv-0810.3242v2-Lemma-2.7(v)":
+        raise ValueError("d-number certificate uses the wrong criterion")
+    degree = certificate["degree"]
+    if isinstance(degree, bool) or not isinstance(degree, int) or degree < 1:
+        raise ValueError("d-number certificate degree is invalid")
+    coefficients = certificate["minimal_polynomial_coefficients"]
+    if (
+            not isinstance(coefficients, list) or
+            len(coefficients) != degree + 1 or
+            any(isinstance(value, bool) or not isinstance(value, int)
+                for value in coefficients) or
+            coefficients[0] != 1 or coefficients[-1] == 0):
+        raise ValueError("d-number certificate coefficients are invalid")
+    try:
+        t = sympy.Symbol("t")
+        replayed_polynomial = sympy.Poly(_minpoly(x, t), t)
+        replayed_coefficients = [
+            int(coefficient)
+            for coefficient in replayed_polynomial.all_coeffs()]
+    except Exception as exc:  # noqa: BLE001
+        raise ValueError(
+            "d-number certificate minimal polynomial could not be replayed") \
+            from exc
+    if (
+            replayed_polynomial.degree() != degree or
+            replayed_coefficients != coefficients):
+        raise ValueError(
+            "d-number certificate is not bound to the supplied algebraic number")
+    constant = coefficients[-1]
+    expected_checks = []
+    for index, coefficient in enumerate(coefficients[1:], 1):
+        coefficient_power = coefficient ** degree
+        constant_power = abs(constant ** index)
+        expected_checks.append({
+            "index": index,
+            "coefficient": coefficient,
+            "coefficient_power": coefficient_power,
+            "constant_power": constant_power,
+            "divisible": coefficient_power % constant_power == 0,
+        })
+    if certificate["coefficient_divisibility_checks"] != expected_checks:
+        raise ValueError("d-number certificate arithmetic replay differs")
+    return all(check["divisible"] for check in expected_checks)
+
+
 def check(spec):
     br = VBR.check(spec)
     if br["outcome"] in (VBR.INPUT_INVALID, VBR.INPUT_INCOMPLETE):

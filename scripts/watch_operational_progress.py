@@ -22,6 +22,7 @@ from typing import Any
 
 PREFIX = b"AUTOTQFT_PROGRESS "
 SCHEMA = "scientific-operational-progress-event@v1-candidate"
+DEFAULT_DISCOVERY_BASENAMES = ("producer-progress.jsonl",)
 _PORTABLE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+\-]*\Z")
 _STATE = frozenset({"STARTED", "OBSERVED", "PROGRESS", "RETURNED", "FAILED"})
 _FALSE_AUTHORITIES = (
@@ -194,8 +195,27 @@ class _Tail:
         return pieces
 
 
-def _discover_progress_paths(roots: list[str]) -> list[str]:
-    """Find regular sidecars without following directory or file symlinks."""
+def _discovery_basenames(values: list[str] | tuple[str, ...]) -> tuple[str, ...]:
+    selected = values or DEFAULT_DISCOVERY_BASENAMES
+    result = []
+    for value in selected:
+        if (
+                type(value) is not str or not value or
+                value in {".", ".."} or os.path.basename(value) != value or
+                _PORTABLE.fullmatch(value) is None):
+            raise OperationalProgressRejected(
+                "progress discovery name is not an exact basename")
+        if value not in result:
+            result.append(value)
+    return tuple(result)
+
+
+def _discover_progress_paths(
+        roots: list[str],
+        basenames: list[str] | tuple[str, ...] = DEFAULT_DISCOVERY_BASENAMES,
+        ) -> list[str]:
+    """Find selected regular logs without following directory/file symlinks."""
+    selected = frozenset(_discovery_basenames(basenames))
     discovered = []
     for token in roots:
         root = os.path.abspath(token)
@@ -218,21 +238,22 @@ def _discover_progress_paths(roots: list[str]) -> list[str]:
                 if stat.S_ISDIR(mode) and not stat.S_ISLNK(mode):
                     retained_names.append(name)
             names[:] = retained_names
-            if "producer-progress.jsonl" not in files:
-                continue
-            path = os.path.join(directory, "producer-progress.jsonl")
-            try:
-                mode = os.lstat(path).st_mode
-            except OSError:
-                continue
-            if stat.S_ISREG(mode) and not stat.S_ISLNK(mode):
-                discovered.append(os.path.abspath(path))
+            for name in selected.intersection(files):
+                path = os.path.join(directory, name)
+                try:
+                    mode = os.lstat(path).st_mode
+                except OSError:
+                    continue
+                if stat.S_ISREG(mode) and not stat.S_ISLNK(mode):
+                    discovered.append(os.path.abspath(path))
     return sorted(set(discovered))
 
 
 def _refresh_tails(
-        tails: dict[str, _Tail], discovery_roots: list[str]) -> None:
-    for path in _discover_progress_paths(discovery_roots):
+        tails: dict[str, _Tail], discovery_roots: list[str],
+        basenames: list[str] | tuple[str, ...] = DEFAULT_DISCOVERY_BASENAMES,
+        ) -> None:
+    for path in _discover_progress_paths(discovery_roots, basenames):
         tails.setdefault(path, _Tail(path))
 
 
@@ -260,8 +281,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--discover-under", action="append", default=[], metavar="OUTPUT_ROOT",
         help=(
-            "read-only discovery of producer-progress.jsonl below an output "
-            "root, including roots or sidecars created after startup"))
+            "read-only discovery of selected progress logs below an output "
+            "root, including roots or logs created after startup"))
+    parser.add_argument(
+        "--discover-name", action="append", default=[], metavar="BASENAME",
+        help=(
+            "exact progress-log basename to discover; repeat for multiple "
+            "claim-specific logs (default: producer-progress.jsonl)"))
     parser.add_argument(
         "--follow", action="store_true",
         help="continue reading appended complete lines")
@@ -284,10 +310,16 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--stable-seconds is meaningful only with --follow")
     if not arguments.files and not arguments.discover_under:
         parser.error("provide a progress file or --discover-under output root")
+    if arguments.discover_name and not arguments.discover_under:
+        parser.error("--discover-name requires --discover-under")
+    try:
+        discovery_basenames = _discovery_basenames(arguments.discover_name)
+    except OperationalProgressRejected as exc:
+        parser.error(str(exc))
 
     tails = {
         os.path.abspath(path): _Tail(path) for path in arguments.files}
-    _refresh_tails(tails, arguments.discover_under)
+    _refresh_tails(tails, arguments.discover_under, discovery_basenames)
     _render_new(list(tails.values()))
     if not arguments.follow:
         return 0
@@ -295,7 +327,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         while True:
             time.sleep(arguments.poll_seconds)
-            _refresh_tails(tails, arguments.discover_under)
+            _refresh_tails(
+                tails, arguments.discover_under, discovery_basenames)
             if _render_new(list(tails.values())):
                 last_visible = time.monotonic()
             elif time.monotonic() - last_visible >= arguments.stable_seconds:

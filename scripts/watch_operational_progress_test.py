@@ -114,6 +114,14 @@ def main() -> int:
             sidecar_directory, "producer-progress.jsonl")
         with open(sidecar, "wb") as handle:
             handle.write(raw + b"\n")
+        member_directory = os.path.join(discovery_root, "members", "level-0005")
+        os.makedirs(member_directory)
+        primary_log = os.path.join(member_directory, "primary-stderr.log")
+        replay_log = os.path.join(
+            member_directory, "independent-replay-stderr.log")
+        for log in (primary_log, replay_log):
+            with open(log, "wb") as handle:
+                handle.write(raw + b"\n")
         WATCH._refresh_tails(tails, [discovery_root])
         assert list(tails) == [os.path.abspath(sidecar)]
         WATCH._refresh_tails(tails, [discovery_root])
@@ -124,6 +132,20 @@ def main() -> int:
                 "--discover-under", discovery_root]) == 0
         assert discovered_output.getvalue().count(
             "CANONICAL_VALIDATOR STARTED") == 1
+        selected_paths = WATCH._discover_progress_paths(
+            [discovery_root], [
+                "producer-progress.jsonl", "primary-stderr.log",
+                "independent-replay-stderr.log", "primary-stderr.log"])
+        assert selected_paths == sorted(map(os.path.abspath, (
+            replay_log, primary_log, sidecar)))
+        selected_output = io.StringIO()
+        with contextlib.redirect_stdout(selected_output):
+            assert WATCH.main([
+                "--discover-under", discovery_root,
+                "--discover-name", "primary-stderr.log",
+                "--discover-name", "independent-replay-stderr.log"]) == 0
+        assert selected_output.getvalue().count(
+            "CANONICAL_VALIDATOR STARTED") == 2
 
         outside = os.path.join(temporary, "outside-progress.jsonl")
         with open(outside, "wb") as handle:
@@ -160,6 +182,20 @@ def main() -> int:
                     raise AssertionError(
                         "progress reader accepted a non-finite interval")
 
+        for name in (
+                "", ".", "..", "../progress.log", "/tmp/progress.log",
+                "bad\nprogress.log"):
+            with contextlib.redirect_stderr(io.StringIO()):
+                try:
+                    WATCH.main([
+                        "--discover-under", discovery_root,
+                        "--discover-name", name])
+                except SystemExit as exc:
+                    assert exc.code == 2
+                else:
+                    raise AssertionError(
+                        "progress reader accepted a non-basename discovery")
+
         with contextlib.redirect_stderr(io.StringIO()):
             try:
                 WATCH.main([])
@@ -172,7 +208,7 @@ def main() -> int:
     print(
         "watch_operational_progress_test=PASS canonical=true "
         "duplicate=false authority=false partial_tail=deferred "
-        "late_discovery=true symlink_follow=false "
+        "late_discovery=true selected_basenames=true symlink_follow=false "
         "supervision=false resume=false")
     return 0
 

@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/scientific-theory-proposal-method-experiment-v1-candidate.schema.json",
+  "oneOf": [
+    {"$ref": "#/$defs/plan"},
+    {"$ref": "#/$defs/evaluation"},
+    {"$ref": "#/$defs/comparison"}
+  ],
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "contentId": {"type": "string", "pattern": "^[a-z][a-z0-9-]*-sha256-[0-9a-f]{64}$"},
+    "authorityBoundaries": {
+      "type": "object",
+      "required": [
+        "scientific_authority", "verifier_authority", "equivalence_authority",
+        "novelty_authority", "admission_authority", "release_authority",
+        "writer_authority", "product_authority", "standalone_evidence_authority",
+        "permanent_proposer_role_authority"
+      ],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "verifier_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "standalone_evidence_authority": {"const": false},
+        "permanent_proposer_role_authority": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "reference": {
+      "type": "object",
+      "required": ["schema", "artifact_id", "artifact_schema", "media_type", "byte_count", "sha256"],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "media_type": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha"}
+      },
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "required": ["coordinate_lane", "producer_kind", "producer_ruleset", "representation", "presentation_profile", "blocking_profile", "blocking_claims"],
+      "properties": {
+        "coordinate_lane": {"enum": ["category_coordinate", "symmetry_coordinate"]},
+        "producer_kind": {"enum": ["main_agent", "untrusted_worker"]},
+        "producer_ruleset": {"type": "string", "minLength": 1, "maxLength": 200},
+        "representation": {"const": "direct_exact_presentation"},
+        "presentation_profile": {"enum": ["scalar@v1", "multiplicity@v2"]},
+        "blocking_profile": {"enum": ["fusion_category", "braided_fusion_category"]},
+        "blocking_claims": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      },
+      "additionalProperties": false
+    },
+    "contextBinding": {
+      "type": "object",
+      "required": ["context_id", "canonical_document_sha256", "canonical_document_byte_count", "rendered_prompt_sha256", "rendered_prompt_byte_count"],
+      "properties": {
+        "context_id": {"type": "string", "pattern": "^literature-context-sha256:[0-9a-f]{64}$"},
+        "canonical_document_sha256": {"$ref": "#/$defs/sha"},
+        "canonical_document_byte_count": {"type": "integer", "minimum": 1},
+        "rendered_prompt_sha256": {"$ref": "#/$defs/sha"},
+        "rendered_prompt_byte_count": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "promptBinding": {
+      "type": "object",
+      "required": ["protocol", "sha256", "byte_count"],
+      "properties": {
+        "protocol": {"const": "bounded-untrusted-direct-exact-proposal-prompt@v1"},
+        "sha256": {"$ref": "#/$defs/sha"},
+        "byte_count": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "plan": {
+      "type": "object",
+      "required": ["schema", "plan_id", "body"],
+      "properties": {
+        "schema": {"const": "scientific-theory-proposal-method-plan@v1-candidate"},
+        "plan_id": {"$ref": "#/$defs/contentId"},
+        "body": {
+          "type": "object",
+          "required": ["activation", "authority", "experiment_key", "arm", "task", "submission_budget", "context", "prompt_binding", "source_firewall", "measurement_boundary", "authority_boundaries"],
+          "properties": {
+            "activation": {"const": "untrusted-proposal-method-experiment-candidate"},
+            "authority": {"const": "bounded_untrusted_proposal_method_observation_same_exact_verifier_no_admission_no_release_no_writer"},
+            "experiment_key": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{0,99}$"},
+            "arm": {"enum": ["context_free", "literature_informed"]},
+            "task": {"$ref": "#/$defs/task"},
+            "submission_budget": {
+              "type": "object",
+              "required": ["max_proposals", "max_total_payload_bytes", "feedback_round_count"],
+              "properties": {
+                "max_proposals": {"type": "integer", "minimum": 1, "maximum": 128},
+                "max_total_payload_bytes": {"type": "integer", "minimum": 1},
+                "feedback_round_count": {"const": 0}
+              },
+              "additionalProperties": false
+            },
+            "context": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/contextBinding"}]},
+            "prompt_binding": {"$ref": "#/$defs/promptBinding"},
+            "source_firewall": {
+              "type": "object",
+              "required": ["exact_external_database_rows_available", "post_freeze_comparison_answers_available", "prior_product_catalogue_entries_available", "context_consumed_by_verifier", "proposal_origin_consumed_by_verifier"],
+              "properties": {
+                "exact_external_database_rows_available": {"const": false},
+                "post_freeze_comparison_answers_available": {"const": false},
+                "prior_product_catalogue_entries_available": {"const": false},
+                "context_consumed_by_verifier": {"const": false},
+                "proposal_origin_consumed_by_verifier": {"const": false}
+              },
+              "additionalProperties": false
+            },
+            "measurement_boundary": {
+              "type": "object",
+              "required": ["same_exact_verifier_route_required", "exact_verified_yield_reported", "distinct_exact_payloads_reported", "presentation_strata_reported", "category_equivalence_classes_computed", "novelty_computed", "admission_computed", "equal_inference_and_tool_budget_attested", "permanent_proposer_role_decided"],
+              "properties": {
+                "same_exact_verifier_route_required": {"const": true},
+                "exact_verified_yield_reported": {"const": true},
+                "distinct_exact_payloads_reported": {"const": true},
+                "presentation_strata_reported": {"const": true},
+                "category_equivalence_classes_computed": {"const": false},
+                "novelty_computed": {"const": false},
+                "admission_computed": {"const": false},
+                "equal_inference_and_tool_budget_attested": {"const": false},
+                "permanent_proposer_role_decided": {"const": false}
+              },
+              "additionalProperties": false
+            },
+            "authority_boundaries": {"$ref": "#/$defs/authorityBoundaries"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "stratum": {
+      "type": "object",
+      "required": ["rank", "multiplicity_mode", "maximum_fusion_multiplicity", "maximum_coefficient_polynomial_degree", "declared_ring"],
+      "properties": {
+        "rank": {"type": "integer", "minimum": 1},
+        "multiplicity_mode": {"enum": ["multiplicity_free", "genuine_multiplicity"]},
+        "maximum_fusion_multiplicity": {"type": "integer", "minimum": 0},
+        "maximum_coefficient_polynomial_degree": {"type": "integer", "minimum": 1},
+        "declared_ring": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "row": {
+      "type": "object",
+      "required": ["ordinal", "candidate_record_id", "payload_sha256", "payload_byte_count", "disposition", "verifier_outcome", "verification_evidence", "presentation_stratum"],
+      "properties": {
+        "ordinal": {"type": "integer", "minimum": 1},
+        "candidate_record_id": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^theory-candidate-sha256:[0-9a-f]{64}$"}]},
+        "payload_sha256": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha"}]},
+        "payload_byte_count": {"oneOf": [{"type": "null"}, {"type": "integer", "minimum": 1}]},
+        "disposition": {"enum": ["INVALID_OR_OFF_TASK", "DUPLICATE_REUSED", "EXACT_VERIFIER_RETURNED", "OPERATIONAL_UNAVAILABLE"]},
+        "verifier_outcome": {"oneOf": [{"type": "null"}, {"enum": ["PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INCOMPLETE", "UNRESOLVED", "UNSUPPORTED", "RESOURCE_STOPPED", "INTERRUPTED", "IMPLEMENTATION_FAILURE"]}]},
+        "verification_evidence": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/reference"}]},
+        "presentation_stratum": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/stratum"}]}
+      },
+      "additionalProperties": false
+    },
+    "ratio": {
+      "type": "object",
+      "required": ["numerator", "denominator"],
+      "properties": {
+        "numerator": {"type": "integer", "minimum": 0},
+        "denominator": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "required": ["submitted_count", "schema_valid_on_task_count", "unique_valid_payload_count", "duplicate_count", "verifier_invocation_count", "exact_verified_count", "distinct_exact_verified_payload_count", "disproved_count", "invalid_count", "operational_failure_count", "verifier_outcome_counts", "verified_yield_per_submission", "verified_yield_per_unique_valid_payload"],
+      "properties": {
+        "submitted_count": {"type": "integer", "minimum": 0},
+        "schema_valid_on_task_count": {"type": "integer", "minimum": 0},
+        "unique_valid_payload_count": {"type": "integer", "minimum": 0},
+        "duplicate_count": {"type": "integer", "minimum": 0},
+        "verifier_invocation_count": {"type": "integer", "minimum": 0},
+        "exact_verified_count": {"type": "integer", "minimum": 0},
+        "distinct_exact_verified_payload_count": {"type": "integer", "minimum": 0},
+        "disproved_count": {"type": "integer", "minimum": 0},
+        "invalid_count": {"type": "integer", "minimum": 0},
+        "operational_failure_count": {"type": "integer", "minimum": 0},
+        "verifier_outcome_counts": {
+          "type": "object",
+          "required": ["DISPROVED", "IMPLEMENTATION_FAILURE", "INPUT_INCOMPLETE", "INPUT_INVALID", "INTERRUPTED", "PROVED", "RESOURCE_STOPPED", "UNRESOLVED", "UNSUPPORTED"],
+          "properties": {
+            "DISPROVED": {"type": "integer", "minimum": 0},
+            "IMPLEMENTATION_FAILURE": {"type": "integer", "minimum": 0},
+            "INPUT_INCOMPLETE": {"type": "integer", "minimum": 0},
+            "INPUT_INVALID": {"type": "integer", "minimum": 0},
+            "INTERRUPTED": {"type": "integer", "minimum": 0},
+            "PROVED": {"type": "integer", "minimum": 0},
+            "RESOURCE_STOPPED": {"type": "integer", "minimum": 0},
+            "UNRESOLVED": {"type": "integer", "minimum": 0},
+            "UNSUPPORTED": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "verified_yield_per_submission": {"$ref": "#/$defs/ratio"},
+        "verified_yield_per_unique_valid_payload": {"$ref": "#/$defs/ratio"}
+      },
+      "additionalProperties": false
+    },
+    "verificationBinding": {
+      "type": "object",
+      "required": ["entrypoint", "blocking_profile", "production_receipt_implementation_ids", "production_receipt_route_profiles"],
+      "properties": {
+        "entrypoint": {"const": "solver_verifier_object_executor.execute_closed_presentation"},
+        "blocking_profile": {"enum": ["fusion_category", "braided_fusion_category"]},
+        "production_receipt_implementation_ids": {
+          "type": "array", "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "production_receipt_route_profiles": {
+          "type": "array", "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      },
+      "additionalProperties": false
+    },
+    "evaluation": {
+      "type": "object",
+      "required": ["schema", "evaluation_id", "body"],
+      "properties": {
+        "schema": {"const": "scientific-theory-proposal-method-evaluation@v1-candidate"},
+        "evaluation_id": {"$ref": "#/$defs/contentId"},
+        "body": {
+          "type": "object",
+          "required": ["authority", "plan", "arm", "rows", "summary", "verified_presentation_strata", "verification_binding", "production_exact_verifier_route_selected", "production_exact_verifier_invocation_observed", "synthetic_test_evaluator_selected", "context_consumed_by_verifier", "proposal_origin_consumed_by_verifier", "category_equivalence_classes_computed", "novelty_computed", "admission_computed", "authority_boundaries"],
+          "properties": {
+            "authority": {"const": "bounded_untrusted_proposal_method_observation_same_exact_verifier_no_admission_no_release_no_writer"},
+            "plan": {"$ref": "#/$defs/reference"},
+            "arm": {"enum": ["context_free", "literature_informed"]},
+            "rows": {"type": "array", "items": {"$ref": "#/$defs/row"}},
+            "summary": {"$ref": "#/$defs/summary"},
+            "verified_presentation_strata": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/stratum"}},
+            "verification_binding": {"$ref": "#/$defs/verificationBinding"},
+            "production_exact_verifier_route_selected": {"type": "boolean"},
+            "production_exact_verifier_invocation_observed": {"type": "boolean"},
+            "synthetic_test_evaluator_selected": {"type": "boolean"},
+            "context_consumed_by_verifier": {"const": false},
+            "proposal_origin_consumed_by_verifier": {"const": false},
+            "category_equivalence_classes_computed": {"const": false},
+            "novelty_computed": {"const": false},
+            "admission_computed": {"const": false},
+            "authority_boundaries": {"$ref": "#/$defs/authorityBoundaries"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "metricDeltas": {
+      "type": "object",
+      "required": ["exact_verified_count_delta_literature_minus_control", "distinct_exact_verified_payload_count_delta_literature_minus_control", "invalid_count_delta_literature_minus_control", "duplicate_count_delta_literature_minus_control", "operational_failure_count_delta_literature_minus_control", "verifier_invocation_count_delta_literature_minus_control"],
+      "properties": {
+        "exact_verified_count_delta_literature_minus_control": {"type": "integer"},
+        "distinct_exact_verified_payload_count_delta_literature_minus_control": {"type": "integer"},
+        "invalid_count_delta_literature_minus_control": {"type": "integer"},
+        "duplicate_count_delta_literature_minus_control": {"type": "integer"},
+        "operational_failure_count_delta_literature_minus_control": {"type": "integer"},
+        "verifier_invocation_count_delta_literature_minus_control": {"type": "integer"}
+      },
+      "additionalProperties": false
+    },
+    "comparison": {
+      "type": "object",
+      "required": ["schema", "comparison_id", "body"],
+      "properties": {
+        "schema": {"const": "scientific-theory-proposal-method-comparison@v1-candidate"},
+        "comparison_id": {"$ref": "#/$defs/contentId"},
+        "body": {
+          "type": "object",
+          "required": ["authority", "context_free_evaluation", "literature_evaluation", "metric_deltas", "verified_payload_overlap_count", "context_free_only_verified_payload_count", "literature_only_verified_payload_count", "same_task_and_submission_budget", "same_exact_verifier_route_required", "same_production_verifier_binding_observed", "context_is_only_planned_arm_difference", "equal_inference_and_tool_budget_observed", "category_equivalence_classes_compared", "permanent_proposer_role_decided", "authority_boundaries"],
+          "properties": {
+            "authority": {"const": "bounded_untrusted_proposal_method_observation_same_exact_verifier_no_admission_no_release_no_writer"},
+            "context_free_evaluation": {"$ref": "#/$defs/reference"},
+            "literature_evaluation": {"$ref": "#/$defs/reference"},
+            "metric_deltas": {"$ref": "#/$defs/metricDeltas"},
+            "verified_payload_overlap_count": {"type": "integer", "minimum": 0},
+            "context_free_only_verified_payload_count": {"type": "integer", "minimum": 0},
+            "literature_only_verified_payload_count": {"type": "integer", "minimum": 0},
+            "same_task_and_submission_budget": {"const": true},
+            "same_exact_verifier_route_required": {"const": true},
+            "same_production_verifier_binding_observed": {"type": "boolean"},
+            "context_is_only_planned_arm_difference": {"const": true},
+            "equal_inference_and_tool_budget_observed": {"const": false},
+            "category_equivalence_classes_compared": {"const": false},
+            "permanent_proposer_role_decided": {"const": false},
+            "authority_boundaries": {"$ref": "#/$defs/authorityBoundaries"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

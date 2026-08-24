@@ -24,6 +24,15 @@ using .Enumerate
 using .L0IncrementalAssociativityCandidate
 using .L0IncrementalAssociativityPerformanceQualification
 
+@test L0IncrementalAssociativityPerformanceQualification._strict_keys(
+    Dict{String,Any}("field" => 1), ["field"], "focused shape") ==
+    Dict{String,Any}("field" => 1)
+@test_throws L0IncrementalAssociativityPerformanceQualification.PerformanceQualificationError begin
+    L0IncrementalAssociativityPerformanceQualification._strict_keys(
+        Dict{String,Any}("field" => 1, "extra" => 2),
+        ["field"], "focused shape")
+end
+
 layout = build_incremental_layout_plan(2, [1, 2]; prefix_depth=1)
 artifact = Dict{String,Any}(
     "rank" => 2,

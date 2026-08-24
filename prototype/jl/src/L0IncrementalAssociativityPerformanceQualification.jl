@@ -145,8 +145,8 @@ Base.showerror(io::IO, error::PerformanceQualificationError) =
 reject(message) = throw(PerformanceQualificationError(message))
 _sha256(bytes) = SHA.bytes2hex(SHA.sha256(bytes))
 
-function _strict_keys(value, keys, label)
-    value isa AbstractDict && Set(keys(value)) == Set(keys) ||
+function _strict_keys(value, expected, label)
+    value isa AbstractDict && Set(keys(value)) == Set(expected) ||
         reject(label * " has an invalid field set")
     value
 end
@@ -397,6 +397,10 @@ function _body(root, snapshot; progress_callback=nothing)
         comparison["accepted_rings"] == persisted["persisted_accepts"] ||
         reject("current baseline differs from persisted stress subtree")
     comparison["persisted_subtree_exact_equal"] = true
+    _qualification_body(input, comparison, snapshot)
+end
+
+function _qualification_body(input, comparison, snapshot)
     Dict{String,Any}(
         "code_snapshot" => String(snapshot),
         "correctness_qualification" => _qualification_reference(),
@@ -415,6 +419,40 @@ function _body(root, snapshot; progress_callback=nothing)
     )
 end
 
+function _preflight_validation_contract(root, snapshot)
+    artifact, input = _input(root)
+    counters = artifact["counters"]
+    comparison = Dict{String,Any}(
+        "baseline_wall_nanoseconds" => 1,
+        "incremental_plan_wall_nanoseconds" => 0,
+        "incremental_search_wall_nanoseconds" => 1,
+        "incremental_total_wall_nanoseconds" => 1,
+        "wall_nanoseconds_saved" => 0,
+        "candidate_faster_observed" => false,
+        "nodes" => counters["nodes"],
+        "associativity_prunes" => counters["associativity_prunes"],
+        "canonical_prunes" => counters["canonical_prunes"],
+        "leaves" => counters["leaves"],
+        "accepted_rings" => counters["accepts"],
+        "incremental_associativity_equation_checks" => 0,
+        "nodes_exact_equal" => true,
+        "prunes_exact_equal" => true,
+        "leaves_exact_equal" => true,
+        "accepted_rings_exact_equal" => true,
+        "retained_ring_bytes_exact_equal" => true,
+        "persisted_subtree_exact_equal" => true,
+    )
+    body = _qualification_body(input, comparison, snapshot)
+    document = Dict{String,Any}(
+        "schema" => PERFORMANCE_SCHEMA,
+        "qualification_id" =>
+            PERFORMANCE_ID_PREFIX * _sha256(canonical_bytes(body)),
+        "body" => body,
+    )
+    validate_performance_qualification(document, root, snapshot)
+    nothing
+end
+
 function build_performance_qualification(
         root::AbstractString,
         code_snapshot::AbstractString;
@@ -422,6 +460,10 @@ function build_performance_qualification(
     snapshot = String(code_snapshot)
     occursin(r"\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z", snapshot) ||
         reject("performance qualification requires a full code snapshot")
+    # Exercise the full validator and every exact current binding before the
+    # two expensive searches begin.  This is an in-memory contract probe, not
+    # a timing observation or reusable scientific artifact.
+    _preflight_validation_contract(root, snapshot)
     body = _body(root, snapshot; progress_callback=progress_callback)
     document = Dict{String,Any}(
         "schema" => PERFORMANCE_SCHEMA,

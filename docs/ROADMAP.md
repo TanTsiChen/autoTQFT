@@ -70,7 +70,14 @@
 > whole-rank timing result, uses no performance threshold, and requires any
 > eventual switch to be a separate versioned change.  Until the active timing
 > run publishes and validates its artifact, no review or activation conclusion
-> exists.
+> exists.  The first current-byte rerun did complete both 61,523,269-node arms
+> with exact node/prune/leaf/ring equality, but then failed before publication:
+> the document validator's expected-key argument shadowed Julia's `keys`
+> function.  No qualification file was written.  The name collision is fixed,
+> its focused regression passes, and the production builder now executes the
+> complete document-validation contract in memory before either expensive arm.
+> A fresh exact-commit rerun is still required; the failed operational run is
+> not timing qualification or activation evidence.
 >
 > The optimized real eleven-record Kac build published a canonical bundle
 > containing all 11 records, and the clean detached public full-reopen has now

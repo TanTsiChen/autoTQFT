@@ -58,7 +58,7 @@ function main()
                     rank, partition.stabilizer)
             baseline_rings = Any[]
             candidate_rings = Any[]
-            for prefix in partition.prefixes
+            for (prefix_index, prefix) in enumerate(partition.prefixes)
                 baseline = Enumerate._enumerate_subtree(
                     rank, dual, partition.orbits, partition.stabilizer, prefix)
                 candidate =
@@ -76,6 +76,18 @@ function main()
                 layout_canonical_prunes += candidate.canonical_prunes
                 @test candidate.state.nodes <= baseline.nodes
                 @test candidate.state.accepts == baseline.accepts
+                if ispow2(prefix_index) ||
+                        prefix_index == length(partition.prefixes)
+                    println(
+                        "l0_partial_canonical_subtrees_observed ",
+                        "rank=", rank,
+                        " dual=", join(dual, ","),
+                        " completed_subtrees=", prefix_index, "/",
+                        length(partition.prefixes),
+                        " baseline_nodes=", layout_baseline_nodes,
+                        " candidate_nodes=", layout_candidate_nodes,
+                        " canonical_prunes=", layout_canonical_prunes)
+                end
             end
             baseline_keys = sort!(ring_key.(baseline_rings))
             candidate_keys = sort!(ring_key.(candidate_rings))

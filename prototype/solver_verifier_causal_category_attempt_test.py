@@ -9,6 +9,7 @@ import tempfile
 import canonical_identity as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_contract as CONTRACT
+import solver_verifier_cr1_adapter as CR1
 import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 
 
@@ -242,6 +243,31 @@ def main():
         assert qualifications[0]["body"]["selected_origin_count"] == 2
         assert qualifications[0]["body"][
             "producer_normal_return_causally_established"] is False
+        def forbidden_reopen_work(*_arguments, **_keywords):
+            raise AssertionError(
+                "proposal-batch reopen launched producer or verifier work")
+
+        original_producer = ADAPTER._run_category_driver
+        original_verifier = ATTEMPT.LOCAL_BATCH.execute_primary_batch
+        try:
+            ADAPTER._run_category_driver = forbidden_reopen_work
+            ATTEMPT.LOCAL_BATCH.execute_primary_batch = forbidden_reopen_work
+            reopened_batch = completed.reopen_proposal_batch()
+        finally:
+            ADAPTER._run_category_driver = original_producer
+            ATTEMPT.LOCAL_BATCH.execute_primary_batch = original_verifier
+        assert type(reopened_batch) is ADAPTER.ResolvedProposalBatch
+        assert reopened_batch.proposal_ids == completed.proposal_ids
+        collected = CR1._collect_batch(reopened_batch)
+        assert collected["request"] == reopened_batch.request
+        assert collected["bundle"] == reopened_batch.bundle
+        assert len(collected["origin_references"]) == 2
+        assert set(collected["assignments"]) == set(
+            reopened_batch.artifact_ids)
+        assert completed.scientific_authority is False
+        reject(
+            lambda: ATTEMPT.reopen_completed_attempt_proposal_batch(object()),
+            "a forged completed-attempt proposal batch")
         if (
                 os.environ.get("JULIA_BIN") and
                 os.environ.get("JULIA_VERIFY_PROJECT")):
@@ -259,6 +285,7 @@ def main():
             temporary, completed.attempt_id, completed.terminal_manifest_id)
         assert reopened.terminal == completed.terminal
         assert reopened.proposal_ids == completed.proposal_ids
+        assert reopened.reopen_proposal_batch().bundle == reopened_batch.bundle
 
         # An exact retry must carry a new nonce/attempt identity.  Reusing the
         # same identity is rejected before a second producer launch.
@@ -298,6 +325,9 @@ def main():
                 temporary, completed.attempt_id,
                 completed.terminal_manifest_id),
             "a corrupt batch archive")
+        reject(
+            lambda: completed.reopen_proposal_batch(),
+            "a corrupt completed-attempt proposal batch")
 
     # A typed non-normal producer outcome retains only the prelaunch intent.
     for outcome in ("UNSUPPORTED", "IMPLEMENTATION_FAILURE"):

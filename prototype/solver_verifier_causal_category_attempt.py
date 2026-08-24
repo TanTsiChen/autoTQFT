@@ -1351,6 +1351,16 @@ class CompletedCausalCategoryAttempt:
         """Freshly reopen and return the validated prelaunch intent."""
         return reopen_completed_attempt_intent(self)
 
+    def reopen_proposal_batch(self):
+        """Freshly reopen the archived normal return for CR-1 composition.
+
+        The returned process-local batch is reconstructed only from the
+        already published intent, batch, and terminal roots.  It does not
+        re-run the producer or verifier and grants no persistence, coverage,
+        equivalence, identity, release, writer, or product authority.
+        """
+        return reopen_completed_attempt_proposal_batch(self)
+
 
 _FACTORY_TOKEN = object()
 
@@ -1573,6 +1583,95 @@ def reopen_completed_attempt_intent(completed_attempt):
             "intent reopen requires an exact completed attempt capability")
     state = _fresh_completed_attempt_state(completed_attempt)
     return _copy_exact(state["intent"])
+
+
+def reopen_completed_attempt_proposal_batch(completed_attempt):
+    """Reconstruct one exact proposal batch after a full physical reopen.
+
+    CR-1 receipt closure consumes the original resolved proposal batch rather
+    than a selection document or a naked verifier execution.  A completed
+    causal attempt already retains every byte of that batch inside its normal-
+    return archive; this adapter exposes exactly that immutable subset after
+    the outer terminal/intent/batch join has been checked again.
+
+    This is deliberately not a resume or capability-rehydration interface.
+    It cannot launch work, it does not reconstruct a proposer or verifier, and
+    it never treats a persisted receipt as a live verification capability.
+    """
+    if type(completed_attempt) is not CompletedCausalCategoryAttempt:
+        raise CausalCategoryAttemptRejected(
+            "proposal-batch reopen requires an exact completed attempt "
+            "capability")
+    state = _fresh_completed_attempt_state(completed_attempt)
+    batch_state = state["batch_state"]
+    request = batch_state["request"]
+    bundle = batch_state["v1_bundle"]
+    route = request["body"]["solver_route_profile"]
+    if route not in {
+            "scalar-pentagon-normal-return-batch@v1",
+            "scalar-hexagon-normal-return-batch@v1"}:
+        raise CausalCategoryAttemptRejected(
+            "CR-1 proposal-batch reopen supports only direct scalar F/R "
+            "normal returns")
+
+    references = {}
+
+    def retain(reference, label):
+        try:
+            CONTRACT._validate_artifact_reference(reference)
+            raw = batch_state["resolver"][reference["artifact_id"]]
+            _reference_matches_raw(reference, raw, label)
+        except CausalCategoryAttemptRejected:
+            raise
+        except (KeyError, TypeError, ValueError) as exc:
+            raise CausalCategoryAttemptRejected(
+                label + " is absent from the completed normal return") from exc
+        prior = references.get(reference["artifact_id"])
+        if prior is not None and prior != reference:
+            raise CausalCategoryAttemptRejected(
+                "proposal-batch reopen found an unequal artifact collision")
+        references[reference["artifact_id"]] = _copy_exact(reference)
+
+    retain(CONTRACT.document_reference(request), "archived solver request")
+    retain(CONTRACT.artifact_reference(
+        bundle["bundle_id"], CONTRACT.BUNDLE_SCHEMA,
+        CI.canonical_bytes(bundle)), "archived proposal bundle")
+    for reference in request["body"]["input_artifacts"]:
+        retain(reference, "archived solver input")
+    invocation = batch_state["invocation"]
+    returns = invocation["return_batch_artifacts"]
+    if len(returns) != 1:
+        raise CausalCategoryAttemptRejected(
+            "direct normal return changed its producer artifact count")
+    retain(returns[0], "archived producer return")
+    for proposal in bundle["body"]["proposals"]:
+        retain(proposal["proposal_artifact"], "archived proposal")
+    for reference in batch_state["origin_artifacts"]:
+        retain(reference, "archived proposal origin")
+
+    resolver = {
+        artifact_id: batch_state["resolver"][artifact_id]
+        for artifact_id in references
+    }
+    try:
+        reopened = ADAPTER.ResolvedProposalBatch(
+            CI.canonical_bytes(request), CI.canonical_bytes(bundle), resolver,
+            "freshly reopened completed causal attempt normal return")
+        # Exercise the public typed accessors before returning the handle.
+        if (
+                reopened.request != request or reopened.bundle != bundle or
+                set(reopened.artifact_ids) != set(references) or
+                reopened.proposal_ids != tuple(sorted(
+                    row["proposal_artifact"]["artifact_id"]
+                    for row in bundle["body"]["proposals"]))):
+            raise CausalCategoryAttemptRejected(
+                "reconstructed proposal batch differs from its archive")
+    except CausalCategoryAttemptRejected:
+        raise
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalCategoryAttemptRejected(
+            "completed proposal batch could not be reconstructed") from exc
+    return reopened
 
 
 def _validate_parent_matches_request(parent_execution, request):

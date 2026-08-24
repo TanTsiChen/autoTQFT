@@ -634,7 +634,8 @@ def _admission_subclosure(resolved, receipt):
         return resolved
     _require_membership_registry(resolved)
     if registry_id == CURRENT_COMBINED_PROFILE_REGISTRY_ID:
-        import scalar_a1_release_current_profile_registry as current_profiles
+        import scalar_a1_release_current_direct_profile_registry \
+            as current_profiles
         registry = current_profiles.compile_current_admission_profile_registry_candidate()
     else:
         registry = ADMISSION.compile_candidate_admission_profile_registry_candidate()

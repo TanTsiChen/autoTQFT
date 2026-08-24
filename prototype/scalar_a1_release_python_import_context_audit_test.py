@@ -19,14 +19,14 @@ def main():
     AUDIT.validate_document(document)
     body = document["body"]
 
-    assert body["all_lexical_import_site_count"] == 728
+    assert body["all_lexical_import_site_count"] == 698
     assert {
         row["context"]: row["count"]
         for row in body["import_context_counts"]
     } == {
         "not_positively_reached_callable_body": 23,
         "reached_callable_body": 1,
-        "unconditional_module_initialization": 704,
+        "unconditional_module_initialization": 674,
     }
     assert body["selected_local_module_count"] == 71
     assert body["selected_local_import_edge_count"] == 334
@@ -277,8 +277,8 @@ def main():
     assert AUDIT._main_guard_truth_during_import(unrelated_guard) is None
 
     print(
-        "scalar_a1_release_python_import_context_audit_test: 728 lexical "
-        "imports were separated into 704 module-initialization, one reached-"
+        "scalar_a1_release_python_import_context_audit_test: 698 lexical "
+        "imports were separated into 674 module-initialization, one reached-"
         "callable, and 23 not-positively-reached-callable sites; the positive "
         "local projection contains 71 modules and 334 edges; 410 selected "
         "module/definition-time calls add seven positive functions, while ten "

@@ -708,10 +708,10 @@ def replay(raw, *, repo):
     # The full current registry remains byte-bound, but its unrelated matrix
     # descriptors are not promoted to executed roots by mere co-presence.
     if (
-            inventory["compiler_seed_module_count"] != 75 or
+            inventory["compiler_seed_module_count"] != 72 or
             inventory["dynamic_resolver_module_count"] != 1 or
             inventory["registered_entrypoint_root_count"] != 3 or
-            inventory["expanded_module_count"] != 75):
+            inventory["expanded_module_count"] != 72):
         raise ScalarA1ReleaseRepositoryByteEnvelopeIndependentRejected(
             "independent semantic inventory boundary changed")
     projected_rows = [{

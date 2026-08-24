@@ -572,7 +572,8 @@ def _native_subclosure(resolved, target):
         return resolved
     _require_admission_registry(resolved)
     if registry_id == CURRENT_COMBINED_PROFILE_REGISTRY_ID:
-        import scalar_a1_release_current_profile_registry as current_profiles
+        import scalar_a1_release_current_direct_profile_registry \
+            as current_profiles
         registry = current_profiles.compile_current_native_profile_registry_candidate()
     else:
         registry = NATIVE.compile_native_n_context_profile_registry_candidate()

@@ -285,7 +285,7 @@ def main():
         "reachable reads; 19 more old paths are reachable path-name "
         "vocabulary with target-byte influence unestablished; one exact-None "
         "guard proves a callable parameter unexecuted only in the positive "
-        "resolved contexts, while 2132 dispatch sites and 23 source paths "
+        "resolved contexts, while 2131 dispatch sites and 23 source paths "
         "remain explicit blockers with zero authority")
 
 

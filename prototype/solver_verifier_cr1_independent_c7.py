@@ -850,7 +850,8 @@ def _membership_subclosure(resolved, root_reference):
         return resolved
     _require_independent_c7_registry(resolved)
     if registry_id == CURRENT_COMBINED_PROFILE_REGISTRY_ID:
-        import scalar_a1_release_current_profile_registry as current_profiles
+        import scalar_a1_release_current_direct_profile_registry \
+            as current_profiles
         registry = current_profiles.compile_current_membership_profile_registry_candidate()
     else:
         registry = _membership_profile_registry()

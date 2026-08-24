@@ -27,7 +27,7 @@ RUNTIME_VERSION = "autotqft-scalar-a1-release-runtime@candidate-1"
 RUNTIME_PREFIX = "scalar-a1-release-runtime-sha256-"
 SELECTED_RUNTIME_ID = (
     "scalar-a1-release-runtime-sha256-"
-    "1d5e0b9b4011b1c120b6643075584f403519bff98701106927aed3cbc8cb755f")
+    "00464bf829c89708d9d7c67b51d9d3fed301f15036fe01fdb0984391c256f421")
 SELECTED_SEMANTIC_SEED_ID = (
     "scalar-a1-release-semantic-seed-sha256-"
     "781c6482279072b745f20248da19bf0c85a7321a17fb68c9b531f92741e14a25")
@@ -127,10 +127,10 @@ _ACTIVATION_BLOCKERS = [
 ]
 
 _KNOWN_REPOSITORY_SURFACE = {
-    "static_module_count": 85,
-    "static_import_edge_count": 430,
+    "static_module_count": 84,
+    "static_import_edge_count": 401,
     "data_driven_dynamic_import_site_count": 1,
-    "mechanical_existing_path_count": 187,
+    "mechanical_existing_path_count": 160,
     "all_static_module_sources_bound": True,
     "all_mechanical_existing_paths_bound": True,
     "dynamic_execution_influence_closure_complete": False,
@@ -174,8 +174,8 @@ _QUALIFICATION_RUNTIME_BRIDGE = {
 }
 
 _REPOSITORY_ENVELOPE = {
-    "file_count": 222,
-    "total_byte_count": 5111919,
+    "file_count": 195,
+    "total_byte_count": 4992557,
     "independent_inventory_reconstruction_scope": (
         "fixed_registered_dependency_plus_mechanical_existing_path_"
         "repository_universe_only"),

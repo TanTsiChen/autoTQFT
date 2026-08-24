@@ -20,10 +20,10 @@ def main():
     body = document["body"]
     independent = INDEPENDENT.replay(raw, repo=ENVELOPE.REPO)
 
-    assert body["file_count"] == len(body["files"]) == 200
-    assert body["total_byte_count"] == 5027028
+    assert body["file_count"] == len(body["files"]) == 195
+    assert body["total_byte_count"] == 4992557
     partitions = body["projection_partitions"]
-    assert partitions["registered_only_count"] == 70
+    assert partitions["registered_only_count"] == 65
     assert partitions["mechanical_reference_only_count"] == 48
     assert partitions["registered_and_mechanical_reference_count"] == 82
     execution = body["execution_evidence_partitions"]
@@ -50,8 +50,8 @@ def main():
     assert body["exact_source_byte_closure_complete"] is False
     assert independent == {
         "envelope_id": document["envelope_id"],
-        "file_count": 200,
-        "total_byte_count": 5027028,
+        "file_count": 195,
+        "total_byte_count": 4992557,
         "exact_named_bytes_replayed": True,
         "partition_accounting_replayed": True,
         "independent_inventory_reconstruction_complete": True,
@@ -96,7 +96,7 @@ def main():
 
     print(
         "scalar_a1_release_repository_byte_envelope_test: the mechanical "
-        "registered/path-reference union binds 200 exact repository files "
+        "registered/path-reference union binds 195 exact repository files "
         "and retains all 48 reference-only paths. Independent replay "
         "reconstructs the same fixed repository universe and checks every "
         "named byte and partition without claiming execution completeness, "

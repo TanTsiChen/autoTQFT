@@ -32,6 +32,7 @@ using .L0PartialCanonicalExhaustionCandidate
 const REPO = normpath(joinpath(@__DIR__, "..", ".."))
 const PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
 const PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
+const MAX_CANDIDATE_THREADS = 4
 const FORBIDDEN_BLIND_INPUT_ENVIRONMENT = (
     "AUTOTQFT_EXTERNAL_DB_ROOT",
     "ANYONWIKI_DIR",
@@ -107,8 +108,10 @@ function _require_runtime()
     isdir(depot) || error("candidate Julia depot is missing")
     LOAD_PATH == ["@", "@stdlib"] ||
         error("candidate campaign requires JULIA_LOAD_PATH=@:@stdlib")
-    Threads.nthreads() == 1 ||
-        error("candidate campaign requires exactly one Julia thread")
+    1 <= Threads.nthreads() <= MAX_CANDIDATE_THREADS ||
+        error("candidate campaign permits between one and four Julia threads")
+    get(ENV, "JULIA_NUM_THREADS", "") == string(Threads.nthreads()) ||
+        error("JULIA_NUM_THREADS must exactly name the active thread count")
     for name in THREAD_VARIABLES
         get(ENV, name, "1") == "1" ||
             error("candidate campaign requires " * name * "=1 or unset")

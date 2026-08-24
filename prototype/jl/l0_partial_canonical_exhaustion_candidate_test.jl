@@ -44,7 +44,7 @@ function main()
             "prototype/jl/l0_partial_canonical_exhaustion_candidate_campaign.jl"
         for row in plan["implementation_sources"])
     @test plan["runtime_profile"] == V2._runtime_profile()
-    @test plan["runtime_profile"]["julia_threads"] == 1
+    @test plan["runtime_profile"]["julia_threads"] == Threads.nthreads()
 
     progress_line = mktemp() do _path, io
         redirect_stderr(io) do
@@ -196,6 +196,20 @@ function main()
             write(io, L0Exhaustion._canonical_bytes(bad_index))
         end
         rejects(() -> V2.run_campaign(plan, root))
+    end
+
+    mktempdir() do root
+        observer_calls = Ref(0)
+        index = V2.run_campaign(
+            plan,
+            root;
+            operational_max_new_subtrees = 2,
+            progress_callback = _event -> begin
+                observer_calls[] += 1
+                error("focused campaign observer failure")
+            end)
+        @test index["completed_subtrees"] == 2
+        @test observer_calls[] == 1
     end
 
     bad_authority = deepcopy(plan)

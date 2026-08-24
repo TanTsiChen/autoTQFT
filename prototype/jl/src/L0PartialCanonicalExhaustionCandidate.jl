@@ -299,6 +299,37 @@ function _contextual_progress(
     ))
 end
 
+function _serialized_progress(callback)
+    callback === nothing && return nothing
+    callback_lock = ReentrantLock()
+    active = Ref(true)
+    event -> lock(callback_lock) do
+        active[] || return nothing
+        try
+            callback(event)
+        catch error
+            if error isa InterruptException || error isa OutOfMemoryError
+                rethrow()
+            end
+            active[] = false
+        end
+        nothing
+    end
+end
+
+function _parallel_each!(action, items)
+    if Threads.nthreads() == 1 || length(items) <= 1
+        for index in eachindex(items)
+            action(index)
+        end
+    else
+        Threads.@threads :static for index in eachindex(items)
+            action(index)
+        end
+    end
+    nothing
+end
+
 function _validate_subtree_artifact(plan, layout, subtree, artifact)
     try
         L0Exhaustion._strict_shape(
@@ -688,15 +719,23 @@ function run_campaign(
     end
     selected = operational_max_new_subtrees == 0 ? missing :
         missing[1:min(operational_max_new_subtrees, length(missing))]
-    # Candidate execution is deliberately serial until the operational event
-    # sink has a reviewed cross-thread ordering contract.  Static subtree
-    # partitioning still makes a later jobs-independent parallel executor safe.
+    # Create the fixed directory topology before worker threads begin.  Every
+    # worker owns one immutable subtree path; the derived index is rebuilt only
+    # after all selected workers have joined.
     for selected_row in selected
+        row = selected_row.row
+        path = joinpath(
+            root_path, split(String(row.subtree["artifact"]), '/')...)
+        _ensure_directory(dirname(path))
+    end
+    serialized_progress = _serialized_progress(progress_callback)
+    _parallel_each!(selected) do selected_index
+        selected_row = selected[selected_index]
         row = selected_row.row
         artifact = _build_subtree_artifact(
             plan, row.layout, row.subtree;
             progress_callback = _contextual_progress(
-                progress_callback,
+                serialized_progress,
                 "RUN",
                 selected_row.ordinal,
                 length(expected),
@@ -721,8 +760,10 @@ function replay_candidate(plan, root::AbstractString; progress_callback=nothing)
     actual_paths = Set(L0Exhaustion._actual_subtree_files(root_path))
     actual_paths == expected_paths ||
         reject("v2 subtree cover is incomplete or contains extras")
-    leaves = Any[]
-    for (ordinal, row) in enumerate(expected)
+    persisted = Vector{Any}(undef, length(expected))
+    serialized_progress = _serialized_progress(progress_callback)
+    _parallel_each!(expected) do ordinal
+        row = expected[ordinal]
         path = joinpath(
             root_path, split(String(row.subtree["artifact"]), '/')...)
         artifact = load_canonical_document(path)
@@ -730,13 +771,17 @@ function replay_candidate(plan, root::AbstractString; progress_callback=nothing)
         replayed = _build_subtree_artifact(
             plan, row.layout, row.subtree;
             progress_callback = _contextual_progress(
-                progress_callback,
+                serialized_progress,
                 "REPLAY",
                 ordinal,
                 length(expected),
                 row))
         canonical_json(replayed) == canonical_json(artifact) ||
             reject("fresh v2 subtree replay differs from persisted evidence")
+        persisted[ordinal] = artifact
+    end
+    leaves = Any[]
+    for artifact in persisted
         append!(leaves, artifact["accepted_leaves"])
     end
     sort!(leaves; lt = L0Exhaustion._leaf_less)

@@ -265,17 +265,17 @@ def main():
     assert KAC._PRODUCTION_CANONICAL_VALIDATE is not \
         SAT.validate_certificate_bundle_compatibility
     assert SAT.WATCHED_ONLY_PRODUCTION_SWITCH_EVIDENCE == (
-        ("campaign_commit", "b03e3f8455d1553880778a84cab5bfa347876ecd"),
+        ("campaign_commit", "756b8fc31c5dd0782e4d106c786cf7b18a249c82"),
         ("released_ring_count", 115),
         ("compatibility_proof_check_count", 460),
         ("watched_proof_check_count", 230),
         ("independent_julia_replay_count", 115),
         ("result_id",
          "based-ring-watched-julia-g2-result-sha256-"
-         "fc38f91ecf116761704671f87ce561c5fc96b1a6c339b75b12e4b4fbeecf6598"),
+         "5b61837aa6b2a8e3481cd3685f93450a66c94b6566bcc1a04f1e1673696dcf57"),
         ("complete_id",
          "based-ring-watched-julia-g2-complete-sha256-"
-         "e4ba0e45f497a115e0dbc1cddda67a93c9279298e9527f58f24d2555937d5747"),
+         "151cf5cc94a2666c1595aabeab76025e69b9525e3b4463a08edb83a910edbab1"),
     )
 
     frozen = {}

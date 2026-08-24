@@ -5,33 +5,43 @@
 > `R4_005` exact-Gröbner performance arms are active over the fixed rank-four
 > fusion request.  The `incremental_std_v1` arm is still in its first
 > 16-generator ideal-growth iteration; its latest retained native-protocol
-> event reports 1,152,715 observed characters, 8,906 newly reported standard-
-> basis elements and 37,516 zero reductions in the preceding interval, with a
-> latest critical-pair queue observation of 1,055,966.  The separate `mstd_v5`
+> event reports 1,405,360 observed characters, 8,067 newly reported standard-
+> basis elements and 40,174 zero reductions in the preceding interval, with a
+> latest critical-pair queue observation of 1,221,566.  The separate `mstd_v5`
 > arm is in its second iteration with a retained basis size of 10,727 and an
-> 8-generator increment; its latest event reports 755,994 observed native
-> characters, 6,165 newly reported basis elements, 20,893 zero reductions,
-> leading-term degree 38, and a latest queue observation of 698,705.  Both
+> 8-generator increment; its latest event reports 1,044,734 observed native
+> characters, 4,694 newly reported basis elements, 14,446 zero reductions,
+> leading-term degree 21, and a latest queue observation of 920,659.  Both
 > Julia workers remain CPU-active.  Neither arm has published a proposal,
 > terminal attempt, verifier receipt, result, failure root, or COMPLETE, so
 > these counters establish internal work and permit performance comparison
 > only; they are not a completed fraction, ETA, or mathematical verdict.
 >
-> The finite-Kac 115-ring G2 candidate has now completed one real clean-
-> commit campaign at exact commit `b03e3f84`.  All 115 natural ring units
+> The finite-Kac watched checker has completed and publicly reopened a fresh
+> real 115-ring G2 campaign at exact clean commit `756b8fc3` after adding
+> verdict-inert propagation progress.  All 115 natural ring units
 > closed the compatibility validator, watched validator, the same certificate
 > and four proof blobs, and one independent Julia replay before their atomic
 > per-ring COMPLETE; the final public reopen passed over 1,038 regular files
-> with no symlink.  Artifact mtimes observed 411 seconds from CAMPAIGN to root
+> with no symlink.  All 805 certificate, proof-CNF, proof-DRUP, and Julia
+> science files are byte-identical to the preceding `b03e3f84` campaign.
+> Artifact mtimes observed about 428 seconds from CAMPAIGN to root
 > COMPLETE, and the exact result ID is
-> `based-ring-watched-julia-g2-result-sha256-fc38f91ecf116761704671f87ce561c5fc96b1a6c339b75b12e4b4fbeecf6598`.
+> `based-ring-watched-julia-g2-result-sha256-5b61837aa6b2a8e3481cd3685f93450a66c94b6566bcc1a04f1e1673696dcf57`;
+> the root COMPLETE ID is
+> `based-ring-watched-julia-g2-complete-sha256-151cf5cc94a2666c1595aabeab76025e69b9525e3b4463a08edb83a910edbab1`.
 > The immutable campaign result still records
 > `production_switch_performed=false` and every authority false; the campaign
 > itself did not change production.  Current main now separately binds the
 > public canonical-certificate validation route to that exact campaign commit,
 > 115-ring result ID, root COMPLETE ID, 460 compatibility checks, 230 watched
 > checks, and 115 independent Julia replays.  Production replays each of the
-> two exact DRUP propositions once with the watched checker; the former
+> two exact DRUP propositions once with the watched checker; that checker now
+> emits the exact proof-line denominator plus time-thinned queue-pop,
+> watch-visit, and remaining-queue observations from inside repeated RUP
+> propagation.  Reporting failures are swallowed and cannot alter a verdict;
+> timed observations use a ten-minute, then thirty-minute, then one-hour
+> cadence without percentage or ETA claims.  The former
 > naive-plus-watched route remains explicitly named only for compatibility
 > differentials.  Focused malformed-proof, callpoint, Kac-route, prepared-
 > record, fibre, and 115-ring synthetic controls pass without changing
@@ -39,9 +49,11 @@
 > closes the reviewed watched-only production switch.  The optimized real
 > eleven-record build/reopen is now active in an isolated tmux-owned checkout
 > at exact commit `3149bf84`.  Its first record's canonical proposer has
-> returned and the first canonical validator has started; no prepared bundle
-> has yet published, so this is operational progress rather than a record or
-> benchmark result.  Separately, the complete 121-pair stage now has a
+> returned and the first canonical validator has remained CPU-active for more
+> than thirty minutes.  That immutable predecessor cannot acquire the new
+> inner events in place, and no prepared bundle has yet published, so this is
+> operational progress rather than a record or benchmark result.  Separately,
+> the complete 121-pair stage now has a
 > default-unrun real harness.  It accepts only a fully reopened eleven-record
 > capability, executes all ordered pairs including diagonals, emits one
 > verdict-inert STARTED/RETURNED pair stream, and then deep-validates the exact

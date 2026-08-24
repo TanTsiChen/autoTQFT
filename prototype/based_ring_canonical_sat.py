@@ -2009,23 +2009,24 @@ validate_certificate_bundle_watched_only_candidate = (
     ))
 
 
-# The production switch is bound to the completed, publicly reopened
-# 115-ring G2 observation.  These identifiers document the exact reviewed
-# evidence for changing only the proof-replay topology; they grant no category,
-# equivalence, reproduction, admission, release, writer, or product authority.
+# The production switch is rebound to the completed, publicly reopened
+# 115-ring G2 observation after verdict-inert progress was added inside the
+# watched propagation loop.  These identifiers document the exact reviewed
+# evidence for the checker bytes; they grant no category, equivalence,
+# reproduction, admission, release, writer, or product authority.
 WATCHED_ONLY_PRODUCTION_SWITCH_EVIDENCE = (
     ("campaign_commit",
-     "b03e3f8455d1553880778a84cab5bfa347876ecd"),
+     "756b8fc31c5dd0782e4d106c786cf7b18a249c82"),
     ("released_ring_count", 115),
     ("compatibility_proof_check_count", 460),
     ("watched_proof_check_count", 230),
     ("independent_julia_replay_count", 115),
     ("result_id",
      "based-ring-watched-julia-g2-result-sha256-"
-     "fc38f91ecf116761704671f87ce561c5fc96b1a6c339b75b12e4b4fbeecf6598"),
+     "5b61837aa6b2a8e3481cd3685f93450a66c94b6566bcc1a04f1e1673696dcf57"),
     ("complete_id",
      "based-ring-watched-julia-g2-complete-sha256-"
-     "e4ba0e45f497a115e0dbc1cddda67a93c9279298e9527f58f24d2555937d5747"),
+     "151cf5cc94a2666c1595aabeab76025e69b9525e3b4463a08edb83a910edbab1"),
 )
 
 

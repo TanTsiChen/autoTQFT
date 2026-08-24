@@ -1,0 +1,92 @@
+"""Small-rank exhaustive differential for candidate L0 canonical pruning."""
+
+include(joinpath(@__DIR__, "src", "Enumerate.jl"))
+include(joinpath(
+    @__DIR__, "src", "L0PartialCanonicalPruningCandidate.jl"))
+
+using Test
+using .Enumerate
+using .L0PartialCanonicalPruningCandidate
+
+function ring_key(ring)
+    dual, tensor, automorphisms = ring
+    rows = sort!(collect(tensor); by = first)
+    (Tuple(dual), Tuple((key..., value) for (key, value) in rows),
+     automorphisms)
+end
+
+function main()
+    total_baseline_nodes = 0
+    total_candidate_nodes = 0
+    total_canonical_prunes = 0
+    total_rings = 0
+
+    # An unequal later coordinate is not actionable while an earlier pair is
+    # unknown.  Once the earlier pair is fixed equal, the same state is
+    # correctly rejected.  This is the essential fail-open boundary of the
+    # partial lexicographic rule.
+    dual = [1, 2, 3]
+    swap = [1, 3, 2]
+    probe = Enumerate.fresh_state(
+        3, dual, Vector{Vector{NTuple{3,Int}}}(),
+        [collect(1:3), swap])
+    probe.Nv[2, 2, 3] = 1
+    probe.Nv[3, 3, 2] = 0
+    @test partial_canonical_ok(probe)
+    probe.Nv[2, 2, 2] = 0
+    probe.Nv[3, 3, 3] = 0
+    @test !partial_canonical_ok(probe)
+
+    for rank in 2:5
+        for dual in Enumerate.duality_layouts(rank)
+            partition = Enumerate.layout_partition(rank, dual)
+            candidate_plan =
+                L0PartialCanonicalPruningCandidate._partial_canonical_plan(
+                    rank, partition.stabilizer)
+            baseline_rings = Any[]
+            candidate_rings = Any[]
+            for prefix in partition.prefixes
+                baseline = Enumerate._enumerate_subtree(
+                    rank, dual, partition.orbits, partition.stabilizer, prefix)
+                candidate =
+                    L0PartialCanonicalPruningCandidate.
+                        _enumerate_candidate_subtree(
+                            rank, dual, partition.orbits,
+                            partition.stabilizer, prefix, candidate_plan)
+                append!(baseline_rings, baseline.rings)
+                append!(candidate_rings, candidate.state.rings)
+                total_baseline_nodes += baseline.nodes
+                total_candidate_nodes += candidate.state.nodes
+                total_canonical_prunes += candidate.canonical_prunes
+                @test candidate.state.nodes <= baseline.nodes
+                @test candidate.state.accepts == baseline.accepts
+            end
+            baseline_keys = sort!(ring_key.(baseline_rings))
+            candidate_keys = sort!(ring_key.(candidate_rings))
+            @test candidate_keys == baseline_keys
+            total_rings += length(candidate_keys)
+        end
+    end
+
+    @test total_canonical_prunes > 0
+    @test total_candidate_nodes < total_baseline_nodes
+
+    boundary = enumerate_candidate_subtree(
+        2, [1, 2], Int8[]; prefix_depth = 0)
+    @test boundary.activated === false
+    @test boundary.scientific_authority === false
+    @test boundary.exhaustion_authority === false
+    @test boundary.release_authority === false
+    @test boundary.writer_authority === false
+    @test boundary.product_authority === false
+
+    println(
+        "l0_partial_canonical_pruning_candidate_test: PASS ",
+        "ranks=2:5 rings=", total_rings,
+        " baseline_nodes=", total_baseline_nodes,
+        " candidate_nodes=", total_candidate_nodes,
+        " canonical_prunes=", total_canonical_prunes,
+        " activated=false authorities=false")
+end
+
+main()

@@ -28,8 +28,14 @@
 > The run independently reconstructed 130,900 orbit-to-equation support
 > edges, retained a full associativity check at every leaf, and typechecked
 > the rank-independent Lean 4.32 dependency theorem.  Qualification ID
-> `l0-incremental-associativity-qualification-sha256-1d837ac4f5858ab2f244413e1127a3899efb7362d2699111d68938f5fb04f22e`
+> `l0-incremental-associativity-qualification-sha256-cfc91051f7f6b9d131a0012ddc625daa7de751398bb0642143f6a4011b17f447`
 > remains authority-free and explicitly records `candidate_activated=false`.
+> That successor retains exact node milestones and adds a low-cost wall-clock
+> fallback: it samples the clock only once per million visited nodes and can
+> report at roughly 10, 40, and 100 minutes, then hourly, without changing a
+> search branch or result if reporting fails.  The complete ranks-two-through-
+> seven differential and Lean proof were rerun after this source change; the
+> counters and accepted rings remained exact.
 > A worst-subtree rank-eight baseline-versus-incremental timing differential
 > is active; performance is not inferred from the correctness qualification.
 >

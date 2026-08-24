@@ -1,5 +1,54 @@
 # Scope, stages, status — the canonical map
 
+> **2026-08-24 live operational successor (supersedes the 2026-08-23
+> blocks below):** development remains unblocked by the isolated calculations.
+> The two `R4_005` exact-Gröbner arms are still inside Singular native
+> standard-basis work and continue to emit internal protocol observations.
+> The 16-generator `std` arm remains in iteration one; the 8-generator
+> `mstd` arm remains in iteration two with a retained basis of 10,727.  Both
+> queues and native transcripts continue to change, but neither arm has
+> published a proposal, terminal attempt, verifier receipt, result, failure,
+> or COMPLETE.  They therefore provide performance observations only, not a
+> completed fraction, ETA, or scientific verdict.
+>
+> The A1 levels-five-through-thirteen construction has atomically completed
+> levels 5--12 and is in the independent dense replay for level 13.  Its
+> latest exact pentagon observation was 13,923,220 of 52,930,944 equation
+> predicates.  The family root is still incomplete, so no whole-family claim
+> or path activation follows.  In the independent L0 category lane, the
+> initial rank-eight partial-canonical campaign produced all 1,024 subtree
+> artifacts with 308,197,208 visited nodes and 96 accepted occurrences.  Its
+> fresh exact replay is active and has returned 133 subtree units; no replay
+> result or rank-eight exhaustion claim exists yet.
+>
+> A separate optimization milestone has closed without changing those active
+> runs.  The incremental-associativity candidate exactly matched the already
+> qualified partial-canonical search over every one of the 2,075 subtrees at
+> ranks 2--7: 3,108,072 nodes, every counter, and all 114 accepted rings.
+> The run independently reconstructed 130,900 orbit-to-equation support
+> edges, retained a full associativity check at every leaf, and typechecked
+> the rank-independent Lean 4.32 dependency theorem.  Qualification ID
+> `l0-incremental-associativity-qualification-sha256-1d837ac4f5858ab2f244413e1127a3899efb7362d2699111d68938f5fb04f22e`
+> remains authority-free and explicitly records `candidate_activated=false`.
+> A worst-subtree rank-eight baseline-versus-incremental timing differential
+> is active; performance is not inferred from the correctness qualification.
+>
+> The optimized real eleven-record Kac build did publish a canonical bundle
+> containing all 11 records.  A clean detached audit at its exact commit is
+> now running the public full-reopen path over that immutable root; it is in
+> record 1/11 canonical validation.  File presence is not being substituted
+> for a successful reopen.  Only after the public reopen returns and the
+> durable bytes remain unchanged may the separate 121 ordered-pair harness
+> start.  The next execution gates remain, in order: finish and audit the
+> active L0 replay and A1 family; use the completed rank-eight replay for the
+> obstruction partition/independent assurance; run the A1 whole-family
+> dense-versus-path differential; decide incremental-associativity activation
+> only from its correctness plus timing evidence; audit both R4 arm closures
+> before selecting a proposer profile; and run Kac 121 pairs only from the
+> fully reopened prepared cohort.  Rank nine, A1 level fourteen, and a fresh
+> resumable full rank-four campaign remain downstream rather than being
+> launched speculatively.
+
 > **2026-08-23 live operational successor (supersedes the current-status
 > block immediately below):** two isolated, tmux-owned, no-authority
 > `R4_005` exact-Gröbner performance arms are active over the fixed rank-four

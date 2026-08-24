@@ -153,6 +153,41 @@ def _is_d_number(x):
     return _d_number_decision(x)[0]
 
 
+def _fp_global_dimension(labels, unit, coefficient):
+    dimensions = _quantum_dims(labels, unit, coefficient)
+    if dimensions is None:
+        return None
+    return sympy.simplify(sum(
+        (dimensions[label] ** 2 for label in labels),
+        sympy.Integer(0)))
+
+
+def frobenius_perron_global_dimension(spec):
+    """Return the exact FP global dimension of a proved based-ring spec.
+
+    This is the shared bridge used by certificate consumers.  It deliberately
+    reruns the exact based-ring checker before exposing the algebraic number;
+    an invalid or incomplete presentation cannot be used to bind a retained
+    d-number certificate.  Failure to construct the Perron data remains
+    ``None`` and is not a negative verdict.
+    """
+    verdict = VBR.check(spec)
+    if verdict["outcome"] != VBR.PROVED:
+        raise ValueError(
+            "FP global dimension requires an exact proved based ring")
+    labels = spec["basis_labels"]
+    unit = spec["unit_label"]
+    fusion = {
+        (row["a"], row["b"], row["c"]): row["n"]
+        for row in spec["fusion_coefficients"]
+    }
+
+    def coefficient(a, b, c):
+        return fusion.get((a, b, c), 0)
+
+    return _fp_global_dimension(labels, unit, coefficient)
+
+
 def validate_d_number_certificate(x, certificate):
     """Replay an exact coefficient-divisibility certificate for ``x``.
 
@@ -256,14 +291,13 @@ def check(spec):
 
     # (2) FPdim(C) is a d-number -- Ostrik, Corollary 1.3.  The exact
     # quotient-of-conjugates test is the equivalent criterion in Lemma 2.7.
-    d = _quantum_dims(labels, unit, Nc)
-    if d is None:
+    FPdim = _fp_global_dimension(labels, unit, Nc)
+    if FPdim is None:
         conditions.append({"name": "fpdim_is_d_number", "passed": None,
                            "necessary_for": "any categorification",
                            "trust_basis": D_NUMBER_TRUST_BASIS,
                            "witness": "no positive Perron eigenvector"})
     else:
-        FPdim = sympy.simplify(sum((d[a] ** 2 for a in labels), sympy.Integer(0)))
         dn, certificate = _d_number_decision(FPdim)
         conditions.append({"name": "fpdim_is_d_number", "passed": dn,
                            "necessary_for": "any categorification",

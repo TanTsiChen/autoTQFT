@@ -246,20 +246,54 @@ def _leaf_sort_key(leaf):
     )
 
 
-def _leaf_based_ring_identity(
-        leaf, mint_based_ring_identity, validate_based_ring_identity):
+def based_ring_spec_from_l0_leaf(leaf):
+    """Decode one persisted L0 leaf into the shared based-ring spec.
+
+    L0 uses one-based integer dual labels and compact positive ``N`` rows.
+    Downstream obstruction, identity, and category routes consume the common
+    ``BasedRingPresentationSpec@v1`` form.  Keep that conversion here so a
+    candidate lane cannot silently acquire a second convention bridge.
+    """
+    if not isinstance(leaf, dict) or set(leaf) != {
+            "schema", "rank", "dual", "aut_order", "pair_count",
+            "canonical_cellvec", "N"}:
+        raise ValueError("L0 accepted ring has an invalid field set")
     rank = leaf["rank"]
+    if isinstance(rank, bool) or not isinstance(rank, int) or rank < 1:
+        raise ValueError("L0 accepted ring has an invalid rank")
     labels = [str(index) for index in range(1, rank + 1)]
+    dual_values = leaf["dual"]
+    canonical_cell_vector = leaf["canonical_cellvec"]
+    fusion_rows = leaf["N"]
     if (
-            leaf["dual"] != [
-                int(value) for value in leaf["dual"]
-            ] or
-            len(leaf["dual"]) != rank or
-            any(value < 1 or value > rank for value in leaf["dual"]) or
-            len(leaf["canonical_cellvec"]) != (rank - 1) ** 3):
+            leaf["schema"] != "l0-accepted-ring@v1" or
+            not isinstance(dual_values, list) or
+            len(dual_values) != rank or
+            any(
+                isinstance(value, bool) or not isinstance(value, int) or
+                value < 1 or value > rank
+                for value in dual_values) or
+            not isinstance(canonical_cell_vector, list) or
+            len(canonical_cell_vector) != (rank - 1) ** 3 or
+            any(
+                isinstance(value, bool) or not isinstance(value, int) or
+                value not in (0, 1)
+                for value in canonical_cell_vector) or
+            not isinstance(fusion_rows, list) or
+            any(
+                not isinstance(row, list) or len(row) != 4 or
+                any(label not in labels for label in row[:3]) or
+                isinstance(row[3], bool) or row[3] != 1
+                for row in fusion_rows) or
+            isinstance(leaf["aut_order"], bool) or
+            not isinstance(leaf["aut_order"], int) or
+            leaf["aut_order"] < 1 or
+            isinstance(leaf["pair_count"], bool) or
+            not isinstance(leaf["pair_count"], int) or
+            leaf["pair_count"] < 0):
         raise ValueError("L0 accepted ring has inconsistent rank metadata")
     dual = {
-        label: str(leaf["dual"][index])
+        label: str(dual_values[index])
         for index, label in enumerate(labels)
     }
     spec = {
@@ -271,13 +305,21 @@ def _leaf_based_ring_identity(
         "dual": dual,
         "fusion_coefficients": [
             {"a": row[0], "b": row[1], "c": row[2], "n": row[3]}
-            for row in leaf["N"]
+            for row in fusion_rows
         ],
     }
     verdict = VBR.check(spec)
     if verdict["outcome"] != VBR.PROVED:
         raise ValueError(
             "L0 accepted ring fails independent exact based-ring replay")
+    return spec
+
+
+def _leaf_based_ring_identity(
+        leaf, mint_based_ring_identity, validate_based_ring_identity):
+    spec = based_ring_spec_from_l0_leaf(leaf)
+    rank = leaf["rank"]
+    labels = spec["basis_labels"]
     identity = mint_based_ring_identity(labels, "1", leaf["N"])
     validate_based_ring_identity(identity)
     payload = identity["payload"]

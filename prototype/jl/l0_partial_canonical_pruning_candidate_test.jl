@@ -16,6 +16,9 @@ function ring_key(ring)
 end
 
 function main()
+    ranks = "--rank6" in ARGS ? (2:6) : (2:5)
+    all(argument == "--rank6" for argument in ARGS) ||
+        error("supported test argument is --rank6")
     total_baseline_nodes = 0
     total_candidate_nodes = 0
     total_canonical_prunes = 0
@@ -37,7 +40,7 @@ function main()
     probe.Nv[3, 3, 3] = 0
     @test !partial_canonical_ok(probe)
 
-    for rank in 2:5
+    for rank in ranks
         for dual in Enumerate.duality_layouts(rank)
             partition = Enumerate.layout_partition(rank, dual)
             candidate_plan =
@@ -82,7 +85,8 @@ function main()
 
     println(
         "l0_partial_canonical_pruning_candidate_test: PASS ",
-        "ranks=2:5 rings=", total_rings,
+        "ranks=", first(ranks), ":", last(ranks),
+        " rings=", total_rings,
         " baseline_nodes=", total_baseline_nodes,
         " candidate_nodes=", total_candidate_nodes,
         " canonical_prunes=", total_canonical_prunes,

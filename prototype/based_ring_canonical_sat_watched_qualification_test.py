@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Fast qualification increment for watched-only canonical DRUP replay.
+"""Fast qualification and production-switch checks for watched DRUP replay.
 
-This is development evidence for a candidate execution policy.  It neither
-activates that policy in Kac nor grants identity, equivalence, reproduction,
-admission, release, or product authority.
+The switch changes only the proof-checker topology.  It grants no identity,
+equivalence, reproduction, admission, release, or product authority.
 """
 
 from __future__ import annotations
@@ -201,13 +200,15 @@ def _remint_proof(certificate, blobs, blob_name, statement_name, proof_lines):
 
 def _assert_same_rejection(certificate, blobs):
     compatibility = _validator_outcome(
+        SAT.validate_certificate_bundle_compatibility, certificate, blobs)
+    production = _validator_outcome(
         SAT.validate_certificate_bundle, certificate, blobs)
     watched_only = _validator_outcome(
         SAT.validate_certificate_bundle_watched_only_candidate,
         certificate,
         blobs,
     )
-    assert compatibility == watched_only
+    assert compatibility == production == watched_only
     assert compatibility[0] == "REJECTED"
 
 
@@ -239,11 +240,31 @@ def main():
         SAT.validate_certificate_bundle_watched_only_candidate)
     assert tuple(signature.parameters) == ("certificate", "blobs")
 
-    # Stage 2 is not activated by this qualification increment.  The current
-    # Kac route remains pinned to the compatibility four-check validator.
+    compatibility_signature = inspect.signature(
+        SAT.validate_certificate_bundle_compatibility)
+    production_signature = inspect.signature(SAT.validate_certificate_bundle)
+    assert tuple(compatibility_signature.parameters) == ("certificate", "blobs")
+    assert tuple(production_signature.parameters) == ("certificate", "blobs")
+
+    # The public Kac route is now the evidence-bound watched-only production
+    # wrapper.  The four-check route remains separately callable only for
+    # compatibility differentials.
     assert KAC._PRODUCTION_CANONICAL_VALIDATE is SAT.validate_certificate_bundle
-    assert KAC._PRODUCTION_CANONICAL_VALIDATE is not (
-        SAT.validate_certificate_bundle_watched_only_candidate)
+    assert KAC._PRODUCTION_CANONICAL_VALIDATE is not \
+        SAT.validate_certificate_bundle_compatibility
+    assert SAT.WATCHED_ONLY_PRODUCTION_SWITCH_EVIDENCE == (
+        ("campaign_commit", "b03e3f8455d1553880778a84cab5bfa347876ecd"),
+        ("released_ring_count", 115),
+        ("compatibility_proof_check_count", 460),
+        ("watched_proof_check_count", 230),
+        ("independent_julia_replay_count", 115),
+        ("result_id",
+         "based-ring-watched-julia-g2-result-sha256-"
+         "fc38f91ecf116761704671f87ce561c5fc96b1a6c339b75b12e4b4fbeecf6598"),
+        ("complete_id",
+         "based-ring-watched-julia-g2-complete-sha256-"
+         "e4ba0e45f497a115e0dbc1cddda67a93c9279298e9527f58f24d2555937d5747"),
+    )
 
     frozen = {}
     for name, subject in _fast_subjects():
@@ -251,7 +272,9 @@ def main():
             subject["labels"], subject["unit"], subject["N"])
         certificate_bytes = CI.canonical_bytes(certificate)
         blob_snapshot = dict(blobs)
-        compatibility = SAT.validate_certificate_bundle(
+        compatibility = SAT.validate_certificate_bundle_compatibility(
+            copy.deepcopy(certificate), dict(blobs))
+        production = SAT.validate_certificate_bundle(
             copy.deepcopy(certificate), dict(blobs))
         watched_only = (
             SAT.validate_certificate_bundle_watched_only_candidate(
@@ -278,6 +301,7 @@ def main():
             ("watched", "minimizer_completeness"),
         )
         assert CI.canonical_bytes(compatibility) == certificate_bytes
+        assert CI.canonical_bytes(production) == certificate_bytes
         assert CI.canonical_bytes(watched_only) == certificate_bytes
         assert CI.canonical_bytes(compatibility_traced) == certificate_bytes
         assert CI.canonical_bytes(watched_traced) == certificate_bytes
@@ -389,12 +413,33 @@ def main():
 
     _assert_binding_swaps_rejected(
         KAC._PRODUCTION_CANONICAL_VALIDATE,
-        "compatibility canonicalization validation binding changed",
+        "watched-only canonicalization validation binding changed",
         (("_validate_certificate_bundle_kernel", forged_kernel),),
         certificate,
         blobs,
         precheck=KAC._validate_production_route_bindings,
     )
+    _assert_binding_swaps_rejected(
+        SAT.validate_certificate_bundle_compatibility,
+        "compatibility canonicalization validation binding changed",
+        (("_validate_certificate_bundle_kernel", forged_kernel),),
+        certificate,
+        blobs,
+    )
+    original_switch_evidence = SAT.WATCHED_ONLY_PRODUCTION_SWITCH_EVIDENCE
+    try:
+        SAT.WATCHED_ONLY_PRODUCTION_SWITCH_EVIDENCE = ()
+        outcome = _validator_outcome(
+            KAC._PRODUCTION_CANONICAL_VALIDATE, certificate, blobs)
+    finally:
+        SAT.WATCHED_ONLY_PRODUCTION_SWITCH_EVIDENCE = original_switch_evidence
+    assert outcome == (
+        "REJECTED",
+        "RuntimeError",
+        "watched-only production qualification binding changed",
+    )
+    assert entered == []
+
     _assert_binding_swaps_rejected(
         SAT.validate_certificate_bundle_watched_only_candidate,
         "watched-only canonicalization validation binding changed",
@@ -430,14 +475,14 @@ def main():
     assert entered == []
 
     # Restored bindings still accept the frozen proposal after every one-fault
-    # control, and the production Kac route remains unchanged.
+    # control, and Kac remains on the activated watched-only public route.
     assert SAT.validate_certificate_bundle_watched_only_candidate(
         copy.deepcopy(certificate), dict(blobs)) == certificate
     assert KAC._PRODUCTION_CANONICAL_VALIDATE is SAT.validate_certificate_bundle
 
     print(
-        "watched-only canonical DRUP qualification increment: PASS "
-        "(%d fast subjects; production unchanged)" % len(frozen))
+        "watched-only canonical DRUP production switch: PASS "
+        "(%d fast subjects; compatibility route retained)" % len(frozen))
 
 
 if __name__ == "__main__":

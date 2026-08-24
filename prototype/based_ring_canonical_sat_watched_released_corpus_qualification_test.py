@@ -147,8 +147,12 @@ def main():
     }
     assert not any({field: False for field in GATE.AUTHORITY_FIELDS}.values())
     assert KAC._PRODUCTION_CANONICAL_VALIDATE is SAT.validate_certificate_bundle
-    assert KAC._PRODUCTION_CANONICAL_VALIDATE is not (
-        SAT.validate_certificate_bundle_watched_only_candidate)
+    assert KAC._PRODUCTION_CANONICAL_VALIDATE is not \
+        SAT.validate_certificate_bundle_compatibility
+    assert GATE._PRODUCTION_COMPATIBILITY_VALIDATE is \
+        SAT.validate_certificate_bundle_compatibility
+    assert GATE._PRODUCTION_WATCHED_VALIDATE is \
+        SAT.validate_certificate_bundle_watched_only_candidate
 
     completed = subprocess.run(
         [sys.executable, GATE.__file__, "--help"],
@@ -348,7 +352,7 @@ def main():
             (CI, "loads_exact_json"),
             (GATE, "_git"),
             (SAT, "propose_certificate_bundle_untrusted"),
-            (SAT, "validate_certificate_bundle"),
+            (SAT, "validate_certificate_bundle_compatibility"),
             (SAT, "validate_certificate_bundle_watched_only_candidate"),
             (FAST, "main"),
             (GATE, "_released_payload"),
@@ -364,7 +368,7 @@ def main():
     rejected_dual_patch(
         SAT, "propose_certificate_bundle_untrusted", "_PRODUCTION_PROPOSE")
     rejected_dual_patch(
-        SAT, "validate_certificate_bundle",
+        SAT, "validate_certificate_bundle_compatibility",
         "_PRODUCTION_COMPATIBILITY_VALIDATE")
     rejected_dual_patch(
         SAT, "validate_certificate_bundle_watched_only_candidate",
@@ -469,8 +473,8 @@ def main():
     print(
         "watched released-corpus qualification cheap controls: PASS "
         "(complete source-derived 115/375 denominator; default unrun; "
-        "460 compatibility + 230 watched checks frozen; no production "
-        "switch or authority)")
+        "460 compatibility + 230 watched checks frozen; harness performs "
+        "no switch and grants no authority)")
 
 
 if __name__ == "__main__":

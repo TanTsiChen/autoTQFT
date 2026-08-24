@@ -1785,7 +1785,7 @@ def _bind_watched_only_validator(
     return validate_certificate_bundle_watched_only_candidate
 
 
-validate_certificate_bundle = _bind_compatibility_validator(
+validate_certificate_bundle_compatibility = _bind_compatibility_validator(
     _COMPATIBILITY_VALIDATION_KERNEL,
     _COMPATIBILITY_NAIVE_CHECKER,
     _COMPATIBILITY_WATCHED_CHECKER,
@@ -1797,3 +1797,44 @@ validate_certificate_bundle_watched_only_candidate = (
         _WATCHED_ONLY_CHECKER,
         _WATCHED_ONLY_PROOF_CHECKER_PLAN,
     ))
+
+
+# The production switch is bound to the completed, publicly reopened
+# 115-ring G2 observation.  These identifiers document the exact reviewed
+# evidence for changing only the proof-replay topology; they grant no category,
+# equivalence, reproduction, admission, release, writer, or product authority.
+WATCHED_ONLY_PRODUCTION_SWITCH_EVIDENCE = (
+    ("campaign_commit",
+     "b03e3f8455d1553880778a84cab5bfa347876ecd"),
+    ("released_ring_count", 115),
+    ("compatibility_proof_check_count", 460),
+    ("watched_proof_check_count", 230),
+    ("independent_julia_replay_count", 115),
+    ("result_id",
+     "based-ring-watched-julia-g2-result-sha256-"
+     "fc38f91ecf116761704671f87ce561c5fc96b1a6c339b75b12e4b4fbeecf6598"),
+    ("complete_id",
+     "based-ring-watched-julia-g2-complete-sha256-"
+     "e4ba0e45f497a115e0dbc1cddda67a93c9279298e9527f58f24d2555937d5747"),
+)
+
+
+def _bind_watched_only_production_validator(
+        frozen_validator, frozen_switch_evidence):
+    """Activate the qualified watched-only replay at the public route."""
+
+    def validate_certificate_bundle(certificate, blobs):
+        """Replay both exact propositions once with the watched RUP checker."""
+        if WATCHED_ONLY_PRODUCTION_SWITCH_EVIDENCE is not \
+                frozen_switch_evidence:
+            raise RuntimeError(
+                "watched-only production qualification binding changed")
+        return frozen_validator(certificate, blobs)
+
+    return validate_certificate_bundle
+
+
+validate_certificate_bundle = _bind_watched_only_production_validator(
+    validate_certificate_bundle_watched_only_candidate,
+    WATCHED_ONLY_PRODUCTION_SWITCH_EVIDENCE,
+)

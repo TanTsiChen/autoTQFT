@@ -930,7 +930,8 @@ _PRODUCTION_COUNTER_DOCUMENT = _counter_document
 _PRODUCTION_EXECUTION_SCOPE_DOCUMENT = _execution_scope_document
 _PRODUCTION_VALIDATE_EXECUTION_RESULT = _validate_execution_result
 _PRODUCTION_PROPOSE = SAT.propose_certificate_bundle_untrusted
-_PRODUCTION_COMPATIBILITY_VALIDATE = SAT.validate_certificate_bundle
+_PRODUCTION_COMPATIBILITY_VALIDATE = (
+    SAT.validate_certificate_bundle_compatibility)
 _PRODUCTION_WATCHED_VALIDATE = (
     SAT.validate_certificate_bundle_watched_only_candidate)
 _PRODUCTION_COMPATIBILITY_PLAN = SAT._COMPATIBILITY_PROOF_CHECKER_PLAN
@@ -962,7 +963,7 @@ _FROZEN_CALLPOINTS = (
     _execution_scope_document,
     _validate_execution_result,
     SAT.propose_certificate_bundle_untrusted,
-    SAT.validate_certificate_bundle,
+    SAT.validate_certificate_bundle_compatibility,
     SAT.validate_certificate_bundle_watched_only_candidate,
     SAT._COMPATIBILITY_PROOF_CHECKER_PLAN,
     SAT._WATCHED_ONLY_PROOF_CHECKER_PLAN,
@@ -997,7 +998,7 @@ def _require_callpoints_core(_expected=_FROZEN_CALLPOINTS) -> None:
         _execution_scope_document,
         _validate_execution_result,
         SAT.propose_certificate_bundle_untrusted,
-        SAT.validate_certificate_bundle,
+        SAT.validate_certificate_bundle_compatibility,
         SAT.validate_certificate_bundle_watched_only_candidate,
         SAT._COMPATIBILITY_PROOF_CHECKER_PLAN,
         SAT._WATCHED_ONLY_PROOF_CHECKER_PLAN,

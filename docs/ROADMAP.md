@@ -25,10 +25,19 @@
 > with no symlink.  Artifact mtimes observed 411 seconds from CAMPAIGN to root
 > COMPLETE, and the exact result ID is
 > `based-ring-watched-julia-g2-result-sha256-fc38f91ecf116761704671f87ce561c5fc96b1a6c339b75b12e4b4fbeecf6598`.
-> The result still records `production_switch_performed=false` and every
-> authority false.  This closes the real G2 qualification observation and its
-> durable audit only; the reviewed watched-only production switch, optimized
-> real eleven-record checkpoint, and separate 121 fibres remain open.
+> The immutable campaign result still records
+> `production_switch_performed=false` and every authority false; the campaign
+> itself did not change production.  Current main now separately binds the
+> public canonical-certificate validation route to that exact campaign commit,
+> 115-ring result ID, root COMPLETE ID, 460 compatibility checks, 230 watched
+> checks, and 115 independent Julia replays.  Production replays each of the
+> two exact DRUP propositions once with the watched checker; the former
+> naive-plus-watched route remains explicitly named only for compatibility
+> differentials.  Focused malformed-proof, callpoint, Kac-route, prepared-
+> record, fibre, and 115-ring synthetic controls pass without changing
+> certificate, proof-blob, canonical-payload, or Kac result schemas.  This
+> closes the reviewed watched-only production switch.  The optimized real
+> eleven-record checkpoint and separate 121 fibres remain open.
 >
 > Development proceeds independently in the main worktree.  The exact scalar
 > verifier now has a verdict-inert callback for dense pentagon and hexagon

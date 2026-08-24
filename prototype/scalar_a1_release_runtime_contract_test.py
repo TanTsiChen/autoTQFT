@@ -97,13 +97,13 @@ print(json.dumps({
         "stable_profile_reinterpreted_in_place": False,
         "direct_qualification_runtime_record_minted": False,
     }
-    assert body["repository_byte_envelope"]["file_count"] == 222
-    assert body["repository_byte_envelope"]["total_byte_count"] == 5111919
+    assert body["repository_byte_envelope"]["file_count"] == 200
+    assert body["repository_byte_envelope"]["total_byte_count"] == 5027028
     assert body["known_repository_surface"] == {
-        "static_module_count": 85,
-        "static_import_edge_count": 430,
+        "static_module_count": 87,
+        "static_import_edge_count": 428,
         "data_driven_dynamic_import_site_count": 1,
-        "mechanical_existing_path_count": 187,
+        "mechanical_existing_path_count": 160,
         "all_static_module_sources_bound": True,
         "all_mechanical_existing_paths_bound": True,
         "dynamic_execution_influence_closure_complete": False,
@@ -187,7 +187,7 @@ print(json.dumps({
     assignments = RUNTIME.artifact_assignments(document)
     ids = [reference["artifact_id"] for reference, _raw in assignments]
     assert ids == sorted(set(ids))
-    assert len(assignments) >= 222
+    assert len(assignments) >= 200
 
     original_inputs = RUNTIME._inputs
     original_validate = RUNTIME.validate_document
@@ -240,8 +240,8 @@ print(json.dumps({
     print(
         "scalar_a1_release_runtime_contract_test: one process-local direct "
         "Runtime binds the current 88-profile/693-edge graph and fixed one-role "
-        "component, independently rebuilt 222-file repository envelope, and "
-        "the direct route adapter's 85-module/430-edge/187-path known "
+        "component, independently rebuilt 200-file repository envelope, and "
+        "the direct route adapter's 87-module/428-edge/160-path known "
         "repository surface without "
         "Runtime-v10-v12 or matrix bootstrap; capability root retrieval uses "
         "only the already validated immutable snapshot. The generic direct "

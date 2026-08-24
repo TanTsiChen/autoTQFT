@@ -78,9 +78,13 @@ def main():
     assert "atlas_validator_component_registry_v23" not in modules
     assert "atlas_validator_component_registry_v24" not in modules
     assert "atlas_validator_component_registry_v25" not in modules
+    # The flat-current compiler deliberately reuses the frozen source
+    # registry's overlay constructor while recompiling it against the current
+    # provenance rows; this is a direct source dependency, not an ambient
+    # component-registry fallback.
     assert (
         "solver_verifier_category_v2_release_origin_support_profile_registry"
-        not in modules)
+        in modules)
 
     for body in (component_body, effective_body):
         assert body["profile_descriptor_coverage_complete"] is True

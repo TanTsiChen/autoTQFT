@@ -506,7 +506,12 @@ def _residual_path_roles(
     for path in residual_paths:
         declarations = []
         uses = []
-        for module in sorted(selected_modules):
+        # Residual paths are drawn from the complete registered compiler
+        # universe, not only the positive execution subgraph.  A dormant
+        # module can still contribute a mechanically observed path literal;
+        # retain its declaration/use evidence while the per-use flags below
+        # continue to record that it was not selected for execution.
+        for module in sorted(syntax):
             source = syntax[module]
             names = {
                 name for name, value in source["path_environment"].items()

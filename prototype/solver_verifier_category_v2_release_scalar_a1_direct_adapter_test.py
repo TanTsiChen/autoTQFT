@@ -146,7 +146,7 @@ def _assert_positive_execution_projection():
         route_graph["module_count"],
         route_graph["import_edge_count"],
         route_graph["dynamic_import_site_count"],
-    ) == (85, 429, 1)
+    ) == (87, 428, 1)
     assert not (BOUNDARY.FORBIDDEN_BROAD_BOOTSTRAP_MODULES & route_modules)
     assert route_modules - runtime_modules == {
         "solver_verifier_category_v2_candidate",

@@ -19,7 +19,7 @@ def main():
     body = document["body"]
 
     static = body["static_seed_projection"]
-    assert static["module_count"] == 73
+    assert static["module_count"] == 75
     assert static["dynamic_import_site_count"] == 1
     assert static["dynamic_resolver_modules"] == [
         "atlas_validator_component_current_runtime"]
@@ -31,7 +31,7 @@ def main():
         "based_ring_canonical_release_candidate",
         "solver_verifier_cr1_adapter",
     ]
-    assert dynamic["expanded_module_count"] == 73
+    assert dynamic["expanded_module_count"] == 75
     current = [
         row for row in dynamic["entrypoint_declarations"]
         if row["registry_document"] == AUDIT._CURRENT_COMPONENT_REGISTRY]
@@ -46,7 +46,7 @@ def main():
 
     registered = body["registered_dependency_projection"]
     assert registered["file_count"] == len(registered["files"])
-    assert registered["file_count"] == 148
+    assert registered["file_count"] == 152
     assert registered["total_byte_count"] == sum(
         row["byte_count"] for row in registered["files"])
     assert registered[
@@ -105,9 +105,9 @@ def main():
     print(
         "scalar_a1_release_dependency_gap_audit_test: one selected dynamic "
         "resolver site and ten exact current Runtime role/scope selections "
-        "remain inside the direct current-88 compiler's 73-module graph "
+        "remain inside the direct current-88 compiler's 75-module graph "
         "without the historical compiler, matrix, or Runtime-v10-v12; the "
-        "148-file registered "
+        "152-file registered "
         "projection remained explicitly incomplete because mechanically "
         "referenced paths still require exact call-reachability classification")
 

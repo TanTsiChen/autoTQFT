@@ -119,9 +119,11 @@ def _load_reference(resolved, reference, loader, id_field, label):
 
 
 def adapt_membership_chain(
-        membership_manifest, independent_c7_manifest, resolved):
+        membership_manifest, independent_c7_manifest, resolved, *,
+        expected_registry_id=INDEPENDENT_C7.COMBINED_PROFILE_REGISTRY_ID):
     """Adapt exact F or F/R evidence to common category-v2 memberships."""
-    _require_registry(resolved)
+    _require_registry(
+        resolved, expected_registry_id=expected_registry_id)
     MEMBERSHIP.validate_manifest(membership_manifest)
     INDEPENDENT_C7.validate_manifest(independent_c7_manifest)
     membership_ref = MEMBERSHIP.manifest_reference(membership_manifest)

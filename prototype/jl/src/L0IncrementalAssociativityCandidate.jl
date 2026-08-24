@@ -151,6 +151,8 @@ function _incremental_prefixes(
         depth::Int,
         associativity::AssociativityWatchPlan)
     state = Enumerate.fresh_state(n, dual, orbits, stabilizer)
+    Enumerate.assoc_ok_partial(state) ||
+        error("fixed-unit root fails the reference partial associativity check")
     counters = IncrementalCounters(0, 0)
     prefixes = Vector{Vector{Int8}}()
     function walk(orbit_index, prefix)

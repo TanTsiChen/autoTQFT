@@ -91,6 +91,8 @@ function main()
             @test layout.prefix_depth == partition.prefix_depth
             @test layout.orbits == partition.orbits
             @test layout.stabilizer == partition.stabilizer
+            @test Enumerate.assoc_ok_partial(Enumerate.fresh_state(
+                rank, dual, layout.orbits, layout.stabilizer))
             watch = layout.associativity
             @test length(watch.equations) == (rank - 1)^3 * rank
             @test length(watch.watched_by_orbit) == length(partition.orbits)

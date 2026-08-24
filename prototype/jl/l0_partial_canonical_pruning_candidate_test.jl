@@ -15,6 +15,49 @@ function ring_key(ring)
      automorphisms)
 end
 
+function exhaust_partial_canonical_soundness_rank3()
+    dual = [1, 2, 3]
+    swap = [1, 3, 2]
+    stabilizer = [collect(1:3), swap]
+    state = Enumerate.fresh_state(
+        3, dual, Vector{Vector{NTuple{3,Int}}}(), stabilizer)
+    plan = L0PartialCanonicalPruningCandidate._partial_canonical_plan(
+        3, stabilizer)
+    cells = collect(Iterators.product(2:3, 2:3, 2:3))[:]
+    rejected_partial_states = 0
+    checked_completions = 0
+    for encoded in 0:(3^length(cells) - 1)
+        remaining = encoded
+        unknown = Int[]
+        for (index, cell) in enumerate(cells)
+            digit = remaining % 3
+            remaining ÷= 3
+            value = Int8(digit - 1)
+            state.Nv[cell...] = value
+            value == -1 && push!(unknown, index)
+        end
+        partial_canonical_ok(state, plan) && continue
+        rejected_partial_states += 1
+        for completion in 0:(2^length(unknown) - 1)
+            for (bit, cell_index) in enumerate(unknown)
+                state.Nv[cells[cell_index]...] =
+                    Int8((completion >> (bit - 1)) & 1)
+            end
+            vector = Enumerate.cellvec(state)
+            @test any(
+                Enumerate.relabeled_vec(state, sigma) < vector
+                for sigma in stabilizer)
+            checked_completions += 1
+        end
+        for cell_index in unknown
+            state.Nv[cells[cell_index]...] = Int8(-1)
+        end
+    end
+    @test rejected_partial_states > 0
+    @test checked_completions > rejected_partial_states
+    (rejected_partial_states, checked_completions)
+end
+
 function main()
     maximum_rank = if isempty(ARGS)
         5
@@ -46,6 +89,8 @@ function main()
     probe.Nv[2, 2, 2] = 0
     probe.Nv[3, 3, 3] = 0
     @test !partial_canonical_ok(probe)
+    rejected_partial_states, checked_completions =
+        exhaust_partial_canonical_soundness_rank3()
 
     for rank in ranks
         for dual in Enumerate.duality_layouts(rank)
@@ -159,6 +204,8 @@ function main()
         " baseline_nodes=", total_baseline_nodes,
         " candidate_nodes=", total_candidate_nodes,
         " canonical_prunes=", total_canonical_prunes,
+        " rejected_partial_states=", rejected_partial_states,
+        " checked_completions=", checked_completions,
         " activated=false authorities=false")
 end
 

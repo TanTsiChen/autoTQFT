@@ -1,15 +1,18 @@
 """Independent exhaustive based-ring-isomorphism fibre reconstruction.
 
 This module intentionally does not import the primary implementation.  It
-partitions the bases by exact relabelling invariants, enumerates every
-within-partition bijection, and checks every fusion coefficient and dual.
-There is no rank, map-count, time, or memory acceptance limit.
+partitions the bases by exact relabelling invariants and exhaustively searches
+the resulting bijections in fixed source order.  A partial bijection is
+discarded only after it already violates injectivity, unit/dual preservation,
+or a fusion coefficient whose three labels have all been assigned.  Thus no
+exact based-ring isomorphism can be pruned, while factorial colour blocks do
+not have to be materialized or checked to completion.  There is no rank,
+map-count, time, or memory acceptance limit.
 """
 
 from __future__ import annotations
 
 import hashlib
-import itertools
 import math
 from typing import Any, Callable
 
@@ -161,7 +164,7 @@ def reconstruct(
         source_value: Any, product_value: Any, *,
         progress: Callable[[dict[str, Any]], Any] | None = None,
         ) -> dict[str, Any]:
-    """Enumerate the complete exact fibre by colour-block permutations."""
+    """Enumerate the complete exact fibre by fixed-order exact backtracking."""
     source = _subject(source_value)
     product = _subject(product_value)
     source_labels = source["labels"]
@@ -185,47 +188,110 @@ def reconstruct(
                 math.factorial(len(source_blocks[colour]))
                 for colour in ordered_colours)
             _observe(
-                progress, phase="INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS",
+                progress,
+                phase="INDEPENDENT_FIXED_ORDER_CONSTRAINT_BACKTRACK",
                 state="STARTED", metrics={
-                    "candidate_bijections_checked": 0,
-                    "candidate_bijection_count": candidate_denominator,
+                    "search_nodes_visited": 0,
+                    "complete_candidates_checked": 0,
+                    "colour_preserving_candidate_bijection_count":
+                        candidate_denominator,
                 })
-            permutation_factors = [
-                list(itertools.permutations(product_blocks[colour]))
-                for colour in ordered_colours]
-            for choices in itertools.product(*permutation_factors):
-                candidate_count += 1
-                if (
-                        progress is not None and
-                        candidate_count % _PROGRESS_CHUNK == 0):
-                    _observe(
-                        progress,
-                        phase="INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS",
-                        state="OBSERVED", metrics={
-                            "candidate_bijections_checked": candidate_count,
-                            "candidate_bijection_count": candidate_denominator,
-                        })
-                mapping: dict[str, str] = {}
-                for colour, targets in zip(ordered_colours, choices):
-                    mapping.update(zip(source_blocks[colour], targets))
-                if mapping[source["unit"]] != product["unit"]:
-                    continue
-                if any(mapping[source["dual"][a]] != product["dual"][mapping[a]]
-                       for a in source_labels):
-                    continue
+            candidates = {
+                label: tuple(product_blocks[_colour(source, label)])
+                for label in source_labels}
+            mapping: dict[str, str] = {}
+            used: set[str] = set()
+            search_nodes = 0
+
+            def consistent_extension(extension: dict[str, str]) -> bool:
+                trial = dict(mapping)
+                trial.update(extension)
+                if len(set(trial.values())) != len(trial):
+                    return False
                 if any(
-                        source["tensor"].get((a, b, c), 0) !=
-                        product["tensor"].get(
-                            (mapping[a], mapping[b], mapping[c]), 0)
-                        for a in source_labels for b in source_labels
-                        for c in source_labels):
-                    continue
-                mappings.append(_mapping_row(source_labels, mapping))
+                        (label == source["unit"]) !=
+                        (target == product["unit"])
+                        for label, target in trial.items()):
+                    return False
+                if any(
+                        trial[source["dual"][label]] !=
+                        product["dual"][target]
+                        for label, target in trial.items()
+                        if source["dual"][label] in trial):
+                    return False
+                domain = tuple(trial)
+                return all(
+                    source["tensor"].get((a, b, c), 0) ==
+                    product["tensor"].get(
+                        (trial[a], trial[b], trial[c]), 0)
+                    for a in domain for b in domain for c in domain)
+
+            def search() -> None:
+                nonlocal candidate_count, search_nodes
+                if len(mapping) == len(source_labels):
+                    candidate_count += 1
+                    if all(
+                            source["tensor"].get((a, b, c), 0) ==
+                            product["tensor"].get(
+                                (mapping[a], mapping[b], mapping[c]), 0)
+                            for a in source_labels for b in source_labels
+                            for c in source_labels):
+                        mappings.append(
+                            _mapping_row(source_labels, mapping))
+                    return
+                label = next(
+                    candidate for candidate in source_labels
+                    if candidate not in mapping)
+                for target in candidates[label]:
+                    search_nodes += 1
+                    if (
+                            progress is not None and
+                            search_nodes % _PROGRESS_CHUNK == 0):
+                        _observe(
+                            progress,
+                            phase=(
+                                "INDEPENDENT_FIXED_ORDER_"
+                                "CONSTRAINT_BACKTRACK"),
+                            state="OBSERVED", metrics={
+                                "search_nodes_visited": search_nodes,
+                                "complete_candidates_checked":
+                                    candidate_count,
+                                "colour_preserving_candidate_bijection_count":
+                                    candidate_denominator,
+                            })
+                    if target in used:
+                        continue
+                    extension = {label: target}
+                    source_dual = source["dual"][label]
+                    product_dual = product["dual"][target]
+                    if source_dual in mapping:
+                        if mapping[source_dual] != product_dual:
+                            continue
+                    elif source_dual != label:
+                        if (
+                                product_dual in used or
+                                product_dual not in candidates[source_dual]):
+                            continue
+                        extension[source_dual] = product_dual
+                    elif product_dual != target:
+                        continue
+                    if not consistent_extension(extension):
+                        continue
+                    mapping.update(extension)
+                    used.update(extension.values())
+                    search()
+                    for source_label in extension:
+                        used.remove(mapping.pop(source_label))
+
+            search()
             _observe(
-                progress, phase="INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS",
+                progress,
+                phase="INDEPENDENT_FIXED_ORDER_CONSTRAINT_BACKTRACK",
                 state="RETURNED", metrics={
-                    "candidate_bijections_checked": candidate_count,
-                    "candidate_bijection_count": candidate_denominator,
+                    "search_nodes_visited": search_nodes,
+                    "complete_candidates_checked": candidate_count,
+                    "colour_preserving_candidate_bijection_count":
+                        candidate_denominator,
                 })
     positions = {label: index for index, label in enumerate(product_labels)}
     mappings.sort(key=lambda row: tuple(

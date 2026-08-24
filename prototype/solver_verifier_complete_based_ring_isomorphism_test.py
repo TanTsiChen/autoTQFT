@@ -2,6 +2,7 @@
 """Focused exact/adversarial controls for complete based-ring fibres."""
 
 import copy
+import itertools
 
 import canonical_identity as CI
 import solver_verifier_complete_based_ring_isomorphism as FIBRE
@@ -38,6 +39,30 @@ def _rejects(callable_):
     raise AssertionError("malformed complete-fibre input was accepted")
 
 
+def _brute_mapping_rows(source, product):
+    """Tiny-test oracle that enumerates every label permutation."""
+    source_labels = source["labels"]
+    product_labels = product["labels"]
+    source_n = {tuple(row[:3]): row[3] for row in source["N"]}
+    product_n = {tuple(row[:3]): row[3] for row in product["N"]}
+    rows = []
+    for images in itertools.permutations(product_labels):
+        mapping = dict(zip(source_labels, images))
+        if mapping[source["unit"]] != product["unit"]:
+            continue
+        if all(
+                source_n.get((a, b, c), 0) ==
+                product_n.get((mapping[a], mapping[b], mapping[c]), 0)
+                for a in source_labels for b in source_labels
+                for c in source_labels):
+            rows.append(INDEPENDENT._mapping_row(
+                tuple(source_labels), mapping))
+    positions = {label: index for index, label in enumerate(product_labels)}
+    rows.sort(key=lambda row: tuple(
+        positions[item["product_label"]] for item in row["images"]))
+    return rows
+
+
 def main():
     z3 = _group(("1", "a", "b"), (
         (0, 1, 2), (1, 2, 0), (2, 0, 1)))
@@ -57,19 +82,20 @@ def main():
     assert [(row["phase"], row["state"]) for row in progress] == [
         ("PRIMARY_CONSTRAINT_BACKTRACK", "STARTED"),
         ("PRIMARY_CONSTRAINT_BACKTRACK", "RETURNED"),
-        ("INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS", "STARTED"),
-        ("INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS", "RETURNED"),
+        ("INDEPENDENT_FIXED_ORDER_CONSTRAINT_BACKTRACK", "STARTED"),
+        ("INDEPENDENT_FIXED_ORDER_CONSTRAINT_BACKTRACK", "RETURNED"),
     ]
     assert all(row.get(
         "colour_preserving_candidate_bijection_count",
         row.get("candidate_bijection_count")) == 2 for row in progress)
     assert [progress[index]["complete_candidates_checked"]
             for index in (0, 1)] == [0, 2]
-    assert [progress[index]["candidate_bijections_checked"]
+    assert [progress[index]["complete_candidates_checked"]
             for index in (2, 3)] == [0, 2]
     assert progress[0]["search_nodes_visited"] == 0
     assert progress[1]["search_nodes_visited"] > 0
-    assert all("search_nodes_visited" not in row for row in progress[2:])
+    assert progress[2]["search_nodes_visited"] == 0
+    assert progress[3]["search_nodes_visited"] > 0
 
     chunked_progress = []
     primary_chunk = FIBRE._PRIMARY_PROGRESS_CHUNK
@@ -86,7 +112,7 @@ def main():
     assert {row["phase"] for row in chunked_progress
             if row["state"] == "OBSERVED"} == {
                 "PRIMARY_CONSTRAINT_BACKTRACK",
-                "INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS",
+                "INDEPENDENT_FIXED_ORDER_CONSTRAINT_BACKTRACK",
             }
 
     def broken_progress(_event):
@@ -104,6 +130,31 @@ def main():
     assert v4_fibre["mapping_count"] == 6
     assert len({tuple(entry["product_label"] for entry in row["images"])
                 for row in v4_fibre["complete_mapping_fibre"]}) == 6
+    for left, right in ((z3, renamed), (v4, v4)):
+        independent = INDEPENDENT.reconstruct(left, right)
+        assert independent["complete_mapping_fibre"] == (
+            _brute_mapping_rows(left, right))
+
+    # The rank-15 cyclic group ring has one 14-label coarse colour block.
+    # The former independent implementation materialized 14! permutations;
+    # exact fixed-order prefix constraints reach only its eight automorphisms.
+    z15_labels = tuple(str(value) for value in range(15))
+    z15 = _group(z15_labels, tuple(
+        tuple((left + right) % 15 for right in range(15))
+        for left in range(15)))
+    z15_progress = []
+    z15_fibre = FIBRE.enumerate_complete_fibre(
+        z15, z15, progress=z15_progress.append)
+    assert z15_fibre["mapping_count"] == 8
+    assert z15_fibre["independent_enumerated_candidate_bijection_count"] == 8
+    independent_return = next(row for row in z15_progress if
+        row["phase"] == "INDEPENDENT_FIXED_ORDER_CONSTRAINT_BACKTRACK" and
+        row["state"] == "RETURNED")
+    assert independent_return[
+        "colour_preserving_candidate_bijection_count"] == (
+            87178291200)
+    assert independent_return["complete_candidates_checked"] == 8
+    assert independent_return["search_nodes_visited"] < 1000
 
     # Same rank and unit, but Z4 and V4 are not isomorphic.  Empty is a
     # complete exact fibre, not a category/error/disposition verdict.

@@ -45,7 +45,7 @@ _PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
 _PROGRESS_LANE = "kac_rank15_prepared_record_fibre_only_v2"
 _FIBRE_PROGRESS_PHASES = frozenset({
     "PRIMARY_CONSTRAINT_BACKTRACK",
-    "INDEPENDENT_COLOUR_BLOCK_PERMUTATIONS",
+    "INDEPENDENT_FIXED_ORDER_CONSTRAINT_BACKTRACK",
 })
 
 HERE = Path(__file__).resolve().parent
@@ -178,7 +178,9 @@ def _pair_progress_observer(
                     phase not in _FIBRE_PROGRESS_PHASES or
                     state not in {"STARTED", "OBSERVED", "RETURNED"}):
                 return
-            if phase == "PRIMARY_CONSTRAINT_BACKTRACK":
+            if phase in {
+                    "PRIMARY_CONSTRAINT_BACKTRACK",
+                    "INDEPENDENT_FIXED_ORDER_CONSTRAINT_BACKTRACK"}:
                 if fields != {
                         "phase", "state", "search_nodes_visited",
                         "complete_candidates_checked",

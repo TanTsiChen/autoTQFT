@@ -13,7 +13,7 @@
 >
 > The A1 levels-five-through-thirteen construction has atomically completed
 > levels 5--12 and is in the independent dense replay for level 13.  Its
-> latest exact pentagon observation was 15,516,714 of 52,930,944 equation
+> latest exact pentagon observation was 20,794,832 of 52,930,944 equation
 > predicates.  The family root is still incomplete, so no whole-family claim
 > or path activation follows.  In the independent L0 category lane, the
 > rank-eight partial-canonical campaign produced and freshly replayed all
@@ -68,9 +68,13 @@
 > current implementation; a positive observation only becomes
 > `REVIEW_FOR_SEPARATE_ACTIVATION`.  The review cannot activate code, claims no
 > whole-rank timing result, uses no performance threshold, and requires any
-> eventual switch to be a separate versioned change.  Until the active timing
-> run publishes and validates its artifact, no review or activation conclusion
-> exists.  The first current-byte rerun did complete both 61,523,269-node arms
+> eventual switch to be a separate versioned change.  A fresh current-byte
+> rerun is active in a distinct visible tmux session: its 61,523,269-node
+> baseline has returned and its incremental arm has passed 10,000,000 nodes.
+> This is a rank-eight based-ring performance qualification, not a rank-eight
+> category search.  Until the run publishes and validates its artifact, no
+> review or activation conclusion exists.  The preceding current-byte rerun
+> did complete both 61,523,269-node arms
 > with exact node/prune/leaf/ring equality, but then failed before publication:
 > the document validator's expected-key argument shadowed Julia's `keys`
 > function.  No qualification file was written.  The name collision is fixed,
@@ -84,10 +88,27 @@
 > returned normally over all eleven records.  The audit reproduced bundle SHA
 > `c39fb049ba40896551dd9cdb98efb6e573d9e521018eedd2a2133a341dff1d7d`,
 > reported `public_full_reopen=true`, and confirmed that the durable bundle
-> bytes were unchanged.  The separate complete 121-ordered-pair harness has
-> therefore started from that immutable root at current clean commit
-> `8f5b9cf6`; it runs in its own visible tmux session and has not yet published
-> a final pair root.  The next execution gates remain, in order:
+> bytes were unchanged.  The separate complete 121-ordered-pair harness started
+> from that immutable root at clean commit `8f5b9cf6`, completed 36 ordered
+> pairs, and then reached the independent diagonal `A:14:1` fibre.  Its old
+> implementation attempted an explicit colour-block denominator of
+> `14! = 87,178,291,200` candidate bijections and was later terminated with
+> exit 137 before publishing a pair root or final result.  That retained site
+> is operationally incomplete and grants no mathematical conclusion.
+>
+> Current development bytes replace only that independent factorial
+> materialization with an exhaustive fixed-source-order constraint backtrack.
+> The new route prunes solely on already decidable injectivity, unit, dual, and
+> exact fusion-coefficient contradictions and retains a final full-N check.
+> For the same `A:14:1` diagonal it visits 743 nodes and finds the same eight
+> maps; a source-bound in-memory pass over all 121 prepared pairs returned in
+> 97.738 seconds, agreed with the primary route on every mapping count, and
+> matched the first 36 old durable pair projections after removing only
+> algorithm-specific telemetry.  Focused brute-force oracles, the rank-15
+> stress case, the full Kac fake flow, compile, privacy, and diff checks pass.
+> These uncommitted development checks are not a durable 121-pair result; after
+> reviewed commit, the complete real harness must run again from the immutable
+> prepared root.  The next execution gates remain, in order:
 > finish and audit the
 > A1 family; retain the completed rank-eight replay, independently assured
 > obstruction partition, and complete 45-ring realization workload without
@@ -95,8 +116,8 @@
 > the A1 whole-family
 > dense-versus-path differential; decide incremental-associativity activation
 > only from its correctness plus timing evidence; audit both R4 arm closures
-> before selecting a proposer profile; and audit the active Kac 121-pair root
-> only after its public durable validator returns.  Rank nine, A1 level
+> before selecting a proposer profile; and rerun then publicly validate the
+> optimized Kac 121-pair root.  Rank nine, A1 level
 > fourteen, and a fresh
 > resumable full rank-four campaign remain downstream rather than being
 > launched speculatively.

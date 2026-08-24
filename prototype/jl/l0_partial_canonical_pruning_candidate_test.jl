@@ -15,6 +15,11 @@ using .L0PartialCanonicalPruningCandidate
 using .L0PartialCanonicalPruningQualification
 
 const QUAL = L0PartialCanonicalPruningQualification
+const FROZEN_QUALIFICATION = normpath(joinpath(
+    @__DIR__, "..", "l0_partial_canonical_pruning_qualification_v1_candidate.json"))
+const FROZEN_QUALIFICATION_ID =
+    "l0-partial-canonical-pruning-qualification-sha256-" *
+    "a374343f9907304f1ad40710042fc8a65ec32ab2dd6d5bfd51106375cbbd5558"
 
 function ring_key(ring)
     dual, tensor, automorphisms = ring
@@ -49,6 +54,18 @@ function main()
     total_candidate_nodes = 0
     total_canonical_prunes = 0
     total_rings = 0
+
+    frozen = load_qualification(FROZEN_QUALIFICATION)
+    @test frozen["qualification_id"] == FROZEN_QUALIFICATION_ID
+    @test frozen["body"]["aggregate"] == Dict{String,Any}(
+        "accepted_ring_count" => 114,
+        "baseline_nodes" => 283488462,
+        "candidate_nodes" => 3108072,
+        "canonical_prunes" => 179159,
+    )
+    @test frozen["body"]["qualification"][
+        "partial_canonical_rule_qualified"] === true
+    @test frozen["body"]["qualification"]["candidate_activated"] === false
 
     # An unequal later coordinate is not actionable while an earlier pair is
     # unknown.  Once the earlier pair is fixed equal, the same state is

@@ -1,0 +1,349 @@
+"""Incremental associativity checking for the partial-canonical L0 search.
+
+This successor candidate leaves the qualified partial-canonical rule unchanged.
+For one fixed Frobenius-orbit assignment it rechecks only associativity
+equations containing a coordinate in that orbit.  Every other equation has
+exactly the same inputs as at the accepted parent node and therefore cannot
+change its truth value.  The retained equations are evaluated in the original
+lexicographic order with the exact original partial-determination rule, and a
+full associativity check remains mandatory at every leaf.
+
+The candidate is not activated and grants no scientific or exhaustion
+authority.  Its focused differential compares complete trees, counters, and
+accepted rings against the already-qualified partial-canonical implementation.
+"""
+module L0IncrementalAssociativityCandidate
+
+using ..Enumerate
+using ..L0PartialCanonicalPruningCandidate
+
+export enumerate_incremental_subtree, build_associativity_watch_plan,
+       build_incremental_layout_plan
+
+struct AssociativityWatchPlan
+    equations::Vector{NTuple{4,Int}}
+    watched_by_orbit::Vector{Vector{Int}}
+end
+
+struct IncrementalLayoutPlan
+    n::Int
+    dual::Vector{Int}
+    orbits::Vector{Vector{NTuple{3,Int}}}
+    stabilizer::Vector{Vector{Int}}
+    prefix_depth::Int
+    prefixes::Vector{Vector{Int8}}
+    associativity::AssociativityWatchPlan
+    canonical
+    prefix_equation_checks::Int
+end
+
+mutable struct IncrementalCounters
+    canonical_prunes::Int
+    associativity_equation_checks::Int
+end
+
+mutable struct IncrementalProgress
+    callback
+    next_node_milestone::Int
+end
+
+"""Build the exact orbit-to-equation incidence relation for partial checks."""
+function build_associativity_watch_plan(n::Int, orbits)
+    orbit_of = Dict{NTuple{3,Int},Int}()
+    for (orbit_index, orbit) in enumerate(orbits), coordinate in orbit
+        haskey(orbit_of, coordinate) &&
+            error("Frobenius coordinate occurs in two orbit cells")
+        orbit_of[coordinate] = orbit_index
+    end
+    equations = NTuple{4,Int}[]
+    watched_by_orbit = [Int[] for _ in eachindex(orbits)]
+    for a in 2:n, b in 2:n, c in 2:n, d in 1:n
+        equation_index = length(equations) + 1
+        push!(equations, (a, b, c, d))
+        touched = Set{Int}()
+        for e in 1:n
+            for coordinate in (
+                    (a, b, e), (e, c, d),
+                    (b, c, e), (a, e, d))
+                orbit_index = get(orbit_of, coordinate, 0)
+                orbit_index == 0 || push!(touched, orbit_index)
+            end
+        end
+        for orbit_index in sort!(collect(touched))
+            push!(watched_by_orbit[orbit_index], equation_index)
+        end
+    end
+    AssociativityWatchPlan(equations, watched_by_orbit)
+end
+
+function _equation_ok(Nv, n::Int, equation::NTuple{4,Int})
+    a, b, c, d = equation
+    lhs = 0
+    determined = true
+    for e in 1:n
+        x = Nv[a, b, e]
+        if x < 0
+            determined = false
+            break
+        end
+        if x > 0
+            y = Nv[e, c, d]
+            if y < 0
+                determined = false
+                break
+            end
+            lhs += Int(y)
+        end
+    end
+    determined || return true
+    rhs = 0
+    for e in 1:n
+        x = Nv[b, c, e]
+        if x < 0
+            determined = false
+            break
+        end
+        if x > 0
+            y = Nv[a, e, d]
+            if y < 0
+                determined = false
+                break
+            end
+            rhs += Int(y)
+        end
+    end
+    determined || return true
+    lhs == rhs
+end
+
+function _assoc_ok_after_orbit!(
+        state::Enumerate.SState,
+        plan::AssociativityWatchPlan,
+        orbit_index::Int,
+        counters::IncrementalCounters)
+    for equation_index in plan.watched_by_orbit[orbit_index]
+        counters.associativity_equation_checks = Base.Checked.checked_add(
+            counters.associativity_equation_checks, 1)
+        _equation_ok(
+            state.Nv, state.n, plan.equations[equation_index]) || return false
+    end
+    true
+end
+
+function _orbit_cells(n::Int, dual::Vector{Int})
+    seen = Set{NTuple{3,Int}}()
+    orbits = Vector{Vector{NTuple{3,Int}}}()
+    for a in 2:n, b in 2:n, c in 2:n
+        (a, b, c) in seen && continue
+        orbit = Enumerate.frobenius_orbit((a, b, c), dual)
+        union!(seen, orbit)
+        push!(orbits, orbit)
+    end
+    sort!(orbits; by = first)
+    orbits
+end
+
+function _incremental_prefixes(
+        n::Int,
+        dual::Vector{Int},
+        orbits,
+        stabilizer,
+        depth::Int,
+        associativity::AssociativityWatchPlan)
+    state = Enumerate.fresh_state(n, dual, orbits, stabilizer)
+    counters = IncrementalCounters(0, 0)
+    prefixes = Vector{Vector{Int8}}()
+    function walk(orbit_index, prefix)
+        if orbit_index > depth
+            push!(prefixes, copy(prefix))
+            return
+        end
+        for value in (Int8(0), Int8(1))
+            for coordinate in orbits[orbit_index]
+                state.Nv[coordinate...] = value
+            end
+            push!(prefix, value)
+            _assoc_ok_after_orbit!(
+                state, associativity, orbit_index, counters) &&
+                walk(orbit_index + 1, prefix)
+            pop!(prefix)
+        end
+        for coordinate in orbits[orbit_index]
+            state.Nv[coordinate...] = Int8(-1)
+        end
+    end
+    walk(1, Int8[])
+    prefixes, counters.associativity_equation_checks
+end
+
+"""Prepare one reusable layout plan and its exact consistent-prefix cover."""
+function build_incremental_layout_plan(
+        n::Int,
+        dual::Vector{Int};
+        prefix_depth::Int = Enumerate.PREFIX_DEPTH)
+    n >= 1 || error("categorical rank must be positive")
+    prefix_depth >= 0 || error("prefix depth must be nonnegative")
+    dual in Enumerate.duality_layouts(n) ||
+        error("duality layout is not canonical for this rank")
+    orbits = _orbit_cells(n, dual)
+    stabilizer = Enumerate.duality_stabilizer(n, dual)
+    depth = min(length(orbits), prefix_depth)
+    associativity = build_associativity_watch_plan(n, orbits)
+    prefixes, prefix_equation_checks = _incremental_prefixes(
+        n, dual, orbits, stabilizer, depth, associativity)
+    canonical = L0PartialCanonicalPruningCandidate._partial_canonical_plan(
+        n, stabilizer)
+    IncrementalLayoutPlan(
+        n, copy(dual), orbits, stabilizer, depth, prefixes,
+        associativity, canonical, prefix_equation_checks)
+end
+
+function _progress_event(state, search, counters)
+    (
+        phase = "L0_INCREMENTAL_ASSOCIATIVITY_SUBTREE",
+        state = state,
+        nodes = search.nodes,
+        associativity_prunes = search.prunes,
+        canonical_prunes = counters.canonical_prunes,
+        associativity_equation_checks =
+            counters.associativity_equation_checks,
+        leaves = search.leaves,
+        accepts = search.accepts,
+        percentage = nothing,
+        eta = nothing,
+        scientific_authority = false,
+        execution_authority = false,
+        resume_authority = false,
+        standalone_authority = false,
+    )
+end
+
+function _emit!(progress::IncrementalProgress, event)
+    progress.callback === nothing && return nothing
+    try
+        progress.callback(event)
+    catch error
+        if error isa InterruptException || error isa OutOfMemoryError
+            rethrow()
+        end
+        progress.callback = nothing
+    end
+    nothing
+end
+
+function _node_progress!(progress, search, counters)
+    progress.callback === nothing && return nothing
+    search.nodes == progress.next_node_milestone || return nothing
+    _emit!(progress, _progress_event("OBSERVED", search, counters))
+    progress.next_node_milestone = Base.Checked.checked_mul(
+        progress.next_node_milestone, 10)
+    nothing
+end
+
+function _recurse!(
+        state::Enumerate.SState,
+        orbit_index::Int,
+        canonical_plan,
+        associativity_plan::AssociativityWatchPlan,
+        counters::IncrementalCounters,
+        progress::IncrementalProgress)
+    state.nodes = Base.Checked.checked_add(state.nodes, 1)
+    _node_progress!(progress, state, counters)
+    if orbit_index > length(state.orbits)
+        state.leaves = Base.Checked.checked_add(state.leaves, 1)
+        Enumerate.assoc_ok_full(state) || return
+        vector = Enumerate.cellvec(state)
+        automorphisms = 0
+        for permutation in state.stab
+            relabelled = Enumerate.relabeled_vec(state, permutation)
+            relabelled < vector && return
+            relabelled == vector && (automorphisms += 1)
+        end
+        state.accepts = Base.Checked.checked_add(state.accepts, 1)
+        tensor = Dict{NTuple{3,Int},Int}()
+        for a in 1:state.n, b in 1:state.n, c in 1:state.n
+            state.Nv[a, b, c] == 1 && (tensor[(a, b, c)] = 1)
+        end
+        push!(state.rings, (copy(state.dual), tensor, automorphisms))
+        return
+    end
+    for value in (Int8(0), Int8(1))
+        for coordinate in state.orbits[orbit_index]
+            state.Nv[coordinate...] = value
+        end
+        if !_assoc_ok_after_orbit!(
+                state, associativity_plan, orbit_index, counters)
+            state.prunes = Base.Checked.checked_add(state.prunes, 1)
+        elseif !L0PartialCanonicalPruningCandidate.partial_canonical_ok(
+                state, canonical_plan)
+            counters.canonical_prunes = Base.Checked.checked_add(
+                counters.canonical_prunes, 1)
+        else
+            _recurse!(
+                state, orbit_index + 1, canonical_plan,
+                associativity_plan, counters, progress)
+        end
+    end
+    for coordinate in state.orbits[orbit_index]
+        state.Nv[coordinate...] = Int8(-1)
+    end
+end
+
+"""Exhaust one existing deterministic subtree with incremental checks."""
+function enumerate_incremental_subtree(
+        layout::IncrementalLayoutPlan,
+        prefix::AbstractVector{<:Integer};
+        progress_callback = nothing)
+    values = Int8[]
+    for value in prefix
+        value in (0, 1) || error("subtree prefix values must be binary")
+        push!(values, Int8(value))
+    end
+    length(values) == layout.prefix_depth ||
+        error("subtree prefix length does not match the effective depth")
+    values in layout.prefixes ||
+        error("subtree prefix is inconsistent or absent from the partition")
+
+    state = Enumerate.fresh_state(
+        layout.n, layout.dual, layout.orbits, layout.stabilizer)
+    for (orbit_index, value) in enumerate(values)
+        for coordinate in layout.orbits[orbit_index]
+            state.Nv[coordinate...] = value
+        end
+    end
+    counters = IncrementalCounters(0, 0)
+    progress = IncrementalProgress(progress_callback, 1)
+    _emit!(progress, _progress_event("STARTED", state, counters))
+    if L0PartialCanonicalPruningCandidate.partial_canonical_ok(
+            state, layout.canonical)
+        _recurse!(
+            state, length(values) + 1, layout.canonical,
+            layout.associativity, counters, progress)
+    else
+        counters.canonical_prunes = 1
+    end
+    _emit!(progress, _progress_event("RETURNED", state, counters))
+    (
+        state = state,
+        canonical_prunes = counters.canonical_prunes,
+        associativity_equation_checks =
+            counters.associativity_equation_checks,
+        candidate_activated = false,
+        scientific_authority = false,
+        exhaustion_authority = false,
+    )
+end
+
+function enumerate_incremental_subtree(
+        n::Int,
+        dual::Vector{Int},
+        prefix::AbstractVector{<:Integer};
+        prefix_depth::Int = length(prefix),
+        progress_callback = nothing)
+    layout = build_incremental_layout_plan(
+        n, dual; prefix_depth = prefix_depth)
+    enumerate_incremental_subtree(
+        layout, prefix; progress_callback = progress_callback)
+end
+
+end

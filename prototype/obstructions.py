@@ -93,8 +93,8 @@ def _is_algebraic_integer(x):
     return True
 
 
-def _is_d_number(x):
-    """Decide Ostrik's minimal-polynomial d-number criterion exactly.
+def _d_number_decision(x):
+    """Return an exact d-number decision and its arithmetic certificate.
 
     If the minimal polynomial is
 
@@ -105,7 +105,8 @@ def _is_d_number(x):
     equivalent to the quotient-of-conjugates condition in Lemma 2.7(ii), but
     avoids constructing and factoring a new minimal polynomial for every
     quotient ``x / sigma(x)``.  Corollary 1.3 proves that FPdim(C) has this
-    property for every fusion category. Returns True/False/None.
+    property for every fusion category.  A missing algebraic-integer premise
+    or failed exact algebraic operation is unresolved, never a refutation.
     """
     try:
         t = sympy.Symbol("t")
@@ -113,23 +114,43 @@ def _is_d_number(x):
         coefficients = polynomial.all_coeffs()
         degree = polynomial.degree()
         if degree < 1 or coefficients[0] != 1:
-            return False
+            return None, None
         if any(coefficient.is_integer is False for coefficient in coefficients):
-            return False
+            return None, None
         if any(coefficient.is_integer is None for coefficient in coefficients):
-            return None
-        constant = int(coefficients[-1])
+            return None, None
+        exact_coefficients = [int(coefficient) for coefficient in coefficients]
+        constant = exact_coefficients[-1]
         if constant == 0:
             # FPdim is strictly positive, so this branch is outside the caller's
             # scientific domain.  Keep the generic helper three-valued rather
             # than assigning a quotient-of-zero convention.
-            return None
-        for index, coefficient in enumerate(coefficients[1:], 1):
-            if int(coefficient) ** degree % abs(constant ** index) != 0:
-                return False
-        return True
+            return None, None
+        checks = []
+        for index, coefficient in enumerate(exact_coefficients[1:], 1):
+            coefficient_power = coefficient ** degree
+            constant_power = abs(constant ** index)
+            checks.append({
+                "index": index,
+                "coefficient": coefficient,
+                "coefficient_power": coefficient_power,
+                "constant_power": constant_power,
+                "divisible": coefficient_power % constant_power == 0,
+            })
+        certificate = {
+            "criterion": "Ostrik-arXiv-0810.3242v2-Lemma-2.7(v)",
+            "degree": degree,
+            "minimal_polynomial_coefficients": exact_coefficients,
+            "coefficient_divisibility_checks": checks,
+        }
+        return all(check["divisible"] for check in checks), certificate
     except Exception:                                  # noqa: BLE001
-        return None
+        return None, None
+
+
+def _is_d_number(x):
+    """Return only the three-valued result of :func:`_d_number_decision`."""
+    return _d_number_decision(x)[0]
 
 
 def check(spec):
@@ -178,12 +199,13 @@ def check(spec):
                            "witness": "no positive Perron eigenvector"})
     else:
         FPdim = sympy.simplify(sum((d[a] ** 2 for a in labels), sympy.Integer(0)))
-        dn = _is_d_number(FPdim)
+        dn, certificate = _d_number_decision(FPdim)
         conditions.append({"name": "fpdim_is_d_number", "passed": dn,
                            "necessary_for": "any categorification",
                            "trust_basis": D_NUMBER_TRUST_BASIS,
                            "witness": None if dn is not False else "FPdim=%s is not a d-number" % FPdim,
-                           "fpdim": str(FPdim)})
+                           "fpdim": str(FPdim),
+                           "certificate": certificate})
 
     failed = [c for c in conditions if c["passed"] is False]
     if failed:

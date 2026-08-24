@@ -262,6 +262,29 @@ def main():
     # Ostrik's Example 1.6 uses this polynomial and Lemma 2.7(v) to rule out
     # categorification; every root has the same minimal polynomial.
     assert OB._is_d_number(d_number_examples[-1]) is False
+    paper_decision, paper_certificate = OB._d_number_decision(
+        d_number_examples[-1])
+    assert paper_decision is False
+    assert paper_certificate == {
+        "criterion": "Ostrik-arXiv-0810.3242v2-Lemma-2.7(v)",
+        "degree": 3,
+        "minimal_polynomial_coefficients": [1, -26, 148, -148],
+        "coefficient_divisibility_checks": [
+            {"index": 1, "coefficient": -26,
+             "coefficient_power": -17576, "constant_power": 148,
+             "divisible": False},
+            {"index": 2, "coefficient": 148,
+             "coefficient_power": 3241792, "constant_power": 21904,
+             "divisible": True},
+            {"index": 3, "coefficient": -148,
+             "coefficient_power": -3241792, "constant_power": 3241792,
+             "divisible": True},
+        ],
+    }
+    # Without a monic integral minimal polynomial the theorem premise has not
+    # been established; this remains unresolved rather than becoming a false
+    # obstruction.
+    assert OB._d_number_decision(sympy.Rational(1, 2)) == (None, None)
     original_obstruction_minpoly = OB._minpoly
     obstruction_minpoly_calls = []
 

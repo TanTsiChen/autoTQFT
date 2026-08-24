@@ -13,13 +13,18 @@
 >
 > The A1 levels-five-through-thirteen construction has atomically completed
 > levels 5--12 and is in the independent dense replay for level 13.  Its
-> latest exact pentagon observation was 13,923,220 of 52,930,944 equation
+> latest exact pentagon observation was 15,516,714 of 52,930,944 equation
 > predicates.  The family root is still incomplete, so no whole-family claim
 > or path activation follows.  In the independent L0 category lane, the
-> initial rank-eight partial-canonical campaign produced all 1,024 subtree
-> artifacts with 308,197,208 visited nodes and 96 accepted occurrences.  Its
-> fresh exact replay is active and has returned 133 subtree units; no replay
-> result or rank-eight exhaustion claim exists yet.
+> rank-eight partial-canonical campaign produced and freshly replayed all
+> 1,024 subtree artifacts.  Independent durable audit reproduced the exact
+> 308,197,208 visited nodes and 96 accepted based-ring occurrences, including
+> their complete ordered digest.  A separately implemented Julia/Nemo
+> assurance then agreed ring-by-ring with the Python obstruction partition:
+> 51 are exact-negative candidates, 45 remain undecided by the implemented
+> cheap obstructions, and zero are unresolved.  These are based-ring and
+> necessary-condition results, not rank-eight categories or a solver-skip
+> qualification; all serialized authorities remain false.
 >
 > A separate optimization milestone has closed without changing those active
 > runs.  The incremental-associativity candidate exactly matched the already
@@ -48,13 +53,16 @@
 >
 > The optimized real eleven-record Kac build did publish a canonical bundle
 > containing all 11 records.  A clean detached audit at its exact commit is
-> now running the public full-reopen path over that immutable root; it is in
-> record 1/11 canonical validation.  File presence is not being substituted
-> for a successful reopen.  Only after the public reopen returns and the
-> durable bytes remain unchanged may the separate 121 ordered-pair harness
-> start.  The next execution gates remain, in order: finish and audit the
-> active L0 replay and A1 family; use the completed rank-eight replay for the
-> obstruction partition/independent assurance; run the A1 whole-family
+> now running the public full-reopen path over that immutable root and has
+> entered the late-record canonical-validation portion.  File presence is not
+> being substituted for a successful reopen.  Only after the public reopen
+> returns and the durable bytes remain unchanged may the separate 121
+> ordered-pair harness start.  The next execution gates remain, in order:
+> finish and audit the
+> A1 family; retain the completed rank-eight replay and independently assured
+> obstruction partition, then select a claim-scoped realization workload from
+> the 45 undecided rings without treating obstruction survival as positive
+> evidence; run the A1 whole-family
 > dense-versus-path differential; decide incremental-associativity activation
 > only from its correctness plus timing evidence; audit both R4 arm closures
 > before selecting a proposer profile; and run Kac 121 pairs only from the

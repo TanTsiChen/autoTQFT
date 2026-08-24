@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/l0_incremental_associativity_performance_qualification_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "qualification_id", "body"],
+  "properties": {
+    "schema": {"const": "l0-incremental-associativity-performance-qualification@v1-candidate"},
+    "qualification_id": {"type": "string", "pattern": "^l0-incremental-associativity-performance-qualification-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code_snapshot", "correctness_qualification", "input", "source_bindings", "runtime_profile", "comparison", "qualification", "authorities"],
+      "properties": {
+        "code_snapshot": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+        "correctness_qualification": {"$ref": "#/$defs/correctnessQualification"},
+        "input": {"$ref": "#/$defs/input"},
+        "source_bindings": {"type": "array", "minItems": 14, "maxItems": 14, "items": {"$ref": "#/$defs/fileBinding"}},
+        "runtime_profile": {"$ref": "#/$defs/runtime"},
+        "comparison": {"$ref": "#/$defs/comparison"},
+        "qualification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["current_candidate_bytes_measured", "fixed_rank_eight_stress_subtree", "whole_rank_performance_claimed", "performance_threshold_used", "candidate_activated"],
+          "properties": {
+            "current_candidate_bytes_measured": {"const": true},
+            "fixed_rank_eight_stress_subtree": {"const": true},
+            "whole_rank_performance_claimed": {"const": false},
+            "performance_threshold_used": {"const": false},
+            "candidate_activated": {"const": false}
+          }
+        },
+        "authorities": {"$ref": "#/$defs/authorities"}
+      }
+    }
+  },
+  "$defs": {
+    "nonnegativeInteger": {"type": "integer", "minimum": 0},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "fileBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "byte_count", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "correctnessQualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "qualification_id", "byte_count", "sha256", "qualified_ranks", "subtree_count", "accepted_ring_count", "candidate_activated"],
+      "properties": {
+        "schema": {"const": "l0-incremental-associativity-qualification@v1-candidate"},
+        "qualification_id": {"type": "string", "pattern": "^l0-incremental-associativity-qualification-sha256-[0-9a-f]{64}$"},
+        "byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "qualified_ranks": {"const": [2, 3, 4, 5, 6, 7]},
+        "subtree_count": {"const": 2075},
+        "accepted_ring_count": {"const": 114},
+        "candidate_activated": {"const": false}
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["campaign", "subtree"],
+      "properties": {
+        "campaign": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["plan_id", "plan_sha256", "plan_file_byte_count", "plan_file_sha256", "index_file_byte_count", "index_file_sha256", "code_snapshot", "replay_schema", "replay_byte_count", "replay_sha256", "replayed_subtrees", "accepted_ring_count", "accepted_ring_list_sha256"],
+          "properties": {
+            "plan_id": {"type": "string", "pattern": "^L0PC2P-sha256-[0-9a-f]{64}$"},
+            "plan_sha256": {"$ref": "#/$defs/sha256"},
+            "plan_file_byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+            "plan_file_sha256": {"$ref": "#/$defs/sha256"},
+            "index_file_byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+            "index_file_sha256": {"$ref": "#/$defs/sha256"},
+            "code_snapshot": {"const": "15dc01f0616836c31e78e9cbafe4f4ad9e9f368c"},
+            "replay_schema": {"const": "l0-partial-canonical-replay@v2-candidate"},
+            "replay_byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+            "replay_sha256": {"$ref": "#/$defs/sha256"},
+            "replayed_subtrees": {"const": 1024},
+            "accepted_ring_count": {"const": 96},
+            "accepted_ring_list_sha256": {"$ref": "#/$defs/sha256"}
+          }
+        },
+        "subtree": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["artifact", "subtree_id", "artifact_byte_count", "artifact_sha256", "rank", "layout_index", "subtree_index", "effective_prefix_depth", "persisted_nodes", "persisted_associativity_prunes", "persisted_canonical_prunes", "persisted_accepts"],
+          "properties": {
+            "artifact": {"const": "subtrees/layout-0001/subtree-00000007.json"},
+            "subtree_id": {"type": "string", "pattern": "^L0PC2S-sha256-[0-9a-f]{64}$"},
+            "artifact_byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+            "artifact_sha256": {"$ref": "#/$defs/sha256"},
+            "rank": {"const": 8},
+            "layout_index": {"const": 1},
+            "subtree_index": {"const": 7},
+            "effective_prefix_depth": {"$ref": "#/$defs/nonnegativeInteger"},
+            "persisted_nodes": {"const": 61523269},
+            "persisted_associativity_prunes": {"const": 60802745},
+            "persisted_canonical_prunes": {"const": 720525},
+            "persisted_accepts": {"const": 0}
+          }
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["julia", "platform", "project_identity", "julia_threads"],
+      "properties": {
+        "julia": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["implementation", "version", "executable_sha256"],
+          "properties": {
+            "implementation": {"const": "Julia"},
+            "version": {"type": "string", "minLength": 1},
+            "executable_sha256": {"$ref": "#/$defs/sha256"}
+          }
+        },
+        "platform": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kernel", "architecture", "word_size_bits"],
+          "properties": {
+            "kernel": {"type": "string", "minLength": 1},
+            "architecture": {"type": "string", "minLength": 1},
+            "word_size_bits": {"type": "integer", "minimum": 1}
+          }
+        },
+        "project_identity": {"const": "prototype/jl/Project.toml+Manifest.toml"},
+        "julia_threads": {"const": 1}
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseline_wall_nanoseconds", "incremental_plan_wall_nanoseconds", "incremental_search_wall_nanoseconds", "incremental_total_wall_nanoseconds", "wall_nanoseconds_saved", "candidate_faster_observed", "nodes", "associativity_prunes", "canonical_prunes", "leaves", "accepted_rings", "incremental_associativity_equation_checks", "nodes_exact_equal", "prunes_exact_equal", "leaves_exact_equal", "accepted_rings_exact_equal", "retained_ring_bytes_exact_equal", "persisted_subtree_exact_equal"],
+      "properties": {
+        "baseline_wall_nanoseconds": {"$ref": "#/$defs/nonnegativeInteger"},
+        "incremental_plan_wall_nanoseconds": {"$ref": "#/$defs/nonnegativeInteger"},
+        "incremental_search_wall_nanoseconds": {"$ref": "#/$defs/nonnegativeInteger"},
+        "incremental_total_wall_nanoseconds": {"$ref": "#/$defs/nonnegativeInteger"},
+        "wall_nanoseconds_saved": {"type": "integer"},
+        "candidate_faster_observed": {"type": "boolean"},
+        "nodes": {"const": 61523269},
+        "associativity_prunes": {"const": 60802745},
+        "canonical_prunes": {"const": 720525},
+        "leaves": {"const": 0},
+        "accepted_rings": {"const": 0},
+        "incremental_associativity_equation_checks": {"$ref": "#/$defs/nonnegativeInteger"},
+        "nodes_exact_equal": {"const": true},
+        "prunes_exact_equal": {"const": true},
+        "leaves_exact_equal": {"const": true},
+        "accepted_rings_exact_equal": {"const": true},
+        "retained_ring_bytes_exact_equal": {"const": true},
+        "persisted_subtree_exact_equal": {"const": true}
+      }
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scientific_authority", "exhaustion_authority", "release_authority", "activation_authority", "performance_activation_authority", "writer_authority", "product_authority", "resume_authority", "standalone_authority"],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "exhaustion_authority": {"const": false},
+        "release_authority": {"const": false},
+        "activation_authority": {"const": false},
+        "performance_activation_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false}
+      }
+    }
+  }
+}

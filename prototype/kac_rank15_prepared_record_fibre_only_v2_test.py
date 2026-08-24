@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import io
 import inspect
 import os
 from pathlib import Path
@@ -296,6 +297,7 @@ def _assert_fibre_helper_closure(capability, parent: str) -> None:
         ("_copy_exact", "_PRODUCTION_COPY_EXACT"),
         ("_canonical_bytes", "_PRODUCTION_CANONICAL_BYTES"),
         ("_sha256", "_PRODUCTION_SHA256"),
+        ("_emit_operational_progress", "_PRODUCTION_EMIT_PROGRESS"),
         ("_domain_id", "_PRODUCTION_DOMAIN_ID"),
         ("_pair_id", "_PRODUCTION_PAIR_ID"),
         ("_run_id", "_PRODUCTION_RUN_ID"),
@@ -413,6 +415,23 @@ def _assert_complete_result(result, output, capability) -> None:
         assert not any(pair["body"]["authority_boundaries"].values())
 
 
+def _progress_events(raw: str):
+    events = []
+    for line in raw.splitlines():
+        assert line.startswith(SUCCESSOR._PROGRESS_PREFIX)
+        events.append(CI.loads_exact_json(
+            line[len(SUCCESSOR._PROGRESS_PREFIX):]))
+    return events
+
+
+class _BrokenStderr:
+    def write(self, _value):
+        raise OSError("synthetic stderr failure")
+
+    def flush(self):
+        raise OSError("synthetic stderr failure")
+
+
 def _assert_atomic_failure(capability, parent: str) -> None:
     output = os.path.join(parent, "partial")
     entered = []
@@ -423,14 +442,38 @@ def _assert_atomic_failure(capability, parent: str) -> None:
             raise RuntimeError("synthetic fifth-pair interruption")
         return SUCCESSOR.FIBRE.enumerate_complete_fibre(source, target)
 
-    _rejects(
-        lambda: SUCCESSOR._run_fibre_only_for_test(
-            capability=capability, output_root=output, worker=worker,
-            _token=SUCCESSOR._TEST_TOKEN),
-        RuntimeError, "operational pair failure")
+    capture = io.StringIO()
+    original_stderr = sys.stderr
+    try:
+        sys.stderr = capture
+        _rejects(
+            lambda: SUCCESSOR._run_fibre_only_for_test(
+                capability=capability, output_root=output, worker=worker,
+                _token=SUCCESSOR._TEST_TOKEN),
+            RuntimeError, "operational pair failure")
+    finally:
+        sys.stderr = original_stderr
     assert entered == [1, 2, 3, 4, 5]
+    events = _progress_events(capture.getvalue())
+    assert [(row["unit_ordinal"], row["state"]) for row in events] == [
+        pair
+        for ordinal in range(1, 5)
+        for pair in ((ordinal, "STARTED"), (ordinal, "RETURNED"))
+    ] + [(5, "STARTED")]
     assert len(list(Path(output, "pairs").glob("pair_*.json"))) == 4
     assert not Path(output, SUCCESSOR.RUN_FILE).exists()
+
+
+def _assert_progress_is_verdict_inert(
+        capability, parent: str, expected_result) -> None:
+    output = os.path.join(parent, "broken-progress")
+    original_stderr = sys.stderr
+    try:
+        sys.stderr = _BrokenStderr()
+        observed = _run_with_record_stage_poison(capability, output)
+    finally:
+        sys.stderr = original_stderr
+    assert CI.canonical_bytes(observed) == CI.canonical_bytes(expected_result)
 
 
 def _assert_tamper_and_callpoint_rejection(
@@ -483,8 +526,33 @@ def main() -> None:
         _assert_fibre_helper_closure(capability, parent)
         _assert_synthetic_cannot_cross_public(capability, parent)
         output = os.path.join(parent, "complete")
-        result = _run_with_record_stage_poison(capability, output)
+        capture = io.StringIO()
+        original_stderr = sys.stderr
+        try:
+            sys.stderr = capture
+            result = _run_with_record_stage_poison(capability, output)
+        finally:
+            sys.stderr = original_stderr
+        events = _progress_events(capture.getvalue())
+        assert len(events) == 242
+        assert [
+            (row["unit_ordinal"], row["unit_count"], row["state"])
+            for row in events
+        ] == [
+            pair
+            for ordinal in range(1, 122)
+            for pair in (
+                (ordinal, 121, "STARTED"),
+                (ordinal, 121, "RETURNED"),
+            )
+        ]
+        assert all(not any(
+            row[field] for field in (
+                "scientific_authority", "execution_authority",
+                "resume_authority", "standalone_authority"))
+            for row in events)
         _assert_complete_result(result, output, capability)
+        _assert_progress_is_verdict_inert(capability, parent, result)
         _assert_atomic_failure(capability, parent)
         _assert_tamper_and_callpoint_rejection(
             result, output, capability, parent)

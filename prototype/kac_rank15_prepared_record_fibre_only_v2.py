@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
+import sys
 import tempfile
 from typing import Any, Callable, Mapping
 
@@ -38,6 +39,9 @@ RUN_PREFIX = "kac-rank15-fibre-only-run-sha256:"
 RUN_FILE = "kac_rank15_fibre_only_run_v2.json"
 RECORD_COUNT = 11
 PAIR_COUNT = RECORD_COUNT * RECORD_COUNT
+_PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+_PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
+_PROGRESS_LANE = "kac_rank15_prepared_record_fibre_only_v2"
 
 HERE = Path(__file__).resolve().parent
 REPO = str(HERE.parent)
@@ -110,6 +114,39 @@ def _canonical_bytes(value: Any) -> bytes:
 
 def _sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
+
+
+def _emit_operational_progress(
+        *, ordinal: int, source_record_id: str, target_record_id: str,
+        state: str) -> None:
+    """Best-effort ordered-pair observation with no scientific control role."""
+    try:
+        if (
+                type(ordinal) is not int or not 1 <= ordinal <= PAIR_COUNT or
+                type(source_record_id) is not str or not source_record_id or
+                type(target_record_id) is not str or not target_record_id or
+                state not in {"STARTED", "RETURNED"}):
+            return
+        event = {
+            "schema": _PROGRESS_SCHEMA,
+            "lane": _PROGRESS_LANE,
+            "context": "FIBRE_ONLY",
+            "phase": "COMPLETE_N_FIBRE",
+            "unit_kind": "ORDERED_RECORD_PAIR",
+            "unit_id": source_record_id + "->" + target_record_id,
+            "unit_ordinal": ordinal,
+            "unit_count": PAIR_COUNT,
+            "state": state,
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+        }
+        sys.stderr.write(
+            _PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        return
 
 
 def _domain_id(prefix: str, domain: bytes, value: Any) -> str:
@@ -501,9 +538,15 @@ def _run_prepared_core(
     bindings = []
     for ordinal, source, target in _PRODUCTION_EXPECTED_PAIRS(
             prepared["records"]):
+        _PRODUCTION_EMIT_PROGRESS(
+            ordinal=ordinal, source_record_id=source["record_id"],
+            target_record_id=target["record_id"], state="STARTED")
         result = worker(source["subject"], target["subject"])
         pair = _PRODUCTION_PAIR_DOCUMENT(
             prepared["bundle_id"], ordinal, source, target, result)
+        _PRODUCTION_EMIT_PROGRESS(
+            ordinal=ordinal, source_record_id=source["record_id"],
+            target_record_id=target["record_id"], state="RETURNED")
         relative = "pairs/pair_%03d.json" % ordinal
         raw = _PRODUCTION_PUBLISH(output, relative, pair)
         bindings.append({
@@ -541,6 +584,7 @@ def _run_core(
 _PRODUCTION_COPY_EXACT = _copy_exact
 _PRODUCTION_CANONICAL_BYTES = _canonical_bytes
 _PRODUCTION_SHA256 = _sha256
+_PRODUCTION_EMIT_PROGRESS = _emit_operational_progress
 _PRODUCTION_DOMAIN_ID = _domain_id
 _PRODUCTION_PAIR_ID = _pair_id
 _PRODUCTION_RUN_ID = _run_id
@@ -569,6 +613,7 @@ _FROZEN_CALLPOINTS = (
     _copy_exact,
     _canonical_bytes,
     _sha256,
+    _emit_operational_progress,
     _domain_id,
     _pair_id,
     _run_id,
@@ -604,6 +649,7 @@ def _require_callpoints_core(_expected=_FROZEN_CALLPOINTS) -> None:
         _copy_exact,
         _canonical_bytes,
         _sha256,
+        _emit_operational_progress,
         _domain_id,
         _pair_id,
         _run_id,
@@ -636,6 +682,7 @@ def _require_callpoints_core(_expected=_FROZEN_CALLPOINTS) -> None:
         _PRODUCTION_COPY_EXACT,
         _PRODUCTION_CANONICAL_BYTES,
         _PRODUCTION_SHA256,
+        _PRODUCTION_EMIT_PROGRESS,
         _PRODUCTION_DOMAIN_ID,
         _PRODUCTION_PAIR_ID,
         _PRODUCTION_RUN_ID,

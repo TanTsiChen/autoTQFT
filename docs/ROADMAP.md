@@ -37,7 +37,19 @@
 > record, fibre, and 115-ring synthetic controls pass without changing
 > certificate, proof-blob, canonical-payload, or Kac result schemas.  This
 > closes the reviewed watched-only production switch.  The optimized real
-> eleven-record checkpoint and separate 121 fibres remain open.
+> eleven-record build/reopen is now active in an isolated tmux-owned checkout
+> at exact commit `3149bf84`.  Its first record's canonical proposer has
+> returned and the first canonical validator has started; no prepared bundle
+> has yet published, so this is operational progress rather than a record or
+> benchmark result.  Separately, the complete 121-pair stage now has a
+> default-unrun real harness.  It accepts only a fully reopened eleven-record
+> capability, executes all ordered pairs including diagonals, emits one
+> verdict-inert STARTED/RETURNED pair stream, and then deep-validates the exact
+> 121-pair-plus-run topology without rerunning fibre mathematics.  Its cheap
+> fake, failure-prefix, observer-failure, callpoint, output-isolation, and
+> privacy controls pass.  No real 121-pair execution has run, partial pairs
+> are not resumable or authoritative, and all persisted authorities remain
+> false.
 >
 > Development proceeds independently in the main worktree.  The exact scalar
 > verifier now has a verdict-inert callback for dense pentagon and hexagon

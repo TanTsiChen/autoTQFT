@@ -68,19 +68,32 @@ function main()
         @test recovered["completed_subtrees"] == 3
         @test read(crash_path) == crash_bytes
         @test count(event -> event.state == "STARTED", observed) == 1
+        @test all(event.context == "RUN" for event in observed)
+        @test all(event.unit_kind == "subtree" for event in observed)
+        @test all(event.unit_count == length(rows) for event in observed)
+        @test length(unique(event.unit_id for event in observed)) == 1
 
         complete = V2.run_campaign(plan, root)
         @test complete["completed_subtrees"] == complete["total_subtrees"]
         @test complete["pending_subtrees"] == 0
         @test V2.run_campaign(plan, root) == complete
 
-        replay = V2.replay_candidate(plan, root)
+        replay_events = Any[]
+        replay = V2.replay_candidate(
+            plan,
+            root;
+            progress_callback = event -> push!(replay_events, event))
         @test replay["accepted_ring_count"] == 4
         @test replay["candidate_replay_complete"] === true
         @test replay["claim_grade"] ==
             "NONAUTHORITATIVE_CANDIDATE_REPLAY"
         @test replay["authorities"] == V2._FALSE_AUTHORITIES
         @test replay["checks"]["partial_canonical_rule_replayed"] === true
+        @test count(event -> event.state == "STARTED", replay_events) ==
+            replay["replayed_subtrees"]
+        @test all(event.context == "REPLAY" for event in replay_events)
+        @test sort(unique(event.unit_ordinal for event in replay_events)) ==
+            collect(1:replay["replayed_subtrees"])
         V2.write_replay(joinpath(root, "replay.json"), replay)
         @test V2.load_canonical_document(joinpath(root, "replay.json")) ==
             replay

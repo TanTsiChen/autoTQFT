@@ -253,6 +253,25 @@ function _build_subtree_artifact(plan, layout, subtree; progress_callback=nothin
     )
 end
 
+function _contextual_progress(
+        callback,
+        context::String,
+        ordinal::Int,
+        total::Int,
+        row)
+    callback === nothing && return nothing
+    event -> callback((
+        event...,
+        context = context,
+        unit_kind = "subtree",
+        unit_id = String(row.subtree["subtree_id"]),
+        unit_ordinal = ordinal,
+        unit_count = total,
+        layout_index = Int(row.layout["layout_index"]),
+        subtree_index = Int(row.subtree["subtree_index"]),
+    ))
+end
+
 function _validate_subtree_artifact(plan, layout, subtree, artifact)
     try
         L0Exhaustion._strict_shape(
@@ -623,14 +642,14 @@ function run_campaign(
     isempty(setdiff(actual_paths, expected_paths)) ||
         reject("unexpected v2 subtree artifact is present")
     missing = Any[]
-    for row in expected
+    for (ordinal, row) in enumerate(expected)
         path = joinpath(
             root_path, split(String(row.subtree["artifact"]), '/')...)
         if isfile(path)
             artifact = load_canonical_document(path)
             _validate_subtree_artifact(plan, row.layout, row.subtree, artifact)
         else
-            push!(missing, row)
+            push!(missing, (ordinal = ordinal, row = row))
         end
     end
     selected = operational_max_new_subtrees == 0 ? missing :
@@ -638,10 +657,16 @@ function run_campaign(
     # Candidate execution is deliberately serial until the operational event
     # sink has a reviewed cross-thread ordering contract.  Static subtree
     # partitioning still makes a later jobs-independent parallel executor safe.
-    for row in selected
+    for selected_row in selected
+        row = selected_row.row
         artifact = _build_subtree_artifact(
             plan, row.layout, row.subtree;
-            progress_callback = progress_callback)
+            progress_callback = _contextual_progress(
+                progress_callback,
+                "RUN",
+                selected_row.ordinal,
+                length(expected),
+                row))
         path = joinpath(
             root_path, split(String(row.subtree["artifact"]), '/')...)
         _write_new_canonical(path, artifact)
@@ -663,14 +688,19 @@ function replay_candidate(plan, root::AbstractString; progress_callback=nothing)
     actual_paths == expected_paths ||
         reject("v2 subtree cover is incomplete or contains extras")
     leaves = Any[]
-    for row in expected
+    for (ordinal, row) in enumerate(expected)
         path = joinpath(
             root_path, split(String(row.subtree["artifact"]), '/')...)
         artifact = load_canonical_document(path)
         _validate_subtree_artifact(plan, row.layout, row.subtree, artifact)
         replayed = _build_subtree_artifact(
             plan, row.layout, row.subtree;
-            progress_callback = progress_callback)
+            progress_callback = _contextual_progress(
+                progress_callback,
+                "REPLAY",
+                ordinal,
+                length(expected),
+                row))
         canonical_json(replayed) == canonical_json(artifact) ||
             reject("fresh v2 subtree replay differs from persisted evidence")
         append!(leaves, artifact["accepted_leaves"])

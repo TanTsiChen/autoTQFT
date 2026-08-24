@@ -18,6 +18,7 @@ import threading
 import time
 
 import canonical_identity as CI
+import singular_native_protocol_telemetry as SINGULAR_TELEMETRY
 import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 
 
@@ -36,6 +37,7 @@ _PROPOSAL_DRIVER_RELATIVE = (
     "prototype/jl/scientific_scalar_category_proposal_driver.jl")
 _CONTROLLER_SNAPSHOT_FILES = (
     "prototype/solver_verifier_causal_proposal_campaign.py",
+    "prototype/singular_native_protocol_telemetry.py",
     "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
 )
 _SNAPSHOT_FILES = (
@@ -62,9 +64,7 @@ _PROGRESS_SILENCE_MEDIUM_NS = 15 * 60 * _NS_PER_SECOND
 _PROGRESS_SILENCE_LONG_NS = 30 * 60 * _NS_PER_SECOND
 _PROGRESS_SILENCE_MEDIUM_AFTER_NS = 30 * 60 * _NS_PER_SECOND
 _PROGRESS_SILENCE_LONG_AFTER_NS = 2 * 60 * 60 * _NS_PER_SECOND
-_SINGULAR_NATIVE_TOKEN = re.compile(
-    r"\[\d+:\d+\]|H\(\d+\)|\(S:\d+\)|\(\d+\)|"
-    r"M\[\d+,[be]*\d+\]|[s\-.hbe]|\d+")
+_MAX_WORKER_PROTOCOL_LINE_CHARACTERS = 64 * 1024
 
 
 class CausalProposalCampaignRejected(ValueError):
@@ -109,18 +109,9 @@ def _singular_native_tail_summary(tail):
     summary is operational only: the critical-pair queue can grow as new
     basis elements are found and is not a completion percentage.
     """
-    latest_degree = None
-    latest_critical_pairs = None
-    for match in _SINGULAR_NATIVE_TOKEN.finditer(tail):
-        token = match.group(0)
-        if token.startswith("(") and token.endswith(")"):
-            inner = token[1:-1]
-            if inner.isdigit():
-                latest_critical_pairs = int(inner)
-        elif (
-                token.isdigit() and match.start() > 0 and
-                match.end() < len(tail)):
-            latest_degree = int(token)
+    fields = SINGULAR_TELEMETRY.scan_native_tail(tail)
+    latest_degree = fields["latest_leading_term_degree"]
+    latest_critical_pairs = fields["latest_critical_pair_queue"]
     fields = []
     if latest_degree is not None:
         fields.append("latest leading-term degree=%d" % latest_degree)
@@ -128,6 +119,57 @@ def _singular_native_tail_summary(tail):
         fields.append(
             "latest critical-pair queue=%d" % latest_critical_pairs)
     return "; ".join(fields)
+
+
+def _singular_native_progress_payload(
+        *, partial_count, partial_tail, native_counts,
+        reported_partial_count, reported_native_counts,
+        last_worker_message, last_worker_stage, line_completed):
+    """Build one bounded raw+typed view of a native protocol interval."""
+    partial_delta = max(0, partial_count - reported_partial_count)
+    native_deltas = tuple(
+        current - previous for current, previous in
+        zip(native_counts, reported_native_counts))
+    message = (
+        "Singular native protocol advanced by %d characters to %d total "
+        "since its last complete line" % (partial_delta, partial_count))
+    if line_completed:
+        message += "; the overlong protocol line is now complete"
+    message += (
+        "; internal events since last report: "
+        "new_standard_basis_elements=%d, reductions_to_zero=%d, "
+        "postponed_reductions=%d, hilbert_criteria=%d" % native_deltas)
+    native_tail_summary = _singular_native_tail_summary(partial_tail)
+    if native_tail_summary:
+        message += "; " + native_tail_summary
+    # Keep the bounded raw tail last: terminal renderers may truncate long
+    # messages, while interpreted counters must remain visible near the front.
+    message += "; raw protocol tail: " + partial_tail
+    if last_worker_message is not None:
+        message += "; enclosing worker stage: " + last_worker_message
+    try:
+        tail_fields = SINGULAR_TELEMETRY.scan_native_tail(partial_tail)
+        stage = (
+            SINGULAR_TELEMETRY.stage_payload_from_event(last_worker_stage)
+            if last_worker_stage is not None else
+            SINGULAR_TELEMETRY.parse_stage_message(last_worker_message))
+        observation = SINGULAR_TELEMETRY.build_observation(
+            protocol_character_delta=partial_delta,
+            protocol_character_total=partial_count,
+            new_standard_basis_elements_delta=native_deltas[0],
+            reductions_to_zero_delta=native_deltas[1],
+            postponed_reductions_delta=native_deltas[2],
+            hilbert_criteria_delta=native_deltas[3],
+            latest_leading_term_degree=tail_fields[
+                "latest_leading_term_degree"],
+            latest_critical_pair_queue=tail_fields[
+                "latest_critical_pair_queue"],
+            stage=stage)
+    except Exception:
+        # Typed telemetry is an optional view over the already retained raw
+        # counters/tail.  It can never poison or alter a solver request.
+        observation = None
+    return message, observation
 
 
 def validate_snapshot_manifest(document):
@@ -417,7 +459,9 @@ class CausalProposalCampaignSession:
 
     def _progress_event(
             self, *, event_kind, request_id, mode, event_ordinal,
-            elapsed_nanoseconds, message):
+            elapsed_nanoseconds, message,
+            singular_native_observation=None,
+            singular_exact_gb_stage=None):
         phase, state = {
             "REQUEST_DISPATCHED": ("producer_request", "STARTED"),
             "WORKER_PROGRESS": ("producer_worker", "OBSERVED"),
@@ -426,7 +470,7 @@ class CausalProposalCampaignSession:
             "WORKER_RESPONSE_PENDING": ("producer_worker", "OBSERVED"),
             "REQUEST_RESPONSE_RECEIVED": ("producer_request", "RETURNED"),
         }[event_kind]
-        return {
+        event = {
             "schema": PROGRESS_SCHEMA,
             "lane": "category_persistent_proposer",
             "context": self._session_id,
@@ -452,6 +496,15 @@ class CausalProposalCampaignSession:
             "coverage_authority": False,
             "identity_authority": False,
         }
+        if singular_native_observation is not None:
+            event["singular_native_observation"] = \
+                SINGULAR_TELEMETRY.validate_observation(
+                    singular_native_observation)
+        if singular_exact_gb_stage is not None:
+            event["singular_exact_gb_stage"] = \
+                SINGULAR_TELEMETRY.validate_stage_event(
+                    singular_exact_gb_stage)
+        return event
 
     def _emit_progress(self, observer, event):
         self._telemetry["worker_progress_event_count"] += 1
@@ -529,28 +582,52 @@ class CausalProposalCampaignSession:
                 read_character = getattr(self._process.stdout, "read", None)
                 if callable(read_character):
                     buffered = []
+                    line_truncated = False
                     while True:
                         character = read_character(1)
                         if character == "":
-                            if buffered:
+                            if line_truncated:
+                                with partial_lock:
+                                    completed = dict(partial_line)
+                                received.put((
+                                    "truncated_native_line", completed))
+                            elif buffered:
                                 received.put(("line", "".join(buffered)))
                             received.put(("line", ""))
                             return
-                        buffered.append(character)
                         if character == "\n":
-                            line = "".join(buffered)
+                            line = None if line_truncated else \
+                                "".join(buffered) + "\n"
                             buffered.clear()
                             with partial_lock:
+                                completed = dict(partial_line)
                                 partial_line["character_count"] = 0
                                 partial_line["tail"] = ""
                                 partial_line["new_basis_element_count"] = 0
                                 partial_line["zero_reduction_count"] = 0
                                 partial_line["postponed_reduction_count"] = 0
                                 partial_line["hilbert_criterion_count"] = 0
-                            received.put(("line", line))
-                            if line.rstrip("\n") == expected:
+                            if line_truncated:
+                                received.put((
+                                    "truncated_native_line", completed))
+                            else:
+                                received.put(("line", line))
+                            line_truncated = False
+                            if line is not None and line.rstrip("\n") == expected:
                                 return
                             continue
+                        if not line_truncated:
+                            if len(buffered) < \
+                                    _MAX_WORKER_PROTOCOL_LINE_CHARACTERS:
+                                buffered.append(character)
+                            else:
+                                # A native Singular protocol line can contain
+                                # millions of tokens before its newline.  The
+                                # rolling tail and counters below retain its
+                                # operational content without an unbounded
+                                # Python list or a giant terminal event.
+                                buffered.clear()
+                                line_truncated = True
                         with partial_lock:
                             partial_line["character_count"] += 1
                             partial_line["tail"] = (
@@ -581,6 +658,7 @@ class CausalProposalCampaignSession:
         reader.start()
         event_ordinal = first_event_ordinal
         last_worker_message = None
+        last_worker_stage = None
         reported_partial_count = 0
         reported_native_counts = (0, 0, 0, 0)
         silent_since = time.perf_counter_ns()
@@ -630,37 +708,23 @@ class CausalProposalCampaignSession:
                             0, partial_count - reported_partial_count)
                         if partial_delta:
                             event_kind = "WORKER_NATIVE_PROTOCOL_PROGRESS"
-                            message = (
-                                "Singular native protocol advanced by %d "
-                                "characters to %d total since its last "
-                                "complete line" % (
-                                    partial_delta, partial_count))
-                            native_deltas = tuple(
-                                current - previous for current, previous in
-                                zip(native_counts, reported_native_counts))
-                            message += (
-                                "; internal events since last report: "
-                                "new_standard_basis_elements=%d, "
-                                "reductions_to_zero=%d, "
-                                "postponed_reductions=%d, "
-                                "hilbert_criteria=%d" % native_deltas)
-                            native_tail_summary = \
-                                _singular_native_tail_summary(partial_tail)
-                            if native_tail_summary:
-                                message += "; " + native_tail_summary
-                            # Keep the bounded raw tail last: terminal
-                            # renderers may truncate long messages, while the
-                            # interpreted internal counters must remain
-                            # visible near the front.
-                            message += "; raw protocol tail: " + partial_tail
-                            if last_worker_message is not None:
-                                message += (
-                                    "; enclosing worker stage: " +
-                                    last_worker_message)
+                            message, singular_native_observation = \
+                                _singular_native_progress_payload(
+                                    partial_count=partial_count,
+                                    partial_tail=partial_tail,
+                                    native_counts=native_counts,
+                                    reported_partial_count=
+                                        reported_partial_count,
+                                    reported_native_counts=
+                                        reported_native_counts,
+                                    last_worker_message=last_worker_message,
+                                    last_worker_stage=last_worker_stage,
+                                    line_completed=False)
                             reported_partial_count = partial_count
                             reported_native_counts = native_counts
                         else:
                             event_kind = "WORKER_RESPONSE_PENDING"
+                            singular_native_observation = None
                         progress_observer = self._emit_progress(
                             progress_observer,
                             self._progress_event(
@@ -668,6 +732,8 @@ class CausalProposalCampaignSession:
                                 event_ordinal=event_ordinal,
                                 elapsed_nanoseconds=elapsed,
                                 message=message,
+                                singular_native_observation=
+                                    singular_native_observation,
                                 **progress_context))
                         event_ordinal += 1
                         silent_since = now
@@ -677,6 +743,47 @@ class CausalProposalCampaignSession:
                         continue
             if kind == "error":
                 raise payload
+            if kind == "truncated_native_line":
+                self._telemetry["worker_protocol_log_line_count"] += 1
+                partial_count = payload["character_count"]
+                partial_tail = payload["tail"]
+                native_counts = (
+                    payload["new_basis_element_count"],
+                    payload["zero_reduction_count"],
+                    payload["postponed_reduction_count"],
+                    payload["hilbert_criterion_count"],
+                )
+                partial_delta = max(
+                    0, partial_count - reported_partial_count)
+                if progress_context is not None and partial_delta:
+                    message, singular_native_observation = \
+                        _singular_native_progress_payload(
+                            partial_count=partial_count,
+                            partial_tail=partial_tail,
+                            native_counts=native_counts,
+                            reported_partial_count=reported_partial_count,
+                            reported_native_counts=reported_native_counts,
+                            last_worker_message=last_worker_message,
+                            last_worker_stage=last_worker_stage,
+                            line_completed=True)
+                    elapsed = (
+                        time.perf_counter_ns() - started_nanoseconds
+                        if started_nanoseconds is not None else 0)
+                    progress_observer = self._emit_progress(
+                        progress_observer,
+                        self._progress_event(
+                            event_kind="WORKER_NATIVE_PROTOCOL_PROGRESS",
+                            event_ordinal=event_ordinal,
+                            elapsed_nanoseconds=elapsed,
+                            message=message,
+                            singular_native_observation=
+                                singular_native_observation,
+                            **progress_context))
+                    event_ordinal += 1
+                reported_partial_count = 0
+                reported_native_counts = (0, 0, 0, 0)
+                silent_since = time.perf_counter_ns()
+                continue
             line = payload
             if line == "":
                 raise CausalProposalCampaignUnavailable(
@@ -698,7 +805,17 @@ class CausalProposalCampaignSession:
                 reader.join()
                 return
             self._telemetry["worker_protocol_log_line_count"] += 1
-            last_worker_message = value
+            try:
+                observed_stage = \
+                    SINGULAR_TELEMETRY.parse_stage_protocol_line(value)
+            except Exception:
+                # A malformed optional observation stays an ordinary retained
+                # worker message and cannot poison the scientific request.
+                observed_stage = None
+            if observed_stage is not None:
+                last_worker_stage = observed_stage
+            else:
+                last_worker_message = value
             reported_partial_count = 0
             reported_native_counts = (0, 0, 0, 0)
             silent_since = time.perf_counter_ns()
@@ -707,12 +824,13 @@ class CausalProposalCampaignSession:
                 if started_nanoseconds is not None else 0)
             progress_observer = self._emit_progress(
                 progress_observer,
-                self._progress_event(
-                    event_kind="WORKER_PROGRESS",
-                    event_ordinal=event_ordinal,
-                    elapsed_nanoseconds=elapsed,
-                    message=value,
-                    **progress_context))
+                    self._progress_event(
+                        event_kind="WORKER_PROGRESS",
+                        event_ordinal=event_ordinal,
+                        elapsed_nanoseconds=elapsed,
+                        message=value,
+                        singular_exact_gb_stage=observed_stage,
+                        **progress_context))
             event_ordinal += 1
 
     def _abort(self):

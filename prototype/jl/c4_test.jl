@@ -213,6 +213,20 @@ batch8_mstd_normalized = filter(
 @assert batch8_mstd_returns[1].details[:carrier_size] == 1
 @assert batch8_mstd_normalized[1].details[:carrier_size] == 1
 @assert batch8_mstd_starts[2].details[:input_count] == 2
+@assert all(
+    event.details[:input_total] == length(batch8_mstd_gens) &&
+    event.details[:resolved_count] + event.selected + event.remaining ==
+        length(batch8_mstd_gens)
+    for event in batch8_mstd_progress)
+structured_mstd_stage = Solve._c4_exact_gb_progress_document(
+    "basis_start", 2, 16, 10727, 5487;
+    input_total = 5504, resolved_count = 1, basis_engine = "mstd")
+@assert structured_mstd_stage["schema"] ==
+        Solve.C4_EXACT_GB_PROGRESS_SCHEMA
+@assert structured_mstd_stage["details"]["input_total"] == 5504
+@assert structured_mstd_stage["scientific_authority"] === false
+@assert startswith(
+    Solve._cjson(structured_mstd_stage), "{\"basis_size\":10727")
 mstd_message = Solve._c4_exact_gb_progress_message(
     "basis_mstd_returned", 1, 8, 10727, 5496;
     basis_engine = "mstd", carrier_size = 8, seconds = 45.5)
@@ -341,22 +355,41 @@ end
 one_shot_progress = Any[]
 protocol_path, protocol_handle = mktemp()
 close(protocol_handle)
-observed_one_shot = open(protocol_path, "w") do handle
-    redirect_stdout(handle) do
-        Solve._c4_exact_standard_basis(
-            Rprobe, positive_gens, collect(eachindex(positive_gens));
-            strategy = "std",
-            progress = (
-                event, iteration, selected, basis_size, remaining;
-                details...) -> push!(one_shot_progress, (
-                    event = event,
-                    iteration = iteration,
-                    selected = selected,
-                    basis_size = basis_size,
-                    remaining = remaining,
-                    details = Dict(details))))
-    end
+old_native_protocol_enabled = Solve.C4_NATIVE_PROTOCOL_ENABLED[]
+plain_one_shot_started = time()
+plain_one_shot = try
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = false
+    Solve._c4_exact_standard_basis(
+        Rprobe, positive_gens, collect(eachindex(positive_gens));
+        strategy = "std",
+        progress = (_args...; _details...) -> nothing)
+finally
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = old_native_protocol_enabled
 end
+plain_one_shot_seconds = time() - plain_one_shot_started
+observed_one_shot_started = time()
+observed_one_shot = try
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+    open(protocol_path, "w") do handle
+        redirect_stdout(handle) do
+            Solve._c4_exact_standard_basis(
+                Rprobe, positive_gens, collect(eachindex(positive_gens));
+                strategy = "std",
+                progress = (
+                    event, iteration, selected, basis_size, remaining;
+                    details...) -> push!(one_shot_progress, (
+                        event = event,
+                        iteration = iteration,
+                        selected = selected,
+                        basis_size = basis_size,
+                        remaining = remaining,
+                        details = Dict(details))))
+        end
+    end
+finally
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = old_native_protocol_enabled
+end
+observed_one_shot_seconds = time() - observed_one_shot_started
 protocol_raw = read(protocol_path, String)
 rm(protocol_path)
 @assert !isempty(protocol_raw)
@@ -367,6 +400,18 @@ rm(protocol_path)
         length(positive_gens)
 @assert one_shot_progress[2].details[:seconds] >= 0
 @assert one_shot_progress[4].details[:seconds] >= 0
+@assert all(iszero(Singular.reduce(
+    plain_one_shot.basis[i], observed_one_shot.basis))
+    for i in 1:Singular.ngens(plain_one_shot.basis))
+@assert all(iszero(Singular.reduce(
+    observed_one_shot.basis[i], plain_one_shot.basis))
+    for i in 1:Singular.ngens(observed_one_shot.basis))
+println(
+    "C4 native protocol sample: disabled_seconds=",
+    round(plain_one_shot_seconds; digits = 6),
+    " enabled_seconds=", round(observed_one_shot_seconds; digits = 6),
+    " protocol_bytes=", sizeof(protocol_raw),
+    " exact_ideal_equal=true performance_authority=false")
 broken_progress_calls = Ref(0)
 broken_observer = Solve._c4_incremental_std(
     Rprobe, positive_gens;

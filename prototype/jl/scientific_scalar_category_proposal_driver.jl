@@ -266,25 +266,32 @@ function main()
     output_directory = length(ARGS) == 3 ? ARGS[3] : nothing
     (mode == "fusion_atlas") == (output_directory !== nothing) ||
         error("only fusion_atlas accepts an output directory")
-    result = try
-        proposal_request(mode, input_path, output_directory)
-    catch error
-        if error isa InterruptException || error isa OutOfMemoryError
-            rethrow()
-        else
-            if get(ENV, "AUTOTQFT_REPLAY_DEBUG", "0") == "1"
-                showerror(stderr, error, catch_backtrace())
-                println(stderr)
+    # Reserve stdout for exactly one canonical science-result document.  Every
+    # solver/progress diagnostic produced during the request is operational
+    # and therefore belongs on stderr.  The persistent campaign calls
+    # `proposal_request` directly and retains its separate controlled stdout
+    # multiplex protocol.
+    result = redirect_stdout(stderr) do
+        try
+            proposal_request(mode, input_path, output_directory)
+        catch error
+            if error isa InterruptException || error isa OutOfMemoryError
+                rethrow()
+            else
+                if get(ENV, "AUTOTQFT_REPLAY_DEBUG", "0") == "1"
+                    showerror(stderr, error, catch_backtrace())
+                    println(stderr)
+                end
+                mode == "fusion_atlas" ?
+                    _atlas_result(
+                        "IMPLEMENTATION_FAILURE",
+                        "the scalar fusion-atlas proposal process did not close normally",
+                        Any[], 0, nothing) :
+                    _result(
+                        mode, "IMPLEMENTATION_FAILURE",
+                        "the scalar category proposal process did not close normally",
+                        Any[], 0)
             end
-            mode == "fusion_atlas" ?
-                _atlas_result(
-                    "IMPLEMENTATION_FAILURE",
-                    "the scalar fusion-atlas proposal process did not close normally",
-                    Any[], 0, nothing) :
-                _result(
-                    mode, "IMPLEMENTATION_FAILURE",
-                    "the scalar category proposal process did not close normally",
-                    Any[], 0)
         end
     end
     write(stdout, Solve._cjson(result))

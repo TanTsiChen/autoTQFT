@@ -1186,6 +1186,51 @@ convergence, mathematical progress, a remaining-work fraction, or an ETA.  Do
 not signal or replace the frozen run merely to obtain a cleaner experiment;
 preserve any eventual terminal boundary under its original identity.
 
+#### Native Singular observability boundary
+
+The supported in-process visibility surface for the current Julia stack is
+Singular's `with_prot`/`OPT_PROT` protocol. Category proposal workers pair it
+with structured pre-call and returned stage events for ideal construction,
+standard-basis engines, fallback transitions, dimension checks, and exact
+incremental batches. The protocol exposes newly added standard-basis
+elements, reductions to zero, postponed reductions, Hilbert-criterion uses,
+leading degrees, and the current critical-pair queue. These counters are
+useful for detecting continued internal activity, a growing or draining pair
+queue, and a migrated performance bottleneck. They do not expose future pairs
+that will be created, so they do not supply a fixed work denominator,
+completion percentage, or algorithmic ETA.
+
+The controller reads this protocol as a bounded stream. It retains exact
+cumulative counters and a rolling tail, but never buffers or publishes an
+unbounded no-newline protocol line. Typed observations and their parser are
+optional views over that raw operational evidence: parser, callback, output,
+or renderer failure is swallowed and cannot alter the request, proposal,
+verdict, identity, or local-resume eligibility. A result-bearing one-shot
+driver keeps stdout as exactly one canonical science document; operational
+protocol goes to stderr. A persistent worker may instead multiplex the
+protocol through its controlled stdout channel, where the controller writes
+bounded observations to the attempt's operational sidecar.
+
+Rolling reports segment observations at every outer stage or engine change,
+show several wall-time windows, and label queue movement as expanding,
+draining, stable activity, or possibly stalled. The staleness reminder is
+derived from the current stage's recent observation cadence with a
+conservative floor; it never infers process liveness. Historical
+remaining-time estimates are permitted only from independently reopened
+normal-return runs with the exact same input, strategy, implementation, and
+runtime binding. If a live run has already exceeded the historical median,
+the estimate becomes unavailable rather than falsely reporting zero seconds
+remaining.
+
+Deeper `kStrategy` queue callbacks are internal libSingular implementation
+surfaces, not part of the current Singular.jl public contract. A future
+instrumented libSingular build would therefore be a separately pinned runtime
+and strategy experiment. It is justified only if the public protocol cannot
+distinguish candidate strategies, and it must first pass stock-versus-
+instrumented exact-result differentials plus a measured logging-overhead
+gate. It still must not claim a final denominator unless the selected
+algorithm actually supplies one.
+
 When a distinct exact algorithm is already implemented, development of its
 versioned profile and focused gates may proceed in the main worktree while the
 frozen run continues.  Evidence from the successor is interpreted narrowly:

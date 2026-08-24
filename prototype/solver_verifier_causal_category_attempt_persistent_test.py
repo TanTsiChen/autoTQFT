@@ -156,6 +156,47 @@ def _cheap_progress_controls():
     assert session._telemetry[
         "worker_progress_observer_failure_count"] == 0
 
+    # A native protocol line can remain open for hours.  Its control reader
+    # must not retain or publish the complete multi-megabyte line: only exact
+    # counters and a bounded tail survive, followed by the normal marker.
+    long_events = []
+    long_protocol = "s-" * (
+        PROPOSER._MAX_WORKER_PROTOCOL_LINE_CHARACTERS // 2 + 97)
+    long_session = object.__new__(PROPOSER.CausalProposalCampaignSession)
+    long_session._process = _ProgressProcess([
+        long_protocol + "\n",
+        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000010\n",
+    ])
+    long_session._session_id = (
+        "causal-proposal-campaign-session-sha256-" + "a" * 64)
+    long_session._request_ordinal = 10
+    long_session._telemetry = {
+        "worker_protocol_log_line_count": 0,
+        "worker_progress_event_count": 0,
+        "worker_progress_observer_failure_count": 0,
+    }
+    long_session._read_marker(
+        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000010",
+        progress_observer=long_events.append,
+        progress_context={
+            "request_id": "request-000010",
+            "mode": "fusion",
+        },
+        first_event_ordinal=1,
+        started_nanoseconds=time.perf_counter_ns())
+    assert [event["event_kind"] for event in long_events] == [
+        "WORKER_NATIVE_PROTOCOL_PROGRESS", "REQUEST_RESPONSE_RECEIVED"]
+    bounded = long_events[0]
+    assert "overlong protocol line is now complete" in bounded["message"]
+    assert len(bounded["message"]) < 2048
+    assert bounded["singular_native_observation"][
+        "protocol_character_total"] == len(long_protocol)
+    assert bounded["singular_native_observation"][
+        "new_standard_basis_elements_delta"] == len(long_protocol) // 2
+    assert bounded["singular_native_observation"][
+        "reductions_to_zero_delta"] == len(long_protocol) // 2
+    assert long_session._telemetry["worker_protocol_log_line_count"] == 1
+
     # No observer means no operational heartbeat, but the pre-existing
     # telemetry still counts dispatch-external worker lines and the response.
     counted_session = object.__new__(PROPOSER.CausalProposalCampaignSession)
@@ -263,7 +304,22 @@ def _cheap_progress_controls():
     # than either hiding it behind readline() or emitting one event per byte.
     fragment_events = []
     marker = "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000008\n"
+    stage_document = PROPOSER.SINGULAR_TELEMETRY.build_stage_event(
+        stage="basis_start", iteration=2, selected=16, basis_size=10727,
+        remaining=5487,
+        details={
+            "basis_engine": "mstd", "input_total": 5504,
+            "resolved_count": 1})
+    structured_stage = (
+        PROPOSER.SINGULAR_TELEMETRY.STAGE_PREFIX +
+        CI.canonical_json(stage_document) + "\n")
+    human_stage = (
+        "pentagon: exact GB basis_start iteration=2 selected=16 "
+        "basis=10727 remaining=5487 input_total=5504 resolved_count=1 "
+        "basis_engine=mstd\n")
     fragment_stream = [
+        (0, character) for character in structured_stage + human_stage
+    ] + [
         (0, character) for character in "[42:7]12(31)sss--.h"
     ] + [(0.02, character) for character in "\n" + marker]
     fragment_session = object.__new__(
@@ -307,7 +363,76 @@ def _cheap_progress_controls():
         event["message"].index("raw protocol tail")
         for event in fragment_progress)
     assert all(event["state"] == "PROGRESS" for event in fragment_progress)
+    native_event = next(
+        event for event in fragment_progress if "to 19 total" in event["message"])
+    native = native_event["singular_native_observation"]
+    assert native["schema"] == (
+        "singular-native-protocol-observation@v1-candidate")
+    assert native["protocol_character_total"] == 19
+    assert native["new_standard_basis_elements_delta"] == 3
+    assert native["reductions_to_zero_delta"] == 2
+    assert native["postponed_reductions_delta"] == 1
+    assert native["hilbert_criteria_delta"] == 1
+    assert native["latest_leading_term_degree"] == 12
+    assert native["latest_critical_pair_queue"] == 31
+    assert native["stage"]["iteration"] == 2
+    assert native["stage"]["selected"] == 16
+    assert native["stage"]["remaining"] == 5487
+    assert native["stage"]["details"]["input_total"] == 5504
+    assert native["stage"]["details"]["resolved_count"] == 1
+    assert all(native[field] is False for field in (
+        "scientific_authority", "execution_authority", "resume_authority",
+        "standalone_authority"))
     assert fragment_events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
+
+    # Typed parsing is an optional view over the retained raw protocol.  A
+    # broken typed-observation builder must neither poison the request nor
+    # suppress the already available operational message/terminal marker.
+    typed_failure_events = []
+    typed_failure_marker = (
+        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000009\n")
+    typed_failure_stream = [
+        (0, character) for character in human_stage
+    ] + [
+        (0, character) for character in "[7:2]13(29)ss-.h"
+    ] + [(0.02, character) for character in "\n" + typed_failure_marker]
+    typed_failure_session = object.__new__(
+        PROPOSER.CausalProposalCampaignSession)
+    typed_failure_session._process = _DelayedCharacterProcess(
+        typed_failure_stream)
+    typed_failure_session._session_id = (
+        "causal-proposal-campaign-session-sha256-" + "9" * 64)
+    typed_failure_session._request_ordinal = 9
+    typed_failure_session._telemetry = {
+        "worker_protocol_log_line_count": 0,
+        "worker_progress_event_count": 0,
+        "worker_progress_observer_failure_count": 0,
+    }
+    original_builder = PROPOSER.SINGULAR_TELEMETRY.build_observation
+    PROPOSER.SINGULAR_TELEMETRY.build_observation = \
+        lambda **_fields: (_ for _ in ()).throw(
+            ValueError("focused typed-observation failure"))
+    PROPOSER._progress_silence_interval_ns = lambda _elapsed: 5_000_000
+    try:
+        typed_failure_session._read_marker(
+            typed_failure_marker.rstrip("\n"),
+            progress_observer=typed_failure_events.append,
+            progress_context={
+                "request_id": "request-000009",
+                "mode": "fusion",
+            },
+            started_nanoseconds=time.perf_counter_ns())
+    finally:
+        PROPOSER._progress_silence_interval_ns = original_interval
+        PROPOSER.SINGULAR_TELEMETRY.build_observation = original_builder
+    raw_only_events = [
+        event for event in typed_failure_events
+        if event["event_kind"] == "WORKER_NATIVE_PROTOCOL_PROGRESS"]
+    assert raw_only_events
+    assert all("singular_native_observation" not in event
+               for event in raw_only_events)
+    assert typed_failure_events[-1]["event_kind"] == \
+        "REQUEST_RESPONSE_RECEIVED"
 
     # The real cadence starts relatively close to an unexpectedly silent
     # request and widens for a demonstrated long-running opaque stage.

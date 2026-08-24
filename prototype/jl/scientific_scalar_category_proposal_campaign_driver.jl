@@ -73,6 +73,12 @@ function main_campaign()
         "usage: scientific_scalar_category_proposal_campaign_driver.jl SESSION_ROOT")
     session_root = realpath(ARGS[1])
     isdir(session_root) || error("proposal campaign session root is absent")
+    # This worker owns a line-oriented stdout protocol.  Route the otherwise
+    # stderr-only operational GB events into that controlled channel so the
+    # Python campaign can persist and analyze them while one-shot drivers keep
+    # stdout as a single science JSON document.
+    Solve.C4_EXACT_GB_PROGRESS_IO[] = stdout
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
     println("AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr")
     flush(stdout)
     for line in eachline(stdin)

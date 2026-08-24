@@ -50,6 +50,15 @@ def main() -> int:
     assert "focused_lane" in rendered
     assert "CANONICAL_VALIDATOR STARTED" in rendered
     assert "1/11" in rendered
+    pair_id = (
+        "KAC:kac-single-factor-wzw-baseline-plus-ghy-v2:A:14:1->"
+        "KAC:kac-single-factor-wzw-baseline-plus-ghy-v2:E:8:5")
+    pair_event = WATCH.parse_event(
+        _raw(
+            unit_kind="ORDERED_RECORD_PAIR", unit_id=pair_id,
+            unit_ordinal=37, unit_count=121) + b"\n")
+    assert pair_event is not None
+    assert pair_id in WATCH.render_event(pair_event, "kac-progress.log")
     assert WATCH.parse_event(b"ordinary worker stderr\n") is None
     hostile = WATCH.parse_event(
         _raw(message="line\n\x1b[2J") + b"\n")
@@ -146,6 +155,50 @@ def main() -> int:
                 "--discover-name", "independent-replay-stderr.log"]) == 0
         assert selected_output.getvalue().count(
             "CANONICAL_VALIDATOR STARTED") == 2
+
+        singular_history = {}
+        native_path = os.path.join(temporary, "native-progress.jsonl")
+        native_events = []
+        for ordinal in range(1, 7):
+            native_events.append(_raw(
+                lane="category_persistent_proposer",
+                context="focused-singular-session",
+                phase="producer_worker",
+                unit_kind="proposal_request",
+                unit_id="request-000001",
+                unit_ordinal=1,
+                unit_count=None,
+                state="PROGRESS",
+                event_kind="WORKER_NATIVE_PROTOCOL_PROGRESS",
+                event_ordinal=ordinal,
+                elapsed_nanoseconds=ordinal * 1800 * 10**9,
+                message=(
+                    "Singular native protocol advanced by 50000 characters "
+                    "to %d total since its last complete line; internal "
+                    "events since last report: "
+                    "new_standard_basis_elements=3000, "
+                    "reductions_to_zero=15000, postponed_reductions=0, "
+                    "hilbert_criteria=0; latest leading-term degree=35; "
+                    "latest critical-pair queue=%d; raw protocol tail: "
+                    "s(123)-s; enclosing worker stage: pentagon: exact GB "
+                    "basis_start iteration=1 selected=16 basis=0 "
+                    "remaining=5488 added=16 inputs=16 basis_engine=std" % (
+                        ordinal * 50000, 2_000_000 + ordinal * 30_000))) +
+                b"\n")
+        with open(native_path, "wb") as handle:
+            handle.write(b"".join(native_events))
+        native_output = io.StringIO()
+        with contextlib.redirect_stdout(native_output):
+            assert WATCH._render_new(
+                [WATCH._Tail(native_path)], singular_history) == 6
+            assert WATCH._render_singular_trends(singular_history) == 1
+        assert "singular_trend" in native_output.getvalue()
+        assert "state=EXPANDING" in native_output.getvalue()
+        assert "stale_after_seconds=4500" in native_output.getvalue()
+        assert "freshness=FRESH" in native_output.getvalue()
+        assert "process_liveness_inferred=false" in native_output.getvalue()
+        assert "completion_fraction=unknown eta=unknown" in \
+            native_output.getvalue()
 
         outside = os.path.join(temporary, "outside-progress.jsonl")
         with open(outside, "wb") as handle:

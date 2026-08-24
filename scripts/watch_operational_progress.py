@@ -20,10 +20,19 @@ import time
 from typing import Any
 
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_PROTOTYPE = os.path.join(os.path.dirname(_HERE), "prototype")
+if _PROTOTYPE not in sys.path:
+    sys.path.insert(0, _PROTOTYPE)
+
+import singular_native_protocol_telemetry as SINGULAR_TELEMETRY
+
+
 PREFIX = b"AUTOTQFT_PROGRESS "
 SCHEMA = "scientific-operational-progress-event@v1-candidate"
 DEFAULT_DISCOVERY_BASENAMES = ("producer-progress.jsonl",)
-_PORTABLE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+\-]*\Z")
+SINGULAR_STALE_AFTER_SECONDS = 75 * 60
+_PORTABLE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>\-]*\Z")
 _STATE = frozenset({"STARTED", "OBSERVED", "PROGRESS", "RETURNED", "FAILED"})
 _FALSE_AUTHORITIES = (
     "scientific_authority",
@@ -37,7 +46,8 @@ class OperationalProgressRejected(ValueError):
     """One display event is malformed or could overstate its authority."""
 
 
-def _loads_unique(raw: bytes) -> dict[str, Any]:
+def loads_exact_json_bytes(raw: bytes) -> dict[str, Any]:
+    """Parse one canonical UTF-8 JSON object with unique keys."""
     def unique(pairs):
         result = {}
         for key, value in pairs:
@@ -84,7 +94,7 @@ def parse_event(raw_line: bytes) -> dict[str, Any] | None:
         payload = payload[len(PREFIX):]
     elif not payload.startswith(b"{"):
         return None
-    document = _loads_unique(payload)
+    document = loads_exact_json_bytes(payload)
     required = {
         "schema", "lane", "context", "phase", "unit_kind", "unit_id",
         "unit_ordinal", "unit_count", "state", *_FALSE_AUTHORITIES,
@@ -257,7 +267,10 @@ def _refresh_tails(
         tails.setdefault(path, _Tail(path))
 
 
-def _render_new(tails: list[_Tail]) -> int:
+def _render_new(
+        tails: list[_Tail],
+        singular_history: dict[str, list[dict[str, Any]]] | None = None,
+        ) -> int:
     emitted = 0
     for tail in tails:
         for raw_line in tail.read_complete_lines():
@@ -271,7 +284,79 @@ def _render_new(tails: list[_Tail]) -> int:
                 continue
             if event is not None:
                 print(render_event(event, tail.path), flush=True)
+                if singular_history is not None:
+                    try:
+                        observation = \
+                            SINGULAR_TELEMETRY.observation_from_progress_event(
+                                event)
+                    except SINGULAR_TELEMETRY.SingularTelemetryRejected as exc:
+                        print(
+                            "singular_progress_rejected source=%s reason=%s" % (
+                                _display_text(tail.path), exc),
+                            file=sys.stderr, flush=True)
+                    else:
+                        if observation is not None:
+                            retained = singular_history.setdefault(tail.path, [])
+                            retained.append(event)
+                            # More than 2,048 half-hour observations is over
+                            # six weeks of history.  Keep terminal memory
+                            # bounded; the source JSONL remains the durable
+                            # operational trace.
+                            del retained[:-2048]
                 emitted += 1
+    return emitted
+
+
+def _render_singular_trends(
+        singular_history: dict[str, list[dict[str, Any]]],
+        window_seconds: int = 2 * 60 * 60,
+        ) -> int:
+    emitted = 0
+    for source, events in sorted(singular_history.items()):
+        try:
+            summary = SINGULAR_TELEMETRY.summarize_events(
+                events, window_seconds=window_seconds)
+        except SINGULAR_TELEMETRY.SingularTelemetryRejected as exc:
+            print(
+                "singular_trend_rejected source=%s reason=%s" % (
+                    _display_text(source), exc),
+                file=sys.stderr, flush=True)
+            continue
+        stage = summary["stage"] or {}
+        try:
+            source_age_seconds = max(
+                0.0, time.time() - os.lstat(source).st_mtime)
+        except OSError:
+            source_age_seconds = None
+        stale_after_seconds = max(
+            SINGULAR_STALE_AFTER_SECONDS,
+            summary["suggested_stale_after_seconds"])
+        freshness = (
+            "UNKNOWN" if source_age_seconds is None else
+            "FRESH" if source_age_seconds <= stale_after_seconds else
+            "STALE_REQUIRES_EXTERNAL_LIVENESS_CHECK")
+        print(
+            "singular_trend source=%s state=%s confidence=%s "
+            "window_seconds=%d stage=%s iteration=%s selected=%s "
+            "remaining=%s basis=%s queue=%s queue_slope_per_hour=%s "
+            "basis_per_second=%s zero_reductions_per_second=%s "
+            "log_age_seconds=%s stale_after_seconds=%s freshness=%s "
+            "process_liveness_inferred=false "
+            "completion_fraction=unknown eta=unknown" % (
+                _display_text(source), summary["trend_state"],
+                summary["trend_confidence"], window_seconds,
+                stage.get("stage", "unknown"),
+                stage.get("iteration", "unknown"),
+                stage.get("selected", "unknown"),
+                stage.get("remaining", "unknown"),
+                stage.get("basis_size", "unknown"),
+                summary["latest_critical_pair_queue"],
+                summary["critical_pair_queue_slope_per_hour"],
+                summary["new_standard_basis_elements_per_second"],
+                summary["reductions_to_zero_per_second"],
+                source_age_seconds, stale_after_seconds, freshness),
+            flush=True)
+        emitted += 1
     return emitted
 
 
@@ -297,6 +382,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--poll-seconds", type=float, default=1.0,
         help="silent file polling interval (default: 1 second)")
+    parser.add_argument(
+        "--singular-trends", action="store_true",
+        help=(
+            "retain native Singular observations in bounded process memory "
+            "and render a two-hour trend at each stable report"))
     arguments = parser.parse_args(argv)
     if not math.isfinite(arguments.poll_seconds) or arguments.poll_seconds <= 0:
         parser.error("--poll-seconds must be positive")
@@ -319,8 +409,9 @@ def main(argv: list[str] | None = None) -> int:
 
     tails = {
         os.path.abspath(path): _Tail(path) for path in arguments.files}
+    singular_history = {} if arguments.singular_trends else None
     _refresh_tails(tails, arguments.discover_under, discovery_basenames)
-    _render_new(list(tails.values()))
+    _render_new(list(tails.values()), singular_history)
     if not arguments.follow:
         return 0
     last_visible = time.monotonic()
@@ -329,9 +420,11 @@ def main(argv: list[str] | None = None) -> int:
             time.sleep(arguments.poll_seconds)
             _refresh_tails(
                 tails, arguments.discover_under, discovery_basenames)
-            if _render_new(list(tails.values())):
+            if _render_new(list(tails.values()), singular_history):
                 last_visible = time.monotonic()
             elif time.monotonic() - last_visible >= arguments.stable_seconds:
+                if singular_history is not None:
+                    _render_singular_trends(singular_history)
                 print(
                     "operational_progress_stable no_new_complete_events "
                     "sources=%d discovery_roots=%d" % (

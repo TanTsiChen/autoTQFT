@@ -1052,6 +1052,14 @@ const C4_EXACT_GB_STRATEGIES = (
     "incremental_batch8_std_v4",
     "incremental_batch8_mstd_v5",
     "subset_unit_then_std_v1")
+const C4_EXACT_GB_PROGRESS_SCHEMA =
+    "singular-exact-gb-stage@v1-candidate"
+const C4_EXACT_GB_PROGRESS_PREFIX = "AUTOTQFT_SINGULAR_PROGRESS "
+# One-shot science drivers reserve stdout for their single canonical result.
+# A persistent multiplex driver may explicitly bind this process-local sink to
+# its controlled stdout protocol before accepting requests.
+const C4_EXACT_GB_PROGRESS_IO = Ref{IO}(stderr)
+const C4_NATIVE_PROTOCOL_ENABLED = Ref(false)
 
 """Emit verdict-inert exact-GB operational progress.
 
@@ -1075,6 +1083,7 @@ end
 function _c4_exact_gb_progress_message(
         event, iteration, selected, basis_size, remaining; details...)
     detail(key) = get(details, key, nothing)
+    system = detail(:system)
     added = detail(:added)
     processed_count = detail(:processed_count)
     input_count = detail(:input_count)
@@ -1090,7 +1099,8 @@ function _c4_exact_gb_progress_message(
     dimension = detail(:dimension)
     seconds = detail(:seconds)
     string(
-        "pentagon: exact GB ", event,
+        system === nothing ? "pentagon" : String(system),
+        ": exact GB ", event,
         " iteration=", iteration,
         " selected=", selected,
         " basis=", basis_size,
@@ -1120,6 +1130,45 @@ function _c4_exact_gb_progress_message(
             "" : " t=$(round(seconds; digits=3))s")
 end
 
+"""Return a verdict-inert structured/human exact-GB output sink."""
+function _c4_exact_gb_progress_sink(system::String)
+    (event, iteration, selected, basis_size, remaining; details...) -> begin
+        progress_io = C4_EXACT_GB_PROGRESS_IO[]
+        println(
+            progress_io,
+            C4_EXACT_GB_PROGRESS_PREFIX,
+            _cjson(_c4_exact_gb_progress_document(
+                event, iteration, selected, basis_size, remaining;
+                system = system, details...)))
+        println(progress_io, _c4_exact_gb_progress_message(
+            event, iteration, selected, basis_size, remaining;
+            system = system, details...))
+        flush(progress_io)
+    end
+end
+
+"""Build one structured, verdict-inert exact-GB stage observation."""
+function _c4_exact_gb_progress_document(
+        event, iteration, selected, basis_size, remaining; details...)
+    normalized_details = Dict{String,Any}()
+    for (key, value) in pairs(details)
+        normalized_details[String(key)] =
+            value isa Symbol ? String(value) : value
+    end
+    Dict{String,Any}(
+        "schema" => C4_EXACT_GB_PROGRESS_SCHEMA,
+        "stage" => String(event),
+        "iteration" => iteration,
+        "selected" => selected,
+        "basis_size" => basis_size,
+        "remaining" => remaining,
+        "details" => normalized_details,
+        "scientific_authority" => false,
+        "execution_authority" => false,
+        "resume_authority" => false,
+        "standalone_authority" => false)
+end
+
 """Run Singular's exact standard basis with native protocol visibility.
 
 `with_prot` changes only libSingular's operational output and restores the
@@ -1128,28 +1177,32 @@ already requested progress, so ordinary result-only routes retain their prior
 stdout behavior.
 """
 function _c4_observed_std(ideal, progress)
-    progress === nothing && return Singular.std(ideal)
+    (progress === nothing || !C4_NATIVE_PROTOCOL_ENABLED[]) &&
+        return Singular.std(ideal)
     Singular.with_prot(() -> Singular.std(ideal), true)
 end
 
 function _c4_observed_slimgb(ideal, progress)
-    progress === nothing && return Singular.slimgb(ideal)
+    (progress === nothing || !C4_NATIVE_PROTOCOL_ENABLED[]) &&
+        return Singular.slimgb(ideal)
     Singular.with_prot(() -> Singular.slimgb(ideal), true)
 end
 
 function _c4_observed_mstd(ideal, progress)
-    progress === nothing && return Singular.mstd(ideal)
+    (progress === nothing || !C4_NATIVE_PROTOCOL_ENABLED[]) &&
+        return Singular.mstd(ideal)
     Singular.with_prot(() -> Singular.mstd(ideal), true)
 end
 
 function _c4_observed_stdfglm(ideal, progress)
-    progress === nothing && return Singular.LibStandard.stdfglm(ideal)
+    (progress === nothing || !C4_NATIVE_PROTOCOL_ENABLED[]) &&
+        return Singular.LibStandard.stdfglm(ideal)
     Singular.with_prot(
         () -> Singular.LibStandard.stdfglm(ideal), true)
 end
 
 function _c4_observed_saturation(ideal, denominator_ideal, progress)
-    progress === nothing &&
+    (progress === nothing || !C4_NATIVE_PROTOCOL_ENABLED[]) &&
         return Singular.saturation(ideal, denominator_ideal)
     Singular.with_prot(
         () -> Singular.saturation(ideal, denominator_ideal), true)
@@ -1296,6 +1349,18 @@ function _c4_incremental_std(
         error("unsupported incremental Groebner candidate ordering")
     basis_engine in (:std, :mstd) ||
         error("unsupported incremental Groebner basis engine")
+    if progress !== nothing
+        outer_progress = progress
+        input_total = length(generators)
+        progress = (
+                event, iteration, selected, basis_size, remaining;
+                details...) ->
+            outer_progress(
+                event, iteration, selected, basis_size, remaining;
+                input_total = input_total,
+                resolved_count = input_total - selected - remaining,
+                details...)
+    end
     isempty(generators) &&
         return (
             basis = Singular.std(Singular.Ideal(R, [zero(R)])),
@@ -2137,13 +2202,7 @@ function solve_pentagon(labels, unit, Nc)
             _c4_observed_std(I, progress)
         end
     end
-    exact_gb_progress = (
-            event, iteration, selected, basis_size, remaining;
-            details...) -> begin
-        println(_c4_exact_gb_progress_message(
-            event, iteration, selected, basis_size, remaining; details...))
-        flush(stdout)
-    end
+    exact_gb_progress = _c4_exact_gb_progress_sink("pentagon")
     # msolve engine lane (opt-in via AUTOTQFT_PENTAGON_ENGINE=msolve): the UNTRUSTED
     # proposer path -- solutions reconstructed exactly and individually checker-verified
     # downstream like every proposal; STRICT (no silent Singular fallback, so benches
@@ -4128,12 +4187,42 @@ function solve_hexagon(
             NTuple{3,String},
             Nemo.QQBarFieldElem}[]
 
+    exact_gb_progress = _c4_exact_gb_progress_sink("hexagon")
+    _c4_emit_progress(
+        exact_gb_progress, "ideal_start", 1, length(gens), 0, 0;
+        added = length(gens), input_count = length(gens))
+    ideal_started = time()
+    ideal = Singular.Ideal(R, gens)
+    _c4_emit_progress(
+        exact_gb_progress, "ideal_returned", 1, length(gens), 0, 0;
+        added = length(gens), input_count = length(gens),
+        seconds = time() - ideal_started)
     G = try
-        Gf = Singular.LibStandard.stdfglm(Singular.Ideal(R, gens))
+        _c4_emit_progress(
+            exact_gb_progress, "basis_start", 1, length(gens), 0, 0;
+            added = length(gens), input_count = length(gens),
+            basis_engine = "stdfglm")
+        basis_started = time()
+        Gf = _c4_observed_stdfglm(ideal, exact_gb_progress)
         Gf.isGB = true
+        _c4_emit_progress(
+            exact_gb_progress, "basis_returned", 1, length(gens),
+            Singular.ngens(Gf), 0;
+            basis_engine = "stdfglm", seconds = time() - basis_started)
         Gf
     catch
-        Singular.std(Singular.Ideal(R, gens))
+        _c4_emit_progress(
+            exact_gb_progress, "basis_fallback_start", 1,
+            length(gens), 0, 0;
+            added = length(gens), input_count = length(gens),
+            basis_engine = "std")
+        fallback_started = time()
+        fallback = _c4_observed_std(ideal, exact_gb_progress)
+        _c4_emit_progress(
+            exact_gb_progress, "basis_fallback_returned", 1,
+            length(gens), Singular.ngens(fallback), 0;
+            basis_engine = "std", seconds = time() - fallback_started)
+        fallback
     end
     dG = Singular.dimension(G)
     dG == -1 && return Dict{NTuple{3,String},Nemo.QQBarFieldElem}[]   # inconsistent: NO braidings (definitive)

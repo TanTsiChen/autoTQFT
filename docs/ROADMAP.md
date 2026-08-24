@@ -17,6 +17,19 @@
 > these counters establish internal work and permit performance comparison
 > only; they are not a completed fraction, ETA, or mathematical verdict.
 >
+> The finite-Kac 115-ring G2 candidate has now completed one real clean-
+> commit campaign at exact commit `b03e3f84`.  All 115 natural ring units
+> closed the compatibility validator, watched validator, the same certificate
+> and four proof blobs, and one independent Julia replay before their atomic
+> per-ring COMPLETE; the final public reopen passed over 1,038 regular files
+> with no symlink.  Artifact mtimes observed 411 seconds from CAMPAIGN to root
+> COMPLETE, and the exact result ID is
+> `based-ring-watched-julia-g2-result-sha256-fc38f91ecf116761704671f87ce561c5fc96b1a6c339b75b12e4b4fbeecf6598`.
+> The result still records `production_switch_performed=false` and every
+> authority false.  This closes the real G2 qualification observation and its
+> durable audit only; the reviewed watched-only production switch, optimized
+> real eleven-record checkpoint, and separate 121 fibres remain open.
+>
 > Development proceeds independently in the main worktree.  The exact scalar
 > verifier now has a verdict-inert callback for dense pentagon and hexagon
 > equation progress, with exact denominators, wall-clock-throttled observation,
@@ -25,13 +38,17 @@
 > category C4/C5 scalar verifier.  Focused real-Julia controls pass for both
 > one-shot and persistent local-verification paths; A1 level five reproduces
 > the exact dense/path denominators, while current Runtime/CR1 successors are
-> reminted without changing the historical projection.  These bytes remain
-> uncommitted development evidence and do not activate the path candidate or
+> reminted without changing the historical projection.  These bytes are
+> locally committed development evidence and do not activate the path candidate or
 > alter a running R4 arm.  The matrix-multiplicity pentagon and hexagon now use
 > the same exact-denominator path; an actual C4 fixture reported
 > `MATRIX_PENTAGON 1846/1846` without changing its receipt.  Other long
 > scientific lanes still require claim-specific review before launch rather
 > than an assumption that this scalar/matrix coverage applies automatically.
+> The read-only progress renderer now also discovers an explicit set of exact
+> claim-specific log basenames, so A1 whole-level campaigns can expose their
+> live primary and independent-replay stderr without changing science or
+> treating arbitrary files as progress.
 >
 > The generic durable supervisor remains retired.  Heavy processes run in
 > named tmux sessions from immutable safe copies; claim-specific atomic

@@ -533,8 +533,12 @@ incomplete ring restarts from its beginning, a completed or released result is
 not a resume root, and the route has no production-switch or scientific
 authority. A result-only crash boundary may only deep-reopen the completed
 rings and finish atomic publication without rerunning a ring.
-Its real independent Julia campaign, audited result, production switch, and
-optimized real 11-record Kac run remain open; G2 does not repeat G1. At clean
+The real 115-ring campaign and public result audit now pass at exact clean
+commit `b03e3f84`: all 115 ring COMPLETE roots bind the same certificate/four
+blobs, both Python validators, and one independent Julia replay, and the final
+result still grants no authority or production switch.  The reviewed
+watched-only switch and optimized real 11-record Kac run remain open; G2 does
+not repeat G1. At clean
 computation commit `b9cd285`, the exact
 historical rank-three replay first reopened the complete frozen archive once,
 replayed all 31 Python identities in groups 16/6/6/3, and observed zero C4,

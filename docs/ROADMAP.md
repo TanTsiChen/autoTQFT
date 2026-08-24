@@ -51,13 +51,15 @@
 > useful performance evidence but not the current source's final performance
 > closure.  A current-byte formal rerun remains required before activation.
 >
-> The optimized real eleven-record Kac build did publish a canonical bundle
-> containing all 11 records.  A clean detached audit at its exact commit is
-> now running the public full-reopen path over that immutable root and has
-> entered the late-record canonical-validation portion.  File presence is not
-> being substituted for a successful reopen.  Only after the public reopen
-> returns and the durable bytes remain unchanged may the separate 121
-> ordered-pair harness start.  The next execution gates remain, in order:
+> The optimized real eleven-record Kac build published a canonical bundle
+> containing all 11 records, and the clean detached public full-reopen has now
+> returned normally over all eleven records.  The audit reproduced bundle SHA
+> `c39fb049ba40896551dd9cdb98efb6e573d9e521018eedd2a2133a341dff1d7d`,
+> reported `public_full_reopen=true`, and confirmed that the durable bundle
+> bytes were unchanged.  The separate complete 121-ordered-pair harness has
+> therefore started from that immutable root at current clean commit
+> `8f5b9cf6`; it runs in its own visible tmux session and has not yet published
+> a final pair root.  The next execution gates remain, in order:
 > finish and audit the
 > A1 family; retain the completed rank-eight replay and independently assured
 > obstruction partition, then select a claim-scoped realization workload from
@@ -65,8 +67,9 @@
 > evidence; run the A1 whole-family
 > dense-versus-path differential; decide incremental-associativity activation
 > only from its correctness plus timing evidence; audit both R4 arm closures
-> before selecting a proposer profile; and run Kac 121 pairs only from the
-> fully reopened prepared cohort.  Rank nine, A1 level fourteen, and a fresh
+> before selecting a proposer profile; and audit the active Kac 121-pair root
+> only after its public durable validator returns.  Rank nine, A1 level
+> fourteen, and a fresh
 > resumable full rank-four campaign remain downstream rather than being
 > launched speculatively.
 

@@ -31,7 +31,7 @@ import solver_verifier_cr1_adapter as CR1
 SCHEMA = CR1.CR1_RUNTIME_SCHEMA
 AUTHORITY = CR1.CR1_RUNTIME_AUTHORITY
 REGISTRY_SHA256 = (
-    "d6c923da1fae6848336fadcd1c8987e0a589b36332f945b20ae16540762fd873")
+    "c47e16bf274158ff5ca49a88196fe6bfd8463398cf7d2c42a78e83a0eb308add")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)

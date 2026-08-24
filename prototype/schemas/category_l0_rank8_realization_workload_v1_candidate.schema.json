@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/category_l0_rank8_realization_workload_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "workload_id", "body"],
+  "properties": {
+    "schema": {"const": "category-l0-rank8-realization-workload@v1-candidate"},
+    "workload_id": {"type": "string", "pattern": "^category-l0-rank8-realization-workload-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["implementation", "runtime_profile", "inputs", "policy", "totals", "rows", "checks", "boundary", "authorities"],
+      "properties": {
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["implementation_id", "source_bindings"],
+          "properties": {
+            "implementation_id": {"type": "string", "pattern": "^category-l0-rank8-realization-workload-implementation-sha256-[0-9a-f]{64}$"},
+            "source_bindings": {"type": "array", "minItems": 10, "maxItems": 10, "items": {"$ref": "#/$defs/binding"}}
+          }
+        },
+        "runtime_profile": {
+          "type": "object", "additionalProperties": false,
+          "required": ["implementation", "python_version", "optimize", "dependency_versions"],
+          "properties": {
+            "implementation": {"const": "CPython"},
+            "python_version": {"type": "string", "minLength": 1},
+            "optimize": {"const": 0},
+            "dependency_versions": {
+              "type": "object", "additionalProperties": false,
+              "required": ["attrs", "jsonschema", "jsonschema-specifications", "mpmath", "numpy", "referencing", "rpds-py", "sympy", "typing_extensions"],
+              "properties": {
+                "attrs": {"type": "string"}, "jsonschema": {"type": "string"},
+                "jsonschema-specifications": {"type": "string"}, "mpmath": {"type": "string"},
+                "numpy": {"type": "string"}, "referencing": {"type": "string"},
+                "rpds-py": {"type": "string"}, "sympy": {"type": "string"},
+                "typing_extensions": {"type": "string"}
+              }
+            }
+          }
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["replay", "partition", "independent_assurance"],
+          "properties": {
+            "replay": {
+              "type": "object", "additionalProperties": false,
+              "required": ["schema", "sha256", "byte_count", "rank", "accepted_ring_count", "accepted_ring_list_sha256"],
+              "properties": {
+                "schema": {"const": "l0-partial-canonical-replay@v2-candidate"},
+                "sha256": {"const": "f176610847b2ac11161a3d1a2f187df701a5e56b8e02ed981b8938d207a06bdd"},
+                "byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+                "rank": {"const": 8},
+                "accepted_ring_count": {"const": 96},
+                "accepted_ring_list_sha256": {"const": "88042ffe6031030870f45864dd360022b17c4719f24f188f66ce64e496b6352f"}
+              }
+            },
+            "partition": {
+              "type": "object", "additionalProperties": false,
+              "required": ["schema", "partition_id", "sha256", "byte_count"],
+              "properties": {
+                "schema": {"const": "category-l0-obstruction-partition@v1-candidate"},
+                "partition_id": {"const": "category-l0-obstruction-partition-sha256-70da20d0ef7ce347cc19e5c9ab003f8d946db3ed7280845c41acd463938ad5b5"},
+                "sha256": {"const": "9a5444f6e42b8ad043b373dc6d2d9c7b84c82a45bfe9173b87ab122b99310733"},
+                "byte_count": {"$ref": "#/$defs/nonnegativeInteger"}
+              }
+            },
+            "independent_assurance": {
+              "type": "object", "additionalProperties": false,
+              "required": ["schema", "assurance_id", "sha256", "byte_count"],
+              "properties": {
+                "schema": {"const": "category-l0-obstruction-independent-assurance@v1-candidate"},
+                "assurance_id": {"const": "category-l0-obstruction-independent-assurance-sha256-d5ae89266a4fd5551fe18a2df1680422415d1f36c19e1ea37fad923f79d57daf"},
+                "sha256": {"const": "fcb91b086069320e795da290c728010db1c9356b83d2e89e68cdf2e26744571c"},
+                "byte_count": {"$ref": "#/$defs/nonnegativeInteger"}
+              }
+            }
+          }
+        },
+        "policy": {
+          "type": "object", "additionalProperties": false,
+          "required": ["ordering", "source_blind_structural_order_only", "all_undecided_rings_retained", "subset_applied", "resource_cap_applied", "timeout_applied", "external_database_consumed", "prior_solver_outcome_consumed"],
+          "properties": {
+            "ordering": {"const": "ASCENDING_F_COORDINATES_THEN_PENTAGON_ROWS_THEN_N_ROWS_THEN_REPLAY_ORDINAL"},
+            "source_blind_structural_order_only": {"const": true},
+            "all_undecided_rings_retained": {"const": true},
+            "subset_applied": {"const": false},
+            "resource_cap_applied": {"const": false},
+            "timeout_applied": {"const": false},
+            "external_database_consumed": {"const": false},
+            "prior_solver_outcome_consumed": {"const": false}
+          }
+        },
+        "totals": {
+          "type": "object", "additionalProperties": false,
+          "required": ["input_ring_count", "exact_negative_candidate_count", "realization_work_item_count", "unresolved_count"],
+          "properties": {
+            "input_ring_count": {"const": 96},
+            "exact_negative_candidate_count": {"const": 51},
+            "realization_work_item_count": {"const": 45},
+            "unresolved_count": {"const": 0}
+          }
+        },
+        "rows": {"type": "array", "minItems": 45, "maxItems": 45, "items": {"$ref": "#/$defs/row"}},
+        "checks": {
+          "type": "object", "additionalProperties": false,
+          "required": ["partition_and_independent_assurance_exactly_joined", "every_undecided_ring_retained_once", "every_exact_negative_ring_excluded_once", "complete_96_ring_accounting", "every_routing_profile_source_blind", "ordering_key_total_and_deterministic"],
+          "properties": {
+            "partition_and_independent_assurance_exactly_joined": {"const": true},
+            "every_undecided_ring_retained_once": {"const": true},
+            "every_exact_negative_ring_excluded_once": {"const": true},
+            "complete_96_ring_accounting": {"const": true},
+            "every_routing_profile_source_blind": {"const": true},
+            "ordering_key_total_and_deterministic": {"const": true}
+          }
+        },
+        "boundary": {
+          "type": "object", "additionalProperties": false,
+          "required": ["obstruction_survival_is_positive_evidence", "routing_order_is_categorifiability_score", "workload_is_category_census", "workload_may_skip_a_retained_ring", "solver_or_verifier_executed"],
+          "properties": {
+            "obstruction_survival_is_positive_evidence": {"const": false},
+            "routing_order_is_categorifiability_score": {"const": false},
+            "workload_is_category_census": {"const": false},
+            "workload_may_skip_a_retained_ring": {"const": false},
+            "solver_or_verifier_executed": {"const": false}
+          }
+        },
+        "authorities": {"$ref": "#/$defs/authorities"}
+      }
+    }
+  },
+  "$defs": {
+    "nonnegativeInteger": {"type": "integer", "minimum": 0},
+    "binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "byte_count", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "spec": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "indexing", "ring", "cat", "labels", "unit", "N", "F", "R", "unrecognised", "multiplicity_free"],
+      "properties": {
+        "schema": {"const": "spec@v3"},
+        "indexing": {"const": "scalar@v1"},
+        "ring": {"type": "string"},
+        "cat": {"type": "string"},
+        "labels": {"type": "array", "minItems": 8, "maxItems": 8, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "unit": {"type": "string", "minLength": 1},
+        "N": {
+          "type": "array",
+          "items": {
+            "type": "array", "minItems": 4, "maxItems": 4,
+            "prefixItems": [{"type": "string"}, {"type": "string"}, {"type": "string"}, {"const": 1}],
+            "items": false
+          }
+        },
+        "F": {"type": "object", "maxProperties": 0},
+        "R": {"type": "object", "maxProperties": 0},
+        "unrecognised": {"type": "array", "maxItems": 0},
+        "multiplicity_free": {"const": true}
+      }
+    },
+    "row": {
+      "type": "object", "additionalProperties": false,
+      "required": ["workload_ordinal", "ring_ordinal", "ring_sha256", "presentation_sha256", "solver_spec_sha256", "solver_spec", "routing_profile", "partition_class", "independent_assurance_equal"],
+      "properties": {
+        "workload_ordinal": {"type": "integer", "minimum": 1, "maximum": 45},
+        "ring_ordinal": {"type": "integer", "minimum": 1, "maximum": 96},
+        "ring_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "presentation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "solver_spec_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "solver_spec": {"$ref": "#/$defs/spec"},
+        "routing_profile": {
+          "type": "object", "additionalProperties": false,
+          "required": ["nonzero_n_coordinate_count", "fusion_coordinate_count", "pentagon_raw_row_count"],
+          "properties": {
+            "nonzero_n_coordinate_count": {"type": "integer", "minimum": 1},
+            "fusion_coordinate_count": {"type": "integer", "minimum": 1},
+            "pentagon_raw_row_count": {"type": "integer", "minimum": 1}
+          }
+        },
+        "partition_class": {"const": "UNDECIDED_BY_CHEAP_OBSTRUCTIONS"},
+        "independent_assurance_equal": {"const": true}
+      }
+    },
+    "authorities": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scientific_authority", "categorifiability_authority", "category_validity_authority", "solver_skip_authority", "activation_authority", "admission_authority", "release_authority", "writer_authority", "product_authority", "resume_authority", "standalone_authority"],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "categorifiability_authority": {"const": false},
+        "category_validity_authority": {"const": false},
+        "solver_skip_authority": {"const": false},
+        "activation_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false}
+      }
+    }
+  }
+}

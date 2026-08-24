@@ -25,6 +25,16 @@
 > cheap obstructions, and zero are unresolved.  These are based-ring and
 > necessary-condition results, not rank-eight categories or a solver-skip
 > qualification; all serialized authorities remain false.
+> A source-blind realization workload now retains all 45 obstruction survivors
+> exactly once.  It deterministically compiles each based-ring presentation to
+> a separate exact N-only `spec@v3` and orders the complete queue by ascending
+> F-coordinate count, pentagon structural-row count, N-row count, and original
+> replay ordinal.  The observed ranges are 343--16,751 F coordinates and
+> 32,768--5,094,220 raw pentagon rows.  Workload ID
+> `category-l0-rank8-realization-workload-sha256-a0b0e3495d43999164bb9c7fffadf209ba9df0123d309dae5b7270fc056fc5bb`
+> applies no subset, cap, timeout, external-database lookup, or prior solver
+> outcome.  Its order is a scheduling heuristic, not categorifiability evidence
+> or permission to skip any survivor.
 >
 > A separate optimization milestone has closed without changing those active
 > runs.  The incremental-associativity candidate exactly matched the already
@@ -61,10 +71,10 @@
 > `8f5b9cf6`; it runs in its own visible tmux session and has not yet published
 > a final pair root.  The next execution gates remain, in order:
 > finish and audit the
-> A1 family; retain the completed rank-eight replay and independently assured
-> obstruction partition, then select a claim-scoped realization workload from
-> the 45 undecided rings without treating obstruction survival as positive
-> evidence; run the A1 whole-family
+> A1 family; retain the completed rank-eight replay, independently assured
+> obstruction partition, and complete 45-ring realization workload without
+> treating obstruction survival or routing priority as positive evidence; run
+> the A1 whole-family
 > dense-versus-path differential; decide incremental-associativity activation
 > only from its correctness plus timing evidence; audit both R4 arm closures
 > before selecting a proposer profile; and audit the active Kac 121-pair root

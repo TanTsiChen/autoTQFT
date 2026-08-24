@@ -32,12 +32,12 @@ QUALIFICATION = HERE / "campaigns" / (
     "symmetry_a1_fusion_path_scheduler_qualification_v1.json")
 
 VERIFY_SHA256 = (
-    "343cbdc2c5faedf758b2a174756ad6cb238a5af18b6291c2f62ceb1f7ff82ba6")
+    "88e84d4b42eaa6035f7abd0a8bec03a9a25d0f7c80cd22e593550c6473a972df")
 QUALIFICATION_ID = (
     "symmetry-a1-fusion-path-scheduler-qualification-sha256:"
-    "a27ad1d878a2a38015508f372724ed8e304a5e37e9b17071a2dc0e4a4ca2496d")
+    "e5dd8c37ace150ea8fef145249791cd5c305acd18279e955f080ae83b8596ac8")
 QUALIFICATION_SHA256 = (
-    "8d452452ccf607332a32dba421b812b9012e0d0b0c156c42ca198745272cadf6")
+    "d0a96bdb7806d52b445693404752b9140fa03678a1e5fbd581c9f47ea4b0cf9d")
 AUTHORITY_FIELDS = (
     "production_verifier_change_authority",
     "construction_execution_authority",
@@ -60,6 +60,14 @@ def _function_body(source: str, name: str, following: str) -> str:
     start = source.index(f"function {name}")
     end = source.index(f"function {following}", start)
     return source[start:end]
+
+
+def _julia_integer_tuple(source: str, name: str) -> tuple[int, ...]:
+    start = source.index(f"const {name} = (")
+    body = source[start:source.index("\n)", start)]
+    return tuple(
+        int(token.replace("_", ""))
+        for token in re.findall(r"\b[0-9][0-9_]*\b", body))
 
 
 def _sample() -> dict:
@@ -189,15 +197,16 @@ class PathCandidateStaticTest(unittest.TestCase):
             self.candidate.index(
                 "function differential_closed_a1_path_candidate"):]
         self.assertEqual(
-            differential.count("Verify.verify_closed_scalar_object(path)"), 1)
+            differential.count("Verify.verify_closed_scalar_object("), 1)
         self.assertEqual(
-            differential.count("verify_closed_a1_path_candidate(path, level)"),
-            1)
+            differential.count("verify_closed_a1_path_candidate("), 1)
 
     def test_driver_is_standalone_default_unrun_and_claim_neutral(self) -> None:
         self.assertEqual(
             self.driver.count(
-                "differential_closed_a1_path_candidate(ARGS[2], level)"), 1)
+                "differential_closed_a1_path_candidate("), 1)
+        self.assertIn("dense_progress = verifier_progress_callback(", self.driver)
+        self.assertIn("path_progress = verifier_progress_callback(", self.driver)
         for forbidden in (
                 "run(`", "pipeline(", "Downloads", "HTTP.",
                 "Distributed", "addprocs("):
@@ -207,6 +216,19 @@ class PathCandidateStaticTest(unittest.TestCase):
             self.assertRegex(
                 self.candidate,
                 rf"{re.escape(field)}\s*=\s*false")
+
+    def test_progress_denominators_match_the_frozen_scheduler(self) -> None:
+        rows = self.qualification["body"]["counts"]
+        self.assertEqual(
+            _julia_integer_tuple(
+                self.candidate, "PATH_PENTAGON_ROW_COUNTS"),
+            tuple(row["path_pentagon_row_count"] for row in rows))
+        self.assertEqual(
+            _julia_integer_tuple(
+                self.candidate, "PATH_HEXAGON_ROW_COUNTS"),
+            tuple(row["path_hexagon_row_count"] for row in rows))
+        self.assertIn(
+            "() -> 2 * PATH_HEXAGON_ROW_COUNTS[level - 4]", self.candidate)
 
     def test_schema_is_strict_and_accepts_pass_and_mismatch_observations(self) -> None:
         jsonschema.Draft202012Validator.check_schema(self.schema)

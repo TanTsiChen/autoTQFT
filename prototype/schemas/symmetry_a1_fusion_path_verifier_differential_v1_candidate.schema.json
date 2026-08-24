@@ -36,13 +36,13 @@
     },
     "candidate_activated": {"const": false},
     "verify_source_sha256": {
-      "const": "343cbdc2c5faedf758b2a174756ad6cb238a5af18b6291c2f62ceb1f7ff82ba6"
+      "const": "88e84d4b42eaa6035f7abd0a8bec03a9a25d0f7c80cd22e593550c6473a972df"
     },
     "scheduler_qualification_id": {
-      "const": "symmetry-a1-fusion-path-scheduler-qualification-sha256:a27ad1d878a2a38015508f372724ed8e304a5e37e9b17071a2dc0e4a4ca2496d"
+      "const": "symmetry-a1-fusion-path-scheduler-qualification-sha256:e5dd8c37ace150ea8fef145249791cd5c305acd18279e955f080ae83b8596ac8"
     },
     "scheduler_qualification_sha256": {
-      "const": "8d452452ccf607332a32dba421b812b9012e0d0b0c156c42ca198745272cadf6"
+      "const": "d0a96bdb7806d52b445693404752b9140fa03678a1e5fbd581c9f47ea4b0cf9d"
     },
     "dense_full_verifier_invocation_count": {"const": 1},
     "path_candidate_invocation_count": {"const": 1},

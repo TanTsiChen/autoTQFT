@@ -728,9 +728,227 @@ function _consume_based_ring_domain(loaded, domain::_VerifiedBasedRingDomain)
     nothing
 end
 
+# Operational progress for exact scalar and matrix pentagon/hexagon equations
+# is deliberately a callback rather than verifier output.  The exact verifier
+# owns neither a terminal stream nor a persisted progress protocol.  Callers
+# may translate these immutable payloads to stderr; callback failure and
+# return values are ignored and can never change a verdict.
+const _EQUATION_PROGRESS_TARGET_CHECKS = 10_000
+const _EQUATION_PROGRESS_MIN_INTERVAL_NS = 900_000_000_000
+
+mutable struct _EquationProgressTracker
+    callback::Any
+    phase::String
+    total::Int
+    completed::Int
+    check_stride::Int
+    next_check::Int
+    started_ns::UInt64
+    last_report_ns::UInt64
+end
+
+function _emit_equation_progress(
+        tracker::_EquationProgressTracker, state::String;
+        coordinate = nothing, orientation = nothing)
+    tracker.callback === nothing && return nothing
+    try
+        now = time_ns()
+        payload = (
+            phase = tracker.phase,
+            state = state,
+            completed = tracker.completed,
+            total = tracker.total,
+            coordinate = coordinate,
+            orientation = orientation,
+            elapsed_nanoseconds = Int(now - tracker.started_ns),
+            scientific_authority = false,
+            execution_authority = false,
+            resume_authority = false,
+            standalone_authority = false,
+        )
+        tracker.callback(payload)
+        tracker.last_report_ns = now
+    catch
+        tracker.callback = nothing
+    end
+    nothing
+end
+
+function _start_equation_progress(progress, phase, total_builder)
+    progress === nothing && return nothing
+    total = try
+        exact_total = total_builder()
+        0 <= exact_total <= typemax(Int) || return nothing
+        Int(exact_total)
+    catch
+        return nothing
+    end
+    now = time_ns()
+    tracker = _EquationProgressTracker(
+        progress, String(phase), total, 0,
+        max(1, cld(max(total, 1), _EQUATION_PROGRESS_TARGET_CHECKS)),
+        total == 0 ? 0 : max(
+            1, cld(total, _EQUATION_PROGRESS_TARGET_CHECKS)),
+        now, now)
+    _emit_equation_progress(tracker, "STARTED")
+    tracker
+end
+
+@inline function _advance_equation_progress!(
+        tracker::Union{Nothing,_EquationProgressTracker}, coordinate;
+        orientation = nothing)
+    tracker === nothing && return nothing
+    tracker.callback === nothing && return nothing
+    tracker.completed += 1
+    if tracker.completed >= tracker.next_check
+        try
+            now = time_ns()
+            if (now - tracker.last_report_ns >=
+                    _EQUATION_PROGRESS_MIN_INTERVAL_NS ||
+                    tracker.completed == tracker.total)
+                _emit_equation_progress(
+                    tracker, "OBSERVED";
+                    coordinate = coordinate, orientation = orientation)
+            end
+        catch
+            nothing
+        end
+        tracker.next_check = min(
+            tracker.total,
+            tracker.next_check + tracker.check_stride)
+    end
+    nothing
+end
+
+function _fail_equation_progress!(
+        tracker::Union{Nothing,_EquationProgressTracker}, coordinate;
+        orientation = nothing)
+    tracker === nothing && return nothing
+    _emit_equation_progress(
+        tracker, "FAILED";
+        coordinate = coordinate, orientation = orientation)
+end
+
+function _finish_equation_progress!(
+        tracker::Union{Nothing,_EquationProgressTracker})
+    tracker === nothing && return nothing
+    _emit_equation_progress(tracker, "RETURNED")
+end
+
+"""Count the exact dense scalar pentagon rows without evaluating F symbols.
+
+This factorized O(rank^5) count is equal to the existing dense traversal's
+nine-label support predicate.  It runs only when a caller requests progress;
+the ordinary verifier performs no denominator prepass.
+"""
+function _scalar_pentagon_equation_count(labels, Nc)
+    left_output_count = Dict(
+        (a, b) => count(f -> Nc(a, b, f), labels)
+        for a in labels, b in labels)
+    right_input_count = Dict(
+        (d, e) => count(g -> Nc(g, d, e), labels)
+        for d in labels, e in labels)
+    middle_input_count = Dict(
+        (a, e) => count(k -> Nc(a, k, e), labels)
+        for a in labels, e in labels)
+    right_output_count = Dict(
+        (c, d) => count(l -> Nc(c, d, l), labels)
+        for c in labels, d in labels)
+    total = BigInt(0)
+    for a in labels, b in labels, c in labels, d in labels, e in labels
+        total += (
+            BigInt(left_output_count[(a, b)]) *
+            right_input_count[(d, e)] *
+            middle_input_count[(a, e)] *
+            right_output_count[(c, d)])
+    end
+    total
+end
+
+"""Count both exact dense scalar hexagon predicates.
+
+The existing loop evaluates two orientations for every admitted six-label
+row.  The free middle label contributes one factor of the categorical rank.
+"""
+function _scalar_hexagon_predicate_count(labels, Nc)
+    row_count = BigInt(0)
+    for d in labels
+        left_count = count(
+            pair -> Nc(pair[1], pair[2], d),
+            Iterators.product(labels, labels))
+        right_count = count(
+            pair -> Nc(pair[1], pair[2], d),
+            Iterators.product(labels, labels))
+        row_count += BigInt(length(labels)) * left_count * right_count
+    end
+    2 * row_count
+end
+
+"""Count exact matrix-pentagon entry predicates without evaluating F data.
+
+For fixed external labels, the left and right fusion-path multiplicities are
+independent.  Their product is exactly the number of external index tuples in
+the established matrix-pentagon traversal.  This runs only for an active
+progress observer.
+"""
+function _matrix_pentagon_equation_count(labels, Nv)
+    total = BigInt(0)
+    for a in labels, b in labels, c in labels, d in labels, e in labels
+        left_paths = BigInt(0)
+        for f in labels, g in labels
+            left_paths += (
+                BigInt(Nv(a, b, f)) * Nv(f, c, g) * Nv(g, d, e))
+        end
+        right_paths = BigInt(0)
+        for l in labels, k in labels
+            right_paths += (
+                BigInt(Nv(c, d, l)) * Nv(b, l, k) * Nv(a, k, e))
+        end
+        total += left_paths * right_paths
+    end
+    total
+end
+
+"""Count both matrix-hexagon entry predicates over exact path spaces."""
+function _matrix_hexagon_predicate_count(labels, Nv)
+    total = BigInt(0)
+    for a in labels, b in labels, c in labels, d in labels
+        initial_dimension = sum(
+            BigInt(Nv(c, a, e)) * Nv(e, b, d)
+            for e in labels)
+        final_dimension = sum(
+            BigInt(Nv(b, c, f)) * Nv(a, f, d)
+            for f in labels)
+        total += 2 * initial_dimension * final_dimension
+    end
+    total
+end
+
+function _observe_equation_progress_if_due!(
+        tracker::Union{Nothing,_EquationProgressTracker}, coordinate;
+        orientation = nothing)
+    tracker === nothing && return nothing
+    tracker.callback === nothing && return nothing
+    try
+        now = time_ns()
+        if (
+                tracker.completed == 0 ||
+                now - tracker.last_report_ns >=
+                    _EQUATION_PROGRESS_MIN_INTERVAL_NS)
+            _emit_equation_progress(
+                tracker, "OBSERVED";
+                coordinate = coordinate, orientation = orientation)
+        end
+    catch
+        nothing
+    end
+    nothing
+end
+
 function _verify_fusion_category_v2_loaded(
         loaded,
-        based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing)
+        based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
+        progress = nothing)
     isempty(loaded.unrecognised) ||
         return (:INPUT_INCOMPLETE,
                 "exact specification has $(length(loaded.unrecognised)) unrecognised symbols")
@@ -819,6 +1037,9 @@ function _verify_fusion_category_v2_loaded(
     #   sum_{n2} [F^{fcd}_e]_{(g,m2,m3),(l,n1,n2)} [F^{abl}_e]_{(f,m1,n2),(k,r1,r2)}
     # = sum_{h,s1,s2,t1} [F^{abc}_g]_{(f,m1,m2),(h,s1,s2)} [F^{ahd}_e]_{(g,s2,m3),(k,t1,r2)}
     #                    [F^{bcd}_k]_{(h,s1,t1),(l,n1,r1)}
+    pentagon_progress = _start_equation_progress(
+        progress, "MATRIX_PENTAGON",
+        () -> _matrix_pentagon_equation_count(labels, Nv))
     for a in labels, b in labels, c in labels, d in labels, e in labels, f in labels
         Nc(a, b, f) || continue
         for g in labels; Nc(g, d, e) || continue
@@ -839,22 +1060,36 @@ function _verify_fusion_category_v2_loaded(
                                        FMel(b, c, d, k, h, l, s1, t1, n1, r1)
                             end
                         end
-                        iszero(lhs - rhs) ||
-                            return (:DISPROVED, "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
-                                                "idx ($m1,$m2,$m3;$n1,$r1,$r2)")
+                        coordinate = (
+                            a, b, c, d, e, f, g, k, l,
+                            m1, m2, m3, n1, r1, r2)
+                        if !iszero(lhs - rhs)
+                            pentagon_progress === nothing ||
+                                _fail_equation_progress!(
+                                    pentagon_progress, coordinate)
+                            return (
+                                :DISPROVED,
+                                "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
+                                "idx ($m1,$m2,$m3;$n1,$r1,$r2)")
+                        end
+                        pentagon_progress === nothing ||
+                            _advance_equation_progress!(
+                                pentagon_progress, coordinate)
                     end
                 end
             end
         end
     end
+    _finish_equation_progress!(pentagon_progress)
     return (:PROVED, "all pentagon equations hold (multiplicity lane)")
 end
 
-function verify_fusion_category_v2(path)
+function verify_fusion_category_v2(path; progress = nothing)
     loaded, input_error =
         _safe_load(_load_matrix_spec_envelope, path)
     input_error === nothing || return input_error
-    _verify_fusion_category_v2_loaded(loaded)
+    _verify_fusion_category_v2_loaded(
+        loaded; progress = progress)
 end
 
 """Process-local binding of one loaded scalar envelope to a proved based ring."""
@@ -874,7 +1109,8 @@ function _verify_fusion_category_loaded(
         loaded,
         based_ring::Union{
             Nothing,_VerifiedScalarBasedRingEnvelope,
-            _VerifiedBasedRingDomain} = nothing)
+            _VerifiedBasedRingDomain} = nothing;
+        progress = nothing)
     metadata_error = _scalar_metadata_gate(loaded)
     metadata_error === nothing || return metadata_error
     labels, unit, Nd, Ftab, _ = loaded.data
@@ -934,6 +1170,9 @@ function _verify_fusion_category_loaded(
         Mx = matrix(QQBAR, [FK(a, b, c, d, e, f) for e in es, f in fs])
         iszero(det(Mx)) && return (:DISPROVED, "associator not invertible: [F^{$a,$b,$c}_$d] singular")
     end
+    pentagon_progress = _start_equation_progress(
+        progress, "SCALAR_PENTAGON",
+        () -> _scalar_pentagon_equation_count(labels, Nc))
     for a in labels, b in labels, c in labels, d in labels, e in labels, f in labels
         Nc(a, b, f) || continue
         for g in labels; Nc(g, d, e) || continue
@@ -944,11 +1183,24 @@ function _verify_fusion_category_loaded(
                     for h in labels
                         rhs += FK(a, b, c, g, f, h) * FK(a, h, d, e, g, k) * FK(b, c, d, k, h, l)
                     end
-                    iszero(lhs - rhs) || return (:DISPROVED, "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l)")
+                    if !iszero(lhs - rhs)
+                        pentagon_progress === nothing ||
+                            _fail_equation_progress!(
+                                pentagon_progress,
+                                (a, b, c, d, e, f, g, k, l))
+                        return (
+                            :DISPROVED,
+                            "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l)")
+                    end
+                    pentagon_progress === nothing ||
+                        _advance_equation_progress!(
+                            pentagon_progress,
+                            (a, b, c, d, e, f, g, k, l))
                 end
             end
         end
     end
+    _finish_equation_progress!(pentagon_progress)
     return (:PROVED, "all pentagon equations hold")
 end
 
@@ -975,26 +1227,29 @@ struct _VerifiedScalarBraidedObject{T}
     loaded::T
 end
 
-function _certify_scalar_fusion_loaded(loaded)
-    verdict = _verify_fusion_category_loaded(loaded)
+function _certify_scalar_fusion_loaded(loaded; progress = nothing)
+    verdict = _verify_fusion_category_loaded(
+        loaded; progress = progress)
     parent = verdict[1] == :PROVED ?
         _VerifiedScalarFusionParent(loaded) : nothing
     (verdict = verdict, parent = parent)
 end
 
-function _prepare_scalar_fusion_parent(path)
+function _prepare_scalar_fusion_parent(path; progress = nothing)
     loaded, input_error =
         _safe_load(_load_scalar_spec_envelope, path)
     if input_error !== nothing
         return (verdict = input_error, parent = nothing)
     end
-    _certify_scalar_fusion_loaded(loaded)
+    _certify_scalar_fusion_loaded(loaded; progress = progress)
 end
 
-verify_fusion_category(path) =
-    _prepare_scalar_fusion_parent(path).verdict
+verify_fusion_category(path; progress = nothing) =
+    _prepare_scalar_fusion_parent(
+        path; progress = progress).verdict
 
-function _verify_braided_after_fusion_loaded(loaded)
+function _verify_braided_after_fusion_loaded(
+        loaded; progress = nothing)
     labels, unit, Nd, Ftab, Rtab = loaded.data
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab)
@@ -1022,6 +1277,9 @@ function _verify_braided_after_fusion_loaded(loaded)
         haskey(Rtab, (a, b, c)) || return (:INPUT_INCOMPLETE, "missing R-symbol ($a|$b|$c)")
         iszero(Rtab[(a, b, c)]) && return (:DISPROVED, "degenerate R-symbol ($a|$b|$c)")
     end
+    hexagon_progress = _start_equation_progress(
+        progress, "SCALAR_HEXAGON",
+        () -> _scalar_hexagon_predicate_count(labels, Nc))
     for a in labels, b in labels, c in labels, d in labels, e in labels
         Nc(e, b, d) || continue
         for g in labels; Nc(a, g, d) || continue
@@ -1035,21 +1293,46 @@ function _verify_braided_after_fusion_loaded(loaded)
                 rhs1 += fac * R(c, f, d)
                 rhs2 += fac * Rinv(f, c, d)
             end
-            iszero(lhs1 - rhs1) || return (:DISPROVED, "hexR ($a,$b,$c,$d,$e,$g)")
-            iszero(lhs2 - rhs2) || return (:DISPROVED, "hexRinv ($a,$b,$c,$d,$e,$g)")
+            if !iszero(lhs1 - rhs1)
+                hexagon_progress === nothing ||
+                    _fail_equation_progress!(
+                        hexagon_progress, (a, b, c, d, e, g);
+                        orientation = "hexR")
+                return (:DISPROVED, "hexR ($a,$b,$c,$d,$e,$g)")
+            end
+            hexagon_progress === nothing ||
+                _advance_equation_progress!(
+                    hexagon_progress, (a, b, c, d, e, g);
+                    orientation = "hexR")
+            if !iszero(lhs2 - rhs2)
+                hexagon_progress === nothing ||
+                    _fail_equation_progress!(
+                        hexagon_progress, (a, b, c, d, e, g);
+                        orientation = "hexRinv")
+                return (:DISPROVED, "hexRinv ($a,$b,$c,$d,$e,$g)")
+            end
+            hexagon_progress === nothing ||
+                _advance_equation_progress!(
+                    hexagon_progress, (a, b, c, d, e, g);
+                    orientation = "hexRinv")
         end
     end
+    _finish_equation_progress!(hexagon_progress)
     return (:PROVED, "both hexagon equations hold")
 end
 
-function _verify_braided_loaded(loaded)
-    pentagon = _verify_fusion_category_loaded(loaded)
+function _verify_braided_loaded(loaded; progress = nothing)
+    pentagon = _verify_fusion_category_loaded(
+        loaded; progress = progress)
     pentagon[1] == :PROVED || return pentagon
-    _verify_braided_after_fusion_loaded(loaded)
+    _verify_braided_after_fusion_loaded(
+        loaded; progress = progress)
 end
 
-function _certify_scalar_braided_loaded(loaded)
-    fusion = _certify_scalar_fusion_loaded(loaded)
+function _certify_scalar_braided_loaded(
+        loaded; progress = nothing)
+    fusion = _certify_scalar_fusion_loaded(
+        loaded; progress = progress)
     if fusion.parent === nothing
         return (
             fusion = fusion.verdict,
@@ -1058,7 +1341,7 @@ function _certify_scalar_braided_loaded(loaded)
             object = nothing)
     end
     braided = _verify_braided_after_fusion_loaded(
-        fusion.parent.loaded)
+        fusion.parent.loaded; progress = progress)
     object = braided[1] == :PROVED ?
         _VerifiedScalarBraidedObject(fusion.parent.loaded) : nothing
     (
@@ -1068,7 +1351,7 @@ function _certify_scalar_braided_loaded(loaded)
         object = object)
 end
 
-function _prepare_scalar_braided_object(path)
+function _prepare_scalar_braided_object(path; progress = nothing)
     loaded, input_error =
         _safe_load(_load_scalar_spec_envelope, path)
     if input_error !== nothing
@@ -1078,11 +1361,13 @@ function _prepare_scalar_braided_object(path)
             verdict = input_error,
             object = nothing)
     end
-    _certify_scalar_braided_loaded(loaded)
+    _certify_scalar_braided_loaded(
+        loaded; progress = progress)
 end
 
-verify_braided(path) =
-    _prepare_scalar_braided_object(path).verdict
+verify_braided(path; progress = nothing) =
+    _prepare_scalar_braided_object(
+        path; progress = progress).verdict
 
 """Exact matrix hexagon checker for `spec@v2` and multiplicity `spec@v3`.
 
@@ -1102,7 +1387,8 @@ Consequently a vertex-basis change gives
 The two block equations below reduce entry-for-entry to `verify_braided` when
 every fusion multiplicity is one.
 """
-function _verify_braided_after_fusion_v2_loaded(loaded)
+function _verify_braided_after_fusion_v2_loaded(
+        loaded; progress = nothing)
     labels, unit, Nd, FM, RM = loaded.data
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     Z = QQb(0)
@@ -1224,14 +1510,28 @@ function _verify_braided_after_fusion_v2_loaded(loaded)
                  operator(fr[1])[fr[3], dest[3]] : Z
              for fr in from, dest in to])
     end
-    function first_difference(lhs, rhs)
+    function first_difference(
+            lhs, rhs, tracker, coordinate, orientation)
         for row in 1:nrows(lhs), col in 1:ncols(lhs)
-            iszero(lhs[row, col] - rhs[row, col]) ||
+            entry_coordinate = (coordinate..., row, col)
+            if !iszero(lhs[row, col] - rhs[row, col])
+                tracker === nothing ||
+                    _fail_equation_progress!(
+                        tracker, entry_coordinate;
+                        orientation = orientation)
                 return (row, col)
+            end
+            tracker === nothing ||
+                _advance_equation_progress!(
+                    tracker, entry_coordinate;
+                    orientation = orientation)
         end
         nothing
     end
 
+    hexagon_progress = _start_equation_progress(
+        progress, "MATRIX_HEXAGON",
+        () -> _matrix_hexagon_predicate_count(labels, Nv))
     checked = 0
     for a in labels, b in labels, c in labels, d in labels
         # Both equations are matrices from the ((c a) b) path basis to the
@@ -1243,14 +1543,25 @@ function _verify_braided_after_fusion_v2_loaded(loaded)
         final = right_paths(a, b, c, d)
         cab_cols = right_paths(c, a, b, d)
         abc_rows = left_paths(a, b, c, d)
-        (
+        coordinate = (a, b, c, d)
+        if !(
             length(initial) == length(ac_rows) &&
             length(ac_cols) == length(final) &&
             length(cab_cols) == length(abc_rows)
-        ) || return (
-            :DISPROVED,
-            "matrix hexagon path-space dimensions disagree for " *
-            "($a,$b,$c,$d)")
+        )
+            hexagon_progress === nothing ||
+                _fail_equation_progress!(
+                    hexagon_progress, coordinate;
+                    orientation = "path-space-dimensions")
+            return (
+                :DISPROVED,
+                "matrix hexagon path-space dimensions disagree for " *
+                "($a,$b,$c,$d)")
+        end
+
+        _observe_equation_progress_if_due!(
+            hexagon_progress, coordinate;
+            orientation = "matrix-block-start")
 
         F_acb = Fblock(a, c, b, d, ac_rows, ac_cols)
         F_cab = Fblock(c, a, b, d, initial, cab_cols)
@@ -1268,7 +1579,8 @@ function _verify_braided_after_fusion_v2_loaded(loaded)
                   cab_cols, abc_rows,
                   f -> Rblock(c, f, d)) *
               F_abc
-        mismatch = first_difference(lhs, rhs)
+        mismatch = first_difference(
+            lhs, rhs, hexagon_progress, coordinate, "hexR")
         mismatch === nothing ||
             return (
                 :DISPROVED,
@@ -1287,7 +1599,8 @@ function _verify_braided_after_fusion_v2_loaded(loaded)
                       cab_cols, abc_rows,
                       f -> Rinvblock(f, c, d)) *
                   F_abc
-        mismatch = first_difference(lhs_inv, rhs_inv)
+        mismatch = first_difference(
+            lhs_inv, rhs_inv, hexagon_progress, coordinate, "hexRinv")
         mismatch === nothing ||
             return (
                 :DISPROVED,
@@ -1295,18 +1608,21 @@ function _verify_braided_after_fusion_v2_loaded(loaded)
                 "($(mismatch[1]),$(mismatch[2]))")
         checked += 1
     end
+    _finish_equation_progress!(hexagon_progress)
     (
         :PROVED,
         "both matrix hexagon equations hold on $checked path-space blocks")
 end
 
-function verify_braided_v2(path)
+function verify_braided_v2(path; progress = nothing)
     loaded, input_error =
         _safe_load(_load_matrix_spec_envelope, path)
     input_error === nothing || return input_error
-    pentagon = _verify_fusion_category_v2_loaded(loaded)
+    pentagon = _verify_fusion_category_v2_loaded(
+        loaded; progress = progress)
     pentagon[1] == :PROVED || return pentagon
-    _verify_braided_after_fusion_v2_loaded(loaded)
+    _verify_braided_after_fusion_v2_loaded(
+        loaded; progress = progress)
 end
 
 # ---- Exact pivotal/spherical refinement predicates (proposal implementation).
@@ -3417,8 +3733,10 @@ no solution-family exhaustion, equivalence quotient, or category-census
 claim.  The standalone public rung functions remain independent differential
 and fresh-replay oracles.
 """
-function _verify_closed_scalar_loaded(loaded)
-    fusion = _verify_fusion_category_loaded(loaded)
+function _verify_closed_scalar_loaded(
+        loaded; progress = nothing)
+    fusion = _verify_fusion_category_loaded(
+        loaded; progress = progress)
     fusion[1] == :PROVED || return (
         scope = "single_exact_scalar_presentation",
         fusion = fusion,
@@ -3429,7 +3747,8 @@ function _verify_closed_scalar_loaded(loaded)
     has_nonunit = any(label != unit for label in labels)
     braided_applicable = !(isempty(Rtab) && has_nonunit)
     braided = braided_applicable ?
-        _verify_braided_after_fusion_loaded(loaded) : nothing
+        _verify_braided_after_fusion_loaded(
+            loaded; progress = progress) : nothing
     braided !== nothing && braided[1] != :PROVED && return (
         scope = "single_exact_scalar_presentation",
         fusion = fusion,
@@ -3443,7 +3762,7 @@ function _verify_closed_scalar_loaded(loaded)
         classification = _classify_modular_after_lower_loaded(loaded))
 end
 
-function _prepare_closed_scalar_object(path)
+function _prepare_closed_scalar_object(path; progress = nothing)
     loaded, input_error =
         _safe_load(_load_scalar_spec_envelope, path)
     if input_error !== nothing
@@ -3456,12 +3775,14 @@ function _prepare_closed_scalar_object(path)
             loaded = nothing)
     end
     (
-        verification = _verify_closed_scalar_loaded(loaded),
+        verification = _verify_closed_scalar_loaded(
+            loaded; progress = progress),
         loaded = loaded)
 end
 
-verify_closed_scalar_object(path) =
-    _prepare_closed_scalar_object(path).verification
+verify_closed_scalar_object(path; progress = nothing) =
+    _prepare_closed_scalar_object(
+        path; progress = progress).verification
 
 function _verify_modular_loaded(loaded)
     labels, unit, _, _, Rtab = loaded.data

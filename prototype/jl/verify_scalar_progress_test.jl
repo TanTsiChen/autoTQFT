@@ -1,0 +1,194 @@
+#!/usr/bin/env julia
+
+"""Focused operational-progress controls for the exact scalar verifier.
+
+The test builds one small exact A1 presentation independently of Verify,
+checks the complete ordinary and observed verdicts byte-for-value, and proves
+that an observer exception cannot affect the scientific result.
+"""
+
+using JSON
+using Test
+
+include(joinpath(@__DIR__, "symmetry_a1_s1_generate.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
+
+using .ScientificExactVerifierProgress
+
+function _with_spec(callback, spec)
+    directory = mktempdir()
+    path = joinpath(directory, "spec.json")
+    open(path, "w") do handle
+        JSON.print(handle, spec)
+    end
+    try
+        callback(path)
+    finally
+        rm(directory; force = true, recursive = true)
+    end
+end
+
+function _a1_fuses(level, left, right, target)
+    lower = abs(left - right)
+    upper = min(left + right, 2 * level - left - right)
+    lower <= target <= upper && iseven(target - lower)
+end
+
+@testset "exact verifier progress is exact and verdict-inert" begin
+    count_labels = collect(0:3)
+    nc_calls = Ref(0)
+    counting_nc(a, b, c) = begin
+        nc_calls[] += 1
+        iseven(a + b + c)
+    end
+    Verify._scalar_pentagon_equation_count(count_labels, counting_nc)
+    @test nc_calls[] == 4 * length(count_labels)^3
+
+    for (level, pentagon_rows, hexagon_rows) in (
+            (5, 57_024, 3_360),
+            (14, 94_533_328, 524_280))
+        labels = string.(0:level)
+        fuses(a, b, c) = _a1_fuses(
+            level, parse(Int, a), parse(Int, b), parse(Int, c))
+        @test Verify._scalar_pentagon_equation_count(labels, fuses) ==
+              pentagon_rows
+        @test div(
+            Verify._scalar_hexagon_predicate_count(labels, fuses), 2) ==
+              hexagon_rows
+    end
+
+    spec, _, _ = build_spec(1)
+    _with_spec(spec) do path
+        ordinary = Verify.verify_closed_scalar_object(path)
+        @test ordinary.fusion[1] == :PROVED
+        @test ordinary.braided !== nothing
+        @test ordinary.braided[1] == :PROVED
+
+        events = Any[]
+        observed = Verify.verify_closed_scalar_object(
+            path; progress = event -> push!(events, event))
+        @test observed == ordinary
+        @test [(event.phase, event.state) for event in events] == [
+            ("SCALAR_PENTAGON", "STARTED"),
+            ("SCALAR_PENTAGON", "OBSERVED"),
+            ("SCALAR_PENTAGON", "RETURNED"),
+            ("SCALAR_HEXAGON", "STARTED"),
+            ("SCALAR_HEXAGON", "OBSERVED"),
+            ("SCALAR_HEXAGON", "RETURNED"),
+        ]
+        pentagon = events[2]
+        hexagon = events[5]
+        @test pentagon.completed == pentagon.total == 32
+        @test length(pentagon.coordinate) == 9
+        @test pentagon.orientation === nothing
+        @test hexagon.completed == hexagon.total == 32
+        @test length(hexagon.coordinate) == 6
+        @test hexagon.orientation == "hexRinv"
+        for event in events
+            @test event.scientific_authority === false
+            @test event.execution_authority === false
+            @test event.resume_authority === false
+            @test event.standalone_authority === false
+            @test event.elapsed_nanoseconds >= 0
+        end
+
+        mktemp() do _stderr_path, stderr_io
+            redirect_stderr(stderr_io) do
+                verifier_progress_callback(
+                    "symmetry_a1_exact_verifier", "FOCUSED_TEST",
+                    "level-1-closed-scalar")(pentagon)
+            end
+            seekstart(stderr_io)
+            raw = read(stderr_io, String)
+            @test startswith(raw, "AUTOTQFT_PROGRESS ")
+            @test endswith(raw, "\n")
+            document = JSON.parse(chomp(raw)[length(
+                "AUTOTQFT_PROGRESS ") + 1:end])
+            @test document["schema"] ==
+                  "scientific-operational-progress-event@v1-candidate"
+            @test document["lane"] == "symmetry_a1_exact_verifier"
+            @test document["context"] == "FOCUSED_TEST"
+            @test document["phase"] == "SCALAR_PENTAGON"
+            @test document["unit_ordinal"] == 32
+            @test document["unit_count"] == 32
+            @test document["state"] == "OBSERVED"
+            @test all(document[field] === false for field in (
+                "scientific_authority", "execution_authority",
+                "resume_authority", "standalone_authority"))
+        end
+
+        observer_calls = Ref(0)
+        broken = Verify.verify_closed_scalar_object(
+            path; progress = event -> begin
+                observer_calls[] += 1
+                error("operational observer failure")
+            end)
+        @test observer_calls[] > 0
+        @test broken == ordinary
+    end
+
+    matrix_spec = deepcopy(spec)
+    matrix_spec["indexing"] = "multiplicity@v2"
+    matrix_spec["F"] = Dict(
+        key * "|1|1|1|1" => value
+        for (key, value) in matrix_spec["F"])
+    matrix_spec["R"] = Dict(
+        key * "|1|1" => value
+        for (key, value) in matrix_spec["R"])
+    _with_spec(matrix_spec) do path
+        ordinary = Verify.verify_braided_v2(path)
+        @test ordinary[1] == :PROVED
+
+        events = Any[]
+        observed = Verify.verify_braided_v2(
+            path; progress = event -> push!(events, event))
+        @test observed == ordinary
+        pentagon_returned = only([
+            event for event in events
+            if event.phase == "MATRIX_PENTAGON" &&
+               event.state == "RETURNED"])
+        hexagon_returned = only([
+            event for event in events
+            if event.phase == "MATRIX_HEXAGON" &&
+               event.state == "RETURNED"])
+        @test pentagon_returned.completed ==
+              pentagon_returned.total == 16
+        @test hexagon_returned.completed ==
+              hexagon_returned.total == 16
+        @test any(
+            event.phase == "MATRIX_HEXAGON" &&
+            event.state == "OBSERVED" &&
+            event.orientation == "matrix-block-start"
+            for event in events)
+        @test all(
+            event.scientific_authority === false &&
+            event.execution_authority === false &&
+            event.resume_authority === false &&
+            event.standalone_authority === false
+            for event in events)
+
+        matrix_entry = only([
+            event for event in events
+            if event.phase == "MATRIX_PENTAGON" &&
+               event.state == "OBSERVED"])
+        @test any(value isa Integer for value in matrix_entry.coordinate)
+        mktemp() do _stderr_path, stderr_io
+            redirect_stderr(stderr_io) do
+                verifier_progress_callback(
+                    "category_local_verifier", "FOCUSED_MATRIX",
+                    "matrix-item-1")(matrix_entry)
+            end
+            seekstart(stderr_io)
+            raw = read(stderr_io, String)
+            @test startswith(raw, "AUTOTQFT_PROGRESS ")
+            document = JSON.parse(chomp(raw)[length(
+                "AUTOTQFT_PROGRESS ") + 1:end])
+            @test document["phase"] == "MATRIX_PENTAGON"
+            @test document["state"] == "OBSERVED"
+            @test occursin("|1|", document["message"])
+        end
+    end
+end
+
+println("verify_scalar_progress_test: PASS")

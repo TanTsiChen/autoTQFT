@@ -230,7 +230,7 @@ def _static_contract() -> None:
         "all_nonunit_F_key_count": 172017,
         "all_nonunit_R_key_count": 2139,
     }
-    assert len(RESUME._SOURCE_FILES) == 19
+    assert len(RESUME._SOURCE_FILES) == 21
     assert "requirements.txt" in RESUME._SOURCE_FILES
     assert "requirements.lock" not in RESUME._SOURCE_FILES
     assert RESUME._SOURCE_FILES[:2] == (

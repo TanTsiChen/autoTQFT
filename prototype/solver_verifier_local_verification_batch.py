@@ -65,14 +65,18 @@ _COMPONENT_FILES = (
     "prototype/schemas/spec_v3.schema.json",
     _DRIVER_RELATIVE,
     "prototype/jl/exact_runtime_probe.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",
+    "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/Verify.jl",
 )
 _JULIA_SNAPSHOT_FILES = (
     _DRIVER_RELATIVE,
     "prototype/jl/exact_runtime_probe.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/Verify.jl",
 )
@@ -321,10 +325,7 @@ def _launch_kernel_process(arguments, *, environment):
         arguments,
         cwd=_REPO, env=environment, check=False,
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-        stderr=(
-            None if environment.get(
-                "AUTOTQFT_REPLAY_DEBUG", "0") == "1" else
-            subprocess.DEVNULL))
+        stderr=None)
 
 
 def _run_kernel(

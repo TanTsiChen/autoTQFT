@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Cheap exact qualification for a future A1 scalar fusion-path scheduler.
 
-The frozen Julia verifier is not modified.  This module proves, at the level
-of fusion support, which dense scalar pentagon/hexagon rows and summands are
-structural zeros.  It preserves the Julia traversal order and exact failure
-messages for every row that can fail.  No numerical F/R values, Julia process,
-sample, cap, timeout, database, or release identity enters this qualification.
+The source-bound Julia verifier retains its scientific traversal and verdict
+contract while exposing verdict-inert operational progress callbacks.  This
+module proves, at the level of fusion support, which dense scalar
+pentagon/hexagon rows and summands are structural zeros.  It preserves the
+Julia traversal order and exact failure messages for every row that can fail.
+No numerical F/R values, Julia process, sample, cap, timeout, database, or
+release identity enters this qualification.
 """
 
 from __future__ import annotations
@@ -24,7 +26,7 @@ QUALIFICATION_SCHEMA = (
     "symmetry-a1-fusion-path-scheduler-qualification@v1-candidate")
 LEVELS = tuple(range(5, 15))
 VERIFY_SHA256 = (
-    "343cbdc2c5faedf758b2a174756ad6cb238a5af18b6291c2f62ceb1f7ff82ba6")
+    "88e84d4b42eaa6035f7abd0a8bec03a9a25d0f7c80cd22e593550c6473a972df")
 
 _HERE = Path(__file__).resolve().parent
 REPO = _HERE.parent

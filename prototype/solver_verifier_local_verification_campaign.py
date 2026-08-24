@@ -221,9 +221,7 @@ def _launch_worker(arguments, *, environment):
     return subprocess.Popen(
         arguments, cwd=_REPO, env=environment,
         stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-        stderr=(
-            None if environment.get("AUTOTQFT_REPLAY_DEBUG", "0") == "1"
-            else subprocess.DEVNULL),
+        stderr=None,
         text=True, encoding="utf-8", bufsize=1)
 
 

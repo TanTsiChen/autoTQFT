@@ -1,5 +1,48 @@
 # Scope, stages, status — the canonical map
 
+> **2026-08-23 live operational successor (supersedes the current-status
+> block immediately below):** two isolated, tmux-owned, no-authority
+> `R4_005` exact-Gröbner performance arms are active over the fixed rank-four
+> fusion request.  The `incremental_std_v1` arm is still in its first
+> 16-generator ideal-growth iteration; its latest retained native-protocol
+> event reports 1,152,715 observed characters, 8,906 newly reported standard-
+> basis elements and 37,516 zero reductions in the preceding interval, with a
+> latest critical-pair queue observation of 1,055,966.  The separate `mstd_v5`
+> arm is in its second iteration with a retained basis size of 10,727 and an
+> 8-generator increment; its latest event reports 755,994 observed native
+> characters, 6,165 newly reported basis elements, 20,893 zero reductions,
+> leading-term degree 38, and a latest queue observation of 698,705.  Both
+> Julia workers remain CPU-active.  Neither arm has published a proposal,
+> terminal attempt, verifier receipt, result, failure root, or COMPLETE, so
+> these counters establish internal work and permit performance comparison
+> only; they are not a completed fraction, ETA, or mathematical verdict.
+>
+> Development proceeds independently in the main worktree.  The exact scalar
+> verifier now has a verdict-inert callback for dense pentagon and hexagon
+> equation progress, with exact denominators, wall-clock-throttled observation,
+> first-failure coordinates, and fail-open observer semantics.  The same
+> stderr protocol is connected to A1 replay/path candidates and the ordinary
+> category C4/C5 scalar verifier.  Focused real-Julia controls pass for both
+> one-shot and persistent local-verification paths; A1 level five reproduces
+> the exact dense/path denominators, while current Runtime/CR1 successors are
+> reminted without changing the historical projection.  These bytes remain
+> uncommitted development evidence and do not activate the path candidate or
+> alter a running R4 arm.  The matrix-multiplicity pentagon and hexagon now use
+> the same exact-denominator path; an actual C4 fixture reported
+> `MATRIX_PENTAGON 1846/1846` without changing its receipt.  Other long
+> scientific lanes still require claim-specific review before launch rather
+> than an assumption that this scalar/matrix coverage applies automatically.
+>
+> The generic durable supervisor remains retired.  Heavy processes run in
+> named tmux sessions from immutable safe copies; claim-specific atomic
+> artifacts and local resume contracts remain separate from operational
+> liveness.  The rank-four v2 resume route is still future-campaign-only and
+> cannot import the historical v1 forty-four-complete-plus-one-intent prefix.
+> After the two active arms close or fail, audit their exact artifacts, select
+> or reject an optimization only through unchanged-verifier evidence, and then
+> start a fresh versioned rank-four campaign whose COMPLETE rings are the only
+> resumable units.
+
 > **2026-08-23 current operational successor (supersedes the 2026-08-22
 > block immediately below):** no heavy scientific process is currently
 > active.  The visible-terminal, no-authority `R4_005` standard-basis

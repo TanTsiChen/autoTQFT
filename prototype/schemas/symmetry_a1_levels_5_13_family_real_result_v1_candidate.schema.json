@@ -59,7 +59,7 @@
       "type":"object","additionalProperties":false,
       "required":["source_files","runtime"],
       "properties":{
-        "source_files":{"type":"array","minItems":17,"maxItems":17,"items":{"$ref":"#/$defs/fileBinding"}},
+        "source_files":{"type":"array","minItems":19,"maxItems":19,"items":{"$ref":"#/$defs/fileBinding"}},
         "runtime":{"$ref":"#/$defs/runtime"}
       }
     },

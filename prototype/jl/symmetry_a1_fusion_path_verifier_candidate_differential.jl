@@ -10,10 +10,12 @@ closed-object verifier once and the unactivated path candidate once.
 using JSON
 
 include(joinpath(@__DIR__, "src", "Verify.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 include(joinpath(
     @__DIR__, "src", "SymmetryA1FusionPathVerifierCandidate.jl"))
 
 using .SymmetryA1FusionPathVerifierCandidate
+using .ScientificExactVerifierProgress
 
 function _usage_error()
     error(
@@ -26,7 +28,14 @@ level = tryparse(Int, ARGS[1])
 level === nothing && _usage_error()
 level in candidate_contract().exact_a1_levels || _usage_error()
 
-result = differential_closed_a1_path_candidate(ARGS[2], level)
+result = differential_closed_a1_path_candidate(
+    ARGS[2], level;
+    dense_progress = verifier_progress_callback(
+        "symmetry_a1_exact_verifier", "DENSE_PATH_DIFFERENTIAL",
+        "level-$(level)-dense-closed-scalar"),
+    path_progress = verifier_progress_callback(
+        "symmetry_a1_exact_verifier", "PATH_CANDIDATE_DIFFERENTIAL",
+        "level-$(level)-path-closed-scalar"))
 JSON.print(stdout, result, 2)
 println()
 

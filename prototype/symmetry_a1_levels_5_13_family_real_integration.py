@@ -117,12 +117,14 @@ _SOURCE_FILES = (
     "prototype/jl/symmetry_a1_s1_generate.jl",
     "prototype/jl/symmetry_a1_s1_replay.jl",
     "prototype/jl/symmetry_a1_levels_5_13_family_replay.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/src/A1WZW.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
     "prototype/jl/src/Exact.jl",
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",
-    "requirements.lock",
+    "requirements.txt",
 )
 
 _FORBIDDEN_SOURCE_ENVIRONMENT = frozenset({

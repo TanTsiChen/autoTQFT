@@ -21,8 +21,10 @@ converted into mathematical refutations.
 
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Verify
 using .ExactRuntimeProbe
+using .ScientificExactVerifierProgress
 import JSON
 import SHA
 
@@ -185,7 +187,8 @@ function _metadata_gate(loaded, indexing)
     nothing
 end
 
-function _primary_item(path, profile, based_ring_cache, counters)
+function _primary_item(
+        path, profile, based_ring_cache, counters; progress = nothing)
     try
         profile in ("fusion_category", "braided_fusion_category") ||
             throw(Verify.SpecificationInputError(
@@ -209,9 +212,9 @@ function _primary_item(path, profile, based_ring_cache, counters)
                 counters["fusion_presentation_evaluation_count"] += 1
                 indexing == "scalar@v1" ?
                     Verify._verify_fusion_category_loaded(
-                        loaded, certified.domain) :
+                        loaded, certified.domain; progress = progress) :
                     Verify._verify_fusion_category_v2_loaded(
-                        loaded, certified.domain)
+                        loaded, certified.domain; progress = progress)
             end
         end
         fusion = _stage(fusion_verdict)
@@ -227,8 +230,10 @@ function _primary_item(path, profile, based_ring_cache, counters)
                 contract = contract, fusion = fusion)
         counters["braided_presentation_evaluation_count"] += 1
         braided_verdict = indexing == "scalar@v1" ?
-            Verify._verify_braided_after_fusion_loaded(loaded) :
-            Verify._verify_braided_after_fusion_v2_loaded(loaded)
+            Verify._verify_braided_after_fusion_loaded(
+                loaded; progress = progress) :
+            Verify._verify_braided_after_fusion_v2_loaded(
+                loaded; progress = progress)
         braided = _stage(braided_verdict)
         _object_result(
             String(braided_verdict[1]), profile, indexing,
@@ -274,7 +279,8 @@ function _same_fusion_parent(parent, child)
         parent_F == child_F
 end
 
-function _child_item(path, parent, indexing, counters)
+function _child_item(
+        path, parent, indexing, counters; progress = nothing)
     try
         # Preserve the established child-oracle stage boundary: syntactically
         # exact JSON is first compared to the parent's indexing, and an
@@ -317,8 +323,10 @@ function _child_item(path, parent, indexing, counters)
             "child labels, unit, N, indexing, and complete F data exactly match the proved parent")
         counters["braided_presentation_evaluation_count"] += 1
         braided_verdict = indexing == "scalar@v1" ?
-            Verify._verify_braided_after_fusion_loaded(child) :
-            Verify._verify_braided_after_fusion_v2_loaded(child)
+            Verify._verify_braided_after_fusion_loaded(
+                child; progress = progress) :
+            Verify._verify_braided_after_fusion_v2_loaded(
+                child; progress = progress)
         braided = _stage(braided_verdict)
         _child_result(
             String(braided_verdict[1]), indexing,
@@ -410,11 +418,14 @@ function verify_batch(
     parent_receipt_sha256 = nothing
     if mode == "primary"
         cache = Dict{Any,Any}()
-        for row in items
+        for (item_ordinal, row) in enumerate(items)
             before = copy(counters)
+            progress = verifier_progress_callback(
+                "category_local_verifier", PRIMARY_CONTEXT,
+                "primary-item-$(item_ordinal)")
             kernel = primary_evaluator(
                 row["subject_path"], row["categorical_profile"],
-                cache, counters)
+                cache, counters; progress = progress)
             push!(results, Dict{String,Any}(
                 "item_id" => row["item_id"],
                 "subject_sha256" => _sha256_file(row["subject_path"]),
@@ -430,10 +441,14 @@ function verify_batch(
         counters["parent_load_count"] = 1
         parent_sha256 = _sha256_file(parent_path)
         parent_receipt_sha256 = _sha256_file(parent_receipt_path)
-        for row in items
+        for (item_ordinal, row) in enumerate(items)
             before = copy(counters)
+            progress = verifier_progress_callback(
+                "category_local_verifier", CHILD_CONTEXT,
+                "braided-child-item-$(item_ordinal)")
             kernel = child_evaluator(
-                row["subject_path"], parent, indexing, counters)
+                row["subject_path"], parent, indexing, counters;
+                progress = progress)
             push!(results, Dict{String,Any}(
                 "item_id" => row["item_id"],
                 "subject_sha256" => _sha256_file(row["subject_path"]),

@@ -13,6 +13,8 @@
 using JSON
 
 include(joinpath(@__DIR__, "symmetry_a1_s1_replay.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
+using .ScientificExactVerifierProgress
 
 const PERFORMANCE_LEVEL = 14
 const EXPECTED_N_COUNT = 680
@@ -108,7 +110,11 @@ function _performance_replay(primary)
         # One general closed-object invocation owns the complete pentagon and
         # both-hexagon checks.  No sampled or specialized equation route is
         # available in this adapter.
-        closed = Verify.verify_closed_scalar_object(path)
+        closed = Verify.verify_closed_scalar_object(
+            path;
+            progress = verifier_progress_callback(
+                "symmetry_a1_exact_verifier", "LEVEL_14_REPLAY",
+                "level-14-closed-scalar"))
         _require(
             closed.fusion[1] == :PROVED,
             "general verifier did not prove the complete pentagon")

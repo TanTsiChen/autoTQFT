@@ -181,7 +181,8 @@ request = Dict{String,Any}(
     ],
 )
 calls = Ref(0)
-function injected_generic(_path, _profile, _cache, _counters)
+function injected_generic(
+        _path, _profile, _cache, _counters; progress = nothing)
     calls[] += 1
     calls[] == 1 && _item_failure(
         "primary", "fusion_category",

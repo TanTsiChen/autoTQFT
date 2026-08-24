@@ -1,5 +1,40 @@
 # Project status
 
+> **2026-08-23 live operational successor (supersedes the current-status
+> block immediately below):** two clean-copy, tmux-owned `R4_005` exact-GB
+> arms are currently active.  The `incremental_std_v1` arm remains in its
+> first 16-generator ideal-growth iteration and has advanced its retained
+> native-protocol observation to 1,152,715 characters with a latest observed
+> critical-pair queue of 1,055,966.  The `mstd_v5` arm is in its second
+> iteration, starting that iteration from a retained basis of 10,727 and an
+> 8-generator increment; its native observation has advanced to 755,994
+> characters with leading-term degree 38 and a latest queue observation of
+> 698,705.  Both workers are CPU-active, but neither arm has a proposal,
+> terminal attempt, verifier receipt, result, failure root, or COMPLETE.
+> These are verdict-inert internal-progress observations, not percentages,
+> ETAs, or scientific conclusions.
+>
+> In parallel, the main development worktree now contains an uncommitted
+> exact-scalar verifier observability successor: dense pentagon and hexagon
+> loops expose exact denominators, dynamically throttled stderr events and
+> first-failure coordinates without changing the default verdict path.  A1
+> replay/path and category C4/C5 scalar-verifier call sites consume the same
+> fail-open callback.  Focused real-Julia tests pass for the one-shot and
+> persistent category verifier paths; the A1 scheduler/path and current
+> Runtime/CR1 historical differential suites also pass after source rebinding.
+> The matrix-multiplicity path now shares the same contract; a real C4 fixture
+> reported an exact `MATRIX_PENTAGON 1846/1846` denominator while preserving
+> its receipt.  This is implementation and qualification evidence only: the
+> path candidate remains unactivated and the active R4 processes are
+> unchanged.
+>
+> The generic durable supervisor remains retired.  Named tmux sessions plus
+> immutable safe-copy checkouts own process survival and visibility, while
+> claim-specific COMPLETE-last artifacts and conservative local resume own
+> reusable computation.  The historical rank-four 44+1 v1 prefix remains
+> ineligible; only COMPLETE rings from a future identical v2 campaign may be
+> resumed.
+
 > **2026-08-23 current operational successor (supersedes the 2026-08-22
 > block immediately below):** the generic durable supervisor is retired and
 > unavailable for future launches.  The active heavy task is one explicitly

@@ -22,13 +22,37 @@ export candidate_contract,
 const RESULT_SCHEMA =
     "symmetry-a1-fusion-path-verifier-differential@v1-candidate"
 const VERIFY_SOURCE_SHA256 =
-    "343cbdc2c5faedf758b2a174756ad6cb238a5af18b6291c2f62ceb1f7ff82ba6"
+    "88e84d4b42eaa6035f7abd0a8bec03a9a25d0f7c80cd22e593550c6473a972df"
 const SCHEDULER_QUALIFICATION_ID =
     "symmetry-a1-fusion-path-scheduler-qualification-sha256:" *
-    "a27ad1d878a2a38015508f372724ed8e304a5e37e9b17071a2dc0e4a4ca2496d"
+    "e5dd8c37ace150ea8fef145249791cd5c305acd18279e955f080ae83b8596ac8"
 const SCHEDULER_QUALIFICATION_SHA256 =
-    "8d452452ccf607332a32dba421b812b9012e0d0b0c156c42ca198745272cadf6"
+    "d0a96bdb7806d52b445693404752b9140fa03678a1e5fbd581c9f47ea4b0cf9d"
 const QUALIFIED_LEVELS = Tuple(5:14)
+const PATH_PENTAGON_ROW_COUNTS = (
+    13_328,
+    42_048,
+    117_072,
+    294_525,
+    681_472,
+    1_470_040,
+    2_987_920,
+    5_770_583,
+    10_661_600,
+    18_948_608,
+)
+const PATH_HEXAGON_ROW_COUNTS = (
+    784,
+    1_680,
+    3_312,
+    6_105,
+    10_648,
+    17_732,
+    28_392,
+    43_953,
+    66_080,
+    96_832,
+)
 const CANDIDATE_ACTIVATED = false
 const VERIFY_PATH = joinpath(@__DIR__, "Verify.jl")
 const SCHEDULER_QUALIFICATION_PATH = normpath(joinpath(
@@ -102,7 +126,8 @@ function _exact_a1_domain_gate(loaded, level::Int)
     nothing
 end
 
-function _verify_fusion_category_path_loaded(loaded, level::Int)
+function _verify_fusion_category_path_loaded(
+        loaded, level::Int; progress = nothing)
     metadata_error = Verify._scalar_metadata_gate(loaded)
     metadata_error === nothing || return metadata_error
     a1_error = _exact_a1_domain_gate(loaded, level)
@@ -164,6 +189,10 @@ function _verify_fusion_category_path_loaded(loaded, level::Int)
                     "associator not invertible: [F^{$a,$b,$c}_$d] singular")
     end
 
+    pentagon_progress = Verify._start_equation_progress(
+        progress, "PATH_PENTAGON",
+        () -> PATH_PENTAGON_ROW_COUNTS[level - 4])
+
     # This remains the dense lexicographic traversal with qualified structural
     # zeros removed.  Every retained row and retained h term keeps its original
     # relative order and exact failure coordinate.
@@ -186,17 +215,29 @@ function _verify_fusion_category_path_loaded(loaded, level::Int)
                                FK(a, h, d, e, g, k) *
                                FK(b, c, d, k, h, l)
                     end
-                    iszero(lhs - rhs) ||
-                        return (:DISPROVED,
-                                "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l)")
+                    if !iszero(lhs - rhs)
+                        pentagon_progress === nothing ||
+                            Verify._fail_equation_progress!(
+                                pentagon_progress,
+                                (a, b, c, d, e, f, g, k, l))
+                        return (
+                            :DISPROVED,
+                            "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l)")
+                    end
+                    pentagon_progress === nothing ||
+                        Verify._advance_equation_progress!(
+                            pentagon_progress,
+                            (a, b, c, d, e, f, g, k, l))
                 end
             end
         end
     end
+    Verify._finish_equation_progress!(pentagon_progress)
     (:PROVED, "all pentagon equations hold")
 end
 
-function _verify_braided_after_fusion_path_loaded(loaded)
+function _verify_braided_after_fusion_path_loaded(
+        loaded, level::Int; progress = nothing)
     labels, unit, Nd, Ftab, Rtab = loaded.data
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, _, Z, O = Verify.fk_closure(labels, unit, Nc, Ftab)
@@ -236,6 +277,9 @@ function _verify_braided_after_fusion_path_loaded(loaded)
             return (:DISPROVED, "degenerate R-symbol ($a|$b|$c)")
     end
 
+    hexagon_progress = Verify._start_equation_progress(
+        progress, "PATH_HEXAGON",
+        () -> 2 * PATH_HEXAGON_ROW_COUNTS[level - 4])
     for a in labels, b in labels, c in labels, d in labels, e in labels
         (Nc(e, b, d) && Nc(a, c, e)) || continue
         for g in labels
@@ -253,19 +297,40 @@ function _verify_braided_after_fusion_path_loaded(loaded)
                 rhs1 += fac * R(c, f, d)
                 rhs2 += fac * Rinv(f, c, d)
             end
-            iszero(lhs1 - rhs1) ||
+            if !iszero(lhs1 - rhs1)
+                hexagon_progress === nothing ||
+                    Verify._fail_equation_progress!(
+                        hexagon_progress, (a, b, c, d, e, g);
+                        orientation = "hexR")
                 return (:DISPROVED,
                         "hexR ($a,$b,$c,$d,$e,$g)")
-            iszero(lhs2 - rhs2) ||
+            end
+            hexagon_progress === nothing ||
+                Verify._advance_equation_progress!(
+                    hexagon_progress, (a, b, c, d, e, g);
+                    orientation = "hexR")
+            if !iszero(lhs2 - rhs2)
+                hexagon_progress === nothing ||
+                    Verify._fail_equation_progress!(
+                        hexagon_progress, (a, b, c, d, e, g);
+                        orientation = "hexRinv")
                 return (:DISPROVED,
                         "hexRinv ($a,$b,$c,$d,$e,$g)")
+            end
+            hexagon_progress === nothing ||
+                Verify._advance_equation_progress!(
+                    hexagon_progress, (a, b, c, d, e, g);
+                    orientation = "hexRinv")
         end
     end
+    Verify._finish_equation_progress!(hexagon_progress)
     (:PROVED, "both hexagon equations hold")
 end
 
-function _verify_closed_a1_path_loaded(loaded, level::Int)
-    fusion = _verify_fusion_category_path_loaded(loaded, level)
+function _verify_closed_a1_path_loaded(
+        loaded, level::Int; progress = nothing)
+    fusion = _verify_fusion_category_path_loaded(
+        loaded, level; progress = progress)
     fusion[1] == :PROVED || return (
         scope = "single_exact_scalar_presentation",
         fusion = fusion,
@@ -277,7 +342,8 @@ function _verify_closed_a1_path_loaded(loaded, level::Int)
     has_nonunit = any(label != unit for label in labels)
     braided_applicable = !(isempty(Rtab) && has_nonunit)
     braided = braided_applicable ?
-        _verify_braided_after_fusion_path_loaded(loaded) : nothing
+        _verify_braided_after_fusion_path_loaded(
+            loaded, level; progress = progress) : nothing
     braided !== nothing && braided[1] != :PROVED && return (
         scope = "single_exact_scalar_presentation",
         fusion = fusion,
@@ -293,7 +359,8 @@ function _verify_closed_a1_path_loaded(loaded, level::Int)
     )
 end
 
-function verify_closed_a1_path_candidate(path, level::Int)
+function verify_closed_a1_path_candidate(
+        path, level::Int; progress = nothing)
     _verify_source_gate()
     loaded, input_error =
         Verify._safe_load(Verify._load_scalar_spec_envelope, path)
@@ -303,7 +370,8 @@ function verify_closed_a1_path_candidate(path, level::Int)
         braided = nothing,
         classification = nothing,
     )
-    _verify_closed_a1_path_loaded(loaded, level)
+    _verify_closed_a1_path_loaded(
+        loaded, level; progress = progress)
 end
 
 function _verdict_summary(verdict)
@@ -339,10 +407,13 @@ function _first_equation_failure(verification)
 end
 
 """Run one dense and one path-scheduled verifier invocation independently."""
-function differential_closed_a1_path_candidate(path, level::Int)
+function differential_closed_a1_path_candidate(
+        path, level::Int;
+        dense_progress = nothing, path_progress = nothing)
     _verify_source_gate()
     dense_started_ns = time_ns()
-    dense = Verify.verify_closed_scalar_object(path)
+    dense = Verify.verify_closed_scalar_object(
+        path; progress = dense_progress)
     dense_elapsed_ns = time_ns() - dense_started_ns
     println(
         stderr,
@@ -350,7 +421,8 @@ function differential_closed_a1_path_candidate(path, level::Int)
         dense_elapsed_ns)
     flush(stderr)
     candidate_started_ns = time_ns()
-    candidate = verify_closed_a1_path_candidate(path, level)
+    candidate = verify_closed_a1_path_candidate(
+        path, level; progress = path_progress)
     candidate_elapsed_ns = time_ns() - candidate_started_ns
     println(
         stderr,

@@ -35,8 +35,8 @@
       "properties": {
         "source_files": {
           "type": "array",
-          "minItems": 17,
-          "maxItems": 17,
+          "minItems": 19,
+          "maxItems": 19,
           "items": {
             "type": "object",
             "additionalProperties": false,

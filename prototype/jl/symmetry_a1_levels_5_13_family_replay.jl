@@ -11,6 +11,8 @@
 using JSON
 
 include(joinpath(@__DIR__, "symmetry_a1_s1_replay.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
+using .ScientificExactVerifierProgress
 
 const FAMILY_LEVELS = Set(5:13)
 const EXPECTED_N_COUNTS = Dict(
@@ -116,7 +118,11 @@ function _family_member_replay(primary, requested_level)
 
         # Exactly one general invocation owns the full pentagon and both full
         # hexagons for this member.  There is no sampled/specialized route.
-        closed = Verify.verify_closed_scalar_object(path)
+        closed = Verify.verify_closed_scalar_object(
+            path;
+            progress = verifier_progress_callback(
+                "symmetry_a1_exact_verifier", "LEVELS_5_13_REPLAY",
+                "level-$(level)-closed-scalar"))
         _require(
             closed.fusion[1] == :PROVED,
             "general verifier did not prove the complete pentagon")

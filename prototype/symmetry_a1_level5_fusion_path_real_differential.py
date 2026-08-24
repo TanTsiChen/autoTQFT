@@ -92,7 +92,9 @@ _SOURCE_FILES = tuple(dict.fromkeys((
     "symmetry_a1_fusion_path_verifier_differential_v1_candidate.schema.json",
     "prototype/jl/"
     "symmetry_a1_fusion_path_verifier_candidate_differential.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/src/SymmetryA1FusionPathVerifierCandidate.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/campaigns/"
     "symmetry_a1_fusion_path_scheduler_qualification_v1.json",
     *SINGLE._SOURCE_FILES,

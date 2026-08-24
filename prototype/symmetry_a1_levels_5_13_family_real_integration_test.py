@@ -122,7 +122,8 @@ def _static_contract() -> None:
     }
     adapter = REAL.REPLAY_ADAPTER.read_text(encoding="utf-8")
     assert 'include(joinpath(@__DIR__, "symmetry_a1_s1_replay.jl"))' in adapter
-    assert adapter.count("Verify.verify_closed_scalar_object(path)") == 1
+    assert adapter.count("Verify.verify_closed_scalar_object(") == 1
+    assert adapter.count("progress = verifier_progress_callback(") == 1
     assert "replay_artifact(" not in adapter
     assert '"FULL_CATEGORY_REPLAYED"' not in adapter
     assert "FAMILY_LEVELS = Set(5:13)" in adapter

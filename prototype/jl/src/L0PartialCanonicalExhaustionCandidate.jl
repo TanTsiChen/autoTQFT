@@ -1,0 +1,726 @@
+"""Durable per-subtree candidate campaign for partial-canonical L0 search.
+
+This is a versioned successor experiment.  It leaves the released ``enum@v1``
+plan, implementation bytes, artifacts, readers, and finite-window claim
+untouched.  Each v2 subtree is recomputed from its fixed prefix, written only
+after completion, and reusable only under an exact plan/source binding.
+Incomplete subtrees restart from their prefix.  A fresh replay reruns every
+subtree and compares exact artifacts, but every serialized authority remains
+false until a separately reviewed activation contract exists.
+"""
+module L0PartialCanonicalExhaustionCandidate
+
+import SHA
+
+using ..CanonicalIdentity: canonical_json
+using ..Enumerate
+using ..L0Exhaustion
+using ..L0PartialCanonicalPruningCandidate
+
+export build_plan, validate_plan, run_campaign, replay_candidate,
+       load_canonical_document, write_replay,
+       PLAN_SCHEMA, SUBTREE_SCHEMA, INDEX_SCHEMA, REPLAY_SCHEMA
+
+const PLAN_SCHEMA = "l0-partial-canonical-exhaustion-plan@v2-candidate"
+const SUBTREE_SCHEMA = "l0-partial-canonical-subtree@v2-candidate"
+const INDEX_SCHEMA = "l0-partial-canonical-index@v2-candidate"
+const REPLAY_SCHEMA = "l0-partial-canonical-replay@v2-candidate"
+const ENUMERATOR_RULESET =
+    "enum-multfree@v2-candidate-partial-canonical-lex-pruning"
+const SEARCH_PROFILE = "multiplicity-free-based-rings@v1"
+const SNAPSHOT = r"\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z"
+const IMPLEMENTATION_FILES = [
+    (
+        "prototype/jl/src/CanonicalIdentity.jl",
+        joinpath(@__DIR__, "CanonicalIdentity.jl"),
+    ),
+    (
+        "prototype/jl/src/Enumerate.jl",
+        joinpath(@__DIR__, "Enumerate.jl"),
+    ),
+    (
+        "prototype/jl/src/L0PartialCanonicalPruningCandidate.jl",
+        joinpath(@__DIR__, "L0PartialCanonicalPruningCandidate.jl"),
+    ),
+    (
+        "prototype/jl/src/Verify.jl",
+        joinpath(@__DIR__, "Verify.jl"),
+    ),
+    (
+        "prototype/jl/src/L0Exhaustion.jl",
+        joinpath(@__DIR__, "L0Exhaustion.jl"),
+    ),
+    (
+        "prototype/jl/src/L0PartialCanonicalExhaustionCandidate.jl",
+        @__FILE__,
+    ),
+    (
+        "prototype/jl/Project.toml",
+        normpath(joinpath(@__DIR__, "..", "Project.toml")),
+    ),
+    (
+        "prototype/jl/Manifest.toml",
+        normpath(joinpath(@__DIR__, "..", "Manifest.toml")),
+    ),
+]
+
+const _FALSE_AUTHORITIES = Dict{String,Any}(
+    "scientific_authority" => false,
+    "exhaustion_authority" => false,
+    "release_authority" => false,
+    "writer_authority" => false,
+    "product_authority" => false,
+    "resume_authority" => false,
+    "standalone_authority" => false,
+)
+
+struct CandidateExhaustionIntegrityError <: Exception
+    message::String
+end
+Base.showerror(io::IO, error::CandidateExhaustionIntegrityError) =
+    print(io, error.message)
+
+reject(message) = throw(CandidateExhaustionIntegrityError(message))
+
+function _sha256_bytes(bytes)
+    SHA.bytes2hex(SHA.sha256(bytes))
+end
+
+function _sha256_document(document)
+    _sha256_bytes(L0Exhaustion._canonical_bytes(document))
+end
+
+function _implementation_sources()
+    [
+        Dict{String,Any}(
+            "path" => label,
+            "sha256" => _sha256_bytes(read(path)),
+        )
+        for (label, path) in IMPLEMENTATION_FILES
+    ]
+end
+
+function _subtree_id(rank, dual, prefix)
+    digest = _sha256_document(Any[
+        "autotqft-l0-partial-canonical-subtree@v2-candidate",
+        ENUMERATOR_RULESET,
+        rank,
+        dual,
+        prefix,
+    ])
+    "L0PC2S-sha256-" * digest
+end
+
+function build_plan(
+        rank::Int;
+        prefix_depth::Int = Enumerate.PREFIX_DEPTH,
+        code_snapshot::AbstractString)
+    rank >= 1 || error("categorical rank must be positive")
+    prefix_depth >= 0 || error("prefix depth must be nonnegative")
+    snapshot = String(code_snapshot)
+    occursin(SNAPSHOT, snapshot) ||
+        error("code snapshot must be a full Git or content digest")
+    layouts = Any[]
+    for (layout_index, dual) in enumerate(Enumerate.duality_layouts(rank))
+        partition = Enumerate.layout_partition(
+            rank, dual; prefix_depth = prefix_depth)
+        subtrees = Any[]
+        for (subtree_index, prefix) in enumerate(partition.prefixes)
+            prefix_values = Int.(prefix)
+            push!(subtrees, Dict{String,Any}(
+                "subtree_index" => subtree_index,
+                "subtree_id" =>
+                    _subtree_id(rank, dual, prefix_values),
+                "prefix" => prefix_values,
+                "artifact" => L0Exhaustion._subtree_path(
+                    layout_index, subtree_index),
+            ))
+        end
+        push!(layouts, Dict{String,Any}(
+            "layout_index" => layout_index,
+            "dual" => copy(dual),
+            "n_orbit_cells" => length(partition.orbits),
+            "stabilizer_order" => length(partition.stabilizer),
+            "effective_prefix_depth" => partition.prefix_depth,
+            "prefix_set_sha256" => _sha256_document([
+                Int.(prefix) for prefix in partition.prefixes]),
+            "subtree_count" => length(subtrees),
+            "subtrees" => subtrees,
+        ))
+    end
+    body = Dict{String,Any}(
+        "schema" => PLAN_SCHEMA,
+        "rank" => rank,
+        "fusion_multiplicity_window_max" => 1,
+        "search_profile" => SEARCH_PROFILE,
+        "enumerator_ruleset" => ENUMERATOR_RULESET,
+        "code_snapshot" => snapshot,
+        "implementation_sources" => _implementation_sources(),
+        "requested_prefix_depth" => prefix_depth,
+        "layouts" => layouts,
+        "authorities" => deepcopy(_FALSE_AUTHORITIES),
+    )
+    digest = _sha256_document(body)
+    body["plan_sha256"] = digest
+    body["plan_id"] = "L0PC2P-sha256-" * digest
+    body
+end
+
+function validate_plan(plan)
+    try
+        L0Exhaustion._strict_shape(
+            plan,
+            [
+                "schema", "rank", "fusion_multiplicity_window_max",
+                "search_profile", "enumerator_ruleset", "code_snapshot",
+                "implementation_sources", "requested_prefix_depth",
+                "layouts", "authorities", "plan_sha256", "plan_id",
+            ],
+            "L0 partial-canonical plan")
+    catch error
+        reject(sprint(showerror, error))
+    end
+    plan["schema"] == PLAN_SCHEMA || reject("unsupported v2 plan schema")
+    rank = plan["rank"]
+    depth = plan["requested_prefix_depth"]
+    rank isa Integer && !(rank isa Bool) && rank >= 1 ||
+        reject("invalid v2 plan rank")
+    depth isa Integer && !(depth isa Bool) && depth >= 0 ||
+        reject("invalid v2 plan prefix depth")
+    plan["authorities"] == _FALSE_AUTHORITIES ||
+        reject("v2 plan crossed its authority boundary")
+    rebuilt = build_plan(
+        Int(rank);
+        prefix_depth = Int(depth),
+        code_snapshot = String(plan["code_snapshot"]))
+    canonical_json(rebuilt) == canonical_json(plan) ||
+        reject("v2 plan differs from the deterministic current partition")
+    plan
+end
+
+function _build_subtree_artifact(plan, layout, subtree; progress_callback=nothing)
+    rank = Int(plan["rank"])
+    dual = Int.(layout["dual"])
+    prefix = try
+        L0Exhaustion._integer_vector(
+            subtree["prefix"], "v2 subtree prefix")
+    catch error
+        reject(sprint(showerror, error))
+    end
+    state = L0PartialCanonicalPruningCandidate.enumerate_candidate_subtree(
+        rank,
+        dual,
+        prefix;
+        prefix_depth = Int(layout["effective_prefix_depth"]),
+        progress_callback = progress_callback)
+    leaves = [
+        L0Exhaustion._ring_record(rank, ring_dual, tensor, automorphisms)
+        for (ring_dual, tensor, automorphisms) in state.state.rings
+    ]
+    sort!(leaves; lt = L0Exhaustion._leaf_less)
+    for leaf in leaves
+        L0Exhaustion._decode_ring(leaf, rank, dual)
+    end
+    Dict{String,Any}(
+        "schema" => SUBTREE_SCHEMA,
+        "plan_id" => plan["plan_id"],
+        "plan_sha256" => plan["plan_sha256"],
+        "code_snapshot" => plan["code_snapshot"],
+        "enumerator_ruleset" => plan["enumerator_ruleset"],
+        "rank" => rank,
+        "fusion_multiplicity_window_max" => 1,
+        "layout_index" => layout["layout_index"],
+        "dual" => dual,
+        "subtree_index" => subtree["subtree_index"],
+        "subtree_id" => subtree["subtree_id"],
+        "prefix" => prefix,
+        "n_orbit_cells" => layout["n_orbit_cells"],
+        "effective_prefix_depth" => layout["effective_prefix_depth"],
+        "completed" => true,
+        "counters" => Dict{String,Any}(
+            "nodes" => state.state.nodes,
+            "associativity_prunes" => state.state.prunes,
+            "canonical_prunes" => state.canonical_prunes,
+            "leaves" => state.state.leaves,
+            "accepts" => state.state.accepts,
+        ),
+        "rung0_rejects" => 0,
+        "accepted_leaf_encoding" => L0Exhaustion.LEAF_ENCODING,
+        "accepted_leaf_count" => length(leaves),
+        "accepted_leaf_sha256" => L0Exhaustion._leaf_digest(leaves),
+        "accepted_leaves" => leaves,
+        "authorities" => deepcopy(_FALSE_AUTHORITIES),
+    )
+end
+
+function _validate_subtree_artifact(plan, layout, subtree, artifact)
+    try
+        L0Exhaustion._strict_shape(
+            artifact,
+            [
+                "schema", "plan_id", "plan_sha256", "code_snapshot",
+                "enumerator_ruleset", "rank",
+                "fusion_multiplicity_window_max", "layout_index", "dual",
+                "subtree_index", "subtree_id", "prefix",
+                "n_orbit_cells", "effective_prefix_depth", "completed",
+                "counters", "rung0_rejects", "accepted_leaf_encoding",
+                "accepted_leaf_count", "accepted_leaf_sha256",
+                "accepted_leaves", "authorities",
+            ],
+            "L0 partial-canonical subtree artifact")
+    catch error
+        reject(sprint(showerror, error))
+    end
+    artifact["schema"] == SUBTREE_SCHEMA &&
+        artifact["plan_id"] == plan["plan_id"] &&
+        artifact["plan_sha256"] == plan["plan_sha256"] &&
+        artifact["code_snapshot"] == plan["code_snapshot"] &&
+        artifact["enumerator_ruleset"] == plan["enumerator_ruleset"] &&
+        artifact["rank"] == plan["rank"] &&
+        artifact["fusion_multiplicity_window_max"] == 1 &&
+        artifact["layout_index"] == layout["layout_index"] &&
+        Int.(artifact["dual"]) == Int.(layout["dual"]) &&
+        artifact["subtree_index"] == subtree["subtree_index"] &&
+        artifact["subtree_id"] == subtree["subtree_id"] &&
+        Int.(artifact["prefix"]) == Int.(subtree["prefix"]) &&
+        artifact["n_orbit_cells"] == layout["n_orbit_cells"] &&
+        artifact["effective_prefix_depth"] ==
+            layout["effective_prefix_depth"] &&
+        artifact["completed"] === true &&
+        artifact["rung0_rejects"] == 0 &&
+        artifact["accepted_leaf_encoding"] ==
+            L0Exhaustion.LEAF_ENCODING &&
+        artifact["authorities"] == _FALSE_AUTHORITIES ||
+        reject("v2 subtree artifact binding is inconsistent")
+    counters = artifact["counters"]
+    try
+        L0Exhaustion._strict_shape(
+            counters,
+            [
+                "nodes", "associativity_prunes", "canonical_prunes",
+                "leaves", "accepts",
+            ],
+            "L0 partial-canonical subtree counters")
+    catch error
+        reject(sprint(showerror, error))
+    end
+    all(
+        value -> value isa Integer && !(value isa Bool) && value >= 0,
+        values(counters)) || reject("v2 subtree counter is invalid")
+    leaves = artifact["accepted_leaves"]
+    leaves isa AbstractVector || reject("v2 accepted leaves are not an array")
+    artifact["accepted_leaf_count"] == length(leaves) &&
+        counters["accepts"] == length(leaves) &&
+        counters["leaves"] >= counters["accepts"] ||
+        reject("v2 accepted leaf count is inconsistent")
+    issorted(leaves; lt = L0Exhaustion._leaf_less) ||
+        reject("v2 accepted leaves are not canonically ordered")
+    artifact["accepted_leaf_sha256"] ==
+        L0Exhaustion._leaf_digest(leaves) ||
+        reject("v2 accepted leaf digest mismatch")
+    seen = Set{String}()
+    for leaf in leaves
+        L0Exhaustion._decode_ring(
+            leaf, Int(plan["rank"]), Int.(layout["dual"]))
+        key = string(
+            leaf["pair_count"], ":",
+            join(Int.(leaf["canonical_cellvec"]), ","))
+        key in seen && reject("v2 accepted leaf is duplicated")
+        push!(seen, key)
+    end
+    artifact
+end
+
+_path_exists(path) = ispath(path) || islink(path)
+
+function _require_existing_directory_chain(path)
+    selected = abspath(String(path))
+    islink(selected) && reject("v2 output path has a symbolic-link component")
+    isdir(selected) || reject("v2 output directory is missing")
+    realpath(selected)
+end
+
+function _require_regular_file(path, label)
+    selected = abspath(String(path))
+    directory = _require_existing_directory_chain(dirname(selected))
+    resolved = joinpath(directory, basename(selected))
+    islink(resolved) && reject(label * " is a symbolic link")
+    isfile(resolved) || reject(label * " is not a regular file")
+    info = lstat(resolved)
+    info.nlink == 1 || reject(label * " has multiple hard links")
+    resolved
+end
+
+function load_canonical_document(path::AbstractString)
+    selected = _require_regular_file(path, "v2 canonical artifact")
+    try
+        L0Exhaustion.load_canonical_document(selected)
+    catch error
+        reject(sprint(showerror, error))
+    end
+end
+
+function _fsync(io, label)
+    result = ccall(:fsync, Cint, (Cint,), fd(io))
+    result == 0 || reject(label * " fsync failed")
+    nothing
+end
+
+function _fsync_directory(path)
+    islink(path) && reject("v2 output directory is a symbolic link")
+    isdir(path) || reject("v2 output directory is missing")
+    io = try
+        Base.Filesystem.open(
+            path,
+            Base.JL_O_RDONLY | Base.JL_O_CLOEXEC | Base.JL_O_NOFOLLOW)
+    catch error
+        reject("v2 output directory could not be opened without links: " *
+               sprint(showerror, error))
+    end
+    try
+        _fsync(io, "v2 output directory")
+    finally
+        close(io)
+    end
+    nothing
+end
+
+function _ensure_directory(path)
+    selected = abspath(String(path))
+    if _path_exists(selected)
+        return _require_existing_directory_chain(selected)
+    end
+    parent_input = dirname(selected)
+    parent_input == selected && reject("v2 output directory has no existing root")
+    parent = _ensure_directory(parent_input)
+    output = joinpath(parent, basename(selected))
+    _path_exists(output) && return _require_existing_directory_chain(output)
+    mkdir(output)
+    _fsync_directory(parent)
+    output
+end
+
+function _write_new_canonical(path, document)
+    selected = abspath(String(path))
+    directory = _ensure_directory(dirname(selected))
+    output = joinpath(directory, basename(selected))
+    bytes = L0Exhaustion._canonical_bytes(document)
+    if _path_exists(output)
+        _require_regular_file(output, "immutable v2 artifact")
+        read(output) == bytes ||
+            reject("immutable v2 artifact already exists with different bytes")
+        return false
+    end
+    temporary, io = mktemp(directory; cleanup=false)
+    linked = false
+    try
+        write(io, bytes)
+        flush(io)
+        _fsync(io, "v2 artifact file")
+        close(io)
+        _path_exists(output) &&
+            reject("v2 artifact appeared before publication")
+        Base.Filesystem.hardlink(temporary, output)
+        linked = true
+        rm(temporary)
+        _fsync_directory(directory)
+        _require_regular_file(output, "published v2 artifact")
+        read(output) == bytes || reject("published v2 artifact bytes changed")
+        return true
+    catch error
+        isopen(io) && try
+            close(io)
+        catch
+        end
+        if _path_exists(temporary)
+            try
+                rm(temporary; force=true)
+            catch
+            end
+        end
+        if !linked && _path_exists(output)
+            try
+                _require_regular_file(output, "concurrent v2 artifact")
+                if read(output) == bytes
+                    _fsync_directory(directory)
+                    return false
+                end
+            catch
+            end
+        end
+        reject("v2 artifact publication failed: " * sprint(showerror, error))
+    end
+end
+
+function _replace_canonical(path, document)
+    selected = abspath(String(path))
+    directory = _ensure_directory(dirname(selected))
+    output = joinpath(directory, basename(selected))
+    if _path_exists(output)
+        _require_regular_file(output, "replaceable v2 artifact")
+    end
+    bytes = L0Exhaustion._canonical_bytes(document)
+    temporary, io = mktemp(directory; cleanup=false)
+    try
+        write(io, bytes)
+        flush(io)
+        _fsync(io, "v2 derived index file")
+        close(io)
+        mv(temporary, output; force=true)
+        _fsync_directory(directory)
+        _require_regular_file(output, "published v2 derived index")
+        read(output) == bytes ||
+            reject("published v2 derived index bytes changed")
+    catch error
+        isopen(io) && try
+            close(io)
+        catch
+        end
+        _path_exists(temporary) && try
+            rm(temporary; force=true)
+        catch
+        end
+        reject("v2 derived index publication failed: " *
+               sprint(showerror, error))
+    end
+    nothing
+end
+
+function _campaign_index(plan, root)
+    items = Any[]
+    completed = 0
+    for row in L0Exhaustion._expected_subtrees(plan)
+        relative = String(row.subtree["artifact"])
+        path = joinpath(root, split(relative, '/')...)
+        if isfile(path)
+            artifact = load_canonical_document(path)
+            _validate_subtree_artifact(plan, row.layout, row.subtree, artifact)
+            state = "COMPLETED_UNREPLAYED"
+            digest = _sha256_bytes(read(path))
+            completed += 1
+        else
+            state = "PENDING"
+            digest = nothing
+        end
+        push!(items, Dict{String,Any}(
+            "subtree_id" => row.subtree["subtree_id"],
+            "artifact" => relative,
+            "state" => state,
+            "artifact_sha256" => digest,
+        ))
+    end
+    total = length(items)
+    Dict{String,Any}(
+        "schema" => INDEX_SCHEMA,
+        "plan_id" => plan["plan_id"],
+        "plan_sha256" => plan["plan_sha256"],
+        "rank" => plan["rank"],
+        "fusion_multiplicity_window_max" => 1,
+        "completed_subtrees" => completed,
+        "pending_subtrees" => total - completed,
+        "total_subtrees" => total,
+        "campaign_state" =>
+            completed == total ? "COMPLETE_UNREPLAYED" : "PARTIAL_NONTERMINAL",
+        "candidate_replay_complete" => false,
+        "authorities" => deepcopy(_FALSE_AUTHORITIES),
+        "items" => items,
+    )
+end
+
+function _validate_existing_index(plan, root)
+    path = joinpath(root, "index.json")
+    _path_exists(path) || return nothing
+    index = load_canonical_document(path)
+    try
+        L0Exhaustion._strict_shape(
+            index,
+            [
+                "schema", "plan_id", "plan_sha256", "rank",
+                "fusion_multiplicity_window_max", "completed_subtrees",
+                "pending_subtrees", "total_subtrees", "campaign_state",
+                "candidate_replay_complete", "authorities", "items",
+            ],
+            "persisted v2 index")
+    catch error
+        reject(sprint(showerror, error))
+    end
+    index["schema"] == INDEX_SCHEMA &&
+        index["plan_id"] == plan["plan_id"] &&
+        index["plan_sha256"] == plan["plan_sha256"] &&
+        index["rank"] == plan["rank"] &&
+        index["fusion_multiplicity_window_max"] == 1 &&
+        index["candidate_replay_complete"] === false &&
+        index["authorities"] == _FALSE_AUTHORITIES ||
+        reject("persisted v2 index binding is inconsistent")
+    expected = L0Exhaustion._expected_subtrees(plan)
+    items = index["items"]
+    items isa AbstractVector && length(items) == length(expected) ||
+        reject("persisted v2 index item set is incomplete")
+    completed = 0
+    for (item, row) in zip(items, expected)
+        try
+            L0Exhaustion._strict_shape(
+                item,
+                ["subtree_id", "artifact", "state", "artifact_sha256"],
+                "persisted v2 index item")
+        catch error
+            reject(sprint(showerror, error))
+        end
+        item["subtree_id"] == row.subtree["subtree_id"] &&
+            item["artifact"] == row.subtree["artifact"] ||
+            reject("persisted v2 index item binding is inconsistent")
+        artifact_path = joinpath(
+            root, split(String(item["artifact"]), '/')...)
+        if item["state"] == "COMPLETED_UNREPLAYED"
+            item["artifact_sha256"] isa AbstractString ||
+                reject("completed v2 subtree has no artifact digest")
+            _require_regular_file(artifact_path, "completed v2 subtree")
+            _sha256_bytes(read(artifact_path)) == item["artifact_sha256"] ||
+                reject("completed v2 subtree changed after indexing")
+            completed += 1
+        elseif item["state"] == "PENDING"
+            item["artifact_sha256"] === nothing ||
+                reject("pending v2 subtree has an artifact digest")
+            # The complete immutable artifact may already exist after a crash
+            # between its publication and replacement of this derived index.
+            # run_campaign deep-validates it before deriving the next index.
+        else
+            reject("persisted v2 index has an invalid item state")
+        end
+    end
+    total = length(expected)
+    pending = total - completed
+    counts = (
+        index["completed_subtrees"],
+        index["pending_subtrees"],
+        index["total_subtrees"],
+    )
+    all(value -> value isa Integer && !(value isa Bool), counts) ||
+        reject("persisted v2 index counters are not integers")
+    index["completed_subtrees"] == completed &&
+        index["pending_subtrees"] == pending &&
+        index["total_subtrees"] == total &&
+        index["campaign_state"] ==
+            (pending == 0 ? "COMPLETE_UNREPLAYED" : "PARTIAL_NONTERMINAL") ||
+        reject("persisted v2 index counters are inconsistent")
+    index
+end
+
+function run_campaign(
+        plan,
+        root::AbstractString;
+        operational_max_new_subtrees::Int = 0,
+        progress_callback = nothing)
+    validate_plan(plan)
+    operational_max_new_subtrees >= 0 ||
+        error("operational subtree stop must be nonnegative")
+    root_path = _ensure_directory(String(root))
+    _write_new_canonical(joinpath(root_path, "plan.json"), plan)
+    _validate_existing_index(plan, root_path)
+    expected = L0Exhaustion._expected_subtrees(plan)
+    expected_paths = Set(String(row.subtree["artifact"]) for row in expected)
+    actual_paths = Set(L0Exhaustion._actual_subtree_files(root_path))
+    isempty(setdiff(actual_paths, expected_paths)) ||
+        reject("unexpected v2 subtree artifact is present")
+    missing = Any[]
+    for row in expected
+        path = joinpath(
+            root_path, split(String(row.subtree["artifact"]), '/')...)
+        if isfile(path)
+            artifact = load_canonical_document(path)
+            _validate_subtree_artifact(plan, row.layout, row.subtree, artifact)
+        else
+            push!(missing, row)
+        end
+    end
+    selected = operational_max_new_subtrees == 0 ? missing :
+        missing[1:min(operational_max_new_subtrees, length(missing))]
+    # Candidate execution is deliberately serial until the operational event
+    # sink has a reviewed cross-thread ordering contract.  Static subtree
+    # partitioning still makes a later jobs-independent parallel executor safe.
+    for row in selected
+        artifact = _build_subtree_artifact(
+            plan, row.layout, row.subtree;
+            progress_callback = progress_callback)
+        path = joinpath(
+            root_path, split(String(row.subtree["artifact"]), '/')...)
+        _write_new_canonical(path, artifact)
+    end
+    index = _campaign_index(plan, root_path)
+    _replace_canonical(joinpath(root_path, "index.json"), index)
+    index
+end
+
+function replay_candidate(plan, root::AbstractString; progress_callback=nothing)
+    validate_plan(plan)
+    root_path = String(root)
+    persisted_plan = load_canonical_document(joinpath(root_path, "plan.json"))
+    canonical_json(persisted_plan) == canonical_json(plan) ||
+        reject("persisted v2 plan differs from replay request")
+    expected = L0Exhaustion._expected_subtrees(plan)
+    expected_paths = Set(String(row.subtree["artifact"]) for row in expected)
+    actual_paths = Set(L0Exhaustion._actual_subtree_files(root_path))
+    actual_paths == expected_paths ||
+        reject("v2 subtree cover is incomplete or contains extras")
+    leaves = Any[]
+    for row in expected
+        path = joinpath(
+            root_path, split(String(row.subtree["artifact"]), '/')...)
+        artifact = load_canonical_document(path)
+        _validate_subtree_artifact(plan, row.layout, row.subtree, artifact)
+        replayed = _build_subtree_artifact(
+            plan, row.layout, row.subtree;
+            progress_callback = progress_callback)
+        canonical_json(replayed) == canonical_json(artifact) ||
+            reject("fresh v2 subtree replay differs from persisted evidence")
+        append!(leaves, artifact["accepted_leaves"])
+    end
+    sort!(leaves; lt = L0Exhaustion._leaf_less)
+    identities = [
+        string(
+            leaf["pair_count"], ":",
+            join(Int.(leaf["canonical_cellvec"]), ","))
+        for leaf in leaves
+    ]
+    length(Set(identities)) == length(identities) ||
+        reject("v2 accepted ring appears in multiple subtrees")
+    Dict{String,Any}(
+        "schema" => REPLAY_SCHEMA,
+        "plan_id" => plan["plan_id"],
+        "plan_sha256" => plan["plan_sha256"],
+        "code_snapshot" => plan["code_snapshot"],
+        "enumerator_ruleset" => plan["enumerator_ruleset"],
+        "rank" => plan["rank"],
+        "fusion_multiplicity_window_max" => 1,
+        "replayed_subtrees" => length(expected),
+        "accepted_ring_count" => length(leaves),
+        "accepted_ring_encoding" => L0Exhaustion.LEAF_ENCODING,
+        "accepted_ring_list_sha256" => L0Exhaustion._leaf_digest(leaves),
+        "checks" => Dict{String,Any}(
+            "deterministic_plan_rebuilt" => true,
+            "prefix_cover_exact" => true,
+            "all_subtrees_completed" => true,
+            "all_subtrees_freshly_replayed" => true,
+            "all_counters_reproduced" => true,
+            "all_accepted_leaf_digests_reproduced" => true,
+            "all_accepted_rings_rung0_proved" => true,
+            "accepted_ring_union_disjoint" => true,
+            "partial_canonical_rule_replayed" => true,
+        ),
+        "candidate_replay_complete" => true,
+        "claim_grade" => "NONAUTHORITATIVE_CANDIDATE_REPLAY",
+        "authorities" => deepcopy(_FALSE_AUTHORITIES),
+        "rings" => leaves,
+    )
+end
+
+function write_replay(path::AbstractString, result)
+    result isa AbstractDict &&
+        get(result, "schema", nothing) == REPLAY_SCHEMA &&
+        get(result, "candidate_replay_complete", false) === true &&
+        get(result, "authorities", nothing) == _FALSE_AUTHORITIES ||
+        reject("refusing to write an invalid v2 candidate replay")
+    _write_new_canonical(String(path), result)
+end
+
+end

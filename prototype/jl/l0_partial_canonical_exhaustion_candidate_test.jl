@@ -1,0 +1,147 @@
+"""Durable resume/replay controls for the no-authority enum@v2 candidate."""
+
+using Test
+
+include(joinpath(@__DIR__, "src", "CanonicalIdentity.jl"))
+include(joinpath(@__DIR__, "src", "Enumerate.jl"))
+include(joinpath(@__DIR__, "src", "Verify.jl"))
+include(joinpath(@__DIR__, "src", "L0Exhaustion.jl"))
+include(joinpath(
+    @__DIR__, "src", "L0PartialCanonicalPruningCandidate.jl"))
+include(joinpath(
+    @__DIR__, "src", "L0PartialCanonicalExhaustionCandidate.jl"))
+
+using .CanonicalIdentity: canonical_json
+using .L0Exhaustion
+using .L0PartialCanonicalExhaustionCandidate
+
+const V2 = L0PartialCanonicalExhaustionCandidate
+
+function rejects(action)
+    try
+        action()
+    catch
+        return
+    end
+    error("invalid v2 candidate exhaustion state was accepted")
+end
+
+function main()
+    snapshot = repeat("a", 40)
+    plan = V2.build_plan(3; prefix_depth = 2, code_snapshot = snapshot)
+    @test canonical_json(V2.validate_plan(plan)) == canonical_json(plan)
+    @test plan["enumerator_ruleset"] == V2.ENUMERATOR_RULESET
+    @test plan["authorities"] == V2._FALSE_AUTHORITIES
+    @test any(
+        row["path"] ==
+            "prototype/jl/src/L0PartialCanonicalPruningCandidate.jl"
+        for row in plan["implementation_sources"])
+
+    mktempdir() do root
+        partial = V2.run_campaign(
+            plan, root; operational_max_new_subtrees = 1)
+        @test partial["completed_subtrees"] == 1
+        @test partial["pending_subtrees"] ==
+            partial["total_subtrees"] - 1
+        @test partial["candidate_replay_complete"] === false
+        @test partial["authorities"] == V2._FALSE_AUTHORITIES
+
+        # Simulate a crash after a complete immutable subtree artifact was
+        # published but before the derived index was replaced.  The next run
+        # must deep-validate and reuse that whole subtree, not recompute it.
+        rows = L0Exhaustion._expected_subtrees(plan)
+        crash_row = rows[2]
+        crash_artifact = V2._build_subtree_artifact(
+            plan, crash_row.layout, crash_row.subtree)
+        crash_path = joinpath(
+            root, split(String(crash_row.subtree["artifact"]), '/')...)
+        @test V2._write_new_canonical(crash_path, crash_artifact) === true
+        stale_index = V2.load_canonical_document(joinpath(root, "index.json"))
+        @test stale_index["items"][2]["state"] == "PENDING"
+        crash_bytes = read(crash_path)
+        observed = Any[]
+        recovered = V2.run_campaign(
+            plan,
+            root;
+            operational_max_new_subtrees = 1,
+            progress_callback = event -> push!(observed, event))
+        @test recovered["completed_subtrees"] == 3
+        @test read(crash_path) == crash_bytes
+        @test count(event -> event.state == "STARTED", observed) == 1
+
+        complete = V2.run_campaign(plan, root)
+        @test complete["completed_subtrees"] == complete["total_subtrees"]
+        @test complete["pending_subtrees"] == 0
+        @test V2.run_campaign(plan, root) == complete
+
+        replay = V2.replay_candidate(plan, root)
+        @test replay["accepted_ring_count"] == 4
+        @test replay["candidate_replay_complete"] === true
+        @test replay["claim_grade"] ==
+            "NONAUTHORITATIVE_CANDIDATE_REPLAY"
+        @test replay["authorities"] == V2._FALSE_AUTHORITIES
+        @test replay["checks"]["partial_canonical_rule_replayed"] === true
+        V2.write_replay(joinpath(root, "replay.json"), replay)
+        @test V2.load_canonical_document(joinpath(root, "replay.json")) ==
+            replay
+
+        v1_plan = L0Exhaustion.build_plan(
+            3; prefix_depth = 2, code_snapshot = snapshot)
+        v1_root = joinpath(root, "v1-control")
+        L0Exhaustion.run_campaign(v1_plan, v1_root)
+        v1_replay = L0Exhaustion.replay_exhaustion(v1_plan, v1_root)
+        @test canonical_json(replay["rings"]) ==
+            canonical_json(v1_replay["rings"])
+
+        first_row = first(L0Exhaustion._expected_subtrees(plan))
+        artifact_path = joinpath(
+            root, split(String(first_row.subtree["artifact"]), '/')...)
+        artifact = V2.load_canonical_document(artifact_path)
+        artifact["counters"]["canonical_prunes"] += 1
+        open(artifact_path, "w") do io
+            write(io, canonical_json(artifact))
+        end
+        rejects(() -> V2.run_campaign(plan, root))
+        rejects(() -> V2.replay_candidate(plan, root))
+    end
+
+    mktempdir() do parent
+        root = joinpath(parent, "fresh", "nested", "campaign")
+        index = V2.run_campaign(
+            plan, root; operational_max_new_subtrees = 1)
+        @test index["completed_subtrees"] == 1
+        @test isfile(joinpath(root, "plan.json"))
+        @test isfile(joinpath(root, "index.json"))
+        @test !islink(root)
+    end
+
+    mktempdir() do parent
+        real_root = joinpath(parent, "real")
+        mkdir(real_root)
+        linked_root = joinpath(parent, "linked")
+        symlink(real_root, linked_root)
+        rejects(() -> V2.run_campaign(plan, linked_root))
+    end
+
+    mktempdir() do root
+        V2.run_campaign(plan, root; operational_max_new_subtrees = 1)
+        index_path = joinpath(root, "index.json")
+        bad_index = V2.load_canonical_document(index_path)
+        bad_index["completed_subtrees"] = true
+        open(index_path, "w") do io
+            write(io, L0Exhaustion._canonical_bytes(bad_index))
+        end
+        rejects(() -> V2.run_campaign(plan, root))
+    end
+
+    bad_authority = deepcopy(plan)
+    bad_authority["authorities"]["scientific_authority"] = true
+    rejects(() -> V2.validate_plan(bad_authority))
+
+    println(
+        "l0_partial_canonical_exhaustion_candidate_test: PASS ",
+        "rank=3 rings=4 partial_resume=true fresh_replay=true ",
+        "v1_ring_bytes_equal=true all_authorities=false")
+end
+
+main()

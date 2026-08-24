@@ -1,0 +1,423 @@
+{
+  "$defs": {
+    "authority": {
+      "additionalProperties": false,
+      "properties": {
+        "activation_authority": {
+          "const": false
+        },
+        "exact_negative_authority": {
+          "const": false
+        },
+        "exhaustion_authority": {
+          "const": false
+        },
+        "product_authority": {
+          "const": false
+        },
+        "release_authority": {
+          "const": false
+        },
+        "resume_authority": {
+          "const": false
+        },
+        "scientific_authority": {
+          "const": false
+        },
+        "solver_skip_authority": {
+          "const": false
+        },
+        "standalone_authority": {
+          "const": false
+        },
+        "writer_authority": {
+          "const": false
+        }
+      },
+      "required": [
+        "scientific_authority",
+        "exact_negative_authority",
+        "solver_skip_authority",
+        "exhaustion_authority",
+        "release_authority",
+        "activation_authority",
+        "writer_authority",
+        "product_authority",
+        "resume_authority",
+        "standalone_authority"
+      ],
+      "type": "object"
+    },
+    "binding": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "byte_count",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "check": {
+      "additionalProperties": false,
+      "properties": {
+        "coefficient": {
+          "type": "integer"
+        },
+        "coefficient_power": {
+          "type": "integer"
+        },
+        "constant_power": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "divisible": {
+          "type": "boolean"
+        },
+        "index": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "index",
+        "coefficient",
+        "coefficient_power",
+        "constant_power",
+        "divisible"
+      ],
+      "type": "object"
+    },
+    "row": {
+      "additionalProperties": false,
+      "properties": {
+        "coefficient_divisibility_checks": {
+          "items": {
+            "$ref": "#/$defs/check"
+          },
+          "type": "array"
+        },
+        "commutative_fusion": {
+          "type": "boolean"
+        },
+        "d_number_decision": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "failed_conditions": {
+          "items": {
+            "enum": [
+              "commutative_fusion",
+              "fpdim_is_d_number"
+            ]
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "fp_minimal_polynomial_coefficients": {
+          "items": {
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "fp_minimal_polynomial_degree": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "independent_partition_class": {
+          "enum": [
+            "EXACT_NEGATIVE_CANDIDATE",
+            "UNDECIDED_BY_CHEAP_OBSTRUCTIONS",
+            "UNRESOLVED"
+          ]
+        },
+        "primary_independent_class_equal": {
+          "const": true
+        },
+        "primary_independent_conditions_equal": {
+          "const": true
+        },
+        "primary_partition_class": {
+          "enum": [
+            "EXACT_NEGATIVE_CANDIDATE",
+            "UNDECIDED_BY_CHEAP_OBSTRUCTIONS",
+            "UNRESOLVED"
+          ]
+        },
+        "ring_ordinal": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "ring_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ring_ordinal",
+        "ring_sha256",
+        "primary_partition_class",
+        "independent_partition_class",
+        "failed_conditions",
+        "commutative_fusion",
+        "d_number_decision",
+        "fp_minimal_polynomial_degree",
+        "fp_minimal_polynomial_coefficients",
+        "coefficient_divisibility_checks",
+        "primary_independent_class_equal",
+        "primary_independent_conditions_equal"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://example.invalid/autotqft/schemas/category_l0_obstruction_independent_assurance_v1_candidate.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assurance_id": {
+      "pattern": "^category-l0-obstruction-independent-assurance-sha256-[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "body": {
+      "additionalProperties": false,
+      "properties": {
+        "authorities": {
+          "$ref": "#/$defs/authority"
+        },
+        "boundary": {
+          "additionalProperties": false,
+          "properties": {
+            "candidate_activated": {
+              "const": false
+            },
+            "complete_search_partition_claimed": {
+              "const": false
+            },
+            "independent_exact_algebra_engine": {
+              "const": "Nemo-QQBar"
+            },
+            "independent_implementation": {
+              "const": true
+            },
+            "independent_language": {
+              "const": "Julia"
+            },
+            "solver_skip_qualified": {
+              "const": false
+            }
+          },
+          "required": [
+            "independent_implementation",
+            "independent_language",
+            "independent_exact_algebra_engine",
+            "candidate_activated",
+            "solver_skip_qualified",
+            "complete_search_partition_claimed"
+          ],
+          "type": "object"
+        },
+        "checks": {
+          "additionalProperties": false,
+          "properties": {
+            "all_commutativity_conditions_independently_recomputed": {
+              "const": true
+            },
+            "all_d_number_certificates_independently_recomputed": {
+              "const": true
+            },
+            "all_fp_dimensions_independently_recomputed_with_nemo": {
+              "const": true
+            },
+            "all_rings_independently_based_ring_proved": {
+              "const": true
+            },
+            "complete_ring_accounting": {
+              "const": true
+            },
+            "primary_independent_partition_exact_equal": {
+              "const": true
+            }
+          },
+          "required": [
+            "all_rings_independently_based_ring_proved",
+            "all_commutativity_conditions_independently_recomputed",
+            "all_fp_dimensions_independently_recomputed_with_nemo",
+            "all_d_number_certificates_independently_recomputed",
+            "primary_independent_partition_exact_equal",
+            "complete_ring_accounting"
+          ],
+          "type": "object"
+        },
+        "code_snapshot": {
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+          "type": "string"
+        },
+        "input_partition_id": {
+          "pattern": "^category-l0-obstruction-partition-sha256-[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "input_partition_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "input_replay_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "rank": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "ring_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/row"
+          },
+          "type": "array"
+        },
+        "runtime_profile": {
+          "additionalProperties": false,
+          "properties": {
+            "architecture": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "executable_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "implementation": {
+              "const": "Julia"
+            },
+            "json_version": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "julia_threads": {
+              "const": 1
+            },
+            "kernel": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "nemo_version": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "project_identity": {
+              "const": "prototype/jl/Project.toml+Manifest.toml"
+            },
+            "version": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "word_size_bits": {
+              "enum": [
+                32,
+                64
+              ]
+            }
+          },
+          "required": [
+            "implementation",
+            "version",
+            "executable_sha256",
+            "kernel",
+            "architecture",
+            "word_size_bits",
+            "julia_threads",
+            "nemo_version",
+            "json_version",
+            "project_identity"
+          ],
+          "type": "object"
+        },
+        "source_bindings": {
+          "items": {
+            "$ref": "#/$defs/binding"
+          },
+          "maxItems": 16,
+          "minItems": 16,
+          "type": "array"
+        },
+        "totals": {
+          "additionalProperties": false,
+          "properties": {
+            "d_number_decision_count": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "exact_negative_candidate_count": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "undecided_by_cheap_obstructions_count": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "unresolved_count": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "exact_negative_candidate_count",
+            "undecided_by_cheap_obstructions_count",
+            "unresolved_count",
+            "d_number_decision_count"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "code_snapshot",
+        "input_replay_sha256",
+        "input_partition_sha256",
+        "input_partition_id",
+        "rank",
+        "ring_count",
+        "source_bindings",
+        "runtime_profile",
+        "rows",
+        "totals",
+        "checks",
+        "boundary",
+        "authorities"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "category-l0-obstruction-independent-assurance@v1-candidate"
+    }
+  },
+  "required": [
+    "schema",
+    "assurance_id",
+    "body"
+  ],
+  "type": "object"
+}

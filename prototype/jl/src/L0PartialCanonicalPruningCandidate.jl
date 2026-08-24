@@ -28,6 +28,51 @@ mutable struct CandidateCounters
     canonical_prunes::Int
 end
 
+mutable struct ProgressState
+    callback
+    next_node_milestone::Int
+end
+
+function _progress_event(state, st, counters)
+    (
+        phase = "L0_PARTIAL_CANONICAL_SUBTREE",
+        state = state,
+        nodes = st.nodes,
+        associativity_prunes = st.prunes,
+        canonical_prunes = counters.canonical_prunes,
+        leaves = st.leaves,
+        accepts = st.accepts,
+        percentage = nothing,
+        eta = nothing,
+        scientific_authority = false,
+        execution_authority = false,
+        resume_authority = false,
+        standalone_authority = false,
+    )
+end
+
+function _emit_progress!(progress::ProgressState, event)
+    progress.callback === nothing && return
+    try
+        progress.callback(event)
+    catch error
+        if error isa InterruptException || error isa OutOfMemoryError
+            rethrow()
+        end
+        # Operational observation is best effort.  Disable the failed callback
+        # for the rest of this subtree and leave the scientific recursion alone.
+        progress.callback = nothing
+    end
+end
+
+function _node_progress!(progress, st, counters)
+    progress.callback === nothing && return
+    st.nodes == progress.next_node_milestone || return
+    _emit_progress!(progress, _progress_event("OBSERVED", st, counters))
+    progress.next_node_milestone = Base.Checked.checked_mul(
+        progress.next_node_milestone, 10)
+end
+
 function _partial_canonical_plan(n::Int, stabilizer)
     linear(a, b, c) = a + (b - 1) * n + (c - 1) * n * n
     lexical = Int[
@@ -73,7 +118,8 @@ function _enumerate_candidate_subtree(
         orbits,
         stabilizer,
         prefix::Vector{Int8},
-        plan::PartialCanonicalPlan)
+        plan::PartialCanonicalPlan;
+        progress_callback = nothing)
     state = Enumerate.fresh_state(n, dual, orbits, stabilizer)
     for (index, value) in enumerate(prefix)
         for triple in orbits[index]
@@ -81,12 +127,15 @@ function _enumerate_candidate_subtree(
         end
     end
     counters = CandidateCounters(0)
+    progress = ProgressState(progress_callback, 1)
+    _emit_progress!(progress, _progress_event("STARTED", state, counters))
     if partial_canonical_ok(state, plan)
         _candidate_recurse!(
-            state, counters, plan, length(prefix) + 1)
+            state, counters, plan, progress, length(prefix) + 1)
     else
         counters.canonical_prunes = 1
     end
+    _emit_progress!(progress, _progress_event("RETURNED", state, counters))
     (state = state, canonical_prunes = counters.canonical_prunes)
 end
 
@@ -94,8 +143,10 @@ function _candidate_recurse!(
         st::Enumerate.SState,
         counters::CandidateCounters,
         plan::PartialCanonicalPlan,
+        progress::ProgressState,
         orbit_index::Int)
     st.nodes = Base.Checked.checked_add(st.nodes, 1)
+    _node_progress!(progress, st, counters)
     if orbit_index > length(st.orbits)
         st.leaves = Base.Checked.checked_add(st.leaves, 1)
         Enumerate.assoc_ok_full(st) || return
@@ -124,7 +175,8 @@ function _candidate_recurse!(
             counters.canonical_prunes = Base.Checked.checked_add(
                 counters.canonical_prunes, 1)
         else
-            _candidate_recurse!(st, counters, plan, orbit_index + 1)
+            _candidate_recurse!(
+                st, counters, plan, progress, orbit_index + 1)
         end
     end
     for triple in st.orbits[orbit_index]
@@ -137,7 +189,8 @@ function enumerate_candidate_subtree(
         n::Int,
         dual::Vector{Int},
         prefix::AbstractVector{<:Integer};
-        prefix_depth::Int = length(prefix))
+        prefix_depth::Int = length(prefix),
+        progress_callback = nothing)
     partition = Enumerate.layout_partition(
         n, dual; prefix_depth = prefix_depth)
     values = Int8[]
@@ -152,7 +205,8 @@ function enumerate_candidate_subtree(
 
     plan = _partial_canonical_plan(n, partition.stabilizer)
     result = _enumerate_candidate_subtree(
-        n, dual, partition.orbits, partition.stabilizer, values, plan)
+        n, dual, partition.orbits, partition.stabilizer, values, plan;
+        progress_callback = progress_callback)
     (
         state = result.state,
         canonical_prunes = result.canonical_prunes,

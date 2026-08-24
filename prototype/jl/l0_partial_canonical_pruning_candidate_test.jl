@@ -105,6 +105,41 @@ function main()
     @test boundary.writer_authority === false
     @test boundary.product_authority === false
 
+    events = Any[]
+    observed = enumerate_candidate_subtree(
+        5, [1, 2, 3, 4, 5], Int8[];
+        prefix_depth = 0,
+        progress_callback = event -> push!(events, event))
+    broken_calls = Ref(0)
+    broken = enumerate_candidate_subtree(
+        5, [1, 2, 3, 4, 5], Int8[];
+        prefix_depth = 0,
+        progress_callback = _event -> begin
+            broken_calls[] += 1
+            error("focused operational observer failure")
+        end)
+    @test ring_key.(observed.state.rings) == ring_key.(broken.state.rings)
+    @test observed.state.nodes == broken.state.nodes
+    @test observed.canonical_prunes == broken.canonical_prunes
+    @test broken_calls[] == 1
+    @test first(events).state == "STARTED"
+    @test last(events).state == "RETURNED"
+    expected_milestones = Int[]
+    milestone = 1
+    while milestone <= observed.state.nodes
+        push!(expected_milestones, milestone)
+        milestone *= 10
+    end
+    @test [event.nodes for event in events if event.state == "OBSERVED"] ==
+        expected_milestones
+    @test all(
+        event.percentage === nothing && event.eta === nothing &&
+        event.scientific_authority === false &&
+        event.execution_authority === false &&
+        event.resume_authority === false &&
+        event.standalone_authority === false
+        for event in events)
+
     println(
         "l0_partial_canonical_pruning_candidate_test: PASS ",
         "ranks=", first(ranks), ":", last(ranks),

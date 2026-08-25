@@ -3754,6 +3754,98 @@ function _dense_vars(p::LPoly)
     Set(v for m in keys(p.terms) for (v, _) in m)
 end
 
+"""Rebuild the verifier-side variable occurrence index after exact normalization."""
+function _trace_replay_rebuild_occurrence!(occurrence, current)
+    foreach(empty!, occurrence)
+    for (generator_index, generator) in enumerate(current)
+        generator === nothing && continue
+        for variable in _dense_vars(generator)
+            push!(occurrence[variable], generator_index)
+        end
+    end
+end
+
+"""Clear replay denominators only when all negative powers are known units.
+
+This independently reproduces the exact localization normalization between presolve passes;
+the returned booleans distinguish an absent normalization from an invalid denominator.
+"""
+function _trace_replay_clear_denominators!(
+        current, occurrence, mathematical_units)
+    clear_needed = false
+    clear_valid = true
+    for generator in current
+        generator === nothing && continue
+        for monomial in Base.keys(generator.terms),
+            (variable, exponent) in monomial
+            if exponent < 0
+                clear_needed = true
+                if !(variable in mathematical_units)
+                    clear_valid = false
+                    break
+                end
+            end
+        end
+        clear_valid || break
+    end
+    if clear_needed && clear_valid
+        for generator_index in eachindex(current)
+            generator = current[generator_index]
+            generator === nothing && continue
+            current[generator_index] = _clear_laurent(generator)
+        end
+        _trace_replay_rebuild_occurrence!(occurrence, current)
+    end
+    (clear_needed, clear_valid)
+end
+
+function _trace_replay_matching_pivot(
+        current, occurrence, variable, expression, mathematical_units)
+    for generator_index in sort!(collect(occurrence[variable]))
+        generator = current[generator_index]
+        generator === nothing && continue
+        if any(candidate -> candidate == expression,
+               _trace_candidates(
+                   generator, variable, mathematical_units))
+            return generator_index
+        end
+    end
+    nothing
+end
+
+"""Resolve one stored trace pivot, inferring only exact denominator-clear boundaries."""
+function _trace_replay_pivot!(
+        current, occurrence, variable, expression, mathematical_units)
+    normalized = false
+    pivot_has_negative_occurrence = any(
+        any(_lmexp(monomial, variable) < 0
+            for monomial in Base.keys(current[generator_index].terms))
+        for generator_index in occurrence[variable]
+        if current[generator_index] !== nothing)
+    if pivot_has_negative_occurrence
+        clear_needed, clear_valid = _trace_replay_clear_denominators!(
+            current, occurrence, mathematical_units)
+        (clear_needed && clear_valid) ||
+            return (nothing, false, false)
+        normalized = true
+    end
+    pivot_index = _trace_replay_matching_pivot(
+        current, occurrence, variable, expression,
+        mathematical_units)
+    if pivot_index === nothing && !normalized
+        clear_needed, clear_valid = _trace_replay_clear_denominators!(
+            current, occurrence, mathematical_units)
+        clear_valid || return (nothing, false, false)
+        if clear_needed
+            normalized = true
+            pivot_index = _trace_replay_matching_pivot(
+                current, occurrence, variable, expression,
+                mathematical_units)
+        end
+    end
+    (pivot_index, normalized, true)
+end
+
 function _l_to_spoly(p::LPoly{T}) where {T}
     d = Dict{Vector{Int},T}()
     for (m, c) in p.terms
@@ -4230,6 +4322,7 @@ function _replay_toric_branch_pentagon(
         "trace_replay_start",
         (steps = length(trace), generators = length(generators)))
     trace_exact = true
+    denominator_clear_boundaries = 0
     for (trace_index, (variable, expression)) in enumerate(trace)
         if !(1 <= variable <= original_nvars) ||
            any(_lmexp(monomial, variable) != 0
@@ -4237,18 +4330,12 @@ function _replay_toric_branch_pentagon(
             trace_exact = false
             break
         end
-        pivot_index = nothing
-        for generator_index in sort!(
-                collect(occurrence[variable]))
-            generator = current[generator_index]
-            generator === nothing && continue
-            if any(candidate -> candidate == expression,
-                   _trace_candidates(
-                       generator, variable, mathematical_units))
-                pivot_index = generator_index
-                break
-            end
-        end
+        pivot_index, normalized, normalization_valid =
+            _trace_replay_pivot!(
+                current, occurrence, variable, expression,
+                mathematical_units)
+        normalization_valid || (trace_exact = false; break)
+        normalized && (denominator_clear_boundaries += 1)
         if pivot_index === nothing
             trace_exact = false
             break
@@ -4291,6 +4378,8 @@ function _replay_toric_branch_pentagon(
         end
     end
     checks["trace_exact"] = trace_exact
+    checks["trace_denominator_clear_boundaries"] =
+        denominator_clear_boundaries
     trace_exact || return out(false)
     report("trace_replay_done", (steps = length(trace),))
 
@@ -4351,7 +4440,10 @@ function _replay_toric_branch_pentagon(
                 determinant_trace_ok = false
                 break
             end
-            determinant_laurent[i] = substituted
+            # The proposer clears M1-backed Laurent denominators after each
+            # substitution; reproduce that exact polynomial presentation before
+            # the next trace variable is considered.
+            determinant_laurent[i] = _clear_laurent(substituted)
         end
         determinant_trace_ok || break
         if trace_index % 100 == 0 ||
@@ -4550,18 +4642,14 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
         end
     end
     steps_ok = true
+    denominator_clear_boundaries = 0
     for (i, q) in trace
         (1 <= i <= nv && all(_lmexp(m, i) == 0 for m in Base.keys(q.terms))) ||
             (steps_ok = false; break)
-        hit = nothing
-        for gi in sort!(collect(occ[i]))
-            p = current[gi]
-            p === nothing && continue
-            if any(c -> c == q, _trace_candidates(p, i, units))
-                hit = gi
-                break
-            end
-        end
+        hit, normalized, normalization_valid =
+            _trace_replay_pivot!(current, occ, i, q, units)
+        normalization_valid || (steps_ok = false; break)
+        normalized && (denominator_clear_boundaries += 1)
         if hit === nothing
             steps_ok = false
             break
@@ -4593,6 +4681,8 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
         empty!(occ[i])
     end
     checks["trace_exact"] = steps_ok
+    checks["trace_denominator_clear_boundaries"] =
+        denominator_clear_boundaries
     steps_ok || return out(false)
 
     compact = LPoly{Rational{BigInt}}[]

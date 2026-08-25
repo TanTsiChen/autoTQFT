@@ -519,15 +519,30 @@ function _presolve_reduce(
     println("presolve: conversion done, ", length(gens), " gens  t=",
             round(time() - t0; digits = 1), "s"); flush(stdout)
     limits = _presolve_limits("AUTOTQFT_PRESOLVE_MAX_POPS")
-    red, trace, inc, fin = Presolve.presolve_sparse(sps, nvv;
+    red, trace, inc, fin, _passes = Presolve.presolve_sparse_fixedpoint(
+        sps, nvv;
         budget_s = limits.budget,
         max_pops = limits.max_pops,
         units = units,
         localized_monomial_zeros = localized_monomial_zeros,
-        progress = (kind, pops, elims) ->
-            (println("presolve: ", kind, " pops=", pops, " elims=", elims,
+        progress = (pass, kind, pops, elims) ->
+            (println(
+                 pass == 1 ? "presolve: " :
+                     "presolve: closure pass $pass ",
+                 kind, " pops=", pops, " elims=", elims,
                      "  t=", round(time() - t0; digits = 1), "s");
-             flush(stdout)))
+             flush(stdout)),
+        pass_complete = (pass, summary) -> begin
+            if pass > 1
+                println(
+                    "presolve: closure pass ", pass,
+                    " vars ", nvv - summary.total_eliminations,
+                    " gens ", summary.generators,
+                    " terms ", summary.terms,
+                    " new_elims ", summary.new_eliminations)
+                flush(stdout)
+            end
+        end)
     println("presolve: vars ", nvv, " -> ", nvv - length(trace),
             ", gens ", length(gens), " -> ", length(red),
             ", terms ", sum(length(p) for p in red; init = 0),
@@ -548,17 +563,32 @@ function _presolve_continue(red, nvv; units::Set{Int} = Set{Int}())
     t0 = time()
     limits = _presolve_limits(
         "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS")
-    reduced, trace, inconsistent, finished = Presolve.presolve_sparse(
+    reduced, trace, inconsistent, finished, _passes =
+        Presolve.presolve_sparse_fixedpoint(
         red, nvv;
         budget_s = limits.budget,
         max_pops = limits.max_pops,
         units = units,
         localized_monomial_zeros = true,
-        progress = (kind, pops, elims) ->
-            (println("presolve: fallback ", kind, " pops=", pops,
+        progress = (pass, kind, pops, elims) ->
+            (println(
+                 pass == 1 ? "presolve: fallback " :
+                     "presolve: fallback closure pass $pass ",
+                 kind, " pops=", pops,
                      " elims=", elims, "  t=",
                      round(time() - t0; digits = 1), "s");
-             flush(stdout)))
+             flush(stdout)),
+        pass_complete = (pass, summary) -> begin
+            if pass > 1
+                println(
+                    "presolve: fallback closure pass ", pass,
+                    " vars ", nvv - summary.total_eliminations,
+                    " gens ", summary.generators,
+                    " terms ", summary.terms,
+                    " new_elims ", summary.new_eliminations)
+                flush(stdout)
+            end
+        end)
     println("presolve: fallback vars ", nvv, " -> ",
             nvv - length(trace), ", gens ", length(red), " -> ",
             length(reduced), ", terms ",

@@ -871,6 +871,41 @@ zero_budget = Solve.Presolve.presolve(
     budget_chain; budget_s = Inf, max_pops = 0)
 @assert !zero_budget[4] && isempty(zero_budget[2])
 
+# Unit-binomial substitutions can leave Laurent denominators in the internal
+# reduced system.  Clearing those denominators may expose a new exact
+# solitary-linear pivot.  The unbounded closure route must reach the fixed
+# point of the published polynomial presentation, while a bounded route must
+# retain its historical one-pass work ceiling.
+laurent_after_substitution = Solve.Presolve.SP(
+    Solve.Presolve.SM([(1, -1), (2, 1)]) => one(Q),
+    Solve.Presolve.SM([(3, 1), (4, 1)]) => one(Q),
+    Solve.Presolve.SM([(5, 1), (6, 1)]) => one(Q))
+single_laurent_pass = Solve.Presolve.presolve_sparse(
+    [laurent_after_substitution], 6; units = Set([1]))
+@assert isempty(single_laurent_pass[2])
+@assert length(single_laurent_pass[1]) == 1
+@assert all(
+    exponent >= 0
+    for (monomial, _) in only(single_laurent_pass[1])
+    for (_, exponent) in monomial)
+fixed_laurent = Solve.Presolve.presolve_sparse_fixedpoint(
+    [laurent_after_substitution], 6; units = Set([1]))
+manual_laurent_second = Solve.Presolve.presolve_sparse(
+    single_laurent_pass[1], 6; units = Set([1]))
+@assert fixed_laurent[1:4] == (
+    manual_laurent_second[1],
+    vcat(single_laurent_pass[2], manual_laurent_second[2]),
+    single_laurent_pass[3] || manual_laurent_second[3],
+    single_laurent_pass[4] && manual_laurent_second[4])
+@assert fixed_laurent[5] == 2
+@assert isempty(fixed_laurent[1])
+@assert first.(fixed_laurent[2]) == [2]
+bounded_laurent = Solve.Presolve.presolve_sparse_fixedpoint(
+    [laurent_after_substitution], 6;
+    units = Set([1]), max_pops = 100)
+@assert bounded_laurent[1:4] == single_laurent_pass
+@assert bounded_laurent[5] == 1
+
 powered_nonunit = Solve.Presolve.sp_from_terms(
     4, [([1, 0, 2, 0], one(Q))])
 product_nonunits = Solve.Presolve.sp_from_terms(
@@ -1488,6 +1523,7 @@ try
                   "cofactor_identity_bub_s")
         @assert checks[check] === true
     end
+    @assert checks["trace_denominator_clear_boundaries"] >= 1
     localized_doc = JSON.parsefile(joinpath(local_dir, "slice_empty.json"))
     @assert localized_doc["context"]["gauge_complement_indices"] ==
             cost_complement
@@ -1553,6 +1589,7 @@ try
             "all_branches_closed")
         @assert toric_checks[check] === true
     end
+    @assert toric_checks["trace_denominator_clear_boundaries"] >= 1
 
     # The cached proposer document is not trusted: changing even one analysis
     # field is rejected by the independent reconstruction.

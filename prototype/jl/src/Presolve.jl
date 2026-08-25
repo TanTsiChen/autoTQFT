@@ -135,8 +135,10 @@ function _to_dense(nv::Int, p::SP)
     SPoly{Q}(nv, d)
 end
 
-"""Fixpoint structural elimination.  Returns (reduced, trace, inconsistent, finished);
-`reduced` is in the module's SPARSE form (render with `sp_to_string`; at rank-6 scale a
+"""One structural-elimination pass with denominator-clear metadata.
+
+The public one-pass wrappers return `(reduced, trace, inconsistent, finished)`;
+`red` below is in the module's SPARSE form (render with `sp_to_string`; at rank-6 scale a
 dense round-trip is a multi-GB allocation burst); `trace` is the ordered [(i, expr)]
 as dense SPoly with expr in ORIGINAL variable indexing (solutions of the reduced
 system extend by back-substituting the trace in REVERSE).
@@ -156,7 +158,7 @@ expiry presolve STOPS CLEANLY and returns the partial reduction with finished=fa
 every prefix of the trace is an exact bijective transformation, so a budget stop is
 sound, never an error.  The final Inf rung restores the plain fixpoint semantics when
 budgets allow."""
-function _presolve(gs::Vector{Union{Nothing,SP}}, nv::Int;
+function _presolve_result(gs::Vector{Union{Nothing,SP}}, nv::Int;
                    max_terms::Int = 6, max_pow::Int = 3,
                    max_target_terms::Int = 64,
                    budget_s::Float64 = Inf,
@@ -353,9 +355,23 @@ function _presolve(gs::Vector{Union{Nothing,SP}}, nv::Int;
     # terms per entry) goes dense, for _sp_eval back-substitution compatibility; trace
     # expressions KEEP their Laurent form (back-substitution needs the true inverse),
     # while reduced generators get denominators cleared for the engines.
+    denominator_cleared = any(
+        p !== nothing && any(k < 0 for (m, _) in p for (_, k) in m)
+        for p in gs)
     red = SP[_clear_denoms(p) for p in gs if p !== nothing]
     inconsistent = any(all(isempty(m) for (m, _) in p) for p in red)
-    (red, [(i, _to_dense(nv, e)) for (i, e) in trace], inconsistent, finished)
+    (
+        red = red,
+        trace = [(i, _to_dense(nv, e)) for (i, e) in trace],
+        inconsistent = inconsistent,
+        finished = finished,
+        denominator_cleared = denominator_cleared,
+    )
+end
+
+function _presolve(gs::Vector{Union{Nothing,SP}}, nv::Int; kwargs...)
+    result = _presolve_result(gs, nv; kwargs...)
+    (result.red, result.trace, result.inconsistent, result.finished)
 end
 
 function presolve(gens::Vector{SPoly{Q}}; kwargs...)
@@ -372,6 +388,64 @@ end
 function presolve_sparse(gens::Vector{SP}, nv::Int; kwargs...)
     gs = Vector{Union{Nothing,SP}}(gens)
     _presolve(gs, nv; kwargs...)
+end
+
+"""Repeat exact sparse presolve after Laurent denominators are cleared.
+
+Unit-binomial substitution can introduce negative powers of independently known unit
+variables.  `_presolve_result` clears those powers only when publishing its reduced
+polynomials.  Clearing can expose a new solitary-linear pivot, so one pass is not always a
+fixed point of the published polynomial presentation.  This wrapper repeats only when a
+clear actually occurred and only for the unbounded exact policy.  A caller-selected wall or
+queue-pop bound retains the historical one-pass semantics and cost ceiling.
+
+The returned trace concatenates passes in execution order.  Existing reverse-order
+back-substitution therefore reconstructs the later pass first and then the earlier one.
+"""
+function presolve_sparse_fixedpoint(
+        gens::Vector{SP}, nv::Int;
+        budget_s::Float64 = Inf,
+        max_pops::Int = typemax(Int),
+        progress = nothing,
+        pass_complete = nothing,
+        kwargs...)
+    current = Vector{Union{Nothing,SP}}(gens)
+    trace = Tuple{Int,SPoly{Q}}[]
+    inconsistent = false
+    finished = true
+    pass = 0
+    repeat_allowed = isinf(budget_s) && max_pops == typemax(Int)
+    while true
+        pass += 1
+        pass_progress = progress === nothing ? nothing :
+            (kind, pops, eliminations) ->
+                progress(pass, kind, pops, eliminations)
+        result = _presolve_result(
+            current, nv;
+            budget_s = budget_s,
+            max_pops = max_pops,
+            progress = pass_progress,
+            kwargs...)
+        append!(trace, result.trace)
+        inconsistent |= result.inconsistent
+        finished &= result.finished
+        current = Vector{Union{Nothing,SP}}(result.red)
+        pass_complete === nothing || pass_complete(
+            pass,
+            (
+                new_eliminations = length(result.trace),
+                total_eliminations = length(trace),
+                generators = length(result.red),
+                terms = sum(length(p) for p in result.red; init = 0),
+                denominator_cleared = result.denominator_cleared,
+                inconsistent = result.inconsistent,
+                finished = result.finished,
+            ))
+        (!repeat_allowed || !finished || inconsistent ||
+         !result.denominator_cleared) && break
+    end
+    (SP[p for p in current if p !== nothing], trace,
+     inconsistent, finished, pass)
 end
 
 "build an SPoly from Singular-style term data [(exponent_vector, Rational)]"

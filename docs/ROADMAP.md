@@ -6,8 +6,8 @@
 > A1 levels-five-through-thirteen construction is complete and publicly
 > reopened.  Its same-campaign dense-versus-path differential has atomically
 > completed levels 5--10 and is in the level-11 dense pentagon replay.  The
-> latest retained observation is 8,554,152 of 14,636,128 equation predicates
-> (58.45%).  Levels 12 and 13 still follow; no whole-family differential root,
+> latest retained observation is 8,807,424 of 14,636,128 equation predicates
+> (60.18%).  Levels 12 and 13 still follow; no whole-family differential root,
 > path activation, release, or lifecycle authority exists yet.
 >
 > Three no-authority `R4_005` exact-Gröbner performance arms are active.  The
@@ -125,8 +125,11 @@
 > rejects provenance/configuration drift, noncanonical bytes, topology changes,
 > and candidate mutations.  Focused controls pass all four valid rows through
 > the existing exactifier and reject a schema-valid unit-law fault.  No real
-> pair or complete outcome campaign has run, and no new execution framework was
-> added.
+> pair or complete outcome campaign has run.  An ephemeral pre-F/R review
+> command uses the same public exactifier in a temporary tree, reports the
+> four-row exactified/rejected vector, and performs zero writes to the frozen
+> package; it is neither a checkpoint nor reusable scientific evidence.  No
+> new execution framework was added.
 >
 > The fixed 38-candidate rank-eight route now exposes a conservative
 > whole-candidate review boundary rather than an execution cap.  After any

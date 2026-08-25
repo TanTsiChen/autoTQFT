@@ -17,16 +17,22 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import stat
+import tempfile
 
 import canonical_identity as CI
 import literature_proposal_context as LITERATURE
+import theory_based_ring_ansatz_exactifier as EXACTIFIER
 import theory_candidate as CANDIDATE
+import theory_structured_ansatz_exactification_observation as OBSERVATION
 import theory_structured_ansatz_proposal_method_experiment as EXPERIMENT
 import theory_structured_ansatz_proposal_response as RESPONSE
 
 
 AUTHORITY = "generated_response_pair_materialized_as_untrusted_inputs_no_verdict"
+REVIEW_PROTOCOL = (
+    "generated-structured-ansatz-exactification-review@v1-candidate")
 PRODUCER_KIND = "untrusted_worker"
 MAX_TOTAL_PAYLOAD_BYTES = 100000
 _ARMS = ("context_free", "literature_informed")
@@ -567,6 +573,90 @@ def materialize(root_directory, context,
     return reopen_inputs(root, context)
 
 
+def observe_exactification_yield(root_directory, context):
+    """Run four cheap exactifier probes without mutating or extending the input.
+
+    This diagnostic is intentionally ephemeral.  It may decide whether a row
+    should be submitted to the existing expensive outcome route, but neither a
+    successful row nor a rejection is reusable scientific evidence.
+    """
+    package = reopen_inputs(root_directory, context)
+    root = Path(root_directory).absolute()
+    rows = []
+    exactified = 0
+    rejected = 0
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-generated-pair-exactification-") as temporary:
+        review_root = Path(temporary)
+        for arm in _ARMS:
+            (review_root / arm).mkdir()
+            for ordinal, relative in enumerate(
+                    package[arm]["candidate_files"], 1):
+                source, _raw = _read_document(root, relative)
+                source_payload = source["body"]["payload"]["file"]
+                target_payload = review_root / source_payload
+                target_payload.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(root / source_payload, target_payload)
+                base = "%s/%02d" % (arm, ordinal)
+                try:
+                    successor, observation = (
+                        OBSERVATION.exactify_with_observation(
+                            source, root=os.fspath(review_root),
+                            output_file=base + "-exact-spec.json",
+                            observation_file=base + "-observation.json"))
+                except (
+                        EXACTIFIER.BasedRingAnsatzExactifierRejected,
+                        OBSERVATION.StructuredAnsatzObservationRejected):
+                    rejected += 1
+                    rows.append({
+                        "arm": arm,
+                        "candidate_ordinal": ordinal,
+                        "source_candidate_record_id":
+                            source["candidate_record_id"],
+                        "disposition": "REJECTED_BY_BASED_RING_EXACTIFIER",
+                        "exactified_candidate_record_id": None,
+                        "exactification_observation_id": None,
+                        "rank": None,
+                        "nonzero_n_row_count": None,
+                    })
+                    continue
+                exactified += 1
+                exactification = observation["body"]["exactification"]
+                rows.append({
+                    "arm": arm,
+                    "candidate_ordinal": ordinal,
+                    "source_candidate_record_id": source["candidate_record_id"],
+                    "disposition": "EXACTIFIED_N_ONLY",
+                    "exactified_candidate_record_id":
+                        successor["candidate_record_id"],
+                    "exactification_observation_id":
+                        observation["observation_id"],
+                    "rank": exactification["rank"],
+                    "nonzero_n_row_count":
+                        exactification["nonzero_n_row_count"],
+                })
+    return {
+        "protocol": REVIEW_PROTOCOL,
+        "authority": AUTHORITY,
+        "experiment_key": RESPONSE.EXPERIMENT_KEY,
+        "candidate_count": RESPONSE.PROPOSAL_COUNT * len(_ARMS),
+        "exactified_count": exactified,
+        "rejected_count": rejected,
+        "members": rows,
+        "execution_accounting": {
+            "based_ring_exactifier_invocation_count": len(rows),
+            "category_coordinate_solver_invocation_count": 0,
+            "category_verifier_invocation_count": 0,
+            "f_symbols_solved": False,
+            "r_symbols_solved": False,
+            "package_files_written": 0,
+        },
+        "diagnostic_only_not_reusable_as_scientific_evidence": True,
+        "generation_manifest_consumed_by_exactifier": False,
+        "authorities": dict(_FALSE_AUTHORITIES),
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
@@ -580,6 +670,9 @@ def main(argv=None):
     reopen_parser = commands.add_parser("reopen")
     reopen_parser.add_argument("--root", required=True)
     reopen_parser.add_argument("--context", required=True)
+    review_parser = commands.add_parser("review-exactification")
+    review_parser.add_argument("--root", required=True)
+    review_parser.add_argument("--context", required=True)
     arguments = parser.parse_args(argv)
     context, _context_raw = LITERATURE.load_context(arguments.context)
     if arguments.command == "materialize":
@@ -589,8 +682,12 @@ def main(argv=None):
             Path(arguments.informed_response).read_bytes(),
             Path(arguments.control_manifest).read_bytes(),
             Path(arguments.informed_manifest).read_bytes())
-    else:
+    elif arguments.command == "reopen":
         package = reopen_inputs(arguments.root, context)
+    else:
+        review = observe_exactification_yield(arguments.root, context)
+        print(CI.canonical_json(review))
+        return 0
     print(
         "generated structured pair: control=%s informed=%s execution=UNRUN" %
         (package["context_free"]["candidate_batch_id"],

@@ -4,8 +4,8 @@
 > remains active on `main` while four scientific workers run in isolated,
 > tmux-owned clean checkouts.  The A1 levels-five-through-thirteen
 > dense-versus-path campaign has completed levels 5--10 and is in level 11's
-> dense pentagon replay; its latest retained observation is 8,554,152 of
-> 14,636,128 predicates (58.45%).  The current-source rank-eight representation-category
+> dense pentagon replay; its latest retained observation is 8,807,424 of
+> 14,636,128 predicates (60.18%).  The current-source rank-eight representation-category
 > C7 successor has now returned normally, durably archived, and publicly
 > reopened: all three joint F/R replays agree with their independent SP2
 > envelopes across 28 invariant candidates.  Its assurance ID is
@@ -88,6 +88,10 @@
 > attributions in one strict finite topology, then deeply reconstructs them
 > through the existing owners.  Focused controls exactify all four valid cyclic
 > examples and reject a schema-valid unit-law fault before any solver call.
+> A separate ephemeral review command now runs those four cheap exactifier
+> probes in a temporary tree, reports exactified versus rejected rows and
+> observation IDs, and proves the frozen package remains byte-for-byte
+> unchanged.  It writes no checkpoint and grants no reusable evidence.
 > No real LLM pair or complete outcome campaign has run.
 >
 > The fixed 38-candidate rank-eight outcome campaign now also has a

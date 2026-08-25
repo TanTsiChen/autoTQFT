@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import copy
+import contextlib
 import hashlib
+import io
 import json
 from pathlib import Path
 import shutil
@@ -134,6 +136,13 @@ def _candidate(root, relative):
     return document
 
 
+def _tree_bytes(root):
+    return {
+        path.relative_to(root).as_posix(): path.read_bytes()
+        for path in sorted(root.rglob("*")) if path.is_file()
+    }
+
+
 def _exactify_all(package_root, package):
     exact_root = package_root.parent / "exactification"
     exact_root.mkdir()
@@ -191,6 +200,38 @@ def main():
         assert package["generation"]["literature_informed"][
             "reported_usage"]["total_tokens"] == 1200
         assert _exactify_all(root, package) == [4, 5, 4, 5]
+
+        before_review = _tree_bytes(root)
+        review = PAIR.observe_exactification_yield(root, context)
+        assert _tree_bytes(root) == before_review
+        assert review["protocol"] == PAIR.REVIEW_PROTOCOL
+        assert review["candidate_count"] == 4
+        assert review["exactified_count"] == 4
+        assert review["rejected_count"] == 0
+        assert [row["rank"] for row in review["members"]] == [4, 5, 4, 5]
+        assert all(
+            row["disposition"] == "EXACTIFIED_N_ONLY"
+            for row in review["members"])
+        assert review["execution_accounting"] == {
+            "based_ring_exactifier_invocation_count": 4,
+            "category_coordinate_solver_invocation_count": 0,
+            "category_verifier_invocation_count": 0,
+            "f_symbols_solved": False,
+            "r_symbols_solved": False,
+            "package_files_written": 0,
+        }
+        assert review["generation_manifest_consumed_by_exactifier"] is False
+        assert all(value is False for value in review["authorities"].values())
+        captured = io.StringIO()
+        with contextlib.redirect_stdout(captured):
+            assert PAIR.main([
+                "review-exactification", "--root", str(root),
+                "--context", str(
+                    _HERE / "literature" /
+                    "initial_theory_proposal_context_v1.json"),
+            ]) == 0
+        assert CI.loads_exact_json(captured.getvalue()) == review
+        assert _tree_bytes(root) == before_review
 
         for arm in ("context_free", "literature_informed"):
             for relative in package[arm]["candidate_files"]:
@@ -269,6 +310,16 @@ def main():
         invalid_package = PAIR.materialize(
             invalid_root, context, _response_raw(invalid_control), informed_raw,
             invalid_control_manifest, informed_manifest)
+        before_invalid_review = _tree_bytes(invalid_root)
+        invalid_review = PAIR.observe_exactification_yield(
+            invalid_root, context)
+        assert _tree_bytes(invalid_root) == before_invalid_review
+        assert invalid_review["exactified_count"] == 3
+        assert invalid_review["rejected_count"] == 1
+        assert invalid_review["members"][0]["disposition"] == (
+            "REJECTED_BY_BASED_RING_EXACTIFIER")
+        assert invalid_review["members"][0][
+            "exactification_observation_id"] is None
         invalid_candidate = _candidate(
             invalid_root,
             invalid_package["context_free"]["candidate_files"][0])
@@ -341,7 +392,8 @@ def main():
     print(
         "theory_structured_ansatz_generated_pair_test=PASS "
         "responses=2 candidates=4 exactified=4 invalid_rejected=1 "
-        "matched_runs=2 provenance_faults=7 execution=UNRUN authority=false")
+        "review=4+3/1 cli=1 package_writes=0 matched_runs=2 "
+        "provenance_faults=7 execution=UNRUN authority=false")
 
 
 if __name__ == "__main__":

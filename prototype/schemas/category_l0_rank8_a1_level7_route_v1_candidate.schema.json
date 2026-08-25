@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/category_l0_rank8_a1_level7_route_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "route_id", "body"],
+  "properties": {
+    "schema": {"const": "category-l0-rank8-a1-level7-route@v1-candidate"},
+    "route_id": {"type": "string", "pattern": "^category-l0-rank8-a1-level7-route-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["implementation", "input_workload", "symmetry_source", "comparison", "route", "boundary", "authorities"],
+      "properties": {
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["implementation_id", "source_bindings", "complete_transitive_source_closure_claimed"],
+          "properties": {
+            "implementation_id": {"type": "string", "pattern": "^category-l0-rank8-a1-level7-route-implementation-sha256-[0-9a-f]{64}$"},
+            "source_bindings": {
+              "type": "array",
+              "minItems": 10,
+              "maxItems": 10,
+              "items": {"$ref": "#/$defs/binding"}
+            },
+            "complete_transitive_source_closure_claimed": {"const": false}
+          }
+        },
+        "input_workload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema", "workload_id", "byte_count", "sha256", "realization_work_item_count"],
+          "properties": {
+            "schema": {"const": "category-l0-rank8-realization-workload@v1-candidate"},
+            "workload_id": {"const": "category-l0-rank8-realization-workload-sha256-a0b0e3495d43999164bb9c7fffadf209ba9df0123d309dae5b7270fc056fc5bb"},
+            "byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+            "sha256": {"const": "49d01450edcd30e5fcdc9a6af541475a50ca84d378b87a2963ea088d3f51d782"},
+            "realization_work_item_count": {"const": 45}
+          }
+        },
+        "symmetry_source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["family", "level", "rank", "fusion_nonzero_row_count", "based_ring_key", "fusion_rule_independently_checked"],
+          "properties": {
+            "family": {"const": "A1"},
+            "level": {"const": 7},
+            "rank": {"const": 8},
+            "fusion_nonzero_row_count": {"const": 120},
+            "based_ring_key": {"$ref": "#/$defs/basedRingKey"},
+            "fusion_rule_independently_checked": {"const": true}
+          }
+        },
+        "comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["profile", "workload_row_count", "compared_row_count", "match_count", "unmatched_row_count", "all_workload_rows_compared", "rows"],
+          "properties": {
+            "profile": {"const": "exact_based_ring_isomorphism_canonical_key@v1"},
+            "workload_row_count": {"const": 45},
+            "compared_row_count": {"const": 45},
+            "match_count": {"const": 1},
+            "unmatched_row_count": {"const": 44},
+            "all_workload_rows_compared": {"const": true},
+            "rows": {
+              "type": "array",
+              "minItems": 45,
+              "maxItems": 45,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["workload_ordinal", "ring_ordinal", "based_ring_key_sha256", "matches_a1_level7"],
+                "properties": {
+                  "workload_ordinal": {"type": "integer", "minimum": 1, "maximum": 45},
+                  "ring_ordinal": {"type": "integer", "minimum": 1, "maximum": 96},
+                  "based_ring_key_sha256": {"$ref": "#/$defs/sha256"},
+                  "matches_a1_level7": {"type": "boolean"}
+                }
+              }
+            }
+          }
+        },
+        "route": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["workload_ordinal", "ring_ordinal", "ring_sha256", "solver_spec_sha256", "routing_profile", "based_ring_key", "future_source", "symmetry_member_materialized", "F_R_coordinates_imported", "local_verifier_executed", "matched_work_item_removed_from_search_denominator"],
+          "properties": {
+            "workload_ordinal": {"const": 31},
+            "ring_ordinal": {"const": 14},
+            "ring_sha256": {"const": "53be29660b5d6f4b09959f010f47018ea6b0cf28791250828de3a3ca1e9eef32"},
+            "solver_spec_sha256": {"const": "3c43b3510932068dd6e5e14f7e5b7cd02e1cfc70084068d824a266d8cd01ed1e"},
+            "routing_profile": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["fusion_coordinate_count", "nonzero_n_coordinate_count", "pentagon_raw_row_count"],
+              "properties": {
+                "fusion_coordinate_count": {"const": 2975},
+                "nonzero_n_coordinate_count": {"const": 120},
+                "pentagon_raw_row_count": {"const": 540352}
+              }
+            },
+            "based_ring_key": {"$ref": "#/$defs/basedRingKey"},
+            "future_source": {"const": "exact_A1_level7_symmetry_member_artifact"},
+            "symmetry_member_materialized": {"const": false},
+            "F_R_coordinates_imported": {"const": false},
+            "local_verifier_executed": {"const": false},
+            "matched_work_item_removed_from_search_denominator": {"const": false}
+          }
+        },
+        "boundary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["structural_route_established", "one_general_GB_target_avoidable_if_future_import_verifies", "other_categorifications_of_same_ring_not_excluded", "remaining_work_items_not_routed_by_this_result", "external_database_consumed"],
+          "properties": {
+            "structural_route_established": {"const": true},
+            "one_general_GB_target_avoidable_if_future_import_verifies": {"const": true},
+            "other_categorifications_of_same_ring_not_excluded": {"const": true},
+            "remaining_work_items_not_routed_by_this_result": {"const": 44},
+            "external_database_consumed": {"const": false}
+          }
+        },
+        "authorities": {"$ref": "#/$defs/authorities"}
+      }
+    }
+  },
+  "$defs": {
+    "nonnegativeInteger": {"type": "integer", "minimum": 0},
+    "positiveInteger": {"type": "integer", "minimum": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "byte_count", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "basedRingKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "rank", "dual_pair_count", "automorphism_order", "byte_count", "sha256"],
+      "properties": {
+        "schema": {"const": "based-ring-canonical-key@v1"},
+        "rank": {"const": 8},
+        "dual_pair_count": {"$ref": "#/$defs/nonnegativeInteger"},
+        "automorphism_order": {"$ref": "#/$defs/positiveInteger"},
+        "byte_count": {"$ref": "#/$defs/positiveInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scientific_authority", "construction_authority", "category_validity_authority", "category_identity_authority", "categorification_exhaustion_authority", "general_solver_skip_authority", "symmetry_member_import_authority", "external_comparison_authority", "novelty_authority", "activation_authority", "admission_authority", "release_authority", "writer_authority", "product_authority", "resume_authority", "standalone_authority"],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "construction_authority": {"const": false},
+        "category_validity_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "categorification_exhaustion_authority": {"const": false},
+        "general_solver_skip_authority": {"const": false},
+        "symmetry_member_import_authority": {"const": false},
+        "external_comparison_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "activation_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false}
+      }
+    }
+  }
+}

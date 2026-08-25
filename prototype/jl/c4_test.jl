@@ -1590,6 +1590,32 @@ observed_membership_power = Solve.Witness._bounded_membership_probe(
         error("broken membership progress sink")) ==
     observed_membership_power
 
+# Native Singular reduction protocol must remain visible inside each ladder
+# step; otherwise a single difficult normal-form computation could still be an
+# hours-long black box between the structured start/return events.
+membership_basis = Singular.std(Singular.Ideal(Rlocal, ulocal^2))
+membership_protocol_path, membership_protocol_handle = mktemp()
+close(membership_protocol_handle)
+old_native_protocol_enabled = Solve.C4_NATIVE_PROTOCOL_ENABLED[]
+native_membership_power = try
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+    open(membership_protocol_path, "w") do handle
+        redirect_stdout(handle) do
+            Solve.Witness._membership_power(
+                Rlocal, ulocal, membership_basis, 3;
+                progress = (_args...) -> nothing,
+                degBound = 2,
+                selected = 1)
+        end
+    end
+finally
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = old_native_protocol_enabled
+end
+membership_protocol_raw = read(membership_protocol_path, String)
+rm(membership_protocol_path)
+@assert native_membership_power == observed_membership_power
+@assert !isempty(membership_protocol_raw)
+
 monomial_probe = Solve.Witness.bounded_membership_candidate(
     Rlocal, [ulocal^2 * vlocal^3, zlocal + 1];
     bub = ulocal * vlocal, smax = 8, degree_bounds = (2,))

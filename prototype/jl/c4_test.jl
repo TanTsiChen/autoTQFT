@@ -337,10 +337,12 @@ structured_mstd_stage = Solve._c4_exact_gb_progress_document(
     Solve._cjson(structured_mstd_stage), "{\"basis_size\":10727")
 mstd_message = Solve._c4_exact_gb_progress_message(
     "basis_mstd_returned", 1, 8, 10727, 5496;
-    basis_engine = "mstd", carrier_size = 8, seconds = 45.5)
+    basis_engine = "mstd", carrier_size = 8,
+    duration_nanoseconds = 45_500_000_000)
 @assert occursin("basis_mstd_returned", mstd_message)
 @assert occursin("basis_engine=mstd", mstd_message)
 @assert occursin("carrier=8", mstd_message)
+@assert occursin("t=45.5s", mstd_message)
 batch8_mstd_one_shot = Singular.std(Singular.Ideal(
     Rprobe, batch8_mstd_gens))
 @assert all(iszero(Singular.reduce(g, batch8_mstd.basis))
@@ -409,6 +411,18 @@ term_coverage_partition = Solve._c4_select_candidate_batch(
     coverage_candidates, collect(eachindex(coverage_gens)), 3;
     ordering = :term_count_coverage)
 @assert first.(term_coverage_partition.chosen) == [1, 5, 6]
+for ordering in (:term_count, :variable_coverage, :term_count_coverage)
+    forward_partition = Solve._c4_select_candidate_batch(
+        coverage_candidates, collect(eachindex(coverage_gens)), 3;
+        ordering = ordering)
+    reversed_partition = Solve._c4_select_candidate_batch(
+        reverse(coverage_candidates), collect(eachindex(coverage_gens)), 3;
+        ordering = ordering)
+    @assert first.(forward_partition.chosen) ==
+            first.(reversed_partition.chosen)
+    @assert first.(forward_partition.remaining) ==
+            first.(reversed_partition.remaining)
+end
 @assert sort!(vcat(
     first.(coverage_partition.chosen),
     first.(coverage_partition.remaining))) ==
@@ -482,6 +496,24 @@ for scan_start_index in findall(
             input_count - event.details[:processed_count]
         for event in scan_events)
 end
+for selection_start_index in findall(
+        event -> event.event == "selection_start", incremental_progress)
+    selection_start = incremental_progress[selection_start_index]
+    @assert selection_start_index > 1
+    scan_return = incremental_progress[selection_start_index - 1]
+    @assert scan_return.event == "scan_returned"
+    @assert scan_return.iteration == selection_start.iteration
+    selection_return = incremental_progress[selection_start_index + 1]
+    @assert selection_return.event == "selection_returned"
+    @assert selection_return.iteration == selection_start.iteration
+    @assert selection_return.details[:duration_nanoseconds] >= 0
+    @assert selection_return.details[:added] ==
+            selection_start.details[:added]
+    @assert selection_return.details[:candidate_count] ==
+            selection_start.details[:candidate_count]
+    @assert selection_return.details[:candidate_ordering] ==
+            selection_start.details[:candidate_ordering]
+end
 first_basis_start = only(filter(
     event -> event.event == "basis_start" && event.iteration == 1,
     incremental_progress))
@@ -493,7 +525,7 @@ for (index, event) in enumerate(incremental_progress)
     start = incremental_progress[index - 1]
     @assert start.event == "basis_start"
     @assert start.iteration == event.iteration
-    @assert event.details[:seconds] >= 0
+    @assert event.details[:duration_nanoseconds] >= 0
 end
 
 # The same tiny exact ideal supplies an early performance-comparison window
@@ -546,8 +578,8 @@ rm(protocol_path)
         ["ideal_start", "ideal_returned", "basis_start", "basis_returned"]
 @assert one_shot_progress[1].details[:input_count] ==
         length(positive_gens)
-@assert one_shot_progress[2].details[:seconds] >= 0
-@assert one_shot_progress[4].details[:seconds] >= 0
+@assert one_shot_progress[2].details[:duration_nanoseconds] >= 0
+@assert one_shot_progress[4].details[:duration_nanoseconds] >= 0
 @assert all(iszero(Singular.reduce(
     plain_one_shot.basis[i], observed_one_shot.basis))
     for i in 1:Singular.ngens(plain_one_shot.basis))

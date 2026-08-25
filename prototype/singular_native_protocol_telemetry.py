@@ -107,8 +107,12 @@ def _stage_document(
         if type(key) is not str or _PORTABLE.fullmatch(key) is None:
             raise SingularTelemetryRejected(
                 "Singular stage detail name is not portable")
-        if type(value) not in (str, int, float, bool) or (
-                type(value) is float and not math.isfinite(value)):
+        # Progress events are persisted with autotqft-exact-json@v1, whose
+        # value language deliberately excludes floating point.  Accepting a
+        # float here would let parsing succeed and then disable the best-effort
+        # JSONL observer at its canonical-write boundary.  Durations therefore
+        # travel as exact integer nanoseconds.
+        if type(value) not in (str, int, bool):
             raise SingularTelemetryRejected(
                 "Singular stage detail has an unsupported value")
         normalized_details[key] = value

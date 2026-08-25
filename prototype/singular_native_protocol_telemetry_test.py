@@ -215,6 +215,12 @@ def main() -> int:
     bad_stage = copy.deepcopy(parsed)
     bad_stage["stage"]["details"]["seconds"] = float("nan")
     _reject(TELEMETRY.validate_observation, bad_stage)
+    finite_float = copy.deepcopy(stage)
+    finite_float["details"]["seconds"] = 12.085
+    _reject(TELEMETRY.validate_stage_event, finite_float)
+    durable_stage = copy.deepcopy(stage)
+    durable_stage["details"]["duration_nanoseconds"] = 12_085_000_000
+    assert TELEMETRY.validate_stage_event(durable_stage) == durable_stage
     out_of_order = [copy.deepcopy(events[1]), copy.deepcopy(events[0])]
     # Sorting by elapsed/event ordinal makes an unordered file harmless.
     assert TELEMETRY.summarize_events(out_of_order)["sample_count"] == 2

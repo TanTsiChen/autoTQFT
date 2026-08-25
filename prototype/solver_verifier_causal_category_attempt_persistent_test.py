@@ -2,6 +2,7 @@
 """Request-causal archive controls for the persistent direct F/R proposer."""
 
 import io
+import json
 import os
 import tempfile
 import time
@@ -309,7 +310,8 @@ def _cheap_progress_controls():
         remaining=5487,
         details={
             "basis_engine": "mstd", "input_total": 5504,
-            "resolved_count": 1})
+            "resolved_count": 1,
+            "duration_nanoseconds": 45_500_000_000})
     structured_stage = (
         PROPOSER.SINGULAR_TELEMETRY.STAGE_PREFIX +
         CI.canonical_json(stage_document) + "\n")
@@ -380,10 +382,68 @@ def _cheap_progress_controls():
     assert native["stage"]["remaining"] == 5487
     assert native["stage"]["details"]["input_total"] == 5504
     assert native["stage"]["details"]["resolved_count"] == 1
+    assert native["stage"]["details"]["duration_nanoseconds"] == \
+        45_500_000_000
     assert all(native[field] is False for field in (
         "scientific_authority", "execution_authority", "resume_authority",
         "standalone_authority"))
     assert fragment_events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
+    durable_progress = _ShortProgressWriter()
+    for event in fragment_events:
+        ATTEMPT._write_persistent_worker_progress_event(
+            durable_progress, event)
+    assert durable_progress.getvalue().count(b"\n") == len(fragment_events)
+
+    # A finite float used to pass stage validation but fail only when the
+    # attempt observer encoded exact JSON, silently disabling every later
+    # progress event for that request.  Treat the legacy-shaped line as an
+    # ordinary retained message and prove the following exact stage and marker
+    # still cross the same reader -> canonical JSONL path.
+    float_stage = dict(stage_document)
+    float_stage["details"] = dict(float_stage["details"])
+    float_stage["details"]["seconds"] = 12.085
+    float_line = (
+        PROPOSER.SINGULAR_TELEMETRY.STAGE_PREFIX +
+        json.dumps(
+            float_stage, allow_nan=False, ensure_ascii=False,
+            sort_keys=True, separators=(",", ":")) + "\n")
+    post_float_marker = (
+        "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000011\n")
+    post_float_session = object.__new__(
+        PROPOSER.CausalProposalCampaignSession)
+    post_float_session._process = _ProgressProcess([
+        float_line, structured_stage, post_float_marker])
+    post_float_session._session_id = (
+        "causal-proposal-campaign-session-sha256-" + "b" * 64)
+    post_float_session._request_ordinal = 11
+    post_float_session._telemetry = {
+        "worker_protocol_log_line_count": 0,
+        "worker_progress_event_count": 0,
+        "worker_progress_observer_failure_count": 0,
+    }
+    post_float_log = _ShortProgressWriter()
+
+    def durable_observer(event):
+        ATTEMPT._write_persistent_worker_progress_event(
+            post_float_log, event)
+
+    post_float_session._read_marker(
+        post_float_marker.rstrip("\n"),
+        progress_observer=durable_observer,
+        progress_context={
+            "request_id": "request-000011",
+            "mode": "fusion",
+        },
+        started_nanoseconds=time.perf_counter_ns())
+    post_float_rows = [
+        CI.loads_exact_json(line.decode("utf-8"))
+        for line in post_float_log.getvalue().splitlines()]
+    assert [row["event_kind"] for row in post_float_rows] == [
+        "WORKER_PROGRESS", "WORKER_PROGRESS", "REQUEST_RESPONSE_RECEIVED"]
+    assert "singular_exact_gb_stage" not in post_float_rows[0]
+    assert post_float_rows[1]["singular_exact_gb_stage"] == stage_document
+    assert post_float_session._telemetry[
+        "worker_progress_observer_failure_count"] == 0
 
     # Typed parsing is an optional view over the retained raw protocol.  A
     # broken typed-observation builder must neither poison the request nor
@@ -750,6 +810,9 @@ def main():
                 self, _mode, _raw, *, dispatch_observer=None,
                 progress_observer=None):
             del progress_observer
+            # Mirror the production execute boundary: the session allocates
+            # its request ordinal before durable dispatch is observed.
+            self._request_ordinal += 1
             dispatch_observer()
             dispatched.append(True)
             self._process.kill()

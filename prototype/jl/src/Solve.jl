@@ -1175,7 +1175,7 @@ function _c4_exact_gb_progress_message(
         detail(:presentation_max_monomial_degree)
     presentation_total_monomial_degree =
         detail(:presentation_total_monomial_degree)
-    seconds = detail(:seconds)
+    duration_nanoseconds = detail(:duration_nanoseconds)
     string(
         system === nothing ? "pentagon" : String(system),
         ": exact GB ", event,
@@ -1216,8 +1216,8 @@ function _c4_exact_gb_progress_message(
             "" : " presentation_max_degree=$(presentation_max_monomial_degree)",
         presentation_total_monomial_degree === nothing ?
             "" : " presentation_total_degree=$(presentation_total_monomial_degree)",
-        seconds === nothing ?
-            "" : " t=$(round(seconds; digits=3))s")
+        duration_nanoseconds === nothing ?
+            "" : " t=$(round(duration_nanoseconds / 1_000_000_000; digits=3))s")
 end
 
 """Return a verdict-inert structured/human exact-GB output sink."""
@@ -1502,11 +1502,11 @@ function _c4_incremental_std(
     max_batch >= effective_initial ||
         error("incremental Groebner maximum batch is below its initial batch")
 
-    pending = sort!(
-        collect(eachindex(generators));
-        by = i -> (
-            length(Singular.coefficients(generators[i])),
-            original_indices[i]))
+    # `_c4_select_candidate_batch` owns the one canonical ordering pass.  A
+    # pre-sort here and a second sort of the reconstructed candidate rows used
+    # to repeat the same potentially expensive Singular coefficient walk
+    # without changing the chosen or remaining rows.
+    pending = collect(eachindex(generators))
     selected = Int[]
     selected_variable_support = BitSet()
     basis = nothing
@@ -1521,7 +1521,7 @@ function _c4_incremental_std(
             progress, "scan_start", iteration, length(selected),
             prior_basis_size, length(pending);
             input_count = length(pending))
-        scan_started = time()
+        scan_started = time_ns()
         candidates = Tuple{Int,typeof(generators[1])}[]
         scan_total = length(pending)
         scan_cadence = max(1, cld(scan_total, 20))
@@ -1554,16 +1554,11 @@ function _c4_incremental_std(
                 end
             end
         end
-        sort!(
-            candidates;
-            by = row -> (
-                length(Singular.coefficients(row[2])),
-                original_indices[row[1]]))
         _c4_emit_progress(
             progress, "scan_returned", iteration, length(selected),
             prior_basis_size, length(pending);
             candidate_count = length(candidates),
-            seconds = time() - scan_started)
+            duration_nanoseconds = time_ns() - scan_started)
 
         if isempty(candidates)
             _c4_emit_progress(
@@ -1577,9 +1572,21 @@ function _c4_incremental_std(
         end
 
         take = min(batch_size, length(candidates))
+        _c4_emit_progress(
+            progress, "selection_start", iteration, length(selected),
+            prior_basis_size, length(pending);
+            added = take, candidate_count = length(candidates),
+            candidate_ordering = String(candidate_ordering))
+        selection_started = time_ns()
         partition = _c4_select_candidate_batch(
             candidates, original_indices, take;
             ordering = candidate_ordering)
+        _c4_emit_progress(
+            progress, "selection_returned", iteration, length(selected),
+            prior_basis_size, length(pending);
+            added = take, candidate_count = length(candidates),
+            candidate_ordering = String(candidate_ordering),
+            duration_nanoseconds = time_ns() - selection_started)
         chosen = partition.chosen
         chosen_local = first.(chosen)
         chosen_generators = last.(chosen)
@@ -1626,13 +1633,13 @@ function _c4_incremental_std(
             progress, "ideal_start", iteration, length(selected),
             prior_basis_size, length(pending);
             added = take, input_count = length(inputs))
-        ideal_started = time()
+        ideal_started = time_ns()
         ideal = Singular.Ideal(R, inputs)
         _c4_emit_progress(
             progress, "ideal_returned", iteration, length(selected),
             prior_basis_size, length(pending);
             added = take, input_count = length(inputs),
-            seconds = time() - ideal_started)
+            duration_nanoseconds = time_ns() - ideal_started)
         if batch_shape === nothing
             _c4_emit_progress(
                 progress, "basis_start", iteration, length(selected),
@@ -1649,9 +1656,9 @@ function _c4_incremental_std(
                 candidate_ordering = String(candidate_ordering),
                 batch_shape...)
         end
-        started = time()
+        started = time_ns()
         if basis_engine == :mstd
-            mstd_started = time()
+            mstd_started = time_ns()
             mstd_basis, basis_carrier =
                 _c4_observed_mstd(ideal, progress)
             _c4_emit_progress(
@@ -1659,13 +1666,13 @@ function _c4_incremental_std(
                 length(selected), Singular.ngens(mstd_basis),
                 length(pending);
                 carrier_size = Singular.ngens(basis_carrier),
-                seconds = time() - mstd_started)
+                duration_nanoseconds = time_ns() - mstd_started)
             _c4_emit_progress(
                 progress, "basis_normalize_start", iteration,
                 length(selected), Singular.ngens(mstd_basis),
                 length(pending);
                 carrier_size = Singular.ngens(basis_carrier))
-            normalize_started = time()
+            normalize_started = time_ns()
             # Singular.mstd documents its first result as a Groebner basis,
             # but Singular.jl does not mark the returned sideal as `isGB`.
             # Re-entering the public std route normalizes that wrapper state;
@@ -1676,28 +1683,28 @@ function _c4_incremental_std(
                 length(selected), Singular.ngens(basis),
                 length(pending);
                 carrier_size = Singular.ngens(basis_carrier),
-                seconds = time() - normalize_started)
+                duration_nanoseconds = time_ns() - normalize_started)
         else
             basis = _c4_observed_std(ideal, progress)
             basis_carrier = basis
         end
-        seconds = time() - started
+        duration_nanoseconds = time_ns() - started
         _c4_emit_progress(
             progress, "basis_returned", iteration, length(selected),
             Singular.ngens(basis), length(pending);
-            seconds = seconds,
+            duration_nanoseconds = duration_nanoseconds,
             basis_engine = String(basis_engine),
             carrier_size = Singular.ngens(basis_carrier))
         _c4_emit_progress(
             progress, "dimension_start", iteration, length(selected),
             Singular.ngens(basis), length(pending))
-        dimension_started = time()
+        dimension_started = time_ns()
         dimension = Singular.dimension(basis)
         _c4_emit_progress(
             progress, "dimension_returned", iteration, length(selected),
             Singular.ngens(basis), length(pending);
             dimension = dimension,
-            seconds = time() - dimension_started)
+            duration_nanoseconds = time_ns() - dimension_started)
         if dimension == -1 || isempty(pending)
             return (
                 basis = basis,
@@ -1792,7 +1799,7 @@ function _c4_exact_standard_basis(
         _c4_emit_progress(
             progress, "subset_probe_start", 0, selected_count, 0,
             length(generators) - selected_count)
-        started = time()
+        started = time_ns()
         unit_hit = try
             Witness._unit_ideal_probe_isolated(
                 R, generators[selected], "std",
@@ -1803,7 +1810,7 @@ function _c4_exact_standard_basis(
                     progress, "subset_probe_timeout", 0,
                     selected_count, 0,
                     length(generators) - selected_count;
-                    seconds = time() - started)
+                    duration_nanoseconds = time_ns() - started)
                 false
             else
                 rethrow()
@@ -1814,7 +1821,7 @@ function _c4_exact_standard_basis(
                 progress, "subset_probe_unit", 0, selected_count, 1,
                 length(generators) - selected_count;
                 dimension = -1,
-                seconds = time() - started)
+                duration_nanoseconds = time_ns() - started)
             return (
                 basis = Singular.std(
                     Singular.Ideal(R, [one(R)])),
@@ -1826,21 +1833,21 @@ function _c4_exact_standard_basis(
         _c4_emit_progress(
             progress, "subset_probe_fallback", 0, selected_count, 0,
             length(generators) - selected_count;
-            seconds = time() - started)
+            duration_nanoseconds = time_ns() - started)
     end
     _c4_emit_progress(
         progress, "ideal_start", 1, length(generators), 0, 0;
         added = length(generators), input_count = length(generators))
-    ideal_started = time()
+    ideal_started = time_ns()
     ideal = Singular.Ideal(R, generators)
     _c4_emit_progress(
         progress, "ideal_returned", 1, length(generators), 0, 0;
         added = length(generators), input_count = length(generators),
-        seconds = time() - ideal_started)
+        duration_nanoseconds = time_ns() - ideal_started)
     _c4_emit_progress(
         progress, "basis_start", 1, length(generators), 0, 0;
         added = length(generators), input_count = length(generators))
-    started = time()
+    started = time_ns()
     basis = strategy == "std" ?
         _c4_observed_std(ideal, progress) :
         strategy == "slimgb" ?
@@ -1849,7 +1856,7 @@ function _c4_exact_standard_basis(
     _c4_emit_progress(
         progress, "basis_returned", 1, length(generators),
         Singular.ngens(basis), 0;
-        seconds = time() - started)
+        duration_nanoseconds = time_ns() - started)
     (
         basis = basis,
         core_indices = nothing,
@@ -4527,24 +4534,25 @@ function solve_hexagon(
     _c4_emit_progress(
         exact_gb_progress, "ideal_start", 1, length(gens), 0, 0;
         added = length(gens), input_count = length(gens))
-    ideal_started = time()
+    ideal_started = time_ns()
     ideal = Singular.Ideal(R, gens)
     _c4_emit_progress(
         exact_gb_progress, "ideal_returned", 1, length(gens), 0, 0;
         added = length(gens), input_count = length(gens),
-        seconds = time() - ideal_started)
+        duration_nanoseconds = time_ns() - ideal_started)
     G = try
         _c4_emit_progress(
             exact_gb_progress, "basis_start", 1, length(gens), 0, 0;
             added = length(gens), input_count = length(gens),
             basis_engine = "stdfglm")
-        basis_started = time()
+        basis_started = time_ns()
         Gf = _c4_observed_stdfglm(ideal, exact_gb_progress)
         Gf.isGB = true
         _c4_emit_progress(
             exact_gb_progress, "basis_returned", 1, length(gens),
             Singular.ngens(Gf), 0;
-            basis_engine = "stdfglm", seconds = time() - basis_started)
+            basis_engine = "stdfglm",
+            duration_nanoseconds = time_ns() - basis_started)
         Gf
     catch
         _c4_emit_progress(
@@ -4552,12 +4560,13 @@ function solve_hexagon(
             length(gens), 0, 0;
             added = length(gens), input_count = length(gens),
             basis_engine = "std")
-        fallback_started = time()
+        fallback_started = time_ns()
         fallback = _c4_observed_std(ideal, exact_gb_progress)
         _c4_emit_progress(
             exact_gb_progress, "basis_fallback_returned", 1,
             length(gens), Singular.ngens(fallback), 0;
-            basis_engine = "std", seconds = time() - fallback_started)
+            basis_engine = "std",
+            duration_nanoseconds = time_ns() - fallback_started)
         fallback
     end
     dG = Singular.dimension(G)

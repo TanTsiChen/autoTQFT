@@ -118,9 +118,17 @@ def main():
         operations, state = _operations(positive_ids, interrupted_id)
         output = Path(parent) / "campaign"
 
-        _rejects(lambda: CAMPAIGN._execute(
-            batch, str(source), output, operations,
-            _test_token=CAMPAIGN._TEST_TOKEN), "an interrupted candidate")
+        first_progress = io.StringIO()
+        with contextlib.redirect_stderr(first_progress):
+            _rejects(lambda: CAMPAIGN._execute(
+                batch, str(source), output, operations,
+                _test_token=CAMPAIGN._TEST_TOKEN), "an interrupted candidate")
+        first_lines = first_progress.getvalue().splitlines()
+        assert len(first_lines) == 3
+        assert "candidate-00000001" in first_lines[0]
+        assert "candidate-00000001" in first_lines[1]
+        assert "candidate-00000002" in first_lines[2]
+        assert '"state":"RETURNED"' not in first_lines[2]
         assert not (output / CAMPAIGN._RESULT_FILE).exists()
         assert not (output / CAMPAIGN._COMPLETE_FILE).exists()
         assert {_path.name for _path in (output / CAMPAIGN._MEMBERS).iterdir()} == {
@@ -132,9 +140,11 @@ def main():
         orphan.mkdir()
         (orphan / "partial").write_bytes(b"untrusted partial bytes\n")
 
-        resumed = CAMPAIGN._execute(
-            batch, str(source), output, operations,
-            _test_token=CAMPAIGN._TEST_TOKEN)
+        resumed_progress = io.StringIO()
+        with contextlib.redirect_stderr(resumed_progress):
+            resumed = CAMPAIGN._execute(
+                batch, str(source), output, operations,
+                _test_token=CAMPAIGN._TEST_TOKEN)
         assert resumed["candidate_outcome_reused_count"] == 1
         assert resumed["candidate_outcome_fresh_count"] == 2
         assert resumed["verified_positive_candidate_count"] == 2
@@ -144,6 +154,19 @@ def main():
         assert state["run_ids"].count(rows[2]["candidate_record_id"]) == 1
         assert not tuple((output / CAMPAIGN._MEMBERS).glob(
             CAMPAIGN._OUTCOME_STAGING_PREFIX + "*"))
+        progress_lines = resumed_progress.getvalue().splitlines()
+        assert len(progress_lines) == 8
+        assert sum('"phase":"CANDIDATE_OUTCOME"' in line
+                   for line in progress_lines) == 6
+        assert sum('"state":"RETURNED"' in line
+                   for line in progress_lines) == 4
+        assert any("reused=true" in line for line in progress_lines)
+        assert any("reused=false" in line for line in progress_lines)
+        assert all('"scientific_authority":false' in line and
+                   '"execution_authority":false' in line and
+                   '"resume_authority":false' in line and
+                   '"standalone_authority":false' in line
+                   for line in progress_lines)
         preserved = tuple((output / CAMPAIGN._ORPHANS).iterdir())
         assert len(preserved) == 1
         assert (preserved[0] / "partial").read_bytes() == (
@@ -202,12 +225,44 @@ def main():
         complete = output / CAMPAIGN._COMPLETE_FILE
         complete_raw = complete.read_bytes()
         complete.unlink()
-        finalized = CAMPAIGN._execute(
-            batch, str(source), output, operations,
-            _test_token=CAMPAIGN._TEST_TOKEN)
+        finalized_progress = io.StringIO()
+        with contextlib.redirect_stderr(finalized_progress):
+            finalized = CAMPAIGN._execute(
+                batch, str(source), output, operations,
+                _test_token=CAMPAIGN._TEST_TOKEN)
         assert finalized["candidate_outcome_reused_count"] == 3
         assert finalized["candidate_outcome_fresh_count"] == 0
         assert complete.read_bytes() == complete_raw
+
+        class BrokenStderr:
+            def write(self, _value):
+                raise OSError("synthetic operational stderr failure")
+
+            def flush(self):
+                raise OSError("synthetic operational stderr failure")
+
+        operations2, _state2 = _operations(positive_ids)
+        output2 = Path(parent) / "campaign-broken-stderr"
+        original_stderr = CAMPAIGN.sys.stderr
+        CAMPAIGN.sys.stderr = BrokenStderr()
+        try:
+            broken = CAMPAIGN._execute(
+                batch, str(source), output2, operations2,
+                _test_token=CAMPAIGN._TEST_TOKEN)
+        finally:
+            CAMPAIGN.sys.stderr = original_stderr
+        assert {
+            key: broken[key] for key in broken
+            if key not in {
+                "candidate_outcome_reused_count",
+                "candidate_outcome_fresh_count",
+            }
+        } == reopened
+        for name in (
+                CAMPAIGN._PLAN_FILE,
+                CAMPAIGN._RESULT_FILE,
+                CAMPAIGN._COMPLETE_FILE):
+            assert (output2 / name).read_bytes() == (output / name).read_bytes()
 
     print(
         "theory_structured_ansatz_braided_outcome_batch_resume_test: PASS "

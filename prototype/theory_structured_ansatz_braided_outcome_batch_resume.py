@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 import shutil
 import stat
+import sys
 import tempfile
 from types import MappingProxyType
 
@@ -44,6 +45,8 @@ _INPUTS = "inputs"
 _MEMBERS = "members"
 _ORPHANS = "orphans"
 _OUTCOME_STAGING_PREFIX = ".autotqft-factorized-candidate-outcome-"
+_PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+_PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
 _TEST_TOKEN = object()
 _FALSE_AUTHORITIES = MappingProxyType({
     "scientific_authority": False,
@@ -71,6 +74,48 @@ class StructuredAnsatzBraidedOutcomeBatchRejected(ValueError):
 
 def _reject(message):
     raise StructuredAnsatzBraidedOutcomeBatchRejected(message)
+
+
+def _emit_progress(phase, state, *, unit_kind, unit_id,
+                   unit_ordinal, unit_count, message):
+    """Best-effort batch visibility with no scientific or resume authority."""
+    try:
+        event = {
+            "schema": _PROGRESS_SCHEMA,
+            "lane": "structured_ansatz_braided_outcome_batch",
+            "context": "FINITE_CANDIDATE_OUTCOME_CAMPAIGN",
+            "phase": phase,
+            "unit_kind": unit_kind,
+            "unit_id": unit_id,
+            "unit_ordinal": unit_ordinal,
+            "unit_count": unit_count,
+            "state": state,
+            "message": message,
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+        }
+        sys.stderr.write(
+            _PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        return
+
+
+def _emit_member_progress(row, state, ordinal, total, *, reused=None):
+    message = "candidate outcome STARTED; reuse not yet determined"
+    if reused is not None:
+        message = "candidate outcome durably reopened; reused=%s" % (
+            "true" if reused else "false")
+    _emit_progress(
+        "CANDIDATE_OUTCOME", state,
+        unit_kind="CANDIDATE_OUTCOME",
+        unit_id="candidate-%08d" % row["candidate_ordinal"],
+        unit_ordinal=ordinal,
+        unit_count=total,
+        message=message,
+    )
 
 
 def _sha256(raw):
@@ -506,35 +551,75 @@ def _execute(batch, source_root, output_directory, operations,
     _topology(output, batch, terminal=False, result_only=has_result)
     snapshot = output / _INPUTS
     if has_result:
-        outcomes = [
-            _open_member(
+        outcomes = []
+        total = len(batch["body"]["candidates"])
+        for ordinal, row in enumerate(batch["body"]["candidates"], 1):
+            _emit_member_progress(row, "STARTED", ordinal, total)
+            outcomes.append(_open_member(
                 snapshot, row,
                 _member_directory(output, row["candidate_ordinal"]),
-                operations["outcome_reopen"])
-            for row in batch["body"]["candidates"]]
+                operations["outcome_reopen"]))
+            _emit_member_progress(
+                row, "RETURNED", ordinal, total, reused=True)
         result, result_raw = _load_document(output / _RESULT_FILE)
         if result != _result_document(plan, batch, outcomes):
             _reject("result-only candidate-outcome batch changed")
+        _emit_progress(
+            "CAMPAIGN_FINALIZATION", "STARTED",
+            unit_kind="CAMPAIGN_FINALIZATION",
+            unit_id="result-to-complete",
+            unit_ordinal=1,
+            unit_count=1,
+            message="publishing COMPLETE after durable result reopen",
+        )
         complete = _complete_document(plan, batch, result, result_raw)
         _write_document(output / _COMPLETE_FILE, complete)
         reopened = _reopen_core(output, operations)
+        _emit_progress(
+            "CAMPAIGN_FINALIZATION", "RETURNED",
+            unit_kind="CAMPAIGN_FINALIZATION",
+            unit_id="result-to-complete",
+            unit_ordinal=1,
+            unit_count=1,
+            message="terminal campaign durably reopened",
+        )
         return {**reopened, "candidate_outcome_reused_count": len(outcomes),
                 "candidate_outcome_fresh_count": 0}
     outcomes = []
     reused = 0
-    for row in batch["body"]["candidates"]:
+    total = len(batch["body"]["candidates"])
+    for ordinal, row in enumerate(batch["body"]["candidates"], 1):
+        _emit_member_progress(row, "STARTED", ordinal, total)
         outcome, was_reused = _run_member(
             snapshot, row, output, operations)
         outcomes.append(outcome)
         reused += int(was_reused)
+        _emit_member_progress(
+            row, "RETURNED", ordinal, total, reused=was_reused)
     if BASE._validate_batch(batch, source_root) != batch:
         _reject("candidate-outcome source batch changed during execution")
     _current_bindings()
+    _emit_progress(
+        "CAMPAIGN_FINALIZATION", "STARTED",
+        unit_kind="CAMPAIGN_FINALIZATION",
+        unit_id="result-and-complete",
+        unit_ordinal=1,
+        unit_count=1,
+        message="publishing result and COMPLETE after all outcomes reopened",
+    )
     result = _result_document(plan, batch, outcomes)
     result_raw = _write_document(output / _RESULT_FILE, result)
     complete = _complete_document(plan, batch, result, result_raw)
     _write_document(output / _COMPLETE_FILE, complete)
     reopened = _reopen_core(output, operations)
+    _emit_progress(
+        "CAMPAIGN_FINALIZATION", "RETURNED",
+        unit_kind="CAMPAIGN_FINALIZATION",
+        unit_id="result-and-complete",
+        unit_ordinal=1,
+        unit_count=1,
+        message="terminal campaign durably reopened",
+    )
     return {
         **reopened,
         "candidate_outcome_reused_count": reused,

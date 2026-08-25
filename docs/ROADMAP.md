@@ -6,8 +6,8 @@
 > A1 levels-five-through-thirteen construction is complete and publicly
 > reopened.  Its same-campaign dense-versus-path differential has atomically
 > completed levels 5--10 and is in the level-11 dense pentagon replay.  The
-> latest retained observation is 6,448,920 of 14,636,128 equation predicates
-> (44.06%).  Levels 12 and 13 still follow; no whole-family differential root,
+> latest retained observation is 6,946,680 of 14,636,128 equation predicates
+> (47.46%).  Levels 12 and 13 still follow; no whole-family differential root,
 > path activation, release, or lifecycle authority exists yet.
 >
 > Three no-authority `R4_005` exact-Gröbner performance arms are active.  The
@@ -68,8 +68,12 @@
 > pass.  A fixed source-blind calibration input now gives each arm two
 > rank-3/4 candidates: cyclic-group N tensors on the control side and
 > formula-reconstructed A1 level-2/3 N tensors on the informed side.  All four
-> pass the existing based-ring exactifier and supply no F/R coordinates.  The
-> paired real outcome experiment remains unrun.
+> pass the existing based-ring exactifier and supply no F/R coordinates.  Its
+> fixed 12-file package now deep-reopens every plan, payload, envelope,
+> attribution, and batch ID with exact topology and canonical-byte checks.  A
+> thin prepare/run-arm/reopen-arm/compare CLI delegates execution and
+> whole-candidate resume to the existing owners rather than adding another
+> persistence layer.  The paired real outcome experiment remains unrun.
 >
 > The fixed 38-candidate rank-eight route now exposes a conservative
 > whole-candidate review boundary rather than an execution cap.  After any

@@ -4,7 +4,7 @@
 > remains active on `main` while four scientific workers run in isolated,
 > tmux-owned clean checkouts.  The A1 levels-five-through-thirteen
 > dense-versus-path campaign has completed levels 5--10 and is in level 11's
-> dense pentagon replay; its latest retained observation is 6,448,920 of
+> dense pentagon replay; its latest retained observation is 6,946,680 of
 > 14,636,128 predicates.  The current-source rank-eight representation-category
 > C7 successor has now returned normally, durably archived, and publicly
 > reopened: all three joint F/R replays agree with their independent SP2
@@ -29,7 +29,13 @@
 > rank-3/4 candidates per arm: cyclic-group N tensors for the context-free arm
 > and formula-derived A1 level-2/3 N tensors for the informed arm.  All four
 > pass the existing based-ring exactifier with no F/R coordinates supplied.
-> No real paired outcome experiment has run.
+> The fixed 12-file input package now has a strict read-only reopen that
+> reconstructs every plan, formula payload, candidate envelope, attribution,
+> and batch ID while rejecting extra, noncanonical, altered, or symlinked
+> leaves.  A thin `prepare`, `run-arm`, `reopen-arm`, and `compare` CLI delegates
+> scientific execution and whole-candidate resume to the existing owners; it
+> adds no second persistence framework.  No real paired outcome experiment has
+> run.
 >
 > The fixed 38-candidate rank-eight outcome campaign now also has a
 > conservative operational review boundary.  A caller may request a pause

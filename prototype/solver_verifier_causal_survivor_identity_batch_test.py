@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Focused exact and adversarial checks for candidate R-SP2 batching."""
 
+import contextlib
 import copy
 import hashlib
+import io
 import inspect
 import os
 import re
@@ -370,6 +372,62 @@ def main():
     finally:
         IDENTITY.subprocess.run = original_run
     assert len(worker_calls) == 1
+
+    # The post-Julia Python lattice/kernel validation is operationally
+    # visible per occurrence.  Observation failure cannot alter the kernels,
+    # diagnostics, validation order, or failure boundary.
+    successful = _kernel_envelope(["candidate-a", "candidate-b"], 1)
+    successful["results"][0]["kernel"] = {"focused": 1}
+    successful["results"][1]["kernel"] = {"focused": 2}
+
+    def successful_worker(*_arguments, **_keywords):
+        return types.SimpleNamespace(
+            returncode=0, stdout=CI.canonical_json(successful), stderr=None)
+
+    validation_calls = []
+    original_validate_kernel = IDENTITY._validate_kernel
+    IDENTITY.subprocess.run = successful_worker
+    IDENTITY._validate_kernel = lambda kernel, _coordinates: (
+        validation_calls.append(copy.deepcopy(kernel)))
+    try:
+        visible = io.StringIO()
+        with contextlib.redirect_stderr(visible):
+            visible_result = IDENTITY._run_kernel_batch(
+                [first, duplicate_identity], synthetic_environment)
+        events = [CI.loads_exact_json(line.removeprefix(
+            IDENTITY._PROGRESS_PREFIX))
+            for line in visible.getvalue().splitlines()]
+        assert [
+            (event["unit_id"], event["unit_ordinal"], event["unit_count"],
+             event["state"])
+            for event in events
+        ] == [
+            ("candidate-a", 1, 2, "STARTED"),
+            ("candidate-a", 1, 2, "RETURNED"),
+            ("candidate-b", 2, 2, "STARTED"),
+            ("candidate-b", 2, 2, "RETURNED"),
+        ]
+        assert all(not any(event[field] for field in (
+            "scientific_authority", "execution_authority",
+            "resume_authority", "standalone_authority")) for event in events)
+
+        class BrokenStderr:
+            def write(self, _text):
+                raise OSError("focused broken progress sink")
+
+            def flush(self):
+                raise OSError("focused broken progress sink")
+
+        validation_calls.clear()
+        with contextlib.redirect_stderr(BrokenStderr()):
+            broken_result = IDENTITY._run_kernel_batch(
+                [first, duplicate_identity], synthetic_environment)
+        assert CI.canonical_bytes(visible_result) == CI.canonical_bytes(
+            broken_result)
+        assert validation_calls == [{"focused": 1}, {"focused": 2}]
+    finally:
+        IDENTITY.subprocess.run = original_run
+        IDENTITY._validate_kernel = original_validate_kernel
 
     # Removing only the operational statements restores the exact base batch
     # body.  This locks the validation order, file-read count, mathematical

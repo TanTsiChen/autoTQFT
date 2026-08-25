@@ -17,6 +17,7 @@ product record.
 import hashlib
 import os
 import subprocess
+import sys
 import tempfile
 
 import atlas_r_scalar_subject as R_SUBJECT
@@ -66,6 +67,7 @@ _BRAIDING_ROUTES = {
     "scalar-hexagon-normal-return-batch@v1",
     "scalar-hexagon-enumeration-normal-return-batch@v1",
 }
+_PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
 
 # The scalar orbit classifier and simultaneous F/R gauge action are the
 # theorem inputs for the SP2 key below.
@@ -95,6 +97,32 @@ def _canonical_bytes(value):
 
 def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
+
+
+def _emit_kernel_validation_progress(
+        occurrence_id, ordinal, total, state):
+    """Best-effort visibility for the post-Julia exact Python revalidation."""
+    try:
+        event = {
+            "schema": "scientific-operational-progress-event@v1-candidate",
+            "lane": "sp2_identity_batch",
+            "context": "PYTHON_KERNEL_REVALIDATION",
+            "phase": "KERNEL_REVALIDATION",
+            "unit_kind": "SP2_OCCURRENCE",
+            "unit_id": occurrence_id,
+            "unit_ordinal": ordinal,
+            "unit_count": total,
+            "state": state,
+            "message": "best-effort operational progress only",
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+        }
+        sys.stderr.write(_PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        return
 
 
 def _same_identity(
@@ -559,10 +587,16 @@ def _run_kernel_batch(prepared, environment):
     _validate_kernel_batch_envelope(
         document, occurrence_ids, len(groups))
     kernels = []
-    for occurrence, result in zip(prepared, document["results"]):
+    total = len(prepared)
+    for ordinal, (occurrence, result) in enumerate(
+            zip(prepared, document["results"]), 1):
+        _emit_kernel_validation_progress(
+            occurrence["occurrence_id"], ordinal, total, "STARTED")
         _validate_kernel(
             result["kernel"], occurrence["coordinates"]["R"])
         kernels.append(_copy_exact(result["kernel"]))
+        _emit_kernel_validation_progress(
+            occurrence["occurrence_id"], ordinal, total, "RETURNED")
     return kernels, _copy_exact(document["diagnostics"])
 
 

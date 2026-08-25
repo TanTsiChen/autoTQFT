@@ -4,8 +4,8 @@
 Each arm is one immutable natural work item: one exact profiled producer
 session, one ordinary causal ATTEMPT archive, and one fresh complete C4
 verification pass over every returned proposal.  The reusable arm runner
-accepts either the two fixed presolve profiles or the two fixed exact-GB
-profiles.  A crash discards only the incomplete arm.  The comparison remains
+accepts either the two fixed presolve profiles or the fixed exact-GB profile
+family.  A crash discards only the incomplete arm.  The comparison remains
 strictly presolve-off versus presolve-on and consumes two COMPLETE arm roots
 with the same commit/input/runtime contract.  It never resumes a worker,
 migrates evidence, or consumes a released/final database.

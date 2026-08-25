@@ -5,8 +5,10 @@ All arms reuse the reviewed presolve-on scalar F/R environment.  The sole
 experimental dimension is ``AUTOTQFT_C4_EXACT_GB``: one arm selects the
 ordinary complete ``std`` computation, the complete ``incremental_std_v1``
 computation, one of its complete coverage-ordered successors, or the complete
-batch-8 experiments.  This module only fixes profiles; it does not launch a
-solver, validate a proposal, or authorize a strategy switch.
+batch experiments.  The localized-first arm additionally selects the exact
+all-M1 Rabinowitsch presentation qualified by the C4 witness tests.  This
+module only fixes profiles; it does not launch a solver, validate a proposal,
+or authorize a strategy switch.
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ ARMS = (
     "exact_gb_incremental_batch8_std_v4",
     "exact_gb_incremental_batch8_mstd_v5",
     "exact_gb_incremental_batch4_mstd_v6",
+    "exact_gb_localized_m1_incremental_std_v7",
 )
 _PROFILE_NAME_ITEMS = (
     ("exact_gb_std", "fixed-experimental-exact-scalar-fr-gb-std@v4-candidate"),
@@ -57,6 +60,10 @@ _PROFILE_NAME_ITEMS = (
         "exact_gb_incremental_batch4_mstd_v6",
         "fixed-experimental-exact-scalar-fr-gb-incremental-batch4-mstd-v6@v4-candidate",
     ),
+    (
+        "exact_gb_localized_m1_incremental_std_v7",
+        "fixed-experimental-exact-scalar-fr-gb-localized-m1-incremental-std-v7@v4-candidate",
+    ),
 )
 _STRATEGY_ITEMS = (
     ("exact_gb_std", "std"),
@@ -80,6 +87,10 @@ _STRATEGY_ITEMS = (
     (
         "exact_gb_incremental_batch4_mstd_v6",
         "incremental_batch4_mstd_v6",
+    ),
+    (
+        "exact_gb_localized_m1_incremental_std_v7",
+        "localized_m1_incremental_std_v7",
     ),
 )
 

@@ -2,12 +2,12 @@
 
 > **2026-08-25 later live operational and scientific successor (supersedes
 > the earlier 2026-08-25 block below):** development continues on `main` while
-> four scientific workers remain isolated in tmux-owned clean checkouts.  The
+> five scientific workers remain isolated in tmux-owned clean checkouts.  The
 > A1 levels-five-through-thirteen construction is complete and publicly
 > reopened.  Its same-campaign dense-versus-path differential has atomically
 > completed levels 5--10 and is in the level-11 dense pentagon replay.  The
-> latest retained observation is 2,275,056 of 14,636,128 equation predicates
-> (15.54%).  Levels 12 and 13 still follow; no whole-family differential root,
+> latest retained observation is 6,219,072 of 14,636,128 equation predicates
+> (42.49%).  Levels 12 and 13 still follow; no whole-family differential root,
 > path activation, release, or lifecycle authority exists yet.
 >
 > Three no-authority `R4_005` exact-Gröbner performance arms are active.  The
@@ -15,14 +15,17 @@
 > Singular native transcripts and critical-pair queues, but neither has
 > returned a proposal or terminal attempt.  The new 4-generator `mstd` arm has
 > so far emitted only five-minute worker-presence observations after entering
-> its first 5,504-generator standard-basis stage; it has not yet emitted a
-> native Singular protocol event.  This is negative performance evidence for
-> the smaller initial batch, not proof of a hang or a mathematical result.
+> a later `mstd` call after two earlier batches returned; because this process
+> is bound to pre-fix bytes, only worker-presence observations are externally
+> visible during that call.  The successor driver now restores structured
+> native-protocol routing for future profiled runs, without hot-patching or
+> restarting this one.  The current silence is negative performance evidence,
+> not proof of a hang or a mathematical result.
 > No arm has a verifier receipt, result, failure root, or COMPLETE, and no
 > fraction or whole-task ETA is inferred from its internal counters.
 >
-> The bounded rank-eight representation-category cohort has now closed its
-> previously active independent C7 stage.  At exact detached commit
+> The bounded rank-eight representation-category cohort closed its prior
+> independent C7 stage.  At exact detached commit
 > `195272bd1cdfb37c9dc8b5402cb6ae8226c75144`, `Rep(D20)`, `Rep(D26)`, and
 > `Rep(Dic5)` retain full local C4/C5, independent C6, one SP2 identity each,
 > and independent joint F/R C7.  The C7 archive publicly reopens under manifest
@@ -31,7 +34,9 @@
 > `category-l0-rank8-group-rep-independent-c7-sha256-76d7811531245600d48b65fb88065a5d7bf108da4a655d1c1be76f7e0bf2d76a`.
 > This closes that three-object assurance cohort; it does not by itself mutate
 > the 45-row workload, claim novelty or external comparison, or grant
-> admission, release, writer, product, or rank-eight census authority.
+> admission, release, writer, product, or rank-eight census authority.  A
+> current-source successor C7 replay is now active and exposing its composite
+> replay phases; it remains operationally incomplete.
 >
 > The structured-ansatz development path now has an exact 6+39 rank-eight
 > accounting and input package plus a complete candidate-local outcome and
@@ -48,6 +53,16 @@
 > pass, but no real 39-candidate campaign has run and no completeness, solver-
 > skip, scientific, or lifecycle authority follows.
 >
+> The bounded proposal-method experiment now also has a structured-ansatz
+> route beside its direct-exact route.  Matched context-free and literature-
+> informed plans use the same existing exactifier and complete candidate-
+> outcome campaign, with literature attribution kept outside every scientific
+> call.  The adapter reports verified-positive yield and distinct exact member
+> references only; it does not compare category-equivalence classes, compute
+> novelty, or grant proposer, admission, release, or product authority.  Cheap
+> route, resume-invariance, attribution, budget, schema, and authority tests
+> pass; the paired real experiment remains unrun.
+>
 > The immediate order is: (1) finish and audit the A1 family differential;
 > (2) bind its terminal level-7 member to the existing rank-eight transport,
 > complete the category verification/identity join, and derive a fresh 7+38
@@ -56,11 +71,11 @@
 > a fresh rank-four campaign through the committed per-ring resume route; (4)
 > qualify the exact clean-checkout launch for the bounded rank-eight outcome
 > campaign but defer its expensive real run until the A1 row-31 decision and a
-> resource review; and (5) connect an explicitly bounded untrusted literature
-> or main-agent proposal action to the same outcome boundary and compare exact-
-> verified yield against a context-free control without assigning completeness
-> or proposal provenance authority.  Steps (2), (4), and (5) are development
-> lanes and do not wait for the active Gröbner calculations.
+> resource review; and (5) run an explicitly bounded structured-ansatz
+> context-free/literature-informed proposal experiment through the now-
+> implemented shared outcome boundary, then compare exact-verified yield
+> without assigning completeness or proposal-provenance authority.  Steps
+> (2), (4), and (5) do not wait for the active Gröbner calculations.
 
 > **2026-08-25 live operational and scientific successor (supersedes the
 > 2026-08-24 block below):** development is continuing on `main` while all

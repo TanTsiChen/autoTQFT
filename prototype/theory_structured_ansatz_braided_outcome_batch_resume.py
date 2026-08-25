@@ -664,6 +664,43 @@ def reopen(output_directory):
             "terminal candidate-outcome batch failed closed") from exc
 
 
+def _reopen_result_document_core(output_directory, operations):
+    output = Path(output_directory).absolute()
+    reopened = _reopen_core(output, operations)
+    result, _result_raw = _load_document(output / _RESULT_FILE)
+    if (
+            result["result_id"] != reopened["result_id"] or
+            result["body"]["batch_id"] != reopened["batch_id"] or
+            result["body"]["candidate_count"] !=
+                reopened["candidate_count"] or
+            result["body"]["verified_positive_candidate_count"] !=
+                reopened["verified_positive_candidate_count"] or
+            result["body"]["unresolved_normal_return_candidate_count"] !=
+                reopened["unresolved_normal_return_candidate_count"]):
+        _reject("terminal candidate-outcome result observation changed")
+    return CI.loads_exact_json(CI.canonical_bytes(result).decode("utf-8"))
+
+
+def reopen_result_document(output_directory):
+    """Deep-reopen a terminal batch, then return its exact result document.
+
+    This is a read-only observation surface for downstream accounting.  It
+    deliberately returns no capability and does not make RESULT.json a resume
+    root: the terminal COMPLETE join and every member OUTCOME are reopened
+    before the result bytes are exposed.
+    """
+    try:
+        return _reopen_result_document_core(
+            output_directory, _PRODUCTION_OPERATIONS)
+    except StructuredAnsatzBraidedOutcomeBatchRejected:
+        raise
+    except (BASE.StructuredAnsatzBraidedBatchResumeRejected,
+            OUTCOME.FactorizedBraidedCandidateOutcomeRejected,
+            KeyError, OSError, TypeError, ValueError) as exc:
+        raise StructuredAnsatzBraidedOutcomeBatchRejected(
+            "terminal candidate-outcome result failed closed") from exc
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", action="store_true")

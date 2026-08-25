@@ -1,5 +1,27 @@
 # Project status
 
+> **2026-08-25 live operational and development successor:** development
+> remains active on `main` while five scientific workers run in isolated,
+> tmux-owned clean checkouts.  The A1 levels-five-through-thirteen
+> dense-versus-path campaign has completed levels 5--10 and is in level 11's
+> dense pentagon replay; its latest retained observation is 6,219,072 of
+> 14,636,128 predicates.  A current-source rank-eight representation-category
+> C7 replay is also active and has advanced into its signature-candidate
+> phases.  Three `R4_005` exact-Gröbner arms remain CPU-active: the 8- and
+> 16-generator arms expose changing Singular native transcripts, while the
+> old-byte 4-generator arm remains inside a later `mstd` call with only worker-
+> presence observations.  None of these active computations has been
+> interrupted or assigned a scientific verdict.
+>
+> The bounded proposal-method lane now has both direct-exact and structured-
+> ansatz experimental routes.  The structured route freezes matched context-
+> free and literature-informed plans, requires complete attribution coverage
+> only on the informed arm, and delegates every candidate to the existing
+> exactifier and whole-candidate outcome-resume campaign.  Its accounting
+> reports verified-positive yield and distinct exact member references, not
+> equivalence classes, novelty, completeness, or lifecycle authority.  Cheap
+> tests are complete; no real paired proposal experiment has run.
+>
 > **2026-08-24 live operational successor:** three scientific computations
 > remain active in named tmux sessions.  A1 levels 5--12 are atomically
 > complete and level 13 independent dense replay has reached 31,689,884 of

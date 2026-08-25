@@ -176,6 +176,10 @@ def main():
         assert {key: resumed[key] for key in reopened} == reopened
         result, _raw = CAMPAIGN._load_document(
             output / CAMPAIGN._RESULT_FILE)
+        observed_result = CAMPAIGN._reopen_result_document_core(
+            output, operations)
+        assert observed_result == result
+        assert observed_result is not result
         body = result["body"]
         assert body["candidate_count"] == 3
         assert body["completed_candidate_count"] == 3

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/category_l0_rank8_group_rep_receipt_campaign_v1_candidate.schema.json",
+  "oneOf": [
+    {"$ref": "#/$defs/result"},
+    {"$ref": "#/$defs/complete"}
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nonnegativeInteger": {"type": "integer", "minimum": 0},
+    "positiveInteger": {"type": "integer", "minimum": 1},
+    "artifactReference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "artifact_id", "artifact_schema", "media_type", "byte_count", "sha256"],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "media_type": {"const": "application/json"},
+        "byte_count": {"$ref": "#/$defs/positiveInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "implementation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["implementation_id", "source_bindings", "complete_transitive_source_closure_claimed"],
+      "properties": {
+        "implementation_id": {"type": "string", "pattern": "^category-l0-rank8-group-rep-receipt-campaign-implementation-sha256-[0-9a-f]{64}$"},
+        "source_bindings": {
+          "type": "array", "minItems": 17, "maxItems": 17,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["path", "byte_count", "sha256"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+              "sha256": {"$ref": "#/$defs/sha256"}
+            }
+          }
+        },
+        "complete_transitive_source_closure_claimed": {"const": false}
+      }
+    },
+    "member": {
+      "type": "object", "additionalProperties": false,
+      "required": ["category_family", "workload_ordinal", "ring_ordinal", "source_proposal_id", "archive_relative_path", "manifest_id", "root_ids", "fusion_proposal", "fusion_receipt", "braided_proposal", "braided_receipt", "fusion_outcome", "braided_outcome", "archive_physical_reopen_passed", "category_identity_minted"],
+      "properties": {
+        "category_family": {"enum": ["Rep(D20)", "Rep(D26)", "Rep(Dic5)"]},
+        "workload_ordinal": {"enum": [11, 17, 12]},
+        "ring_ordinal": {"enum": [1, 34, 56]},
+        "source_proposal_id": {"type": "string", "pattern": "^category-l0-rank8-group-rep-proposal-sha256-[0-9a-f]{64}$"},
+        "archive_relative_path": {"enum": ["archives/rep-d20", "archives/rep-d26", "archives/rep-dic5"]},
+        "manifest_id": {"type": "string", "minLength": 1},
+        "root_ids": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1}},
+        "fusion_proposal": {"$ref": "#/$defs/artifactReference"},
+        "fusion_receipt": {"$ref": "#/$defs/artifactReference"},
+        "braided_proposal": {"$ref": "#/$defs/artifactReference"},
+        "braided_receipt": {"$ref": "#/$defs/artifactReference"},
+        "fusion_outcome": {"const": "PROVED"},
+        "braided_outcome": {"const": "PROVED"},
+        "archive_physical_reopen_passed": {"const": true},
+        "category_identity_minted": {"const": false}
+      }
+    },
+    "authorities": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scientific_authority", "category_validity_authority", "category_identity_authority", "categorification_exhaustion_authority", "equivalence_authority", "external_comparison_authority", "novelty_authority", "activation_authority", "admission_authority", "release_authority", "writer_authority", "product_authority", "resume_authority", "standalone_authority"],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "category_validity_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "categorification_exhaustion_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "external_comparison_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "activation_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "result_id", "body"],
+      "properties": {
+        "schema": {"const": "category-l0-rank8-group-rep-receipt-campaign@v1-candidate"},
+        "result_id": {"type": "string", "pattern": "^category-l0-rank8-group-rep-receipt-campaign-sha256-[0-9a-f]{64}$"},
+        "body": {
+          "type": "object", "additionalProperties": false,
+          "required": ["implementation", "members", "member_count", "fusion_receipt_count", "braided_receipt_count", "physically_reopened_cr1_archive_count", "declared_rank8_work_item_count", "locally_verified_group_member_count", "remaining_without_category_identity_count", "all_members_C4_C5_proved", "all_member_archives_physically_reopened", "category_identities_minted", "general_search_denominator_changed", "authorities"],
+          "properties": {
+            "implementation": {"$ref": "#/$defs/implementation"},
+            "members": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/member"}},
+            "member_count": {"const": 3},
+            "fusion_receipt_count": {"const": 3},
+            "braided_receipt_count": {"const": 3},
+            "physically_reopened_cr1_archive_count": {"const": 3},
+            "declared_rank8_work_item_count": {"const": 45},
+            "locally_verified_group_member_count": {"const": 3},
+            "remaining_without_category_identity_count": {"const": 42},
+            "all_members_C4_C5_proved": {"const": true},
+            "all_member_archives_physically_reopened": {"const": true},
+            "category_identities_minted": {"const": false},
+            "general_search_denominator_changed": {"const": false},
+            "authorities": {"$ref": "#/$defs/authorities"}
+          }
+        }
+      }
+    },
+    "complete": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "complete_id", "body"],
+      "properties": {
+        "schema": {"const": "category-l0-rank8-group-rep-receipt-campaign-complete@v1-candidate"},
+        "complete_id": {"type": "string", "pattern": "^category-l0-rank8-group-rep-receipt-campaign-complete-sha256-[0-9a-f]{64}$"},
+        "body": {
+          "type": "object", "additionalProperties": false,
+          "required": ["result", "member_count", "all_members_physically_reopened_before_complete", "complete_published_last", "authorities"],
+          "properties": {
+            "result": {"$ref": "#/$defs/artifactReference"},
+            "member_count": {"const": 3},
+            "all_members_physically_reopened_before_complete": {"const": true},
+            "complete_published_last": {"const": true},
+            "authorities": {"$ref": "#/$defs/authorities"}
+          }
+        }
+      }
+    }
+  }
+}

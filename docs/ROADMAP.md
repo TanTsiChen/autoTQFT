@@ -61,7 +61,11 @@
 > references only; it does not compare category-equivalence classes, compute
 > novelty, or grant proposer, admission, release, or product authority.  Cheap
 > route, resume-invariance, attribution, budget, schema, and authority tests
-> pass; the paired real experiment remains unrun.
+> pass.  A fixed source-blind calibration input now gives each arm two
+> rank-3/4 candidates: cyclic-group N tensors on the control side and
+> formula-reconstructed A1 level-2/3 N tensors on the informed side.  All four
+> pass the existing based-ring exactifier and supply no F/R coordinates.  The
+> paired real outcome experiment remains unrun.
 >
 > The immediate order is: (1) finish and audit the A1 family differential;
 > (2) bind its terminal level-7 member to the existing rank-eight transport,

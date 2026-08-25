@@ -20,7 +20,11 @@
 > exactifier and whole-candidate outcome-resume campaign.  Its accounting
 > reports verified-positive yield and distinct exact member references, not
 > equivalence classes, novelty, completeness, or lifecycle authority.  Cheap
-> tests are complete; no real paired proposal experiment has run.
+> tests are complete.  A fixed calibration materializer now prepares two
+> rank-3/4 candidates per arm: cyclic-group N tensors for the context-free arm
+> and formula-derived A1 level-2/3 N tensors for the informed arm.  All four
+> pass the existing based-ring exactifier with no F/R coordinates supplied.
+> No real paired outcome experiment has run.
 >
 > **2026-08-24 live operational successor:** three scientific computations
 > remain active in named tmux sessions.  A1 levels 5--12 are atomically

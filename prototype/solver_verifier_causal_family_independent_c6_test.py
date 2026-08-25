@@ -1,6 +1,7 @@
 """Exact, differential, and non-positive family-independent C6 controls."""
 
 import copy
+import hashlib
 import os
 
 import canonical_identity as CI
@@ -134,7 +135,9 @@ def main():
         "causal-scalar-finite-family-package-sha256-" + "0" * 64,
         fusion, braided)
     environment, runtime = _runtime()
-    kernel, _raw = C6._run_kernel(state, runtime, environment)
+    kernel, kernel_raw = C6._run_kernel(state, runtime, environment)
+    assert hashlib.sha256(kernel_raw).hexdigest() == (
+        "5c49437f4da17bf9a616e98c26825b5b2149dcde63c339eea98bd0fb97c87812")
     assert [row["fusion"]["outcome"] for row in kernel["fusion_results"]] == [
         "PROVED", "PROVED"]
     assert [row["braided"]["outcome"]

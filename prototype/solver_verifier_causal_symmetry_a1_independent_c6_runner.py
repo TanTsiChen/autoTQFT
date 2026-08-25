@@ -44,6 +44,7 @@ _INDEPENDENT_MATH_KERNEL_FILES = (
     "prototype/atlas_n_based_ring_independent.py",
     _DRIVER_RELATIVE,
     "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/AtlasFIndependent.jl",
     "prototype/jl/src/AtlasRIndependent.jl",
 )
@@ -507,7 +508,7 @@ def run_kernel(input_document, runtime, environment, sources):
                 env=environment,
                 check=False,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=None,
             )
             if completed.returncode != 0 or not os.path.isfile(output_path):
                 raise SymmetryA1IndependentC6RunnerUnavailable(

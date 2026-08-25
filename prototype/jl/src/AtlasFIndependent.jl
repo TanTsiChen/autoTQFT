@@ -117,7 +117,24 @@ function _load(path)
 end
 
 
-function verify(path)
+function _notify_progress(progress, phase, state, completed, total, coordinate)
+    progress === nothing && return nothing
+    try
+        progress((
+            phase=String(phase),
+            state=String(state),
+            completed=Int(completed),
+            total=Int(total),
+            coordinate=coordinate,
+        ))
+    catch
+        nothing
+    end
+    nothing
+end
+
+
+function verify(path; progress=nothing)
     loaded = try
         _load(path)
     catch failure
@@ -207,6 +224,12 @@ function verify(path)
             return (:DISPROVED, "rigidity: zero duality bubble")
     end
 
+    invertibility_total = length(labels)^4
+    invertibility_completed = 0
+    invertibility_cadence = max(1, cld(invertibility_total, 100))
+    _notify_progress(
+        progress, "FUSION_MATRIX_INVERTIBILITY", "STARTED",
+        0, invertibility_total, nothing)
     for a in labels, b in labels, c in labels, d in labels
         rows = [
             (e, alpha, beta)
@@ -220,21 +243,39 @@ function verify(path)
             for delta in 1:Nv(a, f, d)]
         length(rows) == length(columns) ||
             return (:DISPROVED, "associator path spaces have unequal dimensions")
-        isempty(rows) && continue
-        block = Nemo.matrix(
-            QQB,
-            [Fvalue(
-                 a, b, c, d,
-                 row[1], column[1],
-                 row[2], row[3], column[2], column[3])
-             for row in rows, column in columns])
-        iszero(Nemo.det(block)) &&
-            return (:DISPROVED, "associator matrix is singular")
+        if !isempty(rows)
+            block = Nemo.matrix(
+                QQB,
+                [Fvalue(
+                     a, b, c, d,
+                     row[1], column[1],
+                     row[2], row[3], column[2], column[3])
+                 for row in rows, column in columns])
+            iszero(Nemo.det(block)) &&
+                return (:DISPROVED, "associator matrix is singular")
+        end
+        invertibility_completed += 1
+        if (invertibility_completed < invertibility_total &&
+                invertibility_completed % invertibility_cadence == 0)
+            _notify_progress(
+                progress, "FUSION_MATRIX_INVERTIBILITY", "OBSERVED",
+                invertibility_completed, invertibility_total,
+                (a, b, c, d))
+        end
     end
+    _notify_progress(
+        progress, "FUSION_MATRIX_INVERTIBILITY", "RETURNED",
+        invertibility_total, invertibility_total, nothing)
 
     # Independent enumeration of all external path indices.  No support
     # pruning, sampled equation set, or configured bound changes this domain.
     # scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
+    pentagon_total = length(labels)^5
+    pentagon_completed = 0
+    pentagon_cadence = max(1, cld(pentagon_total, 100))
+    _notify_progress(
+        progress, "FUSION_PENTAGON", "STARTED",
+        0, pentagon_total, nothing)
     for a in labels, b in labels, c in labels, d in labels, total in labels
         for f in labels, g in labels, k in labels, l in labels
             Nv(a, b, f) > 0 || continue
@@ -273,7 +314,18 @@ function verify(path)
                     return (:DISPROVED, "matrix pentagon residue is nonzero")
             end
         end
+        pentagon_completed += 1
+        if (pentagon_completed < pentagon_total &&
+                pentagon_completed % pentagon_cadence == 0)
+            _notify_progress(
+                progress, "FUSION_PENTAGON", "OBSERVED",
+                pentagon_completed, pentagon_total,
+                (a, b, c, d, total))
+        end
     end
+    _notify_progress(
+        progress, "FUSION_PENTAGON", "RETURNED",
+        pentagon_total, pentagon_total, nothing)
     return (
         :PROVED,
         "complete strict-unit matrix associators are invertible and rigid; " *

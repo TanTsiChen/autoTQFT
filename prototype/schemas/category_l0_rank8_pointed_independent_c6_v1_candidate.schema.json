@@ -27,7 +27,7 @@
         "kernel_input": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"artifact_schema": {"const": "scientific-causal-family-independent-c6-input@v1-candidate"}, "media_type": {"const": "application/json"}}}]},
         "kernel_result": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"artifact_schema": {"const": "scientific-causal-family-independent-c6-kernel@v1-candidate"}, "media_type": {"const": "application/json"}}}]},
         "rows": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/row"}},
-        "artifact_index": {"type": "array", "minItems": 35, "maxItems": 35, "items": {"$ref": "#/$defs/reference"}},
+        "artifact_index": {"type": "array", "minItems": 36, "maxItems": 36, "items": {"$ref": "#/$defs/reference"}},
         "member_count": {"const": 3},
         "fusion_execution_count": {"const": 3},
         "braided_execution_count": {"const": 3},

@@ -98,7 +98,7 @@ def _real_controls(source_archive, source_manifest_id):
         resolved = session.load(str(archive), result["manifest_id"])
         root = CANDIDATE._root_loader(
             resolved.artifact_bytes(resolved.root_ids[0]))
-        assert len(root["body"]["artifact_index"]) == 35
+        assert len(root["body"]["artifact_index"]) == 36
         assert [row["outcome"] for row in root["body"]["rows"]] == [
             "PROVED", "PROVED", "PROVED"]
         changed = copy.deepcopy(root)

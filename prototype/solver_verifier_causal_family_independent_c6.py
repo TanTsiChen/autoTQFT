@@ -60,6 +60,7 @@ _COMPONENT_FILES = (
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",
     "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/AtlasFIndependent.jl",
     "prototype/jl/src/AtlasRIndependent.jl",
     "prototype/canonical_identity.py",
@@ -722,7 +723,7 @@ def _run_kernel(input_state, runtime, environment):
                     input_path, runtime_path, output_path,
                 ],
                 cwd=_REPO, env=environment, check=False,
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                stdout=subprocess.DEVNULL, stderr=None)
             if completed.returncode != 0 or not os.path.isfile(output_path):
                 raise CausalFamilyIndependentC6Unavailable(
                     "family independent C6 kernel did not complete")

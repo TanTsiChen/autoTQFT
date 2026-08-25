@@ -12,8 +12,10 @@ identity, admission, release, current-view, or writer proposition.
 
 include(joinpath(@__DIR__, "src", "AtlasRIndependent.jl"))
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
+include(joinpath(@__DIR__, "src", "CanonicalIdentity.jl"))
 using .AtlasRIndependent
 using .ExactRuntimeProbe
+using .CanonicalIdentity
 import JSON
 import Nemo
 
@@ -26,10 +28,62 @@ const INPUT_SCHEMA =
 const OUTPUT_SCHEMA =
     "scientific-causal-family-independent-c6-kernel@v1-candidate"
 const RUNTIME_CONTEXT = "cr1_successor_independent_c6_process"
+const PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+const PROGRESS_SCHEMA =
+    "scientific-operational-progress-event@v1-candidate"
 
 _stage(verdict) = Dict{String,Any}(
     "outcome" => String(verdict[1]),
     "detail" => String(verdict[2]))
+
+
+function _emit_progress(
+        phase, unit_kind, unit_id, unit_ordinal, unit_count, state,
+        completed, total, coordinate)
+    try
+        coordinate_text = coordinate === nothing ?
+            "none" : join(string.(coordinate), "|")
+        document = Dict{String,Any}(
+            "schema" => PROGRESS_SCHEMA,
+            "lane" => "causal_family_independent_c6",
+            "context" => "KERNEL",
+            "phase" => String(phase),
+            "unit_kind" => String(unit_kind),
+            "unit_id" => String(unit_id),
+            "unit_ordinal" => Int(unit_ordinal),
+            "unit_count" => Int(unit_count),
+            "state" => String(state),
+            "message" =>
+                "completed=$(Int(completed))/$(Int(total)) " *
+                "coordinate=$coordinate_text",
+            "scientific_authority" => false,
+            "execution_authority" => false,
+            "resume_authority" => false,
+            "standalone_authority" => false,
+        )
+        write(stderr, PROGRESS_PREFIX)
+        write(stderr, CanonicalIdentity.canonical_bytes(document))
+        write(stderr, "\n")
+        flush(stderr)
+    catch
+        nothing
+    end
+    nothing
+end
+
+
+function _math_progress(presentation_id)
+    event -> _emit_progress(
+        event.phase,
+        "PRESENTATION_OUTER_COORDINATE",
+        presentation_id * ":" * event.phase,
+        event.state == "STARTED" ? 1 : max(1, event.completed),
+        event.total,
+        event.state,
+        event.completed,
+        event.total,
+        event.coordinate)
+end
 
 
 function _validate_runtime_request(path)
@@ -68,7 +122,7 @@ function _with_transport(action, document)
 end
 
 
-function _verify_braiding_after_proved_f(loaded, path)
+function _verify_braiding_after_proved_f(loaded, path; progress=nothing)
     labels, unit, multiplicities, f_blocks = loaded
     r_blocks = try
         AR._load_r(path, labels, multiplicities)
@@ -99,35 +153,52 @@ function _verify_braiding_after_proved_f(loaded, path)
         end
     end
 
+    invertibility_total = length(labels)^3
+    invertibility_completed = 0
+    invertibility_cadence = max(1, cld(invertibility_total, 100))
+    AF._notify_progress(
+        progress, "BRAIDED_MATRIX_INVERTIBILITY", "STARTED",
+        0, invertibility_total, nothing)
     blocks = Dict{NTuple{3,String},Any}()
     inverse_blocks = Dict{NTuple{3,String},Any}()
     for a in labels, b in labels, c in labels
         n = Nv(a, b, c)
-        n == 0 && continue
-        block = if a == unit || b == unit
-            Nemo.identity_matrix(QQB, n)
-        else
-            raw = get(r_blocks, (a, b, c), nothing)
-            raw === nothing &&
-                return (
-                    :INPUT_INCOMPLETE,
-                    "independent replay found a missing R block")
-            for row in 1:n, column in 1:n
-                haskey(raw, (row, column)) ||
+        if n > 0
+            block = if a == unit || b == unit
+                Nemo.identity_matrix(QQB, n)
+            else
+                raw = get(r_blocks, (a, b, c), nothing)
+                raw === nothing &&
                     return (
                         :INPUT_INCOMPLETE,
-                        "independent replay found a missing R matrix entry")
+                        "independent replay found a missing R block")
+                for row in 1:n, column in 1:n
+                    haskey(raw, (row, column)) ||
+                        return (
+                            :INPUT_INCOMPLETE,
+                            "independent replay found a missing R matrix entry")
+                end
+                Nemo.matrix(
+                    QQB,
+                    [raw[(row, column)]
+                     for row in 1:n, column in 1:n])
             end
-            Nemo.matrix(
-                QQB,
-                [raw[(row, column)]
-                 for row in 1:n, column in 1:n])
+            iszero(Nemo.det(block)) &&
+                return (:DISPROVED, "independent replay found a singular R block")
+            blocks[(a, b, c)] = block
+            inverse_blocks[(a, b, c)] = inv(block)
         end
-        iszero(Nemo.det(block)) &&
-            return (:DISPROVED, "independent replay found a singular R block")
-        blocks[(a, b, c)] = block
-        inverse_blocks[(a, b, c)] = inv(block)
+        invertibility_completed += 1
+        if (invertibility_completed < invertibility_total &&
+                invertibility_completed % invertibility_cadence == 0)
+            AF._notify_progress(
+                progress, "BRAIDED_MATRIX_INVERTIBILITY", "OBSERVED",
+                invertibility_completed, invertibility_total, (a, b, c))
+        end
     end
+    AF._notify_progress(
+        progress, "BRAIDED_MATRIX_INVERTIBILITY", "RETURNED",
+        invertibility_total, invertibility_total, nothing)
 
     allowed(a, b, c, d, e, f) =
         Nv(a, b, e) > 0 && Nv(e, c, d) > 0 &&
@@ -163,65 +234,82 @@ function _verify_braiding_after_proved_f(loaded, path)
     # part of this mathematical proposition.
     # scientific-ref: EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1
     checked = 0
+    hexagon_total = length(labels)^4
+    hexagon_completed = 0
+    hexagon_cadence = max(1, cld(hexagon_total, 100))
+    AF._notify_progress(
+        progress, "BRAIDED_HEXAGON", "STARTED",
+        0, hexagon_total, nothing)
     for a in labels, b in labels, c in labels, d in labels
         initial = left_paths(c, a, b, d)
-        isempty(initial) && continue
-        final = right_paths(a, b, c, d)
-        length(initial) == length(final) ||
-            return (
-                :DISPROVED,
-                "independent hexagon path-space dimensions disagree")
-        for (e, source_ca, outer_eb) in initial,
-            (g, target_bc, outer_ag) in final
-            lhs = zero_value
-            lhs_inverse = zero_value
-            for target_ac in 1:Nv(a, c, e),
-                source_cb in 1:Nv(c, b, g)
-                f_entry = Fvalue(
-                    a, c, b, d, e, g,
-                    target_ac, outer_eb, source_cb, outer_ag)
-                lhs +=
-                    blocks[(c, a, e)][source_ca, target_ac] *
-                    f_entry *
-                    blocks[(c, b, g)][source_cb, target_bc]
-                lhs_inverse +=
-                    inverse_blocks[(a, c, e)][source_ca, target_ac] *
-                    f_entry *
-                    inverse_blocks[(b, c, g)][source_cb, target_bc]
-            end
+        if !isempty(initial)
+            final = right_paths(a, b, c, d)
+            length(initial) == length(final) ||
+                return (
+                    :DISPROVED,
+                    "independent hexagon path-space dimensions disagree")
+            for (e, source_ca, outer_eb) in initial,
+                (g, target_bc, outer_ag) in final
+                lhs = zero_value
+                lhs_inverse = zero_value
+                for target_ac in 1:Nv(a, c, e),
+                    source_cb in 1:Nv(c, b, g)
+                    f_entry = Fvalue(
+                        a, c, b, d, e, g,
+                        target_ac, outer_eb, source_cb, outer_ag)
+                    lhs +=
+                        blocks[(c, a, e)][source_ca, target_ac] *
+                        f_entry *
+                        blocks[(c, b, g)][source_cb, target_bc]
+                    lhs_inverse +=
+                        inverse_blocks[(a, c, e)][source_ca, target_ac] *
+                        f_entry *
+                        inverse_blocks[(b, c, g)][source_cb, target_bc]
+                end
 
-            rhs = zero_value
-            rhs_inverse = zero_value
-            for f in labels,
-                source_ab in 1:Nv(a, b, f),
-                source_cf in 1:Nv(c, f, d),
-                target_fc in 1:Nv(f, c, d)
-                left_f = Fvalue(
-                    c, a, b, d, e, f,
-                    source_ca, outer_eb, source_ab, source_cf)
-                right_f = Fvalue(
-                    a, b, c, d, f, g,
-                    source_ab, target_fc, target_bc, outer_ag)
-                rhs +=
-                    left_f *
-                    blocks[(c, f, d)][source_cf, target_fc] *
-                    right_f
-                rhs_inverse +=
-                    left_f *
-                    inverse_blocks[(f, c, d)][source_cf, target_fc] *
-                    right_f
+                rhs = zero_value
+                rhs_inverse = zero_value
+                for f in labels,
+                    source_ab in 1:Nv(a, b, f),
+                    source_cf in 1:Nv(c, f, d),
+                    target_fc in 1:Nv(f, c, d)
+                    left_f = Fvalue(
+                        c, a, b, d, e, f,
+                        source_ca, outer_eb, source_ab, source_cf)
+                    right_f = Fvalue(
+                        a, b, c, d, f, g,
+                        source_ab, target_fc, target_bc, outer_ag)
+                    rhs +=
+                        left_f *
+                        blocks[(c, f, d)][source_cf, target_fc] *
+                        right_f
+                    rhs_inverse +=
+                        left_f *
+                        inverse_blocks[(f, c, d)][source_cf, target_fc] *
+                        right_f
+                end
+                lhs == rhs ||
+                    return (
+                        :DISPROVED,
+                        "independent matrix hexR residue is nonzero")
+                lhs_inverse == rhs_inverse ||
+                    return (
+                        :DISPROVED,
+                        "independent matrix hexRinv residue is nonzero")
             end
-            lhs == rhs ||
-                return (
-                    :DISPROVED,
-                    "independent matrix hexR residue is nonzero")
-            lhs_inverse == rhs_inverse ||
-                return (
-                    :DISPROVED,
-                    "independent matrix hexRinv residue is nonzero")
+            checked += 1
         end
-        checked += 1
+        hexagon_completed += 1
+        if (hexagon_completed < hexagon_total &&
+                hexagon_completed % hexagon_cadence == 0)
+            AF._notify_progress(
+                progress, "BRAIDED_HEXAGON", "OBSERVED",
+                hexagon_completed, hexagon_total, (a, b, c, d))
+        end
     end
+    AF._notify_progress(
+        progress, "BRAIDED_HEXAGON", "RETURNED",
+        hexagon_total, hexagon_total, nothing)
     (
         :PROVED,
         "every R block is invertible and both exact matrix hexagons hold " *
@@ -277,13 +365,22 @@ function replay_family(document)
     loaded_by_id = Dict{String,Any}()
     stage_by_id = Dict{String,Any}()
 
-    for row in fusion
+    presentation_count = length(fusion) + length(braided)
+    for (ordinal, row) in enumerate(fusion)
         presentation_id = String(row["presentation_id"])
+        _emit_progress(
+            "FUSION_PRESENTATION", "PRESENTATION", presentation_id,
+            ordinal, presentation_count, "STARTED", 0, 1, nothing)
         verdict, loaded = _with_transport(row["transport"]) do path
-            result = AF.verify(path)
+            result = AF.verify(
+                path; progress=_math_progress(presentation_id))
             parsed = result[1] == :PROVED ? AF._load(path) : nothing
             result, parsed
         end
+        _emit_progress(
+            "FUSION_PRESENTATION", "PRESENTATION", presentation_id,
+            ordinal, presentation_count, "RETURNED", 1, 1,
+            (String(verdict[1]),))
         stage = _stage(verdict)
         push!(fusion_results, Dict{String,Any}(
             "presentation_id" => presentation_id,
@@ -295,9 +392,13 @@ function replay_family(document)
     braided_results = Any[]
     braided_attempt_count = 0
     braided_kernel_execution_count = 0
-    for row in braided
+    for (braided_ordinal, row) in enumerate(braided)
         presentation_id = String(row["presentation_id"])
         parent_id = String(row["parent_fusion_presentation_id"])
+        ordinal = length(fusion) + braided_ordinal
+        _emit_progress(
+            "BRAIDED_PRESENTATION", "PRESENTATION", presentation_id,
+            ordinal, presentation_count, "STARTED", 0, 1, nothing)
         fusion_parent = stage_by_id[parent_id]
         if fusion_parent["outcome"] != "PROVED"
             braided_stage = nothing
@@ -319,7 +420,8 @@ function replay_family(document)
                      false)
                 else
                     (_stage(_verify_braiding_after_proved_f(
-                        loaded_by_id[parent_id], path)), true)
+                        loaded_by_id[parent_id], path;
+                        progress=_math_progress(presentation_id))), true)
                 end
             end
             kernel_executed && (braided_kernel_execution_count += 1)
@@ -330,6 +432,11 @@ function replay_family(document)
             "fusion_parent" => fusion_parent,
             "braided_kernel_executed" => kernel_executed,
             "braided" => braided_stage))
+        _emit_progress(
+            "BRAIDED_PRESENTATION", "PRESENTATION", presentation_id,
+            ordinal, presentation_count, "RETURNED", 1, 1,
+            braided_stage === nothing ?
+                ("SKIPPED",) : (String(braided_stage["outcome"]),))
     end
 
     Dict{String,Any}(
@@ -372,4 +479,6 @@ function main()
     end
 end
 
-main()
+if abspath(PROGRAM_FILE) == @__FILE__
+    main()
+end

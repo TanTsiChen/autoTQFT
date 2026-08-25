@@ -1,5 +1,66 @@
 # Scope, stages, status — the canonical map
 
+> **2026-08-25 live operational and scientific successor (supersedes the
+> 2026-08-24 block below):** development is continuing on `main` while all
+> long calculations remain in isolated tmux-owned clean checkouts.  The A1
+> levels-five-through-thirteen construction has atomically completed levels
+> 5--12 and is in the independent dense replay for level 13.  Its latest exact
+> pentagon observation is 42,272,590 of 52,930,944 equation predicates
+> (79.87%).  Recent cadence suggests roughly 2.5 hours for the remaining
+> pentagon predicates, but hexagon work and final publication still follow, so
+> this is not a whole-task ETA.  No family result or root COMPLETE exists yet.
+> The already-committed same-campaign differential is ready: after the family
+> root publicly reopens, it will run one full dense verifier and one full
+> unactivated path verifier per level, persist only root-last COMPLETE levels,
+> and resume only those whole-level units.
+>
+> Both `R4_005` exact-Gröbner arms remain CPU-active inside Singular.  The
+> 16-generator `std` arm's latest native transcript has 4,455,474 characters
+> and a critical-pair queue observation of 2,934,611.  The 8-generator `mstd`
+> arm's latest transcript has 5,030,501 characters and a queue observation of
+> 3,212,936.  Their protocol streams continue to advance, but neither has
+> published a proposal, terminal attempt, verifier receipt, result, failure,
+> or COMPLETE.  Queue growth is internal-work evidence, not a completed
+> fraction or convergence estimate.  No proposer profile will be selected and
+> no fresh rank-four campaign will start until these arms reach a terminal
+> boundary or a separately reviewed stop decision.
+>
+> The rank-eight realization queue has advanced independently.  Exact pointed
+> constructions for workload rows 1--3 (rings 7, 71, and 89) now have local
+> verification, independent C6, category identities, independent C7, and one
+> publicly reopened selected-scope closure.  The three singleton classes are
+> `C2xC2xC2`, `C4xC2`, and `C8`; the durable selected-scope root is
+> `category-l0-rank8-pointed-selected-scope-sha256-b31f9720a5e5f119a170085419a16d79a86490e01dc6c88be77d6c9c8200e805`
+> under manifest
+> `closed-artifact-closure-manifest-sha256-86ac04f3c6c865be4b2342a5d25288fca95322d113d203d311c0267a1b967eff`.
+> This closes exactly the selected pointed scope and leaves 42 of the original
+> 45 realization work items outside it; it does not claim a complete rank-eight
+> category universe, external comparison, or novelty.
+>
+> A separate exact route identifies A1 level 7 with the unique rank-eight
+> workload row 31/ring 14.  The full A1 scalar presentation has a unique label
+> isomorphism into that workload coordinate system, and the committed
+> transport now relabels all 120 positive N rows, 2,975 F coordinates, and 105
+> R coordinates reversibly without changing any exact value.  That transport
+> deliberately does not yet bind the unfinished family root/member receipt,
+> rerun the category verifier, mint a category identity, or remove ring 14
+> from the search denominator.  Once the family and dense-versus-path roots
+> close, the next successor must bind those exact terminal bytes and complete
+> the current category verification/identity chain.  Only then does the
+> general rank-eight search denominator fall from 42 to 41.
+>
+> The execution order is therefore explicit: (1) finish and publicly reopen
+> the A1 family; (2) run/audit its same-commit whole-level dense-versus-path
+> differential; (3) bind the terminal level-7 member to the rank-eight
+> transport and complete category verification/identity; (4) use terminal
+> `R4_005` evidence to select or reject an exact proposer profile; (5) start a
+> fresh rank-four campaign through the committed per-ring minimal-resume route,
+> never importing the old 44+intent-only operational prefix across a changed
+> profile; and (6) reuse those reviewed execution primitives for the remaining
+> 41 rank-eight general realization items.  Kac's nineteen nonempty N-level
+> fibres, rank five, A1 level 14, and broader external-database work remain
+> later claim-scoped lanes, not blockers for this sequence.
+
 > **2026-08-24 live operational successor (supersedes the 2026-08-23
 > blocks below):** development remains unblocked by the isolated calculations.
 > The two `R4_005` exact-Gröbner arms are still inside Singular native

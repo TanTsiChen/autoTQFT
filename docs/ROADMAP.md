@@ -1,5 +1,60 @@
 # Scope, stages, status — the canonical map
 
+> **2026-08-25 later live operational and scientific successor (supersedes
+> the earlier 2026-08-25 block below):** development continues on `main` while
+> four scientific workers remain isolated in tmux-owned clean checkouts.  The
+> A1 levels-five-through-thirteen construction is complete and publicly
+> reopened.  Its same-campaign dense-versus-path differential has atomically
+> completed levels 5--10 and is in the level-11 dense pentagon replay.  The
+> latest retained observation is 2,275,056 of 14,636,128 equation predicates
+> (15.54%).  Levels 12 and 13 still follow; no whole-family differential root,
+> path activation, release, or lifecycle authority exists yet.
+>
+> Three no-authority `R4_005` exact-Gröbner performance arms are active.  The
+> 16-generator `std` and 8-generator `mstd` arms continue to expose advancing
+> Singular native transcripts and critical-pair queues, but neither has
+> returned a proposal or terminal attempt.  The new 4-generator `mstd` arm has
+> so far emitted only five-minute worker-presence observations after entering
+> its first 5,504-generator standard-basis stage; it has not yet emitted a
+> native Singular protocol event.  This is negative performance evidence for
+> the smaller initial batch, not proof of a hang or a mathematical result.
+> No arm has a verifier receipt, result, failure root, or COMPLETE, and no
+> fraction or whole-task ETA is inferred from its internal counters.
+>
+> The bounded rank-eight representation-category cohort has now closed its
+> previously active independent C7 stage.  At exact detached commit
+> `195272bd1cdfb37c9dc8b5402cb6ae8226c75144`, `Rep(D20)`, `Rep(D26)`, and
+> `Rep(Dic5)` retain full local C4/C5, independent C6, one SP2 identity each,
+> and independent joint F/R C7.  The C7 archive publicly reopens under manifest
+> `closed-artifact-closure-manifest-sha256-7a8513497e627a67c7da070e36d4c86dd9826af3f52d5be3c44ba4d20a09094a`
+> and assurance ID
+> `category-l0-rank8-group-rep-independent-c7-sha256-76d7811531245600d48b65fb88065a5d7bf108da4a655d1c1be76f7e0bf2d76a`.
+> This closes that three-object assurance cohort; it does not by itself mutate
+> the 45-row workload, claim novelty or external comparison, or grant
+> admission, release, writer, product, or rank-eight census authority.
+>
+> The structured-ansatz development path now has two committed claim-local
+> operational boundaries.  One exact candidate can run through the existing
+> discovery, C6, C7, and lane-neutral archive owners.  A finite candidate batch
+> can resume only root-last, deeply reopened complete candidate units; an
+> incomplete candidate restarts from its beginning, changed source/input bytes
+> reject the campaign, and a terminal RESULT/COMPLETE root is never a resume
+> root.  These mechanisms have passed cheap synthetic and adversarial gates but
+> have not run a real multi-candidate campaign and grant no scientific or
+> lifecycle authority.
+>
+> The immediate order is: (1) finish and audit the A1 family differential;
+> (2) bind its terminal level-7 member to the existing rank-eight transport and
+> complete the category verification/identity join; (3) consume the already
+> closed three-group C7 assurance in an exact bounded workload-accounting
+> successor before removing those three rows from general search; (4) use only
+> terminal `R4_005` evidence to select or reject a proposer profile, then start
+> a fresh rank-four campaign through the committed per-ring resume route; and
+> (5) connect an explicitly bounded untrusted structured-ansatz proposer to the
+> new candidate-batch boundary and measure verified yield without assigning
+> completeness or proposal provenance authority.  Steps (2), (3), and (5) are
+> code-development lanes and do not wait for the active Gröbner calculations.
+
 > **2026-08-25 live operational and scientific successor (supersedes the
 > 2026-08-24 block below):** development is continuing on `main` while all
 > long calculations remain in isolated tmux-owned clean checkouts.  The A1

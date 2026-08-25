@@ -1,5 +1,46 @@
 # Scope, stages, status — the canonical map
 
+> **2026-08-25T23:26Z live operational successor (supersedes every earlier
+> live-status paragraph below, but not their retained scientific results):**
+> development continues on a clean local `main` while six scientific workers
+> run from isolated tmux-owned checkouts: one A1 family differential and five
+> no-authority `R4_005` performance arms.  All six Julia workers remain
+> present and CPU-active.  Process presence, resource use, protocol counters,
+> and phase events remain operational observations rather than verdicts.
+>
+> The A1 levels-five-through-thirteen same-campaign differential has atomically
+> completed levels 5--10.  Level 11 is in its dense pentagon replay at
+> 13,364,856 of 14,636,128 exact equation predicates (91.32%).  The recent
+> event cadence suggests roughly half an hour for this pentagon phase only;
+> its hexagons and levels 12--13 still follow.  No whole-family differential
+> root, path activation, release, or lifecycle authority exists yet.
+>
+> The 16-generator `std` arm reports stable Singular activity with a latest
+> critical-pair queue near 3.44 million.  The 8-generator `mstd` arm remains in
+> iteration two with basis size 10,727 and an expanding queue near 3.96
+> million.  The older 4-generator `mstd` arm remains inside a call whose bytes
+> expose only worker-presence observations.  The localized-v7 arm completed
+> its 5,458-input candidate scan and then entered another CPU-active interval
+> without a completed protocol event.  The corrected toric-v8 arm safely
+> represented its declared `2^92` structural branch count without
+> materializing the partition, completed one exact basis protocol, and then
+> entered a localized membership normal-form calculation.  None of the five
+> arms has returned a proposal, verifier receipt, result, failure root, or
+> COMPLETE; their whole-task completion fractions and ETAs remain unknown.
+>
+> Current `main` now exposes the membership-power denominator, per-power
+> start/return, and native Singular reduction protocol for future executions
+> (`23c3e3d3`, `bc670bac`).  It also exposes complete-basis, radical,
+> witness-lift/serialization, and child-atlas leaf/trace-form stages.  Running
+> checkouts are immutable and are not hot-patched: in particular, the active
+> toric-v8 membership call remains silent under its older bytes.  The next
+> performance decision still consumes terminal evidence or a separately
+> reviewed stop decision; progress alone does not select a proposer profile.
+> The scientific order remains: finish and audit the A1 family differential,
+> bind its terminal level-7 member into the rank-eight category chain, decide
+> the R4 proposer profile from the active experiments, then start a fresh
+> rank-four campaign through the committed per-ring conservative resume route.
+
 > **2026-08-25 later live operational and scientific successor (supersedes
 > the earlier 2026-08-25 block below):** development continues on `main` while
 > four scientific workers remain isolated in tmux-owned clean checkouts.  The

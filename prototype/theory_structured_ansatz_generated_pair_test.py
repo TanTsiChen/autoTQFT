@@ -212,8 +212,28 @@ def main():
         assert all(
             row["disposition"] == "EXACTIFIED_N_ONLY"
             for row in review["members"])
+        assert [
+            (
+                row["structural_profile"]["fusion_coordinate_count"],
+                row["structural_profile"]["gauge_character_rank"],
+                row["structural_profile"]["pentagon_raw_row_count"],
+                row["structural_profile"][
+                    "pentagon_structurally_nonzero_rhs_term_count"],
+            )
+            for row in review["members"]
+        ] == [
+            (27, 6, 1024, 256),
+            (64, 12, 3125, 625),
+            (27, 6, 1024, 256),
+            (64, 12, 3125, 625),
+        ]
+        assert all(
+            row["structural_profile"]["solver_executed"] is False and
+            row["structural_profile"]["verifier_executed"] is False
+            for row in review["members"])
         assert review["execution_accounting"] == {
             "based_ring_exactifier_invocation_count": 4,
+            "structural_profile_invocation_count": 4,
             "category_coordinate_solver_invocation_count": 0,
             "category_verifier_invocation_count": 0,
             "f_symbols_solved": False,
@@ -320,6 +340,9 @@ def main():
             "REJECTED_BY_BASED_RING_EXACTIFIER")
         assert invalid_review["members"][0][
             "exactification_observation_id"] is None
+        assert invalid_review["members"][0]["structural_profile"] is None
+        assert invalid_review["execution_accounting"][
+            "structural_profile_invocation_count"] == 3
         invalid_candidate = _candidate(
             invalid_root,
             invalid_package["context_free"]["candidate_files"][0])
@@ -392,7 +415,7 @@ def main():
     print(
         "theory_structured_ansatz_generated_pair_test=PASS "
         "responses=2 candidates=4 exactified=4 invalid_rejected=1 "
-        "review=4+3/1 cli=1 package_writes=0 matched_runs=2 "
+        "review=4+3/1 profiles=7 cli=1 package_writes=0 matched_runs=2 "
         "provenance_faults=7 execution=UNRUN authority=false")
 
 

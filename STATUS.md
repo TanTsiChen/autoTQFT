@@ -90,8 +90,10 @@
 > examples and reject a schema-valid unit-law fault before any solver call.
 > A separate ephemeral review command now runs those four cheap exactifier
 > probes in a temporary tree, reports exactified versus rejected rows and
-> observation IDs, and proves the frozen package remains byte-for-byte
-> unchanged.  It writes no checkpoint and grants no reusable evidence.
+> observation IDs, adds the existing source-blind F-coordinate/gauge/pentagon
+> structural cost profile for each exactified row, and proves the frozen
+> package remains byte-for-byte unchanged.  It writes no checkpoint, predicts
+> neither runtime nor categorifiability, and grants no reusable evidence.
 > No real LLM pair or complete outcome campaign has run.
 >
 > The fixed 38-candidate rank-eight outcome campaign now also has a

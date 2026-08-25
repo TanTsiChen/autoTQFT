@@ -361,11 +361,15 @@ unit-law fault is rejected there. The bridge neither runs F/R nor publishes a
 result, checkpoint, or scientific authority. Its explicit pre-F/R review
 command reopens the package, runs all four public exactifier/observation calls
 inside a temporary tree, and returns an authority-free exactified/rejected
-vector while leaving the package byte-for-byte unchanged. The review is cheap,
-ephemeral, and deliberately not resumable or reusable. No real pair has run;
-the next step is the frozen two-arm generation, inspection of this review, and
-then the existing complete candidate-outcome route, not a new execution
-framework.
+vector while leaving the package byte-for-byte unchanged. For each exactified
+N-only row it also calls the existing source-blind structural profiler and
+reports F-coordinate count, gauge-character rank, raw pentagon rows, and
+structurally nonzero right-hand-side terms. Those integers help decide whether
+to enter an expensive solver, but predict neither runtime nor categorifiability.
+The review is cheap, ephemeral, and deliberately not resumable or reusable. No
+real pair has run; the next step is the frozen two-arm generation, inspection
+of this review, and then the existing complete candidate-outcome route, not a
+new execution framework.
 
 Report a vector, not one score:
 

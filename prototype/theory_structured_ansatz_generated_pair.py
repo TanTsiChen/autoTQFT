@@ -22,6 +22,7 @@ import stat
 import tempfile
 
 import canonical_identity as CI
+import causal_discovery_scalar_fusion_structural_profile as PROFILE
 import literature_proposal_context as LITERATURE
 import theory_based_ring_ansatz_exactifier as EXACTIFIER
 import theory_candidate as CANDIDATE
@@ -618,10 +619,13 @@ def observe_exactification_yield(root_directory, context):
                         "exactification_observation_id": None,
                         "rank": None,
                         "nonzero_n_row_count": None,
+                        "structural_profile": None,
                     })
                     continue
                 exactified += 1
                 exactification = observation["body"]["exactification"]
+                exact_spec, _raw = _read_document(
+                    review_root, successor["body"]["payload"]["file"])
                 rows.append({
                     "arm": arm,
                     "candidate_ordinal": ordinal,
@@ -634,6 +638,7 @@ def observe_exactification_yield(root_directory, context):
                     "rank": exactification["rank"],
                     "nonzero_n_row_count":
                         exactification["nonzero_n_row_count"],
+                    "structural_profile": PROFILE.profile_spec(exact_spec),
                 })
     return {
         "protocol": REVIEW_PROTOCOL,
@@ -645,6 +650,7 @@ def observe_exactification_yield(root_directory, context):
         "members": rows,
         "execution_accounting": {
             "based_ring_exactifier_invocation_count": len(rows),
+            "structural_profile_invocation_count": exactified,
             "category_coordinate_solver_invocation_count": 0,
             "category_verifier_invocation_count": 0,
             "f_symbols_solved": False,

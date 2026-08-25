@@ -127,9 +127,12 @@
 > the existing exactifier and reject a schema-valid unit-law fault.  No real
 > pair or complete outcome campaign has run.  An ephemeral pre-F/R review
 > command uses the same public exactifier in a temporary tree, reports the
-> four-row exactified/rejected vector, and performs zero writes to the frozen
-> package; it is neither a checkpoint nor reusable scientific evidence.  No
-> new execution framework was added.
+> four-row exactified/rejected vector, and reuses the existing source-blind
+> structural profiler to report F-coordinate, gauge, raw-pentagon, and
+> nonzero-term counts before solver entry.  It performs zero writes to the
+> frozen package; the profile is not an ETA or categorifiability claim, and the
+> review is neither a checkpoint nor reusable scientific evidence.  No new
+> execution framework was added.
 >
 > The fixed 38-candidate rank-eight route now exposes a conservative
 > whole-candidate review boundary rather than an execution cap.  After any

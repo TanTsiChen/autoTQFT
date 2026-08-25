@@ -104,6 +104,25 @@ def _put(store, reference, raw):
     store[reference["artifact_id"]] = raw
 
 
+def _retain_reference(references, store, reference):
+    artifact_id = reference["artifact_id"]
+    try:
+        raw = store[artifact_id]
+    except KeyError as exc:
+        raise FactorizedBraidedVerifiedCategoryAdapterRejected(
+            "factorized verified-category reference lost its bytes") from exc
+    expected = CONTRACT.artifact_reference(
+        artifact_id, reference["artifact_schema"], raw,
+        media_type=reference["media_type"])
+    if expected != reference:
+        _reject("factorized verified-category reference changed")
+    prior = references.get(artifact_id)
+    if prior is not None and prior != reference:
+        raise CI.IdentityCollisionError(
+            "factorized verified-category reference address collided")
+    references[artifact_id] = _copy_exact(reference)
+
+
 def _archive_state(module, directory, manifest_id):
     try:
         archive = module.ARCHIVE.open_archive_session(
@@ -238,6 +257,31 @@ def _compile_reopened(source, c6_root, c6_reference, c6_artifacts,
     member_raw = CI.canonical_bytes(member)
     _put(artifacts, member_reference, member_raw)
     _PRODUCTION_COMMON_VALIDATE(member, artifacts)
+    references = {}
+    for root, reference in (
+            (c6_root, c6_reference), (c7_root, c7_reference)):
+        _retain_reference(references, artifacts, reference)
+        for child in root["body"]["artifact_index"]:
+            _retain_reference(references, artifacts, child)
+    for reference in (
+            identity_reference, parent_reference,
+            source["fusion_subject"], source["braided_subject"],
+            source["fusion_receipt_reference"],
+            source["braided_receipt_reference"]):
+        _retain_reference(references, artifacts, reference)
+    for reference, _raw in (
+            *source["origin_closure_assignments"],
+            *source["origin_assignments"], *assignments,
+            (member_reference, member_raw)):
+        _retain_reference(references, artifacts, reference)
+    for identity, schema in logicals:
+        reference, _raw = _logical_reference(identity, schema)
+        _retain_reference(references, artifacts, reference)
+    if set(references) != set(artifacts):
+        _reject("factorized verified-category assignment closure is incomplete")
+    artifact_assignments = tuple(
+        (references[artifact_id], artifacts[artifact_id])
+        for artifact_id in sorted(artifacts))
     generated = tuple(sorted(
         [*assignments, (member_reference, member_raw)],
         key=lambda row: row[0]["artifact_id"]))
@@ -245,6 +289,7 @@ def _compile_reopened(source, c6_root, c6_reference, c6_artifacts,
         "verified_category_member": member,
         "verified_category_member_reference": member_reference,
         "generated_assignments": generated,
+        "artifact_assignments": artifact_assignments,
         "artifact_bytes_by_id": dict(artifacts),
         "source_discovery_identity": identity_reference,
         "source_two_path_c6": c6_reference,

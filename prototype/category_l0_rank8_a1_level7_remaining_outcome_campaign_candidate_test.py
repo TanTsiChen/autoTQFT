@@ -38,6 +38,23 @@ def _campaign(batch_id, positive=5, unresolved=33):
     }
 
 
+def _review(batch_id):
+    return {
+        "plan_id": "synthetic-plan",
+        "batch_id": batch_id,
+        "candidate_count": 38,
+        "completed_candidate_count": 1,
+        "next_candidate_ordinal": 2,
+        "candidate_outcome_reused_count": 0,
+        "candidate_outcome_fresh_count": 1,
+        "review_boundary_reached": True,
+        "campaign_terminal": False,
+        "result_published": False,
+        "complete_published": False,
+        **dict(RUNNER.CAMPAIGN._FALSE_AUTHORITIES),
+    }
+
+
 def main():
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
@@ -57,10 +74,12 @@ def main():
             accounting, pointed, group, a1, package_directory)
         calls = []
 
-        def campaign_run(batch, *, source_root, output_directory):
+        def campaign_run(batch, *, source_root, output_directory,
+                         review_after_fresh_candidates=None):
             calls.append((batch["batch_id"], source_root, output_directory))
             assert batch["body"]["candidate_count"] == 38
             assert Path(source_root) == package_directory
+            assert review_after_fresh_candidates is None
             return _campaign(batch["batch_id"])
 
         output = Path(parent) / "campaign"
@@ -88,6 +107,43 @@ def main():
             _test_token=RUNNER._TEST_TOKEN)
         assert reopened == summary
 
+        review_calls = []
+
+        def campaign_review(batch, *, source_root, output_directory,
+                            review_after_fresh_candidates=None):
+            review_calls.append((
+                batch["batch_id"], source_root, output_directory,
+                review_after_fresh_candidates))
+            assert review_after_fresh_candidates == 1
+            return _review(batch["batch_id"])
+
+        review_summary = RUNNER._run(
+            package_directory, accounting, pointed, group, a1,
+            Path(parent) / "campaign-review", campaign_review,
+            review_after_fresh_candidates=1,
+            _test_token=RUNNER._TEST_TOKEN)
+        assert len(review_calls) == 1
+        assert review_summary == {
+            "package_id": package["package_id"],
+            "batch_id": package["batch_id"],
+            "input_work_item_count": 45,
+            "previously_verified_positive_work_item_count": 7,
+            "experimental_candidate_count": 38,
+            "completed_experimental_candidate_count": 1,
+            "next_candidate_ordinal": 2,
+            "candidate_outcome_reused_count": 0,
+            "candidate_outcome_fresh_count": 1,
+            "review_boundary_reached": True,
+            "campaign_terminal": False,
+            "result_published": False,
+            "complete_published": False,
+            "unresolved_is_not_nonexistence": True,
+            "observed_yield_is_not_solution_family_exhaustion": True,
+            "general_solver_skip_activation_performed": False,
+            "released_database_used_as_resume_root": False,
+            **dict(RUNNER._FALSE_AUTHORITIES),
+        }
+
         _rejects(
             lambda: RUNNER._run(
                 package_directory, accounting, pointed, group, a1, output,
@@ -107,7 +163,8 @@ def main():
     print(
         "category_l0_rank8_a1_level7_remaining_outcome_campaign_"
         "candidate_test: PASS input=45 known_positive=7 experimental=38 "
-        "observed=5+33 exhaustion=false solver_skip=false authority=false")
+        "observed=5+33 review_after_one=true exhaustion=false "
+        "solver_skip=false authority=false")
 
 
 if __name__ == "__main__":

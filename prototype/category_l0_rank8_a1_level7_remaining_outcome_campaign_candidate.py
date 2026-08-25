@@ -107,24 +107,71 @@ def _summary(package, campaign):
     }
 
 
+def _review_summary(package, campaign):
+    completed = campaign.get("completed_candidate_count")
+    reused = campaign.get("candidate_outcome_reused_count")
+    fresh = campaign.get("candidate_outcome_fresh_count")
+    if (
+            campaign.get("batch_id") != package["batch_id"] or
+            campaign.get("candidate_count") != 38 or
+            type(completed) is not int or not 1 <= completed < 38 or
+            campaign.get("next_candidate_ordinal") != completed + 1 or
+            type(reused) is not int or reused < 0 or
+            type(fresh) is not int or fresh <= 0 or
+            reused + fresh != completed or
+            campaign.get("review_boundary_reached") is not True or
+            campaign.get("campaign_terminal") is not False or
+            campaign.get("result_published") is not False or
+            campaign.get("complete_published") is not False or
+            any(campaign.get(name) is not value
+                for name, value in CAMPAIGN._FALSE_AUTHORITIES.items())):
+        _reject("the rank-eight 38-row review boundary changed")
+    return {
+        "package_id": package["package_id"],
+        "batch_id": package["batch_id"],
+        "input_work_item_count": 45,
+        "previously_verified_positive_work_item_count": 7,
+        "experimental_candidate_count": 38,
+        "completed_experimental_candidate_count": completed,
+        "next_candidate_ordinal": completed + 1,
+        "candidate_outcome_reused_count": reused,
+        "candidate_outcome_fresh_count": fresh,
+        "review_boundary_reached": True,
+        "campaign_terminal": False,
+        "result_published": False,
+        "complete_published": False,
+        "unresolved_is_not_nonexistence": True,
+        "observed_yield_is_not_solution_family_exhaustion": True,
+        "general_solver_skip_activation_performed": False,
+        "released_database_used_as_resume_root": False,
+        **dict(_FALSE_AUTHORITIES),
+    }
+
+
 def _run(package_directory, accounting, pointed, group, a1, output_directory,
-         campaign_run, *, _test_token=None):
+         campaign_run, *, review_after_fresh_candidates=None,
+         _test_token=None):
     if _test_token is not _TEST_TOKEN and campaign_run is not CAMPAIGN.run:
         _reject("rank-eight 38-row campaign route is not production")
     package, batch = _open_package(
         package_directory, accounting, pointed, group, a1)
     campaign = campaign_run(
         batch, source_root=str(package_directory),
-        output_directory=output_directory)
+        output_directory=output_directory,
+        review_after_fresh_candidates=review_after_fresh_candidates)
+    if campaign.get("review_boundary_reached") is True:
+        return _review_summary(package, campaign)
     return _summary(package, campaign)
 
 
-def run(package_directory, accounting, pointed, group, a1, output_directory):
+def run(package_directory, accounting, pointed, group, a1, output_directory,
+        *, review_after_fresh_candidates=None):
     """Run/resume the fixed 38 candidates through public campaign ownership."""
     try:
         return _run(
             package_directory, accounting, pointed, group, a1,
-            output_directory, CAMPAIGN.run)
+            output_directory, CAMPAIGN.run,
+            review_after_fresh_candidates=review_after_fresh_candidates)
     except Rank8A1Level7RemainingOutcomeCampaignRejected:
         raise
     except (CAMPAIGN.StructuredAnsatzBraidedOutcomeBatchRejected,

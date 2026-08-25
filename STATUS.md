@@ -51,6 +51,9 @@
 > COMPARISON.  Terminal arms retain the prior exact evaluation bytes and public
 > reopen path.  This permits the four-candidate calibration to be reviewed one
 > whole candidate at a time when it is eventually run in a safe copy.
+> The fixed 7+38 rank-eight adapter now propagates the same option as well:
+> its paused observation retains the exact `45 = 7 + 38` accounting and no
+> yield or terminal claim.  The superseded 6+39 adapter is unchanged.
 >
 > **2026-08-24 live operational successor:** three scientific computations
 > remain active in named tmux sessions.  A1 levels 5--12 are atomically

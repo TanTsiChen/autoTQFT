@@ -89,6 +89,10 @@
 > evaluation and reopen behavior.  Thus the fixed four-candidate calibration
 > can later run one complete candidate at a time without another resume or
 > checkpoint framework.
+> The fixed 7+38 adapter likewise propagates the option while retaining the
+> exact `45 = 7 known-positive + 38 experimental` accounting; its paused
+> observation makes no yield or terminal claim.  The older 6+39 adapter remains
+> unchanged and is not the planned real route.
 >
 > The immediate order is: (1) finish and audit the A1 family differential;
 > (2) bind its terminal level-7 member to the existing rank-eight transport,

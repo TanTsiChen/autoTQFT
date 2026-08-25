@@ -5,6 +5,10 @@ Usage:
   julia l0_partial_canonical_exhaustion_candidate_campaign.jl run \
       <rank> <external-artifact-root> --code-snapshot <full-git-sha> \
       [--prefix-depth <n>] [--operational-max-new-subtrees <n>]
+  julia l0_partial_canonical_exhaustion_candidate_campaign.jl \
+      run-incremental-v3 <rank> <external-artifact-root> \
+      --code-snapshot <full-git-sha> [--prefix-depth <n>] \
+      [--operational-max-new-subtrees <n>]
   julia l0_partial_canonical_exhaustion_candidate_campaign.jl replay \
       <external-artifact-root> [replay-output]
   julia l0_partial_canonical_exhaustion_candidate_campaign.jl status \
@@ -22,6 +26,7 @@ include(joinpath(@__DIR__, "src", "Enumerate.jl"))
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "src", "L0Exhaustion.jl"))
 include(joinpath(@__DIR__, "src", "L0PartialCanonicalPruningCandidate.jl"))
+include(joinpath(@__DIR__, "src", "L0IncrementalAssociativityCandidate.jl"))
 include(joinpath(
     @__DIR__, "src", "L0PartialCanonicalExhaustionCandidate.jl"))
 
@@ -205,7 +210,7 @@ end
 function main(arguments=ARGS)
     isempty(arguments) && error("missing candidate campaign action")
     action = String(arguments[1])
-    if action == "run"
+    if action in ("run", "run-incremental-v3")
         length(arguments) >= 5 ||
             error("run requires rank, root, and --code-snapshot")
         rank = tryparse(Int, String(arguments[2]))
@@ -224,8 +229,15 @@ function main(arguments=ARGS)
             get(options, "--operational-max-new-subtrees", "0"),
             "operational subtree stop")
         _prepare(snapshot)
-        plan = build_plan(
-            rank; prefix_depth=depth, code_snapshot=String(snapshot))
+        plan = action == "run-incremental-v3" ?
+            build_incremental_plan(
+                rank;
+                prefix_depth=depth,
+                code_snapshot=String(snapshot)) :
+            build_plan(
+                rank;
+                prefix_depth=depth,
+                code_snapshot=String(snapshot))
         _write_stdout(run_campaign(
             plan,
             root;

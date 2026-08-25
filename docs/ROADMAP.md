@@ -4,8 +4,11 @@
 > blocks below):** development remains unblocked by the isolated calculations.
 > The two `R4_005` exact-Gröbner arms are still inside Singular native
 > standard-basis work and continue to emit internal protocol observations.
-> The 16-generator `std` arm remains in iteration one; the 8-generator
-> `mstd` arm remains in iteration two with a retained basis of 10,727.  Both
+> The 16-generator `std` arm remains in iteration one, with its latest native
+> transcript at 4,251,799 characters and critical-pair queue observation at
+> 2,823,190.  The 8-generator `mstd` arm remains in iteration two with a
+> retained basis of 10,727; its latest transcript is 4,718,140 characters,
+> with leading-term degree 33 and queue observation 3,092,569.  Both
 > queues and native transcripts continue to change, but neither arm has
 > published a proposal, terminal attempt, verifier receipt, result, failure,
 > or COMPLETE.  They therefore provide performance observations only, not a
@@ -13,7 +16,7 @@
 >
 > The A1 levels-five-through-thirteen construction has atomically completed
 > levels 5--12 and is in the independent dense replay for level 13.  Its
-> latest exact pentagon observation was 20,794,832 of 52,930,944 equation
+> latest exact pentagon observation was 31,689,884 of 52,930,944 equation
 > predicates.  The family root is still incomplete, so no whole-family claim
 > or path activation follows.  In the independent L0 category lane, the
 > rank-eight partial-canonical campaign produced and freshly replayed all
@@ -51,37 +54,33 @@
 > search branch or result if reporting fails.  The complete ranks-two-through-
 > seven differential and Lean proof were rerun after this source change; the
 > counters and accepted rings remained exact.
-> The first worst-subtree rank-eight timing differential has now returned on
-> the same 61,523,269-node tree with exact counter and ring equality.  The
-> qualified partial-canonical baseline took 1,583.117350875 seconds; the
-> incremental search took 1,072.466846125 seconds and its once-per-layout plan
-> took 0.268410458 seconds.  This is an observed 1.476x search speedup and a
-> 32.256% wall reduction.  The run binds the immediately preceding candidate
-> bytes, before the verdict-inert dynamic-reporting source change, so it is
-> useful performance evidence but not the current source's final performance
-> closure.  A current-byte formal rerun remains required before activation.
-> An authority-free activation-review consumer is now ready for that exact
-> rerun.  It first invokes the existing public validator over the complete
-> current-byte performance artifact and its fixed rank-eight subtree, then
-> joins the already frozen ranks-two-through-seven correctness qualification.
-> A non-positive timing observation deterministically recommends retaining the
-> current implementation; a positive observation only becomes
-> `REVIEW_FOR_SEPARATE_ACTIVATION`.  The review cannot activate code, claims no
-> whole-rank timing result, uses no performance threshold, and requires any
-> eventual switch to be a separate versioned change.  A fresh current-byte
-> rerun is active in a distinct visible tmux session: its 61,523,269-node
-> baseline has returned and its incremental arm has passed 10,000,000 nodes.
-> This is a rank-eight based-ring performance qualification, not a rank-eight
-> category search.  Until the run publishes and validates its artifact, no
-> review or activation conclusion exists.  The preceding current-byte rerun
-> did complete both 61,523,269-node arms
-> with exact node/prune/leaf/ring equality, but then failed before publication:
-> the document validator's expected-key argument shadowed Julia's `keys`
-> function.  No qualification file was written.  The name collision is fixed,
-> its focused regression passes, and the production builder now executes the
-> complete document-validation contract in memory before either expensive arm.
-> A fresh exact-commit rerun is still required; the failed operational run is
-> not timing qualification or activation evidence.
+> The fresh current-byte worst-subtree rank-eight timing differential has now
+> published and publicly reopened.  Both arms traversed exactly 61,523,269
+> nodes with exact prune, leaf, accepted-ring, retained-byte, and persisted-
+> subtree equality.  The qualified partial-canonical baseline took
+> 1,343.750190209 seconds; the once-per-layout incremental plan took
+> 0.631196292 seconds and incremental search took 978.787007208 seconds, for
+> 979.418203500 seconds total.  The observed saving was 364.331986709 seconds,
+> or 27.1% wall time (1.372x).  Qualification ID
+> `l0-incremental-associativity-performance-qualification-sha256-aeae8e85e0377712458c60f8a994b4857c8c207bde3a78fd94c28d88b5d01843`
+> remains a fixed-subtree observation rather than a whole-rank timing claim.
+> The public activation review reopened that artifact and the ranks-two-
+> through-seven correctness qualification, then returned
+> `REVIEW_FOR_SEPARATE_ACTIVATION` under review ID
+> `l0-incremental-associativity-activation-review-sha256-120bb898dbece99a7eabb5b6d9ca3e9a9b504dd332425136c65411f783940360`.
+>
+> The required separate versioned change is now implemented as the explicit
+> `run-incremental-v3` execution profile in the existing resumable per-subtree
+> engine.  It preserves the v2 profile and historical artifacts, builds one
+> incremental watch/layout plan per duality layout rather than per subtree,
+> and binds the frozen correctness, performance, and activation-review
+> evidence into every v3 plan.  A complete rank-three campaign differential
+> matches v2 subtree-by-subtree in every search counter and accepted leaf, and
+> its final ring bytes are exact; partial v3 campaigns reuse only complete
+> immutable subtrees.  This activates an execution strategy, not exhaustion or
+> product authority: all serialized authorities remain false, the full
+> associativity check still runs at every leaf, and no rank-eight category or
+> solver result follows.
 >
 > The optimized real eleven-record Kac build published a canonical bundle
 > containing all 11 records, and the clean detached public full-reopen has now
@@ -96,31 +95,29 @@
 > exit 137 before publishing a pair root or final result.  That retained site
 > is operationally incomplete and grants no mathematical conclusion.
 >
-> Current development bytes replace only that independent factorial
-> materialization with an exhaustive fixed-source-order constraint backtrack.
-> The new route prunes solely on already decidable injectivity, unit, dual, and
-> exact fusion-coefficient contradictions and retains a final full-N check.
-> For the same `A:14:1` diagonal it visits 743 nodes and finds the same eight
-> maps; a source-bound in-memory pass over all 121 prepared pairs returned in
-> 97.738 seconds, agreed with the primary route on every mapping count, and
-> matched the first 36 old durable pair projections after removing only
-> algorithm-specific telemetry.  Focused brute-force oracles, the rank-15
-> stress case, the full Kac fake flow, compile, privacy, and diff checks pass.
-> These uncommitted development checks are not a durable 121-pair result; after
-> reviewed commit, the complete real harness must run again from the immutable
-> prepared root.  The next execution gates remain, in order:
-> finish and audit the
-> A1 family; retain the completed rank-eight replay, independently assured
-> obstruction partition, and complete 45-ring realization workload without
-> treating obstruction survival or routing priority as positive evidence; run
-> the A1 whole-family
-> dense-versus-path differential; decide incremental-associativity activation
-> only from its correctness plus timing evidence; audit both R4 arm closures
-> before selecting a proposer profile; and rerun then publicly validate the
-> optimized Kac 121-pair root.  Rank nine, A1 level
-> fourteen, and a fresh
-> resumable full rank-four campaign remain downstream rather than being
-> launched speculatively.
+> The fixed-source-order constraint backtrack is now both committed and closed
+> by a fresh real 121-pair run from the immutable prepared root.  The run
+> published all 121 canonical pair documents plus its final root under ID
+> `kac-rank15-fibre-only-run-sha256:eb533a99b2ab7f23de60f4e1ed67be88402d3bef7b0f9efbc492d1c9a330d101`.
+> Independent read-only validation recomputed every canonical byte count,
+> SHA-256, pair ID, complete fibre, order, and run identity.  The exact mapping-
+> count histogram is 0:102, 2:14, 4:2, 8:1, 22:1, and 32:1; nineteen ordered
+> pairs have nonempty necessary relabelling fibres and 102 have empty fibres.
+> All primary/independent counts agree.  These are exact N-level necessary-
+> invariant results only: no nonempty fibre establishes category equivalence,
+> and every scientific, equivalence, benchmark, release, and product authority
+> remains false.
+>
+> The next execution gates remain, in order: finish and audit the A1 family;
+> run its whole-family dense-versus-path differential; continue monitoring both
+> R4 arms until each reaches a terminal closure before choosing any proposer
+> profile; then start a fresh versioned resumable rank-four campaign only under
+> that reviewed profile.  In parallel, the now-activated incremental L0 profile
+> may drive future based-ring enumeration, while the complete 45-ring rank-eight
+> realization workload remains the actual category-search queue and must retain
+> every item until exact F/R verification.  Rank nine, A1 level fourteen, and
+> rank five real search remain later heavy slots rather than prerequisites for
+> continuing code and theory development.
 
 > **2026-08-23 live operational successor (supersedes the current-status
 > block immediately below):** two isolated, tmux-owned, no-authority

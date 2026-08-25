@@ -1,5 +1,36 @@
 # Project status
 
+> **2026-08-24 live operational successor:** three scientific computations
+> remain active in named tmux sessions.  A1 levels 5--12 are atomically
+> complete and level 13 independent dense replay has reached 31,689,884 of
+> 52,930,944 pentagon predicates.  The two `R4_005` exact-GB arms remain
+> inside native Singular work and continue to emit changing transcripts and
+> critical-pair queues; neither has a proposal, terminal attempt, verifier
+> receipt, result, failure root, or COMPLETE.  These observations establish
+> internal execution only, not percentages, ETAs, or scientific verdicts.
+>
+> The current-byte rank-eight incremental-associativity performance artifact
+> is complete and publicly reopened.  On the fixed 61,523,269-node stress
+> subtree the v2 baseline took 1,343.750190209 seconds and the incremental
+> plan plus search took 979.418203500 seconds, with exact scientific
+> projection equality.  The activation review recommended a separate
+> versioned change.  Current main implements that change as an explicit v3
+> execution profile in the existing resumable per-subtree engine; it builds
+> the watch plan once per layout, preserves v2, and matches a complete rank-
+> three v2 campaign subtree-by-subtree.  All persisted authorities remain
+> false; this is based-ring search acceleration, not a rank-eight category.
+>
+> The optimized finite-Kac 121-pair campaign also completed and independently
+> reopened.  All 121 primary and independent complete-N fibres agree; 19 are
+> nonempty and 102 empty, with mapping-count histogram
+> `0:102,2:14,4:2,8:1,22:1,32:1`.  A nonempty fibre remains unresolved until
+> exact joint F/R C7, so no category equivalence, database disposition, or
+> lifecycle authority follows.  The next heavy science gates are the A1
+> family close and whole-family dense/path differential, terminal audit of
+> both R4 arms, then a fresh same-profile resumable rank-four campaign.  The
+> 45-item rank-eight realization queue remains available for subsequent exact
+> F/R work and does not block continuing development.
+>
 > **2026-08-23 live operational successor (supersedes the current-status
 > block immediately below):** two clean-copy, tmux-owned `R4_005` exact-GB
 > arms are currently active.  The `incremental_std_v1` arm remains in its

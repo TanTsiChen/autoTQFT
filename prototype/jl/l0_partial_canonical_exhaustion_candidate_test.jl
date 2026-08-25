@@ -9,6 +9,8 @@ include(joinpath(@__DIR__, "src", "L0Exhaustion.jl"))
 include(joinpath(
     @__DIR__, "src", "L0PartialCanonicalPruningCandidate.jl"))
 include(joinpath(
+    @__DIR__, "src", "L0IncrementalAssociativityCandidate.jl"))
+include(joinpath(
     @__DIR__, "src", "L0PartialCanonicalExhaustionCandidate.jl"))
 include(joinpath(
     @__DIR__, "l0_partial_canonical_exhaustion_candidate_campaign.jl"))
@@ -235,10 +237,93 @@ function main()
     bad_authority["authorities"]["scientific_authority"] = true
     rejects(() -> V2.validate_plan(bad_authority))
 
+    incremental_plan = V2.build_incremental_plan(
+        3; prefix_depth=2, code_snapshot=snapshot)
+    @test V2.validate_plan(incremental_plan) == incremental_plan
+    @test incremental_plan["schema"] == V2.INCREMENTAL_PLAN_SCHEMA
+    @test startswith(incremental_plan["plan_id"], "L0PC3P-sha256-")
+    @test all(
+        startswith(subtree["subtree_id"], "L0PC3S-sha256-")
+        for layout in incremental_plan["layouts"]
+        for subtree in layout["subtrees"])
+    @test incremental_plan["execution_profile"] ==
+        V2.INCREMENTAL_EXECUTION_PROFILE
+    @test incremental_plan["incremental_associativity_activated"] === true
+    @test incremental_plan["enumerator_ruleset"] ==
+        V2.INCREMENTAL_ENUMERATOR_RULESET
+    @test incremental_plan["activation_evidence"] ==
+        V2._activation_reference()
+    @test incremental_plan["activation_evidence"][
+        "separate_versioned_activation_change_implemented"] === true
+    @test any(
+        row["path"] ==
+            "prototype/jl/src/L0IncrementalAssociativityCandidate.jl"
+        for row in incremental_plan["implementation_sources"])
+    changed_activation = deepcopy(incremental_plan)
+    changed_activation["activation_evidence"][
+        "candidate_faster_observed"] = false
+    rejects(() -> V2.validate_plan(changed_activation))
+
+    mktempdir() do parent
+        baseline_root = joinpath(parent, "baseline")
+        root = joinpath(parent, "incremental")
+        baseline_index = V2.run_campaign(plan, baseline_root)
+        partial_incremental = V2.run_campaign(
+            incremental_plan, root; operational_max_new_subtrees=1)
+        @test partial_incremental["completed_subtrees"] == 1
+        @test partial_incremental["pending_subtrees"] ==
+            partial_incremental["total_subtrees"] - 1
+        index = V2.run_campaign(incremental_plan, root)
+        @test index["schema"] == V2.INCREMENTAL_INDEX_SCHEMA
+        @test index["completed_subtrees"] == index["total_subtrees"]
+        @test index["total_subtrees"] == baseline_index["total_subtrees"]
+        baseline_rows = L0Exhaustion._expected_subtrees(plan)
+        rows = L0Exhaustion._expected_subtrees(incremental_plan)
+        @test length(rows) == length(baseline_rows)
+        for (baseline_row, row) in zip(baseline_rows, rows)
+            baseline_artifact = V2.load_canonical_document(joinpath(
+                baseline_root,
+                split(String(baseline_row.subtree["artifact"]), '/')...))
+            artifact = V2.load_canonical_document(joinpath(
+                root, split(String(row.subtree["artifact"]), '/')...))
+            @test artifact["counters"]["nodes"] ==
+                baseline_artifact["counters"]["nodes"]
+            @test artifact["counters"]["associativity_prunes"] ==
+                baseline_artifact["counters"]["associativity_prunes"]
+            @test artifact["counters"]["canonical_prunes"] ==
+                baseline_artifact["counters"]["canonical_prunes"]
+            @test artifact["counters"]["leaves"] ==
+                baseline_artifact["counters"]["leaves"]
+            @test artifact["counters"]["accepts"] ==
+                baseline_artifact["counters"]["accepts"]
+            @test canonical_json(artifact["accepted_leaves"]) ==
+                canonical_json(baseline_artifact["accepted_leaves"])
+        end
+        first_artifact = V2.load_canonical_document(joinpath(
+            root, split(String(first(rows).subtree["artifact"]), '/')...))
+        @test first_artifact["schema"] == V2.INCREMENTAL_SUBTREE_SCHEMA
+        @test first_artifact["counters"][
+            "incremental_associativity_equation_checks"] > 0
+        replay = V2.replay_candidate(incremental_plan, root)
+        baseline_replay = V2.replay_candidate(plan, baseline_root)
+        @test replay["schema"] == V2.INCREMENTAL_REPLAY_SCHEMA
+        @test replay["incremental_associativity_activated"] === true
+        @test replay["accepted_ring_count"] == 4
+        @test canonical_json(replay["rings"]) ==
+            canonical_json(baseline_replay["rings"])
+        @test replay["checks"][
+            "incremental_associativity_profile_replayed"] === true
+        @test replay["checks"][
+            "full_associativity_rechecked_at_every_leaf"] === true
+        @test replay["authorities"] == V2._FALSE_AUTHORITIES
+        V2.write_replay(joinpath(root, "replay.json"), replay)
+    end
+
     println(
         "l0_partial_canonical_exhaustion_candidate_test: PASS ",
         "rank=3 rings=4 partial_resume=true fresh_replay=true ",
-        "v1_ring_bytes_equal=true all_authorities=false")
+        "v1_ring_bytes_equal=true incremental_v3=true ",
+        "all_authorities=false")
 end
 
 main()

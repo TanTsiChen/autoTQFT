@@ -118,6 +118,45 @@ def _fsync_directory(path, operations):
         operations["close"](descriptor)
 
 
+def _write_new(path, raw, operations):
+    with operations["open_file"](path, "xb", buffering=0) as handle:
+        offset = 0
+        while offset < len(raw):
+            written = handle.write(raw[offset:])
+            if not written:
+                _reject("single-candidate input copy made no progress")
+            offset += written
+        operations["fsync"](handle.fileno())
+    _fsync_directory(path.parent, operations)
+
+
+def _stage_candidate_input(batch, source_root, staged_root, operations):
+    """Copy one envelope and payload into a private discovery input root."""
+    row = batch["body"]["candidates"][0]
+    staged_root.mkdir()
+    for relative in (row["payload_file"], row["envelope_file"]):
+        source = Path(source_root) / relative
+        target = staged_root / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            raw = source.read_bytes()
+        except OSError as exc:
+            raise FactorizedBraidedSingleCandidateCampaignRejected(
+                "single-candidate source bytes are unavailable") from exc
+        _write_new(target, raw, operations)
+    for directory in sorted(
+            {staged_root, *(path.parent for path in staged_root.rglob("*"))},
+            key=lambda path: len(path.parts), reverse=True):
+        if directory.is_dir():
+            _fsync_directory(directory, operations)
+    rebuilt = operations["batch_build"](
+        str(staged_root), [row["envelope_file"]],
+        blocking_profile="braided_fusion_category")
+    if rebuilt != batch:
+        _reject("single-candidate private input snapshot changed")
+    return row["envelope_file"]
+
+
 def _summary(batch, archived):
     row = batch["body"]["candidates"][0]
     if (archived.get("source_route") != "category_factorized_v1" or
@@ -166,13 +205,16 @@ def _run_core(root, candidate_file, output_directory, repo, environment,
     staging = Path(operations["mkdtemp"](
         prefix=".autotqft-factorized-single-candidate-",
         dir=str(output.parent)))
-    discovery_directory = staging / "discovery"
+    staged_root = staging / "input"
+    discovery_directory = staged_root / "discovery"
     c6_directory = staging / "two-path-c6"
     c7_directory = staging / "independent-c7"
     archive_directory = staging / "lane-neutral-archive"
     try:
+        staged_candidate = _stage_candidate_input(
+            batch, root, staged_root, operations)
         discovery = operations["discovery_run"](
-            candidate_file, root=root,
+            staged_candidate, root=str(staged_root),
             output_dir=str(discovery_directory), repo=repo,
             environment=environment)
         input_row = batch["body"]["candidates"][0]
@@ -186,10 +228,10 @@ def _run_core(root, candidate_file, output_directory, repo, environment,
                 discovery.get("source_candidate") != expected_source):
             _reject("single candidate did not reach exact braided identity")
         c6 = operations["c6_run"](
-            discovery_directory, root, c6_directory, repo=repo,
+            discovery_directory, str(staged_root), c6_directory, repo=repo,
             environment=environment)
         c7 = operations["c7_run"](
-            discovery_directory, root, c7_directory, repo=repo,
+            discovery_directory, str(staged_root), c7_directory, repo=repo,
             environment=environment)
         if (c6.get("all_six_receipts_proved") is not True or
                 c6.get("public_durable_reopen_passed") is not True or
@@ -199,8 +241,13 @@ def _run_core(root, candidate_file, output_directory, repo, environment,
                 root, [candidate_file],
                 blocking_profile="braided_fusion_category") != batch:
             _reject("single-candidate input changed during execution")
+        if operations["batch_build"](
+                str(staged_root), [staged_candidate],
+                blocking_profile="braided_fusion_category") != batch:
+            _reject("single-candidate private input changed during execution")
         archived = operations["archive_run"](
-            discovery_directory, root, c6_directory, c6["manifest_id"],
+            discovery_directory, str(staged_root),
+            c6_directory, c6["manifest_id"],
             c7_directory, c7["manifest_id"], archive_directory, repo=repo)
         if operations["archive_reopen"](
                 archive_directory, archived["manifest_id"]) != archived:
@@ -235,6 +282,7 @@ _PRODUCTION_OPERATIONS = MappingProxyType({
     "fsync": _PRODUCTION_FSYNC,
     "close": _PRODUCTION_CLOSE,
     "rmtree": _PRODUCTION_RMTREE,
+    "open_file": _PRODUCTION_OPEN,
 })
 
 

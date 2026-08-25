@@ -50,9 +50,13 @@ def _fake_operations(events, *, stop=None):
             output_directory, discovery_directory, environment, repo=repo)
 
     def discovery_run(candidate, *, root, output_dir, repo, environment):
-        del repo, environment
+        del environment
         events.append("discovery")
-        Path(output_dir).mkdir()
+        assert Path(output_dir).parent == Path(root)
+        assert Path(root).name == "input"
+        prepared, _relative = CAMPAIGN.DISCOVERY.BASE._prepare_output(
+            root, output_dir, repo)
+        assert Path(prepared) == Path(output_dir)
         if stop == "discovery":
             return {"stage": "CAUSAL_BRAIDED_UNRESOLVED"}
         row = CAMPAIGN.BATCH.build(
@@ -120,6 +124,7 @@ def _fake_operations(events, *, stop=None):
         "fsync": CAMPAIGN.os.fsync,
         "close": CAMPAIGN.os.close,
         "rmtree": CAMPAIGN.shutil.rmtree,
+        "open_file": CAMPAIGN._PRODUCTION_OPEN,
     }
 
 

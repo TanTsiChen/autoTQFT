@@ -54,14 +54,21 @@
 > row 17/ring 34, `Rep(D20)` matches row 11/ring 1, and `Rep(Dic5)` matches row
 > 12/ring 56.  The tensor rules were checked on every ordered triple and were
 > independently reconstructed from complete character tables; the dicyclic
-> route explicitly retains its nontrivial `x1`/`x3` dual pair.  These are
-> existence routes for abstract symmetric fusion categories, not materialized
-> F/R presentations: no current category verifier or identity has consumed
-> them, so none of the three rows has yet been removed from the 42-item
-> general-search denominator.  The shared successor should construct exact
-> Clebsch--Gordan/F/R coordinates and pass the ordinary category verifier,
-> instead of sending these known group-theoretical cases through a blind
-> Gröbner search.
+> route explicitly retains its nontrivial `x1`/`x3` dual pair.  A shared exact
+> representation-matrix constructor now derives multiplicities from complete
+> intertwiner spaces, fixes deterministic Clebsch--Gordan bases, computes F as
+> the exact triple-tensor change of basis, and computes symmetric R from the
+> tensor flip.  It materialized three canonical `spec@v3` fixtures with exact
+> N/F/R denominators `88/991/73`, `106/1399/91`, and `88/991/73`.
+> Fresh general-verifier processes checked every one of their 588,222 combined
+> pentagon predicates and 56,928 combined hexagon predicates; all three
+> returned fusion `PROVED`, braided `PROVED`, and classification `symmetric`.
+> The fixtures and construction manifest intentionally persist no ordinary
+> verifier receipt or category identity yet, so none of the three rows has
+> been removed from the 42-item general-search denominator.  The next shared
+> proposer/receipt/identity join should consume these fixed bytes through the
+> existing category pipeline instead of sending the known group-theoretical
+> cases through a blind Gröbner search.
 >
 > The 45-item realization workload is also explicitly a multiplicity-free
 > scope, not the universe of rank-eight fusion categories.  For example,
@@ -75,9 +82,9 @@
 > the A1 family; (2) run/audit its same-commit whole-level dense-versus-path
 > differential; (3) bind the terminal level-7 member to the rank-eight
 > transport and complete category verification/identity; (4) implement the
-> shared exact representation-category coordinate construction for the three
-> finite-group routes and pass each through the current verifier/identity
-> chain; (5) use terminal `R4_005` evidence to select or reject an exact
+> source-blind fixture proposer for the three finite-group routes and pass its
+> fixed subjects through the current receipt/identity chain; (5) use terminal
+> `R4_005` evidence to select or reject an exact
 > proposer profile; (6) start a fresh rank-four campaign through the committed
 > per-ring minimal-resume route,
 > never importing the old 44+intent-only operational prefix across a changed

@@ -110,6 +110,26 @@ def main():
             "sp2_identity_invocation_count": 0,
             "independent_c7_invocation_count": 0,
         }
+        assert PIPELINE.reopen(
+            source_file, root=root, output_dir=unresolved_output,
+            repo=REPO) == unresolved
+
+        identity_path = os.path.join(
+            unresolved_output, PIPELINE._BRAIDED_DIRECTORY,
+            PIPELINE.IDENTITY.RESULT_FILE)
+        identity_raw = open(identity_path, "rb").read()
+        with open(identity_path, "ab") as handle:
+            handle.write(b" ")
+        _reject(
+            lambda: PIPELINE.reopen(
+                source_file, root=root, output_dir=unresolved_output,
+                repo=REPO),
+            "a changed durable identity result")
+        with open(identity_path, "wb") as handle:
+            handle.write(identity_raw)
+        assert PIPELINE.reopen(
+            source_file, root=root, output_dir=unresolved_output,
+            repo=REPO) == unresolved
 
         positive_output = os.path.join(root, "positive")
         positive, calls = _fake_positive(root, source_file, positive_output)

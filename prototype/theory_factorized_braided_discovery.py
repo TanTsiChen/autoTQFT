@@ -26,6 +26,21 @@ class FactorizedBraidedDiscoveryRejected(ValueError):
     """The prepared campaign or braided result crossed this composition."""
 
 
+def _load_exact(path, label):
+    if os.path.islink(path) or not os.path.isfile(path):
+        raise FactorizedBraidedDiscoveryRejected(label + " is unavailable")
+    try:
+        raw = open(path, "rb").read()
+        document = CI.loads_exact_json(raw.decode("utf-8"))
+    except (OSError, UnicodeError, TypeError, ValueError) as exc:
+        raise FactorizedBraidedDiscoveryRejected(
+            label + " could not be read exactly") from exc
+    if CI.canonical_bytes(document) != raw:
+        raise FactorizedBraidedDiscoveryRejected(
+            label + " is not canonical exact JSON")
+    return document
+
+
 def _load_parent(result_root):
     path = os.path.join(result_root, IDENTITY.BRAIDED.RESULT_FILE)
     try:
@@ -112,6 +127,49 @@ def run(source_candidate_file, *, root, output_dir, repo=REPO,
         result_root=result_root, repo=repo)
     parent = _load_parent(result_root)
     BASE._fsync_directory(prepared["output_dir"])
+    return _summary(prepared, parent, identity)
+
+
+def reopen(source_candidate_file, *, root, output_dir, repo=REPO):
+    """Deep-reopen one normal-return discovery without rerunning C4/C5/SP2."""
+    output = os.path.abspath(output_dir)
+    if os.path.islink(output) or not os.path.isdir(output):
+        raise FactorizedBraidedDiscoveryRejected(
+            "factorized braided output root is unavailable")
+    source = BASE._safe_source(
+        root, source_candidate_file, _BLOCKING_PROFILE)
+    successor = _load_exact(
+        os.path.join(output, BASE._CANDIDATE_FILE),
+        "factorized exactified candidate")
+    exactification = _load_exact(
+        os.path.join(output, BASE._EXACTIFICATION_FILE),
+        "factorized exactification observation")
+    campaign_path = os.path.join(output, BASE._CAMPAIGN_FILE)
+    campaign = _load_exact(campaign_path, "factorized discovery campaign")
+    identity_root = os.path.join(output, _BRAIDED_DIRECTORY)
+    identity = _load_exact(
+        os.path.join(identity_root, IDENTITY.RESULT_FILE),
+        "factorized braided identity result")
+    try:
+        BASE.CANDIDATE.validate_envelope(successor, root=root)
+        BASE.EXACTIFICATION.validate_observation(
+            exactification, source, successor, root=root)
+        BASE.CAMPAIGN.validate_campaign(campaign, root=root, repo=repo)
+        IDENTITY.validate_result(
+            identity, campaign_path, root=root,
+            result_root=identity_root, repo=repo)
+        parent = _load_parent(identity_root)
+    except FactorizedBraidedDiscoveryRejected:
+        raise
+    except (KeyError, OSError, TypeError, ValueError) as exc:
+        raise FactorizedBraidedDiscoveryRejected(
+            "factorized braided discovery did not deeply reopen") from exc
+    prepared = {
+        "source": source,
+        "exactification": exactification,
+        "successor": successor,
+        "campaign": campaign,
+    }
     return _summary(prepared, parent, identity)
 
 

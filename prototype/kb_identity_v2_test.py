@@ -2,6 +2,7 @@
 
 import copy
 import hashlib
+import inspect
 import json
 import os
 import tempfile
@@ -189,6 +190,45 @@ def main():
         lambda: CGL.validate_canonical_saturated_left_kernel(
             exponent_matrix, wrong),
         "non-annihilating gauge-character basis")
+
+    # The large-coordinate SP2 path uses exactly the same integer
+    # annihilation proposition, but its exponent matrix and HNF basis are both
+    # structurally sparse.  Lock the sparse implementation against an
+    # independent dense dot-product oracle over exhaustive small signed rows.
+    for width in range(1, 5):
+        for mask in range(1 << (2 * width)):
+            matrix = [
+                [
+                    ((mask >> (2 * index)) & 3) - 1
+                    for index in range(width)
+                ],
+                [1 if index % 2 == 0 else -1 for index in range(width)],
+                [0 for _index in range(width)],
+            ]
+            trial_rows = [
+                [left, right, zero]
+                for left in (-2, -1, 0, 1, 2)
+                for right in (-1, 0, 1)
+                for zero in (0, 1)
+            ]
+            for trial in trial_rows:
+                dense = all(
+                    sum(
+                        trial[row] * matrix[row][column]
+                        for row in range(len(matrix))) == 0
+                    for column in range(width))
+                try:
+                    CGL._validate_sparse_left_annihilation(
+                        matrix, [trial], width)
+                    sparse = True
+                except ValueError:
+                    sparse = False
+                assert sparse is dense
+
+    sparse_source = inspect.getsource(
+        CGL._validate_sparse_left_annihilation)
+    assert "if coefficient == 0" in sparse_source
+    assert "if value != 0" in sparse_source
 
     spine_schema = json.load(open(os.path.join(
         HERE, "schemas", "spine_v2_proposal.schema.json")))

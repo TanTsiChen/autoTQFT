@@ -109,6 +109,36 @@ def _is_row_hnf(basis):
     return True
 
 
+def _validate_sparse_left_annihilation(matrix, basis, gauge_dimension):
+    """Check ``basis * matrix == 0`` without multiplying structural zeros.
+
+    Gauge exponent rows have only a few nonzero entries, and canonical kernel
+    rows are commonly sparse as well.  The former implementation scanned the
+    complete support axis for every basis-row/column pair.  That is exact but
+    becomes the dominant SP2 cost for large scalar coordinate sets.  This
+    implementation accumulates the same integer dot products from the exact
+    nonzero supports of both operands; it changes neither the accepted lattice
+    nor the independent rank, saturation, or HNF checks below.
+    """
+    row_supports = [
+        tuple(
+            (column, value)
+            for column, value in enumerate(matrix_row)
+            if value != 0)
+        for matrix_row in matrix
+    ]
+    for basis_row in basis:
+        accumulated = [0] * gauge_dimension
+        for source_index, coefficient in enumerate(basis_row):
+            if coefficient == 0:
+                continue
+            for column, exponent in row_supports[source_index]:
+                accumulated[column] += coefficient * exponent
+        if any(accumulated):
+            raise ValueError(
+                "gauge-character basis does not annihilate the exponent matrix")
+
+
 def validate_canonical_saturated_left_kernel(exponent_matrix, basis):
     """Prove that ``basis`` is the canonical complete integer left kernel.
 
@@ -134,13 +164,7 @@ def validate_canonical_saturated_left_kernel(exponent_matrix, basis):
     if not _is_row_hnf(basis):
         raise ValueError("gauge-character basis is not canonical row-Hermite")
 
-    for row in basis:
-        for column in range(gauge_dimension):
-            if sum(
-                    row[index] * matrix[index][column]
-                    for index in range(support_size)) != 0:
-                raise ValueError(
-                    "gauge-character basis does not annihilate the exponent matrix")
+    _validate_sparse_left_annihilation(matrix, basis, gauge_dimension)
 
     basis_dm = _domain_matrix(
         basis, len(basis), support_size)

@@ -1,17 +1,22 @@
 # Project status
 
 > **2026-08-25 live operational and development successor:** development
-> remains active on `main` while five scientific workers run in isolated,
+> remains active on `main` while four scientific workers run in isolated,
 > tmux-owned clean checkouts.  The A1 levels-five-through-thirteen
 > dense-versus-path campaign has completed levels 5--10 and is in level 11's
-> dense pentagon replay; its latest retained observation is 6,219,072 of
-> 14,636,128 predicates.  A current-source rank-eight representation-category
-> C7 replay is also active and has advanced into its signature-candidate
-> phases.  Three `R4_005` exact-Gröbner arms remain CPU-active: the 8- and
+> dense pentagon replay; its latest retained observation is 6,448,920 of
+> 14,636,128 predicates.  The current-source rank-eight representation-category
+> C7 successor has now returned normally, durably archived, and publicly
+> reopened: all three joint F/R replays agree with their independent SP2
+> envelopes across 28 invariant candidates.  Its assurance ID is
+> `category-l0-rank8-group-rep-independent-c7-sha256-f496c8505c14483432e7043d7b12a13fc2e79e055c862869cc63483da8344d5a`.
+> Three `R4_005` exact-Gröbner arms remain CPU-active: the 8- and
 > 16-generator arms expose changing Singular native transcripts, while the
 > old-byte 4-generator arm remains inside a later `mstd` call with only worker-
-> presence observations.  None of these active computations has been
-> interrupted or assigned a scientific verdict.
+> presence observations.  None of these four active computations has been
+> interrupted or assigned a scientific verdict.  The completed C7 successor
+> remains an authority-free bounded assurance, not novelty, admission, release,
+> or rank-eight census authority.
 >
 > The bounded proposal-method lane now has both direct-exact and structured-
 > ansatz experimental routes.  The structured route freezes matched context-

@@ -2,12 +2,12 @@
 
 > **2026-08-25 later live operational and scientific successor (supersedes
 > the earlier 2026-08-25 block below):** development continues on `main` while
-> five scientific workers remain isolated in tmux-owned clean checkouts.  The
+> four scientific workers remain isolated in tmux-owned clean checkouts.  The
 > A1 levels-five-through-thirteen construction is complete and publicly
 > reopened.  Its same-campaign dense-versus-path differential has atomically
 > completed levels 5--10 and is in the level-11 dense pentagon replay.  The
-> latest retained observation is 6,219,072 of 14,636,128 equation predicates
-> (42.49%).  Levels 12 and 13 still follow; no whole-family differential root,
+> latest retained observation is 6,448,920 of 14,636,128 equation predicates
+> (44.06%).  Levels 12 and 13 still follow; no whole-family differential root,
 > path activation, release, or lifecycle authority exists yet.
 >
 > Three no-authority `R4_005` exact-Gröbner performance arms are active.  The
@@ -35,8 +35,12 @@
 > This closes that three-object assurance cohort; it does not by itself mutate
 > the 45-row workload, claim novelty or external comparison, or grant
 > admission, release, writer, product, or rank-eight census authority.  A
-> current-source successor C7 replay is now active and exposing its composite
-> replay phases; it remains operationally incomplete.
+> current-source successor C7 replay has now also returned normally, archived,
+> and publicly reopened under assurance ID
+> `category-l0-rank8-group-rep-independent-c7-sha256-f496c8505c14483432e7043d7b12a13fc2e79e055c862869cc63483da8344d5a`.
+> Its three joint replays agree with their independent SP2 envelopes across 28
+> invariant candidates.  This is a current-source bounded assurance successor,
+> not novelty, admission, release, writer, product, or census authority.
 >
 > The structured-ansatz development path now has an exact 6+39 rank-eight
 > accounting and input package plus a complete candidate-local outcome and

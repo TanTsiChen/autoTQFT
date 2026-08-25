@@ -121,6 +121,16 @@ def main() -> int:
             handle.write(raw[split:] + b"\n")
         assert tail.read_complete_lines() == [raw + b"\n"]
 
+        restart_path = os.path.join(temporary, "restart-progress.jsonl")
+        with open(restart_path, "wb") as handle:
+            handle.write(raw + b"\n")
+        restart_tail = WATCH._Tail(restart_path, start_at_end=True)
+        assert restart_tail.read_complete_lines() == []
+        returned_raw = _raw(state="RETURNED")
+        with open(restart_path, "ab") as handle:
+            handle.write(returned_raw + b"\n")
+        assert restart_tail.read_complete_lines() == [returned_raw + b"\n"]
+
         with open(path, "wb") as handle:
             handle.write(raw + b"\n")
         output = io.StringIO()
@@ -253,6 +263,15 @@ def main() -> int:
             assert WATCH._render_new(
                 [WATCH._Tail(native_path)], singular_history) == 6
             assert WATCH._render_singular_trends(singular_history) == 1
+        assert "Singular native delta_chars=50000" in \
+            native_output.getvalue()
+        assert "total_chars=300000" in native_output.getvalue()
+        assert "new_basis=3000" in native_output.getvalue()
+        assert "zero_reductions=15000" in native_output.getvalue()
+        assert "queue=2180000" in native_output.getvalue()
+        assert "raw_retained=true" in native_output.getvalue()
+        assert "raw protocol tail:" not in native_output.getvalue()
+        assert " source=.../" in native_output.getvalue()
         assert "singular_trend" in native_output.getvalue()
         assert "state=EXPANDING" in native_output.getvalue()
         assert "stale_after_seconds=4500" in native_output.getvalue()
@@ -339,7 +358,8 @@ def main() -> int:
                 ["--poll-seconds", "nan", path],
                 ["--poll-seconds", "inf", path],
                 ["--follow", "--stable-seconds", "nan", path],
-                ["--follow", "--stable-seconds", "inf", path]):
+                ["--follow", "--stable-seconds", "inf", path],
+                ["--start-at-end", path]):
             with contextlib.redirect_stderr(io.StringIO()):
                 try:
                     WATCH.main(arguments)

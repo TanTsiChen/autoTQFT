@@ -150,6 +150,19 @@ def _display_text(value: str, limit: int = 512) -> str:
     return result
 
 
+def _display_source(source: str) -> str:
+    """Keep a log locatable without repeating its machine-wide path."""
+    escaped = _display_text(source)
+    parts = escaped.split(os.sep)
+    if len(parts) <= 4:
+        return escaped
+    visible = parts[-4:]
+    for index, part in enumerate(visible):
+        if len(part) > 52:
+            visible[index] = part[:28] + "..." + part[-12:]
+    return "..." + os.sep + os.sep.join(visible)
+
+
 def _display_message(document: dict[str, Any]) -> str | None:
     """Compact a complete native Singular line without discarding evidence.
 
@@ -159,6 +172,40 @@ def _display_message(document: dict[str, Any]) -> str | None:
     reports that make the long computation inspectable.
     """
     message = document.get("message")
+    if document.get("event_kind") == "WORKER_NATIVE_PROTOCOL_PROGRESS":
+        try:
+            native = SINGULAR_TELEMETRY.observation_from_progress_event(
+                document)
+        except SINGULAR_TELEMETRY.SingularTelemetryRejected:
+            native = None
+        if native is not None:
+            fields = [
+                "Singular native",
+                "delta_chars=%d" % native["protocol_character_delta"],
+                "total_chars=%d" % native["protocol_character_total"],
+                "new_basis=%d" %
+                native["new_standard_basis_elements_delta"],
+                "zero_reductions=%d" % native["reductions_to_zero_delta"],
+                "degree=%s" % native["latest_leading_term_degree"],
+                "queue=%s" % native["latest_critical_pair_queue"],
+            ]
+            if native["postponed_reductions_delta"]:
+                fields.append(
+                    "postponed=%d" %
+                    native["postponed_reductions_delta"])
+            if native["hilbert_criteria_delta"]:
+                fields.append(
+                    "hilbert=%d" % native["hilbert_criteria_delta"])
+            stage = native["stage"]
+            if stage is not None:
+                fields.extend((
+                    "stage=%s" % stage["stage"],
+                    "iteration=%d" % stage["iteration"],
+                    "selected=%d" % stage["selected"],
+                    "remaining=%d" % stage["remaining"],
+                ))
+            fields.append("raw_retained=true")
+            return " ".join(fields)
     if type(message) is not str or not message:
         return None
     if (
@@ -194,14 +241,22 @@ def render_event(
     message = _display_message(document)
     if message is not None:
         rendered += " message=" + _display_text(message)
-    return "%s source=%s" % (rendered, _display_text(source))
+    return "%s source=%s" % (rendered, _display_source(source))
 
 
 class _Tail:
-    def __init__(self, path: str):
+    def __init__(self, path: str, *, start_at_end: bool = False):
         self.path = os.path.abspath(path)
         self.offset = 0
         self.pending = b""
+        if start_at_end:
+            try:
+                observed = os.lstat(self.path)
+            except OSError:
+                return
+            if (stat.S_ISREG(observed.st_mode) and
+                    not stat.S_ISLNK(observed.st_mode)):
+                self.offset = observed.st_size
 
     def read_complete_lines(self) -> list[bytes]:
         descriptor = None
@@ -302,9 +357,10 @@ def _discover_progress_paths(
 def _refresh_tails(
         tails: dict[str, _Tail], discovery_roots: list[str],
         basenames: list[str] | tuple[str, ...] = DEFAULT_DISCOVERY_BASENAMES,
+        *, start_at_end: bool = False,
         ) -> None:
     for path in _discover_progress_paths(discovery_roots, basenames):
-        tails.setdefault(path, _Tail(path))
+        tails.setdefault(path, _Tail(path, start_at_end=start_at_end))
 
 
 def _render_new(
@@ -397,7 +453,7 @@ def _render_singular_trends(
             "log_age_seconds=%s stale_after_seconds=%s freshness=%s "
             "process_liveness_inferred=false "
             "completion_fraction=unknown eta=unknown" % (
-                _display_text(source), summary["trend_state"],
+                _display_source(source), summary["trend_state"],
                 summary["trend_confidence"], window_seconds,
                 stage.get("stage", "unknown"),
                 stage.get("iteration", "unknown"),
@@ -432,6 +488,11 @@ def main(argv: list[str] | None = None) -> int:
         "--follow", action="store_true",
         help="continue reading appended complete lines")
     parser.add_argument(
+        "--start-at-end", action="store_true",
+        help=(
+            "with --follow, ignore bytes already present at startup; files "
+            "discovered later are read from their beginning"))
+    parser.add_argument(
         "--stable-seconds", type=float,
         help=(
             "with --follow, emit a stable summary after this quiet interval; "
@@ -456,6 +517,8 @@ def main(argv: list[str] | None = None) -> int:
             "--follow requires a positive task-chosen --stable-seconds")
     if not arguments.follow and arguments.stable_seconds is not None:
         parser.error("--stable-seconds is meaningful only with --follow")
+    if arguments.start_at_end and not arguments.follow:
+        parser.error("--start-at-end requires --follow")
     if not arguments.files and not arguments.discover_under:
         parser.error("provide a progress file or --discover-under output root")
     if arguments.discover_name and not arguments.discover_under:
@@ -466,10 +529,14 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(str(exc))
 
     tails = {
-        os.path.abspath(path): _Tail(path) for path in arguments.files}
+        os.path.abspath(path): _Tail(
+            path, start_at_end=arguments.start_at_end)
+        for path in arguments.files}
     singular_history = {} if arguments.singular_trends else None
     returned_unit_ids = {}
-    _refresh_tails(tails, arguments.discover_under, discovery_basenames)
+    _refresh_tails(
+        tails, arguments.discover_under, discovery_basenames,
+        start_at_end=arguments.start_at_end)
     _render_new(list(tails.values()), singular_history, returned_unit_ids)
     if singular_history is not None:
         _render_singular_trends(singular_history)

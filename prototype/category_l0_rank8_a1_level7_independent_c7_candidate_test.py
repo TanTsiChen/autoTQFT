@@ -192,7 +192,7 @@ def main():
     assert body["based_ring_minimizer_count"] == 4
     assert body["invariant_candidate_count"] == 8
     assert body["rows"][0]["coordinates"] == _coordinates()
-    assert len(body["artifact_index"]) == 48
+    assert len(body["artifact_index"]) == 49
     assert all(body[field] is False for field in ASSURE._FALSE_AUTHORITIES)
     assert len(body["implementation"]["source_bindings"]) == 11
     for binding in body["implementation"]["source_bindings"]:
@@ -267,7 +267,7 @@ def main():
     print(
         "category_l0_rank8_a1_level7_independent_c7_candidate_test: "
         "PASS members=1 joint_replays=1 observer_fail_open=true "
-        "artifact_index=48 default_unrun=true authority=false")
+        "artifact_index=49 default_unrun=true authority=false")
 
 
 if __name__ == "__main__":

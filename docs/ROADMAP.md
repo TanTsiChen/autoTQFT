@@ -41,6 +41,16 @@
 > Its three joint replays agree with their independent SP2 envelopes across 28
 > invariant candidates.  This is a current-source bounded assurance successor,
 > not novelty, admission, release, writer, product, or census authority.
+> A later source-bound implementation successor now selects the incremental
+> exact gauge-kernel backend for future independent-C7 replays.  It exposes
+> diagonalization, pivot-slot, canonical-HNF, and complete-validation stages
+> while retaining the existing canonical validator.  Exhaustive small,
+> sparse-tall, and real focused C7 differentials reproduce the prior scientific
+> bytes.  One same-process diagnostic observed 0.146 versus 0.053 seconds on a
+> 96x11 matrix and 50.10 versus 8.21 seconds on a 400x20 matrix; these are
+> shape-specific observations, not a universal performance ratio.  Existing
+> assurances remain immutable under their earlier source closures, and no
+> large C7 campaign has yet run with this successor.
 >
 > The structured-ansatz development path now has an exact 6+39 rank-eight
 > accounting and input package plus a complete candidate-local outcome and

@@ -6,12 +6,43 @@ from __future__ import annotations
 import itertools
 import random
 
+from sympy import ZZ
+from sympy.polys.matrices import DomainMatrix
+from sympy.polys.matrices.normalforms import smith_normal_decomp
+
 import canonical_gauge_lattice as BASE
 import canonical_gauge_lattice_incremental_candidate as CANDIDATE
 
 
+def prior_smith_kernel(exponent_matrix):
+    """Reproduce the displaced backend solely as an independent test oracle."""
+    matrix, gauge_dimension = BASE._integer_matrix(
+        exponent_matrix, "gauge exponent matrix")
+    support_size = len(matrix)
+    matrix_dm = DomainMatrix(
+        [[ZZ(value) for value in row] for row in matrix],
+        (support_size, gauge_dimension),
+        ZZ,
+    )
+    diagonal, left_transform, _right_transform = smith_normal_decomp(
+        matrix_dm)
+    diagonal = diagonal.to_Matrix()
+    kernel_start = sum(
+        diagonal[index, index] != 0
+        for index in range(min(support_size, gauge_dimension)))
+    transform = left_transform.to_Matrix()
+    candidate = [
+        [
+            int(transform[row, column])
+            for column in range(support_size)
+        ]
+        for row in range(kernel_start, support_size)
+    ]
+    return BASE.canonicalize_saturated_left_kernel(matrix, candidate)
+
+
 def _compare(matrix):
-    expected = BASE.canonical_saturated_left_kernel(matrix)
+    expected = prior_smith_kernel(matrix)
     observed = CANDIDATE.canonical_saturated_left_kernel(matrix)
     assert observed == expected
     assert BASE.validate_canonical_saturated_left_kernel(
@@ -76,7 +107,7 @@ def _observer_contract():
         events.append((phase, state, completed, total))
         return {"forged": "result"}
 
-    expected = BASE.canonical_saturated_left_kernel(matrix)
+    expected = prior_smith_kernel(matrix)
     assert CANDIDATE.canonical_saturated_left_kernel(
         matrix, observer=observer) == expected
     assert events[0] == (

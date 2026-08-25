@@ -18,6 +18,17 @@
 > remains an authority-free bounded assurance, not novelty, admission, release,
 > or rank-eight census authority.
 >
+> Future current-source independent-C7 replays now select the source-bound
+> incremental exact gauge-kernel backend.  It maintains one unimodular left
+> transform, then delegates canonical row-HNF and complete rank, annihilation,
+> saturation, and canonicality checks to the existing implementation.  Small
+> exhaustive, deterministic rectangular, sparse-tall, and real focused C7
+> differentials reproduce the prior scientific bytes.  Single-run diagnostic
+> controls observed 2.78x at 96x11 and 6.11x at 400x20; these are shape-specific
+> performance observations, not a general speedup claim.  Prior C7 assurances
+> remain bound to their historical source closures; no large current-source C7
+> campaign has run with the new backend.
+>
 > The bounded proposal-method lane now has both direct-exact and structured-
 > ansatz experimental routes.  The structured route freezes matched context-
 > free and literature-informed plans, requires complete attribution coverage

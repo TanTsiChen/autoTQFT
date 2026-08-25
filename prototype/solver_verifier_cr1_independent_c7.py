@@ -79,6 +79,7 @@ _MATH_COMPONENT_FILES = (
     "prototype/atlas_subject_artifact_current_candidate.json",
     "prototype/atlas_subject_artifact_current_candidate.py",
     "prototype/canonical_gauge_lattice.py",
+    "prototype/canonical_gauge_lattice_incremental_candidate.py",
     "prototype/canonical_identity.py",
     "prototype/db_schema.py",
     "prototype/discovery_claims.py",

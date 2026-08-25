@@ -43,9 +43,9 @@ def _cheap_controls():
         }
     independent = CANDIDATE.C7_RECORD.implementation_document()
     assignments = CANDIDATE.C7_RECORD.implementation_assignments(independent)
-    assert len(independent["body"]["components"]) == 43
-    assert len(assignments) == 44
-    assert len({row[0]["artifact_id"] for row in assignments}) == 44
+    assert len(independent["body"]["components"]) == 44
+    assert len(assignments) == 45
+    assert len({row[0]["artifact_id"] for row in assignments}) == 45
     assert set(CANDIDATE._profile_registry()._profiles) == {
         CANDIDATE.SCHEMA, *CANDIDATE._CHILD_PROFILES}
 
@@ -129,7 +129,7 @@ def _archive_controls(primary_archive, primary_manifest,
     resolved = session.load(str(Path(archive).absolute()), manifest)
     root = CANDIDATE._root_loader(
         resolved.artifact_bytes(resolved.root_ids[0]))
-    assert len(root["body"]["artifact_index"]) == 54
+    assert len(root["body"]["artifact_index"]) == 55
     assert root["body"][
         "complete_independent_implementation_closure_retained"] is True
     assert root["body"]["independent_c7_assurance_established"] is True

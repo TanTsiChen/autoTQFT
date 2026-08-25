@@ -6,6 +6,7 @@ import io
 import atlas_fr_independent_c7 as C7
 import atlas_fr_independent_c7_test as FIXTURE
 import atlas_r_primary_artifact_test as R_TEST
+import canonical_gauge_lattice_incremental_candidate_test as KERNEL_TEST
 import canonical_identity as CI
 import kb_identity_v2 as K2
 
@@ -87,6 +88,22 @@ def _run(stderr, *, emitter=None):
 def main():
     stream = io.StringIO()
     observed = _run(stream)
+
+    # The activated incremental kernel must preserve the complete scientific
+    # replay document produced by the prior Smith-decomposition backend.
+    original_kernel = C7.GAUGE_INCREMENTAL.canonical_saturated_left_kernel
+
+    def prior_kernel(matrix, *, observer=None):
+        del observer
+        return KERNEL_TEST.prior_smith_kernel(matrix)
+
+    C7.GAUGE_INCREMENTAL.canonical_saturated_left_kernel = prior_kernel
+    try:
+        prior = _run(io.StringIO())
+    finally:
+        C7.GAUGE_INCREMENTAL.canonical_saturated_left_kernel = original_kernel
+    assert CI.canonical_bytes(observed) == CI.canonical_bytes(prior)
+
     events = []
     for line in stream.getvalue().splitlines():
         assert line.startswith(C7._PROGRESS_PREFIX)
@@ -100,6 +117,8 @@ def main():
     for phase in (
             "CANONICAL_MINIMIZER_ATLAS", "COORDINATE_UNIVERSE",
             "SOURCE_PRESENTATION", "SIGNATURE_CANDIDATE",
+            "GAUGE_KERNEL_DIAGONALIZATION", "GAUGE_KERNEL_PIVOT",
+            "GAUGE_KERNEL_CANONICAL_HNF", "GAUGE_KERNEL_VALIDATION",
             "INVARIANT_EVALUATOR", "SIGNATURE_RECONSTRUCTION",
             "SP2_RECONSTRUCTION"):
         assert phase in phases
@@ -113,6 +132,25 @@ def main():
         (4, "STARTED"), (4, "RETURNED"),
     ]
     assert {row["unit_count"] for row in candidate_events} == {4}
+    pivot_events = [
+        row for row in events if row["phase"] == "GAUGE_KERNEL_PIVOT"]
+    assert pivot_events
+    assert all(
+        1 <= row["unit_ordinal"] <= row["unit_count"]
+        for row in pivot_events)
+    assert {row["unit_kind"] for row in pivot_events} == {
+        "GAUGE_KERNEL_PIVOT_UPPER_BOUND_SLOT"}
+    assert all(
+        {row["scientific_authority"], row["execution_authority"],
+         row["resume_authority"], row["standalone_authority"]} == {False}
+        for row in pivot_events)
+    hnf_starts = [
+        row for row in events
+        if row["phase"] == "GAUGE_KERNEL_CANONICAL_HNF" and
+        row["state"] == "STARTED"]
+    assert len(hnf_starts) == 2
+    assert [row["unit_id"].split("|", 1)[0] for row in hnf_starts] == [
+        "F-00000000", "R-00000000"]
 
     broken = _run(BrokenStderr())
     assert CI.canonical_bytes(broken) == CI.canonical_bytes(observed)
@@ -153,9 +191,9 @@ def main():
     assert coordinate_states == ["STARTED"]
 
     print(
-        "atlas_fr_independent_c7_progress_test=PASS phases=7 "
+        "atlas_fr_independent_c7_progress_test=PASS phases=11 "
         "signature_candidates=4 sink_and_emitter_fail_open=true "
-        "scientific_bytes_unchanged=true authority=false")
+        "prior_backend_scientific_bytes_unchanged=true authority=false")
 
 
 if __name__ == "__main__":

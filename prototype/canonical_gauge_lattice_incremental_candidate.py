@@ -14,8 +14,8 @@ rank, annihilation, saturation, and HNF checks to the existing implementation.
 The optional observer is operational only.  It receives immutable-by-contract
 integer counters, its return value is ignored, and every ``Exception`` is
 swallowed.  No observer value enters the mathematical result.  This module is
-an unactivated performance/observability candidate; callers must independently
-qualify it before using it in a scientific execution closure.
+selected only by source-bound candidate callers and remains independently
+validated against the prior backend.
 """
 
 from __future__ import annotations

@@ -204,7 +204,7 @@ def _cheap_controls():
     assert body["evaluator_launch_count"] == 3
     assert body["based_ring_minimizer_count"] == 12
     assert body["invariant_candidate_count"] == 24
-    assert len(body["artifact_index"]) == 54
+    assert len(body["artifact_index"]) == 55
     assert all(body[field] is False for field in CANDIDATE._FALSE_AUTHORITIES)
     implementation = body["implementation"]
     assert len(implementation["source_bindings"]) == 11

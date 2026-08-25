@@ -17,6 +17,7 @@ import tempfile
 import atlas_f_primary_artifact as F_ARTIFACT
 import atlas_r_primary_artifact as R_ARTIFACT
 import canonical_gauge_lattice as GAUGE_LATTICE
+import canonical_gauge_lattice_incremental_candidate as GAUGE_INCREMENTAL
 import canonical_identity as CI
 import exact_runtime_attestation_v3 as EXECUTION_RUNTIME
 import kb_identity_v2 as K2
@@ -373,7 +374,8 @@ def _pull_values(keys, table, canonical_to_source):
 
 
 def _signature_candidate(
-        candidate_id, values, exponent_matrix, kernel_cache):
+        candidate_id, values, exponent_matrix, kernel_cache,
+        *, kernel_observer=None):
     support_pattern = [0 if _is_exact_zero(value) else 1 for value in values]
     support = tuple(
         index for index, present in enumerate(support_pattern) if present)
@@ -381,7 +383,8 @@ def _signature_candidate(
         basis = kernel_cache[support]
     except KeyError:
         support_matrix = [exponent_matrix[index] for index in support]
-        basis = GAUGE_LATTICE.canonical_saturated_left_kernel(support_matrix)
+        basis = GAUGE_INCREMENTAL.canonical_saturated_left_kernel(
+            support_matrix, observer=kernel_observer)
         GAUGE_LATTICE.validate_canonical_saturated_left_kernel(
             support_matrix, basis)
         kernel_cache[support] = basis
@@ -587,6 +590,33 @@ def replay_category_identity(
     joint_cache = {}
     candidate_total = len(minimizers) * (1 if level == "F" else 2)
     progress_ordinal = 0
+
+    def kernel_observer(candidate_id):
+        def report(phase, state, *, completed, total):
+            if phase == "DIAGONAL_PIVOT":
+                ordinal = completed + 1 if state == "STARTED" else completed
+                observe(
+                    "GAUGE_KERNEL_PIVOT", state,
+                    unit_kind="GAUGE_KERNEL_PIVOT_UPPER_BOUND_SLOT",
+                    unit_id=candidate_id + "|pivot-%08d" % ordinal,
+                    unit_ordinal=ordinal,
+                    unit_count=total)
+                return
+            mapped = {
+                "UNIMODULAR_DIAGONALIZATION":
+                    "GAUGE_KERNEL_DIAGONALIZATION",
+                "CANONICAL_ROW_HNF": "GAUGE_KERNEL_CANONICAL_HNF",
+                "COMPLETE_KERNEL_VALIDATION": "GAUGE_KERNEL_VALIDATION",
+            }.get(phase)
+            if mapped is not None:
+                observe(
+                    mapped, state,
+                    unit_kind="GAUGE_KERNEL_PHASE",
+                    unit_id=candidate_id + "|" + mapped,
+                    unit_ordinal=1,
+                    unit_count=1)
+        return report
+
     for index, minimizer in enumerate(minimizers):
         f_values = _pull_values(fkeys, source_f, minimizer)
         candidate_id = "F-%08d" % index
@@ -596,7 +626,8 @@ def replay_category_identity(
             unit_kind="SIGNATURE_CANDIDATE", unit_id=candidate_id,
             unit_ordinal=progress_ordinal, unit_count=candidate_total)
         descriptor, metadata = _signature_candidate(
-            candidate_id, f_values, f_matrix, f_cache)
+            candidate_id, f_values, f_matrix, f_cache,
+            kernel_observer=kernel_observer(candidate_id))
         evaluator_candidates.append(descriptor)
         signature_metadata.append(metadata)
         observe(
@@ -613,7 +644,8 @@ def replay_category_identity(
                 unit_ordinal=progress_ordinal, unit_count=candidate_total)
             descriptor, metadata = _signature_candidate(
                 candidate_id, f_values + r_values,
-                joint_matrix, joint_cache)
+                joint_matrix, joint_cache,
+                kernel_observer=kernel_observer(candidate_id))
             evaluator_candidates.append(descriptor)
             signature_metadata.append(metadata)
             observe(

@@ -338,6 +338,21 @@ The experiment has two parts:
 - **blind discovery:** no external-database content, identifiers, ordering, or
   answer-key scheduling is available until the proposal set is frozen.
 
+The first generated structured-ansatz boundary is now implemented as a
+deliberately smaller precursor to the full placement experiment. It compares
+one context-free and one literature-informed prompt under the same tool-free
+backend allowlist, configured wall-time budget, output-token ceiling, target
+ranks, proposal count, and absence of feedback. The context-free route does
+not read the inspected-literature file. Accepted outputs are exactly two
+untrusted multiplicity-free scalar N ansatzes, ordered rank four then rank five;
+they contain no F/R coordinates and carry no verdict or lifecycle authority.
+The run manifest records model and provider-reported token counts when present,
+but explicitly does not treat the configured envelope or reported usage as an
+attestation of equal hidden inference compute. No real pair has run. The next
+implementation step is only a thin materialization bridge into the existing
+theory-candidate, based-ring exactifier, and complete candidate-outcome owners,
+followed by a frozen two-arm comparison; it is not a new execution framework.
+
 Report a vector, not one score:
 
 - schema-valid, exactly representable, and checker-valid proposal rates;
@@ -401,9 +416,15 @@ separately.
    package, and connect both coordinates to the same released
    current view; do not make this deterministic integration wait for an AI-
    proposer experiment.
-7. In parallel or after that bridge is stable, run the controlled placement
-   and representation comparison above.
-8. Register a permanent topo-data proposer profile only if the experiment
+7. ✅ Implement the bounded tool-free context-free/literature-informed
+   rank-four/rank-five structured-ansatz response and generation-observation
+   boundary, without claiming equal hidden compute or running a real pair.
+8. Materialize accepted response rows through the existing candidate and
+   exactifier owners, then run the bounded pair and record exactified yield and
+   complete-outcome evidence without external answer-key access.
+9. In parallel or after that bridge is stable, run the broader controlled
+   placement and representation comparison above.
+10. Register a permanent topo-data proposer profile only if the experiment
    identifies a useful role and representation. Otherwise the main agent
    continues to use mechanical workers and creates one-off experimental
    workers when justified.

@@ -1,0 +1,15 @@
+{
+ "body": "theory-proposer-experiment.md",
+ "description": "Tool-free experimental category proposer: emits exactly two untrusted rank-four/rank-five structured fusion-tensor ansatzes for a mechanically fixed source-blind arm; never verifies or promotes them.",
+ "name": "theory-proposer-experiment",
+ "schema": "harness-profile@v1",
+ "surface": "role",
+ "tools": [],
+ "verbs": [
+  "status",
+  "query"
+ ],
+ "writable": [
+  "proposals/theory/"
+ ]
+}

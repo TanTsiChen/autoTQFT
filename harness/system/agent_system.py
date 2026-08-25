@@ -100,6 +100,12 @@ _GUARDED_WRITER_PATHS = (
     "tasks/ledger.jsonl",
 )
 
+_STRUCTURED_PROPOSAL_EXPERIMENT_KEY = "heldout-rank4-rank5-v1"
+_STRUCTURED_PROPOSAL_RULESET = (
+    "bounded-tool-free-heldout-rank4-rank5@v1")
+_STRUCTURED_PROPOSAL_CONTEXT = os.path.join(
+    "prototype", "literature", "initial_theory_proposal_context_v1.json")
+
 _DISCOVERY_CONTRACT_FILES = (
     "prototype/discovery_campaign.py",
     "prototype/discovery_claims.py",
@@ -275,7 +281,8 @@ class ParseError(Exception):
 # ---------------------------------------------------------------- executor backends
 #
 # A backend is zero-trust plumbing with a frozen signature:
-#   (system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None) -> {text, model}
+#   (system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None,
+#    max_output_tokens=None) -> {text, model, optional usage}
 # The optional ``sandbox`` context (dict of profile/repo_root/run_dir/work_root/kind_name,
 # assembled by ``step``) is the ONLY signature change.  Only the two coding-agent CLIs run
 # inside the OS sandbox; ``fake`` and ``openai-compat`` reject a non-None ``sandbox`` rather
@@ -289,16 +296,24 @@ def _host_of(url):
     return urllib.parse.urlsplit(url if "://" in url else "//" + url).hostname
 
 
-def _run_fake(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None):
+def _run_fake(system_prompt, task_prompt, budget_s, tools=(), cwd=None,
+              sandbox=None, max_output_tokens=None):
     if sandbox is not None:
         raise RunnerError("fake backend never sandboxes")
+    if max_output_tokens is not None and (
+            type(max_output_tokens) is not int or max_output_tokens <= 0):
+        raise RunnerError("fake backend received an invalid output-token budget")
     path = os.environ.get("AUTOTQFT_AGENT_FAKE_OUTPUT")
     if not path:
         raise RunnerError("fake backend needs AUTOTQFT_AGENT_FAKE_OUTPUT=<file>")
     return {"text": open(path).read(), "model": "fake"}
 
 
-def _run_claude_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None):
+def _run_claude_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None,
+                    sandbox=None, max_output_tokens=None):
+    if max_output_tokens is not None:
+        raise RunnerError(
+            "claude-cli has no exact output-token budget observation route")
     model = os.environ.get("AUTOTQFT_AGENT_MODEL")
     if sandbox is not None:
         argv = ["claude", "-p", "--output-format", "text",
@@ -336,7 +351,11 @@ def _run_claude_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sa
     return {"text": r.stdout, "model": model or "claude-cli-default"}
 
 
-def _run_codex_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None):
+def _run_codex_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None,
+                   sandbox=None, max_output_tokens=None):
+    if max_output_tokens is not None:
+        raise RunnerError(
+            "codex-cli has no exact output-token budget observation route")
     if sandbox is None:
         raise RunnerError("codex-cli only runs sandboxed")
     model = os.environ.get("AUTOTQFT_CODEX_MODEL")
@@ -412,7 +431,8 @@ def _sandbox_run_kwargs(sandbox):
     }
 
 
-def _run_openai_compat(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None):
+def _run_openai_compat(system_prompt, task_prompt, budget_s, tools=(), cwd=None,
+                       sandbox=None, max_output_tokens=None):
     if sandbox is not None:
         raise RunnerError("openai-compat backend never sandboxes (text-only bare HTTP)")
     if tools:
@@ -424,9 +444,15 @@ def _run_openai_compat(system_prompt, task_prompt, budget_s, tools=(), cwd=None,
     if not base or not model:
         raise RunnerError("openai-compat backend needs AUTOTQFT_AGENT_ENDPOINT and "
                           "AUTOTQFT_AGENT_MODEL (machine-local .autotqft/env.local)")
-    body = json.dumps({"model": model, "messages": [
+    body_document = {"model": model, "messages": [
         {"role": "system", "content": system_prompt},
-        {"role": "user", "content": task_prompt}]}).encode()
+        {"role": "user", "content": task_prompt}]}
+    if max_output_tokens is not None:
+        if type(max_output_tokens) is not int or max_output_tokens <= 0:
+            raise RunnerError(
+                "openai-compat received an invalid output-token budget")
+        body_document["max_tokens"] = max_output_tokens
+    body = json.dumps(body_document).encode()
     req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=body,
                                  headers={"Content-Type": "application/json"})
     key = os.environ.get("AUTOTQFT_AGENT_API_KEY")
@@ -439,7 +465,11 @@ def _run_openai_compat(system_prompt, task_prompt, budget_s, tools=(), cwd=None,
     except Exception as e:                                             # noqa: BLE001
         raise RunnerError("openai-compat request failed: %s" % str(e)[:400])
     try:
-        return {"text": doc["choices"][0]["message"]["content"], "model": model}
+        return {
+            "text": doc["choices"][0]["message"]["content"],
+            "model": model,
+            "usage": doc.get("usage"),
+        }
     except (KeyError, IndexError, TypeError):
         raise RunnerError("openai-compat: unexpected response shape")
 
@@ -455,6 +485,52 @@ def _timeout_seconds(budget_s):
     if budget_s < 0:
         raise ValueError("agent budget must be nonnegative")
     return None if budget_s == 0 else budget_s
+
+
+def _generation_record(configuration, budget_s, tools, usage):
+    """Normalize one authority-free configured/observed generation envelope."""
+    if configuration is None:
+        return None
+    if (
+            set(configuration) != {
+                "max_output_tokens", "feedback_round_count"} or
+            type(configuration["max_output_tokens"]) is not int or
+            configuration["max_output_tokens"] <= 0 or
+            configuration["feedback_round_count"] != 0):
+        raise RunnerError("experimental generation configuration is invalid")
+    normalized_usage = None
+    if usage is not None:
+        if not isinstance(usage, dict):
+            raise RunnerError("backend generation usage is not an object")
+        source_keys = {
+            "input_tokens": ("input_tokens", "prompt_tokens"),
+            "output_tokens": ("output_tokens", "completion_tokens"),
+            "total_tokens": ("total_tokens",),
+        }
+        normalized_usage = {}
+        for target, alternatives in source_keys.items():
+            matches = [usage[key] for key in alternatives if key in usage]
+            if len(matches) != 1 or type(matches[0]) is not int or matches[0] < 0:
+                raise RunnerError("backend generation usage is incomplete")
+            normalized_usage[target] = matches[0]
+        if normalized_usage["total_tokens"] != (
+                normalized_usage["input_tokens"] +
+                normalized_usage["output_tokens"]):
+            raise RunnerError("backend generation token accounting differs")
+    return {
+        "protocol": "bounded-agent-generation-observation@v1-candidate",
+        "configured_wall_time_budget_seconds": budget_s,
+        "configured_max_output_tokens": configuration["max_output_tokens"],
+        "configured_tools": list(tools),
+        "configured_tool_count": len(tools),
+        "feedback_round_count": configuration["feedback_round_count"],
+        "reported_usage": normalized_usage,
+        "reported_usage_complete": normalized_usage is not None,
+        "actual_hidden_compute_equality_attested": False,
+        "scientific_authority": False,
+        "execution_authority": False,
+        "permanent_proposer_role_authority": False,
+    }
 
 def _sha256(data):
     return hashlib.sha256(data if isinstance(data, bytes) else data.encode()).hexdigest()
@@ -520,6 +596,20 @@ class AgentSystem:
                 "adjudicate": self._adjudicate_lattice_model,
                 "dest": os.path.join("proposals", "lattice_models"),
                 "slug_key": "model", "tools": (), "budget_s": 900, "max_attempts": 3,
+            },
+            "experimental-propose-structured-ansatz": {
+                "profile": "theory-proposer-experiment",
+                "ready": self._ready_structured_ansatz_experiment,
+                "prompt": self._prompt_structured_ansatz_experiment,
+                "adjudicate": self._adjudicate_structured_ansatz_experiment,
+                "dest": os.path.join("proposals", "theory"),
+                "slug_key": "arm", "tools": (), "budget_s": 1800,
+                "max_attempts": 2,
+                "allowed_backends": ("openai-compat", "fake"),
+                "generation": {
+                    "max_output_tokens": 4096,
+                    "feedback_round_count": 0,
+                },
             },
             "audit-claims": {
                 "profile": "claims-audit", "prompt": self._prompt_audit,
@@ -641,6 +731,17 @@ class AgentSystem:
         tool-using kind that lacks one: an honor-system `--allowedTools` surface with no
         OS wall is a registration error, not a run-time surprise."""
         for name, kind in self.kinds.items():
+            allowed_backends = kind.get("allowed_backends")
+            if allowed_backends is not None and (
+                    not isinstance(allowed_backends, tuple) or
+                    not allowed_backends or
+                    len(set(allowed_backends)) != len(allowed_backends) or
+                    any(value not in BACKENDS for value in allowed_backends)):
+                raise ValueError(
+                    "kind %s has an invalid backend allowlist" % name)
+            if kind.get("generation") is not None:
+                _generation_record(
+                    kind["generation"], kind["budget_s"], kind["tools"], None)
             if kind.get("sandbox") is not None:
                 kind["sandbox"] = sandbox_rt.validate_sandbox_profile(kind["sandbox"])
             elif kind.get("tools"):
@@ -1830,6 +1931,92 @@ class AgentSystem:
                                  "stale agent lease reclaimed (run %s)" % m.group(1))
                 reclaimed.append(t["task"])
         return reclaimed
+
+    # ----------------------------- task kind: experimental structured ansatz
+
+    @staticmethod
+    def _structured_ansatz_arm(directive):
+        params = directive.get("params")
+        if (
+                not isinstance(params, dict) or
+                set(params) != {"arm"} or
+                params["arm"] not in {
+                    "context_free", "literature_informed"}):
+            raise ValueError(
+                "structured-ansatz experiment requires exactly one fixed arm")
+        return params["arm"]
+
+    def _ready_structured_ansatz_experiment(self, task, directive):
+        del task
+        try:
+            self._structured_ansatz_arm(directive)
+        except ValueError as exc:
+            return False, "BAD_DIRECTIVE: %s" % exc
+        return True, ""
+
+    def _prompt_structured_ansatz_experiment(self, task, directive, kind):
+        del kind
+        arm = self._structured_ansatz_arm(directive)
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import literature_proposal_context as literature
+        response_schema = open(self._p(
+            "prototype", "schemas",
+            "theory_structured_ansatz_proposal_response_v1_candidate.schema.json"
+        )).read()
+        ansatz_schema = open(self._p(
+            "prototype", "schemas",
+            "structured_based_ring_ansatz_v1_candidate.schema.json"
+        )).read()
+        if arm == "context_free":
+            context_block = "NO LITERATURE PROPOSAL CONTEXT PROVIDED"
+        else:
+            context_path = self._p(
+                *_STRUCTURED_PROPOSAL_CONTEXT.split(os.sep))
+            context, _context_raw = literature.load_context(context_path)
+            context_block = literature.render_prompt_context(context)
+        return "\n".join([
+            "TASK %s: %s" % (task["task"], task["title"]),
+            "",
+            "BOUNDED SOURCE-BLIND STRUCTURED-ANSATZ EXPERIMENT",
+            "Experiment key: " + _STRUCTURED_PROPOSAL_EXPERIMENT_KEY,
+            "Arm: " + arm,
+            "Producer ruleset: " + _STRUCTURED_PROPOSAL_RULESET,
+            "",
+            "Emit exactly two complete sparse structured fusion-tensor ansatzes,",
+            "in order: one rank four, then one rank five.  Every nonzero",
+            "multiplicity must be one.  Use coefficient ring Z and declare all",
+            "labels, the unit label, and every nonzero N coefficient.",
+            "Do not emit F or R coordinates.  Do not claim based-ring validity,",
+            "category existence, equivalence, novelty, or completeness.",
+            "The exactifier may reject either proposal; that is a valid experiment",
+            "outcome.  Exact external-database rows, prior product entries, and",
+            "post-freeze comparison answers are unavailable.",
+            "",
+            context_block,
+            "",
+            "The outer response schema:",
+            response_schema,
+            "",
+            "The nested ansatz schema:",
+            ansatz_schema,
+            "",
+            "Output exactly one JSON document and no surrounding prose.",
+        ])
+
+    def _adjudicate_structured_ansatz_experiment(
+            self, text, kind, directive=None):
+        del kind
+        arm = self._structured_ansatz_arm(directive or {})
+        document = _extract_json(text)
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import theory_structured_ansatz_proposal_response as response
+        response.validate(
+            document,
+            experiment_key=_STRUCTURED_PROPOSAL_EXPERIMENT_KEY,
+            arm=arm,
+            producer_ruleset=_STRUCTURED_PROPOSAL_RULESET)
+        return document, (
+            "theory_structured_ansatz_proposal_response.validate")
 
     # -------------------------------------------------- task kind: propose-lattice-model
 
@@ -3308,6 +3495,13 @@ class AgentSystem:
         budget = kind["budget_s"] if budget_s is None else budget_s
         _timeout_seconds(budget)
         is_verb = kind.get("executor") == "verb"
+        allowed_backends = kind.get("allowed_backends")
+        if (
+                not is_verb and allowed_backends is not None and
+                backend not in allowed_backends):
+            raise ValueError(
+                "kind %s does not permit backend %s" %
+                (directive["kind"], backend))
 
         run_id = "%s-%d" % (task["task"], int(time.time()))
         run_dir = os.path.join(self.work, "agent_runs", run_id)
@@ -3327,6 +3521,7 @@ class AgentSystem:
         t0 = time.time()
         verdict, detail, doc, adjudicator = None, "", None, None
         sandbox_record = None
+        generation_record = None
         if is_verb:
             try:
                 doc, adjudicator = kind["execute"](task, directive, budget)
@@ -3347,6 +3542,9 @@ class AgentSystem:
             open(os.path.join(run_dir, "output.txt"), "w").write(text or "")
         else:
             call_kwargs = {"tools": kind["tools"], "cwd": self.root}
+            if kind.get("generation") is not None:
+                call_kwargs["max_output_tokens"] = (
+                    kind["generation"]["max_output_tokens"])
             if kind.get("sandbox") is not None:
                 # The profile is already validated at construction time; hand the backend the
                 # per-run mount/identity context so it can materialize the docker invocation.
@@ -3361,6 +3559,9 @@ class AgentSystem:
                 res = BACKENDS[backend](system_prompt, task_prompt, budget, **call_kwargs)
                 text, model = res["text"], res["model"]
                 sandbox_record = res.get("sandbox_record")
+                generation_record = _generation_record(
+                    kind.get("generation"), budget, kind["tools"],
+                    res.get("usage"))
             except subprocess.TimeoutExpired:
                 verdict, detail = "TIMEOUT_BUDGET", "backend exceeded %ds" % budget
             except sandbox_rt.SandboxUnavailable as e:
@@ -3399,6 +3600,8 @@ class AgentSystem:
                         "artifact_sha256": _sha256(artifact)}
             if sandbox_record is not None:
                 manifest["sandbox"] = sandbox_record
+            if generation_record is not None:
+                manifest["generation"] = generation_record
             mrel = rel[:-len(".json")] + ".run.json"
             open(self._p(mrel), "w").write(
                 json.dumps(manifest, indent=1, sort_keys=True) + "\n")

@@ -106,6 +106,21 @@
 > arm-level terminal reopen, result reopen, and evaluation-assembly stages as
 > fail-open operational events.  Failed predecessor roots grant no authority.
 >
+> A successor now implements the first genuinely generated, rather than fixed,
+> paired input boundary.  One tool-free agent profile emits exactly two
+> untrusted scalar structured ansatzes in rank-four/rank-five order.  The
+> context-free arm does not read the literature-context file; the informed arm
+> receives the frozen inspected context.  Both arms have zero tools, zero
+> feedback rounds, a 1,800-second configured wall budget, and a 4,096-token
+> output ceiling.  Accepted runs record model, prompt/output hashes,
+> configuration, and normalized provider token usage when supplied, but do not
+> attest equal hidden inference compute.  The strict response contract permits
+> no F/R data and fixes every scientific and lifecycle authority false.  Cheap
+> transport, schema, source-isolation, malformed-usage, backend, and full
+> agent-system tests pass.  No real pair has run; the next thin adapter must
+> freeze accepted rows into the existing theory-candidate/exactifier and
+> whole-candidate outcome route rather than add another execution framework.
+>
 > The fixed 38-candidate rank-eight route now exposes a conservative
 > whole-candidate review boundary rather than an execution cap.  After any
 > caller-selected number of newly completed OUTCOME roots it may return an

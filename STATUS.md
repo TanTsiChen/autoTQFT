@@ -4,7 +4,7 @@
 > remains active on `main` while four scientific workers run in isolated,
 > tmux-owned clean checkouts.  The A1 levels-five-through-thirteen
 > dense-versus-path campaign has completed levels 5--10 and is in level 11's
-> dense pentagon replay; its latest retained observation is 6,946,680 of
+> dense pentagon replay; its latest retained observation is 8,292,096 of
 > 14,636,128 predicates.  The current-source rank-eight representation-category
 > C7 successor has now returned normally, durably archived, and publicly
 > reopened: all three joint F/R replays agree with their independent SP2
@@ -68,6 +68,20 @@
 > also exposed a silent post-campaign deep-reopen/evaluation interval, so the
 > current successor emits four fail-open, authority-free arm-stage events.
 > Failed predecessor roots remain nonauthoritative.
+>
+> The next proposal-method increment is implemented but remains real-unrun.
+> A tool-free agent kind emits exactly two untrusted multiplicity-free scalar
+> ansatzes, in fixed rank-four then rank-five order, under either a context-free
+> arm that does not read the literature context or a literature-informed arm
+> that receives the frozen inspected context.  Both arms use zero tools, zero
+> feedback rounds, a 1,800-second configured wall budget, and a 4,096-token
+> output ceiling.  Each run records its model, prompt/output hashes,
+> configuration, and provider-reported token accounting when available, while
+> explicitly refusing to attest equality of hidden inference compute.  Outputs
+> contain no F/R coordinates and grant no scientific or lifecycle authority.
+> A later thin bridge must freeze the rows as ordinary theory-candidate inputs
+> and route them through the existing exactifier and complete outcome owner;
+> no real LLM pair has run.
 >
 > The fixed 38-candidate rank-eight outcome campaign now also has a
 > conservative operational review boundary.  A caller may request a pause

@@ -92,8 +92,19 @@
 > `106` referenced artifacts, with those two registries as the only extras.
 > The successor validates each assurance registry and removes only that
 > archive-local validation input before compiling the member; physical-closure
-> regressions cover both C6 and C7.  A fresh successor run and the paired real
-> outcome experiment remain unrun, and the failed attempts grant no authority.
+> regressions cover both C6 and C7.  At exact clean successor commit
+> `978c6ac20d810c0cbbde74c30416888401aadc90`, both two-candidate arms then
+> completed through their review/resume boundaries and public reopens.  The
+> cyclic `Z3`/`Z4` control and A1 level-2/3 informed arms each retained two of
+> two verified-positive outcomes and two distinct member references.  Their
+> exact evaluations are `a982c638...` and `a329b844...`; comparison
+> `7137f569...` records zero cross-arm member-reference overlap.  Equal
+> inference/tool budget is not attested, however, and equivalence, novelty,
+> admission, and permanent proposer-role decisions remain false.  The fixed
+> calibration therefore closes its route test but does not establish a
+> proposal-method advantage.  A successor also exposes the previously silent
+> arm-level terminal reopen, result reopen, and evaluation-assembly stages as
+> fail-open operational events.  Failed predecessor roots grant no authority.
 >
 > The fixed 38-candidate rank-eight route now exposes a conservative
 > whole-candidate review boundary rather than an execution cap.  After any
@@ -110,9 +121,9 @@
 > The proposal-method arm API reuses this boundary directly: a paused arm
 > returns only an in-memory authority-free observation and publishes neither
 > EVALUATION nor paired COMPARISON; a terminal arm retains the previous exact
-> evaluation and reopen behavior.  Thus the fixed four-candidate calibration
-> can later run one complete candidate at a time without another resume or
-> checkpoint framework.
+> evaluation and reopen behavior.  The fixed four-candidate calibration used
+> that boundary to review and then resume one complete candidate at a time
+> without another resume or checkpoint framework.
 > The fixed 7+38 adapter likewise propagates the option while retaining the
 > exact `45 = 7 known-positive + 38 experimental` accounting; its paused
 > observation makes no yield or terminal claim.  The older 6+39 adapter remains
@@ -129,9 +140,10 @@
 > qualify the exact clean-checkout launch for the bounded rank-eight outcome
 > campaign but defer its expensive real run until the A1 row-31 decision and a
 > resource review; and (5) run an explicitly bounded structured-ansatz
-> context-free/literature-informed proposal experiment through the now-
-> repaired shared outcome boundary, beginning with one fresh whole context-free
-> candidate review before continuing either arm, then compare exact-verified yield
+> context-free/literature-informed proposal experiment through the shared
+> outcome boundary.  The fixed calibration is now complete and non-
+> discriminating; next design a bounded source-blind experiment with an
+> attested matched inference/tool budget and compare exact-verified yield
 > without assigning completeness or proposal-provenance authority.  Steps
 > (2), (4), and (5) do not wait for the active Gröbner calculations.
 

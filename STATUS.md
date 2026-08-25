@@ -55,8 +55,19 @@
 > artifacts (`108` stored versus `106` referenced).  The adapter successor now
 > validates each source registry and excludes only those two archive-local
 > validation artifacts; a physical-closure regression fails on the predecessor
-> and passes on the successor.  A fresh current-commit candidate review and the
-> paired real experiment remain unrun, and the failed roots grant no authority.
+> and passes on the successor.  At exact clean successor commit
+> `978c6ac20d810c0cbbde74c30416888401aadc90`, both fixed arms then completed
+> through the whole-candidate review/resume boundary and independently public-
+> reopened.  The cyclic `Z3`/`Z4` control evaluation `a982c638...` and A1
+> level-2/3 informed evaluation `a329b844...` each retained two of two
+> `VERIFIED_POSITIVE_ARCHIVED` outcomes and two distinct member references.
+> Comparison `7137f569...` observed zero cross-arm member-reference overlap,
+> but equal inference/tool budget remains unattested and equivalence, novelty,
+> admission, and proposer-role decisions remain false.  This closes the fixed
+> route calibration; it does not show a proposal-method advantage.  The run
+> also exposed a silent post-campaign deep-reopen/evaluation interval, so the
+> current successor emits four fail-open, authority-free arm-stage events.
+> Failed predecessor roots remain nonauthoritative.
 >
 > The fixed 38-candidate rank-eight outcome campaign now also has a
 > conservative operational review boundary.  A caller may request a pause

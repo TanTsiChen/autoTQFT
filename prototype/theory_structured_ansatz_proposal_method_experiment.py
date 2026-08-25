@@ -19,6 +19,7 @@ import copy
 import hashlib
 from pathlib import Path
 import re
+import sys
 from types import MappingProxyType
 
 import jsonschema
@@ -41,6 +42,8 @@ EVALUATION_PREFIX = "structured-ansatz-proposal-method-evaluation-sha256-"
 COMPARISON_PREFIX = "structured-ansatz-proposal-method-comparison-sha256-"
 _DOMAIN = b"autoTQFT\0structured-ansatz-proposal-method@v1\0"
 _PROMPT_PROTOCOL = "bounded-untrusted-structured-ansatz-proposal-prompt@v1"
+_PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+_PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
 _AUTHORITY = (
     "bounded_structured_ansatz_proposal_method_observation_"
     "existing_exact_outcome_route_no_admission_no_release")
@@ -78,6 +81,40 @@ class StructuredAnsatzProposalMethodRejected(ValueError):
 
 def _reject(message):
     raise StructuredAnsatzProposalMethodRejected(message)
+
+
+def _emit_progress(phase, state, arm, message):
+    """Best-effort wrapper visibility with no scientific or resume role."""
+    try:
+        event = {
+            "schema": _PROGRESS_SCHEMA,
+            "lane": "structured_ansatz_proposal_method",
+            "context": "PROPOSAL_METHOD_ARM",
+            "phase": phase,
+            "unit_kind": "ARM_STAGE",
+            "unit_id": arm,
+            "unit_ordinal": 1,
+            "unit_count": 1,
+            "state": state,
+            "message": message,
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+        }
+        sys.stderr.write(
+            _PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        return
+
+
+def _observed_call(phase, arm, label, function, /, *args, **kwargs):
+    """Call one existing owner between two fail-open progress events."""
+    _emit_progress(phase, "STARTED", arm, label + " entered")
+    returned = function(*args, **kwargs)
+    _emit_progress(phase, "RETURNED", arm, label + " returned")
+    return returned
 
 
 def _copy_exact(value):
@@ -555,16 +592,27 @@ def _run_arm(plan, candidate_files, *, root, output_directory,
         _reject("structured proposal operations are not production")
     exact_plan, batch = _prepare_batch(
         plan, candidate_files, root, context, attributions)
-    returned = operations["campaign_run"](
+    arm = exact_plan["body"]["arm"]
+    returned = _observed_call(
+        "OUTCOME_CAMPAIGN", arm, "whole-candidate campaign",
+        operations["campaign_run"],
         batch, source_root=root, output_directory=output_directory,
         review_after_fresh_candidates=review_after_fresh_candidates)
     if returned.get("review_boundary_reached") is True:
         return _review_observation(exact_plan, batch, returned)
-    reopened = operations["campaign_reopen"](output_directory)
+    reopened = _observed_call(
+        "TERMINAL_CAMPAIGN_REOPEN", arm,
+        "terminal campaign deep reopen",
+        operations["campaign_reopen"], output_directory)
     if any(returned.get(key) != reopened.get(key) for key in reopened):
         _reject("structured proposal run and terminal reopen differ")
-    result = operations["result_reopen"](output_directory)
-    return _evaluation_document(exact_plan, batch, reopened, result)
+    result = _observed_call(
+        "TERMINAL_RESULT_REOPEN", arm, "terminal result deep reopen",
+        operations["result_reopen"], output_directory)
+    return _observed_call(
+        "EVALUATION_ASSEMBLY", arm,
+        "authority-free arm evaluation assembly",
+        _evaluation_document, exact_plan, batch, reopened, result)
 
 
 def _reopen_arm(plan, candidate_files, *, root, output_directory,
@@ -573,9 +621,18 @@ def _reopen_arm(plan, candidate_files, *, root, output_directory,
         _reject("structured proposal reopen operations are not production")
     exact_plan, batch = _prepare_batch(
         plan, candidate_files, root, context, attributions)
-    reopened = operations["campaign_reopen"](output_directory)
-    result = operations["result_reopen"](output_directory)
-    return _evaluation_document(exact_plan, batch, reopened, result)
+    arm = exact_plan["body"]["arm"]
+    reopened = _observed_call(
+        "TERMINAL_CAMPAIGN_REOPEN", arm,
+        "terminal campaign deep reopen",
+        operations["campaign_reopen"], output_directory)
+    result = _observed_call(
+        "TERMINAL_RESULT_REOPEN", arm, "terminal result deep reopen",
+        operations["result_reopen"], output_directory)
+    return _observed_call(
+        "EVALUATION_ASSEMBLY", arm,
+        "authority-free arm evaluation assembly",
+        _evaluation_document, exact_plan, batch, reopened, result)
 
 
 def _build_execution_api():
@@ -583,6 +640,8 @@ def _build_execution_api():
     run_core = _run_arm
     reopen_core = _reopen_arm
     guarded_internal = (
+        ("_emit_progress", _emit_progress),
+        ("_observed_call", _observed_call),
         ("_prepare_batch", _prepare_batch),
         ("_review_observation", _review_observation),
         ("_evaluation_document", _evaluation_document),

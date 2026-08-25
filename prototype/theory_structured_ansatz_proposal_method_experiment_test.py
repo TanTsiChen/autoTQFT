@@ -143,6 +143,25 @@ def main():
         "structured ansatz proposal method experiment: UNRUN "
         "(use the bounded Python API with explicit candidate roots)\n")
 
+    def fail_focused_stage():
+        raise RuntimeError("focused stage failure")
+
+    failed_stage_stream = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(failed_stage_stream):
+            EXPERIMENT._observed_call(
+                "FOCUSED_FAILURE", "context_free", "focused stage",
+                fail_focused_stage)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("observed-call wrapper swallowed stage failure")
+    failed_stage_events = [
+        CI.loads_exact_json(
+            line.removeprefix(EXPERIMENT._PROGRESS_PREFIX))
+        for line in failed_stage_stream.getvalue().splitlines()]
+    assert [row["state"] for row in failed_stage_events] == ["STARTED"]
+
     context, _context_raw = LITERATURE.load_context(CONTEXT_PATH)
     ruleset = "structured-ansatz-batch-control@v1"
     control_plan, informed_plan = EXPERIMENT.build_paired_plans(
@@ -182,11 +201,39 @@ def main():
         })
         control_output = Path(temporary) / "control"
         informed_output = Path(temporary) / "informed"
-        control = EXPERIMENT._run_arm(
-            control_plan, candidates,
-            root=str(root), output_directory=control_output,
-            context=None, attributions=None, operations=operations,
-            test_token=EXPERIMENT._TEST_TOKEN)
+        progress_stream = io.StringIO()
+        with contextlib.redirect_stderr(progress_stream):
+            control = EXPERIMENT._run_arm(
+                control_plan, candidates,
+                root=str(root), output_directory=control_output,
+                context=None, attributions=None, operations=operations,
+                test_token=EXPERIMENT._TEST_TOKEN)
+        progress_lines = progress_stream.getvalue().splitlines()
+        assert all(
+            line.startswith(EXPERIMENT._PROGRESS_PREFIX)
+            for line in progress_lines)
+        progress_events = [
+            CI.loads_exact_json(
+                line.removeprefix(EXPERIMENT._PROGRESS_PREFIX))
+            for line in progress_lines]
+        assert [(row["phase"], row["state"]) for row in progress_events] == [
+            ("OUTCOME_CAMPAIGN", "STARTED"),
+            ("OUTCOME_CAMPAIGN", "RETURNED"),
+            ("TERMINAL_CAMPAIGN_REOPEN", "STARTED"),
+            ("TERMINAL_CAMPAIGN_REOPEN", "RETURNED"),
+            ("TERMINAL_RESULT_REOPEN", "STARTED"),
+            ("TERMINAL_RESULT_REOPEN", "RETURNED"),
+            ("EVALUATION_ASSEMBLY", "STARTED"),
+            ("EVALUATION_ASSEMBLY", "RETURNED"),
+        ]
+        assert all(
+            row["unit_id"] == "context_free" and
+            row["unit_ordinal"] == row["unit_count"] == 1 and
+            row["scientific_authority"] is False and
+            row["execution_authority"] is False and
+            row["resume_authority"] is False and
+            row["standalone_authority"] is False
+            for row in progress_events)
         informed = EXPERIMENT._run_arm(
             informed_plan, candidates,
             root=str(root), output_directory=informed_output,
@@ -253,6 +300,22 @@ def main():
         assert CI.canonical_bytes(reopened_control) == CI.canonical_bytes(control)
         assert state["run_count"] == 3
 
+        class BrokenStderr:
+            def write(self, _value):
+                raise OSError("focused broken progress stream")
+
+            def flush(self):
+                raise OSError("focused broken progress stream")
+
+        with contextlib.redirect_stderr(BrokenStderr()):
+            broken_progress_reopen = EXPERIMENT._reopen_arm(
+                control_plan, candidates,
+                root=str(root), output_directory=control_output,
+                context=None, attributions=None, operations=operations,
+                test_token=EXPERIMENT._TEST_TOKEN)
+        assert CI.canonical_bytes(broken_progress_reopen) == (
+            CI.canonical_bytes(control))
+
         review_output = Path(temporary) / "review-boundary"
         review = EXPERIMENT._run_arm(
             control_plan, candidates,
@@ -276,7 +339,7 @@ def main():
             **dict(EXPERIMENT._FALSE_AUTHORITIES),
         }
         assert state["review_count"] == 1
-        assert state["reopen_count"] == 4
+        assert state["reopen_count"] == 5
 
         _reject(lambda: EXPERIMENT._run_arm(
             informed_plan, candidates,
@@ -335,6 +398,8 @@ def main():
 
         entered = []
         original_operations = EXPERIMENT._PRODUCTION_OPERATIONS
+        original_emit = EXPERIMENT._emit_progress
+        original_observed_call = EXPERIMENT._observed_call
         original_prepare = EXPERIMENT._prepare_batch
         original_review = EXPERIMENT._review_observation
         original_campaign_run = EXPERIMENT.CAMPAIGN.run
@@ -346,6 +411,29 @@ def main():
                 "coherently reminted production operations")
             assert entered == []
             EXPERIMENT._PRODUCTION_OPERATIONS = original_operations
+
+            def forged_emit(*_args, **_kwargs):
+                entered.append("progress")
+
+            EXPERIMENT._emit_progress = forged_emit
+            _reject(lambda: EXPERIMENT.run_arm(
+                control_plan, candidates,
+                root=str(root), output_directory=control_output),
+                "a replaced progress callpoint")
+            assert entered == []
+            EXPERIMENT._emit_progress = original_emit
+
+            def forged_observed_call(*_args, **_kwargs):
+                entered.append("observed_call")
+                raise AssertionError("forged observed call entered")
+
+            EXPERIMENT._observed_call = forged_observed_call
+            _reject(lambda: EXPERIMENT.run_arm(
+                control_plan, candidates,
+                root=str(root), output_directory=control_output),
+                "a replaced observed-call wrapper")
+            assert entered == []
+            EXPERIMENT._observed_call = original_observed_call
 
             def forged_prepare(*_args, **_kwargs):
                 entered.append("prepare")
@@ -383,6 +471,8 @@ def main():
             assert entered == []
         finally:
             EXPERIMENT._PRODUCTION_OPERATIONS = original_operations
+            EXPERIMENT._emit_progress = original_emit
+            EXPERIMENT._observed_call = original_observed_call
             EXPERIMENT._prepare_batch = original_prepare
             EXPERIMENT._review_observation = original_review
             EXPERIMENT.CAMPAIGN.run = original_campaign_run
@@ -401,7 +491,8 @@ def main():
     print(
         "theory_structured_ansatz_proposal_method_experiment_test: PASS "
         "arms=2 candidates=3 whole_candidate_resume=true "
-        "same_outcome_route=true authority=false")
+        "same_outcome_route=true arm_stages=4 progress_fail_open=true "
+        "authority=false")
 
 
 if __name__ == "__main__":

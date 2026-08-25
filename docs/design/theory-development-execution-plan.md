@@ -1105,7 +1105,13 @@ window to remain after exit and pipe its raw terminal stream to a retained
 operational transcript outside the scientific output root. The transcript and
 the pane's exit status diagnose launch truncation, exceptions, and process
 termination; they have no scientific, execution, resume, or lifecycle
-authority. Keep the transcript free of credentials, preserve an incomplete
+authority. The pipe command must run an actual stdin consumer, such as
+`cat >> "$TRANSCRIPT"`; a redirect-only shell exits immediately and records
+nothing. Reinstall the pipe after respawning a pane instead of relying on its
+old open-only state. Verify shortly after launch that the pane reports an
+active pipe and that the transcript is growing, while the pane scrollback can
+still recover any missed initial output. Keep the
+transcript free of credentials, preserve an incomplete
 scientific output root without rewriting it, and use a fresh root for a retry.
 The progress pane is supplemental: it renders the computation's own phase and
 inner-kernel events but cannot replace the compute transcript or turn liveness

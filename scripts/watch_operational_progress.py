@@ -403,7 +403,10 @@ def main(argv: list[str] | None = None) -> int:
         help="continue reading appended complete lines")
     parser.add_argument(
         "--stable-seconds", type=float,
-        help="with --follow, emit a stable summary at this task-chosen interval")
+        help=(
+            "with --follow, emit a stable summary after this quiet interval; "
+            "with --singular-trends, also emit periodic trend summaries at "
+            "this task-chosen interval"))
     parser.add_argument(
         "--poll-seconds", type=float, default=1.0,
         help="silent file polling interval (default: 1 second)")
@@ -439,20 +442,35 @@ def main(argv: list[str] | None = None) -> int:
     _refresh_tails(tails, arguments.discover_under, discovery_basenames)
     _render_new(list(tails.values()), singular_history, returned_unit_ids)
     if not arguments.follow:
+        if singular_history is not None:
+            _render_singular_trends(singular_history)
         return 0
     last_visible = time.monotonic()
+    last_trend_report = last_visible
     try:
         while True:
             time.sleep(arguments.poll_seconds)
             _refresh_tails(
                 tails, arguments.discover_under, discovery_basenames)
-            if _render_new(
-                    list(tails.values()), singular_history,
-                    returned_unit_ids):
-                last_visible = time.monotonic()
-            elif time.monotonic() - last_visible >= arguments.stable_seconds:
-                if singular_history is not None:
-                    _render_singular_trends(singular_history)
+            emitted = _render_new(
+                list(tails.values()), singular_history, returned_unit_ids)
+            now = time.monotonic()
+            if emitted:
+                last_visible = now
+            if (
+                    singular_history is not None and
+                    now - last_trend_report >= arguments.stable_seconds):
+                trend_count = _render_singular_trends(singular_history)
+                print(
+                    "operational_progress_periodic singular_trends=true "
+                    "trend_summaries=%d sources=%d discovery_roots=%d" % (
+                        trend_count, len(tails),
+                        len(arguments.discover_under)),
+                    flush=True)
+                last_trend_report = now
+            if (
+                    not emitted and
+                    now - last_visible >= arguments.stable_seconds):
                 print(
                     "operational_progress_stable no_new_complete_events "
                     "sources=%d discovery_roots=%d" % (

@@ -235,6 +235,58 @@ def main() -> int:
         assert "completion_fraction=unknown eta=unknown" in \
             native_output.getvalue()
 
+        one_shot_trend = io.StringIO()
+        with contextlib.redirect_stdout(one_shot_trend):
+            assert WATCH.main([
+                "--singular-trends", native_path]) == 0
+        assert one_shot_trend.getvalue().count("singular_trend ") == 1
+        assert "state=EXPANDING" in one_shot_trend.getvalue()
+        assert "operational_progress_stable" not in \
+            one_shot_trend.getvalue()
+        assert "operational_progress_periodic" not in \
+            one_shot_trend.getvalue()
+
+        original_refresh = WATCH._refresh_tails
+        original_render_new = WATCH._render_new
+        original_render_trends = WATCH._render_singular_trends
+        original_monotonic = WATCH.time.monotonic
+        original_sleep = WATCH.time.sleep
+        trend_calls = []
+        clock = iter((0.0, 2.0))
+        sleeps = 0
+
+        def fake_sleep(_seconds):
+            nonlocal sleeps
+            sleeps += 1
+            if sleeps > 1:
+                raise KeyboardInterrupt
+
+        WATCH._refresh_tails = lambda *_args, **_keywords: None
+        WATCH._render_new = lambda *_args, **_keywords: 1
+        WATCH._render_singular_trends = lambda history: (
+            trend_calls.append(history) or 1)
+        WATCH.time.monotonic = lambda: next(clock)
+        WATCH.time.sleep = fake_sleep
+        periodic_output = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(periodic_output):
+                assert WATCH.main([
+                    "--follow", "--stable-seconds", "1",
+                    "--singular-trends", native_path]) == 130
+        finally:
+            WATCH._refresh_tails = original_refresh
+            WATCH._render_new = original_render_new
+            WATCH._render_singular_trends = original_render_trends
+            WATCH.time.monotonic = original_monotonic
+            WATCH.time.sleep = original_sleep
+        assert len(trend_calls) == 1
+        assert (
+            "operational_progress_periodic singular_trends=true "
+            "trend_summaries=1") in \
+            periodic_output.getvalue()
+        assert "operational_progress_stable" not in \
+            periodic_output.getvalue()
+
         outside = os.path.join(temporary, "outside-progress.jsonl")
         with open(outside, "wb") as handle:
             handle.write(raw + b"\n")

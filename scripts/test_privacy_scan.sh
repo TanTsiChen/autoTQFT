@@ -291,4 +291,50 @@ if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'scope=history' ||
   exit 1
 fi
 
-printf '%s\n' 'privacy_scan_selftest=PASS cases=18'
+# `all` must scan each distinct content blob once even when two worktree paths and
+# committed history all expose the same bytes. Path-name checks remain per path.
+repo4=$tmp/repo4
+git init -q "$repo4" || exit 2
+git -C "$repo4" config user.name 'Automation' || exit 2
+git -C "$repo4" config user.email 'automation@example.invalid' || exit 2
+printf 'workspace=%s\n' "$path_value" >"$repo4/first.txt"
+cp "$repo4/first.txt" "$repo4/second.txt" || exit 2
+git -C "$repo4" add first.txt second.txt || exit 2
+git -C "$repo4" commit -qm 'duplicate content fixture' || exit 2
+output=$(cd "$repo4" && "$scanner" all 2>&1)
+status=$?
+duplicate_findings=$(printf '%s' "$output" | grep -c 'rule=local_absolute_path')
+if [ "$status" -ne 1 ] || [ "$duplicate_findings" -ne 1 ]; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=content_deduplication' >&2
+  exit 1
+fi
+
+# History retrieval must use one streaming cat-file batch, never one Git process
+# per blob. The wrapper records argument names only; it never records content.
+real_git=$(command -v git) || exit 2
+git_wrapper=$tmp/git-wrapper
+mkdir "$git_wrapper" || exit 2
+cat >"$git_wrapper/git" <<'SH'
+#!/bin/sh
+printf '%s\n' "$*" >>"$AUTOTQFT_PRIVACY_GIT_TRACE"
+exec "$AUTOTQFT_PRIVACY_REAL_GIT" "$@"
+SH
+chmod +x "$git_wrapper/git" || exit 2
+trace=$tmp/git-trace
+output=$(
+  cd "$repo4" &&
+  PATH="$git_wrapper:$PATH" \
+  AUTOTQFT_PRIVACY_REAL_GIT="$real_git" \
+  AUTOTQFT_PRIVACY_GIT_TRACE="$trace" \
+    "$scanner" history 2>&1
+)
+status=$?
+batch_calls=$(grep -c '^cat-file --batch$' "$trace" || true)
+per_blob_calls=$(grep -c '^cat-file blob ' "$trace" || true)
+if [ "$status" -ne 1 ] || [ "$batch_calls" -ne 1 ] ||
+  [ "$per_blob_calls" -ne 0 ]; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=history_batch_transport' >&2
+  exit 1
+fi
+
+printf '%s\n' 'privacy_scan_selftest=PASS cases=20'

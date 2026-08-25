@@ -4,6 +4,7 @@
 # This is intentionally not a language parser, archive inspector or DLP system.
 
 set -u
+set -o pipefail
 shopt -s nocasematch
 
 mode=${1:-all}
@@ -110,6 +111,7 @@ write_frontier() {
 items=0
 findings=0
 errors=0
+mkdir "$tmp/seen_blobs" || exit 2
 
 scan_name() {
   local scope=$1
@@ -123,28 +125,9 @@ scan_name() {
   fi
 }
 
-scan_blob() {
-  local scope=$1
-  local ordinal=$2
-  local status=0
-
-  perl - "$scope" "$ordinal" 3<&0 <<'PERL' || status=$?
+cat >"$tmp/scan_engine.pl" <<'PERL'
 use strict;
 use warnings;
-
-my ($scope, $ordinal) = @ARGV;
-open my $blob, '<&=3' or die "cannot read scan input\n";
-my %seen;
-my $found = 0;
-my $is_plaintext = 1;
-my @conversation_bleed_lines;
-
-sub finding {
-  my ($line, $rule) = @_;
-  return if $seen{"$line:$rule"}++;
-  print STDERR "privacy_finding scope=$scope file_ordinal=$ordinal line=$line rule=$rule\n";
-  $found = 1;
-}
 
 sub value {
   my ($raw) = @_;
@@ -183,64 +166,127 @@ sub safe_endpoint {
   return 0;
 }
 
-my $line_number = 0;
-while (my $line = <$blob>) {
-  $line_number++;
+sub scan_handle {
+  my ($blob, $scope, $ordinal) = @_;
+  my %seen;
+  my $found = 0;
+  my $is_plaintext = 1;
+  my @conversation_bleed_lines;
+  my $finding = sub {
+    my ($line, $rule) = @_;
+    return if $seen{"$line:$rule"}++;
+    print STDERR "privacy_finding scope=$scope file_ordinal=$ordinal line=$line rule=$rule\n";
+    $found = 1;
+  };
 
-  if ($line =~ /^\s*(?:export\s+)?['"]?([A-Za-z_][A-Za-z0-9_.-]*)['"]?\s*[:=]\s*([^#\r\n]*)/) {
-    my ($key, $raw) = ($1, $2);
-    $key =~ s/([a-z0-9])([A-Z])/$1_$2/g;
-    $key = lc($key);
-    $key =~ s/[^a-z0-9]+/_/g;
-    finding($line_number, 'credential_literal')
-      if $key =~ /(?:^|_)(?:api_key|api_token|access_token|auth_token|session_token|client_secret|private_key|password|passwd|secret|credentials?)$/
-        && $key ne 'persist_credentials' && !safe_value($raw);
-    finding($line_number, 'private_api_or_endpoint')
-      if $key =~ /(?:^|_)(?:api_base|api_base_url|base_url|api_endpoint|service_endpoint|private_endpoint|internal_endpoint|database_url|remote_url)$/
-        && !safe_endpoint($raw);
-    finding($line_number, 'operational_dump')
-      if $key =~ /^(?:raw_env|raw_environment|environment_dump|argv_dump|command_line_dump|stack_trace|traceback)$/
-        && !safe_value($raw);
+  my $line_number = 0;
+  while (my $line = <$blob>) {
+    $line_number++;
+
+    if ($line =~ /^\s*(?:export\s+)?['"]?([A-Za-z_][A-Za-z0-9_.-]*)['"]?\s*[:=]\s*([^#\r\n]*)/) {
+      my ($key, $raw) = ($1, $2);
+      $key =~ s/([a-z0-9])([A-Z])/$1_$2/g;
+      $key = lc($key);
+      $key =~ s/[^a-z0-9]+/_/g;
+      $finding->($line_number, 'credential_literal')
+        if $key =~ /(?:^|_)(?:api_key|api_token|access_token|auth_token|session_token|client_secret|private_key|password|passwd|secret|credentials?)$/
+          && $key ne 'persist_credentials' && !safe_value($raw);
+      $finding->($line_number, 'private_api_or_endpoint')
+        if $key =~ /(?:^|_)(?:api_base|api_base_url|base_url|api_endpoint|service_endpoint|private_endpoint|internal_endpoint|database_url|remote_url)$/
+          && !safe_endpoint($raw);
+      $finding->($line_number, 'operational_dump')
+        if $key =~ /^(?:raw_env|raw_environment|environment_dump|argv_dump|command_line_dump|stack_trace|traceback)$/
+          && !safe_value($raw);
+    }
+
+    $finding->($line_number, 'private_key_material')
+      if $line =~ /-----BEGIN\s+(?:[A-Z0-9]+\s+)?PRIVATE\s+KEY-----/i;
+    $finding->($line_number, 'known_credential_format')
+      if $line =~ /(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk[-_](?:proj[-_])?[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}/;
+    $finding->($line_number, 'authorization_material')
+      if $line =~ /Authorization\s*[:=]\s*(?:Basic|Bearer|Token|ApiKey)\s+(?!REDACTED|PLACEHOLDER|DUMMY|\$)[^\s"',;]+/i;
+    $finding->($line_number, 'local_absolute_path')
+      if $line =~ m{/(?:Users|home)/[A-Za-z0-9._-]{2,}(?:/|$)}
+        || $line =~ m{[A-Za-z]:\\Users\\[A-Za-z0-9._ -]{2,}(?:\\|$)};
+    $finding->($line_number, 'private_network_endpoint')
+      if $line =~ m{https?://(?:localhost|127\.0\.0\.1|10\.[0-9.]+|192\.168\.[0-9.]+|172\.(?:1[6-9]|2[0-9]|3[01])\.[0-9.]+|[A-Za-z0-9.-]+\.(?:internal|local|lan|corp))(?::\d+)?(?:/|\b)}i;
+
+    # Conversation-bleed is a whole-blob plaintext convention, not a binary parser. A
+    # UTF-8 sequence cannot cross an ASCII newline, so per-line decoding plus a NUL check
+    # decides the complete blob in one streaming pass. Hold only candidate line numbers
+    # until EOF: any later binary evidence invalidates every candidate without retaining
+    # content.
+    $is_plaintext = 0 if index($line, "\0") >= 0;
+    my $decoded = $line;
+    if (!utf8::decode($decoded)) {
+      $is_plaintext = 0;
+    } elsif ($decoded =~ /[\x{3000}-\x{303F}\x{3040}-\x{30FF}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{AC00}-\x{D7AF}\x{FF00}-\x{FFEF}]/) {
+      push @conversation_bleed_lines, $line_number;
+    }
+
+    while ($line =~ /([A-Z0-9._%+-]+\@[A-Z0-9.-]+\.[A-Z]{2,})/ig) {
+      my $mail = $1;
+      $finding->($line_number, 'personal_email')
+        unless $mail =~ /\@(?:[A-Za-z0-9-]+\.)*example\.(?:invalid|test|com|net|org)$/i
+          || $mail =~ /^noreply\@anthropic\.com$|\@users\.noreply\.github\.com$/i;
+    }
   }
 
-  finding($line_number, 'private_key_material')
-    if $line =~ /-----BEGIN\s+(?:[A-Z0-9]+\s+)?PRIVATE\s+KEY-----/i;
-  finding($line_number, 'known_credential_format')
-    if $line =~ /(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk[-_](?:proj[-_])?[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}/;
-  finding($line_number, 'authorization_material')
-    if $line =~ /Authorization\s*[:=]\s*(?:Basic|Bearer|Token|ApiKey)\s+(?!REDACTED|PLACEHOLDER|DUMMY|\$)[^\s"',;]+/i;
-  finding($line_number, 'local_absolute_path')
-    if $line =~ m{/(?:Users|home)/[A-Za-z0-9._-]{2,}(?:/|$)}
-      || $line =~ m{[A-Za-z]:\\Users\\[A-Za-z0-9._ -]{2,}(?:\\|$)};
-  finding($line_number, 'private_network_endpoint')
-    if $line =~ m{https?://(?:localhost|127\.0\.0\.1|10\.[0-9.]+|192\.168\.[0-9.]+|172\.(?:1[6-9]|2[0-9]|3[01])\.[0-9.]+|[A-Za-z0-9.-]+\.(?:internal|local|lan|corp))(?::\d+)?(?:/|\b)}i;
-
-  # Conversation-bleed is a whole-blob plaintext convention, not a binary parser. A UTF-8
-  # sequence cannot cross an ASCII newline, so per-line decoding plus a NUL check decides
-  # the complete blob in one streaming pass. Hold only candidate line numbers until EOF:
-  # any later binary evidence invalidates every candidate without retaining content.
-  $is_plaintext = 0 if index($line, "\0") >= 0;
-  my $decoded = $line;
-  if (!utf8::decode($decoded)) {
-    $is_plaintext = 0;
-  } elsif ($decoded =~ /[\x{3000}-\x{303F}\x{3040}-\x{30FF}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{AC00}-\x{D7AF}\x{FF00}-\x{FFEF}]/) {
-    push @conversation_bleed_lines, $line_number;
+  if ($is_plaintext) {
+    $finding->($_, 'conversation_bleed') for @conversation_bleed_lines;
   }
-
-  while ($line =~ /([A-Z0-9._%+-]+\@[A-Z0-9.-]+\.[A-Z]{2,})/ig) {
-    my $mail = $1;
-    finding($line_number, 'personal_email')
-      unless $mail =~ /\@(?:[A-Za-z0-9-]+\.)*example\.(?:invalid|test|com|net|org)$/i
-        || $mail =~ /^noreply\@anthropic\.com$|\@users\.noreply\.github\.com$/i;
-  }
+  return $found;
 }
 
-if ($is_plaintext) {
-  finding($_, 'conversation_bleed') for @conversation_bleed_lines;
+my $mode = shift @ARGV // q{};
+if ($mode eq 'single') {
+  my ($scope, $ordinal) = @ARGV;
+  exit(scan_handle(*STDIN, $scope, $ordinal) ? 1 : 0);
+} elsif ($mode eq 'batch') {
+  my ($scope, $first_ordinal, $summary_path, $spool_path) = @ARGV;
+  my $ordinal = $first_ordinal;
+  my $blobs = 0;
+  my $found_blobs = 0;
+  binmode STDIN;
+  while (my $header = <STDIN>) {
+    chomp $header;
+    $header =~ /^([0-9a-f]{40,64}) blob ([0-9]+)$/ or exit 2;
+    my $remaining = 0 + $2;
+    open my $out, '>', $spool_path or exit 2;
+    binmode $out;
+    while ($remaining > 0) {
+      my $want = $remaining > 1048576 ? 1048576 : $remaining;
+      my $buffer = q{};
+      my $read = read(STDIN, $buffer, $want);
+      defined($read) && $read > 0 or exit 2;
+      print {$out} $buffer or exit 2;
+      $remaining -= $read;
+    }
+    close $out or exit 2;
+    my $separator = q{};
+    read(STDIN, $separator, 1) == 1 && $separator eq "\n" or exit 2;
+    open my $blob, '<', $spool_path or exit 2;
+    binmode $blob;
+    $found_blobs++ if scan_handle($blob, $scope, $ordinal);
+    close $blob or exit 2;
+    unlink $spool_path or exit 2;
+    $blobs++;
+    $ordinal++;
+  }
+  open my $summary, '>', $summary_path or exit 2;
+  print {$summary} "$blobs $found_blobs\n" or exit 2;
+  close $summary or exit 2;
+  exit 0;
 }
-
-exit($found ? 1 : 0);
+exit 2;
 PERL
+
+scan_blob() {
+  local scope=$1
+  local ordinal=$2
+  local status=0
+
+  perl "$tmp/scan_engine.pl" single "$scope" "$ordinal" || status=$?
 
   case "$status" in
     0) ;;
@@ -250,6 +296,27 @@ PERL
       printf 'privacy_scan_error scope=%s file_ordinal=%d\n' "$scope" "$ordinal" >&2
       ;;
   esac
+}
+
+scan_blob_cached() {
+  local scope=$1
+  local ordinal=$2
+  local object_id=$3
+  if [ -n "$object_id" ] && [ -e "$tmp/seen_blobs/$object_id" ]; then
+    return 0
+  fi
+  scan_blob "$scope" "$ordinal"
+  if [ -n "$object_id" ]; then
+    : >"$tmp/seen_blobs/$object_id" || errors=$((errors + 1))
+  fi
+}
+
+scan_blob_file_cached() {
+  local scope=$1
+  local ordinal=$2
+  local object_id
+  object_id=$(git hash-object "$tmp/blob" 2>/dev/null) || object_id=
+  scan_blob_cached "$scope" "$ordinal" "$object_id" <"$tmp/blob"
 }
 
 scan_worktree() {
@@ -263,14 +330,52 @@ scan_worktree() {
       readlink "$path" >"$tmp/blob" 2>/dev/null || {
         errors=$((errors + 1)); continue;
       }
-      scan_blob worktree "$items" <"$tmp/blob"
+      scan_blob_file_cached worktree "$items"
     elif [ -f "$path" ]; then
       cp "./$path" "$tmp/blob" 2>/dev/null || {
         errors=$((errors + 1)); continue;
       }
-      scan_blob worktree "$items" <"$tmp/blob"
+      scan_blob_file_cached worktree "$items"
     fi
   done <"$tmp/list"
+}
+
+scan_worktree_names() {
+  git ls-files -co --exclude-standard -z >"$tmp/wt_names" || {
+    errors=$((errors + 1)); return;
+  }
+  while IFS= read -r -d '' path; do
+    items=$((items + 1))
+    scan_name worktree "$path" "$items"
+  done <"$tmp/wt_names"
+}
+
+scan_changed_worktree_content() {
+  # Only bytes that differ from the index plus untracked bytes belong to the
+  # worktree content delta. Clean tracked bytes are immutable history blobs and
+  # are scanned there once; staged bytes are scanned by scan_staged.
+  (
+    git diff --name-only -z || exit 9
+    git ls-files --others --exclude-standard -z || exit 9
+  ) >"$tmp/worktree_changed_raw" || {
+    errors=$((errors + 1)); return;
+  }
+  sort -zu <"$tmp/worktree_changed_raw" >"$tmp/worktree_changed"
+  while IFS= read -r -d '' path; do
+    if [ -L "$path" ]; then
+      items=$((items + 1))
+      readlink "$path" >"$tmp/blob" 2>/dev/null || {
+        errors=$((errors + 1)); continue;
+      }
+      scan_blob_file_cached worktree "$items"
+    elif [ -f "$path" ]; then
+      items=$((items + 1))
+      cp "./$path" "$tmp/blob" 2>/dev/null || {
+        errors=$((errors + 1)); continue;
+      }
+      scan_blob_file_cached worktree "$items"
+    fi
+  done <"$tmp/worktree_changed"
 }
 
 scan_staged() {
@@ -293,7 +398,7 @@ scan_staged() {
     items=$((items + 1))
     scan_name staged "$path" "$items"
     if git show ":$path" >"$tmp/blob" 2>/dev/null; then
-      scan_blob staged "$items" <"$tmp/blob"
+      scan_blob_file_cached staged "$items"
     else
       errors=$((errors + 1))
     fi
@@ -317,23 +422,43 @@ scan_history() {
   }
   while IFS=' ' read -r object_id _; do
     printf '%s\n' "$object_id"
-  done <"$tmp/objects" >"$tmp/object_ids"
+  done <"$tmp/objects" | sort -u >"$tmp/object_ids"
   git cat-file --batch-check='%(objectname) %(objecttype)' \
     <"$tmp/object_ids" >"$tmp/object_types" || {
       errors=$((errors + 1)); return;
     }
+  : >"$tmp/blob_ids"
   while IFS=' ' read -r object_id object_type; do
     [ "$object_type" = blob ] || continue
     case " $BLOB_DEBT_OBJECTS " in
       *" $object_id "*) continue ;;                # named historical debt, content-addressed
     esac
-    items=$((items + 1))
-    if git cat-file blob "$object_id" >"$tmp/blob" 2>/dev/null; then
-      scan_blob history "$items" <"$tmp/blob"
-    else
-      errors=$((errors + 1))
-    fi
+    [ -e "$tmp/seen_blobs/$object_id" ] && continue
+    printf '%s\n' "$object_id" >>"$tmp/blob_ids"
   done <"$tmp/object_types"
+  local blob_count first_ordinal batch_count batch_findings
+  blob_count=$(wc -l <"$tmp/blob_ids" | tr -d ' ')
+  [ "$blob_count" -gt 0 ] || return 0
+  first_ordinal=$((items + 1))
+  items=$((items + blob_count))
+  : >"$tmp/batch_summary"
+  if ! git cat-file --batch <"$tmp/blob_ids" |
+      perl "$tmp/scan_engine.pl" batch history "$first_ordinal" \
+        "$tmp/batch_summary" "$tmp/batch_blob"; then
+    errors=$((errors + 1))
+    return
+  fi
+  if ! IFS=' ' read -r batch_count batch_findings <"$tmp/batch_summary" ||
+      ! [[ "$batch_count" =~ ^[0-9]+$ ]] ||
+      ! [[ "$batch_findings" =~ ^[0-9]+$ ]] ||
+      [ "$batch_count" -ne "$blob_count" ]; then
+    errors=$((errors + 1))
+    return
+  fi
+  findings=$((findings + batch_findings))
+  while IFS= read -r object_id; do
+    : >"$tmp/seen_blobs/$object_id" || errors=$((errors + 1))
+  done <"$tmp/blob_ids"
 }
 
 scan_file_paths() {
@@ -351,13 +476,13 @@ scan_file_paths() {
       readlink "$path" >"$tmp/blob" 2>/dev/null || readlink "$rel" >"$tmp/blob" 2>/dev/null || {
         errors=$((errors + 1)); continue;
       }
-      scan_blob file "$items" <"$tmp/blob"
+      scan_blob_file_cached file "$items"
     elif [ -f "$path" ]; then
       cp "$path" "$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
-      scan_blob file "$items" <"$tmp/blob"
+      scan_blob_file_cached file "$items"
     elif [ -f "$rel" ]; then
       cp "./$rel" "$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
-      scan_blob file "$items" <"$tmp/blob"
+      scan_blob_file_cached file "$items"
     else
       errors=$((errors + 1))
       printf 'privacy_scan_error scope=file file_ordinal=%d reason=unreadable\n' "$items" >&2
@@ -394,11 +519,7 @@ scan_incremental() {
   # CONTENT: only paths differing from the committed state (unstaged diff, staged diff,
   # untracked) -- an unmodified tracked file's bytes ARE its committed blob, covered by
   # frontier-or-delta below.  Same pure-function argument as the history frontier.
-  git ls-files -co --exclude-standard -z >"$tmp/wt_names" || { errors=$((errors + 1)); return; }
-  while IFS= read -r -d '' path; do
-    items=$((items + 1))
-    scan_name worktree "$path" "$items"
-  done <"$tmp/wt_names"
+  scan_worktree_names
   (
     git diff --name-only -z || exit 9
     if git rev-parse --verify -q HEAD >/dev/null; then
@@ -413,15 +534,15 @@ scan_incremental() {
     if [ -L "$path" ]; then
       items=$((items + 1))
       readlink "$path" >"$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
-      scan_blob worktree "$items" <"$tmp/blob"
+      scan_blob_file_cached worktree "$items"
     elif [ -f "$path" ]; then
       items=$((items + 1))
       cp "./$path" "$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
-      scan_blob worktree "$items" <"$tmp/blob"
+      scan_blob_file_cached worktree "$items"
     fi
     if git show ":$path" >"$tmp/blob" 2>/dev/null; then  # the STAGED version may differ from
       items=$((items + 1))                               # the worktree bytes; judge it too
-      scan_blob staged "$items" <"$tmp/blob"
+      scan_blob_file_cached staged "$items"
     fi
   done <"$tmp/changed"                                   # deletions land here and skip: legit
   [ -n "$snapshot_tips" ] || return 0                    # unborn repo: no committed history yet
@@ -446,7 +567,13 @@ case "$mode" in
   history) scan_history --all; scan_commit_messages --all ;;
   file) shift; scan_file_paths "$@" ;;
   incremental) scan_incremental ;;
-  all) scan_worktree; scan_staged; scan_history --all; scan_commit_messages --all ;;
+  all)
+    scan_worktree_names
+    scan_changed_worktree_content
+    scan_staged
+    scan_history --all
+    scan_commit_messages --all
+    ;;
 esac
 
 suffix=

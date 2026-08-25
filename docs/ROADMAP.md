@@ -49,15 +49,42 @@
 > the current category verification/identity chain.  Only then does the
 > general rank-eight search denominator fall from 42 to 41.
 >
+> Three further source-blind structural routes now match standard finite-group
+> representation categories against all 45 workload rows.  `Rep(D26)` matches
+> row 17/ring 34, `Rep(D20)` matches row 11/ring 1, and `Rep(Dic5)` matches row
+> 12/ring 56.  The tensor rules were checked on every ordered triple and were
+> independently reconstructed from complete character tables; the dicyclic
+> route explicitly retains its nontrivial `x1`/`x3` dual pair.  These are
+> existence routes for abstract symmetric fusion categories, not materialized
+> F/R presentations: no current category verifier or identity has consumed
+> them, so none of the three rows has yet been removed from the 42-item
+> general-search denominator.  The shared successor should construct exact
+> Clebsch--Gordan/F/R coordinates and pass the ordinary category verifier,
+> instead of sending these known group-theoretical cases through a blind
+> Gröbner search.
+>
+> The 45-item realization workload is also explicitly a multiplicity-free
+> scope, not the universe of rank-eight fusion categories.  For example,
+> `Rep(A4xC2)` has rank eight but its three-dimensional tensor square contains
+> multiplicity two, so its based ring is outside this workload.  Closing all
+> 45 rows would therefore close only the declared multiplicity-free workload;
+> any broader rank-eight completeness claim requires a separately declared
+> multiplicity-bearing search universe.
+>
 > The execution order is therefore explicit: (1) finish and publicly reopen
 > the A1 family; (2) run/audit its same-commit whole-level dense-versus-path
 > differential; (3) bind the terminal level-7 member to the rank-eight
-> transport and complete category verification/identity; (4) use terminal
-> `R4_005` evidence to select or reject an exact proposer profile; (5) start a
-> fresh rank-four campaign through the committed per-ring minimal-resume route,
+> transport and complete category verification/identity; (4) implement the
+> shared exact representation-category coordinate construction for the three
+> finite-group routes and pass each through the current verifier/identity
+> chain; (5) use terminal `R4_005` evidence to select or reject an exact
+> proposer profile; (6) start a fresh rank-four campaign through the committed
+> per-ring minimal-resume route,
 > never importing the old 44+intent-only operational prefix across a changed
-> profile; and (6) reuse those reviewed execution primitives for the remaining
-> 41 rank-eight general realization items.  Kac's nineteen nonempty N-level
+> profile; and (7) reuse those reviewed execution primitives for the remaining
+> multiplicity-free rank-eight realization items.  Steps (4) and (5) are
+> independent development lanes and do not wait on one another.  Kac's
+> nineteen nonempty N-level
 > fibres, rank five, A1 level 14, and broader external-database work remain
 > later claim-scoped lanes, not blockers for this sequence.
 

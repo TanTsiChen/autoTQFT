@@ -279,7 +279,7 @@ def main() -> int:
             WATCH._render_singular_trends = original_render_trends
             WATCH.time.monotonic = original_monotonic
             WATCH.time.sleep = original_sleep
-        assert len(trend_calls) == 1
+        assert len(trend_calls) == 2
         assert (
             "operational_progress_periodic singular_trends=true "
             "trend_summaries=1") in \

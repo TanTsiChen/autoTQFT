@@ -441,9 +441,9 @@ def main(argv: list[str] | None = None) -> int:
     returned_unit_ids = {}
     _refresh_tails(tails, arguments.discover_under, discovery_basenames)
     _render_new(list(tails.values()), singular_history, returned_unit_ids)
+    if singular_history is not None:
+        _render_singular_trends(singular_history)
     if not arguments.follow:
-        if singular_history is not None:
-            _render_singular_trends(singular_history)
         return 0
     last_visible = time.monotonic()
     last_trend_report = last_visible

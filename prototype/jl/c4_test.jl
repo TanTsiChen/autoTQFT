@@ -732,6 +732,52 @@ rm(lift_protocol_path)
     progress = (_args...; _details...) ->
         error("broken witness-lift observer")) == plain_lift_rows
 
+# A non-triangular zero-dimensional basis can fall through three triang.lib
+# methods and then several exact components.  Keep that finite denominator
+# visible and preserve the extracted exact roots under both observation and a
+# broken sink.
+Rtriang, triang_vars = Singular.polynomial_ring(
+    Singular.QQ, ["tx", "ty"]; ordering = :lex)
+tx, ty = triang_vars
+triang_basis = Singular.std(
+    Singular.Ideal(Rtriang, [tx^2 - 1, ty - tx]);
+    complete_reduction = true)
+plain_triang_solutions = Solve.solutions_via_triang(triang_basis, 2)
+triang_events = String[]
+triang_protocol_path, triang_protocol_handle = mktemp()
+close(triang_protocol_handle)
+old_native_protocol_enabled = Solve.C4_NATIVE_PROTOCOL_ENABLED[]
+observed_triang_solutions = try
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+    open(triang_protocol_path, "w") do handle
+        redirect_stdout(handle) do
+            Solve.solutions_via_triang(
+                triang_basis, 2;
+                progress = (event, _args...; _details...) ->
+                    push!(triang_events, String(event)))
+        end
+    end
+finally
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = old_native_protocol_enabled
+end
+triang_protocol_raw = read(triang_protocol_path, String)
+rm(triang_protocol_path)
+@assert observed_triang_solutions == plain_triang_solutions
+@assert length(plain_triang_solutions) == 2
+@assert triang_events == [
+    "triangular_reduced_basis_start",
+    "triangular_reduced_basis_returned",
+    "triangular_decomposition_start",
+    "triangular_decomposition_returned",
+    "triangular_component_start",
+    "triangular_component_returned"]
+@assert !isempty(triang_protocol_raw)
+@assert Solve.solutions_via_triang(
+    triang_basis, 2;
+    progress = (_args...; _details...) ->
+        error("broken triangular-decomposition observer")) ==
+    plain_triang_solutions
+
 # Zero disables proposer-only limits rather than disabling the complete route.
 old_presolve_budget = get(ENV, "AUTOTQFT_PRESOLVE_BUDGET", nothing)
 old_presolve_pops = get(ENV, "AUTOTQFT_TEST_PRESOLVE_POPS", nothing)

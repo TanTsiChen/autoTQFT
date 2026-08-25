@@ -1175,6 +1175,10 @@ function _c4_exact_gb_progress_message(
         detail(:presentation_max_monomial_degree)
     presentation_total_monomial_degree =
         detail(:presentation_total_monomial_degree)
+    decomposition_method = detail(:decomposition_method)
+    decomposition_method_count = detail(:decomposition_method_count)
+    component_count = detail(:component_count)
+    unit_ideal_component = detail(:unit_ideal_component)
     duration_nanoseconds = detail(:duration_nanoseconds)
     string(
         system === nothing ? "pentagon" : String(system),
@@ -1216,6 +1220,14 @@ function _c4_exact_gb_progress_message(
             "" : " presentation_max_degree=$(presentation_max_monomial_degree)",
         presentation_total_monomial_degree === nothing ?
             "" : " presentation_total_degree=$(presentation_total_monomial_degree)",
+        decomposition_method === nothing ?
+            "" : " decomposition_method=$(decomposition_method)",
+        decomposition_method_count === nothing ?
+            "" : " decomposition_methods=$(decomposition_method_count)",
+        component_count === nothing ?
+            "" : " components=$(component_count)",
+        unit_ideal_component === nothing ?
+            "" : " unit_ideal_component=$(unit_ideal_component)",
         duration_nanoseconds === nothing ?
             "" : " t=$(round(duration_nanoseconds / 1_000_000_000; digits=3))s")
 end
@@ -1303,6 +1315,12 @@ function _c4_observed_radical(ideal, progress)
         return Singular.LibPrimdec.radical(ideal)
     Singular.with_prot(
         () -> Singular.LibPrimdec.radical(ideal), true)
+end
+
+function _c4_observed_triangular_decomposition(decompose, ideal, progress)
+    (progress === nothing || !C4_NATIVE_PROTOCOL_ENABLED[]) &&
+        return decompose(ideal)
+    Singular.with_prot(() -> decompose(ideal), true)
 end
 
 """Run one exact standard basis with explicit, verdict-inert phase bounds."""
@@ -2237,6 +2255,13 @@ union would silently break the enumeration-completeness accounting -- so UNRESOL
 Runs only on the fallback path; the fast path never pays for the decomposition."""
 function solutions_via_triang(
         G, nvars; conv = c -> QQBAR(_qq(c)), progress = nothing)
+    input_count = Singular.ngens(G)
+    _c4_emit_progress(
+        progress, "triangular_reduced_basis_start", 1,
+        input_count, 0, 0;
+        input_count = input_count,
+        basis_engine = "std_complete_reduction")
+    reduced_started = time_ns()
     Gr = try
         progress === nothing ?
         Singular.std(G; complete_reduction = true) :
@@ -2246,25 +2271,80 @@ function solutions_via_triang(
     catch
         return nothing
     end
+    _c4_emit_progress(
+        progress, "triangular_reduced_basis_returned", 1,
+        input_count, Singular.ngens(Gr), 0;
+        input_count = input_count,
+        basis_engine = "std_complete_reduction",
+        duration_nanoseconds = time_ns() - reduced_started)
     comps = nothing
-    for decomp in (Singular.LibTriang.triangL, Singular.LibTriang.triangLfak, Singular.LibTriang.triangM)
+    decompositions = (
+        ("triangL", Singular.LibTriang.triangL),
+        ("triangLfak", Singular.LibTriang.triangLfak),
+        ("triangM", Singular.LibTriang.triangM))
+    for (ordinal, (method, decomp)) in enumerate(decompositions)
+        _c4_emit_progress(
+            progress, "triangular_decomposition_start", ordinal,
+            Singular.ngens(Gr), 0, length(decompositions) - ordinal;
+            input_count = Singular.ngens(Gr),
+            decomposition_method = method,
+            decomposition_method_count = length(decompositions))
+        decomposition_started = time_ns()
         comps = try
-            decomp(Gr)
+            _c4_observed_triangular_decomposition(
+                decomp, Gr, progress)
         catch
             nothing
         end
+        returned_count = comps isa Vector ? length(comps) : 0
+        _c4_emit_progress(
+            progress,
+            comps isa Vector && !isempty(comps) ?
+                "triangular_decomposition_returned" :
+                "triangular_decomposition_unresolved",
+            ordinal, Singular.ngens(Gr), returned_count,
+            length(decompositions) - ordinal;
+            input_count = Singular.ngens(Gr),
+            candidate_count = returned_count,
+            decomposition_method = method,
+            decomposition_method_count = length(decompositions),
+            duration_nanoseconds = time_ns() - decomposition_started)
         comps isa Vector && !isempty(comps) && break
         comps = nothing
     end
     comps === nothing && return nothing
     sols = Dict{Int,Nemo.QQBarFieldElem}[]
-    for T in comps
+    for (ordinal, T) in enumerate(comps)
         T isa Singular.sideal || return nothing
+        component_count = length(comps)
+        _c4_emit_progress(
+            progress, "triangular_component_start", ordinal,
+            Singular.ngens(T), length(sols), component_count - ordinal;
+            input_count = Singular.ngens(T),
+            component_count = component_count)
         # a unit-ideal component (nonzero constant generator) has an EMPTY variety: contributes nothing
-        any(i -> !iszero(T[i]) && isempty(_vars_in(T[i])), 1:Singular.ngens(T)) && continue
+        if any(
+                i -> !iszero(T[i]) && isempty(_vars_in(T[i])),
+                1:Singular.ngens(T))
+            _c4_emit_progress(
+                progress, "triangular_component_returned", ordinal,
+                Singular.ngens(T), length(sols), component_count - ordinal;
+                input_count = Singular.ngens(T),
+                candidate_count = 0,
+                component_count = component_count,
+                unit_ideal_component = true)
+            continue
+        end
         s = solutions_from_gb(T, nvars; conv = conv)
         s === nothing && return nothing                    # non-extractable component: stay honest
         append!(sols, s)
+        _c4_emit_progress(
+            progress, "triangular_component_returned", ordinal,
+            Singular.ngens(T), length(sols), component_count - ordinal;
+            input_count = Singular.ngens(T),
+            candidate_count = length(s),
+            component_count = component_count,
+            unit_ideal_component = false)
     end
     _dedup_assignments(sols, nvars)
 end

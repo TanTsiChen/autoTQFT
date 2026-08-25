@@ -1673,11 +1673,18 @@ try
         "generator_normalization"] ==
         "m1_unit_content_scalar_dedup@v1"
     fib_completeness_path = tempname()
+    fib_witness_progress_events = Any[]
     fib_completeness = Solve.pentagon_completeness(
         fib_labels, fib_unit, fib_Nc,
         length(fib_localized_first.solutions);
         witness = fib_completeness_path,
-        proof_context = fib_localized_first.proof_context)
+        proof_context = fib_localized_first.proof_context,
+        progress =
+            (event, iteration, selected, basis_size, remaining;
+             details...) -> push!(
+                fib_witness_progress_events,
+                (event, iteration, selected, basis_size, remaining,
+                 Dict(details))))
     @assert fib_completeness["certified"] === true
     @assert fib_completeness["trust"] == "witnessed"
     @assert fib_completeness["localization"][
@@ -1689,6 +1696,53 @@ try
         "m1_unit_content_scalar_dedup@v1"
     @assert fib_completeness["replay"]["checks"][
         "binding_generator_normalization"] === true
+    @assert first.(fib_witness_progress_events) == [
+        "completeness_ideal_start",
+        "completeness_ideal_returned",
+        "completeness_basis_start",
+        "completeness_basis_returned",
+        "witness_reduced_basis_start",
+        "witness_reduced_basis_returned",
+        "witness_lift_start",
+        "witness_lift_returned",
+        "witness_serialization_start",
+        "witness_serialization_returned"]
+    fib_plain_witness_path = tempname()
+    fib_plain_witness = Solve.pentagon_completeness(
+        fib_labels, fib_unit, fib_Nc,
+        length(fib_localized_first.solutions);
+        witness = fib_plain_witness_path,
+        proof_context = fib_localized_first.proof_context)
+    @assert fib_plain_witness["certified"] === true
+    @assert read(fib_plain_witness_path) == read(fib_completeness_path)
+
+    completeness_events = Any[]
+    fib_observed_completeness = Solve.pentagon_completeness(
+        fib_labels, fib_unit, fib_Nc,
+        length(fib_localized_first.solutions);
+        proof_context = fib_localized_first.proof_context,
+        progress =
+            (event, iteration, selected, basis_size, remaining;
+             details...) -> push!(
+                completeness_events,
+                (event, iteration, selected, basis_size, remaining,
+                 Dict(details))))
+    @assert fib_observed_completeness["certified"] === true
+    completeness_stages = first.(completeness_events)
+    @assert completeness_stages == [
+        "completeness_ideal_start",
+        "completeness_ideal_returned",
+        "completeness_basis_start",
+        "completeness_basis_returned"]
+    @assert all(event[3] == 10 for event in completeness_events)
+    @assert completeness_events[end][4] > 0
+    fib_broken_progress_completeness = Solve.pentagon_completeness(
+        fib_labels, fib_unit, fib_Nc,
+        length(fib_localized_first.solutions);
+        proof_context = fib_localized_first.proof_context,
+        progress = (args...; kwargs...) -> error("broken progress sink"))
+    @assert fib_broken_progress_completeness ==
+            fib_observed_completeness
 
     # Empty candidates from the same strategy remain non-authoritative until
     # the normalized all-M1 Rabinowitsch witness is independently rebuilt and

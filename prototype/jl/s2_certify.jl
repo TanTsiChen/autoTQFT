@@ -10,6 +10,10 @@ include(joinpath(@__DIR__, "src", "Solve.jl"))
 using .Solve
 import JSON
 
+# The scientific documents are written separately from the human operational
+# stream, so native Singular protocol is safe and useful here.
+Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+
 function _emit(row)
     out = get(ENV, "RESULTS_JSONL", "")
     isempty(out) && return
@@ -118,7 +122,10 @@ function hex_mode(paths)
         end
         wd = get(ENV, "WITNESS_DIR", "")                   # optional witness@v1 emission
         wpath = isempty(wd) ? nothing : (mkpath(wd); joinpath(wd, name * "_hex.json"))
-        tc = @elapsed r = Solve.hexagon_completeness(labels, unit, Nd, Ftab, length(sols); witness = wpath)
+        tc = @elapsed r = Solve.hexagon_completeness(
+            labels, unit, Nd, Ftab, length(sols);
+            witness = wpath,
+            progress = Solve._c4_exact_gb_progress_sink("hexagon"))
         println(rpad(name, 30), " braidings=", length(sols), " certified=", r["certified"],
                 " vdim=", get(r, "vdim", "-"), "  [", r["method"], "]  $(round(ts + tc, digits=1))s")
         row = Dict{String,Any}("input" => name, "kind" => "hexcert", "extracted" => length(sols),

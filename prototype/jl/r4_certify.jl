@@ -18,6 +18,7 @@ function _emit(row)
 end
 
 function main()
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
     counts = JSON.parsefile(ENV["COUNTS"])
     for path in ARGS
         spec = Solve.Verify.load_spec_document(path)
@@ -27,7 +28,9 @@ function main()
         Nd = Dict{Tuple{String,String,String},Int}()
         for t in spec["N"]; Nd[(String(t[1]), String(t[2]), String(t[3]))] = Int(t[4]); end
         Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-        t = @elapsed r = Solve.pentagon_completeness(labels, unit, Nc, Int(counts[ring]))
+        t = @elapsed r = Solve.pentagon_completeness(
+            labels, unit, Nc, Int(counts[ring]);
+            progress = Solve._c4_exact_gb_progress_sink("pentagon"))
         println(rpad(ring, 14), " certified=", r["certified"],
                 " extracted=", r["extracted"], " vdim=", get(r, "vdim", "-"),
                 haskey(r, "vdim_radical") ? " vdim_radical=" * string(r["vdim_radical"]) : "",

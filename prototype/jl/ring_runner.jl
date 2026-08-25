@@ -54,6 +54,9 @@ end
 
 function main(specpath, outdir, nocat_contract_dir = nothing)
     t0 = time()
+    # The result is written separately; keep long exact Singular calls visible
+    # on the operational streams of this human-narrated driver.
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
     mkpath(outdir)
     j = Solve.Verify.load_spec_document(specpath)
     ring = String(get(j, "ring", replace(basename(specpath), ".json" => "")))
@@ -548,7 +551,9 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
                 Solve.pentagon_completeness(
                     labels, unit, Nc, main_solution_count;
                     witness = wp,
-                    proof_context = outcome.proof_context)
+                    proof_context = outcome.proof_context,
+                    progress =
+                        Solve._c4_exact_gb_progress_sink("pentagon"))
             hb(
                 "r4_completeness", "done";
                 certified =
@@ -991,7 +996,10 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
             wh = joinpath(hexproof, "hex_$k.json")
             println("stage: hexagon completeness start (F-class ", k, ")"); flush(stdout)
             hb("hexagon_completeness", "start"; f_k = k)
-            tc = @elapsed hc = Solve.hexagon_completeness(labels, unit, Nd, ft, length(hs); witness = wh)
+            tc = @elapsed hc = Solve.hexagon_completeness(
+                labels, unit, Nd, ft, length(hs);
+                witness = wh,
+                progress = Solve._c4_exact_gb_progress_sink("hexagon"))
             hb("hexagon_completeness", "done"; f_k = k)
             if get(hc, "witness", nothing) isa Dict &&
                haskey(hc["witness"], "file")

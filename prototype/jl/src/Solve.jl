@@ -1298,6 +1298,53 @@ function _c4_observed_saturation(ideal, denominator_ideal, progress)
         () -> Singular.saturation(ideal, denominator_ideal), true)
 end
 
+"""Run one exact standard basis with explicit, verdict-inert phase bounds."""
+function _c4_progress_std(
+        ideal, progress, stage::String, selected::Int; details...)
+    _c4_emit_progress(
+        progress, stage * "_start", 1, selected, 0, 0;
+        added = selected, input_count = selected,
+        basis_engine = "std", details...)
+    started = time_ns()
+    basis = _c4_observed_std(ideal, progress)
+    _c4_emit_progress(
+        progress, stage * "_returned", 1, selected,
+        Singular.ngens(basis), 0;
+        added = selected, input_count = selected,
+        basis_engine = "std",
+        duration_nanoseconds = time_ns() - started,
+        details...)
+    basis
+end
+
+"""Expose radical construction separately from its following standard basis."""
+function _c4_progress_radical(ideal, progress, selected::Int)
+    _c4_emit_progress(
+        progress, "completeness_radical_start", 1, selected, 0, 0;
+        added = selected, input_count = selected)
+    started = time_ns()
+    radical = Singular.LibPrimdec.radical(ideal)
+    _c4_emit_progress(
+        progress, "completeness_radical_returned", 1, selected,
+        Singular.ngens(radical), 0;
+        added = selected, input_count = selected,
+        duration_nanoseconds = time_ns() - started)
+    radical
+end
+
+"""Adapt Witness membership phases to the common exact-GB progress shape."""
+function _c4_witness_core_progress(progress)
+    progress === nothing && return nothing
+    (event, db, generators, power, seconds) ->
+        _c4_emit_progress(
+            progress, "witness_" * String(event), 1,
+            Int(generators), 0, 0;
+            degree_bound = db,
+            membership_power = power,
+            duration_nanoseconds =
+                round(Int, Float64(seconds) * 1_000_000_000))
+end
+
 function _c4_generator_variable_count(generators)
     isempty(generators) && return 0
     exponent_vectors =
@@ -3591,7 +3638,7 @@ end
 
 function _localized_pentagon_completeness(
         labels, unit, Nc, extracted::Int, proof_context::Dict{Symbol,Any};
-        witness = nothing)
+        witness = nothing, progress = nothing)
     keys = pentagon_keys(labels, unit, Nc)
     gauge_complement = collect(
         Int, get(proof_context, :gauge_complement, Int[]))
@@ -3674,7 +3721,8 @@ function _localized_pentagon_completeness(
                 anchor = localized.anchor,
                 gauge_complement =
                     isempty(gauge_complement) ? nothing : gauge_complement,
-                generator_normalization = generator_normalization)
+                generator_normalization = generator_normalization,
+                progress = progress)
             rep = Witness.replay_pentagon(witness, labels, unit, Nc)
             get(rep, "replayed", false) ||
                 return (nothing, nothing,
@@ -3687,8 +3735,22 @@ function _localized_pentagon_completeness(
         end
     end
 
+    _c4_emit_progress(
+        progress, "completeness_ideal_start", 1,
+        length(localized.gens), 0, 0;
+        added = length(localized.gens),
+        input_count = length(localized.gens))
+    ideal_started = time_ns()
     I = Singular.Ideal(localized.ring, localized.gens)
-    G = Singular.std(I)
+    _c4_emit_progress(
+        progress, "completeness_ideal_returned", 1,
+        length(localized.gens), 0, 0;
+        added = length(localized.gens),
+        input_count = length(localized.gens),
+        duration_nanoseconds = time_ns() - ideal_started)
+    G = _c4_progress_std(
+        I, progress, "completeness_basis", length(localized.gens);
+        completeness_scope = "localized_pentagon")
     d = Singular.dimension(G)
     if d == -1
         merge!(base, Dict{String,Any}(
@@ -3720,8 +3782,11 @@ function _localized_pentagon_completeness(
         end
         return base
     end
-    rad = Singular.LibPrimdec.radical(I)
-    Gr = Singular.std(rad)
+    rad = _c4_progress_radical(I, progress, length(localized.gens))
+    Gr = _c4_progress_std(
+        rad, progress, "completeness_radical_basis",
+        Singular.ngens(rad);
+        completeness_scope = "localized_pentagon")
     vr = Singular.vdim(Gr)
     merge!(base, Dict{String,Any}(
         "dim" => 0, "vdim" => vd, "vdim_radical" => vr,
@@ -3767,7 +3832,8 @@ bijective to the category-relevant open subset of the original slice."""
 function pentagon_completeness(labels, unit, Nc, extracted::Int;
                                witness = nothing,
                                proof_context::Dict{Symbol,Any} =
-                                   Dict{Symbol,Any}())
+                                   Dict{Symbol,Any}(),
+                               progress = nothing)
     keys = pentagon_keys(labels, unit, Nc)
     if isempty(keys)
         return Dict{String,Any}(
@@ -3777,7 +3843,8 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int;
     end
     get(proof_context, :kind, nothing) == :localized_positive &&
         return _localized_pentagon_completeness(
-            labels, unit, Nc, extracted, proof_context; witness = witness)
+            labels, unit, Nc, extracted, proof_context;
+            witness = witness, progress = progress)
     gauge_complement = collect(
         Int, get(proof_context, :gauge_complement, Int[]))
     fixed = isempty(gauge_complement) ?
@@ -3804,8 +3871,20 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int;
                     "R4 witness emission or replay failed ($(nameof(typeof(err))))")
         end
     end
+    _c4_emit_progress(
+        progress, "completeness_ideal_start", 1,
+        length(gens), 0, 0;
+        added = length(gens), input_count = length(gens))
+    ideal_started = time_ns()
     I = Singular.Ideal(R, gens)
-    G = Singular.std(I)
+    _c4_emit_progress(
+        progress, "completeness_ideal_returned", 1,
+        length(gens), 0, 0;
+        added = length(gens), input_count = length(gens),
+        duration_nanoseconds = time_ns() - ideal_started)
+    G = _c4_progress_std(
+        I, progress, "completeness_basis", length(gens);
+        completeness_scope = "pentagon")
     d = Singular.dimension(G)
     if d == -1
         ret = Dict{String,Any}(
@@ -3830,7 +3909,7 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int;
             () -> Witness.emit_gb(
                 witness, R, gens, Dict{String,Any}("vdim" => vd);
                 ordering = :degrevlex, system = "pentagon", gauge_fixed = true,
-                context_extra = witness_context))
+                context_extra = witness_context, progress = progress))
         if w !== nothing
             ret["witness"] = w
             ret["replay"] = rep
@@ -3840,8 +3919,11 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int;
         end
         return ret
     end
-    rad = Singular.LibPrimdec.radical(I)
-    Gr = Singular.std(rad)
+    rad = _c4_progress_radical(I, progress, length(gens))
+    Gr = _c4_progress_std(
+        rad, progress, "completeness_radical_basis",
+        Singular.ngens(rad);
+        completeness_scope = "pentagon")
     vr = Singular.vdim(Gr)
     ret = Dict{String,Any}(
         "scope" => "main_gauge_slice", "dim" => 0, "vdim" => vd,
@@ -3864,7 +3946,7 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int;
                 "point_count_method" => "trace_form_rank_char0");
             ordering = :degrevlex, system = "pentagon",
             gauge_fixed = true, context_extra = witness_context,
-            basis = G))
+            basis = G, progress = progress))
     if w !== nothing
         ret["witness"] = w
         ret["replay"] = rep
@@ -4606,7 +4688,8 @@ characteristic-zero trace-form replay supplies the admissible distinct-point cou
 function hexagon_completeness(
         labels, unit, Nd, Ftab, extracted::Int;
         cyclotomic_route_max_conductor = 60,
-        witness = nothing)
+        witness = nothing,
+        progress = nothing)
     sys = _hexagon_system(
         labels, unit, Nd, Ftab;
         ordering = :degrevlex,
@@ -4700,8 +4783,20 @@ function hexagon_completeness(
         return ret
     end
 
+    _c4_emit_progress(
+        progress, "completeness_ideal_start", 1,
+        length(gens), 0, 0;
+        added = length(gens), input_count = length(gens))
+    ideal_started = time_ns()
     I = Singular.Ideal(R, gens)
-    G = Singular.std(I)
+    _c4_emit_progress(
+        progress, "completeness_ideal_returned", 1,
+        length(gens), 0, 0;
+        added = length(gens), input_count = length(gens),
+        duration_nanoseconds = time_ns() - ideal_started)
+    G = _c4_progress_std(
+        I, progress, "completeness_basis", length(gens);
+        completeness_scope = "hexagon")
     d = Singular.dimension(G)
     if d == -1
         ok = extracted == 0
@@ -4723,7 +4818,8 @@ function hexagon_completeness(
                     R, gens; bub = one(R), smax = 0,
                     degree_bounds = (2, 3, 4, 6, 8),
                     core_compaction = "ddmin",
-                    core_compaction_max_probes = 64)
+                    core_compaction_max_probes = 64,
+                    progress = _c4_witness_core_progress(progress))
             catch
                 nothing
             end
@@ -4740,7 +4836,9 @@ function hexagon_completeness(
                         nothing : candidate.indices,
                     exact_power =
                         candidate === nothing ?
-                        nothing : candidate.s))
+                        nothing : candidate.s,
+                    core_progress =
+                        _c4_witness_core_progress(progress)))
             if w !== nothing
                 ret["witness"] = w
                 ret["replay"] = rep
@@ -4765,7 +4863,8 @@ function hexagon_completeness(
             () -> Witness.emit_gb(
                 witness, R, gens, Dict{String,Any}("vdim" => vd);
                 ordering = :degrevlex, system = "hexagon", K = Kw,
-                field_descriptor = field_descriptor))
+                field_descriptor = field_descriptor,
+                progress = progress))
         if w !== nothing
             ret["witness"] = w
             ret["replay"] = rep
@@ -4775,8 +4874,11 @@ function hexagon_completeness(
         end
         return ret
     end
-    rad = Singular.LibPrimdec.radical(I)
-    Gr = Singular.std(rad)
+    rad = _c4_progress_radical(I, progress, length(gens))
+    Gr = _c4_progress_std(
+        rad, progress, "completeness_radical_basis",
+        Singular.ngens(rad);
+        completeness_scope = "hexagon")
     vr = Singular.vdim(Gr)
     method = vr == extracted ?
              "vdim_radical == extracted (multiplicity only; engine-cited)" :
@@ -4796,7 +4898,8 @@ function hexagon_completeness(
                 "distinct_points" => vr,
                 "point_count_method" => "trace_form_rank_char0");
             ordering = :degrevlex, system = "hexagon", K = Kw,
-            field_descriptor = field_descriptor, basis = G))
+            field_descriptor = field_descriptor, basis = G,
+            progress = progress))
     if w !== nothing
         ret["witness"] = w
         ret["replay"] = rep

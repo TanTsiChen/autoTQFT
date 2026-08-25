@@ -206,12 +206,32 @@ end
 
 # ---- emitters (Singular side) ----
 
-function _lift_rows(I, SM)
+function _lift_rows(I, SM; progress = nothing)
+    Solve._c4_emit_progress(
+        progress, "witness_lift_start", 1,
+        Singular.ngens(I), Singular.ngens(SM), 0;
+        input_count = Singular.ngens(I),
+        candidate_count = Singular.ngens(SM))
+    started = time_ns()
     Tm, rest = Singular.lift(I, SM)
     for j in 1:Singular.ngens(rest)
         all(iszero, Array(rest[j])) || error("lift left a nonzero remainder (G not in I?)")
     end
-    [Array(Tm[j]) for j in 1:Singular.ngens(SM)]
+    rows = [Array(Tm[j]) for j in 1:Singular.ngens(SM)]
+    Solve._c4_emit_progress(
+        progress, "witness_lift_returned", 1,
+        Singular.ngens(I), length(rows), 0;
+        input_count = Singular.ngens(I),
+        candidate_count = length(rows),
+        duration_nanoseconds = time_ns() - started)
+    rows
+end
+
+function _observed_reduced_std(ideal, progress)
+    worker = () -> Singular.std(ideal; complete_reduction = true)
+    (progress === nothing || !Solve.C4_NATIVE_PROTOCOL_ENABLED[]) &&
+        return worker()
+    Singular.with_prot(worker, true)
 end
 
 """Hash an artifact as a byte stream without materializing a second copy."""
@@ -246,15 +266,32 @@ function emit_gb(path, R, gens, claim; ordering::Symbol, system::String,
                  gauge_fixed::Bool = false, K = nothing, conductor::Int = 1,
                  field_descriptor = nothing,
                  context_extra = Dict{String,Any}(),
-                 basis = nothing)
+                 basis = nothing,
+                 progress = nothing)
     nv = Singular.nvars(R)
     conv, T = _convT(K)
     I = Singular.Ideal(R, gens)
-    G = basis === nothing ?
-        Singular.std(I; complete_reduction = true) :
-        Singular.std(
-            basis; complete_reduction = true)
-    rows = _lift_rows(I, G)
+    basis_input = basis === nothing ? I : basis
+    basis_input_count = Singular.ngens(basis_input)
+    Solve._c4_emit_progress(
+        progress, "witness_reduced_basis_start", 1,
+        basis_input_count, 0, 0;
+        input_count = basis_input_count,
+        basis_engine = "std_complete_reduction")
+    basis_started = time_ns()
+    G = _observed_reduced_std(basis_input, progress)
+    Solve._c4_emit_progress(
+        progress, "witness_reduced_basis_returned", 1,
+        basis_input_count, Singular.ngens(G), 0;
+        input_count = basis_input_count,
+        basis_engine = "std_complete_reduction",
+        duration_nanoseconds = time_ns() - basis_started)
+    rows = _lift_rows(I, G; progress = progress)
+    Solve._c4_emit_progress(
+        progress, "witness_serialization_start", 1,
+        Singular.ngens(G), 0, 0;
+        input_count = Singular.ngens(G))
+    serialization_started = time_ns()
     cof = Vector{Any}()
     for row in rows
         sr = Dict{String,Any}()
@@ -277,7 +314,13 @@ function emit_gb(path, R, gens, claim; ordering::Symbol, system::String,
         "context" => context,
         "G" => [ser_poly(sing2sp(G[j], nv, conv, T)) for j in 1:Singular.ngens(G)],
         "cofactors" => cof, "claim" => cl)
-    _write(path, doc)
+    reference = _write(path, doc)
+    Solve._c4_emit_progress(
+        progress, "witness_serialization_returned", 1,
+        Singular.ngens(G), Singular.ngens(G), 0;
+        input_count = Singular.ngens(G),
+        duration_nanoseconds = time_ns() - serialization_started)
+    reference
 end
 
 function _membership_power(R, b, G, smax)
@@ -2756,7 +2799,8 @@ function emit_localized_vdim(path, R, gens, claim; trace, kept, trace_units,
                              original_nvars::Int, gauge_fixed::Bool,
                              reduced_nvars::Int, localization_factor_count::Int,
                              anchor::Bool, gauge_complement = nothing,
-                             generator_normalization::String = "none@v1")
+                             generator_normalization::String = "none@v1",
+                             progress = nothing)
     context = _localized_rabinowitsch_context(
         trace, kept, trace_units;
         original_nvars = original_nvars,
@@ -2769,7 +2813,7 @@ function emit_localized_vdim(path, R, gens, claim; trace, kept, trace_units,
     emit_gb(
         path, R, gens, claim; ordering = :degrevlex,
         system = "pentagon_localized_vdim", gauge_fixed = gauge_fixed,
-        context_extra = context)
+        context_extra = context, progress = progress)
 end
 
 """Emit an EMPTY witness for the complete all-M1 Rabinowitsch presentation.

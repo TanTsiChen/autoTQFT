@@ -592,6 +592,45 @@ println(
     " enabled_seconds=", round(observed_one_shot_seconds; digits = 6),
     " protocol_bytes=", sizeof(protocol_raw),
     " exact_ideal_equal=true performance_authority=false")
+
+# Witness-side bounded proposer bases use the same native protocol surface.
+# Enabling observation changes neither the exact membership result nor the
+# returned scientific object, and a broken higher-level observer is ignored.
+plain_bounded_power = try
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = false
+    Solve.Witness._bounded_membership_probe(
+        Rprobe, probe_gens, one(Rprobe), 0, 2, "std")
+finally
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = old_native_protocol_enabled
+end
+bounded_protocol_path, bounded_protocol_handle = mktemp()
+close(bounded_protocol_handle)
+observed_bounded_power = try
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+    open(bounded_protocol_path, "w") do handle
+        redirect_stdout(handle) do
+            Solve.Witness._bounded_membership_probe(
+                Rprobe, probe_gens, one(Rprobe), 0, 2, "std";
+                progress = (_args...) -> nothing)
+        end
+    end
+finally
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = old_native_protocol_enabled
+end
+bounded_protocol_raw = read(bounded_protocol_path, String)
+rm(bounded_protocol_path)
+@assert plain_bounded_power == observed_bounded_power == 0
+@assert !isempty(bounded_protocol_raw)
+@assert occursin("criterion", bounded_protocol_raw)
+plain_bounded_candidate = Solve.Witness.bounded_membership_candidate(
+    Rprobe, positive_gens; bub = xprobe, smax = 2,
+    degree_bounds = (2,))
+broken_bounded_candidate = Solve.Witness.bounded_membership_candidate(
+    Rprobe, positive_gens; bub = xprobe, smax = 2,
+    degree_bounds = (2,),
+    progress = (_args...) -> error("broken witness progress sink"))
+@assert broken_bounded_candidate == plain_bounded_candidate
+
 broken_progress_calls = Ref(0)
 broken_observer = Solve._c4_incremental_std(
     Rprobe, positive_gens;
@@ -787,12 +826,23 @@ target_basis, target_transform =
         target_basis[j]
     for j in 1:Singular.ngens(target_basis))
 target_path = tempname()
+target_lift_progress = Any[]
 Solve.Witness.emit_empty(
     target_path, Rtarget, target_gens;
     bub = xtarget, smax = 1, exact_core = [1, 2, 3, 4],
     exact_power = 1, degBound = 2,
-    system = "target_specific_lift_regression")
+    system = "target_specific_lift_regression",
+    core_progress = (event, db, selected, power, seconds) ->
+        push!(target_lift_progress, (
+            event = event, db = db, selected = selected,
+            power = power, seconds = seconds)))
 target_doc = JSON.parsefile(target_path)
+@assert [row.event for row in target_lift_progress] == [
+    "tracked_basis_start", "tracked_basis_done",
+    "tracked_target_lift_start", "tracked_target_lift_done"]
+@assert all(row.db == 2 && row.selected == 4
+            for row in target_lift_progress)
+@assert all(row.seconds >= 0 for row in target_lift_progress)
 @assert target_doc["context"]["generator_core"]["lift_strategy"] ==
         "tracked_sparse_bounded_basis"
 @assert target_doc["context"]["generator_core"]["selected"] == 4
@@ -807,18 +857,38 @@ target_replay = Solve.Witness._replay(
     target_doc, target_sparse_gens, nothing;
     expected_bub = target_sparse_bub)
 @assert target_replay["replayed"] === true
+broken_target_path = tempname()
+Solve.Witness.emit_empty(
+    broken_target_path, Rtarget, target_gens;
+    bub = xtarget, smax = 1, exact_core = [1, 2, 3, 4],
+    exact_power = 1, degBound = 2,
+    system = "target_specific_lift_regression",
+    core_progress = (_args...) -> error("broken cofactor progress sink"))
+@assert read(broken_target_path) == read(target_path)
 
 # The quotient-support fallback remains exact for presentations above the
 # engineering routing threshold.  The threshold selects an algorithm only; it
 # is not part of the claim and cannot admit a failed identity.
 target_quotient_path = tempname()
+target_quotient_progress = Any[]
 Solve.Witness.emit_empty(
     target_quotient_path, Rtarget, target_gens;
     bub = xtarget, smax = 1, exact_core = [1, 2, 3, 4],
     exact_power = 1, degBound = 2,
     generator_core_threshold = 2,
-    system = "quotient_support_lift_regression")
+    system = "quotient_support_lift_regression",
+    core_progress = (event, db, selected, power, seconds) ->
+        push!(target_quotient_progress, (
+            event = event, db = db, selected = selected,
+            power = power, seconds = seconds)))
 target_quotient_doc = JSON.parsefile(target_quotient_path)
+@assert [row.event for row in target_quotient_progress] == [
+    "quotient_basis_start", "quotient_basis_done",
+    "quotient_reduction_start", "quotient_reduction_done",
+    "quotient_target_lift_start", "quotient_target_lift_done"]
+@assert all(row.db == 2 && row.selected == 4
+            for row in target_quotient_progress)
+@assert all(row.seconds >= 0 for row in target_quotient_progress)
 @assert target_quotient_doc["context"]["generator_core"]["lift_strategy"] ==
         "quotient_support_target_lift"
 target_quotient_replay = Solve.Witness._replay(

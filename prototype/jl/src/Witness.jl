@@ -31,6 +31,17 @@ const LARGE_WORKING_SET_GENERATORS = 32768
 const MODULAR_SUPPORT_PRIME = 32003
 const BOUNDED_MODULAR_SUPPORT_MIN_GENERATORS = 256
 
+"""Best-effort operational observation; never influence a scientific path."""
+function _emit_progress(progress, args...)
+    progress === nothing && return nothing
+    try
+        progress(args...)
+    catch
+        nothing
+    end
+    nothing
+end
+
 # ---- shared canonical serialization.  The emitter and replayer produce the same byte stream
 # ---- independently; the emitter streams one Singular polynomial at a time so hashing does not
 # ---- require a second, dense-exponent copy of the complete generator system.
@@ -446,10 +457,13 @@ function _direct_localized_pair_membership(
     best
 end
 
-function _bounded_gb(I, degBound, engine::String)
+function _bounded_gb(I, degBound, engine::String; progress = nothing)
     engine in ("std", "slimgb") || error("unsupported bounded Groebner engine")
     Singular.with_degBound(
-        () -> engine == "std" ? Singular.std(I) : Singular.slimgb(I), degBound)
+        () -> engine == "std" ?
+              Solve._c4_observed_std(I, progress) :
+              Solve._c4_observed_slimgb(I, progress),
+        degBound)
 end
 
 """Operational stop from an isolated, untrusted bounded-membership probe.
@@ -738,10 +752,12 @@ function _exact_membership_probe_isolated(
 end
 
 function _bounded_membership_probe_with_deadline(
-        R, selected, b, smax, degBound, engine, deadline)
+        R, selected, b, smax, degBound, engine, deadline;
+        progress = nothing)
     deadline === nothing &&
         return _bounded_membership_probe(
-            R, selected, b, smax, degBound, engine)
+            R, selected, b, smax, degBound, engine;
+            progress = progress)
     remaining = ceil(Int, deadline - time())
     remaining > 0 || throw(BoundedProbeBudgetExceeded(0))
     _bounded_membership_probe_isolated(
@@ -749,11 +765,13 @@ function _bounded_membership_probe_with_deadline(
 end
 
 """Run one untracked membership probe and release its Singular-owned working set immediately."""
-function _bounded_membership_probe(R, selected, b, smax, degBound, engine)
+function _bounded_membership_probe(
+        R, selected, b, smax, degBound, engine;
+        progress = nothing)
     I = Singular.Ideal(R, selected)
     G = nothing
     try
-        G = _bounded_gb(I, degBound, engine)
+        G = _bounded_gb(I, degBound, engine; progress = progress)
         _membership_power(R, b, G, smax)
     finally
         G === nothing || finalize(G)
@@ -843,6 +861,12 @@ function _lift_std_sparse_no_copy(
     Singular.sideal{S}(R, basis_ptr), Singular.Module(R, transform_ptr)
 end
 
+function _observed_lift_std_sparse(I, progress)
+    (progress === nothing || !Solve.C4_NATIVE_PROTOCOL_ENABLED[]) &&
+        return _lift_std_sparse_no_copy(I)
+    Singular.with_prot(() -> _lift_std_sparse_no_copy(I), true)
+end
+
 """Carry exact provenance through one bounded standard-basis computation.
 
 For moderate input width this is strictly preferable to first computing an
@@ -855,7 +879,8 @@ to agree before the result is admitted.
 """
 function _tracked_sparse_bounded_lift(
         R, selected, b, smax::Int, degBound::Int;
-        required_power = nothing)
+        required_power = nothing,
+        progress = nothing)
     isempty(selected) &&
         error("tracked bounded lift requires at least one generator")
     required_power === nothing ||
@@ -869,8 +894,15 @@ function _tracked_sparse_bounded_lift(
     remainder = nothing
     unit = nothing
     try
+        _emit_progress(
+            progress, "tracked_basis_start", degBound,
+            length(selected), required_power, 0.0)
+        basis_started = time()
         G, transformation = Singular.with_degBound(
-            () -> _lift_std_sparse_no_copy(I), degBound)
+            () -> _observed_lift_std_sparse(I, progress), degBound)
+        _emit_progress(
+            progress, "tracked_basis_done", degBound,
+            length(selected), required_power, time() - basis_started)
         s = required_power === nothing ?
             _membership_power(R, b, G, smax) :
             Int(required_power)
@@ -883,8 +915,15 @@ function _tracked_sparse_bounded_lift(
         flush(stdout)
         p = b^s
         membership_target = Singular.Ideal(R, [p])
+        _emit_progress(
+            progress, "tracked_target_lift_start", degBound,
+            length(selected), s, 0.0)
+        lift_started = time()
         quotient, remainder, unit =
             Singular.lift(G, membership_target, true, true, true)
+        _emit_progress(
+            progress, "tracked_target_lift_done", degBound,
+            length(selected), s, time() - lift_started)
         all(iszero, Array(remainder[1])) ||
             error("tracked bounded reduction left a remainder (raise degBound)")
         isone(unit[1, 1]) ||
@@ -926,14 +965,22 @@ a false certificate.
 """
 function _quotient_support_target_lift(
         R, selected, b, smax::Int, degBound::Int, engine::String;
-        required_power = nothing)
+        required_power = nothing,
+        progress = nothing)
     isempty(selected) &&
         error("quotient-support lift requires at least one generator")
     required_power === nothing ||
         (0 <= required_power <= smax) ||
         error("required membership power is outside the declared range")
     I = Singular.Ideal(R, selected)
-    G = _bounded_gb(I, degBound, engine)
+    _emit_progress(
+        progress, "quotient_basis_start", degBound,
+        length(selected), required_power, 0.0)
+    basis_started = time()
+    G = _bounded_gb(I, degBound, engine; progress = progress)
+    _emit_progress(
+        progress, "quotient_basis_done", degBound,
+        length(selected), required_power, time() - basis_started)
     s = required_power === nothing ?
         _membership_power(R, b, G, smax) :
         Int(required_power)
@@ -952,7 +999,14 @@ function _quotient_support_target_lift(
     # fixed set while tracking coefficients.  A bounded set may miss a true
     # membership, but zero remainder plus both exact identities below is a
     # sufficient certificate and cannot create a false positive.
+    _emit_progress(
+        progress, "quotient_reduction_start", degBound,
+        length(selected), s, 0.0)
+    quotient_started = time()
     Q, rest, uu = Singular.lift(G, membership_target, true, true, true)
+    _emit_progress(
+        progress, "quotient_reduction_done", degBound,
+        length(selected), s, time() - quotient_started)
     all(iszero, Array(rest[1])) ||
         error("bounded tracked reduction left a remainder (raise degBound)")
     isone(uu[1, 1]) ||
@@ -996,8 +1050,15 @@ function _quotient_support_target_lift(
     GC.gc(true)
 
     target_ideal = Singular.Ideal(R, targets)
+    _emit_progress(
+        progress, "quotient_target_lift_start", degBound,
+        length(selected), s, 0.0)
+    target_lift_started = time()
     lifted, lift_rest = Singular.with_degBound(
         () -> Singular.lift(I, target_ideal), degBound)
+    _emit_progress(
+        progress, "quotient_target_lift_done", degBound,
+        length(selected), s, time() - target_lift_started)
     Singular.ngens(lifted) == length(targets) ||
         error("target lift returned an invalid rank")
     for j in 1:Singular.ngens(lift_rest)
@@ -1057,14 +1118,16 @@ mandatory.
 """
 function _modular_support_exact_lift(
         R, selected, b, power::Int, smax::Int, degBound::Int,
-        engine::String)
+        engine::String;
+        progress = nothing)
     engine == "std" || return nothing
     length(selected) >= BOUNDED_MODULAR_SUPPORT_MIN_GENERATORS ||
         return nothing
     local_support = try
         _modular_membership_support(
             R, selected, b, power, degBound;
-            prime = MODULAR_SUPPORT_PRIME)
+            prime = MODULAR_SUPPORT_PRIME,
+            progress = progress)
     catch err
         (err isa InterruptException || err isa OutOfMemoryError) && rethrow()
         println(
@@ -1083,7 +1146,8 @@ function _modular_support_exact_lift(
     compact = selected[local_support]
     exact_power = try
         _bounded_membership_probe(
-            R, compact, b, power, degBound, engine)
+            R, compact, b, power, degBound, engine;
+            progress = progress)
     catch err
         (err isa InterruptException || err isa OutOfMemoryError) && rethrow()
         nothing
@@ -1100,7 +1164,8 @@ function _modular_support_exact_lift(
     exact = try
         _tracked_sparse_bounded_lift(
             R, compact, b, smax, degBound;
-            required_power = exact_power)
+            required_power = exact_power,
+            progress = progress)
     catch tracked_error
         (
             tracked_error isa InterruptException ||
@@ -1109,7 +1174,8 @@ function _modular_support_exact_lift(
         try
             _quotient_support_target_lift(
                 R, compact, b, smax, degBound, engine;
-                required_power = exact_power)
+                required_power = exact_power,
+                progress = progress)
         catch quotient_error
             (
                 quotient_error isa InterruptException ||
@@ -1163,7 +1229,8 @@ standard-basis computation.
 function _bounded_exact_lift(
         R, selected, b, smax::Int, degBound::Int, engine::String;
         required_power = nothing,
-        tracked_basis_route_threshold::Int = GENERATOR_CORE_THRESHOLD)
+        tracked_basis_route_threshold::Int = GENERATOR_CORE_THRESHOLD,
+        progress = nothing)
     tracked_basis_route_threshold > 0 ||
         error("tracked-basis routing threshold must be positive")
     if engine == "std" &&
@@ -1177,7 +1244,8 @@ function _bounded_exact_lift(
         )
         if candidate_power === nothing && compact_support_route
             candidate_power = _bounded_membership_probe(
-                R, selected, b, smax, degBound, engine)
+                R, selected, b, smax, degBound, engine;
+                progress = progress)
             candidate_power === nothing &&
                 error(
                     "bounded basis did not prove the required membership")
@@ -1185,16 +1253,18 @@ function _bounded_exact_lift(
         if candidate_power !== nothing && compact_support_route
             compact = _modular_support_exact_lift(
                 R, selected, b, Int(candidate_power), smax,
-                degBound, engine)
+                degBound, engine; progress = progress)
             compact === nothing || return compact
         end
         return _tracked_sparse_bounded_lift(
             R, selected, b, smax, degBound;
-            required_power = candidate_power)
+            required_power = candidate_power,
+            progress = progress)
     end
     _quotient_support_target_lift(
         R, selected, b, smax, degBound, engine;
-        required_power = required_power)
+        required_power = required_power,
+        progress = progress)
 end
 
 """Untrusted finite-field proposal for the support of one QQ identity.
@@ -1208,7 +1278,8 @@ basis can therefore cause only a miss, never a false certificate.
 """
 function _modular_membership_support(
         R, selected, b, power::Int, degBound::Int;
-        prime::Int = MODULAR_SUPPORT_PRIME)
+        prime::Int = MODULAR_SUPPORT_PRIME,
+        progress = nothing)
     power >= 0 ||
         error("modular support target power must be nonnegative")
     degBound > 0 ||
@@ -1258,11 +1329,25 @@ function _modular_membership_support(
     unit = nothing
     try
         I = Singular.Ideal(Rp, modular_generators)
+        _emit_progress(
+            progress, "modular_tracked_basis_start", degBound,
+            length(selected), power, 0.0)
+        basis_started = time()
         G, transformation = Singular.with_degBound(
-            () -> _lift_std_sparse_no_copy(I), degBound)
+            () -> _observed_lift_std_sparse(I, progress), degBound)
+        _emit_progress(
+            progress, "modular_tracked_basis_done", degBound,
+            length(selected), power, time() - basis_started)
         target_ideal = Singular.Ideal(Rp, [modular_target])
+        _emit_progress(
+            progress, "modular_target_lift_start", degBound,
+            length(selected), power, 0.0)
+        lift_started = time()
         quotient, remainder, unit = Singular.lift(
             G, target_ideal, true, true, true)
+        _emit_progress(
+            progress, "modular_target_lift_done", degBound,
+            length(selected), power, time() - lift_started)
         all(iszero, Array(remainder[1])) || return nothing
         isone(unit[1, 1]) || return nothing
         row = _sparse_transformation_row(
@@ -1315,12 +1400,12 @@ function _bounded_generator_core(R, gens, b, smax, degBound;
     order = vcat(priority, rest)
     function probe(k)
         t0 = time()
-        progress === nothing || progress("attempt", degBound, k, nothing, 0.0)
+        _emit_progress(progress, "attempt", degBound, k, nothing, 0.0)
         idx = order[1:k]
         s = _bounded_membership_probe_with_deadline(
-            R, gens[idx], b, smax, degBound, gb_engine, deadline)
-        progress === nothing ||
-            progress("done", degBound, k, s, time() - t0)
+            R, gens[idx], b, smax, degBound, gb_engine, deadline;
+            progress = progress)
+        _emit_progress(progress, "done", degBound, k, s, time() - t0)
         s
     end
     n = min(length(order), maximum_generators)
@@ -1380,11 +1465,12 @@ function _compact_membership_core(
             isempty(trial) && continue
             t0 = time()
             s = _bounded_membership_probe_with_deadline(
-                R, gens[trial], b, smax, degBound, gb_engine, deadline)
+                R, gens[trial], b, smax, degBound, gb_engine, deadline;
+                progress = progress)
             probes += 1
-            progress === nothing ||
-                progress("compact_remove[$(hi - lo + 1)]", degBound,
-                         length(trial), s, time() - t0)
+            _emit_progress(
+                progress, "compact_remove[$(hi - lo + 1)]", degBound,
+                length(trial), s, time() - t0)
             if s !== nothing
                 active = trial
                 active_s = s
@@ -1486,8 +1572,8 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
         R, gens, b, smax; indices = direct_scope)
     if direct !== nothing
         db = first(degree_bounds)
-        progress === nothing ||
-            progress("done_direct_monomial", db, 1, direct.s, 0.0)
+        _emit_progress(
+            progress, "done_direct_monomial", db, 1, direct.s, 0.0)
         return result(
             db, direct.s, direct.indices; method = "direct_monomial")
     end
@@ -1495,8 +1581,9 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
         R, gens, b, smax; indices = direct_scope)
     if direct_pair !== nothing
         db = first(degree_bounds)
-        progress === nothing ||
-            progress("done_direct_localized_pair", db, 2, direct_pair.s, 0.0)
+        _emit_progress(
+            progress, "done_direct_localized_pair", db, 2,
+            direct_pair.s, 0.0)
         return result(
             db, direct_pair.s, direct_pair.indices;
             method = "direct_localized_pair")
@@ -1509,17 +1596,18 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
             error("bounded membership priority index is out of range")
         for db in degree_bounds
             t0 = time()
-            progress === nothing ||
-                progress("attempt_priority", db, length(idx), nothing, 0.0)
+            _emit_progress(
+                progress, "attempt_priority", db, length(idx), nothing, 0.0)
             s = try
                 _bounded_membership_probe_with_deadline(
-                    R, gens[idx], b, smax, db, gb_engine, deadline)
+                    R, gens[idx], b, smax, db, gb_engine, deadline;
+                    progress = progress)
             catch err
                 err isa BoundedProbeBudgetExceeded && rethrow()
                 nothing
             end
-            progress === nothing ||
-                progress("done_priority", db, length(idx), s, time() - t0)
+            _emit_progress(
+                progress, "done_priority", db, length(idx), s, time() - t0)
             s === nothing || return result(db, s, idx)
         end
         return nothing
@@ -1545,18 +1633,22 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
             idx = vcat(priority, chunk)
             isempty(idx) && continue
             t0 = time()
-            progress === nothing ||
-                progress("attempt_window[$lo:$hi]", db, length(idx), nothing, 0.0)
+            _emit_progress(
+                progress, "attempt_window[$lo:$hi]", db,
+                length(idx), nothing, 0.0)
             try
                 s = _bounded_membership_probe_with_deadline(
-                    R, gens[idx], b, smax, db, gb_engine, deadline)
-                progress === nothing ||
-                    progress("done_window[$lo:$hi]", db, length(idx), s, time() - t0)
+                    R, gens[idx], b, smax, db, gb_engine, deadline;
+                    progress = progress)
+                _emit_progress(
+                    progress, "done_window[$lo:$hi]", db,
+                    length(idx), s, time() - t0)
                 s === nothing || return result(db, s, idx)
             catch err
                 err isa BoundedProbeBudgetExceeded && rethrow()
-                progress === nothing ||
-                    progress("failed_window[$lo:$hi]", db, length(idx), nothing, time() - t0)
+                _emit_progress(
+                    progress, "failed_window[$lo:$hi]", db,
+                    length(idx), nothing, time() - t0)
             end
         end
         return nothing
@@ -1565,12 +1657,15 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
         try
             if length(gens) <= generator_core_threshold
                 t0 = time()
-                progress === nothing ||
-                    progress("attempt", db, length(gens), nothing, 0.0)
+                _emit_progress(
+                    progress, "attempt", db,
+                    length(gens), nothing, 0.0)
                 s = _bounded_membership_probe_with_deadline(
-                    R, gens, b, smax, db, gb_engine, deadline)
-                progress === nothing ||
-                    progress("done", db, length(gens), s, time() - t0)
+                    R, gens, b, smax, db, gb_engine, deadline;
+                    progress = progress)
+                _emit_progress(
+                    progress, "done", db,
+                    length(gens), s, time() - t0)
                 s === nothing ||
                     return result(db, s, collect(eachindex(gens)))
             else
@@ -1675,7 +1770,7 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
             active = exact_core === nothing ?
                 collect(eachindex(gens)) : declared_core
             full_I = Singular.Ideal(R, gens[active])
-            G = Singular.std(full_I)
+            G = Solve._c4_observed_std(full_I, core_progress)
             Tm = nothing
             core_context = Dict{String,Any}(
                 "strategy" => exact_core === nothing ?
@@ -1712,7 +1807,8 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
                 required_power =
                     normalization === nothing ? exact_power : nothing,
                 tracked_basis_route_threshold =
-                    generator_core_threshold)
+                    generator_core_threshold,
+                progress = core_progress)
             core_context = Dict{String,Any}(
                 "strategy" => exact_core !== nothing ? "exact_candidate_core" :
                               length(gens) <= generator_core_threshold ?
@@ -2081,16 +2177,16 @@ function toric_global_membership_candidate(
        length(hit.indices) >= modular_support_min_generators
         original_indices = collect(Int, hit.indices)
         modular_started = time()
-        progress === nothing ||
-            progress(
-                "attempt_modular_support", Int(hit.degBound),
-                length(original_indices), Int(hit.s), 0.0)
+        _emit_progress(
+            progress, "attempt_modular_support", Int(hit.degBound),
+            length(original_indices), Int(hit.s), 0.0)
         local_support = try
             _modular_membership_support(
                 system.ring,
                 system.generators[original_indices],
                 system.bubble, Int(hit.s), Int(hit.degBound);
-                prime = modular_support_prime)
+                prime = modular_support_prime,
+                progress = progress)
         catch
             nothing
         end
@@ -2098,32 +2194,31 @@ function toric_global_membership_candidate(
         if local_support !== nothing &&
            length(local_support) < length(original_indices)
             proposed_indices = original_indices[local_support]
-            progress === nothing ||
-                progress(
-                    "done_modular_support", Int(hit.degBound),
-                    length(proposed_indices), Int(hit.s),
-                    time() - modular_started)
+            _emit_progress(
+                progress, "done_modular_support", Int(hit.degBound),
+                length(proposed_indices), Int(hit.s),
+                time() - modular_started)
             recheck_started = time()
-            progress === nothing ||
-                progress(
-                    "attempt_modular_exact_recheck", Int(hit.degBound),
-                    length(proposed_indices), Int(hit.s), 0.0)
+            _emit_progress(
+                progress, "attempt_modular_exact_recheck",
+                Int(hit.degBound), length(proposed_indices),
+                Int(hit.s), 0.0)
             exact_s = try
                 _bounded_membership_probe_with_deadline(
                     system.ring,
                     system.generators[proposed_indices],
                     system.bubble, Int(hit.s), Int(hit.degBound),
-                    gb_engine, stage_deadline)
+                    gb_engine, stage_deadline; progress = progress)
             catch
                 nothing
             end
-            progress === nothing ||
-                progress(
-                    exact_s === nothing ?
-                    "failed_modular_exact_recheck" :
-                    "done_modular_exact_recheck",
-                    Int(hit.degBound), length(proposed_indices),
-                    exact_s, time() - recheck_started)
+            _emit_progress(
+                progress,
+                exact_s === nothing ?
+                "failed_modular_exact_recheck" :
+                "done_modular_exact_recheck",
+                Int(hit.degBound), length(proposed_indices),
+                exact_s, time() - recheck_started)
             if exact_s !== nothing
                 hit = merge(
                     hit,
@@ -2140,11 +2235,10 @@ function toric_global_membership_candidate(
                             length(original_indices)))
             end
         else
-            progress === nothing ||
-                progress(
-                    "failed_modular_support", Int(hit.degBound),
-                    length(original_indices), Int(hit.s),
-                    time() - modular_started)
+            _emit_progress(
+                progress, "failed_modular_support", Int(hit.degBound),
+                length(original_indices), Int(hit.s),
+                time() - modular_started)
         end
     end
     if hit === nothing && exact_stage_budget_seconds > 0
@@ -2280,7 +2374,8 @@ function _toric_branch_membership_documents(
         smax::Int = 16,
         generator_core_strategy::String = GENERATOR_CORE_STRATEGY,
         generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
-        gb_engine::String = BOUNDED_GB_ENGINE)
+        gb_engine::String = BOUNDED_GB_ENGINE,
+        progress = (_event, _details) -> nothing)
     survivors = [row for row in analysis.branches.branches if !row.closed]
     expected_masks = Set(row.mask for row in survivors)
     observed_masks = Set(String(mask) for mask in keys(candidates.hits))
@@ -2305,6 +2400,14 @@ function _toric_branch_membership_documents(
                 exact_core = collect(Int, hit.indices),
                 exact_power = Int(hit.s),
                 bounded_gb_engine = gb_engine,
+                core_progress = (
+                    event, degree_bound, selected, power,
+                    elapsed_seconds) -> _emit_progress(
+                        progress, "branch_cofactor_" * event,
+                        (branch_mask = branch.mask,
+                         degree_bound = degree_bound,
+                         selected = selected, power = power,
+                         elapsed_seconds = elapsed_seconds)),
                 gens_sha256_override =
                     _toric_sparse_stream_generators_sha(
                         system.presentation.gens),
@@ -2337,27 +2440,32 @@ function _toric_global_membership_document(
         progress = (_event, _details) -> nothing)
     candidate.certified && candidate.hit !== nothing ||
         error("global toric membership candidate is not certified")
-    progress(
+    _emit_progress(
+        progress,
         "singular_system_start",
         (generators = length(analysis.toric.gens),))
     system = _toric_global_singular_system(analysis.toric)
-    progress(
+    _emit_progress(
+        progress,
         "singular_system_done",
         (generators = length(system.generators),
          variables = system.nvars))
     hit = candidate.hit
-    progress(
+    _emit_progress(
+        progress,
         "native_generator_hash_start",
         (generators = length(analysis.toric.gens),))
     generator_hash =
         _toric_sparse_stream_generators_sha(
             analysis.toric.gens)
-    progress(
+    _emit_progress(
+        progress,
         "native_generator_hash_done",
         (generators = length(analysis.toric.gens),))
     mktemp() do witness_path, handle
         close(handle)
-        progress(
+        _emit_progress(
+            progress,
             "cofactor_emit_start",
             (selected = length(hit.indices), power = Int(hit.s)))
         emit_empty(
@@ -2373,12 +2481,20 @@ function _toric_global_membership_document(
             exact_power = Int(hit.s),
             bounded_gb_engine = gb_engine,
             gens_sha256_override = generator_hash,
+            core_progress = (
+                event, degree_bound, selected, power,
+                elapsed_seconds) -> _emit_progress(
+                    progress, "cofactor_" * event,
+                    (degree_bound = degree_bound,
+                     selected = selected, power = power,
+                     elapsed_seconds = elapsed_seconds)),
             context_extra = Dict{String,Any}(
                 "normalization" =>
                     "complete_toric_localized_ideal@v1",
                 "unit_indices" =>
                     sort!(collect(system.units))))
-        progress(
+        _emit_progress(
+            progress,
             "cofactor_emit_done",
             (selected = length(hit.indices), power = Int(hit.s)))
         JSON.parsefile(witness_path)
@@ -2509,7 +2625,10 @@ function emit_toric_branch_empty(
             smax = witness_smax,
             generator_core_strategy = generator_core_strategy,
             generator_core_threshold = generator_core_threshold,
-            gb_engine = bounded_gb_engine)
+            gb_engine = bounded_gb_engine,
+            progress = (
+                event, details) -> _emit_progress(
+                    progress, "branch_membership_" * event, details))
     end
     global_membership_document =
         use_global_membership ?
@@ -2521,7 +2640,9 @@ function emit_toric_branch_empty(
             gb_engine = bounded_gb_engine,
             progress = (
                 event, details) ->
-                progress("global_membership_" * event, details)) :
+                _emit_progress(
+                    progress,
+                    "global_membership_" * event, details)) :
         nothing
     schema = analysis.certified ?
              "toric-branch-witness@v1" :
@@ -2563,12 +2684,14 @@ function emit_toric_branch_empty(
     explicit_complement &&
         (context["gauge_complement_indices"] =
             sort!(collect(Int, gauge_complement)))
-    progress(
+    _emit_progress(
+        progress,
         "analysis_document_start",
         (localized_generators = length(analysis.localized.gens),
          toric_generators = length(analysis.toric.gens)))
     analysis_document = _toric_analysis_document(analysis)
-    progress(
+    _emit_progress(
+        progress,
         "analysis_document_done",
         (localized_generators = length(analysis.localized.gens),
          toric_generators = length(analysis.toric.gens)))
@@ -2584,9 +2707,9 @@ function emit_toric_branch_empty(
     schema == "toric-branch-witness@v3" &&
         (doc["toric_global_membership_witness"] =
             global_membership_document)
-    progress("artifact_write_start", (schema = schema,))
+    _emit_progress(progress, "artifact_write_start", (schema = schema,))
     reference = _write(path, doc)
-    progress("artifact_write_done", (schema = schema,))
+    _emit_progress(progress, "artifact_write_done", (schema = schema,))
     reference
 end
 
@@ -4239,7 +4362,8 @@ function _replay_toric_branch_pentagon(
         progress = (_event, _details) -> nothing)
     replay_started = time()
     report(event, details = NamedTuple()) =
-        progress(
+        _emit_progress(
+            progress,
             event,
             merge(
                 details,

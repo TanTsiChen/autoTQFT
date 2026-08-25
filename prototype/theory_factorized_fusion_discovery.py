@@ -78,7 +78,7 @@ def _fsync_directory(path):
         os.close(descriptor)
 
 
-def _safe_source(root, source_candidate_file):
+def _safe_source(root, source_candidate_file, blocking_profile):
     try:
         path = CANDIDATE._payload_path(root, source_candidate_file)
         raw = open(path, "rb").read()
@@ -93,9 +93,10 @@ def _safe_source(root, source_candidate_file):
                 body["requested_claim"]["presentation_profile"] !=
                     "scalar@v1" or
                 body["requested_claim"]["blocking_profile"] !=
-                    _SUPPORTED_BLOCKING_PROFILE):
+                    blocking_profile):
             raise FactorizedFusionDiscoveryRejected(
-                "source candidate is not a scalar fusion structured ansatz")
+                "source candidate does not match the requested scalar "
+                "structured-ansatz profile")
     except FactorizedFusionDiscoveryRejected:
         raise
     except (KeyError, OSError, UnicodeError, TypeError, ValueError) as exc:
@@ -131,6 +132,35 @@ def _prepare_output(root, output_dir, repo):
 
 def _relative(output_name, leaf):
     return output_name + "/" + leaf
+
+
+def _prepare(source_candidate_file, *, root, output_dir, repo,
+             blocking_profile):
+    source = _safe_source(root, source_candidate_file, blocking_profile)
+    snapshot = CAMPAIGN.current_code_snapshot(repo, require_clean=True)
+    output_dir, output_name = _prepare_output(root, output_dir, repo)
+
+    successor, exactification = (
+        EXACTIFICATION.exactify_with_observation(
+            source, root=root,
+            output_file=_relative(output_name, _N_ONLY_FILE),
+            observation_file=_relative(output_name, _EXACTIFICATION_FILE)))
+    successor_path = os.path.join(output_dir, _CANDIDATE_FILE)
+    _write_new(successor_path, successor)
+
+    candidate_relative = _relative(output_name, _CANDIDATE_FILE)
+    campaign = CAMPAIGN.build_campaign(
+        root, candidate_relative, snapshot, repo=repo)
+    campaign_path = os.path.join(output_dir, _CAMPAIGN_FILE)
+    _write_new(campaign_path, campaign)
+    return {
+        "source": source,
+        "exactification": exactification,
+        "successor": successor,
+        "campaign": campaign,
+        "campaign_path": campaign_path,
+        "output_dir": output_dir,
+    }
 
 
 def _summary(source, exactification, successor, campaign, causal, replay):
@@ -191,23 +221,15 @@ def run(source_candidate_file, *, root, output_dir, repo=REPO,
     individual causal result and independent replay with their owning public
     validators.
     """
-    source = _safe_source(root, source_candidate_file)
-    snapshot = CAMPAIGN.current_code_snapshot(repo, require_clean=True)
-    output_dir, output_name = _prepare_output(root, output_dir, repo)
-
-    successor, exactification = (
-        EXACTIFICATION.exactify_with_observation(
-            source, root=root,
-            output_file=_relative(output_name, _N_ONLY_FILE),
-            observation_file=_relative(output_name, _EXACTIFICATION_FILE)))
-    successor_path = os.path.join(output_dir, _CANDIDATE_FILE)
-    _write_new(successor_path, successor)
-
-    candidate_relative = _relative(output_name, _CANDIDATE_FILE)
-    campaign = CAMPAIGN.build_campaign(
-        root, candidate_relative, snapshot, repo=repo)
-    campaign_path = os.path.join(output_dir, _CAMPAIGN_FILE)
-    _write_new(campaign_path, campaign)
+    prepared = _prepare(
+        source_candidate_file, root=root, output_dir=output_dir, repo=repo,
+        blocking_profile=_SUPPORTED_BLOCKING_PROFILE)
+    source = prepared["source"]
+    exactification = prepared["exactification"]
+    successor = prepared["successor"]
+    campaign = prepared["campaign"]
+    campaign_path = prepared["campaign_path"]
+    output_dir = prepared["output_dir"]
 
     causal_root = os.path.join(output_dir, _CAUSAL_DIRECTORY)
     causal = POSITIVE.run(

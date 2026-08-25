@@ -1744,6 +1744,121 @@ try
     @assert fib_broken_progress_completeness ==
             fib_observed_completeness
 
+    # The complete fallback atlas has a natural leaf denominator, but its
+    # expensive work lives inside each leaf.  Exercise the production atlas
+    # path and require system, exact-GB, extraction, witness, and replay
+    # boundaries without letting a broken observer alter its result.
+    fib_atlas_progress = Any[]
+    fib_atlas = Solve.enumerate_full_ideal_child_atlas(
+        fib_labels, fib_unit, fib_Nc, mktempdir();
+        preferred_complement = expected_fallback_complement,
+        progress = (event, details) ->
+            push!(fib_atlas_progress, (event, details)))
+    @assert fib_atlas isa Solve.FullIdealAtlasSolved
+    fib_atlas_events = first.(fib_atlas_progress)
+    @assert fib_atlas_events[1:4] == [
+        "tree_start", "tree_returned",
+        "determinants_start", "determinants_returned"]
+    fib_atlas_leaf_count =
+        Int(fib_atlas.certificate["n_leaves"])
+    fib_atlas_zero_dimensional = count(
+        row -> Int(row["dimension"]) == 0,
+        fib_atlas.certificate["leaves"])
+    for event in (
+            "leaf_start",
+            "leaf_system_start", "leaf_system_returned",
+            "leaf_dimension_start", "leaf_dimension_returned",
+            "leaf_witness_reduced_basis_start",
+            "leaf_witness_reduced_basis_returned",
+            "leaf_witness_lift_start",
+            "leaf_witness_lift_returned",
+            "leaf_witness_serialization_start",
+            "leaf_witness_serialization_returned",
+            "leaf_done",
+            "atlas_replay_leaf_start",
+            "atlas_replay_leaf_returned")
+        @assert count(==(event), fib_atlas_events) ==
+                fib_atlas_leaf_count
+    end
+    @assert count(
+        event -> event in (
+            "leaf_groebner_stdfglm_returned",
+            "leaf_groebner_direct_lex_fallback_returned"),
+        fib_atlas_events) == fib_atlas_leaf_count
+    @assert count(==("leaf_root_extraction_start"),
+                  fib_atlas_events) ==
+            fib_atlas_zero_dimensional
+    @assert count(==("leaf_root_extraction_returned"),
+                  fib_atlas_events) ==
+            fib_atlas_zero_dimensional
+    @assert fib_atlas_events[end - 1:end] == [
+        "atlas_replay_leaf_returned",
+        "atlas_replay_returned"]
+    for (event, details) in fib_atlas_progress
+        startswith(event, "leaf_") ||
+            startswith(event, "atlas_replay_leaf_") ||
+            continue
+        @assert 1 <= details.position <= fib_atlas_leaf_count
+        @assert details.total == fib_atlas_leaf_count
+    end
+
+    fib_broken_atlas = Solve.enumerate_full_ideal_child_atlas(
+        fib_labels, fib_unit, fib_Nc, mktempdir();
+        preferred_complement = expected_fallback_complement,
+        progress = (_args...) -> error("broken atlas progress sink"))
+    @assert fib_broken_atlas isa Solve.FullIdealAtlasSolved
+    @assert fib_broken_atlas.solutions == fib_atlas.solutions
+    @assert fib_broken_atlas.origins == fib_atlas.origins
+    @assert [
+        (row["leaf_id"], row["kind"], row["dimension"],
+         row["vdim"], row["distinct_points"], row["extracted"],
+         row["witness"]["sha256"], row["replay"]["checks"])
+        for row in fib_broken_atlas.certificate["leaves"]] == [
+        (row["leaf_id"], row["kind"], row["dimension"],
+         row["vdim"], row["distinct_points"], row["extracted"],
+         row["witness"]["sha256"], row["replay"]["checks"])
+        for row in fib_atlas.certificate["leaves"]]
+
+    # A nonreduced quotient exercises the trace-form inner denominators.  The
+    # observer sees exact product/trace/Gram/rank phases, while a broken sink
+    # leaves the exact rank unchanged.
+    trace_ring, trace_vars = Singular.polynomial_ring(
+        Singular.QQ, ["trace_x", "trace_y"];
+        ordering = :degrevlex)
+    trace_basis = Singular.std(Singular.Ideal(
+        trace_ring, [trace_vars[1]^2, trace_vars[2]^2]))
+    trace_progress = Any[]
+    observed_trace_rank = Solve.Witness.trace_form_rank_singular(
+        trace_basis; ordering = :degrevlex,
+        progress =
+            (event, iteration, selected, basis_size, remaining;
+             details...) -> push!(
+                trace_progress,
+                (event, iteration, selected, basis_size, remaining,
+                 Dict(details))))
+    @assert observed_trace_rank == 1
+    trace_events = first.(trace_progress)
+    for event in (
+            "trace_form_reduced_basis_start",
+            "trace_form_reduced_basis_returned",
+            "trace_form_standard_monomials_start",
+            "trace_form_standard_monomials_returned",
+            "trace_form_products_start",
+            "trace_form_products_returned",
+            "trace_form_basis_traces_start",
+            "trace_form_basis_traces_returned",
+            "trace_form_gram_start",
+            "trace_form_gram_returned",
+            "trace_form_rank_start",
+            "trace_form_rank_returned")
+        @assert event in trace_events
+    end
+    @assert Solve.Witness.trace_form_rank_singular(
+        trace_basis; ordering = :degrevlex,
+        progress = (_args...; _details...) ->
+            error("broken trace-form progress sink")) ==
+        observed_trace_rank
+
     # Empty candidates from the same strategy remain non-authoritative until
     # the normalized all-M1 Rabinowitsch witness is independently rebuilt and
     # replayed.  This closes the negative route as well as the positive-count

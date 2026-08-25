@@ -22,6 +22,17 @@ const FULL_IDEAL_POINT_COUNT_MODEL =
 const FULL_IDEAL_DEFAULT_LEX_GROEBNER_METHOD =
     :exact_stdfglm_then_direct_lex
 
+"""Emit one atlas observation without giving the observer control authority."""
+function _full_ideal_emit_progress(progress, event::String; details...)
+    progress === nothing && return nothing
+    try
+        progress(event, (; details...))
+    catch
+        nothing
+    end
+    nothing
+end
+
 abstract type FullIdealAtlasOutcome end
 
 """A replayed algebraic atlas.  The tables still require the terminal exact
@@ -251,26 +262,57 @@ replayer has checked both ideal inclusions and Buchberger's criterion.
 """
 function _full_ideal_lex_groebner(
         I; method::Symbol =
-            FULL_IDEAL_DEFAULT_LEX_GROEBNER_METHOD)
+            FULL_IDEAL_DEFAULT_LEX_GROEBNER_METHOD,
+        progress = nothing)
     method in (
         :exact_stdfglm_then_direct_lex,
         :direct_lex) ||
         error("unsupported full-ideal lex Groebner method: $method")
+    input_count = Singular.ngens(I)
+    direct_basis(stage) = progress === nothing ?
+        Singular.std(I) :
+        _c4_progress_std(
+            I, progress, stage, input_count;
+            completeness_scope = "full_ideal_child_chart")
     method == :direct_lex && return (
-        basis = Singular.std(I),
+        basis = direct_basis("groebner_direct_lex"),
         route = :direct_lex)
+    started = progress === nothing ? 0 : time_ns()
+    _c4_emit_progress(
+        progress, "groebner_stdfglm_start", 1,
+        input_count, 0, 0;
+        input_count = input_count,
+        basis_engine = "stdfglm",
+        completeness_scope = "full_ideal_child_chart")
     try
-        basis = Singular.LibStandard.stdfglm(I)
+        basis = progress === nothing ?
+            Singular.LibStandard.stdfglm(I) :
+            _c4_observed_stdfglm(I, progress)
         # Singular library procedures return a plain ideal even though
         # stdfglm has computed a lexicographic Groebner basis.  Marking that
         # exact fact avoids an unnecessary recomputation by downstream
         # Singular operations; witness emission independently reduces and
         # certifies the basis before it can support a result.
         basis.isGB = true
+        _c4_emit_progress(
+            progress, "groebner_stdfglm_returned", 1,
+            input_count, Singular.ngens(basis), 0;
+            input_count = input_count,
+            basis_engine = "stdfglm",
+            completeness_scope = "full_ideal_child_chart",
+            duration_nanoseconds = time_ns() - started)
         return (basis = basis, route = :stdfglm)
-    catch
+    catch err
+        _c4_emit_progress(
+            progress, "groebner_stdfglm_failed", 1,
+            input_count, 0, 0;
+            input_count = input_count,
+            basis_engine = "stdfglm",
+            completeness_scope = "full_ideal_child_chart",
+            duration_nanoseconds = time_ns() - started,
+            error_type = String(nameof(typeof(err))))
         return (
-            basis = Singular.std(I),
+            basis = direct_basis("groebner_direct_lex_fallback"),
             route = :direct_lex_fallback)
     end
 end
@@ -387,7 +429,8 @@ end
 """Independently replay every leaf count and the exact deterministic cover."""
 function replay_full_ideal_child_atlas(
         certificate::Dict{String,Any},
-        labels, unit, Nc, proofdir::String)
+        labels, unit, Nc, proofdir::String;
+        progress = nothing)
     checks = Dict{String,Any}()
     out(ok) = Dict{String,Any}(
         "replayed" => ok, "checks" => checks)
@@ -432,7 +475,14 @@ function replay_full_ideal_child_atlas(
 
     raw_count = 0
     leaf_replays = Any[]
-    for (expected, row) in zip(tree.leaves, rows)
+    for (position, (expected, row)) in
+            enumerate(zip(tree.leaves, rows))
+        _full_ideal_emit_progress(
+            progress, "atlas_replay_leaf_start";
+            position = position,
+            total = length(tree.leaves),
+            leaf_id = String(expected["leaf_id"]),
+            kind = String(expected["kind"]))
         metadata_ok =
             String(get(row, "leaf_id", "")) ==
                 String(expected["leaf_id"]) &&
@@ -472,6 +522,13 @@ function replay_full_ideal_child_atlas(
         row["kind"] == "full_rank" && (raw_count += extracted)
         row["kind"] == "rank_deficient" && extracted != 0 &&
             return out(false)
+        _full_ideal_emit_progress(
+            progress, "atlas_replay_leaf_returned";
+            position = position,
+            total = length(tree.leaves),
+            leaf_id = String(expected["leaf_id"]),
+            kind = String(expected["kind"]),
+            extracted = extracted)
     end
     checks["binding_leaf_metadata"] = true
     checks["all_leaf_witnesses"] =
@@ -495,7 +552,7 @@ function enumerate_full_ideal_child_atlas(
         preferred_complement = Int[],
         lex_groebner_method::Symbol =
             FULL_IDEAL_DEFAULT_LEX_GROEBNER_METHOD,
-        progress = (_event, _details) -> nothing)
+        progress = nothing)
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return FullIdealAtlasSolved(
         FTable[FTable()], ["trivial"],
@@ -509,6 +566,10 @@ function enumerate_full_ideal_child_atlas(
             "trivial" => true,
             "raw_extracted" => 1,
             "distinct_extracted" => 1))
+    _full_ideal_emit_progress(
+        progress, "tree_start";
+        f_coordinate_count = length(keys),
+        preferred_complement_count = length(preferred_complement))
     tree = try
         _full_ideal_chart_tree(
             keys, labels, unit, Nc;
@@ -520,7 +581,17 @@ function enumerate_full_ideal_child_atlas(
                 "stage" => "tree",
                 "error_type" => String(nameof(typeof(err)))))
     end
+    _full_ideal_emit_progress(
+        progress, "tree_returned";
+        f_coordinate_count = length(keys),
+        preferred_complement_count = length(preferred_complement),
+        leaf_count = length(tree.leaves),
+        full_gauge_rank = tree.full_rank,
+        initial_gauge_rank = tree.initial_rank)
     mkpath(proofdir)
+    _full_ideal_emit_progress(
+        progress, "determinants_start";
+        f_coordinate_count = length(keys))
     determinant_data = try
         _toric_associator_determinants(
             keys, labels, unit, Nc)
@@ -532,16 +603,29 @@ function enumerate_full_ideal_child_atlas(
                 "error_type" =>
                     String(nameof(typeof(err)))))
     end
+    _full_ideal_emit_progress(
+        progress, "determinants_returned";
+        f_coordinate_count = length(keys),
+        determinant_count = length(determinant_data.polynomials))
     rows = Dict{String,Any}[]
     all_tables = FTable[]
     origins = String[]
 
     for (position, leaf) in enumerate(tree.leaves)
-        progress("leaf_start", (
+        _full_ideal_emit_progress(
+            progress, "leaf_start";
             position = position,
             total = length(tree.leaves),
-            leaf_id = leaf["leaf_id"],
-            kind = leaf["kind"]))
+            leaf_id = String(leaf["leaf_id"]),
+            kind = String(leaf["kind"]))
+        _full_ideal_emit_progress(
+            progress, "leaf_system_start";
+            position = position,
+            total = length(tree.leaves),
+            leaf_id = String(leaf["leaf_id"]),
+            kind = String(leaf["kind"]),
+            fixed_count = length(leaf["fixed_indices"]),
+            zero_count = length(leaf["zero_indices"]))
         system = try
             _full_ideal_chart_system(
                 labels, unit, Nc, leaf;
@@ -555,11 +639,34 @@ function enumerate_full_ideal_child_atlas(
                     "leaf_id" => leaf["leaf_id"],
                     "error_type" => String(nameof(typeof(err)))))
         end
+        _full_ideal_emit_progress(
+            progress, "leaf_system_returned";
+            position = position,
+            total = length(tree.leaves),
+            leaf_id = String(leaf["leaf_id"]),
+            kind = String(leaf["kind"]),
+            variable_count = system.total_nvars,
+            generator_count = length(system.generators),
+            localization_condition_count = length(system.conditions))
+        leaf_progress = progress === nothing ? nothing :
+            (event, iteration, selected, basis_size, remaining;
+             details...) -> _full_ideal_emit_progress(
+                progress, "leaf_" * String(event);
+                position = position,
+                total = length(tree.leaves),
+                leaf_id = String(leaf["leaf_id"]),
+                kind = String(leaf["kind"]),
+                iteration = iteration,
+                selected = selected,
+                basis_size = basis_size,
+                remaining = remaining,
+                details...)
         groebner_result = try
             _full_ideal_lex_groebner(
                 Singular.Ideal(
                     system.ring, system.generators);
-                method = lex_groebner_method)
+                method = lex_groebner_method,
+                progress = leaf_progress)
         catch err
             return FullIdealAtlasUnresolved(
                 "full-ideal chart Groebner solve failed",
@@ -569,6 +676,14 @@ function enumerate_full_ideal_child_atlas(
                     "error_type" => String(nameof(typeof(err)))))
         end
         G = groebner_result.basis
+        _full_ideal_emit_progress(
+            progress, "leaf_dimension_start";
+            position = position,
+            total = length(tree.leaves),
+            leaf_id = String(leaf["leaf_id"]),
+            kind = String(leaf["kind"]),
+            basis_size = Singular.ngens(G),
+            groebner_route = String(groebner_result.route))
         dimension = try
             Int(Singular.dimension(G))
         catch err
@@ -579,6 +694,15 @@ function enumerate_full_ideal_child_atlas(
                     "leaf_id" => leaf["leaf_id"],
                     "error_type" => String(nameof(typeof(err)))))
         end
+        _full_ideal_emit_progress(
+            progress, "leaf_dimension_returned";
+            position = position,
+            total = length(tree.leaves),
+            leaf_id = String(leaf["leaf_id"]),
+            kind = String(leaf["kind"]),
+            basis_size = Singular.ngens(G),
+            groebner_route = String(groebner_result.route),
+            dimension = dimension)
         leaf["kind"] == "rank_deficient" && dimension != -1 &&
             return FullIdealAtlasUnresolved(
                 "a rank-deficient nondegenerate residual leaf is nonempty",
@@ -612,10 +736,40 @@ function enumerate_full_ideal_child_atlas(
                         "error_type" =>
                             String(nameof(typeof(err)))))
             end
+            _full_ideal_emit_progress(
+                progress, "leaf_root_extraction_start";
+                position = position,
+                total = length(tree.leaves),
+                leaf_id = String(leaf["leaf_id"]),
+                kind = String(leaf["kind"]),
+                variable_count = system.total_nvars,
+                quotient_dimension = vdim,
+                route = "triangular_then_triang_fallback")
             raw = solutions_from_gb(G, system.total_nvars)
-            raw === nothing &&
-                (raw = solutions_via_triang(
-                    G, system.total_nvars))
+            if raw === nothing
+                _full_ideal_emit_progress(
+                    progress, "leaf_root_extraction_fallback_start";
+                    position = position,
+                    total = length(tree.leaves),
+                    leaf_id = String(leaf["leaf_id"]),
+                    kind = String(leaf["kind"]),
+                    variable_count = system.total_nvars,
+                    quotient_dimension = vdim,
+                    route = "triang_lib")
+                raw = solutions_via_triang(
+                    G, system.total_nvars;
+                    progress = leaf_progress)
+                _full_ideal_emit_progress(
+                    progress, "leaf_root_extraction_fallback_returned";
+                    position = position,
+                    total = length(tree.leaves),
+                    leaf_id = String(leaf["leaf_id"]),
+                    kind = String(leaf["kind"]),
+                    variable_count = system.total_nvars,
+                    quotient_dimension = vdim,
+                    route = "triang_lib",
+                    returned = raw !== nothing)
+            end
             raw === nothing &&
                 return FullIdealAtlasUnresolved(
                     "a zero-dimensional child chart resisted exact root extraction",
@@ -627,10 +781,28 @@ function enumerate_full_ideal_child_atlas(
                 _dedup_assignments(raw, system.total_nvars)
             distinct_points =
                 length(extracted_assignments)
+            _full_ideal_emit_progress(
+                progress, "leaf_root_extraction_returned";
+                position = position,
+                total = length(tree.leaves),
+                leaf_id = String(leaf["leaf_id"]),
+                kind = String(leaf["kind"]),
+                variable_count = system.total_nvars,
+                quotient_dimension = vdim,
+                extracted = distinct_points)
             if distinct_points != vdim
+                _full_ideal_emit_progress(
+                    progress, "leaf_trace_form_start";
+                    position = position,
+                    total = length(tree.leaves),
+                    leaf_id = String(leaf["leaf_id"]),
+                    kind = String(leaf["kind"]),
+                    quotient_dimension = vdim,
+                    extracted = distinct_points)
                 trace_rank = try
                     Witness.trace_form_rank_singular(
-                        G; ordering = :lex)
+                        G; ordering = :lex,
+                        progress = leaf_progress)
                 catch err
                     return FullIdealAtlasUnresolved(
                         "child-chart trace-form point count failed",
@@ -642,6 +814,15 @@ function enumerate_full_ideal_child_atlas(
                             "error_type" =>
                                 String(nameof(typeof(err)))))
                 end
+                _full_ideal_emit_progress(
+                    progress, "leaf_trace_form_returned";
+                    position = position,
+                    total = length(tree.leaves),
+                    leaf_id = String(leaf["leaf_id"]),
+                    kind = String(leaf["kind"]),
+                    quotient_dimension = vdim,
+                    extracted = distinct_points,
+                    trace_form_rank = trace_rank)
                 trace_rank === nothing &&
                     return FullIdealAtlasUnresolved(
                         "child-chart trace-form point count was unavailable",
@@ -664,6 +845,13 @@ function enumerate_full_ideal_child_atlas(
                 point_count_method =
                     "trace_form_rank_char0"
             end
+            _full_ideal_emit_progress(
+                progress, "leaf_exact_point_check_start";
+                position = position,
+                total = length(tree.leaves),
+                leaf_id = String(leaf["leaf_id"]),
+                kind = String(leaf["kind"]),
+                point_count = distinct_points)
             all(
                 assignment ->
                     _validate_full_ideal_chart_assignment(
@@ -675,6 +863,13 @@ function enumerate_full_ideal_child_atlas(
                     Dict{String,Any}(
                         "stage" => "exact_point_check",
                         "leaf_id" => leaf["leaf_id"]))
+            _full_ideal_emit_progress(
+                progress, "leaf_exact_point_check_returned";
+                position = position,
+                total = length(tree.leaves),
+                leaf_id = String(leaf["leaf_id"]),
+                kind = String(leaf["kind"]),
+                point_count = distinct_points)
         end
 
         chart_tables = FTable[
@@ -720,7 +915,8 @@ function enumerate_full_ideal_child_atlas(
                 basis = G,
                 context_extra =
                     _full_ideal_chart_context(
-                        tree, leaf, system))
+                        tree, leaf, system),
+                progress = leaf_progress)
         catch err
             return FullIdealAtlasUnresolved(
                 "child-chart witness emission failed",
@@ -754,12 +950,14 @@ function enumerate_full_ideal_child_atlas(
                 fill(String(leaf["leaf_id"]),
                      length(chart_tables)))
         end
-        progress("leaf_done", (
+        _full_ideal_emit_progress(
+            progress, "leaf_done";
             position = position,
             total = length(tree.leaves),
-            leaf_id = leaf["leaf_id"],
+            leaf_id = String(leaf["leaf_id"]),
+            kind = String(leaf["kind"]),
             groebner_route = String(groebner_result.route),
-            extracted = distinct_points))
+            extracted = distinct_points)
     end
 
     # Support-tree leaves are disjoint.  An exact duplicate across two leaves
@@ -806,12 +1004,22 @@ function enumerate_full_ideal_child_atlas(
     # independent implementation or process boundary.  The release-facing
     # braided-result replayer still repeats the complete atlas in a fresh
     # process.
+    _full_ideal_emit_progress(
+        progress, "atlas_replay_start";
+        leaf_count = length(rows),
+        raw_extracted = length(all_tables))
     atlas_replay = replay_full_ideal_child_atlas(
-        certificate, labels, unit, Nc, proofdir)
+        certificate, labels, unit, Nc, proofdir;
+        progress = progress)
     get(atlas_replay, "replayed", false) ||
         return FullIdealAtlasUnresolved(
             "the full child-chart cover did not independently replay",
             Dict{String,Any}("stage" => "atlas_replay"))
+    _full_ideal_emit_progress(
+        progress, "atlas_replay_returned";
+        leaf_count = length(rows),
+        raw_extracted = length(all_tables),
+        replayed = true)
     certificate["replay"] = atlas_replay
     FullIdealAtlasSolved(
         all_tables, origins, certificate)

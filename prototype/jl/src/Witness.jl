@@ -3292,34 +3292,74 @@ end
 
 # ---- the replay core (trusted arithmetic only) ----
 
+function _trace_form_progress(
+        progress, event::String, completed::Int, total::Int,
+        basis_size::Int; details...)
+    progress === nothing && return nothing
+    # Small phases need only their boundary event.  Long phases expose about
+    # one hundred deterministic work checkpoints, independent of wall-clock
+    # speed and without claiming an ETA.
+    stride = total < 100 ? max(total, 1) : cld(total, 100)
+    completed == 0 || completed == total || completed % stride == 0 ||
+        return nothing
+    Solve._c4_emit_progress(
+        progress, event, completed, total, basis_size,
+        max(total - completed, 0);
+        completed_count = completed,
+        unit_count = total,
+        details...)
+end
+
 """Exact Gaussian rank over the coefficient field, using no numerical threshold."""
-function _exact_matrix_rank(matrix::Matrix{T}) where {T}
+function _exact_matrix_rank(
+        matrix::Matrix{T}; progress = nothing) where {T}
     work = copy(matrix)
     nrows, ncols = size(work)
     pivot_row = 1
+    _trace_form_progress(
+        progress, "trace_form_rank_start", 0, ncols, nrows;
+        row_count = nrows, column_count = ncols)
     for column in 1:ncols
         pivot = findfirst(
             row -> !iszero(work[row, column]),
             pivot_row:nrows)
-        pivot === nothing && continue
-        pivot = first(pivot_row:nrows) + pivot - 1
-        if pivot != pivot_row
-            for j in 1:ncols
-                work[pivot_row, j], work[pivot, j] =
-                    work[pivot, j], work[pivot_row, j]
+        if pivot !== nothing
+            pivot = first(pivot_row:nrows) + pivot - 1
+            if pivot != pivot_row
+                for j in 1:ncols
+                    work[pivot_row, j], work[pivot, j] =
+                        work[pivot, j], work[pivot_row, j]
+                end
             end
-        end
-        for row in (pivot_row + 1):nrows
-            iszero(work[row, column]) && continue
-            factor = work[row, column] / work[pivot_row, column]
-            for j in column:ncols
-                work[row, j] -= factor * work[pivot_row, j]
+            for row in (pivot_row + 1):nrows
+                iszero(work[row, column]) && continue
+                factor = work[row, column] / work[pivot_row, column]
+                for j in column:ncols
+                    work[row, j] -= factor * work[pivot_row, j]
+                end
             end
+            pivot_row += 1
         end
-        pivot_row += 1
-        pivot_row > nrows && break
+        _trace_form_progress(
+            progress, "trace_form_rank_progress",
+            column, ncols, nrows;
+            row_count = nrows, column_count = ncols,
+            pivot_count = pivot_row - 1)
+        pivot_row > nrows && begin
+            _trace_form_progress(
+                progress, "trace_form_rank_progress",
+                ncols, ncols, nrows;
+                row_count = nrows, column_count = ncols,
+                pivot_count = pivot_row - 1)
+            break
+        end
     end
-    pivot_row - 1
+    rank = pivot_row - 1
+    _trace_form_progress(
+        progress, "trace_form_rank_returned", ncols, ncols, nrows;
+        row_count = nrows, column_count = ncols,
+        rank = rank)
+    rank
 end
 
 """Return the rank of the trace pairing on `A = K[x]/<G>`.
@@ -3332,11 +3372,22 @@ already verified Groebner basis, reduces every basis product with the local
 division code, and performs exact field elimination.  Singular and its radical
 implementation are not used.
 """
-function _trace_form_rank(G::Vector{SPoly{T}}, ord::Symbol) where {T}
+function _trace_form_rank(
+        G::Vector{SPoly{T}}, ord::Symbol;
+        progress = nothing) where {T}
+    _trace_form_progress(
+        progress, "trace_form_standard_monomials_start",
+        0, length(G), 0;
+        generator_count = length(G))
     basis = standard_monomials(G, ord)
     basis === nothing && return nothing
     d = length(basis)
     standard_monomial_count(G, ord) == d || return nothing
+    _trace_form_progress(
+        progress, "trace_form_standard_monomials_returned",
+        length(G), length(G), d;
+        generator_count = length(G),
+        standard_monomial_count = d)
     d == 0 && return 0
     nv = G[1].nv
     sample = nothing
@@ -3370,19 +3421,55 @@ function _trace_form_rank(G::Vector{SPoly{T}}, ord::Symbol) where {T}
     # assembled without forcing a dense d^3 structure-constant tensor.  This
     # cache is an implementation choice, not a premise.
     products = Dict{Tuple{Int,Int},SPoly{T}}()
+    product_total = d * (d + 1) ÷ 2
+    product_completed = 0
+    _trace_form_progress(
+        progress, "trace_form_products_start",
+        0, product_total, d;
+        standard_monomial_count = d)
     for i in 1:d, j in i:d
         remainder = normal_form(monomials[i] * monomials[j])
         remainder === nothing && return nothing
         products[(i, j)] = remainder
+        product_completed += 1
+        _trace_form_progress(
+            progress, "trace_form_products_progress",
+            product_completed, product_total, d;
+            standard_monomial_count = d)
     end
+    _trace_form_progress(
+        progress, "trace_form_products_returned",
+        product_total, product_total, d;
+        standard_monomial_count = d)
     product(i, j) = products[i <= j ? (i, j) : (j, i)]
 
     basis_traces = [zero_c for _ in 1:d]
+    trace_total = d * d
+    trace_completed = 0
+    _trace_form_progress(
+        progress, "trace_form_basis_traces_start",
+        0, trace_total, d;
+        standard_monomial_count = d)
     for i in 1:d, j in 1:d
         basis_traces[i] +=
             get(product(i, j).terms, basis[j], zero_c)
+        trace_completed += 1
+        _trace_form_progress(
+            progress, "trace_form_basis_traces_progress",
+            trace_completed, trace_total, d;
+            standard_monomial_count = d)
     end
+    _trace_form_progress(
+        progress, "trace_form_basis_traces_returned",
+        trace_total, trace_total, d;
+        standard_monomial_count = d)
     gram = Matrix{T}(undef, d, d)
+    gram_total = d * (d + 1) ÷ 2
+    gram_completed = 0
+    _trace_form_progress(
+        progress, "trace_form_gram_start",
+        0, gram_total, d;
+        standard_monomial_count = d)
     for i in 1:d, j in i:d
         value = zero_c
         for (exponent, coefficient) in product(i, j).terms
@@ -3391,8 +3478,17 @@ function _trace_form_rank(G::Vector{SPoly{T}}, ord::Symbol) where {T}
         end
         gram[i, j] = value
         gram[j, i] = value
+        gram_completed += 1
+        _trace_form_progress(
+            progress, "trace_form_gram_progress",
+            gram_completed, gram_total, d;
+            standard_monomial_count = d)
     end
-    _exact_matrix_rank(gram)
+    _trace_form_progress(
+        progress, "trace_form_gram_returned",
+        gram_total, gram_total, d;
+        standard_monomial_count = d)
+    _exact_matrix_rank(gram; progress = progress)
 end
 
 """Propose the characteristic-zero trace-form rank from a Singular basis.
@@ -3405,17 +3501,31 @@ again from the serialized basis.  A caller may use the result to populate a
 release-facing authority.
 """
 function trace_form_rank_singular(
-        basis; ordering::Symbol, K = nothing)
+        basis; ordering::Symbol, K = nothing,
+        progress = nothing)
     ring = Singular.base_ring(basis)
     nv = Singular.nvars(ring)
-    reduced = Singular.std(
-        basis; complete_reduction = true)
+    input_count = Singular.ngens(basis)
+    Solve._c4_emit_progress(
+        progress, "trace_form_reduced_basis_start", 1,
+        input_count, 0, 0;
+        input_count = input_count,
+        basis_engine = "std_complete_reduction")
+    started = time_ns()
+    reduced = _observed_reduced_std(basis, progress)
+    Solve._c4_emit_progress(
+        progress, "trace_form_reduced_basis_returned", 1,
+        input_count, Singular.ngens(reduced), 0;
+        input_count = input_count,
+        basis_engine = "std_complete_reduction",
+        duration_nanoseconds = time_ns() - started)
     conv, T = _convT(K)
     sparse = [
         sing2sp(reduced[i], nv, conv, T)
         for i in 1:Singular.ngens(reduced)]
     isempty(sparse) && return nothing
-    _trace_form_rank(sparse, ordering)
+    _trace_form_rank(
+        sparse, ordering; progress = progress)
 end
 
 function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) where {T}

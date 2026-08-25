@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/category_l0_rank8_pointed_selected_scope_v1_candidate.schema.json",
+  "oneOf": [
+    {"$ref": "#/$defs/root"},
+    {"$ref": "#/$defs/member"}
+  ],
+  "$defs": {
+    "nonnegativeInteger": {"type": "integer", "minimum": 0},
+    "positiveInteger": {"type": "integer", "minimum": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "artifact_id", "artifact_schema", "media_type", "byte_count", "sha256"],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "media_type": {"enum": ["application/json", "text/plain"]},
+        "byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "constructionRef": {
+      "allOf": [
+        {"$ref": "#/$defs/reference"},
+        {"properties": {
+          "artifact_id": {"type": "string", "pattern": "^category-l0-rank8-pointed-construction-sha256-[0-9a-f]{64}$"},
+          "artifact_schema": {"const": "category-l0-rank8-pointed-construction@v1-candidate"},
+          "media_type": {"const": "application/json"}
+        }}
+      ]
+    },
+    "c7Ref": {
+      "allOf": [
+        {"$ref": "#/$defs/reference"},
+        {"properties": {
+          "artifact_id": {"type": "string", "pattern": "^category-l0-rank8-pointed-independent-c7-sha256-[0-9a-f]{64}$"},
+          "artifact_schema": {"const": "category-l0-rank8-pointed-independent-c7@v1-candidate"},
+          "media_type": {"const": "application/json"}
+        }}
+      ]
+    },
+    "memberRef": {
+      "allOf": [
+        {"$ref": "#/$defs/reference"},
+        {"properties": {
+          "artifact_id": {"type": "string", "pattern": "^category-l0-rank8-pointed-selected-member-sha256-[0-9a-f]{64}$"},
+          "artifact_schema": {"const": "category-l0-rank8-pointed-selected-scope-member@v1-candidate"},
+          "media_type": {"const": "application/json"}
+        }}
+      ]
+    },
+    "mathRef": {
+      "allOf": [
+        {"$ref": "#/$defs/reference"},
+        {"properties": {
+          "artifact_id": {"type": "string", "pattern": "^category-l0-rank8-pointed-independent-c7-math-sha256-[0-9a-f]{64}$"},
+          "artifact_schema": {"const": "scientific-cr1-independent-c7-math@v1-candidate"},
+          "media_type": {"const": "application/json"}
+        }}
+      ]
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["implementation_id", "source_bindings", "complete_transitive_source_closure_claimed"],
+      "properties": {
+        "implementation_id": {"type": "string", "pattern": "^category-l0-rank8-pointed-selected-scope-implementation-sha256-[0-9a-f]{64}$"},
+        "source_bindings": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "byte_count", "sha256"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "byte_count": {"$ref": "#/$defs/nonnegativeInteger"},
+              "sha256": {"$ref": "#/$defs/sha256"}
+            }
+          }
+        },
+        "complete_transitive_source_closure_claimed": {"const": false}
+      }
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scientific_authority", "global_own_canon_universe_authority", "rank8_category_universe_completeness_authority", "external_comparison_authority", "three_database_unmatched_authority", "novelty_authority", "activation_authority", "admission_authority", "release_authority", "writer_authority", "product_authority", "resume_authority", "standalone_authority"],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "global_own_canon_universe_authority": {"const": false},
+        "rank8_category_universe_completeness_authority": {"const": false},
+        "external_comparison_authority": {"const": false},
+        "three_database_unmatched_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "activation_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false}
+      }
+    },
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "member_id", "body"],
+      "properties": {
+        "schema": {"const": "category-l0-rank8-pointed-selected-scope-member@v1-candidate"},
+        "member_id": {"type": "string", "pattern": "^category-l0-rank8-pointed-selected-member-sha256-[0-9a-f]{64}$"},
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["workload_ordinal", "ring_ordinal", "group_isomorphism_type", "element_order_histogram", "group_exponent", "construction_profile", "construction_spec_sha256", "fusion_category_identity_id", "braided_category_identity_id", "joint_c7_math", "selected_scope_occurrence_count", "selected_scope_class_is_singleton", "exact_internal_construction_family_member", "external_database_lookup_performed", "scientific_authority", "global_own_canon_universe_authority", "rank8_category_universe_completeness_authority", "external_comparison_authority", "three_database_unmatched_authority", "novelty_authority", "activation_authority", "admission_authority", "release_authority", "writer_authority", "product_authority", "resume_authority", "standalone_authority"],
+          "properties": {
+            "workload_ordinal": {"type": "integer", "minimum": 1, "maximum": 3},
+            "ring_ordinal": {"enum": [7, 71, 89]},
+            "group_isomorphism_type": {"enum": ["C2xC2xC2", "C4xC2", "C8"]},
+            "element_order_histogram": {
+              "type": "object",
+              "minProperties": 2,
+              "maxProperties": 4,
+              "propertyNames": {"pattern": "^[1248]$"},
+              "additionalProperties": {"$ref": "#/$defs/positiveInteger"}
+            },
+            "group_exponent": {"enum": [2, 4, 8]},
+            "construction_profile": {"const": "strict-skeletal-pointed-abelian-trivial-associator-and-braiding@v1"},
+            "construction_spec_sha256": {"$ref": "#/$defs/sha256"},
+            "fusion_category_identity_id": {"type": "string", "pattern": "^SP2-sha256-[0-9a-f]{64}$"},
+            "braided_category_identity_id": {"type": "string", "pattern": "^SP2-sha256-[0-9a-f]{64}$"},
+            "joint_c7_math": {"$ref": "#/$defs/mathRef"},
+            "selected_scope_occurrence_count": {"const": 1},
+            "selected_scope_class_is_singleton": {"const": true},
+            "exact_internal_construction_family_member": {"const": true},
+            "external_database_lookup_performed": {"const": false},
+            "scientific_authority": {"const": false},
+            "global_own_canon_universe_authority": {"const": false},
+            "rank8_category_universe_completeness_authority": {"const": false},
+            "external_comparison_authority": {"const": false},
+            "three_database_unmatched_authority": {"const": false},
+            "novelty_authority": {"const": false},
+            "activation_authority": {"const": false},
+            "admission_authority": {"const": false},
+            "release_authority": {"const": false},
+            "writer_authority": {"const": false},
+            "product_authority": {"const": false},
+            "resume_authority": {"const": false},
+            "standalone_authority": {"const": false}
+          }
+        }
+      }
+    },
+    "rootRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workload_ordinal", "ring_ordinal", "selected_scope_member", "selected_scope_class_id", "group_isomorphism_type", "fusion_category_identity_id", "braided_category_identity_id"],
+      "properties": {
+        "workload_ordinal": {"type": "integer", "minimum": 1, "maximum": 3},
+        "ring_ordinal": {"enum": [7, 71, 89]},
+        "selected_scope_member": {"$ref": "#/$defs/memberRef"},
+        "selected_scope_class_id": {"type": "string", "pattern": "^category-l0-rank8-pointed-selected-member-sha256-[0-9a-f]{64}$"},
+        "group_isomorphism_type": {"enum": ["C2xC2xC2", "C4xC2", "C8"]},
+        "fusion_category_identity_id": {"type": "string", "pattern": "^SP2-sha256-[0-9a-f]{64}$"},
+        "braided_category_identity_id": {"type": "string", "pattern": "^SP2-sha256-[0-9a-f]{64}$"}
+      }
+    },
+    "separation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["left_class_id", "right_class_id", "fusion_category_identity_equal", "braided_category_identity_equal", "group_isomorphism_type_equal", "exact_category_separation_established"],
+      "properties": {
+        "left_class_id": {"type": "string", "pattern": "^category-l0-rank8-pointed-selected-member-sha256-[0-9a-f]{64}$"},
+        "right_class_id": {"type": "string", "pattern": "^category-l0-rank8-pointed-selected-member-sha256-[0-9a-f]{64}$"},
+        "fusion_category_identity_equal": {"const": false},
+        "braided_category_identity_equal": {"const": false},
+        "group_isomorphism_type_equal": {"const": false},
+        "exact_category_separation_established": {"const": true}
+      }
+    },
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "scope_id", "body"],
+      "properties": {
+        "schema": {"const": "category-l0-rank8-pointed-selected-scope@v1-candidate"},
+        "scope_id": {"type": "string", "pattern": "^category-l0-rank8-pointed-selected-scope-sha256-[0-9a-f]{64}$"},
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["implementation", "source_construction", "source_c7_manifest_id", "source_c7_assurance", "rows", "pairwise_separations", "artifact_index", "input_realization_work_item_count", "selected_construction_occurrence_count", "selected_scope_class_count", "outside_selected_scope_work_item_count", "selected_scope_definition", "selected_scope_denominator_complete", "selected_scope_partition_established", "all_selected_occurrences_retained", "all_selected_classes_singleton", "all_pairwise_category_separations_established", "independent_c7_assurance_consumed", "remaining_general_realization_work_item_count", "external_database_lookup_performed", "empty_external_lookup_interpreted_as_novelty", "scientific_authority", "global_own_canon_universe_authority", "rank8_category_universe_completeness_authority", "external_comparison_authority", "three_database_unmatched_authority", "novelty_authority", "activation_authority", "admission_authority", "release_authority", "writer_authority", "product_authority", "resume_authority", "standalone_authority"],
+          "properties": {
+            "implementation": {"$ref": "#/$defs/implementation"},
+            "source_construction": {"$ref": "#/$defs/constructionRef"},
+            "source_c7_manifest_id": {"type": "string", "pattern": "^closed-artifact-closure-manifest-sha256-[0-9a-f]{64}$"},
+            "source_c7_assurance": {"$ref": "#/$defs/c7Ref"},
+            "rows": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/rootRow"}},
+            "pairwise_separations": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/separation"}},
+            "artifact_index": {"type": "array", "minItems": 7, "maxItems": 7, "items": {"$ref": "#/$defs/reference"}},
+            "input_realization_work_item_count": {"const": 45},
+            "selected_construction_occurrence_count": {"const": 3},
+            "selected_scope_class_count": {"const": 3},
+            "outside_selected_scope_work_item_count": {"const": 42},
+            "selected_scope_definition": {"const": "all_exact_rank8_workload_rows_with_finite_abelian_group_law_and_trivial_F_R_construction@v1"},
+            "selected_scope_denominator_complete": {"const": true},
+            "selected_scope_partition_established": {"const": true},
+            "all_selected_occurrences_retained": {"const": true},
+            "all_selected_classes_singleton": {"const": true},
+            "all_pairwise_category_separations_established": {"const": true},
+            "independent_c7_assurance_consumed": {"const": true},
+            "remaining_general_realization_work_item_count": {"const": 42},
+            "external_database_lookup_performed": {"const": false},
+            "empty_external_lookup_interpreted_as_novelty": {"const": false},
+            "scientific_authority": {"const": false},
+            "global_own_canon_universe_authority": {"const": false},
+            "rank8_category_universe_completeness_authority": {"const": false},
+            "external_comparison_authority": {"const": false},
+            "three_database_unmatched_authority": {"const": false},
+            "novelty_authority": {"const": false},
+            "activation_authority": {"const": false},
+            "admission_authority": {"const": false},
+            "release_authority": {"const": false},
+            "writer_authority": {"const": false},
+            "product_authority": {"const": false},
+            "resume_authority": {"const": false},
+            "standalone_authority": {"const": false}
+          }
+        }
+      }
+    }
+  }
+}

@@ -226,6 +226,7 @@ function main_profiled_campaign_v2()
         "usage: scientific_scalar_category_profiled_proposal_campaign_driver_v2_candidate.jl SESSION_ROOT")
     session_root = realpath(ARGS[1])
     isdir(session_root) || error("profiled v2 proposal session root is absent")
+    _configure_persistent_solver_progress()
     profile, profile_digest, registry_digest =
         _validate_profile(session_root)
 

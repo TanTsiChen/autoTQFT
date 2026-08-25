@@ -333,6 +333,17 @@ def main():
         D._HERE / "jl" /
         "scientific_scalar_category_profiled_proposal_campaign_"
         "driver_v2_candidate.jl").read_text(encoding="utf-8")
+    campaign_driver_raw = (
+        D._HERE / "jl" /
+        "scientific_scalar_category_proposal_campaign_driver.jl"
+    ).read_text(encoding="utf-8")
+    progress_helper = "_configure_persistent_solver_progress()"
+    assert campaign_driver_raw.count(progress_helper) == 2
+    assert "Solve.C4_EXACT_GB_PROGRESS_IO[] = stdout" in campaign_driver_raw
+    assert "Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true" in campaign_driver_raw
+    assert driver_raw.count(progress_helper) == 1
+    assert driver_raw.index(progress_helper) < driver_raw.index(
+        "ExactRuntimeProbe.observe_julia_runtime()")
     assert "exact_gb_std" in driver_raw
     assert "exact_gb_incremental_std_v1" in driver_raw
     assert "exact_gb_incremental_coverage_std_v2" in driver_raw

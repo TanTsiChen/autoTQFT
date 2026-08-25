@@ -68,17 +68,28 @@ function _campaign_command(line, root)
     command
 end
 
-function main_campaign()
-    length(ARGS) == 1 || error(
-        "usage: scientific_scalar_category_proposal_campaign_driver.jl SESSION_ROOT")
-    session_root = realpath(ARGS[1])
-    isdir(session_root) || error("proposal campaign session root is absent")
+"""Route every persistent worker's operational solver stream through stdout.
+
+Persistent workers own a line-oriented stdout protocol which the Python
+campaign reader already separates from result markers.  One-shot drivers do
+not call this helper and therefore retain their single-result stdout contract.
+"""
+function _configure_persistent_solver_progress()
     # This worker owns a line-oriented stdout protocol.  Route the otherwise
     # stderr-only operational GB events into that controlled channel so the
     # Python campaign can persist and analyze them while one-shot drivers keep
     # stdout as a single science JSON document.
     Solve.C4_EXACT_GB_PROGRESS_IO[] = stdout
     Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+    nothing
+end
+
+function main_campaign()
+    length(ARGS) == 1 || error(
+        "usage: scientific_scalar_category_proposal_campaign_driver.jl SESSION_ROOT")
+    session_root = realpath(ARGS[1])
+    isdir(session_root) || error("proposal campaign session root is absent")
+    _configure_persistent_solver_progress()
     println("AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr")
     flush(stdout)
     for line in eachline(stdin)

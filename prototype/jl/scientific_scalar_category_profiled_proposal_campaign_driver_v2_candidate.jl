@@ -20,8 +20,15 @@ const PROFILE_V3_SCHEMA = "causal-proposal-solver-profile@v3-candidate"
 const PROFILE_V3_TAG = "autotqft-causal-proposal-solver-profile@v3"
 const PROFILE_V4_SCHEMA = "causal-proposal-exact-gb-profile@v4-candidate"
 const PROFILE_V4_TAG = "autotqft-causal-proposal-exact-gb-profile@v4"
+const PROFILE_V5_SCHEMA =
+    "causal-proposal-toric-full-determinant-profile@v5-candidate"
+const PROFILE_V5_TAG =
+    "autotqft-causal-proposal-toric-full-determinant-profile@v5"
 const PRESOLVE_CONTROL = "AUTOTQFT_PENTAGON_PRESOLVE"
 const EXACT_GB_CONTROL = "AUTOTQFT_C4_EXACT_GB"
+const TORIC_FULL_CONTROL = "AUTOTQFT_C4_TORIC_FULL_DETERMINANT"
+const TORIC_BRANCH_CONTROL = "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"
+const TORIC_EXACT_PROBE_CONTROL = "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET"
 const PROFILE_NAMES = Dict(
     "presolve_off" => "reviewed-exact-scalar-fr-presolve-off@v3-candidate",
     "presolve_on" => "reviewed-exact-scalar-fr-presolve-on@v3-candidate",
@@ -39,7 +46,9 @@ const PROFILE_NAMES = Dict(
     "exact_gb_incremental_batch4_mstd_v6" =>
         "fixed-experimental-exact-scalar-fr-gb-incremental-batch4-mstd-v6@v4-candidate",
     "exact_gb_localized_m1_incremental_std_v7" =>
-        "fixed-experimental-exact-scalar-fr-gb-localized-m1-incremental-std-v7@v4-candidate")
+        "fixed-experimental-exact-scalar-fr-gb-localized-m1-incremental-std-v7@v4-candidate",
+    "exact_gb_toric_full_determinant_v8" =>
+        "fixed-experimental-exact-scalar-fr-toric-full-determinant-v8@v5-candidate")
 
 function _profile_contract(arm)
     if arm == "presolve_off" || arm == "presolve_on"
@@ -49,7 +58,8 @@ function _profile_contract(arm)
             control = PRESOLVE_CONTROL,
             value = arm == "presolve_off" ? "0" : "1",
             environment_count = 14,
-            fixed_presolve = false)
+            fixed_presolve = false,
+            toric_profile = false)
     elseif arm in (
             "exact_gb_std", "exact_gb_incremental_std_v1",
             "exact_gb_incremental_coverage_std_v2",
@@ -78,7 +88,17 @@ function _profile_contract(arm)
                 "exact_gb_localized_m1_incremental_std_v7" =>
                     "localized_m1_incremental_std_v7")[arm],
             environment_count = 15,
-            fixed_presolve = true)
+            fixed_presolve = true,
+            toric_profile = false)
+    elseif arm == "exact_gb_toric_full_determinant_v8"
+        return (
+            schema = PROFILE_V5_SCHEMA,
+            tag = PROFILE_V5_TAG,
+            control = TORIC_FULL_CONTROL,
+            value = "1",
+            environment_count = 18,
+            fixed_presolve = true,
+            toric_profile = true)
     end
     error("profiled v2 proposal driver arm changed")
 end
@@ -96,6 +116,8 @@ function _profile_reference(document)
         "artifact_id" =>
             (document["schema"] == PROFILE_V4_SCHEMA ?
                 "causal-proposal-exact-gb-profile-sha256-" :
+             document["schema"] == PROFILE_V5_SCHEMA ?
+                "causal-proposal-toric-full-determinant-profile-sha256-" :
                 "causal-proposal-solver-profile-sha256-") * digest,
         "artifact_schema" => document["schema"],
         "media_type" => "application/json",
@@ -148,6 +170,12 @@ function _validate_profile(root)
     (!contract.fixed_presolve ||
         get(installed, PRESOLVE_CONTROL, nothing) == "1") ||
         error("profiled v2 exact-GB arm changed the presolve-on baseline")
+    (!contract.toric_profile ||
+        (get(installed, EXACT_GB_CONTROL, nothing) ==
+             "localized_m1_incremental_std_v7" &&
+         get(installed, TORIC_BRANCH_CONTROL, nothing) == "12" &&
+         get(installed, TORIC_EXACT_PROBE_CONTROL, nothing) == "0")) ||
+        error("profiled v2 toric arm changed its exact fallback")
     scrub_keys = _string_vector(profile["scrub_keys"], "profiled v2 scrub keys")
     threads = _string_dict(
         profile["thread_environment"], "profiled v2 thread environment")
@@ -198,6 +226,8 @@ function _validate_profile(root)
         "standalone_authority"]
     contract.fixed_presolve &&
         push!(document_false, "exact_backend_equivalence_authority")
+    contract.toric_profile &&
+        push!(document_false, "toric_certificate_qualification_authority")
     expected_document = Dict{String,Any}(
         "schema" => contract.schema,
         "profile" => PROFILE_NAMES[arm],
@@ -215,6 +245,18 @@ function _validate_profile(root)
     if contract.fixed_presolve
         expected_document["fixed_presolve_control"] = PRESOLVE_CONTROL
         expected_document["fixed_presolve_value"] = "1"
+    end
+    if contract.toric_profile
+        expected_document["fixed_exact_gb_control"] = EXACT_GB_CONTROL
+        expected_document["fixed_exact_gb_value"] =
+            "localized_m1_incremental_std_v7"
+        expected_document["fixed_toric_branch_control"] = TORIC_BRANCH_CONTROL
+        expected_document["fixed_toric_branch_value"] = "12"
+        expected_document["fixed_toric_exact_probe_control"] =
+            TORIC_EXACT_PROBE_CONTROL
+        expected_document["fixed_toric_exact_probe_value"] = "0"
+        expected_document["fallback_profile_arm"] =
+            "exact_gb_localized_m1_incremental_std_v7"
     end
     for field in document_false
         expected_document[field] = false

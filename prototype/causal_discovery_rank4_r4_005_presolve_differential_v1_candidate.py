@@ -35,6 +35,7 @@ import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_profiled_proposal_campaign_v2_candidate as SESSION
 import solver_verifier_causal_proposal_exact_gb_profile_v4_candidate as EXACT_PROFILE
 import solver_verifier_causal_proposal_profile_v3_candidate as PROFILE
+import solver_verifier_causal_proposal_toric_profile_v5_candidate as TORIC_PROFILE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
@@ -84,13 +85,15 @@ _AUTHORITY_FIELDS = (
     "standalone_authority",
 )
 
-_ARM_VALUES = tuple(PROFILE.ARMS) + tuple(EXACT_PROFILE.ARMS)
+_ARM_VALUES = (
+    tuple(PROFILE.ARMS) + tuple(EXACT_PROFILE.ARMS) + tuple(TORIC_PROFILE.ARMS))
 
 _SOURCE_FILES = (
     "requirements.txt",
     "prototype/causal_discovery_rank4_r4_005_presolve_differential_v1_candidate.py",
     "prototype/schemas/causal_discovery_rank4_r4_005_presolve_differential_v1_candidate.schema.json",
     "prototype/solver_verifier_causal_proposal_exact_gb_profile_v4_candidate.py",
+    "prototype/solver_verifier_causal_proposal_toric_profile_v5_candidate.py",
     "prototype/solver_verifier_causal_proposal_profile_v3_candidate.py",
     "prototype/solver_verifier_causal_profiled_proposal_campaign_v2_candidate.py",
     "prototype/jl/scientific_scalar_category_profiled_proposal_campaign_driver_v2_candidate.jl",
@@ -165,6 +168,8 @@ def _profile_contract(arm: str):
         return PROFILE
     if arm in EXACT_PROFILE.ARMS and contract is EXACT_PROFILE:
         return EXACT_PROFILE
+    if arm in TORIC_PROFILE.ARMS and contract is TORIC_PROFILE:
+        return TORIC_PROFILE
     raise PresolveDifferentialRejected(
         "profiled R4_005 arm contract routing changed")
 
@@ -1332,6 +1337,11 @@ def _make_guard():
             EXACT_PROFILE.validate_exact_pair,
             EXACT_PROFILE.build_profiled_environment,
             EXACT_PROFILE.validate_profiled_environment,
+            TORIC_PROFILE.profile_document, TORIC_PROFILE.profile_reference,
+            TORIC_PROFILE.validate_profile_document,
+            TORIC_PROFILE.validate_toric_successor,
+            TORIC_PROFILE.build_profiled_environment,
+            TORIC_PROFILE.validate_profiled_environment,
             verifier_type, verifier_type.__init__,
             verifier_type.execute_primary_batch, verifier_type.close,
             BATCH_ARCHIVE.loads_selection_qualification,
@@ -1354,6 +1364,7 @@ def _make_guard():
         if hasattr(getattr(function, "__wrapped__", function), "__code__"))
     constants = (
         tuple(PROFILE.ARMS), tuple(EXACT_PROFILE.ARMS),
+        tuple(TORIC_PROFILE.ARMS),
         tuple(_ARM_VALUES),
         tuple(_SOURCE_FILES), tuple(_AUTHORITY_FIELDS),
         ARM_PLAN_SCHEMA, ARM_RESULT_SCHEMA, ARM_COMPLETE_SCHEMA,
@@ -1391,6 +1402,7 @@ def _make_guard():
         current_external = external_bindings()
         if current_external != external_state or constants != (
                 tuple(PROFILE.ARMS), tuple(EXACT_PROFILE.ARMS),
+                tuple(TORIC_PROFILE.ARMS),
                 tuple(_ARM_VALUES),
                 tuple(_SOURCE_FILES),
                 tuple(_AUTHORITY_FIELDS), ARM_PLAN_SCHEMA, ARM_RESULT_SCHEMA,

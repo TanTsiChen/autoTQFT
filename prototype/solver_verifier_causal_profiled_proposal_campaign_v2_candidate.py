@@ -23,6 +23,7 @@ import production_specs as PRODUCTION
 import solver_verifier_causal_proposal_campaign as BASE
 import solver_verifier_causal_proposal_exact_gb_profile_v4_candidate as EXACT_PROFILE
 import solver_verifier_causal_proposal_profile_v3_candidate as PROFILE
+import solver_verifier_causal_proposal_toric_profile_v5_candidate as TORIC_PROFILE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 
@@ -63,6 +64,7 @@ _CONTROLLER_FILES = (
     "prototype/solver_verifier_causal_profiled_proposal_campaign_v2_candidate.py",
     "prototype/solver_verifier_causal_proposal_campaign.py",
     "prototype/solver_verifier_causal_proposal_exact_gb_profile_v4_candidate.py",
+    "prototype/solver_verifier_causal_proposal_toric_profile_v5_candidate.py",
     "prototype/solver_verifier_causal_proposal_profile_v3_candidate.py",
     "prototype/solver_verifier_causal_proposal_profile_v2_candidate.py",
     "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
@@ -101,6 +103,8 @@ def _profile_contract(arm: str):
         return PROFILE
     if type(arm) is str and arm in EXACT_PROFILE.ARMS:
         return EXACT_PROFILE
+    if type(arm) is str and arm in TORIC_PROFILE.ARMS:
+        return TORIC_PROFILE
     raise ProfiledProposalCampaignRejected(
         "profiled proposer session selector is invalid")
 
@@ -369,7 +373,8 @@ def validate_snapshot_manifest(document: dict) -> dict:
             body.get("session_profile") != SESSION_PROFILE or
             not isinstance(body.get("session_nonce"), str) or
             not _OPAQUE.fullmatch(body["session_nonce"]) or
-            body.get("arm") not in PROFILE.ARMS + EXACT_PROFILE.ARMS or
+            body.get("arm") not in (
+                PROFILE.ARMS + EXACT_PROFILE.ARMS + TORIC_PROFILE.ARMS) or
             body.get("source_blind") is not True or
             body.get("request_count") != 0 or
             any(body.get(field) is not False for field in (
@@ -534,7 +539,9 @@ class ProfiledCausalProposalCampaignSession(BASE.CausalProposalCampaignSession):
             if (
                     not isinstance(session_nonce, str) or
                     not _OPAQUE.fullmatch(session_nonce) or
-                    arm not in PROFILE.ARMS + EXACT_PROFILE.ARMS):
+                    arm not in (
+                        PROFILE.ARMS + EXACT_PROFILE.ARMS +
+                        TORIC_PROFILE.ARMS)):
                 raise ProfiledProposalCampaignRejected(
                     "profiled proposer session selector is invalid")
             started = time.perf_counter_ns()

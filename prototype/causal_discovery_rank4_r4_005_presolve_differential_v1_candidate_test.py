@@ -16,6 +16,7 @@ import solver_verifier_causal_profiled_proposal_campaign_v2_candidate as SESSION
 import solver_verifier_causal_proposal_campaign as BASE_SESSION
 import solver_verifier_causal_proposal_exact_gb_profile_v4_candidate as EXACT_PROFILE
 import solver_verifier_causal_proposal_profile_v3_candidate as PROFILE
+import solver_verifier_causal_proposal_toric_profile_v5_candidate as TORIC_PROFILE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 
@@ -329,6 +330,23 @@ def main():
             EXACT_PROFILE.profile_reference(arm))
         assert strategy_snapshot["body"]["child_profile"][
             "experimental_control"] == EXACT_PROFILE.EXACT_GB_CONTROL
+    localized, toric = TORIC_PROFILE.validate_toric_successor()
+    assert {
+        key
+        for key in (
+            set(localized["solver_environment"]) |
+            set(toric["solver_environment"]))
+        if localized["solver_environment"].get(key) !=
+            toric["solver_environment"].get(key)
+    } == {
+        TORIC_PROFILE.FULL_DETERMINANT_CONTROL,
+        TORIC_PROFILE.BRANCH_VARIABLE_CONTROL,
+        TORIC_PROFILE.EXACT_PROBE_CONTROL,
+    }
+    toric_snapshot = snapshot(TORIC_PROFILE.ARM)
+    assert toric_snapshot["body"]["solver_profile"] == toric
+    assert toric_snapshot["body"]["solver_profile_reference"] == (
+        TORIC_PROFILE.profile_reference(TORIC_PROFILE.ARM))
     driver_raw = (
         D._HERE / "jl" /
         "scientific_scalar_category_profiled_proposal_campaign_"
@@ -352,6 +370,7 @@ def main():
     assert "exact_gb_incremental_batch8_mstd_v5" in driver_raw
     assert "exact_gb_incremental_batch4_mstd_v6" in driver_raw
     assert "exact_gb_localized_m1_incremental_std_v7" in driver_raw
+    assert "exact_gb_toric_full_determinant_v8" in driver_raw
     assert "exact_backend_equivalence_authority" in driver_raw
     assert "registry = JSON.parse(String(copy(registry_raw)))" in driver_raw
     assert "registry = _read_exact_json(registry_path)" not in driver_raw
@@ -379,6 +398,12 @@ def main():
             exact_observations[arm] = (
                 exact_completed, exact_snapshot, exact_verification,
                 exact_reference)
+        toric_completed, toric_snapshot, toric_verification, toric_reference = (
+            exercise_arm(temporary, TORIC_PROFILE.ARM))
+        assert toric_completed.attempt_id
+        assert toric_snapshot["body"]["arm"] == TORIC_PROFILE.ARM
+        assert toric_verification["body"]["receipt"]["body"][
+            "outcome"] == "PROVED"
 
         # The profiled session cannot enter either ordinary persistent route.
         n_raw = CI.canonical_bytes(rank_one_n())
@@ -515,6 +540,26 @@ def main():
                 "result": strategy_result,
                 "verification_documents": (verification,),
             }
+        toric_plan = D._arm_plan(
+            commit, TORIC_PROFILE.ARM, input_context, source_rows,
+            controller_runtime)
+        toric_rows = [{
+            "directory": "verification-000001",
+            "reference": toric_reference,
+            "proposal": toric_verification["body"]["proposal"],
+            "selected_origin_count": 2,
+            "receipt": toric_verification["body"]["receipt"],
+            "receipt_reference": toric_verification["body"][
+                "receipt_reference"],
+        }]
+        toric_result = D._arm_result(
+            toric_plan, toric_snapshot, CompletedView(toric_completed),
+            toric_rows)
+        assert toric_result["body"]["arm"] == TORIC_PROFILE.ARM
+        assert toric_result["body"][
+            "all_returned_proposals_terminally_proved"] is True
+        assert D._arm_complete(toric_plan, toric_result)["body"][
+            "qualification_authority"] is False
         off_opened = {
             "plan": off_plan,
             "result": off_result,
@@ -608,6 +653,21 @@ def main():
     assert entered == []
     D._require_callpoints()
 
+    original_toric = TORIC_PROFILE.profile_document
+    toric_entered = []
+
+    def forged_toric(*args, **kwargs):
+        toric_entered.append((args, kwargs))
+        return original_toric(*args, **kwargs)
+
+    TORIC_PROFILE.profile_document = forged_toric
+    try:
+        rejects(D._require_callpoints, "toric profile function replacement")
+    finally:
+        TORIC_PROFILE.profile_document = original_toric
+    assert toric_entered == []
+    D._require_callpoints()
+
     original_exact = EXACT_PROFILE.profile_document
     exact_entered = []
 
@@ -643,6 +703,9 @@ def main():
     assert D._parser().parse_args([
         "--run-arm", "exact_gb_localized_m1_incremental_std_v7",
     ]).run_arm == "exact_gb_localized_m1_incremental_std_v7"
+    assert D._parser().parse_args([
+        "--run-arm", "exact_gb_toric_full_determinant_v8",
+    ]).run_arm == "exact_gb_toric_full_determinant_v8"
 
     original_core = ATTEMPT._supervise_prepared
     core_entered = []

@@ -367,9 +367,17 @@ reports F-coordinate count, gauge-character rank, raw pentagon rows, and
 structurally nonzero right-hand-side terms. Those integers help decide whether
 to enter an expensive solver, but predict neither runtime nor categorifiability.
 The review is cheap, ephemeral, and deliberately not resumable or reusable. No
-real pair has run; the next step is the frozen two-arm generation, inspection
-of this review, and then the existing complete candidate-outcome route, not a
-new execution framework.
+new execution framework is needed for the next stage: the generated-arm
+wrapper always retains two submitted proposals in the method denominator,
+selects only `EXACTIFIED_N_ONLY` rows and same-ordinal informed attributions for
+the existing whole-candidate outcome/resume owner, and returns an in-memory
+observation containing the owner's unchanged evaluation. Zero exactified rows
+create no outcome root and are not nonexistence; one exactified row remains
+one of two proposed, not one of one. The paired wrapper likewise retains both
+rejection counts and uses the existing comparison only when both arms have an
+outcome evaluation. No real pair has run; the next step is the frozen two-arm
+generation, inspection of this review, and then those already wired outcome
+routes.
 
 Report a vector, not one score:
 

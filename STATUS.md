@@ -94,6 +94,13 @@
 > structural cost profile for each exactified row, and proves the frozen
 > package remains byte-for-byte unchanged.  It writes no checkpoint, predicts
 > neither runtime nor categorifiability, and grants no reusable evidence.
+> The generated-arm wrapper preserves both proposed rows in the method
+> denominator, sends only exactified rows (and the same-ordinal informed
+> attributions) to the existing whole-candidate outcome/resume owner, and
+> embeds that owner's unchanged evaluation in an in-memory arm observation.
+> An arm with zero exactified rows creates no outcome directory and is not
+> interpreted as nonexistence.  Paired comparison retains both rejection
+> counts and still declines hidden-compute, equivalence, and novelty claims.
 > No real LLM pair or complete outcome campaign has run.
 >
 > The fixed 38-candidate rank-eight outcome campaign now also has a

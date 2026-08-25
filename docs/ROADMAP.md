@@ -132,7 +132,13 @@
 > nonzero-term counts before solver entry.  It performs zero writes to the
 > frozen package; the profile is not an ETA or categorifiability claim, and the
 > review is neither a checkpoint nor reusable scientific evidence.  No new
-> execution framework was added.
+> execution framework was added.  A thin execution wrapper now preserves the
+> original two-proposal denominator per arm while selecting only exactified
+> rows and matching informed attributions for the existing whole-candidate
+> outcome/resume owner.  A zero-exactified arm creates no output and grants no
+> nonexistence inference; terminal comparison reports rejection counts beside
+> the unchanged existing outcome comparison and keeps hidden-compute,
+> equivalence, novelty, and lifecycle authority false.
 >
 > The fixed 38-candidate rank-eight route now exposes a conservative
 > whole-candidate review boundary rather than an execution cap.  After any

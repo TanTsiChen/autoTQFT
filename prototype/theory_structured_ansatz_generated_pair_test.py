@@ -18,6 +18,7 @@ import theory_based_ring_ansatz_exactifier as EXACTIFIER
 import theory_candidate as CANDIDATE
 import theory_structured_ansatz_exactification_observation as OBSERVATION
 import theory_structured_ansatz_generated_pair as PAIR
+import theory_structured_ansatz_proposal_method_experiment as EXPERIMENT
 import theory_structured_ansatz_proposal_response as RESPONSE
 
 
@@ -363,6 +364,177 @@ def main():
             raise AssertionError(
                 "schema-valid invalid proposal crossed exactification")
 
+        original_run = EXPERIMENT.run_arm
+        original_reopen = EXPERIMENT.reopen_arm
+        original_validate = EXPERIMENT.validate_evaluation
+        original_compare = EXPERIMENT.compare_evaluations
+        calls = []
+
+        def fake_evaluation(arm, positive):
+            return {
+                "schema": EXPERIMENT.EVALUATION_SCHEMA,
+                "body": {
+                    "arm": arm,
+                    "summary": {
+                        "verified_positive_candidate_count": positive,
+                    },
+                },
+            }
+
+        def fake_run(plan, candidate_files, **keywords):
+            calls.append((
+                "run", plan["body"]["arm"], list(candidate_files), keywords))
+            if keywords["review_after_fresh_candidates"] is not None:
+                return {"review_boundary_reached": True}
+            return fake_evaluation(plan["body"]["arm"], len(candidate_files))
+
+        def fake_reopen(plan, candidate_files, **keywords):
+            calls.append((
+                "reopen", plan["body"]["arm"], list(candidate_files),
+                keywords))
+            return fake_evaluation(plan["body"]["arm"], len(candidate_files))
+
+        def fake_validate(document):
+            return document
+
+        def fake_compare(left, right, **keywords):
+            calls.append(("compare", left, right, keywords))
+            return {"comparison": [left["body"]["arm"], right["body"]["arm"]]}
+
+        try:
+            EXPERIMENT.run_arm = fake_run
+            EXPERIMENT.reopen_arm = fake_reopen
+            EXPERIMENT.validate_evaluation = fake_validate
+            EXPERIMENT.compare_evaluations = fake_compare
+
+            run_observation = PAIR.run_exactified_arm(
+                root, context, "literature_informed", parent / "run-output",
+                review_after_fresh_candidates=1)
+            assert run_observation["proposed_candidate_count"] == 2
+            assert run_observation["exactified_candidate_count"] == 2
+            assert run_observation["based_ring_rejected_candidate_count"] == 0
+            assert run_observation["terminal_method_observation"] is False
+            assert run_observation["outcome_state"] == (
+                "WHOLE_CANDIDATE_REVIEW_BOUNDARY")
+            assert calls[-1][0:3] == (
+                "run", "literature_informed",
+                ["literature_informed/candidate-01.json",
+                 "literature_informed/candidate-02.json"])
+            assert len(calls[-1][3]["attributions"]) == 2
+
+            mixed_observation = PAIR.run_exactified_arm(
+                invalid_root, context, "context_free",
+                parent / "mixed-output")
+            assert mixed_observation["proposed_candidate_count"] == 2
+            assert mixed_observation["exactified_candidate_count"] == 1
+            assert mixed_observation[
+                "based_ring_rejected_candidate_count"] == 1
+            assert mixed_observation["selected_original_ordinals"] == [2]
+            assert mixed_observation["verified_positive_candidate_count"] == 1
+            assert calls[-1][0:3] == (
+                "run", "context_free",
+                ["context_free/candidate-02.json"])
+            assert calls[-1][3]["attributions"] is None
+
+            invalid_informed = copy.deepcopy(informed)
+            invalid_informed["proposals"][0]["fusion_tensor"][
+                "coefficients"][0][2] = "1"
+            invalid_informed_root = parent / "invalid-informed-package"
+            invalid_informed_root.mkdir()
+            informed_package = PAIR.materialize(
+                invalid_informed_root, context, control_raw,
+                _response_raw(invalid_informed), control_manifest,
+                _manifest(invalid_informed, "literature_informed"))
+            informed_observation = PAIR.run_exactified_arm(
+                invalid_informed_root, context, "literature_informed",
+                parent / "mixed-informed-output")
+            assert informed_observation["selected_original_ordinals"] == [2]
+            assert calls[-1][0:3] == (
+                "run", "literature_informed",
+                ["literature_informed/candidate-02.json"])
+            assert calls[-1][3]["attributions"] == [
+                informed_package["literature_informed"]["attributions"][1]]
+
+            comparison = PAIR.compare_exactified_arms(
+                root, context, parent / "left-output",
+                parent / "right-output")
+            assert comparison["proposed_candidate_count_per_arm"] == 2
+            assert comparison["outcome_comparison"] == {
+                "comparison": ["context_free", "literature_informed"]}
+            assert comparison[
+                "same_backend_model_and_configured_generation_envelope"] is True
+            assert comparison[
+                "equal_provider_reported_token_usage_required"] is False
+            assert comparison[
+                "equal_hidden_inference_compute_attested"] is False
+            assert calls[-1][0] == "compare"
+            assert calls[-1][3]["context"] == context
+
+            cli_stream = io.StringIO()
+            with contextlib.redirect_stdout(cli_stream):
+                assert PAIR.main([
+                    "run-arm", "--root", str(root),
+                    "--context", str(
+                        _HERE / "literature" /
+                        "initial_theory_proposal_context_v1.json"),
+                    "--arm", "context_free",
+                    "--output-directory", str(parent / "cli-output"),
+                    "--review-after-fresh-candidates", "1",
+                ]) == 0
+            cli_observation = CI.loads_exact_json(cli_stream.getvalue())
+            assert cli_observation["arm"] == "context_free"
+            assert cli_observation["terminal_method_observation"] is False
+        finally:
+            EXPERIMENT.run_arm = original_run
+            EXPERIMENT.reopen_arm = original_reopen
+            EXPERIMENT.validate_evaluation = original_validate
+            EXPERIMENT.compare_evaluations = original_compare
+
+        zero_control = copy.deepcopy(control)
+        for proposal in zero_control["proposals"]:
+            proposal["fusion_tensor"]["coefficients"][0][2] = "1"
+        zero_root = parent / "zero-package"
+        zero_root.mkdir()
+        PAIR.materialize(
+            zero_root, context, _response_raw(zero_control), informed_raw,
+            _manifest(zero_control, "context_free"), informed_manifest)
+        zero_output = parent / "zero-output"
+        zero_observation = PAIR.run_exactified_arm(
+            zero_root, context, "context_free", zero_output)
+        assert zero_observation["exactified_candidate_count"] == 0
+        assert zero_observation["based_ring_rejected_candidate_count"] == 2
+        assert zero_observation["outcome_route_entered"] is False
+        assert zero_observation["terminal_method_observation"] is True
+        assert zero_observation["verified_positive_candidate_count"] is None
+        assert not zero_output.exists()
+        broken_output = parent / "zero-broken-output"
+        broken_output.symlink_to(parent / "absent-output-target")
+        try:
+            PAIR.run_exactified_arm(
+                zero_root, context, "context_free", broken_output)
+        except PAIR.GeneratedStructuredAnsatzPairRejected:
+            pass
+        else:
+            raise AssertionError("zero-exactified arm accepted a broken symlink")
+        broken_output.unlink()
+
+        EXPERIMENT.reopen_arm = fake_reopen
+        EXPERIMENT.validate_evaluation = fake_validate
+        EXPERIMENT.compare_evaluations = fake_compare
+        try:
+            zero_comparison = PAIR.compare_exactified_arms(
+                zero_root, context, parent / "absent-zero-left",
+                parent / "zero-right")
+            assert zero_comparison["context_free"][
+                "outcome_route_entered"] is False
+            assert zero_comparison["literature_informed"][
+                "outcome_route_entered"] is True
+            assert zero_comparison["outcome_comparison"] is None
+        finally:
+            EXPERIMENT.reopen_arm = original_reopen
+            EXPERIMENT.validate_evaluation = original_validate
+            EXPERIMENT.compare_evaluations = original_compare
+
         mismatched_model = parent / "mismatched-model"
         mismatched_model.mkdir()
         _expect_materialize_rejected(
@@ -415,7 +587,9 @@ def main():
     print(
         "theory_structured_ansatz_generated_pair_test=PASS "
         "responses=2 candidates=4 exactified=4 invalid_rejected=1 "
-        "review=4+3/1 profiles=7 cli=1 package_writes=0 matched_runs=2 "
+        "review=4+3/1+0/2 profiles=8 selected_outcomes=2+1+1+0 cli=2 "
+        "zero_compare=1 symlink=1 "
+        "package_writes=0 matched_runs=2 "
         "provenance_faults=7 execution=UNRUN authority=false")
 
 

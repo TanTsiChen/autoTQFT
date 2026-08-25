@@ -34,6 +34,9 @@ import theory_structured_ansatz_proposal_response as RESPONSE
 AUTHORITY = "generated_response_pair_materialized_as_untrusted_inputs_no_verdict"
 REVIEW_PROTOCOL = (
     "generated-structured-ansatz-exactification-review@v1-candidate")
+ARM_PROTOCOL = "generated-structured-ansatz-arm-observation@v1-candidate"
+COMPARISON_PROTOCOL = (
+    "generated-structured-ansatz-pair-comparison@v1-candidate")
 PRODUCER_KIND = "untrusted_worker"
 MAX_TOTAL_PAYLOAD_BYTES = 100000
 _ARMS = ("context_free", "literature_informed")
@@ -663,22 +666,205 @@ def observe_exactification_yield(root_directory, context):
     }
 
 
+def _selected_arm_arguments(package, review, arm, context):
+    if arm not in _ARMS:
+        _reject("generated-pair execution arm changed")
+    rows = [row for row in review["members"] if row["arm"] == arm]
+    if (
+            len(rows) != RESPONSE.PROPOSAL_COUNT or
+            [row["candidate_ordinal"] for row in rows] !=
+                list(range(1, RESPONSE.PROPOSAL_COUNT + 1))):
+        _reject("generated-pair exactification review denominator changed")
+    selected_ordinals = [
+        row["candidate_ordinal"] for row in rows
+        if row["disposition"] == "EXACTIFIED_N_ONLY"]
+    selected = package[arm]
+    candidate_files = [
+        selected["candidate_files"][ordinal - 1]
+        for ordinal in selected_ordinals]
+    attributions = None
+    if arm == "literature_informed":
+        attributions = [
+            selected["attributions"][ordinal - 1]
+            for ordinal in selected_ordinals]
+    return {
+        "plan": selected["plan"],
+        "candidate_files": candidate_files,
+        "root": package["root"],
+        "context": context if arm == "literature_informed" else None,
+        "attributions": attributions,
+    }, rows, selected_ordinals
+
+
+def _arm_observation(package, review, arm, rows, selected_ordinals, outcome):
+    exactified = len(selected_ordinals)
+    rejected = RESPONSE.PROPOSAL_COUNT - exactified
+    if outcome is None:
+        terminal = True
+        outcome_state = "NOT_ENTERED_NO_EXACTIFIED_CANDIDATES"
+        positive = None
+    elif outcome.get("schema") == EXPERIMENT.EVALUATION_SCHEMA:
+        outcome = EXPERIMENT.validate_evaluation(outcome)
+        terminal = True
+        outcome_state = "TERMINAL_EVALUATION"
+        positive = outcome["body"]["summary"][
+            "verified_positive_candidate_count"]
+    elif outcome.get("review_boundary_reached") is True:
+        terminal = False
+        outcome_state = "WHOLE_CANDIDATE_REVIEW_BOUNDARY"
+        positive = None
+    else:
+        _reject("generated-pair outcome observation changed")
+    return {
+        "protocol": ARM_PROTOCOL,
+        "authority": AUTHORITY,
+        "experiment_key": RESPONSE.EXPERIMENT_KEY,
+        "arm": arm,
+        "response": package["responses"][arm],
+        "generation": package["generation"][arm],
+        "proposed_candidate_count": RESPONSE.PROPOSAL_COUNT,
+        "schema_valid_candidate_count": RESPONSE.PROPOSAL_COUNT,
+        "exactified_candidate_count": exactified,
+        "based_ring_rejected_candidate_count": rejected,
+        "selected_original_ordinals": selected_ordinals,
+        "selected_source_candidate_record_ids": [
+            row["source_candidate_record_id"] for row in rows
+            if row["candidate_ordinal"] in selected_ordinals],
+        "pre_fr_review": {
+            "protocol": review["protocol"],
+            "members": rows,
+            "diagnostic_only_not_reusable_as_scientific_evidence": True,
+        },
+        "outcome_route_entered": outcome is not None,
+        "outcome_state": outcome_state,
+        "terminal_method_observation": terminal,
+        "verified_positive_candidate_count": positive,
+        "outcome_evaluation_or_review": outcome,
+        "rejected_candidates_count_in_proposal_method_denominator": True,
+        "rejected_candidates_count_in_outcome_denominator": False,
+        "no_exactified_candidate_is_not_nonexistence": True,
+        "authorities": dict(_FALSE_AUTHORITIES),
+    }
+
+
+def run_exactified_arm(root_directory, context, arm, output_directory, *,
+                       review_after_fresh_candidates=None):
+    """Run only exactified rows through the existing outcome/resume owner."""
+    package = reopen_inputs(root_directory, context)
+    review = observe_exactification_yield(root_directory, context)
+    arguments, rows, selected_ordinals = _selected_arm_arguments(
+        package, review, arm, context)
+    if selected_ordinals:
+        outcome = EXPERIMENT.run_arm(
+            **arguments,
+            output_directory=os.fspath(Path(output_directory).absolute()),
+            review_after_fresh_candidates=review_after_fresh_candidates)
+    else:
+        output = Path(output_directory).absolute()
+        if os.path.lexists(os.fspath(output)):
+            _reject("zero-exactified arm output path already exists")
+        outcome = None
+    return _arm_observation(
+        package, review, arm, rows, selected_ordinals, outcome)
+
+
+def reopen_exactified_arm(root_directory, context, arm, output_directory):
+    """Rebuild one terminal generated-arm observation without new F/R work."""
+    package = reopen_inputs(root_directory, context)
+    review = observe_exactification_yield(root_directory, context)
+    arguments, rows, selected_ordinals = _selected_arm_arguments(
+        package, review, arm, context)
+    if selected_ordinals:
+        outcome = EXPERIMENT.reopen_arm(
+            **arguments,
+            output_directory=os.fspath(Path(output_directory).absolute()))
+    else:
+        output = Path(output_directory).absolute()
+        if os.path.lexists(os.fspath(output)):
+            _reject("zero-exactified arm acquired an output path")
+        outcome = None
+    return _arm_observation(
+        package, review, arm, rows, selected_ordinals, outcome)
+
+
+def compare_exactified_arms(root_directory, context,
+                            control_output_directory,
+                            informed_output_directory):
+    """Compare terminal method observations while retaining rejected rows."""
+    control = reopen_exactified_arm(
+        root_directory, context, "context_free", control_output_directory)
+    informed = reopen_exactified_arm(
+        root_directory, context, "literature_informed",
+        informed_output_directory)
+    if (
+            control["terminal_method_observation"] is not True or
+            informed["terminal_method_observation"] is not True):
+        _reject("generated-pair comparison requires two terminal arms")
+    left = control["outcome_evaluation_or_review"]
+    right = informed["outcome_evaluation_or_review"]
+    package = reopen_inputs(root_directory, context)
+    outcome_comparison = None
+    if left is not None and right is not None:
+        outcome_comparison = EXPERIMENT.compare_evaluations(
+            left, right,
+            control_plan=package["context_free"]["plan"],
+            informed_plan=package["literature_informed"]["plan"],
+            context=context)
+    return {
+        "protocol": COMPARISON_PROTOCOL,
+        "authority": AUTHORITY,
+        "experiment_key": RESPONSE.EXPERIMENT_KEY,
+        "context_free": control,
+        "literature_informed": informed,
+        "proposed_candidate_count_per_arm": RESPONSE.PROPOSAL_COUNT,
+        "same_backend_model_and_configured_generation_envelope": package[
+            "same_backend_model_and_configured_generation_envelope"],
+        "equal_provider_reported_token_usage_required": package[
+            "equal_provider_reported_token_usage_required"],
+        "equal_hidden_inference_compute_attested": package[
+            "equal_hidden_inference_compute_attested"],
+        "outcome_comparison": outcome_comparison,
+        "outcome_comparison_requires_at_least_one_exactified_row_per_arm": True,
+        "category_equivalence_classes_compared": False,
+        "novelty_computed": False,
+        "permanent_proposer_role_decided": False,
+        "authorities": dict(_FALSE_AUTHORITIES),
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
+
+    def add_root_context(command):
+        command.add_argument("--root", required=True)
+        command.add_argument("--context", required=True)
+
     materialize_parser = commands.add_parser("materialize")
-    materialize_parser.add_argument("--root", required=True)
-    materialize_parser.add_argument("--context", required=True)
+    add_root_context(materialize_parser)
     materialize_parser.add_argument("--control-response", required=True)
     materialize_parser.add_argument("--informed-response", required=True)
     materialize_parser.add_argument("--control-manifest", required=True)
     materialize_parser.add_argument("--informed-manifest", required=True)
     reopen_parser = commands.add_parser("reopen")
-    reopen_parser.add_argument("--root", required=True)
-    reopen_parser.add_argument("--context", required=True)
+    add_root_context(reopen_parser)
     review_parser = commands.add_parser("review-exactification")
-    review_parser.add_argument("--root", required=True)
-    review_parser.add_argument("--context", required=True)
+    add_root_context(review_parser)
+    run_parser = commands.add_parser("run-arm")
+    add_root_context(run_parser)
+    run_parser.add_argument("--arm", required=True, choices=_ARMS)
+    run_parser.add_argument("--output-directory", required=True)
+    run_parser.add_argument("--review-after-fresh-candidates", type=int)
+    reopen_arm_parser = commands.add_parser("reopen-arm")
+    add_root_context(reopen_arm_parser)
+    reopen_arm_parser.add_argument("--arm", required=True, choices=_ARMS)
+    reopen_arm_parser.add_argument("--output-directory", required=True)
+    compare_parser = commands.add_parser("compare")
+    add_root_context(compare_parser)
+    compare_parser.add_argument(
+        "--context-free-output-directory", required=True)
+    compare_parser.add_argument(
+        "--literature-informed-output-directory", required=True)
     arguments = parser.parse_args(argv)
     context, _context_raw = LITERATURE.load_context(arguments.context)
     if arguments.command == "materialize":
@@ -690,9 +876,30 @@ def main(argv=None):
             Path(arguments.informed_manifest).read_bytes())
     elif arguments.command == "reopen":
         package = reopen_inputs(arguments.root, context)
-    else:
+    elif arguments.command == "review-exactification":
         review = observe_exactification_yield(arguments.root, context)
         print(CI.canonical_json(review))
+        return 0
+    elif arguments.command == "run-arm":
+        observation = run_exactified_arm(
+            arguments.root, context, arguments.arm,
+            arguments.output_directory,
+            review_after_fresh_candidates=
+                arguments.review_after_fresh_candidates)
+        print(CI.canonical_json(observation))
+        return 0
+    elif arguments.command == "reopen-arm":
+        observation = reopen_exactified_arm(
+            arguments.root, context, arguments.arm,
+            arguments.output_directory)
+        print(CI.canonical_json(observation))
+        return 0
+    else:
+        comparison = compare_exactified_arms(
+            arguments.root, context,
+            arguments.context_free_output_directory,
+            arguments.literature_informed_output_directory)
+        print(CI.canonical_json(comparison))
         return 0
     print(
         "generated structured pair: control=%s informed=%s execution=UNRUN" %

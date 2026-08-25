@@ -56,32 +56,41 @@ def _fixture(root):
         "receipt_id": "verification-receipt-sha256-" + "4" * 64,
         "body": {"parent_receipt_ids": [fusion_receipt["receipt_id"]]},
     }
-    fusion_origin = {
-        "schema": SOURCE.PROPOSAL.ORIGIN_SCHEMA,
-        "origin_id": "proposal-origin-fusion",
-        "fixture": True,
-    }
-    braided_origin = {
-        "schema": SOURCE.PROPOSAL.ORIGIN_SCHEMA,
-        "origin_id": "proposal-origin-braided",
-        "fixture": True,
-    }
-
-    def origin_state(origin):
+    def origin_state(name, proposal_reference, proposal_raw):
+        producer_raw = CI.canonical_bytes({
+            "schema": SOURCE.PROPOSAL.CATEGORY_OUTPUT_SCHEMA,
+            "fixture": name,
+        })
+        producer_reference = SOURCE.CONTRACT.artifact_reference(
+            "category-producer-output-" + name,
+            SOURCE.PROPOSAL.CATEGORY_OUTPUT_SCHEMA, producer_raw)
+        origin = SOURCE.PROPOSAL._origin_document(
+            "category_coordinates", "focused-" + name + "-route",
+            "source_blind_discovery", [proposal_reference],
+            [producer_reference], "focused-raw-" + name, 1,
+            proposal_reference)
         raw = CI.canonical_bytes(origin)
         reference = SOURCE.CONTRACT.artifact_reference(
             origin["origin_id"], origin["schema"], raw)
         return {
             "batch_state": {
                 "origin_artifacts": [reference],
-                "resolver": {reference["artifact_id"]: raw},
+                "resolver": {
+                    reference["artifact_id"]: raw,
+                    proposal_reference["artifact_id"]: proposal_raw,
+                    producer_reference["artifact_id"]: producer_raw,
+                },
             },
-        }, reference, raw
+        }, reference, raw, producer_reference, producer_raw
 
-    fusion_state, fusion_origin_reference, fusion_origin_raw = (
-        origin_state(fusion_origin))
-    braided_state, braided_origin_reference, braided_origin_raw = (
-        origin_state(braided_origin))
+    (
+        fusion_state, fusion_origin_reference, fusion_origin_raw,
+        fusion_producer_reference, fusion_producer_raw,
+    ) = origin_state("fusion", fusion_subject, fusion_raw)
+    (
+        braided_state, braided_origin_reference, braided_origin_raw,
+        braided_producer_reference, braided_producer_raw,
+    ) = origin_state("braided", braided_subject, braided_raw)
 
     def receipt_reference(receipt):
         return SOURCE.CONTRACT.artifact_reference(
@@ -156,6 +165,8 @@ def _fixture(root):
         "parent": parent,
         "fusion_summary": fusion_summary,
         "braided_summary": braided_summary,
+        "fusion_subject": fusion_subject,
+        "braided_subject": braided_subject,
         "fusion_raw": fusion_raw,
         "braided_raw": braided_raw,
         "fusion_receipt": fusion_receipt,
@@ -166,6 +177,10 @@ def _fixture(root):
         "fusion_origin_raw": fusion_origin_raw,
         "braided_origin_reference": braided_origin_reference,
         "braided_origin_raw": braided_origin_raw,
+        "fusion_producer_reference": fusion_producer_reference,
+        "fusion_producer_raw": fusion_producer_raw,
+        "braided_producer_reference": braided_producer_reference,
+        "braided_producer_raw": braided_producer_raw,
     }
 
 
@@ -259,12 +274,20 @@ def main():
         assert reopened["braided_subject_raw"] == fixture["braided_raw"]
         assert reopened["fusion_receipt"] == fixture["fusion_receipt"]
         assert reopened["braided_receipt"] == fixture["braided_receipt"]
-        assert reopened["origin_assignments"] == (
+        assert reopened["origin_assignments"] == tuple(sorted((
             (fixture["braided_origin_reference"],
              fixture["braided_origin_raw"]),
             (fixture["fusion_origin_reference"],
              fixture["fusion_origin_raw"]),
-        )
+        ), key=lambda row: row[0]["artifact_id"]))
+        assert reopened["origin_closure_assignments"] == tuple(sorted((
+            (fixture["fusion_subject"], fixture["fusion_raw"]),
+            (fixture["braided_subject"], fixture["braided_raw"]),
+            (fixture["fusion_producer_reference"],
+             fixture["fusion_producer_raw"]),
+            (fixture["braided_producer_reference"],
+             fixture["braided_producer_raw"]),
+        ), key=lambda row: row[0]["artifact_id"]))
         assert reopened["logical_n"] == survivor["body"]["logical_n"]
         assert reopened["fusion_sp2_identity"] == survivor["body"][
             "fusion_semantic_parent"]

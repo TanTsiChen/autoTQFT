@@ -187,6 +187,8 @@ def _compile_reopened(source, c6_root, c6_reference, c6_artifacts,
              source["braided_receipt_raw"])):
         _put(artifacts, reference, raw)
     origins = []
+    for reference, raw in source["origin_closure_assignments"]:
+        _put(artifacts, reference, raw)
     for reference, raw in source["origin_assignments"]:
         _put(artifacts, reference, raw)
         origins.append(reference)

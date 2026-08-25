@@ -74,17 +74,34 @@ def _fixture():
             body["braided_source_sp2_identity"]),
     }
     origins = []
+    origin_closure = {}
     for name in ("fusion", "braided"):
-        origin = {
-            "schema": ADAPTER.SOURCE.PROPOSAL.ORIGIN_SCHEMA,
-            "origin_id": "factorized-focused-" + name + "-origin",
-            "fixture": True,
-        }
+        proposal_reference = (
+            fusion_subject if name == "fusion" else braided_subject)
+        proposal_raw = store[proposal_reference["artifact_id"]]
+        producer_raw = CI.canonical_bytes({
+            "schema": ADAPTER.SOURCE.PROPOSAL.CATEGORY_OUTPUT_SCHEMA,
+            "fixture": name,
+        })
+        producer_reference = CONTRACT.artifact_reference(
+            "factorized-focused-" + name + "-producer",
+            ADAPTER.SOURCE.PROPOSAL.CATEGORY_OUTPUT_SCHEMA, producer_raw)
+        origin = ADAPTER.SOURCE.PROPOSAL._origin_document(
+            "category_coordinates", "focused-" + name + "-route",
+            "source_blind_discovery", [proposal_reference],
+            [producer_reference], "focused-raw-" + name, 1,
+            proposal_reference)
         raw = CI.canonical_bytes(origin)
         reference = CONTRACT.artifact_reference(
             origin["origin_id"], origin["schema"], raw)
         origins.append((reference, raw))
+        origin_closure[proposal_reference["artifact_id"]] = (
+            proposal_reference, proposal_raw)
+        origin_closure[producer_reference["artifact_id"]] = (
+            producer_reference, producer_raw)
     source["origin_assignments"] = tuple(origins)
+    source["origin_closure_assignments"] = tuple(
+        origin_closure[artifact_id] for artifact_id in sorted(origin_closure))
     c6_root = {
         "schema": ADAPTER.C6.SCHEMA,
         "assurance_id": "factorized-focused-c6",

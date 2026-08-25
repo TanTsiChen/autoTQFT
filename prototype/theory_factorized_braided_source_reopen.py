@@ -140,6 +140,7 @@ def _selected_primary_pair(parent, result_root, survivor):
                 "multiplicity_free", "unrecognised")):
             _reject("factorized braided presentation changed its exact F parent")
         origin_assignments = {}
+        origin_closure_assignments = {}
         for state, label in (
                 (fusion_state, "fusion"),
                 (braided_state, "braided")):
@@ -163,6 +164,27 @@ def _selected_primary_pair(parent, result_root, survivor):
                     _reject("factorized proposal origin address collided")
                 origin_assignments[reference["artifact_id"]] = (
                     reference, raw)
+                closure_references = [
+                    *origin["body"]["input_artifacts"],
+                    *origin["body"]["producer_artifacts"],
+                    origin["body"]["proposal_artifact"],
+                ]
+                for dependency in closure_references:
+                    dependency_raw = batch_state["resolver"][
+                        dependency["artifact_id"]]
+                    _reference_matches(
+                        dependency, dependency_raw,
+                        dependency["artifact_schema"],
+                        "factorized " + label + " origin dependency")
+                    prior_dependency = origin_closure_assignments.get(
+                        dependency["artifact_id"])
+                    if (
+                            prior_dependency is not None and
+                            prior_dependency != (dependency, dependency_raw)):
+                        _reject(
+                            "factorized proposal origin dependency collided")
+                    origin_closure_assignments[dependency["artifact_id"]] = (
+                        dependency, dependency_raw)
         if not origin_assignments:
             _reject("factorized selected F/R attempts have no proposal origins")
     except FactorizedBraidedSourceRejected:
@@ -187,6 +209,9 @@ def _selected_primary_pair(parent, result_root, survivor):
         "origin_assignments": tuple(
             origin_assignments[artifact_id]
             for artifact_id in sorted(origin_assignments)),
+        "origin_closure_assignments": tuple(
+            origin_closure_assignments[artifact_id]
+            for artifact_id in sorted(origin_closure_assignments)),
     }
 
 

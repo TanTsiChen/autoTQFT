@@ -387,8 +387,14 @@ def main():
     validation_calls = []
     original_validate_kernel = IDENTITY._validate_kernel
     IDENTITY.subprocess.run = successful_worker
-    IDENTITY._validate_kernel = lambda kernel, _coordinates: (
-        validation_calls.append(copy.deepcopy(kernel)))
+
+    def traced_validate_kernel(kernel, _coordinates, *, progress=None):
+        validation_calls.append(copy.deepcopy(kernel))
+        for phase in IDENTITY._KERNEL_VALIDATION_PHASES:
+            IDENTITY._observe_kernel_phase(progress, phase, "STARTED")
+            IDENTITY._observe_kernel_phase(progress, phase, "RETURNED")
+
+    IDENTITY._validate_kernel = traced_validate_kernel
     try:
         visible = io.StringIO()
         with contextlib.redirect_stderr(visible):
@@ -397,15 +403,32 @@ def main():
         events = [CI.loads_exact_json(line.removeprefix(
             IDENTITY._PROGRESS_PREFIX))
             for line in visible.getvalue().splitlines()]
+        outer_events = [
+            event for event in events
+            if event["unit_kind"] == "SP2_OCCURRENCE"]
         assert [
             (event["unit_id"], event["unit_ordinal"], event["unit_count"],
              event["state"])
-            for event in events
+            for event in outer_events
         ] == [
             ("candidate-a", 1, 2, "STARTED"),
             ("candidate-a", 1, 2, "RETURNED"),
             ("candidate-b", 2, 2, "STARTED"),
             ("candidate-b", 2, 2, "RETURNED"),
+        ]
+        phase_events = [
+            event for event in events
+            if event["unit_kind"] == "SP2_KERNEL_VALIDATION_PHASE"]
+        assert [
+            (event["unit_id"].split("|", 1)[0], event["phase"],
+             event["unit_ordinal"], event["unit_count"], event["state"])
+            for event in phase_events
+        ] == [
+            (occurrence_id, phase, phase_ordinal, 5, state)
+            for occurrence_id in ("candidate-a", "candidate-b")
+            for phase_ordinal, phase in enumerate(
+                IDENTITY._KERNEL_VALIDATION_PHASES, 1)
+            for state in ("STARTED", "RETURNED")
         ]
         assert all(not any(event[field] for field in (
             "scientific_authority", "execution_authority",

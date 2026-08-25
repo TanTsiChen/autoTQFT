@@ -125,6 +125,53 @@ def _emit_kernel_validation_progress(
         return
 
 
+_KERNEL_VALIDATION_PHASES = (
+    "BASED_RING_IDENTITY",
+    "CHARACTER_MATRICES",
+    "F_CHARACTER_LATTICE",
+    "JOINT_CHARACTER_LATTICE",
+    "BRAIDED_SPINE_IDENTITY",
+)
+
+
+def _emit_kernel_validation_phase(
+        occurrence_id, occurrence_ordinal, occurrence_count, phase, state):
+    """Expose which exact Python post-Julia subproof currently owns the CPU."""
+    try:
+        phase_ordinal = _KERNEL_VALIDATION_PHASES.index(phase) + 1
+        event = {
+            "schema": "scientific-operational-progress-event@v1-candidate",
+            "lane": "sp2_identity_batch",
+            "context": "PYTHON_KERNEL_REVALIDATION",
+            "phase": phase,
+            "unit_kind": "SP2_KERNEL_VALIDATION_PHASE",
+            "unit_id": occurrence_id + "|" + phase,
+            "unit_ordinal": phase_ordinal,
+            "unit_count": len(_KERNEL_VALIDATION_PHASES),
+            "state": state,
+            "message": (
+                "occurrence=%d/%d; best-effort operational progress only" %
+                (occurrence_ordinal, occurrence_count)),
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+        }
+        sys.stderr.write(_PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        return
+
+
+def _observe_kernel_phase(progress, phase, state):
+    if progress is None:
+        return
+    try:
+        progress(phase, state)
+    except Exception:
+        return
+
+
 def _same_identity(
         left, right, label, *, error_type=CausalSurvivorIdentityRejected):
     try:
@@ -593,7 +640,11 @@ def _run_kernel_batch(prepared, environment):
         _emit_kernel_validation_progress(
             occurrence["occurrence_id"], ordinal, total, "STARTED")
         _validate_kernel(
-            result["kernel"], occurrence["coordinates"]["R"])
+            result["kernel"], occurrence["coordinates"]["R"],
+            progress=lambda phase, state, occurrence=occurrence,
+                    ordinal=ordinal: _emit_kernel_validation_phase(
+                        occurrence["occurrence_id"], ordinal, total,
+                        phase, state))
         kernels.append(_copy_exact(result["kernel"]))
         _emit_kernel_validation_progress(
             occurrence["occurrence_id"], ordinal, total, "RETURNED")
@@ -632,7 +683,7 @@ def _sparse_n(n_payload):
     ]
 
 
-def _validate_kernel(kernel, logical_r):
+def _validate_kernel(kernel, logical_r, *, progress=None):
     if (
             not isinstance(kernel, dict) or set(kernel) != _KERNEL_FIELDS or
             kernel["schema"] != KERNEL_SCHEMA or
@@ -691,6 +742,7 @@ def _validate_kernel(kernel, logical_r):
 
     fusion_parent = kernel["fusion_semantic_parent"]
     subject = kernel["semantic_subject"]
+    _observe_kernel_phase(progress, "BASED_RING_IDENTITY", "STARTED")
     try:
         K2.validate_spine_identity(fusion_parent, expected_level="F")
         K2.validate_spine_identity(subject, expected_level="R")
@@ -712,7 +764,9 @@ def _validate_kernel(kernel, logical_r):
             "payload"]["automorphism_order"]:
         raise CausalSurvivorIdentityDisagreement(
             "survivor identity changed the based-ring automorphism census")
+    _observe_kernel_phase(progress, "BASED_RING_IDENTITY", "RETURNED")
 
+    _observe_kernel_phase(progress, "CHARACTER_MATRICES", "STARTED")
     fkeys, rkeys, vertices, f_matrix, joint_matrix = (
         R_SUBJECT._canonical_ring_character_matrices(based_ring))
     if (
@@ -721,16 +775,21 @@ def _validate_kernel(kernel, logical_r):
             len(vertices) != kernel["scalar_gauge_vertex_count"]):
         raise CausalSurvivorIdentityDisagreement(
             "Python and Julia survivor coordinate universes disagree")
+    _observe_kernel_phase(progress, "CHARACTER_MATRICES", "RETURNED")
     f_signature = fusion_parent["payload"]["canonical_f_orbit_signature"]
     joint_signature = subject["payload"][
         "canonical_joint_fr_orbit_signature"]
     if subject["payload"]["canonical_f_orbit_signature"] != f_signature:
         raise CausalSurvivorIdentityDisagreement(
             "survivor R identity changed its fusion-parent signature")
+    _observe_kernel_phase(progress, "F_CHARACTER_LATTICE", "STARTED")
     f_document = R_SUBJECT._validate_lattice_signature(
         f_signature, expected_f_count, f_matrix)
+    _observe_kernel_phase(progress, "F_CHARACTER_LATTICE", "RETURNED")
+    _observe_kernel_phase(progress, "JOINT_CHARACTER_LATTICE", "STARTED")
     joint_document = R_SUBJECT._validate_lattice_signature(
         joint_signature, expected_f_count + expected_r_count, joint_matrix)
+    _observe_kernel_phase(progress, "JOINT_CHARACTER_LATTICE", "RETURNED")
     if (
             len(f_document["saturated_kernel_basis"]) !=
                 kernel["f_character_lattice_rank"] or
@@ -738,6 +797,7 @@ def _validate_kernel(kernel, logical_r):
                 kernel["joint_character_lattice_rank"]):
         raise CausalSurvivorIdentityDisagreement(
             "survivor identity changed its character-lattice rank")
+    _observe_kernel_phase(progress, "BRAIDED_SPINE_IDENTITY", "STARTED")
     expected_subject = K2.mint_spine_identity(
         "R", n_payload["basis_labels"], n_payload["unit_label"],
         _sparse_n(n_payload),
@@ -746,6 +806,7 @@ def _validate_kernel(kernel, logical_r):
     _same_identity(
         subject, expected_subject, "survivor braided SP2",
         error_type=CausalSurvivorIdentityDisagreement)
+    _observe_kernel_phase(progress, "BRAIDED_SPINE_IDENTITY", "RETURNED")
     return kernel
 
 

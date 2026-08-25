@@ -83,7 +83,17 @@
 > attribution, and batch ID with exact topology and canonical-byte checks.  A
 > thin prepare/run-arm/reopen-arm/compare CLI delegates execution and
 > whole-candidate resume to the existing owners rather than adding another
-> persistence layer.  The paired real outcome experiment remains unrun.
+> persistence layer.  Its first real context-free candidate completed F/R,
+> two-path C6, independent C7, and durable assurance reopens, but published no
+> OUTCOME: the lane-neutral compiler fail-closed on two archive-local profile-
+> registry artifacts that were present in the physical C6/C7 closures but not
+> referenced by the compiled scientific dependency graph.  A retained
+> transcript plus an authority-free replay observed exactly `108` stored versus
+> `106` referenced artifacts, with those two registries as the only extras.
+> The successor validates each assurance registry and removes only that
+> archive-local validation input before compiling the member; physical-closure
+> regressions cover both C6 and C7.  A fresh successor run and the paired real
+> outcome experiment remain unrun, and the failed attempts grant no authority.
 >
 > The fixed 38-candidate rank-eight route now exposes a conservative
 > whole-candidate review boundary rather than an execution cap.  After any
@@ -120,7 +130,8 @@
 > campaign but defer its expensive real run until the A1 row-31 decision and a
 > resource review; and (5) run an explicitly bounded structured-ansatz
 > context-free/literature-informed proposal experiment through the now-
-> implemented shared outcome boundary, then compare exact-verified yield
+> repaired shared outcome boundary, beginning with one fresh whole context-free
+> candidate review before continuing either arm, then compare exact-verified yield
 > without assigning completeness or proposal-provenance authority.  Steps
 > (2), (4), and (5) do not wait for the active Gröbner calculations.
 

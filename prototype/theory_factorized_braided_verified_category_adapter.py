@@ -125,13 +125,19 @@ def _retain_reference(references, store, reference):
 
 def _archive_state(module, directory, manifest_id):
     try:
-        archive = module.ARCHIVE.open_archive_session(
-            module._profile_registry())
+        registry = module._profile_registry()
+        archive = module.ARCHIVE.open_archive_session(registry)
         resolved = archive.load(directory, manifest_id)
         if (
                 not isinstance(resolved, CLOSURE.ResolvedArtifactClosure) or
                 len(resolved.root_ids) != 1):
             _reject("factorized assurance closure shape changed")
+        registry_reference = resolved.manifest["body"]["profile_registry"]
+        registry_id = registry_reference["artifact_id"]
+        if (
+                registry_reference != registry.reference or
+                registry_id not in resolved.artifact_ids):
+            _reject("factorized assurance profile registry changed")
         root_id = resolved.root_ids[0]
         root_raw = resolved.artifact_bytes(root_id)
         root = module._root_loader(root_raw)
@@ -140,7 +146,8 @@ def _archive_state(module, directory, manifest_id):
             _reject("factorized assurance root address changed")
         artifacts = {
             artifact_id: resolved.artifact_bytes(artifact_id)
-            for artifact_id in resolved.artifact_ids}
+            for artifact_id in resolved.artifact_ids
+            if artifact_id != registry_id}
         artifacts[root_id] = root_raw
         return root, reference, artifacts
     except (

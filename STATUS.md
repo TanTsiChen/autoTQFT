@@ -45,8 +45,18 @@
 > and batch ID while rejecting extra, noncanonical, altered, or symlinked
 > leaves.  A thin `prepare`, `run-arm`, `reopen-arm`, and `compare` CLI delegates
 > scientific execution and whole-candidate resume to the existing owners; it
-> adds no second persistence framework.  No real paired outcome experiment has
-> run.
+> adds no second persistence framework.  The first real context-free candidate
+> completed causal F/R production, two-path C6, independent C7, and their
+> durable reopens, then failed closed before OUTCOME publication because the
+> lane-neutral adapter retained each assurance archive's local profile-registry
+> artifact even though neither registry belonged to the compiled member
+> dependency graph.  The retained terminal transcript and a separate
+> authority-free diagnostic reproduced exactly two extras and no missing
+> artifacts (`108` stored versus `106` referenced).  The adapter successor now
+> validates each source registry and excludes only those two archive-local
+> validation artifacts; a physical-closure regression fails on the predecessor
+> and passes on the successor.  A fresh current-commit candidate review and the
+> paired real experiment remain unrun, and the failed roots grant no authority.
 >
 > The fixed 38-candidate rank-eight outcome campaign now also has a
 > conservative operational review boundary.  A caller may request a pause

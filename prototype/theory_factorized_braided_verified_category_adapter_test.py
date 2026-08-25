@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 import contextlib
 import io
+import types
 
 import canonical_identity as CI
 import category_l0_exact_independent_c6_archive_core_candidate_test as C6_FIXTURE
@@ -313,8 +314,54 @@ def _fixture():
         c7_root, c7_reference, c7_artifacts)
 
 
+def _archive_state_roundtrip(module, root, reference, artifacts):
+    registry = module._profile_registry()
+    references = {
+        row["artifact_id"]: row for row in (
+            reference, *root["body"]["artifact_index"])
+    }
+    assert set(references) == set(artifacts)
+    registry_id = registry.reference["artifact_id"]
+    resolved = ADAPTER.CLOSURE.ResolvedArtifactClosure(
+        CI.canonical_bytes({"body": {
+            "profile_registry": registry.reference,
+        }}),
+        "focused-manifest",
+        {**references, registry_id: registry.reference},
+        {**artifacts, registry_id: registry.raw},
+        (reference["artifact_id"],),
+    )
+    assert registry_id in resolved.artifact_ids
+
+    class Session:
+        def load(self, directory, manifest_id):
+            assert directory == "unused"
+            assert manifest_id == resolved.manifest_id
+            return resolved
+
+    fake_module = types.SimpleNamespace(
+        ARCHIVE=types.SimpleNamespace(
+            open_archive_session=lambda supplied: (
+                Session() if supplied is registry else None)),
+        _profile_registry=lambda: registry,
+        _root_loader=module._root_loader,
+        _root_reference=module._root_reference,
+    )
+    reopened_root, reopened_reference, reopened_artifacts = (
+        ADAPTER._archive_state(
+            fake_module, "unused", resolved.manifest_id))
+    assert reopened_root == root
+    assert reopened_reference == reference
+    assert reopened_artifacts == artifacts
+    assert registry_id not in reopened_artifacts
+
+
 def main():
     state = _fixture()
+    _archive_state_roundtrip(
+        ADAPTER.C6, state[1], state[2], state[3])
+    _archive_state_roundtrip(
+        ADAPTER.C7, state[4], state[5], state[6])
     compiled = ADAPTER._compile_reopened(*state)
     member = compiled["verified_category_member"]
     source, _c6, c6_reference, c6_artifacts, _c7, c7_reference, c7_artifacts = state

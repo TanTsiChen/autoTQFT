@@ -6,8 +6,8 @@
 > A1 levels-five-through-thirteen construction is complete and publicly
 > reopened.  Its same-campaign dense-versus-path differential has atomically
 > completed levels 5--10 and is in the level-11 dense pentagon replay.  The
-> latest retained observation is 6,946,680 of 14,636,128 equation predicates
-> (47.46%).  Levels 12 and 13 still follow; no whole-family differential root,
+> latest retained observation is 8,554,152 of 14,636,128 equation predicates
+> (58.45%).  Levels 12 and 13 still follow; no whole-family differential root,
 > path activation, release, or lifecycle authority exists yet.
 >
 > Three no-authority `R4_005` exact-Gröbner performance arms are active.  The
@@ -117,9 +117,16 @@
 > attest equal hidden inference compute.  The strict response contract permits
 > no F/R data and fixes every scientific and lifecycle authority false.  Cheap
 > transport, schema, source-isolation, malformed-usage, backend, and full
-> agent-system tests pass.  No real pair has run; the next thin adapter must
-> freeze accepted rows into the existing theory-candidate/exactifier and
-> whole-candidate outcome route rather than add another execution framework.
+> agent-system tests pass.  A thin materializer now consumes the exact accepted
+> response and run-manifest bytes for both arms, requires the same backend,
+> model, and configured generation envelope but not equal reported token usage
+> or hidden compute, and freezes all four rows as ordinary theory-candidate
+> inputs with the existing plans and informed attributions.  Its strict reopen
+> rejects provenance/configuration drift, noncanonical bytes, topology changes,
+> and candidate mutations.  Focused controls pass all four valid rows through
+> the existing exactifier and reject a schema-valid unit-law fault.  No real
+> pair or complete outcome campaign has run, and no new execution framework was
+> added.
 >
 > The fixed 38-candidate rank-eight route now exposes a conservative
 > whole-candidate review boundary rather than an execution cap.  After any

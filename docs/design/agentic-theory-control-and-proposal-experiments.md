@@ -348,10 +348,19 @@ untrusted multiplicity-free scalar N ansatzes, ordered rank four then rank five;
 they contain no F/R coordinates and carry no verdict or lifecycle authority.
 The run manifest records model and provider-reported token counts when present,
 but explicitly does not treat the configured envelope or reported usage as an
-attestation of equal hidden inference compute. No real pair has run. The next
-implementation step is only a thin materialization bridge into the existing
-theory-candidate, based-ring exactifier, and complete candidate-outcome owners,
-followed by a frozen two-arm comparison; it is not a new execution framework.
+attestation of equal hidden inference compute. The thin materialization bridge
+is now implemented. It consumes both exact accepted response bytes and both
+AgentSystem run manifests; requires the same backend, model, configured tool
+set, wall budget, output ceiling, and feedback count; requires distinct run and
+task identities; and retains each arm's separately reported usage without
+requiring equality. It freezes the four ansatzes as ordinary theory-candidate
+inputs, builds the existing matched plans and informed-arm attributions, and
+deeply reconstructs a strict finite topology. A focused test sends all four
+valid controls through the existing exactifier and proves that a schema-valid
+unit-law fault is rejected there. The bridge neither runs F/R nor publishes a
+result, checkpoint, or scientific authority. No real pair has run; the next
+step is the frozen two-arm generation and then the existing complete
+candidate-outcome route, not a new execution framework.
 
 Report a vector, not one score:
 
@@ -419,12 +428,15 @@ separately.
 7. ✅ Implement the bounded tool-free context-free/literature-informed
    rank-four/rank-five structured-ansatz response and generation-observation
    boundary, without claiming equal hidden compute or running a real pair.
-8. Materialize accepted response rows through the existing candidate and
-   exactifier owners, then run the bounded pair and record exactified yield and
-   complete-outcome evidence without external answer-key access.
-9. In parallel or after that bridge is stable, run the broader controlled
+8. ✅ Materialize accepted response rows and exact run manifests through the
+   existing candidate, attribution, plan, and exactifier owners, without
+   adding an execution or persistence framework.
+9. Run one bounded source-blind pair, record schema-valid and exactified yield,
+   and route only exactified rows through complete outcomes without external
+   answer-key access.
+10. In parallel or after that bridge is stable, run the broader controlled
    placement and representation comparison above.
-10. Register a permanent topo-data proposer profile only if the experiment
+11. Register a permanent topo-data proposer profile only if the experiment
    identifies a useful role and representation. Otherwise the main agent
    continues to use mechanical workers and creates one-off experimental
    workers when justified.

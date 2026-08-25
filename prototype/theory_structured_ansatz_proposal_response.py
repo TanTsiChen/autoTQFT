@@ -23,6 +23,8 @@ SCHEMA = "structured-ansatz-proposal-response@v1-candidate"
 AUTHORITY = "bounded_untrusted_structured_ansatz_response_no_verdict"
 PROTOCOL = "bounded-tool-free-structured-ansatz-proposal@v1-candidate"
 ANSATZ_SCHEMA = "structured-based-ring-ansatz@v1-candidate"
+EXPERIMENT_KEY = "heldout-rank4-rank5-v1"
+PRODUCER_RULESET = "bounded-tool-free-heldout-rank4-rank5@v1"
 RANK_TARGETS = (4, 5)
 PROPOSAL_COUNT = 2
 

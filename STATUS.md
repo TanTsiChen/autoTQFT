@@ -4,8 +4,8 @@
 > remains active on `main` while four scientific workers run in isolated,
 > tmux-owned clean checkouts.  The A1 levels-five-through-thirteen
 > dense-versus-path campaign has completed levels 5--10 and is in level 11's
-> dense pentagon replay; its latest retained observation is 8,292,096 of
-> 14,636,128 predicates.  The current-source rank-eight representation-category
+> dense pentagon replay; its latest retained observation is 8,554,152 of
+> 14,636,128 predicates (58.45%).  The current-source rank-eight representation-category
 > C7 successor has now returned normally, durably archived, and publicly
 > reopened: all three joint F/R replays agree with their independent SP2
 > envelopes across 28 invariant candidates.  Its assurance ID is
@@ -69,7 +69,8 @@
 > current successor emits four fail-open, authority-free arm-stage events.
 > Failed predecessor roots remain nonauthoritative.
 >
-> The next proposal-method increment is implemented but remains real-unrun.
+> The generated proposal-method increment and its input bridge are implemented
+> but remain real-unrun.
 > A tool-free agent kind emits exactly two untrusted multiplicity-free scalar
 > ansatzes, in fixed rank-four then rank-five order, under either a context-free
 > arm that does not read the literature context or a literature-informed arm
@@ -79,9 +80,15 @@
 > configuration, and provider-reported token accounting when available, while
 > explicitly refusing to attest equality of hidden inference compute.  Outputs
 > contain no F/R coordinates and grant no scientific or lifecycle authority.
-> A later thin bridge must freeze the rows as ordinary theory-candidate inputs
-> and route them through the existing exactifier and complete outcome owner;
-> no real LLM pair has run.
+> The thin bridge now requires two exact accepted run manifests with the same
+> backend, model, tool set, wall budget, output ceiling, and feedback count,
+> while retaining distinct run/task identities and allowing separately
+> reported token usage.  It freezes the two responses, two manifests, four
+> payloads and ordinary theory-candidate envelopes, matched plans, and informed
+> attributions in one strict finite topology, then deeply reconstructs them
+> through the existing owners.  Focused controls exactify all four valid cyclic
+> examples and reject a schema-valid unit-law fault before any solver call.
+> No real LLM pair or complete outcome campaign has run.
 >
 > The fixed 38-candidate rank-eight outcome campaign now also has a
 > conservative operational review boundary.  A caller may request a pause

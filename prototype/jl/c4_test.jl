@@ -1379,9 +1379,37 @@ above_cap_branches = Solve._toric_branch_analysis(
 @assert !above_cap_branches.certified
 @assert length(above_cap_branches.branch_variables) == 13
 @assert isempty(above_cap_branches.branches)
+@assert above_cap_branches.survivors == big(2)^13
 above_cap_analysis = (
     toric = above_cap_toric,
     branches = above_cap_branches)
+above_cap_branch_candidates =
+    Solve.Witness.toric_branch_membership_candidates(
+        above_cap_analysis; degree_bounds = (1, 2), smax = 1)
+@assert !above_cap_branch_candidates.certified
+@assert isempty(above_cap_branch_candidates.hits)
+@assert above_cap_branch_candidates.reason ==
+        "structural branch partition is not materialized"
+
+# Machine-word overflow must never turn a non-materialized exponential cover
+# into a vacuously certified empty partition.  R4_005 currently exposes 92
+# residual nonunits, for which Int arithmetic previously made both 2^92 and
+# 1<<92 equal zero on the supported 64-bit runtime.
+overflow_cap_toric = branch_control_toric(92)
+overflow_cap_branches = Solve._toric_branch_analysis(
+    overflow_cap_toric;
+    max_branch_variables = Solve.TORIC_MAX_BRANCH_VARIABLES)
+@assert !overflow_cap_branches.certified
+@assert overflow_cap_branches.survivors == big(2)^92
+overflow_cap_candidates =
+    Solve.Witness.toric_branch_membership_candidates((
+        toric = overflow_cap_toric,
+        branches = overflow_cap_branches))
+@assert !overflow_cap_candidates.certified
+@assert isempty(overflow_cap_candidates.hits)
+@assert overflow_cap_candidates.reason ==
+        "structural branch partition is not materialized"
+
 above_cap_global = Solve.Witness.toric_global_membership_candidate(
     above_cap_analysis; degree_bounds = (1, 2), smax = 1)
 @assert above_cap_global.certified

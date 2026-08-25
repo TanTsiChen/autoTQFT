@@ -2687,7 +2687,18 @@ function solve_pentagon(labels, unit, Nc)
                     toric_analysis.toric.nvars, " vars, ",
                     length(toric_analysis.toric.gens), " gens, ",
                     toric_analysis.toric.nonunit_variables,
-                    " nonunits) survivors=", survivor_shapes)
+                    " nonunits) declared_survivors=",
+                    toric_analysis.branches.survivors,
+                    " materialized_survivor_count=",
+                    length(survivor_shapes),
+                    " branch_partition_materialized=",
+                    BigInt(length(toric_analysis.branches.branches)) ==
+                    (toric_analysis.toric.inconsistent ? big(1) :
+                     big(1) << length(
+                         toric_analysis.branches.branch_variables)))
+                isempty(survivor_shapes) || println(
+                    "presolve: toric materialized survivor shapes ",
+                    survivor_shapes)
                 flush(stdout)
             end
             if toric_analysis !== nothing &&

@@ -2200,9 +2200,9 @@ function toric_branch_membership_candidates(
         error("toric exact proposer budget must be nonnegative")
     branches = analysis.branches
     toric = analysis.toric
-    expected_branch_count = toric.inconsistent ? 1 :
-        1 << length(branches.branch_variables)
-    length(branches.branches) == expected_branch_count ||
+    expected_branch_count = toric.inconsistent ? big(1) :
+        big(1) << length(branches.branch_variables)
+    BigInt(length(branches.branches)) == expected_branch_count ||
         return (
             certified = false,
             hits = Dict{String,Any}(),

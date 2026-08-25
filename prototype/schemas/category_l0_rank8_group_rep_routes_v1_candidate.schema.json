@@ -1,23 +1,23 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/category_l0_rank8_dihedral_rep_routes_v1_candidate.schema.json",
+  "$id": "https://example.invalid/category_l0_rank8_group_rep_routes_v1_candidate.schema.json",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "routes_id", "body"],
   "properties": {
-    "schema": {"const": "category-l0-rank8-dihedral-rep-routes@v1-candidate"},
-    "routes_id": {"type": "string", "pattern": "^category-l0-rank8-dihedral-rep-routes-sha256-[0-9a-f]{64}$"},
+    "schema": {"const": "category-l0-rank8-group-rep-routes@v1-candidate"},
+    "routes_id": {"type": "string", "pattern": "^category-l0-rank8-group-rep-routes-sha256-[0-9a-f]{64}$"},
     "body": {
       "type": "object", "additionalProperties": false,
       "required": ["implementation", "input_workload", "routes", "route_count", "distinct_matched_work_item_count", "general_work_items_removed_now", "work_items_not_routed_by_this_result", "external_database_consumed", "authorities"],
       "properties": {
         "implementation": {"$ref": "#/$defs/implementation"},
         "input_workload": {"$ref": "#/$defs/inputWorkload"},
-        "routes": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/route"}},
-        "route_count": {"const": 2},
-        "distinct_matched_work_item_count": {"const": 2},
+        "routes": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/route"}},
+        "route_count": {"const": 3},
+        "distinct_matched_work_item_count": {"const": 3},
         "general_work_items_removed_now": {"const": 0},
-        "work_items_not_routed_by_this_result": {"const": 43},
+        "work_items_not_routed_by_this_result": {"const": 42},
         "external_database_consumed": {"const": false},
         "authorities": {"$ref": "#/$defs/authorities"}
       }
@@ -31,7 +31,7 @@
       "type": "object", "additionalProperties": false,
       "required": ["implementation_id", "source_bindings", "complete_transitive_source_closure_claimed"],
       "properties": {
-        "implementation_id": {"type": "string", "pattern": "^category-l0-rank8-dihedral-rep-routes-implementation-sha256-[0-9a-f]{64}$"},
+        "implementation_id": {"type": "string", "pattern": "^category-l0-rank8-group-rep-routes-implementation-sha256-[0-9a-f]{64}$"},
         "source_bindings": {"type": "array", "minItems": 9, "maxItems": 9, "items": {"$ref": "#/$defs/sourceBinding"}},
         "complete_transitive_source_closure_claimed": {"const": false}
       }
@@ -61,6 +61,14 @@
       "properties": {
         "label": {"type": "string", "minLength": 1},
         "dimension": {"enum": [1, 2]}
+      }
+    },
+    "duality": {
+      "type": "object", "additionalProperties": false,
+      "required": ["label", "dual"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1},
+        "dual": {"type": "string", "minLength": 1}
       }
     },
     "fusionRow": {
@@ -95,8 +103,8 @@
       "type": "object", "additionalProperties": false,
       "required": ["workload_ordinal", "ring_ordinal", "ring_sha256", "solver_spec_sha256", "routing_profile"],
       "properties": {
-        "workload_ordinal": {"enum": [11, 17]},
-        "ring_ordinal": {"enum": [1, 34]},
+        "workload_ordinal": {"enum": [11, 12, 17]},
+        "ring_ordinal": {"enum": [1, 34, 56]},
         "ring_sha256": {"$ref": "#/$defs/sha256"},
         "solver_spec_sha256": {"$ref": "#/$defs/sha256"},
         "routing_profile": {"$ref": "#/$defs/routingProfile"}
@@ -104,14 +112,15 @@
     },
     "route": {
       "type": "object", "additionalProperties": false,
-      "required": ["category_family", "group_presentation", "rotation_order", "group_order", "rank", "simple_dimensions", "fusion_nonzero_rows", "fusion_nonzero_row_count", "based_ring_key_sha256", "based_ring_automorphism_order", "complete_workload_comparison", "compared_workload_count", "match_count", "route", "complete_tensor_rule_checked", "associativity_checked_for_all_ordered_triples", "dimension_homomorphism_checked", "self_dual_unit_coefficient_checked", "abstract_complex_representation_category_exists", "abstract_category_is_symmetric_fusion_category", "F_R_coordinates_materialized", "category_verifier_executed", "matched_work_item_removed_from_search_denominator"],
+      "required": ["category_family", "group_presentation", "rotation_order", "group_order", "rank", "simple_dimensions", "simple_duals", "fusion_nonzero_rows", "fusion_nonzero_row_count", "based_ring_key_sha256", "based_ring_automorphism_order", "complete_workload_comparison", "compared_workload_count", "match_count", "route", "complete_tensor_rule_checked", "associativity_checked_for_all_ordered_triples", "dimension_homomorphism_checked", "exact_duality_unit_coefficient_checked", "abstract_complex_representation_category_exists", "abstract_category_is_symmetric_fusion_category", "F_R_coordinates_materialized", "category_verifier_executed", "matched_work_item_removed_from_search_denominator"],
       "properties": {
-        "category_family": {"enum": ["Rep(D26)", "Rep(D20)"]},
+        "category_family": {"enum": ["Rep(D26)", "Rep(D20)", "Rep(Dic5)"]},
         "group_presentation": {"type": "string", "minLength": 1},
         "rotation_order": {"enum": [10, 13]},
         "group_order": {"enum": [20, 26]},
         "rank": {"const": 8},
         "simple_dimensions": {"type": "array", "minItems": 8, "maxItems": 8, "items": {"$ref": "#/$defs/dimension"}},
+        "simple_duals": {"type": "array", "minItems": 8, "maxItems": 8, "items": {"$ref": "#/$defs/duality"}},
         "fusion_nonzero_rows": {"type": "array", "minItems": 88, "maxItems": 106, "items": {"$ref": "#/$defs/fusionRow"}},
         "fusion_nonzero_row_count": {"enum": [88, 106]},
         "based_ring_key_sha256": {"$ref": "#/$defs/sha256"},
@@ -123,7 +132,7 @@
         "complete_tensor_rule_checked": {"const": true},
         "associativity_checked_for_all_ordered_triples": {"const": true},
         "dimension_homomorphism_checked": {"const": true},
-        "self_dual_unit_coefficient_checked": {"const": true},
+        "exact_duality_unit_coefficient_checked": {"const": true},
         "abstract_complex_representation_category_exists": {"const": true},
         "abstract_category_is_symmetric_fusion_category": {"const": true},
         "F_R_coordinates_materialized": {"const": false},

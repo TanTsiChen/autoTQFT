@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/category_l0_rank8_verified_positive_workload_accounting_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "accounting_id", "body"],
+  "properties": {
+    "schema": {"const": "category-l0-rank8-verified-positive-workload-accounting@v1-candidate"},
+    "accounting_id": {"type": "string", "pattern": "^category-l0-rank8-verified-positive-workload-accounting-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authority", "implementation", "input_workload", "pointed_scope", "group_rep_assurance", "resolved_rows", "remaining_rows", "input_work_item_count", "resolved_work_item_count", "remaining_work_item_count", "exact_partition_established", "all_upstream_roots_publicly_reopened", "category_algebra_recomputed", "solver_skip_activation_performed", "search_schedule_mutated", "authorities"],
+      "properties": {
+        "authority": {"const": "bounded_verified_positive_accounting_candidate_no_solver_skip_or_census_authority"},
+        "implementation": {"$ref": "#/$defs/implementation"},
+        "input_workload": {"$ref": "#/$defs/workload"},
+        "pointed_scope": {"$ref": "#/$defs/pointed"},
+        "group_rep_assurance": {"$ref": "#/$defs/group"},
+        "resolved_rows": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"$ref": "#/$defs/resolvedRow"}},
+        "remaining_rows": {"type": "array", "minItems": 39, "maxItems": 39, "items": {"$ref": "#/$defs/workloadRow"}},
+        "input_work_item_count": {"const": 45},
+        "resolved_work_item_count": {"const": 6},
+        "remaining_work_item_count": {"const": 39},
+        "exact_partition_established": {"const": true},
+        "all_upstream_roots_publicly_reopened": {"const": true},
+        "category_algebra_recomputed": {"const": false},
+        "solver_skip_activation_performed": {"const": false},
+        "search_schedule_mutated": {"const": false},
+        "authorities": {"$ref": "#/$defs/authorities"}
+      }
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "byte_count", "sha256"],
+      "properties": {"path": {"type": "string", "minLength": 1}, "byte_count": {"type": "integer", "minimum": 1}, "sha256": {"$ref": "#/$defs/digest"}}
+    },
+    "implementation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["implementation_id", "source_bindings", "complete_transitive_source_closure_claimed"],
+      "properties": {
+        "implementation_id": {"type": "string", "pattern": "^category-l0-rank8-verified-positive-workload-accounting-implementation-sha256-[0-9a-f]{64}$"},
+        "source_bindings": {"type": "array", "minItems": 11, "maxItems": 11, "items": {"$ref": "#/$defs/binding"}},
+        "complete_transitive_source_closure_claimed": {"const": false}
+      }
+    },
+    "workload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["workload_id", "byte_count", "sha256", "work_item_count"],
+      "properties": {
+        "workload_id": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/digest"},
+        "work_item_count": {"const": 45}
+      }
+    },
+    "pointed": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scope_id", "manifest_id", "selected_scope_class_count", "public_durable_reopen_passed"],
+      "properties": {
+        "scope_id": {"type": "string", "minLength": 1},
+        "manifest_id": {"type": "string", "pattern": "^closed-artifact-closure-manifest-sha256-[0-9a-f]{64}$"},
+        "selected_scope_class_count": {"const": 3},
+        "public_durable_reopen_passed": {"const": true}
+      }
+    },
+    "group": {
+      "type": "object", "additionalProperties": false,
+      "required": ["assurance_id", "manifest_id", "source_identity_id", "member_count", "joint_replay_count", "all_independent_sp2_envelopes_agreed", "public_durable_reopen_passed"],
+      "properties": {
+        "assurance_id": {"type": "string", "minLength": 1},
+        "manifest_id": {"type": "string", "pattern": "^closed-artifact-closure-manifest-sha256-[0-9a-f]{64}$"},
+        "source_identity_id": {"type": "string", "minLength": 1},
+        "member_count": {"const": 3},
+        "joint_replay_count": {"const": 3},
+        "all_independent_sp2_envelopes_agreed": {"const": true},
+        "public_durable_reopen_passed": {"const": true}
+      }
+    },
+    "workloadRow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["workload_ordinal", "ring_ordinal", "ring_sha256", "solver_spec_sha256"],
+      "properties": {
+        "workload_ordinal": {"type": "integer", "minimum": 1, "maximum": 45},
+        "ring_ordinal": {"type": "integer", "minimum": 1},
+        "ring_sha256": {"$ref": "#/$defs/digest"},
+        "solver_spec_sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "resolvedRow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["workload_ordinal", "ring_ordinal", "ring_sha256", "solver_spec_sha256", "resolution_route", "realization_label", "upstream_root_id", "upstream_manifest_id", "complete_category_realization_verified", "eligible_for_separate_solver_skip_activation", "solver_skip_activated"],
+      "properties": {
+        "workload_ordinal": {"type": "integer", "minimum": 1, "maximum": 45},
+        "ring_ordinal": {"type": "integer", "minimum": 1},
+        "ring_sha256": {"$ref": "#/$defs/digest"},
+        "solver_spec_sha256": {"$ref": "#/$defs/digest"},
+        "resolution_route": {"enum": ["POINTED_SELECTED_SCOPE", "GROUP_REPRESENTATION_C7"]},
+        "realization_label": {"type": "string", "minLength": 1},
+        "upstream_root_id": {"type": "string", "minLength": 1},
+        "upstream_manifest_id": {"type": "string", "pattern": "^closed-artifact-closure-manifest-sha256-[0-9a-f]{64}$"},
+        "complete_category_realization_verified": {"const": true},
+        "eligible_for_separate_solver_skip_activation": {"const": true},
+        "solver_skip_activated": {"const": false}
+      }
+    },
+    "authorities": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scientific_authority", "category_validity_authority", "category_identity_authority", "general_solver_skip_authority", "workload_schedule_activation_authority", "categorification_exhaustion_authority", "external_comparison_authority", "novelty_authority", "admission_authority", "release_authority", "writer_authority", "product_authority", "resume_authority", "standalone_authority"],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "category_validity_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "general_solver_skip_authority": {"const": false},
+        "workload_schedule_activation_authority": {"const": false},
+        "categorification_exhaustion_authority": {"const": false},
+        "external_comparison_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false}
+      }
+    }
+  }
+}

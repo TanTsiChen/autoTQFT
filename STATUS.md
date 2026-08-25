@@ -45,6 +45,12 @@
 > order candidate, pause for a human performance/science review, and only then
 > decide whether to continue the same campaign or separately qualify a new
 > schedule.
+> The proposal-method arm API now propagates that same review boundary without
+> inventing a second checkpoint layer: a paused arm returns only an in-memory,
+> authority-free observation and cannot publish its EVALUATION or paired
+> COMPARISON.  Terminal arms retain the prior exact evaluation bytes and public
+> reopen path.  This permits the four-candidate calibration to be reviewed one
+> whole candidate at a time when it is eventually run in a safe copy.
 >
 > **2026-08-24 live operational successor:** three scientific computations
 > remain active in named tmux sessions.  A1 levels 5--12 are atomically

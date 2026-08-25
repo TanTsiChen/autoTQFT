@@ -83,6 +83,12 @@
 > scheduling: the current order is already broadly monotone, and the few
 > richer tie-breaks require real runtime evidence before a separate schedule
 > qualification.
+> The proposal-method arm API reuses this boundary directly: a paused arm
+> returns only an in-memory authority-free observation and publishes neither
+> EVALUATION nor paired COMPARISON; a terminal arm retains the previous exact
+> evaluation and reopen behavior.  Thus the fixed four-candidate calibration
+> can later run one complete candidate at a time without another resume or
+> checkpoint framework.
 >
 > The immediate order is: (1) finish and audit the A1 family differential;
 > (2) bind its terminal level-7 member to the existing rank-eight transport,

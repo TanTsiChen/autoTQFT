@@ -36,7 +36,12 @@ def _reject(action, label):
 
 
 def _operations(positive_by_output):
-    state = {"run_count": 0, "reopen_count": 0, "records": {}}
+    state = {
+        "run_count": 0,
+        "reopen_count": 0,
+        "review_count": 0,
+        "records": {},
+    }
 
     def build_record(batch, output):
         key = str(output)
@@ -82,9 +87,27 @@ def _operations(positive_by_output):
         state["records"][key] = (copy.deepcopy(summary), result)
         return state["records"][key]
 
-    def campaign_run(batch, *, source_root, output_directory):
+    def campaign_run(batch, *, source_root, output_directory,
+                     review_after_fresh_candidates=None):
         del source_root
         state["run_count"] += 1
+        if review_after_fresh_candidates is not None:
+            assert review_after_fresh_candidates == 1
+            state["review_count"] += 1
+            return {
+                "plan_id": "synthetic-outcome-plan",
+                "batch_id": batch["batch_id"],
+                "candidate_count": len(batch["body"]["candidates"]),
+                "completed_candidate_count": 1,
+                "next_candidate_ordinal": 2,
+                "candidate_outcome_reused_count": 0,
+                "candidate_outcome_fresh_count": 1,
+                "review_boundary_reached": True,
+                "campaign_terminal": False,
+                "result_published": False,
+                "complete_published": False,
+                **dict(CAMPAIGN._FALSE_AUTHORITIES),
+            }
         summary, _result = build_record(batch, output_directory)
         return {
             **copy.deepcopy(summary),
@@ -230,6 +253,31 @@ def main():
         assert CI.canonical_bytes(reopened_control) == CI.canonical_bytes(control)
         assert state["run_count"] == 3
 
+        review_output = Path(temporary) / "review-boundary"
+        review = EXPERIMENT._run_arm(
+            control_plan, candidates,
+            root=str(root), output_directory=review_output,
+            context=None, attributions=None, operations=operations,
+            review_after_fresh_candidates=1,
+            test_token=EXPERIMENT._TEST_TOKEN)
+        assert review == {
+            "plan_id": control_plan["plan_id"],
+            "arm": "context_free",
+            "candidate_batch_id": control["body"]["candidate_batch_id"],
+            "candidate_count": 3,
+            "completed_candidate_count": 1,
+            "next_candidate_ordinal": 2,
+            "candidate_outcome_reused_count": 0,
+            "candidate_outcome_fresh_count": 1,
+            "review_boundary_reached": True,
+            "campaign_terminal": False,
+            "evaluation_published": False,
+            "comparison_published": False,
+            **dict(EXPERIMENT._FALSE_AUTHORITIES),
+        }
+        assert state["review_count"] == 1
+        assert state["reopen_count"] == 4
+
         _reject(lambda: EXPERIMENT._run_arm(
             informed_plan, candidates,
             root=str(root), output_directory=informed_output,
@@ -288,6 +336,7 @@ def main():
         entered = []
         original_operations = EXPERIMENT._PRODUCTION_OPERATIONS
         original_prepare = EXPERIMENT._prepare_batch
+        original_review = EXPERIMENT._review_observation
         original_campaign_run = EXPERIMENT.CAMPAIGN.run
         try:
             EXPERIMENT._PRODUCTION_OPERATIONS = MappingProxyType(operations)
@@ -310,6 +359,18 @@ def main():
             assert entered == []
             EXPERIMENT._prepare_batch = original_prepare
 
+            def forged_review(*_args, **_kwargs):
+                entered.append("review")
+                raise AssertionError("forged review entered")
+
+            EXPERIMENT._review_observation = forged_review
+            _reject(lambda: EXPERIMENT.run_arm(
+                control_plan, candidates,
+                root=str(root), output_directory=control_output),
+                "a replaced review-boundary callpoint")
+            assert entered == []
+            EXPERIMENT._review_observation = original_review
+
             def forged_campaign_run(*_args, **_kwargs):
                 entered.append("campaign")
                 raise AssertionError("forged campaign entered")
@@ -323,6 +384,7 @@ def main():
         finally:
             EXPERIMENT._PRODUCTION_OPERATIONS = original_operations
             EXPERIMENT._prepare_batch = original_prepare
+            EXPERIMENT._review_observation = original_review
             EXPERIMENT.CAMPAIGN.run = original_campaign_run
         EXPERIMENT._require_execution_callpoints()
 

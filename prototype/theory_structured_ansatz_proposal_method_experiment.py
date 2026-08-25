@@ -457,6 +457,46 @@ def _evaluation_document(plan, batch, campaign_summary, result):
     return validate_evaluation(document)
 
 
+def _review_observation(plan, batch, campaign_summary):
+    """Validate and project a nonterminal whole-candidate review boundary."""
+    completed = campaign_summary.get("completed_candidate_count")
+    candidate_count = batch["body"]["candidate_count"]
+    reused = campaign_summary.get("candidate_outcome_reused_count")
+    fresh = campaign_summary.get("candidate_outcome_fresh_count")
+    if (
+            campaign_summary.get("plan_id") is None or
+            campaign_summary.get("batch_id") != batch["batch_id"] or
+            campaign_summary.get("candidate_count") != candidate_count or
+            type(completed) is not int or
+            not 1 <= completed < candidate_count or
+            campaign_summary.get("next_candidate_ordinal") != completed + 1 or
+            type(reused) is not int or reused < 0 or
+            type(fresh) is not int or fresh <= 0 or
+            reused + fresh != completed or
+            campaign_summary.get("review_boundary_reached") is not True or
+            campaign_summary.get("campaign_terminal") is not False or
+            campaign_summary.get("result_published") is not False or
+            campaign_summary.get("complete_published") is not False or
+            any(campaign_summary.get(name) is not value
+                for name, value in CAMPAIGN._FALSE_AUTHORITIES.items())):
+        _reject("structured proposal review boundary changed")
+    return {
+        "plan_id": plan["plan_id"],
+        "arm": plan["body"]["arm"],
+        "candidate_batch_id": batch["batch_id"],
+        "candidate_count": candidate_count,
+        "completed_candidate_count": completed,
+        "next_candidate_ordinal": completed + 1,
+        "candidate_outcome_reused_count": reused,
+        "candidate_outcome_fresh_count": fresh,
+        "review_boundary_reached": True,
+        "campaign_terminal": False,
+        "evaluation_published": False,
+        "comparison_published": False,
+        **dict(_FALSE_AUTHORITIES),
+    }
+
+
 def validate_evaluation(document):
     exact = _copy_exact(document)
     _validate_schema(exact, EVALUATION_SCHEMA)
@@ -509,13 +549,17 @@ _PRODUCTION_OPERATIONS = MappingProxyType({
 
 
 def _run_arm(plan, candidate_files, *, root, output_directory,
-             context, attributions, operations, test_token=None):
+             context, attributions, operations,
+             review_after_fresh_candidates=None, test_token=None):
     if test_token is not _TEST_TOKEN and operations is not _PRODUCTION_OPERATIONS:
         _reject("structured proposal operations are not production")
     exact_plan, batch = _prepare_batch(
         plan, candidate_files, root, context, attributions)
     returned = operations["campaign_run"](
-        batch, source_root=root, output_directory=output_directory)
+        batch, source_root=root, output_directory=output_directory,
+        review_after_fresh_candidates=review_after_fresh_candidates)
+    if returned.get("review_boundary_reached") is True:
+        return _review_observation(exact_plan, batch, returned)
     reopened = operations["campaign_reopen"](output_directory)
     if any(returned.get(key) != reopened.get(key) for key in reopened):
         _reject("structured proposal run and terminal reopen differ")
@@ -540,6 +584,7 @@ def _build_execution_api():
     reopen_core = _reopen_arm
     guarded_internal = (
         ("_prepare_batch", _prepare_batch),
+        ("_review_observation", _review_observation),
         ("_evaluation_document", _evaluation_document),
         ("_run_arm", run_core),
         ("_reopen_arm", reopen_core),
@@ -561,13 +606,15 @@ def _build_execution_api():
             _reject("structured proposal outcome owner changed")
 
     def run_arm(plan, candidate_files, *, root, output_directory,
-                context=None, attributions=None):
+                context=None, attributions=None,
+                review_after_fresh_candidates=None):
         """Run/resume the existing whole-candidate campaign for one arm."""
         require_execution_callpoints()
         return run_core(
             plan, candidate_files, root=root,
             output_directory=output_directory, context=context,
-            attributions=attributions, operations=operations)
+            attributions=attributions, operations=operations,
+            review_after_fresh_candidates=review_after_fresh_candidates)
 
     def reopen_arm(plan, candidate_files, *, root, output_directory,
                    context=None, attributions=None):

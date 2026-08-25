@@ -3,11 +3,15 @@
 import copy
 import hashlib
 import inspect
+import itertools
 import json
 import os
 import tempfile
 
 import jsonschema
+from sympy import ZZ
+from sympy.polys.matrices import DomainMatrix
+from sympy.polys.matrices.normalforms import smith_normal_form
 
 import canonical_identity as CI
 import canonical_gauge_lattice as CGL
@@ -190,6 +194,44 @@ def main():
         lambda: CGL.validate_canonical_saturated_left_kernel(
             exponent_matrix, wrong),
         "non-annihilating gauge-character basis")
+
+    # The nonrecursive saturation criterion is exact against an independent
+    # Smith-invariant oracle.  Single rows cover composite HNF pivots with a
+    # primitive trailing entry (for example [2, 1]); two-row ternary matrices
+    # cover interacting pivot primes and dependent inputs after canonical HNF.
+    saturation_trials = []
+    for width in range(1, 5):
+        saturation_trials.extend(
+            [list(values)]
+            for values in itertools.product(range(-2, 3), repeat=width)
+            if any(values))
+    saturation_trials.extend(
+        [list(values[:3]), list(values[3:])]
+        for values in itertools.product((-1, 0, 1), repeat=6)
+        if any(values[:3]) and any(values[3:]))
+    compared = 0
+    for rows in saturation_trials:
+        canonical = CGL.canonical_row_hnf(
+            rows, ambient_dimension=len(rows[0]))
+        if not canonical or not CGL._is_row_hnf(canonical):
+            continue
+        matrix = DomainMatrix(
+            [[ZZ(value) for value in row] for row in canonical],
+            (len(canonical), len(canonical[0])), ZZ)
+        if int(matrix.rank()) != len(canonical):
+            continue
+        diagonal = smith_normal_form(matrix).to_Matrix()
+        oracle = all(
+            abs(int(diagonal[index, index])) == 1
+            for index in range(len(canonical)))
+        try:
+            CGL._validate_saturated_row_lattice(canonical)
+            observed = True
+        except ValueError:
+            observed = False
+        assert observed is oracle, (rows, canonical, oracle, observed)
+        compared += 1
+    assert compared >= 1300
 
     # The large-coordinate SP2 path uses exactly the same integer
     # annihilation proposition, but its exponent matrix and HNF basis are both

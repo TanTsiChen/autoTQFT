@@ -251,11 +251,20 @@ def _validate_lattice_signature(signature, coordinate_count, exponent_matrix):
             exponent_matrix, document["support_pattern"])
         if present == 1
     ]
-    expected_basis = GAUGE_LATTICE.canonical_saturated_left_kernel(
-        support_matrix)
-    if document["saturated_kernel_basis"] != expected_basis:
+    # The serialized basis does not need to be reconstructed before it can be
+    # proved.  This validator already establishes containment in the exact
+    # kernel, the expected rational rank, integer saturation, and the unique
+    # ADR 0023 row-Hermite form.  Together those conditions prove equality
+    # with the complete integer kernel.  Reconstructing the same basis first
+    # required a second large Smith decomposition and dominated post-Julia SP2
+    # validation for large coordinate universes.
+    try:
+        GAUGE_LATTICE.validate_canonical_saturated_left_kernel(
+            support_matrix, document["saturated_kernel_basis"])
+    except ValueError as exc:
         raise RuntimeError(
-            "Python and Julia canonical gauge-character lattices disagree")
+            "Python and Julia canonical gauge-character lattices disagree"
+        ) from exc
     return document
 
 

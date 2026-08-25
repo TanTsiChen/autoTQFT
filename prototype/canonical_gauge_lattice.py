@@ -12,11 +12,11 @@ the two paths deliberately use different integer-normal-form engines.
 """
 
 from sympy import ZZ
+from sympy import factorint
 from sympy.matrices.normalforms import hermite_normal_form
 from sympy.polys.matrices import DomainMatrix
 from sympy.polys.matrices.normalforms import (
     smith_normal_decomp,
-    smith_normal_form,
 )
 
 
@@ -139,6 +139,59 @@ def _validate_sparse_left_annihilation(matrix, basis, gauge_dimension):
                 "gauge-character basis does not annihilate the exponent matrix")
 
 
+def _rank_mod_prime(rows, prime):
+    """Return exact row rank over ``GF(prime)`` using sparse elimination."""
+    pivots = {}
+    for source in rows:
+        row = {
+            column: value % prime
+            for column, value in enumerate(source)
+            if value % prime
+        }
+        for pivot_column in sorted(pivots):
+            coefficient = row.get(pivot_column, 0)
+            if coefficient == 0:
+                continue
+            pivot = pivots[pivot_column]
+            for column, value in pivot.items():
+                changed = (row.get(column, 0) - coefficient * value) % prime
+                if changed:
+                    row[column] = changed
+                else:
+                    row.pop(column, None)
+        if not row:
+            continue
+        pivot_column = min(row)
+        inverse = pow(row[pivot_column], -1, prime)
+        pivots[pivot_column] = {
+            column: value * inverse % prime
+            for column, value in row.items()
+        }
+    return len(pivots)
+
+
+def _validate_saturated_row_lattice(basis):
+    """Prove that a full-rank row-HNF basis is integrally saturated.
+
+    A rank-r integer row lattice is saturated exactly when the gcd of its
+    r-by-r minors is one.  The HNF pivot columns give one nonzero such minor,
+    so every possible prime divisor of that gcd occurs in an HNF pivot.  For
+    each of those finitely many primes, full row rank modulo the prime proves
+    that at least one maximal minor is not divisible by it.  This is exactly
+    the Smith-invariant test, without constructing a recursively nested Smith
+    form whose depth grows with the (often thousand-dimensional) kernel.
+    """
+    rank = len(basis)
+    candidate_primes = set()
+    for row in basis:
+        pivot = next(value for value in row if value != 0)
+        candidate_primes.update(factorint(abs(pivot)))
+    for prime in sorted(candidate_primes):
+        if _rank_mod_prime(basis, int(prime)) != rank:
+            raise ValueError(
+                "gauge-character basis spans a nonsaturated sublattice")
+
+
 def validate_canonical_saturated_left_kernel(exponent_matrix, basis):
     """Prove that ``basis`` is the canonical complete integer left kernel.
 
@@ -165,16 +218,10 @@ def validate_canonical_saturated_left_kernel(exponent_matrix, basis):
         raise ValueError("gauge-character basis is not canonical row-Hermite")
 
     _validate_sparse_left_annihilation(matrix, basis, gauge_dimension)
-
-    basis_dm = _domain_matrix(
-        basis, len(basis), support_size)
-    if int(basis_dm.rank()) != expected_rank:
-        raise ValueError("gauge-character basis rows are dependent")
-    smith = smith_normal_form(basis_dm).to_Matrix()
-    if any(abs(int(smith[index, index])) != 1
-           for index in range(expected_rank)):
-        raise ValueError(
-            "gauge-character basis spans a nonsaturated sublattice")
+    # Strictly increasing nonzero HNF pivots already give an invertible
+    # triangular maximal minor, so a second rational rank computation on the
+    # often thousand-row serialized basis would prove nothing new.
+    _validate_saturated_row_lattice(basis)
     return basis
 
 

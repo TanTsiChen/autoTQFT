@@ -289,6 +289,42 @@ def main():
             semion_proposition, semion_f_parent),
         "Julia joint lattice differed from independent Python reconstruction")
 
+    # A supplied canonical lattice is proved directly rather than rebuilt by
+    # a second Smith decomposition.  Direct validation still rejects a
+    # same-shape, full-rank lattice that does not annihilate the exponent
+    # matrix, so this is a performance change rather than a weaker contract.
+    lattice_matrix = [[1, 0], [0, 1], [1, 1]]
+    lattice_basis = SUBJECT.GAUGE_LATTICE.canonical_saturated_left_kernel(
+        lattice_matrix)
+    lattice_signature = {
+        "schema": SUBJECT.GAUGE_SIGNATURE_SCHEMA,
+        "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",
+        "support_pattern": [1, 1, 1],
+        "saturated_kernel_basis": lattice_basis,
+        "invariant_vector": [F_TEST._rat(1) for _row in lattice_basis],
+    }
+    original_reconstruct = (
+        SUBJECT.GAUGE_LATTICE.canonical_saturated_left_kernel)
+
+    def forbidden_reconstruction(_matrix):
+        raise AssertionError("lattice validation reconstructed the kernel")
+
+    SUBJECT.GAUGE_LATTICE.canonical_saturated_left_kernel = (
+        forbidden_reconstruction)
+    try:
+        assert SUBJECT._validate_lattice_signature(
+            CI.canonical_json(lattice_signature), 3,
+            lattice_matrix) == lattice_signature
+        invalid_lattice = copy.deepcopy(lattice_signature)
+        invalid_lattice["saturated_kernel_basis"][0][0] += 1
+        rejects(
+            lambda: SUBJECT._validate_lattice_signature(
+                CI.canonical_json(invalid_lattice), 3, lattice_matrix),
+            "direct lattice proof accepted a non-kernel basis")
+    finally:
+        SUBJECT.GAUGE_LATTICE.canonical_saturated_left_kernel = (
+            original_reconstruct)
+
     components = COMPONENTS.open_default_current_validator_callbacks()
     component_registry = components.component_registry.document
     assert components.product_authority is False

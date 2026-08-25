@@ -83,7 +83,7 @@ def main():
     implementation = capability.resolve_scoped_implementation(
         role, scope=scope)
     assert implementation["implementation_id"] == (
-        "d65ab9bc36b5bc75f15b294cb6a998c045070adec20f5c006fcea21f9f754fa8")
+        "9b323af8d3b792cd5cc30568c9f10476fe1a40afdd4168155b16c6af37f36876")
     assert implementation["component"]["entrypoint"] == {
         "callable": "validate_additional_artifact_relation",
         "module": "based_ring_canonical_release_candidate",

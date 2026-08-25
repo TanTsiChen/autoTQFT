@@ -80,6 +80,7 @@ positive_gens = [xprobe^2 - 1, yprobe - xprobe, 2 * (yprobe - xprobe)]
     "incremental_term_coverage_std_v3",
     "incremental_batch8_std_v4",
     "incremental_batch8_mstd_v5",
+    "incremental_batch4_mstd_v6",
     "subset_unit_then_std_v1"])
 incremental_progress = Any[]
 incremental_positive = Solve._c4_incremental_std(
@@ -243,6 +244,46 @@ batch8_mstd_one_shot = Singular.std(Singular.Ideal(
 @assert all(iszero(Singular.reduce(
             batch8_mstd_one_shot[i], batch8_mstd.basis))
             for i in 1:Singular.ngens(batch8_mstd_one_shot))
+
+# The batch-4 mstd successor changes only the same finite partition again.  It
+# must expose 4 -> 8 before the ninth row is added, retain the compact carrier,
+# and generate exactly the same ideal as the one-shot and batch-8 routes.
+batch4_mstd_progress = Any[]
+batch4_size = Solve.C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4
+batch4_mstd_gens = [
+    xprobe^4, yprobe^4, xprobe^3 * yprobe^3, xprobe^2 * yprobe^2,
+    xprobe^3 * yprobe, xprobe * yprobe^3,
+    xprobe^2 * yprobe, xprobe * yprobe^2, xprobe * yprobe]
+batch4_mstd = Solve._c4_exact_standard_basis(
+    Rprobe, batch4_mstd_gens, collect(eachindex(batch4_mstd_gens));
+    strategy = "incremental_batch4_mstd_v6",
+    progress = (
+        event, iteration, selected, basis_size, remaining; details...) ->
+            push!(batch4_mstd_progress, (
+                event = event,
+                iteration = iteration,
+                selected = selected,
+                basis_size = basis_size,
+                remaining = remaining,
+                details = Dict(details))))
+batch4_mstd_starts = filter(
+    event -> event.event == "basis_start", batch4_mstd_progress)
+@assert batch4_size == 4
+@assert length(batch4_mstd_starts) == 3
+@assert [event.details[:added] for event in batch4_mstd_starts] == [4, 4, 1]
+@assert [event.selected for event in batch4_mstd_starts] == [4, 8, 9]
+@assert all(event.details[:basis_engine] == "mstd"
+            for event in batch4_mstd_starts)
+@assert all(iszero(Singular.reduce(g, batch4_mstd.basis))
+            for g in batch4_mstd_gens)
+batch4_mstd_one_shot = Singular.std(Singular.Ideal(
+    Rprobe, batch4_mstd_gens))
+@assert all(iszero(Singular.reduce(
+            batch4_mstd.basis[i], batch4_mstd_one_shot))
+            for i in 1:Singular.ngens(batch4_mstd.basis))
+@assert all(iszero(Singular.reduce(
+            batch4_mstd_one_shot[i], batch4_mstd.basis))
+            for i in 1:Singular.ngens(batch4_mstd_one_shot))
 
 # Coverage-aware ordering is a deterministic operational optimization: a
 # nonzero constant wins immediately, otherwise each greedy choice maximizes

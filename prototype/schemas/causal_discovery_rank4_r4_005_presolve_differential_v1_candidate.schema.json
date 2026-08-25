@@ -108,7 +108,8 @@
                     "exact_gb_incremental_coverage_std_v2",
                     "exact_gb_incremental_term_coverage_std_v3",
                     "exact_gb_incremental_batch8_std_v4",
-                    "exact_gb_incremental_batch8_mstd_v5"
+                    "exact_gb_incremental_batch8_mstd_v5",
+                    "exact_gb_incremental_batch4_mstd_v6"
                   ]
                 },
                 "wait_status_kind": {
@@ -161,7 +162,8 @@
                     "exact_gb_incremental_coverage_std_v2",
                     "exact_gb_incremental_term_coverage_std_v3",
                     "exact_gb_incremental_batch8_std_v4",
-                    "exact_gb_incremental_batch8_mstd_v5"
+                    "exact_gb_incremental_batch8_mstd_v5",
+                    "exact_gb_incremental_batch4_mstd_v6"
                   ]
                 },
                 "rank4_manifest_id": {"type": "string", "minLength": 1},
@@ -241,7 +243,8 @@
                     "exact_gb_incremental_coverage_std_v2",
                     "exact_gb_incremental_term_coverage_std_v3",
                     "exact_gb_incremental_batch8_std_v4",
-                    "exact_gb_incremental_batch8_mstd_v5"
+                    "exact_gb_incremental_batch8_mstd_v5",
+                    "exact_gb_incremental_batch4_mstd_v6"
                   ]
                 },
                 "proposal": {"$ref": "#/$defs/artifactReference"},
@@ -300,7 +303,8 @@
                     "exact_gb_incremental_coverage_std_v2",
                     "exact_gb_incremental_term_coverage_std_v3",
                     "exact_gb_incremental_batch8_std_v4",
-                    "exact_gb_incremental_batch8_mstd_v5"
+                    "exact_gb_incremental_batch8_mstd_v5",
+                    "exact_gb_incremental_batch4_mstd_v6"
                   ]
                 },
                 "profile_reference": {"$ref": "#/$defs/artifactReference"},
@@ -393,7 +397,8 @@
                     "exact_gb_incremental_coverage_std_v2",
                     "exact_gb_incremental_term_coverage_std_v3",
                     "exact_gb_incremental_batch8_std_v4",
-                    "exact_gb_incremental_batch8_mstd_v5"
+                    "exact_gb_incremental_batch8_mstd_v5",
+                    "exact_gb_incremental_batch4_mstd_v6"
                   ]
                 },
                 "immutable_complete_arm_only": {"const": true},

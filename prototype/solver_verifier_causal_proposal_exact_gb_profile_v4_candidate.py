@@ -29,6 +29,7 @@ ARMS = (
     "exact_gb_incremental_term_coverage_std_v3",
     "exact_gb_incremental_batch8_std_v4",
     "exact_gb_incremental_batch8_mstd_v5",
+    "exact_gb_incremental_batch4_mstd_v6",
 )
 _PROFILE_NAME_ITEMS = (
     ("exact_gb_std", "fixed-experimental-exact-scalar-fr-gb-std@v4-candidate"),
@@ -52,6 +53,10 @@ _PROFILE_NAME_ITEMS = (
         "exact_gb_incremental_batch8_mstd_v5",
         "fixed-experimental-exact-scalar-fr-gb-incremental-batch8-mstd-v5@v4-candidate",
     ),
+    (
+        "exact_gb_incremental_batch4_mstd_v6",
+        "fixed-experimental-exact-scalar-fr-gb-incremental-batch4-mstd-v6@v4-candidate",
+    ),
 )
 _STRATEGY_ITEMS = (
     ("exact_gb_std", "std"),
@@ -71,6 +76,10 @@ _STRATEGY_ITEMS = (
     (
         "exact_gb_incremental_batch8_mstd_v5",
         "incremental_batch8_mstd_v5",
+    ),
+    (
+        "exact_gb_incremental_batch4_mstd_v6",
+        "incremental_batch4_mstd_v6",
     ),
 )
 

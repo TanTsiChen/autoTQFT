@@ -1045,12 +1045,14 @@ const C4_INCREMENTAL_GB_GENERATORS_PER_VARIABLE = 16
 const C4_INCREMENTAL_GB_MAX_BATCH = 4096
 const C4_INCREMENTAL_GB_PRODUCTION_BATCH = 16
 const C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8 = 8
+const C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4 = 4
 const C4_EXACT_GB_STRATEGIES = (
     "std", "slimgb", "incremental_std_v1",
     "incremental_coverage_std_v2",
     "incremental_term_coverage_std_v3",
     "incremental_batch8_std_v4",
     "incremental_batch8_mstd_v5",
+    "incremental_batch4_mstd_v6",
     "subset_unit_then_std_v1")
 const C4_EXACT_GB_PROGRESS_SCHEMA =
     "singular-exact-gb-stage@v1-candidate"
@@ -1634,6 +1636,15 @@ function _c4_exact_standard_basis(
             original_indices = original_indices,
             initial_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
             max_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
+            basis_engine = :mstd,
+            progress = progress)
+    end
+    if strategy == "incremental_batch4_mstd_v6"
+        return _c4_incremental_std(
+            R, generators;
+            original_indices = original_indices,
+            initial_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4,
+            max_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4,
             basis_engine = :mstd,
             progress = progress)
     end

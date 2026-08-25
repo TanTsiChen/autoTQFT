@@ -39,6 +39,7 @@ DEFAULT_DISCOVERY_BASENAMES = (
 SINGULAR_STALE_AFTER_SECONDS = 75 * 60
 _PORTABLE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>\-]*\Z")
 _PORTABLE_UNIT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>|\-]*\Z")
+_SINGULAR_COMPLETE_PROTOCOL_LINE = re.compile(r"^\[\d+:\d+\]")
 _STATE = frozenset({"STARTED", "OBSERVED", "PROGRESS", "RETURNED", "FAILED"})
 _FALSE_AUTHORITIES = (
     "scientific_authority",
@@ -149,6 +150,33 @@ def _display_text(value: str, limit: int = 512) -> str:
     return result
 
 
+def _display_message(document: dict[str, Any]) -> str | None:
+    """Compact a complete native Singular line without discarding evidence.
+
+    The source JSONL remains byte-for-byte untouched.  Only the terminal view
+    is shortened: a single complete Singular protocol line can otherwise be
+    hundreds of kilobytes and obscure the phase boundaries and rolling trend
+    reports that make the long computation inspectable.
+    """
+    message = document.get("message")
+    if type(message) is not str or not message:
+        return None
+    if (
+            document.get("lane") == "category_persistent_proposer" and
+            document.get("phase") == "producer_worker" and
+            document.get("event_kind") == "WORKER_PROGRESS" and
+            _SINGULAR_COMPLETE_PROTOCOL_LINE.match(message)):
+        native = SINGULAR_TELEMETRY.scan_native_tail(message)
+        return (
+            "Singular native complete line characters=%d "
+            "latest_leading_term_degree=%s "
+            "latest_critical_pair_queue=%s raw_retained=true" % (
+                len(message),
+                native["latest_leading_term_degree"],
+                native["latest_critical_pair_queue"]))
+    return message
+
+
 def render_event(
         document: dict[str, Any], source: str,
         *, returned_units: int | None = None) -> str:
@@ -163,8 +191,8 @@ def render_event(
     if returned_units is not None:
         rendered += " returned_units=%d/%s" % (
             returned_units, "?" if count is None else count)
-    message = document.get("message")
-    if type(message) is str and message:
+    message = _display_message(document)
+    if message is not None:
         rendered += " message=" + _display_text(message)
     return "%s source=%s" % (rendered, _display_text(source))
 

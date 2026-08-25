@@ -74,6 +74,25 @@ def main() -> int:
     assert "\x1b" not in hostile_rendered
     assert "\\x0a" in hostile_rendered and "\\x1b" in hostile_rendered
 
+    native_complete = WATCH.parse_event(
+        _raw(
+            lane="category_persistent_proposer",
+            phase="producer_worker",
+            state="OBSERVED",
+            event_kind="WORKER_PROGRESS",
+            message="[65535:41]1(2047)s(2046)-35-s(1999)" * 1000) + b"\n")
+    native_rendered = WATCH.render_event(
+        native_complete, "native-progress.jsonl")
+    assert "Singular native complete line characters=" in native_rendered
+    assert "latest_leading_term_degree=35" in native_rendered
+    assert "latest_critical_pair_queue=1999" in native_rendered
+    assert "raw_retained=true" in native_rendered
+    assert "[65535:41]" not in native_rendered
+    ordinary_bracket = WATCH.parse_event(
+        _raw(message="[not-native] retained ordinary message") + b"\n")
+    assert "[not-native] retained ordinary message" in WATCH.render_event(
+        ordinary_bracket, "ordinary-progress.jsonl")
+
     _reject(raw)
     assert WATCH.parse_event(b" " + raw + b"\n") is None
     _reject(_raw(scientific_authority=True) + b"\n")

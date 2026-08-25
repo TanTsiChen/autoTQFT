@@ -42,7 +42,7 @@ def _fixture(root):
     braided_raw = CI.canonical_bytes(braided_spec)
     fusion_subject = SOURCE.CONTRACT.artifact_reference(
         "complete-exact-nfr-presentation-sha256-" + "1" * 64,
-        "complete-exact-nfr-presentation@v1", fusion_raw)
+        "complete-exact-nf-presentation@v1", fusion_raw)
     braided_subject = SOURCE.CONTRACT.artifact_reference(
         "complete-exact-nfr-presentation-sha256-" + "2" * 64,
         "complete-exact-nfr-presentation@v1", braided_raw)

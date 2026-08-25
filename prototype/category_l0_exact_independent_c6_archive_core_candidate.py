@@ -24,7 +24,20 @@ import solver_verifier_local_verification_batch as BATCH
 PROPOSITION_PROFILE = "braided-fusion-category-validity@v1"
 ROUTE_PROFILE = "category-l0-independent-matrix-fusion-braided@v1"
 SUBJECT_SCHEMA = "complete-exact-nfr-presentation@v1"
+PAIR_SUBJECT_SCHEMAS = {
+    "F": "complete-exact-nf-presentation@v1",
+    "R": SUBJECT_SCHEMA,
+}
+PAIR_PROPOSITION_PROFILES = {
+    "F": "fusion-category-validity@v1",
+    "R": "braided-fusion-category-validity@v1",
+}
+PAIR_ASSURANCE_ROUTES = {
+    "F": "category-l0-two-path-c6-assurance-fusion@v1",
+    "R": "category-l0-two-path-c6-assurance-braided@v1",
+}
 _COMMON_CHILD_PROFILES = {
+    "complete-exact-nf-presentation@v1": "application/json",
     SUBJECT_SCHEMA: "application/json",
     CONTRACT.RECEIPT_SCHEMA: "application/json",
     C6.INPUT_SCHEMA: "application/json",
@@ -88,6 +101,21 @@ def _subject_loader(raw):
     return document
 
 
+def _fusion_subject_loader(raw):
+    document = parse_json(raw, "independent C6 fusion subject")
+    try:
+        C6.DBS.validate_spec_v3(document)
+    except (jsonschema.ValidationError, KeyError, TypeError, ValueError) as exc:
+        raise ExactIndependentC6ArchiveCoreRejected(
+            "independent C6 fusion subject is not exact spec@v3") from exc
+    if (
+            document["indexing"] != "scalar@v1" or
+            document["multiplicity_free"] is not True or
+            document["unrecognised"] != [] or document["R"] != {}):
+        _reject("independent C6 fusion subject is not complete scalar N/F")
+    return document
+
+
 def _receipt_loader(raw):
     try:
         return CONTRACT.loads_exact_document(raw)
@@ -129,7 +157,9 @@ def compile_profile_registry(additional_profiles):
     if len(supplied) != len(profiles) or supplied & set(_COMMON_CHILD_PROFILES):
         _reject("independent C6 extra profile universe is ambiguous")
     for schema, media_type in sorted(_COMMON_CHILD_PROFILES.items()):
-        if schema == SUBJECT_SCHEMA:
+        if schema == PAIR_SUBJECT_SCHEMAS["F"]:
+            loader = _fusion_subject_loader
+        elif schema == SUBJECT_SCHEMA:
             loader = _subject_loader
         elif schema == CONTRACT.RECEIPT_SCHEMA:
             loader = _receipt_loader
@@ -238,9 +268,9 @@ def _put(store, reference, raw):
     store[reference["artifact_id"]] = (copy_exact(reference), raw)
 
 
-def execute(source_id, source_schema, source_root_raw,
-            fusion, braided, rows, environment, *, contract_proposition):
-    """Run one fresh independent F/R process and mint scoped receipts."""
+def _kernel_execution(source_id, source_schema, source_root_raw,
+                      fusion, braided, environment):
+    """Run the common independent kernel and collect its exact closure."""
     input_state = C6._input_document(source_id, fusion, braided)
     (implementation, implementation_raw, implementation_reference,
      component_closure, sources) = C6._implementation_snapshot()
@@ -269,12 +299,6 @@ def execute(source_id, source_schema, source_root_raw,
         C6.KERNEL_PREFIX + C6._sha256(kernel_raw), C6.KERNEL_SCHEMA, kernel_raw)
     source_reference = CONTRACT.artifact_reference(
         source_id, source_schema, source_root_raw)
-    f_by_id = {
-        row["presentation_id"]: row["fusion"]
-        for row in kernel["fusion_results"]}
-    r_by_id = {
-        row["presentation_id"]: row["braided"]
-        for row in kernel["braided_results"]}
     artifacts = {}
     for reference, raw in (
             (source_reference, source_root_raw),
@@ -287,6 +311,39 @@ def execute(source_id, source_schema, source_root_raw,
         _put(
             artifacts, component["artifact"],
             sources[component["logical_name"]])
+    return {
+        "source_reference": source_reference,
+        "implementation": implementation,
+        "implementation_reference": implementation_reference,
+        "component_closure": component_closure,
+        "runtime_reference": runtime_reference,
+        "input_state": input_state,
+        "kernel_reference": kernel_reference,
+        "kernel": kernel,
+        "artifacts": artifacts,
+    }
+
+
+def execute(source_id, source_schema, source_root_raw,
+            fusion, braided, rows, environment, *, contract_proposition):
+    """Run one fresh independent F/R process and mint scoped receipts."""
+    common = _kernel_execution(
+        source_id, source_schema, source_root_raw,
+        fusion, braided, environment)
+    input_state = common["input_state"]
+    implementation = common["implementation"]
+    implementation_reference = common["implementation_reference"]
+    component_closure = common["component_closure"]
+    runtime_reference = common["runtime_reference"]
+    kernel_reference = common["kernel_reference"]
+    kernel = common["kernel"]
+    f_by_id = {
+        row["presentation_id"]: row["fusion"]
+        for row in kernel["fusion_results"]}
+    r_by_id = {
+        row["presentation_id"]: row["braided"]
+        for row in kernel["braided_results"]}
+    artifacts = common["artifacts"]
     output_rows = []
     for row in rows:
         subject = row["subject"]
@@ -342,7 +399,7 @@ def execute(source_id, source_schema, source_root_raw,
             "outcome": outcome,
         })
     return {
-        "source_reference": source_reference,
+        "source_reference": common["source_reference"],
         "implementation": implementation,
         "implementation_reference": implementation_reference,
         "runtime_reference": runtime_reference,
@@ -351,6 +408,444 @@ def execute(source_id, source_schema, source_root_raw,
         "kernel": kernel,
         "rows": output_rows,
         "artifacts": artifacts,
+    }
+
+
+def _pair_presentation(reference, raw, level):
+    expected_schema = PAIR_SUBJECT_SCHEMAS.get(level)
+    if expected_schema is None or reference.get(
+            "artifact_schema") != expected_schema:
+        _reject("independent C6 pair has an invalid " + level + " profile")
+    try:
+        C6._reference_matches_raw(
+            reference, raw, "independent C6 pair " + level + " subject")
+        document = parse_json(raw, "independent C6 pair " + level + " subject")
+        C6.DBS.validate_spec_v3(document)
+    except (
+            C6.CausalFamilyIndependentC6Rejected,
+            jsonschema.ValidationError,
+            KeyError, TypeError, ValueError) as exc:
+        raise ExactIndependentC6ArchiveCoreRejected(
+            "independent C6 pair has an invalid " + level + " subject") \
+            from exc
+    if (
+            document["indexing"] != "scalar@v1" or
+            document["multiplicity_free"] is not True or
+            document["unrecognised"] != [] or
+            (level == "F" and document["R"] != {})):
+        _reject("independent C6 pair left the complete scalar profile")
+    return document
+
+
+def _pair_primary_receipt(reference, raw, subject, level,
+                          *, fusion_receipt_id=None):
+    receipt = _receipt_loader(raw)
+    if CONTRACT.document_reference(receipt) != reference:
+        _reject("independent C6 pair primary receipt bytes changed")
+    expected_role = "primary_exact" if level == "F" else "dependent_exact"
+    expected_parents = [] if level == "F" else [fusion_receipt_id]
+    body = receipt["body"]
+    if (
+            body["subject"] != subject or
+            body["verifier_role"] != expected_role or
+            body["verification_scope"] != "one_closed_presentation" or
+            body["proposition_profile"] != PAIR_PROPOSITION_PROFILES[level] or
+            body["outcome"] != "PROVED" or
+            body["parent_receipt_ids"] != expected_parents):
+        _reject("independent C6 pair lacks its exact positive receipt chain")
+    return receipt
+
+
+def _pair_join_implementation():
+    relative = "prototype/category_l0_exact_independent_c6_archive_core_candidate.py"
+    try:
+        raw = open(os.path.join(C6._REPO, relative), "rb").read()
+    except OSError as exc:
+        raise ExactIndependentC6ArchiveCoreUnavailable(
+            "independent C6 pair join implementation is unavailable") from exc
+    reference = C6._component_reference(relative, raw)
+    return reference, raw
+
+
+def _assurance_plan(level):
+    return [{
+        "predicate_id": "exact_evidence_binding",
+        "cost_class": "C0_contract_bytes",
+        "depends_on": [],
+        "proposition": "exact-%s-primary-independent-evidence-binding@v1" %
+            level.lower(),
+    }, {
+        "predicate_id": "two_path_local_validity_join",
+        "cost_class": "C6_independent_replay",
+        "depends_on": ["exact_evidence_binding"],
+        "proposition": "two-path-%s-local-validity-assurance@v1" %
+            level.lower(),
+    }]
+
+
+def _assurance_receipt(
+        level, subject, primary, primary_reference, independent,
+        independent_reference, common, join_reference, join_closure,
+        *, fusion_assurance_reference=None):
+    evidence = sorted([
+        subject, primary_reference, independent_reference,
+        common["input_state"]["reference"], common["kernel_reference"],
+    ] + ([] if fusion_assurance_reference is None else [
+        fusion_assurance_reference]), key=lambda row: row["artifact_id"])
+    trace = [{
+        "predicate_id": "exact_evidence_binding",
+        "outcome": "PROVED",
+        "evidence_artifacts": evidence,
+    }, {
+        "predicate_id": "two_path_local_validity_join",
+        "outcome": "PROVED",
+        "evidence_artifacts": sorted([
+            primary_reference, independent_reference,
+        ] + ([] if fusion_assurance_reference is None else [
+            fusion_assurance_reference]), key=lambda row: row["artifact_id"]),
+    }]
+    return CONTRACT.build_assurance_composite_receipt(
+        subject=subject,
+        proposition_profile=PAIR_PROPOSITION_PROFILES[level],
+        verification_route_profile=PAIR_ASSURANCE_ROUTES[level],
+        runtime_contract=common["runtime_reference"],
+        implementation=join_reference,
+        component_closure=join_closure,
+        parent_receipt_ids=sorted([
+            primary["receipt_id"], independent["receipt_id"]]),
+        parent_implementation_ids=sorted([
+            primary["body"]["implementation"]["artifact_id"],
+            independent["body"]["implementation"]["artifact_id"],
+        ]),
+        predicate_plan=_assurance_plan(level), execution_trace=trace,
+        outcome="PROVED")
+
+
+def _build_pair_receipts(pair, common, fusion_primary, braided_primary):
+    f_stage = common["kernel"]["fusion_results"][0]["fusion"]
+    r_kernel = common["kernel"]["braided_results"][0]
+    f_trace = C6._f_trace(
+        f_stage, common["input_state"]["reference"],
+        common["kernel_reference"])
+    fusion_independent = CONTRACT.build_independent_object_receipt(
+        subject=pair["fusion_subject"],
+        proposition_profile=PAIR_PROPOSITION_PROFILES["F"],
+        verification_route_profile=C6._ROUTE_PROFILE["F"],
+        runtime_contract=common["runtime_reference"],
+        implementation=common["implementation_reference"],
+        component_closure=common["component_closure"],
+        primary_receipt_id=fusion_primary["receipt_id"],
+        primary_implementation_id=fusion_primary["body"]["implementation"]
+            ["artifact_id"],
+        predicate_plan=C6._predicate_plan("F"), execution_trace=f_trace,
+        outcome=f_stage["outcome"])
+    fusion_independent_raw = CI.canonical_bytes(fusion_independent)
+    fusion_independent_reference = CONTRACT.document_reference(
+        fusion_independent)
+    r_trace = C6._r_trace(
+        r_kernel["fusion_parent"], r_kernel["braided"],
+        common["input_state"]["reference"], common["kernel_reference"],
+        fusion_independent_reference)
+    braided_outcome = C6._outcome_for_r(r_kernel)
+    braided_independent = CONTRACT.build_independent_object_receipt(
+        subject=pair["braided_subject"],
+        proposition_profile=PAIR_PROPOSITION_PROFILES["R"],
+        verification_route_profile=C6._ROUTE_PROFILE["R"],
+        runtime_contract=common["runtime_reference"],
+        implementation=common["implementation_reference"],
+        component_closure=common["component_closure"],
+        primary_receipt_id=braided_primary["receipt_id"],
+        primary_implementation_id=braided_primary["body"]["implementation"]
+            ["artifact_id"],
+        predicate_plan=C6._predicate_plan("R"), execution_trace=r_trace,
+        outcome=braided_outcome)
+    braided_independent_raw = CI.canonical_bytes(braided_independent)
+    braided_independent_reference = CONTRACT.document_reference(
+        braided_independent)
+    if (
+            fusion_independent["body"]["outcome"] != "PROVED" or
+            braided_independent["body"]["outcome"] != "PROVED"):
+        _reject(
+            "independent C6 pair cannot compose a non-positive replay")
+    join_reference, join_raw = _pair_join_implementation()
+    join_closure = sorted(
+        [join_reference, *common["component_closure"]],
+        key=lambda row: row["artifact_id"])
+    fusion_assurance = _assurance_receipt(
+        "F", pair["fusion_subject"], fusion_primary,
+        pair["fusion_receipt_reference"], fusion_independent,
+        fusion_independent_reference, common, join_reference, join_closure)
+    fusion_assurance_raw = CI.canonical_bytes(fusion_assurance)
+    fusion_assurance_reference = CONTRACT.document_reference(fusion_assurance)
+    braided_assurance = _assurance_receipt(
+        "R", pair["braided_subject"], braided_primary,
+        pair["braided_receipt_reference"], braided_independent,
+        braided_independent_reference, common, join_reference, join_closure,
+        fusion_assurance_reference=fusion_assurance_reference)
+    braided_assurance_raw = CI.canonical_bytes(braided_assurance)
+    braided_assurance_reference = CONTRACT.document_reference(
+        braided_assurance)
+    return {
+        "fusion_independent": fusion_independent,
+        "fusion_independent_raw": fusion_independent_raw,
+        "fusion_independent_reference": fusion_independent_reference,
+        "braided_independent": braided_independent,
+        "braided_independent_raw": braided_independent_raw,
+        "braided_independent_reference": braided_independent_reference,
+        "fusion_assurance": fusion_assurance,
+        "fusion_assurance_raw": fusion_assurance_raw,
+        "fusion_assurance_reference": fusion_assurance_reference,
+        "braided_assurance": braided_assurance,
+        "braided_assurance_raw": braided_assurance_raw,
+        "braided_assurance_reference": braided_assurance_reference,
+        "join_reference": join_reference,
+        "join_raw": join_raw,
+    }
+
+
+def execute_primary_pair(source_id, source_schema, source_root_raw, pair,
+                         environment):
+    """Run one F/R kernel and mint genuine F and R two-path receipts."""
+    required = {
+        "fusion_subject", "fusion_subject_raw", "fusion_receipt",
+        "fusion_receipt_raw", "fusion_receipt_reference",
+        "braided_subject", "braided_subject_raw", "braided_receipt",
+        "braided_receipt_raw", "braided_receipt_reference",
+    }
+    if not isinstance(pair, dict) or set(pair) != required:
+        _reject("independent C6 pair input shape changed")
+    fusion_spec = _pair_presentation(
+        pair["fusion_subject"], pair["fusion_subject_raw"], "F")
+    braided_spec = _pair_presentation(
+        pair["braided_subject"], pair["braided_subject_raw"], "R")
+    if any(
+            CI.canonical_bytes(braided_spec[field]) !=
+                CI.canonical_bytes(fusion_spec[field])
+            for field in (
+                "schema", "indexing", "labels", "unit", "N", "F",
+                "unrecognised", "multiplicity_free")):
+        _reject("independent C6 pair R subject changed its exact F parent")
+    fusion_primary = _pair_primary_receipt(
+        pair["fusion_receipt_reference"], pair["fusion_receipt_raw"],
+        pair["fusion_subject"], "F")
+    braided_primary = _pair_primary_receipt(
+        pair["braided_receipt_reference"], pair["braided_receipt_raw"],
+        pair["braided_subject"], "R",
+        fusion_receipt_id=fusion_primary["receipt_id"])
+    if (
+            fusion_primary != pair["fusion_receipt"] or
+            braided_primary != pair["braided_receipt"]):
+        _reject("independent C6 pair receipt document changed")
+    fusion = [{
+        "presentation": pair["fusion_subject"], "spec": fusion_spec}]
+    braided = [{
+        "presentation": pair["braided_subject"],
+        "parent_fusion_presentation": pair["fusion_subject"],
+        "spec": braided_spec,
+    }]
+    common = _kernel_execution(
+        source_id, source_schema, source_root_raw,
+        fusion, braided, environment)
+    receipts = _build_pair_receipts(
+        pair, common, fusion_primary, braided_primary)
+    for reference, raw in (
+            (pair["fusion_subject"], pair["fusion_subject_raw"]),
+            (pair["braided_subject"], pair["braided_subject_raw"]),
+            (pair["fusion_receipt_reference"], pair["fusion_receipt_raw"]),
+            (pair["braided_receipt_reference"], pair["braided_receipt_raw"]),
+            (receipts["fusion_independent_reference"],
+             receipts["fusion_independent_raw"]),
+            (receipts["braided_independent_reference"],
+             receipts["braided_independent_raw"]),
+            (receipts["fusion_assurance_reference"],
+             receipts["fusion_assurance_raw"]),
+            (receipts["braided_assurance_reference"],
+             receipts["braided_assurance_raw"]),
+            (receipts["join_reference"], receipts["join_raw"])):
+        _put(common["artifacts"], reference, raw)
+    common["pair"] = {
+        "fusion": {
+            "subject": pair["fusion_subject"],
+            "primary_receipt": pair["fusion_receipt_reference"],
+            "independent_receipt": receipts[
+                "fusion_independent_reference"],
+            "assurance_receipt": receipts["fusion_assurance_reference"],
+            "outcome": receipts["fusion_assurance"]["body"]["outcome"],
+        },
+        "braided": {
+            "subject": pair["braided_subject"],
+            "parent_fusion_subject": pair["fusion_subject"],
+            "primary_receipt": pair["braided_receipt_reference"],
+            "independent_receipt": receipts[
+                "braided_independent_reference"],
+            "independent_fusion_receipt": receipts[
+                "fusion_independent_reference"],
+            "fusion_assurance_receipt": receipts[
+                "fusion_assurance_reference"],
+            "assurance_receipt": receipts["braided_assurance_reference"],
+            "outcome": receipts["braided_assurance"]["body"]["outcome"],
+        },
+    }
+    common["join_implementation_reference"] = receipts["join_reference"]
+    return common
+
+
+def validate_primary_pair_reopened(
+        resolved, root_id, artifact_index, source_id, source_schema,
+        source_root_raw, pair, body):
+    """Deep-replay one archived F/R two-path receipt chain without Julia."""
+    indexed = {row["artifact_id"]: row for row in artifact_index}
+    physical = set(resolved.artifact_ids) - {
+        root_id, resolved.manifest["body"]["profile_registry"]["artifact_id"]}
+    if len(indexed) != len(artifact_index) or set(indexed) != physical:
+        _reject("independent C6 pair index differs from its physical closure")
+    source_reference = CONTRACT.artifact_reference(
+        source_id, source_schema, source_root_raw)
+    if (
+            body["source_discovery"] != source_reference or
+            resolved.artifact_bytes(source_id) != source_root_raw):
+        _reject("independent C6 pair copied source root changed")
+    fusion_spec = _pair_presentation(
+        pair["fusion_subject"], pair["fusion_subject_raw"], "F")
+    braided_spec = _pair_presentation(
+        pair["braided_subject"], pair["braided_subject_raw"], "R")
+    if any(
+            CI.canonical_bytes(braided_spec[field]) !=
+                CI.canonical_bytes(fusion_spec[field])
+            for field in (
+                "schema", "indexing", "labels", "unit", "N", "F",
+                "unrecognised", "multiplicity_free")):
+        _reject("independent C6 reopened pair changed its F parent")
+    fusion_primary = _pair_primary_receipt(
+        pair["fusion_receipt_reference"], pair["fusion_receipt_raw"],
+        pair["fusion_subject"], "F")
+    braided_primary = _pair_primary_receipt(
+        pair["braided_receipt_reference"], pair["braided_receipt_raw"],
+        pair["braided_subject"], "R",
+        fusion_receipt_id=fusion_primary["receipt_id"])
+    if (
+            fusion_primary != pair["fusion_receipt"] or
+            braided_primary != pair["braided_receipt"]):
+        _reject("independent C6 reopened pair receipt document changed")
+    fusion = [{
+        "presentation": pair["fusion_subject"], "spec": fusion_spec}]
+    braided = [{
+        "presentation": pair["braided_subject"],
+        "parent_fusion_presentation": pair["fusion_subject"],
+        "spec": braided_spec,
+    }]
+    input_state = C6._input_document(source_id, fusion, braided)
+    if (
+            body["kernel_input"] != input_state["reference"] or
+            resolved.artifact_bytes(input_state["reference"]["artifact_id"]) !=
+                input_state["raw"]):
+        _reject("independent C6 pair input changed")
+    (implementation, implementation_raw, implementation_reference,
+     component_closure, sources) = C6._implementation_snapshot()
+    if (
+            body["independent_implementation"] != implementation_reference or
+            resolved.artifact_bytes(implementation_reference[
+                "artifact_id"]) != implementation_raw):
+        _reject("independent C6 pair implementation changed")
+    expected_artifacts = {
+        source_reference["artifact_id"]: (source_reference, source_root_raw),
+        implementation_reference["artifact_id"]: (
+            implementation_reference, implementation_raw),
+    }
+    for component in implementation["body"]["components"]:
+        reference = component["artifact"]
+        raw = sources[component["logical_name"]]
+        if resolved.artifact_bytes(reference["artifact_id"]) != raw:
+            _reject("independent C6 pair component bytes changed")
+        expected_artifacts[reference["artifact_id"]] = (reference, raw)
+    runtime_raw = resolved.artifact_bytes(body["runtime_contract"][
+        "artifact_id"])
+    runtime = _runtime_loader(runtime_raw)
+    runtime_reference = CONTRACT.artifact_reference(
+        runtime["attestation_id"], RUNTIME.SCHEMA, runtime_raw)
+    if runtime_reference != body["runtime_contract"]:
+        _reject("independent C6 pair runtime reference changed")
+    kernel_raw = resolved.artifact_bytes(body["kernel_result"]["artifact_id"])
+    kernel = C6._validate_kernel(
+        _canonical_loader(kernel_raw), input_state["document"])
+    kernel_reference = CONTRACT.artifact_reference(
+        C6.KERNEL_PREFIX + C6._sha256(kernel_raw), C6.KERNEL_SCHEMA, kernel_raw)
+    if kernel_reference != body["kernel_result"]:
+        _reject("independent C6 pair kernel reference changed")
+    common = {
+        "implementation_reference": implementation_reference,
+        "component_closure": component_closure,
+        "runtime_reference": runtime_reference,
+        "input_state": input_state,
+        "kernel_reference": kernel_reference,
+        "kernel": kernel,
+    }
+    receipts = _build_pair_receipts(
+        pair, common, fusion_primary, braided_primary)
+    expected_paths = {
+        "fusion": {
+            "subject": pair["fusion_subject"],
+            "primary_receipt": pair["fusion_receipt_reference"],
+            "independent_receipt": receipts[
+                "fusion_independent_reference"],
+            "assurance_receipt": receipts["fusion_assurance_reference"],
+            "outcome": receipts["fusion_assurance"]["body"]["outcome"],
+        },
+        "braided": {
+            "subject": pair["braided_subject"],
+            "parent_fusion_subject": pair["fusion_subject"],
+            "primary_receipt": pair["braided_receipt_reference"],
+            "independent_receipt": receipts[
+                "braided_independent_reference"],
+            "independent_fusion_receipt": receipts[
+                "fusion_independent_reference"],
+            "fusion_assurance_receipt": receipts[
+                "fusion_assurance_reference"],
+            "assurance_receipt": receipts["braided_assurance_reference"],
+            "outcome": receipts["braided_assurance"]["body"]["outcome"],
+        },
+    }
+    if (
+            body["paths"] != expected_paths or
+            body["join_implementation"] != receipts["join_reference"]):
+        _reject("independent C6 pair receipt paths changed")
+    for reference, raw in (
+            (runtime_reference, runtime_raw),
+            (input_state["reference"], input_state["raw"]),
+            (kernel_reference, kernel_raw),
+            (pair["fusion_subject"], pair["fusion_subject_raw"]),
+            (pair["braided_subject"], pair["braided_subject_raw"]),
+            (pair["fusion_receipt_reference"], pair["fusion_receipt_raw"]),
+            (pair["braided_receipt_reference"], pair["braided_receipt_raw"]),
+            (receipts["fusion_independent_reference"],
+             receipts["fusion_independent_raw"]),
+            (receipts["braided_independent_reference"],
+             receipts["braided_independent_raw"]),
+            (receipts["fusion_assurance_reference"],
+             receipts["fusion_assurance_raw"]),
+            (receipts["braided_assurance_reference"],
+             receipts["braided_assurance_raw"]),
+            (receipts["join_reference"], receipts["join_raw"])):
+        if resolved.artifact_bytes(reference["artifact_id"]) != raw:
+            _reject("independent C6 pair artifact bytes changed")
+        expected_artifacts[reference["artifact_id"]] = (reference, raw)
+    if (
+            set(expected_artifacts) != set(indexed) or
+            any(indexed[identity] != value[0]
+                for identity, value in expected_artifacts.items())):
+        _reject("independent C6 pair retained an extra or missing artifact")
+    return {
+        "fusion_primary_receipt_id": fusion_primary["receipt_id"],
+        "fusion_independent_receipt_id": receipts[
+            "fusion_independent"]["receipt_id"],
+        "fusion_assurance_receipt_id": receipts[
+            "fusion_assurance"]["receipt_id"],
+        "braided_primary_receipt_id": braided_primary["receipt_id"],
+        "braided_independent_receipt_id": receipts[
+            "braided_independent"]["receipt_id"],
+        "braided_assurance_receipt_id": receipts[
+            "braided_assurance"]["receipt_id"],
+        "kernel": kernel,
     }
 
 

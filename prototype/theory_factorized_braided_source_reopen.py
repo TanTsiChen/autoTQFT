@@ -90,6 +90,12 @@ def _selected_primary_pair(parent, result_root, survivor):
                 braided_summary, str(attempt_root), "braiding"))
         fusion_reference = fusion_row["proposal_reference"]
         braided_reference = braided_row["proposal_reference"]
+        if (
+                fusion_reference["artifact_schema"] !=
+                    "complete-exact-nf-presentation@v1" or
+                braided_reference["artifact_schema"] !=
+                    "complete-exact-nfr-presentation@v1"):
+            _reject("factorized selected F/R presentation profiles changed")
         fusion_raw = fusion_raw_by_id[fusion_reference["artifact_id"]]
         braided_raw = braided_raw_by_id[braided_reference["artifact_id"]]
         fusion_receipt = fusion_row["receipt"]

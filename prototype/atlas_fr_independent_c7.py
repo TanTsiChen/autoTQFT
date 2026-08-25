@@ -11,6 +11,7 @@ import hashlib
 import itertools
 import os
 import subprocess
+import sys
 import tempfile
 
 import atlas_f_primary_artifact as F_ARTIFACT
@@ -52,6 +53,36 @@ class IndependentC7Unavailable(RuntimeError):
 
 class IndependentC7Disagreement(RuntimeError):
     """The complete independent SP2 envelope differs from primary C7."""
+
+
+_PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+
+
+def _emit_progress(phase, state, *, unit_kind, unit_id,
+                   unit_ordinal, unit_count, level):
+    """Expose exact replay stages without affecting the mathematical path."""
+    try:
+        event = {
+            "schema": "scientific-operational-progress-event@v1-candidate",
+            "lane": "category_independent_c7",
+            "context": "PYTHON_REPLAY",
+            "phase": phase,
+            "unit_kind": unit_kind,
+            "unit_id": unit_id,
+            "unit_ordinal": unit_ordinal,
+            "unit_count": unit_count,
+            "state": state,
+            "message": "level=%s; best-effort operational progress only" %
+                level,
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+        }
+        sys.stderr.write(_PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        return
 
 
 def _copy_exact(value):
@@ -486,6 +517,17 @@ def replay_category_identity(
         logical_identity, expected_subject, *, level,
         julia_bin=None, julia_project=None):
     """Freshly reconstruct and compare the complete scalar F or R SP2."""
+    def observe(phase, state, *, unit_kind="REPLAY_PHASE", unit_id=None,
+                unit_ordinal=1, unit_count=1):
+        try:
+            _emit_progress(
+                phase, state, unit_kind=unit_kind,
+                unit_id=unit_id or level + "|" + phase,
+                unit_ordinal=unit_ordinal, unit_count=unit_count,
+                level=level)
+        except Exception:
+            return
+
     if level not in {"F", "R"}:
         raise IndependentC7Rejected("independent C7 level must be F or R")
     if level == "F":
@@ -509,8 +551,10 @@ def replay_category_identity(
     if any(value > 1 for value in tensor.values()):
         raise IndependentC7Rejected(
             "genuine multiplicity requires unresolved equivalence@v2")
+    observe("CANONICAL_MINIMIZER_ATLAS", "STARTED")
     canonical_payload, minimizers = _canonical_ring_and_minimizers(
         labels, unit, tensor)
+    observe("CANONICAL_MINIMIZER_ATLAS", "RETURNED")
     primary_based_ring = expected_subject["payload"]["based_ring_identity"]
     K2.validate_based_ring_identity(primary_based_ring)
     if canonical_payload != primary_based_ring["payload"]:
@@ -526,40 +570,67 @@ def replay_category_identity(
         (row[0], row[1], row[2]): row[3]
         for row in canonical_payload["N"]
     }
+    observe("COORDINATE_UNIVERSE", "STARTED")
     fkeys, rkeys, vertices, f_matrix, joint_matrix = _coordinate_data(
         canonical_labels, canonical_unit, canonical_tensor)
+    observe("COORDINATE_UNIVERSE", "RETURNED")
+    observe("SOURCE_PRESENTATION", "STARTED")
     source_f = _source_f_table(logical_f, labels, unit, tensor)
     source_r = (
         None if logical_r is None else
         _source_r_table(logical_r, labels, unit, tensor))
+    observe("SOURCE_PRESENTATION", "RETURNED")
 
     evaluator_candidates = []
     signature_metadata = []
     f_cache = {}
     joint_cache = {}
+    candidate_total = len(minimizers) * (1 if level == "F" else 2)
+    progress_ordinal = 0
     for index, minimizer in enumerate(minimizers):
         f_values = _pull_values(fkeys, source_f, minimizer)
         candidate_id = "F-%08d" % index
+        progress_ordinal += 1
+        observe(
+            "SIGNATURE_CANDIDATE", "STARTED",
+            unit_kind="SIGNATURE_CANDIDATE", unit_id=candidate_id,
+            unit_ordinal=progress_ordinal, unit_count=candidate_total)
         descriptor, metadata = _signature_candidate(
             candidate_id, f_values, f_matrix, f_cache)
         evaluator_candidates.append(descriptor)
         signature_metadata.append(metadata)
+        observe(
+            "SIGNATURE_CANDIDATE", "RETURNED",
+            unit_kind="SIGNATURE_CANDIDATE", unit_id=candidate_id,
+            unit_ordinal=progress_ordinal, unit_count=candidate_total)
         if source_r is not None:
             r_values = _pull_values(rkeys, source_r, minimizer)
             candidate_id = "R-%08d" % index
+            progress_ordinal += 1
+            observe(
+                "SIGNATURE_CANDIDATE", "STARTED",
+                unit_kind="SIGNATURE_CANDIDATE", unit_id=candidate_id,
+                unit_ordinal=progress_ordinal, unit_count=candidate_total)
             descriptor, metadata = _signature_candidate(
                 candidate_id, f_values + r_values,
                 joint_matrix, joint_cache)
             evaluator_candidates.append(descriptor)
             signature_metadata.append(metadata)
+            observe(
+                "SIGNATURE_CANDIDATE", "RETURNED",
+                unit_kind="SIGNATURE_CANDIDATE", unit_id=candidate_id,
+                unit_ordinal=progress_ordinal, unit_count=candidate_total)
     evaluator_candidates.sort(key=lambda row: row["candidate_id"])
     signature_metadata.sort(key=lambda row: row["candidate_id"])
     evaluator_input = {
         "schema": EVALUATOR_INPUT_SCHEMA,
         "candidates": evaluator_candidates,
     }
+    observe("INVARIANT_EVALUATOR", "STARTED")
     evaluator_output, runtime_attestation = _run_evaluator(
         evaluator_input, julia_bin=julia_bin, julia_project=julia_project)
+    observe("INVARIANT_EVALUATOR", "RETURNED")
+    observe("SIGNATURE_RECONSTRUCTION", "STARTED")
     signature_rows, _unused_minimum = _complete_signatures(
         signature_metadata, evaluator_output)
     f_rows = [row for row in signature_rows if row["candidate_id"].startswith("F-")]
@@ -572,7 +643,9 @@ def replay_category_identity(
     joint_signature = (
         None if level == "F" else
         min(row["signature"] for row in r_rows))
+    observe("SIGNATURE_RECONSTRUCTION", "RETURNED")
 
+    observe("SP2_RECONSTRUCTION", "STARTED")
     sparse_n = _sparse_n(labels, tensor)
     fusion_subject = K2.mint_spine_identity(
         "F", labels, unit, sparse_n,
@@ -591,6 +664,7 @@ def replay_category_identity(
     if not _same_identity(independent_subject, expected_subject):
         raise IndependentC7Disagreement(
             "independent C7 complete SP2 envelope disagrees with primary C7")
+    observe("SP2_RECONSTRUCTION", "RETURNED")
 
     body = {
         "level": level,

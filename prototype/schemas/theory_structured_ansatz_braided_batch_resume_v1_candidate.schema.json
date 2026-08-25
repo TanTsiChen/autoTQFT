@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/theory_structured_ansatz_braided_batch_resume_v1_candidate.schema.json",
+  "oneOf": [
+    {"$ref": "#/$defs/plan"},
+    {"$ref": "#/$defs/receipt"},
+    {"$ref": "#/$defs/result"},
+    {"$ref": "#/$defs/complete"}
+  ],
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_id", "artifact_schema", "media_type", "byte_count", "sha256"],
+      "properties": {
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"const": "scientific-lane-neutral-verified-category-member@v1-candidate"},
+        "media_type": {"const": "application/json"},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scientific_authority", "execution_authority", "resume_authority",
+        "standalone_authority", "category_validity_authority",
+        "category_identity_authority", "equivalence_authority",
+        "external_comparison_authority", "novelty_authority",
+        "activation_authority", "admission_authority", "release_authority",
+        "writer_authority", "product_authority"
+      ],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "execution_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false},
+        "category_validity_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "external_comparison_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "activation_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["logical_name", "byte_count", "sha256"],
+      "properties": {
+        "logical_name": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "common": {
+      "type": "object",
+      "required": ["schema", "document_kind", "body"],
+      "properties": {
+        "schema": {"const": "structured-ansatz-braided-batch-resume@v1-candidate"},
+        "document_kind": {"enum": ["PLAN", "MEMBER_RECEIPT", "RESULT", "COMPLETE"]},
+        "body": {"type": "object"}
+      }
+    },
+    "plan": {
+      "allOf": [
+        {"$ref": "#/$defs/common"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema", "document_kind", "plan_id", "body"],
+          "properties": {
+            "schema": {"const": "structured-ansatz-braided-batch-resume@v1-candidate"},
+            "document_kind": {"const": "PLAN"},
+            "plan_id": {"type": "string", "pattern": "^structured-ansatz-braided-batch-plan-sha256-[0-9a-f]{64}$"},
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["authority", "batch_id", "batch_byte_count", "batch_sha256", "candidate_count", "implementation_bindings", "immutable_input_snapshot", "candidate_is_resume_unit", "incomplete_candidate_restarts_from_beginning", "cross_version_reuse_allowed", "final_result_is_resume_root", "authorities"],
+              "properties": {
+                "authority": {"const": "finite_untrusted_candidate_plan_local_complete_member_resume_no_scientific_authority"},
+                "batch_id": {"type": "string", "pattern": "^structured-ansatz-candidate-batch-sha256-[0-9a-f]{64}$"},
+                "batch_byte_count": {"type": "integer", "minimum": 1},
+                "batch_sha256": {"$ref": "#/$defs/digest"},
+                "candidate_count": {"type": "integer", "minimum": 1},
+                "implementation_bindings": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/binding"}},
+                "immutable_input_snapshot": {"const": true},
+                "candidate_is_resume_unit": {"const": true},
+                "incomplete_candidate_restarts_from_beginning": {"const": true},
+                "cross_version_reuse_allowed": {"const": false},
+                "final_result_is_resume_root": {"const": false},
+                "authorities": {"$ref": "#/$defs/authorities"}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "receipt": {
+      "allOf": [
+        {"$ref": "#/$defs/common"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema", "document_kind", "receipt_id", "body"],
+          "properties": {
+            "schema": {"const": "structured-ansatz-braided-batch-resume@v1-candidate"},
+            "document_kind": {"const": "MEMBER_RECEIPT"},
+            "receipt_id": {"type": "string", "pattern": "^structured-ansatz-braided-batch-member-receipt-sha256-[0-9a-f]{64}$"},
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["authority", "plan_id", "batch_id", "candidate_ordinal", "candidate_record_id", "archive_manifest_id", "verified_category_member", "artifact_count", "public_durable_reopen_passed", "complete_candidate_reusable", "partial_candidate_reusable", "category_algebra_recomputed_by_receipt", "authorities"],
+              "properties": {
+                "authority": {"const": "one_deep_reopened_candidate_archive_operational_receipt_no_scientific_authority"},
+                "plan_id": {"type": "string"},
+                "batch_id": {"type": "string"},
+                "candidate_ordinal": {"type": "integer", "minimum": 1},
+                "candidate_record_id": {"type": "string"},
+                "archive_manifest_id": {"type": "string", "pattern": "^closed-artifact-manifest-sha256-[0-9a-f]{64}$"},
+                "verified_category_member": {"$ref": "#/$defs/artifactReference"},
+                "artifact_count": {"type": "integer", "minimum": 1},
+                "public_durable_reopen_passed": {"const": true},
+                "complete_candidate_reusable": {"const": true},
+                "partial_candidate_reusable": {"const": false},
+                "category_algebra_recomputed_by_receipt": {"const": false},
+                "authorities": {"$ref": "#/$defs/authorities"}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "result": {
+      "allOf": [
+        {"$ref": "#/$defs/common"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema", "document_kind", "result_id", "body"],
+          "properties": {
+            "schema": {"const": "structured-ansatz-braided-batch-resume@v1-candidate"},
+            "document_kind": {"const": "RESULT"},
+            "result_id": {"type": "string", "pattern": "^structured-ansatz-braided-batch-result-sha256-[0-9a-f]{64}$"},
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["authority", "plan_id", "batch_id", "candidate_count", "completed_candidate_count", "receipt_ids", "all_candidate_archives_deep_reopened", "candidate_reuse_provenance_scientifically_inert", "category_algebra_recomputed_by_result", "authorities"],
+              "properties": {
+                "authority": {"const": "complete_ordered_candidate_archive_accounting_no_scientific_authority"},
+                "plan_id": {"type": "string"},
+                "batch_id": {"type": "string"},
+                "candidate_count": {"type": "integer", "minimum": 1},
+                "completed_candidate_count": {"type": "integer", "minimum": 1},
+                "receipt_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+                "all_candidate_archives_deep_reopened": {"const": true},
+                "candidate_reuse_provenance_scientifically_inert": {"const": true},
+                "category_algebra_recomputed_by_result": {"const": false},
+                "authorities": {"$ref": "#/$defs/authorities"}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "complete": {
+      "allOf": [
+        {"$ref": "#/$defs/common"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema", "document_kind", "complete_id", "body"],
+          "properties": {
+            "schema": {"const": "structured-ansatz-braided-batch-resume@v1-candidate"},
+            "document_kind": {"const": "COMPLETE"},
+            "complete_id": {"type": "string", "pattern": "^structured-ansatz-braided-batch-complete-sha256-[0-9a-f]{64}$"},
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["authority", "plan_id", "batch_id", "result_id", "result_byte_count", "result_sha256", "terminal_root_not_resume_eligible", "published_last", "authorities"],
+              "properties": {
+                "authority": {"const": "terminal_batch_observation_root_no_scientific_authority"},
+                "plan_id": {"type": "string"},
+                "batch_id": {"type": "string"},
+                "result_id": {"type": "string"},
+                "result_byte_count": {"type": "integer", "minimum": 1},
+                "result_sha256": {"$ref": "#/$defs/digest"},
+                "terminal_root_not_resume_eligible": {"const": true},
+                "published_last": {"const": true},
+                "authorities": {"$ref": "#/$defs/authorities"}
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

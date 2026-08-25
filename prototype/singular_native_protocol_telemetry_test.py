@@ -78,6 +78,36 @@ def main() -> int:
     stage_line = TELEMETRY.STAGE_PREFIX + json.dumps(
         stage, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     assert TELEMETRY.parse_stage_protocol_line(stage_line) == stage
+    presentation = TELEMETRY.build_stage_event(
+        stage="presentation_ready", iteration=0, selected=0,
+        basis_size=0, remaining=170,
+        details={
+            "input_total": 170,
+            "presentation_generator_count": 170,
+            "presentation_variable_count": 12,
+            "presentation_term_count": 473,
+            "presentation_min_terms": 2,
+            "presentation_max_terms": 5,
+            "presentation_max_monomial_degree": 15,
+            "presentation_total_monomial_degree": 2930,
+        })
+    presentation_line = TELEMETRY.STAGE_PREFIX + json.dumps(
+        presentation, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":"))
+    assert TELEMETRY.parse_stage_protocol_line(
+        presentation_line) == presentation
+    presentation_message = TELEMETRY.parse_stage_message(
+        "pentagon: exact GB presentation_ready iteration=0 selected=0 "
+        "basis=0 remaining=170 presentation_generators=170 "
+        "presentation_variables=12 presentation_terms=473 "
+        "presentation_term_range=2-5 presentation_max_degree=15 "
+        "presentation_total_degree=2930")
+    assert presentation_message["stage"] == "presentation_ready"
+    assert presentation_message["remaining"] == 170
+    assert presentation_message["details"][
+        "presentation_generators"] == 170
+    assert presentation_message["details"][
+        "presentation_total_degree"] == 2930
     assert TELEMETRY.parse_stage_protocol_line("ordinary worker line") is None
     bad_accounting = copy.deepcopy(stage)
     bad_accounting["details"]["resolved_count"] = 2

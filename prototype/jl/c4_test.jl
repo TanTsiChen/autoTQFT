@@ -92,6 +92,29 @@ end
 @assert normalization_rejected
 @assert length(localized_historical.gens) == 4
 @assert length(localized_normalized.gens) == 3
+localized_shape = Solve._c4_singular_presentation_shape(
+    localized_normalized.gens)
+@assert localized_shape == (
+    generators = 3, variables = 3, terms = 6,
+    min_terms = 2, max_terms = 2,
+    max_monomial_degree = 2, total_monomial_degree = 5)
+localized_shape_message = Solve._c4_exact_gb_progress_message(
+    "presentation_ready", 0, 0, 0, localized_shape.generators;
+    presentation_generator_count = localized_shape.generators,
+    presentation_variable_count = localized_shape.variables,
+    presentation_term_count = localized_shape.terms,
+    presentation_min_terms = localized_shape.min_terms,
+    presentation_max_terms = localized_shape.max_terms,
+    presentation_max_monomial_degree =
+        localized_shape.max_monomial_degree,
+    presentation_total_monomial_degree =
+        localized_shape.total_monomial_degree)
+@assert occursin("presentation_generators=3", localized_shape_message)
+@assert occursin("presentation_variables=3", localized_shape_message)
+@assert occursin("presentation_terms=6", localized_shape_message)
+@assert occursin("presentation_term_range=2-2", localized_shape_message)
+@assert occursin("presentation_max_degree=2", localized_shape_message)
+@assert occursin("presentation_total_degree=5", localized_shape_message)
 historical_localized_context =
     Solve.Witness._localized_rabinowitsch_context(
         Any[], [1, 2], Set([1]);
@@ -1498,9 +1521,22 @@ try
     @assert fib_affine_first isa Solve.PentagonSolved
     ENV["AUTOTQFT_C4_EXACT_GB"] =
         Solve.C4_LOCALIZED_M1_INCREMENTAL_STRATEGY
-    fib_localized_first = Solve.solve_pentagon(
-        fib_labels, fib_unit, fib_Nc)
+    localized_progress_io = IOBuffer()
+    prior_progress_io = Solve.C4_EXACT_GB_PROGRESS_IO[]
+    fib_localized_first = nothing
+    try
+        Solve.C4_EXACT_GB_PROGRESS_IO[] = localized_progress_io
+        fib_localized_first = Solve.solve_pentagon(
+            fib_labels, fib_unit, fib_Nc)
+    finally
+        Solve.C4_EXACT_GB_PROGRESS_IO[] = prior_progress_io
+    end
     @assert fib_localized_first isa Solve.PentagonSolved
+    localized_progress_raw = String(take!(localized_progress_io))
+    @assert occursin("\"stage\":\"presentation_ready\"",
+                     localized_progress_raw)
+    @assert occursin("presentation_generators=10",
+                     localized_progress_raw)
     @assert fib_localized_first.solutions ==
             fib_affine_first.solutions
     @assert fib_localized_first.evidence[

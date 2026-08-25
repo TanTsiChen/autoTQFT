@@ -1164,6 +1164,17 @@ function _c4_exact_gb_progress_message(
     basis_engine = detail(:basis_engine)
     carrier_size = detail(:carrier_size)
     dimension = detail(:dimension)
+    presentation_generator_count =
+        detail(:presentation_generator_count)
+    presentation_variable_count =
+        detail(:presentation_variable_count)
+    presentation_term_count = detail(:presentation_term_count)
+    presentation_min_terms = detail(:presentation_min_terms)
+    presentation_max_terms = detail(:presentation_max_terms)
+    presentation_max_monomial_degree =
+        detail(:presentation_max_monomial_degree)
+    presentation_total_monomial_degree =
+        detail(:presentation_total_monomial_degree)
     seconds = detail(:seconds)
     string(
         system === nothing ? "pentagon" : String(system),
@@ -1193,6 +1204,18 @@ function _c4_exact_gb_progress_message(
         carrier_size === nothing ?
             "" : " carrier=$(carrier_size)",
         dimension === nothing ? "" : " dim=$(dimension)",
+        presentation_generator_count === nothing ?
+            "" : " presentation_generators=$(presentation_generator_count)",
+        presentation_variable_count === nothing ?
+            "" : " presentation_variables=$(presentation_variable_count)",
+        presentation_term_count === nothing ?
+            "" : " presentation_terms=$(presentation_term_count)",
+        presentation_min_terms === nothing ?
+            "" : " presentation_term_range=$(presentation_min_terms)-$(presentation_max_terms)",
+        presentation_max_monomial_degree === nothing ?
+            "" : " presentation_max_degree=$(presentation_max_monomial_degree)",
+        presentation_total_monomial_degree === nothing ?
+            "" : " presentation_total_degree=$(presentation_total_monomial_degree)",
         seconds === nothing ?
             "" : " t=$(round(seconds; digits=3))s")
 end
@@ -1292,6 +1315,45 @@ function _c4_generator_support(generator)
         end
     end
     support
+end
+
+"""Summarize the exact Singular presentation before a long basis call.
+
+The summary is an operational linear scan.  It neither changes the ideal nor
+selects a solver route, and callers must treat an unavailable summary as a
+missing observation rather than a scientific failure.
+"""
+function _c4_singular_presentation_shape(generators)
+    generator_count = length(generators)
+    generator_count == 0 && return (
+        generators = 0, variables = 0, terms = 0,
+        min_terms = 0, max_terms = 0,
+        max_monomial_degree = 0, total_monomial_degree = 0)
+    variable_count = _c4_generator_variable_count(generators)
+    term_counts = Int[]
+    max_monomial_degree = 0
+    total_monomial_degree = 0
+    for generator in generators
+        exponents = collect(Singular.exponent_vectors(generator))
+        push!(term_counts, length(exponents))
+        for vector in exponents
+            degree = 0
+            for exponent in vector
+                value = Int(exponent)
+                degree += value
+            end
+            max_monomial_degree = max(max_monomial_degree, degree)
+            total_monomial_degree += degree
+        end
+    end
+    (
+        generators = generator_count,
+        variables = variable_count,
+        terms = sum(term_counts),
+        min_terms = minimum(term_counts),
+        max_terms = maximum(term_counts),
+        max_monomial_degree = max_monomial_degree,
+        total_monomial_degree = total_monomial_degree)
 end
 
 """Choose one deterministic exact-GB batch with broad variable coverage.
@@ -3015,6 +3077,52 @@ function solve_pentagon(labels, unit, Nc)
                         localized_generator_normalization)
                 localization_factor_count =
                     localized_probe.factor_count
+                presentation_shape = try
+                    _c4_singular_presentation_shape(
+                        localized_probe.gens)
+                catch err
+                    (err isa InterruptException ||
+                     err isa OutOfMemoryError) && rethrow()
+                    nothing
+                end
+                if presentation_shape !== nothing
+                    try
+                        println(
+                            "presolve: all-M1 normalized presentation ready ",
+                            "(vars=", presentation_shape.variables,
+                            ", gens=", presentation_shape.generators,
+                            ", terms=", presentation_shape.terms,
+                            ", term_range=", presentation_shape.min_terms,
+                            "-", presentation_shape.max_terms,
+                            ", max_degree=",
+                            presentation_shape.max_monomial_degree,
+                            ", total_degree=",
+                            presentation_shape.total_monomial_degree, ")")
+                        flush(stdout)
+                        _c4_emit_progress(
+                            exact_gb_progress, "presentation_ready",
+                            0, 0, 0, presentation_shape.generators;
+                            input_total = presentation_shape.generators,
+                            presentation_generator_count =
+                                presentation_shape.generators,
+                            presentation_variable_count =
+                                presentation_shape.variables,
+                            presentation_term_count =
+                                presentation_shape.terms,
+                            presentation_min_terms =
+                                presentation_shape.min_terms,
+                            presentation_max_terms =
+                                presentation_shape.max_terms,
+                            presentation_max_monomial_degree =
+                                presentation_shape.max_monomial_degree,
+                            presentation_total_monomial_degree =
+                                presentation_shape.total_monomial_degree)
+                    catch err
+                        (err isa InterruptException ||
+                         err isa OutOfMemoryError) && rethrow()
+                        nothing
+                    end
+                end
                 println(
                     "presolve: all-M1 normalized localization degrevlex ",
                     "GB start (strategy=", exact_gb_strategy,

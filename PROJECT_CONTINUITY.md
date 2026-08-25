@@ -97,6 +97,39 @@ and public-reopen contracts. Ordinary external process monitoring may report
 liveness or exit, but that operational observation never grants scientific
 authority.
 
+### Separate long-task survival from scientific persistence
+
+**Lesson:** use a named `tmux` session to keep a long process alive and visible,
+and use the claim-specific artifact contract to preserve reusable scientific
+work. Neither mechanism substitutes for the other, and a generic job
+supervisor is not needed between them.
+
+**Evidence basis and why:** reviewed long-run failures showed two independent
+operational hazards: a scientific child can exit before returning a protocol
+response, and an overlong interactively injected launch command can be
+truncated before the intended program starts. A live-process monitor cannot
+explain either event after its terminal disappears. A retained compute pane,
+exit status, and raw transcript distinguish launch or process failure from a
+scientific result, while root-last claim artifacts decide what completed work
+may be reopened or resumed.
+
+**Practice:** run known-long work from a clean immutable checkout with a fresh
+external output root. Put a long command in a short reviewed launch script;
+before launch, configure the compute window to remain after exit and retain its
+raw terminal stream outside the scientific output root. Use a separately named
+progress pane for the computation's own phase and inner-kernel events. Preserve
+partial artifacts and the transcript after failure, but retry only into a new
+output root. Exit zero still requires public artifact reopen; nonzero exit or a
+missing response is operationally incomplete, not a scientific refutation.
+
+**Boundary:** terminal transcripts, process status, timestamps, CPU/RSS, and
+progress events are diagnostic only. They never enter result identity, grant
+authority, or make an incomplete unit resumable. Resume remains local and
+conservative: only a root-last complete claim-specific unit under the exact
+same frozen contract may be reused. The owning execution details are in
+[the theory development execution plan](docs/design/theory-development-execution-plan.md)
+and the concise routing rule is in `AGENTS.md`.
+
 For category comparison, same rank or the same complete `N` is never a match.
 An empty complete unit/dual-preserving relabelling fibre is only a necessary-
 invariant exclusion; every nonempty fibre remains unresolved until exact joint

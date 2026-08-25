@@ -1097,6 +1097,20 @@ terminals.  Before launch, report the session name, exact commit, checkout,
 output root, compute command, progress-reader command, and the purpose of each
 pane.  A status update names the same session and pane so the human does not
 have to infer which terminal owns which process.
+
+Make the launch itself inspectable before the process starts. Put a long or
+heavily quoted command in one short reviewed launch script rather than sending
+the whole command interactively through a terminal API. Configure the compute
+window to remain after exit and pipe its raw terminal stream to a retained
+operational transcript outside the scientific output root. The transcript and
+the pane's exit status diagnose launch truncation, exceptions, and process
+termination; they have no scientific, execution, resume, or lifecycle
+authority. Keep the transcript free of credentials, preserve an incomplete
+scientific output root without rewriting it, and use a fresh root for a retry.
+The progress pane is supplemental: it renders the computation's own phase and
+inner-kernel events but cannot replace the compute transcript or turn liveness
+into a result.
+
 Putting only Codex inside `tmux` is insufficient: a Codex restart may still
 end Codex-managed child process groups. `tmux` supplies process survival and
 reattachment; the claim-specific harness supplies fresh output, local resume,

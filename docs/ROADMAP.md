@@ -67,10 +67,25 @@
 > pass the existing based-ring exactifier and supply no F/R coordinates.  The
 > paired real outcome experiment remains unrun.
 >
+> The fixed 38-candidate rank-eight route now exposes a conservative
+> whole-candidate review boundary rather than an execution cap.  After any
+> caller-selected number of newly completed OUTCOME roots it may return an
+> in-memory, authority-free nonterminal observation with no RESULT or COMPLETE;
+> a later invocation deep-reopens those whole candidates and continues the
+> unchanged denominator.  Incomplete candidate fragments are never reused.  A
+> source-blind exact structural profile records ranges of 499--16,751 scalar F
+> coordinates, 58,016--5,094,220 raw pentagon rows, and 8,640--6,213,870
+> structurally nonzero right-hand-side terms.  That profile does not activate
+> scheduling: the current order is already broadly monotone, and the few
+> richer tie-breaks require real runtime evidence before a separate schedule
+> qualification.
+>
 > The immediate order is: (1) finish and audit the A1 family differential;
 > (2) bind its terminal level-7 member to the existing rank-eight transport,
 > complete the category verification/identity join, and derive a fresh 7+38
-> workload rather than blindly running the current row 31 again; (3) use only
+> workload rather than blindly running the current row 31 again; then run only
+> the first current-order candidate and stop at the review boundary before any
+> broader 38-candidate execution; (3) use only
 > terminal `R4_005` evidence to select or reject a proposer profile, then start
 > a fresh rank-four campaign through the committed per-ring resume route; (4)
 > qualify the exact clean-checkout launch for the bounded rank-eight outcome

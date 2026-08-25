@@ -528,9 +528,14 @@ def _reopen_core(output, operations):
 
 
 def _execute(batch, source_root, output_directory, operations,
-             *, _test_token=None):
+             *, review_after_fresh_candidates=None, _test_token=None):
     if _test_token is not _TEST_TOKEN and operations is not _PRODUCTION_OPERATIONS:
         _reject("candidate-outcome batch operations are not production")
+    if (
+            review_after_fresh_candidates is not None and
+            (type(review_after_fresh_candidates) is not int or
+             review_after_fresh_candidates <= 0)):
+        _reject("candidate-outcome review boundary is invalid")
     BASE._validate_batch(batch, source_root)
     output = Path(output_directory).absolute()
     source = Path(source_root).absolute()
@@ -587,6 +592,7 @@ def _execute(batch, source_root, output_directory, operations,
                 "candidate_outcome_fresh_count": 0}
     outcomes = []
     reused = 0
+    fresh = 0
     total = len(batch["body"]["candidates"])
     for ordinal, row in enumerate(batch["body"]["candidates"], 1):
         _emit_member_progress(row, "STARTED", ordinal, total)
@@ -594,8 +600,37 @@ def _execute(batch, source_root, output_directory, operations,
             snapshot, row, output, operations)
         outcomes.append(outcome)
         reused += int(was_reused)
+        fresh += int(not was_reused)
         _emit_member_progress(
             row, "RETURNED", ordinal, total, reused=was_reused)
+        if (
+                review_after_fresh_candidates is not None and
+                fresh >= review_after_fresh_candidates and
+                ordinal < total):
+            _emit_progress(
+                "CAMPAIGN_REVIEW_BOUNDARY", "RETURNED",
+                unit_kind="CAMPAIGN_REVIEW_BOUNDARY",
+                unit_id="after-candidate-%08d" % ordinal,
+                unit_ordinal=ordinal,
+                unit_count=total,
+                message=(
+                    "operational review boundary reached after one or more "
+                    "fresh complete candidate OUTCOMEs"),
+            )
+            return {
+                "plan_id": plan["plan_id"],
+                "batch_id": batch["batch_id"],
+                "candidate_count": total,
+                "completed_candidate_count": len(outcomes),
+                "next_candidate_ordinal": ordinal + 1,
+                "candidate_outcome_reused_count": reused,
+                "candidate_outcome_fresh_count": fresh,
+                "review_boundary_reached": True,
+                "campaign_terminal": False,
+                "result_published": False,
+                "complete_published": False,
+                **dict(_FALSE_AUTHORITIES),
+            }
     if BASE._validate_batch(batch, source_root) != batch:
         _reject("candidate-outcome source batch changed during execution")
     _current_bindings()
@@ -636,11 +671,13 @@ _PRODUCTION_OPERATIONS = MappingProxyType({
 })
 
 
-def run(batch, *, source_root, output_directory):
+def run(batch, *, source_root, output_directory,
+        review_after_fresh_candidates=None):
     """Run or conservatively resume one exact finite outcome batch."""
     try:
         return _execute(
-            batch, source_root, output_directory, _PRODUCTION_OPERATIONS)
+            batch, source_root, output_directory, _PRODUCTION_OPERATIONS,
+            review_after_fresh_candidates=review_after_fresh_candidates)
     except StructuredAnsatzBraidedOutcomeBatchRejected:
         raise
     except (BASE.StructuredAnsatzBraidedBatchResumeRejected,
@@ -707,6 +744,7 @@ def main(argv=None):
     parser.add_argument("--batch-manifest")
     parser.add_argument("--source-root")
     parser.add_argument("--output-directory")
+    parser.add_argument("--review-after-fresh-candidates", type=int)
     arguments = parser.parse_args(argv)
     if not arguments.run:
         print(
@@ -720,7 +758,9 @@ def main(argv=None):
     batch = BATCH.loads(raw, root=arguments.source_root)
     print(CI.canonical_json(run(
         batch, source_root=arguments.source_root,
-        output_directory=arguments.output_directory)))
+        output_directory=arguments.output_directory,
+        review_after_fresh_candidates=
+            arguments.review_after_fresh_candidates)))
     return 0
 
 

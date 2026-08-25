@@ -268,10 +268,76 @@ def main():
                 CAMPAIGN._COMPLETE_FILE):
             assert (output2 / name).read_bytes() == (output / name).read_bytes()
 
+        operations3, state3 = _operations(positive_ids)
+        output3 = Path(parent) / "campaign-review-boundaries"
+        review_progress = io.StringIO()
+        with contextlib.redirect_stderr(review_progress):
+            review1 = CAMPAIGN._execute(
+                batch, str(source), output3, operations3,
+                review_after_fresh_candidates=1,
+                _test_token=CAMPAIGN._TEST_TOKEN)
+        assert review1 == {
+            "plan_id": review1["plan_id"],
+            "batch_id": batch["batch_id"],
+            "candidate_count": 3,
+            "completed_candidate_count": 1,
+            "next_candidate_ordinal": 2,
+            "candidate_outcome_reused_count": 0,
+            "candidate_outcome_fresh_count": 1,
+            "review_boundary_reached": True,
+            "campaign_terminal": False,
+            "result_published": False,
+            "complete_published": False,
+            **dict(CAMPAIGN._FALSE_AUTHORITIES),
+        }
+        assert not (output3 / CAMPAIGN._RESULT_FILE).exists()
+        assert not (output3 / CAMPAIGN._COMPLETE_FILE).exists()
+        assert {path.name for path in (
+            output3 / CAMPAIGN._MEMBERS).iterdir()} == {
+                "member-00000001"}
+
+        with contextlib.redirect_stderr(review_progress):
+            review2 = CAMPAIGN._execute(
+                batch, str(source), output3, operations3,
+                review_after_fresh_candidates=1,
+                _test_token=CAMPAIGN._TEST_TOKEN)
+        assert review2["completed_candidate_count"] == 2
+        assert review2["next_candidate_ordinal"] == 3
+        assert review2["candidate_outcome_reused_count"] == 1
+        assert review2["candidate_outcome_fresh_count"] == 1
+        assert not (output3 / CAMPAIGN._RESULT_FILE).exists()
+        assert not (output3 / CAMPAIGN._COMPLETE_FILE).exists()
+
+        with contextlib.redirect_stderr(review_progress):
+            reviewed_terminal = CAMPAIGN._execute(
+                batch, str(source), output3, operations3,
+                review_after_fresh_candidates=1,
+                _test_token=CAMPAIGN._TEST_TOKEN)
+        assert reviewed_terminal["candidate_outcome_reused_count"] == 2
+        assert reviewed_terminal["candidate_outcome_fresh_count"] == 1
+        assert state3["run_ids"] == [
+            row["candidate_record_id"] for row in rows]
+        for name in (
+                CAMPAIGN._PLAN_FILE,
+                CAMPAIGN._RESULT_FILE,
+                CAMPAIGN._COMPLETE_FILE):
+            assert (output3 / name).read_bytes() == (output2 / name).read_bytes()
+        assert review_progress.getvalue().count(
+            '"phase":"CAMPAIGN_REVIEW_BOUNDARY"') == 2
+
+        invalid_review = Path(parent) / "invalid-review"
+        _rejects(lambda: CAMPAIGN._execute(
+            batch, str(source), invalid_review, operations3,
+            review_after_fresh_candidates=True,
+            _test_token=CAMPAIGN._TEST_TOKEN),
+            "a bool review boundary")
+        assert not invalid_review.exists()
+
     print(
         "theory_structured_ansatz_braided_outcome_batch_resume_test: PASS "
         "candidates=3 positive=2 unresolved=1 prefix_reused=1 "
-        "orphan_preserved=true terminal_resume=false authority=false")
+        "review_boundaries=2 orphan_preserved=true terminal_resume=false "
+        "authority=false")
 
 
 if __name__ == "__main__":

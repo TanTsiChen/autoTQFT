@@ -26,6 +26,21 @@
 > pass the existing based-ring exactifier with no F/R coordinates supplied.
 > No real paired outcome experiment has run.
 >
+> The fixed 38-candidate rank-eight outcome campaign now also has a
+> conservative operational review boundary.  A caller may request a pause
+> after an exact number of newly completed whole-candidate OUTCOME roots; the
+> campaign then publishes no RESULT or COMPLETE, retains the full 38-candidate
+> denominator, and later resumes only by deeply reopening those complete
+> candidates.  A source-blind structural profile places the 38 inputs between
+> 499 and 16,751 scalar F coordinates, 58,016 and 5,094,220 raw pentagon rows,
+> and 8,640 and 6,213,870 structurally nonzero right-hand-side terms.  The
+> existing order is broadly complexity-monotone; two tie groups admit a
+> plausible richer ordering, but no schedule change is activated without real
+> runtime evidence.  The first real run should therefore complete one current-
+> order candidate, pause for a human performance/science review, and only then
+> decide whether to continue the same campaign or separately qualify a new
+> schedule.
+>
 > **2026-08-24 live operational successor:** three scientific computations
 > remain active in named tmux sessions.  A1 levels 5--12 are atomically
 > complete and level 13 independent dense replay has reached 31,689,884 of

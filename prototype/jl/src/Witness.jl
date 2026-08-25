@@ -323,9 +323,35 @@ function emit_gb(path, R, gens, claim; ordering::Symbol, system::String,
     reference
 end
 
-function _membership_power(R, b, G, smax)
-    for cand in 0:(isone(b) ? 0 : smax)
-        iszero(Singular.reduce(b^cand, G)) && return cand
+function _membership_power(
+        R, b, G, smax;
+        progress = nothing,
+        degBound = nothing,
+        selected::Int = Singular.ngens(G))
+    powers = 0:(isone(b) ? 0 : smax)
+    if progress === nothing
+        for cand in powers
+            iszero(Singular.reduce(b^cand, G)) && return cand
+        end
+        return nothing
+    end
+    total = length(powers)
+    for (ordinal, cand) in enumerate(powers)
+        _emit_progress(
+            progress,
+            "attempt_membership_power[$ordinal/$total,s=$cand]",
+            degBound, selected, cand, 0.0)
+        started = time()
+        worker = () -> iszero(Singular.reduce(b^cand, G))
+        hit = (progress === nothing ||
+               !Solve.C4_NATIVE_PROTOCOL_ENABLED[]) ?
+              worker() : Singular.with_prot(worker, true)
+        _emit_progress(
+            progress,
+            "done_membership_power[$ordinal/$total,s=$cand,hit=$hit]",
+            degBound, selected, hit ? cand : nothing,
+            time() - started)
+        hit && return cand
     end
     nothing
 end
@@ -815,7 +841,11 @@ function _bounded_membership_probe(
     G = nothing
     try
         G = _bounded_gb(I, degBound, engine; progress = progress)
-        _membership_power(R, b, G, smax)
+        _membership_power(
+            R, b, G, smax;
+            progress = progress,
+            degBound = degBound,
+            selected = length(selected))
     finally
         G === nothing || finalize(G)
         finalize(I)
@@ -947,7 +977,11 @@ function _tracked_sparse_bounded_lift(
             progress, "tracked_basis_done", degBound,
             length(selected), required_power, time() - basis_started)
         s = required_power === nothing ?
-            _membership_power(R, b, G, smax) :
+            _membership_power(
+                R, b, G, smax;
+                progress = progress,
+                degBound = degBound,
+                selected = length(selected)) :
             Int(required_power)
         s === nothing &&
             error("tracked bounded basis did not prove the required membership")
@@ -1025,7 +1059,11 @@ function _quotient_support_target_lift(
         progress, "quotient_basis_done", degBound,
         length(selected), required_power, time() - basis_started)
     s = required_power === nothing ?
-        _membership_power(R, b, G, smax) :
+        _membership_power(
+            R, b, G, smax;
+            progress = progress,
+            degBound = degBound,
+            selected = length(selected)) :
         Int(required_power)
     s === nothing &&
         error("bounded basis did not prove the required membership")
@@ -1890,7 +1928,11 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
         end
         s = if degBound === nothing
             exact_power === nothing ?
-                _membership_power(R, b, G, smax) :
+                _membership_power(
+                    R, b, G, smax;
+                    progress = core_progress,
+                    degBound = degBound,
+                    selected = length(active)) :
                 Int(exact_power)
         else
             bounded_lift.s

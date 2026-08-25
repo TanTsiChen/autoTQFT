@@ -1561,6 +1561,35 @@ expected_fallback_complement = sort!([
     fib_keys, fib_labels, fib_unit, fib_Nc,
     expected_fallback_complement)
 
+# A completed standard basis can still spend a long time reducing successive
+# localization powers.  The bounded production path must expose the exact
+# 0..smax ladder, and observer failure must not change the first zero
+# remainder.
+membership_progress = Any[]
+observed_membership_power = Solve.Witness._bounded_membership_probe(
+    Rlocal, [ulocal^2], ulocal, 3, 2, "std";
+    progress = (event, db, selected, power, seconds) ->
+        push!(membership_progress,
+              (event, db, selected, power, seconds)))
+@assert observed_membership_power == 2
+@assert first.(membership_progress) == [
+    "attempt_membership_power[1/4,s=0]",
+    "done_membership_power[1/4,s=0,hit=false]",
+    "attempt_membership_power[2/4,s=1]",
+    "done_membership_power[2/4,s=1,hit=false]",
+    "attempt_membership_power[3/4,s=2]",
+    "done_membership_power[3/4,s=2,hit=true]"]
+@assert getindex.(membership_progress, 2) == fill(2, 6)
+@assert getindex.(membership_progress, 3) == fill(1, 6)
+@assert Solve.Witness._bounded_membership_probe(
+    Rlocal, [ulocal^2], ulocal, 3, 2, "std") ==
+    observed_membership_power
+@assert Solve.Witness._bounded_membership_probe(
+    Rlocal, [ulocal^2], ulocal, 3, 2, "std";
+    progress = (_args...) ->
+        error("broken membership progress sink")) ==
+    observed_membership_power
+
 monomial_probe = Solve.Witness.bounded_membership_candidate(
     Rlocal, [ulocal^2 * vlocal^3, zlocal + 1];
     bub = ulocal * vlocal, smax = 8, degree_bounds = (2,))

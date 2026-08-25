@@ -40,6 +40,10 @@ SINGULAR_STALE_AFTER_SECONDS = 75 * 60
 _PORTABLE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>\-]*\Z")
 _PORTABLE_UNIT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>|\-]*\Z")
 _SINGULAR_COMPLETE_PROTOCOL_LINE = re.compile(r"^\[\d+:\d+\]")
+_WORKER_RESPONSE_PENDING = re.compile(
+    r"^worker process remains present; response pending after (?P<seconds>\d+) "
+    r"seconds without a protocol line; last confirmed worker message: "
+    r"(?P<last>.*)$")
 _STATE = frozenset({"STARTED", "OBSERVED", "PROGRESS", "RETURNED", "FAILED"})
 _FALSE_AUTHORITIES = (
     "scientific_authority",
@@ -163,6 +167,13 @@ def _display_source(source: str) -> str:
     return "..." + os.sep + os.sep.join(visible)
 
 
+def _display_token(value: str, limit: int = 72) -> str:
+    escaped = _display_text(value)
+    if len(escaped) <= limit:
+        return escaped
+    return escaped[:44] + "..." + escaped[-16:]
+
+
 def _display_message(document: dict[str, Any]) -> str | None:
     """Compact a complete native Singular line without discarding evidence.
 
@@ -208,6 +219,14 @@ def _display_message(document: dict[str, Any]) -> str | None:
             return " ".join(fields)
     if type(message) is not str or not message:
         return None
+    if document.get("event_kind") == "WORKER_RESPONSE_PENDING":
+        pending = _WORKER_RESPONSE_PENDING.fullmatch(message)
+        if pending is not None:
+            return (
+                "worker_alive=true response_pending_seconds=%s "
+                "protocol_line_pending=true last=%s" % (
+                    pending.group("seconds"),
+                    _display_token(pending.group("last"), 96)))
     if (
             document.get("lane") == "category_persistent_proposer" and
             document.get("phase") == "producer_worker" and
@@ -232,7 +251,8 @@ def render_event(
         document["unit_ordinal"], "?" if count is None else count)
     rendered = (
         "[%s] %s %s %s %s=%s ordinal=%s" % (
-            document["lane"], document["context"], document["phase"],
+            document["lane"], _display_token(document["context"]),
+            document["phase"],
             document["state"], document["unit_kind"], document["unit_id"],
             position))
     if returned_units is not None:

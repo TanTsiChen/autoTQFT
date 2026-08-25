@@ -92,6 +92,24 @@ def main() -> int:
         _raw(message="[not-native] retained ordinary message") + b"\n")
     assert "[not-native] retained ordinary message" in WATCH.render_event(
         ordinary_bracket, "ordinary-progress.jsonl")
+    pending = WATCH.parse_event(_raw(
+        lane="category_persistent_proposer",
+        context="causal-proposal-campaign-session-sha256-" + "a" * 64,
+        phase="producer_worker", state="OBSERVED",
+        event_kind="WORKER_RESPONSE_PENDING",
+        message=(
+            "worker process remains present; response pending after 900 "
+            "seconds without a protocol line; last confirmed worker message: "
+            "product criterion:1257852 chain criterion:370137")) + b"\n")
+    pending_rendered = WATCH.render_event(
+        pending, "/long/output/attempt/operational/producer-progress.jsonl")
+    assert "worker_alive=true response_pending_seconds=900" in \
+        pending_rendered
+    assert "protocol_line_pending=true" in pending_rendered
+    assert "last=product criterion:1257852 chain criterion:370137" in \
+        pending_rendered
+    assert "causal-proposal-campaign-session-sha256-" + "a" * 64 not in \
+        pending_rendered
 
     _reject(raw)
     assert WATCH.parse_event(b" " + raw + b"\n") is None

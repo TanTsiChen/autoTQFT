@@ -33,27 +33,34 @@
 > the 45-row workload, claim novelty or external comparison, or grant
 > admission, release, writer, product, or rank-eight census authority.
 >
-> The structured-ansatz development path now has two committed claim-local
-> operational boundaries.  One exact candidate can run through the existing
-> discovery, C6, C7, and lane-neutral archive owners.  A finite candidate batch
-> can resume only root-last, deeply reopened complete candidate units; an
-> incomplete candidate restarts from its beginning, changed source/input bytes
-> reject the campaign, and a terminal RESULT/COMPLETE root is never a resume
-> root.  These mechanisms have passed cheap synthetic and adversarial gates but
-> have not run a real multi-candidate campaign and grant no scientific or
-> lifecycle authority.
+> The structured-ansatz development path now has an exact 6+39 rank-eight
+> accounting and input package plus a complete candidate-local outcome and
+> finite-batch resume boundary.  One candidate runs through the existing
+> discovery, C6, C7, and lane-neutral archive owners.  A verified positive and
+> a normal-return UNRESOLVED observation are both complete candidate units, but
+> UNRESOLVED is explicitly not nonexistence.  Only a root-last, deeply reopened
+> OUTCOME is reusable; interrupted fragments are retained as opaque orphans and
+> the candidate restarts from its beginning.  Cross-version reuse, terminal
+> RESULT/COMPLETE roots, and released databases are rejected as resume inputs.
+> The fixed rank-eight adapter joins exactly the 39 packaged candidates to this
+> engine and reports only an observed verified-positive yield and a lower bound
+> after the six already verified rows.  Cheap synthetic and adversarial gates
+> pass, but no real 39-candidate campaign has run and no completeness, solver-
+> skip, scientific, or lifecycle authority follows.
 >
 > The immediate order is: (1) finish and audit the A1 family differential;
-> (2) bind its terminal level-7 member to the existing rank-eight transport and
-> complete the category verification/identity join; (3) consume the already
-> closed three-group C7 assurance in an exact bounded workload-accounting
-> successor before removing those three rows from general search; (4) use only
+> (2) bind its terminal level-7 member to the existing rank-eight transport,
+> complete the category verification/identity join, and derive a fresh 7+38
+> workload rather than blindly running the current row 31 again; (3) use only
 > terminal `R4_005` evidence to select or reject a proposer profile, then start
-> a fresh rank-four campaign through the committed per-ring resume route; and
-> (5) connect an explicitly bounded untrusted structured-ansatz proposer to the
-> new candidate-batch boundary and measure verified yield without assigning
-> completeness or proposal provenance authority.  Steps (2), (3), and (5) are
-> code-development lanes and do not wait for the active Gröbner calculations.
+> a fresh rank-four campaign through the committed per-ring resume route; (4)
+> qualify the exact clean-checkout launch for the bounded rank-eight outcome
+> campaign but defer its expensive real run until the A1 row-31 decision and a
+> resource review; and (5) connect an explicitly bounded untrusted literature
+> or main-agent proposal action to the same outcome boundary and compare exact-
+> verified yield against a context-free control without assigning completeness
+> or proposal provenance authority.  Steps (2), (4), and (5) are development
+> lanes and do not wait for the active Gröbner calculations.
 
 > **2026-08-25 live operational and scientific successor (supersedes the
 > 2026-08-24 block below):** development is continuing on `main` while all

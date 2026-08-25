@@ -1298,6 +1298,13 @@ function _c4_observed_saturation(ideal, denominator_ideal, progress)
         () -> Singular.saturation(ideal, denominator_ideal), true)
 end
 
+function _c4_observed_radical(ideal, progress)
+    (progress === nothing || !C4_NATIVE_PROTOCOL_ENABLED[]) &&
+        return Singular.LibPrimdec.radical(ideal)
+    Singular.with_prot(
+        () -> Singular.LibPrimdec.radical(ideal), true)
+end
+
 """Run one exact standard basis with explicit, verdict-inert phase bounds."""
 function _c4_progress_std(
         ideal, progress, stage::String, selected::Int; details...)
@@ -1323,7 +1330,7 @@ function _c4_progress_radical(ideal, progress, selected::Int)
         progress, "completeness_radical_start", 1, selected, 0, 0;
         added = selected, input_count = selected)
     started = time_ns()
-    radical = Singular.LibPrimdec.radical(ideal)
+    radical = _c4_observed_radical(ideal, progress)
     _c4_emit_progress(
         progress, "completeness_radical_returned", 1, selected,
         Singular.ngens(radical), 0;
@@ -5147,9 +5154,17 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                 progress === nothing || progress("stratum", "attempt"; pivot = i, degBound = db)
                 if wpath === nothing
                     I === nothing && (I = Singular.Ideal(R, Igens))
-                    Gb = Singular.with_degBound(() -> Singular.std(I), db)
+                    Gb = Singular.with_degBound(
+                        () -> _c4_observed_std(I, progress), db)
                     for s in (isone(bub) ? (0,) : Tuple(knife_s))
-                        if iszero(Singular.reduce(isone(bub) ? one(R) : bub^s, Gb))
+                        target = isone(bub) ? one(R) : bub^s
+                        reduced = (
+                            progress === nothing ||
+                            !C4_NATIVE_PROTOCOL_ENABLED[]) ?
+                            Singular.reduce(target, Gb) :
+                            Singular.with_prot(
+                                () -> Singular.reduce(target, Gb), true)
+                        if iszero(reduced)
                             d = -1; sat_used = !isone(bub); knife = (db, s)
                             break
                         end
@@ -5193,13 +5208,14 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
         if d != -1 && knife === nothing && !knife_only     # fallback: the full engine path
             progress === nothing || progress("stratum", "unbounded"; pivot = i)
             I === nothing && (I = Singular.Ideal(R, Igens))
-            G = Singular.std(I)
+            G = _c4_observed_std(I, progress)
             d = Singular.dimension(G)
             if d != -1 && !isone(bub)
                 sat_ideal, sat_power =
-                    Singular.saturation(I, Singular.Ideal(R, bub))
+                    _c4_observed_saturation(
+                        I, Singular.Ideal(R, bub), progress)
                 saturation_power = Int(sat_power)
-                G = Singular.std(sat_ideal)
+                G = _c4_observed_std(sat_ideal, progress)
                 d = Singular.dimension(G)
                 sat_used = true
             end

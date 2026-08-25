@@ -671,6 +671,35 @@ observed_saturation_basis = Solve._c4_observed_std(
     observed_saturation_basis[i], plain_saturation_basis))
     for i in 1:Singular.ngens(observed_saturation_basis))
 
+radical_input = Singular.Ideal(Rprobe, [xprobe^2, yprobe^2])
+plain_radical = Solve._c4_observed_radical(radical_input, nothing)
+radical_protocol_path, radical_protocol_handle = mktemp()
+close(radical_protocol_handle)
+old_native_protocol_enabled = Solve.C4_NATIVE_PROTOCOL_ENABLED[]
+observed_radical = try
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+    open(radical_protocol_path, "w") do handle
+        redirect_stdout(handle) do
+            Solve._c4_observed_radical(
+                radical_input,
+                (_args...; _details...) -> nothing)
+        end
+    end
+finally
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = old_native_protocol_enabled
+end
+radical_protocol_raw = read(radical_protocol_path, String)
+rm(radical_protocol_path)
+plain_radical_basis = Singular.std(plain_radical)
+observed_radical_basis = Singular.std(observed_radical)
+@assert all(iszero(Singular.reduce(
+    plain_radical_basis[i], observed_radical_basis))
+    for i in 1:Singular.ngens(plain_radical_basis))
+@assert all(iszero(Singular.reduce(
+    observed_radical_basis[i], plain_radical_basis))
+    for i in 1:Singular.ngens(observed_radical_basis))
+@assert !isempty(radical_protocol_raw)
+
 # Witness closure can spend substantial time in exact syzygy/lift calls after
 # a basis has already returned.  The progress-enabled path must expose
 # Singular's native protocol without changing the lifted rows, while the

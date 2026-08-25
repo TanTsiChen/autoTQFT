@@ -28,6 +28,7 @@ import closed_artifact_closure as CLOSURE
 import solver_verifier_causal_survivor_identity as SURVIVOR
 import solver_verifier_contract as CONTRACT
 import theory_factorized_braided_discovery as DISCOVERY
+import theory_factorized_braided_source_reopen as SOURCE
 
 
 SCHEMA = "theory-factorized-braided-independent-c7-archive@v1-candidate"
@@ -48,6 +49,7 @@ _SOURCE_PATHS = (
     "theory_factorized_braided_independent_c7_archive_v1_candidate.schema.json",
     "prototype/category_l0_exact_independent_c7_archive_core_candidate.py",
     "prototype/theory_factorized_braided_discovery.py",
+    "prototype/theory_factorized_braided_source_reopen.py",
     "prototype/causal_discovery_braided_identity.py",
     "prototype/solver_verifier_causal_survivor_identity.py",
     "prototype/atlas_fr_independent_c7.py",
@@ -103,16 +105,6 @@ def _parse_json(raw, label):
         return CORE.parse_json(raw, label)
     except CORE.ExactIndependentC7ArchiveCoreRejected as exc:
         raise FactorizedBraidedIndependentC7ArchiveRejected(str(exc)) from exc
-
-
-def _read_regular(path, label):
-    try:
-        if path.is_symlink() or not path.is_file():
-            _reject(label + " is not a regular file")
-        return path.read_bytes()
-    except OSError as exc:
-        raise FactorizedBraidedIndependentC7ArchiveRejected(
-            label + " could not be read") from exc
 
 
 def _binding(relative):
@@ -288,14 +280,13 @@ def _identity_reference(identity, raw):
         identity["result_id"], IDENTITY.SCHEMA, raw)
 
 
-def _source_row(identity, subject_raw):
+def _source_row(reopened):
     try:
-        survivor = identity["body"]["survivor_identity_result"]
-        SURVIVOR._validate_document(survivor)
-        body = survivor["body"]
-        subject_reference = body["braided_archive_binding"]["presentation"]
-        kernel = body["kernel"]
-        kernel_raw = CI.canonical_bytes(kernel)
+        identity = reopened["identity"]
+        subject_reference = reopened["subject"]
+        subject_raw = reopened["subject_raw"]
+        kernel = reopened["kernel"]
+        kernel_raw = reopened["kernel_raw"]
         kernel_reference = CONTRACT.artifact_reference(
             KERNEL_PREFIX + _sha256(kernel_raw), SURVIVOR.KERNEL_SCHEMA,
             kernel_raw)
@@ -322,37 +313,15 @@ def _source_row(identity, subject_raw):
 
 
 def _open_source(discovery_directory, source_root, repo):
-    discovery = Path(discovery_directory).absolute()
-    if discovery.is_symlink() or not discovery.is_dir():
-        _reject("factorized braided discovery root is not a real directory")
-    result_root = discovery / DISCOVERY._BRAIDED_DIRECTORY
-    campaign_path = discovery / DISCOVERY.BASE._CAMPAIGN_FILE
-    identity_path = result_root / IDENTITY.RESULT_FILE
-    subject_path = result_root / IDENTITY.BRAIDED.OUTPUT_SPEC_FILE
-    raw = _read_regular(identity_path, "factorized braided identity")
-    subject_raw_before = _read_regular(
-        subject_path, "factorized braided exact presentation")
-    identity = _parse_json(raw, "factorized braided identity")
     try:
-        IDENTITY.validate_result(
-            identity, str(campaign_path), root=source_root,
-            result_root=str(result_root), repo=repo)
-    except (
-            IDENTITY.CausalDiscoveryBraidedIdentityRejected,
-            IDENTITY.CausalDiscoveryBraidedIdentityUnavailable,
-            IDENTITY.CausalDiscoveryBraidedIdentityDisagreement,
-            OSError, TypeError, ValueError) as exc:
+        reopened = SOURCE.reopen(
+            discovery_directory, source_root, repo=repo)
+    except SOURCE.FactorizedBraidedSourceRejected as exc:
         raise FactorizedBraidedIndependentC7ArchiveRejected(
             "factorized braided identity did not deeply reopen") from exc
-    subject_raw_after = _read_regular(
-        subject_path, "factorized braided exact presentation")
-    if subject_raw_after != subject_raw_before:
-        _reject("factorized braided exact presentation changed during reopen")
-    if (
-            identity["body"]["outcome"] != "EXACT_IDENTITY_ESTABLISHED" or
-            identity["body"]["survivor_identity_result"] is None):
-        _reject("factorized braided discovery has no proved survivor")
-    return identity, raw, _source_row(identity, subject_raw_after)
+    return (
+        reopened["identity"], reopened["identity_raw"],
+        _source_row(reopened))
 
 
 def _execute(identity, identity_raw, source):
@@ -491,37 +460,13 @@ def _deep_validate(resolved, discovery_directory, source_root, repo):
     }
 
 
-def _contains(parent, child):
-    try:
-        return os.path.commonpath((str(parent), str(child))) == str(parent)
-    except ValueError:
-        return False
-
-
 def _require_output(output_directory, discovery_directory, environment):
-    output = Path(output_directory).absolute()
-    if (
-            not output.is_absolute() or output.exists() or output.is_symlink() or
-            not output.parent.is_dir() or output.parent.is_symlink()):
-        _reject("factorized C7 output must be one fresh directory")
     try:
-        target = Path(os.path.realpath(output.parent)) / output.name
-        discovery = Path(os.path.realpath(Path(discovery_directory).absolute()))
-        protected = [Path(os.path.realpath(_ROOT)), discovery]
-        configured = dict(environment)
-        project = configured.get("JULIA_VERIFY_PROJECT", "").strip()
-        if project:
-            protected.append(Path(os.path.realpath(project)))
-        for depot in configured.get("JULIA_DEPOT_PATH", "").split(os.pathsep):
-            if depot.strip():
-                protected.append(Path(os.path.realpath(depot.strip())))
-    except (OSError, TypeError, ValueError) as exc:
+        return SOURCE.require_fresh_output(
+            output_directory, discovery_directory, environment, repo=_ROOT)
+    except SOURCE.FactorizedBraidedSourceRejected as exc:
         raise FactorizedBraidedIndependentC7ArchiveRejected(
             "factorized C7 output isolation failed") from exc
-    if any(_contains(path, target) or _contains(target, path)
-           for path in protected):
-        _reject("factorized C7 output overlaps a protected input")
-    return target
 
 
 def run_real(discovery_directory, source_root, output_directory, *,

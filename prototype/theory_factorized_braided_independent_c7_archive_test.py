@@ -185,25 +185,25 @@ def main():
             },
         },
     }
-    original_survivor = ARCHIVE_C7.SURVIVOR._validate_document
     original_rows = ARCHIVE_C7.CORE.validate_source_rows
     observed = {}
-
-    def accept_survivor(value):
-        observed["survivor"] = value
-        return value
 
     def accept_rows(rows):
         observed["rows"] = rows
         return rows
 
-    ARCHIVE_C7.SURVIVOR._validate_document = accept_survivor
     ARCHIVE_C7.CORE.validate_source_rows = accept_rows
     try:
-        source = ARCHIVE_C7._source_row(
-            fake_identity, source_subject_raw)
+        source = ARCHIVE_C7._source_row({
+            "identity": fake_identity,
+            "subject": source_subject_reference,
+            "subject_raw": source_subject_raw,
+            "kernel": fake_identity["body"][
+                "survivor_identity_result"]["body"]["kernel"],
+            "kernel_raw": CI.canonical_bytes(fake_identity["body"][
+                "survivor_identity_result"]["body"]["kernel"]),
+        })
     finally:
-        ARCHIVE_C7.SURVIVOR._validate_document = original_survivor
         ARCHIVE_C7.CORE.validate_source_rows = original_rows
     assert source["occurrence_id"] == "structured-ansatz-survivor-000001"
     assert source["coordinates"] == {
@@ -212,8 +212,6 @@ def main():
         "source_identity_result_id": (
             "causal-discovery-braided-identity-sha256-" + _ZERO),
     }
-    assert observed["survivor"] is fake_identity["body"][
-        "survivor_identity_result"]
     assert len(observed["rows"]) == 1
     assert source["subject"] == source_subject_reference
     assert source["subject_raw"] == source_subject_raw

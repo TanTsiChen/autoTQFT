@@ -59,6 +59,13 @@ def main() -> int:
             unit_ordinal=37, unit_count=121) + b"\n")
     assert pair_event is not None
     assert pair_id in WATCH.render_event(pair_event, "kac-progress.log")
+    replay_phase_id = "R|CANONICAL_MINIMIZER_ATLAS"
+    replay_phase_event = WATCH.parse_event(
+        _raw(unit_kind="REPLAY_PHASE", unit_id=replay_phase_id) + b"\n")
+    assert replay_phase_event is not None
+    assert replay_phase_id in WATCH.render_event(
+        replay_phase_event, "c7-progress.log")
+    _reject(_raw(context="BUILD|REOPEN") + b"\n")
     assert WATCH.parse_event(b"ordinary worker stderr\n") is None
     hostile = WATCH.parse_event(
         _raw(message="line\n\x1b[2J") + b"\n")

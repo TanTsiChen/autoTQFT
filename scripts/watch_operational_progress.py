@@ -38,6 +38,7 @@ DEFAULT_DISCOVERY_BASENAMES = (
 )
 SINGULAR_STALE_AFTER_SECONDS = 75 * 60
 _PORTABLE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>\-]*\Z")
+_PORTABLE_UNIT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>|\-]*\Z")
 _STATE = frozenset({"STARTED", "OBSERVED", "PROGRESS", "RETURNED", "FAILED"})
 _FALSE_AUTHORITIES = (
     "scientific_authority",
@@ -111,7 +112,8 @@ def parse_event(raw_line: bytes) -> dict[str, Any] | None:
         raise OperationalProgressRejected("progress event schema changed")
     for field in ("lane", "context", "phase", "unit_kind", "unit_id"):
         value = document[field]
-        if type(value) is not str or _PORTABLE.fullmatch(value) is None:
+        pattern = _PORTABLE_UNIT_ID if field == "unit_id" else _PORTABLE
+        if type(value) is not str or pattern.fullmatch(value) is None:
             raise OperationalProgressRejected(
                 "progress event has a nonportable " + field)
     ordinal = document["unit_ordinal"]

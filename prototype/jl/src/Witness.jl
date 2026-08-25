@@ -2594,7 +2594,11 @@ function _localized_rabinowitsch_context(
         trace, kept, trace_units;
         original_nvars::Int, gauge_fixed::Bool,
         reduced_nvars::Int, localization_factor_count::Int,
-        anchor::Bool, gauge_complement = nothing)
+        anchor::Bool, gauge_complement = nothing,
+        generator_normalization::String = "none@v1")
+    generator_normalization in
+        Solve.C4_LOCALIZED_GENERATOR_NORMALIZATIONS ||
+        error("unsupported localized-generator normalization")
     rows = [Dict{String,Any}("variable" => i, "expression" => ser_trace_poly(expr))
             for (i, expr) in trace]
     tsha = SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
@@ -2612,6 +2616,9 @@ function _localized_rabinowitsch_context(
         "localization_unit_scope" => "all_m1_1x1",
         "localization_factor_count" => localization_factor_count,
         "zero_dimensional_anchor" => anchor)
+    generator_normalization == "none@v1" ||
+        (context["generator_normalization"] =
+            generator_normalization)
     explicit &&
         (context["gauge_complement_indices"] =
             sort!(unique(collect(Int, gauge_complement))))
@@ -2625,7 +2632,8 @@ before checking the Groebner certificate and standard-monomial count."""
 function emit_localized_vdim(path, R, gens, claim; trace, kept, trace_units,
                              original_nvars::Int, gauge_fixed::Bool,
                              reduced_nvars::Int, localization_factor_count::Int,
-                             anchor::Bool, gauge_complement = nothing)
+                             anchor::Bool, gauge_complement = nothing,
+                             generator_normalization::String = "none@v1")
     context = _localized_rabinowitsch_context(
         trace, kept, trace_units;
         original_nvars = original_nvars,
@@ -2633,7 +2641,8 @@ function emit_localized_vdim(path, R, gens, claim; trace, kept, trace_units,
         reduced_nvars = reduced_nvars,
         localization_factor_count = localization_factor_count,
         anchor = anchor,
-        gauge_complement = gauge_complement)
+        gauge_complement = gauge_complement,
+        generator_normalization = generator_normalization)
     emit_gb(
         path, R, gens, claim; ordering = :degrevlex,
         system = "pentagon_localized_vdim", gauge_fixed = gauge_fixed,
@@ -2652,6 +2661,7 @@ function emit_localized_rabinowitsch_empty(
         original_nvars::Int, gauge_fixed::Bool,
         reduced_nvars::Int, localization_factor_count::Int,
         anchor::Bool, gauge_complement = nothing,
+        generator_normalization::String = "none@v1",
         degBound = nothing,
         generator_core_strategy::String = GENERATOR_CORE_STRATEGY,
         generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
@@ -2665,7 +2675,8 @@ function emit_localized_rabinowitsch_empty(
         reduced_nvars = reduced_nvars,
         localization_factor_count = localization_factor_count,
         anchor = anchor,
-        gauge_complement = gauge_complement)
+        gauge_complement = gauge_complement,
+        generator_normalization = generator_normalization)
     emit_empty(
         path, R, gens;
         bub = one(R), smax = 0,
@@ -3891,6 +3902,75 @@ function _normalize_lcondition(p::LPoly{Rational{BigInt}})
     (sort!(collect(keys(common))), residual)
 end
 
+"""Independently remove only common monomial content supported on known units."""
+function _localized_strip_unit_content(
+        p::LPoly{Rational{BigInt}}, units::Set{Int})
+    iszero(p) && return p
+    terms = sort!(collect(p.terms); by = t -> t[1])
+    common = Dict{Int,Int}(
+        variable => exponent
+        for (variable, exponent) in terms[1][1]
+        if variable in units)
+    for (monomial, _) in Iterators.drop(terms, 1)
+        exponents = Dict(monomial)
+        for variable in collect(keys(common))
+            common[variable] = min(
+                common[variable], get(exponents, variable, 0))
+        end
+    end
+    first_coefficient = terms[1][2]
+    normalized = Dict{LMono,Rational{BigInt}}()
+    for (monomial, coefficient) in terms
+        reduced = LMono([
+            (variable, exponent - get(common, variable, 0))
+            for (variable, exponent) in monomial
+            if exponent - get(common, variable, 0) != 0])
+        normalized[reduced] =
+            get(normalized, reduced, zero(Rational{BigInt})) +
+            coefficient / first_coefficient
+    end
+    _lnorm!(normalized)
+    LPoly{Rational{BigInt}}(p.nv, normalized)
+end
+
+"""Canonical exact signature modulo a nonzero rational scalar.
+
+The unit-content division can change the sparse-monomial ordering.  Normalize
+against the first term *after* that division, matching the mathematical
+scalar-equivalence relation without sharing the proposer implementation.
+"""
+function _localized_generator_signature(
+        p::LPoly{Rational{BigInt}})
+    terms = sort!(collect(p.terms); by = term -> term[1])
+    isempty(terms) && return ()
+    first_coefficient = terms[1][2]
+    Tuple(
+        (
+            Tuple(monomial),
+            numerator(coefficient / first_coefficient),
+            denominator(coefficient / first_coefficient),
+        )
+        for (monomial, coefficient) in terms)
+end
+
+"""Replay the exact localized presentation normalization without proposer helpers."""
+function _localized_compact_generators(
+        generators, units::Set{Int})
+    seen = Set{Any}()
+    out = LPoly{Rational{BigInt}}[]
+    for generator in generators
+        iszero(generator) && continue
+        normalized = _localized_strip_unit_content(
+            generator, units)
+        iszero(normalized) && continue
+        signature = _localized_generator_signature(normalized)
+        signature in seen && continue
+        push!(seen, signature)
+        push!(out, normalized)
+    end
+    out
+end
+
 """Independent reconstruction of the final all-M1 nonvanishing factors.
 
 This deliberately does not call the proposer-side helper.  It starts from the mathematical M1
@@ -4691,6 +4771,23 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
         q = _compact(_clear_laurent(p), kept)
         q === nothing && return out(false)
         iszero(q) || push!(compact, q)
+    end
+    generator_normalization = String(get(
+        ctx, "generator_normalization", "none@v1"))
+    checks["binding_generator_normalization"] =
+        generator_normalization in
+            Solve.C4_LOCALIZED_GENERATOR_NORMALIZATIONS &&
+        (localized_rabinowitsch ||
+         generator_normalization == "none@v1")
+    checks["binding_generator_normalization"] || return out(false)
+    if generator_normalization ==
+       "m1_unit_content_scalar_dedup@v1"
+        compact_units = Set(
+            compact_index
+            for (compact_index, original_index) in enumerate(kept)
+            if original_index in mathematical_units)
+        compact = _localized_compact_generators(
+            compact, compact_units)
     end
     reduced_nv = length(kept)
     one_q = one(Rational{BigInt})

@@ -936,17 +936,41 @@ function _singular_sparse_poly(R, p::Presolve.SP, total_nvars::Int)
     Singular.finish(B)
 end
 
+const C4_LOCALIZED_GENERATOR_NORMALIZATIONS = (
+    "none@v1",
+    "m1_unit_content_scalar_dedup@v1",
+)
+
 """Build the reduced all-M1-unit localization as a polynomial ideal.
 
 For conditions `p_j != 0`, append independent variables `z_j` and equations
 `z_j*p_j - 1`.  Projection to the kept coordinates is a bijection onto the localized variety,
 including scheme multiplicity, so `vdim` of this Rabinowitsch ideal is the required localized
 count.  Separate inverse variables avoid expanding a potentially exponential product of sparse
-factors."""
+factors.
+
+The versioned unit-content normalization divides each reduced generator only by a common
+monomial supported on the same independently propagated M1 units, then removes scalar-equal
+rows.  These elements are invertible in the Rabinowitsch presentation, so this changes only its
+presentation, not the localized ideal.  The selected normalization is persisted in the witness
+context and independently reconstructed by replay."""
 function _localized_presolve_system(red, trace, kept::Vector{Int}, nvv::Int,
                                     mathematical_units::Set{Int};
-                                    ordering::Symbol = :degrevlex)
+                                    ordering::Symbol = :degrevlex,
+                                    generator_normalization::String =
+                                        "none@v1")
+    generator_normalization in C4_LOCALIZED_GENERATOR_NORMALIZATIONS ||
+        error("unsupported localized-generator normalization")
     compact = _compact_reduced_generators(red, kept)
+    if generator_normalization ==
+       "m1_unit_content_scalar_dedup@v1"
+        remap = Dict(old => new for (new, old) in enumerate(kept))
+        compact_units = Set(
+            remap[old]
+            for old in intersect(Set(kept), mathematical_units))
+        compact = _toric_compact_localized_generators(
+            compact, compact_units)
+    end
     conditions = _localized_m1_conditions(trace, kept, nvv, mathematical_units)
     reduced_nvars = length(kept)
     factor_count = length(conditions)
@@ -964,7 +988,8 @@ function _localized_presolve_system(red, trace, kept::Vector{Int}, nvv::Int,
     end
     anchor && push!(gens, vars[end])
     (ring = R, vars = vars, gens = gens, reduced_nvars = reduced_nvars,
-     factor_count = factor_count, anchor = anchor, conditions = conditions)
+     factor_count = factor_count, anchor = anchor, conditions = conditions,
+     generator_normalization = generator_normalization)
 end
 
 include(joinpath(@__DIR__, "Toric.jl"))
@@ -1076,6 +1101,8 @@ const C4_INCREMENTAL_GB_MAX_BATCH = 4096
 const C4_INCREMENTAL_GB_PRODUCTION_BATCH = 16
 const C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8 = 8
 const C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4 = 4
+const C4_LOCALIZED_M1_INCREMENTAL_STRATEGY =
+    "localized_m1_incremental_std_v7"
 const C4_EXACT_GB_STRATEGIES = (
     "std", "slimgb", "incremental_std_v1",
     "incremental_coverage_std_v2",
@@ -1083,7 +1110,15 @@ const C4_EXACT_GB_STRATEGIES = (
     "incremental_batch8_std_v4",
     "incremental_batch8_mstd_v5",
     "incremental_batch4_mstd_v6",
+    C4_LOCALIZED_M1_INCREMENTAL_STRATEGY,
     "subset_unit_then_std_v1")
+
+_c4_localized_first_strategy(strategy::String) =
+    strategy == C4_LOCALIZED_M1_INCREMENTAL_STRATEGY
+
+_c4_basis_strategy(strategy::String) =
+    _c4_localized_first_strategy(strategy) ?
+        "incremental_std_v1" : strategy
 const C4_EXACT_GB_PROGRESS_SCHEMA =
     "singular-exact-gb-stage@v1-candidate"
 const C4_EXACT_GB_PROGRESS_PREFIX = "AUTOTQFT_SINGULAR_PROGRESS "
@@ -1624,6 +1659,7 @@ function _c4_exact_standard_basis(
         progress = nothing)
     strategy in C4_EXACT_GB_STRATEGIES ||
         error("unsupported exact C4 Groebner strategy")
+    strategy = _c4_basis_strategy(strategy)
     probe_budget_seconds >= 0 ||
         error("exact C4 proposer budget must be nonnegative")
     if strategy == "incremental_std_v1"
@@ -1898,14 +1934,18 @@ function _localized_positive_context(
         red, trace, kept, trace_units, fixed, finished, nvv;
         gauge_complement = Int[],
         strata_candidates = Dict{Int,Dict{Symbol,Any}}(),
-        gauge_basis_source::String = "default")
+        gauge_basis_source::String = "default",
+        generator_normalization::String = "none@v1")
+    generator_normalization in C4_LOCALIZED_GENERATOR_NORMALIZATIONS ||
+        error("unsupported localized-generator normalization")
     Dict{Symbol,Any}(
         :kind => :localized_positive, :red => red, :trace => trace,
         :kept => kept, :trace_units => trace_units, :fixed => fixed,
         :finished => finished, :original_nvars => nvv,
         :gauge_complement => collect(Int, gauge_complement),
         :strata_candidates => strata_candidates,
-        :gauge_basis_source => gauge_basis_source)
+        :gauge_basis_source => gauge_basis_source,
+        :generator_normalization => generator_normalization)
 end
 
 "evaluate an ascending-coefficient (Int/Rational/String) vector as a polynomial at a QQBar point"
@@ -2818,24 +2858,39 @@ function solve_pentagon(labels, unit, Nc)
             raw0 === nothing && return _unresolved("reduced system has no kept variables but is nontrivial";
                 evidence = Dict("engine" => "singular", "presolve" => true))
         else
-            println(
-                "presolve: building reduced Singular presentation (vars=",
-                length(kept), ", gens=", length(red), ")")
-            flush(stdout)
-            reduced_system =
-                _c4_reduced_singular_system(
-                    red, kept, units; ordering = :degrevlex)
-            S = reduced_system.ring
-            ys = reduced_system.variables
-            sgens = reduced_system.generators
-            solver_gens = reduced_system.solver_generators
-            solver_indices = reduced_system.solver_indices
-            lambda = reduced_system.lambda
-            println(
-                "presolve: reduced Singular presentation ready (vars=",
-                length(kept), ", complete_gens=", length(sgens),
-                ", solver_gens=", length(solver_gens), ")")
-            flush(stdout)
+            localized_first =
+                _c4_localized_first_strategy(exact_gb_strategy)
+            S = nothing
+            ys = nothing
+            sgens = nothing
+            solver_gens = nothing
+            solver_indices = nothing
+            lambda = nothing
+            if !localized_first || certificate_first == "1"
+                println(
+                    "presolve: building reduced Singular presentation (vars=",
+                    length(kept), ", gens=", length(red), ")")
+                flush(stdout)
+                reduced_system =
+                    _c4_reduced_singular_system(
+                        red, kept, units; ordering = :degrevlex)
+                S = reduced_system.ring
+                ys = reduced_system.variables
+                sgens = reduced_system.generators
+                solver_gens = reduced_system.solver_generators
+                solver_indices = reduced_system.solver_indices
+                lambda = reduced_system.lambda
+                println(
+                    "presolve: reduced Singular presentation ready (vars=",
+                    length(kept), ", complete_gens=", length(sgens),
+                    ", solver_gens=", length(solver_gens), ")")
+                flush(stdout)
+            else
+                println(
+                    "presolve: localized-first strategy skips affine ",
+                    "Singular presentation")
+                flush(stdout)
+            end
             context(saturation; core_indices = nothing,
                     core_power = nothing) = Dict{Symbol,Any}(
                 :kind => :localized_slice, :ring => S, :gens => sgens,
@@ -2847,6 +2902,26 @@ function solve_pentagon(labels, unit, Nc)
                 :gauge_complement => gauge_complement,
                 :strata_candidates => strata_candidates,
                 :gauge_basis_source => gauge_basis_source)
+            localized_context(localized; core_indices = nothing) =
+                Dict{Symbol,Any}(
+                    :kind => :localized_rabinowitsch_slice,
+                    :ring => localized.ring,
+                    :gens => localized.gens,
+                    :trace => trace,
+                    :kept => kept,
+                    :units => m1_unit_keys(keys),
+                    :fixed => fixed,
+                    :finished => fin,
+                    :reduced_nvars => localized.reduced_nvars,
+                    :localization_factor_count =>
+                        localized.factor_count,
+                    :anchor => localized.anchor,
+                    :generator_normalization =>
+                        localized.generator_normalization,
+                    :core_indices => core_indices,
+                    :gauge_complement => gauge_complement,
+                    :strata_candidates => strata_candidates,
+                    :gauge_basis_source => gauge_basis_source)
             if certificate_first == "1"
                 println("presolve: C4 bounded certificate-first probe"); flush(stdout)
                 # The presolver works in the localization at M1 units and clears Laurent
@@ -2911,6 +2986,117 @@ function solve_pentagon(labels, unit, Nc)
                         "falling back to exact degrevlex dimension analysis")
                 flush(stdout)
             end
+            if localized_first && certificate_first == "1"
+                # The bounded probe has finished and cannot authorize the
+                # localized route.  Do not retain a complete affine Singular
+                # presentation beside the independently constructed
+                # Rabinowitsch presentation.
+                S = nothing
+                ys = nothing
+                sgens = nothing
+                solver_gens = nothing
+                solver_indices = nothing
+                lambda = nothing
+                GC.gc(false)
+            end
+            solve_gb = nothing
+            solve_nvars = length(kept)
+            used_localized_system = false
+            localization_factor_count = 0
+            localized_generator_normalization = "none@v1"
+            if localized_first
+                mathematical_units = m1_unit_keys(keys)
+                localized_generator_normalization =
+                    "m1_unit_content_scalar_dedup@v1"
+                localized_probe = _localized_presolve_system(
+                    red, trace, kept, nvv, mathematical_units;
+                    ordering = :degrevlex,
+                    generator_normalization =
+                        localized_generator_normalization)
+                localization_factor_count =
+                    localized_probe.factor_count
+                println(
+                    "presolve: all-M1 normalized localization degrevlex ",
+                    "GB start (strategy=", exact_gb_strategy,
+                    ", vars=", length(localized_probe.vars),
+                    ", gens=", length(localized_probe.gens),
+                    ", factors=", localization_factor_count, ")")
+                flush(stdout)
+                localized_gb_started = time()
+                localized_exact_gb = _c4_exact_standard_basis(
+                    localized_probe.ring,
+                    localized_probe.gens,
+                    collect(eachindex(localized_probe.gens));
+                    strategy = exact_gb_strategy,
+                    probe_budget_seconds = exact_gb_probe_budget,
+                    progress = exact_gb_progress)
+                dloc = Singular.dimension(localized_exact_gb.basis)
+                println(
+                    "presolve: all-M1 normalized localization degrevlex ",
+                    "GB done (dim=", dloc,
+                    ", strategy=", exact_gb_strategy,
+                    ", selected=", localized_exact_gb.selected,
+                    ", iterations=", localized_exact_gb.iterations,
+                    ", t=", round(
+                        time() - localized_gb_started; digits = 3),
+                    "s)")
+                flush(stdout)
+                if dloc == -1
+                    return PentagonEmptyCandidate(
+                        Dict{String,Any}(
+                            "engine" => "Singular",
+                            "method" =>
+                                "all_m1_normalized_rabinowitsch_reduced_ideal_dim",
+                            "dim" => -1,
+                            "presolve" => true,
+                            "finished" => fin,
+                            "n_eliminated" => length(trace),
+                            "gb_strategy" => exact_gb_strategy,
+                            "gb_selected_generators" =>
+                                localized_exact_gb.selected,
+                            "localization_factors" =>
+                                localization_factor_count,
+                            "generator_normalization" =>
+                                localized_generator_normalization),
+                        localized_context(
+                            localized_probe;
+                            core_indices =
+                                localized_exact_gb.core_indices))
+                end
+                dloc == 0 || return _unresolved(
+                    "all-M1-unit normalized localized reduced ideal is not zero-dimensional";
+                    evidence = Dict(
+                        "engine" => "Singular",
+                        "presolve" => true,
+                        "dim" => dloc,
+                        "finished" => fin,
+                        "n_eliminated" => length(trace),
+                        "gb_strategy" => exact_gb_strategy,
+                        "generator_normalization" =>
+                            localized_generator_normalization))
+                localized = _localized_presolve_system(
+                    red, trace, kept, nvv, mathematical_units;
+                    ordering = :lex,
+                    generator_normalization =
+                        localized_generator_normalization)
+                println(
+                    "presolve: all-M1 normalized localization lex ",
+                    "conversion start (vars=", length(localized.vars),
+                    ", gens=", length(localized.gens), ")")
+                flush(stdout)
+                localized_lex_started = time()
+                solve_gb = _gb(Singular.Ideal(
+                    localized.ring, localized.gens);
+                    progress = exact_gb_progress)
+                println(
+                    "presolve: all-M1 normalized localization lex ",
+                    "conversion done (t=", round(
+                        time() - localized_lex_started; digits = 3),
+                    "s)")
+                flush(stdout)
+                solve_nvars = length(localized.vars)
+                used_localized_system = true
+            else
             # Emptiness and dimension do not require lexicographic order.  In
             # particular, `stdfglm` rejects a positive-dimensional affine
             # presentation; falling from that rejection into direct lex `std`
@@ -3039,28 +3225,7 @@ function solve_pentagon(labels, unit, Nc)
                             "n_eliminated" => length(trace),
                             "localization_factors" =>
                                 localization_factor_count),
-                        Dict{Symbol,Any}(
-                            :kind =>
-                                :localized_rabinowitsch_slice,
-                            :ring => localized_probe.ring,
-                            :gens => localized_probe.gens,
-                            :trace => trace,
-                            :kept => kept,
-                            :units => mathematical_units,
-                            :fixed => fixed,
-                            :finished => fin,
-                            :reduced_nvars =>
-                                localized_probe.reduced_nvars,
-                            :localization_factor_count =>
-                                localized_probe.factor_count,
-                            :anchor => localized_probe.anchor,
-                            :core_indices => nothing,
-                            :gauge_complement =>
-                                gauge_complement,
-                            :strata_candidates =>
-                                strata_candidates,
-                            :gauge_basis_source =>
-                                gauge_basis_source))
+                        localized_context(localized_probe))
                 end
                 dloc == 0 || return _unresolved(
                     "all-M1-unit localized reduced ideal is not zero-dimensional";
@@ -3084,6 +3249,7 @@ function solve_pentagon(labels, unit, Nc)
                 flush(stdout)
                 solve_nvars = length(localized.vars)
                 used_localized_system = true
+            end
             end
             extraction_started = time()
             rr = solutions_from_gb(solve_gb, solve_nvars)
@@ -3147,16 +3313,23 @@ function solve_pentagon(labels, unit, Nc)
                 (localization_factor_count = length(
                     _localized_m1_conditions(
                         trace, kept, nvv, m1_unit_keys(keys))))
+            solved_evidence = Dict{String,Any}(
+                "engine" => "Singular", "presolve" => true,
+                "finished" => fin, "n_eliminated" => length(trace),
+                "localized_solve" => used_localized_system,
+                "localization_factors" => localization_factor_count)
+            localized_generator_normalization == "none@v1" ||
+                (solved_evidence["generator_normalization"] =
+                    localized_generator_normalization)
             return PentagonSolved(tables,
-                Dict{String,Any}("engine" => "Singular", "presolve" => true,
-                                 "finished" => fin, "n_eliminated" => length(trace),
-                                 "localized_solve" => used_localized_system,
-                                 "localization_factors" => localization_factor_count),
+                solved_evidence,
                 _localized_positive_context(
                     red, trace, kept, units, fixed, fin, nvv;
                     gauge_complement = gauge_complement,
                     strata_candidates = strata_candidates,
-                    gauge_basis_source = gauge_basis_source))
+                    gauge_basis_source = gauge_basis_source,
+                    generator_normalization =
+                        localized_generator_normalization))
         end
         tables = _filter_m1_unit_tables(
             _extend_by_trace(raw0, trace, keys, nvv), keys)
@@ -3320,9 +3493,19 @@ function _localized_pentagon_completeness(
     kept = collect(Int, proof_context[:kept])
     trace_units = Set{Int}(proof_context[:trace_units])
     nvv = Int(proof_context[:original_nvars])
+    generator_normalization = String(get(
+        proof_context, :generator_normalization, "none@v1"))
+    generator_normalization in C4_LOCALIZED_GENERATOR_NORMALIZATIONS ||
+        return Dict{String,Any}(
+            "scope" => "main_gauge_slice", "dim" => 1,
+            "extracted" => extracted, "certified" => false,
+            "trust" => "residual",
+            "method" => "unsupported localized-generator normalization")
     localized = try
         _localized_presolve_system(
-            red, trace, kept, nvv, m1_unit_keys(keys); ordering = :degrevlex)
+            red, trace, kept, nvv, m1_unit_keys(keys);
+            ordering = :degrevlex,
+            generator_normalization = generator_normalization)
     catch err
         return Dict{String,Any}(
             "scope" => "main_gauge_slice", "dim" => 1, "extracted" => extracted,
@@ -3338,6 +3521,9 @@ function _localized_pentagon_completeness(
         "factor_count" => localized.factor_count,
         "zero_dimensional_anchor" => localized.anchor,
         "presolve_finished" => Bool(get(proof_context, :finished, false)))
+    generator_normalization == "none@v1" ||
+        (localization["generator_normalization"] =
+            generator_normalization)
     base = Dict{String,Any}(
         "scope" => "main_gauge_slice", "extracted" => extracted,
         "localization" => localization)
@@ -3361,7 +3547,8 @@ function _localized_pentagon_completeness(
                 localization_factor_count = localized.factor_count,
                 anchor = localized.anchor,
                 gauge_complement =
-                    isempty(gauge_complement) ? nothing : gauge_complement)
+                    isempty(gauge_complement) ? nothing : gauge_complement,
+                generator_normalization = generator_normalization)
             rep = Witness.replay_pentagon(witness, labels, unit, Nc)
             get(rep, "replayed", false) ||
                 return (nothing, nothing,
@@ -5247,6 +5434,13 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
                 Int(get(wctx, "max_branch_variables", -1)) ==
                     toric_max_branch_variables || return false
             end
+            if kind == :localized_rabinowitsch_slice
+                String(get(
+                    wctx, "generator_normalization", "none@v1")) ==
+                    String(get(
+                        ctx, :generator_normalization, "none@v1")) ||
+                    return false
+            end
             if isempty(gauge_complement)
                 return String(get(wctx, "gauge_mode", "full_basis")) ==
                        "full_basis" &&
@@ -5389,6 +5583,9 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
                             ctx[:localization_factor_count],
                         anchor = ctx[:anchor],
                         gauge_complement = gauge_complement,
+                        generator_normalization = String(get(
+                            ctx, :generator_normalization,
+                            "none@v1")),
                         degBound = db,
                         generator_core_strategy =
                             generator_core_strategy,

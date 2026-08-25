@@ -52,6 +52,89 @@ dedup_system = Solve._c4_reduced_singular_system(
 @assert length(dedup_system.solver_generators) == 2
 @assert dedup_system.solver_indices == [1, 3]
 
+# The all-M1 Rabinowitsch presentation may divide a generator only by common
+# content supported on independently propagated units.  Scalar duplicates are
+# then exact ideal duplicates.  Historical presentation bytes remain available
+# through the explicit none@v1 mode.
+unit_factored = Solve.Presolve.SP(
+    Solve.Presolve.SM([(1, 1)]) => -one(Solve.Presolve.Q),
+    Solve.Presolve.SM([(1, 1), (2, 1)]) => one(Solve.Presolve.Q))
+unit_factored_scaled = Solve.Presolve.SP(
+    copy(monomial) => 7 * coefficient
+    for (monomial, coefficient) in unit_factored)
+unit_independent = Solve.Presolve.SP(
+    Solve.Presolve.SM() => -one(Solve.Presolve.Q),
+    Solve.Presolve.SM([(2, 2)]) => one(Solve.Presolve.Q))
+localized_historical = Solve._localized_presolve_system(
+    [unit_factored, unit_factored_scaled, unit_independent],
+    Any[], [1, 2], 2, Set([1]);
+    generator_normalization = "none@v1")
+localized_normalized = Solve._localized_presolve_system(
+    [unit_factored, unit_factored_scaled, unit_independent],
+    Any[], [1, 2], 2, Set([1]);
+    generator_normalization =
+        "m1_unit_content_scalar_dedup@v1")
+@assert localized_historical.generator_normalization == "none@v1"
+@assert localized_normalized.generator_normalization ==
+        "m1_unit_content_scalar_dedup@v1"
+@assert Solve._c4_basis_strategy(
+    Solve.C4_LOCALIZED_M1_INCREMENTAL_STRATEGY) ==
+    "incremental_std_v1"
+@assert Solve._c4_basis_strategy("std") == "std"
+normalization_rejected = try
+    Solve._localized_presolve_system(
+        [unit_independent], Any[], [1, 2], 2, Set([1]);
+        generator_normalization = "unknown@v1")
+    false
+catch
+    true
+end
+@assert normalization_rejected
+@assert length(localized_historical.gens) == 4
+@assert length(localized_normalized.gens) == 3
+historical_localized_context =
+    Solve.Witness._localized_rabinowitsch_context(
+        Any[], [1, 2], Set([1]);
+        original_nvars = 2,
+        gauge_fixed = false,
+        reduced_nvars = 2,
+        localization_factor_count = 0,
+        anchor = false)
+@assert !haskey(
+    historical_localized_context, "generator_normalization")
+@assert Singular.dimension(Singular.std(Singular.Ideal(
+            localized_historical.ring,
+            localized_historical.gens))) ==
+        Singular.dimension(Singular.std(Singular.Ideal(
+            localized_normalized.ring,
+            localized_normalized.gens)))
+independent_unit_factored =
+    Solve.Witness._lterm(
+        2, [(1, 1), (2, 1)], one(Rational{BigInt})) -
+    Solve.Witness._lterm(
+        2, [(1, 1)], one(Rational{BigInt}))
+independent_unit_independent =
+    Solve.Witness._lterm(
+        2, [(2, 2)], one(Rational{BigInt})) -
+    Solve.Witness._lconst(2, one(Rational{BigInt}))
+@assert length(Solve.Witness._localized_compact_generators(
+    [independent_unit_factored,
+     Solve.Witness._lconst(2, Rational{BigInt}(7)) *
+        independent_unit_factored,
+     independent_unit_independent], Set([1]))) == 2
+
+# Dividing a common unit monomial may change the sparse term order.  The
+# independent replay signature therefore normalizes the scalar only after
+# unit-content removal; opposite scalar representatives must still deduplicate.
+ordering_probe =
+    Solve.Witness._lterm(
+        5, [(1, 1), (3, 1)], one(Rational{BigInt})) -
+    Solve.Witness._lterm(
+        5, [(3, 1), (4, 1), (5, 3)], one(Rational{BigInt}))
+ordering_probe_negative = -ordering_probe
+@assert length(Solve.Witness._localized_compact_generators(
+    [ordering_probe, ordering_probe_negative], Set([3]))) == 1
+
 # Candidate-core compaction is an untrusted cost optimization.  It may remove a generator only
 # after a fresh exact membership hit on the smaller set; a miss remains a miss, and the result is
 # deterministic.  Scientific admission is still exercised end-to-end below.
@@ -81,6 +164,7 @@ positive_gens = [xprobe^2 - 1, yprobe - xprobe, 2 * (yprobe - xprobe)]
     "incremental_batch8_std_v4",
     "incremental_batch8_mstd_v5",
     "incremental_batch4_mstd_v6",
+    "localized_m1_incremental_std_v7",
     "subset_unit_then_std_v1"])
 incremental_progress = Any[]
 incremental_positive = Solve._c4_incremental_std(
@@ -1399,6 +1483,90 @@ try
     ENV["AUTOTQFT_C4_TORIC_FULL_DETERMINANT"] = "0"
     delete!(ENV, "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET")
     ENV["AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"] = "12"
+
+    # The versioned localized-first strategy changes only the exact
+    # presentation sent to the untrusted engine.  On a positive control it
+    # must return the same F tables as the historical affine-first route, and
+    # the independent completeness witness must reconstruct the declared
+    # unit-content normalization from N plus the trace.
+    ENV["AUTOTQFT_PENTAGON_PRESOLVE"] = "1"
+    ENV["AUTOTQFT_PRESOLVE_UNITS"] = "1"
+    ENV["AUTOTQFT_C4_CERTIFICATE_FIRST"] = "0"
+    ENV["AUTOTQFT_C4_EXACT_GB"] = "std"
+    fib_affine_first = Solve.solve_pentagon(
+        fib_labels, fib_unit, fib_Nc)
+    @assert fib_affine_first isa Solve.PentagonSolved
+    ENV["AUTOTQFT_C4_EXACT_GB"] =
+        Solve.C4_LOCALIZED_M1_INCREMENTAL_STRATEGY
+    fib_localized_first = Solve.solve_pentagon(
+        fib_labels, fib_unit, fib_Nc)
+    @assert fib_localized_first isa Solve.PentagonSolved
+    @assert fib_localized_first.solutions ==
+            fib_affine_first.solutions
+    @assert fib_localized_first.evidence[
+        "generator_normalization"] ==
+        "m1_unit_content_scalar_dedup@v1"
+    fib_completeness_path = tempname()
+    fib_completeness = Solve.pentagon_completeness(
+        fib_labels, fib_unit, fib_Nc,
+        length(fib_localized_first.solutions);
+        witness = fib_completeness_path,
+        proof_context = fib_localized_first.proof_context)
+    @assert fib_completeness["certified"] === true
+    @assert fib_completeness["trust"] == "witnessed"
+    @assert fib_completeness["localization"][
+        "generator_normalization"] ==
+        "m1_unit_content_scalar_dedup@v1"
+    fib_completeness_doc = JSON.parsefile(fib_completeness_path)
+    @assert fib_completeness_doc["context"][
+        "generator_normalization"] ==
+        "m1_unit_content_scalar_dedup@v1"
+    @assert fib_completeness["replay"]["checks"][
+        "binding_generator_normalization"] === true
+
+    # Empty candidates from the same strategy remain non-authoritative until
+    # the normalized all-M1 Rabinowitsch witness is independently rebuilt and
+    # replayed.  This closes the negative route as well as the positive-count
+    # route above.
+    localized_empty = Solve.solve_pentagon(labels, unit, Nc)
+    @assert localized_empty isa Solve.PentagonEmptyCandidate
+    @assert localized_empty.evidence["method"] ==
+        "all_m1_normalized_rabinowitsch_reduced_ideal_dim"
+    @assert localized_empty.evidence["generator_normalization"] ==
+        "m1_unit_content_scalar_dedup@v1"
+    localized_empty_dir = mktempdir()
+    localized_empty_admitted = Solve.certify_no_categorification(
+        labels, unit, Nc, localized_empty, localized_empty_dir)
+    @assert localized_empty_admitted isa Solve.PentagonProvedEmpty
+    localized_empty_checks =
+        localized_empty_admitted.proof["slice"]["replay"]["checks"]
+    @assert localized_empty_checks[
+        "binding_generator_normalization"] === true
+    @assert localized_empty_checks["binding_gens_sha256"] === true
+    @assert localized_empty_checks["binding_n_gens"] === true
+    localized_empty_doc = JSON.parsefile(
+        joinpath(localized_empty_dir, "slice_empty.json"))
+    @assert localized_empty_doc["context"][
+        "generator_normalization"] ==
+        "m1_unit_content_scalar_dedup@v1"
+    normalization_omitted = deepcopy(localized_empty_doc)
+    delete!(
+        normalization_omitted["context"],
+        "generator_normalization")
+    normalization_omitted_path = tempname()
+    open(normalization_omitted_path, "w") do io
+        write(io, Solve._cjson(normalization_omitted))
+    end
+    normalization_omitted_replay = Solve.Witness.replay_pentagon(
+        normalization_omitted_path, labels, unit, Nc)
+    @assert normalization_omitted_replay["replayed"] === false
+    @assert normalization_omitted_replay["checks"][
+        "binding_gens_sha256"] === false
+
+    delete!(ENV, "AUTOTQFT_PENTAGON_PRESOLVE")
+    delete!(ENV, "AUTOTQFT_PRESOLVE_UNITS")
+    delete!(ENV, "AUTOTQFT_C4_CERTIFICATE_FIRST")
+    delete!(ENV, "AUTOTQFT_C4_EXACT_GB")
 
     # Bare Singular dim=-1 is a candidate, never a theorem.
     plain = Solve.solve_pentagon(labels, unit, Nc)

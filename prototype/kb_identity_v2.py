@@ -13,6 +13,7 @@ The important boundary is already production-shaped:
 * complete sets are planned and validated before an atomic publication.
 """
 
+import functools
 import hashlib
 import itertools
 import os
@@ -121,7 +122,7 @@ def _canonical_signature(signature, field):
     return signature
 
 
-def canonical_based_ring(labels, unit, fusion_tensor):
+def _canonical_based_ring_uncached(labels, unit, fusion_tensor):
     """Return the exact ring-isomorphism canonical fusion-tensor projection.
 
     Both sparse-row order and simple-object labels are presentation data.
@@ -274,6 +275,46 @@ def canonical_based_ring(labels, unit, fusion_tensor):
         "automorphism_order": automorphism_order,
         "N": canonical_rows,
     }
+
+
+def _canonical_based_ring_cache_key(labels, unit, fusion_tensor):
+    """Return one exact presentation key, or None for the legacy reject path."""
+    if (
+            not isinstance(labels, list) or
+            any(not isinstance(label, str) for label in labels) or
+            not isinstance(unit, str) or
+            not isinstance(fusion_tensor, list)):
+        return None
+    frozen_rows = []
+    for row in fusion_tensor:
+        if (
+                not isinstance(row, list) or len(row) != 4 or
+                any(not isinstance(label, str) for label in row[:3]) or
+                not _is_int(row[3])):
+            return None
+        frozen_rows.append(tuple(row))
+    return tuple(labels), unit, tuple(frozen_rows)
+
+
+@functools.lru_cache(maxsize=128)
+def _canonical_based_ring_cached(key):
+    labels, unit, fusion_rows = key
+    return _canonical_based_ring_uncached(
+        list(labels), unit, [list(row) for row in fusion_rows])
+
+
+def canonical_based_ring(labels, unit, fusion_tensor):
+    """Return the exact canonical ring, reusing only identical input bytes.
+
+    The bounded process-local cache is a lossless performance device: an
+    eviction recomputes the complete permutation minimum.  A deep exact copy
+    prevents a caller from mutating the cached value.
+    """
+    key = _canonical_based_ring_cache_key(labels, unit, fusion_tensor)
+    if key is None:
+        return _canonical_based_ring_uncached(labels, unit, fusion_tensor)
+    return CI.loads_exact_json(CI.canonical_json(
+        _canonical_based_ring_cached(key)))
 
 
 def mint_based_ring_identity(labels, unit, fusion_tensor):

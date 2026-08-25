@@ -209,6 +209,26 @@ def main():
     joint_signature = controls[
         "canonical_joint_fr_orbit_signature"]
 
+    # Identical exact presentations reuse the expensive permutation minimum,
+    # while callers receive isolated mutable copies.  Cache eviction is only
+    # a performance event and therefore cannot alter these exact bytes.
+    K2._canonical_based_ring_cached.cache_clear()
+    cached_first = K2.canonical_based_ring(labels, unit, tensor)
+    after_first = K2._canonical_based_ring_cached.cache_info()
+    cached_second = K2.canonical_based_ring(labels, unit, tensor)
+    after_second = K2._canonical_based_ring_cached.cache_info()
+    assert cached_first == K2._canonical_based_ring_uncached(
+        labels, unit, tensor)
+    assert after_first.misses == 1 and after_first.hits == 0
+    assert after_second.misses == 1 and after_second.hits == 1
+    assert cached_first == cached_second
+    cached_first["labels"][0] = "caller-mutation"
+    assert K2.canonical_based_ring(labels, unit, tensor) == cached_second
+    reordered_cached = K2.canonical_based_ring(
+        labels, unit, list(reversed(tensor)))
+    assert reordered_cached == cached_second
+    assert K2._canonical_based_ring_cached.cache_info().misses == 2
+
     based_ring_identity = K2.mint_based_ring_identity(
         labels, unit, tensor)
     assert based_ring_identity["id"] == controls["expected"]["BR"]
@@ -301,6 +321,24 @@ def main():
         canonical_f_orbit_signature=f_signature,
         canonical_joint_fr_orbit_signature=joint_signature)
     assert r_identity["id"] == controls["expected"]["R"]
+    # Mirror the repeated based-ring operations used by one SP2 kernel
+    # validation.  Only the source presentation and its canonical relabeling
+    # are cache misses; all repeated full permutation minima are exact hits.
+    K2._canonical_based_ring_cached.cache_clear()
+    probe_based = K2.mint_based_ring_identity(labels, unit, tensor)
+    probe_f = K2.mint_spine_identity(
+        "F", labels, unit, tensor,
+        canonical_f_orbit_signature=f_signature)
+    probe_r = K2.mint_spine_identity(
+        "R", labels, unit, tensor,
+        canonical_f_orbit_signature=f_signature,
+        canonical_joint_fr_orbit_signature=joint_signature)
+    K2.validate_spine_identity(probe_f, expected_level="F")
+    K2.validate_spine_identity(probe_r, expected_level="R")
+    assert K2.expected_f_parent_identity(probe_r) == probe_f
+    assert K2.mint_based_ring_identity(labels, unit, tensor) == probe_based
+    assert K2._canonical_based_ring_cached.cache_info().misses == 2
+    assert K2._canonical_based_ring_cached.cache_info().hits >= 5
     nocat_identity = K2.mint_spine_identity(
         "NOCAT", labels, unit, tensor)
     assert nocat_identity["id"] == controls["expected"]["NOCAT"]

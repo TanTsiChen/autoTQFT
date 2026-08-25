@@ -69,6 +69,91 @@ def _contains(parent, child):
         return False
 
 
+def _selected_primary_pair(parent, result_root, survivor):
+    """Reopen the selected F/R attempt bytes without rerunning verification."""
+    try:
+        body = parent["body"]
+        selected = body["selected"]
+        fusion_summary = body["fusion_attempt"]
+        braided_summary = body["braiding_attempts"][
+            selected["braiding_attempt_ordinal"] - 1]["attempt"]
+        fusion_row = fusion_summary["verification_rows"][
+            selected["parent_verification_ordinal"] - 1]
+        braided_row = braided_summary["verification_rows"][
+            selected["child_verification_ordinal"] - 1]
+        attempt_root = result_root / IDENTITY.BRAIDED.ATTEMPT_DIRECTORY
+        _fusion_state, fusion_raw_by_id = (
+            IDENTITY.BRAIDED._reopen_attempt_summary(
+                fusion_summary, str(attempt_root), "fusion"))
+        _braided_state, braided_raw_by_id = (
+            IDENTITY.BRAIDED._reopen_attempt_summary(
+                braided_summary, str(attempt_root), "braiding"))
+        fusion_reference = fusion_row["proposal_reference"]
+        braided_reference = braided_row["proposal_reference"]
+        fusion_raw = fusion_raw_by_id[fusion_reference["artifact_id"]]
+        braided_raw = braided_raw_by_id[braided_reference["artifact_id"]]
+        fusion_receipt = fusion_row["receipt"]
+        braided_receipt = braided_row["receipt"]
+        CONTRACT.validate_verification_receipt(fusion_receipt)
+        CONTRACT.validate_verification_receipt(braided_receipt)
+        fusion_receipt_raw = CI.canonical_bytes(fusion_receipt)
+        braided_receipt_raw = CI.canonical_bytes(braided_receipt)
+        fusion_receipt_reference = CONTRACT.document_reference(fusion_receipt)
+        braided_receipt_reference = CONTRACT.document_reference(
+            braided_receipt)
+        survivor_body = survivor["body"]
+        if (
+                selected["parent_proposal_reference"] != fusion_reference or
+                selected["child_proposal_reference"] != braided_reference or
+                selected["parent_receipt_id"] !=
+                    fusion_receipt["receipt_id"] or
+                selected["child_receipt_id"] !=
+                    braided_receipt["receipt_id"] or
+                survivor_body["fusion_archive_binding"]["presentation"] !=
+                    fusion_reference or
+                survivor_body["fusion_archive_binding"]["receipt"] !=
+                    fusion_receipt_reference or
+                survivor_body["braided_archive_binding"]["presentation"] !=
+                    braided_reference or
+                survivor_body["braided_archive_binding"]["receipt"] !=
+                    braided_receipt_reference or
+                braided_receipt["body"]["parent_receipt_ids"] != [
+                    fusion_receipt["receipt_id"]]):
+            _reject("factorized selected F/R attempt chain changed")
+        fusion_spec = SURVIVOR._load_spec(
+            fusion_raw, "factorized fusion presentation")
+        braided_spec = SURVIVOR._load_spec(
+            braided_raw, "factorized braided presentation")
+        if fusion_spec["R"]:
+            _reject("factorized fusion presentation acquired R coordinates")
+        braided_f = CI.loads_exact_json(CI.canonical_json(braided_spec))
+        braided_f["R"] = {}
+        if any(fusion_spec[field] != braided_f[field] for field in (
+                "schema", "indexing", "labels", "unit", "N", "F",
+                "multiplicity_free", "unrecognised")):
+            _reject("factorized braided presentation changed its exact F parent")
+    except FactorizedBraidedSourceRejected:
+        raise
+    except (
+            IDENTITY.BRAIDED.CausalDiscoveryBraidedPositiveRejected,
+            SURVIVOR.CausalSurvivorIdentityRejected,
+            KeyError, IndexError, TypeError, ValueError) as exc:
+        raise FactorizedBraidedSourceRejected(
+            "factorized selected F/R attempt evidence is incomplete") from exc
+    return {
+        "fusion_subject": fusion_reference,
+        "fusion_subject_raw": fusion_raw,
+        "fusion_receipt": fusion_receipt,
+        "fusion_receipt_raw": fusion_receipt_raw,
+        "fusion_receipt_reference": fusion_receipt_reference,
+        "braided_subject": braided_reference,
+        "braided_subject_raw": braided_raw,
+        "braided_receipt": braided_receipt,
+        "braided_receipt_raw": braided_receipt_raw,
+        "braided_receipt_reference": braided_receipt_reference,
+    }
+
+
 def require_fresh_output(output_directory, discovery_directory, environment,
                          *, repo=DISCOVERY.REPO):
     """Resolve one fresh output disjoint from the source and runtime inputs."""
@@ -104,14 +189,19 @@ def reopen(discovery_directory, source_root, *, repo=DISCOVERY.REPO):
         _reject("factorized braided discovery root is not a real directory")
     result_root = discovery / DISCOVERY._BRAIDED_DIRECTORY
     campaign_path = discovery / DISCOVERY.BASE._CAMPAIGN_FILE
+    parent_path = result_root / IDENTITY.BRAIDED.RESULT_FILE
     identity_path = result_root / IDENTITY.RESULT_FILE
     subject_path = result_root / IDENTITY.BRAIDED.OUTPUT_SPEC_FILE
+    parent_raw_before = _read_regular(
+        parent_path, "factorized braided discovery result")
     identity_raw_before = _read_regular(
         identity_path, "factorized braided identity")
     subject_raw_before = _read_regular(
         subject_path, "factorized braided exact presentation")
     identity = _parse_exact(
         identity_raw_before, "factorized braided identity")
+    parent = _parse_exact(
+        parent_raw_before, "factorized braided discovery result")
     try:
         IDENTITY.validate_result(
             identity, str(campaign_path), root=source_root,
@@ -125,10 +215,13 @@ def reopen(discovery_directory, source_root, *, repo=DISCOVERY.REPO):
             "factorized braided identity did not deeply reopen") from exc
     identity_raw_after = _read_regular(
         identity_path, "factorized braided identity")
+    parent_raw_after = _read_regular(
+        parent_path, "factorized braided discovery result")
     subject_raw_after = _read_regular(
         subject_path, "factorized braided exact presentation")
     if (
             identity_raw_after != identity_raw_before or
+            parent_raw_after != parent_raw_before or
             subject_raw_after != subject_raw_before):
         _reject("factorized braided source changed during durable reopen")
     if (
@@ -147,6 +240,10 @@ def reopen(discovery_directory, source_root, *, repo=DISCOVERY.REPO):
             "factorized braided exact presentation")
         kernel = body["kernel"]
         kernel_raw = CI.canonical_bytes(kernel)
+        pair = _selected_primary_pair(parent, result_root, survivor)
+        if pair["braided_subject_raw"] != subject_raw_after:
+            _reject(
+                "factorized selected R bytes differ from the published output")
     except FactorizedBraidedSourceRejected:
         raise
     except (
@@ -159,9 +256,17 @@ def reopen(discovery_directory, source_root, *, repo=DISCOVERY.REPO):
     return {
         "identity": identity,
         "identity_raw": identity_raw_after,
+        "parent": parent,
+        "parent_raw": parent_raw_after,
         "survivor": survivor,
         "subject": subject_reference,
         "subject_raw": subject_raw_after,
         "kernel": kernel,
         "kernel_raw": kernel_raw,
+        "logical_n": body["logical_n"],
+        "logical_f": body["logical_f"],
+        "logical_r": body["logical_r"],
+        "fusion_sp2_identity": body["fusion_semantic_parent"],
+        "braided_sp2_identity": body["semantic_subject"],
+        **pair,
     }

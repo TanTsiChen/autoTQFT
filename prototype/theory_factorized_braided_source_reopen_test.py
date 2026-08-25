@@ -23,7 +23,7 @@ def _fixture(root):
     braided.mkdir(parents=True)
     campaign = discovery / SOURCE.DISCOVERY.BASE._CAMPAIGN_FILE
     campaign.write_bytes(b"fixture campaign\n")
-    spec = {
+    fusion_spec = {
         "schema": "spec@v3",
         "indexing": "scalar@v1",
         "ring": "QQ",
@@ -32,19 +32,80 @@ def _fixture(root):
         "unit": "1",
         "N": [["1", "1", "1", 1]],
         "F": {"fixture": True},
-        "R": {"fixture": True},
+        "R": {},
         "unrecognised": [],
         "multiplicity_free": True,
     }
-    spec_raw = CI.canonical_bytes(spec)
-    subject = SOURCE.CONTRACT.artifact_reference(
+    braided_spec = dict(fusion_spec)
+    braided_spec["R"] = {"fixture": True}
+    fusion_raw = CI.canonical_bytes(fusion_spec)
+    braided_raw = CI.canonical_bytes(braided_spec)
+    fusion_subject = SOURCE.CONTRACT.artifact_reference(
         "complete-exact-nfr-presentation-sha256-" + "1" * 64,
-        "complete-exact-nfr-presentation@v1", spec_raw)
+        "complete-exact-nfr-presentation@v1", fusion_raw)
+    braided_subject = SOURCE.CONTRACT.artifact_reference(
+        "complete-exact-nfr-presentation-sha256-" + "2" * 64,
+        "complete-exact-nfr-presentation@v1", braided_raw)
+    fusion_receipt = {
+        "schema": SOURCE.CONTRACT.RECEIPT_SCHEMA,
+        "receipt_id": "verification-receipt-sha256-" + "3" * 64,
+        "body": {"parent_receipt_ids": []},
+    }
+    braided_receipt = {
+        "schema": SOURCE.CONTRACT.RECEIPT_SCHEMA,
+        "receipt_id": "verification-receipt-sha256-" + "4" * 64,
+        "body": {"parent_receipt_ids": [fusion_receipt["receipt_id"]]},
+    }
+
+    def receipt_reference(receipt):
+        return SOURCE.CONTRACT.artifact_reference(
+            receipt["receipt_id"], receipt["schema"],
+            CI.canonical_bytes(receipt))
+
     kernel = {"schema": SOURCE.SURVIVOR.KERNEL_SCHEMA, "fixture": True}
     survivor = {
         "body": {
-            "braided_archive_binding": {"presentation": subject},
+            "fusion_archive_binding": {
+                "presentation": fusion_subject,
+                "receipt": receipt_reference(fusion_receipt),
+            },
+            "braided_archive_binding": {
+                "presentation": braided_subject,
+                "receipt": receipt_reference(braided_receipt),
+            },
             "kernel": kernel,
+            "logical_n": {"id": "logical-n"},
+            "logical_f": {"id": "logical-f"},
+            "logical_r": {"id": "logical-r"},
+            "fusion_semantic_parent": {"id": "fusion-sp2"},
+            "semantic_subject": {"id": "braided-sp2"},
+        },
+    }
+    fusion_summary = {
+        "verification_rows": [{
+            "proposal_reference": fusion_subject,
+            "receipt": fusion_receipt,
+        }],
+    }
+    braided_summary = {
+        "verification_rows": [{
+            "proposal_reference": braided_subject,
+            "receipt": braided_receipt,
+        }],
+    }
+    parent = {
+        "body": {
+            "fusion_attempt": fusion_summary,
+            "braiding_attempts": [{"attempt": braided_summary}],
+            "selected": {
+                "parent_verification_ordinal": 1,
+                "parent_proposal_reference": fusion_subject,
+                "parent_receipt_id": fusion_receipt["receipt_id"],
+                "braiding_attempt_ordinal": 1,
+                "child_verification_ordinal": 1,
+                "child_proposal_reference": braided_subject,
+                "child_receipt_id": braided_receipt["receipt_id"],
+            },
         },
     }
     identity = {
@@ -55,20 +116,43 @@ def _fixture(root):
         },
     }
     identity_path = braided / SOURCE.IDENTITY.RESULT_FILE
+    parent_path = braided / SOURCE.IDENTITY.BRAIDED.RESULT_FILE
     subject_path = braided / SOURCE.IDENTITY.BRAIDED.OUTPUT_SPEC_FILE
+    parent_path.write_bytes(CI.canonical_bytes(parent))
     identity_path.write_bytes(CI.canonical_bytes(identity))
-    subject_path.write_bytes(spec_raw)
-    return discovery, identity_path, subject_path, identity, survivor, spec_raw
+    subject_path.write_bytes(braided_raw)
+    return {
+        "discovery": discovery,
+        "identity_path": identity_path,
+        "subject_path": subject_path,
+        "identity": identity,
+        "survivor": survivor,
+        "parent": parent,
+        "fusion_summary": fusion_summary,
+        "braided_summary": braided_summary,
+        "fusion_raw": fusion_raw,
+        "braided_raw": braided_raw,
+        "fusion_receipt": fusion_receipt,
+        "braided_receipt": braided_receipt,
+    }
 
 
 def main():
     original_identity = SOURCE.IDENTITY.validate_result
     original_survivor = SOURCE.SURVIVOR._validate_document
+    original_spec = SOURCE.SURVIVOR._load_spec
+    original_summary = SOURCE.IDENTITY.BRAIDED._reopen_attempt_summary
+    original_receipt = SOURCE.CONTRACT.validate_verification_receipt
+    original_document_reference = SOURCE.CONTRACT.document_reference
     with tempfile.TemporaryDirectory(
             prefix="autotqft-factorized-source-reopen-") as temporary:
         root = Path(temporary)
-        (discovery, _identity_path, subject_path, identity, survivor,
-         spec_raw) = _fixture(root)
+        fixture = _fixture(root)
+        discovery = fixture["discovery"]
+        subject_path = fixture["subject_path"]
+        identity = fixture["identity"]
+        survivor = fixture["survivor"]
+        spec_raw = fixture["braided_raw"]
         entered = []
 
         def validate_identity(document, campaign_path, *, root, result_root,
@@ -81,14 +165,54 @@ def main():
             assert document == survivor
             return document
 
-        SOURCE.IDENTITY.validate_result = validate_identity
-        SOURCE.SURVIVOR._validate_document = validate_survivor
+        def load_spec(raw, _label):
+            return CI.loads_exact_json(raw.decode("utf-8"))
+
+        def reopen_summary(summary, _base, role):
+            if role == "fusion":
+                assert summary == fixture["fusion_summary"]
+                reference = summary["verification_rows"][0][
+                    "proposal_reference"]
+                return {}, {reference["artifact_id"]: fixture["fusion_raw"]}
+            assert role == "braiding"
+            assert summary == fixture["braided_summary"]
+            reference = summary["verification_rows"][0][
+                "proposal_reference"]
+            return {}, {reference["artifact_id"]: fixture["braided_raw"]}
+
+        def validate_receipt(document):
+            assert document in (
+                fixture["fusion_receipt"], fixture["braided_receipt"])
+            return document
+
+        def document_reference(document):
+            validate_receipt(document)
+            return SOURCE.CONTRACT.artifact_reference(
+                document["receipt_id"], document["schema"],
+                CI.canonical_bytes(document))
+
+        def install(identity_validator):
+            SOURCE.IDENTITY.validate_result = identity_validator
+            SOURCE.SURVIVOR._validate_document = validate_survivor
+            SOURCE.SURVIVOR._load_spec = load_spec
+            SOURCE.IDENTITY.BRAIDED._reopen_attempt_summary = reopen_summary
+            SOURCE.CONTRACT.validate_verification_receipt = validate_receipt
+            SOURCE.CONTRACT.document_reference = document_reference
+
+        def restore():
+            SOURCE.IDENTITY.validate_result = original_identity
+            SOURCE.SURVIVOR._validate_document = original_survivor
+            SOURCE.SURVIVOR._load_spec = original_spec
+            SOURCE.IDENTITY.BRAIDED._reopen_attempt_summary = original_summary
+            SOURCE.CONTRACT.validate_verification_receipt = original_receipt
+            SOURCE.CONTRACT.document_reference = original_document_reference
+
+        install(validate_identity)
         try:
             reopened = SOURCE.reopen(
                 str(discovery), str(root), repo="/fixture/repository")
         finally:
-            SOURCE.IDENTITY.validate_result = original_identity
-            SOURCE.SURVIVOR._validate_document = original_survivor
+            restore()
         assert len(entered) == 1
         assert reopened["identity"] == identity
         assert reopened["subject_raw"] == spec_raw
@@ -97,18 +221,25 @@ def main():
         assert reopened["kernel"] == survivor["body"]["kernel"]
         assert reopened["kernel_raw"] == CI.canonical_bytes(
             survivor["body"]["kernel"])
+        assert reopened["fusion_subject_raw"] == fixture["fusion_raw"]
+        assert reopened["braided_subject_raw"] == fixture["braided_raw"]
+        assert reopened["fusion_receipt"] == fixture["fusion_receipt"]
+        assert reopened["braided_receipt"] == fixture["braided_receipt"]
+        assert reopened["logical_n"] == survivor["body"]["logical_n"]
+        assert reopened["fusion_sp2_identity"] == survivor["body"][
+            "fusion_semantic_parent"]
+        assert reopened["braided_sp2_identity"] == survivor["body"][
+            "semantic_subject"]
 
         def drift_identity(*_args, **_keywords):
             subject_path.write_bytes(spec_raw + b" ")
 
-        SOURCE.IDENTITY.validate_result = drift_identity
-        SOURCE.SURVIVOR._validate_document = validate_survivor
+        install(drift_identity)
         try:
             _expect_rejected(lambda: SOURCE.reopen(
                 str(discovery), str(root), repo="/fixture/repository"))
         finally:
-            SOURCE.IDENTITY.validate_result = original_identity
-            SOURCE.SURVIVOR._validate_document = original_survivor
+            restore()
         subject_path.write_bytes(spec_raw)
 
         linked = root / "linked-discovery"

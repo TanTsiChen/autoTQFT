@@ -75,7 +75,7 @@ def run_real():
             raise AssertionError(
                 "factorized independent C7 changed under public reopen")
 
-        identity_id = discovery["identity_result"]["result_id"]
+        identity_id = discovery["identity_result"]["artifact_id"]
         if not (
                 local["source_identity_result_id"] == identity_id ==
                     c7["source_identity_result_id"] and

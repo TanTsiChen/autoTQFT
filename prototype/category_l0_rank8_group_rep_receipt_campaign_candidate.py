@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Durable local-validity receipts for three rank-eight group categories.
+"""Durable local verification of three rank-eight group presentations.
 
-This is a narrow orchestration layer over existing primitives.  The group
-transport supplies untrusted scalar proposals; the ordinary scalar adapter
-forms N -> F -> R batches; the existing C4/C5 executors verify them; and the
-existing CR-1 runtime archive persists each receipt chain.  No verifier,
-archive format, identity system, or resume mechanism is reimplemented here.
+The source-blind group lane supplies three untrusted complete scalar N/F/R
+presentations.  This candidate verifies all three in one existing
+``LocalVerificationBatch`` process and archives the exact proposals, subjects,
+shared batch, kernels, runtime/source closure, and receipts through the generic
+closed-artifact archive.  Physical reopen rederives every proposal and replays
+the complete positive receipt joins without rerunning Julia.
+
+This is local verification evidence only.  It does not mint category identity,
+change the 45-item realization-search denominator, or grant downstream
+comparison, novelty, activation, admission, release, or product authority.
 """
 
 from __future__ import annotations
@@ -20,24 +25,20 @@ import sys
 import jsonschema
 
 import canonical_identity as CI
+import category_l0_exact_local_verification_archive_core_candidate as CORE
 import category_l0_rank8_group_rep_proposals_candidate as GROUP
+import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
-import solver_verifier_cr1_adapter as CR1
-import solver_verifier_cr1_archive as CR1_ARCHIVE
-import solver_verifier_cr1_runtime_adapter as CR1_RUNTIME
-import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
-import solver_verifier_rank8_group_rep_proposal_adapter_candidate as ROUTE
+import solver_verifier_local_verification_batch as BATCH
 
 
-RESULT_SCHEMA = "category-l0-rank8-group-rep-receipt-campaign@v1-candidate"
-COMPLETE_SCHEMA = (
-    "category-l0-rank8-group-rep-receipt-campaign-complete@v1-candidate")
-RESULT_PREFIX = "category-l0-rank8-group-rep-receipt-campaign-sha256-"
-COMPLETE_PREFIX = (
-    "category-l0-rank8-group-rep-receipt-campaign-complete-sha256-")
+SCHEMA = "category-l0-rank8-group-rep-local-verification@v1-candidate"
+ID_PREFIX = "category-l0-rank8-group-rep-local-verification-sha256-"
 IMPLEMENTATION_PREFIX = (
-    "category-l0-rank8-group-rep-receipt-campaign-implementation-sha256-")
+    "category-l0-rank8-group-rep-local-verification-implementation-sha256-")
+PROFILE = CORE.PROFILE
+SUBJECT_SCHEMA = CORE.SUBJECT_SCHEMA
 
 _HERE = Path(__file__).resolve().parent
 _ROOT = _HERE.parent
@@ -47,32 +48,27 @@ _SCHEMA_PATH = (
 _SOURCE_PATHS = (
     "prototype/category_l0_rank8_group_rep_receipt_campaign_candidate.py",
     "prototype/schemas/category_l0_rank8_group_rep_receipt_campaign_v1_candidate.schema.json",
+    "prototype/category_l0_exact_local_verification_archive_core_candidate.py",
     "prototype/category_l0_rank8_group_rep_proposals_candidate.py",
     "prototype/schemas/category_l0_rank8_group_rep_proposal_v1_candidate.schema.json",
-    "prototype/solver_verifier_rank8_group_rep_proposal_adapter_candidate.py",
-    "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
-    "prototype/solver_verifier_object_executor.py",
-    "prototype/solver_verifier_braided_child_executor.py",
-    "prototype/solver_verifier_cr1_runtime_adapter.py",
-    "prototype/solver_verifier_cr1_adapter.py",
-    "prototype/solver_verifier_cr1_archive.py",
     "prototype/closed_artifact_archive.py",
     "prototype/closed_artifact_closure.py",
+    "prototype/solver_verifier_local_verification_batch.py",
+    "prototype/solver_verifier_object_executor.py",
     "prototype/solver_verifier_contract.py",
     "prototype/exact_runtime_attestation.py",
+    "prototype/db_schema.py",
     "prototype/canonical_identity.py",
     "requirements.txt",
 )
-_SLUGS = {
-    "Rep(D20)": "rep-d20",
-    "Rep(D26)": "rep-d26",
-    "Rep(Dic5)": "rep-dic5",
+_EXPECTED = {
+    "Rep(D20)": (11, 1, "rep-d20"),
+    "Rep(D26)": (17, 34, "rep-d26"),
+    "Rep(Dic5)": (12, 56, "rep-dic5"),
 }
-_PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
-_PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
-_PROGRESS_PHASES = frozenset({"C4_FUSION", "C5_BRAIDED", "CR1_ARCHIVE"})
 _FALSE_AUTHORITIES = {
     "scientific_authority": False,
+    "proposal_verdict_authority": False,
     "category_validity_authority": False,
     "category_identity_authority": False,
     "categorification_exhaustion_authority": False,
@@ -87,14 +83,17 @@ _FALSE_AUTHORITIES = {
     "resume_authority": False,
     "standalone_authority": False,
 }
+_PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+_PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
+_PROGRESS_PHASES = frozenset({"SHARED_C4_C5_BATCH", "PHYSICAL_ARCHIVE"})
 
 
 class Rank8GroupRepReceiptCampaignRejected(ValueError):
-    """The campaign topology, exact archive, or receipt join changed."""
+    """The exact proposal, verification, archive, or receipt join changed."""
 
 
 class Rank8GroupRepReceiptCampaignUnavailable(RuntimeError):
-    """The exact C4/C5 runtime did not return a complete positive chain."""
+    """The exact shared Julia verifier did not return a complete batch."""
 
 
 def _reject(message):
@@ -107,37 +106,6 @@ def _sha256(raw):
 
 def _copy_exact(value):
     return CI.loads_exact_json(CI.canonical_json(value))
-
-
-def _emit_progress(phase, family, ordinal, state):
-    """Best-effort stage reporting with no scientific control role."""
-    try:
-        if (
-                phase not in _PROGRESS_PHASES or
-                family not in _SLUGS or
-                type(ordinal) is not int or not 1 <= ordinal <= 3 or
-                state not in {"STARTED", "RETURNED"}):
-            return
-        event = {
-            "schema": _PROGRESS_SCHEMA,
-            "lane": "category_l0_rank8_group_rep_receipt_campaign",
-            "context": "LOCAL_VALIDITY",
-            "phase": phase,
-            "unit_kind": "category_family",
-            "unit_id": family,
-            "unit_ordinal": ordinal,
-            "unit_count": 3,
-            "state": state,
-            "scientific_authority": False,
-            "execution_authority": False,
-            "resume_authority": False,
-            "standalone_authority": False,
-        }
-        sys.stderr.write(
-            _PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
-        sys.stderr.flush()
-    except Exception:
-        return
 
 
 def _binding(relative):
@@ -155,349 +123,371 @@ def _implementation_reference():
     }
 
 
-@functools.lru_cache(maxsize=1)
-def _validator():
+def _contains(parent, child):
     try:
-        schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
-        jsonschema.Draft202012Validator.check_schema(schema)
-        return jsonschema.Draft202012Validator(schema)
-    except (OSError, TypeError, UnicodeDecodeError, ValueError,
-            jsonschema.SchemaError) as exc:
+        return os.path.commonpath((str(parent), str(child))) == str(parent)
+    except ValueError:
+        return False
+
+
+def _require_fresh_output(output, environment):
+    if (
+            output.exists() or output.is_symlink() or
+            not output.is_absolute() or
+            not output.parent.is_dir() or output.parent.is_symlink()):
+        _reject("rank-eight group verification output must be one fresh directory")
+    try:
+        parent = Path(os.path.realpath(output.parent))
+        repo = Path(os.path.realpath(_ROOT))
+    except (OSError, ValueError) as exc:
         raise Rank8GroupRepReceiptCampaignRejected(
-            "rank-eight group receipt campaign schema is unavailable") from exc
+            "rank-eight group verification path could not be resolved") from exc
+    target = parent / output.name
+    protected = [repo]
+    configured = dict(os.environ if environment is None else environment)
+    project = configured.get("JULIA_VERIFY_PROJECT", "").strip()
+    if project:
+        protected.append(Path(os.path.realpath(project)))
+    for depot in configured.get("JULIA_DEPOT_PATH", "").split(os.pathsep):
+        if depot.strip():
+            protected.append(Path(os.path.realpath(depot.strip())))
+    if any(_contains(root, target) or _contains(target, root)
+           for root in protected):
+        _reject("rank-eight group verification output overlaps protected inputs")
+    return target
 
 
-def _document(schema, prefix, id_field, body):
-    exact = _copy_exact(body)
-    document = {
-        "schema": schema,
-        id_field: prefix + _sha256(CI.canonical_bytes(exact)),
-        "body": exact,
-    }
-    return _validate_document(document)
+@functools.lru_cache(maxsize=1)
+def _schema_validator():
+    schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
+    jsonschema.Draft202012Validator.check_schema(schema)
+    return jsonschema.Draft202012Validator(schema)
 
 
-def _validate_document(document):
+def _parse_json(raw, label):
     try:
-        _validator().validate(document)
+        return CORE.parse_json(raw, label)
+    except CORE.ExactLocalVerificationArchiveCoreRejected as exc:
+        raise Rank8GroupRepReceiptCampaignRejected(str(exc)) from exc
+
+
+def _validate_root(document):
+    try:
+        _schema_validator().validate(document)
     except jsonschema.ValidationError as exc:
         raise Rank8GroupRepReceiptCampaignRejected(
-            "rank-eight group receipt document fails its strict schema") from exc
-    if document["schema"] == RESULT_SCHEMA:
-        field, prefix = "result_id", RESULT_PREFIX
-    elif document["schema"] == COMPLETE_SCHEMA:
-        field, prefix = "complete_id", COMPLETE_PREFIX
-    else:
-        _reject("rank-eight group receipt document schema changed")
-    if document[field] != prefix + _sha256(CI.canonical_bytes(document["body"])):
-        _reject("rank-eight group receipt document content address changed")
-    if any(document["body"]["authorities"].values()):
-        _reject("rank-eight group receipt document acquired authority")
+            "rank-eight group local-verification root fails its strict schema") \
+            from exc
+    body = document["body"]
+    if document["verification_id"] != ID_PREFIX + _sha256(
+            CI.canonical_bytes(body)):
+        _reject("rank-eight group local-verification identity is stale")
+    ids = [row["artifact_id"] for row in body["artifact_index"]]
+    if ids != sorted(ids) or len(ids) != len(set(ids)):
+        _reject("rank-eight group artifact index is not canonical and unique")
+    if any(body[name] is not False for name in _FALSE_AUTHORITIES):
+        _reject("rank-eight group local-verification root acquired authority")
     return document
 
 
-def _result_document(members):
-    body = {
-        "implementation": _implementation_reference(),
-        "members": _copy_exact(members),
-        "member_count": 3,
-        "fusion_receipt_count": 3,
-        "braided_receipt_count": 3,
-        "physically_reopened_cr1_archive_count": 3,
-        "declared_rank8_work_item_count": 45,
-        "locally_verified_group_member_count": 3,
-        "remaining_without_category_identity_count": 42,
-        "all_members_C4_C5_proved": True,
-        "all_member_archives_physically_reopened": True,
-        "category_identities_minted": False,
-        "general_search_denominator_changed": False,
-        "authorities": dict(_FALSE_AUTHORITIES),
-    }
-    return _document(RESULT_SCHEMA, RESULT_PREFIX, "result_id", body)
+def _root_document(body):
+    exact = _copy_exact(body)
+    return _validate_root({
+        "schema": SCHEMA,
+        "verification_id": ID_PREFIX + _sha256(CI.canonical_bytes(exact)),
+        "body": exact,
+    })
 
 
-def _complete_document(result, result_raw):
-    reference = CONTRACT.artifact_reference(
-        result["result_id"], RESULT_SCHEMA, result_raw)
-    body = {
-        "result": reference,
-        "member_count": 3,
-        "all_members_physically_reopened_before_complete": True,
-        "complete_published_last": True,
-        "authorities": dict(_FALSE_AUTHORITIES),
-    }
-    return _document(COMPLETE_SCHEMA, COMPLETE_PREFIX, "complete_id", body)
+def _root_reference(document):
+    raw = CI.canonical_bytes(document)
+    return CONTRACT.artifact_reference(
+        document["verification_id"], SCHEMA, raw)
 
 
-def _publish(path, document):
-    raw = CI.canonical_bytes(document) + b"\n"
-    temporary = path.with_name(path.name + ".tmp")
-    if path.exists() or path.is_symlink() or temporary.exists():
-        _reject("rank-eight group receipt publication path is not fresh")
+def _root_loader(raw):
+    return _validate_root(_parse_json(raw, "rank-eight group verification root"))
+
+
+def _root_occurrences(document):
+    return tuple(
+        CLOSURE.DependencyOccurrence(
+            role="verification_artifact",
+            occurrence="artifact-%08d" % ordinal,
+            reference=reference)
+        for ordinal, reference in enumerate(
+            document["body"]["artifact_index"], 1))
+
+
+def _proposal_loader(raw):
+    document = _parse_json(raw, "rank-eight group source proposal")
     try:
-        with temporary.open("xb") as handle:
-            handle.write(raw)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary, path)
-        descriptor = os.open(path.parent, os.O_RDONLY)
-        try:
-            os.fsync(descriptor)
-        finally:
-            os.close(descriptor)
-    except OSError as exc:
-        raise Rank8GroupRepReceiptCampaignUnavailable(
-            "rank-eight group receipt document could not be published") from exc
-    return raw
-
-
-def _parse_line(path, label):
-    if path.is_symlink() or not path.is_file():
-        _reject(label + " is absent or not a regular file")
-    raw = path.read_bytes()
-    if not raw.endswith(b"\n") or raw.count(b"\n") != 1:
-        _reject(label + " is not one canonical JSON line")
-    canonical = raw[:-1]
-    try:
-        document = CI.loads_exact_json(canonical.decode("utf-8"))
-    except (TypeError, UnicodeDecodeError, ValueError) as exc:
+        return GROUP._validate_envelope(document)
+    except GROUP.Rank8GroupRepProposalRejected as exc:
         raise Rank8GroupRepReceiptCampaignRejected(
-            label + " is not exact JSON") from exc
-    if CI.canonical_bytes(document) != canonical:
-        _reject(label + " is not canonical exact JSON")
-    return _validate_document(document), raw
+            "rank-eight group source proposal envelope changed") from exc
 
 
-def _one_reference(resolved, schema, label):
-    references = [
-        resolved.artifact_reference(artifact_id)
-        for artifact_id in resolved.artifact_ids
-        if resolved.artifact_reference(artifact_id)["artifact_schema"] == schema]
-    if len(references) != 1:
-        _reject(label + " reference denominator changed")
-    return references[0]
+def _no_dependencies(_value):
+    return ()
 
 
-def _receipt_references(resolved):
-    rows = []
-    for artifact_id in resolved.artifact_ids:
-        reference = resolved.artifact_reference(artifact_id)
-        if reference["artifact_schema"] != CONTRACT.RECEIPT_SCHEMA:
-            continue
-        raw = resolved.artifact_bytes(artifact_id)
-        receipt = CONTRACT.loads_exact_document(raw)
-        rows.append((receipt["body"]["proposition_profile"], reference, receipt))
-    by_profile = {profile: (reference, receipt)
-                  for profile, reference, receipt in rows}
-    if len(rows) != 2 or len(by_profile) != 2:
-        _reject("CR-1 archive receipt denominator changed")
-    return by_profile
-
-
-def _member_from_resolved(family, source_proposal_id, resolved, manifest_id):
-    if not isinstance(resolved, CLOSURE.ResolvedArtifactClosure):
-        _reject("CR-1 archive did not return a resolved closure")
-    expected = GROUP.build_proposal(dict(GROUP.routed_inputs())[family])
-    if expected["proposal_id"] != source_proposal_id:
-        _reject(family + " source proposal identity changed")
-    full = expected["body"]["proposal"]["spec"]
-    fusion = _copy_exact(full)
-    fusion["R"] = {}
-    fusion_raw = CI.canonical_bytes(fusion)
-    braided_raw = CI.canonical_bytes(full)
-    fusion_reference = _one_reference(
-        resolved, ADAPTER.FUSION_PRESENTATION_PROFILE,
-        family + " fusion proposal")
-    braided_reference = _one_reference(
-        resolved, ADAPTER.BRAIDED_PRESENTATION_PROFILE,
-        family + " braided proposal")
-    if (
-            resolved.artifact_bytes(fusion_reference["artifact_id"]) != fusion_raw or
-            resolved.artifact_bytes(braided_reference["artifact_id"]) != braided_raw):
-        _reject(family + " archived proposal bytes changed")
-    receipts = _receipt_references(resolved)
-    fusion_receipt, fusion_document = receipts[
-        "fusion-category-validity@v1"]
-    braided_receipt, braided_document = receipts[
-        "braided-fusion-category-validity@v1"]
-    if (
-            fusion_document["body"]["subject"] != fusion_reference or
-            braided_document["body"]["subject"] != braided_reference or
-            fusion_document["body"]["outcome"] != "PROVED" or
-            braided_document["body"]["outcome"] != "PROVED" or
-            braided_document["body"]["parent_receipt_ids"] != [
-                fusion_document["receipt_id"]]):
-        _reject(family + " archived C4/C5 receipt chain changed")
-    expected_meta = GROUP.CONSTRUCTIONS._EXPECTED[family]
-    return {
-        "category_family": family,
-        "workload_ordinal": expected_meta["workload_ordinal"],
-        "ring_ordinal": expected_meta["ring_ordinal"],
-        "source_proposal_id": source_proposal_id,
-        "archive_relative_path": "archives/" + _SLUGS[family],
-        "manifest_id": manifest_id,
-        "root_ids": list(resolved.root_ids),
-        "fusion_proposal": fusion_reference,
-        "fusion_receipt": fusion_receipt,
-        "braided_proposal": braided_reference,
-        "braided_receipt": braided_receipt,
-        "fusion_outcome": "PROVED",
-        "braided_outcome": "PROVED",
-        "archive_physical_reopen_passed": True,
-        "category_identity_minted": False,
-    }
-
-
-def _run_member(family, ordinal, n_raw, archive, archive_path, quarantine_path,
-                environment):
-    n_reference = CONTRACT.artifact_reference(
-        "rank8-group-input-" + GROUP._sha256(n_raw),
-        "complete-exact-n-presentation@v1", n_raw)
-    source_proposal = GROUP.build_proposal(n_raw)
-    fusion_batch = ROUTE.propose_scalar_fusion(
-        n_reference, n_raw, environment=environment)
-    fusion_id, _fusion_reference, _fusion_raw = ROUTE.proposal_reference(
-        fusion_batch)
+@functools.lru_cache(maxsize=1)
+def _profile_registry():
+    targets = tuple(sorted(
+        set(CORE.common_artifact_schemas()) | {GROUP.SCHEMA}))
+    root_profile = CLOSURE.ArtifactProfile(
+        artifact_schema=SCHEMA,
+        media_type="application/json",
+        byte_validation_profile="autotqft-exact-json@v1",
+        identity_validation_profile=(
+            "rank8-group-local-verification-root-content-address@candidate-v1"),
+        dependency_extraction_profile=(
+            "complete-rank8-group-verification-artifact-index@v1"),
+        dependency_rules=(("verification_artifact", targets),),
+        validator=_root_loader,
+        dependency_extractor=_root_occurrences,
+    )
+    proposal_profile = CLOSURE.ArtifactProfile(
+        artifact_schema=GROUP.SCHEMA,
+        media_type="application/json",
+        byte_validation_profile="autotqft-exact-json@v1",
+        identity_validation_profile=(
+            "rank8-group-source-proposal-content-address@candidate-v1"),
+        dependency_extraction_profile="no-dependencies@v1",
+        dependency_rules=(),
+        validator=_proposal_loader,
+        dependency_extractor=_no_dependencies,
+    )
     try:
-        _emit_progress("C4_FUSION", family, ordinal, "STARTED")
-        fusion_execution = ADAPTER.verify_one_proposal(
-            fusion_batch, fusion_id, environment=environment)
-        if fusion_execution.receipt["body"]["outcome"] != "PROVED":
-            raise Rank8GroupRepReceiptCampaignUnavailable(
-                family + " C4 fusion verification did not prove")
-        _emit_progress("C4_FUSION", family, ordinal, "RETURNED")
-        braiding_batch = ROUTE.propose_scalar_braiding(
-            fusion_execution, environment=environment)
-        braided_id, _braided_reference, _braided_raw = ROUTE.proposal_reference(
-            braiding_batch)
-        _emit_progress("C5_BRAIDED", family, ordinal, "STARTED")
-        braided_execution = ADAPTER.verify_one_proposal(
-            braiding_batch, braided_id,
-            parent_execution=fusion_execution, environment=environment)
-        if braided_execution.receipt["body"]["outcome"] != "PROVED":
-            raise Rank8GroupRepReceiptCampaignUnavailable(
-                family + " C5 braided verification did not prove")
-        _emit_progress("C5_BRAIDED", family, ordinal, "RETURNED")
-        _emit_progress("CR1_ARCHIVE", family, ordinal, "STARTED")
-        closure = CR1_RUNTIME.close_scalar_category_receipt_chain(
-            fusion_batch, fusion_execution, braiding_batch, braided_execution)
-        resolved = closure.fresh_resolve()
-        archived = archive.archive(
-            resolved, str(archive_path), str(quarantine_path))
-        reopened = archive.load(str(archive_path), archived["manifest_id"])
-        _emit_progress("CR1_ARCHIVE", family, ordinal, "RETURNED")
-    except (TypeError, ValueError, RuntimeError) as exc:
-        if isinstance(exc, Rank8GroupRepReceiptCampaignUnavailable):
-            raise
-        raise Rank8GroupRepReceiptCampaignUnavailable(
-            family + " ordinary verifier/CR-1 chain did not close") from exc
-    return _member_from_resolved(
-        family, source_proposal["proposal_id"], reopened,
-        archived["manifest_id"])
+        return CORE.compile_profile_registry((root_profile, proposal_profile))
+    except CORE.ExactLocalVerificationArchiveCoreRejected as exc:
+        raise Rank8GroupRepReceiptCampaignRejected(str(exc)) from exc
+
+
+def _source_state():
+    proposal_rows = []
+    items = []
+    references = {}
+    resolver = {}
+    for family, input_raw in GROUP.routed_inputs():
+        proposal = GROUP.build_proposal(input_raw)
+        GROUP.validate_proposal(proposal, input_raw=input_raw)
+        expected_workload, expected_ring, slug = _EXPECTED[family]
+        body = proposal["body"]
+        if (
+                body["source_fixture"]["category_family"] != family or
+                body["input"]["workload_ordinal"] != expected_workload or
+                body["input"]["ring_ordinal"] != expected_ring):
+            _reject(family + " source proposal route changed")
+        proposal_raw = CI.canonical_bytes(proposal)
+        proposal_ref = CONTRACT.artifact_reference(
+            proposal["proposal_id"], GROUP.SCHEMA, proposal_raw)
+        spec_raw = CI.canonical_bytes(body["proposal"]["spec"])
+        subject_id = (
+            "rank8-group-rep-%s-complete-spec-sha256-%s" %
+            (slug, _sha256(spec_raw)))
+        subject_ref = CONTRACT.artifact_reference(
+            subject_id, SUBJECT_SCHEMA, spec_raw)
+        coordinates = {
+            "category_family": family,
+            "workload_ordinal": expected_workload,
+            "ring_ordinal": expected_ring,
+            "source_proposal_id": proposal["proposal_id"],
+        }
+        proposal_rows.append({
+            "coordinates": coordinates,
+            "proposal": proposal_ref,
+        })
+        items.append({
+            "coordinates": coordinates,
+            "subject": subject_ref,
+            "raw": spec_raw,
+        })
+        references[proposal_ref["artifact_id"]] = proposal_ref
+        resolver[proposal_ref["artifact_id"]] = proposal_raw
+    if [row["coordinates"]["category_family"] for row in proposal_rows] != list(
+            GROUP._EXPECTED_ORDER):
+        _reject("rank-eight group source proposal order changed")
+    return tuple(proposal_rows), tuple(items), references, resolver
+
+
+def _emit_progress(phase, state):
+    try:
+        if phase not in _PROGRESS_PHASES or state not in {"STARTED", "RETURNED"}:
+            return
+        event = {
+            "schema": _PROGRESS_SCHEMA,
+            "lane": "category_l0_rank8_group_rep_local_verification",
+            "context": "RUN",
+            "phase": phase,
+            "unit_kind": "campaign_phase",
+            "unit_id": phase,
+            "unit_ordinal": 1 if phase == "SHARED_C4_C5_BATCH" else 2,
+            "unit_count": 2,
+            "state": state,
+            "message": "best-effort operational progress only",
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+        }
+        sys.stderr.write(_PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        return
+
+
+def _deep_validate(resolved):
+    if not isinstance(resolved, CLOSURE.ResolvedArtifactClosure):
+        _reject("rank-eight group reopen is not a resolved closure")
+    if len(resolved.root_ids) != 1:
+        _reject("rank-eight group verification closure has the wrong root count")
+    root_id = resolved.root_ids[0]
+    root = _root_loader(resolved.artifact_bytes(root_id))
+    if root["verification_id"] != root_id:
+        _reject("rank-eight group verification root identity changed")
+    body = root["body"]
+    if body["implementation"] != _implementation_reference():
+        _reject("rank-eight group verification source binding changed")
+
+    proposal_rows, items, _references, _resolver = _source_state()
+    if body["source_proposals"] != list(proposal_rows):
+        _reject("rank-eight group source proposal references changed")
+    try:
+        receipt_ids = CORE.validate_reopened(
+            resolved,
+            root_id,
+            body["artifact_index"],
+            items,
+            body["rows"],
+            body["shared_batch"],
+            tuple(row["proposal"] for row in proposal_rows),
+        )
+    except CORE.ExactLocalVerificationArchiveCoreRejected as exc:
+        raise Rank8GroupRepReceiptCampaignRejected(str(exc)) from exc
+    if (
+            body["input_work_item_count"] != 45 or
+            body["locally_verified_group_member_count"] != 3 or
+            body["remaining_general_realization_work_item_count"] != 42 or
+            len(receipt_ids) != 3):
+        _reject("rank-eight group verification denominator changed")
+    return {
+        "verification_id": root_id,
+        "manifest_id": resolved.manifest_id,
+        "proved_member_count": 3,
+        "category_families": list(GROUP._EXPECTED_ORDER),
+        "workload_ordinals": [11, 17, 12],
+        "ring_ordinals": [1, 34, 56],
+        "receipt_ids": list(receipt_ids),
+        "all_contract_fusion_braided_outcomes_proved": True,
+        "public_durable_reopen_passed": True,
+        **dict(_FALSE_AUTHORITIES),
+    }
 
 
 def run_real(output_directory, *, environment=None):
     output = Path(output_directory).absolute()
-    if output.exists() or output.is_symlink() or not output.parent.is_dir():
-        _reject("rank-eight group receipt output must be one fresh directory")
+    output = _require_fresh_output(output, environment)
+    proposal_rows, items, references, resolver = _source_state()
+    _emit_progress("SHARED_C4_C5_BATCH", "STARTED")
     try:
-        output.mkdir()
-        archives = output / "archives"
-        quarantine = output / "quarantine"
-        archives.mkdir()
-        quarantine.mkdir()
-        for directory in (output, archives, quarantine):
-            descriptor = os.open(directory.parent, os.O_RDONLY)
-            try:
-                os.fsync(descriptor)
-            finally:
-                os.close(descriptor)
-    except OSError as exc:
+        executions = BATCH.execute_primary_batch(
+            tuple((item["subject"], item["raw"]) for item in items),
+            PROFILE,
+            environment=environment,
+        )
+    except (BATCH.LocalVerificationBatchRejected,
+            BATCH.LocalVerificationBatchUnavailable) as exc:
         raise Rank8GroupRepReceiptCampaignUnavailable(
-            "rank-eight group receipt output could not be created") from exc
-    archive = CR1_ARCHIVE.open_cr1_archive_session()
-    scientific_environment = dict(os.environ if environment is None else environment)
-    members = []
-    for ordinal, (family, n_raw) in enumerate(GROUP.routed_inputs(), 1):
-        members.append(_run_member(
-            family, ordinal, n_raw, archive,
-            archives / _SLUGS[family], quarantine / _SLUGS[family],
-            scientific_environment))
-    result = _result_document(members)
-    result_raw = _publish(output / "RESULT.json", result)
-    complete = _complete_document(result, result_raw[:-1])
-    _publish(output / "COMPLETE.json", complete)
-    return reopen(output)
-
-
-def reopen(output_directory):
-    output = Path(output_directory).absolute()
-    if output.is_symlink() or not output.is_dir():
-        _reject("rank-eight group receipt output is not a physical directory")
-    if {path.name for path in output.iterdir()} != {
-            "archives", "quarantine", "RESULT.json", "COMPLETE.json"}:
-        _reject("rank-eight group receipt output topology changed")
-    result, result_line = _parse_line(output / "RESULT.json", "campaign result")
-    complete, _complete_line = _parse_line(
-        output / "COMPLETE.json", "campaign COMPLETE")
-    if result["schema"] != RESULT_SCHEMA or complete["schema"] != COMPLETE_SCHEMA:
-        _reject("rank-eight group receipt result/COMPLETE schema changed")
-    result_raw = result_line[:-1]
-    if complete != _complete_document(result, result_raw):
-        _reject("rank-eight group receipt COMPLETE join changed")
-    if result["body"]["implementation"] != _implementation_reference():
-        _reject("rank-eight group receipt implementation source changed")
-    archive_root = output / "archives"
-    quarantine_root = output / "quarantine"
-    if (
-            archive_root.is_symlink() or not archive_root.is_dir() or
-            quarantine_root.is_symlink() or not quarantine_root.is_dir() or
-            {path.name for path in archive_root.iterdir()} != set(_SLUGS.values()) or
-            {path.name for path in quarantine_root.iterdir()} != set(_SLUGS.values())):
-        _reject("rank-eight group receipt member directory topology changed")
-    archive = CR1_ARCHIVE.open_cr1_archive_session()
-    expected_members = []
-    by_family = {row["category_family"]: row for row in result["body"]["members"]}
-    if set(by_family) != set(_SLUGS):
-        _reject("rank-eight group receipt family set changed")
-    for family in GROUP._EXPECTED_ORDER:
-        row = by_family[family]
-        member_path = archive_root / _SLUGS[family]
-        if member_path.is_symlink() or not member_path.is_dir():
-            _reject(family + " archive directory is not physical")
-        resolved = archive.load(str(member_path), row["manifest_id"])
-        expected_members.append(_member_from_resolved(
-            family, row["source_proposal_id"], resolved,
-            row["manifest_id"]))
-    expected_result = _result_document(expected_members)
-    if CI.canonical_bytes(result) != CI.canonical_bytes(expected_result):
-        _reject("rank-eight group receipt result differs from durable archives")
-    return {
-        "result_id": result["result_id"],
-        "complete_id": complete["complete_id"],
-        "member_count": 3,
-        "workload_ordinals": [11, 17, 12],
-        "ring_ordinals": [1, 34, 56],
-        "fusion_receipt_count": 3,
-        "braided_receipt_count": 3,
-        "all_members_C4_C5_proved": True,
-        "public_durable_reopen_passed": True,
-        "category_identity_authority": False,
+            "rank-eight group shared exact verifier did not close") from exc
+    _emit_progress("SHARED_C4_C5_BATCH", "RETURNED")
+    try:
+        rows, execution_refs, execution_raw, batch_ref = CORE.execution_state(
+            items, executions)
+    except CORE.ExactLocalVerificationArchiveCoreRejected as exc:
+        raise Rank8GroupRepReceiptCampaignRejected(str(exc)) from exc
+    for artifact_id, reference in execution_refs.items():
+        prior = references.get(artifact_id)
+        if prior is not None and prior != reference:
+            _reject("rank-eight group source/execution artifact collision")
+        references[artifact_id] = reference
+        resolver[artifact_id] = execution_raw[artifact_id]
+    body = {
+        "implementation": _implementation_reference(),
+        "source_proposals": list(proposal_rows),
+        "verification_profile": PROFILE,
+        "shared_batch": batch_ref,
+        "rows": rows,
+        "artifact_index": sorted(
+            references.values(), key=lambda row: row["artifact_id"]),
+        "input_work_item_count": 45,
+        "source_proposal_count": 3,
+        "locally_verified_group_member_count": 3,
+        "remaining_general_realization_work_item_count": 42,
+        "one_shared_verifier_process": True,
+        "every_member_contract_fusion_braided_proved": True,
+        "solver_invoked": False,
+        "category_identities_minted": False,
         "general_search_denominator_changed": False,
+        **dict(_FALSE_AUTHORITIES),
     }
+    root = _root_document(body)
+    root_raw = CI.canonical_bytes(root)
+    root_ref = _root_reference(root)
+    assignments = [
+        (references[artifact_id], resolver[artifact_id])
+        for artifact_id in sorted(references)]
+    assignments.append((root_ref, root_raw))
+    registry = _profile_registry()
+    try:
+        resolved, _canonical = CLOSURE.build_and_resolve_closure(
+            [root_ref], assignments, registry)
+        _emit_progress("PHYSICAL_ARCHIVE", "STARTED")
+        archive = ARCHIVE.open_archive_session(registry)
+        archived = archive.archive(resolved, str(output))
+        reopened = archive.load(str(output), archived["manifest_id"])
+        result = _deep_validate(reopened)
+        _emit_progress("PHYSICAL_ARCHIVE", "RETURNED")
+        return result
+    except (ARCHIVE.DurableArchiveRejected,
+            CLOSURE.ArtifactClosureRejected,
+            CLOSURE.ArtifactClosureUnresolved,
+            OSError, ValueError) as exc:
+        raise Rank8GroupRepReceiptCampaignRejected(
+            "rank-eight group verification archive did not close") from exc
+
+
+def reopen(output_directory, manifest_id):
+    archive = ARCHIVE.open_archive_session(_profile_registry())
+    try:
+        resolved = archive.load(
+            str(Path(output_directory).absolute()), manifest_id)
+        return _deep_validate(resolved)
+    except (ARCHIVE.DurableArchiveRejected,
+            CLOSURE.ArtifactClosureRejected,
+            CLOSURE.ArtifactClosureUnresolved,
+            CORE.ExactLocalVerificationArchiveCoreRejected,
+            OSError, ValueError) as exc:
+        raise Rank8GroupRepReceiptCampaignRejected(
+            "rank-eight group verification archive did not reopen") from exc
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-real", action="store_true")
     parser.add_argument("--output-dir")
+    parser.add_argument("--reopen-manifest-id")
     arguments = parser.parse_args(argv)
     if not arguments.run_real:
-        print("rank8 group receipt campaign: UNRUN (explicit --run-real required)")
+        print("rank8 group local verification: UNRUN (explicit --run-real required)")
         return 0
     if not arguments.output_dir:
         parser.error("--run-real requires --output-dir")
-    result = run_real(arguments.output_dir, environment=os.environ.copy())
+    if arguments.reopen_manifest_id:
+        result = reopen(arguments.output_dir, arguments.reopen_manifest_id)
+    else:
+        result = run_real(arguments.output_dir, environment=os.environ.copy())
     print(CI.canonical_json(result))
     return 0
 

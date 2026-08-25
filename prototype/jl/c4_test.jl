@@ -671,6 +671,38 @@ observed_saturation_basis = Solve._c4_observed_std(
     observed_saturation_basis[i], plain_saturation_basis))
     for i in 1:Singular.ngens(observed_saturation_basis))
 
+# Witness closure can spend substantial time in exact syzygy/lift calls after
+# a basis has already returned.  The progress-enabled path must expose
+# Singular's native protocol without changing the lifted rows, while the
+# ordinary path retains its original silent call.
+lift_input = Singular.Ideal(
+    Rprobe, [xprobe + yprobe, xprobe * yprobe])
+lift_basis = Singular.std(lift_input)
+plain_lift_rows = Solve.Witness._lift_rows(lift_input, lift_basis)
+lift_protocol_path, lift_protocol_handle = mktemp()
+close(lift_protocol_handle)
+old_native_protocol_enabled = Solve.C4_NATIVE_PROTOCOL_ENABLED[]
+observed_lift_rows = try
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+    open(lift_protocol_path, "w") do handle
+        redirect_stdout(handle) do
+            Solve.Witness._lift_rows(
+                lift_input, lift_basis;
+                progress = (_args...; _details...) -> nothing)
+        end
+    end
+finally
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = old_native_protocol_enabled
+end
+lift_protocol_raw = read(lift_protocol_path, String)
+rm(lift_protocol_path)
+@assert observed_lift_rows == plain_lift_rows
+@assert !isempty(lift_protocol_raw)
+@assert Solve.Witness._lift_rows(
+    lift_input, lift_basis;
+    progress = (_args...; _details...) ->
+        error("broken witness-lift observer")) == plain_lift_rows
+
 # Zero disables proposer-only limits rather than disabling the complete route.
 old_presolve_budget = get(ENV, "AUTOTQFT_PRESOLVE_BUDGET", nothing)
 old_presolve_pops = get(ENV, "AUTOTQFT_TEST_PRESOLVE_POPS", nothing)

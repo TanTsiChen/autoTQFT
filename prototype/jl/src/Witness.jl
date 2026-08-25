@@ -206,6 +206,13 @@ end
 
 # ---- emitters (Singular side) ----
 
+"""Expose native lift/syzygy protocol only on an already observed route."""
+function _observed_lift(worker, progress)
+    (progress === nothing || !Solve.C4_NATIVE_PROTOCOL_ENABLED[]) &&
+        return worker()
+    Singular.with_prot(worker, true)
+end
+
 function _lift_rows(I, SM; progress = nothing)
     Solve._c4_emit_progress(
         progress, "witness_lift_start", 1,
@@ -213,7 +220,8 @@ function _lift_rows(I, SM; progress = nothing)
         input_count = Singular.ngens(I),
         candidate_count = Singular.ngens(SM))
     started = time_ns()
-    Tm, rest = Singular.lift(I, SM)
+    Tm, rest = _observed_lift(
+        () -> Singular.lift(I, SM), progress)
     for j in 1:Singular.ngens(rest)
         all(iszero, Array(rest[j])) || error("lift left a nonzero remainder (G not in I?)")
     end
@@ -996,8 +1004,10 @@ function _tracked_sparse_bounded_lift(
             progress, "tracked_target_lift_start", degBound,
             length(selected), s, 0.0)
         lift_started = time()
-        quotient, remainder, unit =
-            Singular.lift(G, membership_target, true, true, true)
+        quotient, remainder, unit = _observed_lift(
+            () -> Singular.lift(
+                G, membership_target, true, true, true),
+            progress)
         _emit_progress(
             progress, "tracked_target_lift_done", degBound,
             length(selected), s, time() - lift_started)
@@ -1084,7 +1094,10 @@ function _quotient_support_target_lift(
         progress, "quotient_reduction_start", degBound,
         length(selected), s, 0.0)
     quotient_started = time()
-    Q, rest, uu = Singular.lift(G, membership_target, true, true, true)
+    Q, rest, uu = _observed_lift(
+        () -> Singular.lift(
+            G, membership_target, true, true, true),
+        progress)
     _emit_progress(
         progress, "quotient_reduction_done", degBound,
         length(selected), s, time() - quotient_started)
@@ -1136,7 +1149,9 @@ function _quotient_support_target_lift(
         length(selected), s, 0.0)
     target_lift_started = time()
     lifted, lift_rest = Singular.with_degBound(
-        () -> Singular.lift(I, target_ideal), degBound)
+        () -> _observed_lift(
+            () -> Singular.lift(I, target_ideal), progress),
+        degBound)
     _emit_progress(
         progress, "quotient_target_lift_done", degBound,
         length(selected), s, time() - target_lift_started)
@@ -1424,8 +1439,10 @@ function _modular_membership_support(
             progress, "modular_target_lift_start", degBound,
             length(selected), power, 0.0)
         lift_started = time()
-        quotient, remainder, unit = Singular.lift(
-            G, target_ideal, true, true, true)
+        quotient, remainder, unit = _observed_lift(
+            () -> Singular.lift(
+                G, target_ideal, true, true, true),
+            progress)
         _emit_progress(
             progress, "modular_target_lift_done", degBound,
             length(selected), power, time() - lift_started)

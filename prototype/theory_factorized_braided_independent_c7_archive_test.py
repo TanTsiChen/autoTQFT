@@ -161,6 +161,14 @@ def main():
         assert ARCHIVE_C7._root_loader(reopened.artifact_bytes(
             document["assurance_id"])) == document
 
+    source_subject = {
+        "schema": ARCHIVE_C7.CORE.SUBJECT_SCHEMA,
+        "fixture": "source-row",
+    }
+    source_subject_raw = CI.canonical_bytes(source_subject)
+    source_subject_reference = _reference(
+        "complete-exact-nfr-presentation-sha256-" + _ONE,
+        ARCHIVE_C7.CORE.SUBJECT_SCHEMA, source_subject_raw)
     fake_identity = {
         "campaign_id": "campaign-fixture",
         "candidate_record_id": "candidate-fixture",
@@ -169,6 +177,9 @@ def main():
             "survivor_identity_result": {
                 "body": {
                     "logical_r": {"id": "logical-r", "fixture": True},
+                    "braided_archive_binding": {
+                        "presentation": source_subject_reference,
+                    },
                     "kernel": {"schema": ARCHIVE_C7.SURVIVOR.KERNEL_SCHEMA},
                 },
             },
@@ -189,7 +200,8 @@ def main():
     ARCHIVE_C7.SURVIVOR._validate_document = accept_survivor
     ARCHIVE_C7.CORE.validate_source_rows = accept_rows
     try:
-        source = ARCHIVE_C7._source_row(fake_identity)
+        source = ARCHIVE_C7._source_row(
+            fake_identity, source_subject_raw)
     finally:
         ARCHIVE_C7.SURVIVOR._validate_document = original_survivor
         ARCHIVE_C7.CORE.validate_source_rows = original_rows
@@ -203,6 +215,10 @@ def main():
     assert observed["survivor"] is fake_identity["body"][
         "survivor_identity_result"]
     assert len(observed["rows"]) == 1
+    assert source["subject"] == source_subject_reference
+    assert source["subject_raw"] == source_subject_raw
+    assert source["subject"]["artifact_schema"] == (
+        "complete-exact-nfr-presentation@v1")
 
     original_execute = ARCHIVE_C7.CORE.execute
     captured = {}

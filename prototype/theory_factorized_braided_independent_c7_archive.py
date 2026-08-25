@@ -288,17 +288,14 @@ def _identity_reference(identity, raw):
         identity["result_id"], IDENTITY.SCHEMA, raw)
 
 
-def _source_row(identity):
+def _source_row(identity, subject_raw):
     try:
         survivor = identity["body"]["survivor_identity_result"]
         SURVIVOR._validate_document(survivor)
         body = survivor["body"]
-        subject = body["logical_r"]
+        subject_reference = body["braided_archive_binding"]["presentation"]
         kernel = body["kernel"]
-        subject_raw = CI.canonical_bytes(subject)
         kernel_raw = CI.canonical_bytes(kernel)
-        subject_reference = CONTRACT.artifact_reference(
-            subject["id"], CORE.SUBJECT_SCHEMA, subject_raw)
         kernel_reference = CONTRACT.artifact_reference(
             KERNEL_PREFIX + _sha256(kernel_raw), SURVIVOR.KERNEL_SCHEMA,
             kernel_raw)
@@ -331,7 +328,10 @@ def _open_source(discovery_directory, source_root, repo):
     result_root = discovery / DISCOVERY._BRAIDED_DIRECTORY
     campaign_path = discovery / DISCOVERY.BASE._CAMPAIGN_FILE
     identity_path = result_root / IDENTITY.RESULT_FILE
+    subject_path = result_root / IDENTITY.BRAIDED.OUTPUT_SPEC_FILE
     raw = _read_regular(identity_path, "factorized braided identity")
+    subject_raw_before = _read_regular(
+        subject_path, "factorized braided exact presentation")
     identity = _parse_json(raw, "factorized braided identity")
     try:
         IDENTITY.validate_result(
@@ -344,11 +344,15 @@ def _open_source(discovery_directory, source_root, repo):
             OSError, TypeError, ValueError) as exc:
         raise FactorizedBraidedIndependentC7ArchiveRejected(
             "factorized braided identity did not deeply reopen") from exc
+    subject_raw_after = _read_regular(
+        subject_path, "factorized braided exact presentation")
+    if subject_raw_after != subject_raw_before:
+        _reject("factorized braided exact presentation changed during reopen")
     if (
             identity["body"]["outcome"] != "EXACT_IDENTITY_ESTABLISHED" or
             identity["body"]["survivor_identity_result"] is None):
         _reject("factorized braided discovery has no proved survivor")
-    return identity, raw, _source_row(identity)
+    return identity, raw, _source_row(identity, subject_raw_after)
 
 
 def _execute(identity, identity_raw, source):

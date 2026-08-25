@@ -56,6 +56,32 @@ def _fixture(root):
         "receipt_id": "verification-receipt-sha256-" + "4" * 64,
         "body": {"parent_receipt_ids": [fusion_receipt["receipt_id"]]},
     }
+    fusion_origin = {
+        "schema": SOURCE.PROPOSAL.ORIGIN_SCHEMA,
+        "origin_id": "proposal-origin-fusion",
+        "fixture": True,
+    }
+    braided_origin = {
+        "schema": SOURCE.PROPOSAL.ORIGIN_SCHEMA,
+        "origin_id": "proposal-origin-braided",
+        "fixture": True,
+    }
+
+    def origin_state(origin):
+        raw = CI.canonical_bytes(origin)
+        reference = SOURCE.CONTRACT.artifact_reference(
+            origin["origin_id"], origin["schema"], raw)
+        return {
+            "batch_state": {
+                "origin_artifacts": [reference],
+                "resolver": {reference["artifact_id"]: raw},
+            },
+        }, reference, raw
+
+    fusion_state, fusion_origin_reference, fusion_origin_raw = (
+        origin_state(fusion_origin))
+    braided_state, braided_origin_reference, braided_origin_raw = (
+        origin_state(braided_origin))
 
     def receipt_reference(receipt):
         return SOURCE.CONTRACT.artifact_reference(
@@ -134,6 +160,12 @@ def _fixture(root):
         "braided_raw": braided_raw,
         "fusion_receipt": fusion_receipt,
         "braided_receipt": braided_receipt,
+        "fusion_state": fusion_state,
+        "braided_state": braided_state,
+        "fusion_origin_reference": fusion_origin_reference,
+        "fusion_origin_raw": fusion_origin_raw,
+        "braided_origin_reference": braided_origin_reference,
+        "braided_origin_raw": braided_origin_raw,
     }
 
 
@@ -173,12 +205,14 @@ def main():
                 assert summary == fixture["fusion_summary"]
                 reference = summary["verification_rows"][0][
                     "proposal_reference"]
-                return {}, {reference["artifact_id"]: fixture["fusion_raw"]}
+                return fixture["fusion_state"], {
+                    reference["artifact_id"]: fixture["fusion_raw"]}
             assert role == "braiding"
             assert summary == fixture["braided_summary"]
             reference = summary["verification_rows"][0][
                 "proposal_reference"]
-            return {}, {reference["artifact_id"]: fixture["braided_raw"]}
+            return fixture["braided_state"], {
+                reference["artifact_id"]: fixture["braided_raw"]}
 
         def validate_receipt(document):
             assert document in (
@@ -225,6 +259,12 @@ def main():
         assert reopened["braided_subject_raw"] == fixture["braided_raw"]
         assert reopened["fusion_receipt"] == fixture["fusion_receipt"]
         assert reopened["braided_receipt"] == fixture["braided_receipt"]
+        assert reopened["origin_assignments"] == (
+            (fixture["braided_origin_reference"],
+             fixture["braided_origin_raw"]),
+            (fixture["fusion_origin_reference"],
+             fixture["fusion_origin_raw"]),
+        )
         assert reopened["logical_n"] == survivor["body"]["logical_n"]
         assert reopened["fusion_sp2_identity"] == survivor["body"][
             "fusion_semantic_parent"]

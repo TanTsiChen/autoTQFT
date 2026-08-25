@@ -17,6 +17,7 @@ import canonical_identity as CI
 import causal_discovery_braided_identity as IDENTITY
 import solver_verifier_causal_survivor_identity as SURVIVOR
 import solver_verifier_contract as CONTRACT
+import solver_verifier_proposal_adapters as PROPOSAL
 import theory_factorized_braided_discovery as DISCOVERY
 
 
@@ -82,10 +83,10 @@ def _selected_primary_pair(parent, result_root, survivor):
         braided_row = braided_summary["verification_rows"][
             selected["child_verification_ordinal"] - 1]
         attempt_root = result_root / IDENTITY.BRAIDED.ATTEMPT_DIRECTORY
-        _fusion_state, fusion_raw_by_id = (
+        fusion_state, fusion_raw_by_id = (
             IDENTITY.BRAIDED._reopen_attempt_summary(
                 fusion_summary, str(attempt_root), "fusion"))
-        _braided_state, braided_raw_by_id = (
+        braided_state, braided_raw_by_id = (
             IDENTITY.BRAIDED._reopen_attempt_summary(
                 braided_summary, str(attempt_root), "braiding"))
         fusion_reference = fusion_row["proposal_reference"]
@@ -138,6 +139,32 @@ def _selected_primary_pair(parent, result_root, survivor):
                 "schema", "indexing", "labels", "unit", "N", "F",
                 "multiplicity_free", "unrecognised")):
             _reject("factorized braided presentation changed its exact F parent")
+        origin_assignments = {}
+        for state, label in (
+                (fusion_state, "fusion"),
+                (braided_state, "braided")):
+            batch_state = state["batch_state"]
+            for reference in batch_state["origin_artifacts"]:
+                if reference["artifact_schema"] != PROPOSAL.ORIGIN_SCHEMA:
+                    _reject("factorized " + label + " origin profile changed")
+                raw = batch_state["resolver"][reference["artifact_id"]]
+                _reference_matches(
+                    reference, raw, PROPOSAL.ORIGIN_SCHEMA,
+                    "factorized " + label + " proposal origin")
+                origin = _parse_exact(
+                    raw, "factorized " + label + " proposal origin")
+                if (
+                        origin.get("schema") != PROPOSAL.ORIGIN_SCHEMA or
+                        origin.get("origin_id") != reference["artifact_id"]):
+                    _reject(
+                        "factorized " + label + " origin identity changed")
+                prior = origin_assignments.get(reference["artifact_id"])
+                if prior is not None and prior != (reference, raw):
+                    _reject("factorized proposal origin address collided")
+                origin_assignments[reference["artifact_id"]] = (
+                    reference, raw)
+        if not origin_assignments:
+            _reject("factorized selected F/R attempts have no proposal origins")
     except FactorizedBraidedSourceRejected:
         raise
     except (
@@ -157,6 +184,9 @@ def _selected_primary_pair(parent, result_root, survivor):
         "braided_receipt": braided_receipt,
         "braided_receipt_raw": braided_receipt_raw,
         "braided_receipt_reference": braided_receipt_reference,
+        "origin_assignments": tuple(
+            origin_assignments[artifact_id]
+            for artifact_id in sorted(origin_assignments)),
     }
 
 

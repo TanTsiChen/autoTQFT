@@ -73,6 +73,18 @@ def _fixture():
         "braided_sp2_identity": copy.deepcopy(
             body["braided_source_sp2_identity"]),
     }
+    origins = []
+    for name in ("fusion", "braided"):
+        origin = {
+            "schema": ADAPTER.SOURCE.PROPOSAL.ORIGIN_SCHEMA,
+            "origin_id": "factorized-focused-" + name + "-origin",
+            "fixture": True,
+        }
+        raw = CI.canonical_bytes(origin)
+        reference = CONTRACT.artifact_reference(
+            origin["origin_id"], origin["schema"], raw)
+        origins.append((reference, raw))
+    source["origin_assignments"] = tuple(origins)
     c6_root = {
         "schema": ADAPTER.C6.SCHEMA,
         "assurance_id": "factorized-focused-c6",

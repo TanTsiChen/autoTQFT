@@ -186,6 +186,15 @@ def _compile_reopened(source, c6_root, c6_reference, c6_artifacts,
             (source["braided_receipt_reference"],
              source["braided_receipt_raw"])):
         _put(artifacts, reference, raw)
+    origins = []
+    for reference, raw in source["origin_assignments"]:
+        _put(artifacts, reference, raw)
+        origins.append(reference)
+    origins.sort(key=lambda row: row["artifact_id"])
+    if (
+            not origins or
+            len({row["artifact_id"] for row in origins}) != len(origins)):
+        _reject("factorized proposal origins are absent or repeated")
     logicals = (
         (source["logical_n"], N_ARTIFACT.LOGICAL_SCHEMA),
         (source["logical_f"], F_ARTIFACT.LOGICAL_SCHEMA),
@@ -206,9 +215,7 @@ def _compile_reopened(source, c6_root, c6_reference, c6_artifacts,
         local_validity_assurance=c6_reference,
         identity_assurance=c7_reference,
         origin_evidence=parent_reference,
-        origin_support=sorted([
-            source["fusion_subject"], source["braided_subject"]],
-            key=lambda row: row["artifact_id"]),
+        origin_support=origins,
         physical_fusion_presentation=source["fusion_subject"],
         physical_braided_presentation=source["braided_subject"],
         logical_n=source["logical_n"], logical_f=source["logical_f"],

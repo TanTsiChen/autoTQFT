@@ -30,7 +30,12 @@ import singular_native_protocol_telemetry as SINGULAR_TELEMETRY
 
 PREFIX = b"AUTOTQFT_PROGRESS "
 SCHEMA = "scientific-operational-progress-event@v1-candidate"
-DEFAULT_DISCOVERY_BASENAMES = ("producer-progress.jsonl",)
+DEFAULT_DISCOVERY_BASENAMES = (
+    "producer-progress.jsonl",
+    "primary-stderr.log",
+    "independent-replay-stderr.log",
+    "differential-stderr.log",
+)
 SINGULAR_STALE_AFTER_SECONDS = 75 * 60
 _PORTABLE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>\-]*\Z")
 _STATE = frozenset({"STARTED", "OBSERVED", "PROGRESS", "RETURNED", "FAILED"})
@@ -391,7 +396,8 @@ def main(argv: list[str] | None = None) -> int:
         "--discover-name", action="append", default=[], metavar="BASENAME",
         help=(
             "exact progress-log basename to discover; repeat for multiple "
-            "claim-specific logs (default: producer-progress.jsonl)"))
+            "claim-specific logs (default: the standard producer, primary, "
+            "independent-replay, and differential progress logs)"))
     parser.add_argument(
         "--follow", action="store_true",
         help="continue reading appended complete lines")

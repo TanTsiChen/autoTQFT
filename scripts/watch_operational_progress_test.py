@@ -160,19 +160,22 @@ def main() -> int:
         primary_log = os.path.join(member_directory, "primary-stderr.log")
         replay_log = os.path.join(
             member_directory, "independent-replay-stderr.log")
-        for log in (primary_log, replay_log):
+        differential_log = os.path.join(
+            member_directory, "differential-stderr.log")
+        for log in (primary_log, replay_log, differential_log):
             with open(log, "wb") as handle:
                 handle.write(raw + b"\n")
         WATCH._refresh_tails(tails, [discovery_root])
-        assert list(tails) == [os.path.abspath(sidecar)]
+        assert list(tails) == sorted(map(os.path.abspath, (
+            differential_log, replay_log, primary_log, sidecar)))
         WATCH._refresh_tails(tails, [discovery_root])
-        assert len(tails) == 1
+        assert len(tails) == 4
         discovered_output = io.StringIO()
         with contextlib.redirect_stdout(discovered_output):
             assert WATCH.main([
                 "--discover-under", discovery_root]) == 0
         assert discovered_output.getvalue().count(
-            "CANONICAL_VALIDATOR STARTED") == 1
+            "CANONICAL_VALIDATOR STARTED") == 4
         selected_paths = WATCH._discover_progress_paths(
             [discovery_root], [
                 "producer-progress.jsonl", "primary-stderr.log",
@@ -240,8 +243,9 @@ def main() -> int:
         linked_file = os.path.join(
             sidecar_directory, "linked-producer-progress.jsonl")
         os.symlink(outside, linked_file)
-        assert WATCH._discover_progress_paths([discovery_root]) == [
-            os.path.abspath(sidecar)]
+        assert WATCH._discover_progress_paths([discovery_root]) == sorted(
+            map(os.path.abspath, (
+                differential_log, replay_log, primary_log, sidecar)))
         explicit_link = os.path.join(temporary, "explicit-progress-link")
         os.symlink(outside, explicit_link)
         assert WATCH._Tail(explicit_link).read_complete_lines() == []
@@ -293,7 +297,8 @@ def main() -> int:
     print(
         "watch_operational_progress_test=PASS canonical=true "
         "duplicate=false authority=false partial_tail=deferred "
-        "late_discovery=true selected_basenames=true symlink_follow=false "
+        "late_discovery=true standard_basenames=true "
+        "selected_basenames=true symlink_follow=false "
         "supervision=false resume=false")
     return 0
 

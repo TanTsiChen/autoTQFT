@@ -1160,8 +1160,11 @@ identity or a predeclared safe stop decision; they never hot-switch the active
 calculation, become resume evidence, or decide a mathematical verdict.
 
 The read-only renderer may start before a claim-specific attempt directory
-exists.  For example, the following visible terminal discovers regular
-`producer-progress.jsonl` sidecars as they appear below one fresh output root:
+exists.  Its default discovery set covers the standard category producer
+sidecar and the standard symmetry primary, independent-replay, and
+differential stderr logs.  For example, the following visible terminal
+discovers those regular progress sources as they appear below one fresh output
+root:
 
 ```bash
 "$AUTOTQFT_PYTHON" scripts/watch_operational_progress.py \

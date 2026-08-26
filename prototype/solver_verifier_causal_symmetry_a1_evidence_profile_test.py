@@ -12,6 +12,8 @@ import solver_verifier_causal_symmetry_a1_construction_membership as \
 import solver_verifier_causal_symmetry_a1_construction_membership_test as \
     CONSTRUCTION_FIXTURE
 import solver_verifier_causal_symmetry_a1_evidence_profile as PROFILE
+import solver_verifier_causal_symmetry_a1_primary_qualification_test as \
+    PRIMARY_FIXTURE
 import solver_verifier_causal_symmetry_a1_verified_category_adapter_test as \
     SOURCE_FIXTURE
 import solver_verifier_contract as CONTRACT
@@ -65,6 +67,26 @@ def _package_execution():
         with contextlib.redirect_stdout(io.StringIO()), \
                 contextlib.redirect_stderr(io.StringIO()):
             CONSTRUCTION_FIXTURE.main()
+    finally:
+        execution_type.__init__ = original_init
+    assert len(captured) == 1
+    return captured[0]
+
+
+def _primary_execution():
+    captured = []
+    execution_type = PROFILE.C6.PRIMARY.CausalA1PrimaryQualificationExecution
+    original_init = execution_type.__init__
+
+    def capture(execution, *args, **kwargs):
+        original_init(execution, *args, **kwargs)
+        captured.append(execution)
+
+    execution_type.__init__ = capture
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()):
+            PRIMARY_FIXTURE.main()
     finally:
         execution_type.__init__ = original_init
     assert len(captured) == 1
@@ -322,6 +344,97 @@ def main():
         len(package_document["body"]["artifact_index"]) + 2)
     assert len(canonical_assignments) == manifest["body"]["artifact_count"]
 
+    primary_profiles = PROFILE.primary_dependency_artifact_profiles()
+    primary_by_schema = {
+        profile.artifact_schema: profile for profile in primary_profiles}
+    assert set(primary_by_schema) == {
+        PROFILE.C6.PRIMARY.TRANSPORT_SCHEMA,
+        PROFILE.C6.PRIMARY.IMPLEMENTATION_SCHEMA,
+    }
+    primary_execution = _primary_execution()
+    primary_documents = {schema: [] for schema in primary_by_schema}
+    for artifact_id in primary_execution.artifact_ids:
+        raw = primary_execution.artifact_bytes(artifact_id)
+        try:
+            document = CI.loads_exact_json(raw.decode("utf-8"))
+        except (UnicodeError, ValueError):
+            continue
+        schema = document.get("schema") \
+            if isinstance(document, dict) else None
+        if schema in primary_documents:
+            primary_documents[schema].append((document, raw))
+    assert {
+        schema: len(documents)
+        for schema, documents in primary_documents.items()
+    } == {
+        PROFILE.C6.PRIMARY.TRANSPORT_SCHEMA: 4,
+        PROFILE.C6.PRIMARY.IMPLEMENTATION_SCHEMA: 1,
+    }
+    observed_primary_targets = {}
+    for schema, documents in primary_documents.items():
+        profile = primary_by_schema[schema]
+        observed = set()
+        for document, raw in documents:
+            assert profile.validator(raw) == document
+            occurrences = profile.dependency_extractor(document)
+            assert tuple(row.reference for row in occurrences) == tuple(
+                _references(document))
+            observed.update(
+                row.reference["artifact_schema"] for row in occurrences)
+        observed_primary_targets[schema] = observed
+    assert observed_primary_targets == {
+        PROFILE.C6.PRIMARY.TRANSPORT_SCHEMA:
+            set(PROFILE.LOGICAL_TRANSPORT_TARGETS),
+        PROFILE.C6.PRIMARY.IMPLEMENTATION_SCHEMA:
+            set(PROFILE.PRIMARY_IMPLEMENTATION_TARGETS),
+    }
+    blob_profiles = PROFILE.coordinate_blob_artifact_profiles()
+    blob_by_schema = {
+        profile.artifact_schema: profile for profile in blob_profiles}
+    assert set(blob_by_schema) == {
+        PROFILE.C6.PRIMARY.N_ARTIFACT.BLOB_SCHEMA,
+        PROFILE.C6.PRIMARY.F_ARTIFACT.BLOB_SCHEMA,
+        PROFILE.C6.PRIMARY.R_ARTIFACT.BLOB_SCHEMA,
+    }
+    observed_blob_counts = {schema: 0 for schema in blob_by_schema}
+    for artifact_id in primary_execution.artifact_ids:
+        raw = primary_execution.artifact_bytes(artifact_id)
+        try:
+            document = CI.loads_exact_json(raw.decode("utf-8"))
+        except (UnicodeError, ValueError):
+            continue
+        schema = document.get("schema") \
+            if isinstance(document, dict) else None
+        profile = blob_by_schema.get(schema)
+        if profile is None:
+            continue
+        assert profile.validator(raw) == document
+        assert profile.dependency_extractor(document) == ()
+        assert tuple(_references(document)) == ()
+        observed_blob_counts[schema] += 1
+        rejects(
+            lambda raw=raw, profile=profile:
+                profile.validator(raw + b" "),
+            "noncanonical coordinate blob " + schema)
+    assert observed_blob_counts == {
+        PROFILE.C6.PRIMARY.N_ARTIFACT.BLOB_SCHEMA: 4,
+        PROFILE.C6.PRIMARY.F_ARTIFACT.BLOB_SCHEMA: 4,
+        PROFILE.C6.PRIMARY.R_ARTIFACT.BLOB_SCHEMA: 4,
+    }
+    expanded_profiles = (
+        *complete_profiles, *primary_profiles, *blob_profiles)
+    expanded_schemas = {
+        profile.artifact_schema for profile in expanded_profiles}
+    expanded_targets = targets | immediate_target_union | set().union(
+        *observed_primary_targets.values())
+    expanded_stubs = tuple(
+        _stub_profile(schema)
+        for schema in sorted(expanded_targets - expanded_schemas))
+    expanded_registry = CLOSURE.compile_candidate_profile_registry(
+        (*expanded_profiles, *expanded_stubs))
+    assert set(expanded_registry._profiles) == (
+        expanded_schemas | expanded_targets)
+
     print(
         "solver_verifier_causal_symmetry_a1_evidence_profile_test: PASS; "
         "four existing A1 source validators retained every direct compact "
@@ -329,8 +442,10 @@ def main():
         "four C7 members, and one C7 result; four immediate dependency "
         "profiles covered reference-free identities, the finite package, "
         "primary qualifications, and the independent-C7 implementation "
-        "while thirteen package-owned reference-free raw leaves remained "
-        "byte-structural and without transitive or authority claims")
+        "plus logical transport and primary implementation dependencies; "
+        "three decoded coordinate blobs and thirteen package-owned raw "
+        "leaves were reference-free; every profile remained without "
+        "transitive or authority claims")
 
 
 if __name__ == "__main__":

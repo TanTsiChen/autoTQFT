@@ -152,6 +152,28 @@ RAW_PACKAGE_LEAF_SCHEMAS = (
     "ring_result@v2",
 )
 
+LOGICAL_TRANSPORT_TARGETS = tuple(sorted({
+    "atlas-f-coordinate-blob@v1-candidate",
+    "atlas-f-logical-coordinate-presentation@v1",
+    "atlas-n-coordinate-blob@v1-candidate",
+    "atlas-n-logical-coordinate-presentation@v2",
+    "atlas-r-coordinate-blob@v1-candidate",
+    "atlas-r-logical-coordinate-presentation@v1",
+    "canonical-identity@v1",
+    "complete-exact-nf-presentation@v1",
+    "complete-exact-nfr-presentation@v1",
+    CONSTRUCTION.MEMBERSHIP_SCHEMA,
+    CONSTRUCTION.PACKAGE.SCHEMA,
+}))
+
+PRIMARY_IMPLEMENTATION_TARGETS = (
+    "implementation-source@v1",
+    "json-document-source@v1",
+    "json-schema-source@v1",
+    "julia-source@v1",
+    "python-source@v1",
+)
+
 
 class CausalA1EvidenceProfileRejected(ValueError):
     """One A1 source document crossed its direct evidence profile."""
@@ -363,6 +385,44 @@ def _package_leaf_profile(schema, *, canonical):
         dependency_extractor=_package_leaf_occurrences(schema))
 
 
+def _coordinate_blob_profile(schema, decoder, label):
+    def loads(raw):
+        if type(raw) is not bytes:
+            _reject(label + " coordinate blob requires exact bytes")
+        try:
+            decoding = decoder(raw)
+            document = decoding["physical_blob"]["payload"]
+        except (KeyError, TypeError, UnicodeError, ValueError) as exc:
+            raise CausalA1EvidenceProfileRejected(
+                label + " coordinate blob failed its existing decoder") \
+                from exc
+        if (
+                not isinstance(document, dict) or
+                document.get("schema") != schema or
+                CI.canonical_bytes(document) != raw):
+            _reject(label + " coordinate blob changed its exact document")
+        if tuple(_walk_references(document)):
+            _reject(label + " coordinate blob hides a compact dependency")
+        return document
+
+    def occurrences(document):
+        exact = loads(CI.canonical_bytes(document))
+        if tuple(_walk_references(exact)):
+            _reject(label + " coordinate blob hides a compact dependency")
+        return ()
+
+    return CLOSURE.ArtifactProfile(
+        artifact_schema=schema,
+        media_type="application/json",
+        byte_validation_profile="autotqft-exact-json@v1",
+        identity_validation_profile=(
+            "causal-a1-" + label + "-coordinate-blob-content-address@v1"),
+        dependency_extraction_profile="no-dependencies@v1",
+        dependency_rules=(),
+        validator=loads,
+        dependency_extractor=occurrences)
+
+
 def package_reference_free_artifact_profiles():
     """Describe raw package leaves; scientific joins stay package-owned."""
     return tuple(
@@ -370,6 +430,38 @@ def package_reference_free_artifact_profiles():
         for schema in CANONICAL_PACKAGE_LEAF_SCHEMAS) + tuple(
         _package_leaf_profile(schema, canonical=False)
         for schema in RAW_PACKAGE_LEAF_SCHEMAS)
+
+
+def coordinate_blob_artifact_profiles():
+    """Describe exact decoded coordinate blobs with no compact references."""
+    return (
+        _coordinate_blob_profile(
+            C6.PRIMARY.N_ARTIFACT.BLOB_SCHEMA,
+            C6.PRIMARY.N_ARTIFACT.decode_n_blob, "n"),
+        _coordinate_blob_profile(
+            C6.PRIMARY.F_ARTIFACT.BLOB_SCHEMA,
+            C6.PRIMARY.F_ARTIFACT.decode_f_blob, "f"),
+        _coordinate_blob_profile(
+            C6.PRIMARY.R_ARTIFACT.BLOB_SCHEMA,
+            C6.PRIMARY.R_ARTIFACT.decode_r_blob, "r"),
+    )
+
+
+def primary_dependency_artifact_profiles():
+    """Describe typed transport and primary implementation dependencies."""
+    return (
+        _profile(
+            C6.PRIMARY.TRANSPORT_SCHEMA,
+            C6.PRIMARY.validate_transport,
+            LOGICAL_TRANSPORT_TARGETS, "logical-nfr-transport",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            C6.PRIMARY.IMPLEMENTATION_SCHEMA,
+            C6.PRIMARY._validate_implementation,
+            PRIMARY_IMPLEMENTATION_TARGETS,
+            "primary-qualification-implementation",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+    )
 
 
 def immediate_dependency_artifact_profiles():

@@ -495,25 +495,13 @@ def _extract_dependency_occurrences(index, registry):
             target = index.get(dependency["artifact_id"])
             if target is None:
                 raise ArtifactClosureUnresolved(
-                    "dependency occurrence names missing exact bytes: "
-                    "dependent=%s role=%s occurrence=%s target=%s" % (
-                        artifact_id, occurrence.role,
-                        occurrence.occurrence, dependency["artifact_id"]))
+                    "dependency occurrence names missing exact bytes")
             if target["reference"] != dependency:
                 raise ArtifactClosureUnresolved(
-                    "dependency occurrence reference differs from its "
-                    "assignment: dependent=%s role=%s occurrence=%s "
-                    "target=%s" % (
-                        artifact_id, occurrence.role,
-                        occurrence.occurrence, dependency["artifact_id"]))
+                    "dependency occurrence reference differs from its assignment")
             if dependency["artifact_schema"] not in rules[occurrence.role]:
                 raise ArtifactClosureRejected(
-                    "dependency occurrence has a mistyped target: "
-                    "dependent=%s role=%s occurrence=%s target=%s "
-                    "target_schema=%s" % (
-                        artifact_id, occurrence.role,
-                        occurrence.occurrence, dependency["artifact_id"],
-                        dependency["artifact_schema"]))
+                    "dependency occurrence has a mistyped target")
             edges.append({
                 "dependent_artifact_id": artifact_id,
                 "occurrence": occurrence.occurrence,

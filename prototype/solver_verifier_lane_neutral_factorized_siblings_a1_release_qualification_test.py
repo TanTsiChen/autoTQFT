@@ -342,6 +342,7 @@ def _fixture():
     assert profile.validator(CI.canonical_bytes(qualification)) == qualification
     occurrences = profile.dependency_extractor(qualification)
     assert len(occurrences) == 81
+    assert len({row.occurrence for row in occurrences}) == 81
     rules = dict(profile.dependency_rules)
     assert all(
         occurrence.reference["artifact_schema"] in rules[occurrence.role]

@@ -581,19 +581,20 @@ def release_qualification_occurrences(document):
     body = validate_release_qualification(document)["body"]
     rows = [
         CLOSURE.DependencyOccurrence(
-            "source_basis", "basis", body["source_basis"]),
+            "source_basis", "source-basis", body["source_basis"]),
         CLOSURE.DependencyOccurrence(
-            "runtime_contract", "fusion", body["fusion_runtime_contract"]),
+            "runtime_contract", "runtime-fusion",
+            body["fusion_runtime_contract"]),
         CLOSURE.DependencyOccurrence(
-            "runtime_contract", "braided", body["braided_runtime_contract"]),
+            "runtime_contract", "runtime-braided",
+            body["braided_runtime_contract"]),
         CLOSURE.DependencyOccurrence(
-            "verifier_implementation", "persistent-worker",
+            "verifier_implementation", "verifier-implementation",
             body["verifier_implementation"]),
         CLOSURE.DependencyOccurrence(
-            "verifier_batch", "fusion", body["fusion_batch"]),
+            "verifier_batch", "batch-fusion", body["fusion_batch"]),
     ]
     for index, row in enumerate(body["supports"], 1):
-        occurrence = "%08d" % index
         for role, field in (
                 ("source_member", "source_member"),
                 ("production_spec", "production_spec"),
@@ -601,12 +602,13 @@ def release_qualification_occurrences(document):
                 ("retained_receipt", "retained_primary_receipt"),
                 ("fresh_receipt", "fresh_receipt")):
             rows.append(CLOSURE.DependencyOccurrence(
-                role, occurrence, row[field]))
+                role, "support-%08d-%s" % (
+                    index, role.replace("_", "-")), row[field]))
     rows.extend(CLOSURE.DependencyOccurrence(
-        "pair_disposition", "%08d" % index, reference)
+        "pair_disposition", "pair-%08d" % index, reference)
         for index, reference in enumerate(body["pair_dispositions"], 1))
     rows.extend(CLOSURE.DependencyOccurrence(
-        "verifier_batch", "braided-%08d" % index, reference)
+        "verifier_batch", "batch-braided-%08d" % index, reference)
         for index, reference in enumerate(body["braided_batches"], 1))
     return tuple(rows)
 

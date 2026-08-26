@@ -11,8 +11,10 @@ writer, product, or census authority.
 
 include(joinpath(@__DIR__, "src", "Spine.jl"))
 include(joinpath(@__DIR__, "src", "ScalarOrbitIdentity.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Spine
 using .ScalarOrbitIdentity
+using .ScientificExactVerifierProgress
 
 const Verify = Spine.Solve.Verify
 const GaugeClasses = Spine.GaugeClasses
@@ -39,7 +41,11 @@ function main()
     isempty(R) || error("scalar F loader retained unexpected R data")
     all(value <= 1 for value in values(Nd)) ||
         error("scalar F subject refuses genuine fusion multiplicity")
-    prepared = Verify._certify_scalar_fusion_loaded(loaded)
+    prepared = Verify._certify_scalar_fusion_loaded(
+        loaded; progress=verifier_progress_callback(
+            "atlas_f_scalar_subject",
+            "ATLAS_F_SCALAR_SUBJECT_PARENT_REPLAY",
+            "fusion-parent-replay"))
     prepared.parent === nothing &&
         error(
             "scalar F subject requires a proved fusion presentation: " *

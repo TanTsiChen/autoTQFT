@@ -11,8 +11,10 @@ braidings or partition an exhaustively supplied solution set.
 
 include(joinpath(@__DIR__, "src", "Spine.jl"))
 include(joinpath(@__DIR__, "src", "ScalarOrbitIdentity.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Spine
 using .ScalarOrbitIdentity
+using .ScientificExactVerifierProgress
 
 const Verify = Spine.Solve.Verify
 const GaugeClasses = Spine.GaugeClasses
@@ -41,7 +43,11 @@ function main()
     labels, unit, Nd, F, R = loaded.data
     all(value <= 1 for value in values(Nd)) ||
         error("scalar joint F/R subject refuses genuine fusion multiplicity")
-    prepared = Verify._certify_scalar_braided_loaded(loaded)
+    prepared = Verify._certify_scalar_braided_loaded(
+        loaded; progress=verifier_progress_callback(
+            "atlas_r_scalar_subject",
+            "ATLAS_R_SCALAR_SUBJECT_PARENT_REPLAY",
+            "braided-parent-replay"))
     prepared.object === nothing &&
         error(
             "scalar joint F/R subject requires a proved braided " *

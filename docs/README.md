@@ -21,6 +21,7 @@ dynamic scientific state will come from structured records and generated views.
 | How do proposals, verifiers and the database interact? | [System overview](SYSTEM_OVERVIEW.md) |
 | When does a second verifier implementation run, and how does a qualified canonical verifier change the discovery hot path? | [ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md) and its [science-first execution audit](reports/verifier-qualification-and-production-execution-audit-2026-08-20.md) |
 | What does "verified" mean, and how is credibility graded? | [Credibility grading](CREDIBILITY_GRADING.md) |
+| What exact six-member category/symmetry package has crossed the authority-free common writer, and what still blocks release? | [Lane-neutral six-member current-view readiness checkpoint (2026-08-26)](reports/lane-neutral-six-member-current-view-readiness-2026-08-26.md) |
 | Why were the core design decisions made? | [Decision records](decisions/) |
 | How are the two production discovery coordinates built? | [Category-coordinate L0](design/ring-enumerator.md) and [symmetry-coordinate construction](design/symmetry-native-proposal-lane.md) |
 | How will replaceable candidate-search methods be compared, and how is the source-blind hot path made fast without weakening verification? | [Candidate search design](CANDIDATE_SEARCH_DESIGN.md) and [source-blind discover hot-path performance audit](reports/source-blind-discover-hot-path-performance-audit-2026-08-20.md) |

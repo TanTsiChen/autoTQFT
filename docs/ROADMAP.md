@@ -1,5 +1,44 @@
 # Scope, stages, status — the canonical map
 
+> **2026-08-26T18:55Z live scientific/product successor (supersedes every
+> earlier live-status paragraph below, while retaining their completed
+> evidence):** the exact six-member factorized-siblings/A1 route has now
+> crossed the full authority-free product-candidate boundary.  A fresh
+> qualification and 611-object release package were independently reopened;
+> clean detached commit `c661cd27` then passed both the direct current-view
+> transaction and package-router real gates, including complete replay before
+> write, recovery after a lost commit response, idempotent reapplication, and
+> durable reopen.  A separate persistent traversal produced generation-one
+> snapshot `causal-product-current-view-sha256-1090290b...f46182` under active
+> head `causal-product-active-head-sha256-33cd5b11...bac031`: 9 mathematical
+> records (4 F, 5 R), 11 memberships, 11 physical presentations, and all 12
+> assurance occurrences from both category and symmetry coordinates.  The
+> identical membership supported twice is coalesced once while both evidence
+> occurrences remain.  The exact evidence and remaining boundary are recorded
+> in the [six-member current-view readiness checkpoint](reports/lane-neutral-six-member-current-view-readiness-2026-08-26.md).
+> Immutable rules, the out-of-package trust decision, reviewed
+> lineage-independent L0/L1/L2 comparison roots, released current-view/writer,
+> product, census, novelty, external-union, and genesis authority all remain
+> open; this is not a released database.
+>
+> The A1 levels-five-through-thirteen differential has advanced through the
+> complete level-12 dense pentagon denominator of 28,477,943 and dense
+> hexagon denominator of 466,102.  Its immutable worker has entered the
+> level-12 path pentagon denominator of 5,770,583; level 13 still follows, so
+> no family root or path activation exists.  All five R4_005 exact-GB arms
+> remain CPU-active and nonterminal.  The 16-generator `std` and 8-generator
+> `mstd` arms continue to emit new native basis/reduction events with observed
+> critical-pair queues near 3.93 million and 4.44 million respectively; the
+> other three retain their previously distinguished pending stages.  No R4
+> arm has produced a proposal, verifier receipt, result, failure root, or
+> COMPLETE, and no whole-task percentage or ETA is inferred.
+>
+> Main development remains on one clean `main`; only the six active scientific
+> computations use detached worktrees.  The next category-product action is a
+> review packet and explicit human immutable-activation decision, not another
+> self-authorizing framework.  Search development continues in parallel and
+> does not wait for product release or the external-database benchmark.
+
 > **2026-08-26T06:48Z live operational successor (supersedes every earlier
 > live-status paragraph below, but not their retained scientific results):**
 > development continues on a clean local `main` while six scientific workers

@@ -20,7 +20,8 @@ import atlas_f_primary_artifact_test as F_TEST
 import atlas_r_primary_artifact as R
 import atlas_r_primary_artifact_test as R_TEST
 import atlas_subject_artifact_registry_v11 as CONTRACT
-import atlas_validator_component_registry_v11 as COMPONENTS
+import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
+import atlas_validator_component_current_runtime as COMPONENT_RUNTIME
 import canonical_identity as CI
 import identity_domain_registry_artifact_v7 as IDENTITIES
 import kb_identity_v2 as K2
@@ -167,15 +168,14 @@ def main():
         lambda: CONTRACT.validate_registry(changed_contract),
         "compatible-unitarity artifact semantics were mutable")
 
-    component_registry, _component_raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    assert COMPONENTS.registry_semantic_sha256() == (
-        COMPONENTS.REGISTRY_SEMANTIC_SHA256)
+    component_runtime = (
+        COMPONENT_RUNTIME.open_default_current_validator_callbacks())
+    component_registry = component_runtime.component_registry.document
+    assert component_runtime.product_authority is False
+    assert component_runtime.release_authority is False
     assert component_registry["product_authority"] is False
-    assert component_registry["partially_implemented_roles"] == [
-        "artifact_parser", "primary_artifact_validator",
-        "proposition_validator", "subject_and_parent_validator",
-    ]
+    assert component_registry["callbacks_activated"] is False
+    assert component_registry["global_role_completion_claimed"] is False
     role_scopes = (
         ("artifact_parser", "compatible_unitary_metric_scalar"),
         ("primary_artifact_validator", "compatible_unitary_metric_scalar"),
@@ -185,37 +185,32 @@ def main():
          "compatible_unitary_ribbon_category_scalar"),
     )
     components = {
-        role: COMPONENTS.resolve_component(
-            role, scope=scope, registry=component_registry)
+        role: component_runtime.resolve_component(role, scope=scope)
         for role, scope in role_scopes
     }
     bindings = [
-        COMPONENTS.component_binding(
-            role, scope=scope, registry=component_registry)
+        component_runtime.callback_binding(role, scope=scope)
         for role, scope in role_scopes]
     assert len({identity["id"] for identity in bindings}) == 4
     for identity, (role, scope) in zip(bindings, role_scopes):
-        COMPONENTS.validate_component_binding(
-            identity, role, scope=scope, registry=component_registry)
+        component_runtime.validate_callback_binding(
+            identity, role, scope=scope)
     rejects(
-        lambda: COMPONENTS.resolve_component(
+        lambda: component_runtime.resolve_component(
             "additional_artifact_relation_validator",
-            scope="compatible_unitary_ribbon_category_scalar",
-            registry=component_registry),
+            scope="compatible_unitary_ribbon_category_scalar"),
         "proposition component was misregistered as a runtime relation role")
     rejects(
-        lambda: COMPONENTS.resolve_component(
-            "artifact_parser", scope="compatible_unitary_metric",
-            registry=component_registry),
+        lambda: component_runtime.resolve_component(
+            "artifact_parser", scope="compatible_unitary_metric"),
         "scalar component accepted a broader unregistered scope")
-    rejects(
-        lambda: COMPONENTS.load_registry(require_released=True),
-        "candidate compatible-unitarity components were treated as released")
     changed_components = copy.deepcopy(component_registry)
-    changed_components["supplemental_components"][0][
+    changed_components["scoped_component_implementations"][0]["component"][
         "semantic_contract"] = "sampled"
     rejects(
-        lambda: COMPONENTS.validate_registry(changed_components),
+        lambda: COMPONENT_DESCRIPTORS.
+            loads_current_validator_component_registry(
+                CI.canonical_bytes(changed_components) + b"\n"),
         "compatible-unitarity component semantics were mutable")
 
     r_parent, r_proposition = _rep_z2_parent()

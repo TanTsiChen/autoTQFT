@@ -183,6 +183,107 @@ PRIMARY_SP2_TARGETS = tuple(sorted({
     CONTRACT.RECEIPT_SCHEMA,
 }))
 
+INDEPENDENT_MEMBER_TARGETS = tuple(sorted({
+    "atlas-f-logical-coordinate-presentation@v1",
+    "atlas-n-independent-based-ring-replay@v1",
+    "atlas-n-logical-coordinate-presentation@v2",
+    "atlas-r-logical-coordinate-presentation@v1",
+    "canonical-identity@v1",
+    "complete-exact-nf-presentation@v1",
+    "complete-exact-nfr-presentation@v1",
+    C6.INDEPENDENT.RUNNER.RUNTIME.SCHEMA,
+    C6.INDEPENDENT.RUNNER.IMPLEMENTATION_SCHEMA,
+    C6.INDEPENDENT.F_TRANSPORT_SCHEMA,
+    C6.INDEPENDENT.R_TRANSPORT_SCHEMA,
+    C6.PRIMARY.QUALIFICATION_SCHEMA,
+    C6.INDEPENDENT.RUNNER.KERNEL_INPUT_SCHEMA,
+    C6.INDEPENDENT.RUNNER.KERNEL_OUTPUT_SCHEMA,
+    CONTRACT.RECEIPT_SCHEMA,
+}))
+
+INDEPENDENT_INPUT_TARGETS = tuple(sorted({
+    "atlas-f-logical-coordinate-presentation@v1",
+    "atlas-n-independent-based-ring-replay@v1",
+    "atlas-n-logical-coordinate-presentation@v2",
+    "atlas-r-logical-coordinate-presentation@v1",
+    "canonical-identity@v1",
+    "complete-exact-nf-presentation@v1",
+    "complete-exact-nfr-presentation@v1",
+    C6.INDEPENDENT.F_TRANSPORT_SCHEMA,
+    C6.INDEPENDENT.R_TRANSPORT_SCHEMA,
+    C6.PRIMARY.QUALIFICATION_SCHEMA,
+    C6.PRIMARY.SCHEMA,
+    C6.INDEPENDENT.RUNNER.KERNEL_INPUT_SCHEMA,
+    CONTRACT.RECEIPT_SCHEMA,
+}))
+
+INDEPENDENT_RESULT_TARGETS = tuple(sorted({
+    "canonical-identity@v1",
+    "complete-exact-nf-presentation@v1",
+    "complete-exact-nfr-presentation@v1",
+    C6.INDEPENDENT.RUNNER.RUNTIME.SCHEMA,
+    C6.INDEPENDENT.RUNNER.IMPLEMENTATION_SCHEMA,
+    C6.INDEPENDENT.INPUT_SCHEMA,
+    C6.INDEPENDENT.MEMBER_SCHEMA,
+    C6.PRIMARY.SCHEMA,
+    C6.INDEPENDENT.RUNNER.KERNEL_INPUT_SCHEMA,
+    C6.INDEPENDENT.RUNNER.KERNEL_OUTPUT_SCHEMA,
+    CONTRACT.RECEIPT_SCHEMA,
+}))
+
+CONSTRUCTION_RESULT_TARGETS = tuple(sorted({
+    "canonical-identity@v1",
+    "complete-exact-nfr-presentation@v1",
+    C6.PRIMARY.SOURCE.RUNTIME.SCHEMA,
+    C6.PRIMARY.SOURCE.IMPLEMENTATION_SCHEMA,
+    C6.PRIMARY.SOURCE.MEMBERSHIP_SCHEMA,
+    C6.PRIMARY.SOURCE.PACKAGE.SCHEMA,
+    C6.PRIMARY.SOURCE.A1.INDEPENDENT_SCHEMA,
+}))
+
+PRIMARY_RESULT_TARGETS = tuple(sorted({
+    "canonical-identity@v1",
+    "complete-exact-nfr-presentation@v1",
+    C6.PRIMARY.RUNTIME.SCHEMA,
+    C6.PRIMARY.SOURCE.SCHEMA,
+    C6.PRIMARY.SOURCE.MEMBERSHIP_SCHEMA,
+    C6.PRIMARY.PACKAGE.SCHEMA,
+    C6.PRIMARY.TRANSPORT_SCHEMA,
+    C6.PRIMARY.QUALIFICATION_SCHEMA,
+    C6.PRIMARY.IMPLEMENTATION_SCHEMA,
+    CONTRACT.RECEIPT_SCHEMA,
+}))
+
+C6_SOURCE_CLOSURE_TARGETS = (
+    C6.INDEPENDENT.SCHEMA,
+    C6.PRIMARY.SCHEMA,
+)
+
+C6_JOIN_IMPLEMENTATION_TARGETS = ("python-source@v1",)
+
+C6_JOIN_CONTEXT_TARGETS = tuple(sorted({
+    C6.PRIMARY.RUNTIME.SCHEMA,
+    C6.INDEPENDENT.RUNNER.RUNTIME.SCHEMA,
+    C6.SOURCE_CLOSURE_SCHEMA,
+    C6.IMPLEMENTATION_SCHEMA,
+    "python-source@v1",
+}))
+
+C6_ASSURANCE_RESULT_TARGETS = tuple(sorted({
+    "canonical-identity@v1",
+    "complete-exact-nf-presentation@v1",
+    "complete-exact-nfr-presentation@v1",
+    C6.JOIN_CONTEXT_SCHEMA,
+    C6.IMPLEMENTATION_SCHEMA,
+    C6.MEMBER_SCHEMA,
+    C6.SOURCE_CLOSURE_SCHEMA,
+    C6.INDEPENDENT.MEMBER_SCHEMA,
+    C6.INDEPENDENT.SCHEMA,
+    C6.PRIMARY.QUALIFICATION_SCHEMA,
+    C6.PRIMARY.SCHEMA,
+    CONTRACT.RECEIPT_SCHEMA,
+}))
+
 
 class CausalA1EvidenceProfileRejected(ValueError):
     """One A1 source document crossed its direct evidence profile."""
@@ -344,6 +445,231 @@ def _independent_c7_math_occurrences(document):
     if tuple(_walk_references(exact)):
         _reject("independent C7 math hides a compact dependency")
     return ()
+
+
+def _validate_n_replay_document(document):
+    predicates = {
+        "left_unit", "right_unit", "dual_unit", "dual_involution",
+        "simple_unit_pairing", "associativity_left_regular",
+        "dual_anti_involution", "frobenius_left", "frobenius_right",
+    }
+    if (
+            not isinstance(document, dict) or set(document) != {
+                "schema", "checker", "outcome", "predicate", "witness"} or
+            document.get("schema") != C6.INDEPENDENT.N_REPLAY.SCHEMA or
+            document.get("checker") != C6.INDEPENDENT.N_REPLAY.CHECKER or
+            document.get("outcome") not in {"PROVED", "DISPROVED"} or
+            not isinstance(document.get("witness"), dict)):
+        _reject("independent N replay changed its local result envelope")
+    if document["outcome"] == "PROVED":
+        if document["predicate"] is not None or document["witness"] != {}:
+            _reject("proved independent N replay retained a failure witness")
+    elif (
+            document["predicate"] not in predicates or
+            not document["witness"]):
+        _reject("disproved independent N replay lost its named witness")
+    return document
+
+
+def _n_replay_loader(raw):
+    document = _loads_exact(
+        raw, _validate_n_replay_document, "independent-n-replay")
+    if tuple(_walk_references(document)):
+        _reject("independent N replay hides a compact dependency")
+    return document
+
+
+def _n_replay_occurrences(document):
+    _n_replay_loader(CI.canonical_bytes(document))
+    return ()
+
+
+def _validate_matrix_transport_document(document, *, braided):
+    independent = C6.INDEPENDENT
+    expected_ring = (
+        "symmetry-a1-independent-c6-parent-bound-r" if braided else
+        "symmetry-a1-independent-c6-parent-bound-f")
+    expected_category = (
+        "candidate-independent-braiding-presentation" if braided else
+        "candidate-independent-presentation")
+    try:
+        independent.DBS.validate_spec_v3(document)
+    except Exception as exc:
+        raise CausalA1EvidenceProfileRejected(
+            "independent matrix transport is not exact spec@v3") from exc
+    labels = document.get("labels")
+    if (
+            document.get("schema") != "spec@v3" or
+            document.get("indexing") != "multiplicity@v2" or
+            document.get("ring") != expected_ring or
+            document.get("cat") != expected_category or
+            not isinstance(labels, list) or not labels or
+            labels != ["o%d" % index for index in range(len(labels))] or
+            document.get("unit") != "o0" or
+            document.get("multiplicity_free") is not True or
+            document.get("unrecognised") != [] or
+            not document.get("N") or not document.get("F") or
+            (bool(document.get("R")) is not braided)):
+        _reject("independent matrix transport changed its A1 local scope")
+    if tuple(_walk_references(document)):
+        _reject("independent matrix transport hides a compact dependency")
+    return document
+
+
+def _matrix_transport_loader(*, braided):
+    label = "braided" if braided else "fusion"
+
+    def loads(raw):
+        return _loads_exact(
+            raw,
+            lambda document: _validate_matrix_transport_document(
+                document, braided=braided),
+            "independent-" + label + "-transport")
+
+    return loads
+
+
+def _matrix_transport_occurrences(*, braided):
+    loads = _matrix_transport_loader(braided=braided)
+
+    def occurrences(document):
+        loads(CI.canonical_bytes(document))
+        return ()
+
+    return occurrences
+
+
+def _kernel_input_loader(raw):
+    document = _loads_exact(
+        raw, C6.INDEPENDENT.RUNNER.validate_kernel_input,
+        "independent-c6-kernel-input")
+    if tuple(_walk_references(document)):
+        _reject("independent C6 kernel input hides a compact dependency")
+    return document
+
+
+def _kernel_input_occurrences(document):
+    _kernel_input_loader(CI.canonical_bytes(document))
+    return ()
+
+
+def _validate_kernel_output_local(document):
+    runner = C6.INDEPENDENT.RUNNER
+    required = {
+        "schema", "package_id", "fusion_results", "braided_results",
+        "fusion_execution_count", "braided_presentation_count",
+        "braided_attempt_count", "braided_kernel_execution_count",
+        *runner._KERNEL_TRUE_FIELDS, *runner._KERNEL_FALSE_FIELDS,
+    }
+    if (
+            not isinstance(document, dict) or set(document) != required or
+            document.get("schema") != runner.KERNEL_OUTPUT_SCHEMA or
+            not isinstance(document.get("package_id"), str) or
+            not document["package_id"] or
+            any(document[field] is not True
+                for field in runner._KERNEL_TRUE_FIELDS) or
+            any(document[field] is not False
+                for field in runner._KERNEL_FALSE_FIELDS)):
+        _reject("independent C6 kernel output crossed its local boundary")
+    fusion = document["fusion_results"]
+    braided = document["braided_results"]
+    if (
+            not isinstance(fusion, list) or not fusion or
+            not isinstance(braided, list) or len(braided) != len(fusion) or
+            document["fusion_execution_count"] != len(fusion) or
+            document["braided_presentation_count"] != len(braided)):
+        _reject("independent C6 kernel output changed its finite domain")
+    f_stage = {}
+    for row in fusion:
+        if (
+                not isinstance(row, dict) or
+                set(row) != {"presentation_id", "fusion"} or
+                not isinstance(row["presentation_id"], str) or
+                not row["presentation_id"] or
+                row["presentation_id"] in f_stage):
+            _reject("independent C6 kernel output repeated an F subject")
+        try:
+            f_stage[row["presentation_id"]] = runner._validate_stage(
+                row["fusion"], "independent C6 local F")
+        except (KeyError, TypeError, ValueError) as exc:
+            raise CausalA1EvidenceProfileRejected(
+                "independent C6 kernel output has an invalid F stage") \
+                from exc
+    attempts = 0
+    executions = 0
+    r_ids = set()
+    parents = []
+    for row in braided:
+        if (
+                not isinstance(row, dict) or set(row) != {
+                    "presentation_id", "parent_fusion_presentation_id",
+                    "fusion_parent", "braided_kernel_executed", "braided"} or
+                not isinstance(row["presentation_id"], str) or
+                not row["presentation_id"] or
+                row["presentation_id"] in r_ids or
+                row["parent_fusion_presentation_id"] not in f_stage):
+            _reject("independent C6 kernel output changed an R subject")
+        r_ids.add(row["presentation_id"])
+        parent_id = row["parent_fusion_presentation_id"]
+        parents.append(parent_id)
+        parent = f_stage[parent_id]
+        if row["fusion_parent"] != parent:
+            _reject("independent C6 kernel output changed an F parent")
+        if parent["outcome"] == "PROVED":
+            attempts += 1
+            try:
+                runner._validate_stage(row["braided"], "independent C6 local R")
+            except (KeyError, TypeError, ValueError) as exc:
+                raise CausalA1EvidenceProfileRejected(
+                    "independent C6 kernel output has an invalid R stage") \
+                    from exc
+            if not isinstance(row["braided_kernel_executed"], bool):
+                _reject("independent C6 kernel output malformed an R flag")
+            if row["braided_kernel_executed"]:
+                executions += 1
+            elif row["braided"]["outcome"] != "INPUT_INVALID":
+                _reject("independent C6 kernel output skipped a valid R stage")
+        elif (
+                row["braided"] is not None or
+                row["braided_kernel_executed"] is not False):
+            _reject("independent C6 kernel output ran R after failed F")
+    if (
+            set(parents) != set(f_stage) or len(parents) != len(set(parents)) or
+            document["braided_attempt_count"] != attempts or
+            document["braided_kernel_execution_count"] != executions):
+        _reject("independent C6 kernel output changed parent accounting")
+    if tuple(_walk_references(document)):
+        _reject("independent C6 kernel output hides a compact dependency")
+    return document
+
+
+def _kernel_output_loader(raw):
+    return _loads_exact(
+        raw, _validate_kernel_output_local,
+        "independent-c6-kernel-output-local")
+
+
+def _kernel_output_occurrences(document):
+    _kernel_output_loader(CI.canonical_bytes(document))
+    return ()
+
+
+def _validate_independent_input(document):
+    try:
+        body = document["body"]
+        exact = C6.INDEPENDENT._validate_input_manifest(document, {
+            "source_primary_qualification":
+                body["source_primary_qualification"],
+            "kernel_input": body["kernel_input"],
+        })
+        tuple(_walk_references(exact))
+        return exact
+    except CausalA1EvidenceProfileRejected:
+        raise
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalA1EvidenceProfileRejected(
+            "independent C6 input failed its existing local validator") \
+            from exc
 
 
 def _validate_local_kernel_document(kernel, *, braided):
@@ -792,6 +1118,112 @@ def selected_implementation_artifact_profiles():
                 "independent-c6-implementation"),
             IMPLEMENTATION_SOURCE_TARGETS,
             "independent-c6-implementation",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+    )
+
+
+def c6_dependency_artifact_profiles():
+    """Describe the finite C6 evidence subgraph below the common route.
+
+    The N replay, matrix transports, and family-kernel documents are locally
+    self-contained structures; their cross-document input/subject joins remain
+    owned by the independent input, member, result, and process-local execution
+    validators.  Likewise, the assurance
+    source-closure document exposes its source-result compact reference but
+    its historical inventory rows carry only id/length/digest triples.  This
+    profile does not pretend those untyped rows are compact references.
+    """
+    independent = C6.INDEPENDENT
+    return (
+        CLOSURE.ArtifactProfile(
+            artifact_schema=independent.N_REPLAY.SCHEMA,
+            media_type="application/json",
+            byte_validation_profile="autotqft-exact-json@v1",
+            identity_validation_profile=(
+                "causal-a1-independent-n-replay-local-result@v1"),
+            dependency_extraction_profile="no-dependencies@v1",
+            dependency_rules=(),
+            validator=_n_replay_loader,
+            dependency_extractor=_n_replay_occurrences),
+        CLOSURE.ArtifactProfile(
+            artifact_schema=independent.F_TRANSPORT_SCHEMA,
+            media_type="application/json",
+            byte_validation_profile="autotqft-exact-json@v1",
+            identity_validation_profile=(
+                "causal-a1-independent-f-transport-local-spec@v1"),
+            dependency_extraction_profile="no-dependencies@v1",
+            dependency_rules=(),
+            validator=_matrix_transport_loader(braided=False),
+            dependency_extractor=_matrix_transport_occurrences(
+                braided=False)),
+        CLOSURE.ArtifactProfile(
+            artifact_schema=independent.R_TRANSPORT_SCHEMA,
+            media_type="application/json",
+            byte_validation_profile="autotqft-exact-json@v1",
+            identity_validation_profile=(
+                "causal-a1-independent-r-transport-local-spec@v1"),
+            dependency_extraction_profile="no-dependencies@v1",
+            dependency_rules=(),
+            validator=_matrix_transport_loader(braided=True),
+            dependency_extractor=_matrix_transport_occurrences(
+                braided=True)),
+        CLOSURE.ArtifactProfile(
+            artifact_schema=independent.RUNNER.KERNEL_INPUT_SCHEMA,
+            media_type="application/json",
+            byte_validation_profile="autotqft-exact-json@v1",
+            identity_validation_profile=(
+                "causal-a1-independent-c6-kernel-input-structure@v1"),
+            dependency_extraction_profile="no-dependencies@v1",
+            dependency_rules=(),
+            validator=_kernel_input_loader,
+            dependency_extractor=_kernel_input_occurrences),
+        CLOSURE.ArtifactProfile(
+            artifact_schema=independent.RUNNER.KERNEL_OUTPUT_SCHEMA,
+            media_type="application/json",
+            byte_validation_profile="autotqft-exact-json@v1",
+            identity_validation_profile=(
+                "causal-a1-independent-c6-kernel-output-local-structure@v1"),
+            dependency_extraction_profile="no-dependencies@v1",
+            dependency_rules=(),
+            validator=_kernel_output_loader,
+            dependency_extractor=_kernel_output_occurrences),
+        _profile(
+            independent.INPUT_SCHEMA, _validate_independent_input,
+            INDEPENDENT_INPUT_TARGETS, "independent-c6-input",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            independent.MEMBER_SCHEMA, independent.validate_member,
+            INDEPENDENT_MEMBER_TARGETS, "independent-c6-member",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            independent.SCHEMA, independent.validate_result,
+            INDEPENDENT_RESULT_TARGETS, "independent-c6-result",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            C6.PRIMARY.SOURCE.SCHEMA,
+            C6.PRIMARY.SOURCE.validate_result,
+            CONSTRUCTION_RESULT_TARGETS,
+            "construction-membership-result",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            C6.PRIMARY.SCHEMA, C6.PRIMARY.validate_result,
+            PRIMARY_RESULT_TARGETS, "primary-qualification-result",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            C6.SOURCE_CLOSURE_SCHEMA, C6.validate_source_closure,
+            C6_SOURCE_CLOSURE_TARGETS, "c6-source-closure",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            C6.IMPLEMENTATION_SCHEMA, C6.validate_implementation,
+            C6_JOIN_IMPLEMENTATION_TARGETS, "c6-join-implementation",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            C6.JOIN_CONTEXT_SCHEMA, C6.validate_join_context,
+            C6_JOIN_CONTEXT_TARGETS, "c6-join-context",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            C6.SCHEMA, C6.validate_result,
+            C6_ASSURANCE_RESULT_TARGETS, "c6-assurance-result",
             dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
     )
 

@@ -14,6 +14,8 @@ import solver_verifier_causal_symmetry_a1_construction_membership_test as \
     CONSTRUCTION_FIXTURE
 import solver_verifier_causal_symmetry_a1_evidence_profile as PROFILE
 import solver_verifier_causal_symmetry_a1_independent_c7_test as C7_FIXTURE
+import solver_verifier_causal_symmetry_a1_independent_c6_test as C6_FIXTURE
+import solver_verifier_lane_neutral_category_profile_registry as BASE_REGISTRY
 import solver_verifier_causal_symmetry_a1_primary_qualification_test as \
     PRIMARY_FIXTURE
 import solver_verifier_causal_symmetry_a1_verified_category_adapter_test as \
@@ -93,6 +95,57 @@ def _primary_execution():
         execution_type.__init__ = original_init
     assert len(captured) == 1
     return captured[0]
+
+
+def _independent_execution(primary_execution):
+    independent = PROFILE.C6.INDEPENDENT
+    runner = independent.RUNNER
+    runtime_v1 = None
+    for artifact_id in primary_execution.artifact_ids:
+        raw = primary_execution.artifact_bytes(artifact_id)
+        try:
+            document = CI.loads_exact_json(raw.decode("utf-8"))
+        except (UnicodeError, ValueError):
+            continue
+        if document.get("schema") == "exact-runtime-attestation@v1":
+            runtime_v1 = document
+            break
+    assert runtime_v1 is not None
+    runtime = {
+        "schema": runner.RUNTIME.SCHEMA,
+        "observation_context": runner.RUNTIME.OBSERVATION_CONTEXT,
+        "body": copy.deepcopy(runtime_v1["body"]),
+    }
+    runtime["attestation_id"] = runner.RUNTIME._attestation_id(
+        runtime["observation_context"], runtime["body"])
+
+    original = (
+        runner.scrubbed_environment, runner.observe_runtime,
+        runner.run_kernel)
+    runner.scrubbed_environment = lambda environment=None: {}
+    runner.observe_runtime = lambda environment: copy.deepcopy(runtime)
+
+    def run_kernel(input_document, runtime, environment, sources):
+        del runtime, environment, sources
+        output = C6_FIXTURE._positive_kernel(input_document)
+        return output, CI.canonical_bytes(output)
+
+    runner.run_kernel = run_kernel
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()):
+            return independent.execute_independent_c6(
+                primary_execution, environment={})
+    finally:
+        (runner.scrubbed_environment, runner.observe_runtime,
+         runner.run_kernel) = original
+
+
+def _assurance_execution(primary_execution, independent_execution):
+    with contextlib.redirect_stdout(io.StringIO()), \
+            contextlib.redirect_stderr(io.StringIO()):
+        return PROFILE.C6.execute_c6_assurance(
+            primary_execution, independent_execution)
 
 
 def _runtime_v3(execution):
@@ -590,13 +643,146 @@ def main():
             PROFILE.C6.PRIMARY.PRIMARY_SP2_SCHEMA].validator(
                 CI.canonical_bytes(changed_sp2)),
         "primary SP2 release authority")
+
+    c6_profiles = PROFILE.c6_dependency_artifact_profiles()
+    c6_by_schema = {
+        profile.artifact_schema: profile for profile in c6_profiles}
+    independent = PROFILE.C6.INDEPENDENT
+    expected_c6_targets = {
+        independent.N_REPLAY.SCHEMA: set(),
+        independent.F_TRANSPORT_SCHEMA: set(),
+        independent.R_TRANSPORT_SCHEMA: set(),
+        independent.RUNNER.KERNEL_INPUT_SCHEMA: set(),
+        independent.RUNNER.KERNEL_OUTPUT_SCHEMA: set(),
+        independent.INPUT_SCHEMA: set(PROFILE.INDEPENDENT_INPUT_TARGETS),
+        independent.MEMBER_SCHEMA: set(PROFILE.INDEPENDENT_MEMBER_TARGETS),
+        independent.SCHEMA: set(PROFILE.INDEPENDENT_RESULT_TARGETS),
+        PROFILE.C6.PRIMARY.SOURCE.SCHEMA:
+            set(PROFILE.CONSTRUCTION_RESULT_TARGETS),
+        PROFILE.C6.PRIMARY.SCHEMA: set(PROFILE.PRIMARY_RESULT_TARGETS),
+        PROFILE.C6.SOURCE_CLOSURE_SCHEMA:
+            set(PROFILE.C6_SOURCE_CLOSURE_TARGETS),
+        PROFILE.C6.IMPLEMENTATION_SCHEMA:
+            set(PROFILE.C6_JOIN_IMPLEMENTATION_TARGETS),
+        PROFILE.C6.JOIN_CONTEXT_SCHEMA:
+            set(PROFILE.C6_JOIN_CONTEXT_TARGETS),
+        PROFILE.C6.SCHEMA: set(PROFILE.C6_ASSURANCE_RESULT_TARGETS),
+    }
+    assert set(c6_by_schema) == set(expected_c6_targets)
+    independent_execution = _independent_execution(primary_execution)
+    assurance_execution = _assurance_execution(
+        primary_execution, independent_execution)
+    c6_documents = {schema: [] for schema in c6_by_schema}
+    observed_c6_ids = {schema: set() for schema in c6_by_schema}
+    for execution_candidate in (
+            primary_execution, independent_execution, assurance_execution):
+        for artifact_id in execution_candidate.artifact_ids:
+            raw = execution_candidate.artifact_bytes(artifact_id)
+            try:
+                document = CI.loads_exact_json(raw.decode("utf-8"))
+            except (UnicodeError, ValueError):
+                continue
+            schema = document.get("schema") \
+                if isinstance(document, dict) else None
+            if artifact_id.startswith(independent.F_TRANSPORT_PREFIX):
+                schema = independent.F_TRANSPORT_SCHEMA
+            elif artifact_id.startswith(independent.R_TRANSPORT_PREFIX):
+                schema = independent.R_TRANSPORT_SCHEMA
+            if (
+                    schema not in c6_by_schema or
+                    artifact_id in observed_c6_ids[schema]):
+                continue
+            observed_c6_ids[schema].add(artifact_id)
+            c6_documents[schema].append((document, raw))
+    assert {
+        schema: len(documents) for schema, documents in c6_documents.items()
+    } == {
+        independent.N_REPLAY.SCHEMA: 4,
+        independent.F_TRANSPORT_SCHEMA: 4,
+        independent.R_TRANSPORT_SCHEMA: 4,
+        independent.RUNNER.KERNEL_INPUT_SCHEMA: 1,
+        independent.RUNNER.KERNEL_OUTPUT_SCHEMA: 1,
+        independent.INPUT_SCHEMA: 1,
+        independent.MEMBER_SCHEMA: 4,
+        independent.SCHEMA: 1,
+        PROFILE.C6.PRIMARY.SOURCE.SCHEMA: 1,
+        PROFILE.C6.PRIMARY.SCHEMA: 1,
+        PROFILE.C6.SOURCE_CLOSURE_SCHEMA: 2,
+        PROFILE.C6.IMPLEMENTATION_SCHEMA: 1,
+        PROFILE.C6.JOIN_CONTEXT_SCHEMA: 1,
+        PROFILE.C6.SCHEMA: 1,
+    }
+    observed_c6_targets = {}
+    for schema, documents in c6_documents.items():
+        profile = c6_by_schema[schema]
+        observed = set()
+        for document, raw in documents:
+            assert profile.validator(raw) == document
+            occurrences = profile.dependency_extractor(document)
+            assert tuple(row.reference for row in occurrences) == tuple(
+                _references(document))
+            observed.update(
+                row.reference["artifact_schema"] for row in occurrences)
+            rejects(
+                lambda raw=raw, profile=profile:
+                    profile.validator(raw + b" "),
+                "noncanonical C6 dependency " + schema)
+        observed_c6_targets[schema] = observed
+    assert observed_c6_targets == expected_c6_targets
+
+    # The historical assurance closure binds every process-local artifact by
+    # id/length/digest, but only its source result is a typed compact
+    # reference.  Preserve that fact explicitly instead of pretending the
+    # untyped inventory rows are traversable dependency occurrences.
+    for closure, _raw in c6_documents[PROFILE.C6.SOURCE_CLOSURE_SCHEMA]:
+        occurrences = c6_by_schema[
+            PROFILE.C6.SOURCE_CLOSURE_SCHEMA].dependency_extractor(closure)
+        assert len(occurrences) == 1
+        assert closure["body"]["artifact_count"] > len(occurrences)
+        assert all(set(row) == {"artifact_id", "byte_count", "sha256"}
+                   for row in closure["body"]["artifacts"])
+
+    changed_n = copy.deepcopy(c6_documents[
+        independent.N_REPLAY.SCHEMA][0][0])
+    changed_n["predicate"] = "left_unit"
+    rejects(
+        lambda: c6_by_schema[independent.N_REPLAY.SCHEMA].validator(
+            CI.canonical_bytes(changed_n)),
+        "proved N replay with a failure predicate")
+    changed_f_transport = copy.deepcopy(c6_documents[
+        independent.F_TRANSPORT_SCHEMA][0][0])
+    changed_f_transport["R"] = copy.deepcopy(c6_documents[
+        independent.R_TRANSPORT_SCHEMA][0][0]["R"])
+    rejects(
+        lambda: c6_by_schema[independent.F_TRANSPORT_SCHEMA].validator(
+            CI.canonical_bytes(changed_f_transport)),
+        "fusion transport carrying braided coordinates")
+    changed_input = copy.deepcopy(c6_documents[
+        independent.INPUT_SCHEMA][0][0])
+    changed_input["body"]["old_release_evidence_consumed"] = True
+    changed_input["input_id"] = independent._content_id(
+        independent.INPUT_PREFIX, independent.INPUT_TAG,
+        changed_input["body"])
+    rejects(
+        lambda: c6_by_schema[independent.INPUT_SCHEMA].validator(
+            CI.canonical_bytes(changed_input)),
+        "independent input consuming old release evidence")
+    changed_kernel = copy.deepcopy(c6_documents[
+        independent.RUNNER.KERNEL_OUTPUT_SCHEMA][0][0])
+    changed_kernel["category_identity_computed"] = True
+    rejects(
+        lambda: c6_by_schema[
+            independent.RUNNER.KERNEL_OUTPUT_SCHEMA].validator(
+                CI.canonical_bytes(changed_kernel)),
+        "independent kernel claiming category identity")
+
     expanded_profiles = (
         *complete_profiles, *primary_profiles, *blob_profiles,
-        *implementation_profiles, math_profile, *sp2_profiles)
+        *implementation_profiles, math_profile, *sp2_profiles, *c6_profiles)
     expanded_schemas = {
         profile.artifact_schema for profile in expanded_profiles}
     expanded_targets = targets | immediate_target_union | set().union(
-        *observed_primary_targets.values())
+        *observed_primary_targets.values(), *observed_c6_targets.values())
     expanded_stubs = tuple(
         _stub_profile(schema)
         for schema in sorted(expanded_targets - expanded_schemas))
@@ -604,6 +790,14 @@ def main():
         (*expanded_profiles, *expanded_stubs))
     assert set(expanded_registry._profiles) == (
         expanded_schemas | expanded_targets)
+    base_registry = (
+        BASE_REGISTRY.compile_lane_neutral_category_profile_registry_candidate())
+    owned_schemas = set(base_registry._profiles) | expanded_schemas
+    remaining_direct_schemas = expanded_targets - owned_schemas
+    assert remaining_direct_schemas == {
+        "scientific-archived-proposal-selection-qualification@v1-candidate",
+        "scientific-causal-symmetry-attempt-terminal@v1-candidate",
+    }
 
     print(
         "solver_verifier_causal_symmetry_a1_evidence_profile_test: PASS; "
@@ -618,7 +812,11 @@ def main():
         "snapshots retained their source closures; one self-contained C7 "
         "math transcript fully replayed; primary SP2 and both typed kernels "
         "retained local structure while their parent kept contextual byte "
-        "joins; every profile remained without transitive or authority claims")
+        "joins; fourteen C6 dependency profiles covered the actual four-member "
+        "independent execution and evidence-only assurance join while exposing "
+        "the historical source closure's untyped inventory boundary; every "
+        "profile remained without transitive or authority claims; exactly two "
+        "direct archive schemas remained explicit")
 
 
 if __name__ == "__main__":

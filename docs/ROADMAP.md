@@ -19,7 +19,11 @@
 > Immutable rules, the out-of-package trust decision, reviewed
 > lineage-independent L0/L1/L2 comparison roots, released current-view/writer,
 > product, census, novelty, external-union, and genesis authority all remain
-> open; this is not a released database.
+> open; this is not a released database.  The nonauthoritative
+> [comparison-policy review](reports/lane-neutral-product-l0-l1-l2-policy-review-2026-08-26.md)
+> and
+> [immutable-activation preflight](reports/lane-neutral-product-immutable-activation-preflight-2026-08-26.md)
+> now expose the exact remaining human choices without self-activating them.
 >
 > The A1 levels-five-through-thirteen differential has advanced through the
 > complete level-12 dense pentagon denominator of 28,477,943 and dense

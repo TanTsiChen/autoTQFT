@@ -2,6 +2,7 @@
 
 import copy
 import pickle
+import subprocess
 
 import jsonschema
 
@@ -143,6 +144,9 @@ def _assert_execution(execution, records, route, run_count):
                 "components"]]
         assert "prototype/jl/src/AtlasFIndependent.jl" in component_names
         assert "prototype/jl/src/AtlasRIndependent.jl" in component_names
+        assert "prototype/jl/src/CanonicalIdentity.jl" in component_names
+        assert "prototype/jl/scientific_exact_verifier_progress.jl" in (
+            component_names)
         assert not any(name.endswith("/Verify.jl") for name in component_names)
         assert implementation["body"]["primary_verify_jl_imported"] is False
 
@@ -203,6 +207,42 @@ def _math_mutation_controls(execution):
         implementation_snapshot=snapshot, environment=environment)
     C6.validate_math_result(singular_result, "braided_fusion_category")
     assert singular_result["outcome"] != "PROVED"
+
+
+def _assert_operational_transport():
+    (_implementation, _implementation_raw, _implementation_reference,
+     _component_closure, snapshot) = C6._implementation_snapshot()
+    observed = {}
+    original_run = C6.subprocess.run
+
+    def fake_run(command, **kwargs):
+        observed["command"] = tuple(command)
+        observed["stdout"] = kwargs.get("stdout")
+        observed["stderr"] = kwargs.get("stderr")
+        result = C6._implementation_failure(
+            "fusion_category", "fake transport result")
+        with open(command[-1], "wb") as handle:
+            handle.write(CI.canonical_bytes(result))
+        return subprocess.CompletedProcess(command, 0)
+
+    try:
+        C6.subprocess.run = fake_run
+        result = C6._run_math(
+            b"{}", "fusion_category", {},
+            implementation_snapshot=snapshot,
+            environment={
+                "JULIA_BIN": "/fake/julia",
+                "JULIA_VERIFY_PROJECT": "/fake/project",
+            })
+    finally:
+        C6.subprocess.run = original_run
+
+    C6.validate_math_result(result, "fusion_category")
+    assert result["outcome"] == "IMPLEMENTATION_FAILURE"
+    assert observed["stdout"] == subprocess.DEVNULL
+    assert observed["stderr"] is None
+    assert observed["command"][-1].endswith(
+        "independent-c6-result.json")
 
 
 def _resolved_assignments_without_registry(resolved):
@@ -385,6 +425,8 @@ def _assert_source_bound_control_plane(registry):
             "prototype/solver_verifier_cr1_independent_c6_records.py",
             "prototype/solver_verifier_cr1_successor_compact_c6.py",
             "prototype/jl/scientific_cr1_independent_c6_driver.jl",
+            "prototype/jl/scientific_exact_verifier_progress.jl",
+            "prototype/jl/src/CanonicalIdentity.jl",
             "prototype/jl/src/AtlasFIndependent.jl",
             "prototype/jl/src/AtlasRIndependent.jl"):
         assert required in dependency_paths
@@ -423,6 +465,7 @@ def _assert_source_bound_control_plane(registry):
 
 
 def main():
+    _assert_operational_transport()
     print(
         "solver_verifier_cr1_independent_c6_test: phase 1/4 exact route "
         "fixtures and adapters", flush=True)

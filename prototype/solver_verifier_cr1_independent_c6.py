@@ -53,10 +53,12 @@ _DRIVER = os.path.join(
 
 _COMPONENT_FILES = (
     "prototype/jl/scientific_cr1_independent_c6_driver.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",
     "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/AtlasFIndependent.jl",
     "prototype/jl/src/AtlasRIndependent.jl",
 )
@@ -468,7 +470,7 @@ def _run_math(
                 env=environment,
                 check=False,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=None,
             )
         except OSError:
             return _implementation_failure(

@@ -11,14 +11,31 @@ admission, release, writer, or product proposition.
 
 include(joinpath(@__DIR__, "src", "AtlasRIndependent.jl"))
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .AtlasRIndependent
 using .ExactRuntimeProbe
+using .ScientificExactVerifierProgress
 import JSON
 
 const SCHEMA = "scientific-cr1-independent-c6-math-result@v1-candidate"
 const SCOPE =
     "one_complete_adapter_bound_presentation_independent_replay_no_solver"
 const RUNTIME_CONTEXT = "cr1_successor_independent_c6_process"
+
+function _progress_callback(unit_id)
+    common = ScientificExactVerifierProgress.verifier_progress_callback(
+        "cr1_independent_c6", RUNTIME_CONTEXT, unit_id)
+    started_ns = time_ns()
+    event -> common((
+        phase=event.phase,
+        state=event.state,
+        completed=event.completed,
+        total=event.total,
+        coordinate=event.coordinate,
+        orientation=nothing,
+        elapsed_nanoseconds=Int(time_ns() - started_ns),
+    ))
+end
 
 _stage(verdict) = Dict{String,Any}(
     "outcome" => String(verdict[1]),
@@ -96,7 +113,8 @@ function _verify(path, profile)
 
     if profile == "fusion_category"
         fusion_verdict =
-            AtlasRIndependent.AtlasFIndependent.verify(path)
+            AtlasRIndependent.AtlasFIndependent.verify(
+                path; progress=_progress_callback("fusion-replay"))
         fusion = _stage(fusion_verdict)
         return _result(
             String(fusion_verdict[1]), profile, indexing,
@@ -109,7 +127,8 @@ function _verify(path, profile)
     # execution.  A second F call is used only to classify a non-positive
     # result as an F-stage or R-stage disposition; it cannot turn failure into
     # a positive receipt.
-    braided_verdict = AtlasRIndependent.verify(path)
+    braided_verdict = AtlasRIndependent.verify(
+        path; progress=_progress_callback("braided-replay"))
     if braided_verdict[1] == :PROVED
         fusion = Dict{String,Any}(
             "outcome" => "PROVED",
@@ -121,7 +140,8 @@ function _verify(path, profile)
             contract = contract, fusion = fusion, braided = braided)
     end
 
-    fusion_verdict = AtlasRIndependent.AtlasFIndependent.verify(path)
+    fusion_verdict = AtlasRIndependent.AtlasFIndependent.verify(
+        path; progress=_progress_callback("braided-failure-fusion-replay"))
     fusion = _stage(fusion_verdict)
     if fusion_verdict[1] != :PROVED
         return _result(

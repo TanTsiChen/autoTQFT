@@ -92,8 +92,8 @@ function _load_r(path, labels, multiplicities)
 end
 
 
-function verify(path)
-    f_result = AtlasFIndependent.verify(path)
+function verify(path; progress=nothing)
+    f_result = AtlasFIndependent.verify(path; progress=progress)
     f_result[1] == :PROVED || return f_result
     loaded = try
         AtlasFIndependent._load(path)
@@ -138,6 +138,14 @@ function verify(path)
 
     blocks = Dict{NTuple{3,String},Any}()
     inverse_blocks = Dict{NTuple{3,String},Any}()
+    invertibility_total = count(
+        Nv(a, b, c) > 0
+        for a in labels for b in labels for c in labels)
+    invertibility_completed = 0
+    invertibility_cadence = max(1, cld(invertibility_total, 100))
+    AtlasFIndependent._notify_progress(
+        progress, "BRAIDED_MATRIX_INVERTIBILITY", "STARTED",
+        0, invertibility_total, nothing)
     for a in labels, b in labels, c in labels
         n = Nv(a, b, c)
         n == 0 && continue
@@ -160,11 +168,25 @@ function verify(path)
                 [raw[(row, column)]
                  for row in 1:n, column in 1:n])
         end
-        iszero(Nemo.det(block)) &&
+        if iszero(Nemo.det(block))
+            AtlasFIndependent._notify_progress(
+                progress, "BRAIDED_MATRIX_INVERTIBILITY", "FAILED",
+                invertibility_completed, invertibility_total, (a, b, c))
             return (:DISPROVED, "independent replay found a singular R block")
+        end
         blocks[(a, b, c)] = block
         inverse_blocks[(a, b, c)] = inv(block)
+        invertibility_completed += 1
+        if (invertibility_completed < invertibility_total &&
+                invertibility_completed % invertibility_cadence == 0)
+            AtlasFIndependent._notify_progress(
+                progress, "BRAIDED_MATRIX_INVERTIBILITY", "OBSERVED",
+                invertibility_completed, invertibility_total, (a, b, c))
+        end
     end
+    AtlasFIndependent._notify_progress(
+        progress, "BRAIDED_MATRIX_INVERTIBILITY", "RETURNED",
+        invertibility_total, invertibility_total, nothing)
 
     allowed(a, b, c, d, e, f) =
         Nv(a, b, e) > 0 && Nv(e, c, d) > 0 &&
@@ -200,15 +222,29 @@ function verify(path)
     # implementation of the categorical equations, not a call to the matrix
     # composition helper in Verify.jl.
     # scientific-ref: EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1
+    hexagon_total = 2 * sum(
+        sum(Nv(c, a, e) * Nv(e, b, d) for e in labels) *
+        sum(Nv(b, c, g) * Nv(a, g, d) for g in labels)
+        for a in labels for b in labels for c in labels for d in labels)
+    hexagon_completed = 0
+    hexagon_cadence = max(1, cld(hexagon_total, 100))
+    AtlasFIndependent._notify_progress(
+        progress, "BRAIDED_HEXAGON", "STARTED",
+        0, hexagon_total, nothing)
     checked = 0
     for a in labels, b in labels, c in labels, d in labels
         initial = left_paths(c, a, b, d)
         isempty(initial) && continue
         final = right_paths(a, b, c, d)
-        length(initial) == length(final) ||
+        if length(initial) != length(final)
+            AtlasFIndependent._notify_progress(
+                progress, "BRAIDED_HEXAGON", "FAILED",
+                hexagon_completed, hexagon_total,
+                (a, b, c, d, "path-space-dimensions"))
             return (
                 :DISPROVED,
                 "independent hexagon path-space dimensions disagree")
+        end
         for (e, source_ca, outer_eb) in initial,
             (g, target_bc, outer_ag) in final
             lhs = zero_value
@@ -249,17 +285,49 @@ function verify(path)
                     inverse_blocks[(f, c, d)][source_cf, target_fc] *
                     right_f
             end
-            lhs == rhs ||
+            coordinate = (
+                a, b, c, d, e, g,
+                source_ca, outer_eb, target_bc, outer_ag)
+            if lhs != rhs
+                AtlasFIndependent._notify_progress(
+                    progress, "BRAIDED_HEXAGON", "FAILED",
+                    hexagon_completed, hexagon_total,
+                    (coordinate..., "hexR"))
                 return (
                     :DISPROVED,
                     "independent matrix hexR residue is nonzero")
-            lhs_inverse == rhs_inverse ||
+            end
+            hexagon_completed += 1
+            if (hexagon_completed < hexagon_total &&
+                    hexagon_completed % hexagon_cadence == 0)
+                AtlasFIndependent._notify_progress(
+                    progress, "BRAIDED_HEXAGON", "OBSERVED",
+                    hexagon_completed, hexagon_total,
+                    (coordinate..., "hexR"))
+            end
+            if lhs_inverse != rhs_inverse
+                AtlasFIndependent._notify_progress(
+                    progress, "BRAIDED_HEXAGON", "FAILED",
+                    hexagon_completed, hexagon_total,
+                    (coordinate..., "hexRinv"))
                 return (
                     :DISPROVED,
                     "independent matrix hexRinv residue is nonzero")
+            end
+            hexagon_completed += 1
+            if (hexagon_completed < hexagon_total &&
+                    hexagon_completed % hexagon_cadence == 0)
+                AtlasFIndependent._notify_progress(
+                    progress, "BRAIDED_HEXAGON", "OBSERVED",
+                    hexagon_completed, hexagon_total,
+                    (coordinate..., "hexRinv"))
+            end
         end
         checked += 1
     end
+    AtlasFIndependent._notify_progress(
+        progress, "BRAIDED_HEXAGON", "RETURNED",
+        hexagon_total, hexagon_total, nothing)
     (
         :PROVED,
         "every R block is invertible and both exact matrix hexagons hold " *

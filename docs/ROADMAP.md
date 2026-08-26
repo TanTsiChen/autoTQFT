@@ -14,7 +14,7 @@
 > phases emitted exact terminal RETURNED events; the ordered nonisolated dense
 > side took 47,410,545,538,500 nanoseconds, about 13.17 hours.  The same
 > immutable worker has now entered `PATH_PENTAGON` with an exact denominator
-> of 2,987,920 predicates; the latest stable observation is 1,266,265
+> of 2,987,920 predicates; the latest stable observation is 2,166,255
 > completed predicates.  This is a real phase transition and a local
 > equation denominator, not a whole-level or whole-family ETA.  Levels 12--13
 > still follow, and no whole-family differential root, path activation,
@@ -136,11 +136,34 @@
 > joins.  The admission ID is
 > `lane-neutral-category-admission-sha256-6cfd59efbd438280e7898a8054b2a91fee2e0bf86eb93e6230faa74c36c9013a`.
 > This is the first real current category-only admission input, but it is not
-> the rank-two member required by the existing five-member category/A1
-> release-basis route.  It grants no novelty, external-comparison,
+> the rank-two member used by the factorized-siblings/A1 route below.  It
+> grants no novelty, external-comparison,
 > qualification, release, current-view, writer, product or lifecycle
-> authority; the exact rank-two production input and fresh claim-specific
-> release qualification/runtime remain open.
+> authority.
+>
+> Current `main` through `d5f5337d` now closes the exact current rank-two
+> production prerequisite and corrects the earlier five-member scope without
+> replacing its historical bytes.  The selected factorized braided member and
+> its unselected sibling share one F identity; the selected R identity remains
+> distinct from A1 level one, while the unselected sibling is exactly the A1
+> level-one braided class.  The six-member successor therefore retains both
+> factorized siblings and A1 levels one through four, twelve F/R assurances,
+> five braided classes, eleven necessary pair proofs, and the sole cross-lane
+> sibling/A1 join.  A clean detached real execution consumed the current
+> rank-two archive, rebuilt the four-member A1 transitive closure, freshly
+> replayed the sibling archive through C4/C5 and one SP2 batch, reran the
+> sibling C6/C7 checks, then freshly resolved the six-member admission and
+> release basis.  It returned in 649.399 seconds with 548 artifacts under
+> admission
+> `lane-neutral-category-admission-sha256-518267cc5ecc92e781e495fff5dae6599051a3f5ac75764395d5b072ab0856e3`,
+> basis root
+> `lane-neutral-factorized-siblings-a1-release-basis-root-sha256-52e10f444c70655f97fda885c0754cb8fd6ec7b759cca3ac06345bdbf621c7db`,
+> and manifest
+> `closed-artifact-closure-manifest-sha256-37d84d2e764cc686b243d0ec7cbe74ea247af42b77fdb887c6dbb87909e64115`.
+> This establishes the exact authority-free basis prerequisite only.  Fresh
+> claim-specific release qualification/runtime, symmetry-package routing,
+> common-writer traversal, immutable activation, and every release/product
+> authority remain open.
 >
 > Running checkouts are immutable and
 > are not hot-patched: in particular, the active toric-v8 membership call

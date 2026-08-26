@@ -161,10 +161,12 @@ def _real_contract():
             product, projection, expected_head_revision_id=None)
         progress("commit-current-view", "RETURNED")
         assert first["body"]["outcome"] == "COMMITTED"
+        progress("reopen-committed-view", "STARTED")
         current = PRODUCT.open_current_view(
             product,
             expected_head_revision_id=first["body"]["active_head"][
                 "artifact_id"])
+        progress("reopen-committed-view", "RETURNED")
         body = current.snapshot["body"]
         expected_memberships = len({
             member["membership_claim"]["artifact_id"]
@@ -194,7 +196,10 @@ def _real_contract():
             expected_head_revision_id=current.head_revision_id)
         progress("idempotent-reapply", "RETURNED")
         assert idempotent["body"]["outcome"] == "IDEMPOTENT"
-        assert PRODUCT.open_current_view(product).snapshot == current.snapshot
+        progress("reopen-idempotent-view", "STARTED")
+        reopened = PRODUCT.open_current_view(product)
+        progress("reopen-idempotent-view", "RETURNED")
+        assert reopened.snapshot == current.snapshot
     return "PASS"
 
 

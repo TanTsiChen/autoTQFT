@@ -248,7 +248,9 @@ def _real_contract():
             request, product, archive, manifest_id)
         progress("route-replay-write", "RETURNED")
         assert result["body"]["outcome"] == "ROUTED_SUPPORTED_PROFILE"
+        progress("public-reopen", "STARTED")
         current = PRODUCT.open_current_view(product)
+        progress("public-reopen", "RETURNED")
         assert (
             current.snapshot["body"]["record_count"],
             current.snapshot["body"]["membership_count"],

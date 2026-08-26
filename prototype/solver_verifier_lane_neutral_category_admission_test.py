@@ -2,10 +2,12 @@
 """Focused controls for lane-neutral category admission."""
 
 import copy
+import collections
 import hashlib
 import os
 
 import canonical_identity as CI
+import closed_artifact_closure as CLOSURE
 import solver_verifier_causal_symmetry_a1_verified_category_adapter as A1
 import solver_verifier_causal_symmetry_a1_verified_category_adapter_test as A1_FIXTURE
 import solver_verifier_lane_neutral_category_admission as ADMISSION
@@ -66,8 +68,28 @@ def main():
     assert ADMISSION.validate_admission_with_artifacts(
         result, combined) == result
     assert ADMISSION.admission_reference(result) == result_ref
-
     body = result["body"]
+
+    profile = ADMISSION.admission_artifact_profile()
+    assert profile.artifact_schema == ADMISSION.SCHEMA
+    assert profile.validator(result_raw) == result
+    occurrences = profile.dependency_extractor(result)
+    role_counts = collections.Counter(row.role for row in occurrences)
+    assert role_counts == {
+        "source_member": body["source_member_count"],
+        "source_membership": body["membership_count"],
+        "source_origin": body["origin_occurrence_count"],
+        "class_member": body["membership_count"],
+        "class_membership": body["membership_count"],
+        "cross_lane_join": body["cross_lane_join_count"],
+    }
+    assert len({row.occurrence for row in occurrences}) == len(occurrences)
+    assert all(isinstance(row, CLOSURE.DependencyOccurrence)
+               for row in occurrences)
+    rejects(
+        lambda: profile.validator(result_raw + b" "),
+        "noncanonical admission profile bytes")
+
     assert body["source_lanes"] == [
         "category_coordinates", "symmetry_coordinates"]
     assert body["source_member_count"] == 5
@@ -121,6 +143,15 @@ def main():
             "bool-as-int source-member accounting")
 
     changed = copy.deepcopy(result)
+    changed["body"]["source_members"][0]["origin_support"][0][
+        "artifact_schema"] = "spec@v3"
+    changed = remint(changed)
+    assert ADMISSION.validate_admission(changed) == changed
+    rejects(
+        lambda: ADMISSION.admission_dependency_occurrences(changed),
+        "an origin crossing the registered proposal-origin profile")
+
+    changed = copy.deepcopy(result)
     changed["body"]["category_classes"][0]["membership_bindings"][0][
         "membership"] = copy.deepcopy(
             changed["body"]["source_members"][0]["braided_membership"])
@@ -144,6 +175,9 @@ def main():
         (COMMON, "SCHEMA"),
         (ADMISSION.RELEASE, "MEMBERSHIP_SCHEMA"),
         (CROSS_LANE, "SCHEMA"),
+        (ADMISSION.CLOSURE, "DependencyOccurrence"),
+        (ADMISSION.CLOSURE, "ArtifactProfile"),
+        (ADMISSION.PROPOSAL, "ORIGIN_SCHEMA"),
         (ADMISSION.hashlib, "sha256"),
         (ADMISSION.builtins, "open"),
         (ADMISSION.jsonschema, "Draft202012Validator"),

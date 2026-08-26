@@ -16,9 +16,11 @@ import os
 import jsonschema
 
 import canonical_identity as CI
+import closed_artifact_closure as CLOSURE
 import solver_verifier_category_v2_release_candidate as RELEASE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_lane_neutral_verified_category as COMMON
+import solver_verifier_proposal_adapters as PROPOSAL
 
 
 SCHEMA = "scientific-lane-neutral-level1-cross-lane-join@v1-candidate"
@@ -93,6 +95,9 @@ def _build_public_api():
     validate_pair_with_dependencies = RELEASE.validate_pair_with_dependencies
     pair_reference = RELEASE.pair_disposition_reference
     loads_pair = RELEASE.loads_pair_disposition
+    dependency_occurrence_type = CLOSURE.DependencyOccurrence
+    artifact_profile_type = CLOSURE.ArtifactProfile
+    proposal_origin_schema = PROPOSAL.ORIGIN_SCHEMA
     sha256 = hashlib.sha256
     open_file = builtins.open
     json_validator_type = jsonschema.Draft202012Validator
@@ -133,6 +138,9 @@ def _build_public_api():
          validate_pair_with_dependencies),
         (RELEASE, "pair_disposition_reference", pair_reference),
         (RELEASE, "loads_pair_disposition", loads_pair),
+        (CLOSURE, "DependencyOccurrence", dependency_occurrence_type),
+        (CLOSURE, "ArtifactProfile", artifact_profile_type),
+        (PROPOSAL, "ORIGIN_SCHEMA", proposal_origin_schema),
         (hashlib, "sha256", sha256),
         (builtins, "open", open_file),
         (jsonschema, "Draft202012Validator", json_validator_type),
@@ -324,6 +332,84 @@ def _build_public_api():
             exact["join_id"], schema_name, raw,
             media_type="application/json")
 
+    def dependency_occurrence(role, occurrence, reference, schema):
+        try:
+            validate_artifact_reference(reference)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise rejected(
+                "level-one join dependency is not an exact reference") \
+                from exc
+        if reference["artifact_schema"] != schema:
+            raise rejected(
+                "level-one join dependency crossed its registered profile")
+        return dependency_occurrence_type(
+            role=role, occurrence=occurrence,
+            reference=copy_exact(reference))
+
+    def join_dependency_occurrences(document):
+        """Enumerate every direct exact reference occurrence in one join."""
+        exact = validate_join(document)
+        body = exact["body"]
+        rows = [
+            dependency_occurrence(
+                "source_member", "category-member",
+                body["category_member"], COMMON.SCHEMA),
+            dependency_occurrence(
+                "source_member", "symmetry-member",
+                body["symmetry_member"], COMMON.SCHEMA),
+            dependency_occurrence(
+                "source_membership", "category-braided-membership",
+                body["category_braided_membership"],
+                RELEASE.MEMBERSHIP_SCHEMA),
+            dependency_occurrence(
+                "source_membership", "symmetry-braided-membership",
+                body["symmetry_braided_membership"],
+                RELEASE.MEMBERSHIP_SCHEMA),
+            dependency_occurrence(
+                "pair_disposition", "pair-disposition",
+                body["pair_disposition"], RELEASE.PAIR_SCHEMA),
+        ]
+        for lane in ("category", "symmetry"):
+            for index, reference in enumerate(
+                    body[lane + "_origin_support"], start=1):
+                rows.append(dependency_occurrence(
+                    "source_origin",
+                    "%s-origin-%08d" % (lane, index), reference,
+                    proposal_origin_schema))
+        return tuple(rows)
+
+    def join_artifact_profile():
+        """Return the no-authority direct-dependency profile for one join."""
+        def loads_profile(raw):
+            if type(raw) is not bytes:
+                raise rejected("level-one join profile requires exact bytes")
+            try:
+                document = loads_exact_json(raw.decode("utf-8"))
+            except (UnicodeError, TypeError, ValueError) as exc:
+                raise rejected(
+                    "level-one join profile requires exact JSON") from exc
+            if canonical_bytes(document) != raw:
+                raise rejected(
+                    "level-one join profile requires canonical bytes")
+            return validate_join(document)
+
+        return artifact_profile_type(
+            artifact_schema=schema_name,
+            media_type="application/json",
+            byte_validation_profile="autotqft-exact-json@v1",
+            identity_validation_profile=(
+                "lane-neutral-level1-cross-lane-join-content-address@v1"),
+            dependency_extraction_profile=(
+                "lane-neutral-level1-join-complete-direct-occurrences@v1"),
+            dependency_rules=(
+                ("pair_disposition", (RELEASE.PAIR_SCHEMA,)),
+                ("source_member", (COMMON.SCHEMA,)),
+                ("source_membership", (RELEASE.MEMBERSHIP_SCHEMA,)),
+                ("source_origin", (proposal_origin_schema,)),
+            ),
+            validator=loads_profile,
+            dependency_extractor=join_dependency_occurrences)
+
     def build_level_one_cross_lane_join(
             category_member, category_artifacts,
             symmetry_member, symmetry_artifacts):
@@ -435,6 +521,8 @@ def _build_public_api():
         validate_join,
         validate_join_with_artifacts,
         join_reference,
+        join_dependency_occurrences,
+        join_artifact_profile,
     )
 
 
@@ -443,5 +531,7 @@ def _build_public_api():
     validate_join,
     validate_join_with_artifacts,
     join_reference,
+    join_dependency_occurrences,
+    join_artifact_profile,
 ) = _build_public_api()
 del _build_public_api

@@ -20,10 +20,12 @@ import os
 import jsonschema
 
 import canonical_identity as CI
+import closed_artifact_closure as CLOSURE
 import solver_verifier_category_v2_release_candidate as RELEASE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_lane_neutral_level1_cross_lane_join as CROSS_LANE
 import solver_verifier_lane_neutral_verified_category as COMMON
+import solver_verifier_proposal_adapters as PROPOSAL
 
 
 SCHEMA = "scientific-lane-neutral-category-admission@v1-candidate"
@@ -105,6 +107,9 @@ def _build_public_api():
     common_schema = COMMON.SCHEMA
     membership_schema = RELEASE.MEMBERSHIP_SCHEMA
     cross_lane_schema = CROSS_LANE.SCHEMA
+    dependency_occurrence_type = CLOSURE.DependencyOccurrence
+    artifact_profile_type = CLOSURE.ArtifactProfile
+    proposal_origin_schema = PROPOSAL.ORIGIN_SCHEMA
     sha256 = hashlib.sha256
     open_file = builtins.open
     json_validator_type = jsonschema.Draft202012Validator
@@ -146,6 +151,9 @@ def _build_public_api():
         (COMMON, "SCHEMA", common_schema),
         (RELEASE, "MEMBERSHIP_SCHEMA", membership_schema),
         (CROSS_LANE, "SCHEMA", cross_lane_schema),
+        (CLOSURE, "DependencyOccurrence", dependency_occurrence_type),
+        (CLOSURE, "ArtifactProfile", artifact_profile_type),
+        (PROPOSAL, "ORIGIN_SCHEMA", proposal_origin_schema),
         (hashlib, "sha256", sha256),
         (builtins, "open", open_file),
         (jsonschema, "Draft202012Validator", json_validator_type),
@@ -398,6 +406,101 @@ def _build_public_api():
             exact["admission_id"], schema_name, raw,
             media_type="application/json")
 
+    def dependency_occurrence(role, occurrence, reference, schema):
+        try:
+            validate_artifact_reference(reference)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise rejected(
+                "lane-neutral admission dependency is not exact") from exc
+        if reference["artifact_schema"] != schema:
+            raise rejected(
+                "lane-neutral admission dependency crossed its profile")
+        return dependency_occurrence_type(
+            role=role, occurrence=occurrence,
+            reference=copy_exact(reference))
+
+    def admission_dependency_occurrences(document):
+        """Enumerate every direct exact reference occurrence in admission."""
+        exact = validate_admission(document)
+        body = exact["body"]
+        rows = []
+        for member_index, source in enumerate(
+                body["source_members"], start=1):
+            prefix = "source-%08d" % member_index
+            rows.extend((
+                dependency_occurrence(
+                    "source_member", prefix + "-member",
+                    source["member"], common_schema),
+                dependency_occurrence(
+                    "source_membership", prefix + "-fusion-membership",
+                    source["fusion_membership"], membership_schema),
+                dependency_occurrence(
+                    "source_membership", prefix + "-braided-membership",
+                    source["braided_membership"], membership_schema),
+            ))
+            for origin_index, reference in enumerate(
+                    source["origin_support"], start=1):
+                rows.append(dependency_occurrence(
+                    "source_origin",
+                    prefix + "-origin-%08d" % origin_index,
+                    reference, proposal_origin_schema))
+        for class_index, category in enumerate(
+                body["category_classes"], start=1):
+            for binding_index, binding in enumerate(
+                    category["membership_bindings"], start=1):
+                prefix = "class-%08d-binding-%08d" % (
+                    class_index, binding_index)
+                rows.extend((
+                    dependency_occurrence(
+                        "class_member", prefix + "-member",
+                        binding["member"], common_schema),
+                    dependency_occurrence(
+                        "class_membership", prefix + "-membership",
+                        binding["membership"], membership_schema),
+                ))
+        for join_index, reference in enumerate(
+                body["cross_lane_joins"], start=1):
+            rows.append(dependency_occurrence(
+                "cross_lane_join", "join-%08d" % join_index,
+                reference, cross_lane_schema))
+        return tuple(rows)
+
+    def admission_artifact_profile():
+        """Return the no-authority direct profile for one admission root."""
+        def loads_profile(raw):
+            if type(raw) is not bytes:
+                raise rejected(
+                    "lane-neutral admission profile requires exact bytes")
+            try:
+                document = loads_exact_json(raw.decode("utf-8"))
+            except (UnicodeError, TypeError, ValueError) as exc:
+                raise rejected(
+                    "lane-neutral admission profile requires exact JSON") \
+                    from exc
+            if canonical_bytes(document) != raw:
+                raise rejected(
+                    "lane-neutral admission profile requires canonical bytes")
+            return validate_admission(document)
+
+        return artifact_profile_type(
+            artifact_schema=schema_name,
+            media_type="application/json",
+            byte_validation_profile="autotqft-exact-json@v1",
+            identity_validation_profile=(
+                "lane-neutral-category-admission-content-address@v1"),
+            dependency_extraction_profile=(
+                "lane-neutral-admission-complete-direct-occurrences@v1"),
+            dependency_rules=(
+                ("class_member", (common_schema,)),
+                ("class_membership", (membership_schema,)),
+                ("cross_lane_join", (cross_lane_schema,)),
+                ("source_member", (common_schema,)),
+                ("source_membership", (membership_schema,)),
+                ("source_origin", (proposal_origin_schema,)),
+            ),
+            validator=loads_profile,
+            dependency_extractor=admission_dependency_occurrences)
+
     def validated_inputs(source_members, cross_lane_joins, artifacts):
         if type(artifacts) is not dict:
             raise rejected("lane-neutral admission requires artifact bytes")
@@ -620,6 +723,8 @@ def _build_public_api():
         validate_admission,
         validate_admission_with_artifacts,
         admission_reference,
+        admission_dependency_occurrences,
+        admission_artifact_profile,
     )
 
 
@@ -628,5 +733,7 @@ def _build_public_api():
     validate_admission,
     validate_admission_with_artifacts,
     admission_reference,
+    admission_dependency_occurrences,
+    admission_artifact_profile,
 ) = _build_public_api()
 del _build_public_api

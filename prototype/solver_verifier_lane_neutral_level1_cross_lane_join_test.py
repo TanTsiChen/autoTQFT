@@ -2,12 +2,15 @@
 """Focused released-spec controls for the level-one cross-lane join."""
 
 import copy
+import collections
+import hashlib
 import json
 import os
 
 import jsonschema
 
 import canonical_identity as CI
+import closed_artifact_closure as CLOSURE
 import solver_verifier_causal_symmetry_a1_primary_qualification as PRIMARY
 import solver_verifier_causal_symmetry_a1_verified_category_adapter as A1
 import solver_verifier_causal_symmetry_a1_verified_category_adapter_test as A1_FIX
@@ -179,6 +182,27 @@ def main():
     assert "origin" not in mathematical_raw
     assert "source_lane" not in mathematical_raw
 
+    join_raw = CI.canonical_bytes(document)
+    profile = JOIN.join_artifact_profile()
+    assert profile.artifact_schema == JOIN.SCHEMA
+    assert profile.validator(join_raw) == document
+    occurrences = profile.dependency_extractor(document)
+    role_counts = collections.Counter(row.role for row in occurrences)
+    assert role_counts == {
+        "source_member": 2,
+        "source_membership": 2,
+        "source_origin": (
+            len(body["category_origin_support"]) +
+            len(body["symmetry_origin_support"])),
+        "pair_disposition": 1,
+    }
+    assert len({row.occurrence for row in occurrences}) == len(occurrences)
+    assert all(isinstance(row, CLOSURE.DependencyOccurrence)
+               for row in occurrences)
+    rejects(
+        lambda: profile.validator(join_raw + b" "),
+        "noncanonical join profile bytes")
+
     partial = dict(combined)
     partial.pop(body["category_origin_support"][0]["artifact_id"])
     rejects(
@@ -197,6 +221,16 @@ def main():
     changed = copy.deepcopy(document)
     changed["body"]["simple_object_rank"] = True
     rejects(lambda: JOIN.validate_join(changed), "bool as rank")
+
+    changed = copy.deepcopy(document)
+    changed["body"]["category_origin_support"][0][
+        "artifact_schema"] = "spec@v3"
+    changed["join_id"] = JOIN.JOIN_PREFIX + hashlib.sha256(
+        CI.canonical_bytes([JOIN.JOIN_TAG, changed["body"]])).hexdigest()
+    assert JOIN.validate_join(changed) == changed
+    rejects(
+        lambda: JOIN.join_dependency_occurrences(changed),
+        "an origin crossing the registered proposal-origin profile")
 
     overlap = symmetry["body"]["origin_support"][0]
     overlapped_category, overlapped_store = _category_member(

@@ -91,6 +91,9 @@ def _build_public_api():
     validate_receipt = CONTRACT.validate_verification_receipt
     source_reopen = SOURCE.reopen
     load_completed_attempt = ATTEMPT.load_completed_attempt
+    completed_attempt_type = ATTEMPT.CompletedCausalCategoryAttempt
+    completed_terminal_at = completed_attempt_type.terminal.fget
+    terminal_reference = ATTEMPT.terminal_reference
     local_session_type = LOCAL_CAMPAIGN.LocalVerificationCampaignSession
     resolve_identity_batch = SURVIVOR.resolve_braided_survivor_identity_batch
     validate_identity_batch = SURVIVOR.validate_immediate_batch_result
@@ -129,6 +132,10 @@ def _build_public_api():
         (CONTRACT, "validate_verification_receipt", validate_receipt),
         (SOURCE, "reopen", source_reopen),
         (ATTEMPT, "load_completed_attempt", load_completed_attempt),
+        (ATTEMPT, "CompletedCausalCategoryAttempt", completed_attempt_type),
+        (completed_attempt_type, "terminal",
+         completed_attempt_type.terminal),
+        (ATTEMPT, "terminal_reference", terminal_reference),
         (LOCAL_CAMPAIGN, "LocalVerificationCampaignSession",
          local_session_type),
         (SURVIVOR, "resolve_braided_survivor_identity_batch",
@@ -589,6 +596,14 @@ def _build_public_api():
                 "factorized parent result")
             put(assignments, source_identity_reference, identity_raw,
                 "factorized selected identity")
+            for label, attempt in (
+                    ("fusion", fusion_attempt),
+                    ("braided", braided_attempt)):
+                terminal = completed_terminal_at(attempt)
+                terminal_raw = canonical_bytes(terminal)
+                put(
+                    assignments, terminal_reference(terminal), terminal_raw,
+                    "factorized sibling " + label + " terminal")
 
             parent_reference = parent_row["proposal_reference"]
             parent_raw = proposal_and_raw(

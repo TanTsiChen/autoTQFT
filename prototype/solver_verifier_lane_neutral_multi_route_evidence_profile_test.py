@@ -27,13 +27,26 @@ def _factorized_member():
     return result["verified_category_member"]
 
 
+def _factorized_sibling_member():
+    member = copy.deepcopy(_factorized_member())
+    schemas = PROFILE._ROUTES["category_factorized_sibling_v1"]["schemas"]
+    for field in PROFILE._SOURCE_FIELDS:
+        member["body"][field]["artifact_schema"] = schemas[field]
+    member["body"]["source_member_key"] = "factorized-braided-sibling/test"
+    member["member_id"] = COMMON._content_id(member["body"])
+    COMMON.validate_member(member)
+    return member
+
+
 def main():
     causal = BASE_FIXTURE.member_for_lane("category_coordinates")
     symmetry = BASE_FIXTURE.member_for_lane("symmetry_coordinates")
     factorized = _factorized_member()
+    sibling = _factorized_sibling_member()
     fixtures = {
         "category_causal_v1": causal,
         "category_factorized_v1": factorized,
+        "category_factorized_sibling_v1": sibling,
         "symmetry_a1_v1": symmetry,
     }
     for route, member in fixtures.items():
@@ -60,9 +73,11 @@ def main():
         assert all_routes.dependency_extractor(member) == (
             PROFILE.member_occurrences(member))
     category = PROFILE.member_artifact_profile((
-        "category_causal_v1", "category_factorized_v1"))
+        "category_causal_v1", "category_factorized_sibling_v1",
+        "category_factorized_v1"))
     assert category.validator(CI.canonical_bytes(causal)) == causal
     assert category.validator(CI.canonical_bytes(factorized)) == factorized
+    assert category.validator(CI.canonical_bytes(sibling)) == sibling
     _must_reject(
         lambda: category.validator(CI.canonical_bytes(symmetry)),
         "a symmetry member in the category profile")
@@ -70,7 +85,9 @@ def main():
     for field in PROFILE._SOURCE_FIELDS:
         assert rules["lane_" + field] == tuple(sorted({
             PROFILE._ROUTES[route]["schemas"][field]
-            for route in ("category_causal_v1", "category_factorized_v1")
+            for route in (
+                "category_causal_v1", "category_factorized_sibling_v1",
+                "category_factorized_v1")
         }))
 
     crossed = copy.deepcopy(factorized)
@@ -101,7 +118,7 @@ def main():
 
     print(
         "solver_verifier_lane_neutral_multi_route_evidence_profile_test="
-        "PASS routes=3 category_routes=2 coherent_roots=true "
+        "PASS routes=4 category_routes=3 coherent_roots=true "
         "dependencies=21 authority=false")
 
 

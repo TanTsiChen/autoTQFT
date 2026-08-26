@@ -1,8 +1,9 @@
 """Route-coherent evidence profiles for one common category member.
 
 The original profile remains the frozen single-route candidate.  This
-successor admits the existing causal-category route, the factorized category
-route, and the A1 symmetry route under the same lane-neutral member schema.
+successor admits the existing causal-category route, the selected factorized
+category route, the separately assured factorized sibling route, and the A1
+symmetry route under the same lane-neutral member schema.
 The four route-specific roots must match one declared route exactly; mixing
 roots from different producers is rejected before dependency enumeration.
 No category algebra or lifecycle operation is performed.
@@ -16,9 +17,12 @@ import solver_verifier_lane_neutral_evidence_profile as BASE
 import solver_verifier_lane_neutral_verified_category as COMMON
 import solver_verifier_proposal_adapters as PROPOSAL
 import solver_verifier_contract as CONTRACT
+import solver_verifier_causal_survivor_identity as SURVIVOR
 import theory_factorized_braided_independent_c7_archive as FACTORIZED_C7
 import theory_factorized_braided_source_reopen as FACTORIZED_SOURCE
 import theory_factorized_braided_two_path_c6_archive as FACTORIZED_C6
+import theory_factorized_braided_verified_sibling_member as SIBLING_MEMBER
+import theory_factorized_braided_verified_sibling_source as SIBLING_SOURCE
 
 
 IDENTITY_PROFILE = (
@@ -43,6 +47,16 @@ _ROUTES = {
             "local_validity_assurance": FACTORIZED_C6.SCHEMA,
             "identity_assurance": FACTORIZED_C7.SCHEMA,
             "origin_evidence": FACTORIZED_SOURCE.IDENTITY.BRAIDED.SCHEMA,
+        },
+    },
+    "category_factorized_sibling_v1": {
+        "source_lane": "category_coordinates",
+        "schemas": {
+            "source_execution_root": SIBLING_SOURCE.IDENTITY_SET_SCHEMA,
+            "local_validity_assurance":
+                SIBLING_MEMBER.C6_ASSURANCE_SCHEMA,
+            "identity_assurance": SIBLING_MEMBER.C7_ASSURANCE_SCHEMA,
+            "origin_evidence": SURVIVOR.RESULT_SCHEMA,
         },
     },
     "symmetry_a1_v1": {

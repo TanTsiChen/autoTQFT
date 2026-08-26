@@ -322,8 +322,10 @@ def _fixture():
     progress("fresh-receipt-fixture", "RETURNED")
     progress("qualification-validate", "STARTED")
     validation_artifacts = dict(exact_artifacts)
+    execution_assignment_rows = []
     for execution in (*f_executions, *r_executions):
-        _receipt, rows = QUAL._execution_assignments(execution)
+        receipt, rows = QUAL._execution_assignments(execution)
+        execution_assignment_rows.append((receipt, rows))
         for reference, raw in rows:
             prior = validation_artifacts.get(reference["artifact_id"])
             if prior is not None and prior != raw:
@@ -336,6 +338,9 @@ def _fixture():
     validation_artifacts[qualification_reference["artifact_id"]] = (
         qualification_raw)
     registry = QUAL.compile_release_qualification_profile_registry_candidate()
+    receipt_rules = dict(
+        registry._profiles[CONTRACT.RECEIPT_SCHEMA].dependency_rules)
+    assert "spec@v3" in receipt_rules["predicate_evidence"]
     QUAL.validate_release_qualification_with_artifacts(
         qualification, validation_artifacts)
     profile = registry._profiles[QUAL.SCHEMA]
@@ -347,12 +352,18 @@ def _fixture():
     assert all(
         occurrence.reference["artifact_schema"] in rules[occurrence.role]
         for occurrence in occurrences)
-    probe_receipt, probe_assignments = QUAL._execution_assignments(
-        f_executions[0])
-    probe_reference = CONTRACT.document_reference(probe_receipt)
-    resolved_probe, _canonical = CLOSURE.build_and_resolve_closure(
-        (probe_reference,), probe_assignments, registry)
-    assert resolved_probe.root_ids == (probe_receipt["receipt_id"],)
+    resolved_probe = None
+    probe_assignments = None
+    for index, (receipt, assignments) in enumerate(
+            execution_assignment_rows, 1):
+        reference = CONTRACT.document_reference(receipt)
+        resolved, _canonical = CLOSURE.build_and_resolve_closure(
+            (reference,), assignments, registry)
+        assert resolved.root_ids == (receipt["receipt_id"],)
+        if index == 1:
+            resolved_probe = resolved
+            probe_assignments = assignments
+    assert resolved_probe is not None and probe_assignments is not None
     progress("qualification-validate", "RETURNED")
     return (
         qualification, validation_artifacts, resolved_probe,

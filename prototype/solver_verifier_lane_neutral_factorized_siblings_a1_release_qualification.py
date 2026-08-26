@@ -53,7 +53,7 @@ AUTHORITY = "fresh_exact_six_member_f_r_verifier_replay_no_release"
 PROFILE_COUNT = 162
 PROFILE_REGISTRY_ID = (
     "closed-artifact-profile-registry-sha256-"
-    "4565e715021547bc99f2f088fc29c8a247209cd55aa06d50cc3894910fef08b0")
+    "12e6492aa2d7d7cfa30f99873480d847b40295e2ed575657e2619deda4ca7696")
 SCHEMA_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "schemas",
     "scientific_lane_neutral_factorized_siblings_a1_release_qualification_"
@@ -702,7 +702,8 @@ def compile_release_qualification_profile_registry_candidate():
     receipt = profiles[CONTRACT.RECEIPT_SCHEMA]
     rules = dict(receipt.dependency_rules)
     rules["predicate_evidence"] = tuple(sorted(set(
-        rules["predicate_evidence"]) | {CAMPAIGN.CAMPAIGN_BATCH_SCHEMA}))
+        rules["predicate_evidence"]) | {
+            CAMPAIGN.CAMPAIGN_BATCH_SCHEMA, "spec@v3"}))
     rules["verifier_implementation"] = tuple(sorted(set(
         rules["verifier_implementation"]) | {CAMPAIGN.IMPLEMENTATION_SCHEMA}))
     rules["verified_subject"] = tuple(sorted(set(

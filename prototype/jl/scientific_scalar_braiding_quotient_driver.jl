@@ -12,7 +12,9 @@ and it does not mint category identities or product rows.
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Verify, .GaugeClasses, .ExactRuntimeProbe
+using .ScientificExactVerifierProgress
 import JSON
 
 const SCHEMA =
@@ -29,6 +31,22 @@ const CANDIDATE_AUTHORITY =
 # character lattice and exhausts Aut(N); citations are not verdict authority.
 const RULESET =
     "equivalence@v1:Aut(N)_semidirect_Gauge_on_F_and_R"
+
+function _progress_callback()
+    common = ScientificExactVerifierProgress.verifier_progress_callback(
+        "scalar_braiding_quotient", "GLOBAL_JOINT_FR_QUOTIENT",
+        "global-joint-fr-quotient"; unit_kind="QUOTIENT_WORK_ITEM")
+    started_ns = time_ns()
+    event -> common((
+        phase=event.phase,
+        state=event.state,
+        completed=event.completed,
+        total=event.total,
+        coordinate=event.coordinate,
+        orientation=event.orientation,
+        elapsed_nanoseconds=Int(time_ns() - started_ns),
+    ))
+end
 
 function _result(outcome, detail, checks; quotient = nothing)
     Dict{String,Any}(
@@ -99,7 +117,7 @@ function _strict_candidate(path)
     candidate
 end
 
-function _load_pairs(candidate, root)
+function _load_pairs(candidate, root; progress=nothing)
     rows = candidate["body"]["pair_bindings"]
     indices = Int[row["pair_index"] for row in rows]
     indices == collect(1:length(rows)) ||
@@ -109,6 +127,11 @@ function _load_pairs(candidate, root)
     labels = nothing
     unit = nothing
     Nd = nothing
+    pair_total = length(indices)
+    pair_cadence = max(1, cld(max(pair_total, 1), 100))
+    GaugeClasses._notify_progress(
+        progress, "PAIR_RECONSTRUCTION", "STARTED",
+        0, pair_total, nothing)
     for index in indices
         path = joinpath(
             root, "pair-" * lpad(string(index), 6, '0') * ".json")
@@ -132,7 +155,15 @@ function _load_pairs(candidate, root)
                 "joint-quotient pair belongs to another based ring"))
         end
         push!(pairs, (Ftab, Rtab))
+        if index == pair_total || index % pair_cadence == 0
+            GaugeClasses._notify_progress(
+                progress, "PAIR_RECONSTRUCTION", "OBSERVED",
+                index, pair_total, index)
+        end
     end
+    GaugeClasses._notify_progress(
+        progress, "PAIR_RECONSTRUCTION", "RETURNED",
+        pair_total, pair_total, pair_total)
     for i in eachindex(pairs), j in 1:(i - 1)
         pairs[i] == pairs[j] &&
             throw(Verify.SpecificationInputError(
@@ -150,11 +181,12 @@ function _partition_retains_every_member(rows, count)
     values == collect(1:count)
 end
 
-function replay_quotient(candidate_path, pair_root)
+function replay_quotient(candidate_path, pair_root; progress=nothing)
     candidate = _strict_candidate(candidate_path)
     body = candidate["body"]
     claim = body["quotient_claim"]
-    pairs, labels, unit, Nd = _load_pairs(candidate, pair_root)
+    pairs, labels, unit, Nd = _load_pairs(
+        candidate, pair_root; progress=progress)
     checks = Dict{String,Any}()
     checks["pair_count_bound"] =
         length(pairs) == length(body["pair_bindings"])
@@ -179,7 +211,8 @@ function replay_quotient(candidate_path, pair_root)
 
     expected_automorphisms = [
         [sigma[label] for label in labels]
-        for sigma in GaugeClasses.ring_automorphisms(labels, unit, Nd)]
+        for sigma in GaugeClasses.ring_automorphisms(
+            labels, unit, Nd; progress=progress)]
     checks["complete_automorphism_list_reconstructed"] =
         claim["automorphisms"] == expected_automorphisms
     checks["complete_automorphism_list_reconstructed"] ||
@@ -202,7 +235,8 @@ function replay_quotient(candidate_path, pair_root)
 
     replay = GaugeClasses.replay_braided_orbit_memberships(
         pairs, fkeys, rkeys, labels, unit, Nd,
-        claimed_classes, claimed_orbits, claim["membership_witnesses"])
+        claimed_classes, claimed_orbits, claim["membership_witnesses"];
+        progress=progress)
     replay_checks = get(replay, "checks", Dict{String,Any}())
     replay_boolean = all(
         key isa AbstractString && value isa Bool
@@ -232,7 +266,8 @@ function main()
     candidate_path, pair_root, runtime_path, output_path = ARGS
     result = try
         _validate_runtime_request(runtime_path)
-        replay_quotient(candidate_path, pair_root)
+        replay_quotient(
+            candidate_path, pair_root; progress=_progress_callback())
     catch error
         if error isa InterruptException || error isa OutOfMemoryError
             rethrow()
@@ -258,4 +293,6 @@ function main()
     end
 end
 
-main()
+if abspath(PROGRAM_FILE) == abspath(@__FILE__)
+    main()
+end

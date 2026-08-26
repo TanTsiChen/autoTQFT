@@ -32,6 +32,24 @@ export gauge_matrix, joint_gauge_matrix, classify_tables, classify_orbits,
 
 const JOINT_GAUGE_RULESET = "equivalence@v1-joint-fr-gauge@2"
 
+function _notify_progress(
+        progress, phase, state, completed, total, coordinate=nothing)
+    progress === nothing && return nothing
+    try
+        progress((
+            phase=String(phase),
+            state=String(state),
+            completed=Int(completed),
+            total=total === nothing ? nothing : Int(total),
+            coordinate=coordinate,
+            orientation=nothing,
+        ))
+    catch
+        nothing
+    end
+    nothing
+end
+
 "The keys-x-verts integer gauge-exponent matrix."
 function gauge_matrix(keys, labels, unit, Nc)
     non = [x for x in labels if x != unit]
@@ -98,11 +116,35 @@ end
 
 """Exact torus-orbit signature for a value vector with the declared character
 matrix.  This is the table-independent core used by the joint `(F,R)` quotient."""
-function _value_signature(values, M, kcache)
+function _value_signature(
+        values, M, kcache; progress=nothing, coordinate=nothing,
+        report_invariants=true)
     QQBAR = Nemo.QQBarField()
     support = Tuple(i for (i, value) in enumerate(values) if !iszero(value))
     K = get!(kcache, support) do
-        Nemo.kernel(M[Int[support...], :])
+        progress === nothing &&
+            return Nemo.kernel(M[Int[support...], :])
+        kernel_index = length(kcache) + 1
+        kernel_coordinate = (
+            coordinate, length(support), Nemo.nrows(M), Nemo.ncols(M))
+        _notify_progress(
+            progress, "JOINT_GAUGE_KERNEL", "STARTED",
+            kernel_index - 1, nothing, kernel_coordinate)
+        kernel = Nemo.kernel(M[Int[support...], :])
+        _notify_progress(
+            progress, "JOINT_GAUGE_KERNEL", "RETURNED",
+            kernel_index, nothing,
+            (kernel_coordinate, Nemo.nrows(kernel)))
+        kernel
+    end
+    invariant_total = Nemo.nrows(K)
+    report_invariants = progress !== nothing && report_invariants
+    invariant_cadence = report_invariants ?
+        max(1, cld(max(invariant_total, 1), 100)) : 1
+    if report_invariants
+        _notify_progress(
+            progress, "JOINT_GAUGE_INVARIANT", "STARTED",
+            0, invariant_total, coordinate)
     end
     invariants = Tuple(begin
         acc = QQBAR(1)
@@ -110,8 +152,19 @@ function _value_signature(values, M, kcache)
             e = Int(K[j, s])
             e == 0 || (acc *= values[i]^e)
         end
+        if report_invariants &&
+           (j == invariant_total || j % invariant_cadence == 0)
+            _notify_progress(
+                progress, "JOINT_GAUGE_INVARIANT", "OBSERVED",
+                j, invariant_total, (coordinate, j))
+        end
         acc
     end for j in 1:Nemo.nrows(K))
+    if report_invariants
+        _notify_progress(
+            progress, "JOINT_GAUGE_INVARIANT", "RETURNED",
+            invariant_total, invariant_total, coordinate)
+    end
     (Tuple(i in support for i in eachindex(values)), invariants)
 end
 
@@ -136,7 +189,7 @@ function classify_tables(tabs, keys, labels, unit, Nc)
 end
 
 "Exactly enumerate unit-fixing label bijections that preserve the complete fusion tensor."
-function ring_automorphisms(labels, unit, Nd)
+function ring_automorphisms(labels, unit, Nd; progress=nothing)
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     signatures = Dict(
         a => (a == unit,
@@ -144,7 +197,21 @@ function ring_automorphisms(labels, unit, Nd)
               sort([Nv(b, a, c) for b in labels for c in labels]))
         for a in labels)
     automorphisms = Vector{Dict{String,String}}()
+    nodes = progress === nothing ? nothing : Ref(0)
+    if nodes !== nothing
+        _notify_progress(
+            progress, "RING_AUTOMORPHISM_SEARCH", "STARTED",
+            0, nothing, (length(labels), 0))
+    end
     function rec(perm::Dict{String,String}, rest::Vector{String})
+        if nodes !== nothing
+            nodes[] += 1
+            if nodes[] == 1 || ispow2(nodes[])
+                _notify_progress(
+                    progress, "RING_AUTOMORPHISM_SEARCH", "PROGRESS",
+                    nodes[], nothing, (length(perm), length(automorphisms)))
+            end
+        end
         if isempty(rest)
             all(Nv(a, b, c) == Nv(perm[a], perm[b], perm[c])
                 for a in labels, b in labels, c in labels) &&
@@ -165,6 +232,11 @@ function ring_automorphisms(labels, unit, Nd)
         end
     end
     rec(Dict(unit => unit), [a for a in labels if a != unit])
+    if nodes !== nothing
+        _notify_progress(
+            progress, "RING_AUTOMORPHISM_SEARCH", "RETURNED",
+            nodes[], nothing, (length(labels), length(automorphisms)))
+    end
     automorphisms
 end
 
@@ -832,17 +904,56 @@ function classify_orbits(tabs, keys, labels, unit, Nd)
             membership_replay)
 end
 
-function _classify_braided(pairs, fkeys, rkeys, labels, unit, Nd)
+function _classify_braided(
+        pairs, fkeys, rkeys, labels, unit, Nd; progress=nothing)
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
+    matrix_total = length(fkeys) + length(rkeys)
+    if progress !== nothing
+        _notify_progress(
+            progress, "JOINT_GAUGE_MATRIX", "STARTED",
+            0, matrix_total, (length(fkeys), length(rkeys)))
+    end
     M = joint_gauge_matrix(fkeys, rkeys, labels, unit, Nc)
+    if progress !== nothing
+        _notify_progress(
+            progress, "JOINT_GAUGE_MATRIX", "RETURNED",
+            matrix_total, matrix_total, (Nemo.nrows(M), Nemo.ncols(M)))
+    end
     QQBAR = Nemo.QQBarField()
     vals(F, R) = vcat(
         Nemo.QQBarFieldElem[get(F, k, QQBAR(0)) for k in fkeys],
         Nemo.QQBarFieldElem[get(R, k, QQBAR(0)) for k in rkeys])
     kcache = Dict{Any,Any}()
-    signatures = [
-        _value_signature(vals(F, R), M, kcache)
-        for (F, R) in pairs]
+    signature_total = length(pairs)
+    signature_cadence = max(1, cld(max(signature_total, 1), 100))
+    _notify_progress(
+        progress, "JOINT_GAUGE_SIGNATURE", "STARTED",
+        0, signature_total, nothing)
+    signatures = if progress === nothing
+        [_value_signature(vals(F, R), M, kcache) for (F, R) in pairs]
+    else
+        observed_signatures = [
+            begin
+                signature = _value_signature(
+                    vals(F, R), M, kcache;
+                    progress=progress, coordinate=("PAIR", pair_index),
+                    report_invariants=(
+                        pair_index == 1 || pair_index == signature_total ||
+                        pair_index % signature_cadence == 0))
+                if pair_index == signature_total ||
+                   pair_index % signature_cadence == 0
+                    _notify_progress(
+                        progress, "JOINT_GAUGE_SIGNATURE", "OBSERVED",
+                        pair_index, signature_total, pair_index)
+                end
+                signature
+            end
+            for (pair_index, (F, R)) in enumerate(pairs)]
+        _notify_progress(
+            progress, "JOINT_GAUGE_SIGNATURE", "RETURNED",
+            signature_total, signature_total, length(kcache))
+        observed_signatures
+    end
     groups = Dict{Any,Vector{Int}}()
     for (i, signature) in enumerate(signatures)
         push!(get!(groups, signature, Int[]), i)
@@ -860,7 +971,7 @@ omitted.
 """
 function replay_braided_orbit_memberships(
         pairs, fkeys, rkeys, labels, unit, Nd,
-        claimed_classes, claimed_orbits, claimed_edges)
+        claimed_classes, claimed_orbits, claimed_edges; progress=nothing)
     expected_fkeys, expected_rkeys =
         _scalar_parent_key_universe(
             labels, unit, Nd)
@@ -887,8 +998,9 @@ function replay_braided_orbit_memberships(
     rkeys = expected_rkeys
     classes, signatures, M, kcache, vals =
         _classify_braided(
-            pairs, fkeys, rkeys, labels, unit, Nd)
-    automorphisms = ring_automorphisms(labels, unit, Nd)
+            pairs, fkeys, rkeys, labels, unit, Nd; progress=progress)
+    automorphisms = ring_automorphisms(
+        labels, unit, Nd; progress=progress)
     checks["binding_gauge_classes"] =
         classes == claimed_classes
     checks["binding_edge_cardinality"] =
@@ -913,7 +1025,20 @@ function replay_braided_orbit_memberships(
             (parent[max(ri, rj)] = min(ri, rj))
     end
     all_exact = true
-    for edge in claimed_edges
+    edge_total = length(claimed_edges)
+    edge_cadence = max(1, cld(max(edge_total, 1), 100))
+    _notify_progress(
+        progress, "JOINT_ORBIT_MEMBERSHIP", "STARTED",
+        0, edge_total, nothing)
+    for (edge_index, edge) in enumerate(claimed_edges)
+        report_edge = progress !== nothing && (
+            edge_index == 1 || edge_index == edge_total ||
+            (edge_index - 1) % edge_cadence == 0)
+        if report_edge
+            _notify_progress(
+                progress, "JOINT_ORBIT_MEMBERSHIP", "PROGRESS",
+                edge_index - 1, edge_total, edge_index)
+        end
         parsed = try
             (
                 source_class =
@@ -964,13 +1089,22 @@ function replay_braided_orbit_memberships(
             break
         end
         image_signature =
-            _value_signature(vals(Fp, Rp), M, kcache)
+            _value_signature(
+                vals(Fp, Rp), M, kcache;
+                progress=progress, coordinate=("EDGE", edge_index),
+                report_invariants=report_edge)
         image_signature ==
             signatures[target] || begin
                 all_exact = false
                 break
             end
         unite(source_class, target_class)
+        if edge_index == edge_total || edge_index % edge_cadence == 0
+            _notify_progress(
+                progress, "JOINT_ORBIT_MEMBERSHIP", "OBSERVED",
+                edge_index, edge_total,
+                (source_class, automorphism_index, target_class))
+        end
     end
     checks["edge_partition_exhaustive"] =
         length(seen) ==
@@ -979,6 +1113,9 @@ function replay_braided_orbit_memberships(
     (checks["edge_partition_exhaustive"] &&
      checks["all_memberships_exact"]) ||
         return out(false)
+    _notify_progress(
+        progress, "JOINT_ORBIT_MEMBERSHIP", "RETURNED",
+        edge_total, edge_total, length(seen))
 
     class_of = zeros(Int, length(pairs))
     for (class_index, members) in

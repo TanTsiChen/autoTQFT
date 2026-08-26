@@ -535,10 +535,13 @@ function compare(
         0, gauge_total, nothing)
     for sigma in isomorphisms
         examined += 1
-        _notify_progress(
-            gauge_progress, "GAUGE_ORBIT_RELABELING", "PROGRESS",
-            examined - 1, gauge_total,
-            Tuple(sigma[label] for label in labels))
+        if examined == 1 || examined == gauge_total ||
+           (examined - 1) % gauge_cadence == 0
+            _notify_progress(
+                gauge_progress, "GAUGE_ORBIT_RELABELING", "PROGRESS",
+                examined - 1, gauge_total,
+                Tuple(sigma[label] for label in labels))
+        end
         pulled_f = Dict(
             key => F_r[NTuple{6,String}(sigma[x] for x in key)]
             for key in fkeys)

@@ -1,6 +1,7 @@
 """Focused controls for typed one-closed-presentation receipt production."""
 
 import copy
+import hashlib
 import os
 import pickle
 
@@ -11,6 +12,8 @@ import solver_verifier_object_executor as EXECUTOR
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+BASE_CLOSED_OBJECT_KERNEL_SHA256 = (
+    "97d476a55132b020b7690e05922a727ded2b8baed269a33f23f500492764198a")
 
 
 def rejects(action, label):
@@ -43,7 +46,45 @@ def _positive_kernel():
     }
 
 
+def _exercise_progress_transport():
+    observed = {}
+    original_run = EXECUTOR.subprocess.run
+
+    class Completed:
+        returncode = 7
+
+    def fake_run(argv, **kwargs):
+        observed["argv"] = tuple(argv)
+        observed["kwargs"] = dict(kwargs)
+        return Completed()
+
+    try:
+        EXECUTOR.subprocess.run = fake_run
+        kernel = EXECUTOR._run_kernel(
+            b"{}", "fusion_category", {},
+            implementation_snapshot={
+                relative: b"source"
+                for relative in EXECUTOR._JULIA_SNAPSHOT_FILES
+            },
+            environment={
+                "JULIA_BIN": "/operational/fake-julia",
+                "JULIA_VERIFY_PROJECT": "/operational/fake-project",
+            })
+    finally:
+        EXECUTOR.subprocess.run = original_run
+
+    assert kernel["outcome"] == "IMPLEMENTATION_FAILURE"
+    assert observed["kwargs"]["stdout"] is EXECUTOR.subprocess.DEVNULL
+    assert observed["kwargs"]["stderr"] is None
+    assert observed["kwargs"]["check"] is False
+    assert "prototype/jl/scientific_exact_verifier_progress.jl" in (
+        EXECUTOR._JULIA_SNAPSHOT_FILES)
+    assert "prototype/jl/src/CanonicalIdentity.jl" in (
+        EXECUTOR._JULIA_SNAPSHOT_FILES)
+
+
 def main():
+    _exercise_progress_transport()
     fixture = os.path.join(
         HERE, "fixtures", "scalar_refinement_z3_parent.spec.json")
     document = CI.loads_exact_json(open(fixture, encoding="utf-8").read())
@@ -96,9 +137,12 @@ def main():
         assert body["writer_authority"] is False
         kernel_reference = body["execution_trace"][-1][
             "evidence_artifacts"][0]
+        kernel_raw = execution.artifact_bytes(
+            kernel_reference["artifact_id"])
+        assert hashlib.sha256(kernel_raw).hexdigest() == (
+            BASE_CLOSED_OBJECT_KERNEL_SHA256)
         exact_kernel = CI.loads_exact_json(
-            execution.artifact_bytes(
-                kernel_reference["artifact_id"]).decode("utf-8"))
+            kernel_raw.decode("utf-8"))
         assert exact_kernel["outcome"] == "PROVED"
         assert exact_kernel["indexing"] == "scalar@v1"
         assert exact_kernel["solver_invoked"] is False

@@ -11,8 +11,10 @@ writer, or product proposition is evaluated.
 
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Verify
 using .ExactRuntimeProbe
+using .ScientificExactVerifierProgress
 import JSON
 
 const SCHEMA = "scientific-closed-object-kernel@v1-candidate"
@@ -67,7 +69,7 @@ function _result(
         "writer_invoked" => false)
 end
 
-function verify_closed_object(path, profile)
+function verify_closed_object(path, profile; progress = nothing)
     profile in ("fusion_category", "braided_fusion_category") ||
         return _result(
             "INPUT_INVALID", profile, "UNKNOWN",
@@ -94,8 +96,10 @@ function verify_closed_object(path, profile)
         "outcome" => "PROVED",
         "detail" => "exact spec@v3 bytes, indexing, and coefficient domains loaded")
     fusion_verdict = indexing == "scalar@v1" ?
-        Verify._verify_fusion_category_loaded(loaded) :
-        Verify._verify_fusion_category_v2_loaded(loaded)
+        Verify._verify_fusion_category_loaded(
+            loaded; progress = progress) :
+        Verify._verify_fusion_category_v2_loaded(
+            loaded; progress = progress)
     fusion = _stage(fusion_verdict)
     fusion_verdict[1] == :PROVED ||
         return _result(
@@ -109,8 +113,10 @@ function verify_closed_object(path, profile)
             contract = contract, fusion = fusion)
 
     braided_verdict = indexing == "scalar@v1" ?
-        Verify._verify_braided_after_fusion_loaded(loaded) :
-        Verify._verify_braided_after_fusion_v2_loaded(loaded)
+        Verify._verify_braided_after_fusion_loaded(
+            loaded; progress = progress) :
+        Verify._verify_braided_after_fusion_v2_loaded(
+            loaded; progress = progress)
     braided = _stage(braided_verdict)
     _result(
         String(braided_verdict[1]), profile, indexing,
@@ -123,9 +129,12 @@ function main()
         "usage: scientific_closed_object_driver.jl " *
         "SUBJECT PROFILE RUNTIME_ATTESTATION OUTPUT")
     subject_path, profile, runtime_path, output_path = ARGS
+    progress = ScientificExactVerifierProgress.verifier_progress_callback(
+        "category_closed_object", "PRIMARY_CLOSED_OBJECT", "subject")
     result = try
         _validate_runtime_request(runtime_path)
-        verify_closed_object(subject_path, profile)
+        verify_closed_object(
+            subject_path, profile; progress = progress)
     catch error
         if error isa Verify.SpecificationInputError ||
            error isa Verify.Exact.ExactInputError

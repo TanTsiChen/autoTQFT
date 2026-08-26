@@ -1,6 +1,7 @@
 """Focused controls for parent-dependent one-R-child verification."""
 
 import copy
+import hashlib
 import os
 import pickle
 
@@ -12,6 +13,8 @@ import solver_verifier_object_executor as OBJECT
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+BASE_BRAIDED_CHILD_KERNEL_SHA256 = (
+    "c9cd451c8ab69d063dca972a7e20061a23a8b75438f4a1adc5ff82bdc18d05a0")
 
 
 def rejects(action, label):
@@ -27,7 +30,45 @@ def _reference(name, raw):
         name, "complete-exact-nfr-presentation@v1", raw)
 
 
+def _exercise_progress_transport():
+    observed = {}
+    original_run = CHILD.subprocess.run
+
+    class Completed:
+        returncode = 7
+
+    def fake_run(argv, **kwargs):
+        observed["argv"] = tuple(argv)
+        observed["kwargs"] = dict(kwargs)
+        return Completed()
+
+    try:
+        CHILD.subprocess.run = fake_run
+        kernel = CHILD._run_kernel(
+            b"{}", b"{}", b"{}", {},
+            implementation_snapshot={
+                relative: b"source"
+                for relative in CHILD._JULIA_SNAPSHOT_FILES
+            },
+            environment={
+                "JULIA_BIN": "/operational/fake-julia",
+                "JULIA_VERIFY_PROJECT": "/operational/fake-project",
+            })
+    finally:
+        CHILD.subprocess.run = original_run
+
+    assert kernel["outcome"] == "IMPLEMENTATION_FAILURE"
+    assert observed["kwargs"]["stdout"] is CHILD.subprocess.DEVNULL
+    assert observed["kwargs"]["stderr"] is None
+    assert observed["kwargs"]["check"] is False
+    assert "prototype/jl/scientific_exact_verifier_progress.jl" in (
+        CHILD._JULIA_SNAPSHOT_FILES)
+    assert "prototype/jl/src/CanonicalIdentity.jl" in (
+        CHILD._JULIA_SNAPSHOT_FILES)
+
+
 def main():
+    _exercise_progress_transport()
     fixture = os.path.join(
         HERE, "fixtures", "scalar_refinement_z3_parent.spec.json")
     braided = CI.loads_exact_json(open(fixture, encoding="utf-8").read())
@@ -89,9 +130,12 @@ def main():
         for row in body["predicate_plan"])
     kernel_reference = body["execution_trace"][-1][
         "evidence_artifacts"][0]
+    kernel_raw = execution.artifact_bytes(
+        kernel_reference["artifact_id"])
+    assert hashlib.sha256(kernel_raw).hexdigest() == (
+        BASE_BRAIDED_CHILD_KERNEL_SHA256)
     kernel = CI.loads_exact_json(
-        execution.artifact_bytes(
-            kernel_reference["artifact_id"]).decode("utf-8"))
+        kernel_raw.decode("utf-8"))
     assert kernel["outcome"] == "PROVED"
     assert kernel["parent_fusion_receipt_consumed"] is True
     assert kernel["fusion_validity_recomputed"] is False

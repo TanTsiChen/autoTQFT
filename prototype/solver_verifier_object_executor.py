@@ -48,16 +48,20 @@ _COMPONENT_FILES = (
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
     "prototype/jl/scientific_closed_object_driver.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",
     "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
 )
 _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/scientific_closed_object_driver.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
 )
 _OUTCOMES = {
@@ -229,7 +233,10 @@ def _run_kernel(
                 env=environment,
                 check=False,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                # Science is read only from the exact output-file protocol;
+                # structured equation progress stays verdict-inert on the
+                # caller's inherited stderr transcript.
+                stderr=None,
             )
         except OSError:
             return _implementation_failure(

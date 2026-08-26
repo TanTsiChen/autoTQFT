@@ -12,8 +12,10 @@ positive fusion-parent receipt.
 
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Verify
 using .ExactRuntimeProbe
+using .ScientificExactVerifierProgress
 import JSON
 import SHA
 
@@ -145,7 +147,8 @@ function _same_fusion_parent(parent, child)
         parent_F == child_F
 end
 
-function verify_braided_child(parent_path, child_path, parent_receipt_path)
+function verify_braided_child(
+        parent_path, child_path, parent_receipt_path; progress = nothing)
     _validate_parent_receipt(parent_receipt_path, parent_path)
     parent_document = Verify.load_spec_document(parent_path)
     child_document = Verify.load_spec_document(child_path)
@@ -196,8 +199,10 @@ function verify_braided_child(parent_path, child_path, parent_receipt_path)
     # convention translation is implemented in Verify.jl and checked here on
     # every supplied R coordinate; the citation is not verdict authority.
     braided_verdict = indexing == "scalar@v1" ?
-        Verify._verify_braided_after_fusion_loaded(child) :
-        Verify._verify_braided_after_fusion_v2_loaded(child)
+        Verify._verify_braided_after_fusion_loaded(
+            child; progress = progress) :
+        Verify._verify_braided_after_fusion_v2_loaded(
+            child; progress = progress)
     braided = _stage(braided_verdict)
     _result(
         String(braided_verdict[1]), indexing, String(braided_verdict[2]);
@@ -214,10 +219,13 @@ function main()
         "PARENT_SPEC CHILD_SPEC PARENT_RECEIPT RUNTIME_ATTESTATION OUTPUT")
     parent_path, child_path, parent_receipt_path, runtime_path, output_path =
         ARGS
+    progress = ScientificExactVerifierProgress.verifier_progress_callback(
+        "category_braided_child", "PARENT_BOUND_CHILD", "child")
     result = try
         _validate_runtime_request(runtime_path)
         verify_braided_child(
-            parent_path, child_path, parent_receipt_path)
+            parent_path, child_path, parent_receipt_path;
+            progress = progress)
     catch error
         if error isa Verify.SpecificationInputError ||
            error isa Verify.Exact.ExactInputError

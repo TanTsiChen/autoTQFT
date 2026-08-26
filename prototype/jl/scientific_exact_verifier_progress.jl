@@ -20,19 +20,28 @@ function _unit_ordinal(event)
     min(total, max(1, event.completed))
 end
 
-function _message(event)
-    coordinate = event.coordinate === nothing ?
-        "none" : join(string.(event.coordinate), "|")
-    orientation = event.orientation === nothing ?
-        "none" : string(event.orientation)
+_optional(event, field, default) =
+    hasproperty(event, field) ? getproperty(event, field) : default
+
+function _message(event, fallback_elapsed_nanoseconds)
+    coordinate_value = _optional(event, :coordinate, nothing)
+    coordinate = coordinate_value === nothing ?
+        "none" : join(string.(coordinate_value), "|")
+    orientation_value = _optional(event, :orientation, nothing)
+    orientation = orientation_value === nothing ?
+        "none" : string(orientation_value)
     total = event.total === nothing ? "?" : string(event.total)
+    elapsed_nanoseconds = _optional(
+        event, :elapsed_nanoseconds, fallback_elapsed_nanoseconds)
     (
         "completed=$(event.completed)/$total " *
         "coordinate=$coordinate orientation=$orientation " *
-        "elapsed_ns=$(event.elapsed_nanoseconds)")
+        "elapsed_ns=$elapsed_nanoseconds")
 end
 
-function _event_document(lane, context, unit_id, unit_kind, event)
+function _event_document(
+        lane, context, unit_id, unit_kind, event,
+        fallback_elapsed_nanoseconds)
     Dict{String,Any}(
         "schema" => PROGRESS_SCHEMA,
         "lane" => String(lane),
@@ -43,7 +52,7 @@ function _event_document(lane, context, unit_id, unit_kind, event)
         "unit_ordinal" => _unit_ordinal(event),
         "unit_count" => event.total,
         "state" => String(event.state),
-        "message" => _message(event),
+        "message" => _message(event, fallback_elapsed_nanoseconds),
         "scientific_authority" => false,
         "execution_authority" => false,
         "resume_authority" => false,
@@ -51,9 +60,12 @@ function _event_document(lane, context, unit_id, unit_kind, event)
     )
 end
 
-function _emit(lane, context, unit_id, unit_kind, event)
+function _emit(lane, context, unit_id, unit_kind, event, started_ns)
     try
-        document = _event_document(lane, context, unit_id, unit_kind, event)
+        elapsed_nanoseconds = Int(time_ns() - started_ns)
+        document = _event_document(
+            lane, context, unit_id, unit_kind, event,
+            elapsed_nanoseconds)
         write(stderr, PROGRESS_PREFIX)
         write(stderr, CanonicalIdentity.canonical_bytes(document))
         write(stderr, "\n")
@@ -64,8 +76,10 @@ function _emit(lane, context, unit_id, unit_kind, event)
     nothing
 end
 
-verifier_progress_callback(
-        lane, context, unit_id; unit_kind="EQUATION_PREDICATE") =
-    event -> _emit(lane, context, unit_id, unit_kind, event)
+function verifier_progress_callback(
+        lane, context, unit_id; unit_kind="EQUATION_PREDICATE")
+    started_ns = time_ns()
+    event -> _emit(lane, context, unit_id, unit_kind, event, started_ns)
+end
 
 end

@@ -21,6 +21,7 @@ EXPLICIT_ENVIRONMENT = {
     "prototype/jl/Manifest.toml",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/scientific_cr1_independent_c7_invariant_driver.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Exact.jl",
     "prototype/schemas/exact_runtime_attestation_v3.schema.json",

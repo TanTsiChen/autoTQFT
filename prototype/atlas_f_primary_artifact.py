@@ -525,12 +525,13 @@ def _run_replays(logical_identity):
             ],
             cwd=_REPO,
             text=True,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=None,
             check=False)
     if completed.returncode != 0:
-        detail = completed.stderr.strip().splitlines()
-        suffix = ": " + detail[-1] if detail else ""
-        raise RuntimeError("exact F replay process failed" + suffix)
+        raise RuntimeError(
+            "exact F replay process failed with return code %d" %
+            completed.returncode)
     replay = CI.loads_exact_json(completed.stdout)
     if (
             not isinstance(replay, dict) or

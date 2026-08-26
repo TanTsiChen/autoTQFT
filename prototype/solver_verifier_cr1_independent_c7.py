@@ -95,6 +95,7 @@ _MATH_COMPONENT_FILES = (
     "prototype/jl/atlas_r_primary_artifact_driver.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/scientific_cr1_independent_c7_invariant_driver.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/src/AtlasFIndependent.jl",
     "prototype/jl/src/AtlasRIndependent.jl",
     "prototype/jl/src/CanonicalIdentity.jl",

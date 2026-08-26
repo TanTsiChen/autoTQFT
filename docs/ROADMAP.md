@@ -1,6 +1,6 @@
 # Scope, stages, status — the canonical map
 
-> **2026-08-26T00:17Z live operational successor (supersedes every earlier
+> **2026-08-26T00:58Z live operational successor (supersedes every earlier
 > live-status paragraph below, but not their retained scientific results):**
 > development continues on a clean local `main` while six scientific workers
 > run from isolated tmux-owned checkouts: one A1 family differential and five
@@ -12,14 +12,14 @@
 > completed levels 5--10.  Level 11 has now returned all 14,636,128 dense
 > pentagon predicates and entered its dense hexagon replay with an exact
 > denominator of 297,024 predicates.  Its latest retained post-start sample is
-> 117,000 predicates (39.4%), so this phase is observably advancing; that local
+> 172,500 predicates (58.1%), so this phase is observably advancing; that local
 > fraction is not a whole-level or whole-family ETA.  Its path replay and
 > levels 12--13 still follow.  No whole-family differential root, path
 > activation, release, or lifecycle authority exists yet.
 >
 > The 16-generator `std` arm reports stable Singular activity with a latest
-> critical-pair queue near 3.44 million.  The 8-generator `mstd` arm remains in
-> iteration two with basis size 10,727 and an expanding queue near 3.96
+> critical-pair queue near 3.48 million.  The 8-generator `mstd` arm remains in
+> iteration two with basis size 10,727 and an expanding queue near 4.02
 > million.  The older 4-generator `mstd` arm remains inside a call whose bytes
 > expose only worker-presence observations.  The localized-v7 arm completed
 > its 5,458-input candidate scan and then entered another CPU-active interval
@@ -50,8 +50,30 @@
 > The primary route reports the C4 and C5 denominators it actually evaluates;
 > the child route reports only its C5 work and does not claim a repeated C4
 > replay.  Both executors retain stdout isolation, and detached real regressions
-> reproduce the prior closed-object and child kernel bytes exactly.  Running
-> checkouts are immutable and
+> reproduce the prior closed-object and child kernel bytes exactly.
+> Independent CR-1 C6 replay now exposes exact F invertibility/pentagon and R
+> block-invertibility/two-orientation hexagon denominators while retaining
+> stdout isolation (`3995c1b6`).  Trivial and Z2 default/observed/broken-
+> observer runs reproduce the prior canonical science hashes, and the existing
+> two-F/four-R family control passes.  This does not hide the remaining current
+> Runtime debt: the full CR-1 chain still fails closed before C6 because its
+> callback dependency closure no longer matches the current source set.  A
+> versioned callback-registry successor/remint remains required before that
+> full route is current-qualified.
+>
+> Candidate-pair equivalence now exposes exact C4/C5 equation phases, an
+> unknown-denominator power-of-two based-ring search trace, and an exact
+> gauge-relabeling denominator (`4926add7`).  The scalar braided and fusion
+> global quotient replayers now expose input reconstruction, character-matrix
+> assembly, support-kernel and invariant stages, power-of-two Aut(N) search,
+> and approximately one-percent exact orbit-edge progress (`dce2fcf1`,
+> `1592228a`).  Their child stdout remains isolated while operational stderr is
+> inherited.  Fixed pre-change replay hashes, normal observers, and throwing
+> observers agree, and the complete clean-checkout Julia gate passes.  These
+> events carry no scientific, execution, resume, or standalone authority and
+> provide no fabricated whole-task fraction.
+>
+> Running checkouts are immutable and
 > are not hot-patched: in particular, the active toric-v8 membership call
 > remains silent under its older bytes.  The next performance decision still
 > consumes terminal evidence or a separately reviewed stop decision; progress
@@ -59,7 +81,10 @@
 > finish and audit the A1 family differential, bind its terminal level-7
 > member into the rank-eight category chain, decide the R4 proposer profile
 > from the active experiments, then start a fresh rank-four campaign through
-> the committed per-ring conservative resume route.
+> the committed per-ring conservative resume route.  In parallel, code work
+> next closes the CR-1 callback-registry successor and audits the remaining
+> genuinely long scientific child callpoints; it does not start another heavy
+> solver while the current six workers remain active.
 
 > **2026-08-25 later live operational and scientific successor (supersedes
 > the earlier 2026-08-25 block below):** development continues on `main` while

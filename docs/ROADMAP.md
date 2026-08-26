@@ -1,6 +1,6 @@
 # Scope, stages, status — the canonical map
 
-> **2026-08-26T06:24Z live operational successor (supersedes every earlier
+> **2026-08-26T06:48Z live operational successor (supersedes every earlier
 > live-status paragraph below, but not their retained scientific results):**
 > development continues on a clean local `main` while six scientific workers
 > run from isolated tmux-owned checkouts: one A1 family differential and five
@@ -14,7 +14,7 @@
 > phases emitted exact terminal RETURNED events; the ordered nonisolated dense
 > side took 47,410,545,538,500 nanoseconds, about 13.17 hours.  The same
 > immutable worker has now entered `PATH_PENTAGON` with an exact denominator
-> of 2,987,920 predicates; the latest stable observation is 1,164,007
+> of 2,987,920 predicates; the latest stable observation is 1,266,265
 > completed predicates.  This is a real phase transition and a local
 > equation denominator, not a whole-level or whole-family ETA.  Levels 12--13
 > still follow, and no whole-family differential root, path activation,
@@ -29,8 +29,8 @@
 > older immutable bytes and is not hot-patched.
 >
 > The 16-generator `std` arm reports stable Singular activity with a latest
-> critical-pair queue near 3.62 million.  The 8-generator `mstd` arm remains in
-> iteration two with basis size 10,727 and an expanding queue near 4.16
+> critical-pair queue near 3.63 million.  The 8-generator `mstd` arm remains in
+> iteration two with basis size 10,727 and an expanding queue near 4.17
 > million.  The older 4-generator `mstd` arm remains inside a call whose bytes
 > expose only worker-presence observations.  The localized-v7 arm completed
 > its 5,458-input candidate scan and then entered another CPU-active interval
@@ -112,7 +112,7 @@
 > are stderr-only and carry no scientific, execution, resume, or standalone
 > authority.
 >
-> Current `main` through `e8d29e21` also closes the next authority-free
+> Current `main` through `3e5a2597` also closes the next authority-free
 > category/A1 integration layer without adding another execution framework.
 > The issued admission capability retains one category-coordinate rank-two
 > member and four A1 members through the existing 143-profile complete
@@ -121,11 +121,26 @@
 > braided identity classes and seven necessary pair dispositions.  Focused
 > tests validate and freshly reopen the exact 5/10/4/7 contract and preserve
 > every scientific, qualification, release, current-view, writer and product
-> authority as false.  Its positive category member is deliberately a
-> contract-only synthetic fixture, so it does not claim production profile
-> resolution.  A real positive causal closure still requires exact current
-> category-C7 bytes; fresh release qualification/runtime binding follows only
-> after that production route resolves and reopens.
+> authority as false.  The five-member positive control remains deliberately
+> synthetic and therefore does not establish production profile resolution.
+>
+> Separately, a fresh current-code revalidation at immutable commit
+> `65eea756` consumed only the retained untrusted rank-three candidate bytes,
+> reran the production F/R, C6 and C7 route, returned
+> `VERIFIED_POSITIVE_ARCHIVED`, and publicly reopened the resulting 109-artifact
+> factorized lane-neutral closure.  Its source manifest is
+> `closed-artifact-closure-manifest-sha256-d03f73c799c3d710da24201ea0abf310c2742799c7864df38e236ac002f9faf2`.
+> The new category-only adapter then deep-reopened that exact source and
+> freshly resolved a 110-artifact admission closure with one rank-three
+> member, two F/R memberships, two level-specific classes and zero cross-lane
+> joins.  The admission ID is
+> `lane-neutral-category-admission-sha256-6cfd59efbd438280e7898a8054b2a91fee2e0bf86eb93e6230faa74c36c9013a`.
+> This is the first real current category-only admission input, but it is not
+> the rank-two member required by the existing five-member category/A1
+> release-basis route.  It grants no novelty, external-comparison,
+> qualification, release, current-view, writer, product or lifecycle
+> authority; the exact rank-two production input and fresh claim-specific
+> release qualification/runtime remain open.
 >
 > Running checkouts are immutable and
 > are not hot-patched: in particular, the active toric-v8 membership call

@@ -1,6 +1,6 @@
 # Scope, stages, status — the canonical map
 
-> **2026-08-26T01:17Z live operational successor (supersedes every earlier
+> **2026-08-26T01:41Z live operational successor (supersedes every earlier
 > live-status paragraph below, but not their retained scientific results):**
 > development continues on a clean local `main` while six scientific workers
 > run from isolated tmux-owned checkouts: one A1 family differential and five
@@ -16,6 +16,12 @@
 > visible phase boundary rather than a whole-level or whole-family ETA.  Its
 > path replay and levels 12--13 still follow.  No whole-family differential
 > root, path activation, release, or lifecycle authority exists yet.
+> The first 23 minutes after the dense hexagon return remained CPU-active but
+> event-free.  Static control flow places source/input/domain checks, compact
+> table validation, rigidity, and associator-invertibility work before the
+> first `PATH_PENTAGON` event.  This does not establish a hang, but it does
+> identify that pre-equation interval as the next claim-local observability
+> debt.
 >
 > The 16-generator `std` arm reports stable Singular activity with a latest
 > critical-pair queue near 3.48 million.  The 8-generator `mstd` arm remains in
@@ -63,6 +69,15 @@
 > current-artifact gates and the complete four-phase C6 focused test pass.  The
 > numbered v12--v17 artifacts remain immutable historical predecessors; no
 > release, admission, writer, product, or standalone authority follows.
+> Atlas F/R primary artifacts now expose both their ordinary Verify replay and
+> independent Atlas replay through inherited verdict-inert stderr
+> (`a89b9791`).  Child stdout remains the sole exact scientific document;
+> focused real Z2 runs reproduce the frozen pre-change F and R stdout hashes,
+> the complete F/R artifact suites and joint C7 suite pass, and the C7 source
+> closure includes exactly 45 source/data/environment files.  The current
+> component, base-Runtime, CR-1 Runtime, and callback snapshot are reminted to
+> those exact bytes.  Progress grants no scientific, execution, resume,
+> standalone, release, writer, or product authority.
 >
 > Candidate-pair equivalence now exposes exact C4/C5 equation phases, an
 > unknown-denominator power-of-two based-ring search trace, and an exact
@@ -85,9 +100,9 @@
 > member into the rank-eight category chain, decide the R4 proposer profile
 > from the active experiments, then start a fresh rank-four campaign through
 > the committed per-ring conservative resume route.  In parallel, code work
-> next closes the CR-1 callback-registry successor and audits the remaining
-> genuinely long scientific child callpoints; it does not start another heavy
-> solver while the current six workers remain active.
+> next closes the newly observed A1 dense-to-path pre-equation interval and
+> audits the remaining genuinely long scientific child callpoints; it does not
+> start another heavy solver while the current six workers remain active.
 
 > **2026-08-25 later live operational and scientific successor (supersedes
 > the earlier 2026-08-25 block below):** development continues on `main` while

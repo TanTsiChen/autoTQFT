@@ -1,6 +1,6 @@
 # Scope, stages, status — the canonical map
 
-> **2026-08-26T02:48Z live operational successor (supersedes every earlier
+> **2026-08-26T06:24Z live operational successor (supersedes every earlier
 > live-status paragraph below, but not their retained scientific results):**
 > development continues on a clean local `main` while six scientific workers
 > run from isolated tmux-owned checkouts: one A1 family differential and five
@@ -14,7 +14,8 @@
 > phases emitted exact terminal RETURNED events; the ordered nonisolated dense
 > side took 47,410,545,538,500 nanoseconds, about 13.17 hours.  The same
 > immutable worker has now entered `PATH_PENTAGON` with an exact denominator
-> of 2,987,920 predicates.  This is a real phase transition and a local
+> of 2,987,920 predicates; the latest stable observation is 1,164,007
+> completed predicates.  This is a real phase transition and a local
 > equation denominator, not a whole-level or whole-family ETA.  Levels 12--13
 > still follow, and no whole-family differential root, path activation,
 > release, or lifecycle authority exists yet.  Future executions also expose
@@ -28,8 +29,8 @@
 > older immutable bytes and is not hot-patched.
 >
 > The 16-generator `std` arm reports stable Singular activity with a latest
-> critical-pair queue near 3.53 million.  The 8-generator `mstd` arm remains in
-> iteration two with basis size 10,727 and an expanding queue near 4.08
+> critical-pair queue near 3.62 million.  The 8-generator `mstd` arm remains in
+> iteration two with basis size 10,727 and an expanding queue near 4.16
 > million.  The older 4-generator `mstd` arm remains inside a call whose bytes
 > expose only worker-presence observations.  The localized-v7 arm completed
 > its 5,458-input candidate scan and then entered another CPU-active interval
@@ -110,6 +111,21 @@
 > result, and all eleven tamper dispositions remain unchanged.  These events
 > are stderr-only and carry no scientific, execution, resume, or standalone
 > authority.
+>
+> Current `main` through `e8d29e21` also closes the next authority-free
+> category/A1 integration layer without adding another execution framework.
+> The issued admission capability retains one category-coordinate rank-two
+> member and four A1 members through the existing 143-profile complete
+> evidence graph.  The 145-profile successor adds exactly ten per-member F/R
+> release-basis assurances and one five-member root retaining four exact
+> braided identity classes and seven necessary pair dispositions.  Focused
+> tests validate and freshly reopen the exact 5/10/4/7 contract and preserve
+> every scientific, qualification, release, current-view, writer and product
+> authority as false.  Its positive category member is deliberately a
+> contract-only synthetic fixture, so it does not claim production profile
+> resolution.  A real positive causal closure still requires exact current
+> category-C7 bytes; fresh release qualification/runtime binding follows only
+> after that production route resolves and reopens.
 >
 > Running checkouts are immutable and
 > are not hot-patched: in particular, the active toric-v8 membership call

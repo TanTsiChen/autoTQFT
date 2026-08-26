@@ -5,11 +5,10 @@ existing validators establish each document's internal contract; these
 profiles additionally retain every compact artifact-reference occurrence in
 deterministic document order.  They do not resolve the transitive graph and
 grant no scientific, admission, release, current-view, writer, or product
-authority.  The immediate layer below those documents covers only schemas
-with existing pure validators, plus canonical identities whose payloads are
-proved reference-free.  A later registry successor must still provide typed
-profiles for every remaining declared target before a closed-artifact
-manifest can be built.
+authority.  The complete profile set closes the direct schema frontier for
+the selected A1 route.  A separate registry/closure successor must still
+compile those profiles and prove that the typed traversal agrees with the
+historical process-local source inventories before any transitive claim.
 """
 
 from __future__ import annotations
@@ -1481,6 +1480,22 @@ def a1_archive_artifact_profiles():
             dependency_rules=(),
             validator=_component_bytes_loader,
             dependency_extractor=_component_bytes_occurrences),
+    )
+
+
+def all_a1_artifact_profiles():
+    """Return the complete direct-profile set for the selected A1 route."""
+    return (
+        *common_source_artifact_profiles(),
+        *immediate_dependency_artifact_profiles(),
+        *package_reference_free_artifact_profiles(),
+        *coordinate_blob_artifact_profiles(),
+        independent_c7_math_artifact_profile(),
+        *primary_sp2_artifact_profiles(),
+        *primary_dependency_artifact_profiles(),
+        *selected_implementation_artifact_profiles(),
+        *c6_dependency_artifact_profiles(),
+        *a1_archive_artifact_profiles(),
     )
 
 

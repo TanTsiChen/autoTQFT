@@ -146,7 +146,8 @@ def _replay(documents):
             ],
             cwd=ROOT,
             check=True,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=None,
             text=True)
     results = [
         json.loads(line)

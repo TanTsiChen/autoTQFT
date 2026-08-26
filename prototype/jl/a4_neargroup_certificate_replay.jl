@@ -19,7 +19,9 @@ isempty(ARGS) &&
         "CERTIFICATE...")
 
 include(joinpath(@__DIR__, "src", "Verify.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Verify
+using .ScientificExactVerifierProgress: verifier_progress_callback
 using Nemo
 import JSON
 import SHA
@@ -466,7 +468,12 @@ function replay_parent(
         write(io, canonical_json(spec))
     end
     parent =
-        Verify.verify_fusion_category_v2(path)
+        Verify.verify_fusion_category_v2(
+            path;
+            progress = verifier_progress_callback(
+                "a4_neargroup_certificate_replay",
+                "A4_NEARGROUP_REPLAY_REPRESENTATIVE_PARENT",
+                String(row["class_id"])))
     require(
         parent[1] == :PROVED,
         "representative failed the exact matrix pentagon checker")

@@ -16,7 +16,9 @@ length(ARGS) == 2 ||
         "TWISTED_V2 OUTPUT")
 
 include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Solve
+using .ScientificExactVerifierProgress: verifier_progress_callback
 using Nemo
 import JSON
 import SHA
@@ -78,7 +80,12 @@ function exact_v3_document(
         ring = ring,
         cat = cat)
     document = JSON.parsefile(path)
-    V.verify_fusion_category_v2(path)[1] == :PROVED ||
+    V.verify_fusion_category_v2(
+        path;
+        progress = verifier_progress_callback(
+            "a4_neargroup_certificate_writer",
+            "A4_NEARGROUP_WRITER_SELECTOR_FREE_PARENT",
+            String(cat)))[1] == :PROVED ||
         error("selector-free matrix parent failed exact verification")
     document
 end
@@ -144,9 +151,19 @@ function class_record(
 end
 
 twisted_path, output_path = ARGS
-V.verify_fusion_category_v2(ORDINARY)[1] == :PROVED ||
+V.verify_fusion_category_v2(
+    ORDINARY;
+    progress = verifier_progress_callback(
+        "a4_neargroup_certificate_writer",
+        "A4_NEARGROUP_WRITER_INPUT_PARENT",
+        "ordinary-v2-parent"))[1] == :PROVED ||
     error("ordinary Rep(A4) parent failed exact verification")
-V.verify_fusion_category_v2(twisted_path)[1] == :PROVED ||
+V.verify_fusion_category_v2(
+    twisted_path;
+    progress = verifier_progress_callback(
+        "a4_neargroup_certificate_writer",
+        "A4_NEARGROUP_WRITER_INPUT_PARENT",
+        "twisted-v2-parent"))[1] == :PROVED ||
     error("twisted Rep(A4)-ring parent failed exact verification")
 
 labels, unit, Nd, ordinary_F, _ =

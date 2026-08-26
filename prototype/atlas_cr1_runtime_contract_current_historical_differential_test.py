@@ -39,6 +39,7 @@ def _assert_current_profile_extension(old_binding, new_binding):
         "prototype/atlas_subject_artifact_current_candidate.json",
         "prototype/identity_domain_registry_current_candidate.py",
         "prototype/identity_domain_registry_current_candidate.json",
+        "prototype/jl/scientific_exact_verifier_progress.jl",
     }
     assert set(new["dependency_paths"]) == set(old["dependency_paths"]) | (
         additions)

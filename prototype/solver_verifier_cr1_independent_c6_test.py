@@ -8,18 +8,14 @@ import jsonschema
 
 import atlas_f_primary_artifact as F_ARTIFACT
 import atlas_r_primary_artifact as R_ARTIFACT
-import atlas_runtime_contract_v4 as PROFILE_RUNTIME
-import atlas_validator_component_effective_v17 as EFFECTIVE_C6
-import atlas_validator_component_registry_v17 as COMPONENT_C6
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
+import scalar_a1_release_current_control_runtime as CURRENT_CONTROL
 import solver_verifier_contract as CONTRACT
 import solver_verifier_cr1_independent_c6 as C6
 import solver_verifier_cr1_independent_c6_records as C6_RECORDS
 import solver_verifier_cr1_successor_adapter as ADAPTER
 import solver_verifier_cr1_successor_adapter_test as FIX
-import solver_verifier_cr1_successor_compact as COMPACT
-import solver_verifier_cr1_successor_compact_c6 as C6_COMPACT
 import solver_verifier_object_executor as OBJECT
 
 
@@ -394,24 +390,26 @@ def _assert_registered_closure(
 
 
 def _assert_source_bound_control_plane(registry):
-    component, _component_source_raw = COMPONENT_C6.load_registry(
-        expected_semantic_sha256=COMPONENT_C6.REGISTRY_SEMANTIC_SHA256)
-    effective, _effective_source_raw = EFFECTIVE_C6.load_registry(
-        expected_semantic_sha256=EFFECTIVE_C6.REGISTRY_SEMANTIC_SHA256)
-    runtime, _runtime_source_raw = PROFILE_RUNTIME.load_registry(
-        expected_semantic_sha256=PROFILE_RUNTIME.REGISTRY_SEMANTIC_SHA256)
+    stack = CURRENT_CONTROL.open_current_control_runtime_stack()
+    runtime = stack.document("c6")
+    C6_RECORDS.validate_profile_runtime(runtime)
+    current_registry = stack.registry("c6")
+    assert current_registry.document == registry.document
 
-    compiler = EFFECTIVE_C6.resolve_component(
-        COMPONENT_C6.ROLE, scope=COMPONENT_C6.SCOPE,
-        registry=effective)
-    assert compiler is C6_COMPACT.compile_successor_c6_profile_registry_candidate
+    components = (
+        CURRENT_CONTROL.COMPONENTS.
+        open_default_current_validator_component_registry())
+    callbacks = CURRENT_CONTROL.CALLBACKS.open_current_validator_callbacks(
+        components)
+    scope = "closed_artifact_scalar_a1_receipt_backed_independent_c6"
+    compiler = callbacks.resolve_component(
+        CURRENT_CONTROL.PROFILE_ROLE, scope=scope)
+    assert compiler is (
+        CURRENT_CONTROL.PROFILES.compile_current_c6_profile_registry_candidate)
     assert compiler().document == registry.document
-    binding = EFFECTIVE_C6.component_binding(
-        COMPONENT_C6.ROLE, scope=COMPONENT_C6.SCOPE,
-        registry=effective)
-    EFFECTIVE_C6.validate_component_binding(
-        binding, COMPONENT_C6.ROLE, scope=COMPONENT_C6.SCOPE,
-        registry=effective)
+    binding = runtime["body"]["profile_component_binding"]
+    components.validate_component_binding(
+        binding, CURRENT_CONTROL.PROFILE_ROLE, scope=scope)
     assert runtime["body"]["profile_component_binding"] == binding
     assert runtime["body"]["profile_registry"] == {
         "schema": CLOSURE.PROFILE_REGISTRY_SCHEMA,
@@ -419,7 +417,7 @@ def _assert_source_bound_control_plane(registry):
     }
 
     dependency_paths = set(
-        component["supplemental_components"][0]["dependency_paths"])
+        binding["payload"]["component"]["dependency_paths"])
     for required in (
             "prototype/solver_verifier_cr1_independent_c6.py",
             "prototype/solver_verifier_cr1_independent_c6_records.py",
@@ -431,35 +429,26 @@ def _assert_source_bound_control_plane(registry):
             "prototype/jl/src/AtlasRIndependent.jl"):
         assert required in dependency_paths
     assert "independent_receipt_backed_c6_mathematical_executor" not in (
-        effective["open_requirements"])
+        components.document["open_requirements"])
     for requirement in (
-            "independent_c6_assurance_and_admission",
-            "native_compact_atlas_n_context_profiles",
+            "released_c6_assurance_profile_and_environment_authority",
+            "released_native_n_context_profile_and_environment_authority",
             "released_c6_profile_and_environment_authority"):
-        assert requirement in effective["open_requirements"]
+        assert requirement in components.document["open_requirements"]
 
-    rejects(
-        lambda: COMPONENT_C6.validate_registry(
-            component, require_released=True),
-        "released authority from the C6 source overlay")
-    rejects(
-        lambda: EFFECTIVE_C6.validate_registry(
-            effective, require_released=True),
-        "released authority from the effective C6 overlay")
-    rejects(
-        lambda: PROFILE_RUNTIME.validate_registry(
-            runtime, require_released=True),
-        "released authority from the C6 profile RuntimeContract")
+    assert stack.release_authority is False
+    assert components.release_authority is False
+    assert callbacks.release_authority is False
 
     changed_runtime = copy.deepcopy(runtime)
     changed_runtime["body"]["profile_registry"]["registry_id"] = (
         "closed-artifact-profile-registry-sha256-" + "0" * 64)
     rejects(
-        lambda: PROFILE_RUNTIME.validate_registry(changed_runtime),
+        lambda: C6_RECORDS.validate_profile_runtime(changed_runtime),
         "a substituted C6 profile registry binding")
 
-    assignments = PROFILE_RUNTIME.artifact_assignments(runtime)
-    reference = PROFILE_RUNTIME.runtime_reference(runtime)
+    assignments = stack.assignments_through("c6")
+    reference = C6_RECORDS.profile_runtime_reference(runtime)
     assert any(row[0] == reference for row in assignments)
     return reference, assignments
 
@@ -521,10 +510,13 @@ def main():
         symmetry_execution, symmetry_records, ADAPTER.A1_ROUTE,
         counts[ADAPTER.A1_ROUTE])
 
-    registry = C6_COMPACT.compile_successor_c6_profile_registry_candidate()
-    assert len(registry.document["body"]["profiles"]) == (
-        C6_COMPACT.COMBINED_PROFILE_COUNT)
-    base = COMPACT.compile_successor_profile_registry_candidate()
+    current_control = CURRENT_CONTROL.open_current_control_runtime_stack()
+    registry = current_control.registry("c6")
+    base = current_control.registry("successor")
+    assert len(registry.document["body"]["profiles"]) == 50
+    assert len(base.document["body"]["profiles"]) == 40
+    assert len(registry.document["body"]["profiles"]) - len(
+        base.document["body"]["profiles"]) == len(C6_RECORDS.PROFILE_SCHEMAS)
     base_rows = {
         row["artifact_schema"]: row
         for row in base.document["body"]["profiles"]}
@@ -535,7 +527,7 @@ def main():
                for schema, row in base_rows.items())
     print(
         "solver_verifier_cr1_independent_c6_test: phase 3/4 source-bound "
-        "47-profile control plane", flush=True)
+        "50-profile flat-current control plane", flush=True)
     profile_runtime_reference, profile_runtime_assignments = (
         _assert_source_bound_control_plane(registry))
     print(
@@ -582,7 +574,7 @@ def main():
         "solver_verifier_cr1_independent_c6_test: scalar two-process and "
         "A1 one-process independent F/R replay, exact adapter/receipt/"
         "logical-transport joins, distinct source-bound implementation, "
-        "F/R mathematical mutations, collision controls, immutable 37-plus-10 "
+        "F/R mathematical mutations, collision controls, immutable 40-plus-10 "
         "source-bound registered wrapper closure with fresh no-algebra "
         "resolution, no "
         "primary solver/equivalence/admission/writer authority, and "

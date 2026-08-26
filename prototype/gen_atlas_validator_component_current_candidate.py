@@ -98,6 +98,12 @@ _SCALAR_ORBIT_DRIVER_DEPENDENCIES = frozenset({
 })
 _SCALAR_ORBIT_SHARED_DEPENDENCY = (
     "prototype/jl/src/ScalarOrbitIdentity.jl")
+_JULIA_DIRECT_INCLUDE_DEPENDENCIES = (
+    (
+        b'include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))',
+        "prototype/jl/scientific_exact_verifier_progress.jl",
+    ),
+)
 
 
 def _copy_exact(value):
@@ -146,6 +152,14 @@ def _current_dependency_paths(paths):
     current = set(paths)
     if current & _SCALAR_ORBIT_DRIVER_DEPENDENCIES:
         current.add(_SCALAR_ORBIT_SHARED_DEPENDENCY)
+    for relative in tuple(current):
+        if not relative.endswith(".jl"):
+            continue
+        with open(_repo_file(relative), "rb") as handle:
+            raw = handle.read()
+        for marker, dependency in _JULIA_DIRECT_INCLUDE_DEPENDENCIES:
+            if marker in raw:
+                current.add(dependency)
     for relative in current:
         _repo_file(relative)
     return sorted(current)

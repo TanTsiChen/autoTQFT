@@ -53,7 +53,7 @@ print(json.dumps({"runtime_id": document["runtime_id"],
     assert document == RUNTIME.expected_document()
     assert document["runtime_id"] == cold_result["runtime_id"]
     body = document["body"]
-    assert len(body["components"]) == 62
+    assert len(body["components"]) == 63
     assert body["profile_component_binding"]["domain"] == (
         "autotqft.validator-component@atlas-current-candidate-v1")
     assert body["profile_component_binding"]["payload"][
@@ -74,7 +74,7 @@ print(json.dumps({"runtime_id": document["runtime_id"],
         "admission_authority", "writer_authority", "product_authority"))
 
     assignments = RUNTIME.artifact_assignments(document)
-    assert len(assignments) == 66
+    assert len(assignments) == 67
     assignment_ids = [row[0]["artifact_id"] for row in assignments]
     assert assignment_ids == sorted(set(assignment_ids))
     assert RUNTIME.runtime_reference(document)["artifact_id"] in assignment_ids
@@ -97,8 +97,8 @@ print(json.dumps({"runtime_id": document["runtime_id"],
 
     print(
         "atlas_cr1_runtime_contract_current_candidate_test: one exact "
-        "62-source flat-current CR-1 Runtime, current 33-profile compiler, "
-        "66 collision-free source/runtime/typed-provenance assignments, cold "
+        "63-source flat-current CR-1 Runtime, current 33-profile compiler, "
+        "67 collision-free source/runtime/typed-provenance assignments, cold "
         "numbered-predecessor exclusion, and all no-authority controls passed")
 
 

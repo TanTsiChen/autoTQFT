@@ -32,6 +32,7 @@ CR1_CURRENT_DEPENDENCIES = {
     "prototype/atlas_subject_artifact_current_candidate.json",
     "prototype/identity_domain_registry_current_candidate.py",
     "prototype/identity_domain_registry_current_candidate.json",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
 }
 CURRENT_PROFILE_COMPONENTS = {
     "closed_artifact_scalar_a1_receipt_backed_successor":
@@ -65,6 +66,10 @@ SCALAR_ORBIT_DRIVERS = {
     "prototype/jl/atlas_fr_receipt_backed_subject_driver.jl",
 }
 SCALAR_ORBIT_SHARED = "prototype/jl/src/ScalarOrbitIdentity.jl"
+VERIFIER_PROGRESS_INCLUDE = (
+    b'include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))')
+VERIFIER_PROGRESS_SHARED = (
+    "prototype/jl/scientific_exact_verifier_progress.jl")
 
 
 def _copy_exact(value):
@@ -179,6 +184,14 @@ def _source_digest(paths, cache):
     return hashlib.sha256(CI.canonical_bytes(rows)).hexdigest()
 
 
+def _directly_includes_verifier_progress(relative):
+    if not relative.endswith(".jl"):
+        return False
+    path = os.path.join(REPO, relative)
+    with open(path, "rb") as handle:
+        return VERIFIER_PROGRESS_INCLUDE in handle.read()
+
+
 def main():
     current = CURRENT.open_default_current_validator_component_registry()
     historical = _historical_document()
@@ -237,6 +250,10 @@ def main():
             expected_paths = set(old_paths)
             if old_paths & SCALAR_ORBIT_DRIVERS:
                 expected_paths.add(SCALAR_ORBIT_SHARED)
+            if any(
+                    _directly_includes_verifier_progress(relative)
+                    for relative in old_paths):
+                expected_paths.add(VERIFIER_PROGRESS_SHARED)
             assert new_paths == expected_paths
         if old["component"]["dependency_sha256"] != new["component"][
                 "dependency_sha256"]:

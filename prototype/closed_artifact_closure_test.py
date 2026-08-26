@@ -530,18 +530,40 @@ def main():
     assert unsupported.publishable_root is False
     assert unsupported.scientific_verdict is None
 
+    missing_dependency, missing_dependency_raw, _ = _node_assignment(
+        "missing-dependency", [{
+            "role": "evidence",
+            "occurrence": "missing_target",
+            "artifact": fixture["proof_left"],
+        }])
+    missing_dependency_error = rejects(
+        lambda: CLOSURE.build_closure_manifest(
+            [missing_dependency],
+            [(missing_dependency, missing_dependency_raw)],
+            fixture["registry"]),
+        "missing dependency bytes", CLOSURE.ArtifactClosureUnresolved)
+    for value in (
+            missing_dependency["artifact_id"], "role=evidence",
+            "occurrence=missing_target", fixture["proof_left"]["artifact_id"]):
+        assert value in str(missing_dependency_error)
+
     mistyped, mistyped_raw, _ = _node_assignment("mistyped", [{
         "role": "child",
         "occurrence": "wrong_target",
         "artifact": fixture["proof_left"],
     }])
-    rejects(
+    mistyped_error = rejects(
         lambda: CLOSURE.build_closure_manifest(
             [mistyped], [
                 (mistyped, mistyped_raw),
                 (fixture["proof_left"], fixture["proof_raw"]),
             ], fixture["registry"]),
         "mistyped dependency target", CLOSURE.ArtifactClosureRejected)
+    for value in (
+            mistyped["artifact_id"], "role=child",
+            "occurrence=wrong_target", fixture["proof_left"]["artifact_id"],
+            "target_schema=" + PROOF_SCHEMA):
+        assert value in str(mistyped_error)
 
     repeated, repeated_raw, _ = _node_assignment("repeated", [
         {

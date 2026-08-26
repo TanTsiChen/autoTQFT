@@ -369,6 +369,67 @@ def build_assurance_candidate(member, admission, artifacts, *, level):
         document, exact_member, exact_admission, membership)
 
 
+def build_assurance_exact_join_batch_candidate(admission, rows):
+    """Build ordered assurance joins after one containing deep reopen.
+
+    Every supplied document and exact join is still replayed.  Artifact bytes
+    are intentionally not traversed here: the containing root validator must
+    deep-validate the shared closure once before calling this deterministic
+    batch primitive.
+    """
+    exact_admission = ADMISSION.validate_admission(admission)
+    if not isinstance(rows, (tuple, list)) or not rows:
+        raise LaneNeutralReleaseBasisRejected(
+            "release-basis assurance batch is empty or invalid")
+    result = []
+    keys = set()
+    for row in rows:
+        if not isinstance(row, (tuple, list)) or len(row) != 3:
+            raise LaneNeutralReleaseBasisRejected(
+                "release-basis assurance batch row changed shape")
+        member, membership, level = row
+        exact_member = COMMON.validate_member(member)
+        exact_membership = RELEASE.validate_membership(membership)
+        key = (COMMON.member_reference(exact_member)["artifact_id"], level)
+        if key in keys:
+            raise LaneNeutralReleaseBasisRejected(
+                "release-basis assurance batch repeated a member level")
+        keys.add(key)
+        document = _assurance_document(
+            exact_member, exact_admission, exact_membership, level)
+        result.append(_validate_assurance_join(
+            document, exact_member, exact_admission, exact_membership))
+    return tuple(result)
+
+
+def validate_assurance_exact_join_batch_candidate(admission, rows):
+    """Replay an ordered, duplicate-free assurance batch after deep reopen."""
+    exact_admission = ADMISSION.validate_admission(admission)
+    if not isinstance(rows, (tuple, list)) or not rows:
+        raise LaneNeutralReleaseBasisRejected(
+            "release-basis assurance validation batch is empty or invalid")
+    result = []
+    keys = set()
+    for row in rows:
+        if not isinstance(row, (tuple, list)) or len(row) != 3:
+            raise LaneNeutralReleaseBasisRejected(
+                "release-basis assurance validation row changed shape")
+        document, member, membership = row
+        exact = validate_assurance(document)
+        exact_member = COMMON.validate_member(member)
+        exact_membership = RELEASE.validate_membership(membership)
+        key = (
+            COMMON.member_reference(exact_member)["artifact_id"],
+            exact["body"]["category_level"])
+        if key in keys:
+            raise LaneNeutralReleaseBasisRejected(
+                "release-basis assurance validation repeated a member level")
+        keys.add(key)
+        result.append(_validate_assurance_join(
+            exact, exact_member, exact_admission, exact_membership))
+    return tuple(result)
+
+
 def _validate_support_rows(rows):
     if not isinstance(rows, list) or not rows:
         raise LaneNeutralReleaseBasisRejected(
@@ -799,6 +860,8 @@ def _seal_public_routes():
     names = (
         "validate_assurance", "assurance_reference", "loads_assurance",
         "validate_assurance_with_artifacts", "build_assurance_candidate",
+        "build_assurance_exact_join_batch_candidate",
+        "validate_assurance_exact_join_batch_candidate",
         "validate_root", "root_reference", "loads_root",
         "validate_root_with_artifacts", "build_release_basis_candidate",
         "assurance_occurrences", "root_occurrences", "artifact_profiles",
@@ -941,6 +1004,8 @@ def _seal_public_routes():
 (
     validate_assurance, assurance_reference, loads_assurance,
     validate_assurance_with_artifacts, build_assurance_candidate,
+    build_assurance_exact_join_batch_candidate,
+    validate_assurance_exact_join_batch_candidate,
     validate_root, root_reference, loads_root, validate_root_with_artifacts,
     build_release_basis_candidate, assurance_occurrences, root_occurrences,
     artifact_profiles,

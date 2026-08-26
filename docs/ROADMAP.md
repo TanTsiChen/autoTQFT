@@ -2964,7 +2964,14 @@ the next scientific stages.
    route. Literature-informed, heuristic, and AI proposal methods may add
    candidates but never validity, exclusion, or coverage authority. No
    literature-completeness audit or agent-search tag is a promotion
-   prerequisite.
+   prerequisite. Treat proposer method and mathematical coordinates as
+   independent experimental axes: first pair deterministic and LLM-guided
+   proposals inside the same symmetry stratum, count only complete exact
+   `N/F/R` terminal outcomes as category yield, and report proposal share
+   separately from expensive-verification resource share. The matched pilot's
+   equal slots are a control rather than a permanent LLM allocation; any later
+   adaptive allocation retains a deterministic exploration floor and uses only
+   terminal, source-blind, resource-accounted outcomes.
 
 The additive current88 reader remains a valid, explicitly scoped archive/
 current-provenance obligation. Finish its Layer80 successor only when a

@@ -40,6 +40,15 @@ COMPARISON_PROTOCOL = (
 PRODUCER_KIND = "untrusted_worker"
 MAX_TOTAL_PAYLOAD_BYTES = 100000
 _ARMS = ("context_free", "literature_informed")
+_EXPERIMENTAL_AXES = {
+    "proposal_method": "tool_free_model_generated",
+    "coordinate_lane": "category_coordinate",
+    "proposal_representation": "structured_based_ring_ansatz",
+    "varied_factor": "proposal_knowledge_condition",
+    "deterministic_symmetry_control_present": False,
+    "symmetry_constructor_parameter_proposal_present": False,
+    "project_wide_llm_share_determined": False,
+}
 _ROOT_FILES = frozenset({
     "context-free-response.json",
     "literature-informed-response.json",
@@ -436,6 +445,7 @@ def _package(root, context, responses, response_raw, manifests, manifest_raw,
         "same_backend_model_and_configured_generation_envelope": True,
         "equal_provider_reported_token_usage_required": False,
         "equal_hidden_inference_compute_attested": False,
+        "experimental_axes": dict(_EXPERIMENTAL_AXES),
         "context_free": {
             "plan": control_plan,
             "plan_file": "context-free-plan.json",
@@ -720,6 +730,10 @@ def _arm_observation(package, review, arm, rows, selected_ordinals, outcome):
         "authority": AUTHORITY,
         "experiment_key": RESPONSE.EXPERIMENT_KEY,
         "arm": arm,
+        "experimental_axes": {
+            **dict(_EXPERIMENTAL_AXES),
+            "proposal_knowledge_condition": arm,
+        },
         "response": package["responses"][arm],
         "generation": package["generation"][arm],
         "proposed_candidate_count": RESPONSE.PROPOSAL_COUNT,
@@ -817,6 +831,7 @@ def compare_exactified_arms(root_directory, context,
         "context_free": control,
         "literature_informed": informed,
         "proposed_candidate_count_per_arm": RESPONSE.PROPOSAL_COUNT,
+        "experimental_axes": dict(_EXPERIMENTAL_AXES),
         "same_backend_model_and_configured_generation_envelope": package[
             "same_backend_model_and_configured_generation_envelope"],
         "equal_provider_reported_token_usage_required": package[

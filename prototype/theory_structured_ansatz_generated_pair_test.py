@@ -410,6 +410,10 @@ def main():
             run_observation = PAIR.run_exactified_arm(
                 root, context, "literature_informed", parent / "run-output",
                 review_after_fresh_candidates=1)
+            assert run_observation["experimental_axes"] == {
+                **PAIR._EXPERIMENTAL_AXES,
+                "proposal_knowledge_condition": "literature_informed",
+            }
             assert run_observation["proposed_candidate_count"] == 2
             assert run_observation["exactified_candidate_count"] == 2
             assert run_observation["based_ring_rejected_candidate_count"] == 0
@@ -459,6 +463,15 @@ def main():
                 root, context, parent / "left-output",
                 parent / "right-output")
             assert comparison["proposed_candidate_count_per_arm"] == 2
+            assert comparison["experimental_axes"] == {
+                "proposal_method": "tool_free_model_generated",
+                "coordinate_lane": "category_coordinate",
+                "proposal_representation": "structured_based_ring_ansatz",
+                "varied_factor": "proposal_knowledge_condition",
+                "deterministic_symmetry_control_present": False,
+                "symmetry_constructor_parameter_proposal_present": False,
+                "project_wide_llm_share_determined": False,
+            }
             assert comparison["outcome_comparison"] == {
                 "comparison": ["context_free", "literature_informed"]}
             assert comparison[

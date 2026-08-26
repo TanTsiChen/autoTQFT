@@ -302,6 +302,46 @@ repository does not yet contain evidence sufficient to make that a permanent
 choice. Direct data remains a legitimate experimental arm, especially for
 small objects, local repairs, and algebraic-pattern tests.
 
+### LLM proposal share is a measured control, not a coordinate lane
+
+The fraction of proposals produced with an LLM is not fixed in advance and is
+not identified with the symmetry lane.  Proposal method and mathematical
+representation are two independent axes:
+
+- the proposal method may be a deterministic enumeration or constructor, an
+  LLM-guided selection or ansatz, or a bounded human proposal; and
+- the representation may be symmetry-constructor parameters,
+  category-coordinate constraints, direct exact data, or a restricted
+  generator.
+
+Consequently, a three-way allocation such as "deterministic symmetry / LLM
+symmetry / LLM category" is not by itself a controlled comparison: it changes
+both axes at once.  The first symmetry-facing calibration must instead pair a
+deterministic and an LLM-guided proposal inside the same frozen target stratum,
+with the same constructor, cheap exact prefilters, complete-category verifier,
+source firewall, and proposal and tool budgets.  This matched calibration has
+equal proposal slots by design; its temporary 50% LLM share is an experimental
+control, not a recommended project-wide or steady-state share.  The existing
+context-free/literature-informed structured-N experiment remains a separate
+category-coordinate precursor and cannot determine the symmetry allocation.
+
+Proposal slots and expensive verification resources are reported separately.
+Cheap schema-valid or N-only output is not a success and may not inflate LLM
+yield.  The primary numerator is a terminal, complete, exact `N/F/R` category
+that passes the ordinary verifier and remains a distinct internal category
+identity after quotienting.  Time-to-terminal-outcome, CPU time, peak memory,
+solver invocations, unresolved normal returns, and exact rejections are part of
+the denominator.  A later three-database-relative novelty disposition is a
+separate metric and is never fed back into the frozen blind proposal batch.
+
+After enough matched terminal outcomes exist, a versioned budget controller
+may move only the discretionary proposal share according to complete verified
+distinct-category yield per measured resource.  It must retain a deterministic
+exploration floor in every selected representation, report LLM-guided symmetry
+separately from LLM category-coordinate proposals, and avoid reallocating from
+partial, still-running, or source-aware observations.  Until such evidence
+exists, there is no scientifically supported permanent LLM percentage.
+
 ## Experiment required before registering a permanent subagent
 
 Use the implemented non-canonical `theory-candidate@v1` envelope, which carries

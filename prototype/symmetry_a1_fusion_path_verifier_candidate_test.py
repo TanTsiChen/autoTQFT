@@ -230,6 +230,54 @@ class PathCandidateStaticTest(unittest.TestCase):
         self.assertIn(
             "() -> 2 * PATH_HEXAGON_ROW_COUNTS[level - 4]", self.candidate)
 
+    def test_pre_equation_progress_covers_the_actual_path_preflight(self) -> None:
+        fusion_body = _function_body(
+            self.candidate,
+            "_verify_fusion_category_path_loaded",
+            "_verify_braided_after_fusion_path_loaded")
+        fusion_phases = (
+            "PATH_FUSION_PREPARATION",
+            "PATH_F_TABLE_CLOSURE",
+            "PATH_RIGIDITY",
+            "PATH_ASSOCIATOR_INVERTIBILITY",
+            "PATH_PENTAGON",
+        )
+        self.assertEqual(
+            [fusion_body.index(f'"{phase}"') for phase in fusion_phases],
+            sorted(fusion_body.index(f'"{phase}"') for phase in fusion_phases))
+        braided_body = _function_body(
+            self.candidate,
+            "_verify_braided_after_fusion_path_loaded",
+            "_verify_closed_a1_path_loaded")
+        braided_phases = (
+            "PATH_BRAIDED_PREPARATION",
+            "PATH_BRAIDED_COMMUTATIVITY",
+            "PATH_R_TABLE_INVERTIBILITY",
+            "PATH_HEXAGON",
+        )
+        self.assertEqual(
+            [braided_body.index(f'"{phase}"') for phase in braided_phases],
+            sorted(
+                braided_body.index(f'"{phase}"')
+                for phase in braided_phases))
+        input_body = _function_body(
+            self.candidate,
+            "verify_closed_a1_path_candidate",
+            "_verdict_summary")
+        self.assertIn('"PATH_INPUT_LOAD"', input_body)
+        self.assertLess(
+            input_body.index('"PATH_INPUT_LOAD"'),
+            input_body.index("_verify_source_gate()"))
+        for denominator in (
+                "length(Ftab) +",
+                "length(nonunit)^3 * length(labels)^3",
+                "() -> length(nonunit)",
+                "() -> length(labels)^4",
+                "() -> length(labels)^3",
+                "length(Rtab) + length(nonunit)^2 * length(labels)"):
+            self.assertIn(denominator, self.candidate)
+        self.assertIn('unit_kind = "VERIFIER_PREDICATE"', self.driver)
+
     def test_schema_is_strict_and_accepts_pass_and_mismatch_observations(self) -> None:
         jsonschema.Draft202012Validator.check_schema(self.schema)
         passing = _sample()

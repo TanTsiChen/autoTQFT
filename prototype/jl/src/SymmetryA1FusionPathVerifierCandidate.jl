@@ -128,66 +128,125 @@ end
 
 function _verify_fusion_category_path_loaded(
         loaded, level::Int; progress = nothing)
+    preparation_progress = Verify._start_equation_progress(
+        progress, "PATH_FUSION_PREPARATION", () -> 4)
     metadata_error = Verify._scalar_metadata_gate(loaded)
-    metadata_error === nothing || return metadata_error
+    if metadata_error !== nothing
+        Verify._fail_equation_progress!(
+            preparation_progress, ("scalar-metadata",))
+        return metadata_error
+    end
+    Verify._advance_equation_progress!(
+        preparation_progress, ("scalar-metadata",))
     a1_error = _exact_a1_domain_gate(loaded, level)
-    a1_error === nothing || return a1_error
+    if a1_error !== nothing
+        Verify._fail_equation_progress!(
+            preparation_progress, ("a1-domain",))
+        return a1_error
+    end
+    Verify._advance_equation_progress!(
+        preparation_progress, ("a1-domain",))
 
     labels, unit, Nd, Ftab, _ = loaded.data
     certified = Verify._certify_scalar_based_ring_loaded(loaded)
-    certified.object === nothing && return certified.verdict
-    any(n > 1 for n in values(Nd)) &&
-        return (:UNSUPPORTED,
-                "scalar checker does not support fusion multiplicity N>1")
+    if certified.object === nothing
+        Verify._fail_equation_progress!(
+            preparation_progress, ("based-ring",))
+        return certified.verdict
+    end
+    Verify._advance_equation_progress!(
+        preparation_progress, ("based-ring",))
+    if any(n > 1 for n in values(Nd))
+        Verify._fail_equation_progress!(
+            preparation_progress, ("scalar-multiplicity",))
+        return (
+            :UNSUPPORTED,
+            "scalar checker does not support fusion multiplicity N>1")
+    end
 
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, allowed, Z, O = Verify.fk_closure(labels, unit, Nc, Ftab)
+    Verify._advance_equation_progress!(
+        preparation_progress, ("fusion-closure",))
+    Verify._finish_equation_progress!(preparation_progress)
 
     # Preserve the dense verifier's compact-table validation exactly.
+    nonunit = [x for x in labels if x != unit]
+    table_progress = Verify._start_equation_progress(
+        progress, "PATH_F_TABLE_CLOSURE",
+        () -> length(Ftab) +
+            length(nonunit)^3 * length(labels)^3)
     for (key, value) in Ftab
         a, b, c, d, e, f = key
-        all(x in labels for x in key) ||
+        if !all(x in labels for x in key)
+            Verify._fail_equation_progress!(table_progress, key)
             return (:INPUT_INVALID,
                     "F-symbol key $(join(key, '|')) contains a label outside the basis")
+        end
         expected = !allowed(a, b, c, d, e, f) ? Z :
                    a == unit ? ((e == b && f == d) ? O : Z) :
                    b == unit ? ((e == a && f == c) ? O : Z) :
                    c == unit ? ((e == d && f == b) ? O : Z) : nothing
-        expected === nothing && continue
-        value == expected ||
+        if expected !== nothing && value != expected
+            Verify._fail_equation_progress!(table_progress, key)
             return (:INPUT_INVALID,
                     "redundant F-symbol $(join(key, '|')) contradicts its canonical value")
+        end
+        Verify._advance_equation_progress!(table_progress, key)
     end
-    nonunit = [x for x in labels if x != unit]
     for a in nonunit, b in nonunit, c in nonunit,
         d in labels, e in labels, f in labels
-        allowed(a, b, c, d, e, f) || continue
-        haskey(Ftab, (a, b, c, d, e, f)) ||
-            return (:INPUT_INCOMPLETE,
-                    "missing F-symbol ($a|$b|$c|$d|$e|$f)")
+        coordinate = (a, b, c, d, e, f)
+        if allowed(a, b, c, d, e, f) && !haskey(Ftab, coordinate)
+            Verify._fail_equation_progress!(table_progress, coordinate)
+            return (
+                :INPUT_INCOMPLETE,
+                "missing F-symbol ($a|$b|$c|$d|$e|$f)")
+        end
+        Verify._advance_equation_progress!(table_progress, coordinate)
     end
+    Verify._finish_equation_progress!(table_progress)
 
+    rigidity_progress = Verify._start_equation_progress(
+        progress, "PATH_RIGIDITY", () -> length(nonunit))
     for a in labels
         a == unit && continue
         duals = [b for b in labels if Nc(a, b, unit)]
-        length(duals) == 1 ||
+        if length(duals) != 1
+            Verify._fail_equation_progress!(rigidity_progress, (a,))
             return (:DISPROVED,
                     "rigidity: $a does not have a unique simple dual")
-        iszero(FK(a, only(duals), a, a, unit, unit)) &&
+        end
+        if iszero(FK(a, only(duals), a, a, unit, unit))
+            Verify._fail_equation_progress!(rigidity_progress, (a,))
             return (:DISPROVED, "rigidity: zero F-bubble for $a")
+        end
+        Verify._advance_equation_progress!(rigidity_progress, (a,))
     end
+    Verify._finish_equation_progress!(rigidity_progress)
 
+    associator_progress = Verify._start_equation_progress(
+        progress, "PATH_ASSOCIATOR_INVERTIBILITY",
+        () -> length(labels)^4)
     for a in labels, b in labels, c in labels, d in labels
         es = [e for e in labels if Nc(a, b, e) && Nc(e, c, d)]
         fs = [f for f in labels if Nc(b, c, f) && Nc(a, f, d)]
-        (isempty(es) || length(es) != length(fs)) && continue
-        Mx = matrix(
-            Verify.QQBAR,
-            [FK(a, b, c, d, e, f) for e in es, f in fs])
-        iszero(det(Mx)) &&
-            return (:DISPROVED,
+        if !(isempty(es) || length(es) != length(fs))
+            Mx = matrix(
+                Verify.QQBAR,
+                [FK(a, b, c, d, e, f) for e in es, f in fs])
+            if iszero(det(Mx))
+                Verify._fail_equation_progress!(
+                    associator_progress, (a, b, c, d))
+                return (
+                    :DISPROVED,
                     "associator not invertible: [F^{$a,$b,$c}_$d] singular")
+            end
+        end
+        Verify._advance_equation_progress!(
+            associator_progress, (a, b, c, d))
     end
+    Verify._finish_equation_progress!(associator_progress)
 
     pentagon_progress = Verify._start_equation_progress(
         progress, "PATH_PENTAGON",
@@ -240,42 +299,73 @@ function _verify_braided_after_fusion_path_loaded(
         loaded, level::Int; progress = nothing)
     labels, unit, Nd, Ftab, Rtab = loaded.data
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
+    braided_preparation_progress = Verify._start_equation_progress(
+        progress, "PATH_BRAIDED_PREPARATION", () -> 1)
     FK, _, Z, O = Verify.fk_closure(labels, unit, Nc, Ftab)
+    Verify._advance_equation_progress!(
+        braided_preparation_progress, ("fusion-closure",))
+    Verify._finish_equation_progress!(braided_preparation_progress)
 
     # The added hexagon support constraints use this commutativity fact, so it
     # deliberately remains ahead of every scheduled hexagon row.
+    commutativity_progress = Verify._start_equation_progress(
+        progress, "PATH_BRAIDED_COMMUTATIVITY",
+        () -> length(labels)^3)
     for a in labels, b in labels, c in labels
-        get(Nd, (a, b, c), 0) == get(Nd, (b, a, c), 0) ||
+        if get(Nd, (a, b, c), 0) != get(Nd, (b, a, c), 0)
+            Verify._fail_equation_progress!(
+                commutativity_progress, (a, b, c))
             return (:DISPROVED,
                     "braided commutativity: N[$a,$b,$c]=$(get(Nd,(a,b,c),0)) != " *
                     "N[$b,$a,$c]=$(get(Nd,(b,a,c),0))")
+        end
+        Verify._advance_equation_progress!(
+            commutativity_progress, (a, b, c))
     end
+    Verify._finish_equation_progress!(commutativity_progress)
     R(a, b, c) = !Nc(a, b, c) ? Z :
                  (a == unit || b == unit) ? O :
                  get(Rtab, (a, b, c), Z)
     Rinv(a, b, c) = (value = R(a, b, c);
                      iszero(value) ? Z : O / value)
 
+    nonunit = [x for x in labels if x != unit]
+    r_table_progress = Verify._start_equation_progress(
+        progress, "PATH_R_TABLE_INVERTIBILITY",
+        () -> length(Rtab) + length(nonunit)^2 * length(labels))
     for (key, value) in Rtab
         a, b, c = key
-        all(x in labels for x in key) ||
+        if !all(x in labels for x in key)
+            Verify._fail_equation_progress!(r_table_progress, key)
             return (:INPUT_INVALID,
                     "R-symbol key $(join(key, '|')) contains a label outside the basis")
+        end
         expected = !Nc(a, b, c) ? Z :
                    (a == unit || b == unit) ? O : nothing
-        expected === nothing && continue
-        value == expected ||
+        if expected !== nothing && value != expected
+            Verify._fail_equation_progress!(r_table_progress, key)
             return (:INPUT_INVALID,
                     "redundant R-symbol $(join(key, '|')) contradicts its canonical value")
+        end
+        Verify._advance_equation_progress!(r_table_progress, key)
     end
-    nonunit = [x for x in labels if x != unit]
     for a in nonunit, b in nonunit, c in labels
-        Nc(a, b, c) || continue
-        haskey(Rtab, (a, b, c)) ||
-            return (:INPUT_INCOMPLETE, "missing R-symbol ($a|$b|$c)")
-        iszero(Rtab[(a, b, c)]) &&
-            return (:DISPROVED, "degenerate R-symbol ($a|$b|$c)")
+        coordinate = (a, b, c)
+        if Nc(a, b, c)
+            if !haskey(Rtab, coordinate)
+                Verify._fail_equation_progress!(
+                    r_table_progress, coordinate)
+                return (:INPUT_INCOMPLETE, "missing R-symbol ($a|$b|$c)")
+            end
+            if iszero(Rtab[coordinate])
+                Verify._fail_equation_progress!(
+                    r_table_progress, coordinate)
+                return (:DISPROVED, "degenerate R-symbol ($a|$b|$c)")
+            end
+        end
+        Verify._advance_equation_progress!(r_table_progress, coordinate)
     end
+    Verify._finish_equation_progress!(r_table_progress)
 
     hexagon_progress = Verify._start_equation_progress(
         progress, "PATH_HEXAGON",
@@ -361,15 +451,22 @@ end
 
 function verify_closed_a1_path_candidate(
         path, level::Int; progress = nothing)
+    input_progress = Verify._start_equation_progress(
+        progress, "PATH_INPUT_LOAD", () -> 1)
     _verify_source_gate()
     loaded, input_error =
         Verify._safe_load(Verify._load_scalar_spec_envelope, path)
-    input_error === nothing || return (
-        scope = "single_exact_scalar_presentation",
-        fusion = input_error,
-        braided = nothing,
-        classification = nothing,
-    )
+    if input_error !== nothing
+        Verify._fail_equation_progress!(input_progress, ("input",))
+        return (
+            scope = "single_exact_scalar_presentation",
+            fusion = input_error,
+            braided = nothing,
+            classification = nothing,
+        )
+    end
+    Verify._advance_equation_progress!(input_progress, ("input",))
+    Verify._finish_equation_progress!(input_progress)
     _verify_closed_a1_path_loaded(
         loaded, level; progress = progress)
 end

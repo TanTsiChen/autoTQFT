@@ -35,7 +35,8 @@ result = differential_closed_a1_path_candidate(
         "level-$(level)-dense-closed-scalar"),
     path_progress = verifier_progress_callback(
         "symmetry_a1_exact_verifier", "PATH_CANDIDATE_DIFFERENTIAL",
-        "level-$(level)-path-closed-scalar"))
+        "level-$(level)-path-closed-scalar";
+        unit_kind = "VERIFIER_PREDICATE"))
 JSON.print(stdout, result, 2)
 println()
 

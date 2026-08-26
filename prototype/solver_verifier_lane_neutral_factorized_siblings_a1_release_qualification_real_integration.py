@@ -85,10 +85,31 @@ FALSE_AUTHORITIES = (
     "writer_authority",
     "product_authority",
 )
+REPLAY_THREAD_ENVIRONMENT = (
+    ("JULIA_NUM_THREADS", "1"),
+    ("OMP_NUM_THREADS", "1"),
+    ("OPENBLAS_NUM_THREADS", "1"),
+    ("BLIS_NUM_THREADS", None),
+    ("MKL_NUM_THREADS", None),
+    ("NUMEXPR_NUM_THREADS", None),
+    ("VECLIB_MAXIMUM_THREADS", None),
+)
 
 
 class SixMemberReleaseQualificationIntegrationRejected(ValueError):
     """The selected input, causal chain, or durable closure changed."""
+
+
+def _require_replay_thread_environment(environment):
+    """Fail before work when the retained sibling runtime cannot remint."""
+    for name, expected in REPLAY_THREAD_ENVIRONMENT:
+        if expected is None:
+            if name in environment:
+                raise SixMemberReleaseQualificationIntegrationRejected(
+                    "real integration requires " + name + " to be unset")
+        elif environment.get(name) != expected:
+            raise SixMemberReleaseQualificationIntegrationRejected(
+                "real integration requires " + name + "=" + expected)
 
 
 def _progress(phase, state, ordinal):
@@ -338,6 +359,7 @@ def run_real(*, repo, expected_commit, factorized_revalidation_root,
         if not environment.get(name, "").strip():
             raise SixMemberReleaseQualificationIntegrationRejected(
                 "real integration lacks " + name)
+    _require_replay_thread_environment(environment)
 
     _progress(PHASES[0], "STARTED", 1)
     factorized_input = _factorized_input(

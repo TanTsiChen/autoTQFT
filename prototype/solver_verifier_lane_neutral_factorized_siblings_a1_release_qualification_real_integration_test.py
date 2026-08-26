@@ -164,18 +164,37 @@ def _fresh_output_contract():
             "an output inside a protected root")
 
 
+def _runtime_environment_contract():
+    environment = {
+        name: expected for name, expected in REAL.REPLAY_THREAD_ENVIRONMENT
+        if expected is not None
+    }
+    REAL._require_replay_thread_environment(environment)
+    for name, expected in REAL.REPLAY_THREAD_ENVIRONMENT:
+        changed = dict(environment)
+        if expected is None:
+            changed[name] = "1"
+        else:
+            changed[name] = "UNSET" if expected == "1" else "1"
+        rejects(
+            lambda value=changed:
+                REAL._require_replay_thread_environment(value),
+            "a changed replay thread environment at " + name)
+
+
 def main():
     _static_scope()
     _default_unrun()
     _progress_contract()
     _fresh_output_contract()
+    _runtime_environment_contract()
     assert all(field.endswith("authority")
                for field in REAL.FALSE_AUTHORITIES)
     print(
         "solver_verifier_lane_neutral_factorized_siblings_a1_release_"
         "qualification_real_integration_test=PASS stages=9 "
         "public_causal_routes=20 default_unrun=true progress_fail_open=true "
-        "authority=false")
+        "runtime_thread_environment_exact=true authority=false")
 
 
 if __name__ == "__main__":

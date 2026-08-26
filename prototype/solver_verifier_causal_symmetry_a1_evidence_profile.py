@@ -309,6 +309,35 @@ def _reference_free_identity_profile():
         dependency_extractor=_reference_free_identity_occurrences)
 
 
+def _independent_c7_math(raw):
+    if type(raw) is not bytes:
+        _reject("independent C7 math profile requires exact bytes")
+    try:
+        document = CI.loads_exact_json(raw.decode("utf-8"))
+        if CI.canonical_bytes(document) != raw:
+            _reject("independent C7 math is not canonical exact JSON")
+        body = document["body"]
+        exact = C7._validate_math(
+            document, body["logical_presentation"],
+            body["primary_semantic_subject"], level=body["level"])
+    except CausalA1EvidenceProfileRejected:
+        raise
+    except (KeyError, TypeError, UnicodeError, ValueError) as exc:
+        raise CausalA1EvidenceProfileRejected(
+            "independent C7 math failed its complete existing replay") \
+            from exc
+    if tuple(_walk_references(exact)):
+        _reject("independent C7 math hides a compact dependency")
+    return exact
+
+
+def _independent_c7_math_occurrences(document):
+    exact = _independent_c7_math(CI.canonical_bytes(document))
+    if tuple(_walk_references(exact)):
+        _reject("independent C7 math hides a compact dependency")
+    return ()
+
+
 def _reject_duplicate_keys(pairs):
     value = {}
     for key, item in pairs:
@@ -461,6 +490,20 @@ def coordinate_blob_artifact_profiles():
             C6.PRIMARY.R_ARTIFACT.BLOB_SCHEMA,
             C6.PRIMARY.R_ARTIFACT.decode_r_blob, "r"),
     )
+
+
+def independent_c7_math_artifact_profile():
+    """Describe a self-contained, fully replayed independent C7 transcript."""
+    return CLOSURE.ArtifactProfile(
+        artifact_schema=C7.C7.MATH_SCHEMA,
+        media_type="application/json",
+        byte_validation_profile="autotqft-exact-json@v1",
+        identity_validation_profile=(
+            "causal-a1-independent-c7-complete-math-replay@v1"),
+        dependency_extraction_profile="no-dependencies@v1",
+        dependency_rules=(),
+        validator=_independent_c7_math,
+        dependency_extractor=_independent_c7_math_occurrences)
 
 
 def primary_dependency_artifact_profiles():

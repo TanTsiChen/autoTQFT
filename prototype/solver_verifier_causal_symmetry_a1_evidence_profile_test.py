@@ -2,6 +2,7 @@
 """Focused typed-closure controls for the A1 common-member source route."""
 
 import contextlib
+import copy
 import io
 import json
 
@@ -12,6 +13,7 @@ import solver_verifier_causal_symmetry_a1_construction_membership as \
 import solver_verifier_causal_symmetry_a1_construction_membership_test as \
     CONSTRUCTION_FIXTURE
 import solver_verifier_causal_symmetry_a1_evidence_profile as PROFILE
+import solver_verifier_causal_symmetry_a1_independent_c7_test as C7_FIXTURE
 import solver_verifier_causal_symmetry_a1_primary_qualification_test as \
     PRIMARY_FIXTURE
 import solver_verifier_causal_symmetry_a1_verified_category_adapter_test as \
@@ -91,6 +93,30 @@ def _primary_execution():
         execution_type.__init__ = original_init
     assert len(captured) == 1
     return captured[0]
+
+
+def _runtime_v3(execution):
+    base = None
+    for artifact_id in execution.artifact_ids:
+        raw = execution.artifact_bytes(artifact_id)
+        try:
+            document = CI.loads_exact_json(raw.decode("utf-8"))
+        except (UnicodeError, ValueError):
+            continue
+        if document.get("schema") == "exact-runtime-attestation@v1":
+            base = document
+            break
+    assert base is not None
+    runtime = {
+        "schema": PROFILE.C7.C7_RUNTIME.SCHEMA,
+        "observation_context": PROFILE.C7.C7_RUNTIME.OBSERVATION_CONTEXT,
+        "body": copy.deepcopy(base["body"]),
+    }
+    runtime["attestation_id"] = PROFILE.C7.C7_RUNTIME._attestation_id(
+        runtime["observation_context"], runtime["body"])
+    PROFILE.C7.C7_RUNTIME.validate_recorded(
+        runtime, repo=PROFILE.C7._REPO)
+    return runtime
 
 
 def main():
@@ -468,9 +494,45 @@ def main():
         PROFILE.C6.INDEPENDENT.RUNNER.IMPLEMENTATION_SCHEMA:
             set(PROFILE.IMPLEMENTATION_SOURCE_TARGETS),
     }
+    level_one_documents = []
+    for raw in store.values():
+        try:
+            document = CI.loads_exact_json(raw.decode("utf-8"))
+        except (UnicodeError, ValueError):
+            continue
+        if (
+                document.get("schema") == PROFILE.C7.MEMBER_SCHEMA and
+                document["body"]["level"] == 1):
+            level_one_documents.append(document)
+    assert len(level_one_documents) == 1
+    level_one = level_one_documents[0]
+    level_one_body = level_one["body"]
+    logical_f = CI.loads_exact_json(store[
+        level_one_body["logical_f"]["artifact_id"]].decode("utf-8"))
+    logical_r = CI.loads_exact_json(store[
+        level_one_body["logical_r"]["artifact_id"]].decode("utf-8"))
+    runtime_v3 = _runtime_v3(primary_execution)
+    f_math = C7_FIXTURE._math_fixture(
+        logical_f, level_one_body["primary_f_sp2_identity"],
+        level_one_body["primary_f_sp2_identity"], runtime_v3, level="F")
+    r_math = C7_FIXTURE._math_fixture(
+        logical_r, level_one_body["primary_r_sp2_identity"],
+        level_one_body["primary_f_sp2_identity"], runtime_v3, level="R")
+    math_profile = PROFILE.independent_c7_math_artifact_profile()
+    assert math_profile.artifact_schema == PROFILE.C7.C7.MATH_SCHEMA
+    for math in (f_math, r_math):
+        raw = CI.canonical_bytes(math)
+        assert math_profile.validator(raw) == math
+        assert math_profile.dependency_extractor(math) == ()
+        assert tuple(_references(math)) == ()
+    changed_math = copy.deepcopy(f_math)
+    changed_math["body"]["scalar_f_coordinate_count"] += 1
+    rejects(
+        lambda: math_profile.validator(CI.canonical_bytes(changed_math)),
+        "independent C7 math detached from its logical coordinates")
     expanded_profiles = (
         *complete_profiles, *primary_profiles, *blob_profiles,
-        *implementation_profiles)
+        *implementation_profiles, math_profile)
     expanded_schemas = {
         profile.artifact_schema for profile in expanded_profiles}
     expanded_targets = targets | immediate_target_union | set().union(
@@ -493,8 +555,9 @@ def main():
         "plus logical transport and primary implementation dependencies; "
         "three decoded coordinate blobs and thirteen package-owned raw "
         "leaves were reference-free; three selected implementation "
-        "snapshots retained their source closures; every profile remained "
-        "without transitive or authority claims")
+        "snapshots retained their source closures; one self-contained C7 "
+        "math transcript fully replayed; every profile remained without "
+        "transitive or authority claims")
 
 
 if __name__ == "__main__":

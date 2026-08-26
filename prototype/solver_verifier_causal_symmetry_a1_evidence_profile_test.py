@@ -5,6 +5,8 @@ import contextlib
 import copy
 import io
 import json
+import os
+import tempfile
 
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
@@ -15,6 +17,7 @@ import solver_verifier_causal_symmetry_a1_construction_membership_test as \
 import solver_verifier_causal_symmetry_a1_evidence_profile as PROFILE
 import solver_verifier_causal_symmetry_a1_independent_c7_test as C7_FIXTURE
 import solver_verifier_causal_symmetry_a1_independent_c6_test as C6_FIXTURE
+import solver_verifier_causal_symmetry_a1_attempt_test as ATTEMPT_FIXTURE
 import solver_verifier_lane_neutral_category_profile_registry as BASE_REGISTRY
 import solver_verifier_causal_symmetry_a1_primary_qualification_test as \
     PRIMARY_FIXTURE
@@ -146,6 +149,64 @@ def _assurance_execution(primary_execution, independent_execution):
             contextlib.redirect_stderr(io.StringIO()):
         return PROFILE.C6.execute_c6_assurance(
             primary_execution, independent_execution)
+
+
+def _attempt_artifacts():
+    attempt = PROFILE.ATTEMPT
+    adapter = attempt.ADAPTER
+    original_generate = adapter.A1.generate_primary
+
+    def generate(level, *, environment=None, launch_observer=None):
+        del environment
+        assert callable(launch_observer)
+        launch_observer()
+        return copy.deepcopy(ATTEMPT_FIXTURE._primary(level))
+
+    adapter.A1.generate_primary = generate
+    try:
+        with tempfile.TemporaryDirectory() as temporary:
+            completed = attempt.supervise_a1_member(
+                1, base_directory=temporary,
+                attempt_nonce="a1-evidence-profile", invocation_ordinal=1,
+                environment={})
+            state = attempt._open_completed_attempt_state(
+                temporary, completed.attempt_id,
+                completed.terminal_manifest_id)
+            batch = state["batch_state"]
+            selection = completed.qualify_many()[0]
+            rows = [
+                (attempt.INTENT_SCHEMA, state["intent"],
+                 CI.canonical_bytes(state["intent"])),
+                (attempt.TERMINAL_SCHEMA, state["terminal"],
+                 state["terminal_raw"]),
+                (PROFILE.BATCH_ARCHIVE.ROOT_SCHEMA, batch["root"],
+                 CI.canonical_bytes(batch["root"])),
+                (PROFILE.BATCH_ARCHIVE.SELECTION_SCHEMA,
+                 selection, CI.canonical_bytes(selection)),
+                (PROFILE.BUNDLE_V2.SCHEMA, batch["v2_bundle"],
+                 CI.canonical_bytes(batch["v2_bundle"])),
+                (PROFILE.NORMAL_RETURN_REPLAY.SCHEMA,
+                 batch["replay_receipt"],
+                 CI.canonical_bytes(batch["replay_receipt"])),
+                (PROFILE.REAL_BATCH_BRIDGE.SCHEMA, batch["envelope"],
+                 CI.canonical_bytes(batch["envelope"])),
+            ]
+            directory = attempt._attempt_directory(
+                temporary, completed.attempt_id)
+            session = attempt.ARCHIVE.open_archive_session(
+                attempt._intent_registry())
+            closure = session.load(
+                os.path.join(directory, "intent"),
+                state["terminal"]["body"]["intent_archive_manifest_id"])
+            for component in state["intent"]["body"]["producer_components"]:
+                reference = component["artifact"]
+                rows.append((
+                    attempt.COMPONENT_SCHEMA,
+                    closure.artifact_bytes(reference["artifact_id"]),
+                    closure.artifact_bytes(reference["artifact_id"])))
+            return tuple(rows)
+    finally:
+        adapter.A1.generate_primary = original_generate
 
 
 def _runtime_v3(execution):
@@ -776,13 +837,101 @@ def main():
                 CI.canonical_bytes(changed_kernel)),
         "independent kernel claiming category identity")
 
+    archive_profiles = PROFILE.a1_archive_artifact_profiles()
+    archive_by_schema = {
+        profile.artifact_schema: profile for profile in archive_profiles}
+    expected_archive_targets = {
+        PROFILE.BATCH_ARCHIVE.SELECTION_SCHEMA:
+            set(PROFILE.ARCHIVE_SELECTION_TARGETS),
+        PROFILE.ATTEMPT.TERMINAL_SCHEMA:
+            set(PROFILE.ATTEMPT_TERMINAL_TARGETS),
+        PROFILE.ATTEMPT.INTENT_SCHEMA:
+            set(PROFILE.ATTEMPT_INTENT_TARGETS),
+        PROFILE.BATCH_ARCHIVE.ROOT_SCHEMA:
+            set(PROFILE.ARCHIVE_ROOT_TARGETS),
+        PROFILE.BUNDLE_V2.SCHEMA: set(PROFILE.V2_BUNDLE_TARGETS),
+        PROFILE.NORMAL_RETURN_REPLAY.SCHEMA:
+            set(PROFILE.NORMAL_RETURN_REPLAY_TARGETS),
+        PROFILE.REAL_BATCH_BRIDGE.SCHEMA:
+            set(PROFILE.REAL_BATCH_BRIDGE_TARGETS),
+        PROFILE.ATTEMPT.COMPONENT_SCHEMA: set(),
+    }
+    assert set(archive_by_schema) == set(expected_archive_targets)
+    archive_documents = {schema: [] for schema in archive_by_schema}
+    for schema, document, raw in _attempt_artifacts():
+        archive_documents[schema].append((document, raw))
+    assert {
+        schema: len(documents)
+        for schema, documents in archive_documents.items()
+    } == {
+        PROFILE.BATCH_ARCHIVE.SELECTION_SCHEMA: 1,
+        PROFILE.ATTEMPT.TERMINAL_SCHEMA: 1,
+        PROFILE.ATTEMPT.INTENT_SCHEMA: 1,
+        PROFILE.BATCH_ARCHIVE.ROOT_SCHEMA: 1,
+        PROFILE.BUNDLE_V2.SCHEMA: 1,
+        PROFILE.NORMAL_RETURN_REPLAY.SCHEMA: 1,
+        PROFILE.REAL_BATCH_BRIDGE.SCHEMA: 1,
+        PROFILE.ATTEMPT.COMPONENT_SCHEMA: 7,
+    }
+    observed_archive_targets = {}
+    for schema, documents in archive_documents.items():
+        profile = archive_by_schema[schema]
+        observed = set()
+        for document, raw in documents:
+            assert profile.validator(raw) == document
+            occurrences = profile.dependency_extractor(document)
+            expected = tuple(_references(document)) \
+                if isinstance(document, dict) else ()
+            assert tuple(row.reference for row in occurrences) == expected
+            observed.update(
+                row.reference["artifact_schema"] for row in occurrences)
+        observed_archive_targets[schema] = observed
+    assert observed_archive_targets == expected_archive_targets
+
+    changed_bundle = copy.deepcopy(archive_documents[
+        PROFILE.BUNDLE_V2.SCHEMA][0][0])
+    changed_bundle["body"]["admission_authority"] = True
+    changed_bundle["bundle_id"] = PROFILE.BUNDLE_V2._bundle_id(
+        changed_bundle["body"])
+    rejects(
+        lambda: archive_by_schema[PROFILE.BUNDLE_V2.SCHEMA].validator(
+            CI.canonical_bytes(changed_bundle)),
+        "v2 bundle with reminted admission authority")
+    changed_replay = copy.deepcopy(archive_documents[
+        PROFILE.NORMAL_RETURN_REPLAY.SCHEMA][0][0])
+    changed_replay["body"][
+        "adapter_normal_return_batch_authenticated"] = False
+    changed_replay["receipt_id"] = (
+        PROFILE.NORMAL_RETURN_REPLAY._receipt_id(changed_replay["body"]))
+    rejects(
+        lambda: archive_by_schema[
+            PROFILE.NORMAL_RETURN_REPLAY.SCHEMA].validator(
+                CI.canonical_bytes(changed_replay)),
+        "replay receipt dropping normal-return authentication")
+    changed_bridge = copy.deepcopy(archive_documents[
+        PROFILE.REAL_BATCH_BRIDGE.SCHEMA][0][0])
+    changed_bridge["body"]["category_verifier_replayed"] = True
+    changed_bridge["bridge_id"] = PROFILE.REAL_BATCH_BRIDGE._bridge_id(
+        changed_bridge["body"])
+    rejects(
+        lambda: archive_by_schema[
+            PROFILE.REAL_BATCH_BRIDGE.SCHEMA].validator(
+                CI.canonical_bytes(changed_bridge)),
+        "bridge claiming category-verifier replay")
+    rejects(
+        lambda: archive_by_schema[
+            PROFILE.ATTEMPT.COMPONENT_SCHEMA].validator(b""),
+        "empty producer component")
+
     expanded_profiles = (
         *complete_profiles, *primary_profiles, *blob_profiles,
-        *implementation_profiles, math_profile, *sp2_profiles, *c6_profiles)
+        *implementation_profiles, math_profile, *sp2_profiles, *c6_profiles,
+        *archive_profiles)
     expanded_schemas = {
         profile.artifact_schema for profile in expanded_profiles}
     expanded_targets = targets | immediate_target_union | set().union(
-        *observed_primary_targets.values(), *observed_c6_targets.values())
+        *observed_primary_targets.values(), *observed_c6_targets.values(),
+        *observed_archive_targets.values())
     expanded_stubs = tuple(
         _stub_profile(schema)
         for schema in sorted(expanded_targets - expanded_schemas))
@@ -793,11 +942,7 @@ def main():
     base_registry = (
         BASE_REGISTRY.compile_lane_neutral_category_profile_registry_candidate())
     owned_schemas = set(base_registry._profiles) | expanded_schemas
-    remaining_direct_schemas = expanded_targets - owned_schemas
-    assert remaining_direct_schemas == {
-        "scientific-archived-proposal-selection-qualification@v1-candidate",
-        "scientific-causal-symmetry-attempt-terminal@v1-candidate",
-    }
+    assert expanded_targets - owned_schemas == set()
 
     print(
         "solver_verifier_causal_symmetry_a1_evidence_profile_test: PASS; "
@@ -815,8 +960,9 @@ def main():
         "joins; fourteen C6 dependency profiles covered the actual four-member "
         "independent execution and evidence-only assurance join while exposing "
         "the historical source closure's untyped inventory boundary; every "
-        "profile remained without transitive or authority claims; exactly two "
-        "direct archive schemas remained explicit")
+        "profile remained without transitive or authority claims; eight A1 "
+        "attempt/archive profiles closed the direct-schema frontier without "
+        "turning archive persistence into scientific evidence")
 
 
 if __name__ == "__main__":

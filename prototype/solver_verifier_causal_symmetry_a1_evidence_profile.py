@@ -26,6 +26,13 @@ import solver_verifier_causal_symmetry_a1_independent_c7 as C7
 import solver_verifier_contract as CONTRACT
 
 
+ATTEMPT = CONSTRUCTION.PACKAGE.ATTEMPT
+BATCH_ARCHIVE = CONSTRUCTION.PACKAGE.BATCH_ARCHIVE
+BUNDLE_V2 = BATCH_ARCHIVE.BUNDLE_V2
+NORMAL_RETURN_REPLAY = BATCH_ARCHIVE.REPLAY
+REAL_BATCH_BRIDGE = BATCH_ARCHIVE.BRIDGE
+
+
 DEPENDENCY_PROFILE = (
     "causal-a1-common-source-complete-direct-artifact-occurrences@v1")
 IMMEDIATE_DEPENDENCY_PROFILE = (
@@ -282,6 +289,69 @@ C6_ASSURANCE_RESULT_TARGETS = tuple(sorted({
     C6.PRIMARY.QUALIFICATION_SCHEMA,
     C6.PRIMARY.SCHEMA,
     CONTRACT.RECEIPT_SCHEMA,
+}))
+
+ARCHIVE_SELECTION_TARGETS = tuple(sorted({
+    "complete-exact-nfr-presentation@v1",
+    ATTEMPT.ADAPTER.ORIGIN_SCHEMA,
+    REAL_BATCH_BRIDGE.SCHEMA,
+    BATCH_ARCHIVE.ROOT_SCHEMA,
+    NORMAL_RETURN_REPLAY.SCHEMA,
+    CONTRACT.BUNDLE_SCHEMA,
+    BUNDLE_V2.SCHEMA,
+    CONTRACT.REQUEST_SCHEMA,
+    ATTEMPT.ADAPTER.A1.PRIMARY_SCHEMA,
+}))
+
+ATTEMPT_TERMINAL_TARGETS = tuple(sorted({
+    ATTEMPT.INTENT_SCHEMA,
+    BATCH_ARCHIVE.ROOT_SCHEMA,
+    CONTRACT.REQUEST_SCHEMA,
+}))
+
+ATTEMPT_INTENT_TARGETS = tuple(sorted({
+    CONTRACT.REQUEST_SCHEMA,
+    "symmetry-construction-ruleset@v1-candidate",
+    "symmetry-constructor-parameter@v1-candidate",
+    ATTEMPT.COMPONENT_SCHEMA,
+}))
+
+ARCHIVE_ROOT_TARGETS = tuple(sorted({
+    "complete-exact-nfr-presentation@v1",
+    ATTEMPT.ADAPTER.ORIGIN_SCHEMA,
+    REAL_BATCH_BRIDGE.SCHEMA,
+    NORMAL_RETURN_REPLAY.SCHEMA,
+    CONTRACT.BUNDLE_SCHEMA,
+    BUNDLE_V2.SCHEMA,
+    CONTRACT.REQUEST_SCHEMA,
+    ATTEMPT.ADAPTER.A1.PRIMARY_SCHEMA,
+    "symmetry-construction-ruleset@v1-candidate",
+    "symmetry-constructor-parameter@v1-candidate",
+}))
+
+V2_BUNDLE_TARGETS = tuple(sorted({
+    "complete-exact-nfr-presentation@v1",
+    CONTRACT.REQUEST_SCHEMA,
+    ATTEMPT.ADAPTER.A1.PRIMARY_SCHEMA,
+    "symmetry-construction-ruleset@v1-candidate",
+    "symmetry-constructor-parameter@v1-candidate",
+}))
+
+NORMAL_RETURN_REPLAY_TARGETS = tuple(sorted({
+    "complete-exact-nfr-presentation@v1",
+    ATTEMPT.ADAPTER.ORIGIN_SCHEMA,
+    BUNDLE_V2.SCHEMA,
+    CONTRACT.REQUEST_SCHEMA,
+    ATTEMPT.ADAPTER.A1.PRIMARY_SCHEMA,
+    "symmetry-construction-ruleset@v1-candidate",
+    "symmetry-constructor-parameter@v1-candidate",
+}))
+
+REAL_BATCH_BRIDGE_TARGETS = tuple(sorted({
+    NORMAL_RETURN_REPLAY.SCHEMA,
+    CONTRACT.BUNDLE_SCHEMA,
+    BUNDLE_V2.SCHEMA,
+    CONTRACT.REQUEST_SCHEMA,
 }))
 
 
@@ -670,6 +740,138 @@ def _validate_independent_input(document):
         raise CausalA1EvidenceProfileRejected(
             "independent C6 input failed its existing local validator") \
             from exc
+
+
+def _require_authority_false(value, label):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key.endswith("_authority") and item is not False:
+                _reject(label + " acquired authority at " + key)
+            if key == "scientific_verdict" and item != "NONE":
+                _reject(label + " acquired a scientific verdict")
+            _require_authority_false(item, label)
+    elif isinstance(value, list):
+        for item in value:
+            _require_authority_false(item, label)
+
+
+def _validate_v2_bundle_local(document):
+    try:
+        BUNDLE_V2._schema_validator().validate(document)
+    except Exception as exc:
+        raise CausalA1EvidenceProfileRejected(
+            "A1 archived v2 bundle failed its strict schema") from exc
+    body = document["body"]
+    proposals = body["proposals"]
+    accounting = body["proposal_accounting"]
+    if (
+            document["schema"] != BUNDLE_V2.SCHEMA or
+            document["canonicalizer"] != BUNDLE_V2.CANONICALIZER or
+            document["digest_algorithm"] != BUNDLE_V2.DIGEST_ALGORITHM or
+            document["bundle_id"] != BUNDLE_V2._bundle_id(body) or
+            body["authority"] != BUNDLE_V2.AUTHORITY or
+            body["execution_outcome"] != "COMPLETED" or
+            not isinstance(proposals, list) or len(proposals) != 1 or
+            accounting["adapter_declared_normal_return_presentations_observed"]
+                != 1 or
+            accounting["complete_presentations_retained"] != 1 or
+            accounting["distinct_complete_presentations"] != 1 or
+            accounting["byte_duplicate_materializations"] != 0 or
+            accounting["emitted_distinct_proposals"] != 1 or
+            len(accounting["invocations"]) != 1 or
+            body["certificate_candidates"] != [] or
+            body["resume_frontiers"] != []):
+        _reject("A1 archived v2 bundle changed its one-return local scope")
+    _require_authority_false(document, "A1 archived v2 bundle")
+    return document
+
+
+def _validate_normal_return_replay_local(document):
+    try:
+        NORMAL_RETURN_REPLAY._schema_validator().validate(document)
+    except Exception as exc:
+        raise CausalA1EvidenceProfileRejected(
+            "A1 normal-return replay failed its strict schema") from exc
+    body = document["body"]
+    if (
+            document["schema"] != NORMAL_RETURN_REPLAY.SCHEMA or
+            document["canonicalizer"] != CONTRACT.CANONICALIZER or
+            document["digest_algorithm"] != CONTRACT.DIGEST_ALGORITHM or
+            document["receipt_id"] !=
+                NORMAL_RETURN_REPLAY._receipt_id(body) or
+            body["authority"] != NORMAL_RETURN_REPLAY.AUTHORITY or
+            body["authenticated_proposition"] !=
+                NORMAL_RETURN_REPLAY.AUTHENTICATED_PROPOSITION or
+            body["solver_route_profile"] != NORMAL_RETURN_REPLAY.A1_ROUTE or
+            body["invocation_ordinal"] != 1 or
+            body["adapter_normal_return_batch_authenticated"] is not True or
+            body["adapter_normal_return_batch_retention_authenticated"] is not
+                True or
+            body["authenticated_normal_return_presentation_count"] != 1 or
+            body["distinct_proposal_count"] != 1 or
+            body["byte_duplicate_materialization_count"] != 0 or
+            len(body["proposal_artifacts"]) != 1 or
+            len(body["reconstructed_presentations"]) != 1):
+        _reject("A1 normal-return replay changed its one-return local scope")
+    _require_authority_false(document, "A1 normal-return replay")
+    return document
+
+
+def _validate_real_batch_bridge_local(document):
+    required_body = {
+        "authority", "request_reference", "v1_proposal_bundle_reference",
+        "v2_proposal_bundle_reference",
+        "normal_return_replay_receipt_reference", "solver_route_profile",
+        "bridged_declared_invocation_count", "v1_bundle_identity_preserved",
+        "v2_bundle_identity_preserved", "normal_return_replay_completed",
+        "producer_or_solver_reinvoked", "category_verifier_replayed",
+        "source_adapter_factory_authenticated",
+        "producer_normal_return_causally_established",
+        "causal_invocation_provenance_authority", "process_local_only",
+        "durable_handoff_authority",
+        "arbitrary_interruption_losslessness_authority",
+        "raw_candidate_disposition_authority", "coverage_authority",
+        "equivalence_authority", "scientific_verdict", "verdict_authority",
+        "category_identity_authority", "admission_authority",
+        "release_authority", "writer_authority", "product_authority",
+    }
+    if (
+            not isinstance(document, dict) or set(document) != {
+                "schema", "canonicalizer", "digest_algorithm", "bridge_id",
+                "body"} or
+            document.get("schema") != REAL_BATCH_BRIDGE.SCHEMA or
+            document.get("canonicalizer") != CONTRACT.CANONICALIZER or
+            document.get("digest_algorithm") != CONTRACT.DIGEST_ALGORITHM or
+            not isinstance(document.get("body"), dict) or
+            set(document["body"]) != required_body):
+        _reject("A1 real-batch bridge changed its local envelope")
+    body = document["body"]
+    if (
+            document["bridge_id"] != REAL_BATCH_BRIDGE._bridge_id(body) or
+            body["authority"] != REAL_BATCH_BRIDGE.AUTHORITY or
+            body["solver_route_profile"] != NORMAL_RETURN_REPLAY.A1_ROUTE or
+            body["bridged_declared_invocation_count"] != 1 or
+            any(body[field] is not True for field in (
+                "v1_bundle_identity_preserved", "v2_bundle_identity_preserved",
+                "normal_return_replay_completed", "process_local_only")) or
+            any(body[field] is not False for field in (
+                "producer_or_solver_reinvoked", "category_verifier_replayed",
+                "source_adapter_factory_authenticated",
+                "producer_normal_return_causally_established"))):
+        _reject("A1 real-batch bridge changed its one-return local scope")
+    _require_authority_false(document, "A1 real-batch bridge")
+    return document
+
+
+def _component_bytes_loader(raw):
+    if type(raw) is not bytes or not raw:
+        _reject("A1 attempt producer component requires nonempty exact bytes")
+    return raw
+
+
+def _component_bytes_occurrences(raw):
+    _component_bytes_loader(raw)
+    return ()
 
 
 def _validate_local_kernel_document(kernel, *, braided):
@@ -1225,6 +1427,60 @@ def c6_dependency_artifact_profiles():
             C6.SCHEMA, C6.validate_result,
             C6_ASSURANCE_RESULT_TARGETS, "c6-assurance-result",
             dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+    )
+
+
+def a1_archive_artifact_profiles():
+    """Describe the A1 attempt/archive subgraph without redoing persistence.
+
+    Existing intent, terminal, archive-root, and selection validators retain
+    their exact envelopes.  The v2 bundle, replay receipt, and bridge profiles
+    validate strict local A1 normal-return structure; the existing physical
+    attempt/archive reopen remains responsible for their request/bundle/owner
+    cross-document joins.  No profile is a persistence or scientific claim.
+    """
+    return (
+        _profile(
+            BATCH_ARCHIVE.SELECTION_SCHEMA,
+            BATCH_ARCHIVE.validate_selection_qualification,
+            ARCHIVE_SELECTION_TARGETS, "a1-archive-selection",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            ATTEMPT.TERMINAL_SCHEMA, ATTEMPT.validate_terminal,
+            ATTEMPT_TERMINAL_TARGETS, "a1-attempt-terminal",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            ATTEMPT.INTENT_SCHEMA, ATTEMPT.validate_intent,
+            ATTEMPT_INTENT_TARGETS, "a1-attempt-intent",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            BATCH_ARCHIVE.ROOT_SCHEMA, BATCH_ARCHIVE.validate_archive_root,
+            ARCHIVE_ROOT_TARGETS, "a1-normal-return-archive-root",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            BUNDLE_V2.SCHEMA, _validate_v2_bundle_local,
+            V2_BUNDLE_TARGETS, "a1-v2-proposal-bundle-local",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            NORMAL_RETURN_REPLAY.SCHEMA,
+            _validate_normal_return_replay_local,
+            NORMAL_RETURN_REPLAY_TARGETS,
+            "a1-normal-return-replay-local",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            REAL_BATCH_BRIDGE.SCHEMA, _validate_real_batch_bridge_local,
+            REAL_BATCH_BRIDGE_TARGETS, "a1-real-batch-bridge-local",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        CLOSURE.ArtifactProfile(
+            artifact_schema=ATTEMPT.COMPONENT_SCHEMA,
+            media_type="application/octet-stream",
+            byte_validation_profile="autotqft-exact-bytes@v1",
+            identity_validation_profile=(
+                "causal-a1-attempt-component-content-address@v1"),
+            dependency_extraction_profile="no-dependencies@v1",
+            dependency_rules=(),
+            validator=_component_bytes_loader,
+            dependency_extractor=_component_bytes_occurrences),
     )
 
 

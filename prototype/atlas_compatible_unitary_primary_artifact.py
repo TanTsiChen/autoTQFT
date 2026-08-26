@@ -506,12 +506,12 @@ def _run_replay(logical_identity):
                 julia, "--startup-file=no", "--history-file=no",
                 "--project=" + project, JULIA_DRIVER, spec_path, witness_path,
             ],
-            cwd=_REPO, text=True, capture_output=True, check=False)
+            cwd=_REPO, text=True, stdout=subprocess.PIPE, stderr=None,
+            check=False)
     if completed.returncode != 0:
-        detail = completed.stderr.strip().splitlines()
-        suffix = "\n" + "\n".join(detail[-12:]) if detail else ""
         raise RuntimeError(
-            "exact compatible-unitarity replay failed" + suffix)
+            "exact compatible-unitarity replay failed with return code " +
+            str(completed.returncode))
     replay = CI.loads_exact_json(completed.stdout)
     required = {
         "schema", "braided_parent_replayed",

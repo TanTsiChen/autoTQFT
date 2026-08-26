@@ -33,7 +33,7 @@ CONTRACT_SEMANTICS = (
     "snapshot-without-runtime-predecessor-execution")
 RUNTIME_BODY_SCHEMA = "scientific-runtime-contract-body@v1"
 REGISTRY_SHA256 = (
-    "b773535d4561956af625aa17fab42b820dcd154fbba29c241483cde406b4dd75")
+    "3946f544ff3f8a48a6dfa08850d2e50734dc2aee284351edade56908635bd903")
 SEMANTIC_PROJECTION_SHA256 = (
     "4aa0ec6ece55fd61eb8ad5435a71628dc1ae831c6e84024b2e25c5e75ae0c0bb")
 

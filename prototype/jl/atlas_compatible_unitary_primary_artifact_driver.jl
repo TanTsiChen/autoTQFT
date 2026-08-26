@@ -8,7 +8,9 @@ does not search over metrics or compute a metric quotient.
 """
 
 include(joinpath(@__DIR__, "src", "Verify.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Verify
+using .ScientificExactVerifierProgress
 import JSON
 import Nemo
 
@@ -62,7 +64,11 @@ function main()
         error(
             "compatible-unitarity content-bound replay requires a complete " *
             "recognized multiplicity-free spec@v3 parent")
-    braided = Verify.verify_braided_v2(spec_path)
+    braided = Verify.verify_braided_v2(
+        spec_path; progress=verifier_progress_callback(
+            "atlas_compatible_unitary_primary_replay",
+            "ATLAS_COMPATIBLE_UNITARY_BRAIDED_PARENT_REPLAY",
+            "braided-parent-replay"))
     braided[1] == :PROVED ||
         error(
             "compatible-unitarity content-bound replay requires a proved " *

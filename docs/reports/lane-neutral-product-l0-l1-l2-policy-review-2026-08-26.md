@@ -4,6 +4,14 @@
 immutable activation, current-scope authority, domain-cover authority, or
 release authority is minted by this document
 
+**Accepted successor:** [ADR 0050](../decisions/0050-lane-neutral-product-comparison-scope-and-trust-selection.md)
+accepts the audited policy with corrections.  It renames the comparison
+layers P0/P1/P2/P3, removes construction lineage from P0, predeclares scope
+before output closure, compares semantic evidence adequacy rather than
+incidental proof realization, and removes future scalar/matrix overlap from
+the first projector's blockers.  The proposal below remains historical review
+input and is not implementation authority where it differs from ADR 0050.
+
 ## Question
 
 The real six-member lane-neutral package has crossed the common router,

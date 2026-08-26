@@ -1,6 +1,6 @@
 # Scope, stages, status — the canonical map
 
-> **2026-08-26T18:55Z live scientific/product successor (supersedes every
+> **2026-08-26T22:22Z live scientific/product successor (supersedes every
 > earlier live-status paragraph below, while retaining their completed
 > evidence):** the exact six-member factorized-siblings/A1 route has now
 > crossed the full authority-free product-candidate boundary.  A fresh
@@ -16,32 +16,47 @@
 > identical membership supported twice is coalesced once while both evidence
 > occurrences remain.  The exact evidence and remaining boundary are recorded
 > in the [six-member current-view readiness checkpoint](reports/lane-neutral-six-member-current-view-readiness-2026-08-26.md).
-> Immutable rules, the out-of-package trust decision, reviewed
-> lineage-independent L0/L1/L2 comparison roots, released current-view/writer,
-> product, census, novelty, external-union, and genesis authority all remain
-> open; this is not a released database.  The nonauthoritative
+> ADR 0050 now accepts the science-first comparison, selected-scope, origin,
+> and trust semantics: P0 is the typed F/R mathematical inventory, P1 is the
+> versioned presentation/membership/parent/edge graph, P2 is semantic evidence
+> adequacy, and P3 retains exact run history.  The six semantic R members and
+> mechanical F-parent/current closure replace any output-defined denominator;
+> the activation manifest is non-self-referential and a separately trusted
+> signed tag binds its commit.  The first authority-free implementation now
+> passes its focused, compatibility, schema, and isolated real-product gates.
+> It resolves the semantic scope before P0--P3 projection, keeps the scope
+> definition separate from its exact current-view resolution, reuses the
+> authenticated public reopen closure, and reconstructs P0/P1/P2 from the P3
+> byte closure before returning.  The latest isolated real gate completed in
+> 217.99 seconds.  Presentation/membership/current-scope accounting is closed
+> for this candidate, while construction/relation-edge accounting, a retained
+> generation-one commit receipt, two clean-run P0/P1/P2 comparison, immutable
+> implementation activation, concrete signer selection, released current-
+> view/writer, product, census, novelty, external-union, and genesis authority
+> remain open.  This is not a released database.  The historical
 > [comparison-policy review](reports/lane-neutral-product-l0-l1-l2-policy-review-2026-08-26.md)
 > and
 > [immutable-activation preflight](reports/lane-neutral-product-immutable-activation-preflight-2026-08-26.md)
-> now expose the exact remaining human choices without self-activating them.
+> reviews record the pre-decision alternatives without self-activating them.
 >
 > The A1 levels-five-through-thirteen differential has advanced through the
-> complete level-12 dense pentagon denominator of 28,477,943 and dense
-> hexagon denominator of 466,102.  Its immutable worker has entered the
-> level-12 path pentagon denominator of 5,770,583; level 13 still follows, so
-> no family root or path activation exists.  All five R4_005 exact-GB arms
+> complete level-12 dense pentagon denominator of 28,477,943, dense hexagon
+> denominator of 466,102, path pentagon denominator of 5,770,583, and path
+> hexagon denominator of 87,906.  Its immutable worker has entered the
+> level-13 dense pentagon denominator of 52,930,944, so no family root or path
+> activation exists.  All five R4_005 exact-GB arms
 > remain CPU-active and nonterminal.  The 16-generator `std` and 8-generator
 > `mstd` arms continue to emit new native basis/reduction events with observed
-> critical-pair queues near 3.93 million and 4.44 million respectively; the
+> critical-pair queues near 4.01 million and 4.50 million respectively; the
 > other three retain their previously distinguished pending stages.  No R4
 > arm has produced a proposal, verifier receipt, result, failure root, or
 > COMPLETE, and no whole-task percentage or ETA is inferred.
 >
-> Main development remains on one clean `main`; only the six active scientific
-> computations use detached worktrees.  The next category-product action is a
-> review packet and explicit human immutable-activation decision, not another
-> self-authorizing framework.  Search development continues in parallel and
-> does not wait for product release or the external-database benchmark.
+> Main development remains in the primary `main` worktree; only the six active
+> scientific computations use detached worktrees.  Search development now
+> resumes as the primary line.  The remaining bounded ADR-0050 edge projection
+> and two-clean-run controls are independent product follow-ups, not immutable
+> activation and not blockers for search or the external-database benchmark.
 
 > **2026-08-26T06:48Z live operational successor (supersedes every earlier
 > live-status paragraph below, but not their retained scientific results):**

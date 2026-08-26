@@ -3,6 +3,13 @@
 **Status:** human review preparation; no trust record, release root, current
 scope, product authority, or immutable activation is created here
 
+**Accepted successor:** [ADR 0050](../decisions/0050-lane-neutral-product-comparison-scope-and-trust-selection.md)
+accepts the signed-tag architecture while correcting its self-reference: an
+activation manifest stored in the activation commit cannot contain that same
+commit or tree identity.  The signed annotated tag binds the commit, and the
+commit binds the manifest.  The proposal below remains historical preflight
+input and is not implementation authority where it differs from ADR 0050.
+
 ## Outcome
 
 The repository has no existing release tag, detached-signature convention, or

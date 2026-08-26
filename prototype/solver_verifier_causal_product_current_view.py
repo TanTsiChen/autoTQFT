@@ -888,12 +888,19 @@ def _loads_exact(raw, validator, label):
         raise CausalProductRejected(label + " failed validation") from exc
 
 
+_AUTHENTICATED_PUBLIC_REOPEN = object()
+
+
 class ResolvedCausalProductCurrentView:
     """Immutable process-local authenticated view of one active candidate."""
 
-    __slots__ = ("_snapshot_raw", "_head_raw", "_record_raw", "_sealed")
+    __slots__ = (
+        "_snapshot_raw", "_head_raw", "_record_raw", "_artifact_raw",
+        "_authenticated_artifact_closure", "_sealed")
 
-    def __init__(self, snapshot, head, records):
+    def __init__(
+            self, snapshot, head, records, artifacts=None,
+            _reopen_token=None):
         object.__setattr__(self, "_snapshot_raw", CI.canonical_bytes(snapshot))
         object.__setattr__(
             self, "_head_raw", None if head is None else
@@ -902,6 +909,18 @@ class ResolvedCausalProductCurrentView:
             self, "_record_raw", {
                 key: CI.canonical_bytes(value)
                 for key, value in records.items()})
+        if artifacts is None:
+            artifacts = {}
+        if (
+                not isinstance(artifacts, dict) or
+                any(not isinstance(key, str) or not isinstance(raw, bytes)
+                    for key, raw in artifacts.items())):
+            raise CausalProductRejected(
+                "resolved current-view artifacts are not exact bytes")
+        object.__setattr__(self, "_artifact_raw", dict(artifacts))
+        object.__setattr__(
+            self, "_authenticated_artifact_closure",
+            _reopen_token is _AUTHENTICATED_PUBLIC_REOPEN)
         object.__setattr__(self, "_sealed", True)
 
     def __setattr__(self, _name, _value):
@@ -934,10 +953,40 @@ class ResolvedCausalProductCurrentView:
             key: _loads_exact(raw, validate_record, "cached product record")
             for key, raw in self._record_raw.items()}
 
+    @property
+    def artifact_ids(self):
+        """Return the authenticated object IDs resolved during public reopen."""
+        return tuple(sorted(self._artifact_raw))
+
+    @property
+    def authenticated_artifact_closure(self):
+        """Report whether public reopen authenticated the cached closure."""
+        return self._authenticated_artifact_closure
+
+    def artifact_bytes(self, artifact_id):
+        """Return one authenticated exact object without exposing mutable state."""
+        if not isinstance(artifact_id, str):
+            raise CausalProductRejected(
+                "resolved current-view artifact ID is not text")
+        try:
+            return bytes(self._artifact_raw[artifact_id])
+        except KeyError as exc:
+            raise CausalProductRejected(
+                "resolved current-view artifact is absent") from exc
+
+
+def _observe_current_view(observer, phase):
+    if observer is not None:
+        if not callable(observer):
+            raise TypeError("current-view observer must be callable")
+        observer(phase)
+
 
 def open_current_view(
-        product_directory, *, expected_head_revision_id=_EXPECTED_HEAD_UNSET):
+        product_directory, *, expected_head_revision_id=_EXPECTED_HEAD_UNSET,
+        _reopen_observer=None):
     """Load and authenticate the active candidate snapshot exactly once."""
+    _observe_current_view(_reopen_observer, "reopen_started")
     if (
             expected_head_revision_id is not _EXPECTED_HEAD_UNSET and
             expected_head_revision_id is not None):
@@ -949,7 +998,10 @@ def open_current_view(
         if expected_head_revision_id not in {_EXPECTED_HEAD_UNSET, None}:
             raise CausalProductRejected(
                 "expected an active head in an absent candidate product")
-        return ResolvedCausalProductCurrentView(_empty_snapshot(), None, {})
+        resolved = ResolvedCausalProductCurrentView(
+            _empty_snapshot(), None, {}, {}, _AUTHENTICATED_PUBLIC_REOPEN)
+        _observe_current_view(_reopen_observer, "empty_view_returned")
+        return resolved
     active_entries = sorted(os.listdir(active))
     if active_entries not in ([], [_ACTIVE_HEAD_FILE]):
         raise CausalProductRejected(
@@ -957,7 +1009,10 @@ def open_current_view(
     if not active_entries:
         if expected_head_revision_id not in {_EXPECTED_HEAD_UNSET, None}:
             raise CausalProductRejected("expected active head is absent")
-        return ResolvedCausalProductCurrentView(_empty_snapshot(), None, {})
+        resolved = ResolvedCausalProductCurrentView(
+            _empty_snapshot(), None, {}, {}, _AUTHENTICATED_PUBLIC_REOPEN)
+        _observe_current_view(_reopen_observer, "empty_view_returned")
+        return resolved
 
     head_raw = _read_regular(_active_path(active), "active candidate head")
     head = _loads_exact(head_raw, validate_head, "active candidate head")
@@ -971,6 +1026,7 @@ def open_current_view(
     if root_raw != head_raw:
         raise CausalProductRejected(
             "active head differs from its immutable root revision")
+    _observe_current_view(_reopen_observer, "active_head_validated")
 
     cache = {}
     snapshot_ref = head["body"]["active_snapshot"]
@@ -981,6 +1037,7 @@ def open_current_view(
             snapshot["snapshot_id"] != snapshot_ref["artifact_id"] or
             snapshot["body"]["generation"] != head["body"]["generation"]):
         raise CausalProductRejected("active head changed its snapshot")
+    _observe_current_view(_reopen_observer, "active_snapshot_validated")
 
     # The mutable selector has one active value, while every prior immutable
     # head revision remains an exact lineage edge.  Bind the head chain to the
@@ -1043,6 +1100,7 @@ def open_current_view(
     if expected_generation != 0:
         raise CausalProductRejected(
             "current-view lineage does not terminate at genesis")
+    _observe_current_view(_reopen_observer, "lineage_validated")
 
     records = {}
     totals = {
@@ -1105,13 +1163,18 @@ def open_current_view(
                 snapshot["body"]["physical_presentation_count"]):
         raise CausalProductRejected(
             "current-view global ownership accounting changed")
+    _observe_current_view(_reopen_observer, "records_validated")
 
     package_ids = set()
     expected_records = {}
     for reference in snapshot["body"]["applied_release_packages"]:
+        _observe_current_view(
+            _reopen_observer, "release_package_replay_started")
         package_raw = _read_object(reference, objects, cache)
         source = _stored_transaction_source(
             reference, package_raw, objects, cache)
+        _observe_current_view(
+            _reopen_observer, "release_package_replay_completed")
         incoming = source["incoming"]
         for key, record in incoming.items():
             if key in expected_records:
@@ -1127,7 +1190,10 @@ def open_current_view(
         raise CausalProductRejected(
             "current-view package/lane/content accounting differs from its "
             "records")
-    return ResolvedCausalProductCurrentView(snapshot, head, records)
+    resolved = ResolvedCausalProductCurrentView(
+        snapshot, head, records, cache, _AUTHENTICATED_PUBLIC_REOPEN)
+    _observe_current_view(_reopen_observer, "reopen_completed")
+    return resolved
 
 
 def _validate_source_blind_origins(resolved_package, qualification):

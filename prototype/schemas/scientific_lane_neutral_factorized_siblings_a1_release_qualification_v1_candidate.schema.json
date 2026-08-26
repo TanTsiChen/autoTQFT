@@ -24,7 +24,8 @@
       "additionalProperties": false,
       "required": [
         "source_member", "category_level", "production_spec",
-        "basis_assurance", "retained_primary_receipt", "fresh_receipt"
+        "basis_assurance", "retained_primary_receipt", "fresh_receipt",
+        "fresh_kernel"
       ],
       "properties": {
         "source_member": {"$ref": "#/$defs/reference"},
@@ -32,7 +33,8 @@
         "production_spec": {"$ref": "#/$defs/reference"},
         "basis_assurance": {"$ref": "#/$defs/reference"},
         "retained_primary_receipt": {"$ref": "#/$defs/reference"},
-        "fresh_receipt": {"$ref": "#/$defs/reference"}
+        "fresh_receipt": {"$ref": "#/$defs/reference"},
+        "fresh_kernel": {"$ref": "#/$defs/reference"}
       }
     }
   },

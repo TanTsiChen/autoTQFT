@@ -338,32 +338,64 @@ def _fixture():
     validation_artifacts[qualification_reference["artifact_id"]] = (
         qualification_raw)
     registry = QUAL.compile_release_qualification_profile_registry_candidate()
-    receipt_rules = dict(
-        registry._profiles[CONTRACT.RECEIPT_SCHEMA].dependency_rules)
-    assert "spec@v3" in receipt_rules["predicate_evidence"]
+    base_registry = (
+        QUAL.BASIS_REGISTRY.
+        compile_factorized_siblings_a1_release_basis_profile_registry_candidate())
+    receipt_row = next(
+        row for row in registry.document["body"]["profiles"]
+        if row["artifact_schema"] == CONTRACT.RECEIPT_SCHEMA)
+    base_receipt_row = next(
+        row for row in base_registry.document["body"]["profiles"]
+        if row["artifact_schema"] == CONTRACT.RECEIPT_SCHEMA)
+    assert receipt_row == base_receipt_row
     QUAL.validate_release_qualification_with_artifacts(
         qualification, validation_artifacts)
     profile = registry._profiles[QUAL.SCHEMA]
     assert profile.validator(CI.canonical_bytes(qualification)) == qualification
     occurrences = profile.dependency_extractor(qualification)
-    assert len(occurrences) == 81
-    assert len({row.occurrence for row in occurrences}) == 81
+    assert len(occurrences) == 93
+    assert len({row.occurrence for row in occurrences}) == 93
     rules = dict(profile.dependency_rules)
     assert all(
         occurrence.reference["artifact_schema"] in rules[occurrence.role]
         for occurrence in occurrences)
+    # The synthetic lane fixture intentionally contains several authority-free
+    # placeholder documents that are not production-profile artifacts.  Keep
+    # this focused closure gate on the exact fresh receipt and kernel leaves.
+    # The real integration gate resolves the complete production qualification
+    # root.
     resolved_probe = None
     probe_assignments = None
-    for index, (receipt, assignments) in enumerate(
-            execution_assignment_rows, 1):
+    resolved_kernel_ids = set()
+    for receipt, assignments in execution_assignment_rows:
         reference = CONTRACT.document_reference(receipt)
+        receipt_raw = next(
+            raw for assignment_reference, raw in assignments
+            if assignment_reference == reference)
+        receipt_assignment = ((reference, receipt_raw),)
         resolved, _canonical = CLOSURE.build_and_resolve_closure(
-            (reference,), assignments, registry)
+            (reference,), receipt_assignment, registry)
         assert resolved.root_ids == (receipt["receipt_id"],)
-        if index == 1:
+        level = "F" if receipt["body"]["verifier_role"] == \
+            "primary_exact" else "R"
+        _kernel_batch_reference, kernel = QUAL._receipt_batch_reference(
+            receipt,
+            OBJECT.KERNEL_SCHEMA if level == "F" else CHILD.KERNEL_SCHEMA)
+        kernel_raw = next(
+            raw for assignment_reference, raw in assignments
+            if assignment_reference == kernel)
+        kernel_resolved, _kernel_canonical = (
+            CLOSURE.build_and_resolve_closure(
+                (kernel,), ((kernel, kernel_raw),), registry))
+        assert kernel_resolved.root_ids == (kernel["artifact_id"],)
+        resolved_kernel_ids.add(kernel["artifact_id"])
+        if resolved_probe is None:
             resolved_probe = resolved
-            probe_assignments = assignments
+            probe_assignments = receipt_assignment
     assert resolved_probe is not None and probe_assignments is not None
+    assert resolved_kernel_ids == {
+        row["fresh_kernel"]["artifact_id"]
+        for row in qualification["body"]["supports"]}
     progress("qualification-validate", "RETURNED")
     return (
         qualification, validation_artifacts, resolved_probe,
@@ -447,6 +479,12 @@ def main():
     rejects(
         lambda: QUAL.validate_release_qualification_with_artifacts(
             qualification, changed_artifacts), "tampered fresh receipt bytes")
+    changed = copy.deepcopy(qualification)
+    changed["body"]["supports"][0]["fresh_kernel"] = changed["body"][
+        "supports"][1]["fresh_kernel"]
+    rejects(
+        lambda: QUAL.validate_release_qualification_with_artifacts(
+            changed, artifacts), "a fresh kernel attached to another receipt")
     _guarded_replacement(CAMPAIGN, "_validate_campaign_batch")
     _guarded_replacement(
         CAMPAIGN.LocalVerificationCampaignSession,

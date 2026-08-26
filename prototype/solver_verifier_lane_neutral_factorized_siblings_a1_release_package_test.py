@@ -149,7 +149,7 @@ def main():
     assert PACKAGE.ASSURANCE_SCHEMA in registry._profiles
     assert registry.document["registry_id"] == (
         "closed-artifact-profile-registry-sha256-"
-        "12caa12176c3aa874eeb9623c1cfc013036d6712b08d59efd27e9559ef381ed8")
+        "e898f93deff2f987962901cce8bfe6c2f10edffa56fc72c128436d86c38e161d")
     progress("package-validation", "RETURNED")
 
     progress("adversarial", "STARTED")

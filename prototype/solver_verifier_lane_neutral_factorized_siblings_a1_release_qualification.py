@@ -53,7 +53,7 @@ AUTHORITY = "fresh_exact_six_member_f_r_verifier_replay_no_release"
 PROFILE_COUNT = 162
 PROFILE_REGISTRY_ID = (
     "closed-artifact-profile-registry-sha256-"
-    "12e6492aa2d7d7cfa30f99873480d847b40295e2ed575657e2619deda4ca7696")
+    "d2b298da26fcb4ccfba0810b27c00a5a91731ff592798fb61c50230bf44d2cf4")
 SCHEMA_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "schemas",
     "scientific_lane_neutral_factorized_siblings_a1_release_qualification_"
@@ -453,6 +453,11 @@ def validate_release_qualification_with_artifacts(document, artifacts):
                     runtime=body["fusion_runtime_contract"],
                     implementation=body["verifier_implementation"],
                     level="F"))
+            _batch_reference, kernel_reference = _receipt_batch_reference(
+                receipt, OBJECT.KERNEL_SCHEMA)
+            if row["fresh_kernel"] != kernel_reference:
+                raise FactorizedSiblingsA1ReleaseQualificationRejected(
+                    "qualification changed a fresh F kernel reference")
             fresh_f[coordinate[0]] = (receipt, receipt_raw)
             prior_item = fusion_items.get(expected_spec["artifact_id"])
             value = (expected_spec, spec_raw)
@@ -511,6 +516,11 @@ def validate_release_qualification_with_artifacts(document, artifacts):
                 runtime=body["braided_runtime_contract"],
                 implementation=body["verifier_implementation"], level="R",
                 parent_receipt_id=parent[0]["receipt_id"]))
+        _batch_reference, kernel_reference = _receipt_batch_reference(
+            receipt, CHILD.KERNEL_SCHEMA)
+        if row["fresh_kernel"] != kernel_reference:
+            raise FactorizedSiblingsA1ReleaseQualificationRejected(
+                "qualification changed a fresh R kernel reference")
         parent_spec_reference = next(
             frow["production_spec"] for frow in f_rows
             if frow["source_member"]["artifact_id"] == member_id)
@@ -600,7 +610,8 @@ def release_qualification_occurrences(document):
                 ("production_spec", "production_spec"),
                 ("basis_assurance", "basis_assurance"),
                 ("retained_receipt", "retained_primary_receipt"),
-                ("fresh_receipt", "fresh_receipt")):
+                ("fresh_receipt", "fresh_receipt"),
+                ("fresh_kernel", "fresh_kernel")):
             rows.append(CLOSURE.DependencyOccurrence(
                 role, "support-%08d-%s" % (
                     index, role.replace("_", "-")), row[field]))
@@ -626,6 +637,8 @@ def release_qualification_profile():
             "occurrences@v1"),
         dependency_rules=(
             ("basis_assurance", (SHARED_BASIS.ASSURANCE_SCHEMA,)),
+            ("fresh_kernel", (
+                OBJECT.KERNEL_SCHEMA, CHILD.KERNEL_SCHEMA)),
             ("fresh_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
             ("pair_disposition", (RELEASE.PAIR_SCHEMA,)),
             ("production_spec", (
@@ -640,29 +653,6 @@ def release_qualification_profile():
         ),
         validator=loads_release_qualification,
         dependency_extractor=release_qualification_occurrences)
-
-
-def _fresh_receipt_occurrences(document):
-    body = document["body"]
-    rows = [
-        CLOSURE.DependencyOccurrence(
-            "verified_subject", "subject", body["subject"]),
-        CLOSURE.DependencyOccurrence(
-            "runtime_contract", "runtime", body["runtime_contract"]),
-        CLOSURE.DependencyOccurrence(
-            "verifier_implementation", "implementation",
-            body["implementation"]),
-    ]
-    rows.extend(CLOSURE.DependencyOccurrence(
-        "validator_component", "component-%08d" % index, reference)
-        for index, reference in enumerate(body["component_closure"], 1))
-    rows.extend(CLOSURE.DependencyOccurrence(
-        "predicate_evidence", "trace-%08d-evidence-%08d" % (
-            trace_index, evidence_index), reference)
-        for trace_index, trace in enumerate(body["execution_trace"], 1)
-        for evidence_index, reference in enumerate(
-            trace["evidence_artifacts"], 1))
-    return tuple(rows)
 
 
 def _validate_campaign_implementation_artifact(raw):
@@ -699,50 +689,6 @@ def compile_release_qualification_profile_registry_candidate():
         BASIS_REGISTRY.
         compile_factorized_siblings_a1_release_basis_profile_registry_candidate())
     profiles = dict(base._profiles)
-    receipt = profiles[CONTRACT.RECEIPT_SCHEMA]
-    rules = dict(receipt.dependency_rules)
-    rules["predicate_evidence"] = tuple(sorted(set(
-        rules["predicate_evidence"]) | {
-            CAMPAIGN.CAMPAIGN_BATCH_SCHEMA, "spec@v3"}))
-    rules["verifier_implementation"] = tuple(sorted(set(
-        rules["verifier_implementation"]) | {CAMPAIGN.IMPLEMENTATION_SCHEMA}))
-    rules["verified_subject"] = tuple(sorted(set(
-        rules["verified_subject"]) | {"spec@v3"}))
-    base_receipt_extractor = receipt.dependency_extractor
-
-    def receipt_extractor(document):
-        body = document["body"]
-        evidence_schemas = {
-            reference["artifact_schema"]
-            for trace in body["execution_trace"]
-            for reference in trace["evidence_artifacts"]}
-        has_batch = CAMPAIGN.CAMPAIGN_BATCH_SCHEMA in evidence_schemas
-        has_implementation = (
-            body["implementation"]["artifact_schema"] ==
-            CAMPAIGN.IMPLEMENTATION_SCHEMA)
-        if has_batch or has_implementation:
-            if (
-                    not has_batch or not has_implementation or
-                    body["verifier_role"] not in {
-                        "primary_exact", "dependent_exact"}):
-                raise FactorizedSiblingsA1ReleaseQualificationRejected(
-                    "fresh receipt markers are incomplete")
-            return _fresh_receipt_occurrences(document)
-        return base_receipt_extractor(document)
-
-    profiles[CONTRACT.RECEIPT_SCHEMA] = CLOSURE.ArtifactProfile(
-        artifact_schema=receipt.artifact_schema,
-        media_type=receipt.media_type,
-        byte_validation_profile=receipt.byte_validation_profile,
-        identity_validation_profile=(
-            "factorized-siblings-a1-fresh-qualified-receipt-content-address@"
-            "v1"),
-        dependency_extraction_profile=(
-            "factorized-siblings-a1-fresh-or-historical-receipt-"
-            "occurrences@v1"),
-        dependency_rules=tuple((role, rules[role]) for role in sorted(rules)),
-        validator=receipt.validator,
-        dependency_extractor=receipt_extractor)
     profiles[CAMPAIGN.IMPLEMENTATION_SCHEMA] = CLOSURE.ArtifactProfile(
         artifact_schema=CAMPAIGN.IMPLEMENTATION_SCHEMA,
         media_type="application/json",
@@ -993,7 +939,7 @@ def _build_qualification(
         elif implementation != body["implementation"]:
             raise FactorizedSiblingsA1ReleaseQualificationRejected(
                 "fresh receipts used more than one implementation")
-        batch, _kernel = _receipt_batch_reference(
+        batch, kernel = _receipt_batch_reference(
             receipt, OBJECT.KERNEL_SCHEMA if level == "F" else
             CHILD.KERNEL_SCHEMA)
         if level == "F":
@@ -1018,6 +964,7 @@ def _build_qualification(
             "basis_assurance": source["assurance"],
             "retained_primary_receipt": retained,
             "fresh_receipt": CONTRACT.document_reference(receipt),
+            "fresh_kernel": kernel,
         })
     supports.sort(key=lambda row: (
         row["source_member"]["artifact_id"], row["category_level"]))

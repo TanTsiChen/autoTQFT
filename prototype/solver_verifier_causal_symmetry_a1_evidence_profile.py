@@ -82,11 +82,22 @@ C7_MEMBER_TARGETS = tuple(sorted({
     "symmetry-category-crosspath-replay@v1",
 }))
 
+C7_IMPLEMENTATION_TARGETS = (
+    "implementation-source@v1",
+    "json-document-source@v1",
+    "json-schema-source@v1",
+    "julia-source@v1",
+    "python-source@v1",
+)
+
 C7_RESULT_TARGETS = tuple(sorted({
     "canonical-identity@v1",
     C7.C6_ASSURANCE.SCHEMA,
+    C7.C7.MATH_SCHEMA,
+    C7.C7_RUNTIME.SCHEMA,
     C7.IMPLEMENTATION_SCHEMA,
     C7.MEMBER_SCHEMA,
+    *C7_IMPLEMENTATION_TARGETS,
 }))
 
 # These four schemas are the first typed layer below the common A1 source
@@ -109,14 +120,6 @@ PRIMARY_QUALIFICATION_TARGETS = tuple(sorted({
     CONTRACT.RECEIPT_SCHEMA,
     C6.PRIMARY.PRIMARY_SP2_SCHEMA,
 }))
-
-C7_IMPLEMENTATION_TARGETS = (
-    "implementation-source@v1",
-    "json-document-source@v1",
-    "json-schema-source@v1",
-    "julia-source@v1",
-    "python-source@v1",
-)
 
 FAMILY_PACKAGE_TARGETS = tuple(sorted({
     "braided-result-replay@v1",
@@ -352,6 +355,40 @@ REAL_BATCH_BRIDGE_TARGETS = tuple(sorted({
     BUNDLE_V2.SCHEMA,
     CONTRACT.REQUEST_SCHEMA,
 }))
+
+# The inherited category-coordinate receipt profile is intentionally narrower
+# than the complete A1 C6 execution trace.  These are the exact additional
+# typed targets observed in the A1 primary, independent, and assurance
+# receipts.  The combined registry overlays only these role-specific targets;
+# it does not turn verification evidence into an arbitrary-schema edge.
+A1_VERIFICATION_RECEIPT_RULE_ADDITIONS = (
+    ("predicate_evidence", tuple(sorted({
+        C6.INDEPENDENT.N_REPLAY.SCHEMA,
+        C6.PRIMARY.RUNTIME.SCHEMA,
+        C6.INDEPENDENT.RUNNER.RUNTIME.SCHEMA,
+        C6.JOIN_CONTEXT_SCHEMA,
+        C6.IMPLEMENTATION_SCHEMA,
+        C6.SOURCE_CLOSURE_SCHEMA,
+        C6.INDEPENDENT.RUNNER.IMPLEMENTATION_SCHEMA,
+        C6.INDEPENDENT.INPUT_SCHEMA,
+        C6.INDEPENDENT.MEMBER_SCHEMA,
+        C6.PRIMARY.QUALIFICATION_SCHEMA,
+        C6.INDEPENDENT.RUNNER.KERNEL_OUTPUT_SCHEMA,
+        C6.PRIMARY.LOCAL.F_KERNEL_SCHEMA,
+        C6.PRIMARY.LOCAL.IMPLEMENTATION_SCHEMA,
+        C6.PRIMARY.LOCAL.R_KERNEL_SCHEMA,
+    }))),
+    ("runtime_contract", tuple(sorted({
+        C6.INDEPENDENT.RUNNER.RUNTIME.SCHEMA,
+        C6.JOIN_CONTEXT_SCHEMA,
+    }))),
+    ("verifier_implementation", tuple(sorted({
+        C6.IMPLEMENTATION_SCHEMA,
+        C6.INDEPENDENT.RUNNER.IMPLEMENTATION_SCHEMA,
+        C6.PRIMARY.LOCAL.IMPLEMENTATION_SCHEMA,
+    }))),
+)
+A1_VERIFICATION_RECEIPT_RULE_ADDITION_COUNT = 19
 
 
 class CausalA1EvidenceProfileRejected(ValueError):

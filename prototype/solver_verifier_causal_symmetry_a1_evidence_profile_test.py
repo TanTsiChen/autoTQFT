@@ -274,7 +274,19 @@ def main():
         PROFILE.C7.MEMBER_SCHEMA: set(PROFILE.C7_MEMBER_TARGETS),
         PROFILE.C7.SCHEMA: set(PROFILE.C7_RESULT_TARGETS),
     }
-    assert observed_targets == expected_targets
+    for schema in (
+            PROFILE.CONSTRUCTION.MEMBERSHIP_SCHEMA,
+            PROFILE.C6.MEMBER_SCHEMA,
+            PROFILE.C7.MEMBER_SCHEMA):
+        assert observed_targets[schema] == expected_targets[schema]
+    assert observed_targets[PROFILE.C7.SCHEMA] == {
+        "canonical-identity@v1",
+        PROFILE.C7.C6_ASSURANCE.SCHEMA,
+        PROFILE.C7.IMPLEMENTATION_SCHEMA,
+        PROFILE.C7.MEMBER_SCHEMA,
+    }
+    assert observed_targets[PROFILE.C7.SCHEMA].issubset(
+        expected_targets[PROFILE.C7.SCHEMA])
     assert observed_documents == {
         PROFILE.CONSTRUCTION.MEMBERSHIP_SCHEMA: 4,
         PROFILE.C6.MEMBER_SCHEMA: 4,

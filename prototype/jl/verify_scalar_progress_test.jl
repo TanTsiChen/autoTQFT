@@ -118,6 +118,30 @@ end
                 "resume_authority", "standalone_authority"))
         end
 
+        mktemp() do _stderr_path, stderr_io
+            unknown = (
+                phase="SEARCH_TREE",
+                state="PROGRESS",
+                completed=8,
+                total=nothing,
+                coordinate=(3, 1),
+                orientation=nothing,
+                elapsed_nanoseconds=17,
+            )
+            redirect_stderr(stderr_io) do
+                verifier_progress_callback(
+                    "candidate_equivalence", "FOCUSED_TEST",
+                    "based-ring-search")(unknown)
+            end
+            seekstart(stderr_io)
+            raw = read(stderr_io, String)
+            document = JSON.parse(chomp(raw)[length(
+                "AUTOTQFT_PROGRESS ") + 1:end])
+            @test document["unit_ordinal"] == 8
+            @test document["unit_count"] === nothing
+            @test occursin("completed=8/?", document["message"])
+        end
+
         observer_calls = Ref(0)
         broken = Verify.verify_closed_scalar_object(
             path; progress = event -> begin

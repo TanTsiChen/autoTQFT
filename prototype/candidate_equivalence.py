@@ -60,17 +60,21 @@ _IMPLEMENTATION_FILES = (
     "prototype/exact_runtime_attestation.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/jl/candidate_equivalence_driver.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",
     "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
     "prototype/jl/src/GaugeClasses.jl",
 )
 _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/candidate_equivalence_driver.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
     "prototype/jl/src/GaugeClasses.jl",
 )
@@ -278,7 +282,7 @@ def _run_kernel(
                 env=environment,
                 check=True,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=None,
             )
         except (OSError, subprocess.SubprocessError):
             return {

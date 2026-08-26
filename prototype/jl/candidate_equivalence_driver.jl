@@ -16,14 +16,49 @@ equivalence decision and otherwise remain nonterminal.
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Verify, .GaugeClasses
 using .ExactRuntimeProbe
+using .ScientificExactVerifierProgress
 import JSON
 using SHA
 
 const SCHEMA = "candidate-equivalence-kernel@v1"
 const FUSION_RULESET = "equivalence@v1"
 const BRAIDED_RULESET = "equivalence@v1-joint-fr-gauge@2"
+
+function _progress_callback(unit_id; unit_kind="EQUATION_PREDICATE")
+    common = ScientificExactVerifierProgress.verifier_progress_callback(
+        "candidate_equivalence", "PAIR_DECISION", unit_id;
+        unit_kind=unit_kind)
+    started_ns = time_ns()
+    event -> common((
+        phase=event.phase,
+        state=event.state,
+        completed=event.completed,
+        total=event.total,
+        coordinate=event.coordinate,
+        orientation=nothing,
+        elapsed_nanoseconds=Int(time_ns() - started_ns),
+    ))
+end
+
+function _notify_progress(
+        progress, phase, state, completed, total, coordinate=nothing)
+    progress === nothing && return nothing
+    try
+        progress((
+            phase=String(phase),
+            state=String(state),
+            completed=Int(completed),
+            total=total === nothing ? nothing : Int(total),
+            coordinate=coordinate,
+        ))
+    catch
+        nothing
+    end
+    nothing
+end
 
 function _validate_runtime_request(path; parent_receipt_mode = false)
     runtime = JSON.parsefile(path)
@@ -247,10 +282,18 @@ end
 Colours prune only.  Every completed bijection is rechecked on the complete
 fusion tensor, so correctness does not depend on the pruning invariant.
 """
-function _based_ring_isomorphisms(A, B)
+function _based_ring_isomorphisms(A, B; progress=nothing)
     labels_a, labels_b = A.labels, B.labels
-    length(labels_a) == length(labels_b) ||
+    nodes = Ref(0)
+    _notify_progress(
+        progress, "BASED_RING_ISOMORPHISM_SEARCH", "STARTED",
+        0, nothing, (length(labels_a), length(labels_b)))
+    if length(labels_a) != length(labels_b)
+        _notify_progress(
+            progress, "BASED_RING_ISOMORPHISM_SEARCH", "RETURNED",
+            0, nothing, (0, 0))
         return Vector{Dict{String,String}}()
+    end
     colours_a = Dict(
         a => _object_colour(labels_a, A.unit, A.fusion, a)
         for a in labels_a)
@@ -260,13 +303,23 @@ function _based_ring_isomorphisms(A, B)
     candidates = Dict(
         a => [b for b in labels_b if colours_a[a] == colours_b[b]]
         for a in labels_a)
-    any(isempty, values(candidates)) &&
+    if any(isempty, values(candidates))
+        _notify_progress(
+            progress, "BASED_RING_ISOMORPHISM_SEARCH", "RETURNED",
+            0, nothing, (0, 0))
         return Vector{Dict{String,String}}()
+    end
     order = sort!(collect(labels_a); by = a -> (length(candidates[a]), a))
     out = Vector{Dict{String,String}}()
     mapping = Dict{String,String}()
     used = Set{String}()
     function visit(position)
+        nodes[] += 1
+        if nodes[] == 1 || ispow2(nodes[])
+            _notify_progress(
+                progress, "BASED_RING_ISOMORPHISM_SEARCH", "PROGRESS",
+                nodes[], nothing, (position, length(out)))
+        end
         if position > length(order)
             all(
                 _nv(A.fusion, a, b, c) ==
@@ -292,25 +345,31 @@ function _based_ring_isomorphisms(A, B)
         end
     end
     visit(1)
+    _notify_progress(
+        progress, "BASED_RING_ISOMORPHISM_SEARCH", "RETURNED",
+        nodes[], nothing, (length(order) + 1, length(out)))
     out
 end
 
-function _profile_check(presentation, profile, based_ring = nothing)
+function _profile_check(
+        presentation, profile, based_ring = nothing; progress=nothing)
     # Scalar inputs are parsed and their exact algebraic values rebuilt once.
     # The braided route consumes the already-proved fusion rung instead of
     # invoking another fusion-plus-braiding wrapper on the same artifact.
     result = if presentation.loaded === nothing
         profile == "fusion_category" ?
-            Verify.verify_fusion_category(presentation.path) :
-            Verify.verify_braided(presentation.path)
+            Verify.verify_fusion_category(
+                presentation.path; progress=progress) :
+            Verify.verify_braided(
+                presentation.path; progress=progress)
     else
         fusion = Verify._verify_fusion_category_loaded(
-            presentation.loaded, based_ring)
+            presentation.loaded, based_ring; progress=progress)
         if profile == "fusion_category" || fusion[1] != :PROVED
             fusion
         else
             Verify._verify_braided_after_fusion_loaded(
-                presentation.loaded)
+                presentation.loaded; progress=progress)
         end
     end
     (outcome = String(result[1]), detail = String(result[2]))
@@ -375,7 +434,8 @@ function compare(
         # proof.  The parent-receipt route below consumes those already-issued
         # object propositions and runs only exact pair predicates.
         candidate_check = _profile_check(
-            candidate, profile, candidate_ring_execution.object)
+            candidate, profile, candidate_ring_execution.object;
+            progress=_progress_callback("candidate-profile"))
         candidate_check.outcome == "PROVED" ||
             return _result(
                 candidate_check.outcome == "INPUT_INVALID" ?
@@ -389,7 +449,10 @@ function compare(
                     "candidate_profile_outcome" => candidate_check.outcome))
     end
 
-    isomorphisms = _based_ring_isomorphisms(candidate, reference)
+    isomorphisms = _based_ring_isomorphisms(
+        candidate, reference;
+        progress=_progress_callback(
+            "based-ring-isomorphism-search"; unit_kind="SEARCH_NODE"))
     if isempty(isomorphisms)
         return _result(
             "DISTINCT", profile,
@@ -416,7 +479,8 @@ function compare(
 
     if proved_parent_pair === nothing
         reference_check = _profile_check(
-            reference, profile, reference_ring_execution.object)
+            reference, profile, reference_ring_execution.object;
+            progress=_progress_callback("reference-profile"))
         reference_check.outcome == "PROVED" ||
             return _profile_failure(
                 profile, candidate_check, reference_check)
@@ -462,8 +526,19 @@ function compare(
     end
 
     examined = 0
+    gauge_total = length(isomorphisms)
+    gauge_cadence = max(1, cld(gauge_total, 100))
+    gauge_progress = _progress_callback(
+        "gauge-orbit-relabelings"; unit_kind="GAUGE_RELABELING")
+    _notify_progress(
+        gauge_progress, "GAUGE_ORBIT_RELABELING", "STARTED",
+        0, gauge_total, nothing)
     for sigma in isomorphisms
         examined += 1
+        _notify_progress(
+            gauge_progress, "GAUGE_ORBIT_RELABELING", "PROGRESS",
+            examined - 1, gauge_total,
+            Tuple(sigma[label] for label in labels))
         pulled_f = Dict(
             key => F_r[NTuple{6,String}(sigma[x] for x in key)]
             for key in fkeys)
@@ -481,7 +556,17 @@ function compare(
                 fkeys, rkeys, labels, unit, Nd)
             _same_class(classes)
         end
+        if (examined < gauge_total && examined % gauge_cadence == 0)
+            _notify_progress(
+                gauge_progress, "GAUGE_ORBIT_RELABELING", "OBSERVED",
+                examined, gauge_total,
+                Tuple(sigma[label] for label in labels))
+        end
         if equivalent
+            _notify_progress(
+                gauge_progress, "GAUGE_ORBIT_RELABELING", "RETURNED",
+                examined, gauge_total,
+                Tuple(sigma[label] for label in labels))
             return _result(
                 "EQUIVALENT", profile,
                 "EXACT_COMPLETE_CHARACTER_LATTICE_ORBIT_MATCH",
@@ -498,6 +583,9 @@ function compare(
                     "arithmetic" => "EXACT_QQBAR_AND_INTEGER_LATTICE"))
         end
     end
+    _notify_progress(
+        gauge_progress, "GAUGE_ORBIT_RELABELING", "RETURNED",
+        examined, gauge_total, nothing)
     _result(
         "DISTINCT", profile,
         "EXACT_COMPLETE_CHARACTER_LATTICE_ORBIT_SEPARATION",

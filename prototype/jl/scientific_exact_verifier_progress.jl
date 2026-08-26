@@ -13,6 +13,7 @@ const PROGRESS_SCHEMA =
 
 function _unit_ordinal(event)
     total = event.total
+    total === nothing && return max(1, event.completed)
     total > 0 || return 1
     event.state == "STARTED" && return 1
     event.state == "FAILED" && return min(total, event.completed + 1)
@@ -24,19 +25,20 @@ function _message(event)
         "none" : join(string.(event.coordinate), "|")
     orientation = event.orientation === nothing ?
         "none" : string(event.orientation)
+    total = event.total === nothing ? "?" : string(event.total)
     (
-        "completed=$(event.completed)/$(event.total) " *
+        "completed=$(event.completed)/$total " *
         "coordinate=$coordinate orientation=$orientation " *
         "elapsed_ns=$(event.elapsed_nanoseconds)")
 end
 
-function _event_document(lane, context, unit_id, event)
+function _event_document(lane, context, unit_id, unit_kind, event)
     Dict{String,Any}(
         "schema" => PROGRESS_SCHEMA,
         "lane" => String(lane),
         "context" => String(context),
         "phase" => String(event.phase),
-        "unit_kind" => "EQUATION_PREDICATE",
+        "unit_kind" => String(unit_kind),
         "unit_id" => String(unit_id),
         "unit_ordinal" => _unit_ordinal(event),
         "unit_count" => event.total,
@@ -49,9 +51,9 @@ function _event_document(lane, context, unit_id, event)
     )
 end
 
-function _emit(lane, context, unit_id, event)
+function _emit(lane, context, unit_id, unit_kind, event)
     try
-        document = _event_document(lane, context, unit_id, event)
+        document = _event_document(lane, context, unit_id, unit_kind, event)
         write(stderr, PROGRESS_PREFIX)
         write(stderr, CanonicalIdentity.canonical_bytes(document))
         write(stderr, "\n")
@@ -62,7 +64,8 @@ function _emit(lane, context, unit_id, event)
     nothing
 end
 
-verifier_progress_callback(lane, context, unit_id) =
-    event -> _emit(lane, context, unit_id, event)
+verifier_progress_callback(
+        lane, context, unit_id; unit_kind="EQUATION_PREDICATE") =
+    event -> _emit(lane, context, unit_id, unit_kind, event)
 
 end

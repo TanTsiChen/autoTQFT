@@ -120,7 +120,41 @@ def _family(raw_a, raw_b, profile="fusion-category-validity@v1"):
     return resolved, (receipt_a, receipt_b)
 
 
+def _exercise_progress_transport():
+    observed = {}
+    original_run = EXECUTOR.subprocess.run
+
+    class Completed:
+        returncode = 7
+
+    def fake_run(argv, **kwargs):
+        observed["argv"] = tuple(argv)
+        observed["kwargs"] = dict(kwargs)
+        return Completed()
+
+    try:
+        EXECUTOR.subprocess.run = fake_run
+        kernel = EXECUTOR._run_kernel(
+            b"{}", b"{}", "fusion_category", {}, b"{}",
+            implementation_snapshot={
+                relative: b"source"
+                for relative in EXECUTOR._JULIA_SNAPSHOT_FILES
+            },
+            environment={
+                "JULIA_BIN": "/operational/fake-julia",
+                "JULIA_VERIFY_PROJECT": "/operational/fake-project",
+            })
+    finally:
+        EXECUTOR.subprocess.run = original_run
+
+    assert kernel["proof_kind"] == "RUNTIME_FAILURE"
+    assert observed["kwargs"]["stdout"] is EXECUTOR.subprocess.DEVNULL
+    assert observed["kwargs"]["stderr"] is None
+    assert observed["kwargs"]["check"] is False
+
+
 def main():
+    _exercise_progress_transport()
     fixture = os.path.join(HERE, "fixtures", "mult_control_a4.spec.json")
     classification_fixture = os.path.join(
         HERE, "fixtures", "a4_neargroup_classification_certificate.json")

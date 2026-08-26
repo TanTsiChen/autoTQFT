@@ -352,7 +352,10 @@ def _run_kernel(
             env=environment,
             check=False,
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            # The output-file protocol owns the scientific result.  Keep
+            # stdout isolated, but let verdict-inert structured progress and
+            # libSingular's native protocol reach the caller's transcript.
+            stderr=None,
         )
         if completed.returncode != 0:
             return _nonterminal_kernel(

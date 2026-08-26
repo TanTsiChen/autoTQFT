@@ -47,7 +47,8 @@ import Singular, Nemo, SHA
 const SparsePolys = Solve.SparsePolys
 
 export decide_pair, decide_proved_pair, replay_distinct_certificate,
-       witness_gauge_matrices, PAIR_SCHEMA, PAIR_RULESET
+       witness_gauge_matrices, stderr_progress_callback,
+       PAIR_SCHEMA, PAIR_RULESET
 
 const QQBAR = Nemo.QQBarField()
 const PAIR_SCHEMA = "matrix-equivalence-pair@proposal-v3"
@@ -63,11 +64,99 @@ const GAUGE_COORDINATE_BASIS = "candidate_target"
 const CLAIM_SCOPE =
     "one_frozen_candidate_one_frozen_reference_only_" *
     "no_global_quotient_no_census_no_rule_release"
+const PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+const PROGRESS_SCHEMA =
+    "scientific-operational-progress-event@v1-candidate"
 
 # Proposer-only witness-search controls.  These bound ONLY the search for a
 # positive witness; a miss is nonterminal (`INDETERMINATE`) and no negative
 # verdict ever depends on them.
 const WITNESS_SLICE_ATTEMPTS = 3
+
+function _emit_progress(
+        progress, phase, unit_kind, unit_id,
+        ordinal::Int, count::Int, state; message = nothing)
+    progress === nothing && return nothing
+    try
+        progress(
+            String(phase), String(unit_kind), String(unit_id),
+            ordinal, count, String(state); message = message)
+    catch
+        nothing
+    end
+    nothing
+end
+
+"""Build one fail-open common-protocol stderr sink for an operational caller."""
+function stderr_progress_callback(context)
+    context_string = String(context)
+    (phase, unit_kind, unit_id, ordinal, count, state;
+            message = nothing) -> begin
+        try
+            document = Dict{String,Any}(
+                "schema" => PROGRESS_SCHEMA,
+                "lane" => "category_matrix_equivalence",
+                "context" => context_string,
+                "phase" => String(phase),
+                "unit_kind" => String(unit_kind),
+                "unit_id" => String(unit_id),
+                "unit_ordinal" => Int(ordinal),
+                "unit_count" => Int(count),
+                "state" => String(state),
+                "scientific_authority" => false,
+                "execution_authority" => false,
+                "resume_authority" => false,
+                "standalone_authority" => false)
+            message === nothing ||
+                (document["message"] = String(message))
+            write(stderr, PROGRESS_PREFIX)
+            write(stderr, Solve._cjson(document))
+            write(stderr, "\n")
+            flush(stderr)
+        catch
+            nothing
+        end
+        nothing
+    end
+end
+
+function _observed_singular(worker, progress)
+    (progress === nothing || !Solve.C4_NATIVE_PROTOCOL_ENABLED[]) &&
+        return worker()
+    redirect_stdout(stderr) do
+        Singular.with_prot(worker, true)
+    end
+end
+
+function _progress_stdout(worker, progress)
+    progress === nothing && return worker()
+    redirect_stdout(stderr) do
+        worker()
+    end
+end
+
+function _equation_progress(progress, unit_id)
+    progress === nothing && return nothing
+    event -> begin
+        total = Int(event.total)
+        ordinal = total <= 0 ? 1 :
+            event.state == "STARTED" ? 1 :
+            event.state == "FAILED" ?
+                min(total, Int(event.completed) + 1) :
+                min(total, max(1, Int(event.completed)))
+        coordinate = event.coordinate === nothing ?
+            "none" : join(string.(event.coordinate), "|")
+        orientation = event.orientation === nothing ?
+            "none" : string(event.orientation)
+        _emit_progress(
+            progress, event.phase, "EQUATION_PREDICATE", unit_id,
+            ordinal, max(1, total), event.state;
+            message =
+                "completed=$(event.completed)/$(event.total) " *
+                "coordinate=$coordinate orientation=$orientation " *
+                "elapsed_ns=$(event.elapsed_nanoseconds)")
+    end
+end
 
 # ---------------------------------------------------------------------------
 # result envelope
@@ -112,17 +201,20 @@ function _pair_side(path, loaded)
     PairSide(path, labels, unit, Nd, FM, RM)
 end
 
-function _load_side(path, profile)
+function _load_side(path, profile; progress = nothing, unit_id = "subject")
     # Load the exact presentation once.  The historical route parsed it once
     # inside the profile verifier and then a second time for the pair engine.
     # Reusing the same loaded object changes no predicate and avoids an
     # unnecessary exact-root reconstruction even on the standalone oracle.
     loaded = Verify._load_matrix_spec_envelope(path)
-    fusion = Verify._verify_fusion_category_v2_loaded(loaded)
+    equation_progress = _equation_progress(progress, unit_id)
+    fusion = Verify._verify_fusion_category_v2_loaded(
+        loaded; progress = equation_progress)
     check = if profile == "fusion_category"
         fusion
     elseif fusion[1] == :PROVED
-        Verify._verify_braided_after_fusion_v2_loaded(loaded)
+        Verify._verify_braided_after_fusion_v2_loaded(
+            loaded; progress = equation_progress)
     else
         fusion
     end
@@ -923,9 +1015,23 @@ end
 
 function _unit_ideal_certificate(A, B, sigma, system,
                                  generators, R, I, home,
-                                 braided)
+                                 braided;
+                                 progress = nothing,
+                                 unit_id = "relabeling")
     one_target = Singular.Ideal(R, [one(R)])
-    lifted, remainder = Singular.lift(I, one_target)
+    _emit_progress(
+        progress, "UNIT_IDEAL_LIFT", "RELABELING",
+        unit_id, 1, 1, "STARTED";
+        message = "generators=$(length(generators))")
+    started = time_ns()
+    lifted, remainder = _observed_singular(
+        () -> Singular.lift(I, one_target), progress)
+    _emit_progress(
+        progress, "UNIT_IDEAL_LIFT", "RELABELING",
+        unit_id, 1, 1, "RETURNED";
+        message =
+            "generators=$(length(generators)) " *
+            "elapsed_ns=$(time_ns() - started)")
     for j in 1:Singular.ngens(remainder)
         all(iszero, Array(remainder[j])) ||
             error("unit-ideal lift left a nonzero remainder")
@@ -1181,7 +1287,8 @@ function _assignment_from_solution(A::PairSide, system,
 end
 
 function _witness_search(A::PairSide, B::PairSide, sigma,
-                         home; braided)
+                         home; braided, progress = nothing,
+                         unit_id = "relabeling")
     system = _gauge_layout(
         A, home; strict_unit_slice = true)
     generators = _pair_generators(
@@ -1203,6 +1310,13 @@ function _witness_search(A::PairSide, B::PairSide, sigma,
     end
     root = home.embedding_root
     for attempt in 0:(WITNESS_SLICE_ATTEMPTS - 1)
+        attempt_ordinal = attempt + 1
+        attempt_id = unit_id * "-slice-" * lpad(string(attempt_ordinal), 2, '0')
+        _emit_progress(
+            progress, "WITNESS_SLICE_GROEBNER", "WITNESS_SLICE",
+            attempt_id, attempt_ordinal, WITNESS_SLICE_ATTEMPTS,
+            "STARTED")
+        attempt_started = time_ns()
         attempt_generators = attempt == 0 ? generators :
             vcat(generators,
                  _extra_slice(system, attempt, attempt))
@@ -1211,14 +1325,41 @@ function _witness_search(A::PairSide, B::PairSide, sigma,
             R,
             [_singular_poly(R, generator)
              for generator in attempt_generators])
-        G = Singular.std(I; complete_reduction = true)
-        _is_unit_ideal(G) && continue
-        Singular.dimension(G) == 0 || continue
+        G = _observed_singular(
+            () -> Singular.std(I; complete_reduction = true),
+            progress)
+        unit_ideal = _is_unit_ideal(G)
+        dimension = unit_ideal ? -1 : Singular.dimension(G)
+        _emit_progress(
+            progress, "WITNESS_SLICE_GROEBNER", "WITNESS_SLICE",
+            attempt_id, attempt_ordinal, WITNESS_SLICE_ATTEMPTS,
+            "RETURNED";
+            message =
+                "basis=$(Singular.ngens(G)) dimension=$dimension " *
+                "elapsed_ns=$(time_ns() - attempt_started)")
+        unit_ideal && continue
+        dimension == 0 || continue
+        _emit_progress(
+            progress, "WITNESS_ROOT_EXTRACTION", "WITNESS_SLICE",
+            attempt_id, attempt_ordinal, WITNESS_SLICE_ATTEMPTS,
+            "STARTED")
+        extraction_started = time_ns()
         solutions = Solve.solutions_from_gb(
             G, length(system.variables))
         solutions === nothing &&
-            (solutions = Solve.solutions_via_triang(
-                G, length(system.variables)))
+            (solutions = _progress_stdout(
+                () -> Solve.solutions_via_triang(
+                    G, length(system.variables);
+                    progress = progress === nothing ? nothing :
+                        (_args...; _details...) -> nothing),
+                progress))
+        _emit_progress(
+            progress, "WITNESS_ROOT_EXTRACTION", "WITNESS_SLICE",
+            attempt_id, attempt_ordinal, WITNESS_SLICE_ATTEMPTS,
+            "RETURNED";
+            message =
+                "candidates=$(solutions === nothing ? 0 : length(solutions)) " *
+                "elapsed_ns=$(time_ns() - extraction_started)")
         solutions === nothing && continue
         for solution in solutions
             if system.zindex > 0
@@ -1345,14 +1486,16 @@ function _equivalent_result(A, B, sigma, gauge, profile,
                     "EXACT_QQBAR"))
 end
 
-function _decide(candidate_path, reference_path, profile)
+function _decide(
+        candidate_path, reference_path, profile; progress = nothing)
     profile in ("fusion_category",
                 "braided_fusion_category") ||
         return _result(
             "INPUT_INVALID", profile, "UNSUPPORTED_PROFILE",
             "the pair decision accepts fusion_category or braided_fusion_category")
     A, a_outcome, a_detail = _load_side(
-        candidate_path, profile)
+        candidate_path, profile;
+        progress = progress, unit_id = "candidate")
     A === nothing &&
         return _result(
             a_outcome in ("INPUT_INVALID", "UNSUPPORTED") ?
@@ -1361,7 +1504,8 @@ function _decide(candidate_path, reference_path, profile)
             "the candidate is not proved at the requested profile: " *
             a_detail)
     B, b_outcome, b_detail = _load_side(
-        reference_path, profile)
+        reference_path, profile;
+        progress = progress, unit_id = "reference")
     B === nothing &&
         return _result(
             b_outcome in ("INPUT_INVALID", "UNSUPPORTED") ?
@@ -1370,14 +1514,25 @@ function _decide(candidate_path, reference_path, profile)
             "the reference is not proved at the requested profile: " *
             b_detail)
 
-    _decide_loaded(A, B, profile)
+    _decide_loaded(A, B, profile; progress = progress)
 end
 
 "Run only the exact pair proposition on two already proved endpoints."
-function _decide_loaded(A::PairSide, B::PairSide, profile)
+function _decide_loaded(
+        A::PairSide, B::PairSide, profile; progress = nothing)
     braided = profile == "braided_fusion_category"
 
+    _emit_progress(
+        progress, "BASED_RING_ISOMORPHISM_SEARCH", "PAIR",
+        "candidate-reference", 1, 1, "STARTED")
+    isomorphism_started = time_ns()
     isomorphisms = based_ring_isomorphisms(A, B)
+    _emit_progress(
+        progress, "BASED_RING_ISOMORPHISM_SEARCH", "PAIR",
+        "candidate-reference", 1, 1, "RETURNED";
+        message =
+            "isomorphisms=$(length(isomorphisms)) " *
+            "elapsed_ns=$(time_ns() - isomorphism_started)")
     if isempty(isomorphisms)
         return _result(
             "DISTINCT", profile,
@@ -1390,23 +1545,56 @@ function _decide_loaded(A::PairSide, B::PairSide, profile)
                     true))
     end
 
-    for sigma in isomorphisms
-        _sigma_fast_path(A, B, sigma, braided) || continue
+    isomorphism_count = length(isomorphisms)
+    for (ordinal, sigma) in enumerate(isomorphisms)
+        unit_id = "relabeling-" * lpad(string(ordinal), 6, '0')
+        _emit_progress(
+            progress, "DIRECT_GAUGE_REPLAY", "RELABELING",
+            unit_id, ordinal, isomorphism_count, "STARTED")
+        matched = _sigma_fast_path(A, B, sigma, braided)
+        if !matched
+            _emit_progress(
+                progress, "DIRECT_GAUGE_REPLAY", "RELABELING",
+                unit_id, ordinal, isomorphism_count, "RETURNED";
+                message = "exact_coordinate_match=false")
+            continue
+        end
         gauge = _full_gauge_dict(
             A, Dict{NTuple{3,String},Any}())
         result = _equivalent_result(
             A, B, sigma, gauge, profile, braided,
-            length(isomorphisms);
+            isomorphism_count;
             groebner_search_used = false)
-        result["outcome"] == "EQUIVALENT" && return result
+        equivalent = result["outcome"] == "EQUIVALENT"
+        _emit_progress(
+            progress, "DIRECT_GAUGE_REPLAY", "RELABELING",
+            unit_id, ordinal, isomorphism_count, "RETURNED";
+            message = "exact_coordinate_match=true witness_replayed=$equivalent")
+        equivalent && return result
     end
 
+    _emit_progress(
+        progress, "COEFFICIENT_HOME_CONSTRUCTION", "PAIR",
+        "candidate-reference", 1, 1, "STARTED")
+    coefficient_started = time_ns()
     home = Solve.coefficient_home(
         _pair_values(A, B, braided))
+    _emit_progress(
+        progress, "COEFFICIENT_HOME_CONSTRUCTION", "PAIR",
+        "candidate-reference", 1, 1, "RETURNED";
+        message = "elapsed_ns=$(time_ns() - coefficient_started)")
 
     certificates = Any[]
     unresolved = Vector{Dict{String,String}}()
-    for sigma in isomorphisms
+    for (ordinal, sigma) in enumerate(isomorphisms)
+        unit_id = "relabeling-" * lpad(string(ordinal), 6, '0')
+        _emit_progress(
+            progress, "RELABELING_GAUGE_DECISION", "RELABELING",
+            unit_id, ordinal, isomorphism_count, "STARTED")
+        _emit_progress(
+            progress, "GAUGE_SYSTEM_ASSEMBLY", "RELABELING",
+            unit_id, ordinal, isomorphism_count, "STARTED")
+        assembly_started = time_ns()
         system = _gauge_layout(
             A, home; strict_unit_slice = false)
         generators = _pair_generators(
@@ -1419,29 +1607,65 @@ function _decide_loaded(A::PairSide, B::PairSide, profile)
             R,
             [_singular_poly(R, generator)
              for generator in generators])
-        G = Singular.std(I)
-        if _is_unit_ideal(G)
+        _emit_progress(
+            progress, "GAUGE_SYSTEM_ASSEMBLY", "RELABELING",
+            unit_id, ordinal, isomorphism_count, "RETURNED";
+            message =
+                "variables=$(length(system.variables)) " *
+                "generators=$(length(generators)) " *
+                "elapsed_ns=$(time_ns() - assembly_started)")
+        _emit_progress(
+            progress, "RELABELING_STANDARD_BASIS", "RELABELING",
+            unit_id, ordinal, isomorphism_count, "STARTED";
+            message =
+                "variables=$(length(system.variables)) " *
+                "generators=$(length(generators))")
+        basis_started = time_ns()
+        G = _observed_singular(() -> Singular.std(I), progress)
+        unit_ideal = _is_unit_ideal(G)
+        _emit_progress(
+            progress, "RELABELING_STANDARD_BASIS", "RELABELING",
+            unit_id, ordinal, isomorphism_count, "RETURNED";
+            message =
+                "basis=$(Singular.ngens(G)) unit_ideal=$unit_ideal " *
+                "elapsed_ns=$(time_ns() - basis_started)")
+        if unit_ideal
             certificate = _unit_ideal_certificate(
                 A, B, sigma, system, generators, R, I,
-                home, braided)
+                home, braided;
+                progress = progress, unit_id = unit_id)
             _replay_distinct_certificate_loaded(A, B, certificate) ||
                 return _result(
                     "INDETERMINATE", profile,
                     "CERTIFICATE_SELF_REPLAY_FAILED",
                     "a unit-ideal certificate failed its engine-free self replay")
             push!(certificates, certificate)
+            _emit_progress(
+                progress, "RELABELING_GAUGE_DECISION", "RELABELING",
+                unit_id, ordinal, isomorphism_count, "RETURNED";
+                message = "disposition=UNIT_IDEAL_CERTIFICATE_REPLAYED")
             continue
         end
         # This relabelling's system is consistent by engine report; only a
         # replayed extracted witness can make that terminal.
         gauge = _witness_search(
-            A, B, sigma, home; braided = braided)
-        gauge !== nothing &&
+            A, B, sigma, home; braided = braided,
+            progress = progress, unit_id = unit_id)
+        if gauge !== nothing
+            _emit_progress(
+                progress, "RELABELING_GAUGE_DECISION", "RELABELING",
+                unit_id, ordinal, isomorphism_count, "RETURNED";
+                message = "disposition=EXACT_WITNESS_EXTRACTED")
             return _equivalent_result(
                 A, B, sigma, gauge, profile, braided,
-                length(isomorphisms);
+                isomorphism_count;
                 groebner_search_used = true)
+        end
         push!(unresolved, sigma)
+        _emit_progress(
+            progress, "RELABELING_GAUGE_DECISION", "RELABELING",
+            unit_id, ordinal, isomorphism_count, "RETURNED";
+            message = "disposition=WITNESS_EXTRACTION_UNRESOLVED")
     end
     isempty(unresolved) ||
         return _result(
@@ -1473,21 +1697,25 @@ end
 """Decide one frozen candidate against one frozen reference at the given
 profile.  Typed nonterminal outcomes follow the candidate-equivalence
 adapter's vocabulary; no operational failure may become a verdict."""
-function decide_pair(candidate_path, reference_path, profile)
+function decide_pair(
+        candidate_path, reference_path, profile; progress = nothing)
     # Reject an invalid proposition before touching caller paths. Valid-profile
     # inputs are bound before computation and rehashed afterward. Production
     # callers should supply content-addressed immutable paths; a detected
     # replacement is nonterminal and no per-pair temporary copy is written.
     profile in ("fusion_category",
                 "braided_fusion_category") ||
-        return _decide(candidate_path, reference_path, profile)
+        return _decide(
+            candidate_path, reference_path, profile;
+            progress = progress)
     subject_binding = nothing
     try
         subjects = _subject_pair(
             candidate_path, reference_path)
         subject_binding = subjects
         result = _decide(
-            candidate_path, reference_path, profile)
+            candidate_path, reference_path, profile;
+            progress = progress)
         if !_subject_pair_unchanged(
                 candidate_path, reference_path, subjects)
             result = _result(
@@ -1532,7 +1760,8 @@ pair engine.  It does not replay based-ring, pentagon, or hexagon predicates,
 and it grants no quotient, identity, admission, writer, or product authority.
 """
 function decide_proved_pair(
-        candidate_path, reference_path, profile, parent_pair_path)
+        candidate_path, reference_path, profile, parent_pair_path;
+        progress = nothing)
     profile in ("fusion_category",
                 "braided_fusion_category") ||
         return _result(
@@ -1554,7 +1783,8 @@ function decide_proved_pair(
 
         A = _load_proved_side(candidate_path)
         B = _load_proved_side(reference_path)
-        result = _decide_loaded(A, B, profile)
+        result = _decide_loaded(
+            A, B, profile; progress = progress)
         if !_subject_pair_unchanged(
                 candidate_path, reference_path, subjects) ||
            !_subject_unchanged(parent_pair_path, dependency)

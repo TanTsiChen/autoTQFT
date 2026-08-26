@@ -54,10 +54,14 @@ function main()
         [candidate_path, reference_path, runtime_path, parent_pair_path]
     output_absolute in Set(abspath.(exact_inputs)) &&
         error("output must not overwrite an exact pair input")
+    MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+    progress = MatrixEquivalence.stderr_progress_callback(
+        "PARENT_RECEIPT_PAIR")
     result = try
         runtime_path === nothing || validate_runtime_request(runtime_path)
         MatrixEquivalence.decide_proved_pair(
-            candidate_path, reference_path, profile, parent_pair_path)
+            candidate_path, reference_path, profile, parent_pair_path;
+            progress = progress)
     catch error
         (error isa InterruptException || error isa OutOfMemoryError) &&
             rethrow()

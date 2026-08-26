@@ -34,6 +34,13 @@ const FIXTURE = joinpath(
 const CERTIFICATE = joinpath(
     @__DIR__, "..", "fixtures",
     "a4_neargroup_classification_certificate.json")
+const Z2_SELF_RESULT_SHA256 =
+    "7e699d80c47448df68963fdb3bb7dfb42b63b1e1979cc38f9d1b1ad5e97dc6e5"
+const Z2_DISTINCT_RESULT_SHA256 =
+    "f66b8157390fe9389f6723d889222e2408746c5b415dbafa8f58b090c6698b76"
+
+result_sha256(document) = SHA.bytes2hex(SHA.sha256(
+    codeunits(MatrixEquivalence.Solve._cjson(document))))
 
 function write_doc(path, doc)
     open(path, "w") do io
@@ -294,6 +301,7 @@ end
     path = write_doc(joinpath(work, "z2-trivial.json"), trivial)
     result = MatrixEquivalence.decide_pair(
         path, path, "fusion_category")
+    @test result_sha256(result) == Z2_SELF_RESULT_SHA256
     @test result["schema"] ==
           MatrixEquivalence.PAIR_SCHEMA
     @test result["ruleset"] ==
@@ -336,7 +344,96 @@ end
 
     result = MatrixEquivalence.decide_pair(
         trivial_path, twisted_path, "fusion_category")
+    @test result_sha256(result) == Z2_DISTINCT_RESULT_SHA256
     @test outcome_of(result) == "DISTINCT"
+
+    # Operational observation must expose both the coarse pair phases and
+    # libSingular's native protocol without changing one scientific byte.
+    progress_events = Any[]
+    protocol_path, protocol_handle = mktemp()
+    close(protocol_handle)
+    old_native_protocol_enabled =
+        MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[]
+    observed = try
+        MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+        open(protocol_path, "w") do handle
+            redirect_stderr(handle) do
+                MatrixEquivalence.decide_pair(
+                    trivial_path, twisted_path, "fusion_category";
+                    progress = (
+                        phase, unit_kind, unit_id, ordinal, count, state;
+                        message = nothing) -> push!(progress_events, (
+                            phase = String(phase),
+                            unit_kind = String(unit_kind),
+                            unit_id = String(unit_id),
+                            ordinal = Int(ordinal),
+                            count = Int(count),
+                            state = String(state),
+                            message = message)))
+            end
+        end
+    finally
+        MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] =
+            old_native_protocol_enabled
+    end
+    protocol_raw = read(protocol_path, String)
+    rm(protocol_path)
+    @test observed == result
+    @test result_sha256(observed) == Z2_DISTINCT_RESULT_SHA256
+    @test !isempty(protocol_raw)
+    @test all(
+        event -> 1 <= event.ordinal <= event.count,
+        progress_events)
+    progress_phases = Set(event.phase for event in progress_events)
+    @test "BASED_RING_ISOMORPHISM_SEARCH" in progress_phases
+    @test "RELABELING_STANDARD_BASIS" in progress_phases
+    @test "UNIT_IDEAL_LIFT" in progress_phases
+    @test "RELABELING_GAUGE_DECISION" in progress_phases
+
+    broken_protocol_path, broken_protocol_handle = mktemp()
+    close(broken_protocol_handle)
+    broken_observed = try
+        MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+        open(broken_protocol_path, "w") do handle
+            redirect_stderr(handle) do
+                MatrixEquivalence.decide_pair(
+                    trivial_path, twisted_path, "fusion_category";
+                    progress = (_args...; _details...) ->
+                        error("broken matrix progress observer"))
+            end
+        end
+    finally
+        MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] =
+            old_native_protocol_enabled
+    end
+    @test broken_observed == result
+    @test result_sha256(broken_observed) == Z2_DISTINCT_RESULT_SHA256
+    @test !isempty(read(broken_protocol_path, String))
+    rm(broken_protocol_path)
+
+    common_path, common_handle = mktemp()
+    close(common_handle)
+    open(common_path, "w") do handle
+        redirect_stderr(handle) do
+            MatrixEquivalence.stderr_progress_callback("TEST_PAIR")(
+                "RELABELING_STANDARD_BASIS", "RELABELING",
+                "relabeling-000001", 1, 1, "STARTED";
+                message = "variables=1 generators=1")
+        end
+    end
+    common_raw = read(common_path, String)
+    rm(common_path)
+    @test startswith(common_raw, MatrixEquivalence.PROGRESS_PREFIX)
+    common_document = JSON.parse(chomp(common_raw)[
+        length(MatrixEquivalence.PROGRESS_PREFIX) + 1:end])
+    @test common_document["schema"] ==
+          MatrixEquivalence.PROGRESS_SCHEMA
+    @test common_document["lane"] == "category_matrix_equivalence"
+    @test common_document["context"] == "TEST_PAIR"
+    @test all(common_document[key] === false for key in (
+        "scientific_authority", "execution_authority",
+        "resume_authority", "standalone_authority"))
+
     certificates =
         result["evidence"]["unit_ideal_certificates"]
     # Z2 has exactly one unit-fixing based-ring automorphism.

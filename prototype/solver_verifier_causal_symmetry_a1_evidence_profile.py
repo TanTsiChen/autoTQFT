@@ -166,13 +166,14 @@ LOGICAL_TRANSPORT_TARGETS = tuple(sorted({
     CONSTRUCTION.PACKAGE.SCHEMA,
 }))
 
-PRIMARY_IMPLEMENTATION_TARGETS = (
+IMPLEMENTATION_SOURCE_TARGETS = (
     "implementation-source@v1",
     "json-document-source@v1",
     "json-schema-source@v1",
     "julia-source@v1",
     "python-source@v1",
 )
+PRIMARY_IMPLEMENTATION_TARGETS = IMPLEMENTATION_SOURCE_TARGETS
 
 
 class CausalA1EvidenceProfileRejected(ValueError):
@@ -263,6 +264,21 @@ def _profile(
         dependency_rules=(("embedded_artifact", targets),),
         validator=loads,
         dependency_extractor=occurrences)
+
+
+def _selected_snapshot_validator(snapshot_builder, label):
+    def validate(document):
+        try:
+            exact = _copy_exact(document)
+            selected = snapshot_builder()[0]
+        except (KeyError, OSError, TypeError, ValueError) as exc:
+            raise CausalA1EvidenceProfileRejected(
+                label + " selected implementation is unavailable") from exc
+        if exact != selected:
+            _reject(label + " differs from its selected implementation")
+        return exact
+
+    return validate
 
 
 def _reference_free_identity(raw):
@@ -460,6 +476,36 @@ def primary_dependency_artifact_profiles():
             C6.PRIMARY._validate_implementation,
             PRIMARY_IMPLEMENTATION_TARGETS,
             "primary-qualification-implementation",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+    )
+
+
+def selected_implementation_artifact_profiles():
+    """Describe three current A1 implementation source closures."""
+    return (
+        _profile(
+            CONSTRUCTION.IMPLEMENTATION_SCHEMA,
+            _selected_snapshot_validator(
+                CONSTRUCTION._implementation_snapshot,
+                "construction-membership-implementation"),
+            IMPLEMENTATION_SOURCE_TARGETS,
+            "construction-membership-implementation",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            C6.PRIMARY.LOCAL.IMPLEMENTATION_SCHEMA,
+            _selected_snapshot_validator(
+                C6.PRIMARY.LOCAL._implementation_snapshot,
+                "primary-local-validity-implementation"),
+            IMPLEMENTATION_SOURCE_TARGETS,
+            "primary-local-validity-implementation",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+        _profile(
+            C6.INDEPENDENT.RUNNER.IMPLEMENTATION_SCHEMA,
+            _selected_snapshot_validator(
+                C6.INDEPENDENT.RUNNER.implementation_snapshot,
+                "independent-c6-implementation"),
+            IMPLEMENTATION_SOURCE_TARGETS,
+            "independent-c6-implementation",
             dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
     )
 

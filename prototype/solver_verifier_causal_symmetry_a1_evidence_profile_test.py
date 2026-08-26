@@ -421,8 +421,56 @@ def main():
         PROFILE.C6.PRIMARY.F_ARTIFACT.BLOB_SCHEMA: 4,
         PROFILE.C6.PRIMARY.R_ARTIFACT.BLOB_SCHEMA: 4,
     }
+    implementation_profiles = (
+        PROFILE.selected_implementation_artifact_profiles())
+    implementation_by_schema = {
+        profile.artifact_schema: profile
+        for profile in implementation_profiles}
+    assert set(implementation_by_schema) == {
+        PROFILE.CONSTRUCTION.IMPLEMENTATION_SCHEMA,
+        PROFILE.C6.PRIMARY.LOCAL.IMPLEMENTATION_SCHEMA,
+        PROFILE.C6.INDEPENDENT.RUNNER.IMPLEMENTATION_SCHEMA,
+    }
+    implementation_documents = {}
+    for execution_candidate in (execution, primary_execution):
+        for artifact_id in execution_candidate.artifact_ids:
+            raw = execution_candidate.artifact_bytes(artifact_id)
+            try:
+                document = CI.loads_exact_json(raw.decode("utf-8"))
+            except (UnicodeError, ValueError):
+                continue
+            schema = document.get("schema") \
+                if isinstance(document, dict) else None
+            if schema in implementation_by_schema:
+                implementation_documents[schema] = (document, raw)
+    independent_document = (
+        PROFILE.C6.INDEPENDENT.RUNNER.implementation_snapshot()[0])
+    implementation_documents[
+        PROFILE.C6.INDEPENDENT.RUNNER.IMPLEMENTATION_SCHEMA] = (
+            independent_document, CI.canonical_bytes(independent_document))
+    assert set(implementation_documents) == set(implementation_by_schema)
+    observed_implementation_targets = {}
+    for schema, (document, raw) in implementation_documents.items():
+        profile = implementation_by_schema[schema]
+        assert profile.validator(raw) == document
+        occurrences = profile.dependency_extractor(document)
+        assert tuple(row.reference for row in occurrences) == tuple(
+            _references(document))
+        observed_implementation_targets[schema] = {
+            row.reference["artifact_schema"] for row in occurrences}
+    assert observed_implementation_targets == {
+        PROFILE.CONSTRUCTION.IMPLEMENTATION_SCHEMA: {
+            "implementation-source@v1", "json-schema-source@v1",
+            "julia-source@v1", "python-source@v1",
+        },
+        PROFILE.C6.PRIMARY.LOCAL.IMPLEMENTATION_SCHEMA:
+            set(PROFILE.IMPLEMENTATION_SOURCE_TARGETS),
+        PROFILE.C6.INDEPENDENT.RUNNER.IMPLEMENTATION_SCHEMA:
+            set(PROFILE.IMPLEMENTATION_SOURCE_TARGETS),
+    }
     expanded_profiles = (
-        *complete_profiles, *primary_profiles, *blob_profiles)
+        *complete_profiles, *primary_profiles, *blob_profiles,
+        *implementation_profiles)
     expanded_schemas = {
         profile.artifact_schema for profile in expanded_profiles}
     expanded_targets = targets | immediate_target_union | set().union(
@@ -444,8 +492,9 @@ def main():
         "primary qualifications, and the independent-C7 implementation "
         "plus logical transport and primary implementation dependencies; "
         "three decoded coordinate blobs and thirteen package-owned raw "
-        "leaves were reference-free; every profile remained without "
-        "transitive or authority claims")
+        "leaves were reference-free; three selected implementation "
+        "snapshots retained their source closures; every profile remained "
+        "without transitive or authority claims")
 
 
 if __name__ == "__main__":

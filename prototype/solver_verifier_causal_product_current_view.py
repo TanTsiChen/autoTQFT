@@ -1325,11 +1325,23 @@ def _incoming_projected_record_rows(projection, package_reference):
                 if occurrence["source_release_package"] != package_reference:
                     raise CausalProductRejected(
                         "lane-neutral projection changed its source package")
-        incoming[key] = _build_record(level, identity, presentations)
+        incoming[key] = _build_projected_category_record(
+            level, identity, presentations)
     if not incoming:
         raise CausalProductRejected(
             "lane-neutral product projection contains no category")
     return incoming
+
+
+def _build_projected_category_record(level, identity, presentations):
+    if not isinstance(presentations, list) or not presentations:
+        raise CausalProductRejected(
+            "projected category contains no qualified presentation")
+    record = None
+    for presentation in presentations:
+        part = _build_record(level, identity, [presentation])
+        record = part if record is None else _merge_records(record, part)
+    return record
 
 
 def _legacy_transaction_source(resolved_package):

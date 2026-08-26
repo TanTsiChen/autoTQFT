@@ -3,6 +3,7 @@
 
 import copy
 import os
+import sys
 import tempfile
 
 import closed_artifact_archive as ARCHIVE
@@ -20,6 +21,12 @@ def rejects(action, label):
     except (KeyError, TypeError, ValueError):
         return
     raise AssertionError("lane-neutral current view accepted " + label)
+
+
+def progress(phase, state):
+    print(
+        "LANE_NEUTRAL_CURRENT_VIEW_TEST phase=%s state=%s authority=false" %
+        (phase, state), file=sys.stderr, flush=True)
 
 
 def _lane_neutral_member(member, package_name):
@@ -51,6 +58,20 @@ def _cheap_contract():
         modes=["source_blind_discovery"]), "lane-neutral-package")
     old_record = PRODUCT._build_record("F", identity, [old_member])
     new_record = PRODUCT._build_record("F", identity, [new_member])
+    new_member_second = copy.deepcopy(new_member)
+    new_member_second["physical_presentations"] = [physical_a]
+    new_occurrence = new_member_second["assurance_occurrences"][0]
+    new_occurrence["assurance_claim"] = PRODUCT_TEST.reference(
+        "lane-neutral-package-assurance-second", PACKAGE.ASSURANCE_SCHEMA)
+    new_occurrence["physical_presentation"] = physical_a
+    new_occurrence["origin_artifacts"] = [PRODUCT_TEST.reference(
+        "lane-neutral-origin-second",
+        "scientific-proposal-origin@v1-candidate")]
+    folded = PRODUCT._build_projected_category_record(
+        "F", identity, [new_member, new_member_second])
+    assert folded["body"]["membership_count"] == 1
+    assert folded["body"]["physical_presentation_count"] == 2
+    assert folded["body"]["assurance_occurrence_count"] == 2
     merged = PRODUCT._merge_records(old_record, new_record)
     packages = merged["body"]["source_release_packages"]
     assert {row["artifact_schema"] for row in packages} == {
@@ -115,11 +136,19 @@ def _real_contract():
     if not archive or not manifest_id:
         raise AssertionError(
             "real package archive and manifest must be supplied together")
+    progress("compile-profile-registry", "STARTED")
     registry = PACKAGE.compile_release_package_profile_registry_candidate()
+    progress("compile-profile-registry", "RETURNED")
+    progress("load-closed-package", "STARTED")
     closure = ARCHIVE.DurableClosureArchiveSession(registry).load(
         archive, manifest_id)
+    progress("load-closed-package", "RETURNED")
+    progress("open-resolved-package", "STARTED")
     resolved = PACKAGE.open_resolved_release_package(closure)
+    progress("open-resolved-package", "RETURNED")
+    progress("project-package", "STARTED")
     projection = PROJECTION.project_release_package(resolved)
+    progress("project-package", "RETURNED")
     assert projection.source_release_package_document == resolved.document
     assert all(getattr(projection, field) is False for field in (
         "scientific_authority", "current_view_authority",
@@ -127,26 +156,38 @@ def _real_contract():
     with tempfile.TemporaryDirectory(
             prefix="autotqft-lane-neutral-current-view-real-") as root:
         product = os.path.join(root, "product")
+        progress("commit-current-view", "STARTED")
         first = PRODUCT.apply_lane_neutral_release_package_projection(
             product, projection, expected_head_revision_id=None)
+        progress("commit-current-view", "RETURNED")
         assert first["body"]["outcome"] == "COMMITTED"
         current = PRODUCT.open_current_view(
             product,
             expected_head_revision_id=first["body"]["active_head"][
                 "artifact_id"])
         body = current.snapshot["body"]
+        expected_memberships = len({
+            member["membership_claim"]["artifact_id"]
+            for category in projection.category_classes
+            for member in category["qualified_presentations"]})
         assert (
             body["record_count"], body["fusion_category_count"],
             body["braided_category_count"], body["membership_count"]
-        ) == (9, 4, 5, 12)
+        ) == (9, 4, 5, expected_memberships)
+        assert body["physical_presentation_count"] == 12
+        assert body["assurance_occurrence_count"] == 12
         assert body["source_lanes"] == [
             "category_coordinates", "symmetry_coordinates"]
+        progress("recover-commit-response", "STARTED")
         recovered = PRODUCT.apply_lane_neutral_release_package_projection(
             product, projection, expected_head_revision_id=None)
+        progress("recover-commit-response", "RETURNED")
         assert recovered["body"]["outcome"] == "RECOVERED_COMMIT"
+        progress("idempotent-reapply", "STARTED")
         idempotent = PRODUCT.apply_lane_neutral_release_package_projection(
             product, projection,
             expected_head_revision_id=current.head_revision_id)
+        progress("idempotent-reapply", "RETURNED")
         assert idempotent["body"]["outcome"] == "IDEMPOTENT"
         assert PRODUCT.open_current_view(product).snapshot == current.snapshot
     return "PASS"

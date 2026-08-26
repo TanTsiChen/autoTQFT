@@ -172,6 +172,27 @@ def _cheap_contract():
     assert full_replay_entered == []
     assert routed_indeterminate["body"]["outcome"] == "INDETERMINATE"
 
+    ROUTER.load_lane_neutral_routing_binding = (
+        lambda _archive, _package_id: binding)
+
+    def failed_full_replay(*_arguments, **_keywords):
+        raise ValueError("focused missing complete closure")
+
+    ARCHIVE.DurableClosureArchiveSession.load = failed_full_replay
+    try:
+        with tempfile.TemporaryDirectory(
+                prefix="autotqft-lane-neutral-router-replay-failure-") as root:
+            product = os.path.join(root, "product")
+            rejects(
+                lambda: ROUTER.execute_lane_neutral_archive(
+                    request, product, os.path.join(root, "archive"),
+                    "missing-manifest"),
+                "a supported root without its complete closure")
+            assert not os.path.lexists(product)
+    finally:
+        ROUTER.load_lane_neutral_routing_binding = original_root_load
+        ARCHIVE.DurableClosureArchiveSession.load = original_closure_load
+
     changed_receipt = copy.deepcopy(receipt)
     changed_receipt["body"]["release_package"] = PRODUCT_TEST.reference(
         "another-lane-neutral-package", PACKAGE.SCHEMA)
@@ -230,9 +251,10 @@ def _real_contract():
         current = PRODUCT.open_current_view(product)
         assert (
             current.snapshot["body"]["record_count"],
+            current.snapshot["body"]["membership_count"],
             current.snapshot["body"]["physical_presentation_count"],
             current.snapshot["body"]["assurance_occurrence_count"]
-        ) == (9, 12, 12)
+        ) == (9, 11, 11, 12)
         assert result["body"]["write_receipt"]["body"][
             "current_snapshot"] == PRODUCT.snapshot_reference(
                 current.snapshot)

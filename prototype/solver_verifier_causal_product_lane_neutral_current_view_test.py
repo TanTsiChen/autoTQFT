@@ -170,11 +170,16 @@ def _real_contract():
             member["membership_claim"]["artifact_id"]
             for category in projection.category_classes
             for member in category["qualified_presentations"]})
+        expected_physical = len({
+            physical["artifact_id"]
+            for category in projection.category_classes
+            for member in category["qualified_presentations"]
+            for physical in member["physical_presentations"]})
         assert (
             body["record_count"], body["fusion_category_count"],
             body["braided_category_count"], body["membership_count"]
         ) == (9, 4, 5, expected_memberships)
-        assert body["physical_presentation_count"] == 12
+        assert body["physical_presentation_count"] == expected_physical
         assert body["assurance_occurrence_count"] == 12
         assert body["source_lanes"] == [
             "category_coordinates", "symmetry_coordinates"]

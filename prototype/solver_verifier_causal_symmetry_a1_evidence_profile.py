@@ -14,6 +14,9 @@ manifest can be built.
 
 from __future__ import annotations
 
+import json
+import math
+
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
 import solver_verifier_causal_symmetry_a1_c6_assurance as C6
@@ -129,6 +132,25 @@ FAMILY_PACKAGE_TARGETS = tuple(sorted({
     "symmetry-category-crosspath-run@v1",
     "witness@v1",
 }))
+
+CANONICAL_PACKAGE_LEAF_SCHEMAS = (
+    "braided-result-replay@v1",
+    "hexagon-toric-witness@v1",
+    CONSTRUCTION.A1.ARTIFACT_SCHEMA,
+    "symmetry-a1-s1-campaign-replay@v1",
+    "symmetry-a1-s1-campaign-run@v1",
+    CONSTRUCTION.A1.INDEPENDENT_SCHEMA,
+    "symmetry-category-crosspath-promotion@v1",
+    "symmetry-category-crosspath-release@v1",
+    "symmetry-category-crosspath-replay@v1",
+    "symmetry-category-crosspath-run@v1",
+    "witness@v1",
+)
+
+RAW_PACKAGE_LEAF_SCHEMAS = (
+    "ring_pipeline_run@v1",
+    "ring_result@v2",
+)
 
 
 class CausalA1EvidenceProfileRejected(ValueError):
@@ -247,6 +269,107 @@ def _reference_free_identity_profile():
         dependency_rules=(),
         validator=_reference_free_identity,
         dependency_extractor=_reference_free_identity_occurrences)
+
+
+def _reject_duplicate_keys(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            _reject("released package evidence contains a duplicate JSON key")
+        value[key] = item
+    return value
+
+
+def _reject_nonfinite_constant(value):
+    _reject("released package evidence contains non-finite JSON: " + value)
+
+
+def _require_finite_json(value):
+    if isinstance(value, float) and not math.isfinite(value):
+        _reject("released package evidence contains a non-finite number")
+    if isinstance(value, dict):
+        for item in value.values():
+            _require_finite_json(item)
+    elif isinstance(value, list):
+        for item in value:
+            _require_finite_json(item)
+
+
+def _require_reference_free(value):
+    if isinstance(value, dict):
+        if value.get("schema") == CONTRACT.ARTIFACT_REFERENCE_SCHEMA:
+            _reject("released package leaf hides a compact dependency")
+        for item in value.values():
+            _require_reference_free(item)
+    elif isinstance(value, list):
+        for item in value:
+            _require_reference_free(item)
+
+
+def _package_leaf_loader(expected_schema, *, canonical):
+    def loads(raw):
+        if type(raw) is not bytes:
+            _reject("released package leaf requires exact bytes")
+        try:
+            if canonical:
+                document = CI.loads_exact_json(raw.decode("utf-8"))
+                if CI.canonical_bytes(document) != raw:
+                    _reject("released package leaf is not canonical exact JSON")
+            else:
+                document = json.loads(
+                    raw.decode("utf-8"),
+                    object_pairs_hook=_reject_duplicate_keys,
+                    parse_constant=_reject_nonfinite_constant)
+                _require_finite_json(document)
+        except CausalA1EvidenceProfileRejected:
+            raise
+        except (UnicodeError, TypeError, ValueError) as exc:
+            raise CausalA1EvidenceProfileRejected(
+                "released package leaf is not exact JSON") from exc
+        if (
+                not isinstance(document, dict) or
+                document.get("schema") != expected_schema):
+            _reject("released package leaf changed artifact schema")
+        _require_reference_free(document)
+        return document
+
+    return loads
+
+
+def _package_leaf_occurrences(expected_schema):
+    def occurrences(document):
+        if (
+                not isinstance(document, dict) or
+                document.get("schema") != expected_schema):
+            _reject("released package leaf changed artifact schema")
+        _require_reference_free(document)
+        return ()
+
+    return occurrences
+
+
+def _package_leaf_profile(schema, *, canonical):
+    return CLOSURE.ArtifactProfile(
+        artifact_schema=schema,
+        media_type="application/json",
+        byte_validation_profile=(
+            "autotqft-exact-json@v1" if canonical else
+            "duplicate-key-rejecting-json-bytes@v1"),
+        identity_validation_profile=(
+            "a1-released-package-reference-free-content-address@v1"),
+        dependency_extraction_profile="no-dependencies@v1",
+        dependency_rules=(),
+        validator=_package_leaf_loader(schema, canonical=canonical),
+        dependency_extractor=_package_leaf_occurrences(schema))
+
+
+def package_reference_free_artifact_profiles():
+    """Describe raw package leaves; scientific joins stay package-owned."""
+    return tuple(
+        _package_leaf_profile(schema, canonical=True)
+        for schema in CANONICAL_PACKAGE_LEAF_SCHEMAS) + tuple(
+        _package_leaf_profile(schema, canonical=False)
+        for schema in RAW_PACKAGE_LEAF_SCHEMAS)
 
 
 def immediate_dependency_artifact_profiles():

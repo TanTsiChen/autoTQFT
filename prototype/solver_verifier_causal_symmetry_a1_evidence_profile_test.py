@@ -3,6 +3,7 @@
 
 import contextlib
 import io
+import json
 
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
@@ -226,6 +227,101 @@ def main():
     assert set(immediate_registry._profiles) == (
         all_schemas | targets | immediate_target_union)
 
+    package_leaf_profiles = (
+        PROFILE.package_reference_free_artifact_profiles())
+    leaf_by_schema = {
+        profile.artifact_schema: profile
+        for profile in package_leaf_profiles}
+    assert len(leaf_by_schema) == len(package_leaf_profiles) == 13
+    assert set(leaf_by_schema) == set(
+        PROFILE.CANONICAL_PACKAGE_LEAF_SCHEMAS) | set(
+            PROFILE.RAW_PACKAGE_LEAF_SCHEMAS)
+    observed_leaf_counts = {schema: 0 for schema in leaf_by_schema}
+    for artifact_id in execution.artifact_ids:
+        raw = execution.artifact_bytes(artifact_id)
+        try:
+            candidate = json.loads(raw.decode("utf-8"))
+        except (UnicodeError, TypeError, ValueError):
+            continue
+        schema = candidate.get("schema") \
+            if isinstance(candidate, dict) else None
+        profile = leaf_by_schema.get(schema)
+        if profile is None:
+            continue
+        document = profile.validator(raw)
+        assert document == candidate
+        assert profile.dependency_extractor(document) == ()
+        observed_leaf_counts[schema] += 1
+        if schema in PROFILE.CANONICAL_PACKAGE_LEAF_SCHEMAS:
+            rejects(
+                lambda raw=raw, profile=profile:
+                    profile.validator(raw + b" "),
+                "noncanonical package leaf " + schema)
+    assert observed_leaf_counts == {
+        "braided-result-replay@v1": 1,
+        "hexagon-toric-witness@v1": 2,
+        "ring_pipeline_run@v1": 1,
+        "ring_result@v2": 1,
+        PROFILE.CONSTRUCTION.A1.ARTIFACT_SCHEMA: 4,
+        "symmetry-a1-s1-campaign-replay@v1": 1,
+        "symmetry-a1-s1-campaign-run@v1": 1,
+        PROFILE.CONSTRUCTION.A1.INDEPENDENT_SCHEMA: 4,
+        "symmetry-category-crosspath-promotion@v1": 1,
+        "symmetry-category-crosspath-release@v1": 1,
+        "symmetry-category-crosspath-replay@v1": 1,
+        "symmetry-category-crosspath-run@v1": 1,
+        "witness@v1": 1,
+    }
+    raw_profile = leaf_by_schema["ring_result@v2"]
+    rejects(
+        lambda: raw_profile.validator(
+            b'{"schema":"ring_result@v2","schema":"ring_result@v2"}'),
+        "duplicate-key raw package evidence")
+    rejects(
+        lambda: raw_profile.validator(
+            b'{"schema":"ring_result@v2","value":1e999}'),
+        "non-finite raw package evidence")
+    hidden_reference = next(_references(source))
+    for schema in (
+            PROFILE.CANONICAL_PACKAGE_LEAF_SCHEMAS[0],
+            PROFILE.RAW_PACKAGE_LEAF_SCHEMAS[0]):
+        document = {"schema": schema, "hidden": hidden_reference}
+        raw = (
+            CI.canonical_bytes(document)
+            if schema in PROFILE.CANONICAL_PACKAGE_LEAF_SCHEMAS else
+            json.dumps(document, separators=(",", ":")).encode("utf-8"))
+        rejects(
+            lambda schema=schema, raw=raw:
+                leaf_by_schema[schema].validator(raw),
+            "a package leaf hiding a compact dependency")
+
+    complete_profiles = (*all_profiles, *package_leaf_profiles)
+    complete_schemas = {
+        profile.artifact_schema for profile in complete_profiles}
+    complete_stubs = tuple(
+        _stub_profile(schema)
+        for schema in sorted(
+            (targets | immediate_target_union) - complete_schemas))
+    package_registry = CLOSURE.compile_candidate_profile_registry(
+        (*complete_profiles, *complete_stubs))
+    assert set(package_registry._profiles) == (
+        complete_schemas | targets | immediate_target_union)
+    package_document, package_raw = package_documents[0]
+    package_reference = CONTRACT.artifact_reference(
+        package_document["package_id"],
+        PROFILE.CONSTRUCTION.PACKAGE.SCHEMA, package_raw)
+    package_assignments = [(package_reference, package_raw)]
+    package_assignments.extend(
+        (reference,
+         execution.artifact_bytes(reference["artifact_id"]))
+        for reference in package_document["body"]["artifact_index"])
+    manifest, canonical_assignments = CLOSURE.build_closure_manifest(
+        (package_reference,), package_assignments, package_registry)
+    assert manifest["body"]["roots"] == [package_reference["artifact_id"]]
+    assert manifest["body"]["artifact_count"] == (
+        len(package_document["body"]["artifact_index"]) + 2)
+    assert len(canonical_assignments) == manifest["body"]["artifact_count"]
+
     print(
         "solver_verifier_causal_symmetry_a1_evidence_profile_test: PASS; "
         "four existing A1 source validators retained every direct compact "
@@ -233,7 +329,8 @@ def main():
         "four C7 members, and one C7 result; four immediate dependency "
         "profiles covered reference-free identities, the finite package, "
         "primary qualifications, and the independent-C7 implementation "
-        "without transitive or authority claims")
+        "while thirteen package-owned reference-free raw leaves remained "
+        "byte-structural and without transitive or authority claims")
 
 
 if __name__ == "__main__":

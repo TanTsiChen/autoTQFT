@@ -1,6 +1,6 @@
 # Scope, stages, status — the canonical map
 
-> **2026-08-25T23:52Z live operational successor (supersedes every earlier
+> **2026-08-26T00:06Z live operational successor (supersedes every earlier
 > live-status paragraph below, but not their retained scientific results):**
 > development continues on a clean local `main` while six scientific workers
 > run from isolated tmux-owned checkouts: one A1 family differential and five
@@ -11,9 +11,10 @@
 > The A1 levels-five-through-thirteen same-campaign differential has atomically
 > completed levels 5--10.  Level 11 has now returned all 14,636,128 dense
 > pentagon predicates and entered its dense hexagon replay with an exact
-> denominator of 297,024 predicates.  No post-start hexagon sample has yet
-> returned, so no hexagon fraction or phase ETA is inferred; its path replay
-> and levels 12--13 still follow.  No whole-family differential root, path
+> denominator of 297,024 predicates.  Its latest retained post-start sample is
+> 75,810 predicates (25.5%), so this phase is observably advancing; that local
+> fraction is not a whole-level or whole-family ETA.  Its path replay and
+> levels 12--13 still follow.  No whole-family differential root, path
 > activation, release, or lifecycle authority exists yet.
 >
 > The 16-generator `std` arm reports stable Singular activity with a latest
@@ -34,7 +35,16 @@
 > (`23c3e3d3`, `bc670bac`).  It also exposes complete-basis, radical,
 > witness-lift/serialization, child-atlas leaf/trace-form, witness syzygy/lift,
 > strata fallback, and triangular-decomposition/component stages
-> (`38f7cc91`, `dcbdec12`, `a264183e`).  Running checkouts are immutable and
+> (`38f7cc91`, `dcbdec12`, `a264183e`).  Matrix presentation equivalence now
+> additionally reports closed-object equation progress, based-ring search,
+> each exact relabelling, gauge-system assembly, standard-basis, unit-ideal
+> lift, witness-slice and root-extraction phases (`84dbc961`).  Its Python
+> executor still discards child stdout because the exact result uses a
+> separate output file, but now inherits verdict-inert stderr so both the
+> common structured events and libSingular's native protocol reach the
+> caller's transcript.  Default, observed and broken-observer Z2 decisions
+> reproduce the prior canonical result hashes, and the real proved-parent
+> subprocess regression passes.  Running checkouts are immutable and
 > are not hot-patched: in particular, the active toric-v8 membership call
 > remains silent under its older bytes.  The next performance decision still
 > consumes terminal evidence or a separately reviewed stop decision; progress

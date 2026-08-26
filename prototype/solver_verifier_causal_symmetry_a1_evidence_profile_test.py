@@ -530,9 +530,69 @@ def main():
     rejects(
         lambda: math_profile.validator(CI.canonical_bytes(changed_math)),
         "independent C7 math detached from its logical coordinates")
+    sp2_profiles = PROFILE.primary_sp2_artifact_profiles()
+    sp2_by_schema = {
+        profile.artifact_schema: profile for profile in sp2_profiles}
+    assert set(sp2_by_schema) == {
+        PROFILE.C6.PRIMARY.LOCAL.F_KERNEL_SCHEMA,
+        PROFILE.C6.PRIMARY.LOCAL.R_KERNEL_SCHEMA,
+        PROFILE.C6.PRIMARY.PRIMARY_SP2_SCHEMA,
+    }
+    observed_sp2_counts = {schema: 0 for schema in sp2_by_schema}
+    observed_sp2_documents = {schema: [] for schema in sp2_by_schema}
+    observed_sp2_targets = set()
+    for artifact_id in primary_execution.artifact_ids:
+        raw = primary_execution.artifact_bytes(artifact_id)
+        try:
+            document = CI.loads_exact_json(raw.decode("utf-8"))
+        except (UnicodeError, ValueError):
+            continue
+        schema = document.get("schema") \
+            if isinstance(document, dict) else None
+        profile = sp2_by_schema.get(schema)
+        if profile is None:
+            continue
+        assert profile.validator(raw) == document
+        occurrences = profile.dependency_extractor(document)
+        assert tuple(row.reference for row in occurrences) == tuple(
+            _references(document))
+        observed_sp2_targets.update(
+            row.reference["artifact_schema"] for row in occurrences)
+        observed_sp2_counts[schema] += 1
+        observed_sp2_documents[schema].append(document)
+    assert observed_sp2_counts == {
+        PROFILE.C6.PRIMARY.LOCAL.F_KERNEL_SCHEMA: 4,
+        PROFILE.C6.PRIMARY.LOCAL.R_KERNEL_SCHEMA: 4,
+        PROFILE.C6.PRIMARY.PRIMARY_SP2_SCHEMA: 4,
+    }
+    assert observed_sp2_targets == set(PROFILE.PRIMARY_SP2_TARGETS)
+    changed_f_kernel = copy.deepcopy(observed_sp2_documents[
+        PROFILE.C6.PRIMARY.LOCAL.F_KERNEL_SCHEMA][0])
+    changed_f_kernel["fusion_predicate_evaluated"] = False
+    rejects(
+        lambda: sp2_by_schema[
+            PROFILE.C6.PRIMARY.LOCAL.F_KERNEL_SCHEMA].validator(
+                CI.canonical_bytes(changed_f_kernel)),
+        "F kernel skipping its fusion predicate")
+    changed_r_kernel = copy.deepcopy(observed_sp2_documents[
+        PROFILE.C6.PRIMARY.LOCAL.R_KERNEL_SCHEMA][0])
+    changed_r_kernel["pentagon_replayed"] = True
+    rejects(
+        lambda: sp2_by_schema[
+            PROFILE.C6.PRIMARY.LOCAL.R_KERNEL_SCHEMA].validator(
+                CI.canonical_bytes(changed_r_kernel)),
+        "R kernel replaying pentagon")
+    changed_sp2 = copy.deepcopy(observed_sp2_documents[
+        PROFILE.C6.PRIMARY.PRIMARY_SP2_SCHEMA][0])
+    changed_sp2["release_authority"] = True
+    rejects(
+        lambda: sp2_by_schema[
+            PROFILE.C6.PRIMARY.PRIMARY_SP2_SCHEMA].validator(
+                CI.canonical_bytes(changed_sp2)),
+        "primary SP2 release authority")
     expanded_profiles = (
         *complete_profiles, *primary_profiles, *blob_profiles,
-        *implementation_profiles, math_profile)
+        *implementation_profiles, math_profile, *sp2_profiles)
     expanded_schemas = {
         profile.artifact_schema for profile in expanded_profiles}
     expanded_targets = targets | immediate_target_union | set().union(
@@ -556,8 +616,9 @@ def main():
         "three decoded coordinate blobs and thirteen package-owned raw "
         "leaves were reference-free; three selected implementation "
         "snapshots retained their source closures; one self-contained C7 "
-        "math transcript fully replayed; every profile remained without "
-        "transitive or authority claims")
+        "math transcript fully replayed; primary SP2 and both typed kernels "
+        "retained local structure while their parent kept contextual byte "
+        "joins; every profile remained without transitive or authority claims")
 
 
 if __name__ == "__main__":

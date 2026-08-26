@@ -175,6 +175,14 @@ IMPLEMENTATION_SOURCE_TARGETS = (
 )
 PRIMARY_IMPLEMENTATION_TARGETS = IMPLEMENTATION_SOURCE_TARGETS
 
+PRIMARY_SP2_TARGETS = tuple(sorted({
+    "complete-exact-nf-presentation@v1",
+    "complete-exact-nfr-presentation@v1",
+    C6.PRIMARY.LOCAL.F_KERNEL_SCHEMA,
+    C6.PRIMARY.LOCAL.R_KERNEL_SCHEMA,
+    CONTRACT.RECEIPT_SCHEMA,
+}))
+
 
 class CausalA1EvidenceProfileRejected(ValueError):
     """One A1 source document crossed its direct evidence profile."""
@@ -336,6 +344,209 @@ def _independent_c7_math_occurrences(document):
     if tuple(_walk_references(exact)):
         _reject("independent C7 math hides a compact dependency")
     return ()
+
+
+def _validate_local_kernel_document(kernel, *, braided):
+    local = C6.PRIMARY.LOCAL
+    schema = local.R_KERNEL_SCHEMA if braided else local.F_KERNEL_SCHEMA
+    label = "R" if braided else "F"
+    try:
+        local._validate_schema(kernel, schema)
+        if kernel["scope"] != (
+                local.R_KERNEL_SCOPE if braided else local.F_KERNEL_SCOPE):
+            _reject(label + " local kernel scope changed")
+        local._validate_authority_flags(kernel)
+        local._validate_stage(kernel["contract"], label + " contract")
+        if not braided:
+            if kernel["contract"]["outcome"] != "PROVED":
+                if (
+                        kernel["fusion"] is not None or
+                        kernel["fusion_predicate_evaluated"] is not False or
+                        kernel["outcome"] !=
+                            kernel["contract"]["outcome"]):
+                    _reject("F local kernel continued after contract failure")
+            else:
+                if (
+                        kernel["fusion"] is None or
+                        kernel["fusion_predicate_evaluated"] is not True):
+                    _reject("F local kernel omitted fusion evaluation")
+                local._validate_stage(kernel["fusion"], "F fusion")
+                if kernel["outcome"] != kernel["fusion"]["outcome"]:
+                    _reject("F local kernel outcome changed")
+            return kernel
+        if (
+                kernel["fusion_validity_recomputed"] is not False or
+                kernel["pentagon_replayed"] is not False):
+            _reject("R local kernel replayed its proved fusion parent")
+        if kernel["contract"]["outcome"] != "PROVED":
+            if (
+                    kernel["parent_binding"] is not None or
+                    kernel["braided"] is not None or
+                    kernel["parent_fusion_receipt_consumed"] is not False or
+                    kernel["parent_fusion_kernel_consumed"] is not False or
+                    kernel["braided_child_predicate_evaluated"] is not False or
+                    kernel["outcome"] != kernel["contract"]["outcome"]):
+                _reject("R local kernel continued after contract failure")
+            return kernel
+        if (
+                kernel["parent_binding"] is None or
+                kernel["parent_fusion_receipt_consumed"] is not True or
+                kernel["parent_fusion_kernel_consumed"] is not True):
+            _reject("R local kernel omitted its typed fusion parent")
+        local._validate_stage(kernel["parent_binding"], "R parent binding")
+        if kernel["parent_binding"]["outcome"] != "PROVED":
+            if (
+                    kernel["braided"] is not None or
+                    kernel["braided_child_predicate_evaluated"] is not False or
+                    kernel["outcome"] !=
+                        kernel["parent_binding"]["outcome"]):
+                _reject("R local kernel continued after parent failure")
+            return kernel
+        if (
+                kernel["braided"] is None or
+                kernel["braided_child_predicate_evaluated"] is not True):
+            _reject("R local kernel omitted braided evaluation")
+        local._validate_stage(kernel["braided"], "R braided")
+        if kernel["outcome"] != kernel["braided"]["outcome"]:
+            _reject("R local kernel outcome changed")
+        return kernel
+    except CausalA1EvidenceProfileRejected:
+        raise
+    except (KeyError, TypeError, ValueError,
+            local.jsonschema.ValidationError) as exc:
+        raise CausalA1EvidenceProfileRejected(
+            label + " local kernel failed structural replay") from exc
+
+
+def _local_kernel_loader(*, braided):
+    def loads(raw):
+        if type(raw) is not bytes:
+            _reject("local kernel profile requires exact bytes")
+        try:
+            kernel = CI.loads_exact_json(raw.decode("utf-8"))
+        except (UnicodeError, ValueError) as exc:
+            raise CausalA1EvidenceProfileRejected(
+                "local kernel profile requires exact JSON") from exc
+        if CI.canonical_bytes(kernel) != raw:
+            _reject("local kernel is not canonical exact JSON")
+        exact = _validate_local_kernel_document(kernel, braided=braided)
+        if tuple(_walk_references(exact)):
+            _reject("local kernel hides a compact dependency")
+        return exact
+
+    return loads
+
+
+def _local_kernel_occurrences(*, braided):
+    loads = _local_kernel_loader(braided=braided)
+
+    def occurrences(document):
+        loads(CI.canonical_bytes(document))
+        return ()
+
+    return occurrences
+
+
+def _validate_primary_sp2_document(spine):
+    primary = C6.PRIMARY
+    required = {
+        "schema", "local_validity_dependency",
+        "identity_computation_only", "fusion_validity_recomputed",
+        "braided_validity_recomputed", "pentagon_replayed",
+        "hexagon_replayed", "fusion_equivalence_ruleset",
+        "braided_equivalence_ruleset", "subject_binding",
+        "canonical_f_orbit_signature",
+        "canonical_joint_fr_orbit_signature", "f_spine_identity",
+        "r_spine_identity", "category_identity_authority",
+        "independent_c7_authority", "release_authority",
+    }
+    dependency_fields = (
+        ("physical_subject", "complete-exact-nfr-presentation@v1"),
+        ("fusion_subject", "complete-exact-nf-presentation@v1"),
+        ("fusion_validity_receipt", CONTRACT.RECEIPT_SCHEMA),
+        ("braided_validity_receipt", CONTRACT.RECEIPT_SCHEMA),
+        ("fusion_typed_kernel", primary.LOCAL.F_KERNEL_SCHEMA),
+        ("braided_typed_kernel", primary.LOCAL.R_KERNEL_SCHEMA),
+    )
+    try:
+        if (
+                not isinstance(spine, dict) or set(spine) != required or
+                spine["schema"] != primary.PRIMARY_SP2_SCHEMA or
+                spine["identity_computation_only"] is not True or
+                spine["fusion_validity_recomputed"] is not False or
+                spine["braided_validity_recomputed"] is not False or
+                spine["pentagon_replayed"] is not False or
+                spine["hexagon_replayed"] is not False or
+                spine["fusion_equivalence_ruleset"] != "equivalence@v1" or
+                spine["braided_equivalence_ruleset"] !=
+                    "equivalence@v1-joint-fr-gauge@2" or
+                spine["category_identity_authority"] is not False or
+                spine["independent_c7_authority"] is not False or
+                spine["release_authority"] is not False):
+            _reject("primary SP2 local envelope changed")
+        binding = spine["subject_binding"]
+        if (
+                not isinstance(binding, dict) or
+                set(binding) != {"artifact_schema", "byte_count", "sha256"} or
+                binding["artifact_schema"] !=
+                    primary.ADAPTER.BRAIDED_PRESENTATION_PROFILE or
+                type(binding["byte_count"]) is not int or
+                binding["byte_count"] < 0 or
+                not isinstance(binding["sha256"], str) or
+                len(binding["sha256"]) != 64 or
+                any(character not in "0123456789abcdef"
+                    for character in binding["sha256"])):
+            _reject("primary SP2 subject binding changed")
+        dependency = spine["local_validity_dependency"]
+        if (
+                not isinstance(dependency, dict) or
+                set(dependency) != {
+                    "schema", "physical_subject", "fusion_subject",
+                    "fusion_validity_receipt", "braided_validity_receipt",
+                    "fusion_typed_kernel", "braided_typed_kernel",
+                    "fusion_validity_outcome", "braided_validity_outcome"} or
+                dependency["schema"] !=
+                    primary.PRIMARY_SP2_DEPENDENCY_SCHEMA or
+                dependency["fusion_validity_outcome"] != "PROVED" or
+                dependency["braided_validity_outcome"] != "PROVED"):
+            _reject("primary SP2 local-validity dependency changed")
+        for field, schema in dependency_fields:
+            primary._validate_reference(
+                dependency[field], schema, "primary SP2 " + field)
+        f_identity = spine["f_spine_identity"]
+        r_identity = spine["r_spine_identity"]
+        primary.K2.validate_spine_identity(f_identity, expected_level="F")
+        primary.K2.validate_spine_identity(r_identity, expected_level="R")
+        if (
+                f_identity["payload"]["canonical_f_orbit_signature"] !=
+                    spine["canonical_f_orbit_signature"] or
+                r_identity["payload"]["canonical_f_orbit_signature"] !=
+                    spine["canonical_f_orbit_signature"] or
+                r_identity["payload"][
+                    "canonical_joint_fr_orbit_signature"] !=
+                    spine["canonical_joint_fr_orbit_signature"] or
+                primary.K2.expected_f_parent_identity(r_identity) !=
+                    f_identity):
+            _reject("primary SP2 internal F/R identity join changed")
+        based_ring = f_identity["payload"]["based_ring_identity"]["payload"]
+        expected_f = primary.K2.mint_spine_identity(
+            "F", based_ring["labels"], based_ring["unit"], based_ring["N"],
+            canonical_f_orbit_signature=
+                spine["canonical_f_orbit_signature"])
+        expected_r = primary.K2.mint_spine_identity(
+            "R", based_ring["labels"], based_ring["unit"], based_ring["N"],
+            canonical_f_orbit_signature=
+                spine["canonical_f_orbit_signature"],
+            canonical_joint_fr_orbit_signature=
+                spine["canonical_joint_fr_orbit_signature"])
+        if f_identity != expected_f or r_identity != expected_r:
+            _reject("primary SP2 identities do not remint exactly")
+        return spine
+    except CausalA1EvidenceProfileRejected:
+        raise
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalA1EvidenceProfileRejected(
+            "primary SP2 failed local structural replay") from exc
 
 
 def _reject_duplicate_keys(pairs):
@@ -504,6 +715,38 @@ def independent_c7_math_artifact_profile():
         dependency_rules=(),
         validator=_independent_c7_math,
         dependency_extractor=_independent_c7_math_occurrences)
+
+
+def primary_sp2_artifact_profiles():
+    """Describe local SP2 structure; its parent profile owns byte joins."""
+    local = C6.PRIMARY.LOCAL
+    return (
+        CLOSURE.ArtifactProfile(
+            artifact_schema=local.F_KERNEL_SCHEMA,
+            media_type="application/json",
+            byte_validation_profile="autotqft-exact-json@v1",
+            identity_validation_profile=(
+                "causal-a1-primary-f-kernel-local-structure@v1"),
+            dependency_extraction_profile="no-dependencies@v1",
+            dependency_rules=(),
+            validator=_local_kernel_loader(braided=False),
+            dependency_extractor=_local_kernel_occurrences(braided=False)),
+        CLOSURE.ArtifactProfile(
+            artifact_schema=local.R_KERNEL_SCHEMA,
+            media_type="application/json",
+            byte_validation_profile="autotqft-exact-json@v1",
+            identity_validation_profile=(
+                "causal-a1-primary-r-kernel-local-structure@v1"),
+            dependency_extraction_profile="no-dependencies@v1",
+            dependency_rules=(),
+            validator=_local_kernel_loader(braided=True),
+            dependency_extractor=_local_kernel_occurrences(braided=True)),
+        _profile(
+            C6.PRIMARY.PRIMARY_SP2_SCHEMA,
+            _validate_primary_sp2_document, PRIMARY_SP2_TARGETS,
+            "primary-sp2-local-structure",
+            dependency_profile=IMMEDIATE_DEPENDENCY_PROFILE),
+    )
 
 
 def primary_dependency_artifact_profiles():

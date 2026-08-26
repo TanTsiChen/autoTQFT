@@ -235,7 +235,7 @@ def _project_impl(resolved_package):
             sorted(observed_lanes) != document["body"]["source_lanes"]):
         raise LaneNeutralFactorizedSiblingsA1ProductProjectionRejected(
             "product projection changed package class/support accounting")
-    return package_reference, rows, artifacts
+    return document, package_reference, rows, artifacts
 
 
 def _seal_routes():
@@ -277,6 +277,8 @@ def _seal_routes():
     constants = (
         _SOURCE_BLIND_MODES, _LANES, _ORIGIN_SCHEMA,
         PACKAGE.SCHEMA, PACKAGE.ASSURANCE_SCHEMA)
+    projection_type = None
+    projection_type_contract = None
 
     def require_callpoints():
         if any(globals().get(name) is not value
@@ -317,6 +319,14 @@ def _seal_routes():
                 PACKAGE.SCHEMA, PACKAGE.ASSURANCE_SCHEMA):
             raise LaneNeutralFactorizedSiblingsA1ProductProjectionRejected(
                 "product projection protocol constant changed")
+        if (
+                projection_type is None or
+                projection_type_contract is None or
+                tuple((name, projection_type.__dict__.get(name))
+                      for name, _value in projection_type_contract) !=
+                    projection_type_contract):
+            raise LaneNeutralFactorizedSiblingsA1ProductProjectionRejected(
+                "product projection process-local interface changed")
         PACKAGE._require_callpoints()
 
     canonical_bytes = CI.canonical_bytes
@@ -326,8 +336,8 @@ def _seal_routes():
         """Immutable authority-free view over one exact source package."""
 
         __slots__ = (
-            "_package_reference_raw", "_rows_raw", "_artifact_bytes",
-            "_sealed")
+            "_package_document_raw", "_package_reference_raw", "_rows_raw",
+            "_artifact_bytes", "_sealed")
 
         def __new__(cls, *_arguments, **_keywords):
             raise TypeError("product projections are minted by the public route")
@@ -340,6 +350,11 @@ def _seal_routes():
 
         def __reduce_ex__(self, _protocol):
             raise TypeError("product projections are process-local")
+
+        @property
+        def source_release_package_document(self):
+            return loads_exact_json(
+                self._package_document_raw.decode("utf-8"))
 
         @property
         def source_release_package(self):
@@ -378,13 +393,23 @@ def _seal_routes():
             return False
 
     projection_type = LaneNeutralFactorizedSiblingsA1ProductProjection
+    projection_type_contract = tuple(
+        (name, projection_type.__dict__[name]) for name in (
+            "__new__", "__setattr__", "__reduce__", "__reduce_ex__",
+            "source_release_package_document", "source_release_package",
+            "category_classes", "artifact_ids", "artifact_bytes",
+            "scientific_authority", "current_view_authority",
+            "writer_authority", "product_authority"))
     project_impl = _project_impl
 
     def project_release_package(resolved_package):
         """Validate and normalize one package without publishing anything."""
         require_callpoints()
-        package_reference, rows, artifacts = project_impl(resolved_package)
+        package, package_reference, rows, artifacts = project_impl(
+            resolved_package)
         instance = object.__new__(projection_type)
+        object.__setattr__(
+            instance, "_package_document_raw", canonical_bytes(package))
         object.__setattr__(
             instance, "_package_reference_raw",
             canonical_bytes(package_reference))

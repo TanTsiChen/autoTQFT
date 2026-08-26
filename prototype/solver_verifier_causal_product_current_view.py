@@ -1,11 +1,12 @@
 """Authority-free causal current view and guarded product writer candidate.
 
-This module consumes one durable causal-family release package after the
-solver, object verifier, independent C6/C7 replays, exact family quotient, and
-release-basis qualification have already completed.  It performs no category
-algebra and no equivalence search.  Its only scientific operation is an exact
-join against the current product identity keys while retaining every supplied
-presentation, membership, assurance, origin, and source-package edge.
+This module consumes either the established causal-family package or the
+exact lane-neutral six-member package projection after their respective
+solver, verifier, replay, quotient, and release-basis gates have completed.
+It performs no category algebra and no equivalence search.  Its only
+scientific operation is an exact join against the current product identity
+keys while retaining every supplied presentation, membership, assurance,
+origin, and source-package edge.
 
 The physical transaction publishes immutable objects first, one immutable
 head-revision root second, and atomically replaces the single active-head file
@@ -31,6 +32,10 @@ import closed_artifact_archive as ARCHIVE
 import solver_verifier_causal_family_release_package as RELEASE_PACKAGE
 import solver_verifier_causal_family_release_qualification as QUALIFICATION
 import solver_verifier_contract as CONTRACT
+import solver_verifier_lane_neutral_factorized_siblings_a1_product_projection \
+    as LANE_NEUTRAL_PROJECTION
+import solver_verifier_lane_neutral_factorized_siblings_a1_release_package \
+    as LANE_NEUTRAL_PACKAGE
 
 
 RECORD_SCHEMA = "scientific-causal-product-category-record@v1-candidate"
@@ -64,6 +69,10 @@ _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _SOURCE_BLIND_MODES = frozenset({
     "source_blind_discovery", "source_blind_production"})
 _LANES = frozenset({"category_coordinates", "symmetry_coordinates"})
+_RELEASE_PACKAGE_SCHEMAS = frozenset({
+    RELEASE_PACKAGE.SCHEMA, LANE_NEUTRAL_PACKAGE.SCHEMA})
+_ASSURANCE_SCHEMAS = frozenset({
+    QUALIFICATION.ASSURANCE_SCHEMA, LANE_NEUTRAL_PACKAGE.ASSURANCE_SCHEMA})
 _EXPECTED_HEAD_UNSET = object()
 
 _FALSE_AUTHORITY_FIELDS = (
@@ -178,6 +187,52 @@ def _merge_references(left, right, schema, label):
     return [by_id[key] for key in sorted(by_id)]
 
 
+def _validate_release_package_reference(reference, label):
+    if (
+            not isinstance(reference, dict) or
+            reference.get("artifact_schema") not in
+                _RELEASE_PACKAGE_SCHEMAS):
+        raise CausalProductRejected(label + " changed package profile")
+    return _validate_reference(
+        reference, reference["artifact_schema"], label)
+
+
+def _validate_assurance_reference(reference, label):
+    if (
+            not isinstance(reference, dict) or
+            reference.get("artifact_schema") not in _ASSURANCE_SCHEMAS):
+        raise CausalProductRejected(label + " changed assurance profile")
+    return _validate_reference(
+        reference, reference["artifact_schema"], label)
+
+
+def _canonical_release_package_references(
+        values, label, *, allow_empty=False):
+    if not isinstance(values, list) or (not values and not allow_empty):
+        raise CausalProductRejected(label + " is not a nonempty list")
+    for reference in values:
+        _validate_release_package_reference(reference, label)
+    if values != sorted(values, key=lambda row: row["artifact_id"]):
+        raise CausalProductRejected(label + " is not canonically ordered")
+    identities = [row["artifact_id"] for row in values]
+    if len(identities) != len(set(identities)):
+        raise CausalProductRejected(label + " repeats an exact address")
+    return values
+
+
+def _merge_release_package_references(left, right, label):
+    by_id = {}
+    for reference in list(left) + list(right):
+        _validate_release_package_reference(reference, label)
+        artifact_id = reference["artifact_id"]
+        prior = by_id.get(artifact_id)
+        if prior is not None and prior != reference:
+            raise CI.IdentityCollisionError(
+                label + " has unequal references at one address")
+        by_id[artifact_id] = _copy_exact(reference)
+    return [by_id[key] for key in sorted(by_id)]
+
+
 def _exact_reference_map(values, label):
     by_id = {}
     for reference in values:
@@ -261,9 +316,8 @@ def _validate_member(member, level):
                 "source_lane", "source_modes"}:
             raise CausalProductRejected(
                 "product assurance occurrence changed")
-        _validate_reference(
-            occurrence["assurance_claim"], QUALIFICATION.ASSURANCE_SCHEMA,
-            "product assurance")
+        _validate_assurance_reference(
+            occurrence["assurance_claim"], "product assurance")
         _validate_reference(
             occurrence["physical_presentation"], presentation_schema,
             "product assurance physical presentation")
@@ -271,8 +325,8 @@ def _validate_member(member, level):
             occurrence["origin_artifacts"],
             "scientific-proposal-origin@v1-candidate",
             "product assurance origins")
-        _validate_reference(
-            occurrence["source_release_package"], RELEASE_PACKAGE.SCHEMA,
+        _validate_release_package_reference(
+            occurrence["source_release_package"],
             "product assurance source release package")
         if occurrence["source_lane"] not in _LANES:
             raise CausalProductRejected(
@@ -367,9 +421,8 @@ def validate_record(document):
         row["membership_claim"]["artifact_id"] for row in memberships]
     if len(membership_ids) != len(set(membership_ids)):
         raise CausalProductRejected("product repeats one membership")
-    packages = _canonical_references(
-        body["source_release_packages"], RELEASE_PACKAGE.SCHEMA,
-        "record release packages")
+    packages = _canonical_release_package_references(
+        body["source_release_packages"], "record release packages")
     lanes = body["source_lanes"]
     if (
             not isinstance(lanes, list) or not lanes or
@@ -487,8 +540,8 @@ def validate_snapshot(document):
         if previous is not None:
             _validate_reference(
                 previous, SNAPSHOT_SCHEMA, "previous current-view snapshot")
-    packages = _canonical_references(
-        body["applied_release_packages"], RELEASE_PACKAGE.SCHEMA,
+    packages = _canonical_release_package_references(
+        body["applied_release_packages"],
         "current-view release packages", allow_empty=True)
     records = body["records"]
     if (
@@ -661,9 +714,8 @@ def validate_receipt(document):
             any(body[field] is not False
                 for field in _FALSE_AUTHORITY_FIELDS)):
         raise CausalProductRejected("write receipt crossed its claim boundary")
-    _validate_reference(
-        body["release_package"], RELEASE_PACKAGE.SCHEMA,
-        "write receipt release package")
+    _validate_release_package_reference(
+        body["release_package"], "write receipt release package")
     _validate_reference(
         body["active_head"], HEAD_SCHEMA, "write receipt active head")
     _validate_reference(
@@ -1058,30 +1110,16 @@ def open_current_view(
     expected_records = {}
     for reference in snapshot["body"]["applied_release_packages"]:
         package_raw = _read_object(reference, objects, cache)
-        package = _loads_exact(
-            package_raw, RELEASE_PACKAGE.validate_package,
-            "applied family release package")
-        if package["package_id"] != reference["artifact_id"]:
-            raise CausalProductRejected(
-                "applied release package changed identity")
-        assignments = []
-        for artifact_reference in package["body"]["artifact_index"]:
-            assignments.append((
-                artifact_reference,
-                _read_object(artifact_reference, objects, cache)))
-        _validated_package, package_resolver = (
-            RELEASE_PACKAGE._validated_assignments(package, assignments))
-        resolved_package = RELEASE_PACKAGE.ResolvedCausalFamilyReleasePackage(
-            package, package_resolver)
-        incoming, _lane = _incoming_record_rows(
-            resolved_package, reference)
+        source = _stored_transaction_source(
+            reference, package_raw, objects, cache)
+        incoming = source["incoming"]
         for key, record in incoming.items():
             if key in expected_records:
                 expected_records[key] = _merge_records(
                     expected_records[key], record)
             else:
                 expected_records[key] = record
-        package_ids.add(package["package_id"])
+        package_ids.add(reference["artifact_id"])
     if (
             package_ids != record_package_ids or
             set(snapshot["body"]["source_lanes"]) != record_lanes or
@@ -1228,15 +1266,164 @@ def _incoming_record_rows(resolved_package, package_reference):
     return incoming, lane
 
 
+def _revalidate_lane_neutral_projection(projection):
+    projection_type = (
+        LANE_NEUTRAL_PROJECTION.
+        LaneNeutralFactorizedSiblingsA1ProductProjection)
+    if type(projection) is not projection_type:
+        raise CausalProductRejected(
+            "lane-neutral input is not an exact product projection")
+    try:
+        package = projection.source_release_package_document
+        reference = projection.source_release_package
+        artifacts = {
+            artifact_id: projection.artifact_bytes(artifact_id)
+            for artifact_id in projection.artifact_ids}
+        resolved = (
+            LANE_NEUTRAL_PACKAGE.
+            ResolvedLaneNeutralFactorizedSiblingsA1ReleasePackage(
+                package, artifacts))
+        fresh = LANE_NEUTRAL_PROJECTION.project_release_package(resolved)
+    except Exception as exc:
+        raise CausalProductRejected(
+            "lane-neutral product projection failed exact replay") from exc
+    if (
+            fresh.source_release_package_document != package or
+            fresh.source_release_package != reference or
+            fresh.category_classes != projection.category_classes or
+            fresh.artifact_ids != projection.artifact_ids or
+            any(fresh.artifact_bytes(artifact_id) != artifacts[artifact_id]
+                for artifact_id in fresh.artifact_ids) or
+            any(getattr(fresh, field) is not False for field in (
+                "scientific_authority", "current_view_authority",
+                "writer_authority", "product_authority"))):
+        raise CausalProductRejected(
+            "lane-neutral product projection changed during replay")
+    return fresh
+
+
+def _incoming_projected_record_rows(projection, package_reference):
+    _validate_reference(
+        package_reference, LANE_NEUTRAL_PACKAGE.SCHEMA,
+        "lane-neutral source release package")
+    incoming = {}
+    for category in projection.category_classes:
+        if not isinstance(category, dict) or set(category) != {
+                "category_level", "mathematical_category_identity",
+                "qualified_presentations"}:
+            raise CausalProductRejected(
+                "lane-neutral product category projection changed")
+        level = category["category_level"]
+        identity = category["mathematical_category_identity"]
+        key = _record_key(level, identity)
+        if key in incoming:
+            raise CausalProductRejected(
+                "lane-neutral package repeats one mathematical category")
+        presentations = _copy_exact(category["qualified_presentations"])
+        for member in presentations:
+            for occurrence in member["assurance_occurrences"]:
+                if occurrence["source_release_package"] != package_reference:
+                    raise CausalProductRejected(
+                        "lane-neutral projection changed its source package")
+        incoming[key] = _build_record(level, identity, presentations)
+    if not incoming:
+        raise CausalProductRejected(
+            "lane-neutral product projection contains no category")
+    return incoming
+
+
+def _legacy_transaction_source(resolved_package):
+    package = resolved_package.document
+    package_reference = _release_package_reference(package)
+    incoming, _lane = _incoming_record_rows(
+        resolved_package, package_reference)
+    return {
+        "document": package,
+        "reference": package_reference,
+        "incoming": incoming,
+        "artifact_ids": resolved_package.artifact_ids,
+        "artifact_bytes": resolved_package.artifact_bytes,
+    }
+
+
+def _lane_neutral_transaction_source_from_fresh(fresh):
+    package = fresh.source_release_package_document
+    package_reference = fresh.source_release_package
+    incoming = _incoming_projected_record_rows(fresh, package_reference)
+    return {
+        "document": package,
+        "reference": package_reference,
+        "incoming": incoming,
+        "artifact_ids": fresh.artifact_ids,
+        "artifact_bytes": fresh.artifact_bytes,
+    }
+
+
+def _lane_neutral_transaction_source(projection):
+    return _lane_neutral_transaction_source_from_fresh(
+        _revalidate_lane_neutral_projection(projection))
+
+
+def _stored_transaction_source(
+        reference, package_raw, objects_directory, cache):
+    schema = reference["artifact_schema"]
+    if schema == RELEASE_PACKAGE.SCHEMA:
+        package = _loads_exact(
+            package_raw, RELEASE_PACKAGE.validate_package,
+            "applied family release package")
+        if package["package_id"] != reference["artifact_id"]:
+            raise CausalProductRejected(
+                "applied family release package changed identity")
+        assignments = []
+        for artifact_reference in package["body"]["artifact_index"]:
+            assignments.append((
+                artifact_reference,
+                _read_object(artifact_reference, objects_directory, cache)))
+        _validated, resolver = RELEASE_PACKAGE._validated_assignments(
+            package, assignments)
+        resolved = RELEASE_PACKAGE.ResolvedCausalFamilyReleasePackage(
+            package, resolver)
+        source = _legacy_transaction_source(resolved)
+    elif schema == LANE_NEUTRAL_PACKAGE.SCHEMA:
+        package = _loads_exact(
+            package_raw, LANE_NEUTRAL_PACKAGE.validate_package,
+            "applied lane-neutral release package")
+        if package["package_id"] != reference["artifact_id"]:
+            raise CausalProductRejected(
+                "applied lane-neutral release package changed identity")
+        artifacts = {
+            artifact_reference["artifact_id"]:
+                _read_object(artifact_reference, objects_directory, cache)
+            for artifact_reference in package["body"]["artifact_index"]}
+        try:
+            resolved = (
+                LANE_NEUTRAL_PACKAGE.
+                ResolvedLaneNeutralFactorizedSiblingsA1ReleasePackage(
+                    package, artifacts))
+            projection = LANE_NEUTRAL_PROJECTION.project_release_package(
+                resolved)
+            source = _lane_neutral_transaction_source_from_fresh(projection)
+        except Exception as exc:
+            raise CausalProductRejected(
+                "applied lane-neutral package failed exact replay") from exc
+    else:
+        raise CausalProductRejected(
+            "applied release package changed package profile")
+    if source["reference"] != reference:
+        raise CausalProductRejected(
+            "applied release package reference changed during replay")
+    return source
+
+
 def _build_record(level, identity, memberships):
     memberships = sorted(
         _copy_exact(memberships),
         key=lambda row: row["membership_claim"]["artifact_id"])
-    packages = _merge_references(
+    packages = _merge_release_package_references(
         [], [occurrence["source_release_package"]
              for row in memberships
              for occurrence in row["assurance_occurrences"]],
-        RELEASE_PACKAGE.SCHEMA, "record source packages")
+        "record source packages")
     lanes = sorted({
         occurrence["source_lane"]
         for row in memberships
@@ -1422,9 +1609,9 @@ def _build_snapshot(current_view, records, package_references):
                 record["body"]["mathematical_category_identity"]),
             "record_revision": _record_reference(record),
         })
-    packages = _merge_references(
+    packages = _merge_release_package_references(
         current["body"]["applied_release_packages"], package_references,
-        RELEASE_PACKAGE.SCHEMA, "snapshot release packages")
+        "snapshot release packages")
     lanes = sorted({
         lane for record in records.values()
         for lane in record["body"]["source_lanes"]})
@@ -1518,11 +1705,19 @@ def _put_assignment(assignments, reference, raw):
     assignments[artifact_id] = raw
 
 
-def _prepare_transaction(current_view, resolved_package):
-    package = resolved_package.document
-    package_ref = _release_package_reference(package)
-    incoming, _lane = _incoming_record_rows(
-        resolved_package, package_ref)
+def _prepare_transaction(current_view, source):
+    if not isinstance(source, dict) or set(source) != {
+            "document", "reference", "incoming", "artifact_ids",
+            "artifact_bytes"}:
+        raise CausalProductRejected("transaction source shape changed")
+    package = source["document"]
+    package_ref = source["reference"]
+    incoming = source["incoming"]
+    _validate_release_package_reference(
+        package_ref, "transaction source release package")
+    _reference_matches_raw(
+        package_ref, CI.canonical_bytes(package),
+        "transaction source release package")
     current_records = current_view.records
     if package_ref in current_view.snapshot["body"][
             "applied_release_packages"]:
@@ -1546,8 +1741,11 @@ def _prepare_transaction(current_view, resolved_package):
     package_index = {
         row["artifact_id"]: row
         for row in package["body"]["artifact_index"]}
-    for artifact_id in resolved_package.artifact_ids:
-        raw = resolved_package.artifact_bytes(artifact_id)
+    if set(source["artifact_ids"]) != set(package_index):
+        raise CausalProductRejected(
+            "transaction source differs from its complete artifact index")
+    for artifact_id in source["artifact_ids"]:
+        raw = source["artifact_bytes"](artifact_id)
         reference = package_index[artifact_id]
         _put_assignment(assignments, reference, raw)
     _put_assignment(
@@ -1677,27 +1875,13 @@ def _exact_package_transition_exists(
     return False
 
 
-def apply_release_package(
-        product_directory, release_archive_directory, release_package_id,
+def _apply_transaction_source(
+        product_directory, source,
         *, expected_head_revision_id, _publication_observer=None):
-    """Apply one exact source-blind qualification under one serialized write."""
-    _validate_prefixed_digest(
-        release_package_id, RELEASE_PACKAGE.PACKAGE_PREFIX,
-        "release package identity")
+    """Apply one already replayed package through the shared transaction."""
     if expected_head_revision_id is not None:
         _validate_prefixed_digest(
             expected_head_revision_id, HEAD_PREFIX, "expected active head")
-    # Resolve and validate the complete immutable input before creating any
-    # candidate-product directories or lock files.  An unavailable, malformed,
-    # or boundary-invalid release package must fail without leaving a
-    # product-shaped filesystem trace that could be mistaken for an initialized
-    # current view.
-    try:
-        resolved_package = RELEASE_PACKAGE.load_package(
-            release_archive_directory, release_package_id)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalProductRejected(
-            "release package failed exact physical replay") from exc
     product, objects, roots, active, locks = _layout(
         product_directory, create=True)
     quarantine = os.path.join(
@@ -1706,7 +1890,7 @@ def apply_release_package(
     with open(lock_path, "a+b") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
         current_view = open_current_view(product)
-        package_ref = _release_package_reference(resolved_package.document)
+        package_ref = source["reference"]
         if current_view.head_revision_id != expected_head_revision_id:
             if _exact_package_transition_exists(
                     current_view, expected_head_revision_id, package_ref,
@@ -1722,7 +1906,7 @@ def apply_release_package(
             raise CausalProductRejected(
                 "active head differs from expected old head")
         snapshot, records, package_ref, assignments = _prepare_transaction(
-            current_view, resolved_package)
+            current_view, source)
         if snapshot is None:
             head = current_view.head
             return _receipt(
@@ -1788,3 +1972,43 @@ def apply_release_package(
             head_root_publication=(
                 "PUBLISHED" if root_created else "IDEMPOTENT"),
             active_head_replacement="REPLACED")
+
+
+def apply_release_package(
+        product_directory, release_archive_directory, release_package_id,
+        *, expected_head_revision_id, _publication_observer=None):
+    """Apply one legacy causal-family package under one serialized write."""
+    _validate_prefixed_digest(
+        release_package_id, RELEASE_PACKAGE.PACKAGE_PREFIX,
+        "release package identity")
+    # Resolve and validate the complete immutable input before creating any
+    # candidate-product directories or lock files.  An unavailable, malformed,
+    # or boundary-invalid release package must fail without leaving a
+    # product-shaped filesystem trace that could be mistaken for an initialized
+    # current view.
+    try:
+        resolved_package = RELEASE_PACKAGE.load_package(
+            release_archive_directory, release_package_id)
+        source = _legacy_transaction_source(resolved_package)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalProductRejected(
+            "release package failed exact physical replay") from exc
+    return _apply_transaction_source(
+        product_directory, source,
+        expected_head_revision_id=expected_head_revision_id,
+        _publication_observer=_publication_observer)
+
+
+def apply_lane_neutral_release_package_projection(
+        product_directory, projection, *, expected_head_revision_id,
+        _publication_observer=None):
+    """Apply one exact lane-neutral projection through the same transaction."""
+    # Reconstruct, revalidate, and reproject the complete source package before
+    # creating any product path.  The process-local projection is an adapter,
+    # never a durable authority or a caller-supplied substitute for package
+    # bytes.
+    source = _lane_neutral_transaction_source(projection)
+    return _apply_transaction_source(
+        product_directory, source,
+        expected_head_revision_id=expected_head_revision_id,
+        _publication_observer=_publication_observer)

@@ -63,6 +63,20 @@ def main():
         resolved_type.artifact_ids = original_artifact_ids
     PROJECTION._require_callpoints()
 
+    projection_type = (
+        PROJECTION.LaneNeutralFactorizedSiblingsA1ProductProjection)
+    original_package_document = projection_type.source_release_package_document
+    projection_type.source_release_package_document = property(
+        lambda _self: {})
+    try:
+        rejects(
+            PROJECTION._require_callpoints,
+            "a replaced projected package-document property")
+    finally:
+        projection_type.source_release_package_document = (
+            original_package_document)
+    PROJECTION._require_callpoints()
+
     original_origin = PROJECTION._validate_origin
     entered = []
 

@@ -9,7 +9,9 @@ does not enumerate the set of balanced or pivotal children.
 """
 
 include(joinpath(@__DIR__, "src", "RefinementArtifacts.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .RefinementArtifacts
+using .ScientificExactVerifierProgress: verifier_progress_callback
 import JSON
 
 const RA = RefinementArtifacts
@@ -48,7 +50,12 @@ function main()
         error(
             "scalar balanced identity requires a complete recognized " *
             "multiplicity-free spec@v3 parent")
-    parent_result = Verify.verify_braided(spec_path)
+    parent_result = Verify.verify_braided(
+        spec_path;
+        progress = verifier_progress_callback(
+            "atlas_balanced_scalar_subject",
+            "ATLAS_BALANCED_SCALAR_SUBJECT_PARENT_REPLAY",
+            "braided-parent-replay"))
     parent_result[1] == :PROVED ||
         error("scalar balanced identity requires a proved braided parent")
     labels, unit, Nd, F, R = Verify.load_spec(spec_path)

@@ -257,12 +257,13 @@ def _run_kernel(logical_identity):
             ],
             cwd=_REPO,
             text=True,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=None,
             check=False)
     if completed.returncode != 0:
-        detail = completed.stderr.strip().splitlines()
-        suffix = ": " + detail[-1] if detail else ""
-        raise RuntimeError("scalar pivotal identity kernel failed" + suffix)
+        raise RuntimeError(
+            "scalar pivotal identity kernel failed with return code " +
+            str(completed.returncode))
     return CI.loads_exact_json(completed.stdout)
 
 

@@ -3,7 +3,9 @@
 """Mint one proposal-only scalar pivotal-child subject from exact data."""
 
 include(joinpath(@__DIR__, "src", "RefinementArtifacts.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .RefinementArtifacts
+using .ScientificExactVerifierProgress: verifier_progress_callback
 import JSON
 
 const RA = RefinementArtifacts
@@ -23,7 +25,12 @@ get(document, "schema", nothing) == "spec@v3" &&
     isempty(get(document, "R", Dict())) ||
     error("scalar pivotal identity requires a complete scalar F-only spec@v3")
 
-fusion = Verify.verify_fusion_category(ARGS[1])
+fusion = Verify.verify_fusion_category(
+    ARGS[1];
+    progress = verifier_progress_callback(
+        "atlas_pivotal_scalar_subject",
+        "ATLAS_PIVOTAL_SCALAR_SUBJECT_PARENT_REPLAY",
+        "fusion-parent-replay"))
 fusion[1] == :PROVED ||
     error("scalar pivotal identity requires a proved fusion parent")
 labels, unit, Nd, F, R = Verify.load_spec(ARGS[1])

@@ -1,6 +1,6 @@
 # Scope, stages, status — the canonical map
 
-> **2026-08-26T00:06Z live operational successor (supersedes every earlier
+> **2026-08-26T00:17Z live operational successor (supersedes every earlier
 > live-status paragraph below, but not their retained scientific results):**
 > development continues on a clean local `main` while six scientific workers
 > run from isolated tmux-owned checkouts: one A1 family differential and five
@@ -12,7 +12,7 @@
 > completed levels 5--10.  Level 11 has now returned all 14,636,128 dense
 > pentagon predicates and entered its dense hexagon replay with an exact
 > denominator of 297,024 predicates.  Its latest retained post-start sample is
-> 75,810 predicates (25.5%), so this phase is observably advancing; that local
+> 117,000 predicates (39.4%), so this phase is observably advancing; that local
 > fraction is not a whole-level or whole-family ETA.  Its path replay and
 > levels 12--13 still follow.  No whole-family differential root, path
 > activation, release, or lifecycle authority exists yet.
@@ -44,7 +44,14 @@
 > common structured events and libSingular's native protocol reach the
 > caller's transcript.  Default, observed and broken-observer Z2 decisions
 > reproduce the prior canonical result hashes, and the real proved-parent
-> subprocess regression passes.  Running checkouts are immutable and
+> subprocess regression passes.  Closed-object primary verification and the
+> parent-bound braided-child route now likewise forward the existing exact
+> scalar/matrix equation events through verdict-inert stderr (`00d7caa4`).
+> The primary route reports the C4 and C5 denominators it actually evaluates;
+> the child route reports only its C5 work and does not claim a repeated C4
+> replay.  Both executors retain stdout isolation, and detached real regressions
+> reproduce the prior closed-object and child kernel bytes exactly.  Running
+> checkouts are immutable and
 > are not hot-patched: in particular, the active toric-v8 membership call
 > remains silent under its older bytes.  The next performance decision still
 > consumes terminal evidence or a separately reviewed stop decision; progress

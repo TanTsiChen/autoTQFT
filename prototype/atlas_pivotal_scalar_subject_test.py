@@ -18,7 +18,8 @@ import atlas_f_primary_artifact_test as F_TEST
 import atlas_pivotal_primary_artifact as P
 import atlas_pivotal_scalar_subject as SUBJECT
 import atlas_subject_artifact_registry_v8 as SUBJECTS
-import atlas_validator_component_registry_v8 as COMPONENTS
+import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
+import atlas_validator_component_current_runtime as COMPONENT_RUNTIME
 import canonical_identity as CI
 import db_schema as DBS
 import kb_identity_v2 as K2
@@ -453,39 +454,40 @@ def main():
             positive_proposition),
         "reminted parent changed the complete F-signature universe")
 
-    component_registry, _component_raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    assert COMPONENTS.registry_semantic_sha256() == (
-        COMPONENTS.REGISTRY_SEMANTIC_SHA256)
+    component_runtime = (
+        COMPONENT_RUNTIME.open_default_current_validator_callbacks())
+    component_registry = component_runtime.component_registry.document
+    assert component_runtime.product_authority is False
+    assert component_runtime.release_authority is False
     assert component_registry["product_authority"] is False
-    assert component_registry["partially_implemented_roles"] == [
-        "subject_and_parent_validator"]
-    resolver = COMPONENTS.resolve_component(
+    assert component_registry["callbacks_activated"] is False
+    assert component_registry["global_role_completion_claimed"] is False
+    resolver = component_runtime.resolve_component(
         "subject_and_parent_validator", scope="pivotal_coordinates_scalar")
     assert resolver is SUBJECT.semantic_subject_from_proposition
-    component_binding = COMPONENTS.component_binding(
+    component_binding = component_runtime.callback_binding(
         "subject_and_parent_validator",
         scope="pivotal_fusion_category_scalar")
-    COMPONENTS.validate_component_binding(
+    component_runtime.validate_callback_binding(
         component_binding, "subject_and_parent_validator",
         scope="pivotal_fusion_category_scalar")
     rejects(
-        lambda: COMPONENTS.resolve_component(
+        lambda: component_runtime.resolve_component(
             "subject_and_parent_validator",
             scope="pivotal_coordinates_matrix"),
         "scalar pivotal subject component was resolved for matrix data")
     rejects(
-        lambda: COMPONENTS.resolve_component(
+        lambda: component_runtime.resolve_component(
             "subject_and_parent_validator", scope="pivotal_coordinates"),
         "local-validity scope was confused with scalar child identity")
-    rejects(
-        lambda: COMPONENTS.load_registry(require_released=True),
-        "candidate scalar pivotal component was treated as released")
     changed_component_registry = copy.deepcopy(component_registry)
-    changed_component_registry["supplemental_components"][0][
+    changed_component_registry["scoped_component_implementations"][0][
+        "component"][
         "semantic_contract"] = "presentation-equality"
     rejects(
-        lambda: COMPONENTS.validate_registry(changed_component_registry),
+        lambda: COMPONENT_DESCRIPTORS.
+            loads_current_validator_component_registry(
+                CI.canonical_bytes(changed_component_registry) + b"\n"),
         "component parent-stabilizer semantics were caller-mutable")
 
     elapsed = time.perf_counter() - started

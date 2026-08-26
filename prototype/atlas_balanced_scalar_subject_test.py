@@ -22,7 +22,8 @@ import atlas_f_primary_artifact_test as F_TEST
 import atlas_r_primary_artifact as R
 import atlas_refinement_subject_identity as WRAPPERS
 import atlas_subject_artifact_registry_v10 as CONTRACT
-import atlas_validator_component_registry_v10 as COMPONENTS
+import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
+import atlas_validator_component_current_runtime as COMPONENT_RUNTIME
 import canonical_identity as CI
 import db_schema as DBS
 import scalar_refinement_artifact as REFINEMENT
@@ -186,39 +187,41 @@ def main():
         lambda: CONTRACT.validate_registry(changed_registry),
         "registered scalar equivalence semantics were mutable")
 
-    component_registry, _component_raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    assert COMPONENTS.registry_semantic_sha256() == (
-        COMPONENTS.REGISTRY_SEMANTIC_SHA256)
+    component_runtime = (
+        COMPONENT_RUNTIME.open_default_current_validator_callbacks())
+    component_registry = component_runtime.component_registry.document
+    assert component_runtime.product_authority is False
+    assert component_runtime.release_authority is False
     assert component_registry["product_authority"] is False
-    assert component_registry["partially_implemented_roles"] == [
-        "subject_and_parent_validator"]
+    assert component_registry["callbacks_activated"] is False
+    assert component_registry["global_role_completion_claimed"] is False
     role = "subject_and_parent_validator"
     scope = "balanced_coordinates_scalar"
-    function = COMPONENTS.resolve_component(
-        role, scope=scope, registry=component_registry)
+    function = component_runtime.resolve_component(role, scope=scope)
     assert function.__module__ == "atlas_balanced_scalar_subject"
-    binding_identity = COMPONENTS.component_binding(
-        role, scope=scope, registry=component_registry)
-    COMPONENTS.validate_component_binding(
-        binding_identity, role, scope=scope,
-        registry=component_registry)
+    binding_identity = component_runtime.callback_binding(
+        role, scope=scope)
+    component_runtime.validate_callback_binding(
+        binding_identity, role, scope=scope)
     rejects(
-        lambda: COMPONENTS.resolve_component(
+        lambda: component_runtime.resolve_component(
             "subject_and_parent_validator",
-            scope="balanced_coordinates",
-            registry=component_registry),
+            scope="balanced_coordinates"),
         "scalar semantic component accepted the local-only scope")
     rejects(
-        lambda: COMPONENTS.resolve_component(
+        lambda: component_runtime.resolve_component(
             "additional_artifact_relation_validator",
-            scope="balanced_drinfeld_refinement_relations_scalar",
-            registry=component_registry),
+            scope="balanced_drinfeld_refinement_relations_scalar"),
         "proposition relation bundle was misregistered as the claim-runtime "
         "additional-artifact relation validator")
+    changed_component_registry = copy.deepcopy(component_registry)
+    changed_component_registry["scoped_component_implementations"][0][
+        "component"]["semantic_contract"] = "sampled"
     rejects(
-        lambda: COMPONENTS.load_registry(require_released=True),
-        "candidate balanced scalar component was treated as released")
+        lambda: COMPONENT_DESCRIPTORS.
+            loads_current_validator_component_registry(
+                CI.canonical_bytes(changed_component_registry) + b"\n"),
+        "balanced scalar component semantics were caller-mutable")
 
     # Semion carries a nontrivial exact root and the fair-duality sign control
     # from the local layer through both restricted wrapper identities.

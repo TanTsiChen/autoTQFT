@@ -1,6 +1,6 @@
 # Scope, stages, status — the canonical map
 
-> **2026-08-26T00:58Z live operational successor (supersedes every earlier
+> **2026-08-26T01:17Z live operational successor (supersedes every earlier
 > live-status paragraph below, but not their retained scientific results):**
 > development continues on a clean local `main` while six scientific workers
 > run from isolated tmux-owned checkouts: one A1 family differential and five
@@ -10,12 +10,12 @@
 >
 > The A1 levels-five-through-thirteen same-campaign differential has atomically
 > completed levels 5--10.  Level 11 has now returned all 14,636,128 dense
-> pentagon predicates and entered its dense hexagon replay with an exact
-> denominator of 297,024 predicates.  Its latest retained post-start sample is
-> 172,500 predicates (58.1%), so this phase is observably advancing; that local
-> fraction is not a whole-level or whole-family ETA.  Its path replay and
-> levels 12--13 still follow.  No whole-family differential root, path
-> activation, release, or lifecycle authority exists yet.
+> pentagon predicates and all 297,024 dense hexagon predicates.  Both dense
+> phases emitted exact terminal RETURNED events.  The worker remains
+> CPU-active, but it has not yet retained a path-phase event, so this is a
+> visible phase boundary rather than a whole-level or whole-family ETA.  Its
+> path replay and levels 12--13 still follow.  No whole-family differential
+> root, path activation, release, or lifecycle authority exists yet.
 >
 > The 16-generator `std` arm reports stable Singular activity with a latest
 > critical-pair queue near 3.48 million.  The 8-generator `mstd` arm remains in
@@ -55,11 +55,14 @@
 > block-invertibility/two-orientation hexagon denominators while retaining
 > stdout isolation (`3995c1b6`).  Trivial and Z2 default/observed/broken-
 > observer runs reproduce the prior canonical science hashes, and the existing
-> two-F/four-R family control passes.  This does not hide the remaining current
-> Runtime debt: the full CR-1 chain still fails closed before C6 because its
-> callback dependency closure no longer matches the current source set.  A
-> versioned callback-registry successor/remint remains required before that
-> full route is current-qualified.
+> two-F/four-R family control passes.  The current unnumbered Runtime stack now
+> closes the former callback/source-binding debt: `0ce8b06f` remints the
+> current callback, component, base-Runtime, and CR-1 Runtime references, and
+> `6de36bec` binds the directly included shared Julia progress helper and moves
+> the full C6 gate onto the flat-current 40-plus-10 profile stack.  The eight
+> current-artifact gates and the complete four-phase C6 focused test pass.  The
+> numbered v12--v17 artifacts remain immutable historical predecessors; no
+> release, admission, writer, product, or standalone authority follows.
 >
 > Candidate-pair equivalence now exposes exact C4/C5 equation phases, an
 > unknown-denominator power-of-two based-ring search trace, and an exact

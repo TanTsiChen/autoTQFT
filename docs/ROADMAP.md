@@ -1,6 +1,6 @@
 # Scope, stages, status — the canonical map
 
-> **2026-08-26T01:51Z live operational successor (supersedes every earlier
+> **2026-08-26T02:48Z live operational successor (supersedes every earlier
 > live-status paragraph below, but not their retained scientific results):**
 > development continues on a clean local `main` while six scientific workers
 > run from isolated tmux-owned checkouts: one A1 family differential and five
@@ -11,17 +11,15 @@
 > The A1 levels-five-through-thirteen same-campaign differential has atomically
 > completed levels 5--10.  Level 11 has now returned all 14,636,128 dense
 > pentagon predicates and all 297,024 dense hexagon predicates.  Both dense
-> phases emitted exact terminal RETURNED events.  The worker remains
-> CPU-active, but it has not yet retained a path-phase event, so this is a
-> visible phase boundary rather than a whole-level or whole-family ETA.  Its
-> path replay and levels 12--13 still follow.  No whole-family differential
-> root, path activation, release, or lifecycle authority exists yet.
-> The first 23 minutes after the dense hexagon return remained CPU-active but
-> event-free.  Static control flow places source/input/domain checks, compact
-> table validation, rigidity, and associator-invertibility work before the
-> first `PATH_PENTAGON` event.  This does not establish a hang, but it does
-> identify that pre-equation interval as the next claim-local observability
-> debt.  Future executions close that debt at `c1761100`: path input,
+> phases emitted exact terminal RETURNED events; the ordered nonisolated dense
+> side took 47,410,545,538,500 nanoseconds, about 13.17 hours.  The same
+> immutable worker has now entered `PATH_PENTAGON` with an exact denominator
+> of 2,987,920 predicates.  This is a real phase transition and a local
+> equation denominator, not a whole-level or whole-family ETA.  Levels 12--13
+> still follow, and no whole-family differential root, path activation,
+> release, or lifecycle authority exists yet.  Future executions also expose
+> the formerly silent dense-to-path preparation interval at `c1761100`:
+> path input,
 > fusion preparation, F-table closure, rigidity, associator invertibility,
 > braided preparation/commutativity, and R-table/invertibility now surround
 > the existing pentagon/hexagon phases with exact traversal denominators.  A
@@ -30,8 +28,8 @@
 > older immutable bytes and is not hot-patched.
 >
 > The 16-generator `std` arm reports stable Singular activity with a latest
-> critical-pair queue near 3.48 million.  The 8-generator `mstd` arm remains in
-> iteration two with basis size 10,727 and an expanding queue near 4.02
+> critical-pair queue near 3.53 million.  The 8-generator `mstd` arm remains in
+> iteration two with basis size 10,727 and an expanding queue near 4.08
 > million.  The older 4-generator `mstd` arm remains inside a call whose bytes
 > expose only worker-presence observations.  The localized-v7 arm completed
 > its 5,458-input candidate scan and then entered another CPU-active interval
@@ -97,6 +95,22 @@
 > events carry no scientific, execution, resume, or standalone authority and
 > provide no fabricated whole-task fraction.
 >
+> Compatible-unitary primary replay now exposes both complete scalar-F and
+> braided-F/R parent equation phases (`b8eeea97`); F/R scalar subjects expose
+> their exact parent replays (`5401fd12`), and pivotal/balanced scalar subjects
+> expose their fusion or braided parent replays (`16050de6`).  Their focused
+> exact-output gates pass under the flat-current component stack, and the full
+> compatible-unitary suite passed in a detached safe copy in 1,287.43 seconds
+> after the test was moved to current components (`37c959e7`).  The pivotal and
+> balanced full suites are now running sequentially in another detached safe
+> copy after the same current-component migration (`a172871b`).  Rep(A4)
+> near-group certificate construction and independent replay now expose all
+> six matrix-pentagon calls with exact 1,846-equation denominators
+> (`ddc15d79`); the frozen certificate and replayer stdout hashes, the valid
+> result, and all eleven tamper dispositions remain unchanged.  These events
+> are stderr-only and carry no scientific, execution, resume, or standalone
+> authority.
+>
 > Running checkouts are immutable and
 > are not hot-patched: in particular, the active toric-v8 membership call
 > remains silent under its older bytes.  The next performance decision still
@@ -108,6 +122,9 @@
 > the committed per-ring conservative resume route.  In parallel, code work
 > audits the remaining genuinely long scientific child callpoints and does not
 > start another heavy solver while the current six workers remain active.
+> Local pivotal/balanced refinement internals that do not yet expose a
+> truthful exact denominator remain a narrower observability debt; they are
+> not grounds to modify the central verifier or fabricate a percentage.
 
 > **2026-08-25 later live operational and scientific successor (supersedes
 > the earlier 2026-08-25 block below):** development continues on `main` while

@@ -72,10 +72,12 @@ _COMPONENT_FILES = (
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
     "prototype/jl/scientific_scalar_fusion_quotient_driver.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",
     "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
     "prototype/jl/src/GaugeClasses.jl",
 )
@@ -551,10 +553,7 @@ def _run_kernel(
                 env=environment,
                 check=False,
                 stdout=subprocess.DEVNULL,
-                stderr=(
-                    None if environment.get(
-                        "AUTOTQFT_REPLAY_DEBUG", "0") == "1"
-                    else subprocess.DEVNULL),
+                stderr=None,
             )
         except OSError:
             return _implementation_failure(

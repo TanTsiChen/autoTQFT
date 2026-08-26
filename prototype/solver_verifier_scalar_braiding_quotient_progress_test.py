@@ -58,8 +58,9 @@ def main():
          "--project=" + project, JULIA_TEST],
         cwd=QUOTIENT._REPO, check=False,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    assert completed.returncode == 0, completed.stderr.decode(
-        "utf-8", "replace")
+    assert completed.returncode == 0, (
+        completed.stdout + b"\n" + completed.stderr).decode(
+            "utf-8", "replace")
     assert completed.stdout.decode("utf-8").endswith(
         "scalar_braiding_quotient_progress_test: PASS\n")
     events = [

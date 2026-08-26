@@ -12,7 +12,9 @@ proofs, and it does not mint category identities or product rows.
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Verify, .GaugeClasses, .ExactRuntimeProbe
+using .ScientificExactVerifierProgress
 import JSON
 
 const SCHEMA =
@@ -30,6 +32,22 @@ const CANDIDATE_AUTHORITY =
 # scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
 # scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
 const RULESET = "equivalence@v1:Aut(N)_semidirect_Gauge"
+
+function _progress_callback()
+    common = ScientificExactVerifierProgress.verifier_progress_callback(
+        "scalar_fusion_quotient", "GLOBAL_FUSION_QUOTIENT",
+        "global-fusion-quotient"; unit_kind="QUOTIENT_WORK_ITEM")
+    started_ns = time_ns()
+    event -> common((
+        phase=event.phase,
+        state=event.state,
+        completed=event.completed,
+        total=event.total,
+        coordinate=event.coordinate,
+        orientation=event.orientation,
+        elapsed_nanoseconds=Int(time_ns() - started_ns),
+    ))
+end
 
 function _result(outcome, detail, checks; quotient = nothing)
     Dict{String,Any}(
@@ -98,7 +116,10 @@ function _strict_candidate(path)
     candidate
 end
 
-function _load_domain(path)
+function _load_domain(path; progress=nothing)
+    GaugeClasses._notify_progress(
+        progress, "COORDINATE_DOMAIN_RECONSTRUCTION", "STARTED",
+        0, 1, nothing)
     document = Verify.load_spec_document(path)
     get(document, "schema", nothing) == "spec@v3" ||
         throw(Verify.SpecificationInputError(
@@ -111,16 +132,25 @@ function _load_domain(path)
     isempty(loaded.unrecognised) ||
         throw(Verify.SpecificationInputError(
             "global quotient coordinate domain has unrecognised tokens"))
+    GaugeClasses._notify_progress(
+        progress, "COORDINATE_DOMAIN_RECONSTRUCTION", "RETURNED",
+        1, 1, (length(labels), length(Nd)))
     labels, unit, Nd
 end
 
-function _load_proposals(candidate, root, labels, unit, Nd)
+function _load_proposals(
+        candidate, root, labels, unit, Nd; progress=nothing)
     rows = candidate["body"]["proposal_bindings"]
     indices = Int[row["solver_index"] for row in rows]
     indices == collect(1:length(rows)) ||
         throw(Verify.SpecificationInputError(
             "global-quotient proposal indices are not consecutive"))
     tables = Any[]
+    proposal_total = length(indices)
+    proposal_cadence = max(1, cld(max(proposal_total, 1), 100))
+    GaugeClasses._notify_progress(
+        progress, "PROPOSAL_RECONSTRUCTION", "STARTED",
+        0, proposal_total, nothing)
     for index in indices
         path = joinpath(
             root, "proposal-" * lpad(string(index), 6, '0') * ".json")
@@ -140,7 +170,15 @@ function _load_proposals(candidate, root, labels, unit, Nd)
             throw(Verify.SpecificationInputError(
                 "global-quotient proposal has unrecognised tokens"))
         push!(tables, Ftab)
+        if index == proposal_total || index % proposal_cadence == 0
+            GaugeClasses._notify_progress(
+                progress, "PROPOSAL_RECONSTRUCTION", "OBSERVED",
+                index, proposal_total, index)
+        end
     end
+    GaugeClasses._notify_progress(
+        progress, "PROPOSAL_RECONSTRUCTION", "RETURNED",
+        proposal_total, proposal_total, proposal_total)
     for i in eachindex(tables), j in 1:(i - 1)
         tables[i] == tables[j] &&
             throw(Verify.SpecificationInputError(
@@ -158,12 +196,14 @@ function _partition_retains_every_member(rows, count)
     values == collect(1:count)
 end
 
-function replay_quotient(domain_path, candidate_path, proposal_root)
+function replay_quotient(
+        domain_path, candidate_path, proposal_root; progress=nothing)
     candidate = _strict_candidate(candidate_path)
     body = candidate["body"]
     claim = body["quotient_claim"]
-    labels, unit, Nd = _load_domain(domain_path)
-    tables = _load_proposals(candidate, proposal_root, labels, unit, Nd)
+    labels, unit, Nd = _load_domain(domain_path; progress=progress)
+    tables = _load_proposals(
+        candidate, proposal_root, labels, unit, Nd; progress=progress)
     checks = Dict{String,Any}()
     checks["proposal_count_bound"] =
         length(tables) == length(body["proposal_bindings"])
@@ -188,7 +228,8 @@ function replay_quotient(domain_path, candidate_path, proposal_root)
 
     expected_automorphisms = [
         [sigma[label] for label in labels]
-        for sigma in GaugeClasses.ring_automorphisms(labels, unit, Nd)]
+        for sigma in GaugeClasses.ring_automorphisms(
+            labels, unit, Nd; progress=progress)]
     checks["complete_automorphism_list_reconstructed"] =
         claim["automorphisms"] == expected_automorphisms
     checks["complete_automorphism_list_reconstructed"] ||
@@ -210,7 +251,8 @@ function replay_quotient(domain_path, candidate_path, proposal_root)
 
     replay = GaugeClasses.replay_orbit_memberships(
         tables, fkeys, labels, unit, Nd,
-        claimed_classes, claimed_orbits, claim["membership_witnesses"])
+        claimed_classes, claimed_orbits, claim["membership_witnesses"];
+        progress=progress)
     replay_checks = get(replay, "checks", Dict{String,Any}())
     replay_boolean = all(
         key isa AbstractString && value isa Bool
@@ -240,7 +282,9 @@ function main()
     domain_path, candidate_path, proposal_root, runtime_path, output_path = ARGS
     result = try
         _validate_runtime_request(runtime_path)
-        replay_quotient(domain_path, candidate_path, proposal_root)
+        replay_quotient(
+            domain_path, candidate_path, proposal_root;
+            progress=_progress_callback())
     catch error
         if error isa InterruptException || error isa OutOfMemoryError
             rethrow()
@@ -266,4 +310,6 @@ function main()
     end
 end
 
-main()
+if abspath(PROGRAM_FILE) == abspath(@__FILE__)
+    main()
+end

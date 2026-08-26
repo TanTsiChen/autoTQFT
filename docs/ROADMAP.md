@@ -1,6 +1,6 @@
 # Scope, stages, status — the canonical map
 
-> **2026-08-26T01:41Z live operational successor (supersedes every earlier
+> **2026-08-26T01:51Z live operational successor (supersedes every earlier
 > live-status paragraph below, but not their retained scientific results):**
 > development continues on a clean local `main` while six scientific workers
 > run from isolated tmux-owned checkouts: one A1 family differential and five
@@ -21,7 +21,13 @@
 > table validation, rigidity, and associator-invertibility work before the
 > first `PATH_PENTAGON` event.  This does not establish a hang, but it does
 > identify that pre-equation interval as the next claim-local observability
-> debt.
+> debt.  Future executions close that debt at `c1761100`: path input,
+> fusion preparation, F-table closure, rigidity, associator invertibility,
+> braided preparation/commutativity, and R-table/invertibility now surround
+> the existing pentagon/hexagon phases with exact traversal denominators.  A
+> complete level-five real regression preserves the prior differential stdout
+> SHA while observing all ten phases.  The active level-11 worker retains its
+> older immutable bytes and is not hot-patched.
 >
 > The 16-generator `std` arm reports stable Singular activity with a latest
 > critical-pair queue near 3.48 million.  The 8-generator `mstd` arm remains in
@@ -100,8 +106,7 @@
 > member into the rank-eight category chain, decide the R4 proposer profile
 > from the active experiments, then start a fresh rank-four campaign through
 > the committed per-ring conservative resume route.  In parallel, code work
-> next closes the newly observed A1 dense-to-path pre-equation interval and
-> audits the remaining genuinely long scientific child callpoints; it does not
+> audits the remaining genuinely long scientific child callpoints and does not
 > start another heavy solver while the current six workers remain active.
 
 > **2026-08-25 later live operational and scientific successor (supersedes

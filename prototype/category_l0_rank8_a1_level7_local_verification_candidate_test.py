@@ -57,12 +57,12 @@ def _positive_differential():
         "level": 7,
         "candidate_activated": False,
         "verify_source_sha256": (
-            "d6cc331b90a8495826a2568ace80f012166170a8109512ff299863b4a63a6be2"),
+            "0c8ca8f3db469597bd052db2e7551423d2b2b6584628f867be17a8885d3856b4"),
         "scheduler_qualification_id": (
             "symmetry-a1-fusion-path-scheduler-qualification-sha256:"
-            "15a83b23400cc0800f9d013295188f9862effa9808fbe5dd52a958a971bacb0e"),
+            "ac0cd0fda3bfc772f72317c0b5929a65c30ebd8cfbaf28fa1a8b794e78b413de"),
         "scheduler_qualification_sha256": (
-            "14ab5aabef4b57f2b6d061ddd53f84b375d92e06aa32710222435dd827c47233"),
+            "278cefb8de9fe629654b7fc062c68101cbb1234a22eee90f34bbad63ee99d275"),
         "dense_full_verifier_invocation_count": 1,
         "path_candidate_invocation_count": 1,
         "dense_and_path_verdicts_exactly_equal": True,

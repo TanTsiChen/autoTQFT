@@ -1,5 +1,27 @@
 # Scope, stages, status — the canonical map
 
+> **2026-08-27T15:18Z matrix-verifier supported-path successor:** after the
+> existing matrix-F completeness pass has proved every required nonunit block
+> and coordinate, the pentagon hot path now uses a local accessor whose callers
+> have already established fusion support.  It retains the canonical unit-slot
+> formulas but does not repeat four `N`-table lookups for each F value.  On the
+> frozen `Z5+5` structure, the preceding RHS-prefix cache leaves 4,991,350 F
+> value accesses, so this removes 19,965,400 redundant integer support lookups
+> without removing or reordering a QQBar operation, equation, progress
+> predicate, or first-failure check.  Complete A4, `Aff_1(F5)`, and both
+> `Z3+3` conjugates remain exactly PROVED; the fixed A4 mutation keeps its
+> first failure after 210 completed predicates, and deleting one coordinate
+> from a nontrivial A4 F block returns `INPUT_INCOMPLETE` before the hot path.
+> Two opposite-order, loaded-host `Aff_1(F5)` observations were about
+> 0.192/0.215 seconds for the prefix-cache predecessor and 0.177/0.198 seconds
+> for the successor.  These are noisy no-regression observations plus a
+> structural lookup count, not a Z5 wall-time, peak-memory, or universal
+> speedup claim.  The unactivated A1 path candidate was fail-closed rebound to
+> Verify SHA-256 `0c8ca8f3...856b4`, qualification `ac0cd0fd...413de`, and
+> artifact SHA-256 `278cefb8...d275`; its fresh level-five real differential
+> again passed all eleven exact phases.  Existing immutable A1 and Z5 workers
+> retain their old bytes and are neither patched nor reinterpreted.
+>
 > **2026-08-27T14:54Z matrix-verifier successor:** the primary exact matrix
 > pentagon path now reuses only the left-associated product of the first two
 > RHS `F` factors within one fixed outer-label block.  Those factors are

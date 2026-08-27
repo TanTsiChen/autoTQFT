@@ -1135,6 +1135,16 @@ function _verify_fusion_category_v2_loaded(
                         "missing F entry ($a|$b|$c|$d|$e|$f|$al|$be|$ga|$de)")
         end
     end
+    # Every pentagon factor below is selected by fusion-path loops that already
+    # establish `allowed`, and the preceding pass has established every
+    # nonunit block and coordinate.  Avoid repeating four N-table lookups at
+    # each hot-path F access while retaining the canonical unit-slot values.
+    function FMel_known_supported(a, b, c, d, e, f, al, be, ga, de)
+        a == unit && return (e == b && f == d && be == ga) ? O : Z
+        b == unit && return (e == a && f == c && be == de) ? O : Z
+        c == unit && return (e == d && f == b && al == de) ? O : Z
+        FM[(a, b, c, d, e, f)][(al, be, ga, de)]
+    end
     # Rigidity is not implied by pentagon plus invertible associator blocks.
     # With the simple-unit pairing already certified at rung 0, the standard
     # skeletal rigidity criterion is the non-vanishing of the unit-to-unit
@@ -1194,8 +1204,12 @@ function _verify_fusion_category_v2_loaded(
                             r2 in 1:Nv(a, k, e)
                             lhs = Z
                             for n2 in 1:Nv(f, l, e)
-                                lhs += FMel(f, c, d, e, g, l, m2, m3, n1, n2) *
-                                       FMel(a, b, l, e, f, k, m1, n2, r1, r2)
+                                lhs += FMel_known_supported(
+                                           f, c, d, e, g, l,
+                                           m2, m3, n1, n2) *
+                                       FMel_known_supported(
+                                           a, b, l, e, f, k,
+                                           m1, n2, r1, r2)
                             end
                             rhs = Z
                             for h in positive_outputs[(b, c)]
@@ -1204,10 +1218,10 @@ function _verify_fusion_category_v2_loaded(
                                     s2 in 1:Nv(a, h, g),
                                     t1 in 1:Nv(h, d, k)
                                     prefix = if rhs_prefix_cache === nothing
-                                        FMel(
+                                        FMel_known_supported(
                                             a, b, c, g, f, h,
                                             m1, m2, s1, s2) *
-                                        FMel(
+                                        FMel_known_supported(
                                             a, h, d, e, g, k,
                                             s2, m3, t1, r2)
                                     else
@@ -1215,16 +1229,18 @@ function _verify_fusion_category_v2_loaded(
                                             h, m1, m2, s1, s2,
                                             m3, t1, r2)
                                         get!(rhs_prefix_cache, cache_key) do
-                                            FMel(
+                                            FMel_known_supported(
                                                 a, b, c, g, f, h,
                                                 m1, m2, s1, s2) *
-                                            FMel(
+                                            FMel_known_supported(
                                                 a, h, d, e, g, k,
                                                 s2, m3, t1, r2)
                                         end
                                     end
                                     rhs += prefix *
-                                           FMel(b, c, d, k, h, l, s1, t1, n1, r1)
+                                           FMel_known_supported(
+                                               b, c, d, k, h, l,
+                                               s1, t1, n1, r1)
                                 end
                             end
                             coordinate = (

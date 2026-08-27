@@ -179,6 +179,25 @@ mktempdir() do directory
     failed.completed == 210 ||
         error("A4 matrix first-failure completed count changed")
 
+    incomplete_F = deepcopy(a4.F)
+    incomplete_base = ("3", "3", "3", "3", "3", "3")
+    incomplete_coordinate = (1, 1, 1, 1)
+    length(incomplete_F[incomplete_base]) == 16 ||
+        error("A4 incomplete-coordinate control block changed")
+    delete!(incomplete_F[incomplete_base], incomplete_coordinate)
+    incomplete_path = joinpath(directory, "a4-incomplete.spec.json")
+    Solve.emit_matrix_spec(
+        a4.labels, a4.unit, a4.fusion, incomplete_F, incomplete_path;
+        rblocks = a4.R, ring = a4.ring, cat = a4.category)
+    incomplete_verdict =
+        Solve.Verify.verify_fusion_category_v2(incomplete_path)
+    incomplete_verdict == (
+        :INPUT_INCOMPLETE,
+        "missing F entry (3|3|3|3|3|3|1|1|1|1)",
+    ) || error(
+        "A4 incomplete F coordinate boundary changed: " *
+        repr(incomplete_verdict))
+
     println(
         "finite_group_matrix_rep_category_test: PASS ",
         "A4=", join(entry_counts(a4), '/'),

@@ -90,20 +90,34 @@ def main() -> int:
     assert positions == sorted(positions)
     assert body.count(
         "rhs_prefix_cache = rhs_prefix_reuse > 1 ?") == 1
+    assert body.count("function FMel_known_supported(") == 1
     assert (
         "h, m1, m2, s1, s2,\n"
         "                                            m3, t1, r2"
     ) in body
     assert "rhs_prefix_reuse > 1" in body
     assert "global rhs_prefix_cache" not in body
+    pentagon_body = body[body.index("pentagon_progress ="):]
+    assert pentagon_body.count("FMel_known_supported(") == 7
+    assert "FMel(" not in pentagon_body
 
     counts = _operation_counts()
     assert counts == (
         61_250, 219_275, 4_114_250, 219_275, 8_447_775, 4_552_800)
+    uncached_f_value_requests = 2 * counts[1] + 3 * counts[2]
+    cached_f_value_requests = (
+        2 * counts[1] + 2 * counts[3] + counts[2])
+    avoided_support_lookups = 4 * cached_f_value_requests
+    assert uncached_f_value_requests == 12_781_300
+    assert cached_f_value_requests == 4_991_350
+    assert avoided_support_lookups == 19_965_400
     print(
         "matrix_pentagon_rhs_prefix_cache_test=PASS "
         "z5_equations=61250 rhs_requests=4114250 unique_prefixes=219275 "
         "direct_multiplications=8447775 cached_multiplications=4552800 "
+        "uncached_f_value_requests=12781300 "
+        "cached_f_value_requests=4991350 "
+        "avoided_support_lookups=19965400 "
         "persistent=false resume=false authority=false")
     return 0
 

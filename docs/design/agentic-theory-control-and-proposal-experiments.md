@@ -533,6 +533,23 @@ wall-time or peak-memory bound.  The cache is not persisted, is not resume
 state, and does not enter the independent Atlas implementation.  The active
 survivor-5/6 workers remain bound to predecessor bytes and are not hot-patched
 or reinterpreted.
+After the same verifier's complete matrix-F inventory check has established
+every required nonunit block and coordinate, its pentagon-only F accessor now
+consumes the fusion-support facts already established by the enclosing path
+loops.  The accessor retains the canonical unit-slot values while avoiding
+four repeated `N`-table queries per F value.  Composed after the prefix cache,
+the frozen `Z5+5` traversal makes 4,991,350 F-value accesses and therefore
+avoids 19,965,400 integer support lookups; it changes no QQBar operation,
+equation, summation, progress, or first-failure order.  A separate incomplete
+A4 control deletes one coordinate from a sixteen-coordinate nonunit F block
+and returns `INPUT_INCOMPLETE` before pentagon execution.  Complete A4,
+`Aff_1(F5)`, and both `Z3+3` conjugate controls remain positive, while two
+opposite-order loaded-host `Aff_1(F5)` comparisons observed predecessor times
+of about 0.192/0.215 seconds and successor times of about 0.177/0.198 seconds.
+This supports only the exact structural reduction and a local no-regression
+observation; a same-input degree-sixteen run remains necessary before a Z5
+runtime or peak-memory claim.  Existing immutable workers continue under their
+original source bytes.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

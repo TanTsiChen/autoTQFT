@@ -32,12 +32,12 @@ QUALIFICATION = HERE / "campaigns" / (
     "symmetry_a1_fusion_path_scheduler_qualification_v1.json")
 
 VERIFY_SHA256 = (
-    "d6cc331b90a8495826a2568ace80f012166170a8109512ff299863b4a63a6be2")
+    "0c8ca8f3db469597bd052db2e7551423d2b2b6584628f867be17a8885d3856b4")
 QUALIFICATION_ID = (
     "symmetry-a1-fusion-path-scheduler-qualification-sha256:"
-    "15a83b23400cc0800f9d013295188f9862effa9808fbe5dd52a958a971bacb0e")
+    "ac0cd0fda3bfc772f72317c0b5929a65c30ebd8cfbaf28fa1a8b794e78b413de")
 QUALIFICATION_SHA256 = (
-    "14ab5aabef4b57f2b6d061ddd53f84b375d92e06aa32710222435dd827c47233")
+    "278cefb8de9fe629654b7fc062c68101cbb1234a22eee90f34bbad63ee99d275")
 AUTHORITY_FIELDS = (
     "production_verifier_change_authority",
     "construction_execution_authority",

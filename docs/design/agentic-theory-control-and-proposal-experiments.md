@@ -461,14 +461,41 @@ and progress SHA-256 `52bbc6598337cfe1a101c884f2bc0a7d2196527d5f9fccd90bc1eca1a1
 This calibration is a known representation-category construction, not a new
 category or an AI-yield result.  It grants no family quotient, category
 identity, equivalence, external comparison, novelty, admission, census,
-lifecycle, or permanent-proposer authority.  It also does not compile the
-low-dimensional near-group Cuntz invariants into full F data.  The next slice
-therefore binds and independently checks one genuine `Z3+3` equation
-convention, implements a method-neutral invariant-to-complete-category
-compiler, and only then compares proposal methods.  LLM participation remains
+lifecycle, or permanent-proposer authority.
+
+Exact commit `a24d3289243620482a9a7a3cd0119b62f07adb20` then closed the
+first low-dimensional Cuntz-invariant-to-complete-F compiler calibration.  It
+binds the `Z3+3` specialization of the exact Evans--Gannon Corollary 5
+equations, derives the algebraic branch values without using the source's
+decimal table, replays the Cuntz invariant equations, reconstructs the
+endomorphisms and inclusion bases, and computes every associator entry as an
+exact path-basis change.  Both exact conjugate branches emit 19 nonzero fusion
+rows, 263 complete matrix F coordinates, no R coordinates, and maximum fusion
+multiplicity three.  Separate general-verifier processes prove all 5,346
+matrix pentagon predicates for each branch.  The primary 20,520-byte spec has
+SHA-256 `fff1aa6b47943bc0c03e1e60d1c56d8b5a5c7b6bc36726b176069deebc4fe5bc`;
+the conjugate 20,530-byte spec has SHA-256
+`2689d2a3b82af7405ab34af482cc6433b5cb34b5679c088b764339862f2db351`.
+Retained run `z3-plus-3-cuntz-pair-a24d328-20260827T053938Z` binds progress
+SHA-256 `8ae42b71c66891a242773429668725d02272d8a93d7d55deaa9790e514003724`
+and fresh-replay SHA-256 values
+`7ee53c61ee6c1a17d990fc005aae5897cbb966b4ab90c1835b7fb9a141722c3a`
+and `47469f81ab546494eab94fe03061c4d473d515f1859e58a764bf2179f76d9191`.
+The four compiler phases report exact terminal denominators `1/88/64/108`;
+all progress fields are explicitly verdict-inert.
+
+These are known fusion-category presentations used to calibrate the compiler,
+not discovery or evidence for an AI share.  No braiding was constructed, and
+the run grants no category identity, equivalence between the two branches,
+external comparison, novelty, admission, census, lifecycle, or
+permanent-proposer authority.  The next slice separates the generic cyclic
+near-group invariant checker/compiler from the `Z3+3` calibration wrapper,
+freezes a source-blind equation-level target and proposal denominator, and
+compares mechanical and bounded LLM-guided ansatz/seed proposals through the
+same compiler and unchanged exact verifier.  LLM participation remains
 limited to ansatz or seed proposal until measured evidence justifies more;
-every counted output must still be a complete exact presentation accepted by
-the unchanged verifier.
+only complete exact presentations accepted by the verifier count as category
+yield.
 
 ## Experiment required before registering a permanent subagent
 

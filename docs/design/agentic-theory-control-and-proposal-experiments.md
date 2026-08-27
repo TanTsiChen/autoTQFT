@@ -418,10 +418,25 @@ retains every slot in the denominator and embeds complete exact N/F/R bytes
 only for slots that close all three verification/identity gates; unresolved or
 rejected materializations cannot be emitted as categories.  Its no-runtime
 control accounts for all eight operationally unresolved slots and its
-progress/accounting tamper controls pass.  The committed real 4+4 run remains
-unexecuted.  After that bounded calibration, the next discovery-oriented
-family must move beyond a known closed normal-form family.  Neither step waits
-for the running rank-four category-coordinate search.
+progress/accounting tamper controls pass.
+
+Exact commit `fa6df6ca` then ran the frozen 4+4 selection without changing any
+input.  All eight slots materialized complete `28 N / 106 F / 19 R`, passed
+the ordinary verifier and logical replay, and reached SP2 identity.  Each arm
+had four terminal slots and four distinct SP2 identities, with one identity
+shared between the arms.  Observation
+`braided-ty-v4-calibration-observation-sha256-e4c64461315f3082698735c2dc962742f07b8d9b5f71619b4ae3e6023d754217`
+binds the exact inputs, outputs, and resource accounting; its canonical result
+SHA-256 is `9f734e9b055bdafa591b36f2857c3be6a2d8fda94612c3c4682ea33a327aa6b8`.
+The equal distinct-identity yield supplies no evidence for a structural-arm
+advantage.  Hidden inference compute was not attested, and this known-family
+calibration still cannot select an LLM share or permanent proposer role.
+
+The next discovery-oriented family must move beyond a known closed normal-form
+family.  Its first implementation slice must close the compiler from any
+proposed low-dimensional structure to complete exact category coordinates;
+neither an `N` tensor nor uncompiled numerical invariants count as a category.
+That work does not wait for the running rank-four category-coordinate search.
 
 ## Experiment required before registering a permanent subagent
 

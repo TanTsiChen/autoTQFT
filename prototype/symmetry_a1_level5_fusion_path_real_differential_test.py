@@ -66,12 +66,12 @@ def _candidate(*, kind: str = "positive") -> dict:
         "level": 5,
         "candidate_activated": False,
         "verify_source_sha256": (
-            "88e84d4b42eaa6035f7abd0a8bec03a9a25d0f7c80cd22e593550c6473a972df"),
+            "d839ab89832fccbc7da98030f8f587161d04aea30299c1ab830cbc2cae8981e4"),
         "scheduler_qualification_id": (
             "symmetry-a1-fusion-path-scheduler-qualification-sha256:"
-            "e5dd8c37ace150ea8fef145249791cd5c305acd18279e955f080ae83b8596ac8"),
+            "9cf5f3f92efcc7a31ead4fc0b2ebf105d55273fac950c217554557787328220e"),
         "scheduler_qualification_sha256": (
-            "d0a96bdb7806d52b445693404752b9140fa03678a1e5fbd581c9f47ea4b0cf9d"),
+            "b459e9d583219c81f8f34dae5b6fda6129f5829a820c521154d0e609593d7225"),
         "dense_full_verifier_invocation_count": 1,
         "path_candidate_invocation_count": 1,
         "dense_and_path_verdicts_exactly_equal": equal,

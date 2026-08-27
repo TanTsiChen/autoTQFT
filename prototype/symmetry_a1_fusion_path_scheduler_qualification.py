@@ -26,7 +26,7 @@ QUALIFICATION_SCHEMA = (
     "symmetry-a1-fusion-path-scheduler-qualification@v1-candidate")
 LEVELS = tuple(range(5, 15))
 VERIFY_SHA256 = (
-    "88e84d4b42eaa6035f7abd0a8bec03a9a25d0f7c80cd22e593550c6473a972df")
+    "d839ab89832fccbc7da98030f8f587161d04aea30299c1ab830cbc2cae8981e4")
 
 _HERE = Path(__file__).resolve().parent
 REPO = _HERE.parent

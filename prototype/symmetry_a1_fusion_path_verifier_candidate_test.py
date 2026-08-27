@@ -32,12 +32,12 @@ QUALIFICATION = HERE / "campaigns" / (
     "symmetry_a1_fusion_path_scheduler_qualification_v1.json")
 
 VERIFY_SHA256 = (
-    "88e84d4b42eaa6035f7abd0a8bec03a9a25d0f7c80cd22e593550c6473a972df")
+    "d839ab89832fccbc7da98030f8f587161d04aea30299c1ab830cbc2cae8981e4")
 QUALIFICATION_ID = (
     "symmetry-a1-fusion-path-scheduler-qualification-sha256:"
-    "e5dd8c37ace150ea8fef145249791cd5c305acd18279e955f080ae83b8596ac8")
+    "9cf5f3f92efcc7a31ead4fc0b2ebf105d55273fac950c217554557787328220e")
 QUALIFICATION_SHA256 = (
-    "d0a96bdb7806d52b445693404752b9140fa03678a1e5fbd581c9f47ea4b0cf9d")
+    "b459e9d583219c81f8f34dae5b6fda6129f5829a820c521154d0e609593d7225")
 AUTHORITY_FIELDS = (
     "production_verifier_change_authority",
     "construction_execution_authority",
@@ -265,6 +265,10 @@ class PathCandidateStaticTest(unittest.TestCase):
             "verify_closed_a1_path_candidate",
             "_verdict_summary")
         self.assertIn('"PATH_INPUT_LOAD"', input_body)
+        self.assertIn(
+            "_load_scalar_spec_envelope(\n"
+            "            input_path; progress = progress)",
+            input_body)
         self.assertLess(
             input_body.index('"PATH_INPUT_LOAD"'),
             input_body.index("_verify_source_gate()"))

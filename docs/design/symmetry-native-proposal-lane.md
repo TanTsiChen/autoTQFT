@@ -453,6 +453,19 @@ The manifest declares no unlisted level, other global form, other root datum,
 or category-rank census. A level-5 primary-construction regression exercises
 more `F` keys than the released window and proves that level 4 is not a coded
 cap; it does not add level 5 to the manifest or grant it release authority.
+The separate development-only levels-5--14 fusion-path verifier remains
+unactivated.  Its support qualification removes only structurally zero
+pentagon/hexagon rows and summands while preserving the dense label order and
+first-failure coordinates.  After the common exact-spec loader gained a
+load-local structural-literal cache, the candidate's fail-closed source
+binding and qualification artifact were refreshed against the current exact
+bytes without changing the covered scalar equation loops.  A current-source
+level-5 real differential again produced exactly equal dense/path fusion,
+braiding, and classification results.  Its path-side input phase now reports
+the nested exact-value denominator and unique/hit/miss counts; those events
+have no verdict or resume authority.  The older immutable levels-5--13 family
+differential remains evidence only for its own bound snapshot and is not
+reinterpreted by this successor.
 The implementation is in `prototype/jl/src/A1WZW.jl`,
 `prototype/jl/symmetry_a1_s1_generate.jl`,
 `prototype/jl/symmetry_a1_s1_replay.jl`, and

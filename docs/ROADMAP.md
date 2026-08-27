@@ -1,5 +1,31 @@
 # Scope, stages, status — the canonical map
 
+> **2026-08-27T14:17Z scientific-development successor (supersedes the
+> A1/R4 live counters below, not their retained evidence):** the immutable
+> A1 levels-five-through-thirteen worker has completed all 52,930,944 dense
+> level-13 pentagon predicates and entered the exact 708,736-predicate dense
+> hexagon phase.  Its latest retained event is 273,279/708,736 after the first
+> three fifteen-minute observation windows.  This is an internal phase fraction,
+> not a whole-level or whole-family ETA; path replay still follows and no
+> family root or verifier activation exists.  The five R4 workers remain
+> nonterminal, while the independent Z5 complete-category chain continues to
+> compile survivors 2--4, verify survivors 5--6, and compare the already
+> verified survivor pair through C7.  Those tasks do not block main-branch
+> development.
+>
+> Current `main` now fail-closed refreshes the unactivated A1 fusion-path
+> candidate against the exact current `Verify.jl` bytes after the load-local
+> algebraic-literal cache and progress changes.  The scalar pentagon and
+> hexagon loops covered by the support qualification are unchanged.  A fresh
+> level-5 real differential returned exactly equal dense/path fusion,
+> braiding, classification, and empty first-failure observations.  Both loads
+> exposed all 678 exact coordinates as 42 fully validated structural misses
+> plus 636 private-copy cache hits.  This establishes current-source
+> compatibility and observability only; the concurrently running predecessor
+> snapshot is neither hot-patched nor reinterpreted, wall times under the
+> loaded host are not a performance comparison, and every activation,
+> release, identity, novelty, writer, and product authority remains false.
+>
 > **2026-08-26T22:22Z live scientific/product successor (supersedes every
 > earlier live-status paragraph below, while retaining their completed
 > evidence):** the exact six-member factorized-siblings/A1 route has now

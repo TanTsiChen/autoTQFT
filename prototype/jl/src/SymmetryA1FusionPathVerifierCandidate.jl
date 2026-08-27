@@ -22,12 +22,12 @@ export candidate_contract,
 const RESULT_SCHEMA =
     "symmetry-a1-fusion-path-verifier-differential@v1-candidate"
 const VERIFY_SOURCE_SHA256 =
-    "88e84d4b42eaa6035f7abd0a8bec03a9a25d0f7c80cd22e593550c6473a972df"
+    "d839ab89832fccbc7da98030f8f587161d04aea30299c1ab830cbc2cae8981e4"
 const SCHEDULER_QUALIFICATION_ID =
     "symmetry-a1-fusion-path-scheduler-qualification-sha256:" *
-    "e5dd8c37ace150ea8fef145249791cd5c305acd18279e955f080ae83b8596ac8"
+    "9cf5f3f92efcc7a31ead4fc0b2ebf105d55273fac950c217554557787328220e"
 const SCHEDULER_QUALIFICATION_SHA256 =
-    "d0a96bdb7806d52b445693404752b9140fa03678a1e5fbd581c9f47ea4b0cf9d"
+    "b459e9d583219c81f8f34dae5b6fda6129f5829a820c521154d0e609593d7225"
 const QUALIFIED_LEVELS = Tuple(5:14)
 const PATH_PENTAGON_ROW_COUNTS = (
     13_328,
@@ -454,8 +454,10 @@ function verify_closed_a1_path_candidate(
     input_progress = Verify._start_equation_progress(
         progress, "PATH_INPUT_LOAD", () -> 1)
     _verify_source_gate()
-    loaded, input_error =
-        Verify._safe_load(Verify._load_scalar_spec_envelope, path)
+    loaded, input_error = Verify._safe_load(
+        input_path -> Verify._load_scalar_spec_envelope(
+            input_path; progress = progress),
+        path)
     if input_error !== nothing
         Verify._fail_equation_progress!(input_progress, ("input",))
         return (

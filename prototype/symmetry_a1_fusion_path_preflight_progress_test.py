@@ -21,9 +21,10 @@ PREFIX = b"AUTOTQFT_PROGRESS "
 EXPECTED_INPUT_SHA256 = (
     "657adc8bf372b6b9dbb05c958e838463ec8fc3a6e895f89eec5c4136f22302e7")
 EXPECTED_STDOUT_SHA256 = (
-    "53ac7f115cef0f80374b6ade12c913205df011a5a53257df472406cc9b0fa9d0")
+    "df90a17d3e499de1064f0cec6dc53c9bf2c353f6b659f971d1ea291273ee17c6")
 EXPECTED_PHASE_TOTALS = {
     "PATH_INPUT_LOAD": 1,
+    "EXACT_SPEC_VALUE_RECONSTRUCTION": 678,
     "PATH_FUSION_PREPARATION": 4,
     "PATH_F_TABLE_CLOSURE": 27_633,
     "PATH_RIGIDITY": 5,
@@ -113,18 +114,28 @@ def main():
         assert rows[0]["unit_count"] == total
         assert rows[-1]["unit_count"] == total
         assert rows[-1]["unit_ordinal"] == total
+        expected_kind = (
+            "EXACT_VALUE" if phase == "EXACT_SPEC_VALUE_RECONSTRUCTION" else
+            "VERIFIER_PREDICATE")
         for row in rows:
-            assert row["unit_kind"] == "VERIFIER_PREDICATE"
+            assert row["unit_kind"] == expected_kind
             assert all(row[field] is False for field in (
                 "scientific_authority",
                 "execution_authority",
                 "resume_authority",
                 "standalone_authority",
             ))
+    exact_return = [
+        event for event in path_events
+        if event["phase"] == "EXACT_SPEC_VALUE_RECONSTRUCTION"
+    ][-1]
+    assert "unique_values=42" in exact_return["message"]
+    assert "cache_hits=636" in exact_return["message"]
+    assert "cache_misses=42" in exact_return["message"]
 
     print(
         "symmetry_a1_fusion_path_preflight_progress_test: level5 exact "
-        "stdout unchanged; 10 preflight/equation phases PASS")
+        "stdout successor bound; 11 load/preflight/equation phases PASS")
 
 
 if __name__ == "__main__":

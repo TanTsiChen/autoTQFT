@@ -5573,33 +5573,38 @@ The caller supplies exact QQBar block dictionaries under the accepted
 source-row/target-column convention. Every coordinate is serialized through
 the exact root-index identity; this writer performs no numerical recognition,
 gauge quotient, or completeness inference. The independent matrix checker
-must still admit the emitted file.
+must still admit the emitted file. An optional `coordinate_advance` callback
+observes each serialized F/R coordinate and the final document write; it is an
+operational counting hook and has no scientific authority.
 """
 function emit_matrix_spec(
         labels, unit, Nd, fblocks, path;
         rblocks = Dict(),
         ring = "matrix-solved",
-        cat = "matrix-solved")
+        cat = "matrix-solved",
+        coordinate_advance = nothing)
     fusion_rows = [
         Any[a, b, c, multiplicity]
         for ((a, b, c), multiplicity) in
             sort(collect(Nd); by = pair -> pair[1])]
-    ftable = Dict(
-        join(
-            vcat(
-                collect(base),
-                string.(collect(indices))),
-            "|") => _serialize_qqbar(value)
-        for (base, block) in fblocks
-        for (indices, value) in block)
-    rtable = Dict(
-        join(
-            vcat(
-                collect(base),
-                string.(collect(indices))),
-            "|") => _serialize_qqbar(value)
-        for (base, block) in rblocks
-        for (indices, value) in block)
+    ftable = Dict{String,Any}()
+    for (base, block) in fblocks, (indices, value) in block
+        key = join(
+            vcat(collect(base), string.(collect(indices))), "|")
+        haskey(ftable, key) && error("matrix F coordinate emitted twice")
+        ftable[key] = _serialize_qqbar(value)
+        coordinate_advance === nothing ||
+            coordinate_advance(("F", base..., indices...))
+    end
+    rtable = Dict{String,Any}()
+    for (base, block) in rblocks, (indices, value) in block
+        key = join(
+            vcat(collect(base), string.(collect(indices))), "|")
+        haskey(rtable, key) && error("matrix R coordinate emitted twice")
+        rtable[key] = _serialize_qqbar(value)
+        coordinate_advance === nothing ||
+            coordinate_advance(("R", base..., indices...))
+    end
     document = Dict{String,Any}(
         "schema" => "spec@v3",
         "indexing" => "multiplicity@v2",
@@ -5617,6 +5622,8 @@ function emit_matrix_spec(
     open(path, "w") do io
         write(io, _cjson(document))
     end
+    coordinate_advance === nothing ||
+        coordinate_advance(("DOCUMENT_WRITE",))
     path
 end
 

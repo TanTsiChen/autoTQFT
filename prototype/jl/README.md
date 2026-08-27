@@ -114,9 +114,10 @@ for current point-in-time evidence.
   and four LLM-guided polar seed slots per branch, zero feedback rounds, and
   one common numerical, exactification, compiler, and verifier budget. The
   clean-context LLM response remains absent. The immutable mechanical
-  seed-to-exact run has returned all 48 external-work checkpoints, but its
-  current-checker survivor inventory, complete F outputs, and category
-  outcomes are not committed results. Generate/replay the frozen plan with
+  seed-to-exact run has returned all 48 external-work checkpoints; its
+  current-checker inventory retains 23 exact occurrences under 10 distinct
+  exact-coordinate keys. Complete F outputs and category outcomes are not yet
+  established. Generate/replay the frozen plan with
   `cyclic_near_group_seed_calibration_generate.jl` and
   `cyclic_near_group_seed_calibration_replay.jl`. Run the numerical-to-exact
   stage with `cyclic_near_group_seed_evaluation.jl start ... OUTDIR [COUNT]`
@@ -140,6 +141,19 @@ for current point-in-time evidence.
   external comparison, novelty, admission, release, writer, or product claim.
   Run `cyclic_near_group_seed_survivor_inventory_test.jl` for the focused
   complete-denominator, grouping, replay, mutation, and missing-slot controls.
+- `src/CyclicNearGroupSeedSurvivorCompilation.jl` consumes exactly one selected
+  survivor and writes `spec.json` plus a last-written `compilation.json` receipt
+  into a fresh external output root. Run
+  `cyclic_near_group_seed_survivor_compile.jl INVENTORY SURVIVOR_ORDINAL
+  FRESH_OUTPUT_ROOT` only from a clean immutable checkout. The compiler checks
+  the full cyclic near-group N table and derives complete F-coordinate coverage
+  directly from N; its coordinate serialization is progress-counted. An
+  interrupted or incomplete root is retained only as diagnostics and must be
+  rerun at a new root. The receipt is not resume state and grants no category
+  validity or identity; a separate fresh general matrix-pentagon verification
+  remains mandatory. Run
+  `cyclic_near_group_seed_survivor_compilation_test.jl` for the generic exact
+  compiler, canonical-byte, complete-coordinate, and mutation controls.
 - `scientific_symmetry_primary_subject_bound_local_validity_driver.jl` and
   `symmetry_a1_primary_sp2_bound.jl` check the A1 level-1--4 constructor's
   losslessly transported N/F/R subjects, fresh F-before-dependent-R local

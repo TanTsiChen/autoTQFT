@@ -164,6 +164,22 @@ end
         @test count(event -> event.state == "PROGRESS", events) == 48
         @test count(event -> event.state == "OBSERVED", events) == 48
         @test validate_seed_survivor_inventory(inventory) == inventory
+        selected_events = Any[]
+        selected = select_seed_survivor_for_compilation(
+            inventory, 1; progress=event -> push!(selected_events, event))
+        @test selected.survivor == body["survivors"][1]
+        @test selected.exact_invariant.document ==
+              body["survivors"][1]["exact_invariant_artifact"]
+        @test [(event.state, event.completed, event.total)
+               for event in selected_events] == [
+            ("STARTED", 0, 1),
+            ("PROGRESS", 0, 1),
+            ("OBSERVED", 1, 1),
+            ("RETURNED", 1, 1),
+        ]
+        @test_throws Inventory.SeedSurvivorInventoryRejected begin
+            select_seed_survivor_for_compilation(inventory, 2)
+        end
 
         schema = Solve.Verify.load_spec_document(joinpath(
             @__DIR__, "..", "schemas",

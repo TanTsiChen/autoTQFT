@@ -22,9 +22,11 @@ export SCHEMA,
        SeedSurvivorInventoryRejected,
        build_seed_survivor_inventory,
        validate_seed_survivor_inventory,
+       select_seed_survivor_for_compilation,
        replay_seed_survivor_inventory,
        write_seed_survivor_inventory,
-       load_seed_survivor_inventory
+       load_seed_survivor_inventory,
+       load_seed_survivor_for_compilation
 
 const InvariantArtifact = CyclicNearGroupInvariantArtifact
 const Evaluation = CyclicNearGroupSeedEvaluation
@@ -300,17 +302,13 @@ function _validate_occurrences(value, expected_count, denominator)
     occurrences
 end
 
-function _validate_survivors(
-        value, expected_count, occurrences, arm; progress=nothing)
+function _validate_survivor_structure(
+        value, expected_count, occurrences, arm)
     value isa AbstractVector && length(value) == expected_count ||
         reject("distinct exact survivor denominator changed")
     seen_keys = Set{String}()
     covered_ordinals = Int[]
     previous_representative = 0
-    started_ns = time_ns()
-    phase = "CYCLIC_NEAR_GROUP_SEED_SURVIVOR_CURRENT_EXACT_REPLAY"
-    Evaluation._emit_progress(
-        progress, phase, "STARTED", 0, expected_count, started_ns)
     for (expected_ordinal, row) in enumerate(value)
         _fields(row, _SURVIVOR_FIELDS, "exact survivor")
         row["survivor_ordinal"] == expected_ordinal ||
@@ -351,48 +349,88 @@ function _validate_survivors(
         row["representative_exact_invariant_artifact_id"] ==
             occurrence["exact_invariant_artifact_id"] ||
             reject("survivor representative artifact reference changed")
-        coordinate = (key, representative)
+        artifact = row["exact_invariant_artifact"]
+        try
+            artifact isa AbstractDict ||
+                reject("embedded representative artifact must be an object")
+            Set(keys(artifact)) == Set(["schema", "artifact_id", "body"]) ||
+                reject("embedded representative artifact field set changed")
+            artifact["schema"] == InvariantArtifact.SCHEMA ||
+                reject("embedded representative artifact schema changed")
+            artifact["body"] isa AbstractDict ||
+                reject("embedded representative artifact body is absent")
+            artifact["artifact_id"] == InvariantArtifact._artifact_id(
+                artifact["body"]) ||
+                reject("embedded representative artifact ID does not bind its body")
+        catch error
+            error isa InterruptException && rethrow()
+            error isa SeedSurvivorInventoryRejected && rethrow(error)
+            reject("embedded representative artifact structure is invalid: " *
+                sprint(showerror, error))
+        end
+        artifact["artifact_id"] ==
+            row["representative_exact_invariant_artifact_id"] ||
+            reject("embedded representative artifact ID changed")
+        try
+            Evaluation._coordinate_key(artifact) == key ||
+                reject("embedded representative coordinate key changed")
+            artifact["body"]["source_branch"] == occurrence["branch_key"] ||
+                reject("representative source branch changed")
+            artifact["body"]["ansatz_key"] ==
+                "z5-seed-calibration:$arm:$(occurrence["branch_key"]):" *
+                "slot-$(occurrence["slot_ordinal"])" ||
+                reject("representative ansatz binding changed")
+        catch error
+            error isa InterruptException && rethrow()
+            error isa SeedSurvivorInventoryRejected && rethrow(error)
+            reject("embedded representative coordinate structure is invalid: " *
+                sprint(showerror, error))
+        end
+        append!(covered_ordinals, selected_ordinals)
+    end
+    sort!(covered_ordinals) == sort!(collect(keys(occurrences))) ||
+        reject("survivor groups do not preserve every exact occurrence once")
+    nothing
+end
+
+function _replay_survivor_rows(rows, ordinals; progress=nothing)
+    selected = collect(Int, ordinals)
+    total = length(selected)
+    started_ns = time_ns()
+    phase = "CYCLIC_NEAR_GROUP_SEED_SURVIVOR_CURRENT_EXACT_REPLAY"
+    Evaluation._emit_progress(
+        progress, phase, "STARTED", 0, total, started_ns)
+    replayed = Dict{Int,Any}()
+    for (completed, ordinal) in enumerate(selected)
+        row = rows[ordinal]
+        coordinate = (
+            row["exact_invariant_coordinate_key"],
+            row["representative_global_ordinal"])
         Evaluation._emit_progress(
-            progress, phase, "PROGRESS", expected_ordinal - 1,
-            expected_count, started_ns; coordinate=coordinate)
+            progress, phase, "PROGRESS", completed - 1, total,
+            started_ns; coordinate=coordinate)
         artifact = try
             InvariantArtifact.validate_exact_invariant_artifact(
                 row["exact_invariant_artifact"])
         catch error
             error isa InterruptException && rethrow()
             Evaluation._emit_progress(
-                progress, phase, "FAILED", expected_ordinal - 1,
-                expected_count, started_ns; coordinate=coordinate)
+                progress, phase, "FAILED", completed - 1, total,
+                started_ns; coordinate=coordinate)
             reject("representative exact invariant failed current replay: " *
                 sprint(showerror, error))
         end
-        artifact.document["artifact_id"] ==
-            row["representative_exact_invariant_artifact_id"] ||
-            reject("embedded representative artifact ID changed")
-        Evaluation._coordinate_key(artifact.document) == key ||
-            reject("embedded representative coordinate key changed")
-        artifact.document["body"]["source_branch"] ==
-            occurrence["branch_key"] ||
-            reject("representative source branch changed")
-        artifact.document["body"]["ansatz_key"] ==
-            "z5-seed-calibration:$arm:$(occurrence["branch_key"]):" *
-            "slot-$(occurrence["slot_ordinal"])" ||
-            reject("representative ansatz binding changed")
-        append!(covered_ordinals, selected_ordinals)
+        replayed[ordinal] = artifact
         Evaluation._emit_progress(
-            progress, phase, "OBSERVED", expected_ordinal,
-            expected_count, started_ns; coordinate=coordinate)
+            progress, phase, "OBSERVED", completed, total,
+            started_ns; coordinate=coordinate)
     end
-    sort!(covered_ordinals) == sort!(collect(keys(occurrences))) ||
-        reject("survivor groups do not preserve every exact occurrence once")
     Evaluation._emit_progress(
-        progress, phase, "RETURNED", expected_count, expected_count,
-        started_ns)
-    nothing
+        progress, phase, "RETURNED", total, total, started_ns)
+    replayed
 end
 
-"""Validate a standalone compiler-input inventory and all embedded survivors."""
-function validate_seed_survivor_inventory(document; progress=nothing)
+function _validate_seed_survivor_inventory_structure(document)
     _fields(document, _TOP_FIELDS, "seed survivor inventory")
     document["schema"] == SCHEMA || reject("inventory schema changed")
     _identifier(document["inventory_id"], ID_PREFIX, "inventory ID")
@@ -470,10 +508,34 @@ function validate_seed_survivor_inventory(document; progress=nothing)
         reject("inventory ID does not bind its body")
     occurrences = _validate_occurrences(
         body["occurrences"], occurrence_count, denominator)
-    _validate_survivors(
-        body["survivors"], distinct_count, occurrences, arm;
-        progress=progress)
-    document
+    _validate_survivor_structure(
+        body["survivors"], distinct_count, occurrences, arm)
+    (document=document, occurrences=occurrences)
+end
+
+"""Validate a standalone compiler-input inventory and all embedded survivors."""
+function validate_seed_survivor_inventory(document; progress=nothing)
+    validated = _validate_seed_survivor_inventory_structure(document)
+    rows = validated.document["body"]["survivors"]
+    _replay_survivor_rows(
+        rows, eachindex(rows); progress=progress)
+    validated.document
+end
+
+"""Validate the whole inventory structure and replay one consumed survivor."""
+function select_seed_survivor_for_compilation(
+        document, survivor_ordinal; progress=nothing)
+    validated = _validate_seed_survivor_inventory_structure(document)
+    rows = validated.document["body"]["survivors"]
+    ordinal = _machine_positive(survivor_ordinal, "survivor ordinal")
+    ordinal <= length(rows) || reject("survivor ordinal is outside the inventory")
+    replayed = _replay_survivor_rows(
+        rows, (ordinal,); progress=progress)
+    (
+        inventory=validated.document,
+        survivor=rows[ordinal],
+        exact_invariant=replayed[ordinal],
+    )
 end
 
 """Rebuild the inventory from its complete source run and compare exact bytes."""
@@ -499,6 +561,13 @@ end
 function load_seed_survivor_inventory(path; progress=nothing)
     document = InvariantArtifact._load_canonical_document(path)
     validate_seed_survivor_inventory(document; progress=progress)
+end
+
+function load_seed_survivor_for_compilation(
+        path, survivor_ordinal; progress=nothing)
+    document = InvariantArtifact._load_canonical_document(path)
+    select_seed_survivor_for_compilation(
+        document, survivor_ordinal; progress=progress)
 end
 
 end

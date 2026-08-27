@@ -381,8 +381,11 @@ summary reports 25 coarse numerical misses, 23 exact-invariant occurrences,
 10 distinct exact-invariant coordinate keys, and 39,834 residual evaluations.
 These counts are a complete seed-stage observation, not complete F,
 category validity, category identity, equivalence, or proposal-method evidence;
-the current-checker survivor inventory is still pending.  The downstream
-survivor-inventory boundary is now implemented without enlarging interruption recovery.  It
+the current-checker survivor inventory at exact commit `c27a28bf` subsequently
+replayed all 48 checkpoints in about 194.3 seconds and retained the same 23
+exact occurrences and 10 coordinate keys under inventory ID
+`cyclic-near-group-seed-survivor-inventory-sha256-fac4a79b29e73b40808b0b00caf2a90f88ff9b887793c8a20c1c77f8588ef22f`.
+The downstream survivor-inventory boundary does not enlarge interruption recovery. It
 requires all 48 checkpoints, reopens each under the original run binding, and
 reruns every embedded invariant through the current exact checker.  It retains
 every successful slot occurrence and chooses the lowest slot ordinal only as a
@@ -394,11 +397,18 @@ with two exact occurrences of one coordinate, reject a missing checkpoint,
 and preserve the complete occurrence accounting through canonical write,
 standalone reopen, and source replay.
 
-The next scientific steps are to emit and replay the mechanical inventory,
-compile and generally verify each distinct exact survivor in archive-atomic
-one-survivor batches, obtain the clean-context LLM denominator through the same
-route, and only then perform exact category equivalence and three-database
-comparison.  A numerical miss remains
+The one-survivor complete-F compiler candidate now replays only the selected
+exact artifact, reconstructs the complete cyclic near-group N table, derives
+the expected F-coordinate denominator directly from N, and requires the
+emitted spec to cover it exactly. For `Z5+5` that contract is 41 nonzero N rows,
+1,497 F coordinates, and no R coordinates. Coordinate serialization has its
+own counted progress phase; a completion receipt is written last, grants no
+category verdict, and is never a resume input. The next scientific steps are
+to run one representative survivor from a clean immutable safe copy, inspect
+its observed performance, verify the resulting spec in a separate fresh
+general matrix-verifier process, and then schedule the remaining survivors.
+The clean-context LLM denominator follows the same route before exact category
+equivalence and three-database comparison. A numerical miss remains
 nonnegative and cannot support a nonexistence or search-completeness claim.
 
 The first symmetry-facing implementation checkpoint is now concrete, but it is

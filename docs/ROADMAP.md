@@ -4001,17 +4001,27 @@ checkpoint under its historical run binding, and reruns every embedded exact
 invariant under the current checker. It preserves all exact slot occurrences
 while coalescing later complete-F work only across equal full invariant
 coordinates. The lowest-ordinal representative is a compiler scheduling
-choice, never category identity, equivalence, or deduplication. A 26-assertion
+choice, never category identity, equivalence, or deduplication. A 30-assertion
 focused control closes a 46-miss plus two-occurrence/one-coordinate denominator,
 canonical write/reopen, exact source replay, mutation rejection, and missing-slot
 failure. The immutable `fc382eda` mechanical seed run subsequently returned
 48/48 without resume in about 994.8 seconds: 25 coarse misses, 23 exact
 occurrences, 10 exact-coordinate keys, and 39,834 residual evaluations. Those
-are operational seed-stage counts pending the new current-checker inventory;
-no complete F, general pentagon verdict, category identity, external
+counts were then independently retained by the current-checker inventory at
+exact commit `c27a28bf`: 48/48 checkpoints replayed in about 194.3 seconds,
+with inventory ID
+`cyclic-near-group-seed-survivor-inventory-sha256-fac4a79b29e73b40808b0b00caf2a90f88ff9b887793c8a20c1c77f8588ef22f`.
+The archive-atomic one-survivor compiler candidate now reconstructs and checks
+the complete 41-row `Z5+5` fusion table, derives the full 1,497-coordinate F
+denominator from N, emits coordinate-counted serialization progress, and
+writes a no-resume completion receipt last. Its generic Z3 controls preserve
+the canonical compiler bytes and reject incomplete F. No Z5 complete F,
+general pentagon verdict, category identity, external
 comparison, novelty, proposal-method advantage, admission, or lifecycle
-authority follows. Emit and replay that inventory, then use archive-atomic
-one-survivor compiler/verifier batches without waiting for rank-four search.
+authority follows yet. Run one representative Z5 survivor compilation from a
+clean immutable safe copy, inspect its progress and performance, and then run
+its fresh general matrix verifier before scheduling the remaining survivors;
+rank-four search remains nonblocking.
 
 `T-KB-CHAR` implementation checkpoint (2026-07-28): the proposal-only atlas
 profile registry now executes the accepted MC-1 through MC-3 subject/profile

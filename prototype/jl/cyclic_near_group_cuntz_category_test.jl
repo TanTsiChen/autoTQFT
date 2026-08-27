@@ -90,6 +90,38 @@ function expected_f_count(category)
             d in labels, e in labels, f in labels)
 end
 
+counted_progress = Any[]
+counted_value = Cuntz._run_counted_progress_stage(
+        event -> push!(counted_progress, event),
+        "COUNTED_PROGRESS_CONTROL", 5;
+        target_reports=2, minimum_interval_ns=0) do advance
+    for coordinate in 1:5
+        advance((coordinate,))
+    end
+    :counted_value
+end
+counted_value == :counted_value ||
+    error("counted progress changed the builder result")
+[(event.state, event.completed, event.total, event.coordinate)
+ for event in counted_progress] == [
+    ("STARTED", 0, 5, nothing),
+    ("OBSERVED", 3, 5, (3,)),
+    ("RETURNED", 5, 5, nothing),
+] || error("counted progress observation boundary changed")
+counted_failure_progress = Any[]
+rejected_with(
+    () -> Cuntz._run_counted_progress_stage(
+            event -> push!(counted_failure_progress, event),
+            "COUNTED_PROGRESS_FAILURE_CONTROL", 2;
+            minimum_interval_ns=0) do advance
+        advance((1,))
+    end,
+    "work denominator was not completed") ||
+    error("incomplete counted progress denominator was accepted")
+last(counted_failure_progress).state == "FAILED" &&
+    last(counted_failure_progress).completed == 1 ||
+    error("counted progress failure location changed")
+
 primary_progress = Any[]
 primary = construct_z3_plus_3_category(
     progress=event -> push!(primary_progress, event))

@@ -31,7 +31,9 @@ const _WORD_CACHE = Dict{Tuple{Int,Int},Vector{_Word}}()
 
 reject(message) = error("cyclic near-group Cuntz construction: " * message)
 
-function _emit_progress(progress, phase, state, completed, total, started_ns)
+function _emit_progress(
+        progress, phase, state, completed, total, started_ns;
+        coordinate=nothing, orientation=nothing)
     progress === nothing && return nothing
     try
         progress((
@@ -39,8 +41,8 @@ function _emit_progress(progress, phase, state, completed, total, started_ns)
             state = String(state),
             completed = completed,
             total = total,
-            coordinate = nothing,
-            orientation = nothing,
+            coordinate = coordinate,
+            orientation = orientation,
             elapsed_nanoseconds = Int(time_ns() - started_ns),
             scientific_authority = false,
             execution_authority = false,
@@ -51,6 +53,62 @@ function _emit_progress(progress, phase, state, completed, total, started_ns)
         nothing
     end
     nothing
+end
+
+"""Run a phase with bounded, work-unit-based internal observations.
+
+The builder receives an `advance(coordinate)` callback and must call it once
+for each declared work unit.  Intermediate observations are capped by a
+task-relative stride and a wall interval, so short controls do not flood logs
+while long phases expose both exact progress and the current coordinate.
+Callback behavior is verdict-inert; the work-unit count assertion is not.
+"""
+function _run_counted_progress_stage(
+        builder, progress, phase, total;
+        target_reports=24,
+        minimum_interval_ns=60_000_000_000)
+    total isa Int && !(total isa Bool) && total >= 0 ||
+        reject("progress work denominator must be a nonnegative Int")
+    target_reports isa Int && !(target_reports isa Bool) &&
+        target_reports >= 1 ||
+        reject("progress target report count must be a positive Int")
+    minimum_interval_ns isa Int && !(minimum_interval_ns isa Bool) &&
+        minimum_interval_ns >= 0 ||
+        reject("progress minimum interval must be a nonnegative Int")
+    started_ns = time_ns()
+    completed = Ref(0)
+    stride = max(1, cld(max(total, 1), target_reports))
+    next_report = Ref(stride)
+    last_report_ns = Ref(started_ns)
+    _emit_progress(progress, phase, "STARTED", 0, total, started_ns)
+    advance = function(coordinate)
+        completed[] < total ||
+            reject("progress work denominator was exceeded")
+        completed[] += 1
+        progress === nothing && return nothing
+        now = time_ns()
+        if completed[] < total && completed[] >= next_report[] &&
+                now - last_report_ns[] >= minimum_interval_ns
+            _emit_progress(
+                progress, phase, "OBSERVED", completed[], total,
+                started_ns; coordinate=coordinate)
+            last_report_ns[] = now
+            next_report[] = min(total, completed[] + stride)
+        end
+        nothing
+    end
+    try
+        result = builder(advance)
+        completed[] == total ||
+            reject("progress work denominator was not completed")
+        _emit_progress(
+            progress, phase, "RETURNED", total, total, started_ns)
+        result
+    catch error
+        _emit_progress(
+            progress, phase, "FAILED", completed[], total, started_ns)
+        rethrow(error)
+    end
 end
 
 function _run_progress_stage(builder, progress, phase, total)
@@ -560,7 +618,7 @@ function _apply_images(element::_CuntzElement, images)
     _sum_elements(terms)
 end
 
-function _build_context(invariants)
+function _build_context(invariants, advance)
     n = invariants.order
     alphabet_size = 2 * n
     s_generators = [_generator(_token_s(n, g)) for g in 0:(n - 1)]
@@ -584,16 +642,19 @@ function _build_context(invariants)
             _multiply(_star(unitaries[g + 1]), unitaries[g + 1]),
             _one_element(), alphabet_size,
             "U representation left unitarity failed")
+        advance(("U_LEFT_UNITARITY", g))
         _assert_equal(
             _multiply(unitaries[g + 1], _star(unitaries[g + 1])),
             _one_element(), alphabet_size,
             "U representation right unitarity failed")
+        advance(("U_RIGHT_UNITARITY", g))
     end
     for g in 0:(n - 1), h in 0:(n - 1)
         _assert_equal(
             _multiply(unitaries[g + 1], unitaries[h + 1]),
             unitaries[mod(g + h, n) + 1], alphabet_size,
             "U representation product failed")
+        advance(("U_PRODUCT", g, h))
     end
 
     for left in 1:alphabet_size, right in 1:alphabet_size
@@ -601,17 +662,20 @@ function _build_context(invariants)
         _scalar_value(product, alphabet_size) ==
             (left == right ? Q(1) : Q(0)) ||
             reject("rho images do not preserve Cuntz orthogonality")
+        advance(("RHO_ORTHOGONALITY", left, right))
     end
     range_sum = _sum_elements(
         _multiply(image, _star(image)) for image in rho_images)
     _assert_equal(range_sum, _one_element(), alphabet_size,
         "rho images do not preserve the Cuntz range sum")
+    advance(("RHO_RANGE_SUM",))
 
     generators = vcat(s_generators, t_generators)
     for g in 0:(n - 1), token in 1:alphabet_size
         _assert_equal(
             _alpha(context, g, rho_images[token]), rho_images[token],
             alphabet_size, "alpha_g rho = rho covariance failed")
+        advance(("ALPHA_RHO_COVARIANCE", g, token))
         rho_after_alpha = _apply_images(
             _alpha(context, g, generators[token]), rho_images)
         conjugated_rho = _multiply(
@@ -620,6 +684,7 @@ function _build_context(invariants)
         _assert_equal(
             rho_after_alpha, conjugated_rho, alphabet_size,
             "rho alpha_g = Ad(U_g) rho covariance failed")
+        advance(("RHO_ALPHA_COVARIANCE", g, token))
     end
     context
 end
@@ -677,8 +742,8 @@ function construct_cyclic_near_group_category(
         "CUNTZ_INVARIANT_REPLAY", 1)
     n = invariants.order
     context_checks = 9 * n^2 + 2 * n + 1
-    context = _run_progress_stage(
-        () -> _build_context(invariants), progress,
+    context = _run_counted_progress_stage(
+        advance -> _build_context(invariants, advance), progress,
         "CUNTZ_ENDOMORPHISM_REPLAY", context_checks)
     objects = collect(0:n)
     rho = n
@@ -691,21 +756,23 @@ function construct_cyclic_near_group_category(
     isempty(category_name) && reject("category label must be nonempty")
     bases = Dict{NTuple{3,Int},Vector{_CuntzElement}}()
     fusion = Dict{NTuple{3,String},Int}()
-    _run_progress_stage(
-            progress, "CUNTZ_FUSION_BASIS", (n + 1)^3) do
+    _run_counted_progress_stage(
+            progress, "CUNTZ_FUSION_BASIS", (n + 1)^3) do advance
         for left in objects, right in objects, target in objects
             basis = _inclusion_basis(context, left, right, target)
             bases[(left, right, target)] = basis
-            isempty(basis) && continue
-            fusion[(labels[left + 1], labels[right + 1], labels[target + 1])] =
-                length(basis)
-            for first in eachindex(basis), second in eachindex(basis)
-                inner = _scalar_value(
-                    _multiply(_star(basis[first]), basis[second]),
-                    context.alphabet_size)
-                inner == (first == second ? Q(1) : Q(0)) ||
-                    reject("fusion inclusion basis is not orthonormal")
+            if !isempty(basis)
+                fusion[(labels[left + 1], labels[right + 1],
+                        labels[target + 1])] = length(basis)
+                for first in eachindex(basis), second in eachindex(basis)
+                    inner = _scalar_value(
+                        _multiply(_star(basis[first]), basis[second]),
+                        context.alphabet_size)
+                    inner == (first == second ? Q(1) : Q(0)) ||
+                        reject("fusion inclusion basis is not orthonormal")
+                end
             end
+            advance((left, right, target))
         end
     end
 
@@ -713,8 +780,8 @@ function construct_cyclic_near_group_category(
         NTuple{6,String},
         Dict{NTuple{4,Int},Exact}}()
     nonunit = [object for object in objects if object != 0]
-    _run_progress_stage(
-            progress, "CUNTZ_F_COMPILER", n^3 * (n + 1)) do
+    _run_counted_progress_stage(
+            progress, "CUNTZ_F_COMPILER", n^3 * (n + 1)) do advance
         for a in nonunit, b in nonunit, c in nonunit, d in objects
             left_paths = Tuple{Int,Int,Int,_CuntzElement}[]
             right_paths = Tuple{Int,Int,Int,_CuntzElement}[]
@@ -738,7 +805,10 @@ function construct_cyclic_near_group_category(
                     end
                 end
             end
-            isempty(left_paths) && isempty(right_paths) && continue
+            if isempty(left_paths) && isempty(right_paths)
+                advance((a, b, c, d))
+                continue
+            end
             length(left_paths) == length(right_paths) ||
                 reject("left and right fusion-path dimensions differ")
             right_basis = [path[4] for path in right_paths]
@@ -763,6 +833,7 @@ function construct_cyclic_near_group_category(
                     block[key] = coefficients[index]
                 end
             end
+            advance((a, b, c, d))
         end
     end
 

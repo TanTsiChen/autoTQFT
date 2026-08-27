@@ -155,8 +155,10 @@ Galois action permutes embeddings without changing consistency).
   provenance therefore never implies that a solver ran on the fast path.
 - **DISTINCT** — terminal only when EVERY `sigma` produces the unit ideal,
   each certified by an exact cofactor identity `1 = sum c_i f_i`
-  (`Singular.lift` against the reduced basis) and replayed without the
-  Gröbner engine by exact sparse polynomial arithmetic over `QQ`. The replay
+  (a sparse tracked standard basis is computed only after the ordinary basis
+  has established the unit ideal) and replayed without the Gröbner engine by
+  exact sparse polynomial arithmetic over `QQ`. Every tracked row is first
+  checked directly against the original generators in Singular. The replay
   freshly rebuilds the generators from the frozen inputs, but it uses the
   same audited proposition compiler as the proposer; it is engine-independent,
   not implementation-independent. An engine's empty-variety report without a

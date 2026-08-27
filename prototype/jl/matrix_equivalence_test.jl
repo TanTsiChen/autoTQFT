@@ -37,7 +37,7 @@ const CERTIFICATE = joinpath(
 const Z2_SELF_RESULT_SHA256 =
     "7e699d80c47448df68963fdb3bb7dfb42b63b1e1979cc38f9d1b1ad5e97dc6e5"
 const Z2_DISTINCT_RESULT_SHA256 =
-    "f66b8157390fe9389f6723d889222e2408746c5b415dbafa8f58b090c6698b76"
+    "2989813ce201d2d778607c31fda042777a02a3ca10cbe1828ada822b189cdfdb"
 
 result_sha256(document) = SHA.bytes2hex(SHA.sha256(
     codeunits(MatrixEquivalence.Solve._cjson(document))))
@@ -387,8 +387,22 @@ end
     progress_phases = Set(event.phase for event in progress_events)
     @test "BASED_RING_ISOMORPHISM_SEARCH" in progress_phases
     @test "RELABELING_STANDARD_BASIS" in progress_phases
-    @test "UNIT_IDEAL_LIFT" in progress_phases
+    @test "UNIT_IDEAL_TRACKED_BASIS" in progress_phases
+    @test !("UNIT_IDEAL_LIFT" in progress_phases)
     @test "RELABELING_GAUGE_DECISION" in progress_phases
+    tracked_started = only(filter(
+        event -> event.phase == "UNIT_IDEAL_TRACKED_BASIS" &&
+                 event.state == "STARTED",
+        progress_events))
+    tracked_returned = only(filter(
+        event -> event.phase == "UNIT_IDEAL_TRACKED_BASIS" &&
+                 event.state == "RETURNED",
+        progress_events))
+    @test occursin("variables=", tracked_started.message)
+    @test occursin("generators=", tracked_started.message)
+    @test occursin("basis=", tracked_returned.message)
+    @test occursin("constant_row=", tracked_returned.message)
+    @test occursin("elapsed_ns=", tracked_returned.message)
 
     broken_protocol_path, broken_protocol_handle = mktemp()
     close(broken_protocol_handle)

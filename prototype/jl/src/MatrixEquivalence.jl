@@ -744,18 +744,20 @@ function _singular_poly(R, generator::SparseGen)
     Singular.finish(builder)
 end
 
-function _is_unit_ideal(G)
+function _unit_basis_index(G)
     for i in 1:Singular.ngens(G)
         p = G[i]
         iszero(p) && continue
         if all(
             all(iszero, exponents)
             for exponents in Singular.exponent_vectors(p))
-            return true
+            return i
         end
     end
-    false
+    nothing
 end
+
+_is_unit_ideal(G) = _unit_basis_index(G) !== nothing
 
 # ---------------------------------------------------------------------------
 # serialization
@@ -1018,35 +1020,55 @@ function _unit_ideal_certificate(A, B, sigma, system,
                                  braided;
                                  progress = nothing,
                                  unit_id = "relabeling")
-    one_target = Singular.Ideal(R, [one(R)])
     _emit_progress(
-        progress, "UNIT_IDEAL_LIFT", "RELABELING",
+        progress, "UNIT_IDEAL_TRACKED_BASIS", "RELABELING",
         unit_id, 1, 1, "STARTED";
-        message = "generators=$(length(generators))")
-    started = time_ns()
-    lifted, remainder = _observed_singular(
-        () -> Singular.lift(I, one_target), progress)
-    _emit_progress(
-        progress, "UNIT_IDEAL_LIFT", "RELABELING",
-        unit_id, 1, 1, "RETURNED";
         message =
-            "generators=$(length(generators)) " *
-            "elapsed_ns=$(time_ns() - started)")
-    for j in 1:Singular.ngens(remainder)
-        all(iszero, Array(remainder[j])) ||
-            error("unit-ideal lift left a nonzero remainder")
+            "variables=$(length(system.variables)) " *
+            "generators=$(length(generators))")
+    started = time_ns()
+    row = try
+        # This path is reached only after the ordinary, untracked basis has
+        # proved inconsistency.  Recompute with provenance here rather than
+        # imposing tracked transformations on every consistent gauge system.
+        tracked_basis, transformation = _observed_singular(
+            () -> Solve.Witness._lift_std_sparse_no_copy(I), progress)
+        constant_index = _unit_basis_index(tracked_basis)
+        constant_index === nothing &&
+            error("tracked standard basis did not reproduce the unit ideal")
+        constant = tracked_basis[constant_index]
+        tracked_row = Array(transformation[constant_index])
+        length(tracked_row) == length(generators) ||
+            error("tracked unit-ideal cofactor row width is wrong")
+        normalized = [cofactor / constant for cofactor in tracked_row]
+        # Check the exact identity in-engine before anything is serialized.
+        acc = zero(R)
+        for (i, cofactor) in enumerate(normalized)
+            iszero(cofactor) && continue
+            acc += cofactor * _singular_poly(R, generators[i])
+        end
+        acc == one(R) ||
+            error("tracked unit-ideal cofactor identity failed in-engine")
+        _emit_progress(
+            progress, "UNIT_IDEAL_TRACKED_BASIS", "RELABELING",
+            unit_id, 1, 1, "RETURNED";
+            message =
+                "variables=$(length(system.variables)) " *
+                "generators=$(length(generators)) " *
+                "basis=$(Singular.ngens(tracked_basis)) " *
+                "constant_row=$constant_index " *
+                "elapsed_ns=$(time_ns() - started)")
+        normalized
+    catch error
+        _emit_progress(
+            progress, "UNIT_IDEAL_TRACKED_BASIS", "RELABELING",
+            unit_id, 1, 1, "FAILED";
+            message =
+                "variables=$(length(system.variables)) " *
+                "generators=$(length(generators)) " *
+                "elapsed_ns=$(time_ns() - started)")
+        rethrow(error)
     end
-    row = Array(lifted[1])
-    length(row) == length(generators) ||
-        error("unit-ideal cofactor row width is wrong")
-    # in-engine identity check before anything is emitted
-    acc = zero(R)
-    for (i, cofactor) in enumerate(row)
-        iszero(cofactor) && continue
-        acc += cofactor * _singular_poly(R, generators[i])
-    end
-    acc == one(R) ||
-        error("unit-ideal cofactor identity failed in-engine")
     cofactors = Dict{String,Any}()
     for (i, cofactor) in enumerate(row)
         iszero(cofactor) && continue

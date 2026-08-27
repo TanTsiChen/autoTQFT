@@ -191,8 +191,9 @@ def main():
             subject["subject_key"] for subject in distinct_body["subjects"]
             if subject["presentation"]["artifact_id"] !=
                 equivalent_anchor_id)
+        classes = (equivalent_class, (distinct_only_key,))
         partition = CATEGORY_V2.build_partition(
-            selected_scope, (equivalent_class, (distinct_only_key,)),
+            selected_scope, classes,
             (adapted["pair_disposition"],
              distinct_adapted["pair_disposition"]))
         CATEGORY_V2.validate_partition_with_dependencies(
@@ -207,6 +208,43 @@ def main():
         assert partition_body["indeterminate_residual_count"] == 0
         assert partition_body["domain_cover_established"] is False
         assert partition_body["census_established"] is False
+
+        closed = HANDOFF.build_terminal_partition_closure(
+            (adapted, distinct_adapted), classes)
+        assert closed["selected_scope"] == selected_scope
+        assert closed["partition"] == partition
+        assert closed["resolved_closure"].root_ids == (
+            CATEGORY_V2.partition_reference(partition)["artifact_id"],)
+        assert all(closed[field] is False for field in (
+            "scientific_authority", "category_identity_authority",
+            "census_authority", "writer_authority", "product_authority"))
+
+        archive_root = parent / "category-v2-partition"
+        archived = HANDOFF.archive_terminal_partition_closure(
+            (adapted, distinct_adapted), classes, archive_root)
+        assert archived["selected_scope"] == selected_scope
+        assert archived["partition"] == partition
+        assert archived["archive_result"]["root_publication"] == "PUBLISHED"
+        assert archived["archive_result"][
+            "physical_closure_replayed"] is True
+        reopened_partition = HANDOFF.reopen_terminal_partition_archive(
+            archive_root, archived["archive_result"]["manifest_id"])
+        assert reopened_partition["selected_scope"] == selected_scope
+        assert reopened_partition["partition"] == partition
+
+        incomplete_distinct = copy.deepcopy(distinct_adapted)
+        distinct_presentation_id = next(
+            row["presentation"]["artifact_id"]
+            for row in distinct_body["subjects"]
+            if row["subject_key"] == distinct_only_key)
+        incomplete_distinct["source_artifact_assignments"] = tuple(
+            assignment for assignment in
+            incomplete_distinct["source_artifact_assignments"]
+            if assignment[0]["artifact_id"] != distinct_presentation_id)
+        _must_fail(lambda: HANDOFF.build_terminal_partition_closure(
+            (adapted, incomplete_distinct), classes))
+        _must_fail(lambda: HANDOFF.archive_terminal_partition_closure(
+            (adapted, distinct_adapted), classes, archive_root))
 
         first = result_root.joinpath(*result["body"]["artifact_index"][0][
             "file"].split("/"))
@@ -232,7 +270,8 @@ def main():
         "cyclic_near_group_seed_survivor_equivalence_test: two proved "
         "parents, existing exact matrix C7, complete reachable closure, "
         "equivalent/distinct endpoint-stable projected category-v2 handoff, "
-        "three-member two-class finite selected-scope partition, "
+        "three-member two-class finite selected-scope partition and public "
+        "partition archive, "
         "artifacts-first/root-last reopen, mutation, extra-file, interrupted-"
         "root, duplicate-pair, and fresh-root controls passed")
 

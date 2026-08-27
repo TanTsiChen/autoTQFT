@@ -4117,10 +4117,18 @@ presentations, one exact `EQUIVALENT` pair, and one exact `DISTINCT` pair into
 the existing category-v2 finite selected-scope and partition builders. The
 result has two classes, covers every selected member exactly once, connects the
 two-member class by its equivalence proof, and separates both class anchors by
-the distinctness proof. Its domain-cover and census claims remain false. This
-proves in-memory interface compatibility, not a persisted or real Z5
-partition, category identity, quotient, census, novelty, or lifecycle
-authority. Run the remaining nine mechanical survivors with
+the distinctness proof. A thin successor now collects only the exact parent
+receipt closure required by those pair subjects, derives one bound 81-profile
+registry from the common category-v2 registry by replacing exactly the matrix-
+NF byte loader, and feeds the existing scope, partition, exact-closure, and
+root-last archive owners. The common registry itself is unchanged. The three-
+member control fresh-
+resolved the complete graph, physically published its partition root last,
+publicly reopened it, and rejected both a missing unique presentation and a
+non-fresh output directory. Its domain-cover and census claims remain false.
+This proves persisted interface compatibility, not a real Z5 partition,
+category identity, quotient, census, novelty, release, writer, product, or
+lifecycle authority. Run the remaining nine mechanical survivors with
 controlled concurrency and the same compiler/verifier route, then execute
 pair decisions without waiting for rank-four search.
 

@@ -10,21 +10,28 @@ fixed provenance extension is validated by the archive route and projected
 away into a separately retained mathematical-result artifact because the
 unchanged generic replayer deliberately accepts no extra evidence fields.
 
-The returned record decides one frozen pair only.  It grants no stable category
-identity, selected-scope partition, global quotient, census, novelty, release,
-writer, or product authority, and this module implements no new solver.
+The pair adapter decides one frozen pair only.  A thin optional assembler feeds
+terminal adapted pairs into the existing selected-scope, partition, exact
+closure, and root-last archive owners.  It adds no pair algorithm or schema and
+grants no stable category identity, global quotient, census, novelty, release,
+writer, or product authority.
 """
 
 from __future__ import annotations
 
 import hashlib
+from functools import lru_cache
 from pathlib import Path
 import tempfile
 
 import canonical_identity as CI
+import closed_artifact_archive as ARCHIVE
+import closed_artifact_closure as CLOSURE
 import cyclic_near_group_seed_survivor_equivalence as EQUIVALENCE
 import cyclic_near_group_seed_survivor_verification as SURVIVOR
+import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_category_v2_matrix_pair_adapter as MATRIX_PAIR
+import solver_verifier_category_v2_profile_registry as CATEGORY_V2_REGISTRY
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
 import solver_verifier_matrix_equivalence_executor as MATRIX_EXECUTOR
@@ -36,6 +43,60 @@ class SurvivorCategoryV2HandoffRejected(ValueError):
 
 def _reject(message):
     raise SurvivorCategoryV2HandoffRejected(message)
+
+
+Z5_CATEGORY_V2_PROFILE_REGISTRY_ID = (
+    "closed-artifact-profile-registry-sha256-"
+    "3d571e5fbc5c59203e41bb58e0668d6f8bbe1e44d0a7fe77508c15a9de74ef26")
+
+
+@lru_cache(maxsize=1)
+def _compile_z5_category_v2_profile_registry_unchecked():
+    """Narrowly replace the scalar NF byte loader for this matrix handoff."""
+    base = (
+        CATEGORY_V2_REGISTRY.compile_category_v2_profile_registry_candidate())
+    subject_schema = SURVIVOR.SUBJECT_SCHEMA
+    original = base._profiles[subject_schema]
+    if original.dependency_rules:
+        _reject("Z5 matrix subject profile unexpectedly gained dependencies")
+    replacement = CLOSURE.ArtifactProfile(
+        artifact_schema=subject_schema,
+        media_type="application/json",
+        byte_validation_profile="duplicate-key-rejecting-json-bytes@v1",
+        identity_validation_profile=(
+            "z5-matrix-complete-nf-exact-byte-content-address@candidate-v1"),
+        dependency_extraction_profile="no-dependencies@v1",
+        dependency_rules=(),
+        validator=lambda raw: MATRIX_PAIR.loads_matrix_presentation_artifact(
+            raw, CATEGORY_V2_REGISTRY.MATRIX_SPEC_V3_SCHEMA),
+        dependency_extractor=lambda _document: (),
+    )
+    profiles = tuple(
+        replacement if schema == subject_schema else base._profiles[schema]
+        for schema in sorted(base._profiles))
+    registry = CLOSURE.compile_candidate_profile_registry(profiles)
+    base_rows = {
+        row["artifact_schema"]: row
+        for row in base.document["body"]["profiles"]}
+    rows = {
+        row["artifact_schema"]: row
+        for row in registry.document["body"]["profiles"]}
+    changed = {
+        schema for schema in rows
+        if rows[schema] != base_rows.get(schema)}
+    if (
+            len(rows) != CATEGORY_V2_REGISTRY.COMBINED_PROFILE_COUNT or
+            set(rows) != set(base_rows) or changed != {subject_schema}):
+        _reject("Z5 matrix handoff enlarged its profile-registry scope")
+    return registry
+
+
+def _z5_category_v2_profile_registry():
+    registry = _compile_z5_category_v2_profile_registry_unchecked()
+    if registry.document["registry_id"] != (
+            Z5_CATEGORY_V2_PROFILE_REGISTRY_ID):
+        _reject("Z5 matrix handoff profile registry differs from its binding")
+    return registry
 
 
 def _bound_raw(path, reference, label):
@@ -50,6 +111,55 @@ def _bound_raw(path, reference, label):
     if observed != reference:
         _reject(label + " bytes differ from the reopened archive reference")
     return raw
+
+
+def _put_assignment(store, reference, raw, label):
+    try:
+        expected = CONTRACT.artifact_reference(
+            reference["artifact_id"], reference["artifact_schema"], raw,
+            media_type=reference["media_type"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise SurvivorCategoryV2HandoffRejected(
+            label + " is not one exact artifact assignment") from exc
+    if expected != reference:
+        _reject(label + " bytes differ from their compact reference")
+    prior = store.get(reference["artifact_id"])
+    assignment = (reference, raw)
+    if prior is not None and prior != assignment:
+        _reject(label + " collides with unequal exact bytes")
+    store[reference["artifact_id"]] = assignment
+
+
+def _embedded_reference_map(value):
+    """Collect compact references; the registered closure owns their roles."""
+    found = {}
+
+    def visit(item):
+        if (
+                isinstance(item, dict) and
+                item.get("schema") == CONTRACT.ARTIFACT_REFERENCE_SCHEMA):
+            try:
+                CONTRACT._validate_artifact_reference(item)
+            except (KeyError, TypeError, ValueError) as exc:
+                raise SurvivorCategoryV2HandoffRejected(
+                    "positive parent contains an invalid artifact reference"
+                ) from exc
+            prior = found.get(item["artifact_id"])
+            if prior is not None and prior != item:
+                _reject(
+                    "positive parent repeats an artifact identity with "
+                    "unequal references")
+            found[item["artifact_id"]] = item
+            return
+        if isinstance(item, dict):
+            for key in sorted(item):
+                visit(item[key])
+        elif isinstance(item, list):
+            for child in item:
+                visit(child)
+
+    visit(value)
+    return found
 
 
 def _artifact_paths(output, document):
@@ -111,6 +221,7 @@ def _reopen_terminal_materials(output_root):
         _reject("survivor pair and positive source endpoints differ")
 
     endpoints = []
+    source_assignments = {}
     for member in ordered_members:
         subject = member["subject"]
         source = source_by_id[subject["artifact_id"]]
@@ -129,14 +240,42 @@ def _reopen_terminal_materials(output_root):
                 references[subject["artifact_id"]] != subject or
                 references[parent_receipt["artifact_id"]] != parent_receipt):
             _reject("survivor pair endpoint reference changed")
+        parent_raw = _bound_raw(
+            parent_path, parent_receipt,
+            "survivor endpoint positive parent receipt")
         endpoints.append({
             "presentation_path": subject_path,
             "presentation_reference": subject,
             "parent_receipt_reference": parent_receipt,
-            "parent_receipt_raw": _bound_raw(
-                parent_path, parent_receipt,
-                "survivor endpoint positive parent receipt"),
+            "parent_receipt_raw": parent_raw,
         })
+        _put_assignment(
+            source_assignments, parent_receipt, parent_raw,
+            "survivor endpoint positive parent receipt")
+        try:
+            parent_document = CONTRACT.loads_exact_document(parent_raw)
+        except (TypeError, ValueError) as exc:
+            raise SurvivorCategoryV2HandoffRejected(
+                "survivor endpoint positive parent receipt is invalid"
+            ) from exc
+        for reference in _embedded_reference_map(parent_document).values():
+            artifact_id = reference["artifact_id"]
+            try:
+                path = paths[artifact_id]
+                indexed = references[artifact_id]
+            except KeyError as exc:
+                raise SurvivorCategoryV2HandoffRejected(
+                    "survivor endpoint positive parent closure is incomplete"
+                ) from exc
+            if indexed != reference:
+                _reject(
+                    "survivor endpoint positive parent dependency changed")
+            _put_assignment(
+                source_assignments, reference,
+                _bound_raw(
+                    path, reference,
+                    "survivor endpoint positive parent dependency"),
+                "survivor endpoint positive parent dependency")
 
     kernel_raw = _bound_raw(
         kernel_path, kernel_reference, "matrix pair kernel")
@@ -147,6 +286,8 @@ def _reopen_terminal_materials(output_root):
         "reference": endpoints[1],
         "kernel_raw": kernel_raw,
         "kernel_reference": kernel_reference,
+        "source_artifact_assignments": tuple(
+            source_assignments[key] for key in sorted(source_assignments)),
     }
 
 
@@ -221,7 +362,200 @@ def adapt_reopened_terminal_pair(
     if observed_local_validity != expected_local_validity:
         _reject("category-v2 endpoints lost their positive parent bindings")
     adapted["source_matrix_pair_kernel"] = materials["kernel_reference"]
+    adapted["source_artifact_assignments"] = materials[
+        "source_artifact_assignments"]
     adapted["matrix_result_projection_assignment"] = (
         projection_reference, projection_raw)
     adapted["projection_grants_additional_authority"] = False
     return adapted
+
+
+def _category_v2_assignment(document, reference_builder):
+    raw = CI.canonical_bytes(document)
+    reference = reference_builder(document)
+    return reference, raw
+
+
+def build_terminal_partition_closure(adapted_pairs, classes):
+    """Close terminal pair handoffs as one existing category-v2 partition."""
+    try:
+        adapted_values = list(adapted_pairs)
+    except TypeError as exc:
+        raise SurvivorCategoryV2HandoffRejected(
+            "terminal pair handoffs are not iterable") from exc
+    if not adapted_values:
+        _reject("terminal partition requires at least one pair handoff")
+
+    assignments = {}
+    pair_documents = []
+    subjects = {}
+    for index, adapted in enumerate(adapted_values):
+        if not isinstance(adapted, dict):
+            _reject("terminal pair handoff changed its result envelope")
+        try:
+            pair = adapted["pair_disposition"]
+            source_assignments = adapted["source_artifact_assignments"]
+            replay_assignment = adapted["replay_receipt_assignment"]
+            projection_assignment = adapted[
+                "matrix_result_projection_assignment"]
+        except KeyError as exc:
+            raise SurvivorCategoryV2HandoffRejected(
+                "terminal pair handoff lacks its exact closure assignments"
+            ) from exc
+        CATEGORY_V2.validate_pair_disposition(pair)
+        body = pair["canonical_identity"]["payload"]
+        if body["disposition"] not in {"EQUIVALENT", "DISTINCT"}:
+            _reject("terminal partition received a nonterminal pair")
+        pair_documents.append(pair)
+        for subject in body["subjects"]:
+            key = subject["subject_key"]
+            prior = subjects.get(key)
+            if prior is not None and prior != subject:
+                _reject(
+                    "one partition subject changed across terminal pairs")
+            subjects[key] = subject
+        for reference, raw in (
+                *source_assignments, replay_assignment,
+                projection_assignment):
+            _put_assignment(
+                assignments, reference, raw,
+                "terminal pair closure artifact %d" % index)
+        pair_reference, pair_raw = _category_v2_assignment(
+            pair, CATEGORY_V2.pair_disposition_reference)
+        _put_assignment(
+            assignments, pair_reference, pair_raw,
+            "terminal category-v2 pair disposition")
+
+    pair_documents.sort(
+        key=lambda row: CATEGORY_V2.pair_disposition_reference(row)[
+            "artifact_id"])
+    scope = CATEGORY_V2.build_selected_scope(tuple(subjects.values()))
+    partition = CATEGORY_V2.build_partition(
+        scope, classes, tuple(pair_documents))
+    pair_by_id = {
+        CATEGORY_V2.pair_disposition_reference(pair)["artifact_id"]: pair
+        for pair in pair_documents}
+    ordered_pairs = tuple(
+        pair_by_id[row["pair_disposition"]["artifact_id"]]
+        for row in partition["canonical_identity"]["payload"]["pair_proofs"])
+    scope_reference, scope_raw = _category_v2_assignment(
+        scope, CATEGORY_V2.selected_scope_reference)
+    partition_reference, partition_raw = _category_v2_assignment(
+        partition, CATEGORY_V2.partition_reference)
+    _put_assignment(
+        assignments, scope_reference, scope_raw,
+        "terminal category-v2 selected scope")
+    _put_assignment(
+        assignments, partition_reference, partition_raw,
+        "terminal category-v2 partition")
+
+    registry = _z5_category_v2_profile_registry()
+    try:
+        resolved, canonical_assignments = CLOSURE.build_and_resolve_closure(
+            (partition_reference,), tuple(assignments.values()), registry)
+        fresh = CLOSURE.resolve_closure(
+            CI.canonical_bytes(resolved.manifest), canonical_assignments,
+            registry)
+    except (CLOSURE.ArtifactClosureRejected,
+            CLOSURE.ArtifactClosureUnresolved,
+            TypeError, ValueError) as exc:
+        raise SurvivorCategoryV2HandoffRejected(
+            "terminal category-v2 partition closure did not resolve") from exc
+    if (
+            fresh.manifest_id != resolved.manifest_id or
+            fresh.root_ids != (partition_reference["artifact_id"],) or
+            fresh.artifact_ids != resolved.artifact_ids):
+        _reject("fresh terminal partition closure replay changed")
+    return {
+        "selected_scope": scope,
+        "partition": partition,
+        "pair_dispositions": ordered_pairs,
+        "resolved_closure": fresh,
+        "profile_registry": registry,
+        "scientific_authority": False,
+        "category_identity_authority": False,
+        "census_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+
+
+def _reopen_partition_closure(resolved):
+    if not isinstance(resolved, CLOSURE.ResolvedArtifactClosure):
+        _reject("terminal partition archive did not reopen as one closure")
+    if len(resolved.root_ids) != 1:
+        _reject("terminal partition archive changed its root count")
+    partition = CATEGORY_V2.loads_partition(
+        resolved.artifact_bytes(resolved.root_ids[0]))
+    partition_body = partition["canonical_identity"]["payload"]
+    scope_reference = partition_body["selected_scope"]
+    if resolved.artifact_reference(
+            scope_reference["artifact_id"]) != scope_reference:
+        _reject("terminal partition archive changed its selected scope")
+    scope = CATEGORY_V2.loads_selected_scope(
+        resolved.artifact_bytes(scope_reference["artifact_id"]))
+    pairs = []
+    for proof in partition_body["pair_proofs"]:
+        reference = proof["pair_disposition"]
+        if resolved.artifact_reference(reference["artifact_id"]) != reference:
+            _reject("terminal partition archive changed one pair proof")
+        pairs.append(CATEGORY_V2.loads_pair_disposition(
+            resolved.artifact_bytes(reference["artifact_id"])))
+    CATEGORY_V2.validate_partition_with_dependencies(
+        partition, scope, tuple(pairs))
+    return {
+        "selected_scope": scope,
+        "partition": partition,
+        "pair_dispositions": tuple(pairs),
+        "resolved_closure": resolved,
+        "scientific_authority": False,
+        "category_identity_authority": False,
+        "census_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+
+
+def archive_terminal_partition_closure(
+        adapted_pairs, classes, output_directory):
+    """Persist a terminal finite partition through the common archive."""
+    built = build_terminal_partition_closure(adapted_pairs, classes)
+    output = Path(output_directory).absolute()
+    if (
+            output.exists() or output.is_symlink() or
+            not output.parent.is_dir() or output.parent.is_symlink()):
+        _reject("terminal partition output must be one fresh local directory")
+    session = ARCHIVE.open_archive_session(built["profile_registry"])
+    try:
+        result = session.archive(built["resolved_closure"], str(output))
+        reopened = session.load(str(output), result["manifest_id"])
+    except (ARCHIVE.DurableArchiveRejected,
+            CLOSURE.ArtifactClosureRejected,
+            CLOSURE.ArtifactClosureUnresolved,
+            OSError, TypeError, ValueError) as exc:
+        raise SurvivorCategoryV2HandoffRejected(
+            "terminal category-v2 partition archive failed") from exc
+    replay = _reopen_partition_closure(reopened)
+    if (
+            replay["selected_scope"] != built["selected_scope"] or
+            replay["partition"] != built["partition"] or
+            replay["pair_dispositions"] != built["pair_dispositions"]):
+        _reject("persisted terminal category-v2 partition changed")
+    replay["archive_result"] = result
+    return replay
+
+
+def reopen_terminal_partition_archive(output_directory, manifest_id):
+    """Publicly reopen one persisted terminal partition without category algebra."""
+    registry = _z5_category_v2_profile_registry()
+    session = ARCHIVE.open_archive_session(registry)
+    try:
+        resolved = session.load(
+            str(Path(output_directory).absolute()), manifest_id)
+    except (ARCHIVE.DurableArchiveRejected,
+            CLOSURE.ArtifactClosureRejected,
+            CLOSURE.ArtifactClosureUnresolved,
+            OSError, TypeError, ValueError) as exc:
+        raise SurvivorCategoryV2HandoffRejected(
+            "terminal category-v2 partition archive did not reopen") from exc
+    return _reopen_partition_closure(resolved)

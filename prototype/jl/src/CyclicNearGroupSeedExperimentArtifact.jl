@@ -93,7 +93,8 @@ const _PLAN_BODY_FIELDS = Set([
     "authority", "experiment_key", "target", "arms",
     "equal_seed_slots_per_branch", "total_seed_slots_per_arm",
     "feedback_round_count", "seed_representation", "common_route",
-    "measurement_boundary", "source_firewall", "authorities",
+    "measurement_boundary", "interruption_recovery", "source_firewall",
+    "authorities",
 ])
 const _TARGET_REF_FIELDS = Set([
     "schema", "artifact_id", "canonical_sha256", "canonical_byte_count",
@@ -199,6 +200,9 @@ function _plan_body(target)
             "autocorrelation_x0_energy_normalized_by_common_boundary" => true,
         ),
         "common_route" => Dict{String,Any}(
+            "numerical_solver_ruleset" =>
+                "deterministic-central-finite-difference-damped-least-squares@v1",
+            "initial_damping_decimal" => "1e-6",
             "coarse_precision_bits" => 256,
             "coarse_target_bits" => 72,
             "coarse_maximum_iterations" => 80,
@@ -226,6 +230,15 @@ function _plan_body(target)
             "stopped_or_unsuccessful_slot_has_negative_meaning" => false,
             "equal_slots_set_permanent_llm_share" => false,
             "clean_context_llm_response_required" => true,
+        ),
+        "interruption_recovery" => Dict{String,Any}(
+            "scope" => "completed_seed_to_exact_slot_only",
+            "partial_numerical_state_reused" => false,
+            "complete_f_or_verified_category_used_as_resume_input" => false,
+            "published_or_database_artifact_used_as_resume_input" => false,
+            "exact_plan_target_proposal_code_runtime_binding_required" => true,
+            "changed_binding_action" => "reject_resume_and_start_fresh",
+            "checkpoint_has_scientific_or_negative_authority" => false,
         ),
         "source_firewall" => _false_map(_FIREWALL_FIELDS),
         "authorities" => _false_map(_FALSE_AUTHORITIES),

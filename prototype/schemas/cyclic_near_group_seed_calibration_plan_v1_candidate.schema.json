@@ -14,7 +14,8 @@
         "authority", "experiment_key", "target", "arms",
         "equal_seed_slots_per_branch", "total_seed_slots_per_arm",
         "feedback_round_count", "seed_representation", "common_route",
-        "measurement_boundary", "source_firewall", "authorities"
+        "measurement_boundary", "interruption_recovery", "source_firewall",
+        "authorities"
       ],
       "properties": {
         "authority": {"const": "bounded_equal_slot_seed_calibration_plan_no_scientific_verdict"},
@@ -62,6 +63,7 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
+            "numerical_solver_ruleset", "initial_damping_decimal",
             "coarse_precision_bits", "coarse_target_bits",
             "coarse_maximum_iterations",
             "coarse_maximum_residual_evaluations", "fine_precision_bits",
@@ -76,6 +78,8 @@
             "fusion_only_target_requires_r_coordinates"
           ],
           "properties": {
+            "numerical_solver_ruleset": {"const": "deterministic-central-finite-difference-damped-least-squares@v1"},
+            "initial_damping_decimal": {"const": "1e-6"},
             "coarse_precision_bits": {"const": 256},
             "coarse_target_bits": {"const": 72},
             "coarse_maximum_iterations": {"const": 80},
@@ -115,6 +119,27 @@
             "stopped_or_unsuccessful_slot_has_negative_meaning": {"const": false},
             "equal_slots_set_permanent_llm_share": {"const": false},
             "clean_context_llm_response_required": {"const": true}
+          }
+        },
+        "interruption_recovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope", "partial_numerical_state_reused",
+            "complete_f_or_verified_category_used_as_resume_input",
+            "published_or_database_artifact_used_as_resume_input",
+            "exact_plan_target_proposal_code_runtime_binding_required",
+            "changed_binding_action",
+            "checkpoint_has_scientific_or_negative_authority"
+          ],
+          "properties": {
+            "scope": {"const": "completed_seed_to_exact_slot_only"},
+            "partial_numerical_state_reused": {"const": false},
+            "complete_f_or_verified_category_used_as_resume_input": {"const": false},
+            "published_or_database_artifact_used_as_resume_input": {"const": false},
+            "exact_plan_target_proposal_code_runtime_binding_required": {"const": true},
+            "changed_binding_action": {"const": "reject_resume_and_start_fresh"},
+            "checkpoint_has_scientific_or_negative_authority": {"const": false}
           }
         },
         "source_firewall": {"$ref": "#/$defs/sourceFirewall"},

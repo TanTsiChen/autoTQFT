@@ -51,9 +51,17 @@ end
     @test first_plan["body"]["common_route"][
         "coarse_maximum_residual_evaluations"] == 1_500
     @test first_plan["body"]["common_route"][
+        "initial_damping_decimal"] == "1e-6"
+    @test first_plan["body"]["common_route"][
         "general_matrix_pentagon_verification_required"] === true
     @test first_plan["body"]["measurement_boundary"][
         "equal_slots_set_permanent_llm_share"] === false
+    @test first_plan["body"]["interruption_recovery"]["scope"] ==
+          "completed_seed_to_exact_slot_only"
+    @test first_plan["body"]["interruption_recovery"][
+        "partial_numerical_state_reused"] === false
+    @test first_plan["body"]["interruption_recovery"][
+        "published_or_database_artifact_used_as_resume_input"] === false
     @test all(value === false
         for value in values(first_plan["body"]["authorities"]))
     plan_schema = JSON.parsefile(joinpath(

@@ -2,6 +2,8 @@
 
 module ScientificExactVerifierProgress
 
+using Printf
+
 include(joinpath(@__DIR__, "src", "CanonicalIdentity.jl"))
 using .CanonicalIdentity
 
@@ -22,6 +24,12 @@ end
 
 _optional(event, field, default) =
     hasproperty(event, field) ? getproperty(event, field) : default
+
+function _display_value(value)
+    value isa AbstractFloat && isfinite(value) &&
+        return @sprintf("%.8e", value)
+    string(value)
+end
 
 function _message(event, fallback_elapsed_nanoseconds)
     coordinate_value = _optional(event, :coordinate, nothing)
@@ -51,7 +59,7 @@ function _message(event, fallback_elapsed_nanoseconds)
             (:residual_norm, "residual_norm"),
             (:damping, "damping"))
         value = _optional(event, field, nothing)
-        value === nothing || (message *= " $label=$(string(value))")
+        value === nothing || (message *= " $label=$(_display_value(value))")
     end
     message
 end

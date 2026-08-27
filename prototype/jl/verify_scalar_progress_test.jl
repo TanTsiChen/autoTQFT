@@ -216,7 +216,11 @@ end
                 "residual_evaluations=52", document["message"])
             @test occursin("jacobian_builds=3", document["message"])
             @test occursin("accepted_steps=2", document["message"])
-            @test occursin("maximum_residual=", document["message"])
+            @test occursin(
+                "maximum_residual=1.00000000e-20", document["message"])
+            @test occursin(
+                "residual_norm=2.00000000e-20", document["message"])
+            @test length(document["message"]) < 360
         end
 
         observer_calls = Ref(0)

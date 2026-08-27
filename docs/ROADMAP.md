@@ -4088,7 +4088,20 @@ unchanged, but this still establishes a local implementation comparison rather
 than a universal runtime bound. The new group events also separate roughly
 five-second acted-unitary construction from the remaining roughly
 forty-eight-to-fifty-three-second multiplicity-five Gram/path blocks, exposing
-the latter as the next performance question. The next identity
+the latter as the next performance question. The successor moves the repeated
+right-path Gram premise to one stronger exact stage: for every ordered object
+pair it verifies the complete inclusion family, including maps with distinct
+simple targets. Since each already validated Cuntz object action is a unital
+star homomorphism, every composed right-path inner product then factors into
+the two checked inclusion-family Kronecker deltas. The compiler therefore
+retains all `k^2` cross-basis inner products that determine F and all `k` exact
+span replays, while it no longer recomputes the derived `k^2` right Gram entries
+inside every block. Fixed Z5 accounting changes from 3,281 block-local exact
+operations to 1,784, with a separate 135-operation complete-family premise
+stage. Both canonical Z3 branches remain byte-identical and again pass all
+5,346 pentagons; the 18-test survivor compilation contract also passes. A
+fresh immutable Z5 comparison remains required before a runtime claim. The
+next identity
 boundary is now connected without a new gauge solver: a positive
 survivor-verification root exports one exact parent row into the existing
 frozen-family gate, and a two-root adapter delegates C7 to the existing full-

@@ -194,9 +194,11 @@ expected_f_count(primary) == expected_f_count(conjugate_category) == 263 ||
     ("CUNTZ_ENDOMORPHISM_REPLAY", "RETURNED", 88, 88),
     ("CUNTZ_FUSION_BASIS", "STARTED", 0, 64),
     ("CUNTZ_FUSION_BASIS", "RETURNED", 64, 64),
+    ("CUNTZ_FUSION_FAMILY_ORTHONORMALITY", "STARTED", 0, 51),
+    ("CUNTZ_FUSION_FAMILY_ORTHONORMALITY", "RETURNED", 51, 51),
     ("CUNTZ_F_COMPILER", "STARTED", 0, 108),
-    ("CUNTZ_F_EXACT_OPERATIONS", "STARTED", 0, 603),
-    ("CUNTZ_F_EXACT_OPERATIONS", "RETURNED", 603, 603),
+    ("CUNTZ_F_EXACT_OPERATIONS", "STARTED", 0, 340),
+    ("CUNTZ_F_EXACT_OPERATIONS", "RETURNED", 340, 340),
     ("CUNTZ_F_COMPILER", "RETURNED", 108, 108),
 ] || error("Z3+3 compiler progress boundary changed")
 primary_active_blocks = [
@@ -215,7 +217,9 @@ all(
     event.coordinate[6] == "path_dimension" &&
     event.coordinate[8] == "exact_operations" &&
     event.coordinate[9] ==
-        2 * event.coordinate[7]^2 + event.coordinate[7]
+        event.coordinate[7]^2 + event.coordinate[7] &&
+    event.coordinate[10] == "derived_right_gram_entries" &&
+    event.coordinate[11] == event.coordinate[7]^2
     for event in primary_active_blocks) ||
     error("Z3+3 high-cost F-block operation accounting changed")
 primary_action_groups = [
@@ -270,9 +274,11 @@ expected_f_count(n1_category) == 5 ||
     ("CUNTZ_ENDOMORPHISM_REPLAY", "RETURNED", 12, 12),
     ("CUNTZ_FUSION_BASIS", "STARTED", 0, 8),
     ("CUNTZ_FUSION_BASIS", "RETURNED", 8, 8),
+    ("CUNTZ_FUSION_FAMILY_ORTHONORMALITY", "STARTED", 0, 7),
+    ("CUNTZ_FUSION_FAMILY_ORTHONORMALITY", "RETURNED", 7, 7),
     ("CUNTZ_F_COMPILER", "STARTED", 0, 2),
-    ("CUNTZ_F_EXACT_OPERATIONS", "STARTED", 0, 13),
-    ("CUNTZ_F_EXACT_OPERATIONS", "RETURNED", 13, 13),
+    ("CUNTZ_F_EXACT_OPERATIONS", "STARTED", 0, 8),
+    ("CUNTZ_F_EXACT_OPERATIONS", "RETURNED", 8, 8),
     ("CUNTZ_F_COMPILER", "RETURNED", 2, 2),
 ] || error("generic progress denominators changed")
 n1_active_blocks = [
@@ -283,7 +289,10 @@ n1_active_blocks = [
         event.coordinate[5] == "ACTIVE_HIGH_COST_BLOCK"]
 length(n1_active_blocks) == 1 &&
     only(n1_active_blocks).coordinate[7] == 2 &&
-    only(n1_active_blocks).coordinate[9] == 10 ||
+    only(n1_active_blocks).coordinate[9] == 6 &&
+    only(n1_active_blocks).coordinate[10] ==
+        "derived_right_gram_entries" &&
+    only(n1_active_blocks).coordinate[11] == 4 ||
     error("generic high-cost F-block observation changed")
 n1_action_groups = [
     event for event in n1_progress

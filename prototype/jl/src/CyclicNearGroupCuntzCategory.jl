@@ -822,16 +822,48 @@ function construct_cyclic_near_group_category(
             if !isempty(basis)
                 fusion[(labels[left + 1], labels[right + 1],
                         labels[target + 1])] = length(basis)
-                adjoint_basis = [_star(vector) for vector in basis]
-                for first in eachindex(basis), second in eachindex(basis)
-                    inner = _scalar_value(
-                        _multiply(adjoint_basis[first], basis[second]),
-                        context.alphabet_size)
-                    inner == (first == second ? Q(1) : Q(0)) ||
-                        reject("fusion inclusion basis is not orthonormal")
-                end
             end
             advance((left, right, target))
+        end
+    end
+
+    # Check each complete inclusion family once, including orthogonality across
+    # distinct simple targets.  Later right-associated path families are
+    # orthonormal without another Cuntz Gram calculation: their vectors have
+    # the form a(u[f,gamma]) * v[f,delta], the checked Cuntz action a is a
+    # unital *-homomorphism, and hence their inner products reduce to the two
+    # inclusion-family Kronecker deltas.  This moves a repeated block-local
+    # theorem consequence to one explicit exact premise check.
+    fusion_family_orthonormality_count = 0
+    for left in objects, right in objects
+        family_dimension = sum(
+            length(bases[(left, right, target)])
+            for target in objects; init=0)
+        fusion_family_orthonormality_count += family_dimension^2
+    end
+    _run_counted_progress_stage(
+            progress, "CUNTZ_FUSION_FAMILY_ORTHONORMALITY",
+            fusion_family_orthonormality_count) do advance
+        for left in objects, right in objects
+            family = Tuple{Int,Int,_CuntzElement}[]
+            for target in objects
+                for (ordinal, vector) in
+                        enumerate(bases[(left, right, target)])
+                    push!(family, (target, ordinal, vector))
+                end
+            end
+            adjoints = [_star(row[3]) for row in family]
+            for first in eachindex(family), second in eachindex(family)
+                inner = _scalar_value(
+                    _multiply(adjoints[first], family[second][3]),
+                    context.alphabet_size)
+                inner == (first == second ? Q(1) : Q(0)) ||
+                    reject("complete fusion inclusion family is not orthonormal")
+                advance((
+                    left, right,
+                    family[first][1], family[first][2],
+                    family[second][1], family[second][2]))
+            end
         end
     end
 
@@ -847,7 +879,7 @@ function construct_cyclic_near_group_category(
         path_dimension = sum(
             length(bases[(a, b, e)]) * length(bases[(e, c, d)])
             for e in objects; init=0)
-        exact_operation_count += 2 * path_dimension^2 + path_dimension
+        exact_operation_count += path_dimension^2 + path_dimension
     end
     compile_blocks = function(advance)
         compile_exact_operations = function(exact_advance)
@@ -895,8 +927,10 @@ function construct_cyclic_near_group_category(
                             block_prefix..., "ACTIVE_HIGH_COST_BLOCK",
                             "path_dimension", path_dimension,
                             "exact_operations",
-                            2 * path_dimension^2 + path_dimension);
-                            observe_only=true)
+                            path_dimension^2 + path_dimension,
+                            "derived_right_gram_entries",
+                            path_dimension^2);
+                        observe_only=true)
                     end
                     left_paths = Tuple{Int,Int,Int,_CuntzElement}[]
                     right_paths = Tuple{Int,Int,Int,_CuntzElement}[]
@@ -929,20 +963,6 @@ function construct_cyclic_near_group_category(
                     right_basis = [path[4] for path in right_paths]
                     right_adjoint_basis = [
                         _star(vector) for vector in right_basis]
-                    for first in eachindex(right_basis),
-                            second in eachindex(right_basis)
-                        inner = _scalar_value(
-                            _multiply(
-                                right_adjoint_basis[first],
-                                right_basis[second]),
-                            context.alphabet_size)
-                        inner == (first == second ? Q(1) : Q(0)) ||
-                            reject(
-                                "right fusion-path basis is not orthonormal")
-                        exact_advance((
-                            block_prefix..., "RIGHT_BASIS_GRAM",
-                            first, second))
-                    end
                     for (left_ordinal, (e, alpha, beta, left_map)) in
                             enumerate(left_paths)
                         coefficients = _path_coordinates(

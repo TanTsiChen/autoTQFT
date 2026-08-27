@@ -474,6 +474,17 @@ these remain local implementation comparisons rather than universal bounds.
 The new event boundary separates roughly five-second acted-unitary setup from
 the remaining roughly forty-eight-to-fifty-three-second multiplicity-five
 Gram/path blocks, which are now the next performance question.
+The successor eliminates only the repeated theorem consequence in those
+blocks. It first checks every complete inclusion family across all simple
+targets in one separately reported exact phase. The already checked Cuntz
+object actions are unital star homomorphisms, so the right-associated path
+Gram matrix then follows from two inclusion-family Kronecker deltas. Every
+cross-basis inner product that determines F and every exact span replay remains
+executed. The Z5 F-operation denominator consequently changes from 3,281 to
+1,784, while the stronger one-time inclusion-family premise phase has 135
+checks. Both canonical Z3 outputs and their 5,346-pentagon replays are
+unchanged, and the 18-test survivor compilation contract passes. A fresh
+immutable Z5 timing comparison is pending.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

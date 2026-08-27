@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/complete_scalar_braided_candidate_outcome_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "outcome_id", "body"],
+  "properties": {
+    "schema": {"const": "complete-scalar-braided-candidate-outcome@v1-candidate"},
+    "outcome_id": {
+      "type": "string",
+      "pattern": "^complete-scalar-braided-candidate-outcome-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "campaign", "candidate", "first_positive_result",
+        "fresh_verifier_replay", "verified_spec", "identity_kernel",
+        "braided_category_identity", "disposition", "first_positive_outcome",
+        "first_positive_reason", "complete_exact_nfr_retained",
+        "ordinary_verifier_proved", "fresh_process_verifier_replay_proved",
+        "logical_validity_replay_proved", "scalar_sp2_identity_established",
+        "claim_selected_assurance_computed", "external_comparison_computed",
+        "unresolved_is_not_nonexistence", "candidate_is_complete_outcome_unit",
+        "partial_step_reusable", "published_last_inside_atomic_member",
+        "authorities"
+      ],
+      "properties": {
+        "authority": {
+          "const": "one_supplied_complete_scalar_braided_candidate_verifier_replay_sp2_outcome_no_assurance_or_lifecycle_authority"
+        },
+        "campaign": {"$ref": "#/$defs/reference"},
+        "candidate": {"$ref": "#/$defs/reference"},
+        "first_positive_result": {"$ref": "#/$defs/reference"},
+        "fresh_verifier_replay": {"$ref": "#/$defs/nullableReference"},
+        "verified_spec": {"$ref": "#/$defs/nullableReference"},
+        "identity_kernel": {"$ref": "#/$defs/nullableReference"},
+        "braided_category_identity": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/canonicalIdentity"}
+          ]
+        },
+        "disposition": {
+          "enum": [
+            "TERMINAL_COMPLETE_VERIFIED_IDENTITY",
+            "UNRESOLVED_NORMAL_RETURN"
+          ]
+        },
+        "first_positive_outcome": {
+          "enum": ["VERIFIED_POSITIVE", "UNRESOLVED"]
+        },
+        "first_positive_reason": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "string", "minLength": 1, "maxLength": 300}
+          ]
+        },
+        "complete_exact_nfr_retained": {"type": "boolean"},
+        "ordinary_verifier_proved": {"type": "boolean"},
+        "fresh_process_verifier_replay_proved": {"type": "boolean"},
+        "logical_validity_replay_proved": {"type": "boolean"},
+        "scalar_sp2_identity_established": {"type": "boolean"},
+        "claim_selected_assurance_computed": {"const": false},
+        "external_comparison_computed": {"const": false},
+        "unresolved_is_not_nonexistence": {"const": true},
+        "candidate_is_complete_outcome_unit": {"const": true},
+        "partial_step_reusable": {"const": false},
+        "published_last_inside_atomic_member": {"const": true},
+        "authorities": {"$ref": "#/$defs/authorities"}
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1, "maxLength": 500},
+        "artifact_schema": {"type": "string", "minLength": 1, "maxLength": 200},
+        "media_type": {"const": "application/json"},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "nullableReference": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/reference"}
+      ]
+    },
+    "canonicalIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "domain", "namespace", "canonicalizer",
+        "digest_algorithm", "digest", "id", "payload"
+      ],
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {"type": "string", "minLength": 1},
+        "namespace": {"const": "SP"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {"$ref": "#/$defs/digest"},
+        "id": {
+          "type": "string",
+          "pattern": "^SP2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {"type": "object"}
+      }
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scientific_authority", "execution_authority", "resume_authority",
+        "standalone_authority", "category_validity_authority",
+        "category_existence_authority", "category_identity_authority",
+        "solution_family_exhaustion_authority",
+        "global_equivalence_quotient_authority",
+        "external_comparison_authority", "novelty_authority",
+        "activation_authority", "admission_authority", "release_authority",
+        "writer_authority", "product_authority"
+      ],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "execution_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false},
+        "category_validity_authority": {"const": false},
+        "category_existence_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "solution_family_exhaustion_authority": {"const": false},
+        "global_equivalence_quotient_authority": {"const": false},
+        "external_comparison_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "activation_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

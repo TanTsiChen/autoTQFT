@@ -26,26 +26,8 @@ import solver_verifier_proposal_adapters as PROPOSAL
 import solver_verifier_scalar_spec_transport as TRANSPORT
 
 
-def compute_complete_scalar_braided_identity(
-        spec_raw, environment=None, *, stage_observer=None):
-    """Replay logical validity and return the complete scalar SP2 subject.
-
-    ``stage_observer`` is a verdict-inert test/telemetry hook called exactly
-    once, immediately before the SP2 kernel is invoked.  Observer failure is
-    intentionally not swallowed here: callers that use it for exact stage
-    accounting must detect a broken accounting contract.
-    """
-    forbidden = set(PROPOSAL.CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {
-        "KB_DIR"}
-    if any(os.environ.get(name, "").strip() for name in forbidden):
-        raise IDENTITY.CausalSurvivorIdentityUnavailable(
-            "ambient source-firewall controls must be absent for logical replay")
-    clean = PROPOSAL._scrubbed_environment(environment)
-    for name in ("JULIA_BIN", "JULIA_VERIFY_PROJECT"):
-        if clean.get(name, "").strip() != os.environ.get(name, "").strip():
-            raise IDENTITY.CausalSurvivorIdentityUnavailable(
-                "logical replay runtime must match the source-blind ambient "
-                "runtime")
+def _logical_validity_replay(spec_raw):
+    """Return logical coordinates after the existing exact validity replay."""
     try:
         spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
         logical = TRANSPORT.complete_scalar_logical_coordinates(spec)
@@ -71,8 +53,47 @@ def compute_complete_scalar_braided_identity(
             r_proposition["payload"]["outcome"] != "PROVED_VALID"):
         raise IDENTITY.CausalSurvivorIdentityDisagreement(
             "logical validity replay disagrees with ordinary verification")
+    return logical
+
+
+def validate_complete_scalar_braided_identity_kernel(spec_raw, kernel):
+    """Replay exact logical validity and validate one stored SP2 kernel."""
+    logical = _logical_validity_replay(spec_raw)
+    IDENTITY._validate_kernel(kernel, logical["logical_r"])
+    return kernel
+
+
+def compute_complete_scalar_braided_identity_kernel(
+        spec_raw, environment=None, *, stage_observer=None):
+    """Replay logical validity and return the complete scalar SP2 kernel.
+
+    ``stage_observer`` is a verdict-inert test/telemetry hook called exactly
+    once, immediately before the SP2 kernel is invoked.  Observer failure is
+    intentionally not swallowed here: callers that use it for exact stage
+    accounting must detect a broken accounting contract.
+    """
+    forbidden = set(PROPOSAL.CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {
+        "KB_DIR"}
+    if any(os.environ.get(name, "").strip() for name in forbidden):
+        raise IDENTITY.CausalSurvivorIdentityUnavailable(
+            "ambient source-firewall controls must be absent for logical replay")
+    clean = PROPOSAL._scrubbed_environment(environment)
+    for name in ("JULIA_BIN", "JULIA_VERIFY_PROJECT"):
+        if clean.get(name, "").strip() != os.environ.get(name, "").strip():
+            raise IDENTITY.CausalSurvivorIdentityUnavailable(
+                "logical replay runtime must match the source-blind ambient "
+                "runtime")
+    logical = _logical_validity_replay(spec_raw)
     if stage_observer is not None:
         stage_observer("IDENTITY_KERNEL_INVOKED")
     kernel = IDENTITY._run_kernel(spec_raw, clean)
     IDENTITY._validate_kernel(kernel, logical["logical_r"])
+    return kernel
+
+
+def compute_complete_scalar_braided_identity(
+        spec_raw, environment=None, *, stage_observer=None):
+    """Replay logical validity and return the complete scalar SP2 subject."""
+    kernel = compute_complete_scalar_braided_identity_kernel(
+        spec_raw, environment, stage_observer=stage_observer)
     return kernel["semantic_subject"]

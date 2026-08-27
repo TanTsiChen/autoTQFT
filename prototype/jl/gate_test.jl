@@ -425,6 +425,43 @@ fallback5 = Solve.coefficient_home(
     fallback5.field, fallback5.embedding_root,
     fallback5.val2field[zeta5]) == zeta5
 
+# A primitive element need not be an algebraic integer.  Nemo may retain its
+# defining polynomial as a nonmonic rational scalar multiple (for
+# 1/sqrt(2), 2*x^2 - 1).  The emitted field identity must nevertheless use
+# the contract's canonical monic polynomial, and that exact descriptor must
+# rebuild the same embedded input without making replay accept noncanonical
+# nonmonic descriptors.
+inverse_sqrt2 = inv(sqrt(Solve.QQBAR(2)))
+nonintegral_home = Solve.coefficient_home(
+    [inverse_sqrt2];
+    cyclotomic_route_max_conductor = 2)
+@assert nonintegral_home.route == "embedded_primitive@v1"
+@assert Nemo.leading_coefficient(
+    Nemo.defining_polynomial(nonintegral_home.field)) == 1
+nonintegral_primitive =
+    nonintegral_home.descriptor["embedded_primitive"]
+@assert nonintegral_primitive["minpoly"] ==
+        ["-1/2", "0/1", "1/1"]
+nonintegral_replay_home =
+    Solve.coefficient_home_from_descriptor(
+        [inverse_sqrt2], nonintegral_home.descriptor)
+@assert Solve._embedded_value(
+    nonintegral_replay_home.field,
+    nonintegral_replay_home.embedding_root,
+    nonintegral_replay_home.val2field[inverse_sqrt2]) ==
+        inverse_sqrt2
+nonmonic_descriptor = deepcopy(nonintegral_home.descriptor)
+nonmonic_descriptor["embedded_primitive"]["minpoly"] =
+    ["-1/1", "0/1", "2/1"]
+nonmonic_rejected = try
+    Solve.coefficient_home_from_descriptor(
+        [inverse_sqrt2], nonmonic_descriptor)
+    false
+catch
+    true
+end
+@assert nonmonic_rejected
+
 # Tier 2 must construct the actual compositum, not merely one source field.
 # sqrt(2) and cbrt(2) generate a degree-six field; every input and their sum
 # is recovered through exact factorization plus the pinned QQBar embedding.

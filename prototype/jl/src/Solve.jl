@@ -4110,8 +4110,25 @@ function _value_in_embedded_field(value, K, root)
     nothing
 end
 
+function _monic_coefficient_field_polynomial(polynomial)
+    # Number-field constructors may retain a nonmonic rational scalar
+    # multiple of the primitive element's minimal polynomial.  The exact
+    # roots and power basis are unchanged by dividing out that scalar, while
+    # the public embedded-number-field contract requires one canonical monic
+    # polynomial so the emitter and an independent replayer name identical
+    # bytes.
+    leading = Nemo.leading_coefficient(polynomial)
+    iszero(leading) &&
+        error("embedded coefficient field has a zero leading coefficient")
+    polynomial *= inv(leading)
+    Nemo.leading_coefficient(polynomial) == 1 ||
+        error("embedded coefficient field did not normalize to a monic polynomial")
+    polynomial
+end
+
 function _embedded_field_descriptor(K, root)
-    polynomial = Nemo.defining_polynomial(K)
+    polynomial = _monic_coefficient_field_polynomial(
+        Nemo.defining_polynomial(K))
     roots = unique(Nemo.roots(QQBAR, polynomial))
     sort!(roots; lt = Nemo.is_less_root_order)
     root_index = findfirst(==(root), roots)
@@ -4155,7 +4172,8 @@ end
 
 function _field_from_embedded_generator(root)
     Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
-    polynomial = Nemo.minpoly(Zx, root)
+    polynomial = _monic_coefficient_field_polynomial(
+        Nemo.minpoly(Zx, root))
     K, _ = Nemo.number_field(
         polynomial, "a"; cached = false)
     K, root

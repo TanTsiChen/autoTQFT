@@ -177,6 +177,11 @@ def main():
         "complete scalar braided candidate outcome: UNRUN "
         "(explicit --run-real required)\n")
 
+    progress_events = []
+    original_emit_progress = OUTCOME._emit_progress
+    OUTCOME._emit_progress = lambda phase, state, message: (
+        progress_events.append((phase, state, message)))
+
     with tempfile.TemporaryDirectory(
             prefix="autotqft-complete-scalar-outcome-test-") as temporary:
         parent = Path(temporary)
@@ -253,6 +258,19 @@ def main():
         assert not interrupted_output.exists()
         assert not tuple(parent.glob(
             ".autotqft-complete-scalar-outcome-*"))
+
+    OUTCOME._emit_progress = original_emit_progress
+    assert {
+        ("ORDINARY_VERIFICATION", "STARTED"),
+        ("ORDINARY_VERIFICATION", "RETURNED"),
+        ("ORDINARY_VERIFICATION", "FAILED"),
+        ("FRESH_VERIFIER_REPLAY", "STARTED"),
+        ("FRESH_VERIFIER_REPLAY", "RETURNED"),
+        ("LOGICAL_REPLAY_AND_SP2_IDENTITY", "STARTED"),
+        ("LOGICAL_REPLAY_AND_SP2_IDENTITY", "RETURNED"),
+        ("ATOMIC_OUTCOME_PUBLICATION", "STARTED"),
+        ("ATOMIC_OUTCOME_PUBLICATION", "RETURNED"),
+    } <= {(phase, state) for phase, state, _message in progress_events}
 
     print(
         "theory_complete_scalar_braided_candidate_outcome_test: PASS "

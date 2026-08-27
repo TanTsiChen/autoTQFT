@@ -2553,6 +2553,10 @@ are separate propositions.
   composes the existing discovery campaign, first-positive result and fresh
   replay, and shared SP2 identity; retains the complete identity kernel;
   publishes `OUTCOME.json` last; and publicly reopens every required byte.
+  Four coarse, authority-free progress phases expose entry and normal return
+  for ordinary verification, fresh-process verifier replay, logical
+  replay/SP2 identity, and root-last publication; they are monitoring only and
+  supply neither evidence nor resume state.
   It creates no generic resume surface: an interrupted staging tree is not
   reusable, while a complete outcome is durable evidence rather than resume
   input. It owns no proposer, solver, verifier mathematics, database,
@@ -2572,6 +2576,12 @@ are separate propositions.
   interrupted staging and every partial step are discarded. It grants no
   method allocation, family coverage, validity/identity authority, assurance,
   equivalence, novelty, lifecycle, writer, or product decision.
+  The bridge accepts the shared outcome owner's already publicly reopened
+  return only for its private staging check, then requests exactly one inner
+  public reopen after publishing the outer root. Outer topology and exact
+  materialization are checked before that expensive call. This removes
+  duplicate identity work without turning a returned summary into durable
+  evidence or resume state.
 - `candidate_equivalence.py` decides one frozen candidate/reference pair. It
   first proves the candidate profile and the reference based ring. Exhaustive
   nonisomorphism of their exact fusion tensors is a necessary-invariant

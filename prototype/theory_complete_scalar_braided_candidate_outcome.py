@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 import shutil
 import stat
+import sys
 import tempfile
 from types import MappingProxyType
 
@@ -44,6 +45,8 @@ _VERIFICATION = "verification"
 _REPLAY_FILE = "fresh_verifier_replay.json"
 _KERNEL_FILE = "scalar_sp2_identity_kernel.json"
 _OUTCOME_FILE = "OUTCOME.json"
+_PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
+_PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
 _TEST_TOKEN = object()
 _FALSE_AUTHORITIES = MappingProxyType({
     "scientific_authority": False,
@@ -71,6 +74,43 @@ class CompleteScalarBraidedCandidateOutcomeRejected(ValueError):
 
 def _reject(message):
     raise CompleteScalarBraidedCandidateOutcomeRejected(message)
+
+
+def _emit_progress(phase, state, message):
+    """Expose coarse owner stages without supplying evidence or resume state."""
+    try:
+        event = {
+            "schema": _PROGRESS_SCHEMA,
+            "lane": "complete_scalar_braided_candidate_outcome",
+            "context": "SUPPLIED_COMPLETE_SCALAR_CANDIDATE",
+            "phase": phase,
+            "unit_kind": "CANDIDATE_OUTCOME_STAGE",
+            "unit_id": "candidate",
+            "unit_ordinal": 1,
+            "unit_count": 1,
+            "state": state,
+            "message": message,
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+        }
+        sys.stderr.write(
+            _PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        return
+
+
+def _observed_call(phase, label, function, /, *args, **kwargs):
+    _emit_progress(phase, "STARTED", label + " entered")
+    try:
+        returned = function(*args, **kwargs)
+    except Exception:
+        _emit_progress(phase, "FAILED", label + " did not return normally")
+        raise
+    _emit_progress(phase, "RETURNED", label + " returned")
+    return returned
 
 
 def _sha256(raw):
@@ -405,9 +445,12 @@ def _execute(campaign_path, root, output_directory, repo, environment,
     staging = Path(operations["mkdtemp"](
         prefix=".autotqft-complete-scalar-outcome-",
         dir=os.fspath(target.parent)))
+    publication_started = False
     try:
         verification = staging / _VERIFICATION
-        result = operations["positive_run"](
+        result = _observed_call(
+            "ORDINARY_VERIFICATION", "shared first-positive verifier",
+            operations["positive_run"],
             campaign_path, root=root, output_dir=os.fspath(verification),
             repo=repo)
         result_path = verification / POSITIVE.RESULT_FILE
@@ -419,7 +462,9 @@ def _execute(campaign_path, root, output_directory, repo, environment,
             "VERIFIED_POSITIVE")
         replay = replay_raw = spec_raw = kernel = kernel_raw = None
         if terminal:
-            replay = operations["replay_run"](
+            replay = _observed_call(
+                "FRESH_VERIFIER_REPLAY", "fresh-process verifier replay",
+                operations["replay_run"],
                 os.fspath(result_path), campaign_path, root=root,
                 output_path=os.fspath(staging / _REPLAY_FILE), repo=repo)
             stored_replay, replay_raw = _read_exact(
@@ -429,7 +474,10 @@ def _execute(campaign_path, root, output_directory, repo, environment,
             spec_raw = _read_regular_raw(
                 verification / POSITIVE.POSITIVE_SPEC_FILE,
                 "new complete scalar verified spec")
-            kernel = operations["identity_compute"](spec_raw, environment)
+            kernel = _observed_call(
+                "LOGICAL_REPLAY_AND_SP2_IDENTITY",
+                "shared logical replay and scalar SP2 identity",
+                operations["identity_compute"], spec_raw, environment)
             kernel_raw = _write_new(staging / _KERNEL_FILE, kernel)
         outcome = _document(
             initial, result, result_raw, replay=replay,
@@ -440,17 +488,33 @@ def _execute(campaign_path, root, output_directory, repo, environment,
         if any(current[field] != initial[field] for field in (
                 "campaign_raw", "candidate_raw", "payload_raw")):
             _reject("complete scalar campaign input changed during execution")
+        publication_started = True
+        _emit_progress(
+            "ATOMIC_OUTCOME_PUBLICATION", "STARTED",
+            "root-last outcome publication entered")
         _write_new(staging / _OUTCOME_FILE, outcome)
         _fsync_directory(staging)
         _reopen_core(campaign_path, root, staging, repo, operations)
         operations["replace"](os.fspath(staging), os.fspath(target))
         _fsync_directory(target.parent)
-        return _reopen_core(
+        reopened = _reopen_core(
             campaign_path, root, target, repo, operations)
+        _emit_progress(
+            "ATOMIC_OUTCOME_PUBLICATION", "RETURNED",
+            "root-last outcome publication returned")
+        return reopened
     except CompleteScalarBraidedCandidateOutcomeRejected:
+        if publication_started:
+            _emit_progress(
+                "ATOMIC_OUTCOME_PUBLICATION", "FAILED",
+                "root-last outcome publication did not return normally")
         raise
     except (KeyError, OSError, RuntimeError, TypeError, ValueError,
             jsonschema.ValidationError) as exc:
+        if publication_started:
+            _emit_progress(
+                "ATOMIC_OUTCOME_PUBLICATION", "FAILED",
+                "root-last outcome publication did not return normally")
         raise CompleteScalarBraidedCandidateOutcomeRejected(
             "complete scalar candidate did not reach one normal outcome") \
             from exc

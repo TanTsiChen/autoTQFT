@@ -531,7 +531,7 @@ def _summary(document, reopened):
     }
 
 
-def _reopen_core(output_directory, repo, operations):
+def _validate_core(output_directory, repo, reopened=None, *, operations=None):
     output = Path(output_directory).absolute()
     _topology(output)
     source_candidate_raw = _read_regular_raw(
@@ -583,10 +583,15 @@ def _reopen_core(output_directory, repo, operations):
             "finite-symmetry discovery campaign is invalid") from exc
     if campaign != expected_campaign:
         _reject("finite-symmetry discovery campaign changed")
-    campaign_path = os.fspath(output / _CAMPAIGN_FILE)
-    reopened = operations["outcome_reopen"](
-        campaign_path, root=os.fspath(output),
-        output_directory=os.fspath(output / _OUTCOME_DIRECTORY), repo=repo)
+    if reopened is None:
+        if operations is None:
+            _reject("finite-symmetry retained outcome reopen is unavailable")
+        campaign_path = os.fspath(output / _CAMPAIGN_FILE)
+        reopened = operations["outcome_reopen"](
+            campaign_path, root=os.fspath(output),
+            output_directory=os.fspath(output / _OUTCOME_DIRECTORY), repo=repo)
+    if not isinstance(reopened, dict):
+        _reject("finite-symmetry retained outcome reopen is invalid")
     outcome, outcome_raw = _read_exact(
         output / _OUTCOME_DIRECTORY / OUTCOME._OUTCOME_FILE,
         "finite-symmetry retained outcome")
@@ -602,6 +607,11 @@ def _reopen_core(output_directory, repo, operations):
     if bridge != expected_bridge:
         _reject("finite-symmetry bridge join changed")
     return _summary(bridge, reopened)
+
+
+def _reopen_core(output_directory, repo, operations):
+    return _validate_core(
+        output_directory, repo, operations=operations)
 
 
 def _fresh_target(output_directory, repo):
@@ -662,15 +672,14 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
             campaign_path, root=os.fspath(staging),
             output_directory=os.fspath(staging / _OUTCOME_DIRECTORY),
             repo=repo, environment=environment)
-        reopened = operations["outcome_reopen"](
-            campaign_path, root=os.fspath(staging),
-            output_directory=os.fspath(staging / _OUTCOME_DIRECTORY), repo=repo)
-        if returned != reopened:
-            _reject("finite-symmetry outcome run and reopen differ")
+        if not isinstance(returned, dict):
+            _reject("finite-symmetry outcome run returned an invalid summary")
         outcome, outcome_raw = _read_exact(
             staging / _OUTCOME_DIRECTORY / OUTCOME._OUTCOME_FILE,
             "new finite-symmetry retained outcome")
-        if outcome.get("outcome_id") != reopened.get("outcome_id"):
+        if (
+                outcome.get("outcome_id") != returned.get("outcome_id") or
+                returned.get("public_durable_reopen_passed") is not True):
             _reject("finite-symmetry retained outcome identity changed")
         current = _load_source(source_candidate_file, source_root)
         if any(current[field] != source[field] for field in (
@@ -678,12 +687,12 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
             _reject("finite-symmetry source changed during execution")
         bridge = _document(
             source, resolved, candidate, candidate_raw,
-            campaign, campaign_raw, outcome, outcome_raw, reopened)
+            campaign, campaign_raw, outcome, outcome_raw, returned)
         _write_new(
             staging / _BRIDGE_FILE, bridge,
             "finite-symmetry bridge join")
         _fsync_directory(staging)
-        _reopen_core(staging, repo, operations)
+        _validate_core(staging, repo, returned)
         operations["replace"](os.fspath(staging), os.fspath(target))
         _fsync_directory(target.parent)
         return _reopen_core(target, repo, operations)

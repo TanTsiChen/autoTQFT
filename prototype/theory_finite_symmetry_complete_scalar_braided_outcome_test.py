@@ -159,6 +159,7 @@ def main():
             PROPOSAL.verify_one_proposal = original_verify
 
         assert events.count("outcome-run") == 2
+        assert events.count("outcome-reopen") == 2
         assert control["complete_exact_nfr_materialized"] is True
         assert guided["complete_exact_nfr_materialized"] is True
         assert control["braided_category_identity_id"] == guided[
@@ -180,24 +181,30 @@ def main():
         assert all(control[field] is False for field in BRIDGE._FALSE_AUTHORITIES)
 
         runs_before_reopen = events.count("outcome-run")
+        reopens_before_reopen = events.count("outcome-reopen")
         assert BRIDGE._reopen_core(
             control_output, BRIDGE.OUTCOME.POSITIVE.REPO,
             operations) == control
         assert events.count("outcome-run") == runs_before_reopen
+        assert events.count("outcome-reopen") == reopens_before_reopen + 1
 
         extra = control_output / "EXTRA"
         extra.write_text("not part of the bridge", encoding="utf-8")
+        reopens_before_rejection = events.count("outcome-reopen")
         _rejects(lambda: BRIDGE._reopen_core(
             control_output, BRIDGE.OUTCOME.POSITIVE.REPO, operations),
             "an extra root leaf")
+        assert events.count("outcome-reopen") == reopens_before_rejection
         extra.unlink()
 
         spec_path = control_output / BRIDGE._SPEC_FILE
         spec_raw = spec_path.read_bytes()
         spec_path.write_bytes(spec_raw + b"\n")
+        reopens_before_rejection = events.count("outcome-reopen")
         _rejects(lambda: BRIDGE._reopen_core(
             control_output, BRIDGE.OUTCOME.POSITIVE.REPO, operations),
             "changed complete N/F/R bytes")
+        assert events.count("outcome-reopen") == reopens_before_rejection
         spec_path.write_bytes(spec_raw)
 
         _rejects(lambda: _run(

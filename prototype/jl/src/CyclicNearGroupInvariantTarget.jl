@@ -1,0 +1,202 @@
+"""Source-blind equation targets for cyclic `Z_n+n` near-group search.
+
+For a fixed cyclic order and nondegenerate pairing parameter, equation (3.2)
+has a finite mechanically enumerable set of quadratic invariants `a` and
+Gauss-sum phases `c`. This module derives every such branch without consulting
+an external category or a table of known solutions. Only the `b` vector is
+left for a proposal/search method.
+
+Every branch exposes the same exact `1 + 3n + n^2` residual denominator from
+`CyclicNearGroupCuntzCategory`. A zero residual vector is still only a complete
+low-dimensional compiler input; complete F compilation and the independent
+general matrix pentagon verifier remain mandatory.
+
+scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1
+"""
+module CyclicNearGroupInvariantTarget
+
+using Nemo
+
+using ..CyclicNearGroupCuntzCategory
+
+export CyclicNearGroupBranch,
+       branch_key,
+       b_equation_denominator,
+       enumerate_cyclic_near_group_branches,
+       b_equation_residuals,
+       complete_invariants
+
+const Q = CyclicNearGroupCuntzCategory.Q
+const Exact = CyclicNearGroupCuntzCategory.Exact
+
+struct CyclicNearGroupBranch
+    order::Int
+    multiplicity::Int
+    pairing_parameter::Int
+    quadratic_exponent::Int
+    cubic_root_index::Int
+    delta::Exact
+    pairing::Matrix{Exact}
+    a::Vector{Exact}
+    c::Exact
+end
+
+reject(message) =
+    error("cyclic near-group invariant target: " * String(message))
+
+"""Stable human-readable coordinate for one mechanically derived branch."""
+branch_key(branch::CyclicNearGroupBranch) =
+    "z$(branch.order)-plus-$(branch.order)-p$(branch.pairing_parameter)-" *
+    "q$(branch.quadratic_exponent)-c$(branch.cubic_root_index)"
+
+"""Number of exact scalar residuals for one proposed `b` vector."""
+function b_equation_denominator(order)
+    order isa Int && !(order isa Bool) && order >= 1 ||
+        reject("order must be a positive Int")
+    1 + 3 * order + order^2
+end
+
+function _pairing_parameters(order, selected)
+    expected = if selected === nothing
+        order == 1 ? [0] :
+            [parameter for parameter in 1:(order - 1)
+             if gcd(parameter, order) == 1]
+    else
+        selected isa AbstractVector ||
+            reject("pairing parameters must be an ordered integer vector")
+        all(value -> value isa Int && !(value isa Bool), selected) ||
+            reject("pairing parameters must contain only Int values")
+        values = Int.(selected)
+        values == sort!(unique(copy(values))) ||
+            reject("pairing parameters must be distinct and increasing")
+        values
+    end
+    isempty(expected) && reject("pairing parameter denominator is empty")
+    for parameter in expected
+        if order == 1
+            parameter == 0 ||
+                reject("the trivial cyclic group requires pairing parameter zero")
+        else
+            1 <= parameter < order && gcd(parameter, order) == 1 ||
+                reject("pairing parameter is not a unit modulo the order")
+        end
+    end
+    expected
+end
+
+function _candidate_quadratics(order, parameter, pairing_root)
+    half_root = root_of_unity(Q, 2 * order)
+    candidates = Tuple{Int,Vector{Exact}}[]
+    for exponent in 0:(2order - 1)
+        values = Exact[
+            half_root^(exponent * x) *
+            pairing_root^mod(-div(parameter * x * (x - 1), 2), order)
+            for x in 0:(order - 1)]
+        any(existing -> existing[2] == values, candidates) && continue
+        inversion = all(
+            values[x + 1] == values[mod(-x, order) + 1]
+            for x in 0:(order - 1))
+        product = all(
+            values[mod(x + y, order) + 1] *
+                pairing_root^mod(parameter * x * y, order) ==
+                values[x + 1] * values[y + 1]
+            for x in 0:(order - 1), y in 0:(order - 1))
+        values[1] == Q(1) && inversion && product &&
+            push!(candidates, (exponent, values))
+    end
+    isempty(candidates) &&
+        reject("equation 3.2 has no quadratic branch")
+    candidates
+end
+
+function _candidate_c_values(order, a)
+    gauss_sum = sum(a; init=Q(0))
+    iszero(gauss_sum) && reject("quadratic Gauss sum vanished")
+    c_cubed = sqrt(Q(order)) / gauss_sum
+    first_root = root(c_cubed, 3)
+    cube_root = root_of_unity(Q, 3)
+    values = Exact[]
+    for exponent in 0:2
+        candidate = first_root * cube_root^exponent
+        any(==(candidate), values) || push!(values, candidate)
+    end
+    length(values) == 3 || reject("Gauss phase did not have three roots")
+    all(value -> value^3 == c_cubed, values) ||
+        reject("Gauss phase root extraction changed")
+    sort!(values; lt=(left, right) ->
+        real(left) < real(right) ||
+        (real(left) == real(right) && imag(left) < imag(right)))
+    values
+end
+
+"""Enumerate every source-blind `(pairing,a,c)` branch for one cyclic order.
+
+The optional pairing-parameter vector is itself part of the proposed finite
+denominator and therefore must already be sorted and duplicate-free.
+"""
+function enumerate_cyclic_near_group_branches(
+        order; pairing_parameters=nothing)
+    order isa Int && !(order isa Bool) && order >= 1 ||
+        reject("order must be a positive Int")
+    parameters = _pairing_parameters(order, pairing_parameters)
+    delta = (Q(order) + sqrt(Q(order)^2 + 4 * Q(order))) / 2
+    pairing_root = root_of_unity(Q, order)
+    branches = CyclicNearGroupBranch[]
+    for parameter in parameters
+        pairing = Exact[
+            pairing_root^mod(parameter * x * y, order)
+            for x in 0:(order - 1), y in 0:(order - 1)]
+        for (quadratic_exponent, a) in
+                _candidate_quadratics(order, parameter, pairing_root)
+            for (cubic_root_index, c) in
+                    enumerate(_candidate_c_values(order, a))
+                CyclicNearGroupCuntzCategory.validate_cyclic_near_group_base(
+                    order, order, delta, pairing, a, c)
+                push!(branches, CyclicNearGroupBranch(
+                    order, order, parameter, quadratic_exponent,
+                    cubic_root_index, delta, copy(pairing), copy(a), c))
+            end
+        end
+    end
+    length(unique(branch_key.(branches))) == length(branches) ||
+        reject("derived branch keys are not unique")
+    branches
+end
+
+"""Evaluate the common exact residual target for one proposed `b` vector."""
+function b_equation_residuals(branch::CyclicNearGroupBranch, b)
+    residuals =
+        CyclicNearGroupCuntzCategory.cyclic_near_group_b_equation_residuals(
+            branch.order, branch.multiplicity, branch.delta,
+            branch.pairing, branch.a, b, branch.c)
+    length(residuals) == b_equation_denominator(branch.order) ||
+        reject("exact residual denominator changed")
+    residuals
+end
+
+"""Accept a zero-residual `b` vector as complete exact compiler input.
+
+This function grants no category verdict. The caller must still compile the
+complete N/F presentation and pass the independent matrix verifier.
+"""
+function complete_invariants(
+        branch::CyclicNearGroupBranch, b;
+        source_branch=branch_key(branch))
+    source_branch isa AbstractString && !isempty(source_branch) ||
+        reject("source branch must be a nonempty string")
+    invariants = (
+        order = branch.order,
+        multiplicity = branch.multiplicity,
+        delta = branch.delta,
+        pairing = copy(branch.pairing),
+        a = copy(branch.a),
+        b = b,
+        c = branch.c,
+        source_branch = String(source_branch),
+    )
+    CyclicNearGroupCuntzCategory.validate_cyclic_near_group_invariants(
+        invariants)
+    invariants
+end
+
+end

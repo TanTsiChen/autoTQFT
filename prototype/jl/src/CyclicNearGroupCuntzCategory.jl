@@ -16,7 +16,9 @@ module CyclicNearGroupCuntzCategory
 
 using Nemo
 
-export validate_cyclic_near_group_invariants,
+export validate_cyclic_near_group_base,
+       cyclic_near_group_b_equation_residuals,
+       validate_cyclic_near_group_invariants,
        construct_cyclic_near_group_category,
        z3_plus_3_invariants,
        construct_z3_plus_3_category
@@ -240,32 +242,22 @@ function _require_exact(value, label)
     value
 end
 
-"""Check the exact Evans--Gannon `n'=n` cyclic near-group invariants.
+"""Check the exact pairing, dimension, quadratic, and Gauss-sum equations.
 
-This proves only that the supplied low-dimensional invariant tuple satisfies
-the compiler's exact source equations.  It does not prove the emitted F data;
-that remains the job of the general matrix pentagon verifier.
+This is the source-blind branch boundary before the still-unknown `b` vector.
+It proves no solution of the remaining equations and no category statement.
 """
-function validate_cyclic_near_group_invariants(invariants)
-    _require_invariant_fields(invariants)
-    n = invariants.order
+function validate_cyclic_near_group_base(
+        n, multiplicity, delta, pairing, a, c)
     n isa Int && !(n isa Bool) && n >= 1 ||
         reject("cyclic group order must be a positive Int")
-    invariants.multiplicity == n ||
+    multiplicity == n ||
         reject("only the exact n'=n near-group profile is supported")
-    delta = invariants.delta
-    pairing = invariants.pairing
-    a = invariants.a
-    b = invariants.b
-    c = invariants.c
-    invariants.source_branch isa AbstractString &&
-        !isempty(invariants.source_branch) ||
-        reject("source branch must be a nonempty string")
     size(pairing) == (n, n) || reject("pairing shape changed")
-    length(a) == length(b) == n || reject("invariant vector shape changed")
+    length(a) == n || reject("quadratic invariant vector shape changed")
     _require_exact(delta, "delta")
     _require_exact(c, "c")
-    for (label, values) in (("pairing", pairing), ("a", a), ("b", b))
+    for (label, values) in (("pairing", pairing), ("a", a))
         for value in values
             _require_exact(value, "$label entry")
         end
@@ -296,29 +288,99 @@ function validate_cyclic_near_group_invariants(invariants)
     end
     _sum_exact(a) == sqrt(Q(n)) * c^(-3) ||
         reject("equation 3.2 Gauss sum failed")
+    nothing
+end
 
-    b[1] == -inv(delta) || reject("equation 3.3 b(0) failed")
+"""Return every exact residual in the remaining `b` equation system.
+
+The stable denominator is `1 + 3n + n^2`: one fixed `b(0)` equation, `n`
+Fourier equations, `n` conjugation equations, `n` autocorrelations, and `n^2`
+cubic equations. Returning residuals rather than a verdict lets proposal and
+solver methods share exactly the same target while the full validator remains
+the only consumer that accepts a zero-residual solution.
+"""
+function cyclic_near_group_b_equation_residuals(
+        n, multiplicity, delta, pairing, a, b, c)
+    validate_cyclic_near_group_base(
+        n, multiplicity, delta, pairing, a, c)
+    length(b) == n || reject("b invariant vector shape changed")
+    for value in b
+        _require_exact(value, "b entry")
+    end
+
+    residuals = NamedTuple{
+        (:equation, :x, :y, :residual),
+        Tuple{String,Int,Int,Exact}}[]
+    push!(residuals, (
+        equation = "B_ZERO", x = 0, y = -1,
+        residual = b[1] + inv(delta)))
     for x in 0:(n - 1)
-        _sum_exact(conj(pairing[x + 1, y + 1]) * b[y + 1]
-            for y in 0:(n - 1)) ==
-            sqrt(Q(n)) * c * conj(b[x + 1]) ||
-            reject("equation 3.3 Fourier relation failed")
-        a[x + 1] * b[mod(-x, n) + 1] == conj(b[x + 1]) ||
-            reject("equation 3.3 conjugation relation failed")
-        _sum_exact(b[mod(t + x, n) + 1] * conj(b[t + 1])
-            for t in 0:(n - 1)) ==
-            (x == 0 ? Q(1) : Q(0)) - inv(delta) ||
-            reject("equation 3.4 autocorrelation failed")
+        push!(residuals, (
+            equation = "FOURIER", x = x, y = -1,
+            residual = _sum_exact(
+                conj(pairing[x + 1, y + 1]) * b[y + 1]
+                for y in 0:(n - 1)) -
+                sqrt(Q(n)) * c * conj(b[x + 1])))
+        push!(residuals, (
+            equation = "CONJUGATION", x = x, y = -1,
+            residual = a[x + 1] * b[mod(-x, n) + 1] -
+                conj(b[x + 1])))
+        push!(residuals, (
+            equation = "AUTOCORRELATION", x = x, y = -1,
+            residual = _sum_exact(
+                b[mod(t + x, n) + 1] * conj(b[t + 1])
+                for t in 0:(n - 1)) -
+                (x == 0 ? Q(1) : Q(0)) + inv(delta)))
         for y in 0:(n - 1)
-            _sum_exact(
-                b[mod(t + x, n) + 1] *
-                b[mod(t + y, n) + 1] * conj(b[t + 1])
-                for t in 0:(n - 1)) ==
-                conj(pairing[x + 1, y + 1]) *
-                b[x + 1] * b[y + 1] -
-                c / (delta * sqrt(Q(n))) ||
-                reject("equation 3.4 cubic relation failed")
+            push!(residuals, (
+                equation = "CUBIC", x = x, y = y,
+                residual = _sum_exact(
+                    b[mod(t + x, n) + 1] *
+                    b[mod(t + y, n) + 1] * conj(b[t + 1])
+                    for t in 0:(n - 1)) -
+                    conj(pairing[x + 1, y + 1]) *
+                    b[x + 1] * b[y + 1] +
+                    c / (delta * sqrt(Q(n)))))
         end
+    end
+    length(residuals) == 1 + 3 * n + n^2 ||
+        reject("b equation denominator changed")
+    residuals
+end
+
+cyclic_near_group_b_equation_residuals(invariants) =
+    cyclic_near_group_b_equation_residuals(
+        invariants.order, invariants.multiplicity, invariants.delta,
+        invariants.pairing, invariants.a, invariants.b, invariants.c)
+
+"""Check the exact Evans--Gannon `n'=n` cyclic near-group invariants.
+
+This proves only that the supplied low-dimensional invariant tuple satisfies
+the compiler's exact source equations.  It does not prove the emitted F data;
+that remains the job of the general matrix pentagon verifier.
+"""
+function validate_cyclic_near_group_invariants(invariants)
+    _require_invariant_fields(invariants)
+    n = invariants.order
+    delta = invariants.delta
+    pairing = invariants.pairing
+    a = invariants.a
+    b = invariants.b
+    c = invariants.c
+    invariants.source_branch isa AbstractString &&
+        !isempty(invariants.source_branch) ||
+        reject("source branch must be a nonempty string")
+    equation_errors = Dict(
+        "B_ZERO" => "equation 3.3 b(0) failed",
+        "FOURIER" => "equation 3.3 Fourier relation failed",
+        "CONJUGATION" => "equation 3.3 conjugation relation failed",
+        "AUTOCORRELATION" => "equation 3.4 autocorrelation failed",
+        "CUBIC" => "equation 3.4 cubic relation failed",
+    )
+    for equation in cyclic_near_group_b_equation_residuals(
+            n, invariants.multiplicity, delta, pairing, a, b, c)
+        iszero(equation.residual) ||
+            reject(equation_errors[equation.equation])
     end
     nothing
 end

@@ -4039,9 +4039,17 @@ establishes scoped exact fusion-category validity for that one complete
 presentation, not category identity, inequivalence, external absence, novelty,
 proposal-method advantage, admission, or lifecycle state. The counted compiler
 progress now also has a wall-time fallback after completed work units, avoiding
-the observed long final-stride silence without changing category bytes. Run
-the remaining nine mechanical survivors with controlled concurrency and the
-same compiler/verifier route; rank-four search remains nonblocking.
+the observed long final-stride silence without changing category bytes. The
+next identity boundary is now connected without a new gauge solver: a positive
+survivor-verification root exports one exact parent row into the existing
+frozen-family gate, and a two-root adapter delegates C7 to the existing full-
+matrix equivalence executor. An A4 genuine-multiplicity control closed by a
+direct exact gauge witness and physically reopened the combined two-parent and
+pair receipt closure. This is one-pair candidate evidence only, not a global
+quotient or stable category identity; no real Z5 pair exists until a second
+survivor is verified. Run the remaining nine mechanical survivors with
+controlled concurrency and the same compiler/verifier route, then execute
+pair decisions without waiting for rank-four search.
 
 `T-KB-CHAR` implementation checkpoint (2026-07-28): the proposal-only atlas
 profile registry now executes the accepted MC-1 through MC-3 subject/profile

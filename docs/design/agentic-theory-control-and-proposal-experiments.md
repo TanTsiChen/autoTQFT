@@ -424,10 +424,18 @@ or novelty. The compiler's counted progress now uses a wall-time fallback when
 completed work accumulates short of the next stride, closing the observed
 multi-minute tail silence while preserving the minimum reporting interval and
 all category bytes. Schedule the remaining nine mechanical survivors through
-the same route with controlled concurrency. The clean-context LLM denominator
-follows before exact category equivalence and three-database comparison. A
-numerical miss or non-PROVED terminal verifier outcome remains nonnegative and
-cannot support a nonexistence or search-completeness claim.
+the same route with controlled concurrency. A narrow proved-parent export and
+two-root adapter now connect any two positive survivor closures to the existing
+full-matrix C7 executor; they retain both complete source closures and the pair
+receipt closure, with artifacts first and the root last. The focused A4
+genuine-multiplicity control returns the existing direct exact gauge-witness
+proof and reopens every reachable byte. This avoids a second equivalence
+algorithm, but remains a one-pair candidate decision with no global quotient,
+stable identity, or novelty authority. The clean-context LLM denominator
+follows through the same complete compiler/verifier route before pairwise
+equivalence and three-database comparison. A numerical miss or non-PROVED
+terminal verifier outcome remains nonnegative and cannot support a
+nonexistence or search-completeness claim.
 
 The first symmetry-facing implementation checkpoint is now concrete, but it is
 still a calibration surface rather than a discovery result.  It freezes all

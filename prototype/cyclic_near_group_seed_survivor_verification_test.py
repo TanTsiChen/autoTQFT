@@ -8,6 +8,7 @@ import tempfile
 import canonical_identity as CI
 import cyclic_near_group_seed_survivor_verification as VERIFY
 import solver_verifier_contract as CONTRACT
+import solver_verifier_frozen_family as FAMILY
 import solver_verifier_object_executor as OBJECT
 
 
@@ -108,6 +109,25 @@ def main():
         assert reopened == document
         assert (root / VERIFY.ROOT_FILE).is_file()
 
+        member = VERIFY.reopen_proved_parent_member(root)
+        assert member["subject_reference"] == source["subject"]
+        assert member["subject_bytes"] == raw
+        assert member["receipt"] == execution.receipt
+        family = FAMILY.build_frozen_parent_family(
+            "fusion-category-validity@v1", [member])
+        resolved = FAMILY.resolve_frozen_parent_family(
+            family,
+            subject_bytes_by_id={
+                member["subject_reference"]["artifact_id"]:
+                    member["subject_bytes"],
+            },
+            receipt_bytes_by_id={
+                member["receipt"]["receipt_id"]:
+                    CI.canonical_bytes(member["receipt"]),
+            })
+        assert resolved.member_ids == (
+            member["subject_reference"]["artifact_id"],)
+
         first = root.joinpath(*document["body"]["artifact_index"][0][
             "file"].split("/"))
         original = first.read_bytes()
@@ -128,8 +148,9 @@ def main():
 
     print(
         "cyclic_near_group_seed_survivor_verification_test: exact matrix "
-        "receipt closure, artifacts-first/root-last reopen, mutation, extra-"
-        "file, interrupted-root, and fresh-root controls passed")
+        "receipt closure, proved-parent export, artifacts-first/root-last "
+        "reopen, mutation, extra-file, interrupted-root, and fresh-root "
+        "controls passed")
 
 
 if __name__ == "__main__":

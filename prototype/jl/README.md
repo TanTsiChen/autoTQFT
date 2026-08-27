@@ -175,6 +175,18 @@ for current point-in-time evidence.
   predicates under this route. Its complete fusion-only presentation is a
   proved valid object at the receipt's scoped proposition, not a distinct or
   novel category and not an admitted product record.
+- `../cyclic_near_group_seed_survivor_equivalence.py LEFT_VERIFICATION_ROOT
+  RIGHT_VERIFICATION_ROOT FRESH_OUTPUT_ROOT` reopens two complete positive
+  survivor-verification closures, exports their proved-parent rows through the
+  existing frozen-family gate, and delegates the one-pair proposition to the
+  existing full-matrix C7 executor. It retains both source closures and the
+  complete pair receipt closure, then publishes its root last. Interrupted
+  pair state is neither persisted nor reused. A terminal result decides only
+  that exact pair; it is not a global quotient, stable category identity,
+  external comparison, novelty, admission, release, writer, or product record.
+  Run `../cyclic_near_group_seed_survivor_equivalence_test.py` for genuine-
+  multiplicity positive-parent export, direct exact gauge replay, physical
+  closure, mutation, duplicate-subject, and interruption controls.
 - `scientific_symmetry_primary_subject_bound_local_validity_driver.jl` and
   `symmetry_a1_primary_sp2_bound.jl` check the A1 level-1--4 constructor's
   losslessly transported N/F/R subjects, fresh F-before-dependent-R local

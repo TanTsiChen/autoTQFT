@@ -704,7 +704,8 @@ def _validate_persisted_source_bindings(
         _reject("persisted compilation provenance join changed")
 
 
-def reopen_verification(output_root: Path | str):
+def _reopen_verification_bytes(output_root: Path | str):
+    """Reopen one complete bundle and retain its exact artifact bytes."""
     requested = Path(output_root).absolute()
     if requested.is_symlink():
         _reject("verification root is not a direct directory")
@@ -741,7 +742,47 @@ def reopen_verification(output_root: Path | str):
             _sha256(subject_raw) != document["body"]["spec_sha256"]):
         _reject("persisted complete subject bytes changed")
     _validate_persisted_source_bindings(document["body"], raw_by_id)
+    return document, raw_by_id
+
+
+def reopen_verification(output_root: Path | str):
+    """Reopen one complete verification bundle without exporting authority."""
+    document, _raw_by_id = _reopen_verification_bytes(output_root)
     return document
+
+
+def _proved_parent_member(document, raw_by_id):
+    body = document["body"]
+    if (
+            body["verification_outcome"] != "PROVED" or
+            body["fusion_coherence_outcome"] != "PROVED" or
+            body["receipt"]["body"]["outcome"] != "PROVED" or
+            body["receipt"]["body"]["proposition_profile"] !=
+                "fusion-category-validity@v1"):
+        _reject("only a proved fusion survivor can become a C7 parent")
+    subject = body["subject"]
+    receipt_reference = body["verification_receipt"]
+    subject_raw = raw_by_id[subject["artifact_id"]]
+    receipt_raw = raw_by_id[receipt_reference["artifact_id"]]
+    receipt = _parse_canonical(receipt_raw, "proved parent receipt")
+    if receipt != body["receipt"]:
+        _reject("proved parent receipt differs from the verified bundle")
+    return {
+        "subject_reference": _copy_exact(subject),
+        "subject_bytes": subject_raw,
+        "receipt": receipt,
+    }
+
+
+def reopen_proved_parent_member(output_root: Path | str):
+    """Export one exact proved-parent row for the existing C7 family gate.
+
+    The returned row is only an input to ``solver_verifier_frozen_family``;
+    that owner freshly validates the subject bytes and positive receipt.  This
+    bridge does not assign category identity, equivalence, or set authority.
+    """
+    document, raw_by_id = _reopen_verification_bytes(output_root)
+    return _proved_parent_member(document, raw_by_id)
 
 
 def _git_observation() -> str:

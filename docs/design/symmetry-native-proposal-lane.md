@@ -1,5 +1,20 @@
 # Symmetry-native structured proposals and realization seeds
 
+**2026-08-27 rapid-loop successor:** symmetry coordinates are one of two
+coequal scientific organizations, not a lower-level optimization and not the
+same axis as proposal method. Under
+[ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
+deterministic constructors, a real LLM, inspected-literature guidance, and
+GAP-backed finite structure can all propose symmetry-coordinate candidates.
+Only a terminal complete exact asserted category profile contributes to
+verified yield; the first braided pilots require complete `N/F/R`, canonical
+exact verification, and exact internal identity/equivalence. External
+database adapters remain post-freeze validation inputs, never proposal
+producers. The fixed GAP `Rep(S3)`, order-22 `Rep(D11)`, and `Rep(A4)` control
+now materializes complete `N/F/R` and passes the common general verifier with
+all higher authorities false. Broader symmetry families and the matched real
+LLM pilot remain separate next development nodes.
+
 **Status:** architecture plus a proposal-only exact `A1` S0 slice and the first
 finite exact `A1` S1 family manifest. The listed S1 levels have complete
 materialized `N/F/R` and independent formula plus pentagon/hexagon replay. A

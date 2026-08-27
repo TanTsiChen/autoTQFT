@@ -173,8 +173,15 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     control kernel. Whether proposal generation stays with that agent, is
     delegated on demand, or merits a permanent topology-specialist subagent is
     decided only by a controlled comparison. No placement changes verifier
-    authority or completeness semantics. Owner:
-    [docs/design/agentic-theory-control-and-proposal-experiments.md](docs/design/agentic-theory-control-and-proposal-experiments.md).
+    authority or completeness semantics. Proposal method is also independent
+    of category-versus-symmetry coordinates: the first matched calibration may
+    use equal deterministic/LLM slots, but it sets no permanent LLM share and
+    retains a deterministic exploration floor. Only terminal complete exact
+    data for the asserted profile, followed by the ordinary verifier and exact
+    identity/equivalence, count as category yield; partial `N`, an ansatz, a
+    family name, or a fake/generated harness response does not. Owners:
+    [docs/design/agentic-theory-control-and-proposal-experiments.md](docs/design/agentic-theory-control-and-proposal-experiments.md)
+    + [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
 16. **Discovery and census are separate claim gates** — the current discovery
     milestone requires one complete exact category, checked by the qualified
     canonical verifier plus its claim-selected assurance, with a new internal
@@ -237,7 +244,8 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     A human-facing agent-search origin tag is useful optional metadata, never a
     validity or admission gate. Any new blocker must name the precise false
     claim or integrity failure it prevents and its evidence consumer. Owner:
-    [ADR 0048](docs/decisions/0048-search-mainline-and-proportionate-exact-validation.md).
+    [ADR 0048](docs/decisions/0048-search-mainline-and-proportionate-exact-validation.md)
+    + [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
 19. **External scientific dependencies are source-traceable** — every theorem,
     classification, formula, convention, algorithmic correctness result, or
     data interpretation used to support a scientific claim is bound near its

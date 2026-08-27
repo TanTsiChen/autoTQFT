@@ -138,6 +138,34 @@ novelty, admission, and release are separate layers and must not be promoted by
 one another. Category-coordinate search and symmetry-coordinate construction
 remain coequal scientific lanes.
 
+### Separate proposal method from scientific coordinates and terminal yield
+
+**Lesson:** category versus symmetry coordinates describe how the scientific
+landscape is organized; deterministic construction, real-LLM generation,
+literature guidance, and GAP-backed finite structure are replaceable proposal
+methods within those coordinates. Measure a method only at the common terminal
+boundary, not by the number of partial structures it emits.
+
+**Evidence basis and why:** fixed proposal experiments showed that an `N`
+tensor, an ansatz, or a model response can be cheap while downstream exact
+materialization and verification carry the actual category obligation. The
+finite-group control also showed that a proposal backend can reuse existing
+constructors and the common verifier without becoming a second verifier or a
+new persistence framework. Counting earlier artifacts would reward incomplete
+methods and blur category correctness.
+
+**Practice and boundary:** freeze an answer-blind stratum; retain every
+untrusted proposal; apply cheap exact necessary filters; deterministically
+materialize the complete asserted profile; run the canonical exact verifier;
+then compute exact internal identity/equivalence. For the first braided pilots,
+only complete exact `N/F/R` reaching that boundary contributes to verified
+yield. A real-LLM allocation is calibrated and revisable, never a permanent
+fraction; fake or answer-aware fixtures do not enter its real denominator.
+External comparison and stronger assurance can close asynchronously after
+candidate freeze. This rule does not claim search completeness, novelty,
+release, or that one proposal method is generally superior. The owning
+decision is [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
+
 ## Maintain the scientific center
 
 The project exists to search for TQFT candidates, verify or refute precise
@@ -192,7 +220,7 @@ claim. They are not automatically a prerequisite for a new production path,
 and an unreleased Runtime identity must not be aliased merely to satisfy an old
 reader. Exact current bindings receive a current-aware validator; frozen
 readers continue to validate their frozen bytes. See the
-[repository-wide science/code audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+[repository-wide science/code audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 and the
 [causal bridge audit](docs/reports/causal-full-atlas-to-database-bridge-audit-2026-08-15.md).
 
@@ -504,13 +532,15 @@ multiplicity eight. The scaffold reuses and hard-binds the existing live source-
 replay and dual N-validity implementations; focused qualification did not
 execute the 11-record production computations. A real 11-record/121-
 fibre checkpoint on the pre-optimization `feda521` baseline was still running
-at this documentation freeze after more than three hours. That concurrent,
+at that documentation freeze after more than three hours. That concurrent,
 non-isolated observation is operational only; no PASS, campaign-completion, or
 per-stage telemetry is recorded. Commit `c6eb483` reduces redundant canonical
 proof replay from 12 to four checks per record; the focused exact differential
-found the certificate, proof blobs, and scientific projection unchanged. The
-optimized real 11-record run is unrun. Its public route fails closed
-on one-point replacement of the captured production runner, source join,
+found the certificate, proof blobs, and scientific projection unchanged. At
+that checkpoint the optimized real 11-record run was unrun. The later
+11-record and complete 121-pair roots are retained; their nonempty complete-N
+fibres remain equivalence work rather than matches. The public route fails
+closed on one-point replacement of the captured production runner, source join,
 N-validity, proposal-only canonicalizer, complete-fibre implementation, or
 direct mathematical callpoint. Its canonicalization evidence is proposal-only
 and its compact output has no durable replay, execution-provenance, or

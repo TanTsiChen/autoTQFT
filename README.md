@@ -1,5 +1,24 @@
 # autoTQFT
 
+> **2026-08-27 science-mainline successor:** autoTQFT remains in rapid
+> scientific development, not production release.  The immediate loop is a
+> portfolio of answer-blind proposal methods followed by deterministic
+> exactification/materialization, complete exact category data, one canonical
+> exact verifier, and exact identity/equivalence accounting.  For the first
+> braided pilots, only complete verified `N/F/R` contributes to yield;
+> partial fusion data, an ansatz, or a model response does not.  Category and
+> symmetry coordinates are coequal scientific organizations, while LLM,
+> deterministic, literature-informed, and GAP-backed proposal methods are
+> replaceable choices within them.  The current GAP control completes and
+> generally verifies `Rep(S3)`, order-22 `Rep(D11)`, and `Rep(A4)` with all
+> authorities false.  A matched real-LLM pair still requires a real configured
+> model harness.  Long A1, `R4_005`, and Z5 computations are monitored
+> background evidence and do not block development.  [ROADMAP section 5](docs/ROADMAP.md),
+> [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
+> and the [2026-08-27 repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
+> own the current order, boundaries, and open work; earlier current/next
+> statements below are historical.
+
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14
@@ -270,7 +289,7 @@ does not gate every generated category. A useful `agent_generated` or
 than a validity condition. Neither terminal gate requires an unbounded census
 outside the released windows, family manifests, and frozen union. See
 [ROADMAP section 5](docs/ROADMAP.md) for current status and the
-[2026-08-20 repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+[2026-08-27 repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 for its current point-in-time evidence.
 The [project
 status](STATUS.md) retains finer phase history.
@@ -833,7 +852,7 @@ independent repeat. High-rank external replay is both benchmark evidence and a
 continuing source of verifier, equivalence, and hot-path improvements; it is
 not a serial prerequisite for beginning search. Three-database-relative status
 still requires its complete authenticated three-source comparison.
-See the [current repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md);
+See the [current repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md);
 [ROADMAP section 5](docs/ROADMAP.md) owns the current order.
 
 ## Start here

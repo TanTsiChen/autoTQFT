@@ -1,5 +1,17 @@
 # GAP capability audit for the theory pipeline
 
+> **2026-08-27 successor:** [ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
+> adopts GAP at one fixed finite-group proposal-control scope. The existing
+> S3, order-22 D11, and A4 character/full-`N` trial now feeds a canonical
+> full-`N` label bridge and existing exact constructors; a clean safe-copy run
+> materialized complete exact `N/F/R` for all three and passed the ordinary
+> general verifier through two scalar and one matrix route with exit zero.
+> Every authority remains false. GAP still does not replace the verifier,
+> generic `F/R` solving, continuous-gauge equivalence, novelty, or release.
+> This dated report otherwise preserves its original capability audit; see the
+> [2026-08-27 repository audit](repository-science-code-and-documentation-audit-2026-08-27.md)
+> for current status and order.
+
 Date: 2026-08-08
 
 Status: official-document capability audit, the version-pinned `Rep(G)`

@@ -1,0 +1,308 @@
+# Repository science, code, and documentation audit — 2026-08-27
+
+**Audience:** project lead, scientific developers, reviewers, and release
+operators
+
+**Status:** current complete repository checkpoint; authority-free development
+audit, not a scientific release
+
+**Purpose:** reconcile the scientific objective, implemented capabilities,
+active computation boundaries, full remaining order, and complete
+documentation corpus before the next shared-main milestone
+
+## Executive conclusion
+
+autoTQFT remains in rapid scientific development. It is not in production and
+has not released a category database, discovery, zero-unresolved external
+benchmark, clean genesis, or Stage-I product.
+
+The immediate development mainline is now explicit and executable at control
+scope: an answer-blind portfolio supplies untrusted proposals; cheap exact
+necessary filters reject impossible inputs; existing exactifiers or
+constructors materialize the complete asserted category profile; one canonical
+exact verifier proves or rejects it; and exact internal identity/equivalence
+decides retention and duplication. For the first braided pilots, only complete
+exact `N/F/R` reaching this terminal boundary contributes to verified yield.
+Partial `N`, an ansatz, a family label, modular data, or a model response is not
+a completed category.
+
+Category and symmetry coordinates are coequal scientific organizations.
+Deterministic construction, exact solving, inspected-literature guidance, a
+real LLM, GAP-backed finite structure, and bounded human input are replaceable
+proposal methods within those coordinates. They are not new authority layers.
+No permanent LLM percentage is accepted; the first 50/50 pair is a matched
+calibration only, and deterministic exploration retains a floor until terminal
+evidence supports a change.
+
+The long A1, `R4_005`, Z5, and external-validation lines remain scientifically
+useful pressure tests. They do not serialize development of the rapid search
+loop, symmetry proposals, solver/verifier/equivalence improvements, or product
+boundaries. [ROADMAP section 5](../ROADMAP.md) owns current order,
+[ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
+owns the rapid loop, and the task ledger owns execution state.
+
+## Audit scope and method
+
+The final corpus contains 237 repository Markdown documents. Every tracked or
+newly added Markdown path was included in the audit inventory:
+
+| class | count |
+|---|---:|
+| accepted/proposed ADR bodies | 51 |
+| dated or durable reports | 91 |
+| design notes | 22 |
+| top-level `docs/` policies, guides, overviews, and indexes | 25 |
+| decision index | 1 |
+| root contributor, continuity, landing, and status documents | 6 |
+| tree README files | 10 |
+| historical implementation plan/spec records | 2 |
+| repository playbooks | 4 |
+| harness profile sources | 10 |
+| generated harness adapters | 10 |
+| generated Claude agent adapters | 5 |
+| **total** | **237** |
+
+The first pass classified the full corpus, reconciled current authorities to
+code and the ledger, and updated the current entry pages, policy maps, search
+and symmetry designs, execution plan, GAP audit, prototype indexes, and
+historical reports whose titles could otherwise mislead. Historical ADRs and
+dated report bodies were preserved as point-in-time evidence. Generated
+adapters were checked through their source generator rather than hand-edited.
+
+The second pass reread the current authority chain, scanned the entire corpus
+for stale current/next claims and conflicting proposal/coordinate/authority
+language, checked local Markdown targets, checked generated adapter equality,
+and refined duplicated or ambiguous wording. The review deliberately did not
+rewrite every historical file: complete inspection means every path was in the
+inventory and consistency scans, while historical evidence changes only when a
+successor pointer is necessary.
+
+## Scientific objective and development principles
+
+The project goal remains to build a reliable machine for proposing,
+constructing, exactly verifying, identifying, comparing, and preserving TQFT
+and category data, and then to use that machine to produce at least one exact
+new product identity while independently accounting for the complete selected
+external scientific benchmark.
+
+The following principles control the current order:
+
+1. Scientific correctness is assertion-scoped and exact. Unrelated open worlds
+   do not block a narrower proved result, but no required coordinate or
+   equivalence obligation may be omitted from the result actually asserted.
+2. Proposal has no verdict authority. A proposal backend, model, solver,
+   constructor, or human cannot accept its own output.
+3. Complete category data are the search numerator. For the first braided
+   pilots this means complete exact `N/F/R`, not a partial precursor.
+4. Proposal method and scientific coordinate are independent. Symmetry is not
+   an optimization subordinate to category search, and an LLM is not a third
+   coordinate.
+5. Validity, internal identity, finite three-database status, admission,
+   release, and novelty are separate propositions.
+6. Performance and observability are scientific-development work when they
+   preserve exact inputs, equations, denominators, output bytes, and verdicts.
+   Nonterminal telemetry never becomes evidence of convergence or validity.
+7. Known-long work runs from immutable safe copies in visible named `tmux`
+   sessions. The scientific step reports its own phases and inner-kernel
+   progress. Core development continues in the primary `main` worktree.
+8. Resume is local and conservative. Only an owning step's deeply reopened,
+   root-last complete unit under identical bindings is eligible. Partial CAS
+   state, completed campaigns, verified categories, and released databases are
+   not generic resume inputs.
+9. Existing candidate, verifier, identity, outcome, and writer contracts are
+   reused. A proposal experiment does not create another persistence framework
+   or duplicate verifier.
+10. Stage-I activation remains conjunctive: one selected exact discovery and a
+    repeated clean-genesis external benchmark with zero unresolved records.
+
+## Current code and evidence boundary
+
+### Complete-category proposal control
+
+Commit `6021f16d` adds a fixed GAP-to-complete-category proposal adapter. It
+replays the existing version-pinned character/full-`N` trial, selects a
+canonical full-`N` label isomorphism, delegates to existing exact
+Clebsch--Gordan constructors, compares independent planned and constructed
+full-`N` digests, and emits the existing `theory-candidate@v1` envelope with
+all authorities false.
+
+A clean immutable safe-copy rerun completed with exit status zero:
+
+| member | profile | nonzero `N` | `F` coordinates | `R` coordinates | general verifier route |
+|---|---|---:|---:|---:|---|
+| `Rep(S3)` | scalar | 11 | 24 | 6 | exact scalar closed object |
+| order-22 `Rep(D11)` | scalar | 79 | 876 | 66 | exact scalar closed object |
+| `Rep(A4)` | multiplicity-bearing | 19 | 123 | 15 | exact matrix closed object |
+
+The verifier replay exposed complete phase denominators: S3 used 30 exact
+values, 683 scalar pentagons, and 258 scalar hexagons; D11 used 942 exact
+values, 135,727 scalar pentagons, and 13,202 scalar hexagons; A4 used 138 exact
+values, 1,846 matrix pentagons, and 356 matrix hexagons. This is a portable
+proposal/materialization and verifier control. It is not a new category, GAP
+verifier, generic `F/R` solver, equivalence decision, profile activation, or
+release.
+
+### Generated proposal experiment
+
+The generated context-free/literature-informed proposal bridge and existing
+whole-candidate outcome owner are implemented and cheap-qualified. No real
+matched pair has run because the current harness environment has no configured
+real model endpoint/model credential. A fake backend, answer-aware response,
+or response authored by the controlling agent cannot substitute for that
+experiment. This is the only current blocker to the real pair; it does not
+block deterministic, symmetry, GAP, verifier, equivalence, or benchmark work.
+
+### Product and external-validation boundary
+
+The repository has an authority-free six-member category/symmetry package,
+qualification, package routing, common-writer traversal, recovery, and durable
+current-view reopen. [ADR 0050](../decisions/0050-lane-neutral-product-comparison-scope-and-trust-selection.md)
+fixes layered P0--P3 comparison, closure-derived current scope, and a
+non-self-referential trust/signature design. Released current-view, writer,
+product, exact current-scope, concrete trust backend/signer, immutable
+activation, clean genesis, and Stage-I authority remain open.
+
+The finite-Kac 11-record and complete 121-pair roots are retained. Their exact
+complete-`N` fibre histogram contains 102 empty fibres, 14 of size 2, two of
+size 4, and one each of sizes 8, 22, and 32; 19 fibres are nonempty. A
+nonempty fibre remains unresolved until selected exact joint `F/R`
+equivalence closes. The AnyonWiki/GHY/Kac native-profile and comparison
+residuals remain part of the parallel zero-unresolved benchmark, not proposal
+inputs.
+
+### Active computation snapshot
+
+At this audit observation, every named long computation remains isolated from
+the mutable main worktree:
+
+- the A1 levels 5--13 dense/path differential is inside level 13 path
+  pentagons and emits a changing exact predicate numerator and denominator;
+- five `R4_005` Gröbner arms remain nonterminal and CPU-active. The 16- and
+  8-generator arms expose advancing native Singular basis/reduction/queue
+  transcripts; the 4-generator, localized, and toric arms expose narrower
+  worker or last-native-stage observations. No arm has returned a proposal,
+  verifier verdict, completion percentage, or defensible ETA;
+- Z5 survivor compilers 2--4 have process exit zero, while survivor 5/6
+  verification and two survivor-1-versus-10 equivalence attempts remain
+  nonterminal. Their process or native-transcript state is not yet an audited
+  scientific closure.
+
+These observations distinguish active computation, silent internal work, and
+terminal artifacts. They do not diagnose a hang, prove convergence, select a
+production backend, or grant scientific authority.
+
+## Ordered development lines
+
+| priority | line | next closure condition |
+|---|---|---|
+| E0 | rapid complete-category search | run the first real matched proposal pair when a real harness exists; connect all terminal verifier-positive outputs to exact identity/equivalence and retained outcomes; run a matched symmetry-facing pilot; inspect complete denominators before widening strata or reallocating methods |
+| E1 | solver, verifier, equivalence, performance, and observability | use terminal or phase-native A1/R4/Z5 evidence to remove duplicated exact work, expose remaining black boxes, and improve exact equivalence; accept only equation/output-preserving changes and never patch a live run |
+| E2 | external benchmark and lane-neutral product boundary | close source-owned AnyonWiki/GHY/Kac semantic residuals and complete record dispositions; separately implement ADR-0050 P0--P3 comparison, exact current scope, trust selection, and immutable product activation at their dependencies |
+| E3 | assurance and common writer | attach claim-selected independent evidence, released category identity/admission, and the common writer to retained candidates without repeating proposal or category algebra |
+| E4 | declared scale windows and family manifests | expand category-coordinate finite windows and symmetry manifests only after the bounded loop is measured, observable, and identity-complete |
+| E5 | rule/trust/genesis activation | freeze released rules and trust, generate a source-blind product from empty state, complete zero-unresolved external comparison, and repeat independently before Stage-I activation |
+
+E0 and E1 are the fastest scientific feedback loop. E2 proceeds continuously
+in parallel and is not demoted: it remains necessary for instrument validation
+and Stage-I activation. E3--E5 are cumulative release nodes, not labels that
+can be inferred from a valid candidate.
+
+## Full remaining work and shortfalls
+
+1. Configure and run the real generated matched pair twice under the frozen
+   harness; inspect generation manifests and cheap exactification accounting
+   before expensive `F/R` work.
+2. Finish the first matched symmetry-facing deterministic/LLM pilot through
+   complete `N/F/R`, canonical verification, and exact identity/equivalence.
+   Keep the deterministic and GAP controls in the same terminal accounting.
+3. Connect every verifier-positive portfolio output to the existing retained
+   outcome, internal identity, equivalence, and deduplication owners. Do not
+   fork a search-specific database or verifier.
+4. Use measured terminal results—not partial output counts—to revise proposal
+   strata, LLM share, budgets, and scheduling. Preserve a deterministic
+   exploration floor and the external-answer firewall.
+5. Continue the A1, `R4_005`, and Z5 campaigns to their own terminal boundaries.
+   Audit each result or failure before selecting a backend or activating a
+   candidate. No nonreturning R4 arm supplies an ETA or production choice.
+6. Improve verifier and equivalence throughput from observed phase profiles:
+   exact-value caches, sparse scheduling, prepared contexts, batching,
+   persistent workers, indexed invariants, and full exact residual decisions.
+   Every optimization requires unchanged scientific projections and focused
+   negative controls.
+7. Close AnyonWiki, GHY, and finite-Kac field semantics, exact mappings,
+   comparison routes, exact-negative admission, and deterministic five-way
+   record assembly without shrinking the frozen denominator.
+8. Implement ADR-0050's layered product comparator and closure-derived current
+   scope over public durable reopen; close category/construction admission and
+   fresh release replay; then select the concrete trust backend, signer, and
+   independent trust anchor at the human genesis gate.
+9. Generate the released product from empty state, prove exactly-once category
+   membership under released equivalence and family/window scopes, compare all
+   selected external records with zero unresolved, and repeat the clean genesis
+   and benchmark independently.
+10. Promote a retained candidate only after exact internal new identity,
+    complete role-aware `THREE_DATABASE_UNMATCHED` status, and its selected
+    assurance profile close. Do not call the finite status new to mathematics.
+
+## Milestone and release interpretation
+
+The next milestones are evidence boundaries rather than dates:
+
+1. **Portfolio control complete:** at least two method types traverse complete
+   data, the canonical verifier, and identity/equivalence under matched
+   accounting. The GAP control closes materialization/verifier scope; its exact
+   identity connection and the real LLM/symmetry controls remain.
+2. **First rapid retained identity:** one source-blind portfolio proposal ends
+   as a complete verifier-positive, exactly identity-resolved retained
+   candidate. This is still not external status or novelty.
+3. **Sustained search pilot:** bounded category and symmetry strata produce
+   terminal yield/cost/failure evidence sufficient to revise method allocation
+   and performance priorities without a fixed LLM percentage.
+4. **Released lane-neutral product boundary:** P0--P3 equality, selected current
+   scope, released category identity/admission, common writer, and human trust
+   selection close under ADR 0050.
+5. **External benchmark closure:** the frozen clean product receives exact
+   complete three-source dispositions with zero unresolved, then the entire
+   genesis/validation result repeats independently.
+6. **Stage-I activation:** one selected retained product identity closes exact
+   internal novelty, finite three-database unmatched status, and selected
+   assurance, conjunctively with milestone 5.
+
+## Documentation reconciliation
+
+The update establishes one current authority chain:
+
+```text
+project principles and accepted ADRs
+  -> ROADMAP section 5 (current stage/order)
+  -> task ledger (execution state)
+  -> theory execution plan (dependency decomposition)
+  -> dated audit (whole-repository checkpoint)
+  -> historical reports/ADRs (point-in-time evidence)
+```
+
+Current landing, science, system, search, symmetry, agentic-proposal,
+benchmark, operation, handover, prototype, GAP, task, and documentation pages
+now state the same complete-category boundary and method/coordinate separation.
+The August 20 repository audit and August 8 GAP report retain their original
+bodies with explicit successor links. ADR 0048 points to ADR 0051 for the new
+execution refinement. The reusable safe-copy, `tmux`, observability, and local
+resume lessons remain in Project Continuity and `AGENTS.md` rather than being
+reimplemented as a generic durable supervisor.
+
+The refinement snapshot checks 1,148 repository-local Markdown links with zero
+missing targets. Regenerating the ten harness adapters and five Claude adapters
+produces no diff from their ten profile sources. The task ledger validates at
+755 events across 58 tasks with 29 open, all 33 registered scientific
+dependencies pass the reference checker, the worktree privacy scan passes, and
+Git whitespace/conflict checking reports no diff error. These are repository
+and documentation checks; they grant no scientific or release authority.
+
+## Nonclaims
+
+This audit does not release code, data, a verifier profile, proposal method,
+category, equivalence result, current view, writer, database, product, trust
+anchor, novelty claim, census, external benchmark, or Stage-I system. It does
+not infer completion percentages or ETAs for black-box Gröbner work. It does
+not convert process exit, telemetry, a nonempty `N` fibre, a fake model
+response, or a successful known-category control into discovery evidence.

@@ -1,5 +1,15 @@
 # Julia/Oscar verifier
 
+The finite-group exact constructors now accept `Rep(S3)`, order-22
+`Rep(D11)`, `Rep(D20)`, `Rep(D26)`, and `Rep(Dic5)` through
+`finite_group_scalar_rep_category_generate.jl`; the first two, together with
+the existing matrix `Rep(A4)` constructor, are consumed by the Python GAP
+complete-category proposal adapter. That fixed S3/D11/A4 control materializes
+complete exact `N/F/R` and passes the ordinary scalar/matrix verifier routes.
+It does not make GAP a verifier or a generic solver, and all higher authorities
+remain false. See [ADR 0051](../../docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
+and the [current repository audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md).
+
 The exact-arithmetic verifier engine. Chosen over sympy/Sage after a layered benchmark: building a
 primitive-element number field for the degree≥3 F-symbol frontier stalls in BOTH sympy
 (`primitive_element`) and Sage (`number_field_elements_from_algebraics`) at >200s, while Hecke's
@@ -21,7 +31,7 @@ route source inventory. This is a current-reader integration defect, not a
 Julia category-algebra verdict; add a current-aware route validator without
 loosening exact profile checks or editing any frozen reader.
 See [ROADMAP section 5](../../docs/ROADMAP.md) for current status and the
-[current repository audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+[current repository audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 for current point-in-time evidence.
 
 ## Files

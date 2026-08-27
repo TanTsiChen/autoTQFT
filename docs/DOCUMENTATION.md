@@ -87,12 +87,11 @@ dated reports preserve their point-in-time evidence and receive a successor
 note only when their title or status could mislead a current reader. Generated
 views are changed through their source and regenerated. The latest complete
 audit and its corpus classification are recorded in the
-[2026-08-20 repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md).
-Its dated body preserves the exact earlier checkpoint; the successor note at
-its top records the later complete own-canon qualification, compact discover
-sentinel, static ordinary-gate inventory, and Python/Julia responsibility
-clarification. Historical counts and “next” prose do not override ROADMAP
-section 5 or the task ledger.
+[2026-08-27 repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md).
+The [2026-08-20 audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+preserves its dated checkpoint and links to that successor. Historical counts
+and “next” prose do not override ROADMAP section 5, ADR 0051, or the task
+ledger.
 The accepted ordering correction that put complete external scientific
 validation before search optimization is retained in the
 [external scientific benchmark note](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md).

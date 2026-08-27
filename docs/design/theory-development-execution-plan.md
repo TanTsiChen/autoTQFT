@@ -1,5 +1,38 @@
 # Theory-side development execution plan
 
+> **2026-08-27 science-mainline successor (supersedes only earlier current,
+> live, next, and execution-order statements below):** [ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
+> makes the immediate development loop method-neutral and terminal-data
+> strict.  A proposal method may use category coordinates, symmetry
+> coordinates, inspected literature, a real LLM, GAP-backed finite structure,
+> or a deterministic constructor, but it contributes to verified yield only
+> after materializing the complete exact profile asserted by the pilot.  The
+> first braided pilots require complete exact `N/F/R`, one canonical exact
+> verifier, and exact internal identity/equivalence accounting.  Partial `N`,
+> an ansatz, a family label, or a model response is proposal evidence only.
+>
+> The current GAP finite-group control now bridges `Rep(S3)`, order-22
+> `Rep(D11)`, and `Rep(A4)` full-`N` proposals to complete exact `N/F/R` and
+> passes the same general verifier on a clean safe copy.  The two scalar cases
+> and the matrix case close with process exit zero; all proposal, adapter, and
+> test artifacts retain false scientific, execution, release, novelty, and
+> product authority.  This adopts GAP at a deliberately fixed proposal scope;
+> GAP is not the verifier, a generic `F/R` solver, or a replacement for exact
+> equivalence.
+>
+> A matched real-LLM pair remains pending a real configured model harness.
+> Fake backends, answer-aware responses, or the current controlling agent do
+> not count as that experiment.  There is no permanent LLM allocation: the
+> initial matched trial is a 50/50 calibration only, and deterministic
+> exploration retains a floor until measured terminal verified yield,
+> diversity, cost, and failure evidence support a new allocation.  Long A1,
+> `R4_005`, and Z5 assurance computations remain nonterminal background
+> evidence and do not block development of this rapid loop, the symmetry
+> proposal lane, verifier/equivalence improvements, or the external benchmark.
+> Heavy computations run in visible `tmux` sessions from immutable safe
+> copies, with phase-native progress events and conservative local resume only
+> where the owning contract explicitly permits it.
+
 > **2026-08-23 current operational successor (supersedes the 2026-08-22
 > block immediately below):** future heavy launches run directly in visible
 > `tmux` sessions; the generic durable supervisor is retired.  No heavy task is
@@ -285,6 +318,10 @@ This ordering follows
 [ADR 0048](../decisions/0048-search-mainline-and-proportionate-exact-validation.md):
 absolute verification means exactness of the proposition asserted, not closure
 of unrelated open worlds or terminal project gates before useful search.
+[ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
+then fixes the immediate proposal-to-retention loop, its complete-data
+numerator, the method/coordinate separation, and the measured rather than
+permanent role of LLM proposals.
 
 Open literature is not delayed until that point. It is an early, continuing
 knowledge plane for the agent's constructions, theorem selection, ansatzes,
@@ -298,6 +335,36 @@ literature may inform proposal generation under ADR 0047; this answer-key
 firewall is not a mathematical-knowledge embargo.
 
 ## Current baseline
+
+The immediate rapid verified-search subloop is:
+
+```text
+frozen answer-blind stratum
+  -> untrusted proposal from a replaceable method
+  -> cheap exact necessary filters
+  -> deterministic exactification/materialization
+  -> complete exact asserted profile (first braided pilots: N/F/R)
+  -> one canonical exact verifier
+  -> exact internal identity/equivalence/deduplication
+  -> retained candidate with only proved claims
+  -> asynchronous assurance and external comparison
+```
+
+Proposal methods and scientific coordinates are orthogonal.  A real LLM may
+propose within either coordinate, just as a deterministic or GAP-backed method
+may; the symmetry lane is neither an optimization of nor subordinate to the
+category lane.  External database adapters remain validation inputs behind
+the answer-key firewall, not proposal producers.  Development optimizes this
+loop using terminal verified yield, distinct exact identities, wall time,
+memory, failure localization, and observability.  It does not weaken the
+complete-category boundary or turn an empty lookup into novelty.
+
+At the current fixed GAP control scope, the repository can already produce
+and generally verify complete exact `N/F/R` for three finite-group
+representation categories.  This is executable control evidence for the
+portfolio, not a new-category claim.  The generated real-LLM matched pair is
+implemented through its proposal/outcome boundary but is not scientifically
+run until a real model endpoint is configured.
 
 The current category-coordinate path already has:
 
@@ -515,6 +582,13 @@ semantic implementations merely because they cross the language boundary.
 ## Dependency graph
 
 ```text
+replaceable proposal portfolio (deterministic / real LLM / GAP / symmetry)
+  -> cheap exact filters -> exact materialization of complete asserted data
+  -> canonical exact verifier -> identity/equivalence -> retained candidate
+       |                                      |
+       +-> performance/observability feedback +-> asynchronous assurance
+                                              +-> external comparison
+
                          +--> D1 action-local post-freeze identity
                          |        -> P1 bounded real search pilot
                          |        -> D2 durable identity/internal dedup
@@ -1347,7 +1421,8 @@ them:
 - permanent AI-proposer topology;
 - generalized defensive infrastructure;
 - broad formal backfill; and
-- optional GAP or HAP adoption not required by a selected profile.
+- broader GAP or HAP adoption beyond the fixed finite-group proposal control,
+  unless a selected scientific profile justifies it.
 
 They remain preserved at their exact propositions and are not silently
 deleted.

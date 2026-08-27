@@ -1,5 +1,12 @@
 # Repository science, code, and documentation audit — 2026-08-20
 
+> **Historical checkpoint:** this report preserves the complete 2026-08-20
+> audit and its later point-in-time successor blocks. It is superseded for
+> current status, design order, document-corpus classification, and open work
+> by the [2026-08-27 repository audit](repository-science-code-and-documentation-audit-2026-08-27.md),
+> [ROADMAP section 5](../ROADMAP.md), and
+> [ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
+
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14

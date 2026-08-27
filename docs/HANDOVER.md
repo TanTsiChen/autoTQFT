@@ -1,5 +1,22 @@
 # Handover — the science, the arc of the design, and the working style
 
+> **2026-08-27 handover successor:** the project is in rapid scientific
+> development, with the immediate loop and ordered open work owned by
+> [ROADMAP section 5](ROADMAP.md) and
+> [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
+> Treat proposal method and scientific coordinate as independent choices;
+> retain only terminal complete exact category profiles that pass the canonical
+> verifier and exact internal identity/equivalence.  Do not call partial `N`,
+> an ansatz, a family label, a fake model response, an empty database lookup,
+> or a nonterminal heavy computation a category or a discovery.  The current
+> GAP S3/D11/A4 control passes complete `N/F/R` plus general verification with
+> all authorities false; the real generated-LLM pair remains pending a real
+> harness.  Keep long work observable in named `tmux` safe copies and continue
+> disjoint development rather than serializing the project behind it.  The
+> [2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
+> is the current whole-repository checkpoint.  Earlier current/next blocks
+> below are historical evidence.
+
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14
@@ -183,7 +200,7 @@ only the narrative and the working-style distillation.
 
 > **Current successor note (2026-08-21):** use
 > [ROADMAP section 5](ROADMAP.md) for current status and full remaining order.
-> The [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> The [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 > records the current point-in-time evidence.
 > 2026-08-20 verifier-qualification correction also applies: every proposal
 > still crosses the untrusted-solver/exact-verifier boundary, but a second

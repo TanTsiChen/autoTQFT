@@ -1,5 +1,19 @@
 # Install and operate autoTQFT
 
+> **2026-08-27 operational successor:** long or previously observed-long
+> computations run from immutable safe copies in visible named `tmux`
+> sessions, while core development stays in the primary `main` worktree.
+> Native phase events, terminal artifacts, and explicit exit status—not worker
+> presence alone—define progress and completion.  Resume is conservative and
+> local to an owning step that explicitly validates its own closed units; a
+> released or completed database is an immutable input, not a resume root.
+> The current complete-category proposal loop and authority boundaries are in
+> [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
+> A generated-LLM experiment counts as real only when a separately configured
+> model endpoint supplies the responses; fake or answer-aware backends are
+> test fixtures, never scientific runs.  Earlier live/current/next statements
+> below are historical.
+
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14
@@ -943,7 +957,7 @@ six typed receipt occurrences and two dependency edges. Frozen Layer80 rejects
 flat-current provenance profiles in the route inventory. An environment check
 cannot repair or waive the remaining scientific replay defect. The frozen 85-
 profile and fresh finite-G5 receipts remain separately valid point-in-time evidence; consult the
-[repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+[repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 before selecting a milestone package.
 
 ## Scientific run modes

@@ -48,6 +48,20 @@ their candidates meet only at exact equivalence. This layer is intentionally
 flexible and may be nondeterministic. It has no authority to accept its own
 output.
 
+[ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
+separates this scientific coordinate choice from proposal method. A real LLM,
+a deterministic constructor, inspected-literature guidance, or a GAP-backed
+finite-structure adapter may operate within either coordinate. No method has
+a permanent allocation. The initial generated-LLM 50/50 pair is calibration,
+with a deterministic exploration floor; future allocation follows measured
+terminal verified yield, distinct exact identities, cost, and failures. For
+the first braided pilots, a proposal reaches that numerator only after
+deterministic materialization of complete exact `N/F/R`, the canonical exact
+verifier, and exact internal identity/equivalence. Partial `N`, an ansatz, or
+a model response stays in the proposal archive. The fixed GAP S3/D11/A4
+control exercises this boundary but supplies no verifier, solver, novelty, or
+release authority.
+
 A deterministic search scorer or ranker still belongs to this proposal layer;
 only the released exact-verifier path can establish an exact scientific claim.
 Operational search populations are replaceable views over retained proposal

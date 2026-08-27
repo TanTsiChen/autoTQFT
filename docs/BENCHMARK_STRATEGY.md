@@ -20,6 +20,17 @@ local-validity/identity stage is connected, without waiting for terminal
 external-benchmark closure. See
 [ADR 0048](decisions/0048-search-mainline-and-proportionate-exact-validation.md).
 
+Search-method evaluation uses the terminal numerator fixed by
+[ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md):
+complete exact asserted category data, canonical exact verification, and exact
+internal identity/equivalence. For the first braided pilots this means
+complete `N/F/R`; partial fusion data, an ansatz, a family label, or a model
+response is not a positive. Report proposal-generation resources separately
+from exactification, verification, equivalence, and asynchronous external
+comparison resources so a cheaper incomplete method cannot appear superior.
+LLM share is measured rather than permanent, and fake or answer-aware model
+fixtures never enter the real evaluation denominator.
+
 Every released collection snapshot is defined by an immutable,
 content-addressed manifest. Where the collection policy permits manual addition,
 removal, correction, or relabeling, the change creates a new snapshot. The

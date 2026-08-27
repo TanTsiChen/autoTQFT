@@ -1,5 +1,40 @@
 # Scope, stages, status — the canonical map
 
+> **2026-08-27 science-mainline successor:** ADR 0051 fixes the first rapid
+> iteration chain as method-labelled source-blind proposal -> cheap exact
+> prefilters/exactification -> complete profile data -> one complete ordinary
+> verifier run -> exact internal identity/equivalence -> retained candidate.
+> For the first braided pilots, category yield means complete exact `N/F/R`;
+> partial `N`, a structured ansatz, a family label, or a generated response is
+> still only a proposal.  Proposal method and mathematical coordinate are
+> independent: category and symmetry remain coequal mandatory coordinates,
+> while deterministic, LLM-guided, literature-informed, GAP-assisted, and
+> human proposal are replaceable methods with no verdict authority.  The
+> matched first LLM calibration may use equal slots, but no permanent LLM
+> percentage is accepted; adaptive allocation requires terminal controlled
+> evidence and retains a deterministic exploration floor.
+>
+> Current `main` at `6021f16d` adds the first portable GAP-to-complete-category
+> control.  GAP replays the complete character and full-`N` tensors for
+> `Rep(S3)`, the order-22 `Rep(D11)` control, and `Rep(A4)`; existing exact
+> Clebsch--Gordan constructors then materialize complete `N/F/R`, and the
+> adapter accepts them only after whole-tensor `N` agreement.  The adapter
+> reuses `theory-candidate@v1`, invokes neither a generic solver nor GAP's
+> Singular interface, and grants no validity, equivalence, identity, novelty,
+> admission, release, writer, or product authority.  Its focused three-member
+> bridge test passes.  General-verifier execution is owned by the isolated
+> exact-commit run recorded in the 2026-08-27 repository audit rather than by
+> this proposal bridge itself.
+>
+> A real generated context-free/literature-informed pair remains blocked only
+> on configuration of the real agent harness.  Fake responses or the current
+> answer-aware development context will not be reported as real LLM evidence.
+> This does not block deterministic proposal, verifier/equivalence development,
+> or the GAP and symmetry controls.  A1, R4, and Z5 computations continue in
+> immutable named terminals as scientific/performance evidence; they do not
+> serialize main-branch development, and no nonterminal process supplies a
+> percentage, ETA, or category result.
+
 > **2026-08-27T15:18Z matrix-verifier supported-path successor:** after the
 > existing matrix-F completeness pass has proved every required nonunit block
 > and coordinate, the pentagon hot path now uses a local accessor whose callers
@@ -1466,7 +1501,7 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > detail-page comparisons and successor full-union validation remain open.
 
 > **Repository-wide science/code correction (2026-08-20):** the
-> [current point-in-time full audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> [current point-in-time full audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 > supersedes all earlier defect lists and todo ordering. The current v2 exact-negative
 > item interface owns no record disposition, and a typed external-error
 > admission candidate closes a synthetic fixture and the real FP assertion-
@@ -2358,15 +2393,17 @@ D4 recognition + e2e clean-room → `s2_campaign`/
 
 ## 5. Audited current position and full remaining order
 
-**Authoritative current snapshot: 2026-08-20.** The detailed implementation
+**Authoritative current snapshot: 2026-08-27.** The detailed implementation
 chronology in section 6 remains evidence and dependency history. When one of
 its older “next” statements conflicts with this section, this section and the
 task ledger control current ordering. The complete supporting audit is
-[repository science, code, and documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md).
+[repository science, code, and documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md).
 The [external scientific benchmark completeness correction](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md)
 supersedes any use of discovery as a substitute for the benchmark, or any
 interpretation of source-local adapter replay as complete three-database
-scientific validation. ADR 0048 separately governs their parallel execution.
+scientific validation. ADR 0048 separately governs their parallel execution,
+and ADR 0051 owns the complete-category rapid-iteration loop inside the search
+mainline.
 
 ### 5.1 Scientific target and present node
 
@@ -2395,6 +2432,19 @@ owns finite `(rank, fusion multiplicity)` window claims. The symmetry lane
 owns finite construction-family manifest claims. They meet only through exact
 category equivalence. This target is complete inside every declared claim but
 does not require an unbounded all-rank census.
+
+The present fast-development node is the complete-category proposal portfolio,
+not completion of rank four or of the external union.  The first connected
+loop freezes one source-blind target stratum and common budgets, compares
+method-labelled proposals, applies cheap exact rejection and deterministic
+materialization, verifies every complete surviving profile once, and then
+closes internal identity/equivalence before counting distinct category yield.
+The first symmetry-facing matched control and the category-facing generated
+pair use existing constructors and outcome owners; the GAP `Rep(G)` bridge is
+the fixed finite-group structured-proposal control.  Real LLM evidence waits
+for a real configured harness, but deterministic work continues.  No proposal
+method has a fixed production share, and no partial object is promoted merely
+because its remaining coordinates would require a costly solver.
 
 The finite scalar category solver--verifier has reached a strong causal
 checkpoint: complete normal-return archival, per-object exact verification,
@@ -2486,8 +2536,16 @@ above.
 Commits `594eea5` and `c54324a` freeze the complete released rank-four
 denominator at ten records/214 nonzero multiplicity-one `N` rows and connect it
 to the claim-neutral multi-rank runner plus opt-in real harness. Focused
-qualification and independent review pass, but the real rank-four/Julia
-campaign is unrun.
+qualification and independent review pass.  The first full campaign later
+terminated operationally incomplete at `R4_005`, leaving 44 complete earlier
+attempt units and one intent-only nonterminal unit but no campaign result.  No
+generic cross-campaign resume is authorized.  Five immutable `R4_005` exact-GB
+strategy arms are now active as differentiated formulation, observability, and
+performance experiments.  They expose native or outer phase evidence at
+different depths, but none has returned a proposal, verifier receipt, result,
+failure root, or `COMPLETE`; no whole-task percentage, ETA, backend-equivalence,
+or production-profile choice follows.  Their nonterminal state does not block
+the complete-category rapid search loop.
 
 The real ADR-0049 scope passed once on exact detached commit `d9f0fe3`,
 preserving all 3,848 ordered occurrences and its complete role, capability,
@@ -2555,24 +2613,19 @@ execution-provenance authority remains false. The profile trio and full frozen
 selection still require separate real executions; no focused result may be
 reported as either campaign's completion.
 
-The Kac categorical-rank-15 external-feedback scaffold is focused-qualified.
-At this documentation freeze, its pre-optimization `feda521` real 11-record/
-121-fibre checkpoint had exceeded three hours and remained a concurrent, non-
-isolated operational observation only; it provides no PASS, completion, or
-per-stage telemetry. Commit `c6eb483` reduces canonical proof replay from 12
-to four checks per record; the focused exact differential found the
-certificate, proof blobs, and scientific projection unchanged. The optimized
-real run is unrun. Its frozen pinned-query selection
-contains all 11 full-fusion records, 7,948 ordered
-nonzero `N` rows, the `A1_14` source bridge, multiplicity-eight `E8_5`, and all
-121 required ordered fibres including diagonals. The public route is
-fail-closed over its captured production runner, live source join, exact-N
-validity, proposal-only canonicalization, complete-fibre route, and their
-direct mathematical callpoints; it exposes no subset or scientific resource
-cap. Its compact serialized result deliberately retains no source-pin,
-certificate, or fibre closure and therefore has only process-local provenance,
-with no durable replay, execution-provenance, category-equivalence,
-reproduction, benchmark-completion, or lifecycle authority.
+The Kac categorical-rank-15 external-feedback route has now completed its
+optimized fixed 11-record scope and a separate fresh public 121-ordered-pair
+primary/independent complete-`N` fibre campaign.  The frozen selection retains
+all 7,948 ordered nonzero `N` rows, the `A1_14` source bridge,
+multiplicity-eight `E8_5`, and every diagonal.  Primary and independent mapping
+counts agree for all pairs; the exact histogram is 102 empty, fourteen of size
+two, two of size four, and one each of sizes eight, twenty-two, and thirty-two.
+Thus nineteen fibres are nonempty.  These are complete-`N` necessary-invariant
+fibres only: an empty fibre can support the separately authorized necessary
+exclusion, while every nonempty fibre remains unresolved until the selected
+claim runs exact joint `F/R` equivalence.  The roots grant no category
+equivalence, reproduction, benchmark-completion, novelty, admission, release,
+writer, product, or lifecycle authority and do not become proposal inputs.
 
 The symmetry lane has complete exact A1 `N/F/R` at levels 1--4, independent
 formula and pentagon/hexagon replay, family coverage, scalable exact
@@ -2915,6 +2968,29 @@ boundary prevents an execution optimization from silently rewriting causal
 archive evidence; identity, novelty, promotion, admission, and release remain
 the next scientific stages.
 
+The global execution priorities are therefore not the numeric order of the
+external-benchmark dependency list below.  That list orders work *inside its
+own lane*.  Current cross-lane priority is:
+
+| priority | active outcome | stop/review boundary |
+|---|---|---|
+| E0 | connect the rapid complete-category loop: matched symmetry-facing deterministic/LLM proposals when the real harness is available, the real generated category pair, GAP-assisted fixed structured controls, complete exact profile materialization, ordinary verification, and internal identity/equivalence | inspect every terminal proposal-method denominator and the first distinct verifier-positive identity before widening a stratum or changing allocation |
+| E1 | improve solver, verifier, observability, and equivalence from real A1/R4/Z5 and bounded-pilot evidence while immutable computations continue | accept only exact-output/equation-preserving changes; no live run is patched and no nonterminal arm selects production policy |
+| E2 | advance complete source-owned AnyonWiki/GHY/Kac profiles and the zero-unresolved external benchmark in parallel; advance the lane-neutral product comparison/release boundary only at its own dependency nodes | neither line supplies proposal answers or blocks retaining a narrower exact category; each grants only its selected claim |
+| E3 | attach claim-selected assurance, three-database status, and common-writer admission to selected exact internal identities | no status or product claim is inferred from local validity, a name, same rank, same `N`, or a nonempty relabelling fibre |
+| E4 | scale category windows and symmetry manifests using measured terminal yield and complexity | retain deterministic coverage owners and a deterministic proposal exploration floor; no observed subset becomes a permanent cap |
+| E5 | freeze rules/trust, repeat clean genesis plus complete post-freeze benchmark, and activate Stage I | activation remains the conjunction of one selected exact discovery and the repeated zero-unresolved product/benchmark gate |
+
+The release nodes are likewise cumulative rather than rhetorical: an untrusted
+proposal; a complete verifier-positive presentation; an exact internal
+identity/equivalence result; a claim-selected assurance and optional external
+status; admitted current-view membership under released rules; then repeated
+clean-genesis/product activation.  No earlier node is called a released
+category database.
+
+The following numbered list is the complete external-benchmark/product
+dependency order that proceeds beside E0--E1:
+
 1. Complete the scientific-field inventory and native profile for every record
    in AnyonWiki, GHY, and Kac. Treat the existing 3,848-record stream as valid
    dispatch/source-local evidence only. AnyonWiki's 353 based-ring detail pages
@@ -3041,8 +3117,9 @@ the next scientific stages.
 11. Close every in-scope residual without lowering the evidence bar, repeat the
    complete clean genesis and post-freeze union validation, and activate only
    after this scientific benchmark gate closes.
-12. In parallel with steps 1--11, make category discovery and exact equivalence
-   primary development work in both category and symmetry coordinates, using
+12. From E0, in parallel with steps 1--11 rather than after them, make category
+   discovery and exact equivalence primary development work in both category
+   and symmetry coordinates, using
    the already profiled source-blind hot path. Every ordinary candidate
    receives one complete run of the qualified canonical verifier. Retain exact
    valid candidates immediately. A selected `THREE_DATABASE_UNMATCHED`
@@ -4049,7 +4126,7 @@ qualified surfaces establish no exact match, per-database fold, aggregate, or
 | Ledger item | Gate(s) | Reclassified obligation |
 |---|---|---|
 | `T-STAGE1-RELEASE` | Integrated activation | Umbrella only: both `T-DISCOVERY` and the repeated `T-50`/`T-45` clean-genesis gate must close, together with the two released proposal-coordinate manifests. The product is exactly once under its released equivalence; the external gate closes the complete native-profile record union and separately reports every proved exact category mapping. Its dependency list is not inherited by individual candidate checks. `T-STAGE1-PROD` was immediately superseded because it accidentally made all of `T-46` an unconditional release gate. |
-| `T-DISCOVERY` | Discovery | Umbrella certified discovery campaign and current search mainline. Persistent proposer/verifier workers produce complete locally verified braided positives; production post-freeze identity uses one atomic ordered occurrence-preserving SP2 batch and keeps singleton execution only as a G2 oracle. Exact commit `2ecedfa` retained nine distinct rank-at-most-two identities; exact commit `1508504` completed all four rank-three records/44 N rows and retained 31 proved R occurrences as 20 semantic subjects. At clean computation commit `b9cd285`, exact historical validation replayed all 31 identities, and the versioned real three-database action/durable replay covered all 119,288 candidate-reference pairs through 592 groups and 16 complete-N fibres. Commits `a997444`/`4a3119d` then qualified and ran the historical level-two overlay inside one real four-level C7/handoff: two rank-two and four common-mode rank-three braided exact matches were established process-locally, while 119,284 rank-three dispositions were unchanged and both target folds remained not-unmatched. No match artifact persisted; serialized controls, `THREE_DATABASE_UNMATCHED`, novelty, and lifecycle authority remain false. The complete ten-record/214-row rank-four runner and opt-in harness are qualified but real rank-four/Julia search remains unrun; rank-five focused qualification/search is also open. Next run rank four, qualify/run its action and dossier, then build the level-three overlay under a fresh sealed process-local capability, while rank-five and Kac work continue in parallel. Do not wait for benchmark, release, writer, or broad-cleanup closure. Literature informs proposal/theorem strategy but is not an admission gate or absolute-novelty denominator. |
+| `T-DISCOVERY` | Discovery | Umbrella certified discovery campaign and current search mainline. Persistent proposer/verifier workers produce complete locally verified braided positives; production post-freeze identity uses one atomic ordered occurrence-preserving SP2 batch and keeps singleton execution only as a G2 oracle. Exact commit `2ecedfa` retained nine distinct rank-at-most-two identities; exact commit `1508504` completed all four rank-three records/44 N rows and retained 31 proved R occurrences as 20 semantic subjects. At clean computation commit `b9cd285`, exact historical validation replayed all 31 identities, and the versioned real three-database action/durable replay covered all 119,288 candidate-reference pairs through 592 groups and 16 complete-N fibres. Commits `a997444`/`4a3119d` then qualified and ran the historical level-two overlay inside one real four-level C7/handoff: two rank-two and four common-mode rank-three braided exact matches were established process-locally, while 119,284 rank-three dispositions were unchanged and both target folds remained not-unmatched. No match artifact persisted; serialized controls, `THREE_DATABASE_UNMATCHED`, novelty, and lifecycle authority remain false. The complete ten-record/214-row rank-four runner and opt-in harness are qualified; its first full campaign terminated operationally incomplete at `R4_005`, and five immutable exact-GB strategy arms remain nonterminal without a proposal or verifier result. Rank-five focused qualification/search is also open. ADR 0051 now makes the complete-category proposal portfolio, canonical verification, and exact internal identity/equivalence the immediate loop; terminally audit the R4 arms before any backend choice, and only after a complete rank-four result qualify its action/dossier and level-three overlay. Do not wait for rank-four, benchmark, release, writer, or broad-cleanup closure to advance disjoint search development. Literature informs proposal/theorem strategy but is not an admission gate or absolute-novelty denominator. |
 | `T-DISC-CONTRACT` | Discovery launch (done) | ADR 0024, the claim/profile DAG, generic `theory-candidate@v1`, 52-entry claim-specific boundary disposition, and no-ingest `discovery-campaign@v1` are implemented and adversarially tested without changing `production-campaign@v2`. |
 | `T-DISC-POSITIVE` | Discovery launch (done) | The candidate-scoped exact route accepts a complete claimed presentation only byte-for-byte after direct verification and may complete only a payload declared as partial constraints. Every miss or operational stop is unresolved; no negative, exhaustion, quotient, novelty, ingest, or writer claim is emitted. The stronger all-completions route remains unchanged. |
 | `T-SV-EXEC` | Discovery + Census + Genesis infrastructure | ADR 0039 now separates coordinate-selecting solver requests, losslessly accounted untrusted proposal bundles, closed single-object verification receipts, set/equivalence certificate receipts, receipt state, and the guarded writer. Candidate schemas and a pure adversarial validator enforce four explicit solver quantifiers, path-free content binding, resource-inert scope, complete accounting of every already materialized presentation, cheap-exact trace order, exact-byte collision checks after content-address hits, full-binding reuse, distinct independent implementations, no category algebra in assurance/state receipts, and no proposal/writer/product authority. The receipt constructor surface now has distinct closed-object, fresh-independent, assurance, set, equivalence, and state entrypoints; global quotients mechanically require both C7 equivalence replay and C8 set closure. The linked route audit classifies the current production, symmetry, compatibility, and diagnostic solver surfaces by query and physical materialization behavior. Candidate first-positive and NOCAT adapters now archive each complete returned batch before inspecting its first member. NOCAT uses distinct find-one and empty-domain requests, append-only retry attempts, and a non-authoritative empty-locus candidate; the real `Vec(Z_2)` control preserves the early counterexample, while the `R4_010` control proves that producer-declared EMPTY and a historical compact grade cannot replace independent certificate-content replay. A nonserializable transaction-wide Atlas validation-session candidate now binds one exact execution, reuses one fully equal admission proof DAG, rejects local state/assembly defects before dependency replay, constructs each deterministic state/assembly once per exact parent, and preserves distinct fresh sessions for independent/release replay. The bundle-root streaming canonicalizer passes the complete unchanged-byte codec regression, and assembly round-trip comparison no longer materializes two recursively expanded byte strings. Julia now has once-loaded, scope-selected scalar fusion, braided, and classification ladders. F, R, context-bound identity, ordinary A1 spine, and refinement consumers stop at the rung they request; C7 context reconstruction follows local proof. Process-local proof states are exact-object-bound, nonserializable, and never independent evidence. The typed primary object executor now emits `one_closed_presentation` receipts for complete scalar and genuine-multiplicity `spec@v3`; exact braided Z3 and multiplicity-two `Rep(A4)` controls pass. A frozen supplied-family contract binds subject and positive parent-receipt bytes without claiming a solution domain. Its pair executor consumes exactly two parent dependencies and runs only the scalar C7 relabel/gauge decision, producing a C0/C7 receipt with no global quotient, identity, admission, or writer authority; the legacy standalone pair oracle remains unchanged. A separate declared-domain capability binds the exact enumeration request and request-domain bytes, lossless proposal bundle, every terminal object receipt, proved-positive family, and untrusted coverage candidate without inferring exhaustion. Its scalar-F C8 consumer freshly replays the rank-one, witnessed main-slice-plus-empty-strata, or full-ideal child-atlas cover while consuming rather than recomputing object validity. Rank-one, Fibonacci, and `Vec(Z_2)` controls pass; the resulting C0/C8 receipt has no equivalence, global-quotient, identity, admission, writer, or product authority. A distinct scalar global-quotient executor consumes that positive C8 receipt and all object parents, then replays the complete support-restricted character-lattice gauge classes, exhaustive `Aut(N)` list, every class-action membership, and the induced whole-family orbit partition without rerunning object validity or coverage. Rank-one and nontrivial `Vec(Z_2)` controls plus a false-membership rejection pass; its C0/C7/C8 receipt preserves every presentation and grants no category identity, admission, writer, product, independent-implementation, or release authority. Matrix braided verification also reuses one parse and pentagon result. Focused scalar, matrix, refinement, and candidate-equivalence controls pass, while legacy F/R semantic-subject suites correctly stop at stale source-bound registries only after their mathematical controls pass. The dependent scalar-R child consumes a proved F receipt and runs C5 without repeating C4. Separate positive-family and exact-empty R C8 executors, one global joint F/R quotient, and receipt-only terminal accounting now require exactly one terminal R disposition per supplied F parent; rank-one, `Vec(S_3)`, and complete `Vec(Z_2)` controls pass. Ordinary scalar N-to-F/proved-F-to-R and A1 parameter-to-N/F/R proposal adapters now share the same content-bound no-authority request/bundle interface. Their representative vertical preserves the standalone exact verdict, retains all normal-return proposals and producer origins, and reduces the tested parent-plus-child path from two C4 plans to one. The complete frozen legacy MC-4 state/assembly/no-write differential now reproduces every canonical digest. ADR 0040 accepts the `CR-1` resolved exact-byte closure boundary; its first proposal-only manifest/resolver candidate retains every typed dependency occurrence, validates exact-JSON and opaque-byte profiles separately, rejects incomplete or mistyped closure, preserves both sides of an equal-address unequal-byte collision, validates each artifact once per resolver, and grants no verdict, identity, admission, writer, independent-evidence, or product authority. The explicitly scalar-category N-to-F-to-R proposal/receipt vertical now resolves through CR-1 with both mathematical receipt byte strings unchanged, exactly one C4 parent predicate, and fatal controls proving that closure invokes no solver or one-object verifier. Its post-acceptance audit additionally binds each origin to its exact proposal row and distinct producer materialization, rejects exchanged origin ownership, and checks every route-specific outer reference profile. The explicitly A1-scoped symmetry proposal/direct-braided-receipt vertical uses the same boundary and likewise preserves its receipt while constructor and verifier entrypoints are fatal during closure. Both now use one fixed 23-schema candidate registry with explicit media and role/target rules; input bytes cannot expand the registry, unknown profiles remain typed non-verdict unsupported capabilities, and complete verifier-implementation/component bindings are checked. The real scalar-plus-A1 vertical passes with unchanged receipts. Matrix and additional symmetry profiles remain named extensions rather than implicit coverage. Exact RuntimeContract/component remint, receipt-only state/assembly, durable archive, and the actual complete-envelope A1 differential are complete at candidate-evidence scope. A standalone Julia implementation independently resolves the old 121-artifact archive and exactly compares its 6,942,387,135-byte logical root under a content-bound no-authority receipt. Its successor implements the other 22 exact-JSON profiles, exact embedded-reference binding, and scalar/A1 cross-document route replay; fresh current-A1 and representative-scalar receipts plus the historical bridge receipt mechanically exercise all 30 fixed registry descriptors. Released CR-1 profile/component and environment authority, claim-selected matrix-family set/equivalence profiles, symmetry qualification/common-writer admission, and immutable activation remain pending. The authority-free category current-view/writer now passes the full Vec(Z2) baseline and a real two-package rank-one existing-identity extension through generation two. Package-bound current scalar F/R routing and early no-write `INDETERMINATE` for every other well-formed profile pass; release/bootstrap and the canonical scientific comparison root remain open. The current vector-returning solver API also leaves arbitrary-interruption D5 closure open between in-memory return and durable batch commit. Downstream admission/current-view work may proceed against the frozen receipt interface; do not make unbounded completeness a Stage-I discovery prerequisite. Full ideal, finite exhaustion, global quotient, and fresh independent replay remain intact at the explicit claims that require them. ADR 0044 now assigns repository/current-kernel, current-provenance, explicit migration/archive, scientific-milestone, and production-activation checks to distinct gates; focused tests remain mandatory for their owning changed claim, unreleased candidates have no default compatibility promise, and a development-push pass grants no higher authority. |

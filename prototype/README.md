@@ -1,5 +1,24 @@
 # Prototype: the exact verifier
 
+> **2026-08-27 complete-category proposal control:**
+> `gap_rep_complete_category_proposal_adapter_candidate.py` reuses the
+> version-pinned GAP character/full-`N` trial, selects a canonical label
+> isomorphism, and delegates to the existing exact constructors to materialize
+> complete `N/F/R` for `Rep(S3)`, order-22 `Rep(D11)`, and `Rep(A4)`. Its
+> focused test checks independent planned/constructed full-`N` digests,
+> source-environment isolation, exact bytes, all-false authorities, and the
+> common exact scalar/matrix verifier routes. With `GAP_BIN`, `JULIA_BIN`, and
+> `AUTOTQFT_PYTHON` configured, run:
+>
+> ```sh
+> "$AUTOTQFT_PYTHON" prototype/gap_rep_complete_category_proposal_adapter_candidate_test.py --run-general-verifier
+> ```
+>
+> This is proposal/materialization control evidence under
+> [ADR 0051](../docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
+> not a GAP verifier, generic solver, equivalence result, novelty claim, or
+> release. Earlier live/current/next blocks below are historical.
+
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14
@@ -217,7 +236,7 @@ not a family/category census. Released category identity/admission, transitive
 release qualification, and common-writer traversal remain open; matrix
 generality remains claim-triggered. [ROADMAP section 5](../docs/ROADMAP.md)
 owns current status and the current88 reader's claim-scoped place; the
-[repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+[repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 records the current point-in-time evidence.
 
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus

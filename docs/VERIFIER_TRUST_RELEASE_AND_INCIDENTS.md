@@ -18,7 +18,7 @@
 > Implement those concrete claim-required slices first;
 > shared-ledger/adversarial mechanisms below activate only under their stated
 > threat model. See the
-> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md).
+> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md).
 > For external-error assembly, a dossier's structural validation and human
 > state are not release evidence by themselves. A separate admission receipt
 > must replay and content-bind the mathematical certificate, source inventory,

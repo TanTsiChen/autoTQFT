@@ -14,6 +14,12 @@ equivalence for every claim that uses them; complete external scientific
 benchmarking; source firewalls; claim-selected assurance; or release,
 product, census, and activation gates at their declared scopes
 
+**Execution successor:**
+[ADR 0051](0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
+fixes the immediate method-neutral complete-category loop, its terminal yield
+boundary, and measured LLM allocation without changing this decision's
+science-first validation principle.
+
 ## Context
 
 The project accumulated scientifically useful qualification, compatibility,

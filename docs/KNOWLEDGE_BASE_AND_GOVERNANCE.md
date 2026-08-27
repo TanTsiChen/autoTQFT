@@ -27,7 +27,7 @@
 > writer traversal remain open. This
 > draft's long-term event/materialized-view model must not be mistaken for an
 > implemented Stage-I bridge; [ROADMAP section 5](ROADMAP.md) owns current
-> status, while the [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> status, while the [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 > records the current point-in-time evidence.
 > The next external-record writer boundary is stricter: assertion artifacts
 > never own a record disposition, and the deterministic assembler consumes a

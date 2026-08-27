@@ -28,12 +28,15 @@ The durable direction is summarized by the
 - proof, refutation and unresolved work are distinct;
 - one main agent supplies strategic control through mechanical action guards,
   while specialized proposal roles remain replaceable experiments;
+- proposal method is independent of category versus symmetry coordinates, and
+  only a terminal complete exact asserted profile followed by canonical
+  verification contributes to verified search yield;
 - scientific records preserve provenance, versions and history; and
 - detailed architecture is learned from real vertical slices.
 
 The accepted decisions that fix this direction in detail are the numbered
 [decision records](decisions/) and the [credibility-grading model](CREDIBILITY_GRADING.md):
-ADR 0002--0046 (`docs/ROADMAP.md` places them and records each implementation
+ADR 0002--0051 (`docs/ROADMAP.md` places them and records each implementation
 boundary). Acceptance fixes a reviewed design baseline; it does not by itself
 release a checker, current view, writer, database, or scientific result.
 
@@ -48,6 +51,14 @@ single-candidate production execution without weakening the permanent
 solver/verifier boundary or any claim-specific independent evidence.
 ADR 0012's historical “one exact core” therefore describes ownership of exact
 algebra; it does not erase Python's scientific control-plane obligations.
+ADRs 0047--0050 separate open-literature knowledge, rapid exact search,
+finite external-reference status, and current product scope from absolute
+novelty or production authority. ADR 0051 fixes the immediate
+complete-category proposal portfolio: replaceable proposal methods,
+deterministic materialization of complete asserted data, one canonical exact
+verifier, exact internal identity/equivalence, and measured rather than fixed
+LLM allocation. For the first braided pilots the terminal data boundary is
+complete exact `N/F/R`.
 The active ordinary-push boundary is the checked 51-entry static G0/G1
 inventory. It binds exact commands but has no semantic selector,
 classification, or stronger-claim authority.

@@ -1,5 +1,18 @@
 # Agent-facing causal category discovery adapter
 
+> **2026-08-27 adapter successor:** the adapter remains one constrained route
+> into existing proposal, verifier, identity/equivalence, and retained-outcome
+> owners. Under
+> [ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
+> it may receive replaceable category- or symmetry-coordinate proposals, but it
+> counts only terminal complete exact asserted category data. The first braided
+> pilots require complete `N/F/R`, the canonical exact verifier, and exact
+> internal identity/equivalence. It must not create a second candidate store,
+> verifier, generic resume layer, or model-specific authority path. See
+> [ROADMAP section 5](../ROADMAP.md) and the
+> [2026-08-27 repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-27.md);
+> earlier current/next statements below are historical.
+
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14

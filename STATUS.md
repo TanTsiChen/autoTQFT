@@ -1,5 +1,23 @@
 # Project status
 
+> **2026-08-27 science/development successor:** the repository is still in
+> development.  The immediate E0 node is the complete-category rapid search
+> loop fixed by [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md):
+> replaceable answer-blind proposals, cheap exact filters, deterministic
+> exactification/materialization, complete exact `N/F/R` for the first braided
+> pilots, the canonical exact verifier, and exact identity/equivalence before
+> retention.  The GAP finite-group control now passes this complete-data and
+> general-verifier boundary for S3, order-22 D11, and A4 on a clean safe copy;
+> it grants no novelty, release, or product authority.  The real generated-LLM
+> matched pair is implemented but remains scientifically unrun until a real
+> configured harness exists.  Visible `tmux` safe-copy computations in the A1,
+> `R4_005`, and Z5 assurance lines remain nonterminal unless their own durable
+> artifact closes; they neither receive an inferred percentage nor block E0
+> development.  [ROADMAP section 5](docs/ROADMAP.md) and the
+> [2026-08-27 repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
+> supersede earlier live/current/next text below; this file retains phase
+> history rather than owning the task queue.
+
 > **2026-08-25 live operational and development successor:** development
 > remains active on `main` while four scientific workers run in isolated,
 > tmux-owned clean checkouts.  The A1 levels-five-through-thirteen
@@ -399,7 +417,7 @@
 
 > **Repository-wide successor status (2026-08-21):** the current authoritative
 > position is [ROADMAP section 5](docs/ROADMAP.md). The
-> [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 > records the current point-in-time evidence.
 > Complete three-database scientific capability validation and improved exact-
 > verified category search/equivalence are parallel primary development lines.

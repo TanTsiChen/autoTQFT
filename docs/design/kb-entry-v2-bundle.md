@@ -34,7 +34,7 @@ self-describes its guarantee).
 > Migration is required only for a
 > selected released denominator or supported archive, not as unconditional
 > work ahead of the new causal path. See the current
-> [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md).
+> [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-27.md).
 
 ## What v1 looks like today (`kb/objects/*.json`)
 

@@ -49,6 +49,16 @@ Search-origin display tags are optional metadata, not a task or admission
 gate. Test and independent-evidence work is selected by proposition and
 dependency impact rather than appended to every candidate.
 
+The immediate `T-DISCOVERY` subloop follows
+[ADR 0051](../docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md):
+replaceable answer-blind proposals, cheap exact filters, deterministic
+exactification/materialization, complete exact asserted data, one canonical
+exact verifier, and exact internal identity/equivalence before retention. The
+first braided pilots require complete `N/F/R`. Proposal method is orthogonal
+to category versus symmetry coordinates; no permanent LLM fraction is a task
+invariant. Long A1, `R4_005`, Z5, and external benchmark computations retain
+their own ledger evidence but do not serialize development of this loop.
+
 `checkpoint.json` remains one resumable checkpoint for the primary in-flight
 scientific lane; it is not a serialization lock on every safe parallel task.
 The task ledger and the

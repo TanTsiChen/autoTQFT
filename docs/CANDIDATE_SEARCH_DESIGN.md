@@ -1,5 +1,21 @@
 # Candidate search design
 
+> **2026-08-27 design successor:** [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
+> fixes the first rapid-search loop and supersedes earlier current/next
+> statements below.  Proposal method and scientific coordinate are orthogonal:
+> a real LLM, a deterministic constructor, inspected-literature guidance, or a
+> GAP finite-group adapter may propose within category or symmetry
+> coordinates.  Proposal allocation is measured, not permanent; the first
+> 50/50 generated-LLM pair is calibration only, and deterministic exploration
+> retains a floor.  The terminal numerator is exact verified complete category
+> data—complete `N/F/R` in the first braided pilots—followed by exact internal
+> identity/equivalence.  Partial `N`, an ansatz, and a model response remain
+> untrusted proposal evidence.  External comparison and selected stronger
+> assurance may close asynchronously after candidate freeze.  The GAP
+> S3/D11/A4 control now passes complete materialization and the general
+> verifier with all authorities false; the real-LLM pair remains unrun without
+> a real configured harness.
+
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14

@@ -9,7 +9,7 @@ source snapshot is moved or versioned without rebasing its identity
 
 Current scientific coverage, defects, and the ordered path from these pins to
 complete external validation are owned by [ROADMAP section 5](../docs/ROADMAP.md).
-The [2026-08-20 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+The [2026-08-27 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 records the current point-in-time evidence.
 
 ## Tracked and external layers

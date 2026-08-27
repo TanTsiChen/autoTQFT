@@ -1,5 +1,17 @@
 # Architecture
 
+> **2026-08-27 current orientation:** this document retains detailed
+> architectural history.  Current scientific order is owned by
+> [ROADMAP section 5](ROADMAP.md), while
+> [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
+> fixes the rapid complete-category loop: replaceable answer-blind proposal
+> methods, deterministic complete-profile materialization, one canonical exact
+> verifier, and exact identity/equivalence before retention.  Proposal method
+> is independent of category versus symmetry coordinates, and only complete
+> exact asserted data count as verified yield.  See the
+> [2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
+> before treating older current/next prose as live status.
+
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14
@@ -188,7 +200,7 @@
 > ADR 0039 now owns the solver/closed-object/set-equivalence/state/writer
 > process boundaries, and [ROADMAP section 5](ROADMAP.md) owns current causal-
 > package/current-view/writer status. The
-> [2026-08-20 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> [2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 > records the current point-in-time evidence. The exploratory
 > planes below must not be read as an implemented monolith.
 

@@ -12,7 +12,7 @@
 > document must not make universal formalization a prerequisite for the causal
 > current-view/writer bridge, source-blind discovery, or three-source union
 > validation. [ROADMAP section 5](ROADMAP.md) owns current status; the
-> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 > records the current point-in-time evidence.
 
 Scope: how every result — exact-algebraic, exact-finite, numerical-lattice, or

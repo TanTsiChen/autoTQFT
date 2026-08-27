@@ -8,6 +8,22 @@ specialized AI topological-data proposer remains an experimental decision
 **Purpose:** separate the required main-agent control architecture from the
 open question of whether a theory-proposal subagent improves scientific search
 
+**2026-08-27 proposal-portfolio successor:**
+[ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
+keeps one controlling agent but treats LLM proposal as one replaceable method,
+not a permanent agent topology or fixed fraction. Proposal method is
+independent of category versus symmetry coordinates. The first real matched
+pair uses 50/50 allocation only to calibrate context-free against
+literature-informed proposal under the same downstream boundary; later shares
+must follow terminal verified yield, distinct exact identities, resource cost,
+and failure evidence, with a deterministic exploration floor. A run counts
+only when a real configured model harness produced it; fake backends,
+answer-aware responses, and the controlling agent substituting its own answer
+are tests, not experimental observations. The first braided numerator
+requires complete exact `N/F/R`, canonical exact verification, and exact
+internal identity/equivalence. The fixed GAP finite-group control is a
+deterministic proposal comparator, not a second verifier or an AI result.
+
 **Current Stage-I boundary (2026-08-18):** the control plane is implemented,
 but autonomous theory-product genesis is not. The registered discovery
 actions terminate at an object-existence-only local admission check. They do
@@ -17,7 +33,7 @@ database union. The causal scalar qualification package, authority-free
 writer candidate with a passing real two-package extension, and the symmetry
 causal package with primary transport/local-validity/SP2 plus separately
 implemented per-member local-validity evidence are summarized in the
-[current repository science/code audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md);
+[current repository science/code audit](../reports/repository-science-code-and-documentation-audit-2026-08-27.md);
 [ROADMAP section 5](../ROADMAP.md) owns current status and order.
 The candidate symmetry C6 assurance join now passes without category-algebra
 recomputation. Independent C7 now passes at strict candidate scope for the four

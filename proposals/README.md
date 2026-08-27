@@ -4,6 +4,14 @@
 **Status:** active surface of the agent system (docs/design/agent-system.md)
 **Purpose:** the one repo tree agents write freely; nothing here is a result
 
+Under [ADR 0051](../docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
+proposal method is independent of category versus symmetry coordinates. This
+inbox may retain partial `N`, ansatzes, model responses, deterministic outputs,
+and rejected proposals, but none contributes to complete-category yield. For
+the first braided pilots, that numerator begins only after deterministic
+complete `N/F/R` materialization, canonical exact verification, and exact
+internal identity/equivalence in their owning components.
+
 This tree receives contract documents emitted by agent sessions (the proposer profile's
 `writable` tree): each artifact sits next to its `*.run.json` manifest (`agent-run@v1`:
 task, kind, profile, backend, model, content hashes, verdict, adjudicator).  An artifact

@@ -1,5 +1,19 @@
 # The agent SYSTEM (the autonomous work loop; the lead's direction 2026-07-23)
 
+> **2026-08-27 science-mainline successor:** one main agent controls a
+> method-neutral rapid search loop under
+> [ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
+> Deterministic, real-LLM, literature-informed, GAP-backed, and human proposal
+> are replaceable untrusted methods within coequal category and symmetry
+> coordinates; they are not permanent subagent roles or authority sources.
+> Only complete exact asserted category data, canonical exact verification,
+> and exact internal identity/equivalence contribute to verified yield. The
+> first braided pilots require complete `N/F/R`. Long A1, `R4_005`, Z5, and
+> external-benchmark work proceed in parallel without serializing this loop.
+> See [ROADMAP section 5](../ROADMAP.md) and the
+> [2026-08-27 repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-27.md);
+> earlier current/next statements below are historical.
+
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14
@@ -371,7 +385,7 @@ family/category census. Released category identity/admission, transitive
 release, qualification, and writer traversal remain the next deterministic
 Stage-I integration steps; optional agent-proposal
 experiments must not displace them. [ROADMAP section 5](../ROADMAP.md) owns
-current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 records the current point-in-time evidence.
 The main agent advances complete three-source scientific capability validation
 and exact verified search in parallel, choosing science-required work before

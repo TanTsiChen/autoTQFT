@@ -1,5 +1,15 @@
 # The agent HARNESS (framework design, the lead's brief 2026-07-22)
 
+**2026-08-27 current proposal boundary:** the vendor-neutral harness carries
+method-labelled untrusted proposals into the same complete-category path. It
+does not assign a permanent LLM role or percentage. A real generated pair
+requires a real configured model harness; fake or answer-aware fixtures are
+tests only. For the first braided pilots, terminal accounting begins only at
+complete exact `N/F/R`, canonical exact verification, and exact internal
+identity/equivalence. See
+[ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
+and the [2026-08-27 repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-27.md).
+
 What we hand to contributors and to AI: one contract-and-verb surface serving three lanes
 with three different AI-involvement levels.  Details iterate; this fixes the shape.
 
@@ -47,7 +57,7 @@ qualification, and writer traversal remain open.
 Discovery actions
 that stop at local object-existence checks therefore have no product-admission,
 equivalence, novelty, or external-union authority. [ROADMAP section 5](../ROADMAP.md)
-owns current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+owns current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 records the current point-in-time evidence.
 Complete three-source scientific capability validation and exact-verified
 category search/equivalence are parallel primary work. Benchmark closure is

@@ -1,5 +1,22 @@
 # Scientific overview
 
+> **2026-08-27 scientific successor:** the current development mainline is a
+> rapid, method-neutral complete-category loop: freeze an answer-blind stratum,
+> collect an untrusted proposal, run cheap exact necessary filters,
+> deterministically materialize the asserted profile, verify it canonically,
+> and compute exact internal identity/equivalence before retention.  The first
+> braided pilots count only complete exact `N/F/R`.  Category and symmetry
+> coordinates remain coequal; LLM, deterministic, literature-informed, and
+> GAP-backed methods are replaceable proposal mechanisms rather than new
+> authority layers.  The current three-member GAP control closes complete
+> `N/F/R` and the general verifier but establishes neither novelty nor release.
+> External three-database comparison and stronger assurance proceed after
+> candidate freeze and may finish asynchronously.  See
+> [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
+> [ROADMAP section 5](ROADMAP.md), and the
+> [2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md).
+> Earlier live/current/next passages below are retained historical evidence.
+
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and
 > supersedes every earlier live/current/next or rank-four/rank-five/A1-14
@@ -213,7 +230,7 @@ the frozen three-source union. Every released finite category window and
 symmetry-family manifest is exhaustive, but no unbounded all-rank category
 census is a Stage-I prerequisite. [ROADMAP section 5](ROADMAP.md) owns current
 implementation status and the full remaining order. The
-[2026-08-20 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-20.md)
+[2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 records the current point-in-time evidence.
 The
 [theory-side development execution plan](design/theory-development-execution-plan.md)

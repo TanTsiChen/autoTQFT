@@ -543,13 +543,15 @@ avoids 19,965,400 integer support lookups; it changes no QQBar operation,
 equation, summation, progress, or first-failure order.  A separate incomplete
 A4 control deletes one coordinate from a sixteen-coordinate nonunit F block
 and returns `INPUT_INCOMPLETE` before pentagon execution.  Complete A4,
-`Aff_1(F5)`, and both `Z3+3` conjugate controls remain positive, while two
+`Aff_1(F5)`, and both `Z3+3` conjugate controls remain positive.  Two initial
 opposite-order loaded-host `Aff_1(F5)` comparisons observed predecessor times
-of about 0.192/0.215 seconds and successor times of about 0.177/0.198 seconds.
-This supports only the exact structural reduction and a local no-regression
-observation; a same-input degree-sixteen run remains necessary before a Z5
-runtime or peak-memory claim.  Existing immutable workers continue under their
-original source bytes.
+of about 0.192/0.215 seconds and successor times of about 0.177/0.198 seconds,
+but a later immutable single pair reversed direction at 0.148/0.175 seconds.
+After warming Aff1 itself, nine-run medians were about 0.234/0.225 seconds with
+broad overlapping ranges.  No runtime direction is established.  The exact
+structural reduction remains valid, and a same-input degree-sixteen run remains
+necessary before a Z5 runtime or peak-memory claim.  Existing immutable workers
+continue under their original source bytes.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

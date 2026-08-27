@@ -12,11 +12,15 @@
 > `Z3+3` conjugates remain exactly PROVED; the fixed A4 mutation keeps its
 > first failure after 210 completed predicates, and deleting one coordinate
 > from a nontrivial A4 F block returns `INPUT_INCOMPLETE` before the hot path.
-> Two opposite-order, loaded-host `Aff_1(F5)` observations were about
+> Two initial opposite-order, loaded-host `Aff_1(F5)` observations were about
 > 0.192/0.215 seconds for the prefix-cache predecessor and 0.177/0.198 seconds
-> for the successor.  These are noisy no-regression observations plus a
-> structural lookup count, not a Z5 wall-time, peak-memory, or universal
-> speedup claim.  The unactivated A1 path candidate was fail-closed rebound to
+> for the successor, but a later immutable single pair reversed direction at
+> 0.148/0.175 seconds.  After warming Aff1 itself, nine-run medians were about
+> 0.234 seconds for the predecessor and 0.225 seconds for the successor, with
+> broad, overlapping ranges.  Thus no runtime direction is established; the
+> evidence here is the structural lookup count, not a Z5 wall-time,
+> peak-memory, or universal speedup claim.  The unactivated A1 path candidate
+> was fail-closed rebound to
 > Verify SHA-256 `0c8ca8f3...856b4`, qualification `ac0cd0fd...413de`, and
 > artifact SHA-256 `278cefb8...d275`; its fresh level-five real differential
 > again passed all eleven exact phases.  Existing immutable A1 and Z5 workers

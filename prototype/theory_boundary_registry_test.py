@@ -2,10 +2,12 @@
 
 This does not prove that an arbitrary new numeric literal is harmless.  It
 does make the repository's explicit theory-control surfaces closed-world:
-every AUTOTQFT control read by the production Julia core, governed strata
-driver, profiler, or witness replay, and every boundary-like Python
-command-line option, must acquire one semantic classification before the
-focused suites can pass.
+every AUTOTQFT token in the production Julia core, governed strata driver,
+profiler, or witness replay must be classified either as an input control or
+as a non-input output-protocol marker, and every boundary-like Python
+command-line option must acquire one semantic classification before the
+focused suites can pass.  In particular, adding progress telemetry must not
+silently turn an output prefix into a scientific environment control.
 """
 import ast
 import collections
@@ -66,6 +68,11 @@ REQUIRED_ENTRY_FIELDS = {
     "terminal_verdict_allowed",
     "autonomous_db_action",
     "required_tests",
+}
+REQUIRED_NONCONTROL_PROTOCOL_FIELDS = {
+    "token",
+    "role",
+    "locations",
 }
 CRITICAL_ENTRIES = {
     "categorical_rank_release_window": "scientific_window",
@@ -146,6 +153,7 @@ def main():
         "pre_autonomous_db_policy",
         "release_rules",
         "audited_environment_surfaces",
+        "audited_noncontrol_protocol_tokens",
         "claim_dependency_edges",
         "entries",
     }
@@ -161,7 +169,23 @@ def main():
         "every non-retired entry" in rule
         for rule in registry["release_rules"])
     assert _nonempty_strings(registry["audited_environment_surfaces"])
+    assert isinstance(
+        registry["audited_noncontrol_protocol_tokens"], list)
     assert isinstance(registry["entries"], list) and registry["entries"]
+
+    noncontrol_protocol_tokens = []
+    for protocol in registry["audited_noncontrol_protocol_tokens"]:
+        assert set(protocol) == REQUIRED_NONCONTROL_PROTOCOL_FIELDS
+        token = protocol["token"]
+        assert isinstance(token, str) and CONTROL.fullmatch(token), token
+        assert isinstance(protocol["role"], str) and protocol["role"].strip()
+        assert _nonempty_strings(protocol["locations"])
+        for relative in protocol["locations"]:
+            content = open(_repo_path(relative), encoding="utf-8").read()
+            assert token + " " in content, (token, relative)
+        noncontrol_protocol_tokens.append(token)
+    assert len(noncontrol_protocol_tokens) == len(
+        set(noncontrol_protocol_tokens)), "duplicate non-control protocol token"
 
     ids = []
     all_controls = []
@@ -263,23 +287,29 @@ def main():
         control: count for control, count in control_counts.items()
         if count != 1
     }
+    assert not (set(all_controls) & set(noncontrol_protocol_tokens)), (
+        "an AUTOTQFT token cannot be both an input control and an output "
+        "protocol marker")
     for entry_id, semantic_class in CRITICAL_ENTRIES.items():
         assert entries_by_id[entry_id]["semantic_class"] == semantic_class
 
-    # Closed-world audit of the explicit Julia environment-control surfaces.
+    # Closed-world audit of explicit Julia AUTOTQFT token surfaces.  Input
+    # controls and output protocol markers are separate roles: an output
+    # marker is observable metadata and must never become scientific input.
     source_paths = []
     for pattern in registry["audited_environment_surfaces"]:
         matches = sorted(glob.glob(_repo_path(pattern)))
         assert matches, pattern
         source_paths.extend(matches)
     source_paths = sorted(set(source_paths))
-    discovered_controls = set()
+    discovered_tokens = set()
     for path in source_paths:
-        discovered_controls.update(
+        discovered_tokens.update(
             CONTROL_IN_SOURCE.findall(open(path, encoding="utf-8").read()))
-    assert discovered_controls == set(all_controls), {
-        "unclassified": sorted(discovered_controls - set(all_controls)),
-        "stale_registry": sorted(set(all_controls) - discovered_controls),
+    expected_tokens = set(all_controls) | set(noncontrol_protocol_tokens)
+    assert discovered_tokens == expected_tokens, {
+        "unclassified": sorted(discovered_tokens - expected_tokens),
+        "stale_registry": sorted(expected_tokens - discovered_tokens),
     }
 
     # Python command-line bounds are another explicit control surface.  A new
@@ -374,8 +404,10 @@ def main():
     print(
         "theory boundary registry: OK "
         "(%d entries, %d classified Julia controls, "
+        "%d classified non-control output protocols, "
         "%d classified Python CLI controls)" %
-        (len(ids), len(all_controls), len(discovered_cli_options)))
+        (len(ids), len(all_controls), len(noncontrol_protocol_tokens),
+         len(discovered_cli_options)))
 
 
 if __name__ == "__main__":

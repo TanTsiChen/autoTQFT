@@ -293,10 +293,20 @@ reimplemented as a generic durable supervisor.
 The refinement snapshot checks 1,148 repository-local Markdown links with zero
 missing targets. Regenerating the ten harness adapters and five Claude adapters
 produces no diff from their ten profile sources. The task ledger validates at
-755 events across 58 tasks with 29 open, all 33 registered scientific
+756 events across 58 tasks with 29 open, all 33 registered scientific
 dependencies pass the reference checker, the worktree privacy scan passes, and
 Git whitespace/conflict checking reports no diff error. These are repository
 and documentation checks; they grant no scientific or release authority.
+
+The first exact pre-push replay subsequently failed closed because four
+verdict-inert progress prefixes were indistinguishable from environment inputs
+in the token-level theory-boundary audit. The registry now keeps input controls
+and non-input output protocols as disjoint closed-world classes. That same
+review classifies `--batch-manifest` as content-bound candidate-local resume
+identity, not a batch-size control: only complete candidate outcomes under the
+same frozen bindings may be reused. The focused registry and both conservative
+resume suites pass; publication still requires the full gate on the final
+exact HEAD.
 
 ## Nonclaims
 

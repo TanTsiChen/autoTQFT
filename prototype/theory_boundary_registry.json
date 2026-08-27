@@ -59,6 +59,36 @@
     "prototype/jl/c4_candidate_profile.jl",
     "prototype/jl/witness_replay.jl"
   ],
+  "audited_noncontrol_protocol_tokens": [
+    {
+      "token": "AUTOTQFT_ORDERED_NONISOLATED_DENSE_ELAPSED_NS",
+      "role": "stderr timing-observation prefix for the dense A1 differential; never an environment input or scientific selector",
+      "locations": [
+        "prototype/jl/src/SymmetryA1FusionPathVerifierCandidate.jl"
+      ]
+    },
+    {
+      "token": "AUTOTQFT_ORDERED_NONISOLATED_PATH_ELAPSED_NS",
+      "role": "stderr timing-observation prefix for the path A1 differential; never an environment input or scientific selector",
+      "locations": [
+        "prototype/jl/src/SymmetryA1FusionPathVerifierCandidate.jl"
+      ]
+    },
+    {
+      "token": "AUTOTQFT_PROGRESS",
+      "role": "canonical operational-progress event prefix; verdict-inert output and never an environment input",
+      "locations": [
+        "prototype/jl/src/MatrixEquivalence.jl"
+      ]
+    },
+    {
+      "token": "AUTOTQFT_SINGULAR_PROGRESS",
+      "role": "native Singular telemetry prefix; verdict-inert output and never an environment input",
+      "locations": [
+        "prototype/jl/src/Solve.jl"
+      ]
+    }
+  ],
   "claim_dependency_edges": [
     {
       "parent_boundary_id": "a1_levels_1_4_released_family_window",
@@ -2908,6 +2938,37 @@
         "release gate rejects blocked obligations",
         "loop restart sees the same open task",
         "delegation-depth refusal returns the obligation to the main agent without changing scientific status"
+      ]
+    },
+    {
+      "id": "candidate_local_resume_manifest_identity",
+      "semantic_class": "representation_shape",
+      "status": "active",
+      "summary": "The two --batch-manifest arguments select one already frozen, content-bound structured-ansatz candidate denominator. They are identity inputs for conservative candidate-local resume, not batch-size controls, search windows, or permission to reuse terminal databases.",
+      "current_scope": "structured-ansatz candidate-batch and complete-candidate-outcome resume only; the same manifest may reopen completed whole-candidate members, while partial members, terminal result roots, verified-category roots, and released databases are never resume inputs",
+      "locations": [
+        "prototype/theory_structured_ansatz_braided_batch_resume.py",
+        "prototype/theory_structured_ansatz_braided_outcome_batch_resume.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/theory_structured_ansatz_braided_batch_resume.py",
+          "token": "--batch-manifest"
+        },
+        {
+          "path": "prototype/theory_structured_ansatz_braided_outcome_batch_resume.py",
+          "token": "--batch-manifest"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "An absent, changed, or incompatible manifest leaves the candidate batch unrun or rejected. It cannot change validity, nonexistence, novelty, equivalence, or completeness status.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep resume bound to the exact frozen candidate manifest and complete member outcomes. Never broaden this selector into reuse of partial candidate state, terminal results, verified-category roots, or released databases.",
+      "required_tests": [
+        "changed manifest bytes fail closed before member reuse",
+        "only complete candidate outcomes are reused",
+        "partial candidate state is recomputed",
+        "terminal result and released database roots are rejected as resume inputs"
       ]
     },
     {

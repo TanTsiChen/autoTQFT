@@ -171,9 +171,14 @@ the complete 32-point labelled pointed-`V4` quadratic-form denominator.  All
 points materialize exact `16/27/9` `N/F/R`; 24 have nontrivial `F`; local
 cocycle/hexagon checks and the canonical ordinary verifier accept all 32, while
 the canonical verifier rejects a one-coordinate semion mutation.  This is a
-constructor/verifier checkpoint, not 32 distinct categories: terminal SP2
-identity, exact equivalence/deduplication, retained-outcome accounting, and
-external comparison remain separate downstream obligations.
+constructor/verifier checkpoint, not 32 distinct categories.  The next owner
+is now implemented and fault-qualified: it retains one complete shared-bridge
+root per exact parameter, permits continuation only for an identical clean
+commit/tree and exact input bytes, orphans incomplete staging, and forms a
+selected-denominator SP2 equivalence partition only after all 32 members
+publicly reopen.  The real campaign remains unrun; therefore terminal
+retained-outcome accounting, the observed equivalence/deduplication result,
+and external comparison remain separate downstream obligations.
 
 ### Count composed reopen work before accepting a retained-outcome path
 

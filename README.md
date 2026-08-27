@@ -15,7 +15,15 @@
 > pointed-`V4` parameter through deterministic complete `N/F/R`, that same
 > verifier/identity owner, root-last retention, and a fresh byte-identical
 > public reopen.  This is a known-family control, not discovery or method
-> advantage.  A matched real-LLM pair still requires a real configured
+> advantage.  The selected complete labelled pointed-`V4` quadratic-form
+> denominator now also has a fixed 32-member terminal campaign owner.  It
+> delegates each point to that same bridge, reuses only a fully published
+> member under the identical clean commit/tree and exact input bytes, discards
+> interrupted staging, and publishes an SP2 equivalence partition only after
+> all 32 complete members reopen.  Fault-injection and real Julia controls are
+> qualified; the clean-commit 32-point campaign itself is still unrun, so no
+> observed class count or discovery follows.  A matched real-LLM pair still
+> requires a real configured
 > model harness.  Long A1, `R4_005`, and Z5 computations are monitored
 > background evidence and do not block development.  [ROADMAP section 5](docs/ROADMAP.md),
 > [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),

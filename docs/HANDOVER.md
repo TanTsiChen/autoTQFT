@@ -13,7 +13,13 @@
 > all authorities false.  The pointed-`V4` finite-symmetry control also closes
 > the shared complete scalar retained-outcome path and a fresh public reopen;
 > it remains known-family plumbing rather than discovery or LLM evidence.  The
-> real generated-LLM pair remains pending a real harness.  Keep long work
+> complete 32-point quadratic-form successor and its conservative terminal
+> campaign owner are implemented and focused-qualified; from the reviewed
+> clean commit containing those bytes, run the fixed denominator in a visible
+> immutable `tmux` safe copy,
+> and inspect the all-member SP2 partition.  Do not reuse partial staging or
+> infer a partition from unresolved members.  The real generated-LLM pair
+> remains pending a real harness.  Keep long work
 > observable in named `tmux` safe copies and continue
 > disjoint development rather than serializing the project behind it.  The
 > [2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)

@@ -35,7 +35,12 @@ byte-identical public reopen. Producer origin is retained only for accounting:
 the same parameter from a different method has the same proposal bytes and
 SP2 identity but a distinct provenance candidate. This closes plumbing for a
 matched trial; it supplies no LLM observation, permanent share, method
-advantage, equivalence, novelty, or lifecycle authority.
+advantage, equivalence, novelty, or lifecycle authority.  The complete
+32-point labelled quadratic-form successor now has a fixed terminal campaign
+over the same owner.  Constructor, canonical-verifier, conservative
+continuation, unresolved, and synthetic SP2-partition controls pass; its real
+clean-commit run remains pending and therefore supplies no observed identity
+yield or proposer-allocation evidence.
 
 **Current Stage-I boundary (2026-08-18):** the control plane is implemented,
 but autonomous theory-product genesis is not. The registered discovery
@@ -729,8 +734,9 @@ supplies the explicit abelian `3`-cocycle representative: its multiplicative
 `h` becomes scalar `F` and its `c` becomes scalar `R` in the repository
 convention. Its implementation materializes complete exact `N/F/R` and
 encodes all fourth roots without numerical selectors. Ordinary-verifier
-qualification is complete; SP2 identity/equivalence remains required before a
-point contributes to distinct-category yield.
+qualification and the fixed campaign implementation are complete; a real
+terminal SP2 identity/equivalence outcome remains required before a point
+contributes to distinct-category yield.
 <!-- scientific-ref:Braunling_pointed_braided_quadratic_cocycle@arxiv_2005_05243v1 -->
 
 This finite source parameter cover includes nontrivial associators and moves
@@ -751,9 +757,15 @@ hexagons.  An opt-in canonical Julia-verifier manifest then returned
 `PROVED` for all 32 complete specs and `DISPROVED` for a deliberate semion
 braiding mutation.  The shared proposal adapter and retained-outcome bridge
 pass their three-family focused controls.  These results qualify formula
-materialization and ordinary verification; they do not yet supply 32 retained
-terminal outcomes, an SP2 identity partition, equivalence classes, novelty,
-or any lifecycle authority.
+materialization and ordinary verification.  A fixed terminal campaign owner
+now binds the exact clean commit/tree, stratum/ruleset and all 32 input pairs,
+delegates every member to the existing retained-outcome bridge, and permits
+continuation only for complete identical-plan members.  Partial bridge staging
+is orphaned and recomputed; changed code or bytes fail closed; an unresolved
+member suppresses the SP2 partition; and a terminal campaign is never a resume
+input.  Focused controls pass, but the real denominator has not run.  It does
+not yet supply 32 retained terminal outcomes, an observed SP2 identity
+partition, equivalence-class yield, novelty, or any lifecycle authority.
 
 Exact commit `d610fa8abb77e6a4f1c3f97f4fc69bdd2dee8942` now closes the
 first genuine-multiplicity throughput calibration for that compiler boundary.

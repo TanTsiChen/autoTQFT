@@ -71,10 +71,20 @@
 > hexagon families at every point.  A canonical Julia-verifier control proved
 > all 32 presentations and disproved one deliberately corrupted semion
 > braiding; proposal-adapter and finite-symmetry bridge controls pass with all
-> three supported families.  This closes constructor and ordinary-verifier
-> qualification only.  No 32-point retained-outcome run, terminal SP2
-> partition/equivalence/deduplication, external comparison, or novelty claim
-> has yet closed; that terminal partition is the immediate E0 node.
+> three supported families.  A fixed-denominator terminal campaign owner now
+> binds the exact clean commit/tree, stratum, ruleset, 32 parameter/candidate
+> byte pairs, and one complete bridge root per member.  It preserves only
+> complete same-binding members across interruption, orphans incomplete bridge
+> staging, rejects code/input/member drift, accounts every unresolved return,
+> and publishes the exact SP2 partition plus `COMPLETE` only after all 32
+> members reopen.  Synthetic fault injection, terminal-root rejection, and
+> the real singleton/batch SP2 Julia controls pass.  Per-member exact input
+> dimensions and elapsed time plus timed verifier/replay/SP2 phase returns now
+> close its observability-before-launch boundary.  This closes campaign
+> implementation and continuation qualification, not its real denominator:
+> no clean-commit 32-point retained-outcome run, observed SP2 class count,
+> external comparison, or novelty claim has yet closed.  Executing and
+> inspecting that terminal denominator is the immediate E0 node.
 > These known controls grant no discovery,
 > novelty, release, or product authority.  The real generated-LLM matched pair
 > is implemented but remains scientifically unrun until a real configured

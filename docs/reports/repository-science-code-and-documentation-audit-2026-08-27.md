@@ -251,6 +251,36 @@ Its 221.36-second wall observation is non-isolated context, not a comparative
 speed claim. A separate fresh-process public reopen returned zero with exactly
 one 650-event cycle and reproduced the terminal summary byte-for-byte.
 
+### Fixed pointed-V4 terminal denominator
+
+The complete labelled pointed-`V4` quadratic-form compiler enumerates the
+exact 32-point `p0,p1 in Z/4`, `q01 in Z/2` stratum; 24 points have nontrivial
+associators.  Every point emits complete exact `16/27/9` `N/F/R`, passes 256
+local cocycle pentagons and both 64-equation abelian hexagon families, and the
+canonical Julia verifier proves all 32 while disproving one deliberately
+corrupted semion coordinate.
+
+The fixed terminal campaign owner is now implemented over the existing
+finite-symmetry bridge.  Its `PLAN` binds the clean commit/tree, stratum,
+ruleset, and all 32 parameter/candidate byte pairs.  One fully published
+bridge root is the only reusable unit of the same incomplete campaign;
+incomplete staging is orphaned and recomputed, and changed code, inputs, or
+completed-member bytes fail closed.  A newly run bridge already returns from
+its own public reopen, so the outer same-call acceptance checks exact archived
+bytes, bindings, and join without adding an immediate duplicate SP2 cycle;
+reused members and the final campaign public reopen retain the full deep path.
+Each member declares its exact `16/27/9` input dimensions and measured elapsed
+time; the shared outcome owner separately exposes ordinary verification,
+fresh replay, and logical-replay/SP2 transitions with returned or failed
+elapsed time.  Only a fully terminal 32-member result can publish the
+canonical SP2 identity partition; an unresolved member remains explicit and
+suppresses that partition.  `COMPLETE` is root-last and the terminal campaign
+itself is not a resume input.  Fault-injection, drift,
+orphan, terminal-root, and unresolved controls pass, as do the real singleton
+and batch SP2 Julia controls.  The clean-commit campaign has not yet run, so
+there is no observed class count, external comparison, novelty, admission,
+release, writer, or product conclusion.
+
 ### Generated proposal experiment
 
 The generated context-free/literature-informed proposal bridge and existing
@@ -304,7 +334,7 @@ production backend, or grant scientific authority.
 
 | priority | line | next closure condition |
 |---|---|---|
-| E0 | rapid complete-category search | run the implemented and ordinary-verifier-qualified 32-point nontrivial-associator pointed-`V4` quadratic-form stratum through retained terminal SP2 identity and exact equivalence/deduplication; run the first real matched proposal pair when a real harness exists; inspect complete denominators before widening to rank 8 or reallocating methods |
+| E0 | rapid complete-category search | execute the implementation- and continuation-qualified fixed 32-point pointed-`V4` terminal campaign from one clean commit; inspect its complete retained-outcome/SP2 identity-equivalence partition; run the first real matched proposal pair when a real harness exists; keep rank 8 and method reallocation behind that complete terminal inspection |
 | E1 | solver, verifier, equivalence, performance, and observability | retain the now-closed transaction-staging duplicate-work boundary and use terminal or phase-native A1/R4/Z5 evidence to remove only the next measured duplicate exact work, expose remaining black boxes, and improve exact equivalence; accept only equation/output-preserving changes and never patch a live run |
 | E2 | external benchmark and lane-neutral product boundary | close source-owned AnyonWiki/GHY/Kac semantic residuals and complete record dispositions; separately implement ADR-0050 P0--P3 comparison, exact current scope, trust selection, and immutable product activation at their dependencies |
 | E3 | assurance and common writer | attach claim-selected independent evidence, released category identity/admission, and the common writer to retained candidates without repeating proposal or category algebra |
@@ -318,21 +348,23 @@ can be inferred from a valid candidate.
 
 ## Full remaining work and shortfalls
 
-1. Configure and run the real generated matched pair twice under the frozen
-   harness; inspect generation manifests and cheap exactification accounting
-   before expensive `F/R` work.
-2. Retain the implemented 32-point pointed-`V4` quadratic-form compiler and
-   its 32-positive/one-negative canonical-verifier qualification. Route every
-   point through the finite-symmetry/retained-outcome composition, then compute
-   the complete terminal SP2 identity/equivalence partition and exact
-   deduplication. Keep deterministic, real-LLM, and GAP controls in the same
-   accounting without treating method as a coordinate or verdict; do not
-   widen to rank 8 before inspecting the complete bounded denominator.
-3. Connect retained terminal identities to the existing equivalence and
-   deduplication owners. Add profile-specific adapters only where the scalar
-   owner does not apply; the general-matrix identity gap remains explicit. Do
-   not fork a search-specific database, verifier, identity kernel, or resume
-   framework.
+1. Retain the implemented 32-point pointed-`V4` quadratic-form compiler, its
+   32-positive/one-negative canonical-verifier qualification, and the fixed
+   terminal campaign owner.  From the exact clean commit that passes the
+   claim-scoped development gate, launch its real denominator in an immutable
+   visible `tmux` safe copy, and inspect all 32 retained outcomes plus the
+   exact SP2 partition before widening to rank 8.  Any unresolved member
+   blocks the partition rather than becoming a negative.
+2. Configure and run the real generated matched pair twice under the frozen
+   harness when that real harness is available; inspect generation manifests
+   and cheap exactification accounting before expensive `F/R` work.
+3. Keep the terminal campaign a thin consumer of the existing bridge and SP2
+   equivalence owner: only complete identical-binding members may continue;
+   partial staging, terminal campaigns, released databases, and changed code
+   are never resume inputs. Add profile-specific adapters only where the
+   scalar owner does not apply; the general-matrix identity gap remains
+   explicit. Do not fork a search-specific database, verifier, identity
+   kernel, or generic resume framework.
 4. Use measured terminal results—not partial output counts—to revise proposal
    strata, LLM share, budgets, and scheduling. Preserve a deterministic
    exploration floor and the external-answer firewall.

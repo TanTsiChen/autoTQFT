@@ -42,6 +42,23 @@
 > GAP remains fixed at proposal/materialization scope; it is not the verifier,
 > a generic `F/R` solver, or a replacement for exact equivalence.
 >
+> The selected complete labelled pointed-`V4` quadratic-form denominator now
+> closes the next implementation boundary.  Its 32 strict parameters produce
+> complete exact `16/27/9` `N/F/R`; every local cocycle and abelian-hexagon
+> check passes, and the canonical Julia control proves all 32 while disproving
+> a corrupted semion.  A fixed campaign owner delegates each point to the
+> existing retained-outcome bridge and partitions canonical SP2 bytes only
+> after all 32 members publicly reopen.  Continuation is deliberately local:
+> only a complete member under the identical clean commit/tree, stratum,
+> ruleset, and source bytes is eligible; partial staging, changed code, a
+> terminal campaign, and released data are not.  Fault-injection controls
+> pass.  Per-member progress declares exact `16/27/9` input dimensions and
+> measured elapsed time, and the shared owner exposes ordinary-verification,
+> fresh-replay, and logical-replay/SP2 boundaries with returned or failed
+> elapsed time.  The real clean-commit campaign remains unrun.  E0 therefore
+> moves to that execution and result inspection, not more generic resume
+> machinery or rank-eight widening.
+>
 > A matched real-LLM pair remains pending a real configured model harness.
 > Fake backends, answer-aware responses, or the current controlling agent do
 > not count as that experiment.  There is no permanent LLM allocation: the

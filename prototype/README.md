@@ -2610,8 +2610,35 @@ are separate propositions.
   proposal adapter and finite-symmetry bridge now accept this as their third
   finite family.  These controls do not compute an automorphism quotient,
   terminal SP2 partition, external novelty, admission, release, or product
-  state; running and deduplicating the full retained-outcome denominator is
-  next.
+  state; the fixed campaign below now owns that downstream computation, but
+  its real retained-outcome denominator is still unrun.
+- `symmetry_pointed_quadratic_form_v4_terminal_campaign.py` owns that fixed
+  32-member execution and no broader family.  Its immutable `PLAN` binds the
+  clean Git commit/tree, exact stratum/ruleset, and all parameter/candidate
+  bytes.  Each member is the existing complete finite-symmetry bridge root;
+  only a fully published member under the same plan may be reused while the
+  campaign is incomplete.  A fresh bridge has already publicly reopened
+  before returning, so its same-call return is checked against the archived
+  bytes/bindings/join without an immediate duplicate deep reopen; reused
+  members and the final post-publication campaign reopen still take the full
+  public path.  Hidden bridge staging is moved to an inert orphan
+  area and recomputed, and any code, contract, input, or complete-member drift
+  fails closed.  After all 32 members publicly reopen, `RESULT` accounts every
+  terminal or unresolved disposition; `PARTITION` is emitted only when all 32
+  have exact scalar SP2 identities, and groups their canonical identity bytes
+  under `equivalence@v1-joint-fr-gauge@2`; `COMPLETE` is published last.  An
+  unresolved member is never nonexistence, and a terminal campaign, released
+  database, partial coordinate set, or changed implementation is never a
+  continuation input.  Focused controls cover five-member interruption and
+  continuation, orphan isolation, input/code/member drift, terminal-root
+  rejection, an unresolved denominator, and an eight-class synthetic SP2
+  partition.  Each member exposes its exact `16/27/9` input dimensions and
+  measured operational elapsed time, while the shared outcome owner reports
+  ordinary verification, fresh replay, and logical-replay/SP2 phase
+  boundaries with returned or failed elapsed time.  The real 32-point
+  campaign remains unrun, so these tests grant no observed class count,
+  global family census, external comparison,
+  novelty, admission, release, writer, or product authority.
 - `candidate_equivalence.py` decides one frozen candidate/reference pair. It
   first proves the candidate profile and the reference based ring. Exhaustive
   nonisomorphism of their exact fusion tensors is a necessary-invariant

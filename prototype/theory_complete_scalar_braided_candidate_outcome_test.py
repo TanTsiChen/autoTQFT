@@ -306,6 +306,13 @@ def main():
         ("ATOMIC_OUTCOME_PUBLICATION", "STARTED"),
         ("ATOMIC_OUTCOME_PUBLICATION", "RETURNED"),
     } <= {(phase, state) for phase, state, _message in progress_events}
+    assert all(
+        "elapsed_seconds=" in message
+        for phase, state, message in progress_events
+        if phase in {
+            "ORDINARY_VERIFICATION", "FRESH_VERIFIER_REPLAY",
+            "LOGICAL_REPLAY_AND_SP2_IDENTITY",
+        } and state in {"RETURNED", "FAILED"})
 
     print(
         "theory_complete_scalar_braided_candidate_outcome_test: PASS "

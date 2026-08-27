@@ -63,7 +63,13 @@ control exercises this boundary but supplies no verifier, solver, novelty, or
 release authority. The finite-symmetry pointed-`V4` control additionally
 exercises the existing parameter-to-complete-`N/F/R` constructor, shared
 scalar verifier/identity owner, atomic retention, and public reopen. It is
-known-family plumbing, not a new authority or discovery result.
+known-family plumbing, not a new authority or discovery result.  The selected
+32-point pointed-`V4` quadratic-form denominator now composes those existing
+owners through one fixed terminal campaign.  Its only continuation unit is a
+fully published bridge member under the identical clean commit/tree and exact
+input plan; it emits the SP2 partition only after all 32 terminal members
+reopen.  The campaign implementation is qualified but the real denominator is
+unrun, so no observed class count or higher authority exists.
 
 A deterministic search scorer or ranker still belongs to this proposal layer;
 only the released exact-verifier path can establish an exact scientific claim.

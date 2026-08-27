@@ -13,7 +13,12 @@
 > A method-neutral finite-symmetry bridge now also takes one pointed-`V4`
 > parameter through complete `N/F/R`, shared exact identity, retention, and a
 > fresh public reopen; as a known-family control it establishes no discovery
-> or proposal-method advantage.
+> or proposal-method advantage.  The complete labelled 32-point
+> quadratic-form stratum and its fixed terminal owner are now
+> implementation-qualified.  Only fully published same-plan bridge members
+> survive interruption, and an SP2 partition is withheld unless all 32
+> members are terminal.  The real campaign remains unrun, so its class count,
+> external status, and discovery status remain open.
 > External three-database comparison and stronger assurance proceed after
 > candidate freeze and may finish asynchronously.  See
 > [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),

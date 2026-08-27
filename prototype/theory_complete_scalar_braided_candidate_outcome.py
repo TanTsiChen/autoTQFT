@@ -19,6 +19,7 @@ import shutil
 import stat
 import sys
 import tempfile
+import time
 from types import MappingProxyType
 
 import jsonschema
@@ -104,12 +105,18 @@ def _emit_progress(phase, state, message):
 
 def _observed_call(phase, label, function, /, *args, **kwargs):
     _emit_progress(phase, "STARTED", label + " entered")
+    started = time.monotonic()
     try:
         returned = function(*args, **kwargs)
     except Exception:
-        _emit_progress(phase, "FAILED", label + " did not return normally")
+        _emit_progress(
+            phase, "FAILED",
+            "%s did not return normally; elapsed_seconds=%.3f" %
+            (label, time.monotonic() - started))
         raise
-    _emit_progress(phase, "RETURNED", label + " returned")
+    _emit_progress(
+        phase, "RETURNED", "%s returned; elapsed_seconds=%.3f" %
+        (label, time.monotonic() - started))
     return returned
 
 

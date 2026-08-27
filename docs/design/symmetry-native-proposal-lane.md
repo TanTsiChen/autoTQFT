@@ -18,8 +18,16 @@ constructor and shared retained scalar outcome owner. The immutable pointed
 control closed complete `16/27/9` `N/F/R`, SP2 identity, atomic publication,
 and a fresh byte-identical public reopen. This proves only the known-family
 composition boundary. It neither measures an LLM nor proves family coverage,
-equivalence, novelty, admission, or release. Broader discovery-oriented
-symmetry families and the matched real LLM pilot remain separate next nodes.
+equivalence, novelty, admission, or release.  The selected labelled
+quadratic-form successor now enumerates all 32 pointed-`V4` parameters,
+materializes complete exact `16/27/9` `N/F/R`, and passes local formula checks
+plus the canonical Julia verifier.  Its fixed terminal campaign is also
+implementation-qualified: it delegates to the same bridge, permits only
+complete same-commit/same-input member continuation, and withholds its SP2
+partition if any member is unresolved.  The real 32-member run remains unrun,
+so the immediate symmetry E0 node is execution and inspection of that exact
+denominator—not a claimed 32-class quotient.  Broader discovery-oriented
+symmetry families and the matched real LLM pilot remain separate later nodes.
 
 **Status:** architecture plus a proposal-only exact `A1` S0 slice and the first
 finite exact `A1` S1 family manifest. The listed S1 levels have complete

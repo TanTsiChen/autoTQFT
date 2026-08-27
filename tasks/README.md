@@ -59,6 +59,17 @@ to category versus symmetry coordinates; no permanent LLM fraction is a task
 invariant. Long A1, `R4_005`, Z5, and external benchmark computations retain
 their own ledger evidence but do not serialize development of this loop.
 
+The immediate fixed-denominator node is no longer campaign-framework design.
+The complete 32-point pointed-`V4` constructor, canonical-verifier controls,
+shared bridge route, and conservative terminal campaign owner are implemented
+and focused-tested.  The next execution consumes only an exact clean commit
+that passes the claim-scoped development gate: run the real campaign from an
+immutable visible `tmux` safe copy, then inspect all retained outcomes plus the
+SP2 partition.  Only a complete member under the identical clean
+commit/tree and exact input plan may continue after interruption; partial
+staging, terminal campaigns, changed code, and released data remain ineligible.
+An unresolved member keeps the partition open and is never nonexistence.
+
 `checkpoint.json` remains one resumable checkpoint for the primary in-flight
 scientific lane; it is not a serialization lock on every safe parallel task.
 The task ledger and the

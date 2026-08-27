@@ -28,6 +28,7 @@ const Exact = Nemo.QQBarFieldElem
 const _Word = Tuple{Vararg{Int}}
 const _Monomial = Tuple{_Word,_Word}
 const _WORD_CACHE = Dict{Tuple{Int,Int},Vector{_Word}}()
+const _F_BLOCK_PROGRESS_DIMENSION_THRESHOLD = 12
 
 reject(message) = error("cyclic near-group Cuntz construction: " * message)
 
@@ -718,16 +719,20 @@ function _object_action(context, object, element)
         _apply_images(element, context.rho_images)
 end
 
-function _path_coordinates(context, basis, value)
+function _path_coordinates(context, basis, value, advance, prefix)
     alphabet_size = context.alphabet_size
-    coefficients = [_scalar_value(
-        _multiply(_star(vector), value), alphabet_size)
-        for vector in basis]
+    coefficients = Exact[]
+    for (index, vector) in enumerate(basis)
+        push!(coefficients, _scalar_value(
+            _multiply(_star(vector), value), alphabet_size))
+        advance((prefix..., "PATH_COORDINATE", index))
+    end
     replay = _sum_elements(
         _scale(coefficients[index], basis[index])
         for index in eachindex(basis))
     _assert_equal(replay, value, alphabet_size,
         "fusion paths do not span the same exact intertwiner")
+    advance((prefix..., "PATH_REPLAY"))
     coefficients
 end
 
@@ -812,26 +817,47 @@ function construct_cyclic_near_group_category(
             length(left_paths) == length(right_paths) ||
                 reject("left and right fusion-path dimensions differ")
             right_basis = [path[4] for path in right_paths]
-            for first in eachindex(right_basis), second in eachindex(right_basis)
-                inner = _scalar_value(
-                    _multiply(_star(right_basis[first]), right_basis[second]),
-                    context.alphabet_size)
-                inner == (first == second ? Q(1) : Q(0)) ||
-                    reject("right fusion-path basis is not orthonormal")
-            end
-            for (e, alpha, beta, left_map) in left_paths
-                coefficients = _path_coordinates(context, right_basis, left_map)
-                for (index, (f, gamma, delta, _right_map)) in
-                        enumerate(right_paths)
-                    block = get!(
-                        fblocks,
-                        (labels[a + 1], labels[b + 1], labels[c + 1],
-                         labels[d + 1], labels[e + 1], labels[f + 1]),
-                        Dict{NTuple{4,Int},Exact}())
-                    key = (alpha, beta, gamma, delta)
-                    haskey(block, key) && reject("F coordinate emitted twice")
-                    block[key] = coefficients[index]
+            path_dimension = length(right_basis)
+            block_prefix = (a, b, c, d)
+            compile_block = function(inner_advance)
+                for first in eachindex(right_basis),
+                        second in eachindex(right_basis)
+                    inner = _scalar_value(
+                        _multiply(
+                            _star(right_basis[first]), right_basis[second]),
+                        context.alphabet_size)
+                    inner == (first == second ? Q(1) : Q(0)) ||
+                        reject("right fusion-path basis is not orthonormal")
+                    inner_advance((
+                        block_prefix..., "RIGHT_BASIS_GRAM", first, second))
                 end
+                for (left_ordinal, (e, alpha, beta, left_map)) in
+                        enumerate(left_paths)
+                    coefficients = _path_coordinates(
+                        context, right_basis, left_map, inner_advance,
+                        (block_prefix..., "LEFT_PATH", left_ordinal))
+                    for (index, (f, gamma, delta, _right_map)) in
+                            enumerate(right_paths)
+                        block = get!(
+                            fblocks,
+                            (labels[a + 1], labels[b + 1], labels[c + 1],
+                             labels[d + 1], labels[e + 1], labels[f + 1]),
+                            Dict{NTuple{4,Int},Exact}())
+                        key = (alpha, beta, gamma, delta)
+                        haskey(block, key) &&
+                            reject("F coordinate emitted twice")
+                        block[key] = coefficients[index]
+                    end
+                end
+            end
+            if progress !== nothing && path_dimension >=
+                    _F_BLOCK_PROGRESS_DIMENSION_THRESHOLD
+                block_work = 2 * path_dimension^2 + path_dimension
+                _run_counted_progress_stage(
+                    compile_block, progress, "CUNTZ_F_BLOCK_COMPILER",
+                    block_work)
+            else
+                compile_block(_coordinate -> nothing)
             end
             advance((a, b, c, d))
         end

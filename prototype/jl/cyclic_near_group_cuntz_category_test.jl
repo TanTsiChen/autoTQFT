@@ -151,6 +151,8 @@ expected_f_count(primary) == expected_f_count(conjugate_category) == 263 ||
     ("CUNTZ_FUSION_BASIS", "STARTED", 0, 64),
     ("CUNTZ_FUSION_BASIS", "RETURNED", 64, 64),
     ("CUNTZ_F_COMPILER", "STARTED", 0, 108),
+    ("CUNTZ_F_BLOCK_COMPILER", "STARTED", 0, 300),
+    ("CUNTZ_F_BLOCK_COMPILER", "RETURNED", 300, 300),
     ("CUNTZ_F_COMPILER", "RETURNED", 108, 108),
 ] || error("Z3+3 compiler progress boundary changed")
 all(

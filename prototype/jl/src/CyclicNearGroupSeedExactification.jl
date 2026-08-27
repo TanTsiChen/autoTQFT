@@ -25,6 +25,7 @@ using ..CyclicNearGroupInvariantTarget
 export BSeedRefinement,
        ExactBReconstruction,
        SeedExactificationRejected,
+       normalized_polar_b_seed,
        numeric_b_equation_residuals,
        refine_b_seed,
        exactify_b_approximation
@@ -145,6 +146,60 @@ function _require_seed(branch, seed)
         push!(converted, candidate)
     end
     converted
+end
+
+"""Build a numerical seed from an untrusted polar direction.
+
+The unknown coordinates are scaled onto the exact numerical image of the
+`x=0` autocorrelation sphere.  Relative nonnegative weights and phase turns in
+`[0,1)` remain proposer-controlled; `b(0)` and the total norm do not.  This is
+only seed normalization and makes no equation or category claim.
+"""
+function normalized_polar_b_seed(
+        branch::Target.CyclicNearGroupBranch, weights, phase_turns;
+        precision_bits=256)
+    _require_precision(precision_bits)
+    weights isa AbstractVector && phase_turns isa AbstractVector ||
+        reject("polar seed weights and phases must be vectors")
+    unknown_count = branch.order - 1
+    length(weights) == length(phase_turns) == unknown_count ||
+        reject("polar seed direction shape changed")
+    setprecision(BigFloat, precision_bits) do
+        numeric_weights = BigFloat[]
+        numeric_turns = BigFloat[]
+        for (weight, turn) in zip(weights, phase_turns)
+            weight isa Real && !(weight isa Bool) ||
+                reject("polar seed weights must be real numbers")
+            turn isa Real && !(turn isa Bool) ||
+                reject("polar seed phases must be real numbers")
+            selected_weight = BigFloat(weight)
+            selected_turn = BigFloat(turn)
+            isfinite(selected_weight) && selected_weight >= 0 ||
+                reject("polar seed weights must be finite and nonnegative")
+            isfinite(selected_turn) &&
+                0 <= selected_turn < one(BigFloat) ||
+                reject("polar seed phase turns must lie in [0,1)")
+            push!(numeric_weights, selected_weight)
+            push!(numeric_turns, selected_turn)
+        end
+        if unknown_count == 0
+            delta = real(_complex_midpoint(branch.delta, precision_bits))
+            return Complex{BigFloat}[-inv(delta)]
+        end
+        weight_norm_squared = sum(abs2, numeric_weights)
+        weight_norm_squared > 0 ||
+            reject("polar seed direction must have positive norm")
+        delta = real(_complex_midpoint(branch.delta, precision_bits))
+        b_zero = -inv(delta)
+        unknown_energy =
+            one(BigFloat) - inv(delta) - abs2(b_zero)
+        unknown_energy > 0 || reject("polar seed energy is not positive")
+        scale = sqrt(unknown_energy / weight_norm_squared)
+        Complex{BigFloat}[
+            b_zero;
+            [scale * weight * cis(2big(pi) * turn)
+             for (weight, turn) in zip(numeric_weights, numeric_turns)]]
+    end
 end
 
 function _complex_residuals(parameters, b, n)

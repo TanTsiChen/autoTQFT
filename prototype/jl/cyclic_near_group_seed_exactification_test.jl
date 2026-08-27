@@ -138,15 +138,14 @@ end
     # This control uses only the frozen Z5 target and a source-blind phase
     # grid.  It asserts route feasibility, not completeness or a stored answer.
     z5_branch = first(enumerate_cyclic_near_group_branches(5))
-    z5_delta = real(approximate([z5_branch.delta], 256)[1])
-    z5_b_zero = -inv(z5_delta)
-    z5_amplitude = sqrt(
-        (one(BigFloat) - inv(z5_delta) - abs2(z5_b_zero)) /
-        (z5_branch.order - 1))
-    z5_seed = Complex{BigFloat}[
-        z5_b_zero;
-        [z5_amplitude * cis(2big(pi) * phase)
-         for phase in BigFloat[0, 1 // 4, 1 // 2, 3 // 4]]]
+    z5_seed = normalized_polar_b_seed(
+        z5_branch,
+        fill(1, 4),
+        [0, 1 // 4, 1 // 2, 3 // 4];
+        precision_bits=256)
+    @test abs(sum(abs2, z5_seed) -
+          (one(BigFloat) - inv(real(approximate(
+              [z5_branch.delta], 256)[1])))) < big"1e-70"
     z5_coarse = refine_b_seed(
         z5_branch, z5_seed;
         precision_bits=256,
@@ -173,6 +172,10 @@ end
     @test all(row -> iszero(row.residual),
         b_equation_residuals(z5_branch, z5_exact.b))
     @test length(z5_exact.recognition_parameters) == 4
+    @test_throws SeedExactificationRejected normalized_polar_b_seed(
+        z5_branch, zeros(4), fill(0, 4))
+    @test_throws SeedExactificationRejected normalized_polar_b_seed(
+        z5_branch, ones(4), fill(1, 4))
 end
 
 println("cyclic_near_group_seed_exactification_test: PASS")

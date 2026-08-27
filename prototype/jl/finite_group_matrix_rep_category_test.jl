@@ -135,10 +135,11 @@ mktempdir() do directory
     returns = [(event.phase, event.completed, event.total) for event in events
                if event.state == "RETURNED"]
     starts == [
+        ("EXACT_SPEC_VALUE_RECONSTRUCTION", 138),
         ("MATRIX_PENTAGON", 1846),
         ("MATRIX_HEXAGON", 356),
     ] || error("A4 matrix progress denominator changed")
-    length(returns) == 2 || error("A4 matrix progress phase count changed")
+    length(returns) == 3 || error("A4 matrix progress phase count changed")
     all(returns[index] ==
         (starts[index][1], starts[index][2], starts[index][2])
         for index in eachindex(starts)) ||
@@ -150,6 +151,33 @@ mktempdir() do directory
         event.standalone_authority === false
         for event in events) ||
         error("matrix progress event gained authority")
+
+    mutated_F = deepcopy(a4.F)
+    mutated_base = ("1pp", "1pp", "1pp", "1", "1p", "1p")
+    mutated_coordinate = (1, 1, 1, 1)
+    mutated_F[mutated_base][mutated_coordinate] == Solve.Verify.QQb(1) ||
+        error("A4 fixed mutation control changed")
+    mutated_F[mutated_base][mutated_coordinate] += 1
+    mutated_path = joinpath(directory, "a4-mutated.spec.json")
+    Solve.emit_matrix_spec(
+        a4.labels, a4.unit, a4.fusion, mutated_F, mutated_path;
+        rblocks = a4.R, ring = a4.ring, cat = a4.category)
+    mutated_events = Any[]
+    mutated_verdict = Solve.Verify.verify_fusion_category_v2(
+        mutated_path; progress = event -> push!(mutated_events, event))
+    mutated_verdict == (
+        :DISPROVED,
+        "pentagon (1p,1p,1pp,1pp,1,1pp | 1p,1pp,1p) " *
+        "idx (1,1,1;1,1,1)",
+    ) || error("A4 matrix first-failure verdict changed")
+    failed = only(event for event in mutated_events
+        if event.phase == "MATRIX_PENTAGON" && event.state == "FAILED")
+    failed.coordinate == (
+        "1p", "1p", "1pp", "1pp", "1",
+        "1pp", "1p", "1pp", "1p", 1, 1, 1, 1, 1, 1,
+    ) || error("A4 matrix first-failure coordinate changed")
+    failed.completed == 210 ||
+        error("A4 matrix first-failure completed count changed")
 
     println(
         "finite_group_matrix_rep_category_test: PASS ",

@@ -1170,6 +1170,20 @@ function _verify_fusion_category_v2_loaded(
             for g in positive_outputs[(f, c)]
                 Nc(g, d, e) || continue
                 for k in positive_right_inputs[(a, e)]
+                    # In every RHS term the first two F factors are
+                    # independent of (l,n1,r1).  Preserve the established
+                    # s1/s2/t1 summation and equation order, but form that
+                    # exact left-associated product only once when more than
+                    # one right path will request it.  The cache is local to
+                    # this fixed (a,b,c,d,e,f,g,k) block and is never returned.
+                    rhs_prefix_reuse = sum(
+                        Nv(c, d, l) * Nv(b, l, k)
+                        for l in positive_outputs[(c, d)]; init=0)
+                    rhs_prefix_cache = rhs_prefix_reuse > 1 ?
+                        Dict{
+                            Tuple{
+                                String,Int,Int,Int,Int,Int,Int,Int},
+                            typeof(Z)}() : nothing
                     for l in positive_outputs[(c, d)]
                         Nc(b, l, k) || continue
                         for m1 in 1:Nv(a, b, f),
@@ -1189,8 +1203,27 @@ function _verify_fusion_category_v2_loaded(
                                 for s1 in 1:Nv(b, c, h),
                                     s2 in 1:Nv(a, h, g),
                                     t1 in 1:Nv(h, d, k)
-                                    rhs += FMel(a, b, c, g, f, h, m1, m2, s1, s2) *
-                                           FMel(a, h, d, e, g, k, s2, m3, t1, r2) *
+                                    prefix = if rhs_prefix_cache === nothing
+                                        FMel(
+                                            a, b, c, g, f, h,
+                                            m1, m2, s1, s2) *
+                                        FMel(
+                                            a, h, d, e, g, k,
+                                            s2, m3, t1, r2)
+                                    else
+                                        cache_key = (
+                                            h, m1, m2, s1, s2,
+                                            m3, t1, r2)
+                                        get!(rhs_prefix_cache, cache_key) do
+                                            FMel(
+                                                a, b, c, g, f, h,
+                                                m1, m2, s1, s2) *
+                                            FMel(
+                                                a, h, d, e, g, k,
+                                                s2, m3, t1, r2)
+                                        end
+                                    end
+                                    rhs += prefix *
                                            FMel(b, c, d, k, h, l, s1, t1, n1, r1)
                                 end
                             end

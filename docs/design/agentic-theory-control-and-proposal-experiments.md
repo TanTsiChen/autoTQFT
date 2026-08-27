@@ -513,6 +513,26 @@ the 17 distinct degree-sixteen invariant/conjugate values was interrupted
 after 120 seconds inside its own QQBar primitive-element search, so that
 black-box conversion is not accepted as a hot-path replacement. A narrower
 field-generator design requires separate exact and measured evidence.
+The primary general matrix verifier now also removes one exact duplication
+visible in the active Z5 verification traces.  For a fixed
+`(a,b,c,d,e,f,g,k)` pentagon block, the first two left-associated RHS `F`
+factors are independent of `(l,n1,r1)`.  A call-local cache forms that prefix
+once only when the exact right-path reuse count exceeds one; it retains the
+existing label, external-index, `s1/s2/t1`, addition, and first-failure orders.
+On the frozen `Z5+5` fusion structure this changes 4,114,250 prefix requests to
+219,275 exact prefix products and changes total QQBar multiplication requests
+from 8,447,775 to 4,552,800 over the unchanged 61,250 pentagon predicates.
+Complete A4, `Aff_1(F5)`, and both `Z3+3` conjugate controls remain PROVED, and
+one fixed A4 F-coordinate mutation has the identical old/current DISPROVED
+message and coordinate after exactly 210 prior completed predicates.  A
+fresh-process same-input
+`Aff_1(F5)` directional check under the loaded host observed old times of about
+0.337 and 0.279 seconds and successor times of about 0.152 and 0.237 seconds.
+This is a small local observation plus a structural operation count, not a Z5
+wall-time or peak-memory bound.  The cache is not persisted, is not resume
+state, and does not enter the independent Atlas implementation.  The active
+survivor-5/6 workers remain bound to predecessor bytes and are not hot-patched
+or reinterpreted.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

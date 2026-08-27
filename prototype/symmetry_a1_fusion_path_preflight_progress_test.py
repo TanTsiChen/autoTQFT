@@ -21,7 +21,7 @@ PREFIX = b"AUTOTQFT_PROGRESS "
 EXPECTED_INPUT_SHA256 = (
     "657adc8bf372b6b9dbb05c958e838463ec8fc3a6e895f89eec5c4136f22302e7")
 EXPECTED_STDOUT_SHA256 = (
-    "df90a17d3e499de1064f0cec6dc53c9bf2c353f6b659f971d1ea291273ee17c6")
+    "6e17fc838236cc255cda64d21ec2de5a002f082e60978981379a1de511e325f1")
 EXPECTED_PHASE_TOTALS = {
     "PATH_INPUT_LOAD": 1,
     "EXACT_SPEC_VALUE_RECONSTRUCTION": 678,
@@ -96,8 +96,9 @@ def main():
         ])
     assert completed.returncode == 0, completed.stderr.decode(
         "utf-8", "replace")
-    assert hashlib.sha256(completed.stdout).hexdigest() == (
-        EXPECTED_STDOUT_SHA256)
+    actual_stdout_sha256 = hashlib.sha256(completed.stdout).hexdigest()
+    assert actual_stdout_sha256 == EXPECTED_STDOUT_SHA256, (
+        actual_stdout_sha256, EXPECTED_STDOUT_SHA256)
     assert PREFIX not in completed.stdout
 
     path_events = [

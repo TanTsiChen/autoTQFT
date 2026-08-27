@@ -1,5 +1,26 @@
 # Scope, stages, status — the canonical map
 
+> **2026-08-27T14:54Z matrix-verifier successor:** the primary exact matrix
+> pentagon path now reuses only the left-associated product of the first two
+> RHS `F` factors within one fixed outer-label block.  Those factors are
+> independent of `(l,n1,r1)`; the equation, `s1/s2/t1` summation, addition,
+> label, and first-failure orders remain unchanged.  On the exact `Z5+5`
+> fusion structure, 4,114,250 prefix requests reduce to 219,275 exact prefix
+> products, and total QQBar multiplication requests reduce structurally from
+> 8,447,775 to 4,552,800 across all 61,250 matrix-pentagon predicates.  The
+> cache is enabled only when the exact right-path reuse count exceeds one,
+> remains local to one verifier call, and is neither persisted nor resume
+> state.  Complete A4, `Aff_1(F5)`, and both `Z3+3` conjugate controls remain
+> exactly PROVED; an A4 single-coordinate mutation returns the same old/new
+> first failure after 210 completed predicates.  A noisy same-input
+> `Aff_1(F5)` local A/B
+> showed no regression in either ordering, but no Z5 wall-time, peak-memory,
+> or universal speedup claim follows.  The independent Atlas implementation
+> is unchanged.  The unactivated A1 path candidate was fail-closed rebound to
+> Verify SHA-256 `d6cc331b...a6be2`, qualification `15a83b23...acb0e`, and a
+> freshly bound level-5 differential whose 11 exact phases all pass.  Existing
+> immutable A1 and Z5 workers retain their old bytes and are not reinterpreted.
+>
 > **2026-08-27T14:26Z A1 exact-arithmetic successor:** the unactivated
 > fusion-path candidate now computes each validated nonunit `R` inverse once
 > per verification call and reuses it only inside the two exact hexagon

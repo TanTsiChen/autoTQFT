@@ -22,12 +22,12 @@ export candidate_contract,
 const RESULT_SCHEMA =
     "symmetry-a1-fusion-path-verifier-differential@v1-candidate"
 const VERIFY_SOURCE_SHA256 =
-    "d839ab89832fccbc7da98030f8f587161d04aea30299c1ab830cbc2cae8981e4"
+    "d6cc331b90a8495826a2568ace80f012166170a8109512ff299863b4a63a6be2"
 const SCHEDULER_QUALIFICATION_ID =
     "symmetry-a1-fusion-path-scheduler-qualification-sha256:" *
-    "9cf5f3f92efcc7a31ead4fc0b2ebf105d55273fac950c217554557787328220e"
+    "15a83b23400cc0800f9d013295188f9862effa9808fbe5dd52a958a971bacb0e"
 const SCHEDULER_QUALIFICATION_SHA256 =
-    "b459e9d583219c81f8f34dae5b6fda6129f5829a820c521154d0e609593d7225"
+    "14ab5aabef4b57f2b6d061ddd53f84b375d92e06aa32710222435dd827c47233"
 const QUALIFIED_LEVELS = Tuple(5:14)
 const PATH_PENTAGON_ROW_COUNTS = (
     13_328,

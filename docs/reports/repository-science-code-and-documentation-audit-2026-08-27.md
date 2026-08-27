@@ -277,9 +277,16 @@ canonical SP2 identity partition; an unresolved member remains explicit and
 suppresses that partition.  `COMPLETE` is root-last and the terminal campaign
 itself is not a resume input.  Fault-injection, drift,
 orphan, terminal-root, and unresolved controls pass, as do the real singleton
-and batch SP2 Julia controls.  The clean-commit campaign has not yet run, so
-there is no observed class count, external comparison, novelty, admission,
-release, writer, or product conclusion.
+and batch SP2 Julia controls.  The full clean-commit denominator has not yet
+run, so there is no observed class count, external comparison, novelty,
+admission, release, writer, or product conclusion.  Its first clean-commit
+one-member observability preflight failed closed before publishing a member or
+terminal document: the outer campaign passed an absolute source-candidate path
+to the bridge's safe-relative-path API.  The preserved root contains `PLAN` and
+materialized inputs, reports zero published members, and cannot continue after
+the implementation binding changes.  The wrapper now supplies fixed relative
+`CANDIDATE.json`; a direct production-call regression locks that contract.  A
+new exact-commit preflight is therefore required before the denominator starts.
 
 ### Generated proposal experiment
 
@@ -334,7 +341,7 @@ production backend, or grant scientific authority.
 
 | priority | line | next closure condition |
 |---|---|---|
-| E0 | rapid complete-category search | execute the implementation- and continuation-qualified fixed 32-point pointed-`V4` terminal campaign from one clean commit; inspect its complete retained-outcome/SP2 identity-equivalence partition; run the first real matched proposal pair when a real harness exists; keep rank 8 and method reallocation behind that complete terminal inspection |
+| E0 | rapid complete-category search | repeat the fixed 32-point pointed-`V4` campaign's one-member observability preflight from the new clean commit, then execute and inspect its complete retained-outcome/SP2 identity-equivalence partition; run the first real matched proposal pair when a real harness exists; keep rank 8 and method reallocation behind that complete terminal inspection |
 | E1 | solver, verifier, equivalence, performance, and observability | retain the now-closed transaction-staging duplicate-work boundary and use terminal or phase-native A1/R4/Z5 evidence to remove only the next measured duplicate exact work, expose remaining black boxes, and improve exact equivalence; accept only equation/output-preserving changes and never patch a live run |
 | E2 | external benchmark and lane-neutral product boundary | close source-owned AnyonWiki/GHY/Kac semantic residuals and complete record dispositions; separately implement ADR-0050 P0--P3 comparison, exact current scope, trust selection, and immutable product activation at their dependencies |
 | E3 | assurance and common writer | attach claim-selected independent evidence, released category identity/admission, and the common writer to retained candidates without repeating proposal or category algebra |
@@ -351,10 +358,12 @@ can be inferred from a valid candidate.
 1. Retain the implemented 32-point pointed-`V4` quadratic-form compiler, its
    32-positive/one-negative canonical-verifier qualification, and the fixed
    terminal campaign owner.  From the exact clean commit that passes the
-   claim-scoped development gate, launch its real denominator in an immutable
-   visible `tmux` safe copy, and inspect all 32 retained outcomes plus the
-   exact SP2 partition before widening to rank 8.  Any unresolved member
-   blocks the partition rather than becoming a negative.
+   claim-scoped development gate, repeat the one-member observability preflight
+   in an immutable visible `tmux` safe copy.  The prior zero-member failed root
+   is evidence only and must not be continued.  After the fixed invocation
+   passes, continue the real denominator and inspect all 32 retained outcomes
+   plus the exact SP2 partition before widening to rank 8.  Any unresolved
+   member blocks the partition rather than becoming a negative.
 2. Configure and run the real generated matched pair twice under the frozen
    harness when that real harness is available; inspect generation manifests
    and cheap exactification accounting before expensive `F/R` work.

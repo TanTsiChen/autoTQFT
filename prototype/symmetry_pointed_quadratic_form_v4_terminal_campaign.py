@@ -414,7 +414,7 @@ def _move_orphan_staging(output: Path, operations):
 
 def _production_member_run(input_root, member, repo, environment):
     return BRIDGE.run_real(
-        os.fspath(input_root / _CANDIDATE_FILE),
+        _CANDIDATE_FILE,
         source_root=os.fspath(input_root),
         output_directory=os.fspath(member), repo=repo,
         environment=environment)

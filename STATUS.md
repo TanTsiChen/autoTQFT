@@ -81,10 +81,18 @@
 > the real singleton/batch SP2 Julia controls pass.  Per-member exact input
 > dimensions and elapsed time plus timed verifier/replay/SP2 phase returns now
 > close its observability-before-launch boundary.  This closes campaign
-> implementation and continuation qualification, not its real denominator:
-> no clean-commit 32-point retained-outcome run, observed SP2 class count,
-> external comparison, or novelty claim has yet closed.  Executing and
-> inspecting that terminal denominator is the immediate E0 node.
+> implementation and continuation qualification, not its real denominator.
+> The first clean-commit one-member observability preflight failed closed
+> before publishing any member or terminal document because the outer wrapper
+> supplied an absolute candidate path to the bridge's safe-relative-path API.
+> The preserved root contains only `PLAN` and materialized inputs, reports zero
+> published members, and is ineligible for continuation after the code change.
+> The wrapper now supplies fixed relative `CANDIDATE.json`, with a direct
+> production-call regression locking that contract.  No clean-commit 32-point
+> retained-outcome run, observed SP2 class count, external comparison, or
+> novelty claim has yet closed.  Repeating the one-member preflight from the
+> new exact commit, then executing and inspecting the terminal denominator, is
+> the immediate E0 node.
 > These known controls grant no discovery,
 > novelty, release, or product authority.  The real generated-LLM matched pair
 > is implemented but remains scientifically unrun until a real configured

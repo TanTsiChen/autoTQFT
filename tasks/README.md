@@ -65,7 +65,13 @@ shared bridge route, and conservative terminal campaign owner are implemented
 and focused-tested.  The next execution consumes only an exact clean commit
 that passes the claim-scoped development gate: run the real campaign from an
 immutable visible `tmux` safe copy, then inspect all retained outcomes plus the
-SP2 partition.  Only a complete member under the identical clean
+SP2 partition.  The first one-member observability preflight failed closed
+before any member or terminal document was published because its wrapper
+violated the bridge's safe-relative source-path contract.  The fixed relative
+`CANDIDATE.json` call is regression-tested; the old zero-member root is
+preserved as operational evidence but is not reusable.  Repeat that preflight
+from the new exact clean commit before continuing the denominator.  Only a
+complete member under the identical clean
 commit/tree and exact input plan may continue after interruption; partial
 staging, terminal campaigns, changed code, and released data remain ineligible.
 An unresolved member keeps the partition open and is never nonexistence.

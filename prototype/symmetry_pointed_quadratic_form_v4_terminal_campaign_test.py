@@ -184,6 +184,30 @@ def main():
         "pointed quadratic V4 terminal campaign: UNRUN "
         "(explicit --run-real required)\n")
 
+    captured_bridge_call = {}
+    original_bridge_run = CAMPAIGN.BRIDGE.run_real
+
+    def capture_bridge_run(source_candidate_file, **kwargs):
+        captured_bridge_call["source_candidate_file"] = source_candidate_file
+        captured_bridge_call.update(kwargs)
+        return {"captured": True}
+
+    CAMPAIGN.BRIDGE.run_real = capture_bridge_run
+    try:
+        assert CAMPAIGN._production_member_run(
+            Path("synthetic-input-root"), Path("synthetic-member-root"),
+            "synthetic-repository-root", {"AUTOTQFT_TEST": "relative-source"}) == {
+                "captured": True}
+    finally:
+        CAMPAIGN.BRIDGE.run_real = original_bridge_run
+    assert captured_bridge_call == {
+        "source_candidate_file": CAMPAIGN._CANDIDATE_FILE,
+        "source_root": "synthetic-input-root",
+        "output_directory": "synthetic-member-root",
+        "repo": "synthetic-repository-root",
+        "environment": {"AUTOTQFT_TEST": "relative-source"},
+    }
+
     repo = os.fspath(Path(__file__).resolve().parents[1])
     with tempfile.TemporaryDirectory(
             prefix="autotqft-pointed-quadratic-v4-terminal-test-") as root:

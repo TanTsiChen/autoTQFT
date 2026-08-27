@@ -2636,7 +2636,13 @@ are separate propositions.
   measured operational elapsed time, while the shared outcome owner reports
   ordinary verification, fresh replay, and logical-replay/SP2 phase
   boundaries with returned or failed elapsed time.  The real 32-point
-  campaign remains unrun, so these tests grant no observed class count,
+  denominator remains unrun.  Its first clean-commit one-member observability
+  preflight stopped before publishing a member because this outer wrapper
+  passed an absolute candidate path to the bridge's safe-relative-path API.
+  The wrapper now passes fixed relative `CANDIDATE.json`, and a direct
+  production-call regression locks the bridge invocation.  The preserved
+  zero-member root is operational failure evidence, not continuation input.
+  These tests and that failed preflight grant no observed class count,
   global family census, external comparison,
   novelty, admission, release, writer, or product authority.
 - `candidate_equivalence.py` decides one frozen candidate/reference pair. It

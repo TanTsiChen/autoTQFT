@@ -412,10 +412,16 @@ already observed representative point 16 is excluded from both arms.  All
 sixteen parameter/envelope files are deterministically materializable and all
 eight selected parameters compile to complete unverified `N/F/R`; no selected
 point ordinary, Atlas, or SP2 outcome was available at freeze time.  A thin
-executor must reuse the existing verifier and identity owners without adding
-another persistence framework.  The next discovery-oriented family must then
-move beyond a known closed normal-form family.  Neither step waits for the
-running rank-four category-coordinate search.
+executor now reuses the shared finite-symmetry slot chain, ordinary verifier,
+logical replay, and SP2 owner without adding persistence or resume state.  It
+retains every slot in the denominator and embeds complete exact N/F/R bytes
+only for slots that close all three verification/identity gates; unresolved or
+rejected materializations cannot be emitted as categories.  Its no-runtime
+control accounts for all eight operationally unresolved slots and its
+progress/accounting tamper controls pass.  The committed real 4+4 run remains
+unexecuted.  After that bounded calibration, the next discovery-oriented
+family must move beyond a known closed normal-form family.  Neither step waits
+for the running rank-four category-coordinate search.
 
 ## Experiment required before registering a permanent subagent
 

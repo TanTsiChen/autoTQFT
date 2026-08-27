@@ -366,7 +366,15 @@ def _exact_identity(spec_raw, environment, *, stage_observer=None):
     return kernel["semantic_subject"]
 
 
-def _slot_row(plan, ordinal, candidate_raw, root, environment):
+def _finite_symmetry_slot_row(
+        ordinal, candidate_raw, root, environment, *, candidate_loader,
+        candidate_validator, proposer, parameter_rejections,
+        integrity_reject):
+    """Run the shared complete-N/F/R -> verifier -> logical -> SP2 chain.
+
+    The callbacks bind one finite-symmetry parameter family.  This function
+    owns no selection, denominator, comparison, persistence, or resume policy.
+    """
     started_ns = time.monotonic_ns()
     before = _usage_snapshot()
     counters = {
@@ -395,17 +403,17 @@ def _slot_row(plan, ordinal, candidate_raw, root, environment):
 
     stage = "PARAMETER"
     try:
-        candidate, parameter = _parameter_metadata(candidate_raw, root)
-        _validate_candidate_for_plan(plan, candidate, parameter)
+        candidate, parameter = candidate_loader(candidate_raw, root)
+        candidate_validator(candidate, parameter)
         row["candidate_record_id"] = candidate["candidate_record_id"]
         row["parameter_id"] = parameter["parameter_id"]
         row["matrix_code"] = parameter["body"]["matrix_code"]
         stage = "CONSTRUCTION"
         counters["constructor"] = 1
-        batch = PROPOSAL.propose_pointed_bicharacter_symmetry_category(
+        batch = proposer(
             candidate_raw, root=root, source_mode="source_blind_discovery")
         if len(batch.proposal_ids) != 1:
-            raise PointedBicharacterMethodExperimentRejected(
+            integrity_reject(
                 "one symmetry parameter did not produce exactly one proposal")
         proposal_id = batch.proposal_ids[0]
         proposal_reference, spec_raw = batch.proposal(proposal_id)
@@ -442,11 +450,7 @@ def _slot_row(plan, ordinal, candidate_raw, root, environment):
         row["disposition"] = "OPERATIONAL_UNRESOLVED"
         row["terminal_success"] = False
         row["braided_category_identity_id"] = None
-    except (
-            PROPOSAL.ProposalAdapterRejected,
-            CONSTRUCTOR.PointedBicharacterRejected,
-            PointedBicharacterMethodExperimentRejected,
-            TypeError, ValueError):
+    except parameter_rejections:
         row["disposition"] = (
             "PARAMETER_REJECTED" if stage in {"PARAMETER", "CONSTRUCTION"}
             else "OPERATIONAL_UNRESOLVED")
@@ -461,6 +465,27 @@ def _slot_row(plan, ordinal, candidate_raw, root, environment):
         row["terminal_success"] = False
         row["braided_category_identity_id"] = None
     row["resources"] = _resource_delta(started_ns, before, counters)
+    return row, (
+        None if not row["terminal_success"] else {
+            "proposal_artifact": _copy_exact(proposal_reference),
+            "spec_raw": spec_raw,
+        })
+
+
+def _slot_row(plan, ordinal, candidate_raw, root, environment):
+    row, _terminal = _finite_symmetry_slot_row(
+        ordinal, candidate_raw, root, environment,
+        candidate_loader=_parameter_metadata,
+        candidate_validator=lambda candidate, parameter:
+            _validate_candidate_for_plan(plan, candidate, parameter),
+        proposer=PROPOSAL.propose_pointed_bicharacter_symmetry_category,
+        parameter_rejections=(
+            PROPOSAL.ProposalAdapterRejected,
+            CONSTRUCTOR.PointedBicharacterRejected,
+            PointedBicharacterMethodExperimentRejected,
+            TypeError, ValueError,
+        ),
+        integrity_reject=_reject)
     return row
 
 
@@ -485,7 +510,7 @@ def _validate_reference(reference, schema, label):
         _reject(label + " changed artifact schema")
 
 
-def _validate_rows(rows, expected_slots=None):
+def _validate_rows(rows, expected_slots=None, *, allowed_matrix_codes=None):
     exact_rows = _copy_exact(rows)
     if (
             type(exact_rows) is not list or not exact_rows or
@@ -497,9 +522,21 @@ def _validate_rows(rows, expected_slots=None):
     allowed_dispositions = {
         _TERMINAL_DISPOSITION, *_EXACT_REJECTION_DISPOSITIONS,
         *_UNRESOLVED_DISPOSITIONS}
-    allowed_matrix_codes = {
-        point["matrix_code"] for point in
-        CONSTRUCTOR.stratum_document()["body"]["parameter_points"]}
+    if allowed_matrix_codes is None:
+        allowed_matrix_codes = {
+            point["matrix_code"] for point in
+            CONSTRUCTOR.stratum_document()["body"]["parameter_points"]}
+    else:
+        try:
+            allowed_matrix_codes = frozenset(allowed_matrix_codes)
+        except TypeError as exc:
+            raise PointedBicharacterMethodExperimentRejected(
+                "finite-symmetry matrix-code denominator is invalid") from exc
+        if (
+                not allowed_matrix_codes or
+                any(type(code) is not str or not code
+                    for code in allowed_matrix_codes)):
+            _reject("finite-symmetry matrix-code denominator is invalid")
     invocation_fields = (
         "proposal_constructor_invocations",
         "ordinary_verifier_invocations",

@@ -206,8 +206,15 @@ primary_active_endomorphism = [
     if event.phase == "CUNTZ_ENDOMORPHISM_REPLAY" &&
         event.state == "PROGRESS"]
 primary_active_endomorphism == [
-    ("ACTIVE_RHO_ORTHOGONALITY_BLOCK", "pair_checks", 36),
-    ("ACTIVE_RHO_RANGE_SUM", "image_count", 6),
+    ("ACTIVE_UNITARY_RELATION_BLOCK", "relation_checks", 15,
+     "cached_unitary_adjoint_count", 3),
+    ("ACTIVE_RHO_IMAGE_CONSTRUCTION", "image_count", 6,
+     "cached_unitary_adjoint_count", 3),
+    ("ACTIVE_RHO_ORTHOGONALITY_BLOCK", "pair_checks", 36,
+     "cached_rho_adjoint_count", 6,
+     "cached_unitary_adjoint_count", 3),
+    ("ACTIVE_RHO_RANGE_SUM", "image_count", 6,
+     "cached_rho_adjoint_count", 6),
 ] || error("Z3+3 active endomorphism observations changed")
 primary_active_blocks = [
     event for event in primary_progress
@@ -294,8 +301,15 @@ n1_active_endomorphism = [
     if event.phase == "CUNTZ_ENDOMORPHISM_REPLAY" &&
         event.state == "PROGRESS"]
 n1_active_endomorphism == [
-    ("ACTIVE_RHO_ORTHOGONALITY_BLOCK", "pair_checks", 4),
-    ("ACTIVE_RHO_RANGE_SUM", "image_count", 2),
+    ("ACTIVE_UNITARY_RELATION_BLOCK", "relation_checks", 3,
+     "cached_unitary_adjoint_count", 1),
+    ("ACTIVE_RHO_IMAGE_CONSTRUCTION", "image_count", 2,
+     "cached_unitary_adjoint_count", 1),
+    ("ACTIVE_RHO_ORTHOGONALITY_BLOCK", "pair_checks", 4,
+     "cached_rho_adjoint_count", 2,
+     "cached_unitary_adjoint_count", 1),
+    ("ACTIVE_RHO_RANGE_SUM", "image_count", 2,
+     "cached_rho_adjoint_count", 2),
 ] || error("generic active endomorphism observations changed")
 n1_active_blocks = [
     event for event in n1_progress

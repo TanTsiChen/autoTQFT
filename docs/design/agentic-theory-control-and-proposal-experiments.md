@@ -496,16 +496,23 @@ completed historical traces returned the 236-unit endomorphism replay in about
 1,117.45, 1,118.22, and 1,200.01 seconds. In one trace, the first 97 units
 through `RHO_ORTHOGONALITY|7|2` consumed about 435.31 seconds, while reaching
 the returned `RHO_RANGE_SUM` unit consumed a further 679.65 seconds; the final
-100 covariance units then returned in about 2.50 seconds. The compiler now
-emits one non-counting coordinate before the complete rho-orthogonality block
-and one immediately before the range-sum operation. This adds two stable
-landmarks rather than 236 per-unit messages and leaves every denominator and
-category byte unchanged. The canonical Z3 and generic N1 controls pass. A
-direct use of the generic Hecke common-number-field helper on the 17 distinct
-degree-sixteen invariant/conjugate values was interrupted after 120 seconds
-inside its own QQBar primitive-element search, so that black-box conversion is
-not accepted as a hot-path replacement. A narrower field-generator design
-requires separate exact and measured evidence.
+100 covariance units then returned in about 2.50 seconds. The current
+successor validates all U relations before constructing the larger rho images
+and caches each top-level U and rho adjoint exactly once inside that local
+endomorphism build. The affected Z5 adjoint-construction requests fall from
+175 to 15 while every U, rho-orthogonality, range-sum, and covariance equation
+remains executed; the caches are not retained by the returned F-construction
+context and are not resume data. Four non-counting landmarks now separate the
+U-relation, rho-image construction, rho-orthogonality, and range-sum blocks
+without changing the 236-unit denominator. The canonical Z3 primary and
+conjugate bytes, both 5,346-pentagon replays, the generic N1 control, and the
+18-test survivor compiler contract pass in isolated snapshots. A same-input
+degree-sixteen A/B remains required before claiming a wall-time or peak-memory
+improvement. A direct use of the generic Hecke common-number-field helper on
+the 17 distinct degree-sixteen invariant/conjugate values was interrupted
+after 120 seconds inside its own QQBar primitive-element search, so that
+black-box conversion is not accepted as a hot-path replacement. A narrower
+field-generator design requires separate exact and measured evidence.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

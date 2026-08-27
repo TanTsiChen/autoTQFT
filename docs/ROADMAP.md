@@ -4112,12 +4112,18 @@ bound. Historical degree-sixteen survivor traces now identify endomorphism
 replay as the next compiler bottleneck: three complete 236-unit phases took
 about 1,117.45, 1,118.22, and 1,200.01 seconds, with rho orthogonality and the
 single range-sum check dominating while the final covariance checks were
-short. Two new non-counting coordinates mark entry into the complete
-orthogonality block and the range-sum operation without changing any work
-denominator or category byte. Canonical Z3/N1 and the 18-test survivor
-compilation controls pass. A generic common-number-field conversion did not
-return within a bounded 120-second experiment and was rejected as a direct
-replacement; a narrower generator-based optimization remains experimental.
+short. The current successor first closes every U relation, then constructs
+the rho images, and reuses one local exact adjoint per U/rho element across all
+retained equations. This reduces the affected Z5 top-level adjoint requests
+from 175 to 15 without retaining cache state into F compilation or resume.
+Four non-counting coordinates mark U relations, rho-image construction,
+orthogonality, and range sum without changing any work denominator or category
+byte. Canonical Z3/N1, both 5,346-pentagon replays, and the 18-test survivor
+compilation controls pass. A same-input degree-sixteen A/B remains open, so no
+runtime or peak-memory improvement is claimed. A generic common-number-field
+conversion did not return within a bounded 120-second experiment and was
+rejected as a direct replacement; a narrower generator-based optimization
+remains experimental.
 The exact-sum successor at `b2033691` also replaces repeated whole-dictionary
 copies by one in-place exact accumulation while preserving cancellation of
 zero coefficients. Both canonical Z3 branches, their 5,346-pentagon checks,

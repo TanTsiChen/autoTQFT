@@ -567,7 +567,8 @@ function _unitary(invariants, s_generators, t_generators, g)
     _sum_elements(terms)
 end
 
-function _rho_generator_images(invariants, s_generators, t_generators, unitaries)
+function _rho_generator_images(
+        invariants, s_generators, t_generators, unitary_adjoints)
     n = invariants.order
     delta = invariants.delta
     sqrt_delta = sqrt(delta)
@@ -587,7 +588,7 @@ function _rho_generator_images(invariants, s_generators, t_generators, unitaries
                 _multiply(t_generators[x + 1], t_generators[y + 1])))
         end
         push!(images, _multiply(
-            _sum_elements(summands), _star(unitaries[g + 1])))
+            _sum_elements(summands), unitary_adjoints[g + 1]))
     end
     for z in 0:(n - 1)
         summands = _CuntzElement[]
@@ -679,25 +680,24 @@ function _build_context(invariants, advance)
     unitaries = [_unitary(
         invariants, s_generators, t_generators, g)
         for g in 0:(n - 1)]
-    rho_images = _rho_generator_images(
-        invariants, s_generators, t_generators, unitaries)
-    context = (
-        invariants = invariants,
-        alphabet_size = alphabet_size,
-        s_generators = s_generators,
-        t_generators = t_generators,
-        unitaries = unitaries,
-        rho_images = rho_images,
-    )
+    # Adjoint construction conjugates every exact coefficient.  These
+    # elements are not mutated during one construction context, so compute
+    # each adjoint once and reuse it in every retained equation.
+    unitary_adjoints = _star.(unitaries)
 
+    advance((
+        "ACTIVE_UNITARY_RELATION_BLOCK",
+        "relation_checks", n^2 + 2 * n,
+        "cached_unitary_adjoint_count", length(unitary_adjoints));
+        observe_only=true)
     for g in 0:(n - 1)
         _assert_equal(
-            _multiply(_star(unitaries[g + 1]), unitaries[g + 1]),
+            _multiply(unitary_adjoints[g + 1], unitaries[g + 1]),
             _one_element(), alphabet_size,
             "U representation left unitarity failed")
         advance(("U_LEFT_UNITARITY", g))
         _assert_equal(
-            _multiply(unitaries[g + 1], _star(unitaries[g + 1])),
+            _multiply(unitaries[g + 1], unitary_adjoints[g + 1]),
             _one_element(), alphabet_size,
             "U representation right unitarity failed")
         advance(("U_RIGHT_UNITARITY", g))
@@ -710,11 +710,34 @@ function _build_context(invariants, advance)
         advance(("U_PRODUCT", g, h))
     end
 
+    # Fail closed on the complete U relations before constructing the larger
+    # rho images.  The next non-counting landmark separates this setup from
+    # the retained rho equations without changing their denominator.
+    advance((
+        "ACTIVE_RHO_IMAGE_CONSTRUCTION",
+        "image_count", alphabet_size,
+        "cached_unitary_adjoint_count", length(unitary_adjoints));
+        observe_only=true)
+    rho_images = _rho_generator_images(
+        invariants, s_generators, t_generators, unitary_adjoints)
+    rho_adjoints = _star.(rho_images)
+    context = (
+        invariants = invariants,
+        alphabet_size = alphabet_size,
+        s_generators = s_generators,
+        t_generators = t_generators,
+        unitaries = unitaries,
+        rho_images = rho_images,
+    )
+
     advance((
         "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
-        "pair_checks", alphabet_size^2); observe_only=true)
+        "pair_checks", alphabet_size^2,
+        "cached_rho_adjoint_count", length(rho_adjoints),
+        "cached_unitary_adjoint_count", length(unitary_adjoints));
+        observe_only=true)
     for left in 1:alphabet_size, right in 1:alphabet_size
-        product = _multiply(_star(rho_images[left]), rho_images[right])
+        product = _multiply(rho_adjoints[left], rho_images[right])
         _scalar_value(product, alphabet_size) ==
             (left == right ? Q(1) : Q(0)) ||
             reject("rho images do not preserve Cuntz orthogonality")
@@ -722,9 +745,12 @@ function _build_context(invariants, advance)
     end
     advance((
         "ACTIVE_RHO_RANGE_SUM",
-        "image_count", length(rho_images)); observe_only=true)
+        "image_count", length(rho_images),
+        "cached_rho_adjoint_count", length(rho_adjoints));
+        observe_only=true)
     range_sum = _sum_elements(
-        _multiply(image, _star(image)) for image in rho_images)
+        _multiply(rho_images[index], rho_adjoints[index])
+        for index in eachindex(rho_images))
     _assert_equal(range_sum, _one_element(), alphabet_size,
         "rho images do not preserve the Cuntz range sum")
     advance(("RHO_RANGE_SUM",))
@@ -739,7 +765,7 @@ function _build_context(invariants, advance)
             _alpha(context, g, generators[token]), rho_images)
         conjugated_rho = _multiply(
             _multiply(unitaries[g + 1], rho_images[token]),
-            _star(unitaries[g + 1]))
+            unitary_adjoints[g + 1])
         _assert_equal(
             rho_after_alpha, conjugated_rho, alphabet_size,
             "rho alpha_g = Ad(U_g) rho covariance failed")

@@ -403,10 +403,19 @@ proposal bytes.
 The 64-point denominator is a literature-derived normal-form parameter
 stratum, not 64 inequivalent categories.  A family quotient, SP2 partition,
 C6/C7 assurance, external comparison, novelty, admission, and release all
-remain open.  The next method experiment must freeze a bounded matched subset
-and its proposal budgets before verification; the next discovery-oriented
-family must then move beyond a known closed normal-form family.  Neither step
-waits for the running rank-four category-coordinate search.
+remain open.  The first matched TY subset is now pre-registered by selection
+`braided-ty-v4-calibration-selection-sha256-3fc0ca4fbd8c71bf2f89d0dcb0e6da23910ee69acd2a3e5c9374763a235f04a4`.
+The deterministic arm takes canonical points 1--4.  The main-agent structural
+arm takes points 8, 29, 35, and 58, covering all four bicharacter matrices and
+balancing each of `tau`, both generator signs, and `epsilon` two-to-two.  The
+already observed representative point 16 is excluded from both arms.  All
+sixteen parameter/envelope files are deterministically materializable and all
+eight selected parameters compile to complete unverified `N/F/R`; no selected
+point ordinary, Atlas, or SP2 outcome was available at freeze time.  A thin
+executor must reuse the existing verifier and identity owners without adding
+another persistence framework.  The next discovery-oriented family must then
+move beyond a known closed normal-form family.  Neither step waits for the
+running rank-four category-coordinate search.
 
 ## Experiment required before registering a permanent subagent
 

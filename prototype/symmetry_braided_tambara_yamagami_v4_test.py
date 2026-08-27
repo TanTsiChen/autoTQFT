@@ -16,6 +16,7 @@ import solver_verifier_product_exact_algebraic as ALGEBRAIC
 import solver_verifier_proposal_adapters as PROPOSAL
 import symmetry_braided_tambara_yamagami_v4 as TY
 import theory_candidate as CANDIDATE
+import theory_symmetry_braided_ty_v4_first_calibration as FIRST
 
 
 def rejects(action, label):
@@ -227,6 +228,80 @@ def _exercise_adapter_contract():
             "a category-coordinate TY parameter")
 
 
+def _exercise_frozen_first_calibration_inputs():
+    selection = FIRST.selection_document()
+    assert FIRST.validate_selection(selection) == selection
+    body = selection["body"]
+    control = body["deterministic_control"]
+    guided = body["main_agent_structural"]
+    assert control["point_ordinals"] == [1, 2, 3, 4]
+    assert guided["point_ordinals"] == [8, 29, 35, 58]
+    assert FIRST.KNOWN_PROBE_ORDINAL not in (
+        control["point_ordinals"] + guided["point_ordinals"])
+    assert [
+        row["matrix_code"] for row in guided["selected_points"]
+    ] == ["0110", "0111", "1001", "1110"]
+    for field in (
+            "tau_sign", "epsilon_sign"):
+        assert sorted(
+            row[field] for row in guided["selected_points"]) == [
+                -1, -1, 1, 1]
+    for index in (0, 1):
+        assert sorted(
+            row["generator_delta_signs"][index]
+            for row in guided["selected_points"]) == [-1, -1, 1, 1]
+    boundary = body["pre_verification_information_boundary"]
+    assert boundary["selected_point_ordinary_verifier_outcomes_available"] \
+        is False
+    assert boundary["selected_point_atlas_replay_outcomes_available"] is False
+    assert boundary["selected_point_sp2_identities_available"] is False
+    assert boundary[
+        "known_representative_point_excluded_from_both_arms"] is True
+    assert not any(body["authorities"].values())
+
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-braided-ty-v4-first-inputs-") as temporary:
+        frozen = FIRST.materialize_inputs(temporary)
+        assert len(tuple(Path(temporary).iterdir())) == 16
+        assert frozen["selection"] == selection
+        for arm, expected_kind, expected_ruleset in (
+                ("deterministic_control", "deterministic_enumerator",
+                 FIRST.CONTROL_RULESET),
+                ("main_agent_structural", "main_agent",
+                 FIRST.GUIDED_RULESET)):
+            rows = frozen[arm]
+            assert len(rows) == 4
+            for row in rows:
+                envelope = CI.loads_exact_json(
+                    row["candidate_raw"].decode("utf-8"))
+                CANDIDATE.validate_envelope(envelope, root=temporary)
+                assert envelope["body"]["origin"] == {
+                    "coordinate_lane": "symmetry_coordinate",
+                    "producer_kind": expected_kind,
+                    "producer_ruleset": expected_ruleset,
+                }
+                payload = Path(temporary) / envelope["body"]["payload"][
+                    "file"]
+                parameter = TY.validate_parameter(CI.loads_exact_json(
+                    payload.read_text(encoding="utf-8")))
+                assert parameter["parameter_id"] == row["parameter_id"]
+                batch = PROPOSAL.propose_braided_ty_v4_symmetry_category(
+                    row["candidate_raw"], root=temporary,
+                    source_mode="synthetic_regression")
+                _reference, spec_raw = batch.proposal(batch.proposal_ids[0])
+                DBS.validate_spec_v3(CI.loads_exact_json(
+                    spec_raw.decode("utf-8")))
+        rejects(
+            lambda: FIRST.materialize_inputs(temporary),
+            "a nonempty first-calibration input root")
+
+    changed = copy.deepcopy(selection)
+    changed["body"]["main_agent_structural"]["point_ordinals"][0] = 16
+    rejects(
+        lambda: FIRST.validate_selection(changed),
+        "a post-freeze first-calibration selection change")
+
+
 def _subject(spec, artifact_id):
     raw = CI.canonical_bytes(spec)
     return (
@@ -275,6 +350,7 @@ def main():
     _exercise_exact_root_contract()
     _exercise_parameter_and_construction_contracts()
     _exercise_adapter_contract()
+    _exercise_frozen_first_calibration_inputs()
     exact_status = _exercise_real_verifier_gate()
     print(
         "symmetry_braided_tambara_yamagami_v4_test: exact 64-point "

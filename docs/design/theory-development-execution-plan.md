@@ -26,6 +26,19 @@
 > The exact `fc8722d2` immutable Z3 integration returned zero, published its
 > terminal complete verified identity outcome last, and passed public reopen;
 > this qualifies the composition boundary but is not a discovery observation.
+> The finite-symmetry successor now carries one frozen pointed-`V4` proposal
+> through that same owner.  Exact commit `e014cb38` returned zero with complete
+> `16/27/9` `N/F/R`, terminal SP2 identity, and a byte-identical fresh-process
+> public reopen.  Its phase stream exposed six repeated identity-validation
+> cycles.  Commit `52ebc874` removes the bridge-added duplicate reopens, keeps
+> one final physical reopen, and exposes four coarse outcome stages.  Focused
+> controls and the immutable same-input differential pass: the terminal
+> scientific projection is unchanged while identity-validation cycles fall
+> from six to four.  The non-isolated wall observation is not used as a speed
+> claim.  A separate fresh-process public reopen returns the exact same summary
+> bytes with one identity-validation cycle.
+> Neither control establishes discovery, method advantage, family coverage,
+> equivalence, external status, or lifecycle authority.
 > GAP remains fixed at proposal/materialization scope; it is not the verifier,
 > a generic `F/R` solver, or a replacement for exact equivalence.
 >

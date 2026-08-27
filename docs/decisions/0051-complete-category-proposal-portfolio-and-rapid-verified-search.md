@@ -155,6 +155,34 @@ root-last complete unit under identical bindings.  Partial numerical or CAS
 state, completed campaigns, verified-category roots, and released databases do
 not become generic resume inputs.
 
+## Implementation checkpoint
+
+The first finite-symmetry composition now reuses this exact boundary rather
+than creating a search-specific verifier or database. One frozen pointed-`V4`
+parameter is deterministically materialized to complete scalar `16 N / 27 F /
+9 R`, wrapped in the ordinary claimed-presentation campaign, and delegated to
+the shared verifier, fresh replay, logical replay, SP2 identity, and retained-
+outcome owner. Exact commit `e014cb38` completed that known-family control,
+published one terminal root last, and passed a separate fresh-process public
+reopen with byte-identical summary. All method, validity, identity, discovery,
+equivalence, novelty, lifecycle, writer, and product authorities remain false.
+
+That execution also made performance evidence actionable: 3,900 inner events
+contained six repetitions of the same 650-event identity-validation cycle.
+The `52ebc874` successor preserves one final public physical reopen, uses the
+owner's already reopened return only for private staging validation, and
+removes the other bridge-requested deep reopens. Coarse owner phases expose
+ordinary verification, fresh replay, logical replay/identity, and atomic
+publication. They are telemetry, not evidence or resume state. Focused
+operation-count and tamper controls pass. The immutable same-input differential
+then returned zero with the same proposal artifact, claimed candidate, terminal
+disposition, and SP2 identity. Only code-snapshot-bound wrapper IDs reminted.
+Inner events fell from 3,900 to 2,600, exactly matching a reduction from six
+identity-validation cycles to four; eight new coarse stage events account for
+the remaining stream. Its non-isolated wall time is not a comparative speed
+claim. A separate fresh process then reopened the optimized root with one
+650-event cycle and reproduced its terminal summary byte-for-byte.
+
 ## Implementation and release order
 
 1. Close fixed structured-proposal controls through complete `N/F/R`, the

@@ -13,8 +13,11 @@
 > untrusted proposal evidence.  External comparison and selected stronger
 > assurance may close asynchronously after candidate freeze.  The GAP
 > S3/D11/A4 control now passes complete materialization and the general
-> verifier with all authorities false; the real-LLM pair remains unrun without
-> a real configured harness.
+> verifier with all authorities false.  The method-neutral finite-symmetry
+> handoff now also carries a pointed-`V4` parameter through complete `N/F/R`,
+> the shared retained outcome, exact SP2 identity, and a fresh public reopen.
+> This known-family path control does not count as discovery or LLM evidence;
+> the real-LLM pair remains unrun without a real configured harness.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and

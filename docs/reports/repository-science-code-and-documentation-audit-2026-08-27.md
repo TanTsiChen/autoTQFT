@@ -190,6 +190,52 @@ authority remains false. Because this uses a known supplied fixture, it
 qualifies the outcome composition and reopen contract but is not a proposal-
 method result, a new category, or discovery evidence.
 
+### Finite-symmetry rapid-loop handoff
+
+Commit `e014cb38` adds the thin handoff from one frozen finite-symmetry
+`theory-candidate@v1` parameter to that shared outcome owner. It calls the
+existing method-neutral pointed-`V4` or braided-TY-`V4` proposal adapter once,
+materializes one complete scalar presentation, builds the ordinary claimed-
+presentation candidate and campaign, and delegates every verifier, fresh
+replay, logical replay, and identity call. Its outer root binds source bytes,
+proposal origin, request/bundle, reconstructed artifact inventory, complete
+specification, campaign, and retained outcome, then publishes `BRIDGE.json`
+last. Completed roots are evidence rather than resume inputs; interrupted
+staging is discarded.
+
+The immutable pointed-`V4` control returned process exit zero with complete
+`16 N / 27 F / 9 R`. Bridge
+`finite-symmetry-complete-scalar-braided-outcome-sha256-e9f1fdad1c0c3d3c8581159c1f1510bd8a5463e4d0bcb6aa8c5e95ca2403d39e`
+binds retained outcome
+`complete-scalar-braided-candidate-outcome-sha256-7ad31f82bc2ef961f180c5d414265b67f885ec38aeee7ec122ba320a625ce280`
+and identity
+`SP2-sha256-5ded8201242ff3bc88f1ad877f00988ebac6418d2de4b47a939b1e3404bd3d67`.
+A separate fresh process publicly reopened the completed root with exit zero
+and byte-identical terminal summary. All serialized authorities are false;
+this known-family control is not discovery, family coverage, method advantage,
+equivalence, external status, or lifecycle evidence.
+
+The same run exposed a concrete performance defect rather than hiding it
+behind wall time. Its 3,900 progress events contained six repetitions of the
+650-event identity-validation cycle; the standalone fresh reopen contained
+exactly one such cycle. Commit `52ebc874` adds four coarse outcome-owner phase
+events and removes bridge-layer duplicate deep reopens while retaining one
+final public physical reopen. Focused controls prove one bridge-requested
+reopen per execution and zero expensive reopen calls before rejecting outer
+topology or exact-spec tampering. The immutable same-input real differential
+returned zero. The proposal artifact, claimed candidate, terminal disposition,
+and SP2 identity are unchanged; only the expected code-snapshot-bound campaign,
+outcome, and bridge IDs reminted. The optimized bridge is
+`finite-symmetry-complete-scalar-braided-outcome-sha256-67cc2ed27c07b9f60aa96f27e49ae9221449f9dc778ab361a1a118d0959234b4`
+and the retained outcome is
+`complete-scalar-braided-candidate-outcome-sha256-f0be16510873575199d4c06c1699ac8ddae41f13dd9a8e1fd58575223e7a2831`.
+The stream contains 2,600 inner events plus
+eight coarse stage events, exactly four identity-validation cycles rather than
+six. Its 280.42-second wall observation was non-isolated and is not a
+comparative speed claim; the exact duplicate-work count is the qualified
+performance result. A separate fresh process publicly reopened the optimized
+root with exit zero, one 650-event cycle, and byte-identical terminal summary.
+
 ### Generated proposal experiment
 
 The generated context-free/literature-informed proposal bridge and existing
@@ -243,8 +289,8 @@ production backend, or grant scientific authority.
 
 | priority | line | next closure condition |
 |---|---|---|
-| E0 | rapid complete-category search | run the first real matched proposal pair when a real harness exists; route supported terminal scalar outputs through the shared retained outcome and extend only profile-specific missing identity capabilities; run a matched symmetry-facing pilot; inspect complete denominators before widening strata or reallocating methods |
-| E1 | solver, verifier, equivalence, performance, and observability | use terminal or phase-native A1/R4/Z5 evidence to remove duplicated exact work, expose remaining black boxes, and improve exact equivalence; accept only equation/output-preserving changes and never patch a live run |
+| E0 | rapid complete-category search | use the now-closed pointed-`V4` proposal-to-retained-outcome control to select a discovery-oriented symmetry stratum; run the first real matched proposal pair when a real harness exists; extend only profile-specific missing identity capabilities; inspect complete denominators before widening strata or reallocating methods |
+| E1 | solver, verifier, equivalence, performance, and observability | use the closed duplicate-reopen differential and terminal or phase-native A1/R4/Z5 evidence to remove the next measured duplicate exact work, expose remaining black boxes, and improve exact equivalence; accept only equation/output-preserving changes and never patch a live run |
 | E2 | external benchmark and lane-neutral product boundary | close source-owned AnyonWiki/GHY/Kac semantic residuals and complete record dispositions; separately implement ADR-0050 P0--P3 comparison, exact current scope, trust selection, and immutable product activation at their dependencies |
 | E3 | assurance and common writer | attach claim-selected independent evidence, released category identity/admission, and the common writer to retained candidates without repeating proposal or category algebra |
 | E4 | declared scale windows and family manifests | expand category-coordinate finite windows and symmetry manifests only after the bounded loop is measured, observable, and identity-complete |
@@ -260,14 +306,17 @@ can be inferred from a valid candidate.
 1. Configure and run the real generated matched pair twice under the frozen
    harness; inspect generation manifests and cheap exactification accounting
    before expensive `F/R` work.
-2. Finish the first matched symmetry-facing deterministic/LLM pilot through
-   complete `N/F/R`, canonical verification, and exact identity/equivalence.
-   Keep the deterministic and GAP controls in the same terminal accounting.
-3. Route claimed-exact scalar braided portfolio outputs through the new thin
-   retained-outcome composition. Add profile-specific adapters only where the
-   existing owner does not apply; the general-matrix identity gap remains
-   explicit. Then connect terminal identities to existing equivalence and
-   deduplication owners. Do not fork a search-specific database or verifier.
+2. Select the first discovery-oriented symmetry stratum beyond a closed known
+   normal form and implement its deterministic parameter-to-complete-category
+   compiler. Route every scalar terminal through the now-qualified finite-
+   symmetry/retained-outcome composition. Keep deterministic, real-LLM, and
+   GAP controls in the same terminal accounting without treating method as a
+   coordinate or verdict.
+3. Connect retained terminal identities to the existing equivalence and
+   deduplication owners. Add profile-specific adapters only where the scalar
+   owner does not apply; the general-matrix identity gap remains explicit. Do
+   not fork a search-specific database, verifier, identity kernel, or resume
+   framework.
 4. Use measured terminal results—not partial output counts—to revise proposal
    strata, LLM share, budgets, and scheduling. Preserve a deterministic
    exploration floor and the external-answer firewall.
@@ -300,12 +349,15 @@ The next milestones are evidence boundaries rather than dates:
 
 1. **Portfolio control complete:** at least two method types traverse complete
    data, the canonical verifier, and identity/equivalence under matched
-   accounting. The GAP scalar control now closes materialization, verifier,
-   logical replay, and exact SP2 identity; the A4 general-matrix identity and
-   real generated-LLM matched control remain open.
-2. **First rapid retained identity:** one source-blind portfolio proposal ends
-   as a complete verifier-positive, exactly identity-resolved retained
-   candidate. This is still not external status or novelty.
+   accounting. The GAP scalar and deterministic finite-symmetry controls now
+   close materialization, verifier, logical replay, exact SP2 identity, and
+   retention mechanics; matched real-LLM accounting and the A4 general-matrix
+   identity remain open.
+2. **First discovery-oriented rapid retained identity:** one proposal outside
+   a closed known-family calibration ends as a complete verifier-positive,
+   exactly identity-resolved retained candidate. The pointed-`V4` control
+   qualifies the path but does not close this milestone. A future positive is
+   still not external status or novelty.
 3. **Sustained search pilot:** bounded category and symmetry strata produce
    terminal yield/cost/failure evidence sufficient to revise method allocation
    and performance priorities without a fixed LLM percentage.
@@ -341,13 +393,14 @@ execution refinement. The reusable safe-copy, `tmux`, observability, and local
 resume lessons remain in Project Continuity and `AGENTS.md` rather than being
 reimplemented as a generic durable supervisor.
 
-The refinement snapshot checks 1,148 repository-local Markdown links with zero
-missing targets. Regenerating the ten harness adapters and five Claude adapters
-produces no diff from their ten profile sources. The task ledger validates at
-756 events across 58 tasks with 29 open, all 33 registered scientific
-dependencies pass the reference checker, the worktree privacy scan passes, and
-Git whitespace/conflict checking reports no diff error. These are repository
-and documentation checks; they grant no scientific or release authority.
+The post-bridge refinement checks 237 Markdown documents and 1,153 local
+targets with zero missing links. Regenerating the ten generic harness adapters
+and five Claude adapters produces no diff from their ten profile sources. The
+task ledger validates at 762 events across 58 tasks with 29 open, all 33
+registered scientific dependencies pass the reference checker, the privacy
+scan passes across 40,001 items, and Git whitespace/conflict checking reports
+no diff error. These are repository and documentation checks; they grant no
+scientific or release authority.
 
 The first exact pre-push replay subsequently failed closed because four
 verdict-inert progress prefixes were indistinguishable from environment inputs

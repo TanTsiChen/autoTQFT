@@ -17,7 +17,35 @@
 > verifier, database, or resume framework.  Its immutable exact-commit Z3
 > integration returned zero with terminal complete verified identity
 > `SP2-sha256-e5a37712d34189526cb7a64d909cefa1d072ebe6695db38547398af9ee5379d4`
-> and a passing public reopen.  These known controls grant no discovery,
+> and a passing public reopen.  Exact commit `e014cb38` then added the thin
+> finite-symmetry handoff into that owner.  Its immutable pointed-`V4` control
+> returned zero with complete `16 N / 27 F / 9 R`, bridge
+> `finite-symmetry-complete-scalar-braided-outcome-sha256-e9f1fdad1c0c3d3c8581159c1f1510bd8a5463e4d0bcb6aa8c5e95ca2403d39e`,
+> retained outcome
+> `complete-scalar-braided-candidate-outcome-sha256-7ad31f82bc2ef961f180c5d414265b67f885ec38aeee7ec122ba320a625ce280`,
+> and exact identity
+> `SP2-sha256-5ded8201242ff3bc88f1ad877f00988ebac6418d2de4b47a939b1e3404bd3d67`.
+> A separate fresh process publicly reopened the root and reproduced the
+> terminal summary byte-for-byte.  The run's 3,900 progress events exposed six
+> repetitions of the 650-event identity-validation cycle.  Commit `52ebc874`
+> therefore adds coarse outcome-owner phases and removes bridge-layer duplicate
+> reopen requests while retaining one final public physical reopen.  Focused
+> operation-count, tamper, interruption, and authority controls pass.  Its
+> immutable same-input differential also returned zero: the complete proposal
+> artifact, claimed candidate, terminal disposition, and SP2 identity are
+> unchanged; only the expected code-snapshot-bound campaign/outcome/bridge IDs
+> reminted.  The optimized bridge is
+> `finite-symmetry-complete-scalar-braided-outcome-sha256-67cc2ed27c07b9f60aa96f27e49ae9221449f9dc778ab361a1a118d0959234b4`
+> and its retained outcome is
+> `complete-scalar-braided-candidate-outcome-sha256-f0be16510873575199d4c06c1699ac8ddae41f13dd9a8e1fd58575223e7a2831`.
+> The exact identity work fell from six cycles to four, producing
+> 2,600 inner events plus eight coarse stage events.  The non-isolated 280.42 s
+> wall observation is operational context, not a controlled speed claim; the
+> exact duplicate-work reduction is the qualified performance result.  A
+> separate fresh-process public reopen returned zero, used exactly one
+> 650-event identity cycle, and reproduced the optimized terminal summary
+> byte-for-byte.
+> These known controls grant no discovery,
 > novelty, release, or product authority.  The real generated-LLM matched pair
 > is implemented but remains scientifically unrun until a real configured
 > harness exists.  Visible `tmux` safe-copy computations in the A1,
@@ -129,7 +157,8 @@
 > An arm with zero exactified rows creates no outcome directory and is not
 > interpreted as nonexistence.  Paired comparison retains both rejection
 > counts and still declines hidden-compute, equivalence, and novelty claims.
-> No real LLM pair or complete outcome campaign has run.
+> No real generated-LLM pair or corresponding generated-arm complete outcome
+> campaign has run.
 >
 > The fixed 38-candidate rank-eight outcome campaign now also has a
 > conservative operational review boundary.  A caller may request a pause

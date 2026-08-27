@@ -11,7 +11,11 @@
 > deterministic, literature-informed, and GAP-backed proposal methods are
 > replaceable choices within them.  The current GAP control completes and
 > generally verifies `Rep(S3)`, order-22 `Rep(D11)`, and `Rep(A4)` with all
-> authorities false.  A matched real-LLM pair still requires a real configured
+> authorities false.  A finite-symmetry bridge now also carries one frozen
+> pointed-`V4` parameter through deterministic complete `N/F/R`, that same
+> verifier/identity owner, root-last retention, and a fresh byte-identical
+> public reopen.  This is a known-family control, not discovery or method
+> advantage.  A matched real-LLM pair still requires a real configured
 > model harness.  Long A1, `R4_005`, and Z5 computations are monitored
 > background evidence and do not block development.  [ROADMAP section 5](docs/ROADMAP.md),
 > [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),

@@ -60,7 +60,10 @@ deterministic materialization of complete exact `N/F/R`, the canonical exact
 verifier, and exact internal identity/equivalence. Partial `N`, an ansatz, or
 a model response stays in the proposal archive. The fixed GAP S3/D11/A4
 control exercises this boundary but supplies no verifier, solver, novelty, or
-release authority.
+release authority. The finite-symmetry pointed-`V4` control additionally
+exercises the existing parameter-to-complete-`N/F/R` constructor, shared
+scalar verifier/identity owner, atomic retention, and public reopen. It is
+known-family plumbing, not a new authority or discovery result.
 
 A deterministic search scorer or ranker still belongs to this proposal layer;
 only the released exact-verifier path can establish an exact scientific claim.

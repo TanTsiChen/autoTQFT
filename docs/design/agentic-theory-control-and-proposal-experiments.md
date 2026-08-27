@@ -29,7 +29,13 @@ general-matrix identity capability boundary after exact verification. A thin
 claimed-exact scalar outcome owner can retain a complete supplied presentation
 through verifier, fresh replay, identity, root-last publication, and public
 reopen, but this contract control is neither a generated-LLM run nor discovery
-evidence.
+evidence. The finite-symmetry handoff now exercises that exact owner from one
+frozen pointed-`V4` parameter through complete `16/27/9` `N/F/R` and a fresh
+byte-identical public reopen. Producer origin is retained only for accounting:
+the same parameter from a different method has the same proposal bytes and
+SP2 identity but a distinct provenance candidate. This closes plumbing for a
+matched trial; it supplies no LLM observation, permanent share, method
+advantage, equivalence, novelty, or lifecycle authority.
 
 **Current Stage-I boundary (2026-08-18):** the control plane is implemented,
 but autonomous theory-product genesis is not. The registered discovery

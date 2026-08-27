@@ -10,8 +10,11 @@
 > an ansatz, a family label, a fake model response, an empty database lookup,
 > or a nonterminal heavy computation a category or a discovery.  The current
 > GAP S3/D11/A4 control passes complete `N/F/R` plus general verification with
-> all authorities false; the real generated-LLM pair remains pending a real
-> harness.  Keep long work observable in named `tmux` safe copies and continue
+> all authorities false.  The pointed-`V4` finite-symmetry control also closes
+> the shared complete scalar retained-outcome path and a fresh public reopen;
+> it remains known-family plumbing rather than discovery or LLM evidence.  The
+> real generated-LLM pair remains pending a real harness.  Keep long work
+> observable in named `tmux` safe copies and continue
 > disjoint development rather than serializing the project behind it.  The
 > [2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 > is the current whole-repository checkpoint.  Earlier current/next blocks

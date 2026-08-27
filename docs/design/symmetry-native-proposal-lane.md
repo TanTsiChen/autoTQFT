@@ -12,8 +12,14 @@ exact verification, and exact internal identity/equivalence. External
 database adapters remain post-freeze validation inputs, never proposal
 producers. The fixed GAP `Rep(S3)`, order-22 `Rep(D11)`, and `Rep(A4)` control
 now materializes complete `N/F/R` and passes the common general verifier with
-all higher authorities false. Broader symmetry families and the matched real
-LLM pilot remain separate next development nodes.
+all higher authorities false. A thin method-neutral bridge now takes one
+frozen pointed-`V4` or braided-TY-`V4` parameter through the existing complete
+constructor and shared retained scalar outcome owner. The immutable pointed
+control closed complete `16/27/9` `N/F/R`, SP2 identity, atomic publication,
+and a fresh byte-identical public reopen. This proves only the known-family
+composition boundary. It neither measures an LLM nor proves family coverage,
+equivalence, novelty, admission, or release. Broader discovery-oriented
+symmetry families and the matched real LLM pilot remain separate next nodes.
 
 **Status:** architecture plus a proposal-only exact `A1` S0 slice and the first
 finite exact `A1` S1 family manifest. The listed S1 levels have complete

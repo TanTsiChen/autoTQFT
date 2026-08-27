@@ -10,6 +10,10 @@
 > GAP-backed methods are replaceable proposal mechanisms rather than new
 > authority layers.  The current three-member GAP control closes complete
 > `N/F/R` and the general verifier but establishes neither novelty nor release.
+> A method-neutral finite-symmetry bridge now also takes one pointed-`V4`
+> parameter through complete `N/F/R`, shared exact identity, retention, and a
+> fresh public reopen; as a known-family control it establishes no discovery
+> or proposal-method advantage.
 > External three-database comparison and stronger assurance proceed after
 > candidate freeze and may finish asynchronously.  See
 > [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),

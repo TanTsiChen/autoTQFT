@@ -166,6 +166,31 @@ candidate freeze. This rule does not claim search completeness, novelty,
 release, or that one proposal method is generally superior. The owning
 decision is [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
 
+### Count composed reopen work before accepting a retained-outcome path
+
+**Lesson:** nested root-last owners can be scientifically correct yet multiply
+the same expensive exact identity replay. A composed run must expose owner
+phases and count physical reopen calls; elapsed time alone does not reveal
+which layer repeated the work.
+
+**Evidence basis and why:** the first immutable finite-symmetry retained-
+outcome control emitted 3,900 inner progress events. Its separate fresh public
+reopen emitted exactly 650, showing that the composed run executed the same
+identity-validation cycle six times. The bridge had treated the shared
+outcome's already publicly reopened return as if it needed several additional
+deep reopens. The result bytes were correct, but the composition boundary was
+unnecessarily expensive.
+
+**Practice and boundary:** use an owner's returned, already-reopened summary
+only for private same-transaction staging validation; validate cheap outer
+topology and deterministic bytes before expensive child reopen; and retain one
+public physical reopen after the outer root is published. Prove call counts,
+tamper-before-reopen behavior, interruption cleanup, and unchanged scientific
+projections with focused controls, then run an immutable same-input real
+differential. The returned summary is neither durable evidence nor resume
+state, and this optimization never permits skipping the final public reopen
+or any claim-required independent replay.
+
 ## Maintain the scientific center
 
 The project exists to search for TQFT candidates, verify or refute precise

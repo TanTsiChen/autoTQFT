@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cyclic_near_group_exact_invariants_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "artifact_id", "body"],
+  "properties": {
+    "schema": {"const": "cyclic-near-group-exact-invariants@v1-candidate"},
+    "artifact_id": {
+      "type": "string",
+      "pattern": "^cyclic-near-group-exact-invariants-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "family", "equation_profile", "ansatz_key", "order",
+        "multiplicity", "pairing_parameter", "a", "b", "c",
+        "source_branch", "proposal_origin", "source_firewall",
+        "compiler_input_complete", "category_coordinate_closure_assertion",
+        "authorities"
+      ],
+      "properties": {
+        "authority": {"const": "untrusted_exact_cyclic_near_group_invariants_no_category_verdict"},
+        "family": {"const": "cyclic_near_group_n_equals_order"},
+        "equation_profile": {"const": "evans_gannon_corollary5_n_equals_order@v1"},
+        "ansatz_key": {"type": "string", "minLength": 1, "maxLength": 200},
+        "order": {"type": "integer", "minimum": 1},
+        "multiplicity": {"type": "integer", "minimum": 1},
+        "pairing_parameter": {"type": "integer", "minimum": 0},
+        "a": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/algnum"}},
+        "b": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/algnum"}},
+        "c": {"$ref": "#/$defs/algnum"},
+        "source_branch": {"type": "string", "minLength": 1, "maxLength": 300},
+        "proposal_origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["producer_kind", "producer_ruleset"],
+          "properties": {
+            "producer_kind": {
+              "enum": [
+                "deterministic_enumerator", "deterministic_constructor",
+                "exact_solver", "main_agent", "untrusted_worker",
+                "human_proposal"
+              ]
+            },
+            "producer_ruleset": {"type": "string", "minLength": 1, "maxLength": 200}
+          }
+        },
+        "source_firewall": {"$ref": "#/$defs/sourceFirewall"},
+        "compiler_input_complete": {"const": true},
+        "category_coordinate_closure_assertion": {"const": "not_claimed"},
+        "authorities": {"$ref": "#/$defs/authorities"}
+      }
+    }
+  },
+  "$defs": {
+    "algnum": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rat"],
+          "properties": {
+            "rat": {
+              "type": "array",
+              "prefixItems": [{"type": "integer"}, {"type": "integer", "minimum": 1}],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["coeffs", "root_order", "root_index"],
+          "properties": {
+            "coeffs": {"type": "array", "minItems": 3, "items": {"type": "integer"}},
+            "root_order": {"const": "real_imag_lex_exact@v1"},
+            "root_index": {"type": "integer", "minimum": 1}
+          }
+        }
+      ]
+    },
+    "sourceFirewall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exact_literature_solution_values_available_to_proposer",
+        "external_database_rows_available_to_proposer",
+        "post_freeze_comparison_answers_available_to_proposer",
+        "proposal_origin_consumed_by_compiler"
+      ],
+      "properties": {
+        "exact_literature_solution_values_available_to_proposer": {"const": false},
+        "external_database_rows_available_to_proposer": {"const": false},
+        "post_freeze_comparison_answers_available_to_proposer": {"const": false},
+        "proposal_origin_consumed_by_compiler": {"const": false}
+      }
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scientific_authority", "execution_authority", "resume_authority",
+        "standalone_authority", "category_validity_authority",
+        "category_existence_authority", "category_identity_authority",
+        "solution_family_exhaustion_authority", "equivalence_authority",
+        "external_comparison_authority", "novelty_authority",
+        "admission_authority", "release_authority", "writer_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "execution_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false},
+        "category_validity_authority": {"const": false},
+        "category_existence_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "solution_family_exhaustion_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "external_comparison_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

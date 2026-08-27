@@ -1,0 +1,160 @@
+#!/usr/bin/env julia
+
+using JSON
+using Test
+
+include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
+include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantArtifact.jl"))
+
+using .CyclicNearGroupCuntzCategory
+using .CyclicNearGroupInvariantArtifact
+
+const Cuntz = CyclicNearGroupCuntzCategory
+const Artifact = CyclicNearGroupInvariantArtifact
+
+function n1_invariants()
+    delta = (Cuntz.Q(1) + sqrt(Cuntz.Q(5))) / Cuntz.Q(2)
+    (
+        order = 1,
+        multiplicity = 1,
+        delta = delta,
+        pairing = reshape(Cuntz.Exact[Cuntz.Q(1)], 1, 1),
+        a = Cuntz.Exact[Cuntz.Q(1)],
+        b = Cuntz.Exact[-inv(delta)],
+        c = Cuntz.Q(1),
+        source_branch = "Z1+1-exact-artifact-control",
+    )
+end
+
+function rebind!(document)
+    document["artifact_id"] = Artifact._artifact_id(document["body"])
+    document
+end
+
+function duplicate_top_schema(raw)
+    marker = "\"schema\":\"$(Artifact.SCHEMA)\""
+    replacement = marker * "," * marker
+    replace(String(raw), marker => replacement; count=1)
+end
+
+@testset "exact cyclic near-group invariant artifact" begin
+    n1 = n1_invariants()
+    first_artifact = build_exact_invariant_artifact(
+        n1;
+        pairing_parameter=0,
+        ansatz_key="z1-plus-1-generic-control",
+        producer_kind="deterministic_constructor",
+        producer_ruleset="cyclic-near-group-artifact-control@v1")
+    second = build_exact_invariant_artifact(
+        n1;
+        pairing_parameter=0,
+        ansatz_key="z1-plus-1-generic-control",
+        producer_kind="deterministic_constructor",
+        producer_ruleset="cyclic-near-group-artifact-control@v1")
+    @test first_artifact == second
+    validated = validate_exact_invariant_artifact(first_artifact)
+    @test validated.invariants == n1
+    @test startswith(first_artifact["artifact_id"], Artifact.ID_PREFIX)
+    @test all(
+        value === false
+        for value in values(first_artifact["body"]["authorities"]))
+    @test all(
+        value === false
+        for value in values(first_artifact["body"]["source_firewall"]))
+
+    primary = z3_plus_3_invariants()
+    conjugate_system = z3_plus_3_invariants(conjugate_system=true)
+    primary_artifact = build_exact_invariant_artifact(
+        primary;
+        pairing_parameter=1,
+        ansatz_key="z3-plus-3-primary-control",
+        producer_kind="main_agent",
+        producer_ruleset="z3-plus-3-exact-calibration@v1")
+    conjugate_artifact = build_exact_invariant_artifact(
+        conjugate_system;
+        pairing_parameter=2,
+        ansatz_key="z3-plus-3-conjugate-control",
+        producer_kind="main_agent",
+        producer_ruleset="z3-plus-3-exact-calibration@v1")
+    @test validate_exact_invariant_artifact(primary_artifact).invariants ==
+          primary
+    @test validate_exact_invariant_artifact(conjugate_artifact).invariants ==
+          conjugate_system
+
+    different_origin = deepcopy(primary_artifact)
+    different_origin["body"]["proposal_origin"] = Dict(
+        "producer_kind" => "exact_solver",
+        "producer_ruleset" => "method-neutral-origin-control@v1")
+    rebind!(different_origin)
+    @test different_origin["artifact_id"] != primary_artifact["artifact_id"]
+    @test validate_exact_invariant_artifact(different_origin).invariants ==
+          validate_exact_invariant_artifact(primary_artifact).invariants
+
+    stale_id = deepcopy(first_artifact)
+    stale_id["body"]["ansatz_key"] = "changed"
+    @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(stale_id)
+
+    authority_mutation = deepcopy(first_artifact)
+    authority_mutation["body"]["authorities"]["novelty_authority"] = true
+    rebind!(authority_mutation)
+    @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(authority_mutation)
+
+    firewall_mutation = deepcopy(first_artifact)
+    firewall_mutation["body"]["source_firewall"][
+        "external_database_rows_available_to_proposer"] = true
+    rebind!(firewall_mutation)
+    @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(firewall_mutation)
+
+    equation_mutation = deepcopy(first_artifact)
+    equation_mutation["body"]["b"][1] = Dict("rat" => [0, 1])
+    rebind!(equation_mutation)
+    @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(equation_mutation)
+
+    noncanonical_exact = deepcopy(first_artifact)
+    noncanonical_exact["body"]["a"][1] = Dict("rat" => [2, 2])
+    rebind!(noncanonical_exact)
+    @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(noncanonical_exact)
+
+    nonstring_key = Dict{Any,Any}(first_artifact)
+    nonstring_key[:schema] = pop!(nonstring_key, "schema")
+    @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(nonstring_key)
+
+    malformed_exact = deepcopy(first_artifact)
+    malformed_exact["body"]["a"] = Any[["not", "an", "exact", "value"]]
+    @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(malformed_exact)
+
+    @test_throws Artifact.InvariantArtifactRejected begin
+        build_exact_invariant_artifact(
+            primary;
+            pairing_parameter=2,
+            ansatz_key="wrong-pairing",
+            producer_kind="main_agent",
+            producer_ruleset="wrong-pairing-control@v1")
+    end
+
+    schema = JSON.parsefile(joinpath(
+        @__DIR__, "..", "schemas",
+        "cyclic_near_group_exact_invariants_v1_candidate.schema.json"))
+    @test schema["properties"]["schema"]["const"] == Artifact.SCHEMA
+    @test schema["properties"]["body"]["properties"][
+        "category_coordinate_closure_assertion"]["const"] == "not_claimed"
+
+    mktempdir() do directory
+        path = joinpath(directory, "invariants.json")
+        raw = write_exact_invariant_artifact(path, first_artifact)
+        @test read(path) == raw
+        @test load_exact_invariant_artifact(path).invariants == n1
+        @test_throws Artifact.InvariantArtifactRejected write_exact_invariant_artifact(path, first_artifact)
+
+        newline_path = joinpath(directory, "newline.json")
+        write(newline_path, vcat(raw, UInt8('\n')))
+        @test_throws Artifact.InvariantArtifactRejected load_exact_invariant_artifact(newline_path)
+
+        duplicate_path = joinpath(directory, "duplicate.json")
+        write(duplicate_path, duplicate_top_schema(raw))
+        @test_throws Artifact.InvariantArtifactRejected load_exact_invariant_artifact(duplicate_path)
+    end
+end
+
+println("cyclic_near_group_invariant_artifact_test: PASS")

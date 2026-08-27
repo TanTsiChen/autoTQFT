@@ -852,6 +852,28 @@ function construct_cyclic_near_group_category(
     compile_blocks = function(advance)
         compile_exact_operations = function(exact_advance)
             for a in nonunit, b in nonunit, c in nonunit, d in objects
+                left_path_dimension = sum(
+                    length(bases[(a, b, e)]) * length(bases[(e, c, d)])
+                    for e in objects; init=0)
+                right_path_dimension = sum(
+                    length(bases[(b, c, f)]) * length(bases[(a, f, d)])
+                    for f in objects; init=0)
+                if left_path_dimension == 0 && right_path_dimension == 0
+                    advance((a, b, c, d))
+                    continue
+                end
+                left_path_dimension == right_path_dimension ||
+                    reject("left and right fusion-path dimensions differ")
+                block_prefix = (a, b, c, d)
+                path_dimension = left_path_dimension
+                if progress !== nothing && path_dimension > 1
+                    exact_advance((
+                        block_prefix..., "ACTIVE_HIGH_COST_BLOCK",
+                        "path_dimension", path_dimension,
+                        "exact_operations",
+                        2 * path_dimension^2 + path_dimension);
+                        observe_only=true)
+                end
                 left_paths = Tuple{Int,Int,Int,_CuntzElement}[]
                 right_paths = Tuple{Int,Int,Int,_CuntzElement}[]
                 for e in objects
@@ -864,33 +886,20 @@ function construct_cyclic_near_group_category(
                     end
                 end
                 for f in objects
+                    second_basis = bases[(a, f, d)]
+                    isempty(second_basis) && continue
                     for (gamma, first_map) in enumerate(bases[(b, c, f)])
-                        for (delta, second_map) in enumerate(bases[(a, f, d)])
+                        acted_first_map = _object_action(context, a, first_map)
+                        for (delta, second_map) in enumerate(second_basis)
                             push!(right_paths, (
                                 f, gamma, delta,
-                                _multiply(
-                                    _object_action(context, a, first_map),
-                                    second_map)))
+                                _multiply(acted_first_map, second_map)))
                         end
                     end
                 end
-                if isempty(left_paths) && isempty(right_paths)
-                    advance((a, b, c, d))
-                    continue
-                end
-                length(left_paths) == length(right_paths) ||
-                    reject("left and right fusion-path dimensions differ")
+                length(left_paths) == length(right_paths) == path_dimension ||
+                    reject("fusion-path construction dimension changed")
                 right_basis = [path[4] for path in right_paths]
-                block_prefix = (a, b, c, d)
-                path_dimension = length(right_basis)
-                if progress !== nothing && path_dimension > 1
-                    exact_advance((
-                        block_prefix..., "ACTIVE_HIGH_COST_BLOCK",
-                        "path_dimension", path_dimension,
-                        "exact_operations",
-                        2 * path_dimension^2 + path_dimension);
-                        observe_only=true)
-                end
                 right_adjoint_basis = [
                     _star(vector) for vector in right_basis]
                 for first in eachindex(right_basis),

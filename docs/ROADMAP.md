@@ -4048,8 +4048,7 @@ minutes, with repeated samples inside exact QQBar operations. The counted-stage
 callback therefore now supports a non-counting active-coordinate observation,
 and the F compiler uses it once before each path-dimension-above-one block.
 This adds exactly 18 high-cost block-entry observations for `Z5+5`, including
-the block coordinate,
-path dimension, exact-operation budget, and already completed exact-operation
+the block coordinate, path dimension, exact-operation budget, and already completed exact-operation
 count; it neither advances the denominator nor delays later counted reports.
 The same hot-path review removes a duplicated QQBar multiplication in scalar
 scaling and reuses each exact path adjoint instead of reconstructing it for
@@ -4059,7 +4058,18 @@ evaluations while retaining every exact Gram predicate and path replay. The
 canonical Z3 primary/conjugate byte counts and SHA-256 values, both 5,346-
 pentagon checks, the active-coordinate denominator controls, and the 18-test
 survivor compiler suite pass. This is structural operation reduction and
-observability evidence, not a wall-time guarantee. The next identity boundary
+observability evidence, not a wall-time guarantee. A full survivor-one run of
+the initial entry placement at commit `5d11eae5` returned the exact F phase in
+about 368.74 seconds under the current concurrent load, emitted exactly 18
+active-block observations, and reproduced the canonical 104,623-byte
+`a4e5ba2...e5f` spec. It also showed that the `(rho,rho,g1,rho)` observation
+was not emitted until about 37.05 seconds because right-path materialization
+preceded it. The successor moves that observation before any path map is built
+and hoists the exact object action that is invariant across the inner
+second-map loop. Fixed `Z5+5` fusion multiplicities reduce those object-action
+calls from 287 to 235 while preserving all 3,281 counted exact operations. A
+same-load survivor-one successor run remains required before claiming a
+wall-time improvement. The next identity boundary
 is now connected without a new gauge solver: a positive
 survivor-verification root exports one exact parent row into the existing
 frozen-family gate, and a two-root adapter delegates C7 to the existing full-

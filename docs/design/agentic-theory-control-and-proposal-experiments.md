@@ -446,7 +446,16 @@ coefficient once and reuses precomputed inclusion/path adjoints. This removes
 retaining every Gram check and path replay. Exact Z3 category bytes and both
 general pentagon results remain unchanged; these structural reductions do not
 claim a Z5 wall-time improvement before a fixed-run comparison. No category
-semantics or authority changes.
+semantics or authority changes. The first complete survivor-one run with the
+active observations returned the exact F phase in about 368.74 seconds under
+the current concurrent load and reproduced the canonical 104,623-byte spec.
+It exposed that the `(rho,rho,g1,rho)` event still followed roughly 37.05
+seconds of right-path materialization. The successor therefore emits before
+any path map is constructed and hoists `_object_action(context,a,first_map)`
+outside the `second_map` loop. The fixed `Z5+5` fusion rules reduce these exact
+object-action calls from 287 to 235; every Gram, coordinate, and replay unit
+remains in the 3,281 denominator. A same-load successor run is still required
+for a wall-time conclusion.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

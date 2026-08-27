@@ -21,6 +21,7 @@ import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_object_executor as OBJECT
 import symmetry_a1_s1 as A1
+import symmetry_pointed_bicharacter as POINTED_BICHARACTER
 import theory_candidate as CANDIDATE
 
 
@@ -689,6 +690,137 @@ def propose_a1_symmetry_category(
         retained_producer_bytes=[(primary_reference, primary_raw)])
 
 
+def _pointed_bicharacter_candidate(candidate_raw, root):
+    if not isinstance(candidate_raw, bytes):
+        raise ProposalAdapterRejected(
+            "pointed bicharacter proposal envelope bytes are not frozen")
+    try:
+        candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
+    except (UnicodeDecodeError, TypeError, ValueError) as exc:
+        raise ProposalAdapterRejected(
+            "pointed bicharacter proposal envelope is not exact JSON") from exc
+    if CI.canonical_bytes(candidate) != candidate_raw:
+        raise ProposalAdapterRejected(
+            "pointed bicharacter proposal envelope is not canonical")
+    try:
+        CANDIDATE.validate_envelope(candidate, root=root)
+    except (OSError, TypeError, ValueError, jsonschema.ValidationError) as exc:
+        raise ProposalAdapterRejected(
+            "pointed bicharacter proposal envelope is invalid") from exc
+    body = candidate["body"]
+    payload = body["payload"]
+    if (
+            body["origin"]["coordinate_lane"] != "symmetry_coordinate" or
+            payload["kind"] != "structured_ansatz" or
+            payload["media_type"] != "application/json" or
+            payload["payload_schema"] !=
+                POINTED_BICHARACTER.PARAMETER_SCHEMA or
+            body["requested_claim"] != {
+                "presentation_profile": "scalar@v1",
+                "blocking_profile": "braided_fusion_category",
+                "blocking_claims": ["object_existence"],
+                "optional_enrichment_profiles": [],
+            }):
+        raise ProposalAdapterRejected(
+            "pointed bicharacter proposal changed its symmetry task")
+    try:
+        payload_path = CANDIDATE._payload_path(root, payload["file"])
+        with open(payload_path, "rb") as handle:
+            parameter_raw = handle.read()
+        parameter = CI.loads_exact_json(parameter_raw.decode("utf-8"))
+        if CI.canonical_bytes(parameter) != parameter_raw:
+            raise ValueError("parameter bytes are not canonical")
+        POINTED_BICHARACTER.validate_parameter(parameter)
+    except (
+            OSError, TypeError, UnicodeDecodeError, ValueError,
+            jsonschema.ValidationError) as exc:
+        raise ProposalAdapterRejected(
+            "pointed bicharacter parameter is invalid") from exc
+    candidate_reference = CONTRACT.artifact_reference(
+        candidate["candidate_record_id"], CANDIDATE.SCHEMA, candidate_raw)
+    parameter_reference, expected_parameter_raw = (
+        POINTED_BICHARACTER.parameter_reference(parameter))
+    if expected_parameter_raw != parameter_raw:
+        raise ProposalAdapterRejected(
+            "pointed bicharacter parameter bytes changed during validation")
+    return (
+        candidate, candidate_reference, candidate_raw,
+        parameter, parameter_reference, parameter_raw)
+
+
+def propose_pointed_bicharacter_symmetry_category(
+        candidate_raw, *, root, source_mode="source_blind_discovery"):
+    """Compile one method-neutral V4 parameter into complete unverified N/F/R.
+
+    ``producer_kind`` remains only in the retained theory-candidate origin.
+    Parameter-identical deterministic, main-agent, worker, and human proposals
+    therefore reach byte-identical constructor output and verifier subjects.
+    """
+    (
+        candidate, candidate_reference, frozen_candidate_raw,
+        parameter, parameter_reference, parameter_raw,
+    ) = _pointed_bicharacter_candidate(candidate_raw, root)
+    stratum_reference, stratum_raw = (
+        POINTED_BICHARACTER.stratum_reference())
+    ruleset_reference, ruleset_raw = (
+        POINTED_BICHARACTER.ruleset_reference())
+    request = CONTRACT.build_solver_request(
+        query_kind="complete_partial_presentation",
+        target_profile="braided-fusion-category-validity@v1",
+        presentation_profile=BRAIDED_PRESENTATION_PROFILE,
+        input_artifacts=[
+            candidate_reference, parameter_reference,
+            stratum_reference, ruleset_reference,
+        ],
+        exact_coordinate_domain=parameter_reference,
+        solver_route_profile=POINTED_BICHARACTER.CONSTRUCTOR_ROUTE,
+        equivalence_profile="no-equivalence-claim@v1",
+        source_mode=source_mode)
+    try:
+        construction = POINTED_BICHARACTER.construct(parameter)
+    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
+        raise ProposalAdapterUnavailable(
+            "pointed bicharacter constructor did not materialize a proposal") \
+            from exc
+    construction_reference, construction_raw = (
+        POINTED_BICHARACTER.construction_reference(
+            construction, parameter=parameter))
+    spec = construction["body"]["spec"]
+    try:
+        db_schema.validate_spec_v3(spec)
+    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
+        raise ProposalAdapterRejected(
+            "pointed bicharacter constructor emitted invalid exact N/F/R") \
+            from exc
+    rows = [{
+        "origin_id": (
+            candidate["candidate_record_id"] + "/" +
+            parameter["body"]["matrix_code"]),
+        "spec": spec,
+    }]
+    return _resolved_batch(
+        request, rows, "COMPLETED", 1,
+        "one frozen V4 symmetry parameter materialized one complete "
+        "unverified exact N/F/R presentation",
+        lane="symmetry_coordinates",
+        route=POINTED_BICHARACTER.CONSTRUCTOR_ROUTE,
+        source_mode=source_mode,
+        presentation_profile=BRAIDED_PRESENTATION_PROFILE,
+        input_artifacts=[
+            candidate_reference, parameter_reference,
+            stratum_reference, ruleset_reference,
+        ],
+        retained_input_bytes=[
+            (candidate_reference, frozen_candidate_raw),
+            (parameter_reference, parameter_raw),
+            (stratum_reference, stratum_raw),
+            (ruleset_reference, ruleset_raw),
+        ],
+        producer_artifacts=[construction_reference],
+        retained_producer_bytes=[
+            (construction_reference, construction_raw)])
+
+
 def verify_one_proposal(
         batch, proposal_id, *, parent_execution=None, environment=None):
     """Dispatch exactly one archived proposal to its route-scoped verifier.
@@ -733,6 +865,18 @@ def verify_one_proposal(
                 body["presentation_profile"] != BRAIDED_PRESENTATION_PROFILE):
             raise ProposalAdapterRejected(
                 "A1 proposal has the wrong verifier dispatch binding")
+        return OBJECT.execute_closed_presentation(
+            reference, raw, "braided_fusion_category",
+            environment=environment)
+    if route == POINTED_BICHARACTER.CONSTRUCTOR_ROUTE:
+        if (
+                parent_execution is not None or
+                body["target_profile"] !=
+                    "braided-fusion-category-validity@v1" or
+                body["presentation_profile"] != BRAIDED_PRESENTATION_PROFILE):
+            raise ProposalAdapterRejected(
+                "pointed bicharacter proposal has the wrong verifier dispatch "
+                "binding")
         return OBJECT.execute_closed_presentation(
             reference, raw, "braided_fusion_category",
             environment=environment)

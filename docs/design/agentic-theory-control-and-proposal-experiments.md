@@ -342,6 +342,37 @@ separately from LLM category-coordinate proposals, and avoid reallocating from
 partial, still-running, or source-aware observations.  Until such evidence
 exists, there is no scientifically supported permanent LLM percentage.
 
+The first symmetry-facing implementation checkpoint is now concrete, but it is
+still a calibration surface rather than a discovery result.  It freezes all
+eight two-by-two binary matrices on `V4 = (Z2)^2` whose symmetrization is
+nonsingular.  Either proposal method submits only one strict typed matrix
+parameter.  A single method-neutral constructor then emits the complete exact
+pointed presentation with the `V4` group law, trivial associator, and
+`R(a,b)=(-1)^(a^T M b)`.  Producer origin is retained for accounting but is not
+consumed by construction, verification, or identity; the same parameter from
+the deterministic and LLM-guided arms therefore has identical presentation
+bytes.
+
+This checkpoint reuses the ordinary proposal bundle and closed-object verifier
+instead of introducing another execution framework.  A shared scalar
+transport derives the logical N/F/R parents, the Atlas validity path provides
+a second exact replay, and the existing scalar SP2 kernel supplies the
+per-presentation braided identity.  The in-memory experiment keeps every
+submitted slot in its denominator, distinguishes construction, ordinary
+verification, logical replay, and SP2 invocations, and counts success only
+after all four stages close.  All eight stratum points pass exact constructor
+and transport controls.  A representative real-runtime control passed the
+ordinary verifier, both logical replay implementations, and SP2; changing one
+R sign was then rejected by an exact hexagon predicate.
+
+No real deterministic-versus-LLM proposal pair has run yet.  This checkpoint
+does not attest equal hidden inference compute, choose an LLM share, compute a
+global family quotient, run C6/C7, establish novelty, admit a category, or
+claim that exhausting these eight presentations is a category census.  The
+next method step is to freeze bounded input batches for both arms and run the
+matched calibration under monitored verification resources.  It is independent
+of, and must not wait for, the running rank-four category-coordinate search.
+
 ## Experiment required before registering a permanent subagent
 
 Use the implemented non-canonical `theory-candidate@v1` envelope, which carries

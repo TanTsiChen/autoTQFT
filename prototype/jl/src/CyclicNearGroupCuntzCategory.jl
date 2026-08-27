@@ -1,0 +1,665 @@
+"""Exact fusion-only F construction for the cyclic `Z3+3` near-group system.
+
+The low-dimensional Cuntz invariants are not F-symbols.  This module first
+checks their exact source equations, reconstructs the Cuntz endomorphism, and
+then computes the complete associator from orthonormal fusion-path
+intertwiners in the strict endomorphism category.  The result remains a
+proposal until the independent general matrix verifier proves every pentagon.
+
+scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1
+"""
+module CyclicNearGroupCuntzCategory
+
+using Nemo
+
+export z3_plus_3_invariants, construct_z3_plus_3_category
+
+const Q = Nemo.QQBarField()
+const Exact = Nemo.QQBarFieldElem
+const _Word = Tuple{Vararg{Int}}
+const _Monomial = Tuple{_Word,_Word}
+const _WORD_CACHE = Dict{Tuple{Int,Int},Vector{_Word}}()
+
+reject(message) = error("cyclic near-group Cuntz construction: " * message)
+
+function _emit_progress(progress, phase, state, completed, total, started_ns)
+    progress === nothing && return nothing
+    try
+        progress((
+            phase = String(phase),
+            state = String(state),
+            completed = completed,
+            total = total,
+            coordinate = nothing,
+            orientation = nothing,
+            elapsed_nanoseconds = Int(time_ns() - started_ns),
+            scientific_authority = false,
+            execution_authority = false,
+            resume_authority = false,
+            standalone_authority = false,
+        ))
+    catch
+        nothing
+    end
+    nothing
+end
+
+function _run_progress_stage(builder, progress, phase, total)
+    started_ns = time_ns()
+    _emit_progress(progress, phase, "STARTED", 0, total, started_ns)
+    try
+        result = builder()
+        _emit_progress(
+            progress, phase, "RETURNED", total, total, started_ns)
+        result
+    catch error
+        _emit_progress(progress, phase, "FAILED", 0, total, started_ns)
+        rethrow(error)
+    end
+end
+
+struct _CuntzElement
+    terms::Dict{_Monomial,Exact}
+end
+
+_zero_element() = _CuntzElement(Dict{_Monomial,Exact}())
+_one_element() = _CuntzElement(Dict{_Monomial,Exact}(((), ()) => Q(1)))
+
+function _insert!(terms, key, value)
+    iszero(value) && return terms
+    combined = get(terms, key, Q(0)) + value
+    iszero(combined) ? delete!(terms, key) : (terms[key] = combined)
+    terms
+end
+
+function _monomial(value, left::_Word, right::_Word)
+    terms = Dict{_Monomial,Exact}()
+    _insert!(terms, (left, right), value)
+    _CuntzElement(terms)
+end
+
+function _add(first::_CuntzElement, second::_CuntzElement)
+    terms = copy(first.terms)
+    for (key, value) in second.terms
+        _insert!(terms, key, value)
+    end
+    _CuntzElement(terms)
+end
+
+function _scale(value, element::_CuntzElement)
+    iszero(value) && return _zero_element()
+    _CuntzElement(Dict{_Monomial,Exact}(
+        key => value * coefficient
+        for (key, coefficient) in element.terms
+        if !iszero(value * coefficient)))
+end
+
+_subtract(first, second) = _add(first, _scale(Q(-1), second))
+
+function _star(element::_CuntzElement)
+    _CuntzElement(Dict{_Monomial,Exact}(
+        (right, left) => conj(value)
+        for ((left, right), value) in element.terms))
+end
+
+function _suffix(word::_Word, consumed::Int)
+    ntuple(index -> word[consumed + index], length(word) - consumed)
+end
+
+function _matching_prefix(first::_Word, second::_Word)
+    length(first) <= length(second) || return false
+    all(first[index] == second[index] for index in eachindex(first))
+end
+
+function _multiply(first::_CuntzElement, second::_CuntzElement)
+    terms = Dict{_Monomial,Exact}()
+    for ((u, v), left_value) in first.terms
+        for ((x, y), right_value) in second.terms
+            if _matching_prefix(v, x)
+                tail = _suffix(x, length(v))
+                key = ((u..., tail...), y)
+            elseif _matching_prefix(x, v)
+                tail = _suffix(v, length(x))
+                key = (u, (y..., tail...))
+            else
+                continue
+            end
+            _insert!(terms, key, left_value * right_value)
+        end
+    end
+    _CuntzElement(terms)
+end
+
+function _sum_elements(elements)
+    result = _zero_element()
+    for element in elements
+        result = _add(result, element)
+    end
+    result
+end
+
+function _words(alphabet_size::Int, depth::Int)
+    get!(_WORD_CACHE, (alphabet_size, depth)) do
+        words = _Word[()]
+        for _ in 1:depth
+            words = _Word[(prefix..., token)
+                          for prefix in words for token in 1:alphabet_size]
+        end
+        words
+    end
+end
+
+function _degree_expansion(
+        element::_CuntzElement, alphabet_size::Int, degree::Int)
+    selected = [((left, right), value)
+        for ((left, right), value) in element.terms
+        if length(left) - length(right) == degree]
+    isempty(selected) && return Dict{_Monomial,Exact}()
+    target_left = maximum(length(key[1]) for (key, _value) in selected)
+    terms = Dict{_Monomial,Exact}()
+    for ((left, right), value) in selected
+        extension = target_left - length(left)
+        extension == target_left - degree - length(right) ||
+            reject("Cuntz degree accounting changed")
+        for suffix in _words(alphabet_size, extension)
+            _insert!(terms,
+                ((left..., suffix...), (right..., suffix...)), value)
+        end
+    end
+    terms
+end
+
+function _iszero_element(element::_CuntzElement, alphabet_size::Int)
+    degrees = unique(length(left) - length(right)
+        for (left, right) in keys(element.terms))
+    all(isempty(_degree_expansion(element, alphabet_size, degree))
+        for degree in degrees)
+end
+
+function _assert_equal(first, second, alphabet_size, message)
+    _iszero_element(_subtract(first, second), alphabet_size) || reject(message)
+end
+
+function _scalar_value(element::_CuntzElement, alphabet_size::Int)
+    for degree in unique(length(left) - length(right)
+            for (left, right) in keys(element.terms))
+        degree == 0 && continue
+        isempty(_degree_expansion(element, alphabet_size, degree)) ||
+            reject("path inner product is not scalar")
+    end
+    expansion = _degree_expansion(element, alphabet_size, 0)
+    isempty(expansion) && return Q(0)
+    depth = length(first(keys(expansion))[1])
+    words = _words(alphabet_size, depth)
+    value = get(expansion, (first(words), first(words)), Q(0))
+    for left in words, right in words
+        expected = left == right ? value : Q(0)
+        get(expansion, (left, right), Q(0)) == expected ||
+            reject("path inner product is not a scalar identity")
+    end
+    value
+end
+
+function _rank_one(left::_Word, right::_Word, value=Q(1))
+    _monomial(value, left, right)
+end
+
+_generator(token::Int) = _rank_one((token,), ())
+
+function _sum_exact(values)
+    result = Q(0)
+    for value in values
+        result += value
+    end
+    result
+end
+
+function _validate_invariants(invariants)
+    n = invariants.order
+    n == 3 || reject("this first compiler slice is restricted to Z3+3")
+    delta = invariants.delta
+    pairing = invariants.pairing
+    a = invariants.a
+    b = invariants.b
+    c = invariants.c
+    size(pairing) == (n, n) || reject("pairing shape changed")
+    length(a) == length(b) == n || reject("invariant vector shape changed")
+    delta^2 == Q(n) * delta + Q(n) ||
+        reject("near-group dimension equation failed")
+    c * conj(c) == Q(1) || reject("c is not unit modulus")
+
+    for x in 0:(n - 1), y in 0:(n - 1), z in 0:(n - 1)
+        pairing[x + 1, y + 1] == pairing[y + 1, x + 1] ||
+            reject("pairing is not symmetric")
+        pairing[x + 1, y + 1] * conj(pairing[x + 1, y + 1]) == Q(1) ||
+            reject("pairing is not unit modulus")
+        pairing[x + 1, mod(y + z, n) + 1] ==
+            pairing[x + 1, y + 1] * pairing[x + 1, z + 1] ||
+            reject("pairing character law failed")
+    end
+    length(unique([Tuple(pairing[row, :]) for row in 1:n])) == n ||
+        reject("pairing is degenerate")
+
+    a[1] == Q(1) || reject("equation 3.2 unit failed")
+    for x in 0:(n - 1), y in 0:(n - 1)
+        a[x + 1] == a[mod(-x, n) + 1] ||
+            reject("equation 3.2 inversion failed")
+        a[mod(x + y, n) + 1] * pairing[x + 1, y + 1] ==
+            a[x + 1] * a[y + 1] ||
+            reject("equation 3.2 product failed")
+    end
+    _sum_exact(a) == sqrt(Q(n)) * c^(-3) ||
+        reject("equation 3.2 Gauss sum failed")
+
+    b[1] == -inv(delta) || reject("equation 3.3 b(0) failed")
+    for x in 0:(n - 1)
+        _sum_exact(conj(pairing[x + 1, y + 1]) * b[y + 1]
+            for y in 0:(n - 1)) ==
+            sqrt(Q(n)) * c * conj(b[x + 1]) ||
+            reject("equation 3.3 Fourier relation failed")
+        a[x + 1] * b[mod(-x, n) + 1] == conj(b[x + 1]) ||
+            reject("equation 3.3 conjugation relation failed")
+        _sum_exact(b[mod(t + x, n) + 1] * conj(b[t + 1])
+            for t in 0:(n - 1)) ==
+            (x == 0 ? Q(1) : Q(0)) - inv(delta) ||
+            reject("equation 3.4 autocorrelation failed")
+        for y in 0:(n - 1)
+            _sum_exact(
+                b[mod(t + x, n) + 1] *
+                b[mod(t + y, n) + 1] * conj(b[t + 1])
+                for t in 0:(n - 1)) ==
+                conj(pairing[x + 1, y + 1]) *
+                b[x + 1] * b[y + 1] -
+                c / (delta * sqrt(Q(n))) ||
+                reject("equation 3.4 cubic relation failed")
+        end
+    end
+    nothing
+end
+
+"""Return one of the two exact conjugate `Z3+3` invariant systems."""
+function z3_plus_3_invariants(; conjugate_system::Bool=false)
+    n = 3
+    delta = (Q(3) + sqrt(Q(21))) / Q(2)
+    omega = root_of_unity(Q, 3)
+    c = root_of_unity(Q, 12)^(-1)
+    pairing = [omega^(mod(x * y, n))
+               for x in 0:(n - 1), y in 0:(n - 1)]
+    a = [pairing[x + 1, x + 1] for x in 0:(n - 1)]
+    b0 = -inv(delta)
+    kappa = b0 * (sqrt(Q(n)) * c - Q(1))
+    discriminant = kappa^2 - Q(4) * omega^2 / Q(3)
+    roots = [(kappa + sqrt(discriminant)) / Q(2),
+             (kappa - sqrt(discriminant)) / Q(2)]
+    selected = only([root for root in roots if real(root) < 0])
+    b = [b0, selected, conj(selected) / a[2]]
+    primary = (
+        order = n,
+        multiplicity = n,
+        delta = delta,
+        pairing = pairing,
+        a = a,
+        b = b,
+        c = c,
+        source_branch = "Z3+3-c-minus-exact-negative-real-b1",
+    )
+    _validate_invariants(primary)
+    conjugate_system || return primary
+    conjugated = (
+        order = n,
+        multiplicity = n,
+        delta = delta,
+        pairing = conj.(pairing),
+        a = conj.(a),
+        b = conj.(b),
+        c = conj(c),
+        source_branch = "Z3+3-c-plus-exact-conjugate",
+    )
+    _validate_invariants(conjugated)
+    conjugated
+end
+
+function _token_s(n, index)
+    0 <= index < n || reject("S generator index changed")
+    index + 1
+end
+
+function _token_t(n, index)
+    0 <= index < n || reject("T generator index changed")
+    n + index + 1
+end
+
+function _unitary(invariants, s_generators, t_generators, g)
+    n = invariants.order
+    terms = _CuntzElement[]
+    for h in 0:(n - 1)
+        push!(terms, _multiply(
+            _scale(invariants.pairing[g + 1, h + 1], s_generators[h + 1]),
+            _star(s_generators[h + 1])))
+    end
+    for z in 0:(n - 1)
+        push!(terms, _multiply(
+            t_generators[z + 1],
+            _star(t_generators[mod(g + z, n) + 1])))
+    end
+    _sum_elements(terms)
+end
+
+function _rho_generator_images(invariants, s_generators, t_generators, unitaries)
+    n = invariants.order
+    delta = invariants.delta
+    sqrt_delta = sqrt(delta)
+    sqrt_n = sqrt(Q(n))
+    images = _CuntzElement[]
+    for g in 0:(n - 1)
+        summands = _CuntzElement[]
+        for h in 0:(n - 1)
+            push!(summands, _scale(
+                inv(delta) * invariants.pairing[g + 1, h + 1],
+                s_generators[h + 1]))
+        end
+        for x in 0:(n - 1)
+            y = mod(-(g + x), n)
+            push!(summands, _scale(
+                inv(sqrt_delta) * invariants.a[mod(g + x, n) + 1],
+                _multiply(t_generators[x + 1], t_generators[y + 1])))
+        end
+        push!(images, _multiply(
+            _sum_elements(summands), _star(unitaries[g + 1])))
+    end
+    for z in 0:(n - 1)
+        summands = _CuntzElement[]
+        for h in 0:(n - 1), x in 0:(n - 1)
+            coefficient =
+                conj(invariants.pairing[x + 1, h + 1]) *
+                invariants.c / (sqrt_n * sqrt_delta) *
+                invariants.pairing[z + 1, x + 1]
+            push!(summands, _rank_one(
+                (_token_s(n, h),), (_token_t(n, x),), coefficient))
+        end
+        for x in 0:(n - 1), h in 0:(n - 1)
+            bprime = conj(invariants.a[z + 1] * invariants.c) /
+                sqrt_n * invariants.pairing[z + 1, x + 1]
+            coefficient = invariants.pairing[x + 1, h + 1] * bprime
+            push!(summands, _rank_one(
+                (_token_t(n, x), _token_s(n, h)),
+                (_token_s(n, h),), coefficient))
+        end
+        for w in 0:(n - 1), x in 0:(n - 1)
+            y = mod(w + x, n)
+            coefficient =
+                invariants.a[x + 1] *
+                invariants.b[mod(z - x, n) + 1] *
+                invariants.pairing[z + 1, y + 1]
+            push!(summands, _rank_one(
+                (_token_t(n, w), _token_t(n, x)),
+                (_token_t(n, y),), coefficient))
+        end
+        push!(images, _sum_elements(summands))
+    end
+    images
+end
+
+function _alpha(context, g, element::_CuntzElement)
+    n = context.invariants.order
+    terms = Dict{_Monomial,Exact}()
+    for ((left, right), value) in element.terms
+        coefficient = value
+        mapped_left = Int[]
+        mapped_right = Int[]
+        for token in left
+            if token <= n
+                push!(mapped_left, _token_s(n, mod(token - 1 + g, n)))
+            else
+                z = token - n - 1
+                coefficient *= context.invariants.pairing[z + 1, g + 1]
+                push!(mapped_left, token)
+            end
+        end
+        for token in right
+            if token <= n
+                push!(mapped_right, _token_s(n, mod(token - 1 + g, n)))
+            else
+                z = token - n - 1
+                coefficient *= conj(context.invariants.pairing[z + 1, g + 1])
+                push!(mapped_right, token)
+            end
+        end
+        _insert!(terms, (Tuple(mapped_left), Tuple(mapped_right)), coefficient)
+    end
+    _CuntzElement(terms)
+end
+
+function _apply_images(element::_CuntzElement, images)
+    cache = Dict{_Word,_CuntzElement}(() => _one_element())
+    function word_image(word)
+        get!(cache, word) do
+            result = _one_element()
+            for token in word
+                result = _multiply(result, images[token])
+            end
+            result
+        end
+    end
+    terms = _CuntzElement[]
+    for ((left, right), value) in element.terms
+        push!(terms, _scale(value, _multiply(
+            word_image(left), _star(word_image(right)))))
+    end
+    _sum_elements(terms)
+end
+
+function _build_context(invariants)
+    n = invariants.order
+    alphabet_size = 2 * n
+    s_generators = [_generator(_token_s(n, g)) for g in 0:(n - 1)]
+    t_generators = [_generator(_token_t(n, z)) for z in 0:(n - 1)]
+    unitaries = [_unitary(
+        invariants, s_generators, t_generators, g)
+        for g in 0:(n - 1)]
+    rho_images = _rho_generator_images(
+        invariants, s_generators, t_generators, unitaries)
+    context = (
+        invariants = invariants,
+        alphabet_size = alphabet_size,
+        s_generators = s_generators,
+        t_generators = t_generators,
+        unitaries = unitaries,
+        rho_images = rho_images,
+    )
+
+    for g in 0:(n - 1)
+        _assert_equal(
+            _multiply(_star(unitaries[g + 1]), unitaries[g + 1]),
+            _one_element(), alphabet_size,
+            "U representation left unitarity failed")
+        _assert_equal(
+            _multiply(unitaries[g + 1], _star(unitaries[g + 1])),
+            _one_element(), alphabet_size,
+            "U representation right unitarity failed")
+    end
+    for g in 0:(n - 1), h in 0:(n - 1)
+        _assert_equal(
+            _multiply(unitaries[g + 1], unitaries[h + 1]),
+            unitaries[mod(g + h, n) + 1], alphabet_size,
+            "U representation product failed")
+    end
+
+    for left in 1:alphabet_size, right in 1:alphabet_size
+        product = _multiply(_star(rho_images[left]), rho_images[right])
+        _scalar_value(product, alphabet_size) ==
+            (left == right ? Q(1) : Q(0)) ||
+            reject("rho images do not preserve Cuntz orthogonality")
+    end
+    range_sum = _sum_elements(
+        _multiply(image, _star(image)) for image in rho_images)
+    _assert_equal(range_sum, _one_element(), alphabet_size,
+        "rho images do not preserve the Cuntz range sum")
+
+    generators = vcat(s_generators, t_generators)
+    for g in 0:(n - 1), token in 1:alphabet_size
+        _assert_equal(
+            _alpha(context, g, rho_images[token]), rho_images[token],
+            alphabet_size, "alpha_g rho = rho covariance failed")
+        rho_after_alpha = _apply_images(
+            _alpha(context, g, generators[token]), rho_images)
+        conjugated_rho = _multiply(
+            _multiply(unitaries[g + 1], rho_images[token]),
+            _star(unitaries[g + 1]))
+        _assert_equal(
+            rho_after_alpha, conjugated_rho, alphabet_size,
+            "rho alpha_g = Ad(U_g) rho covariance failed")
+    end
+    context
+end
+
+function _inclusion_basis(context, left, right, target)
+    n = context.invariants.order
+    rho = n
+    if left == 0
+        return target == right ? [_one_element()] : _CuntzElement[]
+    elseif right == 0
+        return target == left ? [_one_element()] : _CuntzElement[]
+    elseif left < n && right < n
+        return target == mod(left + right, n) ?
+            [_one_element()] : _CuntzElement[]
+    elseif left < n && right == rho
+        return target == rho ? [_one_element()] : _CuntzElement[]
+    elseif left == rho && right < n
+        return target == rho ?
+            [context.unitaries[right + 1]] : _CuntzElement[]
+    elseif left == rho && right == rho && target < n
+        return [context.s_generators[target + 1]]
+    elseif left == rho && right == rho && target == rho
+        return copy(context.t_generators)
+    end
+    _CuntzElement[]
+end
+
+function _object_action(context, object, element)
+    object < context.invariants.order ?
+        _alpha(context, object, element) :
+        _apply_images(element, context.rho_images)
+end
+
+function _path_coordinates(context, basis, value)
+    alphabet_size = context.alphabet_size
+    coefficients = [_scalar_value(
+        _multiply(_star(vector), value), alphabet_size)
+        for vector in basis]
+    replay = _sum_elements(
+        _scale(coefficients[index], basis[index])
+        for index in eachindex(basis))
+    _assert_equal(replay, value, alphabet_size,
+        "fusion paths do not span the same exact intertwiner")
+    coefficients
+end
+
+"""Compile complete fusion N/F from one exact `Z3+3` invariant system."""
+function construct_z3_plus_3_category(
+        invariants=z3_plus_3_invariants();
+        ring="Z3+3-near-group-ring",
+        category="Z3+3-Cuntz-exact-gauge",
+        progress=nothing)
+    _run_progress_stage(
+        () -> _validate_invariants(invariants), progress,
+        "CUNTZ_INVARIANT_REPLAY", 1)
+    context = _run_progress_stage(
+        () -> _build_context(invariants), progress,
+        "CUNTZ_ENDOMORPHISM_REPLAY", 88)
+    n = invariants.order
+    objects = collect(0:n)
+    rho = n
+    labels = [object == rho ? "rho" : "g$object" for object in objects]
+    unit = "g0"
+    bases = Dict{NTuple{3,Int},Vector{_CuntzElement}}()
+    fusion = Dict{NTuple{3,String},Int}()
+    _run_progress_stage(progress, "CUNTZ_FUSION_BASIS", 64) do
+        for left in objects, right in objects, target in objects
+            basis = _inclusion_basis(context, left, right, target)
+            bases[(left, right, target)] = basis
+            isempty(basis) && continue
+            fusion[(labels[left + 1], labels[right + 1], labels[target + 1])] =
+                length(basis)
+            for first in eachindex(basis), second in eachindex(basis)
+                inner = _scalar_value(
+                    _multiply(_star(basis[first]), basis[second]),
+                    context.alphabet_size)
+                inner == (first == second ? Q(1) : Q(0)) ||
+                    reject("fusion inclusion basis is not orthonormal")
+            end
+        end
+    end
+
+    fblocks = Dict{
+        NTuple{6,String},
+        Dict{NTuple{4,Int},Exact}}()
+    nonunit = [object for object in objects if object != 0]
+    _run_progress_stage(progress, "CUNTZ_F_COMPILER", 108) do
+        for a in nonunit, b in nonunit, c in nonunit, d in objects
+            left_paths = Tuple{Int,Int,Int,_CuntzElement}[]
+            right_paths = Tuple{Int,Int,Int,_CuntzElement}[]
+            for e in objects
+                for (alpha, first_map) in enumerate(bases[(a, b, e)])
+                    for (beta, second_map) in enumerate(bases[(e, c, d)])
+                        push!(left_paths, (
+                            e, alpha, beta,
+                            _multiply(first_map, second_map)))
+                    end
+                end
+            end
+            for f in objects
+                for (gamma, first_map) in enumerate(bases[(b, c, f)])
+                    for (delta, second_map) in enumerate(bases[(a, f, d)])
+                        push!(right_paths, (
+                            f, gamma, delta,
+                            _multiply(
+                                _object_action(context, a, first_map),
+                                second_map)))
+                    end
+                end
+            end
+            isempty(left_paths) && isempty(right_paths) && continue
+            length(left_paths) == length(right_paths) ||
+                reject("left and right fusion-path dimensions differ")
+            right_basis = [path[4] for path in right_paths]
+            for first in eachindex(right_basis), second in eachindex(right_basis)
+                inner = _scalar_value(
+                    _multiply(_star(right_basis[first]), right_basis[second]),
+                    context.alphabet_size)
+                inner == (first == second ? Q(1) : Q(0)) ||
+                    reject("right fusion-path basis is not orthonormal")
+            end
+            for (e, alpha, beta, left_map) in left_paths
+                coefficients = _path_coordinates(context, right_basis, left_map)
+                for (index, (f, gamma, delta, _right_map)) in
+                        enumerate(right_paths)
+                    block = get!(
+                        fblocks,
+                        (labels[a + 1], labels[b + 1], labels[c + 1],
+                         labels[d + 1], labels[e + 1], labels[f + 1]),
+                        Dict{NTuple{4,Int},Exact}())
+                    key = (alpha, beta, gamma, delta)
+                    haskey(block, key) && reject("F coordinate emitted twice")
+                    block[key] = coefficients[index]
+                end
+            end
+        end
+    end
+
+    (
+        labels = labels,
+        unit = unit,
+        fusion = fusion,
+        F = fblocks,
+        R = Dict{
+            NTuple{3,String},Dict{NTuple{2,Int},Exact}}(),
+        ring = ring,
+        category = category,
+        maximum_multiplicity = maximum(values(fusion)),
+        categorical_profile = "fusion_category",
+        source_branch = invariants.source_branch,
+    )
+end
+
+end

@@ -57,6 +57,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies the elementary-abelian-2-group braiding criterion, the normal-form square-root parameters, and the explicit braiding formulas used by the braided Tambara--Yamagami `V4` symmetry constructor.
 - **Applicability:** `V4` is elementary abelian of order `2^2`; every retained `chi` is checked symmetric and nondegenerate, the two generator square-root choices are represented by `delta` signs, and the final square root by `epsilon`. The repository translates `sigma_1=sigma_2` into its source/target scalar `R` convention, checks the quadratic-refinement and reduced Fourier identities exactly, and sends the complete presentation to an ordinary verifier that independently checks both hexagon families. Enumerating all 64 normal-form parameter presentations is not an equivalence quotient, category census, novelty result, or lifecycle decision.
 
+### `Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1`
+
+- **Source:** David E. Evans and Terry Gannon, [*Near-group fusion categories and their doubles*](https://arxiv.org/abs/1208.1500).
+- **Pin:** arXiv:1208.1500v1.
+- **Locator:** Theorem 1, equations (2.4)--(2.6), for the Cuntz generators and endomorphism action; Theorem 4 for sufficiency; Corollary 5, equations (3.2)--(3.6), for the `n'=n` reduction to the pairing and exact `a`, `b`, `c` invariants; Proposition 6 and Table 2 only for the bounded `Z3+3` calibration context.
+- **Repository role:** supplies the source convention for reconstructing the `Z3+3` Cuntz endomorphism from exact low-dimensional invariants, whose canonical orthogonal inclusion paths can then be compiled into a complete matrix F presentation.
+- **Applicability:** the repository specializes to additive `G=Z3`, mechanically checks the nondegenerate symmetric pairing and every equation (3.2)--(3.4), reconstructs all images of the six Cuntz generators from (2.4)--(2.6), and exactly replays the Cuntz relations and both endomorphism covariance identities before extracting F coordinates.  A separate ordinary matrix verifier must still check the complete pentagon presentation.  The source and compiler do not supply a braiding, an exhaustive equivalence quotient, novelty, external comparison, admission, census, lifecycle, or product authority; numerical table entries are never treated as exact category data.
+
 ### `Ciamprone_Giannone_Pinzari_KLF@arxiv_2101.10016v15`
 
 - **Source:** Sergio Ciamprone, Marco Valerio Giannone, and Claudia Pinzari, [*Weak quasi-Hopf algebras, C*-tensor categories and conformal field theory, and the Kazhdan-Lusztig-Finkelberg theorem*](https://arxiv.org/abs/2101.10016v15).

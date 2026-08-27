@@ -13,6 +13,7 @@ import canonical_identity as CI
 import discovery_campaign as CAMPAIGN
 import gap_rep_character_fusion_trial_candidate as GAP_TRIAL
 import gap_rep_complete_category_proposal_adapter_candidate as ADAPTER
+import solver_verifier_complete_scalar_category_identity as SCALAR_IDENTITY
 import solver_verifier_contract as CONTRACT
 import solver_verifier_object_executor as EXECUTOR
 
@@ -78,10 +79,30 @@ def _verify_closed(observation, root):
     CONTRACT.validate_verification_receipt(execution.receipt)
     receipt = execution.receipt["body"]
     assert receipt["outcome"] == "PROVED", receipt
+    assert receipt["subject"] == reference
     assert receipt["verification_scope"] == "one_closed_presentation"
     assert receipt["verification_route_profile"] == expected[
         "verification_route"]
-    return receipt["verification_route_profile"]
+    spec = CI.loads_exact_json(raw.decode("utf-8"))
+    if spec["indexing"] == "scalar@v1":
+        identity_stages = []
+        subject = SCALAR_IDENTITY.compute_complete_scalar_braided_identity(
+            raw, dict(os.environ), stage_observer=identity_stages.append)
+        assert identity_stages == ["IDENTITY_KERNEL_INVOKED"]
+        assert subject["id"].startswith("SP2-sha256-")
+        return {
+            "verification_route": receipt["verification_route_profile"],
+            "disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY",
+            "braided_category_identity_id": subject["id"],
+            "category_identity_computed": True,
+        }
+    assert spec["indexing"] == "multiplicity@v2"
+    return {
+        "verification_route": receipt["verification_route_profile"],
+        "disposition": "VERIFIED_IDENTITY_CAPABILITY_UNAVAILABLE",
+        "braided_category_identity_id": None,
+        "category_identity_computed": False,
+    }
 
 
 def main(argv=None):
@@ -125,7 +146,7 @@ def main(argv=None):
     assert not ((set(CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"}) &
                 set(clean))
 
-    verification_routes = []
+    terminal_controls = {}
     with tempfile.TemporaryDirectory(
             prefix="autotqft-gap-rep-complete-proposal-") as root:
         observations = {}
@@ -168,7 +189,8 @@ def main(argv=None):
                     environment=poisoned),
                 "fresh local file")
             if arguments.run_general_verifier:
-                verification_routes.append(_verify_closed(observation, root))
+                terminal_controls[identifier] = _verify_closed(
+                    observation, root)
 
         tampered = copy.deepcopy(observations["rep_s3"])
         tampered["body"]["general_solver_invoked"] = True
@@ -194,11 +216,38 @@ def main(argv=None):
                 observations["rep_s3"], plan, trial, root),
             "complete plan")
 
+    if arguments.run_general_verifier:
+        scalar_controls = [
+            terminal_controls[identifier]
+            for identifier in ("rep_s3", "rep_d11_order_22")]
+        assert all(
+            row["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY" and
+            row["category_identity_computed"] is True and
+            row["braided_category_identity_id"] is not None
+            for row in scalar_controls)
+        assert len({
+            row["braided_category_identity_id"]
+            for row in scalar_controls}) == 2
+        matrix_control = terminal_controls["rep_a4"]
+        assert matrix_control == {
+            "verification_route": "exact-matrix-closed-object@v1",
+            "disposition": "VERIFIED_IDENTITY_CAPABILITY_UNAVAILABLE",
+            "braided_category_identity_id": None,
+            "category_identity_computed": False,
+        }
+    routes = [
+        terminal_controls[identifier]["verification_route"]
+        for identifier in _EXPECTED] if terminal_controls else []
     print(
         "gap_rep_complete_category_proposal_adapter_candidate_test: PASS "
         "members=3 complete_N_bridges=3 complete_NFR_proposals=3 "
-        "general_verifier_routes=%s authorities=false" %
-        (",".join(verification_routes) if verification_routes else "UNRUN"))
+        "general_verifier_routes=%s scalar_terminal_identities=%d "
+        "matrix_identity_gap=%s authorities=false" % (
+            ",".join(routes) if routes else "UNRUN",
+            sum(row["category_identity_computed"]
+                for row in terminal_controls.values()),
+            (terminal_controls.get("rep_a4", {}).get("disposition")
+             or "UNRUN")))
     return 0
 
 

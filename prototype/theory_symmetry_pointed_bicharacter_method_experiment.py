@@ -18,18 +18,14 @@ outside this calibration.
 from __future__ import annotations
 
 import hashlib
-import os
 import resource
 import time
 from types import MappingProxyType
 
-import atlas_f_primary_artifact as F_ARTIFACT
-import atlas_n_primary_artifact as N_ARTIFACT
-import atlas_r_primary_artifact as R_ARTIFACT
 import canonical_identity as CI
 import solver_verifier_causal_survivor_identity as IDENTITY
+import solver_verifier_complete_scalar_category_identity as SCALAR_IDENTITY
 import solver_verifier_proposal_adapters as PROPOSAL
-import solver_verifier_scalar_spec_transport as TRANSPORT
 import symmetry_pointed_bicharacter as CONSTRUCTOR
 
 
@@ -324,46 +320,9 @@ def _validate_candidate_for_plan(plan, candidate, parameter):
 
 
 def _exact_identity(spec_raw, environment, *, stage_observer=None):
-    forbidden = set(PROPOSAL.CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"}
-    if any(os.environ.get(name, "").strip() for name in forbidden):
-        raise IDENTITY.CausalSurvivorIdentityUnavailable(
-            "ambient source-firewall controls must be absent for logical replay")
-    clean = PROPOSAL._scrubbed_environment(environment)
-    for name in ("JULIA_BIN", "JULIA_VERIFY_PROJECT"):
-        if clean.get(name, "").strip() != os.environ.get(name, "").strip():
-            raise IDENTITY.CausalSurvivorIdentityUnavailable(
-                "logical replay runtime must match the source-blind ambient "
-                "runtime")
-    try:
-        spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
-        logical = TRANSPORT.complete_scalar_logical_coordinates(spec)
-    except (KeyError, TypeError, UnicodeError, ValueError) as exc:
-        raise IDENTITY.CausalSurvivorIdentityDisagreement(
-            "logical N/F/R transport could not close") from exc
-    try:
-        n_proposition = N_ARTIFACT.build_validity_proposition(
-            logical["logical_n"])
-        f_proposition = F_ARTIFACT.build_validity_proposition(
-            logical["logical_f"], n_proposition)
-        r_proposition = R_ARTIFACT.build_validity_proposition(
-            logical["logical_r"], f_proposition)
-    except (OSError, RuntimeError) as exc:
-        raise IDENTITY.CausalSurvivorIdentityUnavailable(
-            "logical validity replay runtime is unavailable") from exc
-    except (KeyError, TypeError, ValueError) as exc:
-        raise IDENTITY.CausalSurvivorIdentityDisagreement(
-            "logical validity replay could not close") from exc
-    if (
-            n_proposition["payload"]["outcome"] != "PROVED_VALID" or
-            f_proposition["payload"]["outcome"] != "PROVED_VALID" or
-            r_proposition["payload"]["outcome"] != "PROVED_VALID"):
-        raise IDENTITY.CausalSurvivorIdentityDisagreement(
-            "logical validity replay disagrees with ordinary verification")
-    if stage_observer is not None:
-        stage_observer("IDENTITY_KERNEL_INVOKED")
-    kernel = IDENTITY._run_kernel(spec_raw, clean)
-    IDENTITY._validate_kernel(kernel, logical["logical_r"])
-    return kernel["semantic_subject"]
+    """Compatibility callpoint for existing finite-symmetry experiments."""
+    return SCALAR_IDENTITY.compute_complete_scalar_braided_identity(
+        spec_raw, environment, stage_observer=stage_observer)
 
 
 def _finite_symmetry_slot_row(

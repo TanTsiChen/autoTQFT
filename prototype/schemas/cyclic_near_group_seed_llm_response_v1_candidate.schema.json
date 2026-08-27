@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cyclic_near_group_seed_llm_response_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "branch_seed_sets"],
+  "properties": {
+    "schema": {
+      "const": "cyclic-near-group-seed-llm-response@v1-candidate"
+    },
+    "branch_seed_sets": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "$ref": "cyclic_near_group_seed_proposals_v1_candidate.schema.json#/$defs/branchSeedSet"
+      }
+    }
+  }
+}

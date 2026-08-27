@@ -113,7 +113,14 @@ for current point-in-time evidence.
   of that route. The current `Z5+5` plan freezes 12 branches, four mechanical
   and four LLM-guided polar seed slots per branch, zero feedback rounds, and
   one common numerical, exactification, compiler, and verifier budget. The
-  clean-context LLM response remains absent. The immutable mechanical
+  clean-context LLM response remains absent. Once it is supplied from a
+  separately controlled context,
+  `cyclic_near_group_seed_llm_proposal_import.jl TARGET PLAN RESPONSE
+  FRESH_PROPOSAL` accepts only its complete ordered 12-by-4 polar-seed payload
+  and delegates proposal IDs, firewall fields, and false authorities to the
+  existing proposal builder. The importer executes no solver or verifier and
+  cannot mechanically attest that the producing context was clean; its fresh
+  output remains an untrusted proposal. The immutable mechanical
   seed-to-exact run has returned all 48 external-work checkpoints; its
   current-checker inventory retains 23 exact occurrences under 10 distinct
   exact-coordinate keys. The first representative now has one complete F

@@ -360,6 +360,14 @@ that has not seen the mechanical outcomes supplies all 48 typed directions.
 The active main-agent context has seen development probes and therefore cannot
 honestly fill that arm.  This absence does not block deterministic development
 or execution, but it prevents a fair arm-comparison result from being minted.
+The response-import boundary is now implemented separately from proposal
+authorship: it accepts exactly the response schema plus the ordered 12 branch
+sets of four directions, then uses the existing proposal constructor to mint
+the fixed experiment bindings and all-false authority maps.  It records that a
+clean context was requested but explicitly cannot attest that condition.  It
+does not consume solver/verifier feedback or run a category computation, and a
+fresh imported proposal remains absent until the separate proposer response is
+actually obtained.
 
 Interruption recovery is intentionally local.  A clean external work root may
 skip only a fully returned seed-to-exact slot after deep revalidation under the

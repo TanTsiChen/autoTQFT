@@ -4051,6 +4051,14 @@ survivor is verified. Run the remaining nine mechanical survivors with
 controlled concurrency and the same compiler/verifier route, then execute
 pair decisions without waiting for rank-four search.
 
+The clean-context response handoff is also implemented without fabricating the
+missing arm. A fresh importer accepts only the complete ordered 12-by-4 raw
+polar-seed response, delegates proposal IDs and all authority/firewall fields
+to the existing proposal constructor, and reports that context cleanliness is
+requested but not mechanically attested. It runs no solver or verifier and
+grants no outcome, comparison, method-share, novelty, or lifecycle authority.
+The actual LLM-guided response and its 48-slot evaluation remain outstanding.
+
 `T-KB-CHAR` implementation checkpoint (2026-07-28): the proposal-only atlas
 profile registry now executes the accepted MC-1 through MC-3 subject/profile
 and core-vocabulary semantics, including the same-child UMTC join and exact

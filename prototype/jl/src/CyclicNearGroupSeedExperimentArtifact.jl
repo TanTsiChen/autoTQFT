@@ -23,10 +23,12 @@ using ..Solve
 
 export PLAN_SCHEMA,
        PROPOSAL_SCHEMA,
+       LLM_RESPONSE_SCHEMA,
        SeedExperimentArtifactRejected,
        build_z5_seed_calibration_plan,
        validate_z5_seed_calibration_plan,
        build_seed_proposal_artifact,
+       build_llm_seed_proposal_artifact,
        build_mechanical_seed_proposal_artifact,
        validate_seed_proposal_artifact,
        write_seed_calibration_plan,
@@ -43,6 +45,8 @@ const PLAN_ID_PREFIX =
     "cyclic-near-group-seed-calibration-plan-sha256-"
 const PROPOSAL_SCHEMA =
     "cyclic-near-group-seed-proposals@v1-candidate"
+const LLM_RESPONSE_SCHEMA =
+    "cyclic-near-group-seed-llm-response@v1-candidate"
 const PROPOSAL_ID_PREFIX =
     "cyclic-near-group-seed-proposals-sha256-"
 const _PLAN_DOMAIN = Vector{UInt8}(codeunits(
@@ -57,6 +61,8 @@ const _PROPOSAL_AUTHORITY =
 const _ARMS = ("mechanical_control", "llm_guided")
 const _SLOTS_PER_BRANCH = 4
 const _MECHANICAL_RULESET = "cyclic-near-group-polar-control@v1"
+const _LLM_IMPORT_RULESET =
+    "clean-context-z5-polar-structural-proposal@v1"
 const _LLM_PRODUCER_KINDS = Set([
     "main_agent", "untrusted_worker", "human_proposal"])
 const _FALSE_AUTHORITIES = (
@@ -89,6 +95,7 @@ const _FIREWALL_FIELDS = (
 )
 const _PLAN_TOP_FIELDS = Set(["schema", "plan_id", "body"])
 const _PROPOSAL_TOP_FIELDS = Set(["schema", "proposal_id", "body"])
+const _LLM_RESPONSE_FIELDS = Set(["schema", "branch_seed_sets"])
 const _PLAN_BODY_FIELDS = Set([
     "authority", "experiment_key", "target", "arms",
     "equal_seed_slots_per_branch", "total_seed_slots_per_arm",
@@ -392,6 +399,30 @@ function _proposal_body(
     )
 end
 
+function _decode_branch_seed_sets(rows, branches, label)
+    rows isa AbstractVector && length(rows) == length(branches) ||
+        reject("$label branch denominator changed")
+    recovered = Dict{String,Vector{SeedProposal.PolarSeedDirection}}()
+    for (row, branch) in zip(rows, branches)
+        _fields(row, _BRANCH_SET_FIELDS, "$label branch seed set")
+        key = branch_key(branch)
+        row["branch_key"] == key || reject("$label branch order changed")
+        seeds = row["seeds"]
+        seeds isa AbstractVector && length(seeds) == _SLOTS_PER_BRANCH ||
+            reject("$label branch seed slot count changed")
+        directions = SeedProposal.PolarSeedDirection[
+            _decode_direction(seed, branch, ordinal)
+            for (ordinal, seed) in enumerate(seeds)]
+        length(unique(direction.seed_key for direction in directions)) ==
+            _SLOTS_PER_BRANCH || reject("$label seed keys are not unique")
+        length(unique((direction.weights, direction.phase_turns)
+                      for direction in directions)) == _SLOTS_PER_BRANCH ||
+            reject("$label seed directions are not distinct")
+        recovered[key] = directions
+    end
+    recovered
+end
+
 """Build one complete, still-untrusted arm payload."""
 function build_seed_proposal_artifact(
         plan, target;
@@ -410,6 +441,28 @@ function build_seed_proposal_artifact(
         "body" => body,
     )
     validate_seed_proposal_artifact(document, plan, target).document
+end
+
+"""Wrap one untrusted clean-context response in the fixed LLM arm contract.
+
+This checks only exact response bytes and the bounded direction denominator.
+Whether the producing context was actually clean is an operational condition,
+not an authority inferred by this importer.
+"""
+function build_llm_seed_proposal_artifact(response, plan, target)
+    _fields(response, _LLM_RESPONSE_FIELDS, "LLM response")
+    response["schema"] == LLM_RESPONSE_SCHEMA ||
+        reject("LLM response schema changed")
+    selected_target = _target_reference(target)
+    directions = _decode_branch_seed_sets(
+        response["branch_seed_sets"], selected_target.branches,
+        "LLM response")
+    build_seed_proposal_artifact(
+        plan, target;
+        arm="llm_guided",
+        producer_kind="main_agent",
+        producer_ruleset=_LLM_IMPORT_RULESET,
+        directions_by_branch=directions)
 end
 
 """Build the fixed deterministic control payload."""
@@ -473,28 +526,8 @@ function validate_seed_proposal_artifact(document, plan, target)
     body["authorities"] == _false_map(_FALSE_AUTHORITIES) ||
         reject("proposal gained authority")
 
-    rows = body["branch_seed_sets"]
-    rows isa AbstractVector &&
-        length(rows) == length(selected_target.branches) ||
-        reject("proposal branch denominator changed")
-    recovered = Dict{String,Vector{SeedProposal.PolarSeedDirection}}()
-    for (row, branch) in zip(rows, selected_target.branches)
-        _fields(row, _BRANCH_SET_FIELDS, "branch seed set")
-        key = branch_key(branch)
-        row["branch_key"] == key || reject("branch seed order changed")
-        seeds = row["seeds"]
-        seeds isa AbstractVector && length(seeds) == _SLOTS_PER_BRANCH ||
-            reject("branch seed slot count changed")
-        directions = SeedProposal.PolarSeedDirection[
-            _decode_direction(seed, branch, ordinal)
-            for (ordinal, seed) in enumerate(seeds)]
-        length(unique(direction.seed_key for direction in directions)) ==
-            _SLOTS_PER_BRANCH || reject("branch seed keys are not unique")
-        length(unique((direction.weights, direction.phase_turns)
-                      for direction in directions)) == _SLOTS_PER_BRANCH ||
-            reject("branch seed directions are not distinct")
-        recovered[key] = directions
-    end
+    recovered = _decode_branch_seed_sets(
+        body["branch_seed_sets"], selected_target.branches, "proposal")
     if arm == "mechanical_control"
         for branch in selected_target.branches
             key = branch_key(branch)

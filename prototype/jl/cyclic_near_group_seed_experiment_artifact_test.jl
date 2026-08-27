@@ -70,9 +70,14 @@ end
     proposal_schema = JSON.parsefile(joinpath(
         @__DIR__, "..", "schemas",
         "cyclic_near_group_seed_proposals_v1_candidate.schema.json"))
+    llm_response_schema = JSON.parsefile(joinpath(
+        @__DIR__, "..", "schemas",
+        "cyclic_near_group_seed_llm_response_v1_candidate.schema.json"))
     @test plan_schema["properties"]["schema"]["const"] == PLAN_SCHEMA
     @test proposal_schema["properties"]["schema"]["const"] ==
           PROPOSAL_SCHEMA
+    @test llm_response_schema["properties"]["schema"]["const"] ==
+          LLM_RESPONSE_SCHEMA
     @test plan_schema["properties"]["body"]["properties"][
         "equal_seed_slots_per_branch"]["const"] == 4
 
@@ -88,6 +93,37 @@ end
         for value in values(mechanical["body"]["payload_absence"]))
     @test all(value === false
         for value in values(mechanical["body"]["authorities"]))
+
+    llm_response = Dict{String,Any}(
+        "schema" => LLM_RESPONSE_SCHEMA,
+        "branch_seed_sets" =>
+            deepcopy(mechanical["body"]["branch_seed_sets"]),
+    )
+    imported_llm = build_llm_seed_proposal_artifact(
+        llm_response, first_plan, target)
+    validated_import = validate_seed_proposal_artifact(
+        imported_llm, first_plan, target)
+    @test imported_llm["body"]["arm"] == "llm_guided"
+    @test imported_llm["body"]["producer"] == Dict{String,Any}(
+        "producer_kind" => "main_agent",
+        "producer_ruleset" =>
+            "clean-context-z5-polar-structural-proposal@v1",
+    )
+    @test validated_import.directions_by_branch ==
+          validated_mechanical.directions_by_branch
+    @test imported_llm["proposal_id"] != mechanical["proposal_id"]
+    extra_response_field = deepcopy(llm_response)
+    extra_response_field["clean_context_attested"] = true
+    @test_throws SeedExperimentArtifactRejected begin
+        build_llm_seed_proposal_artifact(
+            extra_response_field, first_plan, target)
+    end
+    incomplete_llm_response = deepcopy(llm_response)
+    pop!(incomplete_llm_response["branch_seed_sets"])
+    @test_throws SeedExperimentArtifactRejected begin
+        build_llm_seed_proposal_artifact(
+            incomplete_llm_response, first_plan, target)
+    end
 
     llm_test_directions = Dict{String,Any}(
         key => deepcopy(directions)

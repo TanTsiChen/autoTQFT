@@ -119,6 +119,18 @@ end
     @test !occursin("approximation", raw_checkpoint)
     @test !occursin("complete_f_presentation", raw_checkpoint)
 
+    broken_observer_calls = Ref(0)
+    observer_inert_checkpoint = evaluate_seed_slot_checkpoint(
+        run, plan, target, proposal, 1;
+        code_identity=identity,
+        progress=_event -> begin
+            broken_observer_calls[] += 1
+            error("operational observer failure")
+        end)
+    @test broken_observer_calls[] > 0
+    @test Evaluation._canonical_bytes(observer_inert_checkpoint) ==
+          Evaluation._canonical_bytes(checkpoint)
+
     forged = deepcopy(checkpoint)
     forged["body"]["exactification"][
         "coordinate_key_is_category_identity"] = true

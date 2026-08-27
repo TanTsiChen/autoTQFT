@@ -310,6 +310,7 @@ _slot_descriptor(row) = Dict{String,Any}(
 function _run_body(validated, code_identity)
     identity = _validate_code_identity(code_identity)
     recovery = validated.plan["body"]["interruption_recovery"]
+    rows = _slot_rows(validated)
     recovery["scope"] == "completed_seed_to_exact_slot_only" ||
         reject("plan interruption scope changed")
     Dict{String,Any}(
@@ -320,8 +321,8 @@ function _run_body(validated, code_identity)
         "proposal_id" => validated.proposal["proposal_id"],
         "arm" => validated.proposal["body"]["arm"],
         "code_identity" => identity,
-        "slot_denominator" => length(_slot_rows(validated)),
-        "slot_order" => [_slot_descriptor(row) for row in _slot_rows(validated)],
+        "slot_denominator" => length(rows),
+        "slot_order" => [_slot_descriptor(row) for row in rows],
         "storage_role" =>
             "ephemeral_operational_work_not_published_artifact_or_database",
         "interruption_recovery" => Dict{String,Any}(
@@ -347,9 +348,7 @@ function build_seed_evaluation_run(plan, target, proposal; code_identity)
     )
 end
 
-"""Re-derive a run from the current frozen inputs and runtime binding."""
-function validate_seed_evaluation_run(
-        document, plan, target, proposal; code_identity)
+function _validate_seed_evaluation_run(document, validated, code_identity)
     _fields(document, _RUN_TOP_FIELDS, "seed evaluation run")
     document["schema"] == RUN_SCHEMA || reject("run schema changed")
     document["run_id"] isa String || reject("run ID is not text")
@@ -361,13 +360,19 @@ function validate_seed_evaluation_run(
         "run interruption recovery")
     body["authorities"] == _false_authorities() ||
         reject("run gained authority")
-    validated = _validated_inputs(plan, target, proposal)
     body == _run_body(validated, code_identity) ||
         reject("run binding drifted; start a fresh work root")
     document["run_id"] ==
         _content_id(RUN_ID_PREFIX, _RUN_DOMAIN, body) ||
         reject("run ID does not bind its body")
     document
+end
+
+"""Re-derive a run from the current frozen inputs and runtime binding."""
+function validate_seed_evaluation_run(
+        document, plan, target, proposal; code_identity)
+    validated = _validated_inputs(plan, target, proposal)
+    _validate_seed_evaluation_run(document, validated, code_identity)
 end
 
 function _diagnostic_decimal(value)
@@ -546,13 +551,8 @@ function _throttled_slot_progress(progress, row; minimum_interval_seconds=300)
     end
 end
 
-"""Evaluate one complete slot; unexpected failures leave no checkpoint."""
-function evaluate_seed_slot_checkpoint(
-        run, plan, target, proposal, global_ordinal;
-        code_identity, progress=nothing)
-    validate_seed_evaluation_run(
-        run, plan, target, proposal; code_identity=code_identity)
-    validated = _validated_inputs(plan, target, proposal)
+function _evaluate_seed_slot_checkpoint(
+        run, validated, global_ordinal; progress=nothing)
     rows = _slot_rows(validated)
     ordinal = _machine_positive(global_ordinal, "global slot ordinal")
     ordinal <= length(rows) || reject("global slot ordinal is outside the plan")
@@ -634,6 +634,16 @@ function evaluate_seed_slot_checkpoint(
         "EXACT_INVARIANT_RECONSTRUCTED")
 end
 
+"""Evaluate one complete slot; unexpected failures leave no checkpoint."""
+function evaluate_seed_slot_checkpoint(
+        run, plan, target, proposal, global_ordinal;
+        code_identity, progress=nothing)
+    validated = _validated_inputs(plan, target, proposal)
+    _validate_seed_evaluation_run(run, validated, code_identity)
+    _evaluate_seed_slot_checkpoint(
+        run, validated, global_ordinal; progress=progress)
+end
+
 function _validate_exactification(
         document, terminal_state, validated, run, row)
     _fields(document, _EXACTIFICATION_FIELDS, "slot exactification")
@@ -701,11 +711,7 @@ function _validate_exactification(
     document
 end
 
-"""Deeply reopen one local completed slot before it can be skipped."""
-function validate_seed_slot_checkpoint(
-        document, run, plan, target, proposal; code_identity)
-    validate_seed_evaluation_run(
-        run, plan, target, proposal; code_identity=code_identity)
+function _validate_seed_slot_checkpoint(document, run, validated)
     _fields(document, _CHECKPOINT_TOP_FIELDS, "seed slot checkpoint")
     document["schema"] == CHECKPOINT_SCHEMA ||
         reject("slot checkpoint schema changed")
@@ -715,7 +721,6 @@ function validate_seed_slot_checkpoint(
     _fields(body, _CHECKPOINT_BODY_FIELDS, "seed slot checkpoint body")
     body["authority"] == _CHECKPOINT_AUTHORITY ||
         reject("slot checkpoint authority changed")
-    validated = _validated_inputs(plan, target, proposal)
     rows = _slot_rows(validated)
     ordinal = _machine_positive(body["global_ordinal"], "global slot ordinal")
     ordinal <= length(rows) || reject("checkpoint slot is outside the plan")
@@ -781,6 +786,14 @@ function validate_seed_slot_checkpoint(
         CHECKPOINT_ID_PREFIX, _CHECKPOINT_DOMAIN, body) ||
         reject("slot checkpoint ID does not bind its body")
     (document=document, row=row)
+end
+
+"""Deeply reopen one local completed slot before it can be skipped."""
+function validate_seed_slot_checkpoint(
+        document, run, plan, target, proposal; code_identity)
+    validated = _validated_inputs(plan, target, proposal)
+    _validate_seed_evaluation_run(run, validated, code_identity)
+    _validate_seed_slot_checkpoint(document, run, validated)
 end
 
 function _checkpoint_name(row)
@@ -976,6 +989,7 @@ function _continue_evaluation(
     maximum_new = _machine_nonnegative(
         maximum_new_slots, "maximum new operational slots")
     validated = _validated_inputs(plan, target, proposal)
+    _validate_seed_evaluation_run(run, validated, code_identity)
     rows = _slot_rows(validated)
     slots_path = joinpath(output, _SLOTS_DIRECTORY)
     isdir(slots_path) && !islink(slots_path) ||
@@ -989,9 +1003,8 @@ function _continue_evaluation(
         path = joinpath(slots_path, _checkpoint_name(row))
         if isfile(path)
             checkpoint = _load_canonical(path)
-            validated_checkpoint = validate_seed_slot_checkpoint(
-                checkpoint, run, plan, target, proposal;
-                code_identity=code_identity)
+            validated_checkpoint = _validate_seed_slot_checkpoint(
+                checkpoint, run, validated)
             validated_checkpoint.row.global_ordinal == row.global_ordinal ||
                 reject("checkpoint filename and slot ordinal disagree")
             push!(checkpoints, validated_checkpoint.document)
@@ -1006,18 +1019,13 @@ function _continue_evaluation(
     newly_evaluated = 0
     for row in missing
         newly_evaluated >= maximum_new && break
-        checkpoint = evaluate_seed_slot_checkpoint(
-            run, plan, target, proposal, row.global_ordinal;
-            code_identity=code_identity, progress=progress)
-        validate_seed_slot_checkpoint(
-            checkpoint, run, plan, target, proposal;
-            code_identity=code_identity)
+        checkpoint = _evaluate_seed_slot_checkpoint(
+            run, validated, row.global_ordinal; progress=progress)
+        _validate_seed_slot_checkpoint(checkpoint, run, validated)
         path = joinpath(slots_path, _checkpoint_name(row))
         _atomic_write_checkpoint(path, checkpoint)
         reopened = _load_canonical(path)
-        validate_seed_slot_checkpoint(
-            reopened, run, plan, target, proposal;
-            code_identity=code_identity)
+        _validate_seed_slot_checkpoint(reopened, run, validated)
         push!(checkpoints, reopened)
         newly_evaluated += 1
         _emit_campaign_progress(

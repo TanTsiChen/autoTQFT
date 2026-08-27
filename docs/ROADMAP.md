@@ -4015,13 +4015,24 @@ The archive-atomic one-survivor compiler candidate now reconstructs and checks
 the complete 41-row `Z5+5` fusion table, derives the full 1,497-coordinate F
 denominator from N, emits coordinate-counted serialization progress, and
 writes a no-resume completion receipt last. Its generic Z3 controls preserve
-the canonical compiler bytes and reject incomplete F. No Z5 complete F,
-general pentagon verdict, category identity, external
-comparison, novelty, proposal-method advantage, admission, or lifecycle
-authority follows yet. Run one representative Z5 survivor compilation from a
-clean immutable safe copy, inspect its progress and performance, and then run
-its fresh general matrix verifier before scheduling the remaining survivors;
-rank-four search remains nonblocking.
+the canonical compiler bytes and reject incomplete F. Exact commit `bf786c8a`
+has now compiled representative survivor one from an immutable safe copy. The
+last-written receipt has ID
+`cyclic-near-group-seed-survivor-compilation-sha256-93603efae9c127aa3bef98b9bcec8f11cd3db17c82c74576875702c628f69239`;
+its canonical 104,623-byte complete fusion-only spec has SHA-256
+`a4e5ba2db81aa5bb8c289e5f4fc61b21213ac7fe941e8dff9fece14e4ce0de5f`.
+The F compiler returned all 750 outer blocks in about 334.5 seconds, after
+which 1,498 serialization units and the completion receipt returned normally.
+A fresh current-checker process then replayed the selected invariant and
+reopened the full 41/1,497/0 N/F/R coverage. A thin artifacts-first/root-last
+adapter now connects this immutable completed output to the existing ADR-0039
+general matrix object verifier and retains its complete receipt closure without
+introducing another pentagon implementation. Focused A4 genuine-multiplicity
+controls pass. The real Z5 general verifier has not run yet, so no Z5 category
+validity, identity, external comparison, novelty, proposal-method advantage,
+admission, or lifecycle authority follows. Run that verifier next from a clean
+immutable safe copy before scheduling the remaining survivors; rank-four
+search remains nonblocking.
 
 `T-KB-CHAR` implementation checkpoint (2026-07-28): the proposal-only atlas
 profile registry now executes the accepted MC-1 through MC-3 subject/profile

@@ -403,13 +403,23 @@ the expected F-coordinate denominator directly from N, and requires the
 emitted spec to cover it exactly. For `Z5+5` that contract is 41 nonzero N rows,
 1,497 F coordinates, and no R coordinates. Coordinate serialization has its
 own counted progress phase; a completion receipt is written last, grants no
-category verdict, and is never a resume input. The next scientific steps are
-to run one representative survivor from a clean immutable safe copy, inspect
-its observed performance, verify the resulting spec in a separate fresh
-general matrix-verifier process, and then schedule the remaining survivors.
+category verdict, and is never a resume input. Survivor one has now completed
+that route at exact commit `bf786c8a`: the F compiler returned its 750 outer
+blocks in about 334.5 seconds, and the canonical 104,623-byte spec contains the
+full 41/1,497/0 N/F/R denominator with SHA-256
+`a4e5ba2db81aa5bb8c289e5f4fc61b21213ac7fe941e8dff9fece14e4ce0de5f`.
+A fresh current-checker replay independently reopened its selected invariant
+and complete coordinate coverage. The downstream adapter reuses the existing
+typed general matrix object executor, retains its complete receipt artifact
+closure, and publishes a root only after all artifacts. A completed compiler
+root is an immutable pipeline boundary rather than resume state; an interrupted
+verifier retains no reusable partial state and restarts at a new output root.
+Focused A4 matrix controls pass, but the real Z5 general pentagon process is
+still unrun. Run it next, then schedule the remaining mechanical survivors.
 The clean-context LLM denominator follows the same route before exact category
-equivalence and three-database comparison. A numerical miss remains
-nonnegative and cannot support a nonexistence or search-completeness claim.
+equivalence and three-database comparison. A numerical miss or non-PROVED
+terminal verifier outcome remains nonnegative and cannot support a
+nonexistence or search-completeness claim.
 
 The first symmetry-facing implementation checkpoint is now concrete, but it is
 still a calibration surface rather than a discovery result.  It freezes all

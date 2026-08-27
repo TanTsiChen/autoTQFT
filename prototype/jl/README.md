@@ -116,8 +116,9 @@ for current point-in-time evidence.
   clean-context LLM response remains absent. The immutable mechanical
   seed-to-exact run has returned all 48 external-work checkpoints; its
   current-checker inventory retains 23 exact occurrences under 10 distinct
-  exact-coordinate keys. Complete F outputs and category outcomes are not yet
-  established. Generate/replay the frozen plan with
+  exact-coordinate keys. The first representative now has one complete F
+  output, while its category outcome is still pending the fresh general
+  verifier. Generate/replay the frozen plan with
   `cyclic_near_group_seed_calibration_generate.jl` and
   `cyclic_near_group_seed_calibration_replay.jl`. Run the numerical-to-exact
   stage with `cyclic_near_group_seed_evaluation.jl start ... OUTDIR [COUNT]`
@@ -154,6 +155,21 @@ for current point-in-time evidence.
   remains mandatory. Run
   `cyclic_near_group_seed_survivor_compilation_test.jl` for the generic exact
   compiler, canonical-byte, complete-coordinate, and mutation controls.
+- `cyclic_near_group_seed_survivor_compilation_replay.jl` reopens one completed
+  compiler root, reruns its selected exact invariant under the current checker,
+  and checks the complete N/F coverage before any verifier process starts.
+  `../cyclic_near_group_seed_survivor_verification.py COMPILATION_ROOT
+  INVENTORY SURVIVOR_ORDINAL FRESH_OUTPUT_ROOT` then delegates the complete
+  fusion-only spec to the existing ADR-0039 exact matrix object executor. It
+  retains the entire typed receipt artifact closure plus the inventory,
+  compilation receipt, and replay summary, writes all artifacts before its
+  root, and treats a non-PROVED outcome as terminal evidence rather than a
+  negative existence or search-completeness result. The completed compilation
+  is an immutable pipeline input, not resume state; partial verifier state is
+  neither persisted nor reused. This transport bundle is not CR-1 admission,
+  category identity, equivalence, novelty, release, writer, or product state.
+  Run `../cyclic_near_group_seed_survivor_verification_test.py` for the genuine-
+  multiplicity receipt-closure, root-last reopen, and mutation controls.
 - `scientific_symmetry_primary_subject_bound_local_validity_driver.jl` and
   `symmetry_a1_primary_sp2_bound.jl` check the A1 level-1--4 constructor's
   losslessly transported N/F/R subjects, fresh F-before-dependent-R local

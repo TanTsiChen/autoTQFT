@@ -488,14 +488,32 @@ These are known fusion-category presentations used to calibrate the compiler,
 not discovery or evidence for an AI share.  No braiding was constructed, and
 the run grants no category identity, equivalence between the two branches,
 external comparison, novelty, admission, census, lifecycle, or
-permanent-proposer authority.  The next slice separates the generic cyclic
-near-group invariant checker/compiler from the `Z3+3` calibration wrapper,
-freezes a source-blind equation-level target and proposal denominator, and
-compares mechanical and bounded LLM-guided ansatz/seed proposals through the
-same compiler and unchanged exact verifier.  LLM participation remains
-limited to ansatz or seed proposal until measured evidence justifies more;
-only complete exact presentations accepted by the verifier count as category
-yield.
+permanent-proposer authority.
+
+Exact commits `af828b79`, `cf239536`, `764a6a7e`, and `c46d794e` now close the
+next method-neutral boundary.  The generic checker/compiler accepts exact
+cyclic `Z_n+n` invariants while retaining the calibrated `Z3+3` wrapper.  A
+strict no-category-authority artifact carries one complete low-dimensional
+compiler input.  Separately, the source-blind target enumerator proves the
+declared finite pairing/`a`/`c` denominator directly from the exact equations
+and leaves every `b` coordinate absent.  The frozen `Z5+5` calibration target
+has 12 base branches and 41 residuals per branch (492 branch-residual slots);
+its 13,858-byte SHA-256 is
+`e586784147d436ccb721423bc0e381a83661bc9129bcea592b20965278cac976`.
+The already pre-registered `Z14+14` blind-discovery target has 36 base branches
+and 239 residuals per branch (8,604 slots); its 125,205-byte SHA-256 is
+`8ae2dc12c0bd954da897ed0c36be398dc02df24b909002a3f94da90ae69cc074`.
+Fresh processes re-derived both exact target artifacts.  A residual-slot count
+is expressly not an independent equation rank, and neither target contains a
+`b` solution, F/R coordinates, category verdict, equivalence result, external
+comparison answer, or proposal-method selection.
+
+Next freeze an equal-budget mechanical-versus-LLM seed/ansatz denominator,
+implement the common seed-to-exact-`b` boundary, and run `Z5+5` calibration
+before opening the already frozen `Z14+14` discovery target.  LLM participation
+remains limited to ansatz or seed proposal until measured evidence justifies
+more; only complete exact presentations accepted by the unchanged general
+matrix verifier count as category yield.
 
 ## Experiment required before registering a permanent subagent
 

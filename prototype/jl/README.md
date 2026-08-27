@@ -92,6 +92,20 @@ for current point-in-time evidence.
   scientific construction provenance, packaging, trust, fresh release, or any
   authority.
 - `src/Verify.jl` — the checker ladder (pentagon → hexagon → modular, exact over `QQBar`) + the MODULAR CLASSIFIER of ADR 0011 — type lattice, categorical dims, pseudo-unitarity flag. Its matrix lane checks complete multiplicity pentagons and both complete matrix hexagons under the source-row/target-column R convention. It also contains the proposed, non-product-authoritative exact pivotal/spherical, balancing/ribbon, and compatible-unitary metric child predicates from ADR 0022; these predicates require a separately verified parent binding before any future DB admission. The metric checker uses complete positive fusion-space coordinate metrics and all F/R isometry equations, not Euclidean unitarity in the presented gauge.
+- `src/CyclicNearGroupCuntzCategory.jl`,
+  `src/CyclicNearGroupInvariantTarget.jl`, and
+  `src/CyclicNearGroupInvariantArtifact.jl` implement the exact cyclic
+  `Z_n+n` low-dimensional-invariant route. The target enumerator derives every
+  declared pairing/`a`/`c` branch and exposes the common exact `b` residual
+  denominator; it contains no `b` solution or category coordinates. A complete
+  exact invariant artifact may then enter the Cuntz-to-complete-F compiler,
+  after which the ordinary matrix verifier must still prove every pentagon.
+  `cyclic_near_group_equation_target_generate.jl` freezes a fresh target with
+  pairing-parameter progress, and
+  `cyclic_near_group_equation_target_replay.jl` re-derives it in a fresh
+  process. The committed `Z5+5` calibration and `Z14+14` blind-discovery
+  targets select no proposal method and grant no category, equivalence,
+  comparison, novelty, or lifecycle authority.
 - `scientific_symmetry_primary_subject_bound_local_validity_driver.jl` and
   `symmetry_a1_primary_sp2_bound.jl` check the A1 level-1--4 constructor's
   losslessly transported N/F/R subjects, fresh F-before-dependent-R local

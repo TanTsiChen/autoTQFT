@@ -438,6 +438,38 @@ proposed low-dimensional structure to complete exact category coordinates;
 neither an `N` tensor nor uncompiled numerical invariants count as a category.
 That work does not wait for the running rank-four category-coordinate search.
 
+Exact commit `d610fa8abb77e6a4f1c3f97f4fc69bdd2dee8942` now closes the
+first genuine-multiplicity throughput calibration for that compiler boundary.
+The existing finite-group representation constructor was extended in place:
+it retains every exact Clebsch--Gordan inclusion, derives the dual projection
+bases, and emits complete matrix F and symmetric-flip R blocks in the public
+source-row/target-column convention.  A fresh A4 construction, without reading
+the shipped F/R fixture, emitted 19 nonzero fusion rows, 123 complete F
+coordinates, and 15 complete R coordinates with maximum multiplicity two, and
+passed all 1,846 matrix-pentagon and 356
+matrix-hexagon predicates.  The rank-five `Aff_1(F5)` calibration then emitted
+`29/376/28` coordinates with maximum multiplicity three and
+`rho^2=x0+x1+x2+x3+3rho`.  Its 23,707-byte exact spec has SHA-256
+`ed4d214edb94a641b55a0388d0a6bb1066e40522b087869bcebcec5a088eb666`;
+a separate general-verifier process closed all 8,317 matrix-pentagon and 946
+matrix-hexagon predicates with no unknown coordinate selection or solver call.
+Retained run `finite-group-matrix-aff1f5-d610fa8-20260827T051906Z` binds
+generation SHA-256 `06a54a39c5a8c3b5b2b914d8b8d5076a65e333bd606a8b7ddd038b03438c0650`,
+replay SHA-256 `f0c37488160d3f22928b3d1b7acb6bba31867a85e65137f93488154afccee294`,
+and progress SHA-256 `52bbc6598337cfe1a101c884f2bc0a7d2196527d5f9fccd90bc1eca1a173165d`.
+
+This calibration is a known representation-category construction, not a new
+category or an AI-yield result.  It grants no family quotient, category
+identity, equivalence, external comparison, novelty, admission, census,
+lifecycle, or permanent-proposer authority.  It also does not compile the
+low-dimensional near-group Cuntz invariants into full F data.  The next slice
+therefore binds and independently checks one genuine `Z3+3` equation
+convention, implements a method-neutral invariant-to-complete-category
+compiler, and only then compares proposal methods.  LLM participation remains
+limited to ansatz or seed proposal until measured evidence justifies more;
+every counted output must still be a complete exact presentation accepted by
+the unchanged verifier.
+
 ## Experiment required before registering a permanent subagent
 
 Use the implemented non-canonical `theory-candidate@v1` envelope, which carries

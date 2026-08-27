@@ -365,13 +365,23 @@ and transport controls.  A representative real-runtime control passed the
 ordinary verifier, both logical replay implementations, and SP2; changing one
 R sign was then rejected by an exact hexagon predicate.
 
-No real deterministic-versus-LLM proposal pair has run yet.  This checkpoint
-does not attest equal hidden inference compute, choose an LLM share, compute a
-global family quotient, run C6/C7, establish novelty, admit a category, or
-claim that exhausting these eight presentations is a category census.  The
-next method step is to freeze bounded input batches for both arms and run the
-matched calibration under monitored verification resources.  It is independent
-of, and must not wait for, the running rank-four category-coordinate search.
+The first bounded pair is now pre-registered in code, but its real verification
+has not run yet.  The control takes the first four matrices in canonical
+stratum order.  The other arm is a main-agent structural selection that fixes
+one off-diagonal orientation and covers all four diagonal pairs.  All eight
+candidate envelopes and payloads are materialized before the first verifier
+call, and every slot emits verdict-inert started/returned/failed progress.  This
+is a 4+4 known/synthetic integration calibration: the second arm is not an
+independent specialized proposer, hidden inference compute is not attested,
+and its selection cannot establish an LLM advantage or a permanent LLM share.
+
+This checkpoint does not compute a global family quotient, run C6/C7,
+establish novelty, admit a category, or claim that exhausting these eight
+presentations is a category census.  The next method step is to run the exact
+committed 4+4 pair under monitored verification resources, record its limited
+method observation, and then move to a scientifically broader symmetry family.
+It is independent of, and must not wait for, the running rank-four
+category-coordinate search.
 
 ## Experiment required before registering a permanent subagent
 

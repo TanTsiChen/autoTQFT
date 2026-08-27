@@ -39,6 +39,7 @@ EVALUATION_SCHEMA = (
     "symmetry-pointed-bicharacter-proposal-method-evaluation@v1-candidate")
 COMPARISON_SCHEMA = (
     "symmetry-pointed-bicharacter-proposal-method-comparison@v1-candidate")
+PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
 _PLAN_PREFIX = "symmetry-pointed-bicharacter-method-plan-sha256-"
 _EVALUATION_PREFIX = (
     "symmetry-pointed-bicharacter-method-evaluation-sha256-")
@@ -761,7 +762,38 @@ def validate_evaluation(document):
     return exact
 
 
-def run_arm(plan, candidate_raws, *, root, environment=None):
+def _observe_slot(progress, plan, row, state, slot_count):
+    if progress is None:
+        return
+    message = (
+        "submitted_bytes_sha256=%s" % row["submitted_bytes_sha256"]
+        if state == "STARTED" else
+        "disposition=%s matrix_code=%s terminal_success=%s" % (
+            row["disposition"], row["matrix_code"],
+            "true" if row["terminal_success"] else "false"))
+    event = {
+        "schema": PROGRESS_SCHEMA,
+        "lane": "symmetry_pointed_bicharacter_method",
+        "context": "MATCHED_" + plan["body"]["arm"].upper(),
+        "phase": "COMPLETE_CATEGORY_PROPOSAL_SLOT",
+        "unit_kind": "COMPLETE_CATEGORY_PROPOSAL",
+        "unit_id": "slot-%08d" % row["ordinal"],
+        "unit_ordinal": row["ordinal"],
+        "unit_count": slot_count,
+        "state": state,
+        "message": message,
+        "scientific_authority": False,
+        "execution_authority": False,
+        "resume_authority": False,
+        "standalone_authority": False,
+    }
+    try:
+        progress(_copy_exact(event))
+    except Exception:
+        return
+
+
+def run_arm(plan, candidate_raws, *, root, environment=None, progress=None):
     """Evaluate exactly the frozen proposal slots without persisting a root."""
     exact_plan = validate_plan(plan)
     try:
@@ -771,11 +803,31 @@ def run_arm(plan, candidate_raws, *, root, environment=None):
             "symmetry method submissions are absent") from exc
     if len(submitted) != exact_plan["body"]["budget"]["proposal_slots"]:
         _reject("symmetry method arm must account for every planned slot")
-    rows = [
-        _slot_row(
-            exact_plan, ordinal, candidate_raw, root,
-            None if environment is None else dict(environment))
-        for ordinal, candidate_raw in enumerate(submitted, 1)]
+    rows = []
+    for ordinal, candidate_raw in enumerate(submitted, 1):
+        started = {
+            "ordinal": ordinal,
+            "submitted_bytes_sha256": (
+                _sha256(candidate_raw)
+                if isinstance(candidate_raw, bytes) else None),
+        }
+        _observe_slot(progress, exact_plan, started, "STARTED", len(submitted))
+        try:
+            row = _slot_row(
+                exact_plan, ordinal, candidate_raw, root,
+                None if environment is None else dict(environment))
+        except Exception:
+            failed = {
+                **started,
+                "disposition": "UNCAUGHT_IMPLEMENTATION_FAILURE",
+                "matrix_code": None,
+                "terminal_success": False,
+            }
+            _observe_slot(
+                progress, exact_plan, failed, "FAILED", len(submitted))
+            raise
+        rows.append(row)
+        _observe_slot(progress, exact_plan, row, "RETURNED", len(submitted))
     return _evaluation_document(exact_plan, rows)
 
 

@@ -45,13 +45,29 @@ end
     @test_throws ErrorException b_equation_denominator(true)
 
     n1 = enumerate_cyclic_near_group_branches(1)
-    n3 = enumerate_cyclic_near_group_branches(3)
+    branch_progress = Any[]
+    n3 = enumerate_cyclic_near_group_branches(
+        3; progress=event -> push!(branch_progress, event))
     n5 = enumerate_cyclic_near_group_branches(5)
     n14 = enumerate_cyclic_near_group_branches(14)
     @test length(n1) == 3
     @test length(n3) == 6
     @test length(n5) == 12
     @test length(n14) == 36
+    @test [(event.state, event.completed, event.total)
+           for event in branch_progress] == [
+        ("STARTED", 0, 2),
+        ("OBSERVED", 1, 2),
+        ("OBSERVED", 2, 2),
+        ("RETURNED", 2, 2),
+    ]
+    @test all(
+        event.phase == "CYCLIC_NEAR_GROUP_BASE_BRANCH_ENUMERATION" &&
+        event.scientific_authority === false &&
+        event.execution_authority === false &&
+        event.resume_authority === false &&
+        event.standalone_authority === false
+        for event in branch_progress)
     @test Set(branch.pairing_parameter for branch in n1) == Set([0])
     @test Set(branch.pairing_parameter for branch in n3) == Set([1, 2])
     @test Set(branch.pairing_parameter for branch in n5) == Set([1, 2, 3, 4])

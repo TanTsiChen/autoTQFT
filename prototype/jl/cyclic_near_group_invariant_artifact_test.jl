@@ -5,6 +5,7 @@ using Test
 
 include(joinpath(@__DIR__, "src", "Solve.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
+include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantTarget.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantArtifact.jl"))
 
 using .CyclicNearGroupCuntzCategory
@@ -32,8 +33,14 @@ function rebind!(document)
     document
 end
 
-function duplicate_top_schema(raw)
-    marker = "\"schema\":\"$(Artifact.SCHEMA)\""
+function rebind_target!(document)
+    document["artifact_id"] =
+        Artifact._target_artifact_id(document["body"])
+    document
+end
+
+function duplicate_top_schema(raw, schema=Artifact.SCHEMA)
+    marker = "\"schema\":\"$schema\""
     replacement = marker * "," * marker
     replace(String(raw), marker => replacement; count=1)
 end
@@ -140,6 +147,56 @@ end
     @test schema["properties"]["body"]["properties"][
         "category_coordinate_closure_assertion"]["const"] == "not_claimed"
 
+    target = build_equation_target_artifact(
+        5;
+        target_role="calibration",
+        target_key="z5-plus-5-source-blind-calibration-v1")
+    validated_target = validate_equation_target_artifact(target)
+    @test length(validated_target.branches) == 12
+    @test target["body"]["pairing_parameters"] == [1, 2, 3, 4]
+    @test target["body"]["base_branch_count"] == 12
+    @test target["body"]["b_coordinate_count_per_branch"] == 5
+    @test target["body"]["equation_denominator"][
+        "per_branch_residual_count"] == 41
+    @test target["body"]["equation_denominator"][
+        "all_branch_residual_slot_count"] == 492
+    @test all(value === false
+        for value in values(target["body"]["source_firewall"]))
+    @test all(value === false
+        for value in values(target["body"]["payload_absence"]))
+    @test all(value === false
+        for value in values(target["body"]["authorities"]))
+    @test all(
+        Set(keys(branch)) == Set([
+            "branch_key", "pairing_parameter", "quadratic_exponent",
+            "cubic_root_index", "a", "c"])
+        for branch in target["body"]["branches"])
+
+    stale_target = deepcopy(target)
+    stale_target["artifact_id"] =
+        Artifact.TARGET_ID_PREFIX * repeat("0", 64)
+    @test_throws Artifact.InvariantArtifactRejected validate_equation_target_artifact(stale_target)
+
+    target_solution_injection = deepcopy(target)
+    target_solution_injection["body"]["branches"][1]["c"] =
+        deepcopy(target["body"]["delta"])
+    rebind_target!(target_solution_injection)
+    @test_throws Artifact.InvariantArtifactRejected validate_equation_target_artifact(target_solution_injection)
+
+    target_authority = deepcopy(target)
+    target_authority["body"]["authorities"][
+        "proposal_method_authority"] = true
+    rebind_target!(target_authority)
+    @test_throws Artifact.InvariantArtifactRejected validate_equation_target_artifact(target_authority)
+
+    target_schema = JSON.parsefile(joinpath(
+        @__DIR__, "..", "schemas",
+        "cyclic_near_group_equation_target_v1_candidate.schema.json"))
+    @test target_schema["properties"]["schema"]["const"] ==
+          Artifact.TARGET_SCHEMA
+    @test target_schema["properties"]["body"]["properties"][
+        "payload_absence"]["\$ref"] == "#/\$defs/payloadAbsence"
+
     mktempdir() do directory
         path = joinpath(directory, "invariants.json")
         raw = write_exact_invariant_artifact(path, first_artifact)
@@ -154,6 +211,17 @@ end
         duplicate_path = joinpath(directory, "duplicate.json")
         write(duplicate_path, duplicate_top_schema(raw))
         @test_throws Artifact.InvariantArtifactRejected load_exact_invariant_artifact(duplicate_path)
+
+        target_path = joinpath(directory, "target.json")
+        target_raw = write_equation_target_artifact(target_path, target)
+        @test read(target_path) == target_raw
+        @test length(load_equation_target_artifact(target_path).branches) == 12
+
+        duplicate_target_path = joinpath(directory, "duplicate-target.json")
+        write(
+            duplicate_target_path,
+            duplicate_top_schema(target_raw, Artifact.TARGET_SCHEMA))
+        @test_throws Artifact.InvariantArtifactRejected load_equation_target_artifact(duplicate_target_path)
     end
 end
 

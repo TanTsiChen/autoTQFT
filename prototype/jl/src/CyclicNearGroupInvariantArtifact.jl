@@ -1,10 +1,11 @@
-"""Strict exact artifacts for cyclic `Z_n+n` Cuntz invariants.
+"""Strict exact artifacts for cyclic `Z_n+n` invariant search and replay.
 
-The artifact contains only the low-dimensional exact invariant tuple consumed
-by `CyclicNearGroupCuntzCategory`.  It is not an N/F/R presentation and claims
-no category verdict.  Pairing and dimension data are reconstructed from the
-canonical cyclic parameters, while every algebraic value uses the existing
-`spec@v3` exact-root codec.
+The equation-target artifact contains every mechanically derived pairing/a/c
+branch but no proposed `b` values. The exact-invariant artifact contains one
+complete low-dimensional tuple consumed by `CyclicNearGroupCuntzCategory`.
+Neither is an N/F/R presentation or claims a category verdict. Pairing and
+dimension data are reconstructed from canonical cyclic parameters, while
+every algebraic value uses the existing `spec@v3` exact-root codec.
 
 Proposal provenance and source-firewall declarations are content-bound but are
 not consumed by invariant validation, Cuntz construction, or F compilation.
@@ -17,13 +18,19 @@ using Nemo
 using SHA
 
 using ..CyclicNearGroupCuntzCategory
+using ..CyclicNearGroupInvariantTarget
 using ..Solve
 
 export SCHEMA,
+       TARGET_SCHEMA,
        build_exact_invariant_artifact,
        validate_exact_invariant_artifact,
        write_exact_invariant_artifact,
-       load_exact_invariant_artifact
+       load_exact_invariant_artifact,
+       build_equation_target_artifact,
+       validate_equation_target_artifact,
+       write_equation_target_artifact,
+       load_equation_target_artifact
 
 const SCHEMA = "cyclic-near-group-exact-invariants@v1-candidate"
 const ID_PREFIX = "cyclic-near-group-exact-invariants-sha256-"
@@ -33,6 +40,14 @@ const FAMILY = "cyclic_near_group_n_equals_order"
 const PROFILE = "evans_gannon_corollary5_n_equals_order@v1"
 const _DOMAIN = Vector{UInt8}(
     codeunits("autoTQFT\0cyclic-near-group-exact-invariants@v1\0"))
+const TARGET_SCHEMA = "cyclic-near-group-equation-target@v1-candidate"
+const TARGET_ID_PREFIX = "cyclic-near-group-equation-target-sha256-"
+const TARGET_AUTHORITY =
+    "deterministic_source_blind_equation_target_no_solution_or_category_verdict"
+const TARGET_DERIVATION =
+    "cyclic-near-group-pairing-quadratic-gauss-branch-enumerator@v1"
+const _TARGET_DOMAIN = Vector{UInt8}(
+    codeunits("autoTQFT\0cyclic-near-group-equation-target@v1\0"))
 const _PRODUCER_KINDS = Set([
     "deterministic_enumerator",
     "deterministic_constructor",
@@ -84,6 +99,53 @@ const _FIREWALL_FIELDS = Set([
     "post_freeze_comparison_answers_available_to_proposer",
     "proposal_origin_consumed_by_compiler",
 ])
+const _TARGET_BODY_FIELDS = Set([
+    "authority",
+    "family",
+    "equation_profile",
+    "target_role",
+    "target_key",
+    "derivation_ruleset",
+    "order",
+    "multiplicity",
+    "pairing_parameter_scope",
+    "pairing_parameters",
+    "pairing_parameter_denominator_complete",
+    "delta",
+    "pairings",
+    "branches",
+    "base_branch_count",
+    "base_branch_denominator_complete",
+    "b_coordinate_count_per_branch",
+    "equation_denominator",
+    "source_firewall",
+    "payload_absence",
+    "authorities",
+])
+const _TARGET_ROLES = Set(["calibration", "blind_discovery"])
+const _TARGET_FIREWALL_FIELDS = (
+    "exact_literature_solution_values_in_target",
+    "known_exact_b_values_in_target",
+    "known_complete_category_coordinates_in_target",
+    "external_database_rows_in_target",
+    "post_freeze_comparison_answers_in_target",
+)
+const _TARGET_ABSENCE_FIELDS = (
+    "b_values_present",
+    "f_coordinates_present",
+    "r_coordinates_present",
+    "category_verdict_present",
+    "equivalence_result_present",
+    "external_comparison_result_present",
+)
+const _TARGET_FALSE_AUTHORITIES = (
+    _FALSE_AUTHORITIES...,
+    "base_branch_identity_authority",
+    "equation_solution_existence_authority",
+    "candidate_search_completeness_authority",
+    "negative_authority",
+    "proposal_method_authority",
+)
 
 struct InvariantArtifactRejected <: Exception
     message::String
@@ -143,6 +205,13 @@ function _artifact_id(body)
     digest = SHA.sha256(vcat(_DOMAIN, _canonical_json_bytes(body)))
     ID_PREFIX * bytes2hex(digest)
 end
+
+function _target_artifact_id(body)
+    digest = SHA.sha256(vcat(_TARGET_DOMAIN, _canonical_json_bytes(body)))
+    TARGET_ID_PREFIX * bytes2hex(digest)
+end
+
+_encode_exact(value) = Solve.Verify.Exact.serialize_qqbar(value)
 
 function _decode_exact(value, label)
     decoded = try
@@ -310,9 +379,134 @@ function build_exact_invariant_artifact(
     validate_exact_invariant_artifact(document).document
 end
 
-"""Write one canonical artifact to a fresh path."""
-function write_exact_invariant_artifact(path, document)
-    validated = validate_exact_invariant_artifact(document).document
+function _encoded_pairing(branch)
+    [
+        [_encode_exact(branch.pairing[row, column])
+         for column in 1:branch.order]
+        for row in 1:branch.order
+    ]
+end
+
+
+function _equation_target_body(
+        order, target_role, target_key; progress=nothing)
+    role = _plain_string(target_role, "target role")
+    role in _TARGET_ROLES || _reject("target role is unsupported")
+    key = _plain_string(target_key, "target key")
+    branches =
+        CyclicNearGroupInvariantTarget.enumerate_cyclic_near_group_branches(
+            order; progress=progress)
+    parameters = sort!(unique(
+        branch.pairing_parameter for branch in branches))
+    pairings = Any[]
+    for parameter in parameters
+        matching = filter(
+            branch -> branch.pairing_parameter == parameter, branches)
+        isempty(matching) && _reject("target pairing branch is absent")
+        all(branch -> branch.pairing == first(matching).pairing, matching) ||
+            _reject("target pairing branches disagree")
+        push!(pairings, Dict{String,Any}(
+            "pairing_parameter" => parameter,
+            "matrix" => _encoded_pairing(first(matching)),
+        ))
+    end
+    branch_rows = [
+        Dict{String,Any}(
+            "branch_key" =>
+                CyclicNearGroupInvariantTarget.branch_key(branch),
+            "pairing_parameter" => branch.pairing_parameter,
+            "quadratic_exponent" => branch.quadratic_exponent,
+            "cubic_root_index" => branch.cubic_root_index,
+            "a" => [_encode_exact(value) for value in branch.a],
+            "c" => _encode_exact(branch.c),
+        )
+        for branch in branches
+    ]
+    residual_count =
+        CyclicNearGroupInvariantTarget.b_equation_denominator(order)
+    equation_denominator = Dict{String,Any}(
+        "profile" => "evans-gannon-b-residuals@v1",
+        "families" => Any[
+            Dict("equation" => "B_ZERO", "predicate_count" => 1),
+            Dict("equation" => "FOURIER", "predicate_count" => order),
+            Dict("equation" => "CONJUGATION", "predicate_count" => order),
+            Dict("equation" => "AUTOCORRELATION", "predicate_count" => order),
+            Dict("equation" => "CUBIC", "predicate_count" => order^2),
+        ],
+        "per_branch_residual_count" => residual_count,
+        "all_branch_residual_slot_count" =>
+            length(branches) * residual_count,
+        "denominator_is_not_an_independent_equation_rank" => true,
+    )
+    body = Dict{String,Any}(
+        "authority" => TARGET_AUTHORITY,
+        "family" => FAMILY,
+        "equation_profile" => PROFILE,
+        "target_role" => role,
+        "target_key" => key,
+        "derivation_ruleset" => TARGET_DERIVATION,
+        "order" => order,
+        "multiplicity" => order,
+        "pairing_parameter_scope" =>
+            "all_nondegenerate_cyclic_pairings_by_unit_parameter",
+        "pairing_parameters" => parameters,
+        "pairing_parameter_denominator_complete" => true,
+        "delta" => _encode_exact(first(branches).delta),
+        "pairings" => pairings,
+        "branches" => branch_rows,
+        "base_branch_count" => length(branches),
+        "base_branch_denominator_complete" => true,
+        "b_coordinate_count_per_branch" => order,
+        "equation_denominator" => equation_denominator,
+        "source_firewall" => Dict{String,Any}(
+            field => false for field in _TARGET_FIREWALL_FIELDS),
+        "payload_absence" => Dict{String,Any}(
+            field => false for field in _TARGET_ABSENCE_FIELDS),
+        "authorities" => Dict{String,Any}(
+            field => false for field in _TARGET_FALSE_AUTHORITIES),
+    )
+    (body = body, branches = branches)
+end
+
+
+"""Build one method-neutral, source-blind finite equation target."""
+function build_equation_target_artifact(
+        order;
+        target_role,
+        target_key,
+        progress=nothing)
+    selected_order = _machine_positive_integer(order, "order")
+    derived = _equation_target_body(
+        selected_order, target_role, target_key; progress=progress)
+    Dict{String,Any}(
+        "schema" => TARGET_SCHEMA,
+        "artifact_id" => _target_artifact_id(derived.body),
+        "body" => derived.body,
+    )
+end
+
+
+"""Re-derive and validate a finite source-blind equation target."""
+function validate_equation_target_artifact(document; progress=nothing)
+    _fields(document, _TOP_FIELDS, "equation target artifact")
+    document["schema"] == TARGET_SCHEMA ||
+        _reject("equation target schema changed")
+    document["artifact_id"] isa String ||
+        _reject("equation target artifact ID is not a string")
+    body = document["body"]
+    _fields(body, _TARGET_BODY_FIELDS, "equation target body")
+    order = _machine_positive_integer(body["order"], "order")
+    role = _plain_string(body["target_role"], "target role")
+    key = _plain_string(body["target_key"], "target key")
+    derived = _equation_target_body(order, role, key; progress=progress)
+    body == derived.body ||
+        _reject("equation target differs from exact source-blind derivation")
+    document["artifact_id"] == _target_artifact_id(body) ||
+        _reject("equation target artifact ID does not bind the exact body")
+    (document = document, branches = derived.branches)
+end
+
+function _write_canonical_document(path, validated)
     selected = abspath(String(path))
     parent = dirname(selected)
     isdir(parent) && !islink(parent) ||
@@ -342,8 +536,7 @@ function write_exact_invariant_artifact(path, document)
     raw
 end
 
-"""Load canonical bytes with duplicate-key rejection and exact replay."""
-function load_exact_invariant_artifact(path)
+function _load_canonical_document(path)
     raw = read(path)
     document = try
         Solve.Verify.load_spec_document(path)
@@ -353,7 +546,31 @@ function load_exact_invariant_artifact(path)
     end
     raw == _canonical_json_bytes(document) ||
         _reject("artifact is not canonical exact JSON")
-    validate_exact_invariant_artifact(document)
+    document
+end
+
+"""Write one canonical exact-invariant artifact to a fresh path."""
+function write_exact_invariant_artifact(path, document)
+    validated = validate_exact_invariant_artifact(document).document
+    _write_canonical_document(path, validated)
+end
+
+"""Load canonical exact-invariant bytes with duplicate-key rejection."""
+function load_exact_invariant_artifact(path)
+    validate_exact_invariant_artifact(_load_canonical_document(path))
+end
+
+"""Write one canonical equation-target artifact to a fresh path."""
+function write_equation_target_artifact(path, document; progress=nothing)
+    validated = validate_equation_target_artifact(
+        document; progress=progress).document
+    _write_canonical_document(path, validated)
+end
+
+"""Load and exactly re-derive one canonical equation-target artifact."""
+function load_equation_target_artifact(path; progress=nothing)
+    validate_equation_target_artifact(
+        _load_canonical_document(path); progress=progress)
 end
 
 end

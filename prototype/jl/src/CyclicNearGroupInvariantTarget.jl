@@ -85,6 +85,11 @@ function _pairing_parameters(order, selected)
 end
 
 function _candidate_quadratics(order, parameter, pairing_root)
+    # The product law with y=1 recursively forces
+    #   a(x)=a(1)^x * pairing(1,1)^(-x(x-1)/2).
+    # Closing the recursion around Z_n forces a(1)^(2n)=1. Enumerating the
+    # 2n-th roots and then checking inversion/product is therefore exhaustive,
+    # not a heuristic ansatz.
     half_root = root_of_unity(Q, 2 * order)
     candidates = Tuple{Int,Vector{Exact}}[]
     for exponent in 0:(2order - 1)
@@ -110,6 +115,8 @@ function _candidate_quadratics(order, parameter, pairing_root)
 end
 
 function _candidate_c_values(order, a)
+    # The Gauss-sum equation fixes c^3. QQBar is algebraically closed, so the
+    # three distinct cube roots below are the complete c denominator.
     gauss_sum = sum(a; init=Q(0))
     iszero(gauss_sum) && reject("quadratic Gauss sum vanished")
     c_cubed = sqrt(Q(order)) / gauss_sum
@@ -135,31 +142,47 @@ The optional pairing-parameter vector is itself part of the proposed finite
 denominator and therefore must already be sorted and duplicate-free.
 """
 function enumerate_cyclic_near_group_branches(
-        order; pairing_parameters=nothing)
+        order; pairing_parameters=nothing, progress=nothing)
     order isa Int && !(order isa Bool) && order >= 1 ||
         reject("order must be a positive Int")
     parameters = _pairing_parameters(order, pairing_parameters)
     delta = (Q(order) + sqrt(Q(order)^2 + 4 * Q(order))) / 2
     pairing_root = root_of_unity(Q, order)
     branches = CyclicNearGroupBranch[]
-    for parameter in parameters
-        pairing = Exact[
-            pairing_root^mod(parameter * x * y, order)
-            for x in 0:(order - 1), y in 0:(order - 1)]
-        for (quadratic_exponent, a) in
-                _candidate_quadratics(order, parameter, pairing_root)
-            for (cubic_root_index, c) in
-                    enumerate(_candidate_c_values(order, a))
-                CyclicNearGroupCuntzCategory.validate_cyclic_near_group_base(
-                    order, order, delta, pairing, a, c)
-                push!(branches, CyclicNearGroupBranch(
-                    order, order, parameter, quadratic_exponent,
-                    cubic_root_index, delta, copy(pairing), copy(a), c))
+    started_ns = time_ns()
+    phase = "CYCLIC_NEAR_GROUP_BASE_BRANCH_ENUMERATION"
+    CyclicNearGroupCuntzCategory._emit_progress(
+        progress, phase, "STARTED", 0, length(parameters), started_ns)
+    try
+        for (parameter_ordinal, parameter) in enumerate(parameters)
+            pairing = Exact[
+                pairing_root^mod(parameter * x * y, order)
+                for x in 0:(order - 1), y in 0:(order - 1)]
+            for (quadratic_exponent, a) in
+                    _candidate_quadratics(order, parameter, pairing_root)
+                for (cubic_root_index, c) in
+                        enumerate(_candidate_c_values(order, a))
+                    CyclicNearGroupCuntzCategory.validate_cyclic_near_group_base(
+                        order, order, delta, pairing, a, c)
+                    push!(branches, CyclicNearGroupBranch(
+                        order, order, parameter, quadratic_exponent,
+                        cubic_root_index, delta, copy(pairing), copy(a), c))
+                end
             end
+            CyclicNearGroupCuntzCategory._emit_progress(
+                progress, phase, "OBSERVED", parameter_ordinal,
+                length(parameters), started_ns)
         end
+        length(unique(branch_key.(branches))) == length(branches) ||
+            reject("derived branch keys are not unique")
+    catch error
+        CyclicNearGroupCuntzCategory._emit_progress(
+            progress, phase, "FAILED", 0, length(parameters), started_ns)
+        rethrow(error)
     end
-    length(unique(branch_key.(branches))) == length(branches) ||
-        reject("derived branch keys are not unique")
+    CyclicNearGroupCuntzCategory._emit_progress(
+        progress, phase, "RETURNED", length(parameters),
+        length(parameters), started_ns)
     branches
 end
 

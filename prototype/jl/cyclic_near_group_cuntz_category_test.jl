@@ -168,7 +168,7 @@ entry_counts(primary) == entry_counts(conjugate_category) == (19, 263, 0) ||
 expected_f_count(primary) == expected_f_count(conjugate_category) == 263 ||
     error("Z3+3 complete F-coordinate denominator changed")
 [(event.phase, event.state, event.completed, event.total)
- for event in primary_progress] == [
+ for event in primary_progress if event.state in ("STARTED", "RETURNED")] == [
     ("CUNTZ_INVARIANT_REPLAY", "STARTED", 0, 1),
     ("CUNTZ_INVARIANT_REPLAY", "RETURNED", 1, 1),
     ("CUNTZ_ENDOMORPHISM_REPLAY", "STARTED", 0, 88),
@@ -176,8 +176,8 @@ expected_f_count(primary) == expected_f_count(conjugate_category) == 263 ||
     ("CUNTZ_FUSION_BASIS", "STARTED", 0, 64),
     ("CUNTZ_FUSION_BASIS", "RETURNED", 64, 64),
     ("CUNTZ_F_COMPILER", "STARTED", 0, 108),
-    ("CUNTZ_F_BLOCK_COMPILER", "STARTED", 0, 300),
-    ("CUNTZ_F_BLOCK_COMPILER", "RETURNED", 300, 300),
+    ("CUNTZ_F_EXACT_OPERATIONS", "STARTED", 0, 603),
+    ("CUNTZ_F_EXACT_OPERATIONS", "RETURNED", 603, 603),
     ("CUNTZ_F_COMPILER", "RETURNED", 108, 108),
 ] || error("Z3+3 compiler progress boundary changed")
 all(
@@ -210,7 +210,7 @@ entry_counts(n1_category) == (5, 5, 0) ||
 expected_f_count(n1_category) == 5 ||
     error("generic Z1+1 complete F-coordinate denominator changed")
 [(event.phase, event.state, event.completed, event.total)
- for event in n1_progress] == [
+ for event in n1_progress if event.state in ("STARTED", "RETURNED")] == [
     ("CUNTZ_INVARIANT_REPLAY", "STARTED", 0, 1),
     ("CUNTZ_INVARIANT_REPLAY", "RETURNED", 1, 1),
     ("CUNTZ_ENDOMORPHISM_REPLAY", "STARTED", 0, 12),
@@ -218,6 +218,8 @@ expected_f_count(n1_category) == 5 ||
     ("CUNTZ_FUSION_BASIS", "STARTED", 0, 8),
     ("CUNTZ_FUSION_BASIS", "RETURNED", 8, 8),
     ("CUNTZ_F_COMPILER", "STARTED", 0, 2),
+    ("CUNTZ_F_EXACT_OPERATIONS", "STARTED", 0, 13),
+    ("CUNTZ_F_EXACT_OPERATIONS", "RETURNED", 13, 13),
     ("CUNTZ_F_COMPILER", "RETURNED", 2, 2),
 ] || error("generic progress denominators changed")
 rejected_with(

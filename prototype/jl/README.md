@@ -157,6 +157,10 @@ for current point-in-time evidence.
   FRESH_OUTPUT_ROOT` only from a clean immutable checkout. The compiler checks
   the full cyclic near-group N table and derives complete F-coordinate coverage
   directly from N; its coordinate serialization is progress-counted. An
+  aggregate exact-operation progress phase spans every F block rather than
+  observing only blocks above a path-dimension cutoff; `Z5+5` has 3,281 such
+  Gram/path work units in addition to its 750 outer blocks. These are exact
+  operation counts, not estimates of equal wall-time work. An
   interrupted or incomplete root is retained only as diagnostics and must be
   rerun at a new root. The receipt is not resume state and grants no category
   validity or identity; a separate fresh general matrix-pentagon verification

@@ -4038,8 +4038,11 @@ a fresh process reopened every byte and the `multiplicity@v2` kernel. This
 establishes scoped exact fusion-category validity for that one complete
 presentation, not category identity, inequivalence, external absence, novelty,
 proposal-method advantage, admission, or lifecycle state. The counted compiler
-progress now also has a wall-time fallback after completed work units, avoiding
-the observed long final-stride silence without changing category bytes. The
+progress now also has a wall-time fallback after completed work units. The F
+phase additionally counts all 3,281 `Z5+5` exact Gram/path operations across
+its 750 outer blocks, removing the previous path-dimension observability cutoff
+without per-block lifecycle noise or category-byte changes. These exact work
+ordinals are not equal-wall-time percentage estimates. The
 next identity boundary is now connected without a new gauge solver: a positive
 survivor-verification root exports one exact parent row into the existing
 frozen-family gate, and a two-root adapter delegates C7 to the existing full-

@@ -28,7 +28,6 @@ const Exact = Nemo.QQBarFieldElem
 const _Word = Tuple{Vararg{Int}}
 const _Monomial = Tuple{_Word,_Word}
 const _WORD_CACHE = Dict{Tuple{Int,Int},Vector{_Word}}()
-const _F_BLOCK_PROGRESS_DIMENSION_THRESHOLD = 12
 
 reject(message) = error("cyclic near-group Cuntz construction: " * message)
 
@@ -820,41 +819,49 @@ function construct_cyclic_near_group_category(
         NTuple{6,String},
         Dict{NTuple{4,Int},Exact}}()
     nonunit = [object for object in objects if object != 0]
-    _run_counted_progress_stage(
-            progress, "CUNTZ_F_COMPILER", n^3 * (n + 1)) do advance
-        for a in nonunit, b in nonunit, c in nonunit, d in objects
-            left_paths = Tuple{Int,Int,Int,_CuntzElement}[]
-            right_paths = Tuple{Int,Int,Int,_CuntzElement}[]
-            for e in objects
-                for (alpha, first_map) in enumerate(bases[(a, b, e)])
-                    for (beta, second_map) in enumerate(bases[(e, c, d)])
-                        push!(left_paths, (
-                            e, alpha, beta,
-                            _multiply(first_map, second_map)))
+    # A path-dimension cutoff can hide algebraically expensive smaller blocks.
+    # One aggregate denominator exposes every exact Gram/path operation without
+    # emitting a STARTED/RETURNED pair for each of the outer blocks.
+    exact_operation_count = 0
+    for a in nonunit, b in nonunit, c in nonunit, d in objects
+        path_dimension = sum(
+            length(bases[(a, b, e)]) * length(bases[(e, c, d)])
+            for e in objects; init=0)
+        exact_operation_count += 2 * path_dimension^2 + path_dimension
+    end
+    compile_blocks = function(advance)
+        compile_exact_operations = function(exact_advance)
+            for a in nonunit, b in nonunit, c in nonunit, d in objects
+                left_paths = Tuple{Int,Int,Int,_CuntzElement}[]
+                right_paths = Tuple{Int,Int,Int,_CuntzElement}[]
+                for e in objects
+                    for (alpha, first_map) in enumerate(bases[(a, b, e)])
+                        for (beta, second_map) in enumerate(bases[(e, c, d)])
+                            push!(left_paths, (
+                                e, alpha, beta,
+                                _multiply(first_map, second_map)))
+                        end
                     end
                 end
-            end
-            for f in objects
-                for (gamma, first_map) in enumerate(bases[(b, c, f)])
-                    for (delta, second_map) in enumerate(bases[(a, f, d)])
-                        push!(right_paths, (
-                            f, gamma, delta,
-                            _multiply(
-                                _object_action(context, a, first_map),
-                                second_map)))
+                for f in objects
+                    for (gamma, first_map) in enumerate(bases[(b, c, f)])
+                        for (delta, second_map) in enumerate(bases[(a, f, d)])
+                            push!(right_paths, (
+                                f, gamma, delta,
+                                _multiply(
+                                    _object_action(context, a, first_map),
+                                    second_map)))
+                        end
                     end
                 end
-            end
-            if isempty(left_paths) && isempty(right_paths)
-                advance((a, b, c, d))
-                continue
-            end
-            length(left_paths) == length(right_paths) ||
-                reject("left and right fusion-path dimensions differ")
-            right_basis = [path[4] for path in right_paths]
-            path_dimension = length(right_basis)
-            block_prefix = (a, b, c, d)
-            compile_block = function(inner_advance)
+                if isempty(left_paths) && isempty(right_paths)
+                    advance((a, b, c, d))
+                    continue
+                end
+                length(left_paths) == length(right_paths) ||
+                    reject("left and right fusion-path dimensions differ")
+                right_basis = [path[4] for path in right_paths]
+                block_prefix = (a, b, c, d)
                 for first in eachindex(right_basis),
                         second in eachindex(right_basis)
                     inner = _scalar_value(
@@ -863,13 +870,13 @@ function construct_cyclic_near_group_category(
                         context.alphabet_size)
                     inner == (first == second ? Q(1) : Q(0)) ||
                         reject("right fusion-path basis is not orthonormal")
-                    inner_advance((
+                    exact_advance((
                         block_prefix..., "RIGHT_BASIS_GRAM", first, second))
                 end
                 for (left_ordinal, (e, alpha, beta, left_map)) in
                         enumerate(left_paths)
                     coefficients = _path_coordinates(
-                        context, right_basis, left_map, inner_advance,
+                        context, right_basis, left_map, exact_advance,
                         (block_prefix..., "LEFT_PATH", left_ordinal))
                     for (index, (f, gamma, delta, _right_map)) in
                             enumerate(right_paths)
@@ -884,19 +891,19 @@ function construct_cyclic_near_group_category(
                         block[key] = coefficients[index]
                     end
                 end
+                advance((a, b, c, d))
             end
-            if progress !== nothing && path_dimension >=
-                    _F_BLOCK_PROGRESS_DIMENSION_THRESHOLD
-                block_work = 2 * path_dimension^2 + path_dimension
-                _run_counted_progress_stage(
-                    compile_block, progress, "CUNTZ_F_BLOCK_COMPILER",
-                    block_work)
-            else
-                compile_block(_coordinate -> nothing)
-            end
-            advance((a, b, c, d))
+        end
+        if progress === nothing
+            compile_exact_operations(_coordinate -> nothing)
+        else
+            _run_counted_progress_stage(
+                compile_exact_operations, progress,
+                "CUNTZ_F_EXACT_OPERATIONS", exact_operation_count)
         end
     end
+    _run_counted_progress_stage(
+        compile_blocks, progress, "CUNTZ_F_COMPILER", n^3 * (n + 1))
 
     (
         labels = labels,

@@ -428,10 +428,13 @@ after all 61,250 exact pentagon predicates in about 149.91 seconds. Its typed
 receipt and 26-artifact physical closure reopen exactly and identify the kernel
 as `multiplicity@v2`. This proves validity of one complete presentation only;
 it does not identify its category or establish inequivalence, external absence,
-or novelty. The compiler's counted progress now uses a wall-time fallback when
-completed work accumulates short of the next stride, closing the observed
-multi-minute tail silence while preserving the minimum reporting interval and
-all category bytes. Schedule the remaining nine mechanical survivors through
+or novelty. The compiler's counted progress uses a wall-time fallback when
+completed work accumulates short of the next stride. Its F phase now also has
+one shared 3,281-unit `Z5+5` exact Gram/path-operation denominator across all
+750 outer blocks, replacing the prior path-dimension cutoff without emitting
+per-block lifecycle noise. Operation ordinals expose exact completed work but
+do not estimate equal wall-time fractions. Category bytes remain unchanged.
+Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing
 full-matrix C7 executor; they retain both complete source closures and the pair

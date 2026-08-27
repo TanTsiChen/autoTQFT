@@ -59,10 +59,14 @@ end
 """Run a phase with bounded, work-unit-based internal observations.
 
 The builder receives an `advance(coordinate)` callback and must call it once
-for each declared work unit.  Intermediate observations are capped by a
-task-relative stride and an exponentially backed-off wall interval, so short
-controls do not flood logs while long phases expose both exact progress and the
-current coordinate without reporting every minute indefinitely.
+for each declared work unit.  It may additionally call
+`advance(coordinate; observe_only=true)` immediately before a known coarse
+work unit; that emits the active coordinate without increasing the completed
+denominator or delaying later counted reports.  Intermediate counted
+observations are capped by a task-relative stride and an exponentially
+backed-off wall interval, so short controls do not flood logs while long phases
+expose both exact progress and the current coordinate without reporting every
+minute indefinitely.
 Callback behavior is verdict-inert; the work-unit count assertion is not.
 """
 function _run_counted_progress_stage(
@@ -93,7 +97,17 @@ function _run_counted_progress_stage(
     _emit_progress(
         progress, phase, "STARTED", 0, total, started_ns;
         observed_ns=started_ns)
-    advance = function(coordinate)
+    advance = function(coordinate; observe_only::Bool=false)
+        if observe_only
+            progress === nothing && return nothing
+            now = clock_ns()
+            now isa UInt64 || reject("progress clock must return UInt64")
+            now >= last_report_ns[] || reject("progress clock moved backwards")
+            _emit_progress(
+                progress, phase, "PROGRESS", completed[], total,
+                started_ns; coordinate=coordinate, observed_ns=now)
+            return nothing
+        end
         completed[] < total ||
             reject("progress work denominator was exceeded")
         completed[] += 1
@@ -190,10 +204,12 @@ end
 
 function _scale(value, element::_CuntzElement)
     iszero(value) && return _zero_element()
-    _CuntzElement(Dict{_Monomial,Exact}(
-        key => value * coefficient
-        for (key, coefficient) in element.terms
-        if !iszero(value * coefficient)))
+    terms = Dict{_Monomial,Exact}()
+    for (key, coefficient) in element.terms
+        scaled = value * coefficient
+        iszero(scaled) || (terms[key] = scaled)
+    end
+    _CuntzElement(terms)
 end
 
 _subtract(first, second) = _add(first, _scale(Q(-1), second))
@@ -753,12 +769,15 @@ function _object_action(context, object, element)
         _apply_images(element, context.rho_images)
 end
 
-function _path_coordinates(context, basis, value, advance, prefix)
+function _path_coordinates(
+        context, basis, adjoint_basis, value, advance, prefix)
     alphabet_size = context.alphabet_size
+    length(adjoint_basis) == length(basis) ||
+        reject("fusion path adjoint-basis dimension changed")
     coefficients = Exact[]
-    for (index, vector) in enumerate(basis)
+    for (index, adjoint) in enumerate(adjoint_basis)
         push!(coefficients, _scalar_value(
-            _multiply(_star(vector), value), alphabet_size))
+            _multiply(adjoint, value), alphabet_size))
         advance((prefix..., "PATH_COORDINATE", index))
     end
     replay = _sum_elements(
@@ -803,9 +822,10 @@ function construct_cyclic_near_group_category(
             if !isempty(basis)
                 fusion[(labels[left + 1], labels[right + 1],
                         labels[target + 1])] = length(basis)
+                adjoint_basis = [_star(vector) for vector in basis]
                 for first in eachindex(basis), second in eachindex(basis)
                     inner = _scalar_value(
-                        _multiply(_star(basis[first]), basis[second]),
+                        _multiply(adjoint_basis[first], basis[second]),
                         context.alphabet_size)
                     inner == (first == second ? Q(1) : Q(0)) ||
                         reject("fusion inclusion basis is not orthonormal")
@@ -862,11 +882,22 @@ function construct_cyclic_near_group_category(
                     reject("left and right fusion-path dimensions differ")
                 right_basis = [path[4] for path in right_paths]
                 block_prefix = (a, b, c, d)
+                path_dimension = length(right_basis)
+                if progress !== nothing && path_dimension > 1
+                    exact_advance((
+                        block_prefix..., "ACTIVE_HIGH_COST_BLOCK",
+                        "path_dimension", path_dimension,
+                        "exact_operations",
+                        2 * path_dimension^2 + path_dimension);
+                        observe_only=true)
+                end
+                right_adjoint_basis = [
+                    _star(vector) for vector in right_basis]
                 for first in eachindex(right_basis),
                         second in eachindex(right_basis)
                     inner = _scalar_value(
                         _multiply(
-                            _star(right_basis[first]), right_basis[second]),
+                            right_adjoint_basis[first], right_basis[second]),
                         context.alphabet_size)
                     inner == (first == second ? Q(1) : Q(0)) ||
                         reject("right fusion-path basis is not orthonormal")
@@ -876,7 +907,8 @@ function construct_cyclic_near_group_category(
                 for (left_ordinal, (e, alpha, beta, left_map)) in
                         enumerate(left_paths)
                     coefficients = _path_coordinates(
-                        context, right_basis, left_map, exact_advance,
+                        context, right_basis, right_adjoint_basis,
+                        left_map, exact_advance,
                         (block_prefix..., "LEFT_PATH", left_ordinal))
                     for (index, (f, gamma, delta, _right_map)) in
                             enumerate(right_paths)

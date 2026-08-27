@@ -4042,8 +4042,25 @@ progress now also has a wall-time fallback after completed work units. The F
 phase additionally counts all 3,281 `Z5+5` exact Gram/path operations across
 its 750 outer blocks, removing the previous path-dimension observability cutoff
 without per-block lifecycle noise or category-byte changes. These exact work
-ordinals are not equal-wall-time percentage estimates. The
-next identity boundary is now connected without a new gauge solver: a positive
+ordinals are not equal-wall-time percentage estimates. A direct live sample
+then showed one multiplicity-five block remaining unreturned for tens of
+minutes, with repeated samples inside exact QQBar operations. The counted-stage
+callback therefore now supports a non-counting active-coordinate observation,
+and the F compiler uses it once before each path-dimension-above-one block.
+This adds exactly 18 high-cost block-entry observations for `Z5+5`, including
+the block coordinate,
+path dimension, exact-operation budget, and already completed exact-operation
+count; it neither advances the denominator nor delays later counted reports.
+The same hot-path review removes a duplicated QQBar multiplication in scalar
+scaling and reuses each exact path adjoint instead of reconstructing it for
+every Gram and coordinate product. Under the fixed `Z5+5` fusion
+multiplicities, adjoint reuse removes 2,727 repeated Cuntz-element adjoint
+evaluations while retaining every exact Gram predicate and path replay. The
+canonical Z3 primary/conjugate byte counts and SHA-256 values, both 5,346-
+pentagon checks, the active-coordinate denominator controls, and the 18-test
+survivor compiler suite pass. This is structural operation reduction and
+observability evidence, not a wall-time guarantee. The next identity boundary
+is now connected without a new gauge solver: a positive
 survivor-verification root exports one exact parent row into the existing
 frozen-family gate, and a two-root adapter delegates C7 to the existing full-
 matrix equivalence executor. An A4 genuine-multiplicity control closed by a

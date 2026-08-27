@@ -109,6 +109,25 @@ counted_value == :counted_value ||
     ("RETURNED", 5, 5, nothing),
 ] || error("counted progress observation boundary changed")
 
+active_progress = Any[]
+Cuntz._run_counted_progress_stage(
+        event -> push!(active_progress, event),
+        "COUNTED_PROGRESS_ACTIVE_CONTROL", 2;
+        target_reports=24, minimum_interval_ns=0) do advance
+    advance(("first-work-unit",); observe_only=true)
+    advance((1,))
+    advance(("second-work-unit",); observe_only=true)
+    advance((2,))
+end
+[(event.state, event.completed, event.total, event.coordinate)
+ for event in active_progress] == [
+    ("STARTED", 0, 2, nothing),
+    ("PROGRESS", 0, 2, ("first-work-unit",)),
+    ("OBSERVED", 1, 2, (1,)),
+    ("PROGRESS", 1, 2, ("second-work-unit",)),
+    ("RETURNED", 2, 2, nothing),
+] || error("counted active-coordinate observation changed the denominator")
+
 wall_clock_values = UInt64[
     0, 10, 20, 30, 40, 60, 180, 190, 200, 210, 220, 230]
 wall_clock_index = Ref(0)
@@ -180,6 +199,23 @@ expected_f_count(primary) == expected_f_count(conjugate_category) == 263 ||
     ("CUNTZ_F_EXACT_OPERATIONS", "RETURNED", 603, 603),
     ("CUNTZ_F_COMPILER", "RETURNED", 108, 108),
 ] || error("Z3+3 compiler progress boundary changed")
+primary_active_blocks = [
+    event for event in primary_progress
+    if event.phase == "CUNTZ_F_EXACT_OPERATIONS" &&
+        event.state == "PROGRESS"]
+length(primary_active_blocks) == 10 ||
+    error("Z3+3 high-cost F-block observation count changed")
+sort([event.coordinate[7] for event in primary_active_blocks]) ==
+    vcat(fill(3, 9), [12]) ||
+    error("Z3+3 high-cost F-block path dimensions changed")
+all(
+    event.coordinate[5] == "ACTIVE_HIGH_COST_BLOCK" &&
+    event.coordinate[6] == "path_dimension" &&
+    event.coordinate[8] == "exact_operations" &&
+    event.coordinate[9] ==
+        2 * event.coordinate[7]^2 + event.coordinate[7]
+    for event in primary_active_blocks) ||
+    error("Z3+3 high-cost F-block operation accounting changed")
 all(
     event.scientific_authority === false &&
     event.execution_authority === false &&
@@ -222,6 +258,14 @@ expected_f_count(n1_category) == 5 ||
     ("CUNTZ_F_EXACT_OPERATIONS", "RETURNED", 13, 13),
     ("CUNTZ_F_COMPILER", "RETURNED", 2, 2),
 ] || error("generic progress denominators changed")
+n1_active_blocks = [
+    event for event in n1_progress
+    if event.phase == "CUNTZ_F_EXACT_OPERATIONS" &&
+        event.state == "PROGRESS"]
+length(n1_active_blocks) == 1 &&
+    only(n1_active_blocks).coordinate[7] == 2 &&
+    only(n1_active_blocks).coordinate[9] == 10 ||
+    error("generic high-cost F-block observation changed")
 rejected_with(
     () -> construct_z3_plus_3_category(n1_invariants),
     "requires order and multiplicity three") ||

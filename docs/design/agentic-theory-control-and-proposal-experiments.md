@@ -433,7 +433,20 @@ completed work accumulates short of the next stride. Its F phase now also has
 one shared 3,281-unit `Z5+5` exact Gram/path-operation denominator across all
 750 outer blocks, replacing the prior path-dimension cutoff without emitting
 per-block lifecycle noise. Operation ordinals expose exact completed work but
-do not estimate equal wall-time fractions. Category bytes remain unchanged.
+do not estimate equal wall-time fractions. Because one sampled
+multiplicity-five block remained unreturned for tens of minutes while repeated
+samples lay inside exact QQBar operations, the same exact stage now emits one
+non-counting active-coordinate observation before each
+path-dimension-above-one block. There are 18 such entries for
+`Z5+5`; each names the block, path dimension, local exact-operation budget, and
+already completed global operation count without changing that count or the
+ordinary report cadence. The compiler also computes each scalar-scaled exact
+coefficient once and reuses precomputed inclusion/path adjoints. This removes
+2,727 repeated adjoint evaluations under the fixed `Z5+5` fusion rules while
+retaining every Gram check and path replay. Exact Z3 category bytes and both
+general pentagon results remain unchanged; these structural reductions do not
+claim a Z5 wall-time improvement before a fixed-run comparison. No category
+semantics or authority changes.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

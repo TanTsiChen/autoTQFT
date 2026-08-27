@@ -9,6 +9,15 @@ using SHA
 
 const Cuntz = CyclicNearGroupCuntzCategory
 
+function rejected_with(builder, fragment)
+    try
+        builder()
+        false
+    catch error
+        occursin(fragment, sprint(showerror, error))
+    end
+end
+
 alphabet_size = 6
 generators = [Cuntz._generator(token) for token in 1:alphabet_size]
 for left in 1:alphabet_size, right in 1:alphabet_size
@@ -43,6 +52,24 @@ second_prefix = Cuntz._multiply(
 Cuntz._iszero_element(Cuntz._subtract(
     second_prefix, Cuntz._rank_one((1,), (4, 3))),
     alphabet_size) || error("Cuntz left-prefix reduction changed")
+
+depth_two_identity = Cuntz._sum_elements(
+    Cuntz._rank_one((left, right), (left, right))
+    for left in 1:alphabet_size, right in 1:alphabet_size)
+Cuntz._scalar_value(depth_two_identity, alphabet_size) == Cuntz.Q(1) ||
+    error("sparse fixed-depth scalar identity recognition changed")
+incomplete_depth_two_identity = Cuntz._subtract(
+    depth_two_identity, Cuntz._rank_one((1, 1), (1, 1)))
+rejected_with(
+    () -> Cuntz._scalar_value(incomplete_depth_two_identity, alphabet_size),
+    "not a scalar identity") ||
+    error("incomplete fixed-depth scalar identity was accepted")
+off_diagonal_depth_two = Cuntz._add(
+    depth_two_identity, Cuntz._rank_one((1, 1), (1, 2)))
+rejected_with(
+    () -> Cuntz._scalar_value(off_diagonal_depth_two, alphabet_size),
+    "not a scalar identity") ||
+    error("off-diagonal fixed-depth scalar identity was accepted")
 
 function entry_counts(category)
     (
@@ -101,6 +128,48 @@ all(
     event.standalone_authority === false
     for event in primary_progress) ||
     error("Z3+3 compiler progress gained authority")
+
+n1_delta = (Cuntz.Q(1) + sqrt(Cuntz.Q(5))) / Cuntz.Q(2)
+n1_invariants = (
+    order = 1,
+    multiplicity = 1,
+    delta = n1_delta,
+    pairing = reshape(Cuntz.Exact[Cuntz.Q(1)], 1, 1),
+    a = Cuntz.Exact[Cuntz.Q(1)],
+    b = Cuntz.Exact[-inv(n1_delta)],
+    c = Cuntz.Q(1),
+    source_branch = "Z1+1-exact-generic-control",
+)
+validate_cyclic_near_group_invariants(n1_invariants)
+n1_progress = Any[]
+n1_category = construct_cyclic_near_group_category(
+    n1_invariants; progress=event -> push!(n1_progress, event))
+n1_category.labels == ["g0", "rho"] ||
+    error("generic Z1+1 label order changed")
+entry_counts(n1_category) == (5, 5, 0) ||
+    error("generic Z1+1 N/F/R denominator changed")
+expected_f_count(n1_category) == 5 ||
+    error("generic Z1+1 complete F-coordinate denominator changed")
+[(event.phase, event.state, event.completed, event.total)
+ for event in n1_progress] == [
+    ("CUNTZ_INVARIANT_REPLAY", "STARTED", 0, 1),
+    ("CUNTZ_INVARIANT_REPLAY", "RETURNED", 1, 1),
+    ("CUNTZ_ENDOMORPHISM_REPLAY", "STARTED", 0, 12),
+    ("CUNTZ_ENDOMORPHISM_REPLAY", "RETURNED", 12, 12),
+    ("CUNTZ_FUSION_BASIS", "STARTED", 0, 8),
+    ("CUNTZ_FUSION_BASIS", "RETURNED", 8, 8),
+    ("CUNTZ_F_COMPILER", "STARTED", 0, 2),
+    ("CUNTZ_F_COMPILER", "RETURNED", 2, 2),
+] || error("generic progress denominators changed")
+rejected_with(
+    () -> construct_z3_plus_3_category(n1_invariants),
+    "requires order and multiplicity three") ||
+    error("Z3+3 wrapper accepted a generic cyclic system")
+floating_invariants = (; n1_invariants..., delta=Float64(n1_delta))
+rejected_with(
+    () -> validate_cyclic_near_group_invariants(floating_invariants),
+    "not an exact QQBar value") ||
+    error("inexact floating-point invariants were accepted")
 
 invalid_invariants = z3_plus_3_invariants()
 invalid_b = copy(invalid_invariants.b)
@@ -205,6 +274,17 @@ mktempdir() do directory
     mutated_verdict = Solve.Verify.verify_fusion_category_v2(mutated_path)
     mutated_verdict[1] == :DISPROVED ||
         error("mutated Z3+3 F coordinate was not exactly disproved")
+
+    n1_path = joinpath(directory, "z1-plus-1.spec.json")
+    Solve.emit_matrix_spec(
+        n1_category.labels, n1_category.unit, n1_category.fusion,
+        n1_category.F, n1_path;
+        rblocks=n1_category.R,
+        ring=n1_category.ring,
+        cat=n1_category.category)
+    n1_verdict = Solve.Verify.verify_fusion_category_v2(n1_path)
+    n1_verdict[1] == :PROVED ||
+        error("generic Z1+1 failed the general matrix pentagon verifier")
 
     println(
         "cyclic_near_group_cuntz_category_test: PASS ",

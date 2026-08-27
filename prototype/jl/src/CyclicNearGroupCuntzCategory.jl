@@ -1,4 +1,4 @@
-"""Exact fusion-only F construction for the cyclic `Z3+3` near-group system.
+"""Exact fusion-only F construction for cyclic `Z_n+n` near-group systems.
 
 The low-dimensional Cuntz invariants are not F-symbols.  This module first
 checks their exact source equations, reconstructs the Cuntz endomorphism, and
@@ -6,13 +6,20 @@ then computes the complete associator from orthonormal fusion-path
 intertwiners in the strict endomorphism category.  The result remains a
 proposal until the independent general matrix verifier proves every pentagon.
 
+The public generic compiler accepts only the exact `n'=n` invariant profile.
+The `Z3+3` constructor is a calibrated convenience wrapper, not a separate
+implementation.
+
 scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1
 """
 module CyclicNearGroupCuntzCategory
 
 using Nemo
 
-export z3_plus_3_invariants, construct_z3_plus_3_category
+export validate_cyclic_near_group_invariants,
+       construct_cyclic_near_group_category,
+       z3_plus_3_invariants,
+       construct_z3_plus_3_category
 
 const Q = Nemo.QQBarField()
 const Exact = Nemo.QQBarFieldElem
@@ -190,11 +197,15 @@ function _scalar_value(element::_CuntzElement, alphabet_size::Int)
     expansion = _degree_expansion(element, alphabet_size, 0)
     isempty(expansion) && return Q(0)
     depth = length(first(keys(expansion))[1])
-    words = _words(alphabet_size, depth)
-    value = get(expansion, (first(words), first(words)), Q(0))
-    for left in words, right in words
-        expected = left == right ? value : Q(0)
-        get(expansion, (left, right), Q(0)) == expected ||
+    expected_diagonal_count = big(alphabet_size)^depth
+    length(expansion) == expected_diagonal_count ||
+        reject("path inner product is not a scalar identity")
+    value = first(values(expansion))
+    for ((left, right), coefficient) in expansion
+        left == right || reject("path inner product is not a scalar identity")
+        all(1 <= token <= alphabet_size for token in left) ||
+            reject("path inner product contains an invalid Cuntz token")
+        coefficient == value ||
             reject("path inner product is not a scalar identity")
     end
     value
@@ -214,16 +225,51 @@ function _sum_exact(values)
     result
 end
 
-function _validate_invariants(invariants)
+function _require_invariant_fields(invariants)
+    required = (:order, :multiplicity, :delta, :pairing, :a, :b, :c,
+                :source_branch)
+    for field in required
+        hasproperty(invariants, field) ||
+            reject("invariant payload is missing $(String(field))")
+    end
+    nothing
+end
+
+function _require_exact(value, label)
+    value isa Exact || reject("$label is not an exact QQBar value")
+    value
+end
+
+"""Check the exact Evans--Gannon `n'=n` cyclic near-group invariants.
+
+This proves only that the supplied low-dimensional invariant tuple satisfies
+the compiler's exact source equations.  It does not prove the emitted F data;
+that remains the job of the general matrix pentagon verifier.
+"""
+function validate_cyclic_near_group_invariants(invariants)
+    _require_invariant_fields(invariants)
     n = invariants.order
-    n == 3 || reject("this first compiler slice is restricted to Z3+3")
+    n isa Int && !(n isa Bool) && n >= 1 ||
+        reject("cyclic group order must be a positive Int")
+    invariants.multiplicity == n ||
+        reject("only the exact n'=n near-group profile is supported")
     delta = invariants.delta
     pairing = invariants.pairing
     a = invariants.a
     b = invariants.b
     c = invariants.c
+    invariants.source_branch isa AbstractString &&
+        !isempty(invariants.source_branch) ||
+        reject("source branch must be a nonempty string")
     size(pairing) == (n, n) || reject("pairing shape changed")
     length(a) == length(b) == n || reject("invariant vector shape changed")
+    _require_exact(delta, "delta")
+    _require_exact(c, "c")
+    for (label, values) in (("pairing", pairing), ("a", a), ("b", b))
+        for value in values
+            _require_exact(value, "$label entry")
+        end
+    end
     delta^2 == Q(n) * delta + Q(n) ||
         reject("near-group dimension equation failed")
     c * conj(c) == Q(1) || reject("c is not unit modulus")
@@ -277,6 +323,9 @@ function _validate_invariants(invariants)
     nothing
 end
 
+_validate_invariants(invariants) =
+    validate_cyclic_near_group_invariants(invariants)
+
 """Return one of the two exact conjugate `Z3+3` invariant systems."""
 function z3_plus_3_invariants(; conjugate_system::Bool=false)
     n = 3
@@ -303,7 +352,7 @@ function z3_plus_3_invariants(; conjugate_system::Bool=false)
         c = c,
         source_branch = "Z3+3-c-minus-exact-negative-real-b1",
     )
-    _validate_invariants(primary)
+    validate_cyclic_near_group_invariants(primary)
     conjugate_system || return primary
     conjugated = (
         order = n,
@@ -315,7 +364,7 @@ function z3_plus_3_invariants(; conjugate_system::Bool=false)
         c = conj(c),
         source_branch = "Z3+3-c-plus-exact-conjugate",
     )
-    _validate_invariants(conjugated)
+    validate_cyclic_near_group_invariants(conjugated)
     conjugated
 end
 
@@ -555,26 +604,33 @@ function _path_coordinates(context, basis, value)
     coefficients
 end
 
-"""Compile complete fusion N/F from one exact `Z3+3` invariant system."""
-function construct_z3_plus_3_category(
-        invariants=z3_plus_3_invariants();
-        ring="Z3+3-near-group-ring",
-        category="Z3+3-Cuntz-exact-gauge",
+"""Compile complete fusion N/F from exact cyclic `Z_n+n` invariants."""
+function construct_cyclic_near_group_category(
+        invariants;
+        ring=nothing,
+        category=nothing,
         progress=nothing)
     _run_progress_stage(
-        () -> _validate_invariants(invariants), progress,
+        () -> validate_cyclic_near_group_invariants(invariants), progress,
         "CUNTZ_INVARIANT_REPLAY", 1)
+    n = invariants.order
+    context_checks = 9 * n^2 + 2 * n + 1
     context = _run_progress_stage(
         () -> _build_context(invariants), progress,
-        "CUNTZ_ENDOMORPHISM_REPLAY", 88)
-    n = invariants.order
+        "CUNTZ_ENDOMORPHISM_REPLAY", context_checks)
     objects = collect(0:n)
     rho = n
     labels = [object == rho ? "rho" : "g$object" for object in objects]
     unit = "g0"
+    ring_name = ring === nothing ? "Z$(n)+$(n)-near-group-ring" : String(ring)
+    category_name = category === nothing ?
+        "Z$(n)+$(n)-Cuntz-exact-gauge" : String(category)
+    isempty(ring_name) && reject("ring label must be nonempty")
+    isempty(category_name) && reject("category label must be nonempty")
     bases = Dict{NTuple{3,Int},Vector{_CuntzElement}}()
     fusion = Dict{NTuple{3,String},Int}()
-    _run_progress_stage(progress, "CUNTZ_FUSION_BASIS", 64) do
+    _run_progress_stage(
+            progress, "CUNTZ_FUSION_BASIS", (n + 1)^3) do
         for left in objects, right in objects, target in objects
             basis = _inclusion_basis(context, left, right, target)
             bases[(left, right, target)] = basis
@@ -595,7 +651,8 @@ function construct_z3_plus_3_category(
         NTuple{6,String},
         Dict{NTuple{4,Int},Exact}}()
     nonunit = [object for object in objects if object != 0]
-    _run_progress_stage(progress, "CUNTZ_F_COMPILER", 108) do
+    _run_progress_stage(
+            progress, "CUNTZ_F_COMPILER", n^3 * (n + 1)) do
         for a in nonunit, b in nonunit, c in nonunit, d in objects
             left_paths = Tuple{Int,Int,Int,_CuntzElement}[]
             right_paths = Tuple{Int,Int,Int,_CuntzElement}[]
@@ -654,12 +711,25 @@ function construct_z3_plus_3_category(
         F = fblocks,
         R = Dict{
             NTuple{3,String},Dict{NTuple{2,Int},Exact}}(),
-        ring = ring,
-        category = category,
+        ring = ring_name,
+        category = category_name,
         maximum_multiplicity = maximum(values(fusion)),
         categorical_profile = "fusion_category",
         source_branch = invariants.source_branch,
     )
+end
+
+"""Compile the calibrated exact `Z3+3` system through the generic compiler."""
+function construct_z3_plus_3_category(
+        invariants=z3_plus_3_invariants();
+        ring="Z3+3-near-group-ring",
+        category="Z3+3-Cuntz-exact-gauge",
+        progress=nothing)
+    _require_invariant_fields(invariants)
+    invariants.order == 3 && invariants.multiplicity == 3 ||
+        reject("the Z3+3 wrapper requires order and multiplicity three")
+    construct_cyclic_near_group_category(
+        invariants; ring=ring, category=category, progress=progress)
 end
 
 end

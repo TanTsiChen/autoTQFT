@@ -45,6 +45,48 @@ end
     Verify._scalar_pentagon_equation_count(count_labels, counting_nc)
     @test nc_calls[] == 4 * length(count_labels)^3
 
+    matrix_count_labels = collect(1:4)
+    matrix_multiplicity(a, b, c) = mod(a + 2b + 3c, 3)
+    dense_matrix_count = sum(
+        sum(
+            BigInt(matrix_multiplicity(a, b, f)) *
+            matrix_multiplicity(f, c, g) *
+            matrix_multiplicity(g, d, e)
+            for f in matrix_count_labels, g in matrix_count_labels) *
+        sum(
+            BigInt(matrix_multiplicity(c, d, l)) *
+            matrix_multiplicity(b, l, k) *
+            matrix_multiplicity(a, k, e)
+            for l in matrix_count_labels, k in matrix_count_labels)
+        for a in matrix_count_labels, b in matrix_count_labels,
+            c in matrix_count_labels, d in matrix_count_labels,
+            e in matrix_count_labels)
+    matrix_calls = Ref(0)
+    counting_matrix_multiplicity(a, b, c) = begin
+        matrix_calls[] += 1
+        matrix_multiplicity(a, b, c)
+    end
+    @test Verify._matrix_pentagon_equation_count(
+        matrix_count_labels, counting_matrix_multiplicity) ==
+        dense_matrix_count
+    @test matrix_calls[] == length(matrix_count_labels)^3
+
+    near_group_order = 14
+    near_group_labels = collect(0:near_group_order)
+    near_group_calls = Ref(0)
+    function near_group_multiplicity(a, b, c)
+        near_group_calls[] += 1
+        if a < near_group_order && b < near_group_order
+            return Int(c == mod(a + b, near_group_order))
+        elseif a < near_group_order || b < near_group_order
+            return Int(c == near_group_order)
+        end
+        c == near_group_order ? near_group_order : 1
+    end
+    @test Verify._matrix_pentagon_equation_count(
+        near_group_labels, near_group_multiplicity) == 13_371_512
+    @test near_group_calls[] == length(near_group_labels)^3
+
     for (level, pentagon_rows, hexagon_rows) in (
             (5, 57_024, 3_360),
             (14, 94_533_328, 524_280))

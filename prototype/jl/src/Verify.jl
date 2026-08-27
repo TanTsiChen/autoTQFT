@@ -884,27 +884,47 @@ function _scalar_hexagon_predicate_count(labels, Nc)
     2 * row_count
 end
 
-"""Count exact matrix-pentagon entry predicates without evaluating F data.
+"""Count exact matrix-pentagon predicates by sparse fusion-path convolution.
 
 For fixed external labels, the left and right fusion-path multiplicities are
-independent.  Their product is exactly the number of external index tuples in
-the established matrix-pentagon traversal.  This runs only for an active
-progress observer.
+independent. Their dot product over the common output is exactly the number of
+external index tuples in the established matrix-pentagon traversal. Precomputing
+the nonzero binary products avoids the former dense seven-label scan; progress
+observation therefore does not create a large silent prepass of its own.
 """
 function _matrix_pentagon_equation_count(labels, Nv)
+    rank = length(labels)
+    outputs = [Tuple{Int,Int}[] for _ in 1:rank, _ in 1:rank]
+    for left in 1:rank, right in 1:rank, target in 1:rank
+        multiplicity = Nv(
+            labels[left], labels[right], labels[target])
+        multiplicity > 0 &&
+            push!(outputs[left, right], (target, Int(multiplicity)))
+    end
+
     total = BigInt(0)
-    for a in labels, b in labels, c in labels, d in labels, e in labels
-        left_paths = BigInt(0)
-        for f in labels, g in labels
-            left_paths += (
-                BigInt(Nv(a, b, f)) * Nv(f, c, g) * Nv(g, d, e))
+    left_paths = zeros(BigInt, rank)
+    right_paths = zeros(BigInt, rank)
+    for a in 1:rank, b in 1:rank, c in 1:rank, d in 1:rank
+        fill!(left_paths, 0)
+        fill!(right_paths, 0)
+        for (f, first) in outputs[a, b]
+            for (g, second) in outputs[f, c]
+                for (e, third) in outputs[g, d]
+                    left_paths[e] += BigInt(first) * second * third
+                end
+            end
         end
-        right_paths = BigInt(0)
-        for l in labels, k in labels
-            right_paths += (
-                BigInt(Nv(c, d, l)) * Nv(b, l, k) * Nv(a, k, e))
+        for (l, first) in outputs[c, d]
+            for (k, second) in outputs[b, l]
+                for (e, third) in outputs[a, k]
+                    right_paths[e] += BigInt(first) * second * third
+                end
+            end
         end
-        total += left_paths * right_paths
+        total += sum(
+            left_paths[e] * right_paths[e]
+            for e in 1:rank)
     end
     total
 end
@@ -961,6 +981,12 @@ function _verify_fusion_category_v2_loaded(
     end
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     Nc(a, b, c) = Nv(a, b, c) > 0
+    positive_outputs = Dict(
+        (a, b) => [c for c in labels if Nc(a, b, c)]
+        for a in labels, b in labels)
+    positive_right_inputs = Dict(
+        (a, e) => [k for k in labels if Nc(a, k, e)]
+        for a in labels, e in labels)
     Z = QQb(0); O = QQb(1)
     allowed(a, b, c, d, e, f) = Nc(a, b, e) && Nc(e, c, d) && Nc(b, c, f) && Nc(a, f, d)
     # unit-slot identities in matrix form (bounds force the unit-adjacent index to 1;
@@ -1040,41 +1066,51 @@ function _verify_fusion_category_v2_loaded(
     pentagon_progress = _start_equation_progress(
         progress, "MATRIX_PENTAGON",
         () -> _matrix_pentagon_equation_count(labels, Nv))
-    for a in labels, b in labels, c in labels, d in labels, e in labels, f in labels
-        Nc(a, b, f) || continue
-        for g in labels; Nc(g, d, e) || continue
-            for k in labels; Nc(a, k, e) || continue
-                for l in labels; Nc(c, d, l) || continue
-                    for m1 in 1:Nv(a, b, f), m2 in 1:Nv(f, c, g), m3 in 1:Nv(g, d, e),
-                        n1 in 1:Nv(c, d, l), r1 in 1:Nv(b, l, k), r2 in 1:Nv(a, k, e)
-                        lhs = Z
-                        for n2 in 1:Nv(f, l, e)
-                            lhs += FMel(f, c, d, e, g, l, m2, m3, n1, n2) *
-                                   FMel(a, b, l, e, f, k, m1, n2, r1, r2)
-                        end
-                        rhs = Z
-                        for h in labels
-                            for s1 in 1:Nv(b, c, h), s2 in 1:Nv(a, h, g), t1 in 1:Nv(h, d, k)
-                                rhs += FMel(a, b, c, g, f, h, m1, m2, s1, s2) *
-                                       FMel(a, h, d, e, g, k, s2, m3, t1, r2) *
-                                       FMel(b, c, d, k, h, l, s1, t1, n1, r1)
+    for a in labels, b in labels, c in labels, d in labels, e in labels
+        for f in positive_outputs[(a, b)]
+            for g in positive_outputs[(f, c)]
+                Nc(g, d, e) || continue
+                for k in positive_right_inputs[(a, e)]
+                    for l in positive_outputs[(c, d)]
+                        Nc(b, l, k) || continue
+                        for m1 in 1:Nv(a, b, f),
+                            m2 in 1:Nv(f, c, g),
+                            m3 in 1:Nv(g, d, e),
+                            n1 in 1:Nv(c, d, l),
+                            r1 in 1:Nv(b, l, k),
+                            r2 in 1:Nv(a, k, e)
+                            lhs = Z
+                            for n2 in 1:Nv(f, l, e)
+                                lhs += FMel(f, c, d, e, g, l, m2, m3, n1, n2) *
+                                       FMel(a, b, l, e, f, k, m1, n2, r1, r2)
                             end
-                        end
-                        coordinate = (
-                            a, b, c, d, e, f, g, k, l,
-                            m1, m2, m3, n1, r1, r2)
-                        if !iszero(lhs - rhs)
+                            rhs = Z
+                            for h in positive_outputs[(b, c)]
+                                (Nc(a, h, g) && Nc(h, d, k)) || continue
+                                for s1 in 1:Nv(b, c, h),
+                                    s2 in 1:Nv(a, h, g),
+                                    t1 in 1:Nv(h, d, k)
+                                    rhs += FMel(a, b, c, g, f, h, m1, m2, s1, s2) *
+                                           FMel(a, h, d, e, g, k, s2, m3, t1, r2) *
+                                           FMel(b, c, d, k, h, l, s1, t1, n1, r1)
+                                end
+                            end
+                            coordinate = (
+                                a, b, c, d, e, f, g, k, l,
+                                m1, m2, m3, n1, r1, r2)
+                            if !iszero(lhs - rhs)
+                                pentagon_progress === nothing ||
+                                    _fail_equation_progress!(
+                                        pentagon_progress, coordinate)
+                                return (
+                                    :DISPROVED,
+                                    "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
+                                    "idx ($m1,$m2,$m3;$n1,$r1,$r2)")
+                            end
                             pentagon_progress === nothing ||
-                                _fail_equation_progress!(
+                                _advance_equation_progress!(
                                     pentagon_progress, coordinate)
-                            return (
-                                :DISPROVED,
-                                "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
-                                "idx ($m1,$m2,$m3;$n1,$r1,$r2)")
                         end
-                        pentagon_progress === nothing ||
-                            _advance_equation_progress!(
-                                pentagon_progress, coordinate)
                     end
                 end
             end

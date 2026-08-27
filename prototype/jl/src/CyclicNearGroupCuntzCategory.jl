@@ -34,9 +34,10 @@ reject(message) = error("cyclic near-group Cuntz construction: " * message)
 
 function _emit_progress(
         progress, phase, state, completed, total, started_ns;
-        coordinate=nothing, orientation=nothing)
+        coordinate=nothing, orientation=nothing, observed_ns=nothing)
     progress === nothing && return nothing
     try
+        now_ns = observed_ns === nothing ? time_ns() : observed_ns
         progress((
             phase = String(phase),
             state = String(state),
@@ -44,7 +45,7 @@ function _emit_progress(
             total = total,
             coordinate = coordinate,
             orientation = orientation,
-            elapsed_nanoseconds = Int(time_ns() - started_ns),
+            elapsed_nanoseconds = Int(now_ns - started_ns),
             scientific_authority = false,
             execution_authority = false,
             resume_authority = false,
@@ -60,14 +61,17 @@ end
 
 The builder receives an `advance(coordinate)` callback and must call it once
 for each declared work unit.  Intermediate observations are capped by a
-task-relative stride and a wall interval, so short controls do not flood logs
-while long phases expose both exact progress and the current coordinate.
+task-relative stride and an exponentially backed-off wall interval, so short
+controls do not flood logs while long phases expose both exact progress and the
+current coordinate without reporting every minute indefinitely.
 Callback behavior is verdict-inert; the work-unit count assertion is not.
 """
 function _run_counted_progress_stage(
         builder, progress, phase, total;
         target_reports=24,
-        minimum_interval_ns=60_000_000_000)
+        minimum_interval_ns=60_000_000_000,
+        maximum_interval_ns=900_000_000_000,
+        clock_ns=time_ns)
     total isa Int && !(total isa Bool) && total >= 0 ||
         reject("progress work denominator must be a nonnegative Int")
     target_reports isa Int && !(target_reports isa Bool) &&
@@ -76,25 +80,45 @@ function _run_counted_progress_stage(
     minimum_interval_ns isa Int && !(minimum_interval_ns isa Bool) &&
         minimum_interval_ns >= 0 ||
         reject("progress minimum interval must be a nonnegative Int")
-    started_ns = time_ns()
+    maximum_interval_ns isa Int && !(maximum_interval_ns isa Bool) &&
+        maximum_interval_ns >= minimum_interval_ns ||
+        reject("progress maximum interval must cover the minimum interval")
+    clock_ns isa Function || reject("progress clock must be callable")
+    started_ns = clock_ns()
+    started_ns isa UInt64 || reject("progress clock must return UInt64")
     completed = Ref(0)
     stride = max(1, cld(max(total, 1), target_reports))
     next_report = Ref(stride)
     last_report_ns = Ref(started_ns)
-    _emit_progress(progress, phase, "STARTED", 0, total, started_ns)
+    current_interval_ns = Ref(minimum_interval_ns)
+    _emit_progress(
+        progress, phase, "STARTED", 0, total, started_ns;
+        observed_ns=started_ns)
     advance = function(coordinate)
         completed[] < total ||
             reject("progress work denominator was exceeded")
         completed[] += 1
         progress === nothing && return nothing
-        now = time_ns()
-        if completed[] < total && completed[] >= next_report[] &&
-                now - last_report_ns[] >= minimum_interval_ns
+        now = clock_ns()
+        now isa UInt64 || reject("progress clock must return UInt64")
+        now >= last_report_ns[] || reject("progress clock moved backwards")
+        interval_due =
+            now - last_report_ns[] >= current_interval_ns[]
+        stride_due = completed[] >= next_report[]
+        wall_fallback_due = minimum_interval_ns > 0 && interval_due
+        if completed[] < total && interval_due &&
+                (stride_due || wall_fallback_due)
             _emit_progress(
                 progress, phase, "OBSERVED", completed[], total,
-                started_ns; coordinate=coordinate)
+                started_ns; coordinate=coordinate, observed_ns=now)
             last_report_ns[] = now
             next_report[] = min(total, completed[] + stride)
+            if current_interval_ns[] > 0
+                current_interval_ns[] = min(
+                    maximum_interval_ns,
+                    current_interval_ns[] <= div(maximum_interval_ns, 2) ?
+                        2 * current_interval_ns[] : maximum_interval_ns)
+            end
         end
         nothing
     end
@@ -102,12 +126,23 @@ function _run_counted_progress_stage(
         result = builder(advance)
         completed[] == total ||
             reject("progress work denominator was not completed")
+        returned_ns = clock_ns()
+        returned_ns isa UInt64 ||
+            reject("progress clock must return UInt64")
+        returned_ns >= last_report_ns[] ||
+            reject("progress clock moved backwards")
         _emit_progress(
-            progress, phase, "RETURNED", total, total, started_ns)
+            progress, phase, "RETURNED", total, total, started_ns;
+            observed_ns=returned_ns)
         result
     catch error
+        failed_ns = clock_ns()
+        failed_ns isa UInt64 ||
+            reject("progress clock must return UInt64")
+        failed_ns >= started_ns || reject("progress clock moved backwards")
         _emit_progress(
-            progress, phase, "FAILED", completed[], total, started_ns)
+            progress, phase, "FAILED", completed[], total, started_ns;
+            observed_ns=failed_ns)
         rethrow(error)
     end
 end

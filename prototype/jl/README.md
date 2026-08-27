@@ -117,8 +117,9 @@ for current point-in-time evidence.
   seed-to-exact run has returned all 48 external-work checkpoints; its
   current-checker inventory retains 23 exact occurrences under 10 distinct
   exact-coordinate keys. The first representative now has one complete F
-  output, while its category outcome is still pending the fresh general
-  verifier. Generate/replay the frozen plan with
+  output and a fresh exact general-matrix fusion-category verdict; identity,
+  equivalence, external comparison, and novelty remain open. Generate/replay
+  the frozen plan with
   `cyclic_near_group_seed_calibration_generate.jl` and
   `cyclic_near_group_seed_calibration_replay.jl`. Run the numerical-to-exact
   stage with `cyclic_near_group_seed_evaluation.jl start ... OUTDIR [COUNT]`
@@ -170,6 +171,10 @@ for current point-in-time evidence.
   category identity, equivalence, novelty, release, writer, or product state.
   Run `../cyclic_near_group_seed_survivor_verification_test.py` for the genuine-
   multiplicity receipt-closure, root-last reopen, and mutation controls.
+  The first real `Z5+5` survivor has passed all 61,250 matrix pentagon
+  predicates under this route. Its complete fusion-only presentation is a
+  proved valid object at the receipt's scoped proposition, not a distinct or
+  novel category and not an admitted product record.
 - `scientific_symmetry_primary_subject_bound_local_validity_driver.jl` and
   `symmetry_a1_primary_sp2_bound.jl` check the A1 level-1--4 constructor's
   losslessly transported N/F/R subjects, fresh F-before-dependent-R local

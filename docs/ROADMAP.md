@@ -4028,11 +4028,20 @@ reopened the full 41/1,497/0 N/F/R coverage. A thin artifacts-first/root-last
 adapter now connects this immutable completed output to the existing ADR-0039
 general matrix object verifier and retains its complete receipt closure without
 introducing another pentagon implementation. Focused A4 genuine-multiplicity
-controls pass. The real Z5 general verifier has not run yet, so no Z5 category
-validity, identity, external comparison, novelty, proposal-method advantage,
-admission, or lifecycle authority follows. Run that verifier next from a clean
-immutable safe copy before scheduling the remaining survivors; rank-four
-search remains nonblocking.
+controls pass. The real clean-checkout verifier has now also returned
+`PROVED`: all 61,250 exact matrix pentagon predicates completed in about 149.91
+seconds. Verification ID
+`cyclic-near-group-seed-survivor-verification-sha256-7b63ab7dc55e78f7534bcf22e36902b33d13836743008bc09875ec8b365a9d76`
+binds the 26-artifact physical closure and typed receipt
+`verification-receipt-sha256-ba57d037a0a50d3de6db37d64c84a4ef8cd31d7ae7fa3b43695a16e676b1b01c`;
+a fresh process reopened every byte and the `multiplicity@v2` kernel. This
+establishes scoped exact fusion-category validity for that one complete
+presentation, not category identity, inequivalence, external absence, novelty,
+proposal-method advantage, admission, or lifecycle state. The counted compiler
+progress now also has a wall-time fallback after completed work units, avoiding
+the observed long final-stride silence without changing category bytes. Run
+the remaining nine mechanical survivors with controlled concurrency and the
+same compiler/verifier route; rank-four search remains nonblocking.
 
 `T-KB-CHAR` implementation checkpoint (2026-07-28): the proposal-only atlas
 profile registry now executes the accepted MC-1 through MC-3 subject/profile

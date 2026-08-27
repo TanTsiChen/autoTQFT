@@ -108,6 +108,31 @@ counted_value == :counted_value ||
     ("OBSERVED", 3, 5, (3,)),
     ("RETURNED", 5, 5, nothing),
 ] || error("counted progress observation boundary changed")
+
+wall_clock_values = UInt64[
+    0, 10, 20, 30, 40, 60, 180, 190, 200, 210, 220, 230]
+wall_clock_index = Ref(0)
+wall_clock = function()
+    wall_clock_index[] += 1
+    wall_clock_values[wall_clock_index[]]
+end
+wall_progress = Any[]
+Cuntz._run_counted_progress_stage(
+        event -> push!(wall_progress, event),
+        "COUNTED_PROGRESS_WALL_FALLBACK_CONTROL", 10;
+        target_reports=2, minimum_interval_ns=60, maximum_interval_ns=240,
+        clock_ns=wall_clock) do advance
+    for coordinate in 1:10
+        advance((coordinate,))
+    end
+end
+[(event.state, event.completed, event.elapsed_nanoseconds)
+ for event in wall_progress] == [
+    ("STARTED", 0, 0),
+    ("OBSERVED", 5, 60),
+    ("OBSERVED", 6, 180),
+    ("RETURNED", 10, 230),
+] || error("counted progress wall-time fallback changed")
 counted_failure_progress = Any[]
 rejected_with(
     () -> Cuntz._run_counted_progress_stage(

@@ -414,12 +414,20 @@ typed general matrix object executor, retains its complete receipt artifact
 closure, and publishes a root only after all artifacts. A completed compiler
 root is an immutable pipeline boundary rather than resume state; an interrupted
 verifier retains no reusable partial state and restarts at a new output root.
-Focused A4 matrix controls pass, but the real Z5 general pentagon process is
-still unrun. Run it next, then schedule the remaining mechanical survivors.
-The clean-context LLM denominator follows the same route before exact category
-equivalence and three-database comparison. A numerical miss or non-PROVED
-terminal verifier outcome remains nonnegative and cannot support a
-nonexistence or search-completeness claim.
+Focused A4 matrix controls pass, and the real Z5 general pentagon process is
+now complete for survivor one: the existing matrix kernel returned `PROVED`
+after all 61,250 exact pentagon predicates in about 149.91 seconds. Its typed
+receipt and 26-artifact physical closure reopen exactly and identify the kernel
+as `multiplicity@v2`. This proves validity of one complete presentation only;
+it does not identify its category or establish inequivalence, external absence,
+or novelty. The compiler's counted progress now uses a wall-time fallback when
+completed work accumulates short of the next stride, closing the observed
+multi-minute tail silence while preserving the minimum reporting interval and
+all category bytes. Schedule the remaining nine mechanical survivors through
+the same route with controlled concurrency. The clean-context LLM denominator
+follows before exact category equivalence and three-database comparison. A
+numerical miss or non-PROVED terminal verifier outcome remains nonnegative and
+cannot support a nonexistence or search-completeness claim.
 
 The first symmetry-facing implementation checkpoint is now concrete, but it is
 still a calibration surface rather than a discovery result.  It freezes all

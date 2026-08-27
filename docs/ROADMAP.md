@@ -4050,7 +4050,24 @@ matrix equivalence executor. An A4 genuine-multiplicity control closed by a
 direct exact gauge witness and physically reopened the combined two-parent and
 pair receipt closure. This is one-pair candidate evidence only, not a global
 quotient or stable category identity; no real Z5 pair exists until a second
-survivor is verified. Run the remaining nine mechanical survivors with
+survivor is verified. The next category-v2 handoff now reopens that complete
+pair closure and delegates its terminal kernel to the existing fresh
+persisted-replay adapter. It retains each endpoint's own positive object
+receipt as local-validity evidence rather than substituting the pair-specific
+replay receipt. Consequently, one exact presentation has one stable
+category-v2 subject key across every pair in the finite proposal scope. The
+handoff validates the proved-parent kernel's complete fixed provenance through
+the existing archive/executor contract, then emits and retains a content-bound
+projection containing only the unchanged mathematical pair-result fields.
+The generic persisted replayer remains unchanged and therefore still rejects
+every extra evidence field; it freshly proves the projected exact witness
+against the same two bound presentations. The source parent kernel, projected
+result bytes, replay receipt, and endpoint receipts remain separate exact
+dependencies.
+The focused A4 control closes the full positive-parent, parent-kernel, fresh-
+replay, and endpoint-stable category-v2 route. This still decides one pair
+only and creates no category identity, partition, quotient, census, or
+novelty authority. Run the remaining nine mechanical survivors with
 controlled concurrency and the same compiler/verifier route, then execute
 pair decisions without waiting for rank-four search.
 

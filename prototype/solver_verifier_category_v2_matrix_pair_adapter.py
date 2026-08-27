@@ -46,6 +46,15 @@ _PROFILE = {
     "fusion_category": ("F", "fusion_category"),
     "braided_fusion_category": ("R", "braided_fusion_category"),
 }
+_POSITIVE_PARENT_PROFILES = {
+    "fusion_category": {
+        "fusion-category-validity@v1",
+        "braided-fusion-category-validity@v1",
+    },
+    "braided_fusion_category": {
+        "braided-fusion-category-validity@v1",
+    },
+}
 _AUTHORITY_FIELDS = {
     "released_scientific_verdict", "rule_release", "candidate_admission",
     "category_identity", "global_quotient", "census", "writer",
@@ -427,8 +436,14 @@ def _validate_terminal_receipt(
             receipt["replay_state"] != "EXACT_TERMINAL_REPLAY_VALID" or
             receipt["proposal_terminal_replay_valid"] is not True or
             not isinstance(receipt["detail"], str)):
+        detail = (
+            receipt.get("detail")
+            if isinstance(receipt, dict) and
+            isinstance(receipt.get("detail"), str)
+            else "receipt envelope was invalid")
         raise MatrixPairReplayNonterminal(
-            "matrix persisted replay did not establish a terminal result")
+            "matrix persisted replay did not establish a terminal result: " +
+            detail)
     authority = receipt["authority"]
     if (
             not isinstance(authority, dict) or
@@ -673,25 +688,21 @@ def observe_fresh_terminal_replay(
         receipt["replayed_pair_proof_kind"])
 
 
-def adapt_terminal_observation(observation):
-    """Consume one fresh terminal replay into one unclassified common pair."""
-    if not isinstance(observation, MatrixPairReplayObservation):
-        raise MatrixPairAdapterRejected(
-            "terminal matrix pair requires a fixed replay observation")
-    value = observation._consume()
+def _adapt_consumed_terminal(
+        value, candidate_local_validity, reference_local_validity):
     level, categorical_profile = _PROFILE[value["profile"]]
     candidate = CATEGORY_V2.unclassified_comparison_subject(
         category_level=level,
         categorical_profile=categorical_profile,
         mathematical_ruleset="equivalence@v2",
         presentation=value["candidate_reference"],
-        local_validity_evidence=value["receipt_reference"])
+        local_validity_evidence=candidate_local_validity)
     reference = CATEGORY_V2.unclassified_comparison_subject(
         category_level=level,
         categorical_profile=categorical_profile,
         mathematical_ruleset="equivalence@v2",
         presentation=value["reference_reference"],
-        local_validity_evidence=value["receipt_reference"])
+        local_validity_evidence=reference_local_validity)
     basis = (
         "exact_equivalence_witness" if value["outcome"] == "EQUIVALENT"
         else "exact_distinctness_obstruction")
@@ -713,6 +724,82 @@ def adapt_terminal_observation(observation):
         "writer_authority": False,
         "product_authority": False,
     }
+
+
+def adapt_terminal_observation(observation):
+    """Consume one fresh terminal replay into one unclassified common pair.
+
+    This compatibility entry point uses the pair-specific replay receipt as
+    both endpoint evidence.  A finite multi-pair scope should instead use
+    :func:`adapt_terminal_observation_with_positive_parents`, so that one
+    presentation keeps the same independently bound local-validity evidence
+    in every pair where it occurs.
+    """
+    if not isinstance(observation, MatrixPairReplayObservation):
+        raise MatrixPairAdapterRejected(
+            "terminal matrix pair requires a fixed replay observation")
+    value = observation._consume()
+    return _adapt_consumed_terminal(
+        value, value["receipt_reference"], value["receipt_reference"])
+
+
+def _positive_parent(raw, label):
+    try:
+        receipt = CONTRACT.loads_exact_document(raw)
+    except (TypeError, ValueError) as exc:
+        raise MatrixPairAdapterRejected(
+            label + " is not an exact verification receipt") from exc
+    body = receipt["body"]
+    if (
+            body["outcome"] != "PROVED" or
+            body["verification_scope"] != "one_closed_presentation"):
+        raise MatrixPairAdapterRejected(
+            label + " is not a positive one-presentation parent")
+    return receipt, CONTRACT.document_reference(receipt)
+
+
+def adapt_terminal_observation_with_positive_parents(
+        observation, *, candidate_parent_receipt_raw,
+        reference_parent_receipt_raw):
+    """Adapt one replay while retaining endpoint-stable validity evidence.
+
+    Both exact parent receipts are revalidated, required to prove the
+    corresponding presentation, and required to support the requested
+    categorical profile.  This keeps an endpoint's category-v2 subject key
+    independent of which pair comparison happened to consume it.  The result
+    still establishes only one pair disposition and no category identity,
+    quotient, census, release, writer, or product authority.
+    """
+    if not isinstance(observation, MatrixPairReplayObservation):
+        raise MatrixPairAdapterRejected(
+            "terminal matrix pair requires a fixed replay observation")
+    candidate_receipt, candidate_receipt_reference = _positive_parent(
+        candidate_parent_receipt_raw, "matrix candidate parent receipt")
+    reference_receipt, reference_receipt_reference = _positive_parent(
+        reference_parent_receipt_raw, "matrix reference parent receipt")
+    value = observation._consume()
+    accepted_profiles = _POSITIVE_PARENT_PROFILES[value["profile"]]
+    for role, receipt, presentation in (
+            ("candidate", candidate_receipt,
+             value["candidate_reference"]),
+            ("reference", reference_receipt,
+             value["reference_reference"])):
+        body = receipt["body"]
+        if (
+                body["subject"] != presentation or
+                body["proposition_profile"] not in accepted_profiles):
+            raise MatrixPairAdapterRejected(
+                "matrix %s parent does not prove its exact presentation "
+                "and profile" % role)
+    adapted = _adapt_consumed_terminal(
+        value, candidate_receipt_reference, reference_receipt_reference)
+    assignments = (
+        (candidate_receipt_reference, candidate_parent_receipt_raw),
+        (reference_receipt_reference, reference_parent_receipt_raw),
+    )
+    adapted["positive_parent_receipt_assignments"] = tuple(sorted(
+        assignments, key=lambda row: row[0]["artifact_id"]))
+    return adapted
 
 
 def record_indeterminate_pair(

@@ -7,6 +7,7 @@ from pathlib import Path
 import tempfile
 
 import canonical_identity as CI
+import cyclic_near_group_seed_survivor_category_v2_handoff as HANDOFF
 import cyclic_near_group_seed_survivor_equivalence as EQUIVALENCE
 import cyclic_near_group_seed_survivor_verification as VERIFY
 import cyclic_near_group_seed_survivor_verification_test as VERIFY_TEST
@@ -74,6 +75,100 @@ def main():
         }
         assert EQUIVALENCE.reopen_equivalence(result_root) == result
 
+        adapted = HANDOFF.adapt_reopened_terminal_pair(
+            result_root,
+            julia_bin=os.environ["JULIA_BIN"],
+            julia_project=os.environ["JULIA_VERIFY_PROJECT"],
+        )
+        pair_body = adapted["pair_disposition"]["canonical_identity"][
+            "payload"]
+        assert pair_body["disposition"] == "EQUIVALENT"
+        expected_validity = {
+            row["subject"]["artifact_id"]: row["parent_receipt"]
+            for row in result["body"]["source_verifications"]
+        }
+        assert {
+            row["presentation"]["artifact_id"]:
+                row["local_validity_evidence"]
+            for row in pair_body["subjects"]
+        } == expected_validity
+        replay_reference, _replay_raw = adapted[
+            "replay_receipt_assignment"]
+        assert all(
+            row["local_validity_evidence"] != replay_reference
+            for row in pair_body["subjects"])
+        projection_reference, projection_raw = adapted[
+            "matrix_result_projection_assignment"]
+        assert projection_reference in pair_body["terminal_evidence"]
+        assert adapted["source_matrix_pair_kernel"] not in pair_body[
+            "terminal_evidence"]
+        assert adapted["projection_grants_additional_authority"] is False
+        projection = CI.loads_exact_json(projection_raw.decode("utf-8"))
+        assert projection["outcome"] == "EQUIVALENT"
+        assert "proved_parent_receipt_mode" not in projection["evidence"]
+        assert "scientific_process_runtime_attested" not in projection[
+            "evidence"]
+        assert {
+            reference["artifact_id"]
+            for reference, _raw in adapted[
+                "positive_parent_receipt_assignments"]
+        } == {
+            reference["artifact_id"]
+            for reference in expected_validity.values()
+        }
+
+        rank_distinct = {
+            "schema": "spec@v3",
+            "indexing": "multiplicity@v2",
+            "ring": "Z2_MATRIX_RANK_DISTINCT_CONTROL",
+            "cat": "z2-matrix-rank-distinct-control",
+            "labels": ["1", "s"],
+            "unit": "1",
+            "N": [
+                ["1", "1", "1", 1],
+                ["1", "s", "s", 1],
+                ["s", "1", "s", 1],
+                ["s", "s", "1", 1],
+            ],
+            "F": {
+                "s|s|s|s|1|1|1|1|1|1": {"rat": [1, 1]},
+            },
+            "R": {},
+            "unrecognised": [],
+            "multiplicity_free": True,
+        }
+        rank_distinct_root, _rank_distinct_document = _verified_root(
+            parent, "rank-distinct", rank_distinct)
+        distinct_root = parent / "pair-distinct"
+        distinct = EQUIVALENCE._execute_with_commit(
+            left_root, rank_distinct_root, distinct_root, "d" * 40,
+            environment=dict(os.environ))
+        assert distinct["body"]["matrix_pair_outcome"] == "DISTINCT"
+        assert distinct["body"]["matrix_pair_proof_kind"] == (
+            "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION")
+        distinct_adapted = HANDOFF.adapt_reopened_terminal_pair(
+            distinct_root,
+            julia_bin=os.environ["JULIA_BIN"],
+            julia_project=os.environ["JULIA_VERIFY_PROJECT"],
+        )
+        distinct_body = distinct_adapted[
+            "pair_disposition"]["canonical_identity"]["payload"]
+        assert distinct_body["disposition"] == "DISTINCT"
+        distinct_projection, _distinct_projection_raw = distinct_adapted[
+            "matrix_result_projection_assignment"]
+        assert distinct_projection in distinct_body["terminal_evidence"]
+        equivalent_keys = {
+            row["presentation"]["artifact_id"]: row["subject_key"]
+            for row in pair_body["subjects"]
+        }
+        distinct_keys = {
+            row["presentation"]["artifact_id"]: row["subject_key"]
+            for row in distinct_body["subjects"]
+        }
+        shared_subject_id = left_document["body"]["subject"]["artifact_id"]
+        assert equivalent_keys[shared_subject_id] == distinct_keys[
+            shared_subject_id]
+
         first = result_root.joinpath(*result["body"]["artifact_index"][0][
             "file"].split("/"))
         original = first.read_bytes()
@@ -97,6 +192,7 @@ def main():
     print(
         "cyclic_near_group_seed_survivor_equivalence_test: two proved "
         "parents, existing exact matrix C7, complete reachable closure, "
+        "equivalent/distinct endpoint-stable projected category-v2 handoff, "
         "artifacts-first/root-last reopen, mutation, extra-file, interrupted-"
         "root, duplicate-pair, and fresh-root controls passed")
 

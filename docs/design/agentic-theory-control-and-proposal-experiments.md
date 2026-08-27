@@ -448,6 +448,25 @@ equivalence and three-database comparison. A numerical miss or non-PROVED
 terminal verifier outcome remains nonnegative and cannot support a
 nonexistence or search-completeness claim.
 
+The category-v2 bridge preserves endpoint evidence independently of pair
+choice. It fully reopens the two-source pair archive, fresh-replays the existing
+matrix kernel, and uses each source's own positive closed-presentation receipt
+for the corresponding unclassified comparison subject. Using the
+pair-specific replay receipt for both subjects would make the same presentation
+acquire a different subject key in every comparison and therefore could not
+support a finite selected scope. Proved-parent matrix results carry a fixed
+authority-neutral provenance extension beside their mathematical witness. The
+archive route validates that extension against the exact frozen pair and then
+retains a content-bound mathematical-result projection with those already
+validated provenance fields removed. The unchanged generic fresh replayer
+accepts only the projection's original proof-specific exact field set and
+re-proves it against the same bound presentations; it is not broadened to
+accept arbitrary evidence. The source kernel, projection, replay receipt, and
+endpoint receipts remain separate dependencies. This bridge adds no solver
+and its output remains one terminal pair candidate with no stable category
+identity, partition, quotient, census, external-comparison, novelty, release,
+writer, or product authority.
+
 The first symmetry-facing implementation checkpoint is now concrete, but it is
 still a calibration surface rather than a discovery result.  It freezes all
 eight two-by-two binary matrices on `V4 = (Z2)^2` whose symmetrization is

@@ -7,10 +7,20 @@
 > exactification/materialization, complete exact `N/F/R` for the first braided
 > pilots, the canonical exact verifier, and exact identity/equivalence before
 > retention.  The GAP finite-group control now passes this complete-data and
-> general-verifier boundary for S3, order-22 D11, and A4 on a clean safe copy;
-> it grants no novelty, release, or product authority.  The real generated-LLM
-> matched pair is implemented but remains scientifically unrun until a real
-> configured harness exists.  Visible `tmux` safe-copy computations in the A1,
+> general-verifier boundary for S3, order-22 D11, and A4 on a clean safe copy.
+> S3 and order-22 D11 also close through the shared exact scalar SP2 identity
+> route; A4 fails closed at the separately tracked general-matrix identity
+> capability boundary after exact matrix verification.  A thin supplied-
+> complete scalar outcome owner now composes the existing campaign,
+> first-positive verifier/replay, and shared identity owners into one root-last,
+> publicly reopenable retained outcome without adding another solver,
+> verifier, database, or resume framework.  Its immutable exact-commit Z3
+> integration returned zero with terminal complete verified identity
+> `SP2-sha256-e5a37712d34189526cb7a64d909cefa1d072ebe6695db38547398af9ee5379d4`
+> and a passing public reopen.  These known controls grant no discovery,
+> novelty, release, or product authority.  The real generated-LLM matched pair
+> is implemented but remains scientifically unrun until a real configured
+> harness exists.  Visible `tmux` safe-copy computations in the A1,
 > `R4_005`, and Z5 assurance lines remain nonterminal unless their own durable
 > artifact closes; they neither receive an inferred percentage nor block E0
 > development.  [ROADMAP section 5](docs/ROADMAP.md) and the

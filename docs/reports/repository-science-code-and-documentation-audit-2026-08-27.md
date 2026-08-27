@@ -124,23 +124,71 @@ replays the existing version-pinned character/full-`N` trial, selects a
 canonical full-`N` label isomorphism, delegates to existing exact
 Clebsch--Gordan constructors, compares independent planned and constructed
 full-`N` digests, and emits the existing `theory-candidate@v1` envelope with
-all authorities false.
+all authorities false. Commit `97a6749a` factors the exact scalar terminal
+identity calculation into one lane-neutral owner so GAP, category-coordinate,
+symmetry-coordinate, deterministic, and generated proposal routes cannot
+silently acquire different identity mathematics.
 
-A clean immutable safe-copy rerun completed with exit status zero:
+A clean immutable safe-copy general-verifier rerun completed with exit status
+zero. The exact `97a6749a` identity successor separately printed its terminal
+three-member `PASS` after closing the two scalar identities and the A4
+capability gap. Its ad hoc shell wrapper then failed after the Python test had
+returned because it assigned zsh's read-only `status` variable; consequently
+that wrapper published no durable exit-status file. This is recorded as an
+operational launcher defect, not silently converted into either a scientific
+failure or a successful process-exit claim; subsequent launchers use a
+nonreserved exit-code variable.
 
-| member | profile | nonzero `N` | `F` coordinates | `R` coordinates | general verifier route |
-|---|---|---:|---:|---:|---|
-| `Rep(S3)` | scalar | 11 | 24 | 6 | exact scalar closed object |
-| order-22 `Rep(D11)` | scalar | 79 | 876 | 66 | exact scalar closed object |
-| `Rep(A4)` | multiplicity-bearing | 19 | 123 | 15 | exact matrix closed object |
+| member | profile | nonzero `N` | `F` coordinates | `R` coordinates | general verifier route | terminal identity route |
+|---|---|---:|---:|---:|---|---|
+| `Rep(S3)` | scalar | 11 | 24 | 6 | exact scalar closed object | exact scalar SP2 identity |
+| order-22 `Rep(D11)` | scalar | 79 | 876 | 66 | exact scalar closed object | exact scalar SP2 identity |
+| `Rep(A4)` | multiplicity-bearing | 19 | 123 | 15 | exact matrix closed object | `VERIFIED_IDENTITY_CAPABILITY_UNAVAILABLE` |
 
 The verifier replay exposed complete phase denominators: S3 used 30 exact
 values, 683 scalar pentagons, and 258 scalar hexagons; D11 used 942 exact
 values, 135,727 scalar pentagons, and 13,202 scalar hexagons; A4 used 138 exact
-values, 1,846 matrix pentagons, and 356 matrix hexagons. This is a portable
-proposal/materialization and verifier control. It is not a new category, GAP
-verifier, generic `F/R` solver, equivalence decision, profile activation, or
-release.
+values, 1,846 matrix pentagons, and 356 matrix hexagons. The `97a6749a`
+successor separately replayed both scalar specifications through the shared
+logical N/F/R verifier and exact SP2 identity kernel. It did not generalize
+scalar identity code to the matrix case: A4's post-verifier identity request
+fails closed at the declared capability boundary. This is a portable
+proposal/materialization, verifier, and scalar-identity control. It is not a
+new category, GAP verifier, generic `F/R` solver, general-matrix identity,
+external equivalence decision, profile activation, or release.
+
+### Retained complete scalar outcome boundary
+
+Commit `fc8722d2` adds a claim-specific retained-outcome owner for supplied
+complete exact scalar braided presentations. It composes, rather than
+duplicates, the existing discovery campaign, `first_positive` exact result,
+fresh-process verifier replay, shared logical replay, and SP2 identity kernel.
+`OUTCOME.json` is published last through same-parent staging and rename, and a
+public reopen validates the exact supplied-spec bytes, complete dependency
+topology, stored fresh replay, and full SP2 kernel. Interrupted staging is not
+reusable; normal unresolved execution stays `UNRESOLVED_NORMAL_RETURN` and is
+never evidence of nonexistence.
+
+Focused synthetic controls cover terminal, unresolved, interrupted, tampered,
+and reopen behavior while preserving all candidate, outcome, discovery,
+novelty, admission, release, writer, and product authorities as false. This
+owner supports only the declared `claimed_exact_presentation`, `scalar@v1`,
+`braided_fusion_category` boundary. It is not a generic resume layer and does
+not own a proposer, solver, verifier, identity mathematics, database,
+assurance, lifecycle, writer, or product policy.
+
+An immutable end-to-end safe-copy integration at exact commit `fc8722d2`
+supplied the existing complete Z3 scalar-refinement parent fixture, returned
+with process exit zero, and publicly reopened the exact same root. Outcome
+`complete-scalar-braided-candidate-outcome-sha256-acea81768f80cfaeaabbd5fcdddd106d7cbf62255916d17957ba9bfa0ed28997`
+has disposition `TERMINAL_COMPLETE_VERIFIED_IDENTITY` and braided identity
+`SP2-sha256-e5a37712d34189526cb7a64d909cefa1d072ebe6695db38547398af9ee5379d4`.
+Its operational stream contained 60 matched phase starts and returns across
+the ordinary and independent F/R replay contexts, so the real composition was
+internally observable rather than a single silent subprocess. Every retained
+authority remains false. Because this uses a known supplied fixture, it
+qualifies the outcome composition and reopen contract but is not a proposal-
+method result, a new category, or discovery evidence.
 
 ### Generated proposal experiment
 
@@ -195,7 +243,7 @@ production backend, or grant scientific authority.
 
 | priority | line | next closure condition |
 |---|---|---|
-| E0 | rapid complete-category search | run the first real matched proposal pair when a real harness exists; connect all terminal verifier-positive outputs to exact identity/equivalence and retained outcomes; run a matched symmetry-facing pilot; inspect complete denominators before widening strata or reallocating methods |
+| E0 | rapid complete-category search | run the first real matched proposal pair when a real harness exists; route supported terminal scalar outputs through the shared retained outcome and extend only profile-specific missing identity capabilities; run a matched symmetry-facing pilot; inspect complete denominators before widening strata or reallocating methods |
 | E1 | solver, verifier, equivalence, performance, and observability | use terminal or phase-native A1/R4/Z5 evidence to remove duplicated exact work, expose remaining black boxes, and improve exact equivalence; accept only equation/output-preserving changes and never patch a live run |
 | E2 | external benchmark and lane-neutral product boundary | close source-owned AnyonWiki/GHY/Kac semantic residuals and complete record dispositions; separately implement ADR-0050 P0--P3 comparison, exact current scope, trust selection, and immutable product activation at their dependencies |
 | E3 | assurance and common writer | attach claim-selected independent evidence, released category identity/admission, and the common writer to retained candidates without repeating proposal or category algebra |
@@ -215,9 +263,11 @@ can be inferred from a valid candidate.
 2. Finish the first matched symmetry-facing deterministic/LLM pilot through
    complete `N/F/R`, canonical verification, and exact identity/equivalence.
    Keep the deterministic and GAP controls in the same terminal accounting.
-3. Connect every verifier-positive portfolio output to the existing retained
-   outcome, internal identity, equivalence, and deduplication owners. Do not
-   fork a search-specific database or verifier.
+3. Route claimed-exact scalar braided portfolio outputs through the new thin
+   retained-outcome composition. Add profile-specific adapters only where the
+   existing owner does not apply; the general-matrix identity gap remains
+   explicit. Then connect terminal identities to existing equivalence and
+   deduplication owners. Do not fork a search-specific database or verifier.
 4. Use measured terminal results—not partial output counts—to revise proposal
    strata, LLM share, budgets, and scheduling. Preserve a deterministic
    exploration floor and the external-answer firewall.
@@ -250,8 +300,9 @@ The next milestones are evidence boundaries rather than dates:
 
 1. **Portfolio control complete:** at least two method types traverse complete
    data, the canonical verifier, and identity/equivalence under matched
-   accounting. The GAP control closes materialization/verifier scope; its exact
-   identity connection and the real LLM/symmetry controls remain.
+   accounting. The GAP scalar control now closes materialization, verifier,
+   logical replay, and exact SP2 identity; the A4 general-matrix identity and
+   real generated-LLM matched control remain open.
 2. **First rapid retained identity:** one source-blind portfolio proposal ends
    as a complete verifier-positive, exactly identity-resolved retained
    candidate. This is still not external status or novelty.

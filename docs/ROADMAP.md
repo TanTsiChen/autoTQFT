@@ -14,17 +14,33 @@
 > percentage is accepted; adaptive allocation requires terminal controlled
 > evidence and retains a deterministic exploration floor.
 >
-> Current `main` at `6021f16d` adds the first portable GAP-to-complete-category
-> control.  GAP replays the complete character and full-`N` tensors for
+> Commit `6021f16d` added the first portable GAP-to-complete-category control.
+> GAP replays the complete character and full-`N` tensors for
 > `Rep(S3)`, the order-22 `Rep(D11)` control, and `Rep(A4)`; existing exact
 > Clebsch--Gordan constructors then materialize complete `N/F/R`, and the
 > adapter accepts them only after whole-tensor `N` agreement.  The adapter
 > reuses `theory-candidate@v1`, invokes neither a generic solver nor GAP's
-> Singular interface, and grants no validity, equivalence, identity, novelty,
-> admission, release, writer, or product authority.  Its focused three-member
-> bridge test passes.  General-verifier execution is owned by the isolated
-> exact-commit run recorded in the 2026-08-27 repository audit rather than by
-> this proposal bridge itself.
+> Singular interface, and grants no validity, novelty, admission, release,
+> writer, or product authority.  At exact commit `97a6749a`, a shared
+> lane-neutral identity primitive and an immutable safe-copy control take S3
+> and D11 from complete exact `N/F/R` through the ordinary verifier, fresh
+> logical replay, and scalar SP2 identity.  A4 completes the ordinary exact
+> matrix verifier and then fails closed with
+> `VERIFIED_IDENTITY_CAPABILITY_UNAVAILABLE`; no stable general-matrix identity
+> is inferred.  Commit `fc8722d2` adds a thin claimed-exact scalar retained-
+> outcome owner over the existing discovery campaign, first-positive verifier
+> and replay, and SP2 owners.  It publishes `OUTCOME.json` last, publicly
+> reopens the complete dependency topology and full identity kernel, treats
+> normal unresolved execution as unresolved rather than nonexistence, and
+> adds no second solver, verifier, database, assurance, lifecycle, or resume
+> framework.  An immutable safe-copy end-to-end run at exact `fc8722d2`
+> returned zero, published outcome
+> `complete-scalar-braided-candidate-outcome-sha256-acea81768f80cfaeaabbd5fcdddd106d7cbf62255916d17957ba9bfa0ed28997`,
+> established braided identity
+> `SP2-sha256-e5a37712d34189526cb7a64d909cefa1d072ebe6695db38547398af9ee5379d4`,
+> and passed public durable reopen with every authority false.  Its supplied Z3
+> fixture is a known contract control, not discovery or generated-proposal
+> evidence.
 >
 > A real generated context-free/literature-informed pair remains blocked only
 > on configuration of the real agent harness.  Fake responses or the current

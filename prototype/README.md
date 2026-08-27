@@ -2543,6 +2543,20 @@ are separate propositions.
   failed checks are `UNRESOLVED`, never nonexistence or completeness evidence.
 - `first_positive.py replay` and `jl/first_positive_replay.jl` independently
   rerun the bound exact verifier in a fresh process before downstream use.
+- `solver_verifier_complete_scalar_category_identity.py` is the shared,
+  lane-neutral exact scalar identity boundary for a complete verifier-positive
+  presentation. It reuses the ordinary and logical verifier routes and the
+  existing SP2 kernel; matrix-valued inputs fail closed rather than acquiring
+  a scalar identity by analogy.
+- `theory_complete_scalar_braided_candidate_outcome.py` is a thin retained-
+  outcome owner for a supplied claimed-exact scalar braided presentation. It
+  composes the existing discovery campaign, first-positive result and fresh
+  replay, and shared SP2 identity; retains the complete identity kernel;
+  publishes `OUTCOME.json` last; and publicly reopens every required byte.
+  It creates no generic resume surface: an interrupted staging tree is not
+  reusable, while a complete outcome is durable evidence rather than resume
+  input. It owns no proposer, solver, verifier mathematics, database,
+  assurance, novelty, release, writer, or product decision.
 - `candidate_equivalence.py` decides one frozen candidate/reference pair. It
   first proves the candidate profile and the reference based ring. Exhaustive
   nonisomorphism of their exact fusion tensors is a necessary-invariant

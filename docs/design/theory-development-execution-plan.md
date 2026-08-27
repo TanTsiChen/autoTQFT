@@ -14,11 +14,20 @@
 > The current GAP finite-group control now bridges `Rep(S3)`, order-22
 > `Rep(D11)`, and `Rep(A4)` full-`N` proposals to complete exact `N/F/R` and
 > passes the same general verifier on a clean safe copy.  The two scalar cases
-> and the matrix case close with process exit zero; all proposal, adapter, and
-> test artifacts retain false scientific, execution, release, novelty, and
-> product authority.  This adopts GAP at a deliberately fixed proposal scope;
-> GAP is not the verifier, a generic `F/R` solver, or a replacement for exact
-> equivalence.
+> additionally close through shared logical replay and exact SP2 identity.
+> The A4 matrix case fails closed only at the separately unsupported stable
+> general-matrix identity boundary after its exact verifier has returned
+> `PROVED`.  The shared identity implementation is lane-neutral, and a thin
+> supplied-complete scalar outcome owner now retains one complete verifier-
+> replay-identity topology with its root published last and publicly reopened.
+> It neither broadens resume nor owns proposal, solving, verification,
+> assurance, database, lifecycle, or product policy.  All control artifacts
+> retain false scientific, execution, release, novelty, and product authority.
+> The exact `fc8722d2` immutable Z3 integration returned zero, published its
+> terminal complete verified identity outcome last, and passed public reopen;
+> this qualifies the composition boundary but is not a discovery observation.
+> GAP remains fixed at proposal/materialization scope; it is not the verifier,
+> a generic `F/R` solver, or a replacement for exact equivalence.
 >
 > A matched real-LLM pair remains pending a real configured model harness.
 > Fake backends, answer-aware responses, or the current controlling agent do

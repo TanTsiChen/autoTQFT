@@ -22,7 +22,14 @@ answer-aware responses, and the controlling agent substituting its own answer
 are tests, not experimental observations. The first braided numerator
 requires complete exact `N/F/R`, canonical exact verification, and exact
 internal identity/equivalence. The fixed GAP finite-group control is a
-deterministic proposal comparator, not a second verifier or an AI result.
+deterministic proposal comparator, not a second verifier or an AI result. Its
+S3 and D11 scalar members now reach the same shared SP2 identity boundary used
+by symmetry-facing scalar controls; A4 remains explicitly unresolved at the
+general-matrix identity capability boundary after exact verification. A thin
+claimed-exact scalar outcome owner can retain a complete supplied presentation
+through verifier, fresh replay, identity, root-last publication, and public
+reopen, but this contract control is neither a generated-LLM run nor discovery
+evidence.
 
 **Current Stage-I boundary (2026-08-18):** the control plane is implemented,
 but autonomous theory-product genesis is not. The registered discovery

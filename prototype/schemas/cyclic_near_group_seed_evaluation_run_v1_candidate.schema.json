@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cyclic_near_group_seed_evaluation_run_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "body"],
+  "properties": {
+    "schema": {"const": "cyclic-near-group-seed-evaluation-run@v1-candidate"},
+    "run_id": {"type": "string", "pattern": "^cyclic-near-group-seed-evaluation-run-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "experiment_key", "target_artifact_id", "plan_id",
+        "proposal_id", "arm", "code_identity", "slot_denominator",
+        "slot_order", "storage_role", "interruption_recovery", "authorities"
+      ],
+      "properties": {
+        "authority": {"const": "local_seed_to_exact_work_plan_no_scientific_or_lifecycle_authority"},
+        "experiment_key": {"const": "z5-cyclic-near-group-seed-calibration-v1"},
+        "target_artifact_id": {"type": "string", "pattern": "^cyclic-near-group-equation-target-sha256-[0-9a-f]{64}$"},
+        "plan_id": {"type": "string", "pattern": "^cyclic-near-group-seed-calibration-plan-sha256-[0-9a-f]{64}$"},
+        "proposal_id": {"type": "string", "pattern": "^cyclic-near-group-seed-proposals-sha256-[0-9a-f]{64}$"},
+        "arm": {"enum": ["mechanical_control", "llm_guided"]},
+        "code_identity": {"$ref": "#/$defs/codeIdentity"},
+        "slot_denominator": {"const": 48},
+        "slot_order": {
+          "type": "array",
+          "minItems": 48,
+          "maxItems": 48,
+          "items": {"$ref": "#/$defs/slotDescriptor"}
+        },
+        "storage_role": {"const": "ephemeral_operational_work_not_published_artifact_or_database"},
+        "interruption_recovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope", "partial_numerical_state_reused",
+            "complete_f_or_verified_category_used_as_resume_input",
+            "published_or_database_artifact_used_as_resume_input",
+            "binding_drift_action", "completed_checkpoint_revalidated_before_reuse"
+          ],
+          "properties": {
+            "scope": {"const": "completed_seed_to_exact_slot_only"},
+            "partial_numerical_state_reused": {"const": false},
+            "complete_f_or_verified_category_used_as_resume_input": {"const": false},
+            "published_or_database_artifact_used_as_resume_input": {"const": false},
+            "binding_drift_action": {"const": "reject_resume_and_start_fresh"},
+            "completed_checkpoint_revalidated_before_reuse": {"const": true}
+          }
+        },
+        "authorities": {"$ref": "#/$defs/authorities"}
+      }
+    }
+  },
+  "$defs": {
+    "codeIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile", "git_commit_object_id", "git_tree_object_id",
+        "julia_version", "operating_system", "architecture",
+        "project_sha256", "manifest_sha256", "clean_repository_required"
+      ],
+      "properties": {
+        "profile": {"const": "clean-git-revision-julia-runtime@v1"},
+        "git_commit_object_id": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+        "git_tree_object_id": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+        "julia_version": {"type": "string", "minLength": 1, "maxLength": 80},
+        "operating_system": {"type": "string", "minLength": 1, "maxLength": 80},
+        "architecture": {"type": "string", "minLength": 1, "maxLength": 80},
+        "project_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "clean_repository_required": {"const": true}
+      }
+    },
+    "slotDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["global_ordinal", "branch_key", "slot_ordinal", "seed_key"],
+      "properties": {
+        "global_ordinal": {"type": "integer", "minimum": 1, "maximum": 48},
+        "branch_key": {"type": "string", "pattern": "^z5-plus-5-p[1-4]-q[0-9]+-c[1-3]$"},
+        "slot_ordinal": {"type": "integer", "minimum": 1, "maximum": 4},
+        "seed_key": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{0,159}$"}
+      }
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scientific_authority", "execution_authority", "resume_authority",
+        "standalone_authority", "category_validity_authority",
+        "category_existence_authority", "category_identity_authority",
+        "negative_authority", "equivalence_authority",
+        "external_comparison_authority", "novelty_authority",
+        "proposal_method_advantage_authority",
+        "permanent_proposer_share_authority", "admission_authority",
+        "release_authority", "writer_authority", "product_authority"
+      ],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "execution_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false},
+        "category_validity_authority": {"const": false},
+        "category_existence_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "negative_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "external_comparison_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "proposal_method_advantage_authority": {"const": false},
+        "permanent_proposer_share_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

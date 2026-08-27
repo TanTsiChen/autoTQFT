@@ -106,6 +106,26 @@ for current point-in-time evidence.
   process. The committed `Z5+5` calibration and `Z14+14` blind-discovery
   targets select no proposal method and grant no category, equivalence,
   comparison, novelty, or lifecycle authority.
+- `src/CyclicNearGroupSeedExactification.jl`,
+  `src/CyclicNearGroupSeedProposal.jl`,
+  `src/CyclicNearGroupSeedExperimentArtifact.jl`, and
+  `src/CyclicNearGroupSeedEvaluation.jl` implement the bounded proposal edge
+  of that route. The current `Z5+5` plan freezes 12 branches, four mechanical
+  and four LLM-guided polar seed slots per branch, zero feedback rounds, and
+  one common numerical, exactification, compiler, and verifier budget. Only
+  the 48-slot deterministic denominator is committed; the clean-context LLM
+  response and both arms' outcomes remain absent. Generate/replay the frozen
+  plan with `cyclic_near_group_seed_calibration_generate.jl` and
+  `cyclic_near_group_seed_calibration_replay.jl`. Run the numerical-to-exact
+  stage with `cyclic_near_group_seed_evaluation.jl start ... OUTDIR [COUNT]`
+  and continue the identical run with `resume ... OUTDIR [COUNT]`. `OUTDIR`
+  must be an external ephemeral work root. Recovery skips only complete,
+  deeply reopened seed-to-exact slot checkpoints under identical target,
+  plan, proposal, engine-source, Project/Manifest, and Julia runtime bindings.
+  It never serializes partial Newton state and never accepts complete F,
+  verified-category, published, or database artifacts as resume inputs. A
+  reconstructed exact invariant remains compiler input, not a category; the
+  complete F compiler and general matrix pentagon verifier are still required.
 - `scientific_symmetry_primary_subject_bound_local_validity_driver.jl` and
   `symmetry_a1_primary_sp2_bound.jl` check the A1 level-1--4 constructor's
   losslessly transported N/F/R subjects, fresh F-before-dependent-R local

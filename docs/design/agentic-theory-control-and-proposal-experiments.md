@@ -342,6 +342,46 @@ separately from LLM category-coordinate proposals, and avoid reallocating from
 partial, still-running, or source-aware observations.  Until such evidence
 exists, there is no scientifically supported permanent LLM percentage.
 
+### Current cyclic near-group seed calibration
+
+The first larger structured-ansatz calibration is now frozen before either
+arm's outcomes.  Its source-blind `Z5+5` target has 12 exact pairing/`a`/`c`
+branches.  Each arm receives four normalized polar seed directions per branch
+(48 slots), zero solver/verifier feedback rounds, and the same bounded
+coarse/fine numerical refinement, algebraic recognition, exact residual,
+complete-F, and general matrix-pentagon route.  The plan ID is
+`cyclic-near-group-seed-calibration-plan-sha256-fffeb4cfeb39d87b71eb00e859b6e95467680754240531c74556fea22017dd5e`;
+the current mechanical denominator ID is
+`cyclic-near-group-seed-proposals-sha256-2d3ec58b1c16e1e4853883c7374523660e6702eda0c00f58854c4ec40393815d`.
+Equal slots are only a calibration control and set no permanent LLM share.
+
+The LLM-guided response is deliberately absent until a clean-context proposer
+that has not seen the mechanical outcomes supplies all 48 typed directions.
+The active main-agent context has seen development probes and therefore cannot
+honestly fill that arm.  This absence does not block deterministic development
+or execution, but it prevents a fair arm-comparison result from being minted.
+
+Interruption recovery is intentionally local.  A clean external work root may
+skip only a fully returned seed-to-exact slot after deep revalidation under the
+same target, plan, proposal, engine-source closure, Project/Manifest, and Julia
+runtime.  No partial numerical vector is serialized.  Complete F, verified
+category, published, and database artifacts are outside this resume input
+domain.  Engine drift rejects reuse; documentation and verdict-inert progress
+format changes do not enter the source closure and therefore do not waste
+valid completed slots.  A representative exact slot passed fresh start,
+atomic checkpoint reopen, same-binding resume, schema validation, changed-code
+rejection, and a broken-observer byte-invariance control.  Eliminating repeated
+same-process input rederivation reduced that slot's measured evaluation phase
+from about 8.2 seconds to about 3.8 seconds; this is a development observation,
+not a runtime guarantee or scientific bound.
+
+No complete arm outcome follows yet.  The next scientific steps are the full
+mechanical seed-to-exact denominator, the clean-context LLM denominator, one
+complete F compilation and general pentagon verification per distinct exact
+invariant coordinate survivor, and only then exact category equivalence and
+three-database comparison.  A numerical miss remains nonnegative and cannot
+support a nonexistence or search-completeness claim.
+
 The first symmetry-facing implementation checkpoint is now concrete, but it is
 still a calibration surface rather than a discovery result.  It freezes all
 eight two-by-two binary matrices on `V4 = (Z2)^2` whose symmetrization is

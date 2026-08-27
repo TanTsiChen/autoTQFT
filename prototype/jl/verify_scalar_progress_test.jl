@@ -184,6 +184,41 @@ end
             @test occursin("completed=8/?", document["message"])
         end
 
+        mktemp() do _stderr_path, stderr_io
+            numerical = (
+                phase="CYCLIC_NEAR_GROUP_NUMERICAL_SEED_REFINEMENT",
+                state="OBSERVED",
+                completed=3,
+                total=80,
+                coordinate=2,
+                orientation=nothing,
+                elapsed_nanoseconds=19,
+                iteration=3,
+                residual_evaluations=52,
+                jacobian_builds=3,
+                accepted_steps=2,
+                maximum_residual=big"1e-20",
+                residual_norm=big"2e-20",
+                damping=big"1e-8",
+            )
+            redirect_stderr(stderr_io) do
+                verifier_progress_callback(
+                    "category_seed_proposer", "FOCUSED_TEST",
+                    "z5-seed-slot-1")(numerical)
+            end
+            seekstart(stderr_io)
+            raw = read(stderr_io, String)
+            document = JSON.parse(chomp(raw)[length(
+                "AUTOTQFT_PROGRESS ") + 1:end])
+            @test occursin("coordinate=2", document["message"])
+            @test occursin("iteration=3", document["message"])
+            @test occursin(
+                "residual_evaluations=52", document["message"])
+            @test occursin("jacobian_builds=3", document["message"])
+            @test occursin("accepted_steps=2", document["message"])
+            @test occursin("maximum_residual=", document["message"])
+        end
+
         observer_calls = Ref(0)
         broken = Verify.verify_closed_scalar_object(
             path; progress = event -> begin

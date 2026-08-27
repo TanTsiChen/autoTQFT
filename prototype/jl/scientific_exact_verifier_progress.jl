@@ -25,18 +25,35 @@ _optional(event, field, default) =
 
 function _message(event, fallback_elapsed_nanoseconds)
     coordinate_value = _optional(event, :coordinate, nothing)
-    coordinate = coordinate_value === nothing ?
-        "none" : join(string.(coordinate_value), "|")
+    coordinate = if coordinate_value === nothing
+        "none"
+    elseif coordinate_value isa Tuple || coordinate_value isa AbstractArray
+        join(string.(coordinate_value), "|")
+    else
+        string(coordinate_value)
+    end
     orientation_value = _optional(event, :orientation, nothing)
     orientation = orientation_value === nothing ?
         "none" : string(orientation_value)
     total = event.total === nothing ? "?" : string(event.total)
     elapsed_nanoseconds = _optional(
         event, :elapsed_nanoseconds, fallback_elapsed_nanoseconds)
-    (
+    message = (
         "completed=$(event.completed)/$total " *
         "coordinate=$coordinate orientation=$orientation " *
         "elapsed_ns=$elapsed_nanoseconds")
+    for (field, label) in (
+            (:iteration, "iteration"),
+            (:residual_evaluations, "residual_evaluations"),
+            (:jacobian_builds, "jacobian_builds"),
+            (:accepted_steps, "accepted_steps"),
+            (:maximum_residual, "maximum_residual"),
+            (:residual_norm, "residual_norm"),
+            (:damping, "damping"))
+        value = _optional(event, field, nothing)
+        value === nothing || (message *= " $label=$(string(value))")
+    end
+    message
 end
 
 function _event_document(

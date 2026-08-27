@@ -33,7 +33,9 @@ export RUN_SCHEMA,
        validate_seed_evaluation_run,
        evaluate_seed_slot_checkpoint,
        validate_seed_slot_checkpoint,
+       exact_invariant_coordinate_key,
        guard_external_work_root,
+       reopen_completed_seed_evaluation,
        start_seed_evaluation,
        resume_seed_evaluation
 
@@ -474,6 +476,12 @@ function _coordinate_key(artifact)
         _coordinate_body(artifact))
 end
 
+"""Return the exact-input equality key; this is never a category identity."""
+function exact_invariant_coordinate_key(artifact)
+    validated = InvariantArtifact.validate_exact_invariant_artifact(artifact)
+    _coordinate_key(validated.document)
+end
+
 function _empty_exactification(status)
     Dict{String,Any}(
         "status" => status,
@@ -912,11 +920,12 @@ function guard_external_work_root(repository_root, output; must_exist)
     selected
 end
 
-function _emit_campaign_progress(progress, state, completed, total, started_ns;
+function _emit_progress(
+        progress, phase, state, completed, total, started_ns;
         coordinate=nothing)
     progress === nothing && return nothing
     event = (
-        phase="CYCLIC_NEAR_GROUP_SEED_SLOT_CAMPAIGN",
+        phase=String(phase),
         state=String(state),
         completed=completed,
         total=total,
@@ -934,6 +943,13 @@ function _emit_campaign_progress(progress, state, completed, total, started_ns;
         nothing
     end
     nothing
+end
+
+function _emit_campaign_progress(progress, state, completed, total, started_ns;
+        coordinate=nothing)
+    _emit_progress(
+        progress, "CYCLIC_NEAR_GROUP_SEED_SLOT_CAMPAIGN", state,
+        completed, total, started_ns; coordinate=coordinate)
 end
 
 function _validate_slot_directory(slots_path, expected_names)
@@ -1107,6 +1123,67 @@ function resume_seed_evaluation(
         maximum_new_slots=maximum_new_slots,
         progress=progress)
     (run=run, summary=summary)
+end
+
+"""Reopen a complete run for downstream consumption under the current checker.
+
+This is deliberately not interruption recovery.  The historical code identity
+is used only to rebind the run that produced the checkpoints; it is never
+compared with or substituted for the current engine identity.  Every one of
+the frozen slots is required, every checkpoint is reopened, and every embedded
+exact invariant is re-executed by the current exact checker before the handoff
+returns.  No partial numerical state, complete F presentation, verified
+category, published artifact, or database row is accepted here.
+"""
+function reopen_completed_seed_evaluation(
+        output, plan, target, proposal;
+        repository_root, progress=nothing)
+    selected = guard_external_work_root(
+        repository_root, output; must_exist=true)
+    names = Set(readdir(selected))
+    names == Set([_RUN_FILE, _SLOTS_DIRECTORY]) ||
+        reject("completed seed evaluation root topology changed")
+    run = _load_canonical(joinpath(selected, _RUN_FILE))
+    run isa AbstractDict && get(run, "body", nothing) isa AbstractDict &&
+        haskey(run["body"], "code_identity") ||
+        reject("completed seed evaluation lacks its historical code identity")
+    historical_identity = run["body"]["code_identity"]
+    validated = _validated_inputs(plan, target, proposal)
+    _validate_seed_evaluation_run(run, validated, historical_identity)
+    rows = _slot_rows(validated)
+    length(rows) == run["body"]["slot_denominator"] ||
+        reject("completed seed evaluation denominator changed")
+    slots_path = joinpath(selected, _SLOTS_DIRECTORY)
+    isdir(slots_path) && !islink(slots_path) ||
+        reject("completed slot directory is unavailable")
+    expected_names = Set(_checkpoint_name(row) for row in rows)
+    _validate_slot_directory(slots_path, expected_names)
+
+    checkpoints = Dict{String,Any}[]
+    started_ns = time_ns()
+    phase = "CYCLIC_NEAR_GROUP_COMPLETED_SEED_HANDOFF_REPLAY"
+    _emit_progress(progress, phase, "STARTED", 0, length(rows), started_ns)
+    for row in rows
+        path = joinpath(slots_path, _checkpoint_name(row))
+        isfile(path) && !islink(path) ||
+            reject("completed seed evaluation is missing a slot checkpoint")
+        coordinate = (row.branch_key, row.slot_ordinal)
+        _emit_progress(
+            progress, phase, "PROGRESS", row.global_ordinal - 1,
+            length(rows), started_ns; coordinate=coordinate)
+        checkpoint = _load_canonical(path)
+        reopened = _validate_seed_slot_checkpoint(
+            checkpoint, run, validated)
+        reopened.row.global_ordinal == row.global_ordinal ||
+            reject("checkpoint filename and slot ordinal disagree")
+        push!(checkpoints, reopened.document)
+        _emit_progress(
+            progress, phase, "OBSERVED", row.global_ordinal,
+            length(rows), started_ns; coordinate=coordinate)
+    end
+    _emit_progress(
+        progress, phase, "RETURNED", length(rows), length(rows), started_ns)
+    (run=run, checkpoints=checkpoints)
 end
 
 end

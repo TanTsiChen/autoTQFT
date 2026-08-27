@@ -3995,6 +3995,24 @@ qualified surfaces establish no exact match, per-database fold, aggregate, or
 | `AUD-5` | Maintenance/release assurance | Add CI scientific suites. Before any public result, the equivalent focused scientific suites must have run even if this CI packaging ticket is still open. |
 | `AUD-6` | Performance maintenance | Improve privacy-scan throughput without changing scientific scope or evidence. |
 
+`T-AI-PROPOSE` Z5 handoff checkpoint (2026-08-27): the downstream
+survivor-inventory candidate now requires a complete 48-slot arm, reopens every
+checkpoint under its historical run binding, and reruns every embedded exact
+invariant under the current checker. It preserves all exact slot occurrences
+while coalescing later complete-F work only across equal full invariant
+coordinates. The lowest-ordinal representative is a compiler scheduling
+choice, never category identity, equivalence, or deduplication. A 26-assertion
+focused control closes a 46-miss plus two-occurrence/one-coordinate denominator,
+canonical write/reopen, exact source replay, mutation rejection, and missing-slot
+failure. The immutable `fc382eda` mechanical seed run subsequently returned
+48/48 without resume in about 994.8 seconds: 25 coarse misses, 23 exact
+occurrences, 10 exact-coordinate keys, and 39,834 residual evaluations. Those
+are operational seed-stage counts pending the new current-checker inventory;
+no complete F, general pentagon verdict, category identity, external
+comparison, novelty, proposal-method advantage, admission, or lifecycle
+authority follows. Emit and replay that inventory, then use archive-atomic
+one-survivor compiler/verifier batches without waiting for rank-four search.
+
 `T-KB-CHAR` implementation checkpoint (2026-07-28): the proposal-only atlas
 profile registry now executes the accepted MC-1 through MC-3 subject/profile
 and core-vocabulary semantics, including the same-child UMTC join and exact

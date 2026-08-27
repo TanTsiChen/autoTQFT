@@ -375,12 +375,31 @@ same-process input rederivation reduced that slot's measured evaluation phase
 from about 8.2 seconds to about 3.8 seconds; this is a development observation,
 not a runtime guarantee or scientific bound.
 
-No complete arm outcome follows yet.  The next scientific steps are the full
-mechanical seed-to-exact denominator, the clean-context LLM denominator, one
-complete F compilation and general pentagon verification per distinct exact
-invariant coordinate survivor, and only then exact category equivalence and
-three-database comparison.  A numerical miss remains nonnegative and cannot
-support a nonexistence or search-completeness claim.
+The immutable mechanical seed-to-exact run at commit `fc382eda` has now
+returned all 48 slots without resume in about 994.8 seconds.  Its operational
+summary reports 25 coarse numerical misses, 23 exact-invariant occurrences,
+10 distinct exact-invariant coordinate keys, and 39,834 residual evaluations.
+These counts are a complete seed-stage observation, not complete F,
+category validity, category identity, equivalence, or proposal-method evidence;
+the current-checker survivor inventory is still pending.  The downstream
+survivor-inventory boundary is now implemented without enlarging interruption recovery.  It
+requires all 48 checkpoints, reopens each under the original run binding, and
+reruns every embedded invariant through the current exact checker.  It retains
+every successful slot occurrence and chooses the lowest slot ordinal only as a
+representative for one complete-F compilation per equal exact-invariant
+coordinate tuple.  That coalescing is exact-input reuse, not category
+deduplication or equivalence, and the inventory grants no category or
+lifecycle authority.  Focused controls close a synthetic 48-slot denominator
+with two exact occurrences of one coordinate, reject a missing checkpoint,
+and preserve the complete occurrence accounting through canonical write,
+standalone reopen, and source replay.
+
+The next scientific steps are to emit and replay the mechanical inventory,
+compile and generally verify each distinct exact survivor in archive-atomic
+one-survivor batches, obtain the clean-context LLM denominator through the same
+route, and only then perform exact category equivalence and three-database
+comparison.  A numerical miss remains
+nonnegative and cannot support a nonexistence or search-completeness claim.
 
 The first symmetry-facing implementation checkpoint is now concrete, but it is
 still a calibration surface rather than a discovery result.  It freezes all

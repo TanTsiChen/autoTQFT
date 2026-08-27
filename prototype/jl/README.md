@@ -112,10 +112,12 @@ for current point-in-time evidence.
   `src/CyclicNearGroupSeedEvaluation.jl` implement the bounded proposal edge
   of that route. The current `Z5+5` plan freezes 12 branches, four mechanical
   and four LLM-guided polar seed slots per branch, zero feedback rounds, and
-  one common numerical, exactification, compiler, and verifier budget. Only
-  the 48-slot deterministic denominator is committed; the clean-context LLM
-  response and both arms' outcomes remain absent. Generate/replay the frozen
-  plan with `cyclic_near_group_seed_calibration_generate.jl` and
+  one common numerical, exactification, compiler, and verifier budget. The
+  clean-context LLM response remains absent. The immutable mechanical
+  seed-to-exact run has returned all 48 external-work checkpoints, but its
+  current-checker survivor inventory, complete F outputs, and category
+  outcomes are not committed results. Generate/replay the frozen plan with
+  `cyclic_near_group_seed_calibration_generate.jl` and
   `cyclic_near_group_seed_calibration_replay.jl`. Run the numerical-to-exact
   stage with `cyclic_near_group_seed_evaluation.jl start ... OUTDIR [COUNT]`
   and continue the identical run with `resume ... OUTDIR [COUNT]`. `OUTDIR`
@@ -126,6 +128,18 @@ for current point-in-time evidence.
   verified-category, published, or database artifacts as resume inputs. A
   reconstructed exact invariant remains compiler input, not a category; the
   complete F compiler and general matrix pentagon verifier are still required.
+- `src/CyclicNearGroupSeedSurvivorInventory.jl` implements the downstream,
+  non-resume handoff from a complete 48-slot arm to complete-F compilation.
+  `cyclic_near_group_seed_survivor_inventory.jl TARGET PLAN PROPOSAL
+  COMPLETED_EVALUATION_ROOT FRESH_INVENTORY` first reopens every checkpoint and
+  reruns the current exact invariant checker. It preserves every successful
+  slot occurrence while selecting the lowest-ordinal representative for each
+  equal complete exact-invariant coordinate tuple. This coalesces only
+  identical compiler inputs; the coordinate key is not category identity or
+  equivalence. The inventory embeds no complete F, verifier result, negative,
+  external comparison, novelty, admission, release, writer, or product claim.
+  Run `cyclic_near_group_seed_survivor_inventory_test.jl` for the focused
+  complete-denominator, grouping, replay, mutation, and missing-slot controls.
 - `scientific_symmetry_primary_subject_bound_local_validity_driver.jl` and
   `symmetry_a1_primary_sp2_bound.jl` check the A1 level-1--4 constructor's
   losslessly transported N/F/R subjects, fresh F-before-dependent-R local

@@ -483,8 +483,14 @@ cross-basis inner product that determines F and every exact span replay remains
 executed. The Z5 F-operation denominator consequently changes from 3,281 to
 1,784, while the stronger one-time inclusion-family premise phase has 135
 checks. Both canonical Z3 outputs and their 5,346-pentagon replays are
-unchanged, and the 18-test survivor compilation contract passes. A fresh
-immutable Z5 timing comparison is pending.
+unchanged, and the 18-test survivor compilation contract passes. The immutable
+`3eb9bf73` Z5 successor closed the 135 checks in about 0.139 seconds, returned
+the exact and outer F phases in about 18.020 and 18.054 seconds, emitted all 18
+high-cost-block and 25 action-group observations, and reproduced the previous
+104,623-byte spec byte for byte. Relative to the adjacent `2bed1085` run, the
+two F phases fell by about 214.795 and 214.811 seconds, or 92.260% and 92.247%.
+The persistent heavy-job set was unchanged; these remain local implementation
+comparisons rather than universal bounds.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

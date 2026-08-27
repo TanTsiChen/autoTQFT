@@ -4099,9 +4099,16 @@ span replays, while it no longer recomputes the derived `k^2` right Gram entries
 inside every block. Fixed Z5 accounting changes from 3,281 block-local exact
 operations to 1,784, with a separate 135-operation complete-family premise
 stage. Both canonical Z3 branches remain byte-identical and again pass all
-5,346 pentagons; the 18-test survivor compilation contract also passes. A
-fresh immutable Z5 comparison remains required before a runtime claim. The
-next identity
+5,346 pentagons; the 18-test survivor compilation contract also passes. The
+immutable `3eb9bf73` Z5 successor then closed all 135 premise checks in about
+0.139 seconds and all 1,784 F operations in about 18.020 seconds; the outer F
+phase returned in about 18.054 seconds. It emitted the same 18 high-cost-block
+and 25 action-group observations and reproduced the previous canonical
+104,623-byte spec byte for byte. Against the adjacent `2bed1085` observation,
+the exact and outer F phases fell by about 214.795 and 214.811 seconds, or
+92.260% and 92.247%. The persistent heavy-job set remained unchanged, but this
+is still a local implementation comparison rather than a universal runtime
+bound. The next identity
 boundary is now connected without a new gauge solver: a positive
 survivor-verification root exports one exact parent row into the existing
 frozen-family gate, and a two-root adapter delegates C7 to the existing full-

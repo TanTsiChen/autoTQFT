@@ -202,7 +202,9 @@ expected_f_count(primary) == expected_f_count(conjugate_category) == 263 ||
 primary_active_blocks = [
     event for event in primary_progress
     if event.phase == "CUNTZ_F_EXACT_OPERATIONS" &&
-        event.state == "PROGRESS"]
+        event.state == "PROGRESS" &&
+        length(event.coordinate) >= 5 &&
+        event.coordinate[5] == "ACTIVE_HIGH_COST_BLOCK"]
 length(primary_active_blocks) == 10 ||
     error("Z3+3 high-cost F-block observation count changed")
 sort([event.coordinate[7] for event in primary_active_blocks]) ==
@@ -216,6 +218,21 @@ all(
         2 * event.coordinate[7]^2 + event.coordinate[7]
     for event in primary_active_blocks) ||
     error("Z3+3 high-cost F-block operation accounting changed")
+primary_action_groups = [
+    event for event in primary_progress
+    if event.phase == "CUNTZ_F_EXACT_OPERATIONS" &&
+        event.state == "PROGRESS" &&
+        length(event.coordinate) >= 4 &&
+        event.coordinate[4] == "ACTIVE_RIGHT_ACTION_GROUP"]
+length(primary_action_groups) == 9 ||
+    error("Z3+3 right-action group observation count changed")
+sort([event.coordinate[6] for event in primary_action_groups]) ==
+    vcat(fill(1, 8), [6]) ||
+    error("Z3+3 right-action group accounting changed")
+all(
+    event.coordinate[5] == "object_action_count"
+    for event in primary_action_groups) ||
+    error("Z3+3 right-action group coordinate changed")
 all(
     event.scientific_authority === false &&
     event.execution_authority === false &&
@@ -261,11 +278,22 @@ expected_f_count(n1_category) == 5 ||
 n1_active_blocks = [
     event for event in n1_progress
     if event.phase == "CUNTZ_F_EXACT_OPERATIONS" &&
-        event.state == "PROGRESS"]
+        event.state == "PROGRESS" &&
+        length(event.coordinate) >= 5 &&
+        event.coordinate[5] == "ACTIVE_HIGH_COST_BLOCK"]
 length(n1_active_blocks) == 1 &&
     only(n1_active_blocks).coordinate[7] == 2 &&
     only(n1_active_blocks).coordinate[9] == 10 ||
     error("generic high-cost F-block observation changed")
+n1_action_groups = [
+    event for event in n1_progress
+    if event.phase == "CUNTZ_F_EXACT_OPERATIONS" &&
+        event.state == "PROGRESS" &&
+        length(event.coordinate) >= 4 &&
+        event.coordinate[4] == "ACTIVE_RIGHT_ACTION_GROUP"]
+length(n1_action_groups) == 1 &&
+    only(n1_action_groups).coordinate[6] == 2 ||
+    error("generic right-action group observation changed")
 rejected_with(
     () -> construct_z3_plus_3_category(n1_invariants),
     "requires order and multiplicity three") ||

@@ -851,88 +851,119 @@ function construct_cyclic_near_group_category(
     end
     compile_blocks = function(advance)
         compile_exact_operations = function(exact_advance)
-            for a in nonunit, b in nonunit, c in nonunit, d in objects
-                left_path_dimension = sum(
-                    length(bases[(a, b, e)]) * length(bases[(e, c, d)])
-                    for e in objects; init=0)
-                right_path_dimension = sum(
-                    length(bases[(b, c, f)]) * length(bases[(a, f, d)])
-                    for f in objects; init=0)
-                if left_path_dimension == 0 && right_path_dimension == 0
-                    advance((a, b, c, d))
-                    continue
+            for a in nonunit, b in nonunit, c in nonunit
+                right_action_plan = Tuple{Int,Vector{_CuntzElement}}[]
+                for f in objects
+                    first_basis = bases[(b, c, f)]
+                    isempty(first_basis) && continue
+                    any(!isempty(bases[(a, f, d)]) for d in objects) ||
+                        continue
+                    push!(right_action_plan, (f, first_basis))
                 end
-                left_path_dimension == right_path_dimension ||
-                    reject("left and right fusion-path dimensions differ")
-                block_prefix = (a, b, c, d)
-                path_dimension = left_path_dimension
-                if progress !== nothing && path_dimension > 1
+                right_action_count = sum(
+                    length(first_basis)
+                    for (_f, first_basis) in right_action_plan; init=0)
+                if progress !== nothing && a == rho && right_action_count > 0
                     exact_advance((
-                        block_prefix..., "ACTIVE_HIGH_COST_BLOCK",
-                        "path_dimension", path_dimension,
-                        "exact_operations",
-                        2 * path_dimension^2 + path_dimension);
+                        a, b, c, "ACTIVE_RIGHT_ACTION_GROUP",
+                        "object_action_count", right_action_count);
                         observe_only=true)
                 end
-                left_paths = Tuple{Int,Int,Int,_CuntzElement}[]
-                right_paths = Tuple{Int,Int,Int,_CuntzElement}[]
-                for e in objects
-                    for (alpha, first_map) in enumerate(bases[(a, b, e)])
-                        for (beta, second_map) in enumerate(bases[(e, c, d)])
-                            push!(left_paths, (
-                                e, alpha, beta,
-                                _multiply(first_map, second_map)))
+                acted_first_bases = Dict{Int,Vector{_CuntzElement}}()
+                for (f, first_basis) in right_action_plan
+                    acted_first_bases[f] = [
+                        _object_action(context, a, first_map)
+                        for first_map in first_basis]
+                end
+                for d in objects
+                    left_path_dimension = sum(
+                        length(bases[(a, b, e)]) * length(bases[(e, c, d)])
+                        for e in objects; init=0)
+                    right_path_dimension = sum(
+                        length(bases[(b, c, f)]) * length(bases[(a, f, d)])
+                        for f in objects; init=0)
+                    if left_path_dimension == 0 && right_path_dimension == 0
+                        advance((a, b, c, d))
+                        continue
+                    end
+                    left_path_dimension == right_path_dimension ||
+                        reject("left and right fusion-path dimensions differ")
+                    block_prefix = (a, b, c, d)
+                    path_dimension = left_path_dimension
+                    if progress !== nothing && path_dimension > 1
+                        exact_advance((
+                            block_prefix..., "ACTIVE_HIGH_COST_BLOCK",
+                            "path_dimension", path_dimension,
+                            "exact_operations",
+                            2 * path_dimension^2 + path_dimension);
+                            observe_only=true)
+                    end
+                    left_paths = Tuple{Int,Int,Int,_CuntzElement}[]
+                    right_paths = Tuple{Int,Int,Int,_CuntzElement}[]
+                    for e in objects
+                        for (alpha, first_map) in enumerate(bases[(a, b, e)])
+                            for (beta, second_map) in enumerate(
+                                    bases[(e, c, d)])
+                                push!(left_paths, (
+                                    e, alpha, beta,
+                                    _multiply(first_map, second_map)))
+                            end
                         end
                     end
-                end
-                for f in objects
-                    second_basis = bases[(a, f, d)]
-                    isempty(second_basis) && continue
-                    for (gamma, first_map) in enumerate(bases[(b, c, f)])
-                        acted_first_map = _object_action(context, a, first_map)
-                        for (delta, second_map) in enumerate(second_basis)
-                            push!(right_paths, (
-                                f, gamma, delta,
-                                _multiply(acted_first_map, second_map)))
+                    for (f, _first_basis) in right_action_plan
+                        acted_first_basis = acted_first_bases[f]
+                        second_basis = bases[(a, f, d)]
+                        isempty(second_basis) && continue
+                        for (gamma, acted_first_map) in
+                                enumerate(acted_first_basis)
+                            for (delta, second_map) in enumerate(second_basis)
+                                push!(right_paths, (
+                                    f, gamma, delta,
+                                    _multiply(acted_first_map, second_map)))
+                            end
                         end
                     end
-                end
-                length(left_paths) == length(right_paths) == path_dimension ||
-                    reject("fusion-path construction dimension changed")
-                right_basis = [path[4] for path in right_paths]
-                right_adjoint_basis = [
-                    _star(vector) for vector in right_basis]
-                for first in eachindex(right_basis),
-                        second in eachindex(right_basis)
-                    inner = _scalar_value(
-                        _multiply(
-                            right_adjoint_basis[first], right_basis[second]),
-                        context.alphabet_size)
-                    inner == (first == second ? Q(1) : Q(0)) ||
-                        reject("right fusion-path basis is not orthonormal")
-                    exact_advance((
-                        block_prefix..., "RIGHT_BASIS_GRAM", first, second))
-                end
-                for (left_ordinal, (e, alpha, beta, left_map)) in
-                        enumerate(left_paths)
-                    coefficients = _path_coordinates(
-                        context, right_basis, right_adjoint_basis,
-                        left_map, exact_advance,
-                        (block_prefix..., "LEFT_PATH", left_ordinal))
-                    for (index, (f, gamma, delta, _right_map)) in
-                            enumerate(right_paths)
-                        block = get!(
-                            fblocks,
-                            (labels[a + 1], labels[b + 1], labels[c + 1],
-                             labels[d + 1], labels[e + 1], labels[f + 1]),
-                            Dict{NTuple{4,Int},Exact}())
-                        key = (alpha, beta, gamma, delta)
-                        haskey(block, key) &&
-                            reject("F coordinate emitted twice")
-                        block[key] = coefficients[index]
+                    length(left_paths) == length(right_paths) ==
+                        path_dimension ||
+                        reject("fusion-path construction dimension changed")
+                    right_basis = [path[4] for path in right_paths]
+                    right_adjoint_basis = [
+                        _star(vector) for vector in right_basis]
+                    for first in eachindex(right_basis),
+                            second in eachindex(right_basis)
+                        inner = _scalar_value(
+                            _multiply(
+                                right_adjoint_basis[first],
+                                right_basis[second]),
+                            context.alphabet_size)
+                        inner == (first == second ? Q(1) : Q(0)) ||
+                            reject(
+                                "right fusion-path basis is not orthonormal")
+                        exact_advance((
+                            block_prefix..., "RIGHT_BASIS_GRAM",
+                            first, second))
                     end
+                    for (left_ordinal, (e, alpha, beta, left_map)) in
+                            enumerate(left_paths)
+                        coefficients = _path_coordinates(
+                            context, right_basis, right_adjoint_basis,
+                            left_map, exact_advance,
+                            (block_prefix..., "LEFT_PATH", left_ordinal))
+                        for (index, (f, gamma, delta, _right_map)) in
+                                enumerate(right_paths)
+                            block = get!(
+                                fblocks,
+                                (labels[a + 1], labels[b + 1], labels[c + 1],
+                                 labels[d + 1], labels[e + 1], labels[f + 1]),
+                                Dict{NTuple{4,Int},Exact}())
+                            key = (alpha, beta, gamma, delta)
+                            haskey(block, key) &&
+                                reject("F coordinate emitted twice")
+                            block[key] = coefficients[index]
+                        end
+                    end
+                    advance((a, b, c, d))
                 end
-                advance((a, b, c, d))
             end
         end
         if progress === nothing

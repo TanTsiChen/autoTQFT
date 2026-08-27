@@ -4067,10 +4067,19 @@ was not emitted until about 37.05 seconds because right-path materialization
 preceded it. The successor moves that observation before any path map is built
 and hoists the exact object action that is invariant across the inner
 second-map loop. Fixed `Z5+5` fusion multiplicities reduce those object-action
-calls from 287 to 235 while preserving all 3,281 counted exact operations. A
-same-load survivor-one successor run remains required before claiming a
-wall-time improvement. The next identity boundary
-is now connected without a new gauge solver: a positive
+calls from 287 to 235 while preserving all 3,281 counted exact operations. The
+adjacent same-machine successor returned the F phase in about 298.29 seconds
+with the identical canonical spec, 70.48 seconds or 19.11% below the initial
+368.77-second outer-phase observation. The persistent heavy-job set was the
+same, but transient development tests were not process-identical, so this is a
+strong local A/B observation rather than a universal runtime estimate. The
+next exact loop invariant is the same acted first basis across all six `d`
+blocks of one `(a,b,c)` triple. A triple-local cache reduces all Z5 object
+actions from 235 to 170, and the expensive `a=rho` subset from 99 to 34. It
+emits one non-counting right-action-group observation before each of the 25
+rho triples so the cache construction is not a new black box. A fresh
+successor run remains required for that second optimization. The next identity
+boundary is now connected without a new gauge solver: a positive
 survivor-verification root exports one exact parent row into the existing
 frozen-family gate, and a two-root adapter delegates C7 to the existing full-
 matrix equivalence executor. An A4 genuine-multiplicity control closed by a

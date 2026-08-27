@@ -454,8 +454,17 @@ seconds of right-path materialization. The successor therefore emits before
 any path map is constructed and hoists `_object_action(context,a,first_map)`
 outside the `second_map` loop. The fixed `Z5+5` fusion rules reduce these exact
 object-action calls from 287 to 235; every Gram, coordinate, and replay unit
-remains in the 3,281 denominator. A same-load successor run is still required
-for a wall-time conclusion.
+remains in the 3,281 denominator. The adjacent same-machine successor returned
+the F phase in about 298.29 seconds with the identical canonical spec, a
+70.48-second or 19.11% reduction from the 368.77-second outer-phase
+observation. The persistent heavy-job set was unchanged but transient
+development-test load was not process-identical, so this is local A/B evidence,
+not a universal performance bound. The next implementation retains each acted
+first basis across all `d` blocks for one `(a,b,c)` triple. Fixed Z5 accounting
+falls from 235 to 170 total object actions and from 99 to 34 when `a=rho`.
+Twenty-five non-counting rho-triple entry events expose that cache construction;
+the 3,281 mathematical Gram/path units remain unchanged. A fresh successor run
+is pending.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

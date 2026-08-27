@@ -249,11 +249,13 @@ function _multiply(first::_CuntzElement, second::_CuntzElement)
 end
 
 function _sum_elements(elements)
-    result = _zero_element()
+    terms = Dict{_Monomial,Exact}()
     for element in elements
-        result = _add(result, element)
+        for (key, value) in element.terms
+            _insert!(terms, key, value)
+        end
     end
-    result
+    _CuntzElement(terms)
 end
 
 function _words(alphabet_size::Int, depth::Int)

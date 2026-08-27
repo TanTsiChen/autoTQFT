@@ -1,28 +1,27 @@
-"""Exact scalar F/R construction from explicit finite-group irreducibles.
+"""Exact F/R construction from explicit finite-group irreducibles.
 
 This module is a construction primitive, not a category validator.  It derives
 fusion multiplicities as exact intertwiner-space dimensions, fixes a
-deterministic basis in every multiplicity-one channel, obtains F symbols by
-the exact change of basis between the two triple-tensor decompositions, and
-obtains the symmetric R symbols from the ordinary tensor flip.  The resulting
-tables still require the independent general verifier.
-
-Only multiplicity-free representation rings are accepted by the scalar
-constructor.  A future multiplicity-bearing successor must retain complete
-intertwiner bases and emit the matrix-valued verifier convention instead of
-silently selecting one vector.
+deterministic basis in every channel, obtains F symbols by the exact change of
+basis between the two triple-tensor decompositions, and obtains the symmetric
+R symbols from the ordinary tensor flip.  The scalar entrypoint remains
+restricted to multiplicity-free rings.  The matrix entrypoint retains every
+intertwiner basis vector and emits the accepted source-row/target-column
+coordinate convention.  Both outputs still require the independent general
+verifier.
 """
 module FiniteGroupScalarRepCategory
 
 using LinearAlgebra
 using Nemo
 
-export construct_scalar_category, dihedral_irreducibles,
-       dicyclic_irreducibles
+export construct_scalar_category, construct_matrix_category,
+       dihedral_irreducibles, dicyclic_irreducibles,
+       a4_irreducibles, affine_prime_irreducibles
 
 const Q = Nemo.QQBarField()
 
-reject(message) = error("finite-group scalar construction: " * message)
+reject(message) = error("finite-group representation construction: " * message)
 
 eye_exact(n) = [row == column ? Q(1) : Q(0)
                 for row in 1:n, column in 1:n]
@@ -177,6 +176,8 @@ end
 
 function _validate_representation_family(
         labels, unit, representations, generators, group_order)
+    isempty(generators) && reject("generator list is empty")
+    group_order > 0 || reject("group order is not positive")
     length(labels) == length(unique(labels)) ||
         reject("simple labels are not unique")
     unit in labels || reject("unit label is absent")
@@ -290,6 +291,378 @@ function construct_scalar_category(
         R = rtable,
         ring = ring,
         category = category,
+    )
+end
+
+"""Invert one exact square matrix by deterministic Gauss--Jordan reduction."""
+function _inverse_exact(input)
+    row_count, column_count = size(input)
+    row_count == column_count || reject("decomposition matrix is not square")
+    augmented = hcat(copy(input), eye_exact(row_count))
+    for column in 1:column_count
+        selected = findfirst(
+            row -> !iszero(augmented[row, column]),
+            column:row_count)
+        selected === nothing && reject("decomposition matrix is singular")
+        selected_row = column - 1 + selected
+        _swap_rows!(augmented, column, selected_row)
+        pivot = augmented[column, column]
+        for cursor in column:(2 * column_count)
+            augmented[column, cursor] /= pivot
+        end
+        for row in 1:row_count
+            row == column && continue
+            coefficient = augmented[row, column]
+            iszero(coefficient) && continue
+            for cursor in column:(2 * column_count)
+                augmented[row, cursor] -=
+                    coefficient * augmented[column, cursor]
+            end
+        end
+    end
+    inverse = augmented[:, (column_count + 1):(2 * column_count)]
+    input * inverse == eye_exact(row_count) ||
+        reject("decomposition inverse failed exact replay")
+    inverse
+end
+
+"""Build complete inclusion and dual-projection bases for every channel."""
+function _matrix_channel_bases(
+        labels, unit, representations, generators)
+    unit_representation = representations[unit]
+    all(size(unit_representation[generator]) == (1, 1) &&
+        unit_representation[generator][1, 1] == Q(1)
+        for generator in generators) ||
+        reject("declared unit representation is not strictly trivial")
+
+    fusion = Dict{NTuple{3,String},Int}()
+    inclusions = Dict{
+        NTuple{3,String},Vector{Matrix{Nemo.QQBarFieldElem}}}()
+    for left in labels, right in labels, target in labels
+        basis = if left == unit || right == unit
+            expected = left == unit ? right : left
+            target == expected ? [eye_exact(size(
+                representations[target][first(generators)], 1))] :
+                Matrix{Nemo.QQBarFieldElem}[]
+        else
+            _intertwiner_basis(
+                representations[left], representations[right],
+                representations[target], generators)
+        end
+        isempty(basis) && continue
+        fusion[(left, right, target)] = length(basis)
+        inclusions[(left, right, target)] = basis
+    end
+
+    projections = Dict{
+        NTuple{3,String},Vector{Matrix{Nemo.QQBarFieldElem}}}()
+    for left in labels, right in labels
+        left_dimension = size(
+            representations[left][first(generators)], 1)
+        right_dimension = size(
+            representations[right][first(generators)], 1)
+        tensor_dimension = left_dimension * right_dimension
+        columns = Matrix{Nemo.QQBarFieldElem}[]
+        channel_order = Tuple{String,Int,Int}[]
+        for target in labels
+            target_dimension = size(
+                representations[target][first(generators)], 1)
+            for (alpha, inclusion) in enumerate(
+                    get(inclusions, (left, right, target),
+                        Matrix{Nemo.QQBarFieldElem}[]))
+                push!(columns, inclusion)
+                push!(channel_order, (target, alpha, target_dimension))
+            end
+        end
+        sum(size(column, 2) for column in columns) == tensor_dimension ||
+            reject("fusion dimensions do not close")
+        decomposition = hcat(columns...)
+        size(decomposition) == (tensor_dimension, tensor_dimension) ||
+            reject("channel decomposition shape changed")
+        inverse = _inverse_exact(decomposition)
+        offset = 1
+        for (target, alpha, target_dimension) in channel_order
+            key = (left, right, target)
+            blocks = get!(
+                projections, key,
+                Matrix{Nemo.QQBarFieldElem}[])
+            length(blocks) == alpha - 1 ||
+                reject("projection basis order changed")
+            push!(blocks, inverse[
+                offset:(offset + target_dimension - 1), :])
+            offset += target_dimension
+        end
+        offset == tensor_dimension + 1 ||
+            reject("projection channel accounting changed")
+    end
+
+    for left in labels, right in labels, target in labels
+        multiplicity = get(fusion, (left, right, target), 0)
+        length(get(
+            projections, (left, right, target),
+            Matrix{Nemo.QQBarFieldElem}[])) == multiplicity ||
+            reject("inclusion/projection multiplicities differ")
+        get(fusion, (unit, left, target), 0) ==
+            (left == target ? 1 : 0) ||
+            reject("left unit fusion changed")
+        get(fusion, (left, unit, target), 0) ==
+            (left == target ? 1 : 0) ||
+            reject("right unit fusion changed")
+    end
+    fusion, inclusions, projections
+end
+
+"""Construct complete matrix-valued N/F/R tables without dropping multiplicity."""
+function construct_matrix_category(
+        family;
+        ring = "finite-group-representation-ring",
+        category = "finite-group-representation-category")
+    labels = family.labels
+    unit = family.unit
+    representations = family.representations
+    generators = family.generators
+    _validate_representation_family(
+        labels, unit, representations, generators, family.group_order)
+    fusion, _inclusions, projections = _matrix_channel_bases(
+        labels, unit, representations, generators)
+
+    fblocks = Dict{
+        NTuple{6,String},
+        Dict{NTuple{4,Int},Nemo.QQBarFieldElem}}()
+    nonunit = [label for label in labels if label != unit]
+    for a in nonunit, b in nonunit, c in nonunit, d in labels
+        left_paths = Tuple{
+            String,Int,Int,Matrix{Nemo.QQBarFieldElem}}[]
+        right_paths = Tuple{
+            String,Int,Int,Matrix{Nemo.QQBarFieldElem}}[]
+        c_dimension = size(
+            representations[c][first(generators)], 1)
+        a_dimension = size(
+            representations[a][first(generators)], 1)
+        for e in labels
+            for (alpha, first_map) in enumerate(get(
+                    projections, (a, b, e),
+                    Matrix{Nemo.QQBarFieldElem}[]))
+                for (beta, second_map) in enumerate(get(
+                        projections, (e, c, d),
+                        Matrix{Nemo.QQBarFieldElem}[]))
+                    push!(left_paths, (
+                        e, alpha, beta,
+                        second_map * kron(
+                            first_map, eye_exact(c_dimension))))
+                end
+            end
+        end
+        for f in labels
+            for (gamma, first_map) in enumerate(get(
+                    projections, (b, c, f),
+                    Matrix{Nemo.QQBarFieldElem}[]))
+                for (delta, second_map) in enumerate(get(
+                        projections, (a, f, d),
+                        Matrix{Nemo.QQBarFieldElem}[]))
+                    push!(right_paths, (
+                        f, gamma, delta,
+                        second_map * kron(
+                            eye_exact(a_dimension), first_map)))
+                end
+            end
+        end
+        isempty(left_paths) && isempty(right_paths) && continue
+        length(left_paths) == length(right_paths) ||
+            reject("triple-tensor path dimensions differ")
+        right_basis = hcat([vec(path[4]) for path in right_paths]...)
+        for (e, alpha, beta, left_map) in left_paths
+            coefficients = _solve_columns(right_basis, vec(left_map))
+            for (index, (f, gamma, delta, _right_map)) in
+                    enumerate(right_paths)
+                block = get!(
+                    fblocks, (a, b, c, d, e, f),
+                    Dict{NTuple{4,Int},Nemo.QQBarFieldElem}())
+                key = (alpha, beta, gamma, delta)
+                haskey(block, key) &&
+                    reject("matrix F coordinate was emitted twice")
+                block[key] = coefficients[index]
+            end
+        end
+    end
+
+    rblocks = Dict{
+        NTuple{3,String},
+        Dict{NTuple{2,Int},Nemo.QQBarFieldElem}}()
+    for a in nonunit, b in nonunit, c in labels
+        multiplicity = get(fusion, (a, b, c), 0)
+        multiplicity == 0 && continue
+        get(fusion, (b, a, c), 0) == multiplicity ||
+            reject("symmetric channel multiplicities differ")
+        a_dimension = size(
+            representations[a][first(generators)], 1)
+        b_dimension = size(
+            representations[b][first(generators)], 1)
+        flip = _flip_matrix(a_dimension, b_dimension)
+        target_maps = [
+            projection * flip
+            for projection in projections[(b, a, c)]]
+        target_basis = hcat([vec(map) for map in target_maps]...)
+        block = Dict{NTuple{2,Int},Nemo.QQBarFieldElem}()
+        for (alpha, source_map) in enumerate(projections[(a, b, c)])
+            coefficients = _solve_columns(target_basis, vec(source_map))
+            for beta in 1:multiplicity
+                block[(alpha, beta)] = coefficients[beta]
+            end
+        end
+        rblocks[(a, b, c)] = block
+    end
+    for ((a, b, c), block) in rblocks
+        multiplicity = get(fusion, (a, b, c), 0)
+        forward = [block[(alpha, beta)]
+                   for alpha in 1:multiplicity, beta in 1:multiplicity]
+        reverse_block = rblocks[(b, a, c)]
+        reverse = [reverse_block[(alpha, beta)]
+                   for alpha in 1:multiplicity, beta in 1:multiplicity]
+        forward * reverse == eye_exact(multiplicity) ||
+            reject("symmetric double braiding failed exact replay")
+    end
+
+    (
+        labels = labels,
+        unit = unit,
+        fusion = fusion,
+        F = fblocks,
+        R = rblocks,
+        ring = ring,
+        category = category,
+        maximum_multiplicity = maximum(values(fusion)),
+    )
+end
+
+function _check_a4_relations(representations)
+    for representation in values(representations)
+        r = representation[:r]
+        s = representation[:s]
+        identity = eye_exact(size(r, 1))
+        r^3 == identity || reject("A4 order-three relation failed")
+        s^2 == identity || reject("A4 order-two relation failed")
+        (r * s)^3 == identity || reject("A4 product relation failed")
+    end
+end
+
+"""The four exact irreducibles of A4 in one deterministic generator basis."""
+function a4_irreducibles()
+    omega = root_of_unity(Q, 3)
+    labels = ["1", "1p", "1pp", "3"]
+    representations = Dict{
+        String,Dict{Symbol,Matrix{Nemo.QQBarFieldElem}}}(
+        "1" => Dict(
+            :r => fill(Q(1), 1, 1),
+            :s => fill(Q(1), 1, 1)),
+        "1p" => Dict(
+            :r => fill(omega, 1, 1),
+            :s => fill(Q(1), 1, 1)),
+        "1pp" => Dict(
+            :r => fill(omega^2, 1, 1),
+            :s => fill(Q(1), 1, 1)),
+        "3" => Dict(
+            :r => [Q(0) Q(0) Q(1);
+                   Q(1) Q(0) Q(0);
+                   Q(0) Q(1) Q(0)],
+            :s => [Q(1) Q(0) Q(0);
+                   Q(0) Q(-1) Q(0);
+                   Q(0) Q(0) Q(-1)]))
+    _check_a4_relations(representations)
+    (
+        labels = labels,
+        unit = "1",
+        representations = representations,
+        generators = [:r, :s],
+        group_order = 12,
+    )
+end
+
+function _is_prime_integer(value::Int)
+    value >= 2 || return false
+    divisor = 2
+    while divisor <= div(value, divisor)
+        value % divisor == 0 && return false
+        divisor += 1
+    end
+    true
+end
+
+function _modular_power(base::Int, exponent::Int, modulus::Int)
+    result = 1
+    factor = mod(base, modulus)
+    remaining = exponent
+    while remaining > 0
+        isodd(remaining) && (result = mod(result * factor, modulus))
+        factor = mod(factor * factor, modulus)
+        remaining = div(remaining, 2)
+    end
+    result
+end
+
+function _primitive_root_prime(prime::Int)
+    for candidate in 2:(prime - 1)
+        Set(_modular_power(candidate, exponent, prime)
+            for exponent in 0:(prime - 2)) == Set(1:(prime - 1)) &&
+            return candidate
+    end
+    reject("prime field has no selected multiplicative generator")
+end
+
+function _affine_standard_action(prime::Int, multiplier::Int, shift::Int)
+    dimension = prime - 1
+    action = fill(Q(0), dimension, dimension)
+    base_image = mod(shift, prime)
+    for source in 1:dimension
+        image = mod(multiplier * source + shift, prime)
+        image != 0 && (action[image, source] += Q(1))
+        base_image != 0 && (action[base_image, source] -= Q(1))
+    end
+    action
+end
+
+function _check_affine_prime_relations(representations, prime, generator)
+    for representation in values(representations)
+        translation = representation[:t]
+        dilation = representation[:d]
+        identity = eye_exact(size(translation, 1))
+        translation^prime == identity ||
+            reject("affine translation relation failed")
+        dilation^(prime - 1) == identity ||
+            reject("affine dilation relation failed")
+        dilation * translation * dilation^(prime - 2) ==
+            translation^generator ||
+            reject("affine semidirect relation failed")
+    end
+end
+
+"""Explicit irreducibles of Aff_1(F_p) for one odd prime `p`."""
+function affine_prime_irreducibles(prime::Int)
+    prime >= 3 && _is_prime_integer(prime) ||
+        reject("affine constructor requires an odd prime")
+    generator = _primitive_root_prime(prime)
+    root = root_of_unity(Q, prime - 1)
+    labels = ["x$index" for index in 0:(prime - 2)]
+    representations = Dict{
+        String,Dict{Symbol,Matrix{Nemo.QQBarFieldElem}}}()
+    for index in 0:(prime - 2)
+        representations["x$index"] = Dict(
+            :t => fill(Q(1), 1, 1),
+            :d => fill(root^index, 1, 1))
+    end
+    push!(labels, "rho")
+    representations["rho"] = Dict(
+        :t => _affine_standard_action(prime, 1, 1),
+        :d => _affine_standard_action(prime, generator, 0))
+    _check_affine_prime_relations(representations, prime, generator)
+    (
+        labels = labels,
+        unit = "x0",
+        representations = representations,
+        generators = [:t, :d],
+        group_order = prime * (prime - 1),
+        field_order = prime,
+        multiplicative_generator = generator,
     )
 end
 

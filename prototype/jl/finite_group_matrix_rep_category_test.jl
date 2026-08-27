@@ -1,0 +1,164 @@
+#!/usr/bin/env julia
+
+include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "FiniteGroupScalarRepCategory.jl"))
+
+using .Solve
+using .FiniteGroupScalarRepCategory
+using SHA
+
+function entry_counts(category)
+    (
+        length(category.fusion),
+        sum(length(block) for block in values(category.F)),
+        sum(length(block) for block in values(category.R)),
+    )
+end
+
+function expected_matrix_entry_counts(category)
+    labels = category.labels
+    unit = category.unit
+    nonunit = [label for label in labels if label != unit]
+    Nv(a, b, c) = get(category.fusion, (a, b, c), 0)
+    fcount = sum(
+        Nv(a, b, e) * Nv(e, c, d) *
+        Nv(b, c, f) * Nv(a, f, d)
+        for a in nonunit, b in nonunit, c in nonunit,
+            d in labels, e in labels, f in labels)
+    rcount = sum(
+        Nv(a, b, c) * Nv(b, a, c)
+        for a in nonunit, b in nonunit, c in labels)
+    fcount, rcount
+end
+
+function assert_near_group(category, invertibles, rho, coefficient)
+    for left in invertibles, right in invertibles
+        expected = left == category.unit ? right : nothing
+        sum(get(category.fusion, (left, right, target), 0)
+            for target in category.labels) == 1 ||
+            error("invertible product is not simple")
+        all(get(category.fusion, (left, right, target), 0) == 0
+            for target in category.labels if target ∉ invertibles) ||
+            error("invertible product left the invertible sector")
+        expected === nothing ||
+            get(category.fusion, (left, right, expected), 0) == 1 ||
+            error("unit action changed")
+    end
+    for invertible in invertibles
+        get(category.fusion, (invertible, rho, rho), 0) == 1 ||
+            error("left near-group action changed")
+        get(category.fusion, (rho, invertible, rho), 0) == 1 ||
+            error("right near-group action changed")
+        sum(get(category.fusion, (invertible, rho, target), 0)
+            for target in category.labels) == 1 ||
+            error("left near-group action gained another summand")
+        sum(get(category.fusion, (rho, invertible, target), 0)
+            for target in category.labels) == 1 ||
+            error("right near-group action gained another summand")
+    end
+    for target in category.labels
+        expected = target == rho ? coefficient : target in invertibles ? 1 : 0
+        get(category.fusion, (rho, rho, target), 0) == expected ||
+            error("near-group square changed at $target")
+    end
+end
+
+function emit_category(category, path)
+    Solve.emit_matrix_spec(
+        category.labels, category.unit, category.fusion,
+        category.F, path;
+        rblocks = category.R,
+        ring = category.ring,
+        cat = category.category)
+end
+
+a4 = construct_matrix_category(
+    a4_irreducibles();
+    ring = "Rep(A4)-fusion-ring",
+    category = "Rep(A4)-independent-exact-CG-gauge")
+a4.labels == ["1", "1p", "1pp", "3"] ||
+    error("A4 label order changed")
+entry_counts(a4) == (19, 123, 15) ||
+    error("A4 N/F/R entry denominator changed")
+a4.maximum_multiplicity == 2 ||
+    error("A4 maximum multiplicity changed")
+expected_matrix_entry_counts(a4) == (123, 15) ||
+    error("A4 complete-coordinate denominator changed")
+assert_near_group(a4, ["1", "1p", "1pp"], "3", 2)
+
+aff5 = construct_matrix_category(
+    affine_prime_irreducibles(5);
+    ring = "Rep(Aff1(F5))-fusion-ring",
+    category = "Rep(Aff1(F5))-independent-exact-CG-gauge")
+aff5.labels == ["x0", "x1", "x2", "x3", "rho"] ||
+    error("Aff1(F5) label order changed")
+entry_counts(aff5) == (29, 376, 28) ||
+    error("Aff1(F5) N/F/R entry denominator changed")
+aff5.maximum_multiplicity == 3 ||
+    error("Aff1(F5) maximum multiplicity changed")
+expected_matrix_entry_counts(aff5) == (376, 28) ||
+    error("Aff1(F5) complete-coordinate denominator changed")
+assert_near_group(aff5, ["x0", "x1", "x2", "x3"], "rho", 3)
+
+scalar_control = construct_scalar_category(dihedral_irreducibles(3))
+(length(scalar_control.fusion), length(scalar_control.F),
+ length(scalar_control.R)) == (11, 24, 6) ||
+    error("multiplicity-free scalar control changed")
+
+mktempdir() do directory
+    a4_path = joinpath(directory, "a4.spec.json")
+    a4_replay_path = joinpath(directory, "a4-replay.spec.json")
+    aff5_path = joinpath(directory, "aff5.spec.json")
+    emit_category(a4, a4_path)
+    emit_category(a4, a4_replay_path)
+    emit_category(aff5, aff5_path)
+    a4_raw = read(a4_path)
+    a4_raw == read(a4_replay_path) ||
+        error("A4 canonical emission is not deterministic")
+    (length(a4_raw), bytes2hex(SHA.sha256(a4_raw))) == (
+        7044,
+        "af60573ebb6160f5517f531cad8cd9cd2a83af61e24114828727d8200747df36",
+    ) || error("A4 canonical exact bytes changed")
+    aff5_raw = read(aff5_path)
+    (length(aff5_raw), bytes2hex(SHA.sha256(aff5_raw))) == (
+        23707,
+        "ed4d214edb94a641b55a0388d0a6bb1066e40522b087869bcebcec5a088eb666",
+    ) || error("Aff1(F5) canonical exact bytes changed")
+
+    events = Any[]
+    verification = Solve.Verify.verify_braided_v2(
+        a4_path; progress = event -> push!(events, event))
+    verification[1] == :PROVED ||
+        error("independently generated A4 failed the general matrix verifier")
+    starts = [(event.phase, event.total) for event in events
+              if event.state == "STARTED"]
+    returns = [(event.phase, event.completed, event.total) for event in events
+               if event.state == "RETURNED"]
+    starts == [
+        ("MATRIX_PENTAGON", 1846),
+        ("MATRIX_HEXAGON", 356),
+    ] || error("A4 matrix progress denominator changed")
+    length(returns) == 2 || error("A4 matrix progress phase count changed")
+    all(returns[index] ==
+        (starts[index][1], starts[index][2], starts[index][2])
+        for index in eachindex(starts)) ||
+        error("A4 matrix progress did not close")
+    all(
+        event.scientific_authority === false &&
+        event.execution_authority === false &&
+        event.resume_authority === false &&
+        event.standalone_authority === false
+        for event in events) ||
+        error("matrix progress event gained authority")
+
+    println(
+        "finite_group_matrix_rep_category_test: PASS ",
+        "A4=", join(entry_counts(a4), '/'),
+        " A4_bytes=", length(a4_raw),
+        " A4_sha256=", bytes2hex(SHA.sha256(a4_raw)),
+        " A4_progress=", join(["$(phase):$total" for
+            (phase, total) in starts], ','),
+        " Aff1F5=", join(entry_counts(aff5), '/'),
+        " Aff1F5_bytes=", length(aff5_raw),
+        " Aff1F5_sha256=", bytes2hex(SHA.sha256(aff5_raw)))
+end

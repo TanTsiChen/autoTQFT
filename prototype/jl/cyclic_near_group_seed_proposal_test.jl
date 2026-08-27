@@ -34,6 +34,8 @@ end
             @test signature.(first_pass) == signature.(repeated)
             @test length(unique(signature.(first_pass))) == 4
             for direction in first_pass
+                @test validate_polar_seed_direction(branch, direction) ==
+                      direction
                 seed = materialize_b_seed(
                     branch, direction; precision_bits=256)
                 delta = approximate_real(branch.delta, 256)
@@ -54,6 +56,10 @@ end
     malformed = PolarSeedDirection(
         "malformed", Rational{BigInt}[1 // 1], Rational{BigInt}[0 // 1])
     @test_throws ErrorException materialize_b_seed(branch, malformed)
+    malformed_key = PolarSeedDirection(
+        "-malformed", fill(BigInt(1) // BigInt(1), 4),
+        Rational{BigInt}[0 // 1, 1 // 4, 1 // 2, 3 // 4])
+    @test_throws ErrorException materialize_b_seed(branch, malformed_key)
     @test_throws ErrorException mechanical_polar_seed_directions(
         enumerate_cyclic_near_group_branches(1)[1])
 end

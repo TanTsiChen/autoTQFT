@@ -19,6 +19,7 @@ using ..CyclicNearGroupSeedExactification
 
 export PolarSeedDirection,
        mechanical_polar_seed_directions,
+       validate_polar_seed_direction,
        materialize_b_seed
 
 const Target = CyclicNearGroupInvariantTarget
@@ -34,10 +35,20 @@ struct PolarSeedDirection
     phase_turns::Vector{RationalBig}
 end
 
+Base.:(==)(left::PolarSeedDirection, right::PolarSeedDirection) =
+    left.seed_key == right.seed_key &&
+    left.weights == right.weights &&
+    left.phase_turns == right.phase_turns
+Base.hash(direction::PolarSeedDirection, seed::UInt) =
+    hash((direction.seed_key, direction.weights, direction.phase_turns), seed)
+
 function _plain_key(value)
     value isa AbstractString && !isempty(value) &&
         ncodeunits(value) <= 160 || reject("seed key must be bounded text")
     key = String(value)
+    first_character = first(key)
+    isascii(first_character) && islowercase(first_character) ||
+        reject("seed key must begin with lowercase ASCII")
     all(character -> isascii(character) &&
         (islowercase(character) || isdigit(character) ||
          character in ('-', '_', '.')), key) ||
@@ -123,14 +134,21 @@ function mechanical_polar_seed_directions(
     directions
 end
 
+"""Return a canonical direction after checking it against one branch."""
+function validate_polar_seed_direction(
+        branch::Target.CyclicNearGroupBranch,
+        direction::PolarSeedDirection)
+    _direction(
+        direction.seed_key, direction.weights, direction.phase_turns,
+        branch.order - 1)
+end
+
 """Materialize one direction through the common normalization boundary."""
 function materialize_b_seed(
         branch::Target.CyclicNearGroupBranch,
         direction::PolarSeedDirection;
         precision_bits=256)
-    checked = _direction(
-        direction.seed_key, direction.weights, direction.phase_turns,
-        branch.order - 1)
+    checked = validate_polar_seed_direction(branch, direction)
     Exactification.normalized_polar_b_seed(
         branch, checked.weights, checked.phase_turns;
         precision_bits=precision_bits)

@@ -58,14 +58,16 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "profile", "git_commit_object_id", "git_tree_object_id",
-        "julia_version", "operating_system", "architecture",
-        "project_sha256", "manifest_sha256", "clean_repository_required"
+        "profile", "source_scope", "source_file_count",
+        "source_closure_sha256", "julia_version", "operating_system",
+        "architecture", "project_sha256", "manifest_sha256",
+        "clean_repository_required"
       ],
       "properties": {
-        "profile": {"const": "clean-git-revision-julia-runtime@v1"},
-        "git_commit_object_id": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
-        "git_tree_object_id": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+        "profile": {"const": "clean-julia-source-closure-runtime@v2"},
+        "source_scope": {"const": "prototype/jl/src/*.jl"},
+        "source_file_count": {"type": "integer", "minimum": 1},
+        "source_closure_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
         "julia_version": {"type": "string", "minLength": 1, "maxLength": 80},
         "operating_system": {"type": "string", "minLength": 1, "maxLength": 80},
         "architecture": {"type": "string", "minLength": 1, "maxLength": 80},

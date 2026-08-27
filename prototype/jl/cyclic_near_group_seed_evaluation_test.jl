@@ -26,9 +26,10 @@ const Evaluation = CyclicNearGroupSeedEvaluation
 
 function test_code_identity(character='a')
     Dict{String,Any}(
-        "profile" => "clean-git-revision-julia-runtime@v1",
-        "git_commit_object_id" => repeat(string(character), 40),
-        "git_tree_object_id" => repeat("b", 40),
+        "profile" => "clean-julia-source-closure-runtime@v2",
+        "source_scope" => "prototype/jl/src/*.jl",
+        "source_file_count" => 17,
+        "source_closure_sha256" => repeat(string(character), 64),
         "julia_version" => string(VERSION),
         "operating_system" => string(Sys.KERNEL),
         "architecture" => string(Sys.ARCH),

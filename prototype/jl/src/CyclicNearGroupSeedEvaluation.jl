@@ -63,7 +63,10 @@ const _CHECKPOINT_AUTHORITY =
 const _RUN_FILE = "run.json"
 const _SLOTS_DIRECTORY = "slots"
 const _CODE_IDENTITY_PROFILE =
-    "clean-git-revision-julia-runtime@v1"
+    "clean-julia-source-closure-runtime@v2"
+const _SOURCE_IDENTITY_SCOPE = "prototype/jl/src/*.jl"
+const _SOURCE_IDENTITY_DOMAIN = Vector{UInt8}(codeunits(
+    "autoTQFT\0cyclic-near-group-seed-evaluation-source-closure@v2\0"))
 const _NUMERICAL_STATUSES = Set([
     "CONVERGED", "STALLED", "ITERATION_LIMIT", "EVALUATION_LIMIT"])
 const _TERMINAL_STATES = Set([
@@ -98,9 +101,10 @@ const _RUN_BODY_FIELDS = Set([
     "slot_order", "storage_role", "interruption_recovery", "authorities",
 ])
 const _CODE_FIELDS = Set([
-    "profile", "git_commit_object_id", "git_tree_object_id",
-    "julia_version", "operating_system", "architecture",
-    "project_sha256", "manifest_sha256", "clean_repository_required",
+    "profile", "source_scope", "source_file_count",
+    "source_closure_sha256", "julia_version", "operating_system",
+    "architecture", "project_sha256", "manifest_sha256",
+    "clean_repository_required",
 ])
 const _SLOT_DESCRIPTOR_FIELDS = Set([
     "global_ordinal", "branch_key", "slot_ordinal", "seed_key"])
@@ -183,13 +187,6 @@ end
 _false_authorities() =
     Dict{String,Any}(field => false for field in _FALSE_AUTHORITIES)
 
-function _hex_object_id(value, label)
-    selected = _plain_string(value, label; maximum=64)
-    occursin(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$", selected) ||
-        reject("$label is not a Git object ID")
-    selected
-end
-
 function _sha256_text(value, label)
     selected = _plain_string(value, label; maximum=64)
     occursin(r"^[0-9a-f]{64}$", selected) ||
@@ -201,8 +198,10 @@ function _validate_code_identity(value)
     _fields(value, _CODE_FIELDS, "code identity")
     value["profile"] == _CODE_IDENTITY_PROFILE ||
         reject("code identity profile changed")
-    _hex_object_id(value["git_commit_object_id"], "Git commit object ID")
-    _hex_object_id(value["git_tree_object_id"], "Git tree object ID")
+    value["source_scope"] == _SOURCE_IDENTITY_SCOPE ||
+        reject("code identity source scope changed")
+    _machine_positive(value["source_file_count"], "source file count")
+    _sha256_text(value["source_closure_sha256"], "source closure digest")
     _plain_string(value["julia_version"], "Julia version"; maximum=80)
     _plain_string(value["operating_system"], "operating system"; maximum=80)
     _plain_string(value["architecture"], "architecture"; maximum=80)
@@ -222,7 +221,31 @@ function _git_read(root, arguments...)
     end
 end
 
-"""Bind one clean committed checkout without persisting machine-local paths."""
+function _source_closure_identity(root, project)
+    source_root = joinpath(project, "src")
+    isdir(source_root) && !islink(source_root) ||
+        reject("Julia source root must be a real directory")
+    paths = sort!(filter(
+        path -> isfile(path) && !islink(path) && endswith(path, ".jl"),
+        readdir(source_root; join=true)))
+    isempty(paths) && reject("Julia source closure is empty")
+    rows = Any[]
+    for path in paths
+        raw = read(path)
+        push!(rows, Dict{String,Any}(
+            "relative_path" => relpath(path, root),
+            "byte_count" => length(raw),
+            "sha256" => bytes2hex(SHA.sha256(raw)),
+        ))
+    end
+    (
+        file_count=length(rows),
+        sha256=bytes2hex(SHA.sha256(vcat(
+            _SOURCE_IDENTITY_DOMAIN, _canonical_bytes(rows)))),
+    )
+end
+
+"""Bind clean numerical/exact engine sources without binding docs or logs."""
 function build_repository_code_identity(repository_root, project_directory)
     root = try
         realpath(abspath(String(repository_root)))
@@ -246,11 +269,12 @@ function build_repository_code_identity(repository_root, project_directory)
     manifest_path = joinpath(project, "Manifest.toml")
     isfile(project_path) && isfile(manifest_path) ||
         reject("Julia Project and Manifest must both be present")
+    source = _source_closure_identity(root, project)
     identity = Dict{String,Any}(
         "profile" => _CODE_IDENTITY_PROFILE,
-        "git_commit_object_id" => _git_read(root, "rev-parse", "HEAD"),
-        "git_tree_object_id" =>
-            _git_read(root, "rev-parse", "HEAD^{tree}"),
+        "source_scope" => _SOURCE_IDENTITY_SCOPE,
+        "source_file_count" => source.file_count,
+        "source_closure_sha256" => source.sha256,
         "julia_version" => string(VERSION),
         "operating_system" => string(Sys.KERNEL),
         "architecture" => string(Sys.ARCH),

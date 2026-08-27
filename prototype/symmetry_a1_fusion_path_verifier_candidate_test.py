@@ -184,6 +184,26 @@ class PathCandidateStaticTest(unittest.TestCase):
         for message in ordered_fragments[-2:]:
             self.assertIn(message, self.verify)
 
+    def test_path_hexagon_reuses_only_locally_validated_r_inverses(self) -> None:
+        body = _function_body(
+            self.candidate,
+            "_verify_braided_after_fusion_path_loaded",
+            "_verify_closed_a1_path_loaded")
+        ordered_fragments = (
+            "Rinvtab = Dict{NTuple{3,String},typeof(O)}()",
+            "if !haskey(Rtab, coordinate)",
+            "if iszero(Rtab[coordinate])",
+            "Rinvtab[coordinate] = O / Rtab[coordinate]",
+            "Rinv(a, b, c) = !Nc(a, b, c) ? Z :",
+            'progress, "PATH_HEXAGON"',
+        )
+        positions = [body.index(fragment) for fragment in ordered_fragments]
+        self.assertEqual(positions, sorted(positions))
+        self.assertEqual(body.count("O / Rtab[coordinate]"), 1)
+        self.assertNotIn("O / value", body)
+        self.assertIn("Rinvtab[(a, b, c)]", body)
+        self.assertNotIn("get(Rinvtab", body)
+
     def test_candidate_does_not_call_dense_kernel_as_its_implementation(self) -> None:
         candidate_only = _function_body(
             self.candidate,

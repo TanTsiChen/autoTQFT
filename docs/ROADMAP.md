@@ -1,5 +1,20 @@
 # Scope, stages, status — the canonical map
 
+> **2026-08-27T14:26Z A1 exact-arithmetic successor:** the unactivated
+> fusion-path candidate now computes each validated nonunit `R` inverse once
+> per verification call and reuses it only inside the two exact hexagon
+> traversals.  On the frozen level-13 structure this changes 348,416 inverse
+> requests (two per 66,080 path row plus one per 216,256 nonzero inner term)
+> into 533 exact divisions, one for every required `R` coordinate.  Every
+> coordinate is still checked for presence and exact nonzeroness before its
+> inverse is formed, and all 132,160 two-orientation hexagon predicates remain.
+> A fresh level-5 real differential retained the exact successor stdout and
+> all 11 progress-phase denominators.  This is a structural removal of
+> duplicate exact arithmetic, not a wall-time or memory improvement claim;
+> the cache is call-local, unpersisted, and carries no resume, verdict,
+> identity, activation, or lifecycle authority.  The immutable running A1
+> predecessor is unchanged.
+>
 > **2026-08-27T14:17Z scientific-development successor (supersedes the
 > A1/R4 live counters below, not their retained evidence):** the immutable
 > A1 levels-five-through-thirteen worker has completed all 52,930,944 dense

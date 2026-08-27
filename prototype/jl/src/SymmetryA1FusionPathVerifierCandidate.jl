@@ -326,10 +326,11 @@ function _verify_braided_after_fusion_path_loaded(
     R(a, b, c) = !Nc(a, b, c) ? Z :
                  (a == unit || b == unit) ? O :
                  get(Rtab, (a, b, c), Z)
-    Rinv(a, b, c) = (value = R(a, b, c);
-                     iszero(value) ? Z : O / value)
 
     nonunit = [x for x in labels if x != unit]
+    # This is a call-local arithmetic cache, populated only after each exact
+    # nonzero check below.  It is neither persisted nor accepted as input.
+    Rinvtab = Dict{NTuple{3,String},typeof(O)}()
     r_table_progress = Verify._start_equation_progress(
         progress, "PATH_R_TABLE_INVERTIBILITY",
         () -> length(Rtab) + length(nonunit)^2 * length(labels))
@@ -362,10 +363,14 @@ function _verify_braided_after_fusion_path_loaded(
                     r_table_progress, coordinate)
                 return (:DISPROVED, "degenerate R-symbol ($a|$b|$c)")
             end
+            Rinvtab[coordinate] = O / Rtab[coordinate]
         end
         Verify._advance_equation_progress!(r_table_progress, coordinate)
     end
     Verify._finish_equation_progress!(r_table_progress)
+    Rinv(a, b, c) = !Nc(a, b, c) ? Z :
+                    (a == unit || b == unit) ? O :
+                    Rinvtab[(a, b, c)]
 
     hexagon_progress = Verify._start_equation_progress(
         progress, "PATH_HEXAGON",

@@ -218,6 +218,73 @@ function rebuild_exact(x)
         "{coeffs,root_order,root_index}"))
 end
 
+"""Per-spec decoder for repeated exact algebraic literals.
+
+The cache key preserves the complete parsed JSON structure, including scalar
+types.  A miss still passes through `rebuild_exact`, so schema, canonicality,
+irreducibility, root enumeration, and exact root selection remain unchanged.
+Only a structurally identical complete value literal already admitted in this
+same load may reuse its reconstruction as a private copy source; each loaded
+coordinate still receives an independent mutable QQBar element. JSON object
+key order is not part of the literal identity.
+"""
+mutable struct _ExactSpecValueDecoder
+    values::Dict{Any,QQBarFieldElem}
+    hits::Int
+    misses::Int
+end
+
+_ExactSpecValueDecoder() =
+    _ExactSpecValueDecoder(
+        Dict{Any,QQBarFieldElem}(), 0, 0)
+
+function _exact_literal_key(value)
+    if value isa AbstractDict
+        entries = [
+            (String(key), _exact_literal_key(item))
+            for (key, item) in value]
+        sort!(entries; by = first)
+        return (:object, Tuple(entries))
+    elseif value isa AbstractVector
+        return (
+            :array,
+            Tuple(_exact_literal_key(item) for item in value))
+    end
+    (:scalar, typeof(value), value)
+end
+
+function _decode_exact_spec_value!(decoder::_ExactSpecValueDecoder, value)
+    key = _exact_literal_key(value)
+    if haskey(decoder.values, key)
+        decoder.hits += 1
+        # QQBarFieldElem is mutable.  Cache the expensive exact-root
+        # reconstruction, not object identity: every loaded coordinate keeps
+        # the independent element semantics of a fresh rebuild.
+        return deepcopy(decoder.values[key])
+    end
+    decoded = rebuild_exact(value)
+    # Keep a private source for subsequent copies so the first returned
+    # coordinate can never mutate the cached representative.
+    decoder.values[key] = deepcopy(decoded)
+    decoder.misses += 1
+    decoded
+end
+
+function _decode_exact_spec_value!(
+        decoder::_ExactSpecValueDecoder, value,
+        progress, coordinate; orientation)
+    try
+        decoded = _decode_exact_spec_value!(decoder, value)
+        _advance_equation_progress!(
+            progress, coordinate; orientation = orientation)
+        decoded
+    catch
+        _fail_equation_progress!(
+            progress, coordinate; orientation = orientation)
+        rethrow()
+    end
+end
+
 """Rebuild an algebraic value carried outside a versioned spec envelope.
 
 Knowledge-base payloads and spine inputs preserve the value object but do not
@@ -335,7 +402,8 @@ function _load_spec_envelope(path; document = nothing)
             multiplicity_free = multiplicity_free)
 end
 
-function _load_spec_v3_scalar_envelope(path; document = nothing)
+function _load_spec_v3_scalar_envelope(
+        path; document = nothing, progress = nothing)
     j, labels, unit, Nd, unrecognised, multiplicity_free =
         _load_common(
             path, "spec@v3";
@@ -350,6 +418,10 @@ function _load_spec_v3_scalar_envelope(path; document = nothing)
     any(n > 1 for n in values(Nd)) &&
         throw(SpecificationInputError(
             "spec@v3 scalar indexing cannot carry fusion multiplicity N>1"))
+    exact_progress = _start_equation_progress(
+        progress, "EXACT_SPEC_VALUE_RECONSTRUCTION",
+        () -> length(j["F"]) + length(j["R"]))
+    decoder = _ExactSpecValueDecoder()
     F = Dict{NTuple{6,String},QQBarFieldElem}()
     for (k, x) in j["F"]
         p = split(k, "|")
@@ -363,7 +435,9 @@ function _load_spec_v3_scalar_envelope(path; document = nothing)
         haskey(F, key) &&
             throw(SpecificationInputError(
                 "duplicate logical F-symbol key $k"))
-        F[key] = rebuild_exact(x)
+        F[key] = _decode_exact_spec_value!(
+            decoder, x, exact_progress, k;
+            orientation = "F")
     end
     R = Dict{NTuple{3,String},QQBarFieldElem}()
     for (k, x) in j["R"]
@@ -378,8 +452,15 @@ function _load_spec_v3_scalar_envelope(path; document = nothing)
         haskey(R, key) &&
             throw(SpecificationInputError(
                 "duplicate logical R-symbol key $k"))
-        R[key] = rebuild_exact(x)
+        R[key] = _decode_exact_spec_value!(
+            decoder, x, exact_progress, k;
+            orientation = "R")
     end
+    _finish_equation_progress!(
+        exact_progress;
+        unique_values = length(decoder.values),
+        cache_hits = decoder.hits,
+        cache_misses = decoder.misses)
     (
         data = (labels, unit, Nd, F, R),
         unrecognised = unrecognised,
@@ -394,7 +475,7 @@ function _spec_schema(doc)
     schema
 end
 
-function _load_scalar_spec_envelope(path)
+function _load_scalar_spec_envelope(path; progress = nothing)
     document = load_spec_document(path)
     schema = _spec_schema(document)
     loaded = if schema == "spec@v1"
@@ -402,7 +483,7 @@ function _load_scalar_spec_envelope(path)
             path; document = document)
     elseif schema == "spec@v3"
         _load_spec_v3_scalar_envelope(
-            path; document = document)
+            path; document = document, progress = progress)
     else
         throw(SpecificationInputError(
             "scalar checker supports spec@v1 and scalar spec@v3"))
@@ -593,7 +674,8 @@ function _load_spec_v2_envelope(path; document = nothing)
             multiplicity_free = multiplicity_free)
 end
 
-function _load_spec_v3_matrix_envelope(path; document = nothing)
+function _load_spec_v3_matrix_envelope(
+        path; document = nothing, progress = nothing)
     j, labels, unit, Nd, unrecognised, multiplicity_free =
         _load_common(
             path, "spec@v3";
@@ -602,6 +684,10 @@ function _load_spec_v3_matrix_envelope(path; document = nothing)
     j["indexing"] == "multiplicity@v2" ||
         throw(SpecificationInputError(
             "matrix checker requires spec@v3 indexing=multiplicity@v2"))
+    exact_progress = _start_equation_progress(
+        progress, "EXACT_SPEC_VALUE_RECONSTRUCTION",
+        () -> length(j["F"]) + length(j["R"]))
+    decoder = _ExactSpecValueDecoder()
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     FM = Dict{
         NTuple{6,String},
@@ -631,7 +717,9 @@ function _load_spec_v3_matrix_envelope(path; document = nothing)
         haskey(block, idx) &&
             throw(SpecificationInputError(
                 "duplicate logical F-symbol key $k"))
-        block[idx] = rebuild_exact(x)
+        block[idx] = _decode_exact_spec_value!(
+            decoder, x, exact_progress, k;
+            orientation = "F")
     end
     RM = Dict{
         NTuple{3,String},
@@ -658,15 +746,22 @@ function _load_spec_v3_matrix_envelope(path; document = nothing)
         haskey(block, idx) &&
             throw(SpecificationInputError(
                 "duplicate logical R-symbol key $k"))
-        block[idx] = rebuild_exact(x)
+        block[idx] = _decode_exact_spec_value!(
+            decoder, x, exact_progress, k;
+            orientation = "R")
     end
+    _finish_equation_progress!(
+        exact_progress;
+        unique_values = length(decoder.values),
+        cache_hits = decoder.hits,
+        cache_misses = decoder.misses)
     (
         data = (labels, unit, Nd, FM, RM),
         unrecognised = unrecognised,
         multiplicity_free = multiplicity_free)
 end
 
-function _load_matrix_spec_envelope(path)
+function _load_matrix_spec_envelope(path; progress = nothing)
     document = load_spec_document(path)
     schema = _spec_schema(document)
     schema == "spec@v2" &&
@@ -674,7 +769,7 @@ function _load_matrix_spec_envelope(path)
             path; document = document)
     schema == "spec@v3" &&
         return _load_spec_v3_matrix_envelope(
-            path; document = document)
+            path; document = document, progress = progress)
     throw(SpecificationInputError(
         "matrix checker supports spec@v2 and multiplicity spec@v3"))
 end
@@ -749,11 +844,12 @@ end
 
 function _emit_equation_progress(
         tracker::_EquationProgressTracker, state::String;
-        coordinate = nothing, orientation = nothing)
+        coordinate = nothing, orientation = nothing,
+        details...)
     tracker.callback === nothing && return nothing
     try
         now = time_ns()
-        payload = (
+        payload = (;
             phase = tracker.phase,
             state = state,
             completed = tracker.completed,
@@ -765,6 +861,7 @@ function _emit_equation_progress(
             execution_authority = false,
             resume_authority = false,
             standalone_authority = false,
+            details...,
         )
         tracker.callback(payload)
         tracker.last_report_ns = now
@@ -830,9 +927,11 @@ function _fail_equation_progress!(
 end
 
 function _finish_equation_progress!(
-        tracker::Union{Nothing,_EquationProgressTracker})
+        tracker::Union{Nothing,_EquationProgressTracker};
+        details...)
     tracker === nothing && return nothing
-    _emit_equation_progress(tracker, "RETURNED")
+    _emit_equation_progress(
+        tracker, "RETURNED"; details...)
 end
 
 """Count the exact dense scalar pentagon rows without evaluating F symbols.
@@ -1122,7 +1221,10 @@ end
 
 function verify_fusion_category_v2(path; progress = nothing)
     loaded, input_error =
-        _safe_load(_load_matrix_spec_envelope, path)
+        _safe_load(
+            input_path -> _load_matrix_spec_envelope(
+                input_path; progress = progress),
+            path)
     input_error === nothing || return input_error
     _verify_fusion_category_v2_loaded(
         loaded; progress = progress)
@@ -1273,7 +1375,10 @@ end
 
 function _prepare_scalar_fusion_parent(path; progress = nothing)
     loaded, input_error =
-        _safe_load(_load_scalar_spec_envelope, path)
+        _safe_load(
+            input_path -> _load_scalar_spec_envelope(
+                input_path; progress = progress),
+            path)
     if input_error !== nothing
         return (verdict = input_error, parent = nothing)
     end
@@ -1389,7 +1494,10 @@ end
 
 function _prepare_scalar_braided_object(path; progress = nothing)
     loaded, input_error =
-        _safe_load(_load_scalar_spec_envelope, path)
+        _safe_load(
+            input_path -> _load_scalar_spec_envelope(
+                input_path; progress = progress),
+            path)
     if input_error !== nothing
         return (
             fusion = input_error,
@@ -1652,7 +1760,10 @@ end
 
 function verify_braided_v2(path; progress = nothing)
     loaded, input_error =
-        _safe_load(_load_matrix_spec_envelope, path)
+        _safe_load(
+            input_path -> _load_matrix_spec_envelope(
+                input_path; progress = progress),
+            path)
     input_error === nothing || return input_error
     pentagon = _verify_fusion_category_v2_loaded(
         loaded; progress = progress)
@@ -3800,7 +3911,10 @@ end
 
 function _prepare_closed_scalar_object(path; progress = nothing)
     loaded, input_error =
-        _safe_load(_load_scalar_spec_envelope, path)
+        _safe_load(
+            input_path -> _load_scalar_spec_envelope(
+                input_path; progress = progress),
+            path)
     if input_error !== nothing
         return (
             verification = (

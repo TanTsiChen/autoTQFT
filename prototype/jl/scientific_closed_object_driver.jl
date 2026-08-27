@@ -84,10 +84,10 @@ function verify_closed_object(path, profile; progress = nothing)
     indexing = get(document, "indexing", nothing)
     loaded = if indexing == "scalar@v1"
         Verify._load_spec_v3_scalar_envelope(
-            path; document = document)
+            path; document = document, progress = progress)
     elseif indexing == "multiplicity@v2"
         Verify._load_spec_v3_matrix_envelope(
-            path; document = document)
+            path; document = document, progress = progress)
     else
         throw(Verify.SpecificationInputError(
             "closed-object receipt production requires explicit scalar@v1 or multiplicity@v2 indexing"))

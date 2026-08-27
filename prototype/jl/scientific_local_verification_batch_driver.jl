@@ -160,16 +160,19 @@ function _item_failure(mode, profile, error)
     throw(error)
 end
 
-function _load_v3(path; document = nothing)
+function _load_v3(
+        path; document = nothing, progress = nothing)
     document === nothing && (document = Verify.load_spec_document(path))
     get(document, "schema", nothing) == "spec@v3" ||
         throw(Verify.SpecificationInputError(
             "local-verification batch requires spec@v3"))
     indexing = get(document, "indexing", nothing)
     loaded = if indexing == "scalar@v1"
-        Verify._load_spec_v3_scalar_envelope(path; document = document)
+        Verify._load_spec_v3_scalar_envelope(
+            path; document = document, progress = progress)
     elseif indexing == "multiplicity@v2"
-        Verify._load_spec_v3_matrix_envelope(path; document = document)
+        Verify._load_spec_v3_matrix_envelope(
+            path; document = document, progress = progress)
     else
         throw(Verify.SpecificationInputError(
             "local-verification batch requires scalar@v1 or multiplicity@v2 indexing"))
@@ -193,7 +196,8 @@ function _primary_item(
         profile in ("fusion_category", "braided_fusion_category") ||
             throw(Verify.SpecificationInputError(
                 "unsupported closed-object categorical profile"))
-        indexing, loaded = _load_v3(path)
+        indexing, loaded = _load_v3(
+            path; progress = progress)
         contract = _stage(
             :PROVED,
             "exact spec@v3 bytes, indexing, and coefficient domains loaded")
@@ -300,7 +304,9 @@ function _child_item(
                     :INPUT_INVALID,
                     "parent and child indexing do not match"),
                 parent_receipt_consumed = true)
-        _, child = _load_v3(path; document = child_document)
+        _, child = _load_v3(
+            path; document = child_document,
+            progress = progress)
         metadata_error = _metadata_gate(child, indexing)
         metadata_error === nothing ||
             return _child_result(
@@ -437,7 +443,11 @@ function verify_batch(
         parent_path = request["parent_path"]
         parent_receipt_path = request["parent_receipt_path"]
         _validate_parent_receipt(parent_receipt_path, parent_path)
-        indexing, parent = _load_v3(parent_path)
+        parent_progress = verifier_progress_callback(
+            "category_local_verifier", CHILD_CONTEXT,
+            "braided-parent")
+        indexing, parent = _load_v3(
+            parent_path; progress = parent_progress)
         counters["parent_load_count"] = 1
         parent_sha256 = _sha256_file(parent_path)
         parent_receipt_sha256 = _sha256_file(parent_receipt_path)

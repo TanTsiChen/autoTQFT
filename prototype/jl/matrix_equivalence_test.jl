@@ -543,6 +543,79 @@ end
         joinpath(work, "z3-omega.json"), omega)
     @test Verify.verify_fusion_category_v2(
               omega_path)[1] == :PROVED
+    load_progress = Any[]
+    loaded_omega, loaded_outcome, _ =
+        MatrixEquivalence._load_side(
+            omega_path, "fusion_category";
+            progress = (
+                phase, unit_kind, unit_id, ordinal, count, state;
+                message = nothing) -> push!(load_progress, (
+                    phase = String(phase),
+                    unit_kind = String(unit_kind),
+                    unit_id = String(unit_id),
+                    ordinal = Int(ordinal),
+                    count = Int(count),
+                    state = String(state),
+                    message = message)),
+            unit_id = "z3-omega")
+    @test loaded_omega !== nothing
+    @test loaded_outcome == "PROVED"
+    exact_load_returned = only(filter(
+        event -> event.phase ==
+                     "EXACT_SPEC_VALUE_RECONSTRUCTION" &&
+                 event.state == "RETURNED",
+        load_progress))
+    @test exact_load_returned.unit_kind == "EXACT_VALUE"
+    @test exact_load_returned.count ==
+          length(omega["F"]) + length(omega["R"])
+    @test occursin("unique_values=", exact_load_returned.message)
+    @test occursin("cache_hits=", exact_load_returned.message)
+    @test occursin("cache_misses=", exact_load_returned.message)
+    proved_load_progress = Any[]
+    proved_omega = MatrixEquivalence._load_proved_side(
+        omega_path;
+        progress = (
+            phase, unit_kind, unit_id, ordinal, count, state;
+            message = nothing) -> push!(proved_load_progress, (
+                phase = String(phase),
+                unit_kind = String(unit_kind),
+                unit_id = String(unit_id),
+                ordinal = Int(ordinal),
+                count = Int(count),
+                state = String(state),
+                message = message)),
+        unit_id = "proved-z3-omega")
+    @test proved_omega.labels == loaded_omega.labels
+    proved_load_returned = only(filter(
+        event -> event.phase ==
+                     "EXACT_SPEC_VALUE_RECONSTRUCTION" &&
+                 event.state == "RETURNED",
+        proved_load_progress))
+    @test proved_load_returned.unit_kind == "EXACT_VALUE"
+    @test proved_load_returned.unit_id == "proved-z3-omega"
+    empty_load_progress = Any[]
+    MatrixEquivalence._equation_progress(
+        (
+            phase, unit_kind, unit_id, ordinal, count, state;
+            message = nothing) -> push!(empty_load_progress, (
+                phase = String(phase),
+                unit_kind = String(unit_kind),
+                unit_id = String(unit_id),
+                ordinal = Int(ordinal),
+                count = Int(count),
+                state = String(state),
+                message = message)),
+        "empty-spec")((
+            phase = "EXACT_SPEC_VALUE_RECONSTRUCTION",
+            state = "RETURNED",
+            completed = 0,
+            total = 0,
+            coordinate = nothing,
+            orientation = nothing,
+            elapsed_nanoseconds = 1))
+    @test only(empty_load_progress).ordinal == 1
+    @test only(empty_load_progress).count == 1
+    @test occursin("completed=0/0", only(empty_load_progress).message)
 
     # Reference: pull back by the inversion automorphism, then apply a
     # nontrivial scalar coboundary, exactly as a differently gauged

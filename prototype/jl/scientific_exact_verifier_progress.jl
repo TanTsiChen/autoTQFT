@@ -57,7 +57,11 @@ function _message(event, fallback_elapsed_nanoseconds)
             (:accepted_steps, "accepted_steps"),
             (:maximum_residual, "maximum_residual"),
             (:residual_norm, "residual_norm"),
-            (:damping, "damping"))
+            (:damping, "damping"),
+            (:unique_values, "unique_values"),
+            (:cache_hits, "cache_hits"),
+            (:cache_misses, "cache_misses"),
+            (:subject_role, "subject_role"))
         value = _optional(event, field, nothing)
         value === nothing || (message *= " $label=$(_display_value(value))")
     end
@@ -67,15 +71,23 @@ end
 function _event_document(
         lane, context, unit_id, unit_kind, event,
         fallback_elapsed_nanoseconds)
+    effective_unit_kind = event.phase ==
+        "EXACT_SPEC_VALUE_RECONSTRUCTION" ?
+        "EXACT_VALUE" : String(unit_kind)
+    # The common protocol uses positive ordinals.  An exactly empty phase is
+    # represented by one envelope sentinel while its message retains the
+    # scientific 0/0 work count.
+    effective_unit_count = event.total === nothing ?
+        nothing : max(1, Int(event.total))
     Dict{String,Any}(
         "schema" => PROGRESS_SCHEMA,
         "lane" => String(lane),
         "context" => String(context),
         "phase" => String(event.phase),
-        "unit_kind" => String(unit_kind),
+        "unit_kind" => effective_unit_kind,
         "unit_id" => String(unit_id),
         "unit_ordinal" => _unit_ordinal(event),
-        "unit_count" => event.total,
+        "unit_count" => effective_unit_count,
         "state" => String(event.state),
         "message" => _message(event, fallback_elapsed_nanoseconds),
         "scientific_authority" => false,
@@ -91,9 +103,15 @@ function _emit(lane, context, unit_id, unit_kind, event, started_ns)
         document = _event_document(
             lane, context, unit_id, unit_kind, event,
             elapsed_nanoseconds)
-        write(stderr, PROGRESS_PREFIX)
-        write(stderr, CanonicalIdentity.canonical_bytes(document))
-        write(stderr, "\n")
+        payload = UInt8[]
+        append!(payload, codeunits(PROGRESS_PREFIX))
+        append!(
+            payload,
+            CanonicalIdentity.canonical_bytes(document))
+        push!(payload, UInt8('\n'))
+        # Preserve one complete protocol line across a single write so a
+        # native exact kernel cannot splice text into its JSON document.
+        write(stderr, payload)
         flush(stderr)
     catch
         nothing

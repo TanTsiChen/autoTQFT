@@ -109,7 +109,7 @@ function _validate_parent_receipt(path, parent_path)
     receipt
 end
 
-function _load_v3(path, indexing)
+function _load_v3(path, indexing; progress = nothing)
     document = Verify.load_spec_document(path)
     get(document, "schema", nothing) == "spec@v3" ||
         throw(Verify.SpecificationInputError(
@@ -119,14 +119,19 @@ function _load_v3(path, indexing)
             "braided child and fusion parent use different indexing"))
     if indexing == "scalar@v1"
         return Verify._load_spec_v3_scalar_envelope(
-            path; document = document)
+            path; document = document, progress = progress)
     elseif indexing == "multiplicity@v2"
         return Verify._load_spec_v3_matrix_envelope(
-            path; document = document)
+            path; document = document, progress = progress)
     end
     throw(Verify.SpecificationInputError(
         "braided-child verifier requires scalar@v1 or multiplicity@v2 indexing"))
 end
+
+_role_progress(progress, role) =
+    progress === nothing ? nothing :
+    event -> progress(merge(
+        event, (subject_role = String(role),)))
 
 function _metadata_gate(loaded, indexing)
     indexing == "scalar@v1" &&
@@ -170,8 +175,12 @@ function verify_braided_child(
                 "parent and child indexing do not match"),
             parent_receipt_consumed = true)
 
-    parent = _load_v3(parent_path, indexing)
-    child = _load_v3(child_path, indexing)
+    parent = _load_v3(
+        parent_path, indexing;
+        progress = _role_progress(progress, "parent"))
+    child = _load_v3(
+        child_path, indexing;
+        progress = _role_progress(progress, "child"))
     metadata_error = _metadata_gate(child, indexing)
     metadata_error === nothing ||
         return _result(

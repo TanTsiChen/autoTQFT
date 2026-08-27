@@ -109,9 +109,13 @@ function stderr_progress_callback(context)
                 "standalone_authority" => false)
             message === nothing ||
                 (document["message"] = String(message))
-            write(stderr, PROGRESS_PREFIX)
-            write(stderr, Solve._cjson(document))
-            write(stderr, "\n")
+            # One write keeps a native Singular status fragment from landing
+            # between the protocol prefix and its JSON document.
+            write(
+                stderr,
+                string(
+                    PROGRESS_PREFIX,
+                    Solve._cjson(document), "\n"))
             flush(stderr)
         catch
             nothing
@@ -144,17 +148,37 @@ function _equation_progress(progress, unit_id)
             event.state == "FAILED" ?
                 min(total, Int(event.completed) + 1) :
                 min(total, max(1, Int(event.completed)))
-        coordinate = event.coordinate === nothing ?
-            "none" : join(string.(event.coordinate), "|")
+        coordinate = if event.coordinate === nothing
+            "none"
+        elseif event.coordinate isa Tuple ||
+               event.coordinate isa AbstractArray
+            join(string.(event.coordinate), "|")
+        else
+            string(event.coordinate)
+        end
         orientation = event.orientation === nothing ?
             "none" : string(event.orientation)
+        message =
+            "completed=$(event.completed)/$(event.total) " *
+            "coordinate=$coordinate orientation=$orientation " *
+            "elapsed_ns=$(event.elapsed_nanoseconds)"
+        for (field, label) in (
+                (:unique_values, "unique_values"),
+                (:cache_hits, "cache_hits"),
+                (:cache_misses, "cache_misses"))
+            hasproperty(event, field) || continue
+            message *= " $label=$(getproperty(event, field))"
+        end
+        unit_kind = event.phase ==
+            "EXACT_SPEC_VALUE_RECONSTRUCTION" ?
+            "EXACT_VALUE" : "EQUATION_PREDICATE"
+        # The common progress envelope has positive ordinals; completed=0/0
+        # in the message remains the exact count for an empty F/R table.
+        unit_count = max(1, total)
         _emit_progress(
-            progress, event.phase, "EQUATION_PREDICATE", unit_id,
-            ordinal, max(1, total), event.state;
-            message =
-                "completed=$(event.completed)/$(event.total) " *
-                "coordinate=$coordinate orientation=$orientation " *
-                "elapsed_ns=$(event.elapsed_nanoseconds)")
+            progress, event.phase, unit_kind, unit_id,
+            ordinal, unit_count, event.state;
+            message = message)
     end
 end
 
@@ -206,8 +230,9 @@ function _load_side(path, profile; progress = nothing, unit_id = "subject")
     # inside the profile verifier and then a second time for the pair engine.
     # Reusing the same loaded object changes no predicate and avoids an
     # unnecessary exact-root reconstruction even on the standalone oracle.
-    loaded = Verify._load_matrix_spec_envelope(path)
     equation_progress = _equation_progress(progress, unit_id)
+    loaded = Verify._load_matrix_spec_envelope(
+        path; progress = equation_progress)
     fusion = Verify._verify_fusion_category_v2_loaded(
         loaded; progress = equation_progress)
     check = if profile == "fusion_category"
@@ -224,12 +249,16 @@ function _load_side(path, profile; progress = nothing, unit_id = "subject")
 end
 
 "Load exact matrix coordinates whose requested profile is already proved."
-function _load_proved_side(path)
+function _load_proved_side(
+        path; progress = nothing, unit_id = "subject")
     # This performs the complete duplicate-key/schema/index/exact-root parse,
     # but deliberately does not replay based-ring, pentagon, or hexagon
     # predicates.  The only public caller first validates an exact positive
     # parent-pair dependency bound to these same bytes.
-    _pair_side(path, Verify._load_matrix_spec_envelope(path))
+    _pair_side(
+        path,
+        Verify._load_matrix_spec_envelope(
+            path; progress = _equation_progress(progress, unit_id)))
 end
 
 _nv(side::PairSide, a, b, c) = get(side.fusion, (a, b, c), 0)
@@ -1803,8 +1832,12 @@ function decide_proved_pair(
             _parent_pair_error(
                 "proved-parent pair bytes changed while being validated")
 
-        A = _load_proved_side(candidate_path)
-        B = _load_proved_side(reference_path)
+        A = _load_proved_side(
+            candidate_path;
+            progress = progress, unit_id = "candidate")
+        B = _load_proved_side(
+            reference_path;
+            progress = progress, unit_id = "reference")
         result = _decide_loaded(
             A, B, profile; progress = progress)
         if !_subject_pair_unchanged(

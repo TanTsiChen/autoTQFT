@@ -139,6 +139,86 @@ def main() -> int:
             handle.write(raw[split:] + b"\n")
         assert tail.read_complete_lines() == [raw + b"\n"]
 
+        native_partial_path = os.path.join(
+            temporary, "singular-native-partial.log")
+        first_native = b"[65535:29]1(100)s(99)-s"
+        with open(native_partial_path, "wb") as handle:
+            handle.write(first_native)
+        native_partial_tail = WATCH._Tail(native_partial_path)
+        assert native_partial_tail.read_complete_lines() == []
+        pending_history = {}
+        pending_output = io.StringIO()
+        with contextlib.redirect_stdout(pending_output):
+            assert WATCH._render_pending_singular_streams(
+                [native_partial_tail], pending_history,
+                now_monotonic=10.0) == 1
+        first_pending = pending_output.getvalue()
+        assert "singular_native_partial" in first_pending
+        assert "state=INITIAL_SNAPSHOT" in first_pending
+        assert "protocol_chars=%d" % len(first_native) in first_pending
+        assert "delta_since_report=%d" % len(first_native) in first_pending
+        assert "latest_critical_pair_queue=99" in first_pending
+        assert "complete_line=false raw_retained=true" in first_pending
+        assert "scientific_event=false" in first_pending
+        assert "process_liveness_inferred=false" in first_pending
+        assert "completion_fraction=unknown eta=unknown" in first_pending
+
+        second_native = b"(98)s(97)"
+        with open(native_partial_path, "ab") as handle:
+            handle.write(second_native)
+        assert native_partial_tail.read_complete_lines() == []
+        advanced_output = io.StringIO()
+        with contextlib.redirect_stdout(advanced_output):
+            assert WATCH._render_pending_singular_streams(
+                [native_partial_tail], pending_history,
+                now_monotonic=20.0) == 1
+        advanced = advanced_output.getvalue()
+        assert "state=ADVANCING" in advanced
+        assert "delta_since_report=%d" % len(second_native) in advanced
+        assert "sample_window_seconds=10.0" in advanced
+        assert "latest_critical_pair_queue=97" in advanced
+
+        # Completion returns the native line to the ordinary complete-line
+        # path.  It remains unrelated stderr, not a scientific event, and its
+        # partial-stream monitor state is retired.
+        with open(native_partial_path, "ab") as handle:
+            handle.write(b"\n" + raw + b"\n")
+        assert native_partial_tail.read_complete_lines() == [raw + b"\n"]
+        assert WATCH._render_pending_singular_streams(
+            [native_partial_tail], pending_history,
+            now_monotonic=30.0) == 0
+        assert pending_history == {}
+
+        json_partial_path = os.path.join(temporary, "json-partial.log")
+        with open(json_partial_path, "wb") as handle:
+            handle.write(raw[:split])
+        json_partial_tail = WATCH._Tail(json_partial_path)
+        assert json_partial_tail.read_complete_lines() == []
+        assert WATCH._render_pending_singular_streams(
+            [json_partial_tail], {}, now_monotonic=10.0) == 0
+
+        bounded_native_path = os.path.join(
+            temporary, "singular-native-bounded.log")
+        bounded_native = (
+            b"[65535:29]" +
+            b"s" * (WATCH._SINGULAR_PARTIAL_SCAN_BYTES + 37))
+        with open(bounded_native_path, "wb") as handle:
+            handle.write(bounded_native)
+        bounded_native_tail = WATCH._Tail(bounded_native_path)
+        assert bounded_native_tail.read_complete_lines() == []
+        assert bounded_native_tail.pending == b""
+        assert bounded_native_tail.native_pending_total == len(bounded_native)
+        assert len(bounded_native_tail.native_pending_tail) == (
+            WATCH._SINGULAR_PARTIAL_SCAN_BYTES)
+        bounded_snapshot = bounded_native_tail.pending_singular_snapshot()
+        assert bounded_snapshot["protocol_character_total"] == len(
+            bounded_native)
+        with open(bounded_native_path, "ab") as handle:
+            handle.write(b"\n")
+        assert bounded_native_tail.read_complete_lines() == []
+        assert bounded_native_tail.native_pending_total == 0
+        assert bounded_native_tail.native_pending_tail == b""
+
         restart_path = os.path.join(temporary, "restart-progress.jsonl")
         with open(restart_path, "wb") as handle:
             handle.write(raw + b"\n")
@@ -413,6 +493,7 @@ def main() -> int:
     print(
         "watch_operational_progress_test=PASS canonical=true "
         "duplicate=false authority=false partial_tail=deferred "
+        "singular_partial_stream=observable_non_event "
         "late_discovery=true standard_basenames=true "
         "selected_basenames=true symlink_follow=false "
         "supervision=false resume=false")

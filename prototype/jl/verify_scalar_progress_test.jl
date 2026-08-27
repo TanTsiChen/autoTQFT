@@ -36,6 +36,60 @@ function _a1_fuses(level, left, right, target)
 end
 
 @testset "exact verifier progress is exact and verdict-inert" begin
+    decoder = Verify._ExactSpecValueDecoder()
+    repeated_literal = Dict{String,Any}(
+        "rat" => Any[1, 1])
+    first_repeated = Verify._decode_exact_spec_value!(
+        decoder, repeated_literal)
+    second_repeated = Verify._decode_exact_spec_value!(
+        decoder, deepcopy(repeated_literal))
+    @test first_repeated == second_repeated == Verify.QQBAR(1)
+    @test first_repeated !== second_repeated
+    @test decoder.misses == 1
+    @test decoder.hits == 1
+    Verify.Nemo.zero!(first_repeated)
+    third_repeated = Verify._decode_exact_spec_value!(
+        decoder, deepcopy(repeated_literal))
+    @test iszero(first_repeated)
+    @test second_repeated == third_repeated == Verify.QQBAR(1)
+    @test second_repeated !== third_repeated
+    @test decoder.misses == 1
+    @test decoder.hits == 2
+    reordered_decoder = Verify._ExactSpecValueDecoder()
+    algebraic_literal = Dict{String,Any}(
+        "coeffs" => Any[1, 1, 1],
+        "root_order" => Verify.Exact.EXACT_ROOT_ORDER,
+        "root_index" => 1)
+    reordered_literal = Dict{String,Any}(
+        "root_index" => 1,
+        "coeffs" => Any[1, 1, 1],
+        "root_order" => Verify.Exact.EXACT_ROOT_ORDER)
+    first_algebraic = Verify._decode_exact_spec_value!(
+        reordered_decoder, algebraic_literal)
+    second_algebraic = Verify._decode_exact_spec_value!(
+        reordered_decoder, reordered_literal)
+    @test first_algebraic == second_algebraic
+    @test first_algebraic !== second_algebraic
+    @test reordered_decoder.misses == 1
+    @test reordered_decoder.hits == 1
+
+    # Reuse is structural, not algebraic: a noncanonical encoding of the
+    # already decoded value 1 must still pass through the exact contract and
+    # fail closed. Boolean/integer equality must not collide in the key.
+    strict_decoder = Verify._ExactSpecValueDecoder()
+    @test Verify._decode_exact_spec_value!(
+              strict_decoder, Dict("rat" => Any[1, 1])) == Verify.QQBAR(1)
+    @test_throws Verify.SpecificationInputError begin
+        Verify._decode_exact_spec_value!(
+            strict_decoder, Dict("rat" => Any[2, 2]))
+    end
+    @test_throws Verify.SpecificationInputError begin
+        Verify._decode_exact_spec_value!(
+            strict_decoder, Dict("rat" => Any[true, 1]))
+    end
+    @test strict_decoder.misses == 1
+    @test strict_decoder.hits == 0
+
     count_labels = collect(0:3)
     nc_calls = Ref(0)
     counting_nc(a, b, c) = begin
@@ -112,6 +166,9 @@ end
             path; progress = event -> push!(events, event))
         @test observed == ordinary
         @test [(event.phase, event.state) for event in events] == [
+            ("EXACT_SPEC_VALUE_RECONSTRUCTION", "STARTED"),
+            ("EXACT_SPEC_VALUE_RECONSTRUCTION", "OBSERVED"),
+            ("EXACT_SPEC_VALUE_RECONSTRUCTION", "RETURNED"),
             ("SCALAR_PENTAGON", "STARTED"),
             ("SCALAR_PENTAGON", "OBSERVED"),
             ("SCALAR_PENTAGON", "RETURNED"),
@@ -119,8 +176,57 @@ end
             ("SCALAR_HEXAGON", "OBSERVED"),
             ("SCALAR_HEXAGON", "RETURNED"),
         ]
-        pentagon = events[2]
-        hexagon = events[5]
+        exact_load = events[3]
+        @test exact_load.completed == exact_load.total ==
+              length(spec["F"]) + length(spec["R"])
+        @test exact_load.unique_values == exact_load.cache_misses
+        @test exact_load.cache_hits + exact_load.cache_misses ==
+              exact_load.total
+        @test exact_load.cache_hits >= 0
+        mktemp() do _stderr_path, stderr_io
+            redirect_stderr(stderr_io) do
+                verifier_progress_callback(
+                    "category_exact_loader", "FOCUSED_TEST",
+                    "level-1-spec")(exact_load)
+            end
+            seekstart(stderr_io)
+            raw = read(stderr_io, String)
+            document = JSON.parse(chomp(raw)[length(
+                "AUTOTQFT_PROGRESS ") + 1:end])
+            @test document["phase"] ==
+                  "EXACT_SPEC_VALUE_RECONSTRUCTION"
+            @test document["unit_kind"] == "EXACT_VALUE"
+            @test occursin("unique_values=", document["message"])
+            @test occursin("cache_hits=", document["message"])
+            @test occursin("cache_misses=", document["message"])
+        end
+        mktemp() do _stderr_path, stderr_io
+            empty_event = (
+                phase = "EXACT_SPEC_VALUE_RECONSTRUCTION",
+                state = "RETURNED",
+                completed = 0,
+                total = 0,
+                coordinate = nothing,
+                orientation = nothing,
+                elapsed_nanoseconds = 1,
+                unique_values = 0,
+                cache_hits = 0,
+                cache_misses = 0)
+            redirect_stderr(stderr_io) do
+                verifier_progress_callback(
+                    "category_exact_loader", "FOCUSED_TEST",
+                    "empty-spec")(empty_event)
+            end
+            seekstart(stderr_io)
+            raw = read(stderr_io, String)
+            document = JSON.parse(chomp(raw)[length(
+                "AUTOTQFT_PROGRESS ") + 1:end])
+            @test document["unit_ordinal"] == 1
+            @test document["unit_count"] == 1
+            @test occursin("completed=0/0", document["message"])
+        end
+        pentagon = events[5]
+        hexagon = events[8]
         @test pentagon.completed == pentagon.total == 32
         @test length(pentagon.coordinate) == 9
         @test pentagon.orientation === nothing
@@ -249,6 +355,16 @@ end
         observed = Verify.verify_braided_v2(
             path; progress = event -> push!(events, event))
         @test observed == ordinary
+        exact_load_returned = only([
+            event for event in events
+            if event.phase == "EXACT_SPEC_VALUE_RECONSTRUCTION" &&
+               event.state == "RETURNED"])
+        @test exact_load_returned.completed ==
+              exact_load_returned.total ==
+              length(matrix_spec["F"]) + length(matrix_spec["R"])
+        @test exact_load_returned.unique_values ==
+              exact_load_returned.cache_misses
+        @test exact_load_returned.cache_hits >= 0
         pentagon_returned = only([
             event for event in events
             if event.phase == "MATRIX_PENTAGON" &&

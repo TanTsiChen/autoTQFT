@@ -1153,6 +1153,26 @@ second scientific protocol. A missing or broken optional display sink does not
 change the computation's verdict; the retained scientific artifacts and their
 claim-specific validators remain the authority boundary.
 
+Progress-enabled `spec@v3` ingestion is an observable phase, not anonymous
+setup before pentagon or hexagon work. The ordinary verifier, closed-object,
+local-batch, braided-child, and matrix-pair production routes now pass that
+progress callback through their exact loads. `EXACT_SPEC_VALUE_RECONSTRUCTION`
+reports the total F/R literal count, phase boundaries, elapsed time, and final
+unique-value/cache-hit counts. Specialized entrypoints that still load before
+creating or receiving their phase callback remain an explicit observability
+follow-up. These include Atlas, symmetry, quotient/coverage, identity, and
+proposal utilities; the cache optimization applies there, but their loads must
+not be described as visibly reported yet. For an exactly empty F/R table, the
+message retains `completed=0/0` while the common positive-ordinal envelope uses
+one phase sentinel. Within one spec load,
+structurally identical complete algebraic literals may share one already
+validated QQBar reconstruction, while each table coordinate receives its own
+mutable QQBar element copy; every cache miss still executes the full canonical
+rational or irreducible-polynomial/root-index contract. The cache is
+process-local and load-local: it carries no verdict, resume, cross-spec, or
+persistence authority, and malformed or merely algebraically equal but
+differently encoded literals do not inherit a prior admission.
+
 Observability is also an iterative requirement of performance experiments.
 The first measured run may reveal that a nominal phase boundary still hides a
 multi-hour kernel. That observation must feed the next experiment design: if
@@ -1233,6 +1253,15 @@ driver keeps stdout as exactly one canonical science document; operational
 protocol goes to stderr. A persistent worker may instead multiplex the
 protocol through its controlled stdout channel, where the controller writes
 bounded observations to the attempt's operational sidecar.
+
+The read-only terminal renderer also recognizes a native protocol line that
+is still growing without a newline. It retains the exact observed character
+count plus only a bounded token tail and, at the task-selected stable cadence,
+reports byte growth, the latest documented degree/queue tokens, and log age.
+The raw transcript remains the evidence; this partial-line view is explicitly
+not a scientific event, process-liveness proof, completion fraction, or ETA.
+Ordinary partial JSON remains deferred until its complete newline and is never
+interpreted through this native-only path.
 
 Rolling reports segment observations at every outer stage or engine change,
 show several wall-time windows, and label queue movement as expanding,

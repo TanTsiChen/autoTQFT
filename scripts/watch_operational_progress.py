@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Render verdict-inert scientific progress events in a visible terminal.
+"""Render verdict-inert scientific progress in a visible terminal.
 
 This reader does not launch, supervise, resume, validate, or stop scientific
 work.  It accepts complete canonical JSON lines from an operational sidecar or
 ``AUTOTQFT_PROGRESS ``-prefixed stderr transcript.  A truncated final line is
-retained until more bytes arrive and is never interpreted as an event.
+retained until more bytes arrive and is never interpreted as an event.  With
+``--singular-trends``, a recognisable unterminated Singular native-protocol
+line may additionally produce a periodic byte-growth snapshot.  That snapshot
+is a read-only terminal observation, not a scientific event or liveness proof.
 """
 
 from __future__ import annotations
@@ -40,6 +43,8 @@ SINGULAR_STALE_AFTER_SECONDS = 75 * 60
 _PORTABLE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>\-]*\Z")
 _PORTABLE_UNIT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>|\-]*\Z")
 _SINGULAR_COMPLETE_PROTOCOL_LINE = re.compile(r"^\[\d+:\d+\]")
+_SINGULAR_PARTIAL_PROTOCOL_LINE = re.compile(rb"^\[\d+:\d+\]")
+_SINGULAR_PARTIAL_SCAN_BYTES = 128 * 1024
 _WORKER_RESPONSE_PENDING = re.compile(
     r"^worker process remains present; response pending after (?P<seconds>\d+) "
     r"seconds without a protocol line; last confirmed worker message: "
@@ -269,6 +274,8 @@ class _Tail:
         self.path = os.path.abspath(path)
         self.offset = 0
         self.pending = b""
+        self.native_pending_total = 0
+        self.native_pending_tail = b""
         if start_at_end:
             try:
                 observed = os.lstat(self.path)
@@ -299,6 +306,8 @@ class _Tail:
             if size < self.offset:
                 self.offset = 0
                 self.pending = b""
+                self.native_pending_total = 0
+                self.native_pending_tail = b""
             with os.fdopen(descriptor, "rb") as handle:
                 descriptor = None
                 handle.seek(self.offset)
@@ -311,13 +320,53 @@ class _Tail:
                 except OSError:
                     pass
             return []
+        if self.native_pending_total:
+            newline = chunk.find(b"\n")
+            if newline < 0:
+                self.native_pending_total += len(chunk)
+                self.native_pending_tail = (
+                    self.native_pending_tail + chunk
+                )[-_SINGULAR_PARTIAL_SCAN_BYTES:]
+                return []
+            self.native_pending_total += newline
+            # The complete raw line remains in the source file.  It is
+            # unrelated stderr rather than a progress event, so the reader
+            # can retire its bounded in-memory view and continue after the
+            # newline without reconstructing the full potentially huge line.
+            self.native_pending_total = 0
+            self.native_pending_tail = b""
+            chunk = chunk[newline + 1:]
+
         combined = self.pending + chunk
         pieces = combined.splitlines(keepends=True)
         if pieces and not pieces[-1].endswith(b"\n"):
             self.pending = pieces.pop()
+            if _SINGULAR_PARTIAL_PROTOCOL_LINE.match(self.pending):
+                self.native_pending_total = len(self.pending)
+                self.native_pending_tail = self.pending[
+                    -_SINGULAR_PARTIAL_SCAN_BYTES:]
+                self.pending = b""
         else:
             self.pending = b""
         return pieces
+
+    def pending_singular_snapshot(self) -> dict[str, Any] | None:
+        """Describe one native long line without treating it as an event."""
+        if not self.native_pending_total:
+            return None
+        try:
+            text = self.native_pending_tail.decode("ascii")
+            native = SINGULAR_TELEMETRY.scan_native_tail(text)
+        except (UnicodeDecodeError,
+                SINGULAR_TELEMETRY.SingularTelemetryRejected):
+            return None
+        return {
+            "protocol_character_total": self.native_pending_total,
+            "latest_leading_term_degree":
+                native["latest_leading_term_degree"],
+            "latest_critical_pair_queue":
+                native["latest_critical_pair_queue"],
+        }
 
 
 def _discovery_basenames(values: list[str] | tuple[str, ...]) -> tuple[str, ...]:
@@ -490,6 +539,65 @@ def _render_singular_trends(
     return emitted
 
 
+def _render_pending_singular_streams(
+        tails: list[_Tail],
+        history: dict[str, tuple[int, float]],
+        *, now_monotonic: float | None = None,
+        ) -> int:
+    """Render bounded snapshots of identifiable unterminated native lines.
+
+    Singular may stream a standard-basis trace for hours before terminating
+    its one physical line.  The complete-line parser must continue to defer
+    that line, but the terminal can still expose honest byte growth and the
+    documented tokens present in its bounded tail.  No process state,
+    completion denominator, or ETA is inferred here.
+    """
+    snapshots = []
+    for tail in tails:
+        snapshot = tail.pending_singular_snapshot()
+        if snapshot is None:
+            continue
+        snapshots.append((tail, snapshot))
+    active_sources = {tail.path for tail, _snapshot in snapshots}
+    for source in set(history).difference(active_sources):
+        del history[source]
+    if not snapshots:
+        return 0
+
+    now = time.monotonic() if now_monotonic is None else now_monotonic
+    emitted = 0
+    for tail, snapshot in snapshots:
+        total = snapshot["protocol_character_total"]
+        previous = history.get(tail.path)
+        delta = total if previous is None else max(0, total - previous[0])
+        window = None if previous is None else max(0.0, now - previous[1])
+        rate = (
+            None if window is None or window == 0 else delta / window)
+        try:
+            log_age = max(0.0, time.time() - os.lstat(tail.path).st_mtime)
+        except OSError:
+            log_age = None
+        state = "INITIAL_SNAPSHOT" if previous is None else (
+            "ADVANCING" if delta > 0 else "NO_BYTE_GROWTH")
+        print(
+            "singular_native_partial source=%s state=%s "
+            "protocol_chars=%d delta_since_report=%d "
+            "sample_window_seconds=%s chars_per_second=%s "
+            "latest_leading_term_degree=%s "
+            "latest_critical_pair_queue=%s log_age_seconds=%s "
+            "complete_line=false raw_retained=true "
+            "scientific_event=false process_liveness_inferred=false "
+            "completion_fraction=unknown eta=unknown" % (
+                _display_source(tail.path), state, total, delta,
+                window, rate,
+                snapshot["latest_leading_term_degree"],
+                snapshot["latest_critical_pair_queue"], log_age),
+            flush=True)
+        history[tail.path] = (total, now)
+        emitted += 1
+    return emitted
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="*", help="JSONL sidecar or stderr log")
@@ -525,7 +633,8 @@ def main(argv: list[str] | None = None) -> int:
         "--singular-trends", action="store_true",
         help=(
             "retain native Singular observations in bounded process memory "
-            "and render a two-hour trend at each stable report"))
+            "and render a two-hour trend plus any identifiable partial "
+            "native-stream snapshot at each stable report"))
     arguments = parser.parse_args(argv)
     if not math.isfinite(arguments.poll_seconds) or arguments.poll_seconds <= 0:
         parser.error("--poll-seconds must be positive")
@@ -553,6 +662,7 @@ def main(argv: list[str] | None = None) -> int:
             path, start_at_end=arguments.start_at_end)
         for path in arguments.files}
     singular_history = {} if arguments.singular_trends else None
+    singular_pending_history = {} if arguments.singular_trends else None
     returned_unit_ids = {}
     _refresh_tails(
         tails, arguments.discover_under, discovery_basenames,
@@ -560,6 +670,8 @@ def main(argv: list[str] | None = None) -> int:
     _render_new(list(tails.values()), singular_history, returned_unit_ids)
     if singular_history is not None:
         _render_singular_trends(singular_history)
+        _render_pending_singular_streams(
+            list(tails.values()), singular_pending_history)
     if not arguments.follow:
         return 0
     last_visible = time.monotonic()
@@ -578,13 +690,19 @@ def main(argv: list[str] | None = None) -> int:
                     singular_history is not None and
                     now - last_trend_report >= arguments.stable_seconds):
                 trend_count = _render_singular_trends(singular_history)
+                pending_count = _render_pending_singular_streams(
+                    list(tails.values()), singular_pending_history,
+                    now_monotonic=now)
                 print(
                     "operational_progress_periodic singular_trends=true "
-                    "trend_summaries=%d sources=%d discovery_roots=%d" % (
-                        trend_count, len(tails),
+                    "trend_summaries=%d pending_streams=%d sources=%d "
+                    "discovery_roots=%d" % (
+                        trend_count, pending_count, len(tails),
                         len(arguments.discover_under)),
                     flush=True)
                 last_trend_report = now
+                if pending_count:
+                    last_visible = now
             if (
                     not emitted and
                     now - last_visible >= arguments.stable_seconds):

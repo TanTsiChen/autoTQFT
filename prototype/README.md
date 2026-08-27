@@ -2557,6 +2557,21 @@ are separate propositions.
   reusable, while a complete outcome is durable evidence rather than resume
   input. It owns no proposer, solver, verifier mathematics, database,
   assurance, novelty, release, writer, or product decision.
+- `theory_finite_symmetry_complete_scalar_braided_outcome.py` is the thin
+  finite-symmetry handoff into that owner. It accepts one frozen pointed-V4 or
+  braided-TY-V4 parameter candidate, calls the existing deterministic proposal
+  adapter exactly once, retains the complete scalar `N/F/R` proposal as an
+  ordinary claimed-presentation candidate/campaign, and delegates the only
+  verifier, fresh replay, logical replay, and SP2 calls to the shared outcome
+  owner. Its root-last bridge binds the source parameter, method-labelled
+  origin, solver request/bundle, reconstructed proposal-artifact inventory,
+  claimed candidate, campaign, and retained outcome. Method origin is
+  accounting only: identical parameters from different methods retain the
+  same proposal bytes and category identity while keeping distinct provenance
+  candidates. A complete bridge is reopenable evidence, not resume input;
+  interrupted staging and every partial step are discarded. It grants no
+  method allocation, family coverage, validity/identity authority, assurance,
+  equivalence, novelty, lifecycle, writer, or product decision.
 - `candidate_equivalence.py` decides one frozen candidate/reference pair. It
   first proves the candidate profile and the reference based ring. Exhaustive
   nonisomorphism of their exact fusion tensors is a necessary-invariant

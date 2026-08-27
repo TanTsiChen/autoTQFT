@@ -4077,8 +4077,18 @@ next exact loop invariant is the same acted first basis across all six `d`
 blocks of one `(a,b,c)` triple. A triple-local cache reduces all Z5 object
 actions from 235 to 170, and the expensive `a=rho` subset from 99 to 34. It
 emits one non-counting right-action-group observation before each of the 25
-rho triples so the cache construction is not a new black box. A fresh
-successor run remains required for that second optimization. The next identity
+rho triples so the cache construction is not a new black box. The immutable
+`2bed1085` successor emitted all 25 group and 18 high-cost-block observations,
+returned all 3,281 exact operations in about 232.81 seconds and the outer F
+phase in about 232.86 seconds, and reproduced the same 104,623-byte canonical
+spec. This is 65.43 seconds or 21.93% below the adjacent 298.29-second
+action-hoist observation, and 135.91 seconds or 36.85% below the initial
+368.77-second active-block observation. The persistent heavy-job set remained
+unchanged, but this still establishes a local implementation comparison rather
+than a universal runtime bound. The new group events also separate roughly
+five-second acted-unitary construction from the remaining roughly
+forty-eight-to-fifty-three-second multiplicity-five Gram/path blocks, exposing
+the latter as the next performance question. The next identity
 boundary is now connected without a new gauge solver: a positive
 survivor-verification root exports one exact parent row into the existing
 frozen-family gate, and a two-root adapter delegates C7 to the existing full-

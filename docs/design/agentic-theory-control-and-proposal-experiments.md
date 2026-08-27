@@ -463,8 +463,17 @@ not a universal performance bound. The next implementation retains each acted
 first basis across all `d` blocks for one `(a,b,c)` triple. Fixed Z5 accounting
 falls from 235 to 170 total object actions and from 99 to 34 when `a=rho`.
 Twenty-five non-counting rho-triple entry events expose that cache construction;
-the 3,281 mathematical Gram/path units remain unchanged. A fresh successor run
-is pending.
+the 3,281 mathematical Gram/path units remain unchanged. The immutable
+`2bed1085` successor emitted all 25 group events and all 18 high-cost-block
+events, returned the exact and outer F phases in about 232.81 and 232.86
+seconds, and reproduced the same 104,623-byte canonical spec. The outer phase
+is 65.43 seconds or 21.93% below the adjacent 298.29-second action-hoist
+observation and 135.91 seconds or 36.85% below the initial 368.77-second
+active-block observation. The persistent heavy-job set was unchanged, but
+these remain local implementation comparisons rather than universal bounds.
+The new event boundary separates roughly five-second acted-unitary setup from
+the remaining roughly forty-eight-to-fifty-three-second multiplicity-five
+Gram/path blocks, which are now the next performance question.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

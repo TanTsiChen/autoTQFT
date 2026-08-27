@@ -2557,6 +2557,14 @@ are separate propositions.
   for ordinary verification, fresh-process verifier replay, logical
   replay/SP2 identity, and root-last publication; they are monitoring only and
   supply neither evidence nor resume state.
+  Before the atomic rename, a private transaction validator re-reads canonical
+  bytes, topology, source bindings, and the outcome join and requires exact
+  equality with the already validated producer returns. It deliberately does
+  not repeat the scientific validators inside the unpublished staging tree.
+  After the rename, the unchanged public reopen performs the complete result,
+  replay, logical-validity, and identity validation. Focused call-count and
+  staging-tamper controls require this one-public-reopen boundary; the private
+  check is neither evidence nor resume state.
   It creates no generic resume surface: an interrupted staging tree is not
   reusable, while a complete outcome is durable evidence rather than resume
   input. It owns no proposer, solver, verifier mathematics, database,

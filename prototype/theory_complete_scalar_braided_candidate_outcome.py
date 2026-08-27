@@ -355,63 +355,120 @@ def _topology(output, terminal):
             _reject("complete scalar verification leaf changed type")
 
 
-def _reopen_core(campaign_path, root, output, repo, operations):
+_STORED_ARTIFACT_FIELDS = (
+    "result", "result_raw", "replay", "replay_raw", "spec_raw",
+    "kernel", "kernel_raw", "outcome", "outcome_raw",
+)
+
+
+def _read_output_artifacts(output):
+    """Read one physical output exactly, without granting scientific validity."""
     output = Path(output).absolute()
     if output.is_symlink() or not output.is_dir():
         _reject("complete scalar outcome root is unavailable")
-    context = _load_context(
-        campaign_path, root, repo, operations["context_load"])
     verification = output / _VERIFICATION
     result_path = verification / POSITIVE.RESULT_FILE
     result, result_raw = _read_exact(
         result_path, "complete scalar first-positive result")
     try:
-        operations["positive_validate"](
-            result, campaign_path, root=root,
-            result_root=os.fspath(verification), repo=repo)
-    except (KeyError, OSError, TypeError, ValueError,
-            jsonschema.ValidationError) as exc:
+        terminal = result["body"]["execution"]["outcome"] == (
+            "VERIFIED_POSITIVE")
+    except (KeyError, TypeError) as exc:
         raise CompleteScalarBraidedCandidateOutcomeRejected(
-            "complete scalar first-positive result is invalid") from exc
-    terminal = result["body"]["execution"]["outcome"] == "VERIFIED_POSITIVE"
+            "complete scalar first-positive result scope is invalid") from exc
     _topology(output, terminal)
     replay = replay_raw = spec_raw = kernel = kernel_raw = None
     if terminal:
         replay, replay_raw = _read_exact(
             output / _REPLAY_FILE, "complete scalar fresh replay")
+        spec_raw = _read_regular_raw(
+            verification / POSITIVE.POSITIVE_SPEC_FILE,
+            "complete scalar verified spec")
+        kernel, kernel_raw = _read_exact(
+            output / _KERNEL_FILE, "complete scalar identity kernel")
+    outcome, outcome_raw = _read_exact(
+        output / _OUTCOME_FILE, "complete scalar outcome")
+    return {
+        "output": output,
+        "verification": verification,
+        "result_path": result_path,
+        "terminal": terminal,
+        "result": result,
+        "result_raw": result_raw,
+        "replay": replay,
+        "replay_raw": replay_raw,
+        "spec_raw": spec_raw,
+        "kernel": kernel,
+        "kernel_raw": kernel_raw,
+        "outcome": outcome,
+        "outcome_raw": outcome_raw,
+    }
+
+
+def _expected_from_stored(context, stored):
+    return _document(
+        context, stored["result"], stored["result_raw"],
+        replay=stored["replay"], replay_raw=stored["replay_raw"],
+        spec_raw=stored["spec_raw"], kernel=stored["kernel"],
+        kernel_raw=stored["kernel_raw"])
+
+
+def _validate_transaction_staging(
+        campaign_path, root, output, repo, operations, *,
+        expected_context, expected_artifacts):
+    """Check private transaction bytes; this is not a public/scientific reopen."""
+    if set(expected_artifacts) != set(_STORED_ARTIFACT_FIELDS):
+        _reject("complete scalar staging expectation is incomplete")
+    current = _load_context(
+        campaign_path, root, repo, operations["context_load"])
+    if any(current[field] != expected_context[field] for field in (
+            "campaign_raw", "candidate_raw", "payload_raw")):
+        _reject("complete scalar campaign input changed during publication")
+    stored = _read_output_artifacts(output)
+    if any(stored[field] != expected_artifacts[field]
+           for field in _STORED_ARTIFACT_FIELDS):
+        _reject("complete scalar transaction staging bytes changed")
+    if stored["outcome"] != _expected_from_stored(current, stored):
+        _reject("complete scalar transaction staging join changed")
+
+
+def _reopen_core(campaign_path, root, output, repo, operations):
+    context = _load_context(
+        campaign_path, root, repo, operations["context_load"])
+    stored = _read_output_artifacts(output)
+    try:
+        operations["positive_validate"](
+            stored["result"], campaign_path, root=root,
+            result_root=os.fspath(stored["verification"]), repo=repo)
+    except (KeyError, OSError, TypeError, ValueError,
+            jsonschema.ValidationError) as exc:
+        raise CompleteScalarBraidedCandidateOutcomeRejected(
+            "complete scalar first-positive result is invalid") from exc
+    if stored["terminal"]:
         try:
             operations["replay_validate"](
-                replay, os.fspath(result_path), campaign_path,
-                root=root, repo=repo)
+                stored["replay"], os.fspath(stored["result_path"]),
+                campaign_path, root=root, repo=repo)
         except (KeyError, OSError, TypeError, ValueError,
                 jsonschema.ValidationError) as exc:
             raise CompleteScalarBraidedCandidateOutcomeRejected(
                 "complete scalar fresh replay is invalid") from exc
-        spec_raw = _read_regular_raw(
-            verification / POSITIVE.POSITIVE_SPEC_FILE,
-            "complete scalar verified spec")
-        if spec_raw != context["payload_raw"]:
+        if stored["spec_raw"] != context["payload_raw"]:
             _reject("supplied exact verified bytes changed")
-        kernel, kernel_raw = _read_exact(
-            output / _KERNEL_FILE, "complete scalar identity kernel")
         try:
-            operations["identity_validate"](spec_raw, kernel)
+            operations["identity_validate"](
+                stored["spec_raw"], stored["kernel"])
         except (KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
             raise CompleteScalarBraidedCandidateOutcomeRejected(
                 "complete scalar identity kernel is invalid") from exc
-    expected = _document(
-        context, result, result_raw, replay=replay, replay_raw=replay_raw,
-        spec_raw=spec_raw, kernel=kernel, kernel_raw=kernel_raw)
-    outcome, _outcome_raw = _read_exact(
-        output / _OUTCOME_FILE, "complete scalar outcome")
-    if outcome != expected:
+    if stored["outcome"] != _expected_from_stored(context, stored):
         _reject("complete scalar outcome join changed")
-    identity = outcome["body"]["braided_category_identity"]
+    identity = stored["outcome"]["body"]["braided_category_identity"]
     return {
-        "outcome_id": outcome["outcome_id"],
+        "outcome_id": stored["outcome"]["outcome_id"],
         "campaign_id": context["campaign"]["campaign_id"],
         "candidate_record_id": context["candidate"]["candidate_record_id"],
-        "disposition": outcome["body"]["disposition"],
+        "disposition": stored["outcome"]["body"]["disposition"],
         "braided_category_identity_id": (
             None if identity is None else identity["id"]),
         "public_durable_reopen_passed": True,
@@ -492,9 +549,22 @@ def _execute(campaign_path, root, output_directory, repo, environment,
         _emit_progress(
             "ATOMIC_OUTCOME_PUBLICATION", "STARTED",
             "root-last outcome publication entered")
-        _write_new(staging / _OUTCOME_FILE, outcome)
+        outcome_raw = _write_new(staging / _OUTCOME_FILE, outcome)
         _fsync_directory(staging)
-        _reopen_core(campaign_path, root, staging, repo, operations)
+        _validate_transaction_staging(
+            campaign_path, root, staging, repo, operations,
+            expected_context=initial,
+            expected_artifacts={
+                "result": result,
+                "result_raw": result_raw,
+                "replay": replay,
+                "replay_raw": replay_raw,
+                "spec_raw": spec_raw,
+                "kernel": kernel,
+                "kernel_raw": kernel_raw,
+                "outcome": outcome,
+                "outcome_raw": outcome_raw,
+            })
         operations["replace"](os.fspath(staging), os.fspath(target))
         _fsync_directory(target.parent)
         reopened = _reopen_core(

@@ -72,12 +72,21 @@ def _context():
     }
 
 
-def _operations(events, terminal, *, fail=False, wrong_route=False):
+def _operations(
+        events, terminal, *, fail=False, wrong_route=False,
+        tamper_staging=False):
     context = _context()
+    context_load_count = 0
 
     def context_load(_campaign, *, root, repo):
-        del root, repo
+        nonlocal context_load_count
+        del repo
+        context_load_count += 1
         events.append("context-load")
+        if tamper_staging and context_load_count == 3:
+            staging, = Path(root).glob(
+                ".autotqft-complete-scalar-outcome-*")
+            (staging / "EXTRA").write_bytes(b"transaction tamper\n")
         return copy.deepcopy(context)
 
     def result_document():
@@ -204,9 +213,15 @@ def main():
         assert positive_events.count("positive-run") == 1
         assert positive_events.count("replay-run") == 1
         assert positive_events.count("identity-compute") == 1
+        assert positive_events.count("positive-validate") == 1
+        assert positive_events.count("replay-validate") == 1
+        assert positive_events.count("identity-validate") == 1
         assert OUTCOME._reopen_core(
             campaign, parent, positive_output, OUTCOME.POSITIVE.REPO,
             positive_operations) == positive
+        assert positive_events.count("positive-validate") == 2
+        assert positive_events.count("replay-validate") == 2
+        assert positive_events.count("identity-validate") == 2
 
         outcome_path = positive_output / OUTCOME._OUTCOME_FILE
         outcome_raw = outcome_path.read_bytes()
@@ -222,9 +237,14 @@ def main():
 
         extra = positive_output / "EXTRA"
         extra.write_bytes(b"not part of the outcome\n")
+        validation_counts = {
+            name: positive_events.count(name) for name in (
+                "positive-validate", "replay-validate", "identity-validate")}
         _rejects(lambda: OUTCOME._reopen_core(
             campaign, parent, positive_output, OUTCOME.POSITIVE.REPO,
             positive_operations), "an extra outcome leaf")
+        assert validation_counts == {
+            name: positive_events.count(name) for name in validation_counts}
         extra.unlink()
 
         unresolved_events = []
@@ -238,8 +258,23 @@ def main():
         assert unresolved["braided_category_identity_id"] is None
         assert "replay-run" not in unresolved_events
         assert "identity-compute" not in unresolved_events
+        assert unresolved_events.count("positive-validate") == 1
         assert {path.name for path in unresolved_output.iterdir()} == {
             OUTCOME._VERIFICATION, OUTCOME._OUTCOME_FILE}
+
+        tampered_events = []
+        tampered_output = parent / "tampered-staging"
+        _rejects(lambda: OUTCOME._execute(
+            os.fspath(campaign), os.fspath(parent), tampered_output,
+            OUTCOME.POSITIVE.REPO, dict(os.environ),
+            _operations(tampered_events, True, tamper_staging=True),
+            _test_token=OUTCOME._TEST_TOKEN),
+            "a transaction staging topology mutation")
+        assert not tampered_output.exists()
+        assert not any(name in tampered_events for name in (
+            "positive-validate", "replay-validate", "identity-validate"))
+        assert not tuple(parent.glob(
+            ".autotqft-complete-scalar-outcome-*"))
 
         wrong_output = parent / "wrong-route"
         _rejects(lambda: OUTCOME._execute(
@@ -275,6 +310,7 @@ def main():
     print(
         "theory_complete_scalar_braided_candidate_outcome_test: PASS "
         "terminal=1 unresolved=1 interrupted=0-complete "
+        "transaction_replay=lightweight public_reopen=full "
         "resume=false authority=false")
 
 

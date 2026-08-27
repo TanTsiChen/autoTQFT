@@ -23,14 +23,18 @@ output = abspath(ARGS[2])
 ispath(output) && error("finite-group scalar output must be fresh")
 isdir(dirname(output)) || error("finite-group scalar output parent is absent")
 
-family = if family_name == "Rep(D20)"
+family = if family_name == "Rep(S3)"
+    dihedral_irreducibles(3)
+elseif family_name == "Rep(D11-order22)"
+    dihedral_irreducibles(11)
+elseif family_name == "Rep(D20)"
     dihedral_irreducibles(10)
 elseif family_name == "Rep(D26)"
     dihedral_irreducibles(13)
 elseif family_name == "Rep(Dic5)"
     dicyclic_irreducibles(5)
 else
-    error("unsupported finite-group rank-eight family")
+    error("unsupported finite-group scalar family")
 end
 
 category = construct_scalar_category(

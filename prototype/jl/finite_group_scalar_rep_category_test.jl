@@ -112,10 +112,15 @@ mktempdir() do directory
         returns = [(event.phase, event.completed, event.total) for event in events
                    if event.state == "RETURNED"]
         starts == [
+            ("EXACT_SPEC_VALUE_RECONSTRUCTION",
+             case.counts[2] + case.counts[3]),
             ("SCALAR_PENTAGON", case.equations[1]),
             ("SCALAR_HEXAGON", case.equations[2]),
         ] || error("$(case.name) progress denominator changed")
         returns == [
+            ("EXACT_SPEC_VALUE_RECONSTRUCTION",
+             case.counts[2] + case.counts[3],
+             case.counts[2] + case.counts[3]),
             ("SCALAR_PENTAGON", case.equations[1], case.equations[1]),
             ("SCALAR_HEXAGON", case.equations[2], case.equations[2]),
         ] || error("$(case.name) progress closure changed")

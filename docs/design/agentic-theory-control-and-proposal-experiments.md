@@ -480,6 +480,15 @@ and its output remains one terminal pair candidate with no stable category
 identity, partition, quotient, census, external-comparison, novelty, release,
 writer, or product authority.
 
+The focused handoff control now also consumes two terminal pair outcomes in
+the existing category-v2 selected-scope layer. Three complete verified
+presentations form one two-member equivalence class and one singleton class;
+the retained equivalence proof spans the first class and the retained exact
+based-ring obstruction separates the two canonical class anchors. Every scope
+member appears exactly once and no indeterminate pair remains. This is a
+finite in-memory contract control with domain-cover and census flags false,
+not a persisted or real Z5 partition, global quotient, or category identity.
+
 The first symmetry-facing implementation checkpoint is now concrete, but it is
 still a calibration surface rather than a discovery result.  It freezes all
 eight two-by-two binary matrices on `V4 = (Z2)^2` whose symmetrization is

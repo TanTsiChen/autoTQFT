@@ -11,6 +11,7 @@ import cyclic_near_group_seed_survivor_category_v2_handoff as HANDOFF
 import cyclic_near_group_seed_survivor_equivalence as EQUIVALENCE
 import cyclic_near_group_seed_survivor_verification as VERIFY
 import cyclic_near_group_seed_survivor_verification_test as VERIFY_TEST
+import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_object_executor as OBJECT
 
 
@@ -139,9 +140,17 @@ def main():
         }
         rank_distinct_root, _rank_distinct_document = _verified_root(
             parent, "rank-distinct", rank_distinct)
+        equivalent_anchor_id = pair_body["subjects"][0]["presentation"][
+            "artifact_id"]
+        verified_roots = {
+            left_document["body"]["subject"]["artifact_id"]: left_root,
+            right_document["body"]["subject"]["artifact_id"]: right_root,
+        }
+        equivalent_anchor_root = verified_roots[equivalent_anchor_id]
         distinct_root = parent / "pair-distinct"
         distinct = EQUIVALENCE._execute_with_commit(
-            left_root, rank_distinct_root, distinct_root, "d" * 40,
+            equivalent_anchor_root, rank_distinct_root, distinct_root,
+            "d" * 40,
             environment=dict(os.environ))
         assert distinct["body"]["matrix_pair_outcome"] == "DISTINCT"
         assert distinct["body"]["matrix_pair_proof_kind"] == (
@@ -165,9 +174,39 @@ def main():
             row["presentation"]["artifact_id"]: row["subject_key"]
             for row in distinct_body["subjects"]
         }
-        shared_subject_id = left_document["body"]["subject"]["artifact_id"]
-        assert equivalent_keys[shared_subject_id] == distinct_keys[
-            shared_subject_id]
+        assert equivalent_keys[equivalent_anchor_id] == distinct_keys[
+            equivalent_anchor_id]
+
+        subjects_by_key = {}
+        for body in (pair_body, distinct_body):
+            for subject in body["subjects"]:
+                key = subject["subject_key"]
+                prior = subjects_by_key.setdefault(key, subject)
+                assert prior == subject
+        selected_scope = CATEGORY_V2.build_selected_scope(
+            tuple(subjects_by_key.values()))
+        equivalent_class = [
+            subject["subject_key"] for subject in pair_body["subjects"]]
+        distinct_only_key = next(
+            subject["subject_key"] for subject in distinct_body["subjects"]
+            if subject["presentation"]["artifact_id"] !=
+                equivalent_anchor_id)
+        partition = CATEGORY_V2.build_partition(
+            selected_scope, (equivalent_class, (distinct_only_key,)),
+            (adapted["pair_disposition"],
+             distinct_adapted["pair_disposition"]))
+        CATEGORY_V2.validate_partition_with_dependencies(
+            partition, selected_scope,
+            (adapted["pair_disposition"],
+             distinct_adapted["pair_disposition"]))
+        scope_body = selected_scope["canonical_identity"]["payload"]
+        partition_body = partition["canonical_identity"]["payload"]
+        assert scope_body["member_count"] == 3
+        assert partition_body["class_count"] == 2
+        assert partition_body["pair_proof_count"] == 2
+        assert partition_body["indeterminate_residual_count"] == 0
+        assert partition_body["domain_cover_established"] is False
+        assert partition_body["census_established"] is False
 
         first = result_root.joinpath(*result["body"]["artifact_index"][0][
             "file"].split("/"))
@@ -193,6 +232,7 @@ def main():
         "cyclic_near_group_seed_survivor_equivalence_test: two proved "
         "parents, existing exact matrix C7, complete reachable closure, "
         "equivalent/distinct endpoint-stable projected category-v2 handoff, "
+        "three-member two-class finite selected-scope partition, "
         "artifacts-first/root-last reopen, mutation, extra-file, interrupted-"
         "root, duplicate-pair, and fresh-root controls passed")
 

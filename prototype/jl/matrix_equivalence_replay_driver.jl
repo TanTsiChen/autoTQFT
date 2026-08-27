@@ -23,9 +23,13 @@ function main()
     output_absolute in Set(abspath.([
         candidate_path, reference_path, result_path])) &&
         error("output receipt must not overwrite an exact replay input")
+    progress =
+        MatrixEquivalencePersistedReplay.MatrixEquivalence.stderr_progress_callback(
+            "PERSISTED_PAIR_REPLAY")
     receipt =
         MatrixEquivalencePersistedReplay.replay_persisted_pair_result(
-            candidate_path, reference_path, profile, result_path)
+            candidate_path, reference_path, profile, result_path;
+            progress = progress)
     open(output_path, "w") do handle
         JSON.print(handle, receipt)
     end

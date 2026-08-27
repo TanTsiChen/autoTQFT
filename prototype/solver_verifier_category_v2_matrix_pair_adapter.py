@@ -653,7 +653,10 @@ def observe_fresh_terminal_replay(
             cwd=os.path.join(_HERE, "jl"),
             check=False,
             stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            # The receipt file owns the replay result. Structured,
+            # verdict-inert progress must remain visible to long-running
+            # callers instead of being trapped in this adapter process.
+            stderr=None,
             text=True,
         )
         if completed.returncode != 0:

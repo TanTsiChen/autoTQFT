@@ -406,6 +406,30 @@ end
           file_sha256(positive_path)
     assert_no_authority(positive_receipt)
 
+    positive_progress = Any[]
+    positive_callback = (
+            phase, unit_kind, unit_id, ordinal, count, state;
+            message = nothing) -> push!(positive_progress, (
+                phase = String(phase), unit_kind = String(unit_kind),
+                unit_id = String(unit_id), ordinal = ordinal,
+                count = count, state = String(state), message = message))
+    positive_observed = replay_persisted_pair_result(
+        candidate_path, renamed_path, "fusion_category", positive_path;
+        progress = positive_callback)
+    @test positive_observed == positive_receipt
+    @test count(
+        event -> event.phase == "MATRIX_PENTAGON" &&
+            event.state == "STARTED",
+        positive_progress) == 2
+    @test any(
+        event ->
+            event.phase == "PERSISTED_BASED_RING_ISOMORPHISM_SEARCH" &&
+            event.state == "RETURNED",
+        positive_progress)
+    @test [event.state for event in positive_progress
+           if event.phase == "PERSISTED_GAUGE_WITNESS_REPLAY"] ==
+          ["STARTED", "RETURNED"]
+
     extra_positive = deepcopy(positive)
     extra_positive["evidence"]["unreplayed_provenance"] = "forbidden"
     extra_positive_receipt = replay_document(
@@ -546,6 +570,32 @@ end
     @test negative_receipt["proof_replay"][
               "categorical_proposition_compiler_independent"] === false
     assert_no_authority(negative_receipt)
+
+    negative_progress = Any[]
+    negative_callback = (
+            phase, unit_kind, unit_id, ordinal, count, state;
+            message = nothing) -> push!(negative_progress, (
+                phase = String(phase), unit_kind = String(unit_kind),
+                unit_id = String(unit_id), ordinal = ordinal,
+                count = count, state = String(state), message = message))
+    negative_observed = replay_persisted_pair_result(
+        candidate_path, twisted_path, "fusion_category", negative_path;
+        progress = negative_callback)
+    @test negative_observed == negative_receipt
+    # The two proved endpoints are each loaded once for the whole replay.
+    # Certificate replay consumes those loaded exact sides instead of
+    # repeating both complete parent predicates for every label map.
+    @test count(
+        event -> event.phase == "MATRIX_PENTAGON" &&
+            event.state == "STARTED",
+        negative_progress) == 2
+    negative_certificate_events = [
+        event for event in negative_progress
+        if event.phase == "PERSISTED_UNIT_IDEAL_CERTIFICATE_REPLAY"]
+    @test [event.state for event in negative_certificate_events] ==
+          ["STARTED", "RETURNED"]
+    @test negative_certificate_events[1].count == 1
+    @test occursin("verified=true", negative_certificate_events[2].message)
 
     extra_negative = deepcopy(negative)
     extra_negative["evidence"]["unreplayed_provenance"] = "forbidden"

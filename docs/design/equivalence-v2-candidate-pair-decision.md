@@ -226,12 +226,18 @@ argument for each verdict, is
 - `prototype/jl/src/MatrixEquivalencePersistedReplay.jl` plus
   `prototype/jl/matrix_equivalence_replay_driver.jl` — proposal-only replay of
   one serialized terminal result against exact candidate, reference, and
-  result bytes. It re-proves both requested parent profiles, uses a separately
-  written exhaustive unit-fixing ring-map enumerator, replays the positive
-  dual-label witness, and requires either an empty map set or one engine-free
-  unit-ideal identity for every exhausted map on a negative. The unit-ideal
-  generator reconstruction and parent loader still come from the producer's
-  audited implementation, so this is persisted exact replay but not an
+  result bytes. It re-proves both requested parent profiles once for the whole
+  replay, retains those exact loaded sides while replaying every declared
+  certificate, uses a separately written exhaustive unit-fixing ring-map
+  enumerator, replays the positive dual-label witness, and requires either an
+  empty map set or one engine-free unit-ideal identity for every exhausted map
+  on a negative. Reusing the already proved sides removes repeated complete
+  endpoint verification; certificate-local exact hashes plus the whole-call
+  pre/post byte bindings remain mandatory. The CLI forwards verdict-inert
+  stderr progress for endpoint equations, ring-map enumeration, positive
+  witness replay, and per-certificate negative replay. The unit-ideal generator
+  reconstruction and parent loader still come from the producer's audited
+  implementation, so this is persisted exact replay but not an
   implementation-independent negative compiler. Process separation is
   established when the CLI is launched in a new process; the receipt does not
   attest launch history, producer/search provenance, or caller isolation.
@@ -244,7 +250,7 @@ argument for each verdict, is
   requires the receipt-consuming route to return the same positive and
   negative proof kinds; this mechanically demonstrates that C1--C5 are not
   replayed while C7 still runs.
-- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — 148-assertion
+- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — 157-assertion
   fresh-process battery for all terminal proof kinds, exact envelope/route
   binding, cross-profile rejection, equal-rank nonisomorphic ring exhaustion,
   and complete multi-map unit-ideal coverage.
@@ -335,9 +341,10 @@ performance budget, or an operational limit:
   `prototype/matrix_equivalence_test.py --julia`, remained green:
   operational 2/2, result 10/10, pointed Z2 18/18, pointed Z3 10/10, pointed
   V4 10/10, A4 positive 26/26, A4 negative 7/7, and fail-closed 8/8.
-- `prototype/jl/matrix_equivalence_persisted_replay_test.jl`: 148/148 passed
-  in 3 min 36.1 s, preserving the standalone persisted-replay oracle and its
-  fail-closed controls.
+- `prototype/jl/matrix_equivalence_persisted_replay_test.jl`: 157/157 passed
+  in 6 min 55.4 s, preserving the standalone persisted-replay oracle and its
+  fail-closed controls while mechanically checking one complete endpoint load
+  per side and the new verdict-inert phase stream.
 
 ## 7. What this closes and what stays open
 

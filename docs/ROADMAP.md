@@ -4118,6 +4118,15 @@ denominator or category byte. Canonical Z3/N1 and the 18-test survivor
 compilation controls pass. A generic common-number-field conversion did not
 return within a bounded 120-second experiment and was rejected as a direct
 replacement; a narrower generator-based optimization remains experimental.
+The exact-sum successor at `b2033691` also replaces repeated whole-dictionary
+copies by one in-place exact accumulation while preserving cancellation of
+zero coefficients. Both canonical Z3 branches, their 5,346-pentagon checks,
+and the 18-test survivor compiler contract pass. An adjacent survivor-ten A/B
+reproduced the same complete spec bytes: the optimized and predecessor
+endomorphism phases were about 29.82 and 29.30 seconds, while their exact-F
+phases were about 24.54 and 24.72 seconds. This establishes the lower-copy
+implementation and exact output invariance, but no measurable low-degree
+wall-clock improvement and no degree-sixteen runtime claim.
 The next identity
 boundary is now connected without a new gauge solver: a positive
 survivor-verification root exports one exact parent row into the existing
@@ -4135,11 +4144,25 @@ category-v2 subject key across every pair in the finite proposal scope. The
 handoff validates the proved-parent kernel's complete fixed provenance through
 the existing archive/executor contract, then emits and retains a content-bound
 projection containing only the unchanged mathematical pair-result fields.
-The generic persisted replayer remains unchanged and therefore still rejects
-every extra evidence field; it freshly proves the projected exact witness
+The generic persisted replayer continues to reject every extra evidence
+field; it freshly proves the projected exact witness
 against the same two bound presentations. The source parent kernel, projected
 result bytes, replay receipt, and endpoint receipts remain separate exact
 dependencies.
+The persisted replay successor now exposes those long fresh checks through
+verdict-inert stderr progress: complete endpoint pentagon/hexagon predicates,
+the separately implemented based-ring-map search, positive gauge replay, and
+each negative unit-ideal certificate all have explicit lifecycle events. It
+also retains each freshly proved endpoint once for the whole replay rather
+than reloading and re-proving both complete categories for every negative
+certificate. Certificate-local exact path hashes and whole-call pre/post byte
+bindings remain in force, so this removes duplicated computation without
+weakening the proposition or turning progress into evidence.
+A fresh Python `--julia` adapter control then passed both terminal
+`EQUIVALENT` and `DISTINCT` assembly while the complete replay phase stream
+remained visible in the outer process. Receipt forgery, byte mutation,
+observation copying or serialization, and double consumption still fail
+closed.
 The focused A4 control closes the full positive-parent, parent-kernel, fresh-
 replay, and endpoint-stable category-v2 route. This still decides one pair
 only. The same focused boundary now composes three fully verified control

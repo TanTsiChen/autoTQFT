@@ -240,17 +240,32 @@ def julia_controls():
             "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
         )
 
-        observation = MATRIX_PAIR.observe_fresh_terminal_replay(
-            candidate_path=FIXTURE,
-            candidate_reference=candidate_reference,
-            reference_path=reference_path,
-            reference_reference=reference_reference,
-            profile="fusion_category",
-            result_path=result_path,
-            result_reference=result_reference,
-            julia_bin=julia_bin,
-            julia_project=julia_project,
-        )
+        original_run = MATRIX_PAIR.subprocess.run
+        replay_launches = []
+
+        def observed_run(argv, **kwargs):
+            assert kwargs["stdout"] is subprocess.PIPE
+            assert kwargs["stderr"] is None
+            assert kwargs["check"] is False
+            replay_launches.append(tuple(argv))
+            return original_run(argv, **kwargs)
+
+        MATRIX_PAIR.subprocess.run = observed_run
+        try:
+            observation = MATRIX_PAIR.observe_fresh_terminal_replay(
+                candidate_path=FIXTURE,
+                candidate_reference=candidate_reference,
+                reference_path=reference_path,
+                reference_reference=reference_reference,
+                profile="fusion_category",
+                result_path=result_path,
+                result_reference=result_reference,
+                julia_bin=julia_bin,
+                julia_project=julia_project,
+            )
+        finally:
+            MATRIX_PAIR.subprocess.run = original_run
+        assert len(replay_launches) == 1
         original_candidate_id = candidate_reference["artifact_id"]
         candidate_reference["artifact_id"] = "mutated-caller-owned-reference"
         rejects(lambda: copy.copy(observation), "copied replay observation")

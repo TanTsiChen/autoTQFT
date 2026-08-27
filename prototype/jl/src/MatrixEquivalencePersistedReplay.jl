@@ -232,14 +232,19 @@ function _valid_envelope(result, requested_profile,
     (true, "")
 end
 
-function _load_proved_pair(candidate_path, reference_path, profile)
+function _load_proved_pair(
+        candidate_path, reference_path, profile; progress = nothing)
     candidate, candidate_state, _ =
-        MatrixEquivalence._load_side(candidate_path, profile)
+        MatrixEquivalence._load_side(
+            candidate_path, profile;
+            progress = progress, unit_id = "persisted-candidate")
     candidate !== nothing && candidate_state == "PROVED" ||
         return (nothing, nothing,
                 "candidate does not replay as proved at the bound profile")
     reference, reference_state, _ =
-        MatrixEquivalence._load_side(reference_path, profile)
+        MatrixEquivalence._load_side(
+            reference_path, profile;
+            progress = progress, unit_id = "persisted-reference")
     reference !== nothing && reference_state == "PROVED" ||
         return (nothing, nothing,
                 "reference does not replay as proved at the bound profile")
@@ -373,7 +378,7 @@ This adapter is search-independent but shares the landed matrix-equation
 checker; it is not an implementation-independent verifier.
 """
 function _replay_equivalent(candidate, reference, evidence,
-                            profile, isomorphisms)
+                            profile, isomorphisms; progress = nothing)
     _has_exact_fields(evidence, _EQUIVALENT_EVIDENCE_FIELDS) ||
         return (false, Dict{String,Any}(),
                 "positive evidence has the wrong exact field set")
@@ -450,12 +455,22 @@ function _replay_equivalent(candidate, reference, evidence,
     gauge === nothing &&
         return (false, Dict{String,Any}(),
                 "serialized target-basis gauge is malformed")
+    MatrixEquivalence._emit_progress(
+        progress, "PERSISTED_GAUGE_WITNESS_REPLAY", "PAIR",
+        "candidate-reference", 1, 1, "STARTED")
+    started = time_ns()
     replay = DualBasis.verify_matrix_parent_gauge_witness_dual_basis(
             candidate.labels, candidate.unit, candidate.fusion,
             reference.labels, reference.unit, reference.fusion,
             reference.FM, braided ? reference.RM : nothing,
             candidate.FM, braided ? candidate.RM : nothing,
             mapping, gauge)
+    MatrixEquivalence._emit_progress(
+        progress, "PERSISTED_GAUGE_WITNESS_REPLAY", "PAIR",
+        "candidate-reference", 1, 1, "RETURNED";
+        message =
+            "proved=$(replay[1] == :PROVED) " *
+            "elapsed_ns=$(time_ns() - started)")
     replay[1] == :PROVED ||
         return (false, Dict{String,Any}(),
                 "dual-label-basis exact witness replay failed")
@@ -515,8 +530,8 @@ The generator compiler remains shared, so this is not
 implementation-independent.
 """
 function _replay_unit_ideal_distinct(
-        candidate_path, reference_path,
-        candidate, profile, evidence, isomorphisms)
+        candidate, reference, profile, evidence, isomorphisms;
+        progress = nothing)
     _has_exact_fields(
         evidence, _UNIT_IDEAL_DISTINCT_EVIDENCE_FIELDS) ||
         return (false, Dict{String,Any}(),
@@ -547,7 +562,7 @@ function _replay_unit_ideal_distinct(
         for sigma in isomorphisms)
     expected_braided = profile == "braided_fusion_category"
     replayed_maps = Set{Any}()
-    for certificate in certificates
+    for (ordinal, certificate) in enumerate(certificates)
         _has_exact_fields(
             certificate, _UNIT_IDEAL_CERTIFICATE_FIELDS) ||
             return (false, Dict{String,Any}(),
@@ -571,8 +586,25 @@ function _replay_unit_ideal_distinct(
             return (false, Dict{String,Any}(),
                     "unit-ideal certificate maps are missing, extraneous, or duplicated")
         end
-        MatrixEquivalence.replay_distinct_certificate(
-            candidate_path, reference_path, certificate) ||
+        unit_id = "certificate-" * lpad(string(ordinal), 6, '0')
+        generator_count = length(certificate["generators"])
+        cofactor_count = length(certificate["cofactors"])
+        MatrixEquivalence._emit_progress(
+            progress, "PERSISTED_UNIT_IDEAL_CERTIFICATE_REPLAY",
+            "CERTIFICATE", unit_id, ordinal, length(certificates),
+            "STARTED";
+            message =
+                "generators=$generator_count cofactors=$cofactor_count")
+        started = time_ns()
+        replayed = MatrixEquivalence._replay_distinct_certificate_loaded(
+            candidate, reference, certificate)
+        MatrixEquivalence._emit_progress(
+            progress, "PERSISTED_UNIT_IDEAL_CERTIFICATE_REPLAY",
+            "CERTIFICATE", unit_id, ordinal, length(certificates),
+            "RETURNED";
+            message =
+                "verified=$replayed elapsed_ns=$(time_ns() - started)")
+        replayed ||
             return (false, Dict{String,Any}(),
                     "an exact unit-ideal certificate failed engine-free replay")
         push!(replayed_maps, key)
@@ -593,7 +625,9 @@ function _replay_unit_ideal_distinct(
      "")
 end
 
-function _replay_terminal(candidate_path, reference_path, profile, result)
+function _replay_terminal(
+        candidate_path, reference_path, profile, result;
+        progress = nothing)
     outcome = result["outcome"]
     proof_kind = result["proof_kind"]
     outcome isa String && proof_kind isa String ||
@@ -603,18 +637,28 @@ function _replay_terminal(candidate_path, reference_path, profile, result)
         return (false, Dict{String,Any}(),
                 "serialized result is not terminal")
     candidate, reference, load_error = _load_proved_pair(
-        candidate_path, reference_path, profile)
+        candidate_path, reference_path, profile; progress = progress)
     candidate === nothing &&
         return (false, Dict{String,Any}(), load_error)
+    MatrixEquivalence._emit_progress(
+        progress, "PERSISTED_BASED_RING_ISOMORPHISM_SEARCH", "PAIR",
+        "candidate-reference", 1, 1, "STARTED")
+    isomorphism_started = time_ns()
     isomorphisms = _unit_fixing_based_ring_isomorphisms(
         candidate, reference)
+    MatrixEquivalence._emit_progress(
+        progress, "PERSISTED_BASED_RING_ISOMORPHISM_SEARCH", "PAIR",
+        "candidate-reference", 1, 1, "RETURNED";
+        message =
+            "isomorphisms=$(length(isomorphisms)) " *
+            "elapsed_ns=$(time_ns() - isomorphism_started)")
     evidence = result["evidence"]
 
     if outcome == "EQUIVALENT" &&
        proof_kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
         return _replay_equivalent(
             candidate, reference, evidence,
-            profile, isomorphisms)
+            profile, isomorphisms; progress = progress)
     elseif outcome == "DISTINCT" &&
            proof_kind ==
                "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION"
@@ -623,8 +667,8 @@ function _replay_terminal(candidate_path, reference_path, profile, result)
            proof_kind ==
                "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION"
         return _replay_unit_ideal_distinct(
-            candidate_path, reference_path,
-            candidate, profile, evidence, isomorphisms)
+            candidate, reference, profile, evidence, isomorphisms;
+            progress = progress)
     end
     (false, Dict{String,Any}(),
      "outcome and proof kind are not an admitted terminal proposal pair")
@@ -638,7 +682,8 @@ paths are hashed before and after replay.  Production callers should still use
 immutable content-addressed paths; any detected replacement is rejected.
 """
 function replay_persisted_pair_result(
-        candidate_path, reference_path, requested_profile, result_path)
+        candidate_path, reference_path, requested_profile, result_path;
+        progress = nothing)
     candidate_binding = Dict{String,Any}()
     reference_binding = Dict{String,Any}()
     result_binding = Dict{String,Any}()
@@ -690,7 +735,7 @@ function replay_persisted_pair_result(
 
         replayed, proof_replay, replay_error = _replay_terminal(
             candidate_path, reference_path,
-            requested_profile, result)
+            requested_profile, result; progress = progress)
 
         _, candidate_after = _byte_binding(
             candidate_path, "candidate", "application/json")

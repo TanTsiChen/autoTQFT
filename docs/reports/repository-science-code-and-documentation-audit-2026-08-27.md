@@ -304,7 +304,7 @@ production backend, or grant scientific authority.
 
 | priority | line | next closure condition |
 |---|---|---|
-| E0 | rapid complete-category search | implement the selected bounded nontrivial-associator pointed-`V4` quadratic-form stratum through complete exact `N/F/R`, terminal identity, and equivalence/deduplication; run the first real matched proposal pair when a real harness exists; inspect complete denominators before widening to rank 8 or reallocating methods |
+| E0 | rapid complete-category search | run the implemented and ordinary-verifier-qualified 32-point nontrivial-associator pointed-`V4` quadratic-form stratum through retained terminal SP2 identity and exact equivalence/deduplication; run the first real matched proposal pair when a real harness exists; inspect complete denominators before widening to rank 8 or reallocating methods |
 | E1 | solver, verifier, equivalence, performance, and observability | retain the now-closed transaction-staging duplicate-work boundary and use terminal or phase-native A1/R4/Z5 evidence to remove only the next measured duplicate exact work, expose remaining black boxes, and improve exact equivalence; accept only equation/output-preserving changes and never patch a live run |
 | E2 | external benchmark and lane-neutral product boundary | close source-owned AnyonWiki/GHY/Kac semantic residuals and complete record dispositions; separately implement ADR-0050 P0--P3 comparison, exact current scope, trust selection, and immutable product activation at their dependencies |
 | E3 | assurance and common writer | attach claim-selected independent evidence, released category identity/admission, and the common writer to retained candidates without repeating proposal or category algebra |
@@ -321,13 +321,13 @@ can be inferred from a valid candidate.
 1. Configure and run the real generated matched pair twice under the frozen
    harness; inspect generation manifests and cheap exactification accounting
    before expensive `F/R` work.
-2. Implement the selected 32-point pointed-`V4` quadratic-form stratum,
-   including its nontrivial associators, as a deterministic parameter-to-
-   complete-exact-`N/F/R` compiler. Route every scalar terminal through the
-   now-qualified finite-symmetry/retained-outcome composition and terminal SP2
-   equivalence/deduplication. Keep deterministic, real-LLM, and GAP controls in
-   the same accounting without treating method as a coordinate or verdict;
-   do not widen to rank 8 before inspecting the complete bounded denominator.
+2. Retain the implemented 32-point pointed-`V4` quadratic-form compiler and
+   its 32-positive/one-negative canonical-verifier qualification. Route every
+   point through the finite-symmetry/retained-outcome composition, then compute
+   the complete terminal SP2 identity/equivalence partition and exact
+   deduplication. Keep deterministic, real-LLM, and GAP controls in the same
+   accounting without treating method as a coordinate or verdict; do not
+   widen to rank 8 before inspecting the complete bounded denominator.
 3. Connect retained terminal identities to the existing equivalence and
    deduplication owners. Add profile-specific adapters only where the scalar
    owner does not apply; the general-matrix identity gap remains explicit. Do

@@ -722,14 +722,15 @@ The equal distinct-identity yield supplies no evidence for a structural-arm
 advantage.  Hidden inference compute was not attested, and this known-family
 calibration still cannot select an LLM share or permanent proposer role.
 
-The selected next bounded stratum is the 32 labelled quadratic-form parameters
+The selected bounded stratum is the 32 labelled quadratic-form parameters
 on `V4=(Z/2)^2`: `p^(0),p^(1)` each range over `0,1,2,3`, while
 `q^(0,1)` ranges over `0,1`. Braunling, Theorem 8.1 and equations (8.1)--(8.2),
 supplies the explicit abelian `3`-cocycle representative: its multiplicative
 `h` becomes scalar `F` and its `c` becomes scalar `R` in the repository
-convention. The implementation must materialize complete exact `N/F/R`, encode
-all fourth roots without numerical selectors, and pass the ordinary verifier
-and SP2 identity/equivalence before a point contributes to yield.
+convention. Its implementation materializes complete exact `N/F/R` and
+encodes all fourth roots without numerical selectors. Ordinary-verifier
+qualification is complete; SP2 identity/equivalence remains required before a
+point contributes to distinct-category yield.
 <!-- scientific-ref:Braunling_pointed_braided_quadratic_cocycle@arxiv_2005_05243v1 -->
 
 This finite source parameter cover includes nontrivial associators and moves
@@ -740,6 +741,19 @@ and measure the first discovery-oriented compiler/dedup loop before rank-eight
 widening. Neither an `N` tensor nor uncompiled numerical invariants count as a
 category, and this work does not wait for the running rank-four category-
 coordinate search.
+
+The constructor/ordinary-verifier checkpoint is now implemented.  The strict
+parameter schema and deterministic constructor enumerate all 32 labelled
+points, emit complete exact `16 N / 27 F / 9 R`, and identify 24 points with
+nontrivial associator coordinates.  Per point, an implementation-local exact
+replay checks 256 cocycle pentagons plus 64 left and 64 right abelian
+hexagons.  An opt-in canonical Julia-verifier manifest then returned
+`PROVED` for all 32 complete specs and `DISPROVED` for a deliberate semion
+braiding mutation.  The shared proposal adapter and retained-outcome bridge
+pass their three-family focused controls.  These results qualify formula
+materialization and ordinary verification; they do not yet supply 32 retained
+terminal outcomes, an SP2 identity partition, equivalence classes, novelty,
+or any lifecycle authority.
 
 Exact commit `d610fa8abb77e6a4f1c3f97f4fc69bdd2dee8942` now closes the
 first genuine-multiplicity throughput calibration for that compiler boundary.

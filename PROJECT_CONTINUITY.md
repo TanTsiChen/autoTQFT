@@ -166,6 +166,15 @@ candidate freeze. This rule does not claim search completeness, novelty,
 release, or that one proposal method is generally superior. The owning
 decision is [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
 
+The first nontrivial-associator implementation now exercises that rule over
+the complete 32-point labelled pointed-`V4` quadratic-form denominator.  All
+points materialize exact `16/27/9` `N/F/R`; 24 have nontrivial `F`; local
+cocycle/hexagon checks and the canonical ordinary verifier accept all 32, while
+the canonical verifier rejects a one-coordinate semion mutation.  This is a
+constructor/verifier checkpoint, not 32 distinct categories: terminal SP2
+identity, exact equivalence/deduplication, retained-outcome accounting, and
+external comparison remain separate downstream obligations.
+
 ### Count composed reopen work before accepting a retained-outcome path
 
 **Lesson:** nested root-last owners can be scientifically correct yet multiply

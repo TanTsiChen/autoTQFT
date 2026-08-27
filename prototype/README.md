@@ -2577,9 +2577,10 @@ are separate propositions.
   input. It owns no proposer, solver, verifier mathematics, database,
   assurance, novelty, release, writer, or product decision.
 - `theory_finite_symmetry_complete_scalar_braided_outcome.py` is the thin
-  finite-symmetry handoff into that owner. It accepts one frozen pointed-V4 or
-  braided-TY-V4 parameter candidate, calls the existing deterministic proposal
-  adapter exactly once, retains the complete scalar `N/F/R` proposal as an
+  finite-symmetry handoff into that owner. It accepts one frozen pointed-V4,
+  braided-TY-V4, or pointed quadratic-form-V4 parameter candidate, calls the
+  existing deterministic proposal adapter exactly once, retains the complete
+  scalar `N/F/R` proposal as an
   ordinary claimed-presentation candidate/campaign, and delegates the only
   verifier, fresh replay, logical replay, and SP2 calls to the shared outcome
   owner. Its root-last bridge binds the source parameter, method-labelled
@@ -2597,6 +2598,20 @@ are separate propositions.
   materialization are checked before that expensive call. This removes
   duplicate identity work without turning a returned summary into durable
   evidence or resume state.
+- `symmetry_pointed_quadratic_form_v4.py` owns the selected complete labelled
+  `V4=(Z/2)^2` quadratic-form source stratum.  It enumerates exactly
+  `p0,p1 in Z/4` and `q01 in Z/2`, hence 32 points, and uses the registered
+  finite-abelian cocycle formula to emit complete exact `16 N / 27 F / 9 R`.
+  Twenty-four points have nontrivial associators.  For every point the
+  constructor checks 256 cocycle pentagons and both 64-equation abelian
+  hexagon families without invoking a solver or category verifier.  The
+  separate canonical Julia control proves all 32 complete presentations and
+  disproves one deliberately corrupted semion `R` coordinate.  The shared
+  proposal adapter and finite-symmetry bridge now accept this as their third
+  finite family.  These controls do not compute an automorphism quotient,
+  terminal SP2 partition, external novelty, admission, release, or product
+  state; running and deduplicating the full retained-outcome denominator is
+  next.
 - `candidate_equivalence.py` decides one frozen candidate/reference pair. It
   first proves the candidate profile and the reference based ring. Exhaustive
   nonisomorphism of their exact fusion tensors is a necessary-invariant

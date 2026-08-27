@@ -23,6 +23,7 @@ import solver_verifier_object_executor as OBJECT
 import symmetry_a1_s1 as A1
 import symmetry_braided_tambara_yamagami_v4 as BRAIDED_TY_V4
 import symmetry_pointed_bicharacter as POINTED_BICHARACTER
+import symmetry_pointed_quadratic_form_v4 as POINTED_QUADRATIC_V4
 import theory_candidate as CANDIDATE
 
 
@@ -849,6 +850,19 @@ def propose_braided_ty_v4_symmetry_category(
             "complete unverified exact N/F/R presentation"))
 
 
+def propose_pointed_quadratic_v4_symmetry_category(
+        candidate_raw, *, root, source_mode="source_blind_discovery"):
+    """Compile one labelled V4 quadratic-form parameter into complete N/F/R."""
+    return _propose_finite_symmetry_parameter_category(
+        candidate_raw, root=root, source_mode=source_mode,
+        constructor=POINTED_QUADRATIC_V4,
+        label="pointed quadratic-form V4",
+        origin_suffix=lambda parameter: parameter["body"]["parameter_code"],
+        completion_detail=(
+            "one frozen V4 quadratic-form parameter materialized one "
+            "complete unverified exact N/F/R presentation"))
+
+
 def verify_one_proposal(
         batch, proposal_id, *, parent_execution=None, environment=None):
     """Dispatch exactly one archived proposal to its route-scoped verifier.
@@ -898,7 +912,8 @@ def verify_one_proposal(
             environment=environment)
     if route in {
             POINTED_BICHARACTER.CONSTRUCTOR_ROUTE,
-            BRAIDED_TY_V4.CONSTRUCTOR_ROUTE}:
+            BRAIDED_TY_V4.CONSTRUCTOR_ROUTE,
+            POINTED_QUADRATIC_V4.CONSTRUCTOR_ROUTE}:
         if (
                 parent_execution is not None or
                 body["target_profile"] !=

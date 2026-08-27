@@ -48,7 +48,8 @@
         "parameter_schema": {
           "enum": [
             "symmetry-pointed-bicharacter-parameter@v1-candidate",
-            "symmetry-braided-ty-v4-parameter@v1-candidate"
+            "symmetry-braided-ty-v4-parameter@v1-candidate",
+            "symmetry-pointed-quadratic-form-v4-parameter@v1-candidate"
           ]
         },
         "constructor_route": {

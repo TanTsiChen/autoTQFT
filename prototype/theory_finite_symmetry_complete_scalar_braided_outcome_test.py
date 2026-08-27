@@ -18,6 +18,7 @@ import discovery_candidate_context as CONTEXT
 import solver_verifier_proposal_adapters as PROPOSAL
 import symmetry_braided_tambara_yamagami_v4 as BRAIDED_TY
 import symmetry_pointed_bicharacter as POINTED
+import symmetry_pointed_quadratic_form_v4 as POINTED_QUADRATIC
 import theory_candidate as CANDIDATE
 import theory_finite_symmetry_complete_scalar_braided_outcome as BRIDGE
 
@@ -242,9 +243,28 @@ def main():
         assert (len(ty_spec["N"]), len(ty_spec["F"]), len(ty_spec["R"])) == (
             28, 106, 19)
 
+        quadratic_parameter = POINTED_QUADRATIC.build_parameter([1, 3], 1)
+        quadratic_file, _quadratic_candidate = _write_source(
+            source, "quadratic", quadratic_parameter, POINTED_QUADRATIC,
+            "deterministic_enumerator", "pointed-quadratic-test@v1")
+        quadratic_output = parent / "quadratic-output"
+        quadratic = _run(
+            quadratic_file, source, quadratic_output, operations)
+        assert quadratic["complete_exact_nfr_materialized"] is True
+        quadratic_spec = CI.loads_exact_json(
+            (quadratic_output / BRIDGE._SPEC_FILE).read_text(
+                encoding="utf-8"))
+        assert (
+            len(quadratic_spec["N"]),
+            len(quadratic_spec["F"]),
+            len(quadratic_spec["R"]),
+        ) == (16, 27, 9)
+        assert quadratic_spec["F"]["e1|e1|e1|e1|0|0"] == {
+            "rat": [-1, 1]}
+
     print(
         "theory_finite_symmetry_complete_scalar_braided_outcome_test: PASS "
-        "families=2 method_neutral_spec=true verifier_owner=shared "
+        "families=3 method_neutral_spec=true verifier_owner=shared "
         "interrupted=0-complete resume=false authority=false")
 
 

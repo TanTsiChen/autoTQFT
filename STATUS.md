@@ -62,6 +62,19 @@
 > context, not a comparative speed claim.  A separate fresh-process public
 > reopen returned zero, emitted exactly one 650-event cycle, and reproduced
 > the terminal summary byte-for-byte.
+> The selected pointed-`V4` quadratic-form compiler is now implemented rather
+> than merely planned.  It enumerates the complete labelled source-parameter
+> denominator `p0,p1 in Z/4`, `q01 in Z/2` (32 points), including 24 points
+> with a nontrivial associator, and materializes complete exact
+> `16 N / 27 F / 9 R` presentations with exact fourth roots.  Local exact
+> controls check all 256 group-cocycle pentagons and both 64-equation abelian
+> hexagon families at every point.  A canonical Julia-verifier control proved
+> all 32 presentations and disproved one deliberately corrupted semion
+> braiding; proposal-adapter and finite-symmetry bridge controls pass with all
+> three supported families.  This closes constructor and ordinary-verifier
+> qualification only.  No 32-point retained-outcome run, terminal SP2
+> partition/equivalence/deduplication, external comparison, or novelty claim
+> has yet closed; that terminal partition is the immediate E0 node.
 > These known controls grant no discovery,
 > novelty, release, or product authority.  The real generated-LLM matched pair
 > is implemented but remains scientifically unrun until a real configured

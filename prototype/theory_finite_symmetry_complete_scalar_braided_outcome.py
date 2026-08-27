@@ -35,6 +35,7 @@ import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_adapters as PROPOSAL
 import symmetry_braided_tambara_yamagami_v4 as BRAIDED_TY
 import symmetry_pointed_bicharacter as POINTED
+import symmetry_pointed_quadratic_form_v4 as POINTED_QUADRATIC
 import theory_candidate as CANDIDATE
 import theory_complete_scalar_braided_candidate_outcome as OUTCOME
 
@@ -93,6 +94,12 @@ _FAMILIES = MappingProxyType({
         "label": "braided TY V4",
         "proposer": PROPOSAL.propose_braided_ty_v4_symmetry_category,
         "route": BRAIDED_TY.CONSTRUCTOR_ROUTE,
+    }),
+    POINTED_QUADRATIC.PARAMETER_SCHEMA: MappingProxyType({
+        "constructor": POINTED_QUADRATIC,
+        "label": "pointed quadratic-form V4",
+        "proposer": PROPOSAL.propose_pointed_quadratic_v4_symmetry_category,
+        "route": POINTED_QUADRATIC.CONSTRUCTOR_ROUTE,
     }),
 })
 

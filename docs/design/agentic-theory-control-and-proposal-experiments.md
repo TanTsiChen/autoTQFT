@@ -722,11 +722,24 @@ The equal distinct-identity yield supplies no evidence for a structural-arm
 advantage.  Hidden inference compute was not attested, and this known-family
 calibration still cannot select an LLM share or permanent proposer role.
 
-The next discovery-oriented family must move beyond a known closed normal-form
-family.  Its first implementation slice must close the compiler from any
-proposed low-dimensional structure to complete exact category coordinates;
-neither an `N` tensor nor uncompiled numerical invariants count as a category.
-That work does not wait for the running rank-four category-coordinate search.
+The selected next bounded stratum is the 32 labelled quadratic-form parameters
+on `V4=(Z/2)^2`: `p^(0),p^(1)` each range over `0,1,2,3`, while
+`q^(0,1)` ranges over `0,1`. Braunling, Theorem 8.1 and equations (8.1)--(8.2),
+supplies the explicit abelian `3`-cocycle representative: its multiplicative
+`h` becomes scalar `F` and its `c` becomes scalar `R` in the repository
+convention. The implementation must materialize complete exact `N/F/R`, encode
+all fourth roots without numerical selectors, and pass the ordinary verifier
+and SP2 identity/equivalence before a point contributes to yield.
+<!-- scientific-ref:Braunling_pointed_braided_quadratic_cocycle@arxiv_2005_05243v1 -->
+
+This finite source parameter cover includes nontrivial associators and moves
+beyond the existing trivial-`F` bicharacter control, but it is still a known
+classification slice. It is not an automorphism quotient, external novelty
+result, or permanent proposer-allocation experiment. Its purpose is to close
+and measure the first discovery-oriented compiler/dedup loop before rank-eight
+widening. Neither an `N` tensor nor uncompiled numerical invariants count as a
+category, and this work does not wait for the running rank-four category-
+coordinate search.
 
 Exact commit `d610fa8abb77e6a4f1c3f97f4fc69bdd2dee8942` now closes the
 first genuine-multiplicity throughput calibration for that compiler boundary.

@@ -183,6 +183,22 @@ the remaining stream. Its non-isolated wall time is not a comparative speed
 claim. A separate fresh process then reopened the optimized root with one
 650-event cycle and reproduced its terminal summary byte-for-byte.
 
+The next measured duplicate was inside the retained-outcome owner's own
+unpublished staging transaction. Commit `bcb877c6` splits its validator into a
+lightweight private transaction check and the unchanged complete public
+reopen. The private check re-reads canonical bytes, topology, source bindings,
+and the exact outcome join and requires equality with validated producer
+returns; it grants no evidence or resume authority and runs no scientific
+validator. Focused controls reject staging-topology tampering before any deep
+validator and retain exactly one full public reopen after publication. The
+immutable same-input run returned zero with the same proposal artifact,
+claimed candidate, terminal disposition, and SP2 identity, while expected
+snapshot-bound wrapper IDs reminted. It emitted 1,950 inner events plus eight
+coarse stages, exactly three identity-validation cycles rather than four. The
+221.36-second non-isolated wall observation is not a comparative speed claim.
+A separate fresh process returned zero with one 650-event cycle and a
+byte-identical terminal summary.
+
 ## Implementation and release order
 
 1. Close fixed structured-proposal controls through complete `N/F/R`, the

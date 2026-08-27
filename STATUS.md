@@ -45,6 +45,23 @@
 > separate fresh-process public reopen returned zero, used exactly one
 > 650-event identity cycle, and reproduced the optimized terminal summary
 > byte-for-byte.
+> Commit `bcb877c6` closes the next measured duplicate-work boundary inside
+> the retained-outcome owner itself.  Its unpublished same-transaction staging
+> validator now checks canonical bytes, topology, source bindings, the outcome
+> join, and exact equality with the already validated producer returns without
+> running the scientific validators again.  The final public reopen remains
+> complete and unchanged.  Focused call-count, topology-tamper, interruption,
+> authority, and bridge controls pass.  An immutable same-input run returned
+> zero with the same source candidate, proposal artifact, claimed candidate,
+> terminal disposition, and
+> `SP2-sha256-5ded8201242ff3bc88f1ad877f00988ebac6418d2de4b47a939b1e3404bd3d67`;
+> only the expected
+> code-snapshot-bound campaign/outcome/bridge IDs reminted.  It emitted 1,950
+> inner events plus the same eight coarse stages, exactly three 650-event
+> cycles rather than four.  Its 221.36-second non-isolated wall observation is
+> context, not a comparative speed claim.  A separate fresh-process public
+> reopen returned zero, emitted exactly one 650-event cycle, and reproduced
+> the terminal summary byte-for-byte.
 > These known controls grant no discovery,
 > novelty, release, or product authority.  The real generated-LLM matched pair
 > is implemented but remains scientifically unrun until a real configured

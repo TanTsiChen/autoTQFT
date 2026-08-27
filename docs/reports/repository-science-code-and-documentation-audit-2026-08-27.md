@@ -236,6 +236,21 @@ comparative speed claim; the exact duplicate-work count is the qualified
 performance result. A separate fresh process publicly reopened the optimized
 root with exit zero, one 650-event cycle, and byte-identical terminal summary.
 
+Commit `bcb877c6` then removes the remaining duplicate scientific replay from
+the retained-outcome owner's unpublished staging tree. Its private transaction
+validator still reopens canonical bytes and topology, reconstructs source
+bindings and the outcome join, and requires exact equality with the validated
+producer returns; only the post-publication reopen invokes the full scientific
+validators. Focused controls cover call counts, staging-topology mutation,
+interruption cleanup, authority, and bridge composition. The immutable
+same-input run returned zero and preserved the source candidate, proposal
+artifact, claimed candidate, terminal disposition, and SP2 identity while the
+snapshot-bound campaign/outcome/bridge IDs reminted. The stream contains
+1,950 inner events plus eight coarse events, exactly three 650-event cycles.
+Its 221.36-second wall observation is non-isolated context, not a comparative
+speed claim. A separate fresh-process public reopen returned zero with exactly
+one 650-event cycle and reproduced the terminal summary byte-for-byte.
+
 ### Generated proposal experiment
 
 The generated context-free/literature-informed proposal bridge and existing
@@ -289,8 +304,8 @@ production backend, or grant scientific authority.
 
 | priority | line | next closure condition |
 |---|---|---|
-| E0 | rapid complete-category search | use the now-closed pointed-`V4` proposal-to-retained-outcome control to select a discovery-oriented symmetry stratum; run the first real matched proposal pair when a real harness exists; extend only profile-specific missing identity capabilities; inspect complete denominators before widening strata or reallocating methods |
-| E1 | solver, verifier, equivalence, performance, and observability | use the closed duplicate-reopen differential and terminal or phase-native A1/R4/Z5 evidence to remove the next measured duplicate exact work, expose remaining black boxes, and improve exact equivalence; accept only equation/output-preserving changes and never patch a live run |
+| E0 | rapid complete-category search | implement the selected bounded nontrivial-associator pointed-`V4` quadratic-form stratum through complete exact `N/F/R`, terminal identity, and equivalence/deduplication; run the first real matched proposal pair when a real harness exists; inspect complete denominators before widening to rank 8 or reallocating methods |
+| E1 | solver, verifier, equivalence, performance, and observability | retain the now-closed transaction-staging duplicate-work boundary and use terminal or phase-native A1/R4/Z5 evidence to remove only the next measured duplicate exact work, expose remaining black boxes, and improve exact equivalence; accept only equation/output-preserving changes and never patch a live run |
 | E2 | external benchmark and lane-neutral product boundary | close source-owned AnyonWiki/GHY/Kac semantic residuals and complete record dispositions; separately implement ADR-0050 P0--P3 comparison, exact current scope, trust selection, and immutable product activation at their dependencies |
 | E3 | assurance and common writer | attach claim-selected independent evidence, released category identity/admission, and the common writer to retained candidates without repeating proposal or category algebra |
 | E4 | declared scale windows and family manifests | expand category-coordinate finite windows and symmetry manifests only after the bounded loop is measured, observable, and identity-complete |
@@ -306,12 +321,13 @@ can be inferred from a valid candidate.
 1. Configure and run the real generated matched pair twice under the frozen
    harness; inspect generation manifests and cheap exactification accounting
    before expensive `F/R` work.
-2. Select the first discovery-oriented symmetry stratum beyond a closed known
-   normal form and implement its deterministic parameter-to-complete-category
-   compiler. Route every scalar terminal through the now-qualified finite-
-   symmetry/retained-outcome composition. Keep deterministic, real-LLM, and
-   GAP controls in the same terminal accounting without treating method as a
-   coordinate or verdict.
+2. Implement the selected 32-point pointed-`V4` quadratic-form stratum,
+   including its nontrivial associators, as a deterministic parameter-to-
+   complete-exact-`N/F/R` compiler. Route every scalar terminal through the
+   now-qualified finite-symmetry/retained-outcome composition and terminal SP2
+   equivalence/deduplication. Keep deterministic, real-LLM, and GAP controls in
+   the same accounting without treating method as a coordinate or verdict;
+   do not widen to rank 8 before inspecting the complete bounded denominator.
 3. Connect retained terminal identities to the existing equivalence and
    deduplication owners. Add profile-specific adapters only where the scalar
    owner does not apply; the general-matrix identity gap remains explicit. Do

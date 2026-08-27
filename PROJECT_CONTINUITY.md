@@ -179,12 +179,20 @@ reopen emitted exactly 650, showing that the composed run executed the same
 identity-validation cycle six times. The bridge had treated the shared
 outcome's already publicly reopened return as if it needed several additional
 deep reopens. The result bytes were correct, but the composition boundary was
-unnecessarily expensive.
+unnecessarily expensive. The first successor reduced this to four cycles by
+removing bridge-owned duplicate reopens. A second immutable same-input
+successor then separated private transaction validation from public scientific
+reopen: it emitted 1,950 inner events, exactly three cycles, retained the same
+proposal/category projection and SP2 identity, and passed a separate
+fresh-process one-cycle byte-identical public reopen.
 
 **Practice and boundary:** use an owner's returned, already-reopened summary
 only for private same-transaction staging validation; validate cheap outer
 topology and deterministic bytes before expensive child reopen; and retain one
-public physical reopen after the outer root is published. Prove call counts,
+public physical reopen after the outer root is published. Inside an unpublished
+same-transaction staging tree, re-read canonical bytes, topology, bindings,
+and joins and require exact equality with validated producer returns; do not
+turn that private check into a second scientific replay. Prove call counts,
 tamper-before-reopen behavior, interruption cleanup, and unchanged scientific
 projections with focused controls, then run an immutable same-input real
 differential. The returned summary is neither durable evidence nor resume

@@ -2565,6 +2565,13 @@ are separate propositions.
   replay, logical-validity, and identity validation. Focused call-count and
   staging-tamper controls require this one-public-reopen boundary; the private
   check is neither evidence nor resume state.
+  The immutable same-input `bcb877c6` control preserved the source candidate,
+  proposal artifact, claimed candidate, terminal disposition, and SP2 identity
+  while reducing the composed run from four 650-event scientific-validation
+  cycles to three. It emitted 1,950 inner events plus eight coarse stages. A
+  separate fresh-process public reopen returned zero with one 650-event cycle
+  and a byte-identical summary. The observed 221.36-second non-isolated wall
+  time is operational context, not a comparative speed claim.
   It creates no generic resume surface: an interrupted staging tree is not
   reusable, while a complete outcome is durable evidence rather than resume
   input. It owns no proposer, solver, verifier mathematics, database,

@@ -49,6 +49,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies the complete normal-basis fusion and scalar associator formulas used by the braided Tambara--Yamagami `V4` symmetry constructor.
 - **Applicability:** the repository specializes to the four-element abelian group `A=V4`, mechanically checks that `chi` is a symmetric nondegenerate sign bicharacter, and translates the source normalization to `n=4` and `tau=nu/sqrt(n)=tau_sign/2`. The source's `chi^-1` entries equal `chi` for sign values. Fusion associativity is checked locally and the ordinary exact verifier independently checks every pentagon; the citation grants no category identity, equivalence, novelty, admission, release, family-census, or product authority.
 
+### `Braunling_pointed_braided_quadratic_cocycle@arxiv_2005_05243v1`
+
+- **Source:** Oliver Braunling, [*Quinn's formula and abelian 3-cocycles for quadratic forms*](https://arxiv.org/abs/2005.05243) (2020).
+- **Pin:** arXiv:2005.05243v1.
+- **Locator:** Theorem 2.4 for the Eilenberg--Mac Lane trace isomorphism; Theorem 8.1, especially equations (8.1)--(8.2), for the finite direct-sum parameter ranges and explicit multiplicative associator `h` and braiding `c` representatives.
+- **Repository role:** supplies the finite-abelian quadratic-form parameterization and complete pointed braided `F/R` formulas for the bounded `V4=(Z/2)^2` nontrivial-associator symmetry stratum.
+- **Applicability:** specialize both cyclic orders to `2`, so `p^(0),p^(1)` each range over `0,1,2,3` and `q^(0,1)` ranges over `0,1`, giving 32 labelled parameter points. Coordinates use representatives `0,1`; the source's multiplicative `h(x,y,z)` is translated to the repository scalar associator `F`, and `c(x,y)` to scalar `R`. The constructor must encode every fourth root exactly and check the specialization locally; the ordinary exact verifier independently checks every pentagon and both hexagon families, and SP2 separately computes category identity/equivalence. The 32-point source parameter cover is not an automorphism quotient, external novelty result, admission, release, family census beyond the declared stratum, or product authority.
+
 ### `Siehler_braided_neargroup_formulas@arxiv_math_0011037v1`
 
 - **Source:** Jacob Siehler, [*Braided Near-group Categories*](https://arxiv.org/abs/math/0011037).

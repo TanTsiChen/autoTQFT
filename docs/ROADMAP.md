@@ -4108,7 +4108,17 @@ and 25 action-group observations and reproduced the previous canonical
 the exact and outer F phases fell by about 214.795 and 214.811 seconds, or
 92.260% and 92.247%. The persistent heavy-job set remained unchanged, but this
 is still a local implementation comparison rather than a universal runtime
-bound. The next identity
+bound. Historical degree-sixteen survivor traces now identify endomorphism
+replay as the next compiler bottleneck: three complete 236-unit phases took
+about 1,117.45, 1,118.22, and 1,200.01 seconds, with rho orthogonality and the
+single range-sum check dominating while the final covariance checks were
+short. Two new non-counting coordinates mark entry into the complete
+orthogonality block and the range-sum operation without changing any work
+denominator or category byte. Canonical Z3/N1 and the 18-test survivor
+compilation controls pass. A generic common-number-field conversion did not
+return within a bounded 120-second experiment and was rejected as a direct
+replacement; a narrower generator-based optimization remains experimental.
+The next identity
 boundary is now connected without a new gauge solver: a positive
 survivor-verification root exports one exact parent row into the existing
 frozen-family gate, and a two-root adapter delegates C7 to the existing full-

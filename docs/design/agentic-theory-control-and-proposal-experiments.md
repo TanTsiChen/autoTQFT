@@ -491,6 +491,21 @@ high-cost-block and 25 action-group observations, and reproduced the previous
 two F phases fell by about 214.795 and 214.811 seconds, or 92.260% and 92.247%.
 The persistent heavy-job set was unchanged; these remain local implementation
 comparisons rather than universal bounds.
+The degree-sixteen survivor runs expose the next bottleneck outside F. Three
+completed historical traces returned the 236-unit endomorphism replay in about
+1,117.45, 1,118.22, and 1,200.01 seconds. In one trace, the first 97 units
+through `RHO_ORTHOGONALITY|7|2` consumed about 435.31 seconds, while reaching
+the returned `RHO_RANGE_SUM` unit consumed a further 679.65 seconds; the final
+100 covariance units then returned in about 2.50 seconds. The compiler now
+emits one non-counting coordinate before the complete rho-orthogonality block
+and one immediately before the range-sum operation. This adds two stable
+landmarks rather than 236 per-unit messages and leaves every denominator and
+category byte unchanged. The canonical Z3 and generic N1 controls pass. A
+direct use of the generic Hecke common-number-field helper on the 17 distinct
+degree-sixteen invariant/conjugate values was interrupted after 120 seconds
+inside its own QQBar primitive-element search, so that black-box conversion is
+not accepted as a hot-path replacement. A narrower field-generator design
+requires separate exact and measured evidence.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

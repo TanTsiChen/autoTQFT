@@ -708,6 +708,9 @@ function _build_context(invariants, advance)
         advance(("U_PRODUCT", g, h))
     end
 
+    advance((
+        "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
+        "pair_checks", alphabet_size^2); observe_only=true)
     for left in 1:alphabet_size, right in 1:alphabet_size
         product = _multiply(_star(rho_images[left]), rho_images[right])
         _scalar_value(product, alphabet_size) ==
@@ -715,6 +718,9 @@ function _build_context(invariants, advance)
             reject("rho images do not preserve Cuntz orthogonality")
         advance(("RHO_ORTHOGONALITY", left, right))
     end
+    advance((
+        "ACTIVE_RHO_RANGE_SUM",
+        "image_count", length(rho_images)); observe_only=true)
     range_sum = _sum_elements(
         _multiply(image, _star(image)) for image in rho_images)
     _assert_equal(range_sum, _one_element(), alphabet_size,

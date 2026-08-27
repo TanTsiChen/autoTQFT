@@ -201,6 +201,14 @@ expected_f_count(primary) == expected_f_count(conjugate_category) == 263 ||
     ("CUNTZ_F_EXACT_OPERATIONS", "RETURNED", 340, 340),
     ("CUNTZ_F_COMPILER", "RETURNED", 108, 108),
 ] || error("Z3+3 compiler progress boundary changed")
+primary_active_endomorphism = [
+    event.coordinate for event in primary_progress
+    if event.phase == "CUNTZ_ENDOMORPHISM_REPLAY" &&
+        event.state == "PROGRESS"]
+primary_active_endomorphism == [
+    ("ACTIVE_RHO_ORTHOGONALITY_BLOCK", "pair_checks", 36),
+    ("ACTIVE_RHO_RANGE_SUM", "image_count", 6),
+] || error("Z3+3 active endomorphism observations changed")
 primary_active_blocks = [
     event for event in primary_progress
     if event.phase == "CUNTZ_F_EXACT_OPERATIONS" &&
@@ -281,6 +289,14 @@ expected_f_count(n1_category) == 5 ||
     ("CUNTZ_F_EXACT_OPERATIONS", "RETURNED", 8, 8),
     ("CUNTZ_F_COMPILER", "RETURNED", 2, 2),
 ] || error("generic progress denominators changed")
+n1_active_endomorphism = [
+    event.coordinate for event in n1_progress
+    if event.phase == "CUNTZ_ENDOMORPHISM_REPLAY" &&
+        event.state == "PROGRESS"]
+n1_active_endomorphism == [
+    ("ACTIVE_RHO_ORTHOGONALITY_BLOCK", "pair_checks", 4),
+    ("ACTIVE_RHO_RANGE_SUM", "image_count", 2),
+] || error("generic active endomorphism observations changed")
 n1_active_blocks = [
     event for event in n1_progress
     if event.phase == "CUNTZ_F_EXACT_OPERATIONS" &&

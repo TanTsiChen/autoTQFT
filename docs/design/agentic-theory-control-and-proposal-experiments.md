@@ -365,23 +365,48 @@ and transport controls.  A representative real-runtime control passed the
 ordinary verifier, both logical replay implementations, and SP2; changing one
 R sign was then rejected by an exact hexagon predicate.
 
-The first bounded pair is now pre-registered in code, but its real verification
-has not run yet.  The control takes the first four matrices in canonical
-stratum order.  The other arm is a main-agent structural selection that fixes
-one off-diagonal orientation and covers all four diagonal pairs.  All eight
-candidate envelopes and payloads are materialized before the first verifier
-call, and every slot emits verdict-inert started/returned/failed progress.  This
-is a 4+4 known/synthetic integration calibration: the second arm is not an
-independent specialized proposer, hidden inference compute is not attested,
-and its selection cannot establish an LLM advantage or a permanent LLM share.
+The first bounded pair was frozen at exact commit `18785f9a` and then run
+without changing its eight inputs.  The control took the first four matrices
+in canonical stratum order.  The other arm was a main-agent structural
+selection that fixed one off-diagonal orientation and covered all four
+diagonal pairs.  All eight slots materialized complete exact `N/F/R`, passed
+the ordinary and Atlas validity paths, and reached SP2 identity.  The control
+had one distinct terminal SP2 identity, the selected arm had two, and one was
+shared.  Observation
+`pointed-v4-calibration-observation-sha256-22db988a42ef700ed8161eea4b28bee1e8e1340cc431995f32c3f5c3ea19c127`
+binds the exact selections, inputs, plans, receipts, resources, and comparison.
+This remains a 4+4 known/synthetic integration calibration: the second arm was
+not an independent specialized proposer, hidden inference compute was not
+attested, and one small selected difference cannot establish an LLM advantage
+or a permanent LLM share.
 
 This checkpoint does not compute a global family quotient, run C6/C7,
 establish novelty, admit a category, or claim that exhausting these eight
-presentations is a category census.  The next method step is to run the exact
-committed 4+4 pair under monitored verification resources, record its limited
-method observation, and then move to a scientifically broader symmetry family.
-It is independent of, and must not wait for, the running rank-four
-category-coordinate search.
+presentations is a category census.
+
+The first broader-family successor is a rank-five braided Tambara--Yamagami
+constructor over `V4`.  Unlike the pointed calibration it contains one
+noninvertible simple object.  The frozen normal-form stratum has four symmetric
+nondegenerate sign bicharacters, two Tambara--Yamagami `tau` signs, four
+generator square-root choices, and two final braiding signs, hence 64 exact
+parameter presentations before any equivalence quotient.  The method-neutral
+constructor uses inspected normal-basis associator and braiding formulas and
+materializes each point as a complete `28 N / 106 F / 19 R` scalar
+presentation.  All 64 points pass the strict parameter/ruleset/component and
+local formula checks.  One representative passed all 5,840 ordinary pentagon
+and 1,640 ordinary two-hexagon predicates; flipping only `R(m,m->0)` preserved
+the pentagons and was disproved at an exact hexagon predicate.  The shared
+finite-symmetry proposal adapter retains producer origin only for accounting,
+so deterministic and main-agent copies of one parameter produce identical
+proposal bytes.
+
+The 64-point denominator is a literature-derived normal-form parameter
+stratum, not 64 inequivalent categories.  A family quotient, SP2 partition,
+C6/C7 assurance, external comparison, novelty, admission, and release all
+remain open.  The next method experiment must freeze a bounded matched subset
+and its proposal budgets before verification; the next discovery-oriented
+family must then move beyond a known closed normal-form family.  Neither step
+waits for the running rank-four category-coordinate search.
 
 ## Experiment required before registering a permanent subagent
 

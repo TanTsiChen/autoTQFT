@@ -41,6 +41,22 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** explicit convention source for the positive-chiral `A1` WZW `N/F/R` constructor and its independent reconstruction.
 - **Applicability:** Bonderson uses half-integer spins and `q_B=exp(2*pi*i/(k+2))`; autoTQFT uses doubled spins and `q=q_B^(1/2)=exp(pi*i/(k+2))`, with `zeta=exp(2*pi*i/(8(k+2)))`. The code records this translation and independently checks every exact pentagon and both hexagons, so the thesis is a formula/convention source rather than verifier authority.
 
+### `Turaev_Vainerman_TY_associator@arxiv_1009_1798v2`
+
+- **Source:** Vladimir Turaev and Leonid Vainerman, [*The Tambara-Yamagami categories and 3-manifold invariants*](https://arxiv.org/abs/1009.1798).
+- **Pin:** arXiv:1009.1798v2.
+- **Locator:** Section 1.1, the displayed fusion rules and seven normal-basis associativity formulas immediately following the definition of `TY(A,chi,nu)`.
+- **Repository role:** supplies the complete normal-basis fusion and scalar associator formulas used by the braided Tambara--Yamagami `V4` symmetry constructor.
+- **Applicability:** the repository specializes to the four-element abelian group `A=V4`, mechanically checks that `chi` is a symmetric nondegenerate sign bicharacter, and translates the source normalization to `n=4` and `tau=nu/sqrt(n)=tau_sign/2`. The source's `chi^-1` entries equal `chi` for sign values. Fusion associativity is checked locally and the ordinary exact verifier independently checks every pentagon; the citation grants no category identity, equivalence, novelty, admission, release, family-census, or product authority.
+
+### `Siehler_braided_neargroup_formulas@arxiv_math_0011037v1`
+
+- **Source:** Jacob Siehler, [*Braided Near-group Categories*](https://arxiv.org/abs/math/0011037).
+- **Pin:** arXiv:math/0011037v1.
+- **Locator:** Theorem 1.2 and Sections 2.2--2.3, especially the displayed `sigma_0`, `sigma_1`, `sigma_2`, and `sigma_3` formulas and their equations (1)--(10).
+- **Repository role:** supplies the elementary-abelian-2-group braiding criterion, the normal-form square-root parameters, and the explicit braiding formulas used by the braided Tambara--Yamagami `V4` symmetry constructor.
+- **Applicability:** `V4` is elementary abelian of order `2^2`; every retained `chi` is checked symmetric and nondegenerate, the two generator square-root choices are represented by `delta` signs, and the final square root by `epsilon`. The repository translates `sigma_1=sigma_2` into its source/target scalar `R` convention, checks the quadratic-refinement and reduced Fourier identities exactly, and sends the complete presentation to an ordinary verifier that independently checks both hexagon families. Enumerating all 64 normal-form parameter presentations is not an equivalence quotient, category census, novelty result, or lifecycle decision.
+
 ### `Ciamprone_Giannone_Pinzari_KLF@arxiv_2101.10016v15`
 
 - **Source:** Sergio Ciamprone, Marco Valerio Giannone, and Claudia Pinzari, [*Weak quasi-Hopf algebras, C*-tensor categories and conformal field theory, and the Kazhdan-Lusztig-Finkelberg theorem*](https://arxiv.org/abs/2101.10016v15).

@@ -32,6 +32,11 @@
 > pair and retires its superseded nonterminal Singular worker; it does not
 > quotient the ten Z5 keys or open Z14.  See the
 > [focused pair review](reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
+> Of the ten exact-invariant keys, survivors 1, 5, 6, and 10 have complete
+> verifier-positive bundles; 4 and 7 are compiled only; 2 and 3 have
+> nonterminal immutable verifier runs; and 8 and 9 still require compilation.
+> Six therefore still require terminal canonical verification.  Survivor 7's
+> fresh current-checker reopen is compilation evidence only, not a category.
 > The separate
 > product line has now rebuilt and reopened the six-member qualification and 611-artifact
 > package at exact commit `785b4611`; two clean product directories agree at

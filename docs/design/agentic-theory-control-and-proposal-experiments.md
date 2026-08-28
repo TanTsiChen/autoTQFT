@@ -553,8 +553,18 @@ degree-sixteen A/B remains required before claiming a wall-time or peak-memory
 improvement. A direct use of the generic Hecke common-number-field helper on
 the 17 distinct degree-sixteen invariant/conjugate values was interrupted
 after 120 seconds inside its own QQBar primitive-element search, so that
-black-box conversion is not accepted as a hot-path replacement. A narrower
-field-generator design requires separate exact and measured evidence.
+black-box conversion is not accepted as a hot-path replacement.  A bounded
+follow-up tested the first three degree-sixteen survivor-five literal values
+as explicit candidate generators instead of invoking generic primitive-
+element search.  Each candidate exactly embedded tokens one through seven,
+then had no root for token eight in the candidate field; the three-candidate
+scan returned normally after about 66.52 seconds.  Thus none of those three
+existing values generates a field containing all 49 literals, and that narrow
+single-existing-generator design is rejected.  This does not rule out a
+carefully measured multi-generator or constructed primitive-element backend,
+but it supplies no reason to add that more complex path before the current
+residual replay has terminal target evidence.  The probe was diagnostic only
+and creates no verifier, category, resume, or persistence authority.
 The primary general matrix verifier now also removes one exact duplication
 visible in the active Z5 verification traces.  For a fixed
 `(a,b,c,d,e,f,g,k)` pentagon block, the first two left-associated RHS `F`
@@ -607,9 +617,10 @@ later signature may reuse that exact Boolean result.  Both process-local caches
 have fixed entry caps; saturation falls back to uncached exact evaluation and
 has no verdict meaning.  Legacy `spec@v2` retains the previous direct-QQBar
 path.  A read-only traversal of the completed
-survivor-five spec counted 37,909 formally empty predicates and 15,644 residual
-signatures across the unchanged 61,250-predicate denominator, with only 960
-distinct nonzero pair monomials and 8,991 distinct nonzero triple monomials.
+survivor-five spec counted 37,909 formally empty predicates and 15,643
+distinct nonempty residual signatures across the unchanged 61,250-predicate
+denominator, with only 960 distinct nonzero pair monomials and 8,991 distinct
+nonzero triple monomials.
 These are structural opportunity counts, not a runtime claim.  Focused A4,
 `Aff_1(F5)`, scalar-to-matrix progress, legacy-v2, exact-literal mutation, and
 unchanged-first-failure controls pass; the phase reports formal-zero, exact-
@@ -640,14 +651,32 @@ proof supplies the conjugate transpose as an exact inverse.  A failed
 isometry attempt is never a singularity verdict and falls through to the
 unchanged determinant.  Smaller blocks and legacy `spec@v2` inputs retain the
 determinant path, and the conjugate-token table is built lazily only when the
-first eligible block is reached.  Fixed cache caps retain the same uncached exact fallback,
-and progress distinguishes attempts, certificates, determinant evaluations,
-and replay costs.  Focused exact Hadamard and non-isometry controls, the full
+first eligible block is reached.  Fixed cache caps retain the same uncached
+exact fallback, and progress distinguishes attempts, certificates,
+determinant evaluations, and replay costs.  Focused exact Hadamard and
+non-isometry controls, the full
 A4 matrix verifier with an unchanged first-failure mutation, and
 `Aff_1(F5)` pass.  A target-sized same-input run is still required before a
-runtime or peak-memory claim.
-Schedule the remaining nine mechanical survivors through
-the same route with controlled concurrency. A narrow proved-parent export and
+runtime or peak-memory claim.  The immutable survivor-five target run has
+already closed the associator-invertibility subphase, but not the whole
+verifier: all 296 blocks returned in about 169.18 seconds, with 295 unchanged
+determinant evaluations and one exact row-isometry certificate for the
+30-by-30 rho block.  That certificate used 250 formal-zero predicates, 182
+exact residual evaluations, 33 exact residual-cache hits, 441 monomial
+evaluations, and 760 monomial-cache hits, with neither cache saturated.  This
+is terminal phase evidence for the sufficient certificate and observability;
+the following 61,250-predicate matrix pentagon remains nonterminal, so no
+whole-run speed, memory, or category result follows yet.
+The ten exact-invariant Z5 keys are now accounted without collapsing
+compilation into category validity.  Survivors 1, 5, 6, and 10 have complete
+verifier-positive bundles.  Survivor 7 has terminally compiled its complete
+41-row `N` and 1,497-coordinate `F` and passed a fresh current-checker reopen,
+but has not run canonical verification; survivor 4 is also compiled only;
+survivors 2 and 3 are inside immutable canonical-verifier runs; and survivors
+8 and 9 still require both compilation and verification.  Thus six keys still
+require terminal canonical verification, and two of those first require
+compilation.  Continue those exact obligations with controlled concurrency.
+A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing
 full-matrix C7 executor; they retain both complete source closures and the pair
 receipt closure, with artifacts first and the root last. The focused A4

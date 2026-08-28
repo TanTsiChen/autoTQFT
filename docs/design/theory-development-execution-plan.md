@@ -79,6 +79,13 @@
 > selected pair; remaining complete-`N/F` compilation and canonical
 > verification still gate the Z14 budget freeze.  See the
 > [Z5 pair review](../reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
+> The ten exact-invariant keys now separate cleanly into four complete
+> verifier-positive bundles (survivors 1, 5, 6, and 10), two compiled-only
+> subjects (4 and the freshly current-reopened 7), two immutable verifier runs
+> in progress (2 and 3), and two subjects still requiring compilation (8 and
+> 9).  Six keys therefore still require terminal canonical verification; no
+> compile receipt counts as a category, and no nonterminal verifier progress
+> opens Z14.
 >
 > A matched real-LLM pair remains pending a real configured model harness.
 > Fake backends, answer-aware responses, or the current controlling agent do
@@ -1223,6 +1230,16 @@ run concurrently when measured cores and memory support them, every writable
 root is independent, and the launch plan identifies a natural local-resume
 boundary for yielding the newer task if sustained pressure develops. Unknown
 resource demand is not silently treated as disjoint.
+
+The safe checkout itself has an explicit live-consumer lease. Prefer one
+checkout per heavy task; if a launch deliberately shares an immutable checkout,
+record every consumer. Cleanup first scans process commands, project paths,
+working directories, and `tmux` panes for the checkout's absolute path. The
+worktree is removable only after every consumer has terminated and its
+claim-specific assembly or reopen is complete. Completion of the session that
+created the checkout is insufficient when another verifier still references
+it. This rule protects runtime dependencies and does not create reusable
+scientific state or broaden local resume.
 
 Run the long computation itself directly in a named `tmux` session and attach
 Codex to it for a visible terminal with active, dynamically paced monitoring.

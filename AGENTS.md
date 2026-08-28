@@ -607,6 +607,16 @@ development to a new isolated worktree. Every long run uses a fresh output root
 outside the mutable development worktree, and its running checkout remains
 read-only.
 
+Treat that immutable checkout as a live runtime dependency, not merely as the
+session that originally created it. Prefer one checkout per heavy task. If a
+deliberate shared checkout is used, name every consumer at launch. Before
+removing any safe worktree, inspect live process commands, project paths,
+working directories, and `tmux` panes for references to its absolute path;
+remove it only after every consumer and its terminal assembly or reopen has
+finished. A completed producer session does not release a checkout still used
+by another verifier. This cleanup lease is operational integrity only and
+grants no scientific or resume authority.
+
 The main development worktree remains available for disjoint code,
 documentation, review, and cheap focused tests while the long job runs. This
 does not prohibit controlled heavy-task concurrency: admit another task only

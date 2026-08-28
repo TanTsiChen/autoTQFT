@@ -195,6 +195,13 @@ positive-witness optimization.  It does not quotient all ten Z5 keys, count
 distinct categories, compare proposal methods, establish novelty, or open
 Z14.  The remaining Z5 representatives still have to compile and pass the
 unchanged canonical verifier before the Z14 execution budget can freeze.
+The ten exact-invariant keys currently comprise four complete
+verifier-positive bundles (survivors 1, 5, 6, and 10), two compiled-only
+subjects (4 and the freshly current-reopened 7), two immutable verifier runs
+in progress (2 and 3), and two subjects still requiring compilation (8 and
+9).  Six keys therefore still require terminal canonical verification.
+Compilation, current-checker replay, and live progress remain strictly below
+category validity.
 
 ### Count composed reopen work before accepting a retained-outcome path
 
@@ -703,6 +710,16 @@ The exact legacy level-two overlay has now run, but its sealed capability was
 process-local and no match artifact persisted. A later level-three overlay must
 therefore obtain its own freshly validated capability after the real rank-four
 result, action, and dossier exist; serialized controls cannot stand in for it.
+
+Safe-copy cleanup follows the same consumer boundary. A checkout may be the
+runtime project or absolute schema/code root for more than the session that
+created it. Before removing it, inspect all live process commands, working
+directories, project paths, and `tmux` panes for that exact path, and retain it
+until every consumer has terminated and completed its claim-specific assembly
+or reopen. Prefer one checkout per heavy task; any intentional sharing must be
+named at launch. This is an operational dependency lease, not resume evidence
+or scientific authority.
+
 The observed exact matches establish neither a database-unmatched fold nor a
 `THREE_DATABASE_UNMATCHED` or novelty verdict.
 

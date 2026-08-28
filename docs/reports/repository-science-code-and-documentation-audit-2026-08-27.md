@@ -43,13 +43,13 @@ owns the rapid loop, and the task ledger owns execution state.
 
 ## Audit scope and method
 
-The final corpus contains 237 repository Markdown documents. Every tracked or
-newly added Markdown path was included in the audit inventory:
+The post-refinement corpus contains 239 repository Markdown documents. Every
+tracked or newly added Markdown path was included in the audit inventory:
 
 | class | count |
 |---|---:|
 | accepted/proposed ADR bodies | 51 |
-| dated or durable reports | 91 |
+| dated or durable reports | 93 |
 | design notes | 22 |
 | top-level `docs/` policies, guides, overviews, and indexes | 25 |
 | decision index | 1 |
@@ -60,7 +60,7 @@ newly added Markdown path was included in the audit inventory:
 | harness profile sources | 10 |
 | generated harness adapters | 10 |
 | generated Claude agent adapters | 5 |
-| **total** | **237** |
+| **total** | **239** |
 
 The first pass classified the full corpus, reconciled current authorities to
 code and the ledger, and updated the current entry pages, policy maps, search
@@ -69,13 +69,16 @@ historical reports whose titles could otherwise mislead. Historical ADRs and
 dated report bodies were preserved as point-in-time evidence. Generated
 adapters were checked through their source generator rather than hand-edited.
 
-The second pass reread the current authority chain, scanned the entire corpus
-for stale current/next claims and conflicting proposal/coordinate/authority
-language, checked local Markdown targets, checked generated adapter equality,
-and refined duplicated or ambiguous wording. The review deliberately did not
-rewrite every historical file: complete inspection means every path was in the
-inventory and consistency scans, while historical evidence changes only when a
-successor pointer is necessary.
+The second pass and its post-audit refinement reread the current authority
+chain, scanned the entire corpus for stale current/next claims and conflicting
+proposal/coordinate/authority language, checked local Markdown targets,
+checked generated adapter equality, and refined duplicated or ambiguous
+wording.  The two later reports freeze the pointed-V4 calibration/next-stratum
+decision and the selected Z5 pair result; their addition is included in the
+239-document count above.  The review deliberately did not rewrite every
+historical file: complete inspection means every path was in the inventory and
+consistency scans, while historical evidence changes only when a successor
+pointer is necessary.
 
 ## Scientific objective and development principles
 
@@ -361,20 +364,24 @@ inputs.
 
 ### Active computation snapshot
 
-At this audit observation, every named long computation remains isolated from
-the mutable main worktree:
+At the post-refinement observation, every named long computation remains
+isolated from the mutable main worktree:
 
 - the A1 levels 5--13 dense/path differential is inside level 13 path
-  pentagons and emits a changing exact predicate numerator and denominator;
+  pentagons and most recently reported 7,894,733 of 10,661,600 predicates;
 - five `R4_005` Gröbner arms remain nonterminal and CPU-active. The 16- and
   8-generator arms expose advancing native Singular basis/reduction/queue
   transcripts; the 4-generator, localized, and toric arms expose narrower
   worker or last-native-stage observations. No arm has returned a proposal,
   verifier verdict, completion percentage, or defensible ETA;
-- Z5 survivor compilers 2--4 have process exit zero, while survivor 5/6
-  verification and two survivor-1-versus-10 equivalence attempts remain
-  nonterminal. Their process or native-transcript state is not yet an audited
-  scientific closure.
+- four Z5 keys have complete verifier-positive bundles, keys 4 and 7 are
+  compiled only, keys 2 and 3 have nonterminal immutable verifier runs, and
+  keys 8 and 9 still require compilation.  The selected survivor-1-versus-10
+  pair terminally reopens as one exact equivalence; it is one duplicate pair,
+  not a quotient of all ten keys.  Separate current-verifier survivor-five
+  target runs have closed an associator-invertibility subphase and remain
+  nonterminal inside matrix pentagons.  Compilation, phase completion, and
+  process state are not category closure.
 
 These observations distinguish active computation, silent internal work, and
 terminal artifacts. They do not diagnose a hang, prove convergence, select a
@@ -495,12 +502,12 @@ execution refinement. The reusable safe-copy, `tmux`, observability, and local
 resume lessons remain in Project Continuity and `AGENTS.md` rather than being
 reimplemented as a generic durable supervisor.
 
-The post-refinement review checks 237 Markdown documents and 1,164 rendered
+The post-refinement review checks 239 Markdown documents and 1,180 rendered
 local targets with zero missing links. Regenerating the ten generic harness
 adapters and five Claude adapters produces no diff from their ten profile
-sources. The task ledger validates at 778 events across 58 tasks with 29 open,
+sources. The task ledger validates at 782 events across 58 tasks with 29 open,
 all 34 registered scientific dependencies pass the reference checker, the
-changed-file privacy scan passes all 55 outbound files, and Git
+incremental privacy scan passes all 8,404 inspected items, and Git
 whitespace/conflict checking reports no diff error. The full exact-tip privacy
 and development suites remain the separate pre-push gate. These are repository
 and documentation checks; they grant no scientific or release authority.

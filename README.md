@@ -40,7 +40,11 @@
 > the preselected Z5 survivor-1-versus-10 pair now terminally reopens as
 > `EQUIVALENT` through a bounded exact permutation-gauge witness, so those two
 > presentations are not two category identities; the other Z5 keys remain
-> outside any global quotient.  See the
+> outside any global quotient.  Four keys currently have complete verifier-
+> positive bundles; two are compiled only, two have nonterminal immutable
+> verifier runs, and two still require compilation, so six keys still require
+> terminal canonical verification.  Compile receipts and live progress are
+> not categories.  See the
 > [optimization and pair-result review](docs/reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 > Separately, exact commit
 > `785b4611` rebuilt and reopened the six-member category/symmetry

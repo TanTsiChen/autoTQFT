@@ -4,6 +4,15 @@
 exact-`785b4611` run; the selected next target remains unopened and grants no
 category, discovery, novelty, census, lifecycle, writer, or product verdict
 
+> **Later same-day successor:** the preselected Z5 survivor-1-versus-10 pair
+> subsequently terminally reopened as `EQUIVALENT` through a replayed exact
+> permutation-gauge witness, and survivor 7 subsequently completed compilation
+> plus a fresh current-checker reopen.  The pair proves one duplicate
+> presentation only, and the survivor-7 result is still compiled `N/F` rather
+> than category validity.  The [focused pair review](z5-permutation-gauge-equivalence-optimization-2026-08-27.md)
+> and [current roadmap](../ROADMAP.md) supersede the operational snapshot below
+> without rewriting this report's frozen review cutoff.
+
 ## Question and boundary
 
 The fixed pointed-`V4` quadratic-form campaign was built to answer a narrow

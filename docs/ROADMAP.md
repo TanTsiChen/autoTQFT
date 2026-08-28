@@ -107,6 +107,26 @@
 > serialize main-branch development, and no nonterminal process supplies a
 > percentage, ETA, or category result.
 
+> **2026-08-27 matrix-verifier target successor:** exact commits `2932308b`,
+> `16f32466`, `7fce8b7b`, and `1afbc62e` add process-local literal-polynomial
+> residual replay, an explicit associator-invertibility phase, and an exact
+> row-isometry sufficient certificate for large `spec@v3` blocks.  Legacy
+> inputs and small blocks keep determinants; a failed isometry attempt falls
+> through to the same determinant and has no negative meaning.  Focused
+> A4/`Aff_1(F5)`, legacy-v2, mutation, Hadamard, non-isometry, and progress
+> controls pass.  The survivor-five associator subphase has terminally closed
+> all 296 blocks in about 169.18 seconds: 295 determinant evaluations and one
+> exact certificate for the 30-by-30 rho block, with neither bounded cache
+> saturated.  Its following 61,250-predicate matrix pentagon remains
+> nonterminal, so no whole-verifier speed, memory, or category claim follows.
+> Static same-input traversal found 37,909 formal-zero predicates and 15,643
+> distinct nonempty signatures.  A separate bounded field probe rejected each
+> of the first three existing degree-sixteen literals as a generator covering
+> all 49 values; it does not reject every possible exact field backend, but it
+> blocks an unevidenced single-existing-generator shortcut.  All of these
+> caches and probes are call-local diagnostics, never resume or scientific
+> state.
+
 > **2026-08-27T15:18Z matrix-verifier supported-path successor:** after the
 > existing matrix-F completeness pass has proved every required nonunit block
 > and coordinate, the pentagon hot path now uses a local accessor whose callers
@@ -4435,9 +4455,15 @@ publicly reopened it, and rejected both a missing unique presentation and a
 non-fresh output directory. Its domain-cover and census claims remain false.
 This proves persisted interface compatibility, not a real Z5 partition,
 category identity, quotient, census, novelty, release, writer, product, or
-lifecycle authority. Run the remaining nine mechanical survivors with
-controlled concurrency and the same compiler/verifier route, then execute
-pair decisions without waiting for rank-four search.
+lifecycle authority.  Of the ten exact-invariant Z5 keys, survivors 1, 5, 6,
+and 10 have complete verifier-positive bundles.  Survivor 7 has terminally
+compiled its complete 41-row `N` and 1,497-coordinate `F` and passed a fresh
+current-checker reopen, but has not run canonical verification; survivor 4 is
+also compiled only; survivors 2 and 3 are inside immutable canonical-verifier
+runs; and survivors 8 and 9 still require both compilation and verification.
+Complete canonical verification for the six remaining keys, compiling 8 and
+9 first, with controlled concurrency and the same route, then execute the
+remaining pair decisions without waiting for rank-four search.
 
 The clean-context response handoff is also implemented without fabricating the
 missing arm. A fresh importer accepts only the complete ordered 12-by-4 raw

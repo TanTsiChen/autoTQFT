@@ -130,6 +130,19 @@
 > supersede earlier live/current/next text below; this file retains phase
 > history rather than owning the task queue.
 
+> **2026-08-27 verifier-development successor:** current `main` now gives the
+> complete matrix verifier a literal-polynomial residual replay, an explicit
+> `MATRIX_ASSOCIATOR_INVERTIBILITY` denominator, and an exact row-isometry
+> sufficient certificate for large `spec@v3` associator blocks.  Focused exact
+> positive, negative, legacy, first-failure, and progress controls pass.  In an
+> immutable survivor-five target run, the complete 296-block associator phase
+> returned in about 169.18 seconds with 295 determinants and one exact
+> 30-by-30 certificate; the subsequent 61,250-predicate pentagon remains
+> nonterminal.  A bounded diagnostic separately rejected the first three
+> existing degree-sixteen literals as single generators for all 49 exact
+> values.  These are phase/performance facts only—not a complete verifier
+> result, category, negative field theorem, reusable cache, or resume state.
+
 > **2026-08-25 live operational and development successor:** development
 > remains active on `main` while four scientific workers run in isolated,
 > tmux-owned clean checkouts.  The A1 levels-five-through-thirteen

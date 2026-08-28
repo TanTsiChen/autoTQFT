@@ -1082,6 +1082,22 @@ function _matrix_pentagon_equation_count(labels, Nv)
     total
 end
 
+"""Count nonempty square associator blocks checked for exact invertibility."""
+function _matrix_associator_invertibility_block_count(labels, Nv)
+    total = BigInt(0)
+    for a in labels, b in labels, c in labels, d in labels
+        row_dimension = sum(
+            BigInt(Nv(a, b, e)) * Nv(e, c, d)
+            for e in labels)
+        column_dimension = sum(
+            BigInt(Nv(b, c, f)) * Nv(a, f, d)
+            for f in labels)
+        row_dimension > 0 && row_dimension == column_dimension &&
+            (total += 1)
+    end
+    total
+end
+
 """Count both matrix-hexagon entry predicates over exact path spaces."""
 function _matrix_hexagon_predicate_count(labels, Nv)
     total = BigInt(0)
@@ -1099,7 +1115,7 @@ end
 
 function _observe_equation_progress_if_due!(
         tracker::Union{Nothing,_EquationProgressTracker}, coordinate;
-        orientation = nothing)
+        orientation = nothing, details...)
     tracker === nothing && return nothing
     tracker.callback === nothing && return nothing
     try
@@ -1110,7 +1126,8 @@ function _observe_equation_progress_if_due!(
                     _EQUATION_PROGRESS_MIN_INTERVAL_NS)
             _emit_equation_progress(
                 tracker, "OBSERVED";
-                coordinate = coordinate, orientation = orientation)
+                coordinate = coordinate, orientation = orientation,
+                details...)
         end
     catch
         nothing
@@ -1376,14 +1393,33 @@ function _verify_fusion_category_v2_loaded(
             return (:DISPROVED, "rigidity: zero F-bubble for $a")
     end
     # M1 lift: the FULL associator matrix (rows (e,al,be), cols (f,ga,de)) invertible
+    associator_progress = _start_equation_progress(
+        progress, "MATRIX_ASSOCIATOR_INVERTIBILITY",
+        () -> _matrix_associator_invertibility_block_count(labels, Nv))
     for a in labels, b in labels, c in labels, d in labels
         rows = [(e, al, be) for e in labels for al in 1:Nv(a, b, e) for be in 1:Nv(e, c, d)]
         cols = [(f, ga, de) for f in labels for ga in 1:Nv(b, c, f) for de in 1:Nv(a, f, d)]
         (isempty(rows) || length(rows) != length(cols)) && continue
+        coordinate = (a, b, c, d)
+        _observe_equation_progress_if_due!(
+            associator_progress, coordinate;
+            orientation = "matrix-block-start",
+            block_dimension = length(rows))
         Mx = matrix(QQBAR, [FMel(a, b, c, d, r[1], cc[1], r[2], r[3], cc[2], cc[3])
                             for r in rows, cc in cols])
-        iszero(det(Mx)) && return (:DISPROVED, "associator not invertible: [F^{$a,$b,$c}_$d] singular")
+        if iszero(det(Mx))
+            _fail_equation_progress!(
+                associator_progress, coordinate;
+                orientation = "matrix-block",
+                block_dimension = length(rows))
+            return (:DISPROVED, "associator not invertible: [F^{$a,$b,$c}_$d] singular")
+        end
+        _advance_equation_progress!(
+            associator_progress, coordinate;
+            orientation = "matrix-block",
+            block_dimension = length(rows))
     end
+    _finish_equation_progress!(associator_progress)
     # pentagon with multiplicity contractions: for every block (a,b,c,d,e,f|g,k,l) and
     # every external index tuple (m1,m2,m3; n1,r1,r2),
     #   sum_{n2} [F^{fcd}_e]_{(g,m2,m3),(l,n1,n2)} [F^{abl}_e]_{(f,m1,n2),(k,r1,r2)}

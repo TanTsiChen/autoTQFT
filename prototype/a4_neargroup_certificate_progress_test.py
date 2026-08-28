@@ -68,8 +68,16 @@ def _assert_events(raw, lane, expected_units):
         assert event["schema"] == (
             "scientific-operational-progress-event@v1-candidate")
         assert event["lane"] == lane
-        assert event["phase"] == "MATRIX_PENTAGON"
-        assert event["unit_kind"] == "EQUATION_PREDICATE"
+        assert event["phase"] in {
+            "EXACT_SPEC_VALUE_RECONSTRUCTION",
+            "MATRIX_ASSOCIATOR_INVERTIBILITY",
+            "MATRIX_PENTAGON",
+        }, event["phase"]
+        assert event["unit_kind"] == (
+            "EXACT_VALUE"
+            if event["phase"] == "EXACT_SPEC_VALUE_RECONSTRUCTION"
+            else "EQUATION_PREDICATE"
+        )
         assert all(event[field] is False for field in (
             "scientific_authority",
             "execution_authority",
@@ -80,10 +88,25 @@ def _assert_events(raw, lane, expected_units):
         grouped.setdefault(key, []).append(event)
     assert set(grouped) == expected_units
     for rows in grouped.values():
-        assert rows[0]["state"] == "STARTED"
-        assert rows[-1]["state"] == "RETURNED"
-        assert rows[-1]["unit_count"] > 0
-        assert rows[-1]["unit_ordinal"] == rows[-1]["unit_count"]
+        by_phase = {}
+        for row in rows:
+            by_phase.setdefault(row["phase"], []).append(row)
+        assert {
+            "MATRIX_ASSOCIATOR_INVERTIBILITY",
+            "MATRIX_PENTAGON",
+        } <= set(by_phase) <= {
+            "EXACT_SPEC_VALUE_RECONSTRUCTION",
+            "MATRIX_ASSOCIATOR_INVERTIBILITY",
+            "MATRIX_PENTAGON",
+        }
+        for phase_rows in by_phase.values():
+            assert phase_rows[0]["state"] == "STARTED"
+            assert phase_rows[-1]["state"] == "RETURNED"
+            assert phase_rows[-1]["unit_count"] > 0
+            assert (
+                phase_rows[-1]["unit_ordinal"] ==
+                phase_rows[-1]["unit_count"]
+            )
 
 
 def _assert_python_transport():

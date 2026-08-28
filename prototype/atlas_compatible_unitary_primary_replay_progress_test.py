@@ -198,13 +198,18 @@ def _assert_real_driver():
     assert {event["context"] for event in events} == {EXPECTED_CONTEXT}
     assert {event["unit_id"] for event in events} == {EXPECTED_UNIT_ID}
     assert {event["phase"] for event in events} == {
+        "EXACT_SPEC_VALUE_RECONSTRUCTION",
+        "MATRIX_ASSOCIATOR_INVERTIBILITY",
         "MATRIX_PENTAGON", "MATRIX_HEXAGON"}
     grouped = {}
     for event in events:
         assert event["schema"] == (
             "scientific-operational-progress-event@v1-candidate")
         assert event["lane"] == "atlas_compatible_unitary_primary_replay"
-        assert event["unit_kind"] == "EQUATION_PREDICATE"
+        assert event["unit_kind"] == (
+            "EXACT_VALUE"
+            if event["phase"] == "EXACT_SPEC_VALUE_RECONSTRUCTION"
+            else "EQUATION_PREDICATE")
         assert all(event[field] is False for field in (
             "scientific_authority", "execution_authority",
             "resume_authority", "standalone_authority"))

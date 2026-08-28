@@ -615,6 +615,17 @@ These are structural opportunity counts, not a runtime claim.  Focused A4,
 unchanged-first-failure controls pass; the phase reports formal-zero, exact-
 evaluation, residual-cache, and monomial-cache counts so a same-input Z5 run
 can audit both the optimization and its cost before any broader use.
+The same first degree-sixteen rerun also separated a previously unnamed stage:
+after exact-value reconstruction returned, the verifier remained inside exact
+polynomial arithmetic while checking full associator-matrix invertibility,
+before the matrix-pentagon phase had started.  The verifier now gives that
+prerequisite its own `MATRIX_ASSOCIATOR_INVERTIBILITY` denominator over every
+nonempty square block.  It emits a non-counting block-start observation with
+the four external labels and exact matrix dimension, then counts the block
+only after its determinant returns; a singular determinant reports the same
+scientific failure while closing the operational phase as failed.  The
+progress callback remains verdict-inert, and no partial block or observation
+is reusable state.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

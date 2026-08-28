@@ -136,14 +136,20 @@ mktempdir() do directory
                if event.state == "RETURNED"]
     starts == [
         ("EXACT_SPEC_VALUE_RECONSTRUCTION", 138),
+        ("MATRIX_ASSOCIATOR_INVERTIBILITY", 94),
         ("MATRIX_PENTAGON", 1846),
         ("MATRIX_HEXAGON", 356),
     ] || error("A4 matrix progress denominator changed")
-    length(returns) == 3 || error("A4 matrix progress phase count changed")
+    length(returns) == 4 || error("A4 matrix progress phase count changed")
     all(returns[index] ==
         (starts[index][1], starts[index][2], starts[index][2])
         for index in eachindex(starts)) ||
         error("A4 matrix progress did not close")
+    any(event.phase == "MATRIX_ASSOCIATOR_INVERTIBILITY" &&
+        event.state == "OBSERVED" &&
+        event.orientation == "matrix-block-start" &&
+        event.block_dimension > 0 for event in events) ||
+        error("A4 associator block-start progress is absent")
     pentagon_returned = only(event for event in events
         if event.phase == "MATRIX_PENTAGON" && event.state == "RETURNED")
     pentagon_returned.formal_zero_predicates > 0 ||

@@ -169,6 +169,23 @@ end
         matrix_count_labels, counting_matrix_multiplicity) ==
         dense_matrix_count
     @test matrix_calls[] == length(matrix_count_labels)^3
+    dense_associator_count = sum(
+        begin
+            row_dimension = sum(
+                matrix_multiplicity(a, b, e) *
+                matrix_multiplicity(e, c, d)
+                for e in matrix_count_labels)
+            column_dimension = sum(
+                matrix_multiplicity(b, c, f) *
+                matrix_multiplicity(a, f, d)
+                for f in matrix_count_labels)
+            row_dimension > 0 && row_dimension == column_dimension
+        end
+        for a in matrix_count_labels, b in matrix_count_labels,
+            c in matrix_count_labels, d in matrix_count_labels)
+    @test Verify._matrix_associator_invertibility_block_count(
+        matrix_count_labels, matrix_multiplicity) ==
+        dense_associator_count
 
     near_group_order = 14
     near_group_labels = collect(0:near_group_order)

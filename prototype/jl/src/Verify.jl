@@ -1374,6 +1374,18 @@ function _exact_literal_isometry_stats(
     )
 end
 
+_empty_exact_literal_isometry_stats() = (
+    isometry_formal_zero_predicates = 0,
+    isometry_exact_residual_evaluations = 0,
+    isometry_exact_residual_cache_hits = 0,
+    isometry_monomial_evaluations = 0,
+    isometry_monomial_cache_hits = 0,
+    isometry_monomial_cache_entries = 0,
+    isometry_monomial_cache_saturated = false,
+    isometry_residual_cache_entries = 0,
+    isometry_residual_cache_saturated = false,
+)
+
 function _verify_fusion_category_v2_loaded(
         loaded,
         based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
@@ -1459,8 +1471,10 @@ function _verify_fusion_category_v2_loaded(
         loaded.exact_literal_tokens : nothing
     exact_literal_replay = exact_literal_tokens === nothing ? nothing :
         _ExactLiteralResidualReplay(exact_literal_tokens.values)
-    exact_isometry = exact_literal_tokens === nothing ? nothing :
-        _exact_literal_isometry_replay(exact_literal_tokens.values)
+    # Conjugating the literal table is unnecessary for the overwhelmingly
+    # common small-block path.  Build this private replay only when the first
+    # threshold-sized block actually requests the sufficient certificate.
+    exact_isometry = nothing
     function FMtoken_known_supported(a, b, c, d, e, f, al, be, ga, de)
         a == unit && return (e == b && f == d && be == ga) ?
             _EXACT_LITERAL_ONE_TOKEN : _EXACT_LITERAL_ZERO_TOKEN
@@ -1492,7 +1506,8 @@ function _verify_fusion_category_v2_loaded(
     exact_isometry_certificates = 0
     determinant_evaluations = 0
     function associator_progress_stats()
-        replay_stats = exact_isometry === nothing ? (;) :
+        replay_stats = exact_isometry === nothing ?
+            _empty_exact_literal_isometry_stats() :
             _exact_literal_isometry_stats(exact_isometry.replay)
         (
             exact_isometry_attempts = exact_isometry_attempts,
@@ -1511,9 +1526,12 @@ function _verify_fusion_category_v2_loaded(
             orientation = "matrix-block-start",
             block_dimension = length(rows),
             associator_progress_stats()...)
-        if exact_isometry !== nothing &&
+        if exact_literal_tokens !== nothing &&
                 length(rows) >=
                     _EXACT_LITERAL_ISOMETRY_MIN_DIMENSION
+            exact_isometry === nothing &&
+                (exact_isometry = _exact_literal_isometry_replay(
+                    exact_literal_tokens.values))
             exact_isometry_attempts += 1
             token_matrix = Int[
                 FMtoken_known_supported(

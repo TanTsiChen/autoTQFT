@@ -639,7 +639,8 @@ nonempty residual still reaches exact arithmetic.  A successful row-isometry
 proof supplies the conjugate transpose as an exact inverse.  A failed
 isometry attempt is never a singularity verdict and falls through to the
 unchanged determinant.  Smaller blocks and legacy `spec@v2` inputs retain the
-determinant path.  Fixed cache caps retain the same uncached exact fallback,
+determinant path, and the conjugate-token table is built lazily only when the
+first eligible block is reached.  Fixed cache caps retain the same uncached exact fallback,
 and progress distinguishes attempts, certificates, determinant evaluations,
 and replay costs.  Focused exact Hadamard and non-isometry controls, the full
 A4 matrix verifier with an unchanged first-failure mutation, and

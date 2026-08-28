@@ -152,15 +152,19 @@ mktempdir() do directory
         error("A4 associator block-start progress is absent")
     pentagon_returned = only(event for event in events
         if event.phase == "MATRIX_PENTAGON" && event.state == "RETURNED")
-    pentagon_returned.formal_zero_predicates > 0 ||
-        error("A4 matrix verifier did not expose formal-zero replay")
-    pentagon_returned.exact_residual_evaluations +
-        pentagon_returned.exact_residual_cache_hits > 0 ||
-        error("A4 matrix verifier did not retain exact residual replay")
-    pentagon_returned.formal_zero_predicates +
-        pentagon_returned.exact_residual_evaluations +
-        pentagon_returned.exact_residual_cache_hits == 1846 ||
-        error("A4 matrix residual replay accounting changed")
+    all(
+        !hasproperty(pentagon_returned, field)
+        for field in (
+            :formal_zero_predicates,
+            :exact_residual_evaluations,
+            :exact_residual_cache_hits,
+            :monomial_evaluations,
+            :monomial_cache_hits,
+            :monomial_cache_entries,
+            :monomial_cache_saturated,
+            :residual_cache_entries,
+            :residual_cache_saturated)) ||
+        error("A4 pentagon unexpectedly entered token-residual replay")
     all(
         event.scientific_authority === false &&
         event.execution_authority === false &&

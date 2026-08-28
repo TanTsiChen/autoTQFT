@@ -1469,8 +1469,10 @@ function _verify_fusion_category_v2_loaded(
     end
     exact_literal_tokens = hasproperty(loaded, :exact_literal_tokens) ?
         loaded.exact_literal_tokens : nothing
-    exact_literal_replay = exact_literal_tokens === nothing ? nothing :
-        _ExactLiteralResidualReplay(exact_literal_tokens.values)
+    # Literal tokens are retained for the sufficient large-block row-isometry
+    # certificate below.  The pentagon stays on the canonical QQBar predicate:
+    # constructing and normalizing one token residual per equation added a
+    # measured hot-path cost without changing the exact equality being tested.
     # Conjugating the literal table is unnecessary for the overwhelmingly
     # common small-block path.  Build this private replay only when the first
     # threshold-sized block actually requests the sufficient certificate.
@@ -1592,9 +1594,7 @@ function _verify_fusion_category_v2_loaded(
                     rhs_prefix_reuse = sum(
                         Nv(c, d, l) * Nv(b, l, k)
                         for l in positive_outputs[(c, d)]; init=0)
-                    rhs_prefix_cache = (
-                        exact_literal_replay === nothing &&
-                        rhs_prefix_reuse > 1) ?
+                    rhs_prefix_cache = rhs_prefix_reuse > 1 ?
                         Dict{
                             Tuple{
                                 String,Int,Int,Int,Int,Int,Int,Int},
@@ -1609,87 +1609,53 @@ function _verify_fusion_category_v2_loaded(
                             r2 in 1:Nv(a, k, e)
                             lhs = Z
                             rhs = Z
-                            exact_literal_replay === nothing ||
-                                empty!(exact_literal_replay.terms)
                             for n2 in 1:Nv(f, l, e)
-                                if exact_literal_replay === nothing
-                                    lhs += FMel_known_supported(
-                                               f, c, d, e, g, l,
-                                               m2, m3, n1, n2) *
-                                           FMel_known_supported(
-                                               a, b, l, e, f, k,
-                                               m1, n2, r1, r2)
-                                else
-                                    _add_exact_literal_term!(
-                                        exact_literal_replay, 1,
-                                        FMtoken_known_supported(
-                                            f, c, d, e, g, l,
-                                            m2, m3, n1, n2),
-                                        FMtoken_known_supported(
-                                            a, b, l, e, f, k,
-                                            m1, n2, r1, r2))
-                                end
+                                lhs += FMel_known_supported(
+                                           f, c, d, e, g, l,
+                                           m2, m3, n1, n2) *
+                                       FMel_known_supported(
+                                           a, b, l, e, f, k,
+                                           m1, n2, r1, r2)
                             end
                             for h in positive_outputs[(b, c)]
                                 (Nc(a, h, g) && Nc(h, d, k)) || continue
                                 for s1 in 1:Nv(b, c, h),
                                     s2 in 1:Nv(a, h, g),
                                     t1 in 1:Nv(h, d, k)
-                                    if exact_literal_replay === nothing
-                                        prefix = if rhs_prefix_cache === nothing
+                                    prefix = if rhs_prefix_cache === nothing
+                                        FMel_known_supported(
+                                            a, b, c, g, f, h,
+                                            m1, m2, s1, s2) *
+                                        FMel_known_supported(
+                                            a, h, d, e, g, k,
+                                            s2, m3, t1, r2)
+                                    else
+                                        cache_key = (
+                                            h, m1, m2, s1, s2,
+                                            m3, t1, r2)
+                                        get!(rhs_prefix_cache, cache_key) do
                                             FMel_known_supported(
                                                 a, b, c, g, f, h,
                                                 m1, m2, s1, s2) *
                                             FMel_known_supported(
                                                 a, h, d, e, g, k,
                                                 s2, m3, t1, r2)
-                                        else
-                                            cache_key = (
-                                                h, m1, m2, s1, s2,
-                                                m3, t1, r2)
-                                            get!(rhs_prefix_cache, cache_key) do
-                                                FMel_known_supported(
-                                                    a, b, c, g, f, h,
-                                                    m1, m2, s1, s2) *
-                                                FMel_known_supported(
-                                                    a, h, d, e, g, k,
-                                                    s2, m3, t1, r2)
-                                            end
                                         end
-                                        rhs += prefix *
-                                               FMel_known_supported(
-                                                   b, c, d, k, h, l,
-                                                   s1, t1, n1, r1)
-                                    else
-                                        _add_exact_literal_term!(
-                                            exact_literal_replay, -1,
-                                            FMtoken_known_supported(
-                                                a, b, c, g, f, h,
-                                                m1, m2, s1, s2),
-                                            FMtoken_known_supported(
-                                                a, h, d, e, g, k,
-                                                s2, m3, t1, r2),
-                                            FMtoken_known_supported(
-                                                b, c, d, k, h, l,
-                                                s1, t1, n1, r1))
                                     end
+                                    rhs += prefix *
+                                           FMel_known_supported(
+                                               b, c, d, k, h, l,
+                                               s1, t1, n1, r1)
                                 end
                             end
                             coordinate = (
                                 a, b, c, d, e, f, g, k, l,
                                 m1, m2, m3, n1, r1, r2)
-                            holds = exact_literal_replay === nothing ?
-                                iszero(lhs - rhs) :
-                                _finish_exact_literal_residual!(
-                                    exact_literal_replay)
-                            replay_stats = exact_literal_replay === nothing ?
-                                (;) : _exact_literal_replay_stats(
-                                    exact_literal_replay)
+                            holds = iszero(lhs - rhs)
                             if !holds
                                 pentagon_progress === nothing ||
                                     _fail_equation_progress!(
-                                        pentagon_progress, coordinate;
-                                        replay_stats...)
+                                        pentagon_progress, coordinate)
                                 return (
                                     :DISPROVED,
                                     "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
@@ -1697,21 +1663,14 @@ function _verify_fusion_category_v2_loaded(
                             end
                             pentagon_progress === nothing ||
                                 _advance_equation_progress!(
-                                    pentagon_progress, coordinate;
-                                    replay_stats...)
+                                    pentagon_progress, coordinate)
                         end
                     end
                 end
             end
         end
     end
-    if exact_literal_replay === nothing
-        _finish_equation_progress!(pentagon_progress)
-    else
-        _finish_equation_progress!(
-            pentagon_progress;
-            _exact_literal_replay_stats(exact_literal_replay)...)
-    end
+    _finish_equation_progress!(pentagon_progress)
     return (:PROVED, "all pentagon equations hold (multiplicity lane)")
 end
 

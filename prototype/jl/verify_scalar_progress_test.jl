@@ -458,18 +458,18 @@ end
                event.state == "RETURNED"])
         @test pentagon_returned.completed ==
               pentagon_returned.total == 16
-        @test pentagon_returned.formal_zero_predicates +
-              pentagon_returned.exact_residual_evaluations +
-              pentagon_returned.exact_residual_cache_hits ==
-              pentagon_returned.total
-        @test pentagon_returned.monomial_evaluations >= 0
-        @test pentagon_returned.monomial_cache_hits >= 0
-        @test pentagon_returned.monomial_cache_entries <=
-              Verify._EXACT_LITERAL_MONOMIAL_CACHE_LIMIT
-        @test pentagon_returned.residual_cache_entries <=
-              Verify._EXACT_LITERAL_RESIDUAL_CACHE_LIMIT
-        @test pentagon_returned.monomial_cache_saturated === false
-        @test pentagon_returned.residual_cache_saturated === false
+        @test all(
+            !hasproperty(pentagon_returned, field)
+            for field in (
+                :formal_zero_predicates,
+                :exact_residual_evaluations,
+                :exact_residual_cache_hits,
+                :monomial_evaluations,
+                :monomial_cache_hits,
+                :monomial_cache_entries,
+                :monomial_cache_saturated,
+                :residual_cache_entries,
+                :residual_cache_saturated))
         @test hexagon_returned.completed ==
               hexagon_returned.total == 16
         associator_returned = only([
@@ -521,7 +521,7 @@ end
                     "monomial_cache_saturated",
                     "residual_cache_entries",
                     "residual_cache_saturated")
-                @test occursin("$field=", document["message"])
+                @test !occursin("$field=", document["message"])
             end
         end
 

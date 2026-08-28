@@ -3,7 +3,8 @@
 **Audience:** theory-track builders; the D3 station owners
 **Status:** implementation design for a sound, partial candidate-pair procedure
 (first draft 2026-08-04; dual-label-basis successor 2026-08-05;
-proved-parent-receipt execution surface 2026-08-16).
+proved-parent-receipt execution surface 2026-08-16;
+bounded exact permutation-gauge proposer 2026-08-27).
 Proposal-only until the rule-evolution human gate; this design releases NO
 rule. Anchors: `docs/design/multiplicity.md` D3.1/D3.4,
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md` Section 3
@@ -142,12 +143,20 @@ Galois action permutes embeddings without changing consistency).
   does not accept a source table already renamed by the proposer. The current
   extractor searches strict-unit gauges directly; it does not extract a full
   gauge and then invoke `normalize_matrix_gauge_units`. Witness search order
-  (all proposer-only, misses nonterminal): (i) the identity gauge; (ii) the
-  strict-unit slice with deterministic torus anchors and, on retry, extra
-  deterministic linear slicing down to dimension zero, then exact
-  triangular extraction over `QQbar`. The retry count is a DECLARED
+  (all proposer-only, misses nonterminal): (i) the identity gauge; (ii) before
+  constructing the coefficient home or invoking Singular, a deterministic
+  exact search that changes one multiplicity-greater-than-one fusion-space
+  basis at a time through its nonidentity permutation matrices, under one
+  pair-wide proposal cap (`STRUCTURED_PERMUTATION_WITNESS_LIMIT`, currently
+  512); and (iii) the strict-unit slice with deterministic torus anchors and,
+  on retry, extra deterministic linear slicing down to dimension zero, then
+  exact triangular extraction over `QQbar`. Every permutation proposal is a
+  complete full-gauge candidate with identity on the other fusion spaces and
+  becomes positive only after the separate dual-basis exact witness replay.
+  The permutation search is deliberately incomplete, and its cap or a miss
+  has no negative meaning. The polynomial retry count is a separate DECLARED
   proposer-only search control (`WITNESS_SLICE_ATTEMPTS`, currently 3): it
-  bounds only the positive-witness search, and a complete miss is
+  bounds only the later positive-witness search, and a complete miss is
   `INDETERMINATE` — never a negative premise.
   The evidence names the actual search route. A direct pulled-back identity
   match records exact QQBar witness replay only; a witness obtained after the

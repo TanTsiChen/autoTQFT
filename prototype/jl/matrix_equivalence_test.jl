@@ -782,6 +782,48 @@ end
                   wrong_map, identity_gauge)[1] == :DISPROVED
 end
 
+@testset "Rep(A4) permutation gauge replays before the full gauge ideal" begin
+    labels, unit, Nd, FM, RM = Verify.load_spec_v2(FIXTURE)
+    gauge = Dict(
+        key => identity_matrix(Q, multiplicity)
+        for (key, multiplicity) in Nd if multiplicity > 0)
+    gauge[("3", "3", "3")] =
+        matrix(Q, [Q(0) Q(1); Q(1) Q(0)])
+    gauged_FM, gauged_RM = gauge_tables(
+        labels, unit, Nd, FM, RM, gauge)
+    work = mktempdir()
+    template = JSON.parsefile(FIXTURE)
+    candidate_path = write_doc(
+        joinpath(work, "a4-permutation-gauged.json"),
+        exact_matrix_doc(template, gauged_FM, gauged_RM))
+    @test Verify.verify_fusion_category_v2(candidate_path)[1] ==
+          :PROVED
+
+    progress_events = Any[]
+    result = MatrixEquivalence.decide_pair(
+        candidate_path, FIXTURE, "fusion_category";
+        progress = (
+            phase, unit_kind, unit_id, ordinal, count, state;
+            message = nothing) -> push!(progress_events, (
+                phase = String(phase),
+                state = String(state),
+                message = message)))
+    @test outcome_of(result) == "EQUIVALENT"
+    @test result["evidence"]["witness_replay"] == "PROVED"
+    @test result["evidence"]["witness_search_route"] ==
+          "DIRECT_EXACT_WITNESS_REPLAY"
+    @test any(
+        event ->
+            event.phase ==
+                "STRUCTURED_PERMUTATION_GAUGE_REPLAY" &&
+            event.state == "RETURNED" &&
+            occursin("matched=true", event.message),
+        progress_events)
+    @test !any(
+        event -> event.phase == "RELABELING_STANDARD_BASIS",
+        progress_events)
+end
+
 @testset "Rep(A4) self-pair under ring automorphism and non-diagonal GL(2) gauge" begin
     labels, unit, Nd, FM, RM = Verify.load_spec_v2(FIXTURE)
     @test get(Nd, ("3", "3", "3"), 0) == 2

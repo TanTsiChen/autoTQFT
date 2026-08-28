@@ -73,6 +73,12 @@ const PROGRESS_SCHEMA =
 # verdict ever depends on them.
 const WITNESS_SLICE_ATTEMPTS = 3
 
+# Cheap exact positive proposals must precede the full determinant-inverted
+# Gröbner decision.  This cap bounds a generic search over one nontrivial
+# fusion-space basis permutation at a time.  Every hit is replayed by the
+# separate exact witness checker; exhausting the cap has no negative meaning.
+const STRUCTURED_PERMUTATION_WITNESS_LIMIT = 512
+
 function _emit_progress(
         progress, phase, unit_kind, unit_id,
         ordinal::Int, count::Int, state; message = nothing)
@@ -1319,6 +1325,69 @@ function _full_gauge_dict(A::PairSide, assignment)
     gauge
 end
 
+"Advance one integer vector to its next lexicographic permutation."
+function _next_lexicographic_permutation!(values::Vector{Int})
+    pivot = length(values) - 1
+    while pivot >= 1 && values[pivot] >= values[pivot + 1]
+        pivot -= 1
+    end
+    pivot == 0 && return false
+    successor = length(values)
+    while values[successor] <= values[pivot]
+        successor -= 1
+    end
+    values[pivot], values[successor] =
+        values[successor], values[pivot]
+    reverse!(values, pivot + 1, length(values))
+    true
+end
+
+"""Try bounded exact permutation gauges before any Gröbner calculation.
+
+The proposal changes one multiplicity-greater-than-one fusion-space basis at
+a time and leaves every other gauge block equal to the identity.  It is
+deliberately incomplete: a miss or budget exhaustion is nonterminal.  A hit
+is returned only after the separate dual-basis exact witness replay proves
+the complete F/R transformation for the selected based-ring relabelling.
+"""
+function _structured_permutation_witness(
+        A::PairSide, B::PairSide, sigma;
+        braided, maximum_attempts::Int)
+    maximum_attempts >= 0 ||
+        error("structured permutation witness budget is negative")
+    attempts = 0
+    spaces = sort([
+        space for (space, multiplicity) in A.fusion
+        if multiplicity > 1])
+    for space in spaces
+        multiplicity = A.fusion[space]
+        permutation = collect(1:multiplicity)
+        while _next_lexicographic_permutation!(permutation)
+            attempts >= maximum_attempts &&
+                return nothing, attempts, true
+            block = Nemo.zero_matrix(
+                QQBAR, multiplicity, multiplicity)
+            for row in 1:multiplicity
+                block[row, permutation[row]] = QQBAR(1)
+            end
+            gauge = _full_gauge_dict(
+                A,
+                Dict{NTuple{3,String},Any}(space => block))
+            replay =
+                MatrixGaugeWitnessDualBasis.verify_matrix_parent_gauge_witness_dual_basis(
+                    A.labels, A.unit, A.fusion,
+                    B.labels, B.unit, B.fusion,
+                    B.FM, braided ? B.RM : nothing,
+                    A.FM, braided ? A.RM : nothing,
+                    sigma, gauge)
+            attempts += 1
+            replay[1] == :PROVED &&
+                return gauge, attempts, false
+        end
+    end
+    nothing, attempts, false
+end
+
 function _assignment_from_solution(A::PairSide, system,
                                    solution)
     assignment = Dict{NTuple{3,String},Any}()
@@ -1622,6 +1691,55 @@ function _decide_loaded(
             unit_id, ordinal, isomorphism_count, "RETURNED";
             message = "exact_coordinate_match=true witness_replayed=$equivalent")
         equivalent && return result
+    end
+
+    # Equivalent multiplicity-bearing presentations often differ only by a
+    # canonical basis permutation induced by the selected based-ring
+    # relabelling.  Try that finite exact positive route before constructing a
+    # coefficient home or asking Singular to decide the full gauge ideal.
+    # The shared cap is pair-wide, so many relabellings or large
+    # multiplicities cannot silently create an unbounded pre-search.
+    structured_attempts = 0
+    if any(multiplicity > 1 for multiplicity in values(A.fusion))
+        for (ordinal, sigma) in enumerate(isomorphisms)
+            remaining =
+                STRUCTURED_PERMUTATION_WITNESS_LIMIT -
+                structured_attempts
+            remaining <= 0 && break
+            unit_id =
+                "relabeling-" * lpad(string(ordinal), 6, '0')
+            _emit_progress(
+                progress, "STRUCTURED_PERMUTATION_GAUGE_REPLAY",
+                "RELABELING", unit_id,
+                ordinal, isomorphism_count, "STARTED";
+                message =
+                    "remaining_budget=$remaining pair_budget=" *
+                    string(STRUCTURED_PERMUTATION_WITNESS_LIMIT))
+            structured_started = time_ns()
+            gauge, attempts, truncated =
+                _structured_permutation_witness(
+                    A, B, sigma;
+                    braided = braided,
+                    maximum_attempts = remaining)
+            structured_attempts += attempts
+            matched = gauge !== nothing
+            _emit_progress(
+                progress, "STRUCTURED_PERMUTATION_GAUGE_REPLAY",
+                "RELABELING", unit_id,
+                ordinal, isomorphism_count, "RETURNED";
+                message =
+                    "attempts=$attempts " *
+                    "cumulative_attempts=$structured_attempts " *
+                    "matched=$matched truncated=$truncated " *
+                    "elapsed_ns=$(time_ns() - structured_started)")
+            if matched
+                return _equivalent_result(
+                    A, B, sigma, gauge, profile, braided,
+                    isomorphism_count;
+                    groebner_search_used = false)
+            end
+            truncated && break
+        end
     end
 
     _emit_progress(

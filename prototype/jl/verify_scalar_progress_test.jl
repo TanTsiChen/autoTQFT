@@ -101,6 +101,27 @@ end
     @test literal_replay.exact_residual_evaluations == 1
     @test literal_replay.exact_residual_cache_hits == 1
 
+    inverse_sqrt_two = sqrt(Verify.QQb(2)) / 2
+    isometry_values = Verify.QQBarFieldElem[
+        Verify.QQb(0), Verify.QQb(1),
+        inverse_sqrt_two, -inverse_sqrt_two]
+    isometry = Verify._exact_literal_isometry_replay(
+        isometry_values)
+    @test Verify._prove_exact_literal_row_isometry!(
+        isometry.replay, isometry.conjugate_tokens,
+        Int[3 3; 3 4])
+    isometry_stats = Verify._exact_literal_isometry_stats(
+        isometry.replay)
+    @test isometry_stats.isometry_exact_residual_evaluations > 0
+    @test !isometry_stats.isometry_monomial_cache_saturated
+    @test !isometry_stats.isometry_residual_cache_saturated
+
+    nonisometry = Verify._exact_literal_isometry_replay(
+        Verify.QQBarFieldElem[Verify.QQb(0), Verify.QQb(1)])
+    @test !Verify._prove_exact_literal_row_isometry!(
+        nonisometry.replay, nonisometry.conjugate_tokens,
+        Int[2 2; 1 2])
+
     token_decoder = Verify._ExactSpecValueDecoder()
     token_first, first_token =
         Verify._decode_exact_spec_value_and_token!(
@@ -451,6 +472,14 @@ end
         @test pentagon_returned.residual_cache_saturated === false
         @test hexagon_returned.completed ==
               hexagon_returned.total == 16
+        associator_returned = only([
+            event for event in events
+            if event.phase == "MATRIX_ASSOCIATOR_INVERTIBILITY" &&
+               event.state == "RETURNED"])
+        @test associator_returned.exact_isometry_attempts == 0
+        @test associator_returned.exact_isometry_certificates == 0
+        @test associator_returned.determinant_evaluations ==
+              associator_returned.total
         @test any(
             event.phase == "MATRIX_HEXAGON" &&
             event.state == "OBSERVED" &&
@@ -482,6 +511,53 @@ end
             @test document["phase"] == "MATRIX_PENTAGON"
             @test document["state"] == "OBSERVED"
             @test occursin("|1|", document["message"])
+            for field in (
+                    "formal_zero_predicates",
+                    "exact_residual_evaluations",
+                    "exact_residual_cache_hits",
+                    "monomial_evaluations",
+                    "monomial_cache_hits",
+                    "monomial_cache_entries",
+                    "monomial_cache_saturated",
+                    "residual_cache_entries",
+                    "residual_cache_saturated")
+                @test occursin("$field=", document["message"])
+            end
+        end
+
+        associator_block_start = only([
+            event for event in events
+            if event.phase == "MATRIX_ASSOCIATOR_INVERTIBILITY" &&
+               event.state == "OBSERVED" &&
+               event.orientation == "matrix-block-start"])
+        mktemp() do _stderr_path, stderr_io
+            redirect_stderr(stderr_io) do
+                verifier_progress_callback(
+                    "category_local_verifier", "FOCUSED_MATRIX",
+                    "matrix-item-1")(associator_block_start)
+            end
+            seekstart(stderr_io)
+            raw = read(stderr_io, String)
+            document = JSON.parse(chomp(raw)[length(
+                "AUTOTQFT_PROGRESS ") + 1:end])
+            @test occursin(
+                "block_dimension=$(associator_block_start.block_dimension)",
+                document["message"])
+            for field in (
+                    "exact_isometry_attempts",
+                    "exact_isometry_certificates",
+                    "determinant_evaluations",
+                    "isometry_formal_zero_predicates",
+                    "isometry_exact_residual_evaluations",
+                    "isometry_exact_residual_cache_hits",
+                    "isometry_monomial_evaluations",
+                    "isometry_monomial_cache_hits",
+                    "isometry_monomial_cache_entries",
+                    "isometry_monomial_cache_saturated",
+                    "isometry_residual_cache_entries",
+                    "isometry_residual_cache_saturated")
+                @test occursin("$field=", document["message"])
+            end
         end
     end
 end

@@ -1147,6 +1147,11 @@ const _EXACT_LITERAL_ZERO_TOKEN = 1
 const _EXACT_LITERAL_ONE_TOKEN = 2
 const _EXACT_LITERAL_MONOMIAL_CACHE_LIMIT = 100_000
 const _EXACT_LITERAL_RESIDUAL_CACHE_LIMIT = 100_000
+# Exact row-isometry is an invertibility certificate for a square matrix.  It
+# is attempted only at dimensions where the QQBar determinant has already
+# shown a material cost; a non-isometry is never a negative verdict and falls
+# through to the unchanged exact determinant test.
+const _EXACT_LITERAL_ISOMETRY_MIN_DIMENSION = 16
 const _ExactLiteralMonomial = NTuple{3,Int}
 
 mutable struct _ExactLiteralResidualReplay
@@ -1284,6 +1289,91 @@ function _exact_literal_replay_stats(
     )
 end
 
+"""Build one process-local replay table for exact row-isometry residuals.
+
+Conjugates are appended as private derived tokens.  The existing commutative
+literal-polynomial replay can then collect `x * conj(y)` products without
+assuming that a conjugate has a structurally identical literal elsewhere in
+the input.  Every nonempty residual still reaches exact QQBar arithmetic.
+"""
+function _exact_literal_isometry_replay(values)
+    replay_values = QQBarFieldElem[
+        deepcopy(value) for value in values]
+    conjugate_tokens = Vector{Int}(undef, length(values))
+    for token in eachindex(values)
+        if token == _EXACT_LITERAL_ZERO_TOKEN ||
+                token == _EXACT_LITERAL_ONE_TOKEN
+            conjugate_tokens[token] = token
+        else
+            push!(
+                replay_values,
+                conj(deepcopy(values[token])))
+            conjugate_tokens[token] = length(replay_values)
+        end
+    end
+    (
+        replay = _ExactLiteralResidualReplay(replay_values),
+        conjugate_tokens = conjugate_tokens,
+    )
+end
+
+"""Prove a square exact-literal matrix has orthonormal rows.
+
+`true` is an exact certificate that the matrix inverse is its conjugate
+transpose.  `false` only means this sufficient certificate was not obtained;
+callers must retain their independent exact invertibility test.
+"""
+function _prove_exact_literal_row_isometry!(
+        replay::_ExactLiteralResidualReplay,
+        conjugate_tokens::Vector{Int},
+        token_matrix::AbstractMatrix{Int})
+    row_count, column_count = size(token_matrix)
+    row_count == column_count || return false
+    for row in 1:row_count, other_row in row:row_count
+        for column in 1:column_count
+            left = token_matrix[row, column]
+            right = token_matrix[other_row, column]
+            (1 <= left <= length(conjugate_tokens) &&
+             1 <= right <= length(conjugate_tokens)) ||
+                error("exact isometry token is outside its literal table")
+            _add_exact_literal_term!(
+                replay, 1, left, conjugate_tokens[right])
+        end
+        row == other_row &&
+            _add_exact_literal_term!(
+                replay, -1,
+                _EXACT_LITERAL_ONE_TOKEN,
+                _EXACT_LITERAL_ONE_TOKEN)
+        _finish_exact_literal_residual!(replay) || return false
+    end
+    true
+end
+
+function _exact_literal_isometry_stats(
+        replay::_ExactLiteralResidualReplay)
+    stats = _exact_literal_replay_stats(replay)
+    (
+        isometry_formal_zero_predicates =
+            stats.formal_zero_predicates,
+        isometry_exact_residual_evaluations =
+            stats.exact_residual_evaluations,
+        isometry_exact_residual_cache_hits =
+            stats.exact_residual_cache_hits,
+        isometry_monomial_evaluations =
+            stats.monomial_evaluations,
+        isometry_monomial_cache_hits =
+            stats.monomial_cache_hits,
+        isometry_monomial_cache_entries =
+            stats.monomial_cache_entries,
+        isometry_monomial_cache_saturated =
+            stats.monomial_cache_saturated,
+        isometry_residual_cache_entries =
+            stats.residual_cache_entries,
+        isometry_residual_cache_saturated =
+            stats.residual_cache_saturated,
+    )
+end
+
 function _verify_fusion_category_v2_loaded(
         loaded,
         based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
@@ -1369,6 +1459,8 @@ function _verify_fusion_category_v2_loaded(
         loaded.exact_literal_tokens : nothing
     exact_literal_replay = exact_literal_tokens === nothing ? nothing :
         _ExactLiteralResidualReplay(exact_literal_tokens.values)
+    exact_isometry = exact_literal_tokens === nothing ? nothing :
+        _exact_literal_isometry_replay(exact_literal_tokens.values)
     function FMtoken_known_supported(a, b, c, d, e, f, al, be, ga, de)
         a == unit && return (e == b && f == d && be == ga) ?
             _EXACT_LITERAL_ONE_TOKEN : _EXACT_LITERAL_ZERO_TOKEN
@@ -1396,6 +1488,19 @@ function _verify_fusion_category_v2_loaded(
     associator_progress = _start_equation_progress(
         progress, "MATRIX_ASSOCIATOR_INVERTIBILITY",
         () -> _matrix_associator_invertibility_block_count(labels, Nv))
+    exact_isometry_attempts = 0
+    exact_isometry_certificates = 0
+    determinant_evaluations = 0
+    function associator_progress_stats()
+        replay_stats = exact_isometry === nothing ? (;) :
+            _exact_literal_isometry_stats(exact_isometry.replay)
+        (
+            exact_isometry_attempts = exact_isometry_attempts,
+            exact_isometry_certificates = exact_isometry_certificates,
+            determinant_evaluations = determinant_evaluations,
+            replay_stats...,
+        )
+    end
     for a in labels, b in labels, c in labels, d in labels
         rows = [(e, al, be) for e in labels for al in 1:Nv(a, b, e) for be in 1:Nv(e, c, d)]
         cols = [(f, ga, de) for f in labels for ga in 1:Nv(b, c, f) for de in 1:Nv(a, f, d)]
@@ -1404,22 +1509,49 @@ function _verify_fusion_category_v2_loaded(
         _observe_equation_progress_if_due!(
             associator_progress, coordinate;
             orientation = "matrix-block-start",
-            block_dimension = length(rows))
+            block_dimension = length(rows),
+            associator_progress_stats()...)
+        if exact_isometry !== nothing &&
+                length(rows) >=
+                    _EXACT_LITERAL_ISOMETRY_MIN_DIMENSION
+            exact_isometry_attempts += 1
+            token_matrix = Int[
+                FMtoken_known_supported(
+                    a, b, c, d, r[1], cc[1],
+                    r[2], r[3], cc[2], cc[3])
+                for r in rows, cc in cols]
+            if _prove_exact_literal_row_isometry!(
+                    exact_isometry.replay,
+                    exact_isometry.conjugate_tokens,
+                    token_matrix)
+                exact_isometry_certificates += 1
+                _advance_equation_progress!(
+                    associator_progress, coordinate;
+                    orientation = "exact-row-isometry",
+                    block_dimension = length(rows),
+                    associator_progress_stats()...)
+                continue
+            end
+        end
         Mx = matrix(QQBAR, [FMel(a, b, c, d, r[1], cc[1], r[2], r[3], cc[2], cc[3])
                             for r in rows, cc in cols])
+        determinant_evaluations += 1
         if iszero(det(Mx))
             _fail_equation_progress!(
                 associator_progress, coordinate;
                 orientation = "matrix-block",
-                block_dimension = length(rows))
+                block_dimension = length(rows),
+                associator_progress_stats()...)
             return (:DISPROVED, "associator not invertible: [F^{$a,$b,$c}_$d] singular")
         end
         _advance_equation_progress!(
             associator_progress, coordinate;
             orientation = "matrix-block",
-            block_dimension = length(rows))
+            block_dimension = length(rows),
+            associator_progress_stats()...)
     end
-    _finish_equation_progress!(associator_progress)
+    _finish_equation_progress!(
+        associator_progress; associator_progress_stats()...)
     # pentagon with multiplicity contractions: for every block (a,b,c,d,e,f|g,k,l) and
     # every external index tuple (m1,m2,m3; n1,r1,r2),
     #   sum_{n2} [F^{fcd}_e]_{(g,m2,m3),(l,n1,n2)} [F^{abl}_e]_{(f,m1,n2),(k,r1,r2)}

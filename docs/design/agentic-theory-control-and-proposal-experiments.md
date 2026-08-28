@@ -625,7 +625,26 @@ the four external labels and exact matrix dimension, then counts the block
 only after its determinant returns; a singular determinant reports the same
 scientific failure while closing the operational phase as failed.  The
 progress callback remains verdict-inert, and no partial block or observation
-is reusable state.
+is reusable state.  The common stderr adapter now carries the block dimension
+and the formal-zero, exact-residual, monomial-cache, and saturation counters
+that the verifier already supplied.  This corrects an observability loss at
+the adapter boundary; the fields remain operational and have no scientific,
+execution, resume, or standalone authority.
+The generic successor also admits an exact sufficient certificate before an
+expensive determinant on a large `spec@v3` associator block.  At dimension 16
+or greater, it reuses the literal-polynomial engine to prove every row inner
+product of the square matrix equals the corresponding identity entry in
+QQBar.  Conjugated values are private process-local derived tokens; every
+nonempty residual still reaches exact arithmetic.  A successful row-isometry
+proof supplies the conjugate transpose as an exact inverse.  A failed
+isometry attempt is never a singularity verdict and falls through to the
+unchanged determinant.  Smaller blocks and legacy `spec@v2` inputs retain the
+determinant path.  Fixed cache caps retain the same uncached exact fallback,
+and progress distinguishes attempts, certificates, determinant evaluations,
+and replay costs.  Focused exact Hadamard and non-isometry controls, the full
+A4 matrix verifier with an unchanged first-failure mutation, and
+`Aff_1(F5)` pass.  A target-sized same-input run is still required before a
+runtime or peak-memory claim.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

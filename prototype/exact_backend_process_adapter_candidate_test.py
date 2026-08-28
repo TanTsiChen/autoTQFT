@@ -97,6 +97,32 @@ def main():
             "sh", str(resolver), str(project), str(root)]
         assert calls[0][1]["check"] is False
 
+        differential_calls = []
+
+        def differential_agreement(command, **keywords):
+            differential_calls.append((command, keywords))
+            return _Completed(stdout=(str(image) + "\n").encode("utf-8"))
+
+        ADAPTER.subprocess.run = differential_agreement
+        try:
+            current_command = CURRENT_PROPOSAL._proposal_julia_command(
+                environment, "julia", str(project), "driver.jl", "arg")
+            selected_image = ADAPTER.resolve_package_sysimage(
+                environment, resolved_runtime,
+                repo=CURRENT_PROPOSAL._REPO)
+            candidate_command = resolved_runtime.command(
+                "driver.jl", "arg", sysimage=selected_image)
+        finally:
+            ADAPTER.subprocess.run = original_run
+        assert candidate_command == current_command
+        assert candidate_command == [
+            "julia", "--startup-file=no", "--history-file=no",
+            "-J", str(image), "--project=" + str(project),
+            "driver.jl", "arg",
+        ]
+        assert len(differential_calls) == 2
+        assert differential_calls[0] == differential_calls[1]
+
         def disagreeing_run(_command, **_keywords):
             return _Completed(stdout=b"/different/image\n")
 
@@ -106,6 +132,32 @@ def main():
                 environment, resolved_runtime, repo=root) is None
         finally:
             ADAPTER.subprocess.run = original_run
+
+        fallback_calls = []
+
+        def differential_disagreement(command, **keywords):
+            fallback_calls.append((command, keywords))
+            return _Completed(stdout=b"/different/image\n")
+
+        ADAPTER.subprocess.run = differential_disagreement
+        try:
+            current_fallback = CURRENT_PROPOSAL._proposal_julia_command(
+                environment, "julia", str(project), "driver.jl", "arg")
+            selected_fallback = ADAPTER.resolve_package_sysimage(
+                environment, resolved_runtime,
+                repo=CURRENT_PROPOSAL._REPO)
+            candidate_fallback = resolved_runtime.command(
+                "driver.jl", "arg", sysimage=selected_fallback)
+        finally:
+            ADAPTER.subprocess.run = original_run
+        assert selected_fallback is None
+        assert candidate_fallback == current_fallback
+        assert candidate_fallback == [
+            "julia", "--startup-file=no", "--history-file=no",
+            "--project=" + str(project), "driver.jl", "arg",
+        ]
+        assert len(fallback_calls) == 2
+        assert fallback_calls[0] == fallback_calls[1]
 
     assert ADAPTER.candidate_status() == {
         "schema": "exact-backend-process-adapter-status@v1-candidate",
@@ -122,7 +174,10 @@ def main():
         "writer_authority": False,
         "product_authority": False,
     }
-    print("exact_backend_process_adapter_candidate_test: PASS")
+    print(
+        "exact_backend_process_adapter_candidate_test: no-sysimage, "
+        "valid-sysimage, and resolver-disagreement command differentials; "
+        "uninterpreted launch and all-false inactive status PASS")
 
 
 if __name__ == "__main__":

@@ -171,9 +171,11 @@ now provide an inactive review candidate for the narrow process layer: strict
 configured Julia executable/project resolution, one fixed command shape,
 optional package-sysimage agreement, and uninterpreted one-shot process
 launch.  A persistent mode is deliberately absent until a selected consumer
-requires it.  Its focused control also compares the no-sysimage command
-exactly with the current proposal-lane builder; that is shape evidence, not a
-consumer cutover or scientific differential.  The status is explicitly
+requires it.  Its focused control now compares the resolver invocation and
+final command exactly with the current proposal-lane builder for no sysimage,
+an accepted configured package sysimage, and resolver-disagreement fallback.
+That is shape evidence, not a consumer cutover or scientific differential.
+The status is explicitly
 `NOT_ACTIVE`.  It owns no
 environment scrub, runtime attestation, stdout schema, failure mapping,
 scientific verdict, persistence, resume, writer, or migration authority.

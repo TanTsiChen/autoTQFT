@@ -307,6 +307,10 @@ changed-file, symlink, and oversized-order cases.  It does not reconstruct
 the target's algebraic roots, import the inactive process adapter, call Julia
 or a solver, freeze the execution budget, persist state, or grant authority.
 The existing Julia fresh target re-derivation remains the mathematical owner.
+The separate inactive process-adapter control now also proves exact resolver-
+call and final-command equality with the current proposal launcher for absent,
+accepted, and rejected configured sysimages; it still has no consumer or
+migration authority.
 
 The current Z5 handoff has a narrower proved-parent persisted-replay mode.  It
 accepts only the exact frozen pair whose two positive receipts bind the same

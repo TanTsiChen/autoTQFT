@@ -15,17 +15,23 @@
         "hamiltonian_id": {"$ref": "#/$defs/hamiltonianId"},
         "energy_scope": {"$ref": "#/$defs/energyScope"},
         "algebra_profile": {"const": "qubit-pauli@v1-candidate"},
-        "formulation": {"const": "real-symmetric-pauli-sos-dual"},
+        "formulation": {"const": "hermitian-pauli-sohs-dual"},
         "objective": {"const": "maximize-global-ground-energy-lower-bound"},
         "basis_policy": {
+          "description": "The Gram bases are part of the stated relaxation proposition. pauli_weight_max is the SOHS level in the Pauli-word hierarchy for the pauli-weight-bounded policy and null otherwise; it is never an operational stop.",
           "type": "object", "additionalProperties": false,
-          "required": ["kind", "explicit_finite_proposition", "hidden_truncation_applied", "basis_word_count"],
+          "required": ["kind", "explicit_finite_proposition", "hidden_truncation_applied", "pauli_weight_max", "basis_word_count"],
           "properties": {
-            "kind": {"enum": ["hamiltonian-support-closure", "caller-explicit-gram-bases"]},
+            "kind": {"enum": ["identity-and-hamiltonian-support", "pauli-weight-bounded", "caller-explicit-gram-bases"]},
             "explicit_finite_proposition": {"const": true},
             "hidden_truncation_applied": {"const": false},
+            "pauli_weight_max": {"oneOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
             "basis_word_count": {"type": "integer", "minimum": 1}
-          }
+          },
+          "allOf": [
+            {"if": {"properties": {"kind": {"const": "pauli-weight-bounded"}}}, "then": {"properties": {"pauli_weight_max": {"type": "integer", "minimum": 1}}}},
+            {"if": {"properties": {"kind": {"enum": ["identity-and-hamiltonian-support", "caller-explicit-gram-bases"]}}}, "then": {"properties": {"pauli_weight_max": {"type": "null"}}}}
+          ]
         },
         "gram_blocks": {
           "type": "array", "minItems": 1,
@@ -40,6 +46,7 @@
           }
         },
         "coefficient_constraints": {
+          "description": "One equation per Pauli word: sum of gram_terms plus lower_bound_coefficient times L equals right_hand_side. Variables are the real symmetric part A[row][column] (row <= column, part real) and the imaginary antisymmetric part B[row][column] (row < column, part imaginary) of each Hermitian Gram matrix.",
           "type": "array", "minItems": 1,
           "items": {
             "type": "object", "additionalProperties": false,
@@ -50,10 +57,11 @@
                 "type": "array",
                 "items": {
                   "type": "object", "additionalProperties": false,
-                  "required": ["block", "row", "column", "coefficient"],
+                  "required": ["block", "row", "column", "part", "coefficient"],
                   "properties": {
                     "block": {"type": "integer", "minimum": 0}, "row": {"type": "integer", "minimum": 0},
-                    "column": {"type": "integer", "minimum": 0}, "coefficient": {"$ref": "#/$defs/rational"}
+                    "column": {"type": "integer", "minimum": 0}, "part": {"enum": ["real", "imaginary"]},
+                    "coefficient": {"$ref": "#/$defs/rational"}
                   }
                 }
               },

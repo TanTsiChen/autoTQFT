@@ -6,6 +6,19 @@ claim a thermodynamic limit, a phase, a gap, or a theory/model correspondence.
 
 All coefficients are rational.  Floating-point model parameters are rejected
 instead of being silently promoted to exact scientific inputs.
+
+Identity semantics.  ``hamiltonian_id`` hashes the exact subject: algebra
+profile, the ordered site-label list, the energy scope, and the canonical
+combined term list.  Site labels are therefore identity-bearing coordinates:
+the same operator on a relabelled or reordered site set is a different
+subject, and joins between calculations require the same labelled subject.
+Model family, geometry, boundary, parameters, and provenance are annotations
+outside the identity.
+
+Relation to the structural-analysis Pauli IR.  ``pauli_word`` strings over
+``I``, ``X``, ``Y``, ``Z`` and ``x_sites``/``z_sites`` supports are in exact
+bijection (``X`` = x only, ``Z`` = z only, ``Y`` = both); a converter is a
+lossless transformation once that lane's Hermitian phase convention is bound.
 """
 
 from __future__ import annotations
@@ -67,6 +80,20 @@ def as_fraction(value: object, label: str = "rational") -> Fraction:
             _reject(label + " rational pair must contain two integers and nonzero denominator")
         return Fraction(numerator, denominator)
     _reject(label + " must be int, Fraction, rational string, or [numerator, denominator]")
+
+
+def exact_canonical_bytes(document: object, label: str) -> bytes:
+    """Canonical exact-JSON bytes, or a typed rejection for inexact content.
+
+    Annotations such as ``geometry`` are outside the identity but still must
+    be exact JSON; a floating-point value anywhere in a document is a typed
+    contract violation, not an untyped serializer error.
+    """
+    try:
+        return CI.canonical_bytes(document)
+    except ValueError as exc:
+        raise PauliHamiltonianRejected(
+            label + " is not exact canonical JSON: " + str(exc)) from exc
 
 
 def rational_json(value: object) -> dict[str, int]:
@@ -321,7 +348,7 @@ def validate_hamiltonian(document: object) -> None:
         _reject("Hamiltonian provenance must be nonempty")
     if body["authorities"] != _FALSE_AUTHORITIES:
         _reject("Hamiltonian candidate cannot carry authority")
-    CI.canonical_bytes(document)
+    exact_canonical_bytes(document, "Hamiltonian document")
 
 
 def profile_support(profile: str) -> dict[str, object]:
@@ -595,6 +622,10 @@ def kitaev_honeycomb(
         _reject("honeycomb cell dimensions must be positive integers")
     if boundary not in {"open", "periodic"}:
         _reject("honeycomb boundary must be open or periodic")
+    if boundary == "periodic" and (cells_x < 2 or cells_y < 2):
+        _reject(
+            "periodic honeycomb needs at least 2 by 2 cells; a single periodic "
+            "cell row or column wraps x or y bonds onto z-bond pairs")
     labels = [
         "%s:%d:%d" % (sublattice, x, y)
         for y in range(cells_y)
@@ -732,6 +763,11 @@ def stabilizer_hamiltonian(
     selected_weights = list(weights) if weights is not None else [1] * len(generators)
     if len(selected_weights) != len(generators):
         _reject("stabilizer weights and generators must have equal length")
+    if len(set(generators)) != len(generators):
+        _reject("stabilizer generators must be distinct; repeated generators would "
+                "silently merge their weights")
+    if any(set(generator) <= {"I"} for generator in generators):
+        _reject("the identity word is not a stabilizer generator")
     for first in range(len(generators)):
         for second in range(first + 1, len(generators)):
             phase_ab, word_ab = multiply_pauli_words(generators[first], generators[second])

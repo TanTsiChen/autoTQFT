@@ -19,10 +19,11 @@
         "gram_matrices": {
           "type": "array", "minItems": 1,
           "items": {
-            "type": "object", "additionalProperties": false, "required": ["block", "matrix"],
+            "type": "object", "additionalProperties": false, "required": ["block", "real_part", "imaginary_part"],
             "properties": {
               "block": {"type": "integer", "minimum": 0},
-              "matrix": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/rational"}}}
+              "real_part": {"$ref": "#/$defs/squareRationalMatrix"},
+              "imaginary_part": {"$ref": "#/$defs/squareRationalMatrix"}
             }
           }
         },
@@ -32,6 +33,10 @@
   },
   "$defs": {
     "rational": {"type": "object", "additionalProperties": false, "required": ["numerator", "denominator"], "properties": {"numerator": {"type": "integer"}, "denominator": {"type": "integer", "minimum": 1}}},
+    "squareRationalMatrix": {
+      "description": "Row-major exact rational matrix; the code validator enforces squareness, symmetry of the real part and antisymmetry of the imaginary part. Explicit zeros are mandatory: an omitted imaginary part is not a zero imaginary part.",
+      "type": "array", "minItems": 1, "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/rational"}}
+    },
     "authorities": {"type": "object", "additionalProperties": false, "required": ["scientific_authority", "rv1_authority", "phase_identification_authority", "thermodynamic_limit_authority", "correspondence_authority", "admission_authority", "release_authority", "writer_authority", "product_authority"], "properties": {"scientific_authority": {"const": false}, "rv1_authority": {"const": false}, "phase_identification_authority": {"const": false}, "thermodynamic_limit_authority": {"const": false}, "correspondence_authority": {"const": false}, "admission_authority": {"const": false}, "release_authority": {"const": false}, "writer_authority": {"const": false}, "product_authority": {"const": false}}}
   }
 }

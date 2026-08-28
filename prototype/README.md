@@ -91,12 +91,16 @@ classification is not permission for bulk deletion.
 
 An authority-free claim-scoped candidate lane: `pauli_hamiltonian_candidate.py`
 defines one exact finite Hamiltonian subject for common qubit-Pauli models, and
-`sdp_ground_energy_candidate.py` compiles a solver-neutral sum-of-Hermitian-
-squares problem, builds a universal strict termwise lower bound, replays exact
-rational Gram certificates, and joins the result with separately graded
-variational upper evidence. Qudit, fermion, and orbital profiles fail explicitly
-as unsupported. The candidate grants no RV1, phase, thermodynamic-limit,
-correspondence, admission, release, writer, or product authority. See
+`sdp_ground_energy_candidate.py` compiles a solver-neutral Hermitian
+sum-of-Hermitian-squares problem over explicit basis policies
+(identity-plus-support, Pauli-weight-bounded, or caller explicit), builds a
+universal strict termwise lower bound, replays exact Gaussian-rational Hermitian
+Gram certificates, and joins the result with separately graded variational
+upper evidence. Qudit, fermion, and orbital profiles fail explicitly as
+unsupported; only typed rejections become receipts. The candidate grants no
+RV1, phase, thermodynamic-limit, correspondence, admission, release, writer, or
+product authority, and its suites are G2 focused suites outside the static
+G0/G1 push inventory. See
 [the design note](../docs/design/sdp-ground-energy-evidence-candidate.md) and
 replay with:
 

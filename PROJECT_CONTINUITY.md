@@ -203,6 +203,18 @@ canonical verification; the selected finite equivalence quotient remains
 open.  A wrapper exit, compilation receipt, current-checker compilation
 reopen, and live progress remain strictly below category validity.
 
+The selected-scope successor does not create another quotient engine or a
+campaign-wide resume layer.  It projects one stable category-v2 subject from
+each complete positive survivor verification, validates already terminal pair
+records, and processes the selected members in stable subject-key order.  At
+each step it returns either one exact pair still required or the existing
+category-v2 partition supported by one equivalence edge per non-anchor class
+member and one direct distinctness edge per pair of class anchors.  Extra
+terminal pairs may expose contradictions but are omitted from the sufficient
+terminal proof.  An incomplete pair always restarts in a fresh root; a
+complete terminal pair is ordinary evidence, not resumed state; and the final
+partition is an immutable scientific result, never a resume source.
+
 ### Count composed reopen work before accepting a retained-outcome path
 
 **Lesson:** nested root-last owners can be scientifically correct yet multiply

@@ -3164,6 +3164,16 @@ own lane*.  Current cross-lane priority is:
 | E4 | scale category windows and symmetry manifests using measured terminal yield and complexity | retain deterministic coverage owners and a deterministic proposal exploration floor; no observed subset becomes a permanent cap |
 | E5 | freeze rules/trust, repeat clean genesis plus complete post-freeze benchmark, and activate Stage I | activation remains the conjunction of one selected exact discovery and the repeated zero-unresolved product/benchmark gate |
 
+The E0 Z5 closure now has a thin deterministic selected-partition planner.  It
+derives stable category-v2 subjects only from complete verifier-positive roots,
+accepts only terminal exact pair dispositions, and requests one missing pair
+at a time in canonical subject order.  Completion delegates to the existing
+category-v2 scope and partition validators with a sufficient sparse proof:
+connected equivalence edges within every class and direct distinctness between
+all class anchors.  It adds no equivalence algorithm, global quotient, generic
+resume framework, or lifecycle authority.  The full ten-member scope is not
+instantiated until survivors 4 and 7 terminally verify.
+
 The release nodes are likewise cumulative rather than rhetorical: an untrusted
 proposal; a complete verifier-positive presentation; an exact internal
 identity/equivalence result; a claim-selected assurance and optional external
@@ -4556,6 +4566,19 @@ keys with controlled concurrency, then execute the selected remaining pair
 decisions without waiting for rank-four search. No compilation receipt,
 wrapper exit alone, or nonterminal
 verifier process counts as a category.
+The selected-partition successor now makes that execution adaptive rather than
+blindly scheduling the complete pair graph.  It derives endpoint-stable
+category-v2 subjects directly from proved verification roots, consumes the
+already terminal survivor-1-versus-10 result, rejects nonterminal, duplicate,
+contradictory, or out-of-scope pair records, and returns exactly one next pair
+until the existing partition validator can close a sufficient proof graph.
+Extra terminal pairs remain available for consistency checking but do not
+inflate the terminal partition.  This planner is Python control logic around
+the existing exact backend boundary proposed in ADR 0052; it does not move or
+replace the Julia equivalence kernel.  Focused synthetic controls establish
+input-order invariance, sparse proof sufficiency, and all-false authority, and
+the existing A4 full-matrix focused route confirms that subjects projected
+from verification roots match the pair handoff endpoints exactly.
 
 The clean-context response handoff is also implemented without fabricating the
 missing arm. A fresh importer accepts only the complete ordered 12-by-4 raw

@@ -27,9 +27,18 @@
 > toric-v8fix—as generic enumeration/performance observations only; the
 > verifier-PROVED A1-level-7 even-subcategory already closes the scoped
 > `R4_005` existence question.
+> A thin Z5 selected-partition planner now derives stable category-v2 subjects
+> from complete positive verification roots and deterministically asks for one
+> missing exact pair at a time.  It consumes only terminal `EQUIVALENT` or
+> `DISTINCT` pair records, rejects contradictions and out-of-scope endpoints,
+> and emits a terminal partition only from a sufficient equivalence spanning
+> graph plus direct class-anchor distinctness proofs.  Partial pair work and a
+> terminal partition are not resume inputs; all scientific, quotient, census,
+> release, writer, and product authorities remain false.
 >
 > Ordered next work is: obtain the ADR-0052 human disposition; finish Z5 4/7
-> and the selected Z5 equivalence scope; keep the A1 and two R4 computations
+> and then execute only the planner-selected pairs needed to close the full
+> ten-member Z5 equivalence scope; keep the A1 and two R4 computations
 > dynamically monitored without blocking development; consolidate the Z14
 > backend boundary under the accepted policy; freeze Z14 target/profile,
 > progress, concurrency, resource, and conservative-resume bindings; then run

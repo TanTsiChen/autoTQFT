@@ -272,6 +272,19 @@ publicly reopen without Julia.  This closes one exact positive realization,
 not the exhaustive categorification set or ten-ring campaign.  See the
 [focused R4_005 resolution](../docs/reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
 
+The Z5 exact-equivalence closure also reuses the existing owners rather than
+adding another solver.  `cyclic_near_group_seed_survivor_partition_plan.py`
+derives stable category-v2 comparison subjects from complete positive
+verification roots, validates terminal pair records, and deterministically
+returns one missing pair or an existing category-v2 selected partition.  Its
+sufficient proof retains one exact equivalence edge per non-anchor member and
+direct exact distinctness between class anchors.  Partial pair outputs are
+never reused, extra terminal pairs are consistency inputs rather than required
+partition baggage, and every authority remains false.  The planner is control
+logic only: the exact pair decision stays in the existing Julia-backed
+equivalence path, consistent with ADR 0012 while proposed ADR 0052 awaits
+human disposition.
+
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE
 (ADR 0012: Singular.jl + Nemo + Hecke) where the trusted checker, the classifier and the

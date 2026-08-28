@@ -9,6 +9,7 @@ import tempfile
 import canonical_identity as CI
 import cyclic_near_group_seed_survivor_category_v2_handoff as HANDOFF
 import cyclic_near_group_seed_survivor_equivalence as EQUIVALENCE
+import cyclic_near_group_seed_survivor_partition_plan as PARTITION_PLAN
 import cyclic_near_group_seed_survivor_verification as VERIFY
 import cyclic_near_group_seed_survivor_verification_test as VERIFY_TEST
 import solver_verifier_category_v2_candidate as CATEGORY_V2
@@ -76,6 +77,15 @@ def main():
         }
         assert EQUIVALENCE.reopen_equivalence(result_root) == result
 
+        comparison_subjects = {
+            subject["presentation"]["artifact_id"]: subject
+            for subject in (
+                PARTITION_PLAN.comparison_subject_from_reopened_verification(
+                    left_root),
+                PARTITION_PLAN.comparison_subject_from_reopened_verification(
+                    right_root),
+            )
+        }
         adapted = HANDOFF.adapt_reopened_terminal_pair(
             result_root,
             julia_bin=os.environ["JULIA_BIN"],
@@ -84,6 +94,10 @@ def main():
         pair_body = adapted["pair_disposition"]["canonical_identity"][
             "payload"]
         assert pair_body["disposition"] == "EQUIVALENT"
+        assert {
+            subject["presentation"]["artifact_id"]: subject
+            for subject in pair_body["subjects"]
+        } == comparison_subjects
         expected_validity = {
             row["subject"]["artifact_id"]: row["parent_receipt"]
             for row in result["body"]["source_verifications"]

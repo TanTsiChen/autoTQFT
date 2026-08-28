@@ -87,6 +87,24 @@ dependencies on non-live source, live `sys.path` mutation, and cross-stage
 private calls. Retirement still requires scientific/source-binding review;
 classification is not permission for bulk deletion.
 
+### Exact SDP ground-energy evidence candidate
+
+An authority-free claim-scoped candidate lane: `pauli_hamiltonian_candidate.py`
+defines one exact finite Hamiltonian subject for common qubit-Pauli models, and
+`sdp_ground_energy_candidate.py` compiles a solver-neutral sum-of-Hermitian-
+squares problem, builds a universal strict termwise lower bound, replays exact
+rational Gram certificates, and joins the result with separately graded
+variational upper evidence. Qudit, fermion, and orbital profiles fail explicitly
+as unsupported. The candidate grants no RV1, phase, thermodynamic-limit,
+correspondence, admission, release, writer, or product authority. See
+[the design note](../docs/design/sdp-ground-energy-evidence-candidate.md) and
+replay with:
+
+```sh
+"$AUTOTQFT_PYTHON" prototype/pauli_hamiltonian_candidate_test.py
+"$AUTOTQFT_PYTHON" prototype/sdp_ground_energy_candidate_test.py
+```
+
 ## Local environment
 
 From the repository root, load the machine-local environment before running

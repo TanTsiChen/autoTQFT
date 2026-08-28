@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/sdp_lower_bound_receipt_v1_candidate.schema.json",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "receipt_id", "body"],
+  "properties": {
+    "schema": {"const": "sdp-lower-bound-receipt@v1-candidate"},
+    "receipt_id": {"type": "string", "pattern": "^sdp-lower-bound-receipt-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object", "additionalProperties": false,
+      "required": ["hamiltonian_id", "problem_id", "certificate_id", "status", "lower_bound", "checks", "rejection_reason", "claim_boundary", "authorities"],
+      "properties": {
+        "hamiltonian_id": {"type": "string", "minLength": 1},
+        "problem_id": {"type": ["string", "null"]},
+        "certificate_id": {"type": ["string", "null"]},
+        "status": {"enum": ["CERTIFIED_LOWER_BOUND", "REJECTED"]},
+        "lower_bound": {"oneOf": [{"$ref": "#/$defs/rational"}, {"type": "null"}]},
+        "checks": {
+          "type": "object", "additionalProperties": false,
+          "required": ["hamiltonian_and_problem_replayed", "certificate_bindings_replayed", "gram_matrices_exact_psd", "pauli_coefficient_identity_exact"],
+          "properties": {
+            "hamiltonian_and_problem_replayed": {"type": "boolean"},
+            "certificate_bindings_replayed": {"type": "boolean"},
+            "gram_matrices_exact_psd": {"type": "boolean"},
+            "pauli_coefficient_identity_exact": {"type": "boolean"}
+          }
+        },
+        "rejection_reason": {"type": ["string", "null"]},
+        "claim_boundary": {
+          "const": {
+            "finite_hamiltonian_only": true,
+            "thermodynamic_limit_established": false,
+            "spectral_gap_established": false,
+            "phase_identified": false,
+            "sdp_optimality_established": false
+          }
+        },
+        "authorities": {"$ref": "#/$defs/authorities"}
+      }
+    }
+  },
+  "$defs": {
+    "rational": {"type": "object", "additionalProperties": false, "required": ["numerator", "denominator"], "properties": {"numerator": {"type": "integer"}, "denominator": {"type": "integer", "minimum": 1}}},
+    "authorities": {"type": "object", "additionalProperties": false, "required": ["scientific_authority", "rv1_authority", "phase_identification_authority", "thermodynamic_limit_authority", "correspondence_authority", "admission_authority", "release_authority", "writer_authority", "product_authority"], "properties": {"scientific_authority": {"const": false}, "rv1_authority": {"const": false}, "phase_identification_authority": {"const": false}, "thermodynamic_limit_authority": {"const": false}, "correspondence_authority": {"const": false}, "admission_authority": {"const": false}, "release_authority": {"const": false}, "writer_authority": {"const": false}, "product_authority": {"const": false}}}
+  }
+}

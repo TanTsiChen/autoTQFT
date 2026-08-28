@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/ground_energy_bracket_v1_candidate.schema.json",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "bracket_id", "body"],
+  "properties": {
+    "schema": {"const": "ground-energy-bracket@v1-candidate"},
+    "bracket_id": {"type": "string", "pattern": "^ground-energy-bracket-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object", "additionalProperties": false,
+      "required": ["hamiltonian_id", "energy_scope", "lower_receipt_id", "upper_evidence_id", "status", "lower_bound", "upper_value", "width", "upper_grade", "claim_boundary", "authorities"],
+      "properties": {
+        "hamiltonian_id": {"type": "string", "pattern": "^exact-pauli-hamiltonian-sha256-[0-9a-f]{64}$"},
+        "energy_scope": {"const": {"kind": "global-ground-energy", "sector_constraints": []}},
+        "lower_receipt_id": {"type": "string", "pattern": "^sdp-lower-bound-receipt-sha256-[0-9a-f]{64}$"},
+        "upper_evidence_id": {"type": "string", "pattern": "^variational-ground-energy-upper-sha256-[0-9a-f]{64}$"},
+        "status": {"enum": ["CERTIFIED_FINITE_ENERGY_BRACKET", "CERTIFIED_LOWER_WITH_UPPER_ESTIMATE", "INCONSISTENT_EVIDENCE"]},
+        "lower_bound": {"$ref": "#/$defs/rational"},
+        "upper_value": {"$ref": "#/$defs/rational"},
+        "width": {"$ref": "#/$defs/rational"},
+        "upper_grade": {"enum": ["VARIATIONAL_UPPER_ESTIMATE", "CERTIFIED_VARIATIONAL_UPPER"]},
+        "claim_boundary": {
+          "const": {
+            "same_finite_hamiltonian": true,
+            "same_energy_scope": true,
+            "thermodynamic_limit_established": false,
+            "spectral_gap_established": false,
+            "phase_identified": false
+          }
+        },
+        "authorities": {"$ref": "#/$defs/authorities"}
+      }
+    }
+  },
+  "$defs": {
+    "rational": {"type": "object", "additionalProperties": false, "required": ["numerator", "denominator"], "properties": {"numerator": {"type": "integer"}, "denominator": {"type": "integer", "minimum": 1}}},
+    "authorities": {"type": "object", "additionalProperties": false, "required": ["scientific_authority", "rv1_authority", "phase_identification_authority", "thermodynamic_limit_authority", "correspondence_authority", "admission_authority", "release_authority", "writer_authority", "product_authority"], "properties": {"scientific_authority": {"const": false}, "rv1_authority": {"const": false}, "phase_identification_authority": {"const": false}, "thermodynamic_limit_authority": {"const": false}, "correspondence_authority": {"const": false}, "admission_authority": {"const": false}, "release_authority": {"const": false}, "writer_authority": {"const": false}, "product_authority": {"const": false}}}
+  }
+}

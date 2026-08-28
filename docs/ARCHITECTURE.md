@@ -1,6 +1,6 @@
 # Architecture
 
-> **2026-08-27 current orientation:** this document retains detailed
+> **2026-08-28 current orientation:** this document retains detailed
 > architectural history.  Current scientific order is owned by
 > [ROADMAP section 5](ROADMAP.md), while
 > [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
@@ -13,9 +13,14 @@
 > before treating older current/next prose as live status.  At the product
 > boundary, the exact six-member category/symmetry package now crosses the
 > authority-free common writer, and a two-clean ADR-0050 trial closes
-> P0/P1/P2 equality plus independent run-local P3 receipt validation. Edge
-> adequacy, fresh selected-tip qualification, trust, activation, and every
-> released product authority remain open.
+> P0/P1/P2 equality plus independent run-local P3 receipt validation.  The
+> additive A1 construction-edge adapter is deliberately below that product
+> boundary: it requires a live validated binding and emits the common Atlas
+> claim/projection, but its durable replay proves only exact structural
+> derivation from that binding.  Independent construction replay, edge
+> admission, global selected-scope catalog closure, and semantic edge adequacy
+> remain separate successors.  Fresh selected-tip qualification, trust,
+> activation, and every released product authority remain open.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and

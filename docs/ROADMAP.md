@@ -1,6 +1,6 @@
 # Scope, stages, status — the canonical map
 
-> **2026-08-27 science-mainline successor:** ADR 0051 fixes the first rapid
+> **2026-08-28 science-mainline successor:** ADR 0051 fixes the first rapid
 > iteration chain as method-labelled source-blind proposal -> cheap exact
 > prefilters/exactification -> complete profile data -> one complete ordinary
 > verifier run -> exact internal identity/equivalence -> retained candidate.
@@ -276,6 +276,18 @@
 > and
 > [immutable-activation preflight](reports/lane-neutral-product-immutable-activation-preflight-2026-08-26.md)
 > reviews record the pre-decision alternatives without self-activating them.
+> An additive proposal-only A1 construction-edge adapter now consumes one live
+> validated binding, reopens its complete referenced evidence byte closure, and
+> emits the shared Atlas edge key/result/witness plus MC-4 claim and projection.
+> Its retained replay is deliberately structural: it serializes no live
+> credential, reruns no category algebra, and establishes neither independent
+> construction replay nor scientific edge admission.  It therefore cannot be
+> placed directly in ADR-0050 P1.  The next product-side dependency order is to
+> bind the existing independent A1 construction-membership replay to the same
+> category output, assemble and admit the complete selected four-edge scope
+> through the existing global `atlas_edge_catalog`, establish P2 evidence
+> adequacy, and only then add an ADR-0050 P1/P2 successor.  Origin, family
+> labels, and proposal provenance remain insufficient shortcuts.
 >
 > The A1 levels-five-through-thirteen differential has advanced through the
 > complete level-12 dense pentagon denominator of 28,477,943, dense hexagon
@@ -2511,7 +2523,7 @@ D4 recognition + e2e clean-room → `s2_campaign`/
 
 ## 5. Audited current position and full remaining order
 
-**Authoritative current snapshot: 2026-08-27.** The detailed implementation
+**Authoritative current snapshot: 2026-08-28.** The detailed implementation
 chronology in section 6 remains evidence and dependency history. When one of
 its older “next” statements conflicts with this section, this section and the
 task ledger control current ordering. The complete supporting audit is
@@ -2981,6 +2993,14 @@ correctness, external-error, writer, product, and union authority remain false.
   `INDETERMINATE`. Construction/relation-edge adequacy, fresh selected-tip
   qualification, release/bootstrap authentication, trust, and immutable
   activation remain open. Matrix and other bridges remain claim-triggered.
+- **Construction-edge proposal is not admission:** the additive A1 adapter
+  now requires a live validated CR-1 binding, reopens every referenced evidence
+  byte, and emits the common Atlas claim/projection with exact structural
+  durable replay.  Independent construction mathematics, edge admission,
+  complete selected-scope conflict/catalog closure, and product evidence
+  adequacy all remain false.  Reuse the existing independent construction-
+  membership replay and `atlas_edge_catalog`; do not route the proposal package
+  directly into ADR-0050 P1.
 - **Symmetry qualification incomplete:** raw causal archival, typed
   construction-presentation membership, lossless logical N/F/R transport,
   primary subject-bound F-to-R validity, primary SP2, and separately
@@ -3097,7 +3117,7 @@ own lane*.  Current cross-lane priority is:
 |---|---|---|
 | E0 | complete the frozen `Z5+5` mechanical 48-slot route through one complete `N/F` compilation and canonical matrix verification per exact-invariant key; retain the now-terminal preselected survivor-1-versus-10 equivalence, then freeze the controlled execution budget and open the already frozen source-blind `Z14+14` discovery target; run the matched clean-context LLM arm only when its real harness exists; retain GAP-assisted structured controls | V4 selected-cover yield is `10/32` with `22/32` duplicate presentations, and the selected Z5 pair proves one further duplicate only; exact grouping/dedup precedes yield claims, and neither incomplete Z5 nor the one pair permits method advantage, a global quotient, rank-eight widening, or Z14 execution before its explicit gate |
 | E1 | improve solver, verifier, observability, and equivalence from real A1/R4/Z5 and bounded-pilot evidence while immutable computations continue | accept only exact-output/equation-preserving changes; no live run is patched and no nonterminal arm selects production policy |
-| E2 | advance complete source-owned AnyonWiki/GHY/Kac profiles and the zero-unresolved external benchmark in parallel; advance the lane-neutral product comparison/release boundary only at its own dependency nodes | neither line supplies proposal answers or blocks retaining a narrower exact category; each grants only its selected claim |
+| E2 | advance complete source-owned AnyonWiki/GHY/Kac profiles and the zero-unresolved external benchmark in parallel; advance the lane-neutral product comparison/release boundary only at its own dependency nodes, with construction-edge proposal, independent replay, admission/catalog closure, and P1/P2 integration kept distinct | neither line supplies proposal answers or blocks retaining a narrower exact category; each grants only its selected claim, and a proposal edge is never an admitted product edge |
 | E3 | attach claim-selected assurance, three-database status, and common-writer admission to selected exact internal identities | no status or product claim is inferred from local validity, a name, same rank, same `N`, or a nonempty relabelling fibre |
 | E4 | scale category windows and symmetry manifests using measured terminal yield and complexity | retain deterministic coverage owners and a deterministic proposal exploration floor; no observed subset becomes a permanent cap |
 | E5 | freeze rules/trust, repeat clean genesis plus complete post-freeze benchmark, and activate Stage I | activation remains the conjunction of one selected exact discovery and the repeated zero-unresolved product/benchmark gate |
@@ -3203,8 +3223,13 @@ dependency order that proceeds beside E0--E1:
    the same full DB. Rerun no category algebra in state.
 6. Retain the passing A1 primary, separately implemented local-validity, and
    candidate two-path C6 assurance join plus independent C7 four-member
-   identity partition. Add category/construction admission, transitive release
-   closure, and release qualification. Route A1 levels 1--4 through the common writer and
+   identity partition. Retain the proposal-only generic construction-edge
+   adapter without treating it as admission. Bind the existing independent A1
+   construction-membership replay to the exact same category outputs, assemble
+   the complete four-edge selected scope through `atlas_edge_catalog`, resolve
+   conflicts and scientific admission, then establish ADR-0050 P1/P2 edge
+   adequacy. Add transitive release closure and release qualification only
+   after those propositions close. Route A1 levels 1--4 through the common writer and
    reproduce the level-1 cross-path without either coordinate serving as the other's
    answer key. Qualify each distinct based-ring/rank member; do not fabricate
    the category coordinate's one-shared-F-family quotient shape.
@@ -4482,11 +4507,11 @@ lifecycle authority.  Of the ten exact-invariant Z5 keys, survivors 1, 5, 6,
 and 10 have complete verifier-positive bundles.  Survivor 7 has terminally
 compiled its complete 41-row `N` and 1,497-coordinate `F` and passed a fresh
 current-checker reopen, but has not run canonical verification; survivor 4 is
-also compiled only; survivors 2 and 3 are inside immutable canonical-verifier
-runs; and survivors 8 and 9 still require both compilation and verification.
-Complete canonical verification for the six remaining keys, compiling 8 and
-9 first, with controlled concurrency and the same route, then execute the
-remaining pair decisions without waiting for rank-four search.
+also compiled only; and survivors 2, 3, 8, and 9 are inside immutable canonical-
+verifier runs. Complete canonical verification for the six remaining keys with
+controlled concurrency and the same route, then execute the remaining pair
+decisions without waiting for rank-four search. No compilation receipt or
+nonterminal verifier process counts as a category.
 
 The clean-context response handoff is also implemented without fabricating the
 missing arm. A fresh importer accepts only the complete ordered 12-by-4 raw

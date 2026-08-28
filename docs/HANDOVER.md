@@ -1,6 +1,6 @@
 # Handover — the science, the arc of the design, and the working style
 
-> **2026-08-27 handover successor:** the project is in rapid scientific
+> **2026-08-28 handover successor:** the project is in rapid scientific
 > development, with the immediate loop and ordered open work owned by
 > [ROADMAP section 5](ROADMAP.md) and
 > [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
@@ -33,17 +33,22 @@
 > quotient the ten Z5 keys or open Z14.  See the
 > [focused pair review](reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 > Of the ten exact-invariant keys, survivors 1, 5, 6, and 10 have complete
-> verifier-positive bundles; 4 and 7 are compiled only; 2 and 3 have
-> nonterminal immutable verifier runs; and 8 and 9 still require compilation.
-> Six therefore still require terminal canonical verification.  Survivor 7's
-> fresh current-checker reopen is compilation evidence only, not a category.
+> verifier-positive bundles; 4 and 7 are compiled only; and 2, 3, 8, and 9
+> have nonterminal immutable verifier runs.  Six therefore still require
+> terminal canonical verification, but none still requires compilation.
+> Survivor 7's fresh current-checker reopen is compilation evidence only, not
+> a category.
 > The separate
 > product line has now rebuilt and reopened the six-member qualification and 611-artifact
 > package at exact commit `785b4611`; two clean product directories agree at
 > the ADR-0050 scope and P0/P1/P2, and each P3 validates one complete commit
-> receipt. P3 equality is not required. Edge adequacy, fresh selected-tip
-> qualification, trust, immutable activation, and every product authority
-> remain open. The real generated-LLM pair
+> receipt. P3 equality is not required.  The new A1 construction-edge package
+> is proposal-only: live issuance reopens the binding closure, but durable
+> replay establishes structure rather than independent construction
+> mathematics.  Bind the existing independent construction replay, admit the
+> complete selected edge scope through the common Atlas catalog, and only then
+> extend ADR-0050 P1/P2.  Edge adequacy, fresh selected-tip qualification,
+> trust, immutable activation, and every product authority remain open. The real generated-LLM pair
 > remains pending a real harness.  Keep long work
 > observable in named `tmux` safe copies and continue
 > disjoint development rather than serializing the project behind it.  The

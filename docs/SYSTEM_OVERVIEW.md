@@ -228,6 +228,16 @@ invocation. The ADR-0050 projector and two-clean development trial close
 P0/P1/P2 equality and independent run-local P3 receipt validation, not edge
 adequacy, final-tip qualification, trust, or product authority.
 
+The current A1 proposal-edge adapter is intentionally not an admitted P1 edge.
+It consumes one process-local validated construction binding, reopens every
+referenced evidence byte, and emits the shared Atlas edge claim and projection.
+Its retained replay checks exact structural derivation only.  A product edge
+must additionally bind an independent construction replay to the same category
+output, pass scientific admission in a complete selected edge scope, enter the
+global Atlas edge catalog without conflict, and satisfy P2 evidence adequacy.
+This ordering reuses the common claim/catalog machinery and prevents origin or
+proposal provenance from becoming an edge shortcut.
+
 One source-blind guarded writer is designed to serve both category and symmetry
 proposals. It
 binds the old head, publishes immutable objects before one new root, retains

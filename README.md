@@ -1,6 +1,6 @@
 # autoTQFT
 
-> **2026-08-27 science-mainline successor:** autoTQFT remains in rapid
+> **2026-08-28 science-mainline successor:** autoTQFT remains in rapid
 > scientific development, not production release.  The immediate loop is a
 > portfolio of answer-blind proposal methods followed by deterministic
 > exactification/materialization, complete exact category data, one canonical
@@ -41,18 +41,24 @@
 > `EQUIVALENT` through a bounded exact permutation-gauge witness, so those two
 > presentations are not two category identities; the other Z5 keys remain
 > outside any global quotient.  Four keys currently have complete verifier-
-> positive bundles; two are compiled only, two have nonterminal immutable
-> verifier runs, and two still require compilation, so six keys still require
-> terminal canonical verification.  Compile receipts and live progress are
-> not categories.  See the
+> positive bundles; survivors 4 and 7 are compiled only, while 2, 3, 8, and 9
+> have nonterminal immutable verifier runs.  Six keys still require terminal
+> canonical verification, but none now requires compilation.  Compile
+> receipts and live progress are not categories.  See the
 > [optimization and pair-result review](docs/reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 > Separately, exact commit
 > `785b4611` rebuilt and reopened the six-member category/symmetry
 > qualification and 611-artifact package. Two fresh products agree at the
 > ADR-0050 semantic scope and P0/P1/P2; each run-local P3 independently retains
 > one complete transaction receipt. P3 equality was observed but is not
-> required. Edge adequacy, final-tip qualification, trust, activation, and all
-> product authority remain open. A matched real-LLM pair still requires a real
+> required.  A proposal-only A1 construction-edge adapter now turns a live
+> validated binding into the common Atlas edge-claim/projection form while
+> reopening its exact evidence closure.  Its retained replay is structural:
+> independent construction replay, scientific edge admission, selected-scope
+> catalog closure, and product edge adequacy remain false.  Those obligations
+> must close in that order before an ADR-0050 P1/P2 successor may consume the
+> edge.  Final-tip qualification, trust, activation, and all product authority
+> also remain open. A matched real-LLM pair still requires a real
 > configured model harness.  Long A1, `R4_005`, and Z5 computations are monitored
 > background evidence and do not block development.  [ROADMAP section 5](docs/ROADMAP.md),
 > [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),

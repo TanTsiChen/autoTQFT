@@ -1,6 +1,6 @@
 # Theory-side development execution plan
 
-> **2026-08-27 science-mainline successor (supersedes only earlier current,
+> **2026-08-28 science-mainline successor (supersedes only earlier current,
 > live, next, and execution-order statements below):** [ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
 > makes the immediate development loop method-neutral and terminal-data
 > strict.  A proposal method may use category coordinates, symmetry
@@ -81,11 +81,21 @@
 > [Z5 pair review](../reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 > The ten exact-invariant keys now separate cleanly into four complete
 > verifier-positive bundles (survivors 1, 5, 6, and 10), two compiled-only
-> subjects (4 and the freshly current-reopened 7), two immutable verifier runs
-> in progress (2 and 3), and two subjects still requiring compilation (8 and
-> 9).  Six keys therefore still require terminal canonical verification; no
-> compile receipt counts as a category, and no nonterminal verifier progress
-> opens Z14.
+> subjects (4 and the freshly current-reopened 7), and four immutable verifier
+> runs in progress (2, 3, 8, and 9).  Six keys therefore still require terminal
+> canonical verification; no compile receipt counts as a category, and no
+> nonterminal verifier progress opens Z14.
+>
+> On the independent product/release line, the additive A1 construction-edge
+> adapter now proves only proposal-record mechanics.  Live issuance requires a
+> validated CR-1 binding and reopens its complete evidence-byte closure; the
+> retained package emits the common Atlas claim/projection but replays structure
+> rather than construction mathematics.  The ordered successors are to bind
+> the existing independent construction-membership replay to the same category
+> output, assemble and scientifically admit the complete four-edge selected
+> scope through `atlas_edge_catalog`, establish P2 adequacy, and only then add
+> the ADR-0050 P1/P2 integration.  Proposal origin never substitutes for one
+> of those proofs.
 >
 > A matched real-LLM pair remains pending a real configured model harness.
 > Fake backends, answer-aware responses, or the current controlling agent do
@@ -681,7 +691,8 @@ D1 connected baseline --------> H2 measured structural cleanup
 P1 exact survivors -----------> equivalence capability/performance feedback
 
 E1 + E2 + E3 + S2
-  -> R1 released category/symmetry admission, routing, and comparison roots
+  -> R1 independent construction replay + edge admission/catalog closure
+  -> R2 released category/symmetry admission, routing, and comparison roots
   -> Q1 complete no-ingest source-shaped route qualification
   -> G1 clean source-blind genesis and product freeze
   -> V1 complete three-source validation with zero unresolved
@@ -1063,14 +1074,18 @@ stages; scaling decisions use measured hot-path and operational-memory data.
    subject bytes to exact registry roots.
 2. Release the qualified canonical verifier domains and requalification
    triggers.
-3. Release category and symmetry admission through the lane-neutral member.
-4. Complete package routing, bootstrap, common writer, and immutable
+3. Bind proposal-only construction-edge claims to independent construction
+   replay, admit the complete selected edge scope through the global Atlas
+   catalog, and establish the exact P1/P2 edge projection.  Do not use origin,
+   a family label, or structural durable replay as the admission proof.
+4. Release category and symmetry admission through the lane-neutral member.
+5. Complete package routing, bootstrap, common writer, and immutable
    activation boundaries.
-5. Human-freeze the accepted ADR-0050 comparison policy and semantic scope,
+6. Human-freeze the accepted ADR-0050 comparison policy and semantic scope,
    require cross-run equality of P0/P1/P2, independently validate each P3,
    and freeze the first category windows, symmetry family manifests,
    equivalence rules, source snapshots, and Kac query scope.
-6. Complete source-shaped no-ingest qualification across all supported routes.
+7. Complete source-shaped no-ingest qualification across all supported routes.
    Operational stops remain nonterminal, and no source row becomes a proposal
    answer.
 

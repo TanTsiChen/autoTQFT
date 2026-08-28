@@ -1932,6 +1932,22 @@ the parent performs only exact action-local result checking, while a later
   equivalence, admission, current-view, release, writer, or product authority.
   The additive MC-5 rule and OR/SR product wiring remain human release
   decisions.
+- `solver_verifier_cr1_a1_construction_edge_claim.py` +
+  `schemas/scientific_cr1_a1_construction_edge_claim_v1_candidate.schema.json`
+  — proposal-only conversion of one live validated A1 construction binding to
+  the generic Atlas `internal_category_construction@v1` edge key, result,
+  witness, MC-4 claim, and projection. Public issuance requires the private
+  process-local binding credential and reopens every referenced binding
+  evidence byte. The retained package is immutable and byte-replayable without
+  serializing that credential, but this durable replay is structural only and
+  reruns no category algebra. Focused controls cover all four released A1
+  levels, exact artifact closure, mutation/cross-receipt rejection, and false
+  authority. The fixtures are explicitly structural rather than a replacement
+  for the long integrated C6/C7 replay. Independent construction replay,
+  scientific edge admission, complete selected-scope catalog closure, product
+  edge adequacy, release, current-view, writer, and product authority all remain
+  false. A later successor must reuse the existing construction-membership
+  evidence and `atlas_edge_catalog.py` before any ADR-0050 P1/P2 integration.
 - `atlas_validation_session.py` — a nonserializable, candidate-only
   transaction boundary over admission-v3, baseline state, and common assembly.
   One session binds one exact operational execution and one private replay

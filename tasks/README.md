@@ -102,6 +102,14 @@ P3 equality was observed but is not required. Construction/relation-edge
 adequacy, fresh selected-final-tip qualification, out-of-package trust,
 immutable activation, and every product authority remain open.
 
+The current additive A1 edge adapter closes only a proposal-record mechanism
+inside `T-PRODUCT-COMP`: one live binding can yield a generic Atlas edge claim
+whose exact retained closure replays structurally.  It is not an admitted P1
+construction edge and supplies no P2 adequacy.  The ordered successors are an
+independent construction replay bound to the same category output, complete
+selected-scope admission through the existing global edge catalog, and only
+then an ADR-0050 product projection update.
+
 `checkpoint.json` remains one resumable checkpoint for the primary in-flight
 scientific lane; it is not a serialization lock on every safe parallel task.
 The task ledger and the

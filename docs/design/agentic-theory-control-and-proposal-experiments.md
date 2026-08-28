@@ -682,11 +682,11 @@ The ten exact-invariant Z5 keys are now accounted without collapsing
 compilation into category validity.  Survivors 1, 5, 6, and 10 have complete
 verifier-positive bundles.  Survivor 7 has terminally compiled its complete
 41-row `N` and 1,497-coordinate `F` and passed a fresh current-checker reopen,
-but has not run canonical verification; survivor 4 is also compiled only;
-survivors 2 and 3 are inside immutable canonical-verifier runs; and survivors
-8 and 9 still require both compilation and verification.  Thus six keys still
-require terminal canonical verification, and two of those first require
-compilation.  Continue those exact obligations with controlled concurrency.
+but has not run canonical verification; survivor 4 is also compiled only; and
+survivors 2, 3, 8, and 9 are inside immutable canonical-verifier runs.  Thus
+six keys still require terminal canonical verification, while no key still
+requires compilation.  Continue those exact obligations with controlled
+concurrency.
 A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing
 full-matrix C7 executor; they retain both complete source closures and the pair

@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autotqft.invalid/schemas/scientific-cr1-a1-construction-edge-claim-v1-candidate.schema.json",
+  "title": "Proposal-only CR-1 A1 construction edge claim package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "canonicalizer",
+    "digest_algorithm",
+    "edge_claim_package_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "scientific-cr1-a1-construction-edge-claim@v1-candidate"
+    },
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "edge_claim_package_id": {
+      "type": "string",
+      "pattern": "^cr1-a1-construction-edge-claim-sha256-[0-9a-f]{64}$"
+    },
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "artifact_id",
+        "artifact_schema",
+        "media_type",
+        "byte_count",
+        "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "media_type": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "identityReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "id", "canonical_identity"],
+      "properties": {
+        "schema": {"const": "canonical-identity-reference@v1"},
+        "id": {"type": "string", "minLength": 1},
+        "canonical_identity": {"type": "object", "minProperties": 1}
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "activation",
+        "authority",
+        "edge_profile",
+        "level",
+        "construction_presentation",
+        "category_output",
+        "fusion_parent_support",
+        "binding_receipt",
+        "binding_evidence_artifacts",
+        "edge_claim",
+        "edge_projection",
+        "edge_proof_package",
+        "edge_proof_path",
+        "binding_evidence_artifact_count",
+        "binding_evidence_reference_accounting_complete",
+        "binding_evidence_bytes_reopened",
+        "live_binding_credential_required_at_issuance",
+        "live_binding_credential_serialized",
+        "issuance_history_authenticated",
+        "durable_validation_replays_structure_only",
+        "category_algebra_recomputed",
+        "proposal_edge_claim_record_established",
+        "independent_construction_replay_completed",
+        "scientific_edge_admission_established",
+        "product_edge_adequacy_established",
+        "category_identity_authority",
+        "equivalence_authority",
+        "admission_authority",
+        "release_authority",
+        "current_view_authority",
+        "writer_authority",
+        "product_authority",
+        "genesis_authority",
+        "scientific_authority"
+      ],
+      "properties": {
+        "schema": {
+          "const": "scientific-cr1-a1-construction-edge-claim-body@v1"
+        },
+        "activation": {"const": "scientific-milestone-candidate"},
+        "authority": {
+          "const": "proposal_only_exact_a1_construction_edge_claim_no_admission_no_release"
+        },
+        "edge_profile": {"const": "internal_category_construction@v1"},
+        "level": {"type": "integer", "minimum": 1},
+        "construction_presentation": {"$ref": "#/$defs/identityReference"},
+        "category_output": {"$ref": "#/$defs/identityReference"},
+        "fusion_parent_support": {"$ref": "#/$defs/identityReference"},
+        "binding_receipt": {"$ref": "#/$defs/reference"},
+        "binding_evidence_artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/reference"}
+        },
+        "edge_claim": {"$ref": "#/$defs/reference"},
+        "edge_projection": {"$ref": "#/$defs/reference"},
+        "edge_proof_package": {"$ref": "#/$defs/reference"},
+        "edge_proof_path": {
+          "type": "string",
+          "pattern": "^a1-construction-edge/cr1-a1-construction-edge-proof-sha256-[0-9a-f]{64}\\.json$"
+        },
+        "binding_evidence_artifact_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "binding_evidence_reference_accounting_complete": {"const": true},
+        "binding_evidence_bytes_reopened": {"const": true},
+        "live_binding_credential_required_at_issuance": {"const": true},
+        "live_binding_credential_serialized": {"const": false},
+        "issuance_history_authenticated": {"const": false},
+        "durable_validation_replays_structure_only": {"const": true},
+        "category_algebra_recomputed": {"const": false},
+        "proposal_edge_claim_record_established": {"const": true},
+        "independent_construction_replay_completed": {"const": false},
+        "scientific_edge_admission_established": {"const": false},
+        "product_edge_adequacy_established": {"const": false},
+        "category_identity_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "current_view_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "genesis_authority": {"const": false},
+        "scientific_authority": {"const": false}
+      }
+    }
+  }
+}

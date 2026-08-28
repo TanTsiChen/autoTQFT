@@ -291,14 +291,15 @@ def _hermitian_certificate_test(validators) -> None:
     real = [[F(1, 2), F(0)], [F(0), F(1, 2)]]
     imaginary = [[F(0), F(1, 2)], [F(-1, 2), F(0)]]
     certificate = SDP.build_gram_certificate(
-        hamiltonian, problem, -1, [(real, imaginary)], method="hermitian-square")
+        hamiltonian, problem, -1, [real], imaginary_parts=[imaginary],
+        method="hermitian-square")
     lower = _certified(validators, hamiltonian, problem, certificate)
     assert lower == F(-1)
     assert abs(float(lower) - _exact_diagonalization_ground(hamiltonian)) < 1e-9
     # The conjugate certificate proves -Y >= -I, not Y >= -I.
     conjugate = SDP.build_gram_certificate(
-        hamiltonian, problem, -1, [(real, [[F(0), F(-1, 2)], [F(1, 2), F(0)]])],
-        method="conjugate")
+        hamiltonian, problem, -1, [real],
+        imaginary_parts=[[[F(0), F(-1, 2)], [F(1, 2), F(0)]]], method="conjugate")
     _rejected(hamiltonian, problem, conjugate, failing_check="pauli_coefficient_identity_exact")
     # A real-only Gram over {X, Z} cannot produce Y at all.
     _rejected(hamiltonian, problem, SDP.build_gram_certificate(
@@ -306,12 +307,23 @@ def _hermitian_certificate_test(validators) -> None:
         failing_check="pauli_coefficient_identity_exact")
     # Imaginary entries too large for positivity: [[1/2, i], [-i, 1/2]] has -1/2.
     _rejected(hamiltonian, problem, SDP.build_gram_certificate(
-        hamiltonian, problem, -1, [(real, [[F(0), F(1)], [F(-1), F(0)]])],
-        method="not-psd"), failing_check="gram_matrices_exact_psd")
-    # Non-antisymmetric imaginary parts are malformed certificates.
+        hamiltonian, problem, -1, [real],
+        imaginary_parts=[[[F(0), F(1)], [F(-1), F(0)]]], method="not-psd"),
+        failing_check="gram_matrices_exact_psd")
+    # Non-antisymmetric imaginary parts and malformed shapes are typed rejections.
     _expect_rejected(lambda: SDP.build_gram_certificate(
-        hamiltonian, problem, -1, [(real, [[F(0), F(1, 2)], [F(1, 2), F(0)]])],
-        method="malformed"))
+        hamiltonian, problem, -1, [real],
+        imaginary_parts=[[[F(0), F(1, 2)], [F(1, 2), F(0)]]], method="malformed"))
+    _expect_rejected(lambda: SDP.build_gram_certificate(
+        hamiltonian, problem, -1, [real], imaginary_parts=[], method="missing"))
+    _expect_rejected(lambda: SDP.build_gram_certificate(
+        hamiltonian, problem, -1, [real], imaginary_parts=[[F(0), F(1)]], method="flat"))
+    _expect_rejected(lambda: SDP.build_gram_certificate(
+        hamiltonian, problem, -1, [[F(1, 2), F(1, 2)]], method="flat-real"))
+    _expect_rejected(lambda: SDP.build_gram_certificate(
+        hamiltonian, problem, -1, real, method="rows-not-blocks"))
+    _expect_rejected(lambda: SDP.build_gram_certificate(
+        hamiltonian, problem, -1, [[[0.5, 0], [0, 0.5]]], method="float"))
     broken = copy.deepcopy(certificate)
     broken["body"]["gram_matrices"][0]["imaginary_part"][1][0] = H.rational_json("1/2")
     _refresh(broken, "certificate_id", SDP.CERTIFICATE_PREFIX)

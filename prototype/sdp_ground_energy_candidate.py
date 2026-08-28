@@ -426,7 +426,10 @@ def _zero_matrix(size: int) -> list[list[Fraction]]:
     return [[Fraction() for _ in range(size)] for _ in range(size)]
 
 
-def _matrix_json(matrix: Sequence[Sequence[object]]) -> list[list[dict[str, int]]]:
+def _matrix_json(matrix: object, label: str) -> list[list[dict[str, int]]]:
+    if type(matrix) not in (list, tuple) or any(
+            type(row) not in (list, tuple) for row in matrix):
+        _reject(label + " must be a sequence of rows of exact rationals")
     return [[PH.rational_json(value) for value in row] for row in matrix]
 
 
@@ -542,37 +545,39 @@ def build_gram_certificate(
     hamiltonian: dict[str, object],
     problem: dict[str, object],
     lower_bound: object,
-    gram_blocks: Sequence[object],
+    real_parts: Sequence[Sequence[Sequence[object]]],
     *,
     method: str,
+    imaginary_parts: Sequence[Sequence[Sequence[object]]] | None = None,
 ) -> dict[str, object]:
     """Assemble, without verifying, a certificate document from exact matrices.
 
-    Each entry of ``gram_blocks`` is either a real symmetric square matrix or a
-    ``(real_part, imaginary_part)`` pair.  Verification is a separate step:
+    ``real_parts`` holds one real symmetric square matrix per problem block;
+    ``imaginary_parts`` optionally holds the matching antisymmetric imaginary
+    parts (all zero when omitted).  Verification is a separate step:
     ``verify_sdp_certificate`` replays the result independently.
     """
     PH.validate_hamiltonian(hamiltonian)
     validate_sdp_problem(problem, hamiltonian)
     blocks = problem["body"]["gram_blocks"]
-    supplied = list(gram_blocks)
-    if len(supplied) != len(blocks):
-        _reject("certificate needs exactly one Gram block per problem block")
+    if type(real_parts) not in (list, tuple) or len(real_parts) != len(blocks):
+        _reject("certificate needs exactly one real Gram part per problem block")
+    if imaginary_parts is None:
+        imaginary_parts = [_zero_matrix(len(block["basis_words"])) for block in blocks]
+    if type(imaginary_parts) not in (list, tuple) or len(imaginary_parts) != len(blocks):
+        _reject("certificate needs exactly one imaginary Gram part per problem block")
     if not isinstance(method, str) or not method:
         _reject("certificate method must be named")
     rows = []
-    for ordinal, (block, entry) in enumerate(zip(blocks, supplied, strict=True)):
-        size = len(block["basis_words"])
-        if isinstance(entry, tuple) and len(entry) == 2:
-            real, imaginary = entry
-        else:
-            real, imaginary = entry, _zero_matrix(size)
+    for ordinal, (block, real, imaginary) in enumerate(
+            zip(blocks, real_parts, imaginary_parts, strict=True)):
+        label = "certificate Gram block %d" % ordinal
         document = {
             "block": ordinal,
-            "real_part": _matrix_json(real),
-            "imaginary_part": _matrix_json(imaginary),
+            "real_part": _matrix_json(real, label + " real part"),
+            "imaginary_part": _matrix_json(imaginary, label + " imaginary part"),
         }
-        _parse_hermitian_block(document, size, "certificate Gram block %d" % ordinal)
+        _parse_hermitian_block(document, len(block["basis_words"]), label)
         rows.append(document)
     body = {
         "hamiltonian_id": hamiltonian["hamiltonian_id"],

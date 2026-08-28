@@ -47,7 +47,11 @@
 > `Z14+14` cyclic near-group target behind completion of the smaller `Z5+5`
 > mechanical complete-`N/F` compile/verify/equivalence calibration and a
 > separately frozen execution budget.  The absent real-LLM arm blocks method
-> comparison, not deterministic development.  At exact commit `e6b475d7`,
+> comparison, not deterministic development.  A read-only Python owner now
+> binds the selected target's canonical bytes, artifact ID, source firewall,
+> 36 branches, and 239/8,604 residual denominator without calling a backend or
+> opening Z14; Julia remains the exact target-derivation owner, and proposed
+> ADR 0052 remains unaccepted.  At exact commit `e6b475d7`,
 > the preselected Z5 survivor-1-versus-10 pair produced a replayed exact
 > permutation-gauge witness, so the two presentations are mathematically
 > equivalent.  A stricter current replay subsequently found that the bundle

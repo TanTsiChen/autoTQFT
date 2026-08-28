@@ -24,6 +24,12 @@ consumers.  A later accepted cutover must replace the selected local launcher
 after its dependency audit and qualification; it must not leave a second
 permanent execution framework beside it.
 
+A read-only Python owner now binds the already selected frozen Z14 target bytes
+and declared finite denominator without importing the adapter or executing a
+backend.  That ADR-0012-compatible input-control step does not accept this
+proposal, qualify a process boundary, freeze a runtime budget, or authorize a
+Z14 solver call.
+
 The supporting static evidence and migration matrix are recorded in the
 [2026-08-28 architecture audit](../reports/python-julia-native-backend-architecture-audit-2026-08-28.md).
 

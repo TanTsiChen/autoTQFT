@@ -296,6 +296,18 @@ inputs.  A real call over the eight currently positive roots fails closed as
 `selected positive roots do not cover the frozen inventory`; it emits neither
 a pair request nor a partition.
 
+`cyclic_near_group_selected_target_binding.py` is the first read-only Python
+owner on the later Z14 control surface.  It binds the already frozen target's
+125,205 canonical bytes, file digest, domain-separated artifact ID, existing
+schema and source firewall, six cyclic unit parameters, 36 branches, and
+239-per-branch/8,604-total residual denominator.  The focused control uses the
+real Z14 bytes and generic Z5 target and rejects ID, multiplicity, parameter,
+matrix, branch, coordinate, denominator, authority, firewall, noncanonical,
+changed-file, symlink, and oversized-order cases.  It does not reconstruct
+the target's algebraic roots, import the inactive process adapter, call Julia
+or a solver, freeze the execution budget, persist state, or grant authority.
+The existing Julia fresh target re-derivation remains the mathematical owner.
+
 The current Z5 handoff has a narrower proved-parent persisted-replay mode.  It
 accepts only the exact frozen pair whose two positive receipts bind the same
 presentation bytes and proposition, parses both presentations, skips the

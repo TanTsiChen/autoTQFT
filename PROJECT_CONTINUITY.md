@@ -326,6 +326,14 @@ Until a human accepts or revises it, ADR 0012 remains governing and no active
 source-bound Julia path is migrated.  This architecture question does not
 weaken database immutability, claim-specific resume boundaries, verifier
 authority, or the requirement to materialize and verify a complete category.
+Python-side work may still close a real pre-execution responsibility without
+performing a cutover.  The selected-Z14 target binding now checks the frozen
+canonical bytes, content identities, finite denominator, and source firewall,
+while explicitly leaving exact algebraic re-derivation with Julia and leaving
+the adapter, runtime budget, solver call, and every authority untouched.  This
+is the preferred pattern: implement the smallest selected control owner, then
+wait for the actual human/runtime gate instead of generalizing an unused
+backend framework.
 
 ## Keep causal scientific results out of historical compatibility ladders
 

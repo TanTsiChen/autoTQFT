@@ -77,6 +77,15 @@
 > partition.  Thus code, rather than operator convention, prevents a partial
 > scope from freezing the next scientific pair; survivors 4 and 7 must first
 > make the ten-member scope complete.
+> The next disjoint Python-control increment is also implemented without
+> opening Z14: a read-only owner binds the preselected 125,205-byte target,
+> its SHA-256 and domain-separated artifact ID, six cyclic unit parameters,
+> 36 branches, and the 239-per-branch/8,604-total residual denominator under
+> the existing schema and source firewall.  The real Z14 and generic Z5
+> structural controls plus mutation tests pass.  It does not re-derive Julia's
+> exact roots, import the inactive adapter, call a backend, freeze the later
+> execution budget, or grant execution/resume/scientific authority.  ADR 0052
+> remains proposed and ADR 0012 remains governing.
 >
 > Ordered next work is: register the qualified corrected Z5 1-versus-10 pair;
 > obtain the ADR-0052 human
@@ -84,8 +93,9 @@
 > needed to close the full
 > ten-member Z5 equivalence scope; keep the A1 and two R4 computations
 > dynamically monitored without blocking development; consolidate the Z14
-> backend boundary under the accepted policy; freeze Z14 target/profile,
-> progress, concurrency, resource, and conservative-resume bindings; then run
+> backend boundary under the accepted policy; use the bound frozen target and
+> freeze the backend profile, seed, progress, concurrency, resource, and
+> conservative-resume bindings; then run
 > the source-blind Z14 rapid-search loop.  Solver-backend experiments and
 > demand-pulled Julia-glue retirement follow fixed exact controls; canonical
 > verifier migration is last.  External-database reproduction, product

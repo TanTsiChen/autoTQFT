@@ -187,6 +187,20 @@ the affected controls, and remove the displaced local launch helper.  The
 candidate is a consolidation target, not permission to maintain two active
 frameworks or to copy another launcher into each module.
 
+The first ADR-0012-compatible Python control increment now lands strictly
+before that execution boundary.  The read-only
+`cyclic_near_group_selected_target_binding.py` owner reopens the already
+selected 125,205-byte Z14 target, binds its file SHA-256 and domain-separated
+artifact ID, reuses the existing JSON schema, and checks the declared cyclic
+unit parameters, matrix and branch dimensions, 36-branch denominator,
+239-per-branch/8,604-total residual accounting, source firewall, and false
+authorities.  It also structurally reopens the Z5 target as a generic control.
+It does not re-derive the exact algebraic roots, import or activate the process
+adapter, call Julia or a solver, freeze an execution budget, or open Z14.  The
+existing Julia fresh re-derivation remains the exact mathematical owner.  This
+is target/input binding for future Python control, not a boundary cutover and
+not evidence that ADR 0052 has been accepted.
+
 The first practical cut is narrower than the aggregate process count suggests.
 `solver_verifier_proposal_adapters.py` already owns the shared proposal-lane
 Julia command and package-sysimage selection, and
@@ -275,8 +289,9 @@ into a prerequisite for scientific search.
    semantics.
 4. **Python-first rapid-search control.** Keep LLM proposal, symmetry
    materialization, complete `N/F/R` verification, identity/equivalence, and
-   retained outcome in the existing common chain.  New Z14 control and
-   accounting are Python.
+   retained outcome in the existing common chain.  The read-only selected-Z14
+   byte/denominator binding is implemented without execution; the later
+   request, budget, progress, outcome, and accounting owners remain Python.
 5. **Solver-backend experiments.** On frozen small controls and selected R4
    presentations, compare mature native solver routes using exact input and
    output projections, typed failures, resource observations, and complete

@@ -80,6 +80,11 @@
 > global census, external novelty, lifecycle authority, or reusable terminal
 > campaign.  The evidence and nonclaims are frozen in the
 > [calibration review](../reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md).
+> A read-only Python control now binds the selected target's exact 125,205
+> bytes, file digest, artifact ID, source firewall, six unit parameters, 36
+> branches, and 239/8,604 residual denominator.  It executes no backend and
+> does not replace Julia's exact re-derivation.  The process adapter remains
+> inactive, ADR 0052 remains proposed, and the Z5 and budget gates remain open.
 > The preselected Z5 survivor-1-versus-10 run at exact commit `e6b475d7`
 > found a complete pair-wide permutation-gauge witness before Singular, and
 > the exact dual-basis checker replayed it.  Current persisted replay later

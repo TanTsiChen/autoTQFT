@@ -3215,6 +3215,16 @@ real eight-positive-root call rejects incomplete inventory coverage without a
 pair or partition.  The full ten-member scope is therefore not instantiated
 until survivors 4 and 7 terminally verify.
 
+The disjoint Z14 control surface now begins with a read-only Python selected-
+target binding rather than an execution framework.  It reopens the exact
+125,205 frozen bytes, checks their SHA-256, domain-separated artifact ID,
+existing schema, source firewall, six cyclic unit parameters, 36 branches,
+and 239-per-branch/8,604-total residual denominator.  Focused real-Z14,
+generic-Z5, mutation, canonical-byte, and direct-file controls pass.  Julia
+still owns exact algebraic target re-derivation; the inactive process adapter
+has no consumer; ADR 0052 remains proposed; no budget is frozen and no Z14
+solver call, scientific verdict, or resume authority follows.
+
 The release nodes are likewise cumulative rather than rhetorical: an untrusted
 proposal; a complete verifier-positive presentation; an exact internal
 identity/equivalence result; a claim-selected assurance and optional external

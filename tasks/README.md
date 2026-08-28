@@ -108,6 +108,14 @@ return a pair.  Focused mutation controls pass, and the current real eight-root
 call rejects incomplete coverage before pair planning.  The earlier generic
 survivor-10-versus-5 request remains a diagnostic observation, not queued work.
 
+The selected Z14 control surface now has a read-only Python input-binding
+owner.  It validates the real frozen bytes, digest, artifact ID, existing
+schema, source firewall, six cyclic unit parameters, 36 branches, and
+239-per-branch/8,604-total residual denominator, with the Z5 target as a
+generic control.  It invokes no backend and does not replace Julia's exact
+re-derivation.  ADR 0052, backend cutover, the Z5 opening gate, and the frozen
+execution budget all remain open.
+
 The disjoint `T-PRODUCT-COMP` mechanism has also advanced without becoming a
 search gate. Exact commit `785b4611` rebuilt and publicly reopened the
 six-member qualification and 611-artifact package. Two clean product

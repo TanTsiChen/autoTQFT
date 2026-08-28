@@ -35,7 +35,12 @@
 > complete-`N/F` compilation, canonical verification, selected equivalence,
 > and a separately frozen Z14 execution budget.  Do not reuse the V4 terminal
 > campaign or infer ten new categories, a global quotient/census, external
-> novelty, or method advantage.  The preselected Z5 survivor-1-versus-10 pair
+> novelty, or method advantage.  A read-only Python owner now binds the frozen
+> target bytes, digest, artifact ID, source firewall, 36 branches, and
+> 239/8,604 residual denominator.  It neither re-derives Julia's exact roots
+> nor imports the inactive adapter, executes a backend, freezes the budget, or
+> opens Z14; proposed ADR 0052 is still unaccepted.  The preselected Z5
+> survivor-1-versus-10 pair
 > produced a replayed exact permutation-gauge witness at commit `e6b475d7`,
 > but current persisted replay found its structured-search route mislabeled as
 > direct.  Preserve that root as historical witness evidence only; do not feed

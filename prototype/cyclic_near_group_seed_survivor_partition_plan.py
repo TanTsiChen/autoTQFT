@@ -2,9 +2,11 @@
 """Plan the next exact pair needed by the selected Z5 survivor partition.
 
 This module adds no equivalence algorithm and executes no scientific kernel.
-It consumes locally valid comparison subjects plus already terminal pair
-dispositions, processes the subjects in stable subject-key order, and returns
-either one missing pair or the existing category-v2 selected-scope partition.
+Its generic control consumes locally valid comparison subjects plus already
+terminal pair dispositions, processes the subjects in stable subject-key
+order, and returns either one missing pair or the existing category-v2
+selected-scope partition.  The production Z5 entry first requires complete
+positive-root coverage of one common frozen survivor inventory.
 
 The sufficient proof graph is deliberately sparse: one exact equivalence edge
 for every non-anchor class member and one exact distinctness edge between every
@@ -41,13 +43,7 @@ def _reject(message: str) -> None:
     raise SurvivorPartitionPlanRejected(message)
 
 
-def comparison_subject_from_reopened_verification(output_root):
-    """Derive the stable unclassified subject of one proved Z5 root.
-
-    The verifier owner performs the complete physical reopen and positive
-    parent check.  This projection changes neither the root nor its evidence.
-    """
-    document, raw_by_id = SURVIVOR._reopen_verification_bytes(output_root)
+def _comparison_subject_from_positive_bundle(document, raw_by_id):
     SURVIVOR._proved_parent_member(document, raw_by_id)
     body = document["body"]
     return CATEGORY_V2.unclassified_comparison_subject(
@@ -57,6 +53,137 @@ def comparison_subject_from_reopened_verification(output_root):
         presentation=body["subject"],
         local_validity_evidence=body["verification_receipt"],
     )
+
+
+def comparison_subject_from_reopened_verification(output_root):
+    """Derive the stable unclassified subject of one proved Z5 root.
+
+    The verifier owner performs the complete physical reopen and positive
+    parent check.  This projection changes neither the root nor its evidence.
+    """
+    document, raw_by_id = SURVIVOR._reopen_verification_bytes(output_root)
+    return _comparison_subject_from_positive_bundle(document, raw_by_id)
+
+
+def complete_inventory_scope_from_reopened_verifications(output_roots):
+    """Bind one complete selected inventory before pair scheduling.
+
+    The generic planner below is intentionally useful for finite focused
+    controls.  A real Z5 execution has a stronger boundary: every survivor in
+    the common frozen inventory must have one complete positive verification
+    root before its canonical order may select the next pair.  This function
+    enforces that boundary without executing equivalence or persisting state.
+    """
+    try:
+        roots = tuple(output_roots)
+    except TypeError as exc:
+        raise SurvivorPartitionPlanRejected(
+            "selected inventory verification roots are not iterable") from exc
+    if not roots:
+        _reject("selected inventory has no verification roots")
+
+    common_inventory_reference = None
+    common_inventory_raw = None
+    observed = {}
+    for root in roots:
+        try:
+            document, raw_by_id = SURVIVOR._reopen_verification_bytes(root)
+            body = document["body"]
+            inventory_reference = body["inventory"]
+            inventory_raw = raw_by_id[inventory_reference["artifact_id"]]
+            ordinal = body["survivor_ordinal"]
+            coordinate_key = body["exact_invariant_coordinate_key"]
+            subject = _comparison_subject_from_positive_bundle(
+                document, raw_by_id)
+            verification_id = document["verification_id"]
+        except (KeyError, TypeError, ValueError) as exc:
+            raise SurvivorPartitionPlanRejected(
+                "selected inventory received an invalid positive root") from exc
+        if type(ordinal) is not int or ordinal <= 0:
+            _reject("selected inventory root has an invalid survivor ordinal")
+        if not isinstance(coordinate_key, str) or not coordinate_key:
+            _reject("selected inventory root has no exact coordinate key")
+        if ordinal in observed:
+            _reject("selected inventory repeats one survivor ordinal")
+        if common_inventory_reference is None:
+            common_inventory_reference = inventory_reference
+            common_inventory_raw = inventory_raw
+        elif (
+                inventory_reference != common_inventory_reference or
+                inventory_raw != common_inventory_raw):
+            _reject("selected verification roots bind different inventories")
+        observed[ordinal] = {
+            "survivor_ordinal": ordinal,
+            "exact_invariant_coordinate_key": coordinate_key,
+            "subject": subject,
+            "verification_id": verification_id,
+        }
+
+    try:
+        inventory = SURVIVOR._parse_canonical(
+            common_inventory_raw, "selected survivor inventory")
+        rows = inventory["body"]["survivors"]
+        declared_count = inventory["body"][
+            "distinct_exact_invariant_coordinate_key_count"]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise SurvivorPartitionPlanRejected(
+            "selected inventory document is invalid") from exc
+    if not isinstance(rows, list) or not rows:
+        _reject("selected inventory has no survivors")
+    if type(declared_count) is not int or declared_count != len(rows):
+        _reject("selected inventory survivor denominator changed")
+
+    expected = {}
+    for row in rows:
+        try:
+            ordinal = row["survivor_ordinal"]
+            coordinate_key = row["exact_invariant_coordinate_key"]
+        except (KeyError, TypeError) as exc:
+            raise SurvivorPartitionPlanRejected(
+                "selected inventory survivor row is invalid") from exc
+        if (
+                type(ordinal) is not int or ordinal <= 0 or
+                not isinstance(coordinate_key, str) or not coordinate_key):
+            _reject("selected inventory survivor row is invalid")
+        if ordinal in expected:
+            _reject("selected inventory repeats one declared survivor")
+        expected[ordinal] = coordinate_key
+    if set(expected) != set(range(1, len(expected) + 1)):
+        _reject("selected inventory survivor ordinals are not contiguous")
+    if len(set(expected.values())) != len(expected):
+        _reject("selected inventory repeats one exact coordinate key")
+    if set(observed) != set(expected):
+        _reject("selected positive roots do not cover the frozen inventory")
+    for ordinal, coordinate_key in expected.items():
+        if observed[ordinal]["exact_invariant_coordinate_key"] != coordinate_key:
+            _reject("selected positive root changed its inventory coordinate")
+
+    records = tuple(observed[ordinal] for ordinal in sorted(observed))
+    subject_keys = [row["subject"]["subject_key"] for row in records]
+    if len(subject_keys) != len(set(subject_keys)):
+        _reject("selected inventory roots repeat one comparison subject")
+    return {
+        "inventory": dict(common_inventory_reference),
+        "records": records,
+        "subjects": tuple(row["subject"] for row in records),
+    }
+
+
+def plan_complete_inventory_partition(output_roots, pair_dispositions):
+    """Plan only after the common frozen survivor inventory is complete."""
+    selected = complete_inventory_scope_from_reopened_verifications(
+        output_roots)
+    plan = dict(plan_selected_partition(
+        selected["subjects"], pair_dispositions))
+    plan["selected_inventory"] = selected["inventory"]
+    plan["selected_survivors"] = tuple({
+        "survivor_ordinal": row["survivor_ordinal"],
+        "exact_invariant_coordinate_key": row[
+            "exact_invariant_coordinate_key"],
+        "subject_key": row["subject"]["subject_key"],
+        "verification_id": row["verification_id"],
+    } for row in selected["records"])
+    return plan
 
 
 def _pair_key(left_key: str, right_key: str) -> tuple[str, str]:

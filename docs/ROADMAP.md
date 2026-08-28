@@ -3207,8 +3207,13 @@ at a time in canonical subject order.  Completion delegates to the existing
 category-v2 scope and partition validators with a sufficient sparse proof:
 connected equivalence edges within every class and direct distinctness between
 all class anchors.  It adds no equivalence algorithm, global quotient, generic
-resume framework, or lifecycle authority.  The full ten-member scope is not
-instantiated until survivors 4 and 7 terminally verify.
+resume framework, or lifecycle authority.  Its production entry additionally
+requires every root to bind the same canonical frozen inventory and exact
+coverage of its declared contiguous ordinals and coordinate keys before the
+generic planner may return a pair.  Focused fail-closed controls pass, and the
+real eight-positive-root call rejects incomplete inventory coverage without a
+pair or partition.  The full ten-member scope is therefore not instantiated
+until survivors 4 and 7 terminally verify.
 
 The release nodes are likewise cumulative rather than rhetorical: an untrusted
 proposal; a complete verifier-positive presentation; an exact internal

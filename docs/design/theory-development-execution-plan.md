@@ -102,6 +102,12 @@
 > counts as a category, and no nonterminal progress opens Z14.  The separate A1
 > levels-5-through-13 dense/path continuation has imported only complete levels
 > 5--12 and restarted level 13 whole in a fresh root.
+> The production partition entry now refuses to call the generic finite-scope
+> planner unless the positive roots bind one byte-identical frozen inventory
+> and exactly cover its complete ordinal/coordinate-key denominator.  Focused
+> mutation controls pass; the real eight-positive-root call rejects incomplete
+> coverage before returning a pair or partition.  Consequently the generic
+> dry-run survivor-10-versus-5 request is not executable work.
 > The corrected handoff reuses no partial computation: it byte-binds the exact
 > positive-parent pair, skips only the C1--C5 proposition already closed by its
 > two receipts, and freshly replays all of C7.  This narrow proposition reuse is

@@ -65,13 +65,18 @@
 > graph plus direct class-anchor distinctness proofs.  Partial pair work and a
 > terminal partition are not resume inputs; all scientific, quotient, census,
 > release, writer, and product authorities remain false.
-> A real eight-positive-root dry run has now crossed the complete reopen,
-> fresh pair-handoff, and planner boundary.  It consumed the qualified
-> 1-versus-10 pair and correctly returned `PAIR_REQUIRED` with no partition.
-> Its provisional next request is survivor 10 versus 5, but that request is
-> not scheduled: adding positive survivors 4 and 7 can change the canonical
-> ten-member order, so only the complete selected scope may freeze the next
-> scientific pair.
+> A generic eight-positive-root dry run crossed the complete reopen, fresh
+> pair-handoff, and finite-scope planner boundary.  It consumed the qualified
+> 1-versus-10 pair and returned `PAIR_REQUIRED` with no partition; its
+> provisional survivor-10-versus-5 request is diagnostic only.  The
+> production entry now deeply reopens all roots and requires exact coverage
+> of one common frozen inventory, including its declared denominator,
+> contiguous ordinals, coordinate keys, and unique subjects, before calling
+> that generic planner.  Focused mutation controls pass.  The real eight-root
+> production call rejects the incomplete coverage before emitting any pair or
+> partition.  Thus code, rather than operator convention, prevents a partial
+> scope from freezing the next scientific pair; survivors 4 and 7 must first
+> make the ten-member scope complete.
 >
 > Ordered next work is: register the qualified corrected Z5 1-versus-10 pair;
 > obtain the ADR-0052 human

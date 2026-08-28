@@ -158,7 +158,7 @@ remain coequal scientific coordinates; this optimization improves their
 shared exact identity/equivalence owner rather than turning either coordinate
 into a proposal method.
 
-A real partial-scope integration dry run subsequently reopened the eight
+A generic partial-scope integration dry run subsequently reopened the eight
 currently positive survivor roots, freshly replayed the corrected pair, and
 fed its category-v2 disposition to the adaptive planner.  It returned
 `PAIR_REQUIRED`, processed one member, retained one terminal input pair,
@@ -169,3 +169,15 @@ The provisional eight-member next pair is survivor 10 versus 5.  It must not
 be executed from this dry run because adding positive survivors 4 and 7 can
 change the canonical order; the complete ten-member scope owns the first real
 planner request.
+
+That boundary is now enforced by the production entry rather than left as an
+operator convention.  Before calling the generic planner it deeply reopens
+the positive roots, requires one byte-identical canonical inventory, validates
+its declared count, contiguous survivor ordinals, exact coordinate keys, and
+unique derived subjects, and requires exact root coverage of every inventory
+row.  Focused controls close a complete three-member route and reject partial,
+mixed, duplicate, noncontiguous, coordinate-mutated, and duplicate-subject
+inputs.  A current-source call on the real eight roots fails closed with
+`selected positive roots do not cover the frozen inventory`, before returning
+any next pair or partition.  This adds no proof, persistence, scheduler,
+resume, or authority.

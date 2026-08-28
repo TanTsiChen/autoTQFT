@@ -67,7 +67,12 @@
 > canonical-verifier runs are active; they remain nonterminal and therefore
 > are not yet category yield.  No key now requires compilation, but the
 > selected finite quotient remains open.  Compile receipts, active processes,
-> and live progress are not categories.  The A1 levels-5-through-13
+> and live progress are not categories.  The production partition entry now
+> requires exact positive-root coverage of one common frozen inventory before
+> it may return a pair.  Focused mutation controls pass, and a real call over
+> the eight positive roots rejects incomplete coverage before pair planning;
+> the generic dry-run survivor-10-versus-5 request is diagnostic only.  The A1
+> levels-5-through-13
 > dense-versus-path differential has separately begun its conservative
 > same-campaign continuation: only root-last complete levels 5--12 were
 > imported, and level 13 restarted from scratch in a fresh root.  See the

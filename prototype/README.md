@@ -285,6 +285,17 @@ logic only: the exact pair decision stays in the existing Julia-backed
 equivalence path, consistent with ADR 0012 while proposed ADR 0052 awaits
 human disposition.
 
+The production entry is stricter than the generic finite-scope planner.  It
+deeply reopens every positive root, requires all roots to bind byte-identical
+copies of one canonical frozen inventory, checks its declared contiguous
+survivor ordinals and coordinate keys, and refuses to plan until every
+declared survivor has exactly one positive root and comparison subject.  A
+focused synthetic test closes the complete path and rejects incomplete,
+mixed, duplicate, noncontiguous, coordinate-mutated, and duplicate-subject
+inputs.  A real call over the eight currently positive roots fails closed as
+`selected positive roots do not cover the frozen inventory`; it emits neither
+a pair request nor a partition.
+
 The current Z5 handoff has a narrower proved-parent persisted-replay mode.  It
 accepts only the exact frozen pair whose two positive receipts bind the same
 presentation bytes and proposition, parses both presentations, skips the
@@ -299,9 +310,11 @@ root is retained only as historical witness evidence and cannot enter the
 current handoff or planner.  Exact commit `f43d2c19` has now minted the
 corrected successor, whose fresh proved-parent replay and category-v2 handoff
 pass; the full persisted-replay suite passes `168/168`.  A real dry run over
-the eight currently positive roots reaches `PAIR_REQUIRED` without emitting a
-partition.  It does not schedule the provisional next pair because positive
-survivors 4 and 7 must first fix the canonical ten-member selected scope.
+the eight currently positive roots through the generic control reaches
+`PAIR_REQUIRED` without emitting a partition.  Its provisional next pair is
+diagnostic only: the production complete-inventory entry rejects the same
+eight roots before pair planning, so positive survivors 4 and 7 must first fix
+the canonical ten-member selected scope.
 
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE

@@ -100,6 +100,14 @@ distinct-category count open; the remaining Z5
 compile/verify coverage still gates the Z14 budget freeze.  See the
 [focused pair review](../docs/reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 
+The production Z5 partition entry now enforces the complete denominator.  It
+requires all positive roots to bind one byte-identical frozen inventory and to
+cover every declared contiguous survivor ordinal with the unchanged exact
+coordinate key and a unique comparison subject before the generic planner can
+return a pair.  Focused mutation controls pass, and the current real eight-root
+call rejects incomplete coverage before pair planning.  The earlier generic
+survivor-10-versus-5 request remains a diagnostic observation, not queued work.
+
 The disjoint `T-PRODUCT-COMP` mechanism has also advanced without becoming a
 search gate. Exact commit `785b4611` rebuilt and publicly reopened the
 six-member qualification and 611-artifact package. Two clean product

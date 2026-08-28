@@ -65,6 +65,160 @@ def _assert_no_authority(plan):
     assert all(plan[field] is False for field in PLAN._FALSE_AUTHORITIES)
 
 
+def _inventory_fixture(prefix, *, declared_ordinals=(1, 2, 3),
+                       root_ordinals=None, declared_coordinates=None):
+    if root_ordinals is None:
+        root_ordinals = declared_ordinals
+    if declared_coordinates is None:
+        declared_coordinates = tuple(
+            "%s-coordinate-%d" % (prefix, index)
+            for index in range(1, len(declared_ordinals) + 1))
+    assert len(declared_coordinates) == len(declared_ordinals)
+    subjects = tuple(
+        _subject("%s-member-%d" % (prefix, index))
+        for index in range(1, len(root_ordinals) + 1))
+    rows = tuple({
+        "survivor_ordinal": ordinal,
+        "exact_invariant_coordinate_key": coordinate_key,
+    } for ordinal, coordinate_key in zip(
+        declared_ordinals, declared_coordinates))
+    inventory = {
+        "schema": PLAN.SURVIVOR.INVENTORY_SCHEMA,
+        "body": {
+            "survivors": list(rows),
+            "distinct_exact_invariant_coordinate_key_count": len(rows),
+        },
+    }
+    inventory_raw = CI.canonical_bytes(inventory)
+    inventory_reference = CONTRACT.artifact_reference(
+        "z5-plan-inventory-sha256-" +
+        hashlib.sha256(inventory_raw).hexdigest(),
+        PLAN.SURVIVOR.INVENTORY_SCHEMA,
+        inventory_raw)
+    roots = tuple("%s-root-%d" % (prefix, index)
+                  for index in range(1, len(root_ordinals) + 1))
+    documents = {}
+    for index, (root, ordinal, subject) in enumerate(
+            zip(roots, root_ordinals, subjects), start=1):
+        document = {
+            "verification_id": "%s-verification-%d" % (prefix, index),
+            "body": {
+                "inventory": inventory_reference,
+                "survivor_ordinal": ordinal,
+                "exact_invariant_coordinate_key": rows[index - 1][
+                    "exact_invariant_coordinate_key"],
+                "subject": subject["presentation"],
+                "verification_receipt": subject[
+                    "local_validity_evidence"],
+            },
+        }
+        documents[root] = (
+            document,
+            {inventory_reference["artifact_id"]: inventory_raw},
+        )
+    return roots, documents, subjects, inventory_reference
+
+
+def _exercise_complete_inventory_boundary():
+    original_reopen = PLAN.SURVIVOR._reopen_verification_bytes
+    original_proved = PLAN.SURVIVOR._proved_parent_member
+    active_documents = {}
+    proved_calls = []
+
+    def fake_reopen(root):
+        return active_documents[root]
+
+    def fake_proved(document, _raw_by_id):
+        proved_calls.append(document["verification_id"])
+
+    PLAN.SURVIVOR._reopen_verification_bytes = fake_reopen
+    PLAN.SURVIVOR._proved_parent_member = fake_proved
+    try:
+        roots, active_documents, _subjects, inventory_reference = (
+            _inventory_fixture("complete"))
+        plan = PLAN.plan_complete_inventory_partition(
+            tuple(reversed(roots)), ())
+        assert plan["status"] == "PAIR_REQUIRED"
+        assert plan["selected_inventory"] == inventory_reference
+        assert tuple(row["survivor_ordinal"]
+                     for row in plan["selected_survivors"]) == (1, 2, 3)
+        assert tuple(row["verification_id"]
+                     for row in plan["selected_survivors"]) == (
+                         "complete-verification-1",
+                         "complete-verification-2",
+                         "complete-verification-3",
+                     )
+        _assert_no_authority(plan)
+
+        pairs = []
+        while plan["status"] == "PAIR_REQUIRED":
+            left, right = plan["next_pair"]
+            pairs.append(_pair(left, right, "DISTINCT"))
+            plan = PLAN.plan_complete_inventory_partition(roots, pairs)
+        assert plan["status"] == "COMPLETE"
+        assert plan["selected_inventory"] == inventory_reference
+        assert plan["selected_member_count"] == 3
+        assert len(pairs) == 3
+        _assert_no_authority(plan)
+        assert PLAN.plan_complete_inventory_partition(
+            tuple(reversed(roots)), tuple(reversed(pairs))) == plan
+
+        roots, active_documents, _subjects, _reference_value = (
+            _inventory_fixture("incomplete"))
+        _must_fail(lambda: PLAN.plan_complete_inventory_partition(
+            roots[:-1], ()))
+
+        roots, active_documents, _subjects, _reference_value = (
+            _inventory_fixture("duplicate-root"))
+        _must_fail(lambda: PLAN.plan_complete_inventory_partition(
+            (roots[0], roots[0], roots[2]), ()))
+
+        roots, base_documents, _subjects, _reference_value = (
+            _inventory_fixture("mixed-a"))
+        other_roots, other_documents, _other_subjects, _other_reference = (
+            _inventory_fixture("mixed-b"))
+        active_documents = dict(base_documents)
+        active_documents.update(other_documents)
+        _must_fail(lambda: PLAN.plan_complete_inventory_partition(
+            (roots[0], roots[1], other_roots[2]), ()))
+
+        roots, active_documents, _subjects, _reference_value = (
+            _inventory_fixture("coordinate-change"))
+        active_documents[roots[2]][0]["body"][
+            "exact_invariant_coordinate_key"] = "changed-coordinate"
+        _must_fail(lambda: PLAN.plan_complete_inventory_partition(roots, ()))
+
+        roots, active_documents, _subjects, _reference_value = (
+            _inventory_fixture(
+                "noncontiguous", declared_ordinals=(1, 2, 4)))
+        _must_fail(lambda: PLAN.plan_complete_inventory_partition(roots, ()))
+
+        roots, active_documents, _subjects, _reference_value = (
+            _inventory_fixture(
+                "duplicate-declared", declared_ordinals=(1, 1, 3),
+                root_ordinals=(1, 2, 3)))
+        _must_fail(lambda: PLAN.plan_complete_inventory_partition(roots, ()))
+
+        roots, active_documents, _subjects, _reference_value = (
+            _inventory_fixture(
+                "duplicate-coordinate",
+                declared_coordinates=("same", "same", "different")))
+        _must_fail(lambda: PLAN.plan_complete_inventory_partition(roots, ()))
+
+        roots, active_documents, _subjects, _reference_value = (
+            _inventory_fixture("duplicate-subject"))
+        first_body = active_documents[roots[0]][0]["body"]
+        last_body = active_documents[roots[2]][0]["body"]
+        last_body["subject"] = first_body["subject"]
+        last_body["verification_receipt"] = first_body[
+            "verification_receipt"]
+        _must_fail(lambda: PLAN.plan_complete_inventory_partition(roots, ()))
+        assert proved_calls
+    finally:
+        PLAN.SURVIVOR._reopen_verification_bytes = original_reopen
+        PLAN.SURVIVOR._proved_parent_member = original_proved
+
+
 def main():
     subjects = sorted(
         (_subject("member-%d" % index) for index in range(5)),
@@ -149,12 +303,15 @@ def main():
     _must_fail(lambda: PLAN.plan_selected_partition(
         subjects, (_pair(s0, outside, "DISTINCT"),)))
 
+    _exercise_complete_inventory_boundary()
+
     print(
         "cyclic_near_group_seed_survivor_partition_plan_test: stable-order "
         "adaptive pair requests, sparse sufficient 5/3/5 partition proof, "
         "extra-pair omission, input-order invariance, duplicate, nonterminal, "
-        "direct/transitive contradiction, out-of-scope, and all-false "
-        "authority controls pass")
+        "direct/transitive contradiction, out-of-scope, complete frozen "
+        "inventory binding, incomplete/mixed/mutated inventory rejection, "
+        "and all-false authority controls pass")
 
 
 if __name__ == "__main__":

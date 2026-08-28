@@ -54,6 +54,12 @@
 > accepts the compilations for 4 and 7; fresh immutable canonical-verifier runs
 > are active for both but remain nonterminal.  Neither process presence nor a
 > compilation is category yield.  The selected finite quotient is still open.
+> The Z5 production planner now requires every positive root to bind one common
+> frozen inventory and exactly cover its complete ordinal/coordinate-key
+> denominator before it may emit a pair.  Focused mutation controls pass, and
+> the current real eight-root call fails closed before pair planning.  The
+> earlier generic eight-root survivor-10-versus-5 request is diagnostic only;
+> do not schedule it before survivors 4 and 7 close the ten-member scope.
 > The A1 levels-5-through-13 dense/path differential is also active through its
 > narrow same-campaign continuation: it imported only root-last complete
 > levels 5--12 and restarted level 13 whole in a fresh output root.

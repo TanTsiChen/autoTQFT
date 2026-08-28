@@ -226,6 +226,11 @@ terminal pairs may expose contradictions but are omitted from the sufficient
 terminal proof.  An incomplete pair always restarts in a fresh root; a
 complete terminal pair is ordinary evidence, not resumed state; and the final
 partition is an immutable scientific result, never a resume source.
+The production entry first proves that all positive roots bind byte-identical
+copies of one canonical frozen inventory and cover every declared contiguous
+ordinal with its unchanged coordinate key and a unique comparison subject.
+The generic eight-root dry run remains diagnostic; a real production-entry
+call on those same roots rejects incomplete coverage before returning a pair.
 
 ### Count composed reopen work before accepting a retained-outcome path
 

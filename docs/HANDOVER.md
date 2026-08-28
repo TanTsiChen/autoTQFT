@@ -38,6 +38,13 @@
 > terminal canonical verification, but none still requires compilation.
 > Survivor 7's fresh current-checker reopen is compilation evidence only, not
 > a category.
+> `R4_005` now has one complete exact positive realization through the A1
+> level-7 even full subcategory.  Its `30/335/23` `N/F/R` passes the ordinary
+> verifier, independent C6, SP2 identity, independent C7, and Julia-free public
+> reopen.  This closes existence, not every categorification or the ten-ring
+> campaign.  Keep the two surviving generic arms classified only as
+> performance/enumeration evidence pending a reviewed stop decision.  See the
+> [focused resolution](reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
 > The separate
 > product line has now rebuilt and reopened the six-member qualification and 611-artifact
 > package at exact commit `785b4611`; two clean product directories agree at

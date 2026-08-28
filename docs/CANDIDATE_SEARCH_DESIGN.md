@@ -27,6 +27,14 @@
 > exact SP2 classes and 22 duplicate presentations, with zero unresolved.
 > This is measured deduplication for that bounded known-family calibration,
 > not 10 discoveries, a global family quotient, or external novelty.
+> The same method-neutral design now closes one previously hard category-
+> coordinate target by a symmetry construction: `R4_005` is the even full
+> fusion subcategory of A1 level 7, with complete `30/335/23` `N/F/R`,
+> ordinary and independent verification, SP2 identity, independent C7, and
+> Julia-free public reopen.  This is one positive category, not a complete
+> categorification enumeration or finished rank-four campaign.  The
+> [focused resolution](reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md)
+> records the reusable route and remaining boundary.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and

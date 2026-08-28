@@ -8,8 +8,13 @@
 > coordinates; they are not permanent subagent roles or authority sources.
 > Only complete exact asserted category data, canonical exact verification,
 > and exact internal identity/equivalence contribute to verified yield. The
-> first braided pilots require complete `N/F/R`. Long A1, `R4_005`, Z5, and
-> external-benchmark work proceed in parallel without serializing this loop.
+> first braided pilots require complete `N/F/R`.  `R4_005` now has one
+> complete A1-level-7-even positive chain through ordinary verification,
+> independent C6, SP2, independent C7, and public reopen; this closes
+> existence but not exhaustive categorification or the rank-four campaign.
+> Long A1, remaining rank-four, Z5, and external-benchmark work proceed in
+> parallel without serializing this loop.  See the
+> [focused R4_005 resolution](../reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
 > See [ROADMAP section 5](../ROADMAP.md) and the
 > [2026-08-27 repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-27.md);
 > earlier current/next statements below are historical.

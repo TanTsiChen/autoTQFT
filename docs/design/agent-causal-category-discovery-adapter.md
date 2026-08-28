@@ -11,7 +11,13 @@
 > verifier, generic resume layer, or model-specific authority path. See
 > [ROADMAP section 5](../ROADMAP.md) and the
 > [2026-08-27 repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-27.md);
-> earlier current/next statements below are historical.
+> earlier current/next statements below are historical.  The new reusable
+> full-subcategory proposal primitive is one compliant input route: it carries
+> the A1 level-7 even subcategory to complete exact `R4_005` `N/F/R`, then
+> delegates verification, identity, and independent assurance to existing
+> owners.  It is not a generic-solver skip, campaign completion, or resume
+> mechanism; see the
+> [focused resolution](../reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and

@@ -23,6 +23,13 @@
 > exact SP2 classes, 22 duplicate presentations, and zero unresolved.  This
 > closes bounded internal identity/equivalence, not global family coverage,
 > external status, novelty, or lifecycle authority.
+> Separately, the even full fusion subcategory of A1 level 7 now supplies one
+> complete exact `R4_005` realization with `30/335/23` `N/F/R`.  Ordinary
+> coherence, independent C6, SP2 identity, independent C7, and Julia-free
+> public reopen all pass.  This settles existential categorifiability only;
+> exhaustive categorifications and the complete ten-ring campaign remain
+> open.  See the
+> [focused resolution](reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
 > External three-database comparison and stronger assurance proceed after
 > candidate freeze and may finish asynchronously.  See
 > [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),

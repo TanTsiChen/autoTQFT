@@ -11,7 +11,13 @@
 > [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
 > A generated-LLM experiment counts as real only when a separately configured
 > model endpoint supplies the responses; fake or answer-aware backends are
-> test fixtures, never scientific runs.  Earlier live/current/next statements
+> test fixtures, never scientific runs.  `R4_005` now has a publicly reopened
+> exact positive A1-level-7-even chain; the two surviving generic workers are
+> performance/enumeration experiments rather than existence prerequisites and
+> require a reviewed stop decision.  Do not stop them, import their partial
+> CAS state, or call them failed merely because the positive route closed.
+> See the [focused resolution](reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
+> Earlier live/current/next statements
 > below are historical.
 
 > **2026-08-22 current operational successor

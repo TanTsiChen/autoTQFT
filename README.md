@@ -59,8 +59,17 @@
 > must close in that order before an ADR-0050 P1/P2 successor may consume the
 > edge.  Final-tip qualification, trust, activation, and all product authority
 > also remain open. A matched real-LLM pair still requires a real
-> configured model harness.  Long A1, `R4_005`, and Z5 computations are monitored
-> background evidence and do not block development.  [ROADMAP section 5](docs/ROADMAP.md),
+> configured model harness.  The `R4_005` existential categorifiability
+> question is now closed by the even full fusion subcategory of A1 level 7:
+> complete `30/335/23` `N/F/R` passes the ordinary verifier, independent C6,
+> SP2 identity, independent C7, and Julia-free public reopen.  This is one
+> complete positive category, not an exhaustive categorification census or a
+> completed ten-ring campaign.  The two remaining generic-Gröbner workers are
+> now performance/enumeration evidence pending a reviewed stop decision, not
+> existence blockers; neither has been stopped.  See the
+> [focused R4_005 resolution](docs/reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
+> Long A1, remaining rank-four, and Z5 work does not block development.
+> [ROADMAP section 5](docs/ROADMAP.md),
 > [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
 > and the [2026-08-27 repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 > own the current order, boundaries, and open work; earlier current/next

@@ -102,10 +102,18 @@
 > on configuration of the real agent harness.  Fake responses or the current
 > answer-aware development context will not be reported as real LLM evidence.
 > This does not block deterministic proposal, verifier/equivalence development,
-> or the GAP and symmetry controls.  A1, R4, and Z5 computations continue in
-> immutable named terminals as scientific/performance evidence; they do not
-> serialize main-branch development, and no nonterminal process supplies a
-> percentage, ETA, or category result.
+> or the GAP and symmetry controls.  `R4_005` now has one complete exact
+> positive realization: the even full fusion subcategory of A1 level 7
+> transports `30/335/23` `N/F/R`, passes ordinary coherence, independent C6,
+> SP2 identity, independent C7, and Julia-free public reopen.  This closes
+> existential categorifiability, not all categorifications or the ten-ring
+> campaign.  The two remaining generic-Gröbner workers are therefore only
+> performance/enumeration evidence pending a reviewed stop decision; they
+> have not been stopped.  The
+> [focused resolution](reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md)
+> records exact roots and nonclaims.  Long A1, remaining rank-four, and Z5
+> work does not serialize main-branch development, and no nonterminal process
+> supplies a percentage, ETA, or category result.
 
 > **2026-08-27 matrix-verifier target successor:** exact commits `2932308b`,
 > `16f32466`, `7fce8b7b`, and `1afbc62e` add process-local literal-polynomial

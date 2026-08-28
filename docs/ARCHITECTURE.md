@@ -10,7 +10,13 @@
 > is independent of category versus symmetry coordinates, and only complete
 > exact asserted data count as verified yield.  See the
 > [2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
-> before treating older current/next prose as live status.  At the product
+> before treating older current/next prose as live status.  The current
+> reusable full-subcategory route identifies `R4_005` with the A1 level-7 even
+> subcategory and carries complete `N/F/R` through ordinary verification,
+> independent C6, SP2, independent C7, and public reopen.  It adds no generic
+> solver, verifier, database, or resume framework; see the
+> [focused resolution](reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
+> At the product
 > boundary, the exact six-member category/symmetry package now crosses the
 > authority-free common writer, and a two-clean ADR-0050 trial closes
 > P0/P1/P2 equality plus independent run-local P3 receipt validation.  The

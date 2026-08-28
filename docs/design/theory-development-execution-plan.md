@@ -102,10 +102,17 @@
 > not count as that experiment.  There is no permanent LLM allocation: the
 > initial matched trial is a 50/50 calibration only, and deterministic
 > exploration retains a floor until measured terminal verified yield,
-> diversity, cost, and failure evidence support a new allocation.  Long A1,
-> `R4_005`, and Z5 assurance computations remain nonterminal background
-> evidence and do not block development of this rapid loop, the symmetry
-> proposal lane, verifier/equivalence improvements, or the external benchmark.
+> diversity, cost, and failure evidence support a new allocation.  The
+> `R4_005` existential target is now closed by one complete exact
+> A1-level-7-even `30/335/23` `N/F/R` object through ordinary verification,
+> independent C6, SP2 identity, independent C7, and Julia-free public reopen.
+> This is not exhaustive categorification or ten-ring campaign completion.
+> The two remaining generic arms are performance/enumeration evidence pending
+> a reviewed stop decision.  See the
+> [focused resolution](../reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
+> Long A1, remaining rank-four, and Z5 assurance work does not block
+> development of this rapid loop, the symmetry proposal lane,
+> verifier/equivalence improvements, or the external benchmark.
 > Heavy computations run in visible `tmux` sessions from immutable safe
 > copies, with phase-native progress events and conservative local resume only
 > where the owning contract explicitly permits it.

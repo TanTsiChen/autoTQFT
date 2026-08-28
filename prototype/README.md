@@ -244,6 +244,19 @@ owns current status and the current88 reader's claim-scoped place; the
 [repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 records the current point-in-time evidence.
 
+The current rank-four positive route adds no replacement checker.  The generic
+`scalar_fusion_subcategory_proposal.py` derives exact full based subrings and
+requires primary/independent agreement for the parent structural profile and
+complete based-ring-isomorphism fibres, plus exact parent/child `F/R` key
+universes, before transporting all required scalar coordinates.  Its R4
+wrapper identifies
+`R4_005` with the even A1 level-7 subcategory, yielding complete
+`30/335/23` `N/F/R`; the existing ordinary verifier, independent C6 core, SP2
+identity core, and independent C7 core all pass, and the four durable roots
+publicly reopen without Julia.  This closes one exact positive realization,
+not the exhaustive categorification set or ten-ring campaign.  See the
+[focused R4_005 resolution](../docs/reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
+
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE
 (ADR 0012: Singular.jl + Nemo + Hecke) where the trusted checker, the classifier and the

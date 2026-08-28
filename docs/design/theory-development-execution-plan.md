@@ -80,11 +80,13 @@
 > global census, external novelty, lifecycle authority, or reusable terminal
 > campaign.  The evidence and nonclaims are frozen in the
 > [calibration review](../reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md).
-> The preselected Z5 survivor-1-versus-10 pair is now terminally
-> `EQUIVALENT` at exact commit `e6b475d7`: a generic pair-wide bounded
-> permutation-gauge proposer found a complete witness before Singular, and
-> the existing exact dual-basis checker replayed it.  This closes only the
-> selected pair; remaining complete-`N/F` compilation and canonical
+> The preselected Z5 survivor-1-versus-10 run at exact commit `e6b475d7`
+> found a complete pair-wide permutation-gauge witness before Singular, and
+> the exact dual-basis checker replayed it.  Current persisted replay later
+> found that the bundle falsely named this structured hit as a direct route.
+> It is historical witness evidence, not a current pair/partition edge; a fresh
+> corrected clean-commit root is required.  Remaining complete-`N/F`
+> compilation and canonical
 > verification still gate the Z14 budget freeze.  See the
 > [Z5 pair review](../reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 > The ten exact-invariant keys now separate into eight complete
@@ -94,6 +96,10 @@
 > counts as a category, and no nonterminal progress opens Z14.  The separate A1
 > levels-5-through-13 dense/path continuation has imported only complete levels
 > 5--12 and restarted level 13 whole in a fresh root.
+> The corrected handoff reuses no partial computation: it byte-binds the exact
+> positive-parent pair, skips only the C1--C5 proposition already closed by its
+> two receipts, and freshly replays all of C7.  This narrow proposition reuse is
+> not resume and never applies to terminal database contents.
 >
 > On the independent product/release line, the additive A1 construction-edge
 > adapter now proves only proposal-record mechanics.  Live issuance requires a

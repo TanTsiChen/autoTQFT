@@ -34,6 +34,7 @@ import solver_verifier_category_v2_matrix_pair_adapter as MATRIX_PAIR
 import solver_verifier_category_v2_profile_registry as CATEGORY_V2_REGISTRY
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
+import solver_verifier_frozen_family as FAMILY
 import solver_verifier_matrix_equivalence_executor as MATRIX_EXECUTOR
 
 
@@ -45,21 +46,50 @@ def _reject(message):
     raise SurvivorCategoryV2HandoffRejected(message)
 
 
+def _occurrence(role, occurrence, reference):
+    return CLOSURE.DependencyOccurrence(
+        role=role, occurrence=occurrence, reference=reference)
+
+
+def _proved_parent_family_occurrences(document):
+    rows = []
+    for index, member in enumerate(document["body"]["members"]):
+        rows.extend((
+            _occurrence(
+                "proved_parent_subject", "subject-%08d" % index,
+                member["subject"]),
+            _occurrence(
+                "proved_parent_receipt", "receipt-%08d" % index,
+                member["parent_receipt"]),
+        ))
+    return tuple(rows)
+
+
+def _proved_parent_pair_occurrences(document):
+    rows = [
+        _occurrence(
+            "proved_parent_family", "family",
+            document["body"]["frozen_parent_family"]),
+    ]
+    rows.extend(_proved_parent_family_occurrences(document))
+    return tuple(rows)
+
+
 Z5_CATEGORY_V2_PROFILE_REGISTRY_ID = (
     "closed-artifact-profile-registry-sha256-"
-    "3d571e5fbc5c59203e41bb58e0668d6f8bbe1e44d0a7fe77508c15a9de74ef26")
+    "70fe61c69ac49b82401b1c0982214247dd5c994f4e098306dcb7ae8377e220a6")
 
 
 @lru_cache(maxsize=1)
 def _compile_z5_category_v2_profile_registry_unchecked():
-    """Narrowly replace the scalar NF byte loader for this matrix handoff."""
+    """Add the proved-parent replay and narrow matrix subject/pair profiles."""
     base = (
         CATEGORY_V2_REGISTRY.compile_category_v2_profile_registry_candidate())
     subject_schema = SURVIVOR.SUBJECT_SCHEMA
-    original = base._profiles[subject_schema]
-    if original.dependency_rules:
+    subject_original = base._profiles[subject_schema]
+    if subject_original.dependency_rules:
         _reject("Z5 matrix subject profile unexpectedly gained dependencies")
-    replacement = CLOSURE.ArtifactProfile(
+    subject_replacement = CLOSURE.ArtifactProfile(
         artifact_schema=subject_schema,
         media_type="application/json",
         byte_validation_profile="duplicate-key-rejecting-json-bytes@v1",
@@ -71,9 +101,84 @@ def _compile_z5_category_v2_profile_registry_unchecked():
             raw, CATEGORY_V2_REGISTRY.MATRIX_SPEC_V3_SCHEMA),
         dependency_extractor=lambda _document: (),
     )
+
+    pair_schema = CATEGORY_V2.PAIR_SCHEMA
+    pair_original = base._profiles[pair_schema]
+    pair_rules = []
+    terminal_rule_count = 0
+    for role, schemas in pair_original.dependency_rules:
+        if role == "pair_terminal_evidence":
+            schemas = tuple(sorted(set(schemas) | {
+                MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
+                PAIR.PAIR_SCHEMA,
+            }))
+            terminal_rule_count += 1
+        pair_rules.append((role, schemas))
+    if terminal_rule_count != 1:
+        _reject("Z5 matrix pair profile lost its terminal-evidence role")
+    pair_replacement = CLOSURE.ArtifactProfile(
+        artifact_schema=pair_original.artifact_schema,
+        media_type=pair_original.media_type,
+        byte_validation_profile=pair_original.byte_validation_profile,
+        identity_validation_profile=(
+            "z5-proved-parent-category-v2-pair-content-address@candidate-v1"),
+        dependency_extraction_profile=(
+            pair_original.dependency_extraction_profile),
+        dependency_rules=tuple(pair_rules),
+        validator=pair_original.validator,
+        dependency_extractor=pair_original.dependency_extractor,
+    )
+    replay_profile = CLOSURE.ArtifactProfile(
+        artifact_schema=MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
+        media_type="application/json",
+        byte_validation_profile="duplicate-key-rejecting-json-bytes@v1",
+        identity_validation_profile=(
+            "matrix-proved-parent-pair-replay-exact-byte-content-address@"
+            "candidate-v1"),
+        dependency_extraction_profile="no-dependencies@v1",
+        dependency_rules=(),
+        validator=MATRIX_PAIR.loads_proved_parent_replay_receipt_artifact,
+        dependency_extractor=lambda _document: (),
+    )
+    family_profile = CLOSURE.ArtifactProfile(
+        artifact_schema=FAMILY.SCHEMA,
+        media_type="application/json",
+        byte_validation_profile="autotqft-exact-json@v1",
+        identity_validation_profile=(
+            "z5-frozen-proved-parent-family-content-address@candidate-v1"),
+        dependency_extraction_profile=(
+            "z5-proved-parent-family-occurrences@candidate-v1"),
+        dependency_rules=(
+            ("proved_parent_subject", (SURVIVOR.SUBJECT_SCHEMA,)),
+            ("proved_parent_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
+        ),
+        validator=FAMILY.loads_exact_frozen_parent_family,
+        dependency_extractor=_proved_parent_family_occurrences,
+    )
+    proved_pair_profile = CLOSURE.ArtifactProfile(
+        artifact_schema=PAIR.PAIR_SCHEMA,
+        media_type="application/json",
+        byte_validation_profile="autotqft-exact-json@v1",
+        identity_validation_profile=(
+            "z5-exact-proved-parent-pair-content-address@candidate-v1"),
+        dependency_extraction_profile=(
+            "z5-exact-proved-parent-pair-occurrences@candidate-v1"),
+        dependency_rules=(
+            ("proved_parent_family", (FAMILY.SCHEMA,)),
+            ("proved_parent_subject", (SURVIVOR.SUBJECT_SCHEMA,)),
+            ("proved_parent_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
+        ),
+        validator=PAIR.loads_exact_presentation_pair,
+        dependency_extractor=_proved_parent_pair_occurrences,
+    )
+    replacements = {
+        subject_schema: subject_replacement,
+        pair_schema: pair_replacement,
+    }
     profiles = tuple(
-        replacement if schema == subject_schema else base._profiles[schema]
-        for schema in sorted(base._profiles))
+        replacements.get(schema, base._profiles[schema])
+        for schema in sorted(base._profiles)) + (
+            replay_profile, family_profile, proved_pair_profile)
     registry = CLOSURE.compile_candidate_profile_registry(profiles)
     base_rows = {
         row["artifact_schema"]: row
@@ -85,8 +190,17 @@ def _compile_z5_category_v2_profile_registry_unchecked():
         schema for schema in rows
         if rows[schema] != base_rows.get(schema)}
     if (
-            len(rows) != CATEGORY_V2_REGISTRY.COMBINED_PROFILE_COUNT or
-            set(rows) != set(base_rows) or changed != {subject_schema}):
+            len(rows) != CATEGORY_V2_REGISTRY.COMBINED_PROFILE_COUNT + 3 or
+            set(rows) != set(base_rows) |
+                {
+                    MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
+                    FAMILY.SCHEMA,
+                    PAIR.PAIR_SCHEMA,
+                } or
+            changed != {
+                subject_schema, pair_schema,
+                MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
+                FAMILY.SCHEMA, PAIR.PAIR_SCHEMA}):
         _reject("Z5 matrix handoff enlarged its profile-registry scope")
     return registry
 
@@ -199,14 +313,35 @@ def _reopen_terminal_materials(output_root):
             references[kernel_reference["artifact_id"]] != kernel_reference):
         _reject("survivor pair direct dependency reference changed")
 
+    pair_raw = _bound_raw(
+        pair_path, pair_reference, "exact presentation pair")
     try:
-        pair = PAIR.loads_exact_presentation_pair(
-            _bound_raw(pair_path, pair_reference, "exact presentation pair"))
+        pair = PAIR.loads_exact_presentation_pair(pair_raw)
     except (TypeError, ValueError) as exc:
         raise SurvivorCategoryV2HandoffRejected(
             "persisted exact presentation pair is invalid") from exc
     if pair["body"]["categorical_profile"] != "fusion_category":
         _reject("Z5 survivor handoff left the fusion-category profile")
+    family_reference = pair["body"]["frozen_parent_family"]
+    try:
+        family_path = paths[family_reference["artifact_id"]]
+    except KeyError as exc:
+        raise SurvivorCategoryV2HandoffRejected(
+            "proved-parent pair omitted its frozen family") from exc
+    if references[family_reference["artifact_id"]] != family_reference:
+        _reject("proved-parent pair changed its frozen-family reference")
+    family_raw = _bound_raw(
+        family_path, family_reference, "frozen proved-parent family")
+    try:
+        family = FAMILY.loads_exact_frozen_parent_family(family_raw)
+    except (TypeError, ValueError) as exc:
+        raise SurvivorCategoryV2HandoffRejected(
+            "persisted proved-parent family is invalid") from exc
+    if (
+            family["body"]["member_proposition_profile"] !=
+                pair["body"]["member_proposition_profile"] or
+            family["body"]["members"] != pair["body"]["members"]):
+        _reject("proved-parent pair differs from its exact frozen family")
 
     source_by_id = {
         row["subject"]["artifact_id"]: row
@@ -222,6 +357,9 @@ def _reopen_terminal_materials(output_root):
 
     endpoints = []
     source_assignments = {}
+    _put_assignment(
+        source_assignments, family_reference, family_raw,
+        "frozen proved-parent family")
     for member in ordered_members:
         subject = member["subject"]
         source = source_by_id[subject["artifact_id"]]
@@ -282,6 +420,9 @@ def _reopen_terminal_materials(output_root):
     return {
         "document": document,
         "pair": pair,
+        "pair_path": pair_path,
+        "pair_reference": pair_reference,
+        "pair_raw": pair_raw,
         "candidate": endpoints[0],
         "reference": endpoints[1],
         "kernel_raw": kernel_raw,
@@ -329,7 +470,7 @@ def adapt_reopened_terminal_pair(
         projection_path = Path(temporary) / "matrix-result.json"
         with open(projection_path, "xb") as handle:
             handle.write(projection_raw)
-        observation = MATRIX_PAIR.observe_fresh_terminal_replay(
+        observation = MATRIX_PAIR.observe_fresh_proved_parent_terminal_replay(
             candidate_path=str(candidate["presentation_path"]),
             candidate_reference=candidate["presentation_reference"],
             reference_path=str(reference["presentation_path"]),
@@ -337,14 +478,15 @@ def adapt_reopened_terminal_pair(
             profile="fusion_category",
             result_path=str(projection_path),
             result_reference=projection_reference,
+            proved_parent_pair_path=str(materials["pair_path"]),
+            proved_parent_pair_reference=materials["pair_reference"],
             julia_bin=julia_bin,
-            julia_project=julia_project,
-        )
-    adapted = MATRIX_PAIR.adapt_terminal_observation_with_positive_parents(
-        observation,
-        candidate_parent_receipt_raw=candidate["parent_receipt_raw"],
-        reference_parent_receipt_raw=reference["parent_receipt_raw"],
-    )
+            julia_project=julia_project)
+    adapted = (
+        MATRIX_PAIR.adapt_proved_parent_terminal_observation_with_positive_parents(
+            observation,
+            candidate_parent_receipt_raw=candidate["parent_receipt_raw"],
+            reference_parent_receipt_raw=reference["parent_receipt_raw"]))
     pair_body = adapted["pair_disposition"]["canonical_identity"]["payload"]
     archive_body = materials["document"]["body"]
     if pair_body["disposition"] != archive_body["matrix_pair_outcome"]:
@@ -362,8 +504,14 @@ def adapt_reopened_terminal_pair(
     if observed_local_validity != expected_local_validity:
         _reject("category-v2 endpoints lost their positive parent bindings")
     adapted["source_matrix_pair_kernel"] = materials["kernel_reference"]
-    adapted["source_artifact_assignments"] = materials[
-        "source_artifact_assignments"]
+    source_assignments = {
+        item[0]["artifact_id"]: item
+        for item in materials["source_artifact_assignments"]}
+    _put_assignment(
+        source_assignments, materials["pair_reference"],
+        materials["pair_raw"], "proved-parent exact presentation pair")
+    adapted["source_artifact_assignments"] = tuple(
+        source_assignments[key] for key in sorted(source_assignments))
     adapted["matrix_result_projection_assignment"] = (
         projection_reference, projection_raw)
     adapted["projection_grants_additional_authority"] = False

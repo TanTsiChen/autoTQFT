@@ -1,8 +1,20 @@
 # Z5 permutation-gauge equivalence optimization and pair result
 
-**Status:** exact positive-pair development evidence at commit
-`e6b475d7b59e528aa73c6e3e8f9a374953674e8c`; no global quotient,
-discovery, novelty, method-comparison, lifecycle, writer, or product authority
+**Status:** historical exact-witness development evidence at commit
+`e6b475d7b59e528aa73c6e3e8f9a374953674e8c`; current persisted replay rejects
+the bundle's mislabeled route provenance, so it is not current category-v2 or
+partition evidence; no global quotient, discovery, novelty, method-comparison,
+lifecycle, writer, or product authority
+
+> **2026-08-28 provenance correction:** the run did execute the bounded
+> structured permutation search and its exact witness still passes the
+> dual-label-basis checker, but `_equivalent_result` serialized that hit as
+> `DIRECT_EXACT_WITNESS_REPLAY`.  The immutable artifact therefore contains a
+> false execution-route field.  It is preserved rather than rewritten and
+> cannot cross the current persisted handoff.  The producer now distinguishes
+> direct, structured-permutation, and Gröbner routes, and replay reconstructs
+> the same deterministic selector.  A fresh clean-commit pair root is required
+> before this edge enters the Z5 selected partition.
 
 ## Scientific question and boundary
 
@@ -100,10 +112,12 @@ unfinished ideal and discards no terminal scientific result.
 
 ## Scientific meaning and remaining gate
 
-Survivors 1 and 10 are two exact presentations of the same category under the
-selected pair proposition.  They must not be counted as two distinct category
-identities.  This closes that preselected equivalence question and validates
-one general positive-witness optimization under exact replay.
+The exact witness establishes that survivors 1 and 10 are mathematically
+equivalent presentations.  The historical bundle must nevertheless not be
+counted as a current terminal partition edge because one of its provenance
+claims is false.  The corrected implementation retains the positive-witness
+optimization and requires a freshly minted root before closing that operational
+pair obligation.
 
 It does not quotient all ten Z5 survivors, validate an unverified survivor,
 measure proposal-method advantage, supply an LLM result, establish novelty,

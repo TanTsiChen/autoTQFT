@@ -4,6 +4,7 @@
 import copy
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 
 import canonical_identity as CI
@@ -13,6 +14,8 @@ import cyclic_near_group_seed_survivor_partition_plan as PARTITION_PLAN
 import cyclic_near_group_seed_survivor_verification as VERIFY
 import cyclic_near_group_seed_survivor_verification_test as VERIFY_TEST
 import solver_verifier_category_v2_candidate as CATEGORY_V2
+import solver_verifier_contract as CONTRACT
+import solver_verifier_equivalence_executor as PAIR
 import solver_verifier_object_executor as OBJECT
 
 
@@ -86,11 +89,35 @@ def main():
                     right_root),
             )
         }
-        adapted = HANDOFF.adapt_reopened_terminal_pair(
-            result_root,
-            julia_bin=os.environ["JULIA_BIN"],
-            julia_project=os.environ["JULIA_VERIFY_PROJECT"],
-        )
+        original_run = HANDOFF.MATRIX_PAIR.subprocess.run
+        replay_launches = []
+        replay_progress = []
+
+        def observed_run(argv, **kwargs):
+            assert kwargs["stderr"] is None
+            captured = dict(kwargs)
+            captured["stderr"] = subprocess.PIPE
+            completed = original_run(argv, **captured)
+            replay_launches.append(tuple(argv))
+            replay_progress.append(completed.stderr)
+            return completed
+
+        HANDOFF.MATRIX_PAIR.subprocess.run = observed_run
+        try:
+            adapted = HANDOFF.adapt_reopened_terminal_pair(
+                result_root,
+                julia_bin=os.environ["JULIA_BIN"],
+                julia_project=os.environ["JULIA_VERIFY_PROJECT"],
+            )
+        finally:
+            HANDOFF.MATRIX_PAIR.subprocess.run = original_run
+        assert len(replay_launches) == 1
+        assert len(replay_launches[0]) == 11
+        assert "PERSISTED_PROVED_PARENT_PAIR_REPLAY" in replay_progress[0]
+        assert "PERSISTED_BASED_RING_ISOMORPHISM_SEARCH" in replay_progress[0]
+        assert "PERSISTED_GAUGE_WITNESS_REPLAY" in replay_progress[0]
+        assert '"phase":"MATRIX_PENTAGON"' not in replay_progress[0]
+        assert '"phase":"MATRIX_HEXAGON"' not in replay_progress[0]
         pair_body = adapted["pair_disposition"]["canonical_identity"][
             "payload"]
         assert pair_body["disposition"] == "EQUIVALENT"
@@ -107,14 +134,31 @@ def main():
                 row["local_validity_evidence"]
             for row in pair_body["subjects"]
         } == expected_validity
-        replay_reference, _replay_raw = adapted[
+        replay_reference, replay_raw = adapted[
             "replay_receipt_assignment"]
+        replay = CI.loads_exact_json(replay_raw.decode("utf-8"))
+        assert replay_reference["artifact_schema"] == (
+            HANDOFF.MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA)
+        assert replay["schema"] == (
+            HANDOFF.MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA)
+        assert replay["proof_replay"]["proved_parent_receipt_mode"] is True
+        assert replay["proof_replay"][
+            "repeated_object_verification_skipped"] is True
+        assert replay["proof_replay"][
+            "proved_parent_pair_validation_independent"] is False
+        assert replay["proof_replay"][
+            "closed_object_proposition_consumed_from_parent_receipts"] == (
+                "fusion-category-validity@v1")
         assert all(
             row["local_validity_evidence"] != replay_reference
             for row in pair_body["subjects"])
         projection_reference, projection_raw = adapted[
             "matrix_result_projection_assignment"]
         assert projection_reference in pair_body["terminal_evidence"]
+        proved_parent_pair_reference = result["body"][
+            "exact_presentation_pair"]
+        assert proved_parent_pair_reference in pair_body["terminal_evidence"]
+        assert len(pair_body["terminal_evidence"]) == 3
         assert adapted["source_matrix_pair_kernel"] not in pair_body[
             "terminal_evidence"]
         assert adapted["projection_grants_additional_authority"] is False
@@ -131,6 +175,61 @@ def main():
             reference["artifact_id"]
             for reference in expected_validity.values()
         }
+        assert proved_parent_pair_reference["artifact_id"] in {
+            reference["artifact_id"]
+            for reference, _raw in adapted["source_artifact_assignments"]
+        }
+
+        materials = HANDOFF._reopen_terminal_materials(result_root)
+        forged_pair = copy.deepcopy(materials["pair"])
+        forged_member = forged_pair["body"]["members"][0]
+        forged_parent = copy.deepcopy(forged_member["parent_receipt"])
+        forged_parent_id = "verification-receipt-sha256-" + "f" * 64
+        forged_parent["artifact_id"] = forged_parent_id
+        forged_parent["sha256"] = "f" * 64
+        forged_parent["byte_count"] += 1
+        forged_member["parent_receipt"] = forged_parent
+        forged_member["parent_receipt_id"] = forged_parent_id
+        forged_pair["pair_id"] = PAIR._pair_id(forged_pair["body"])
+        forged_pair_raw = CI.canonical_bytes(forged_pair)
+        PAIR.loads_exact_presentation_pair(forged_pair_raw)
+        forged_pair_reference = CONTRACT.artifact_reference(
+            forged_pair["pair_id"], PAIR.PAIR_SCHEMA, forged_pair_raw)
+        with tempfile.TemporaryDirectory() as forged_temporary:
+            forged_root = Path(forged_temporary)
+            forged_pair_path = forged_root / "forged-pair.json"
+            forged_pair_path.write_bytes(forged_pair_raw)
+            forged_projection_path = forged_root / "matrix-result.json"
+            forged_projection_path.write_bytes(projection_raw)
+            observe_proved_parent = (
+                HANDOFF.MATRIX_PAIR
+                .observe_fresh_proved_parent_terminal_replay)
+            forged_observation = observe_proved_parent(
+                    candidate_path=str(
+                        materials["candidate"]["presentation_path"]),
+                    candidate_reference=materials["candidate"][
+                        "presentation_reference"],
+                    reference_path=str(
+                        materials["reference"]["presentation_path"]),
+                    reference_reference=materials["reference"][
+                        "presentation_reference"],
+                    profile="fusion_category",
+                    result_path=str(forged_projection_path),
+                    result_reference=projection_reference,
+                    proved_parent_pair_path=str(forged_pair_path),
+                    proved_parent_pair_reference=forged_pair_reference,
+                    julia_bin=os.environ["JULIA_BIN"],
+                    julia_project=os.environ["JULIA_VERIFY_PROJECT"])
+            adapt_proved_parent = (
+                HANDOFF.MATRIX_PAIR
+                .adapt_proved_parent_terminal_observation_with_positive_parents)
+            _must_fail(
+                lambda: adapt_proved_parent(
+                    forged_observation,
+                    candidate_parent_receipt_raw=materials["candidate"][
+                        "parent_receipt_raw"],
+                    reference_parent_receipt_raw=materials["reference"][
+                        "parent_receipt_raw"]))
 
         rank_distinct = {
             "schema": "spec@v3",

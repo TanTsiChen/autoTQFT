@@ -1388,6 +1388,56 @@ function _structured_permutation_witness(
     nothing, attempts, false
 end
 
+"""Run the pair-wide bounded structured permutation proposer exactly once.
+
+The producer and persisted replayer share this deterministic enumeration so
+the serialized search-route label cannot drift from the actual pre-Gröbner
+state.  The returned witness remains positive-only; `nothing` has no negative
+meaning.
+"""
+function _structured_permutation_pair_witness(
+        A::PairSide, B::PairSide, isomorphisms;
+        braided, progress = nothing)
+    any(multiplicity > 1 for multiplicity in values(A.fusion)) ||
+        return nothing
+    structured_attempts = 0
+    isomorphism_count = length(isomorphisms)
+    for (ordinal, sigma) in enumerate(isomorphisms)
+        remaining =
+            STRUCTURED_PERMUTATION_WITNESS_LIMIT -
+            structured_attempts
+        remaining <= 0 && break
+        unit_id = "relabeling-" * lpad(string(ordinal), 6, '0')
+        _emit_progress(
+            progress, "STRUCTURED_PERMUTATION_GAUGE_REPLAY",
+            "RELABELING", unit_id,
+            ordinal, isomorphism_count, "STARTED";
+            message =
+                "remaining_budget=$remaining pair_budget=" *
+                string(STRUCTURED_PERMUTATION_WITNESS_LIMIT))
+        structured_started = time_ns()
+        gauge, attempts, truncated =
+            _structured_permutation_witness(
+                A, B, sigma;
+                braided = braided,
+                maximum_attempts = remaining)
+        structured_attempts += attempts
+        matched = gauge !== nothing
+        _emit_progress(
+            progress, "STRUCTURED_PERMUTATION_GAUGE_REPLAY",
+            "RELABELING", unit_id,
+            ordinal, isomorphism_count, "RETURNED";
+            message =
+                "attempts=$attempts " *
+                "cumulative_attempts=$structured_attempts " *
+                "matched=$matched truncated=$truncated " *
+                "elapsed_ns=$(time_ns() - structured_started)")
+        matched && return (sigma = sigma, gauge = gauge)
+        truncated && break
+    end
+    nothing
+end
+
 function _assignment_from_solution(A::PairSide, system,
                                    solution)
     assignment = Dict{NTuple{3,String},Any}()
@@ -1566,7 +1616,15 @@ end
 
 function _equivalent_result(A, B, sigma, gauge, profile,
                             braided, isomorphism_count;
-                            groebner_search_used)
+                            witness_search_route)
+    route_arithmetic = Dict(
+        "DIRECT_EXACT_WITNESS_REPLAY" => "EXACT_QQBAR",
+        "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY" =>
+            "EXACT_QQBAR",
+        "QQ_GROEBNER_THEN_EXACT_WITNESS_REPLAY" =>
+            "EXACT_QQBAR_AND_QQ_GROEBNER")
+    haskey(route_arithmetic, witness_search_route) ||
+        error("unknown exact witness-search route")
     replay = MatrixGaugeWitnessDualBasis.verify_matrix_parent_gauge_witness_dual_basis(
         A.labels, A.unit, A.fusion,
         B.labels, B.unit, B.fusion,
@@ -1596,14 +1654,8 @@ function _equivalent_result(A, B, sigma, gauge, profile,
             "witness_replay" => String(replay[1]),
             "witness_checker_ruleset" =>
                 replay[3]["ruleset"],
-            "witness_search_route" =>
-                groebner_search_used ?
-                    "QQ_GROEBNER_THEN_EXACT_WITNESS_REPLAY" :
-                    "DIRECT_EXACT_WITNESS_REPLAY",
-            "arithmetic" =>
-                groebner_search_used ?
-                    "EXACT_QQBAR_AND_QQ_GROEBNER" :
-                    "EXACT_QQBAR"))
+            "witness_search_route" => witness_search_route,
+            "arithmetic" => route_arithmetic[witness_search_route]))
 end
 
 function _decide(
@@ -1684,7 +1736,8 @@ function _decide_loaded(
         result = _equivalent_result(
             A, B, sigma, gauge, profile, braided,
             isomorphism_count;
-            groebner_search_used = false)
+            witness_search_route =
+                "DIRECT_EXACT_WITNESS_REPLAY")
         equivalent = result["outcome"] == "EQUIVALENT"
         _emit_progress(
             progress, "DIRECT_GAUGE_REPLAY", "RELABELING",
@@ -1699,47 +1752,15 @@ function _decide_loaded(
     # coefficient home or asking Singular to decide the full gauge ideal.
     # The shared cap is pair-wide, so many relabellings or large
     # multiplicities cannot silently create an unbounded pre-search.
-    structured_attempts = 0
-    if any(multiplicity > 1 for multiplicity in values(A.fusion))
-        for (ordinal, sigma) in enumerate(isomorphisms)
-            remaining =
-                STRUCTURED_PERMUTATION_WITNESS_LIMIT -
-                structured_attempts
-            remaining <= 0 && break
-            unit_id =
-                "relabeling-" * lpad(string(ordinal), 6, '0')
-            _emit_progress(
-                progress, "STRUCTURED_PERMUTATION_GAUGE_REPLAY",
-                "RELABELING", unit_id,
-                ordinal, isomorphism_count, "STARTED";
-                message =
-                    "remaining_budget=$remaining pair_budget=" *
-                    string(STRUCTURED_PERMUTATION_WITNESS_LIMIT))
-            structured_started = time_ns()
-            gauge, attempts, truncated =
-                _structured_permutation_witness(
-                    A, B, sigma;
-                    braided = braided,
-                    maximum_attempts = remaining)
-            structured_attempts += attempts
-            matched = gauge !== nothing
-            _emit_progress(
-                progress, "STRUCTURED_PERMUTATION_GAUGE_REPLAY",
-                "RELABELING", unit_id,
-                ordinal, isomorphism_count, "RETURNED";
-                message =
-                    "attempts=$attempts " *
-                    "cumulative_attempts=$structured_attempts " *
-                    "matched=$matched truncated=$truncated " *
-                    "elapsed_ns=$(time_ns() - structured_started)")
-            if matched
-                return _equivalent_result(
-                    A, B, sigma, gauge, profile, braided,
-                    isomorphism_count;
-                    groebner_search_used = false)
-            end
-            truncated && break
-        end
+    structured = _structured_permutation_pair_witness(
+        A, B, isomorphisms;
+        braided = braided, progress = progress)
+    if structured !== nothing
+        return _equivalent_result(
+            A, B, structured.sigma, structured.gauge,
+            profile, braided, isomorphism_count;
+            witness_search_route =
+                "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY")
     end
 
     _emit_progress(
@@ -1828,7 +1849,8 @@ function _decide_loaded(
             return _equivalent_result(
                 A, B, sigma, gauge, profile, braided,
                 isomorphism_count;
-                groebner_search_used = true)
+                witness_search_route =
+                    "QQ_GROEBNER_THEN_EXACT_WITNESS_REPLAY")
         end
         push!(unresolved, sigma)
         _emit_progress(

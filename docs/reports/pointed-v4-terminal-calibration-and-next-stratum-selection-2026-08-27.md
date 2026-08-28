@@ -5,8 +5,10 @@ exact-`785b4611` run; the selected next target remains unopened and grants no
 category, discovery, novelty, census, lifecycle, writer, or product verdict
 
 > **Later same-day successor:** the preselected Z5 survivor-1-versus-10 pair
-> subsequently terminally reopened as `EQUIVALENT` through a replayed exact
-> permutation-gauge witness, and survivor 7 subsequently completed compilation
+> subsequently produced a replayed exact permutation-gauge witness, but a
+> 2026-08-28 stricter replay found its structured route mislabeled as direct.
+> The historical root is therefore ineligible for current category-v2 or
+> partition evidence pending a fresh corrected root.  Survivor 7 subsequently completed compilation
 > plus a fresh current-checker reopen.  The pair proves one duplicate
 > presentation only, and the survivor-7 result is still compiled `N/F` rather
 > than category validity.  The [focused pair review](z5-permutation-gauge-equivalence-optimization-2026-08-27.md)

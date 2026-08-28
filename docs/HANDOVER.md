@@ -36,10 +36,13 @@
 > and a separately frozen Z14 execution budget.  Do not reuse the V4 terminal
 > campaign or infer ten new categories, a global quotient/census, external
 > novelty, or method advantage.  The preselected Z5 survivor-1-versus-10 pair
-> has since terminally reopened as `EQUIVALENT` at exact commit `e6b475d7`
-> through the bounded exact permutation-gauge fast path.  This closes that one
-> pair and retires its superseded nonterminal Singular worker; it does not
-> quotient the ten Z5 keys or open Z14.  See the
+> produced a replayed exact permutation-gauge witness at commit `e6b475d7`,
+> but current persisted replay found its structured-search route mislabeled as
+> direct.  Preserve that root as historical witness evidence only; do not feed
+> it to category-v2 or the planner and do not repair its bytes.  Regenerate the
+> pair from the corrected clean commit, then use the proved-parent C7 replay
+> that skips only already proved C1--C5.  This does not quotient the ten Z5 keys
+> or open Z14.  See the
 > [focused pair review](reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 > Of the ten exact-invariant keys, survivors 1, 2, 3, 5, 6, 8, 9, and 10 have
 > complete current-reopened verifier-positive bundles.  Current exact replay

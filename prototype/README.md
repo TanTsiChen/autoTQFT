@@ -285,6 +285,19 @@ logic only: the exact pair decision stays in the existing Julia-backed
 equivalence path, consistent with ADR 0012 while proposed ADR 0052 awaits
 human disposition.
 
+The current Z5 handoff has a narrower proved-parent persisted-replay mode.  It
+accepts only the exact frozen pair whose two positive receipts bind the same
+presentation bytes and proposition, parses both presentations, skips the
+already proved C1--C5 predicates, and freshly replays the full C7 terminal
+proof.  It is process-local, one-use, byte-bound before and after execution,
+and grants no independent-replay, identity, quotient, resume, release, writer,
+or product authority.  The ordinary standalone replay remains available and
+still re-proves each object.  This boundary also exposed a historical defect:
+the exact-`e6b475d7` Z5 1-versus-10 result contains a valid structured
+permutation witness but labels its search route as direct.  That immutable
+root is retained only as historical witness evidence and cannot enter the
+current handoff or planner; a fresh corrected root is required.
+
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE
 (ADR 0012: Singular.jl + Nemo + Hecke) where the trusted checker, the classifier and the

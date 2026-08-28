@@ -387,9 +387,11 @@ isolated from the mutable main worktree:
 - four Z5 keys have complete verifier-positive bundles, keys 4 and 7 are
   compiled only, keys 2 and 3 have nonterminal immutable verifier runs, and
   keys 8 and 9 have nonterminal immutable compilation runs.  The selected
-  survivor-1-versus-10
-  pair terminally reopens as one exact equivalence; it is one duplicate pair,
-  not a quotient of all ten keys.  A same-input survivor-five control retained
+  survivor-1-versus-10 pair retained an exact permutation-gauge witness.  A
+  later 2026-08-28 replay found its structured route mislabeled as direct, so
+  the historical root is not current category-v2/partition evidence and needs
+  a fresh corrected successor.  It was never a quotient of all ten keys.  A
+  same-input survivor-five control retained
   exact row-isometry but selected the direct-QQBar pentagon predicate; its
   first timed checkpoint tied the residual route, while the second exposed a
   strong local residual-replay cost.  Both diagnostic target runs were stopped

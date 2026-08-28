@@ -20,6 +20,9 @@ const DRIVER = joinpath(
 const PROJECT = dirname(Base.active_project())
 const MATRIX_FIXTURE = joinpath(
     @__DIR__, "..", "fixtures", "mult_control_a4.spec.json")
+const A4_CERTIFICATE = joinpath(
+    @__DIR__, "..", "fixtures",
+    "a4_neargroup_classification_certificate.json")
 const NemoLib = ME.Nemo
 const Q = ME.QQBAR
 const QQBarElement = typeof(Q(0))
@@ -482,12 +485,80 @@ end
           "DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS"
     assert_no_authority(matrix_receipt)
 
+    labels_a4, unit_a4, fusion_a4, source_F_a4, source_R_a4 =
+        ME.Verify.load_spec_v2(MATRIX_FIXTURE)
+    a4_certificate = JSON.parsefile(A4_CERTIFICATE)
+    twisted_class_index = findfirst(
+        row -> occursin("nontrivial", row["class_id"]),
+        a4_certificate["classes"])
+    @test twisted_class_index !== nothing
+    twisted_a4_document = a4_certificate["classes"][
+        twisted_class_index]["representative_spec"]
+    twisted_a4_reference_path = write_json(
+        joinpath(work, "a4-twisted-reference.json"),
+        twisted_a4_document)
+    twisted_labels_a4, twisted_unit_a4, twisted_fusion_a4,
+        twisted_source_F_a4, _twisted_source_R_a4 =
+        ME.Verify.load_spec_v2(twisted_a4_reference_path)
+    identity_map = Dict(label => label for label in twisted_labels_a4)
+    permutation_gauge = Dict(
+        key => NemoLib.identity_matrix(Q, multiplicity)
+        for (key, multiplicity) in twisted_fusion_a4 if multiplicity > 0)
+    permutation_gauge[("3", "3", "3")] =
+        NemoLib.matrix(Q, [Q(0) Q(1); Q(1) Q(0)])
+    dummy_R_a4 = Dict(
+        (a, b, c) => Dict(
+            (row, col) => Q(row == col ? 1 : 0)
+            for row in 1:multiplicity for col in 1:multiplicity)
+        for ((a, b, c), multiplicity) in twisted_fusion_a4
+        if a != twisted_unit_a4 && b != twisted_unit_a4 && multiplicity > 0)
+    permutation_F, permutation_R = gauge_parent_tables(
+        twisted_labels_a4, twisted_unit_a4, twisted_fusion_a4,
+        twisted_source_F_a4, dummy_R_a4,
+        permutation_gauge, identity_map)
+    permutation_candidate_path = write_json(
+        joinpath(work, "a4-permutation-gauged.json"),
+        exact_matrix_document(
+            twisted_a4_document, permutation_F, permutation_R))
+    permutation_envelope = ME.decide_pair(
+        permutation_candidate_path, twisted_a4_reference_path,
+        "fusion_category")
+    @test permutation_envelope["outcome"] == "EQUIVALENT"
+    @test permutation_envelope["evidence"]["witness_search_route"] ==
+          "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY"
+    @test permutation_envelope["evidence"]["arithmetic"] ==
+          "EXACT_QQBAR"
+    permutation_positive_path = write_json(
+        joinpath(work, "permutation-positive-result.json"),
+        permutation_envelope)
+    permutation_receipt = replay_cli(
+        permutation_candidate_path, twisted_a4_reference_path,
+        "fusion_category", permutation_positive_path,
+        joinpath(work, "permutation-positive-receipt.json"))
+    @test permutation_receipt["replay_state"] ==
+          "EXACT_TERMINAL_REPLAY_VALID"
+    @test permutation_receipt["proof_replay"]["proof_replay_kind"] ==
+          "DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS"
+    assert_no_authority(permutation_receipt)
+
+    permutation_as_direct = deepcopy(permutation_envelope)
+    permutation_as_direct["evidence"]["witness_search_route"] =
+        "DIRECT_EXACT_WITNESS_REPLAY"
+    permutation_as_direct_path = write_json(
+        joinpath(work, "permutation-as-direct-result.json"),
+        permutation_as_direct)
+    permutation_as_direct_receipt = replay_cli(
+        permutation_candidate_path, twisted_a4_reference_path,
+        "fusion_category", permutation_as_direct_path,
+        joinpath(work, "permutation-as-direct-receipt.json"))
+    @test permutation_as_direct_receipt["replay_state"] ==
+          "REPLAY_REJECTED"
+    assert_no_authority(permutation_as_direct_receipt)
+
     # Qualify the other positive producer branch with the existing exact A4
     # control: a non-diagonal GL(2) gauge, a based-ring automorphism, and an
     # independently renamed source label basis force witness extraction after
     # the Groebner route rather than the direct table-equality fast path.
-    labels_a4, unit_a4, fusion_a4, source_F_a4, source_R_a4 =
-        ME.Verify.load_spec_v2(MATRIX_FIXTURE)
     source_automorphism = Dict(
         "1" => "1", "1p" => "1pp", "1pp" => "1p", "3" => "3")
     applied_gauge = Dict(

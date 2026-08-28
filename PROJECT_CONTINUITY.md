@@ -188,11 +188,18 @@ separate downstream obligations; the terminal campaign is never resume input.
 The next frozen calibration keeps `Z14+14` unopened behind terminal `Z5+5`
 complete-`N/F` compilation, canonical verification, and an explicit execution
 budget.  At exact commit `e6b475d7`, the preselected Z5
-survivor-1-versus-10 pair terminally reopens as `EQUIVALENT`: a bounded generic
-permutation-gauge proposal was accepted only after complete exact witness
-replay.  This proves one duplicate presentation pair and validates one
-positive-witness optimization.  It does not quotient all ten Z5 keys, count
-distinct categories, compare proposal methods, establish novelty, or open
+survivor-1-versus-10 pair produced a complete exact permutation-gauge witness
+that the dual-basis checker replayed.  Current persisted replay later exposed
+that the producer mislabeled this structured hit as the direct route.  The
+historical bytes retain the mathematical witness but are ineligible for current
+handoff or partition evidence and are never patched in place.  The corrected
+producer names direct, structured, and Gröbner routes separately; the replay
+recomputes the same pair-wide route selector.  Its proved-parent entry consumes
+the exact pair and positive receipts only to skip repeated C1--C5, then freshly
+replays C7.  This is neither resume nor reuse of a terminal database.  A fresh
+clean-commit 1-versus-10 root must replace the historical edge before the
+selected partition can use it.  None of this quotients all ten Z5 keys, counts
+distinct categories, compares proposal methods, establishes novelty, or opens
 Z14.  Fresh current-process reopen subsequently established complete
 verifier-positive bundles for survivors 2, 3, 8, and 9 as well as the existing
 1, 5, 6, and 10 bundles.  Current exact replay also accepts the complete

@@ -1,8 +1,11 @@
 """Exact persisted replay of one serialized matrix candidate-pair result.
 
-This proposal-only module never trusts the serialized outcome.  It binds the
-exact candidate, reference, and result bytes; re-proves both parent profiles;
-and then re-evaluates the declared terminal proof kind:
+This proposal-only module never trusts the serialized outcome.  Its standalone
+entry binds the exact candidate, reference, and result bytes, re-proves both
+parent profiles, and then re-evaluates the declared terminal proof kind.  Its
+proved-parent entry additionally binds the existing exact positive-parent pair
+and consumes those receipts while skipping repeated object predicates; both
+entries freshly replay the complete declared C7 proof:
 
 * `EQUIVALENT` rebuilds the target-to-source label map and target-basis gauge
   and calls the exact dual-label-basis witness checker.
@@ -43,7 +46,10 @@ using .MatrixEquivalence
 import JSON, SHA
 
 export replay_persisted_pair_result,
-       REPLAY_SCHEMA, REPLAY_RULESET, REPLAY_CLAIM_SCOPE
+       replay_persisted_proved_parent_pair_result,
+       REPLAY_SCHEMA, REPLAY_RULESET, REPLAY_CLAIM_SCOPE,
+       PROVED_PARENT_REPLAY_SCHEMA, PROVED_PARENT_REPLAY_RULESET,
+       PROVED_PARENT_REPLAY_CLAIM_SCOPE
 
 const REPLAY_SCHEMA =
     "matrix-equivalence-persisted-replay@proposal-v1"
@@ -51,6 +57,14 @@ const REPLAY_RULESET =
     "equivalence@v2-candidate-pair-persisted-replay@proposal-v1"
 const REPLAY_CLAIM_SCOPE =
     "one_serialized_candidate_pair_result_only_" *
+    "proposal_replay_no_rule_release_no_admission_no_identity_" *
+    "no_global_quotient_no_census_no_writer_no_product"
+const PROVED_PARENT_REPLAY_SCHEMA =
+    "matrix-equivalence-proved-parent-persisted-replay@proposal-v1"
+const PROVED_PARENT_REPLAY_RULESET =
+    "equivalence@v2-proved-parent-pair-persisted-replay@proposal-v1"
+const PROVED_PARENT_REPLAY_CLAIM_SCOPE =
+    "one_serialized_candidate_pair_result_with_two_exact_positive_parents_" *
     "proposal_replay_no_rule_release_no_admission_no_identity_" *
     "no_global_quotient_no_census_no_writer_no_product"
 const DualBasis = MatrixEquivalence.MatrixGaugeWitnessDualBasis
@@ -101,11 +115,14 @@ end
 function _receipt(state, detail, bindings;
                   replayed_outcome = nothing,
                   replayed_proof_kind = nothing,
-                  proof_replay = Dict{String,Any}())
+                  proof_replay = Dict{String,Any}(),
+                  schema = REPLAY_SCHEMA,
+                  ruleset = REPLAY_RULESET,
+                  claim_scope = REPLAY_CLAIM_SCOPE)
     Dict{String,Any}(
-        "schema" => REPLAY_SCHEMA,
-        "ruleset" => REPLAY_RULESET,
-        "claim_scope" => REPLAY_CLAIM_SCOPE,
+        "schema" => schema,
+        "ruleset" => ruleset,
+        "claim_scope" => claim_scope,
         "replay_state" => state,
         "detail" => detail,
         "proposal_terminal_replay_valid" =>
@@ -174,6 +191,16 @@ function _bindings(candidate, reference, result, requested_profile)
         "expected_pair_schema" => MatrixEquivalence.PAIR_SCHEMA,
         "expected_pair_ruleset" => MatrixEquivalence.PAIR_RULESET,
         "expected_pair_claim_scope" => MatrixEquivalence.CLAIM_SCOPE)
+end
+
+function _proved_parent_bindings(
+        candidate, reference, result, parent_pair, requested_profile)
+    bindings = _bindings(
+        candidate, reference, result, requested_profile)
+    bindings["proved_parent_pair"] = parent_pair
+    bindings["expected_proved_parent_pair_schema"] =
+        "scientific-exact-presentation-pair@v1-candidate"
+    bindings
 end
 
 function _declared_subject_matches(declared, actual, role)
@@ -421,25 +448,6 @@ function _replay_equivalent(candidate, reference, evidence,
                 "positive evidence map is not an exhausted based-ring isomorphism")
 
     braided = profile == "braided_fusion_category"
-    fast_path_maps = Set(
-        _map_key(sigma, candidate.labels)
-        for sigma in isomorphisms
-        if MatrixEquivalence._sigma_fast_path(
-            candidate, reference, sigma, braided))
-    expected_route = if map_key in fast_path_maps
-        ("DIRECT_EXACT_WITNESS_REPLAY", "EXACT_QQBAR")
-    elseif isempty(fast_path_maps)
-        ("QQ_GROEBNER_THEN_EXACT_WITNESS_REPLAY",
-         "EXACT_QQBAR_AND_QQ_GROEBNER")
-    else
-        nothing
-    end
-    expected_route !== nothing &&
-        (get(evidence, "witness_search_route", nothing),
-         get(evidence, "arithmetic", nothing)) == expected_route ||
-        return (false, Dict{String,Any}(),
-                "positive evidence route/arithmetic does not match the exact fast-path state")
-
     serialized_gauge = get(evidence, "target_basis_gauge", nothing)
     serialized_gauge isa AbstractDict ||
         return (false, Dict{String,Any}(),
@@ -455,6 +463,40 @@ function _replay_equivalent(candidate, reference, evidence,
     gauge === nothing &&
         return (false, Dict{String,Any}(),
                 "serialized target-basis gauge is malformed")
+
+    direct_ordinal = findfirst(
+        sigma -> MatrixEquivalence._sigma_fast_path(
+            candidate, reference, sigma, braided),
+        isomorphisms)
+    structured = direct_ordinal === nothing ?
+        MatrixEquivalence._structured_permutation_pair_witness(
+            candidate, reference, isomorphisms;
+            braided = braided, progress = progress) :
+        nothing
+    expected_route = if direct_ordinal !== nothing
+        identity_gauge = MatrixEquivalence._full_gauge_dict(
+            candidate, Dict{NTuple{3,String},Any}())
+        direct_map_key = _map_key(
+            isomorphisms[direct_ordinal], candidate.labels)
+        map_key == direct_map_key && gauge == identity_gauge ?
+            ("DIRECT_EXACT_WITNESS_REPLAY", "EXACT_QQBAR") :
+            nothing
+    elseif structured !== nothing
+        structured_map_key = _map_key(
+            structured.sigma, candidate.labels)
+        map_key == structured_map_key && gauge == structured.gauge ?
+            ("STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY",
+             "EXACT_QQBAR") :
+            nothing
+    else
+        ("QQ_GROEBNER_THEN_EXACT_WITNESS_REPLAY",
+         "EXACT_QQBAR_AND_QQ_GROEBNER")
+    end
+    expected_route !== nothing &&
+        (get(evidence, "witness_search_route", nothing),
+         get(evidence, "arithmetic", nothing)) == expected_route ||
+        return (false, Dict{String,Any}(),
+                "positive evidence route/arithmetic does not match the exact witness-search state")
     MatrixEquivalence._emit_progress(
         progress, "PERSISTED_GAUGE_WITNESS_REPLAY", "PAIR",
         "candidate-reference", 1, 1, "STARTED")
@@ -625,9 +667,8 @@ function _replay_unit_ideal_distinct(
      "")
 end
 
-function _replay_terminal(
-        candidate_path, reference_path, profile, result;
-        progress = nothing)
+function _replay_terminal_loaded(
+        candidate, reference, profile, result; progress = nothing)
     outcome = result["outcome"]
     proof_kind = result["proof_kind"]
     outcome isa String && proof_kind isa String ||
@@ -636,10 +677,6 @@ function _replay_terminal(
     outcome in _TERMINAL_OUTCOMES ||
         return (false, Dict{String,Any}(),
                 "serialized result is not terminal")
-    candidate, reference, load_error = _load_proved_pair(
-        candidate_path, reference_path, profile; progress = progress)
-    candidate === nothing &&
-        return (false, Dict{String,Any}(), load_error)
     MatrixEquivalence._emit_progress(
         progress, "PERSISTED_BASED_RING_ISOMORPHISM_SEARCH", "PAIR",
         "candidate-reference", 1, 1, "STARTED")
@@ -674,6 +711,38 @@ function _replay_terminal(
      "outcome and proof kind are not an admitted terminal proposal pair")
 end
 
+function _replay_terminal(
+        candidate_path, reference_path, profile, result;
+        progress = nothing)
+    candidate, reference, load_error = _load_proved_pair(
+        candidate_path, reference_path, profile; progress = progress)
+    candidate === nothing &&
+        return (false, Dict{String,Any}(), load_error)
+    _replay_terminal_loaded(
+        candidate, reference, profile, result; progress = progress)
+end
+
+function _replay_terminal_with_proved_parents(
+        candidate_path, reference_path, profile, result,
+        proved_parent_pair_path; progress = nothing)
+    pair = MatrixEquivalence._validate_proved_parent_pair(
+        proved_parent_pair_path, candidate_path, reference_path, profile)
+    candidate = MatrixEquivalence._load_proved_side(
+        candidate_path; progress = progress, unit_id = "persisted-candidate")
+    reference = MatrixEquivalence._load_proved_side(
+        reference_path; progress = progress, unit_id = "persisted-reference")
+    replayed, proof_replay, replay_error = _replay_terminal_loaded(
+        candidate, reference, profile, result; progress = progress)
+    replayed || return (replayed, proof_replay, replay_error)
+    proof_replay["proved_parent_receipt_mode"] = true
+    proof_replay["repeated_object_verification_skipped"] = true
+    proof_replay["proved_parent_pair_validation_independent"] = false
+    proof_replay[
+        "closed_object_proposition_consumed_from_parent_receipts"] =
+        pair["body"]["member_proposition_profile"]
+    (true, proof_replay, "")
+end
+
 """Replay one persisted pair result against exact caller-owned inputs.
 
 The explicit `requested_profile` prevents a result file from selecting a
@@ -681,12 +750,27 @@ different proposition silently.  Candidate, reference, and serialized-result
 paths are hashed before and after replay.  Production callers should still use
 immutable content-addressed paths; any detected replacement is rejected.
 """
-function replay_persisted_pair_result(
+function _mode_receipt(
+        proved_parent_mode, state, detail, bindings; kwargs...)
+    _receipt(
+        state, detail, bindings;
+        schema = proved_parent_mode ?
+            PROVED_PARENT_REPLAY_SCHEMA : REPLAY_SCHEMA,
+        ruleset = proved_parent_mode ?
+            PROVED_PARENT_REPLAY_RULESET : REPLAY_RULESET,
+        claim_scope = proved_parent_mode ?
+            PROVED_PARENT_REPLAY_CLAIM_SCOPE : REPLAY_CLAIM_SCOPE,
+        kwargs...)
+end
+
+function _replay_persisted_pair_result(
         candidate_path, reference_path, requested_profile, result_path;
-        progress = nothing)
+        progress = nothing, proved_parent_pair_path = nothing)
+    proved_parent_mode = proved_parent_pair_path !== nothing
     candidate_binding = Dict{String,Any}()
     reference_binding = Dict{String,Any}()
     result_binding = Dict{String,Any}()
+    parent_pair_binding = Dict{String,Any}()
     bindings = Dict{String,Any}(
         "requested_profile" => requested_profile,
         "expected_pair_schema" => MatrixEquivalence.PAIR_SCHEMA,
@@ -699,9 +783,18 @@ function replay_persisted_pair_result(
             reference_path, "reference", "application/json")
         result_bytes, result_binding = _byte_binding(
             result_path, "serialized_pair_result", "application/json")
-        bindings = _bindings(
-            candidate_binding, reference_binding,
-            result_binding, requested_profile)
+        if proved_parent_mode
+            _, parent_pair_binding = _byte_binding(
+                proved_parent_pair_path,
+                "proved_parent_pair", "application/json")
+            bindings = _proved_parent_bindings(
+                candidate_binding, reference_binding, result_binding,
+                parent_pair_binding, requested_profile)
+        else
+            bindings = _bindings(
+                candidate_binding, reference_binding,
+                result_binding, requested_profile)
+        end
         result = try
             _parse_bound_result_document(result_bytes)
         catch error
@@ -709,7 +802,8 @@ function replay_persisted_pair_result(
             error isa OutOfMemoryError && rethrow()
             error isa MatrixEquivalence.Verify.SpecificationInputError ||
                 rethrow()
-            return _receipt(
+            return _mode_receipt(
+                proved_parent_mode,
                 "REPLAY_REJECTED",
                 "serialized pair result failed the duplicate-key-rejecting exact JSON input contract",
                 bindings)
@@ -717,25 +811,34 @@ function replay_persisted_pair_result(
         valid, envelope_error = _valid_envelope(
             result, requested_profile,
             candidate_binding, reference_binding)
-        valid || return _receipt(
+        valid || return _mode_receipt(
+            proved_parent_mode,
             "REPLAY_REJECTED", envelope_error, bindings)
 
         outcome = get(result, "outcome", nothing)
         if outcome in _NONTERMINAL_OUTCOMES
-            return _receipt(
+            return _mode_receipt(
+                proved_parent_mode,
                 "NONTERMINAL_RESULT_REJECTED",
                 "nonterminal and invalid pair outcomes cannot become evidence",
                 bindings)
         end
         outcome in _TERMINAL_OUTCOMES ||
-            return _receipt(
+            return _mode_receipt(
+                proved_parent_mode,
                 "REPLAY_REJECTED",
                 "serialized result carries an unknown outcome",
                 bindings)
 
-        replayed, proof_replay, replay_error = _replay_terminal(
-            candidate_path, reference_path,
-            requested_profile, result; progress = progress)
+        replayed, proof_replay, replay_error = if proved_parent_mode
+            _replay_terminal_with_proved_parents(
+                candidate_path, reference_path, requested_profile, result,
+                proved_parent_pair_path; progress = progress)
+        else
+            _replay_terminal(
+                candidate_path, reference_path,
+                requested_profile, result; progress = progress)
+        end
 
         _, candidate_after = _byte_binding(
             candidate_path, "candidate", "application/json")
@@ -743,19 +846,33 @@ function replay_persisted_pair_result(
             reference_path, "reference", "application/json")
         _, result_after = _byte_binding(
             result_path, "serialized_pair_result", "application/json")
+        parent_pair_after = if proved_parent_mode
+            last(_byte_binding(
+                proved_parent_pair_path,
+                "proved_parent_pair", "application/json"))
+        else
+            Dict{String,Any}()
+        end
         if !_same_byte_binding(candidate_binding, candidate_after) ||
            !_same_byte_binding(reference_binding, reference_after) ||
-           !_same_byte_binding(result_binding, result_after)
-            return _receipt(
+           !_same_byte_binding(result_binding, result_after) ||
+           (proved_parent_mode &&
+            !_same_byte_binding(parent_pair_binding, parent_pair_after))
+            return _mode_receipt(
+                proved_parent_mode,
                 "REPLAY_REJECTED",
                 "an exact input path changed during persisted replay",
                 bindings)
         end
-        replayed || return _receipt(
+        replayed || return _mode_receipt(
+            proved_parent_mode,
             "REPLAY_REJECTED", replay_error, bindings)
-        _receipt(
+        _mode_receipt(
+            proved_parent_mode,
             "EXACT_TERMINAL_REPLAY_VALID",
-            "the serialized proposal result replayed from exact bound bytes",
+            proved_parent_mode ?
+                "the serialized proposal result replayed from exact bound bytes while consuming its positive parent pair" :
+                "the serialized proposal result replayed from exact bound bytes",
             bindings;
             replayed_outcome = result["outcome"],
             replayed_proof_kind = result["proof_kind"],
@@ -763,11 +880,36 @@ function replay_persisted_pair_result(
     catch error
         error isa InterruptException && rethrow()
         error isa OutOfMemoryError && rethrow()
-        _receipt(
+        _mode_receipt(
+            proved_parent_mode,
             "REPLAY_REJECTED",
             "persisted replay failed closed on malformed input or an implementation failure",
             bindings)
     end
+end
+
+function replay_persisted_pair_result(
+        candidate_path, reference_path, requested_profile, result_path;
+        progress = nothing)
+    _replay_persisted_pair_result(
+        candidate_path, reference_path, requested_profile, result_path;
+        progress = progress)
+end
+
+"""Freshly replay C7 while consuming an exact positive-parent pair.
+
+The proved-parent document is byte-bound before and after replay and must bind
+the same two presentations and requested profile.  Both presentations are
+still parsed and reconstructed exactly, but their already proved based-ring,
+pentagon, and hexagon predicates are not recomputed.
+"""
+function replay_persisted_proved_parent_pair_result(
+        candidate_path, reference_path, requested_profile, result_path,
+        proved_parent_pair_path; progress = nothing)
+    _replay_persisted_pair_result(
+        candidate_path, reference_path, requested_profile, result_path;
+        progress = progress,
+        proved_parent_pair_path = proved_parent_pair_path)
 end
 
 end # module

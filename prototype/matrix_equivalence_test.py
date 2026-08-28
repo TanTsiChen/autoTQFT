@@ -101,6 +101,7 @@ def structural():
             "mutated_source_R",
             "bad_coordinate_basis",
             "DIRECT_EXACT_WITNESS_REPLAY",
+            "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY",
             "QQ_GROEBNER_THEN_EXACT_WITNESS_REPLAY",
             "GaugeClasses.verify_matrix_parent_gauge_witness"):
         assert adversarial_control in battery

@@ -48,10 +48,14 @@
 > mechanical complete-`N/F` compile/verify/equivalence calibration and a
 > separately frozen execution budget.  The absent real-LLM arm blocks method
 > comparison, not deterministic development.  At exact commit `e6b475d7`,
-> the preselected Z5 survivor-1-versus-10 pair now terminally reopens as
-> `EQUIVALENT` through a bounded exact permutation-gauge witness, so those two
-> presentations are not two category identities; the other Z5 keys remain
-> outside any global quotient.  Eight keys—1, 2, 3, 5, 6, 8, 9, and 10—now
+> the preselected Z5 survivor-1-versus-10 pair produced a replayed exact
+> permutation-gauge witness, so the two presentations are mathematically
+> equivalent.  A stricter current replay subsequently found that the bundle
+> mislabeled the structured search as a direct hit.  The historical bytes are
+> not current category-v2 or partition evidence and will be replaced by a fresh
+> correctly labelled clean-commit root, never patched in place.  The other Z5
+> keys remain outside any global quotient.  Eight keys—1, 2, 3, 5, 6, 8, 9,
+> and 10—now
 > have complete current-reopened verifier-positive bundles.  The compilations
 > for survivors 4 and 7 also pass current exact replay, and fresh immutable
 > canonical-verifier runs are active; they remain nonterminal and therefore

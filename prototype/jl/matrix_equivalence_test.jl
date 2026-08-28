@@ -821,6 +821,14 @@ end
                   reference.labels, reference.unit, reference.fusion,
                   reference.FM, nothing, candidate.FM, nothing,
                   sigma, structured_gauge)[1] == :PROVED
+    structured_result = MatrixEquivalence._equivalent_result(
+        candidate, reference, sigma, structured_gauge,
+        "fusion_category", false, length(isomorphisms);
+        witness_search_route =
+            "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY")
+    @test outcome_of(structured_result) == "EQUIVALENT"
+    @test structured_result["evidence"]["witness_search_route"] ==
+          "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY"
 
     progress_events = Any[]
     result = MatrixEquivalence.decide_pair(
@@ -838,6 +846,7 @@ end
     @test !any(
         event -> event.phase == "RELABELING_STANDARD_BASIS",
         progress_events)
+
 end
 
 @testset "Rep(A4) self-pair under ring automorphism and non-diagonal GL(2) gauge" begin
@@ -1048,6 +1057,32 @@ end
         joinpath(work, "a4-twisted.json"), twisted_spec)
     @test Verify.verify_fusion_category_v2(
               twisted_path)[1] == :PROVED
+
+    twisted_labels, twisted_unit, twisted_N, twisted_F, twisted_R =
+        Verify.load_spec_v2(twisted_path)
+    twisted_permutation = Dict(
+        key => identity_matrix(Q, multiplicity)
+        for (key, multiplicity) in twisted_N if multiplicity > 0)
+    twisted_permutation[("3", "3", "3")] =
+        matrix(Q, [Q(0) Q(1); Q(1) Q(0)])
+    twisted_dummy_R = Dict(
+        (a, b, c) => Dict(
+            (row, col) => Q(row == col ? 1 : 0)
+            for row in 1:multiplicity for col in 1:multiplicity)
+        for ((a, b, c), multiplicity) in twisted_N
+        if a != twisted_unit && b != twisted_unit && multiplicity > 0)
+    twisted_gauged_F, twisted_gauged_R = gauge_tables(
+        twisted_labels, twisted_unit, twisted_N,
+        twisted_F, twisted_dummy_R, twisted_permutation)
+    twisted_gauged_path = write_doc(
+        joinpath(work, "a4-twisted-permutation-gauged.json"),
+        exact_matrix_doc(
+            twisted_spec, twisted_gauged_F, twisted_gauged_R))
+    twisted_gauged_result = MatrixEquivalence.decide_pair(
+        twisted_gauged_path, twisted_path, "fusion_category")
+    @test outcome_of(twisted_gauged_result) == "EQUIVALENT"
+    @test twisted_gauged_result["evidence"]["witness_search_route"] ==
+          "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY"
 
     result = MatrixEquivalence.decide_pair(
         FIXTURE, twisted_path, "fusion_category")

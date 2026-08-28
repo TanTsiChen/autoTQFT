@@ -159,9 +159,15 @@ Galois action permutes embeddings without changing consistency).
   bounds only the later positive-witness search, and a complete miss is
   `INDETERMINATE` — never a negative premise.
   The evidence names the actual search route. A direct pulled-back identity
-  match records exact QQBar witness replay only; a witness obtained after the
-  polynomial search separately records the QQ Gröbner step. Artifact
-  provenance therefore never implies that a solver ran on the fast path.
+  match records `DIRECT_EXACT_WITNESS_REPLAY`; a bounded exact permutation
+  hit records `STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY`; both use
+  exact QQBar arithmetic only. A witness obtained after the polynomial search
+  separately records the QQ Gröbner step. Artifact provenance therefore never
+  implies that a solver ran on either fast path. Persisted replay does not test
+  only the declared relabelling in isolation: it reconstructs the producer's
+  deterministic first direct hit and pair-wide structured proposal order, and
+  rejects a valid witness paired with a route that the producer could not have
+  emitted for those exact inputs.
 - **DISTINCT** — terminal only when EVERY `sigma` produces the unit ideal,
   each certified by an exact cofactor identity `1 = sum c_i f_i`
   (a sparse tracked standard basis is computed only after the ordinary basis
@@ -186,6 +192,15 @@ necessary-invariant exclusion; otherwise `EQUIVALENT` requires a replayed
 exact witness, while `DISTINCT` requires a replayed unit-ideal certificate for
 every exhausted map. Any remaining map with neither proof keeps the pair
 nonterminal.
+
+The proved-parent persisted entry is deliberately narrower than resume.  Its
+exact pair and two positive receipt identities are byte-bound to the same
+presentations and requested profile; both presentations are still fully parsed
+and exact values reconstructed.  Only the already proved object predicates
+C1--C5 are skipped.  Based-ring pair search, route selection, positive-witness
+or all-map negative-certificate replay, and every other C7 obligation execute
+freshly.  A historical terminal pair or database is not eligible merely
+because it contains the same presentation values.
 
 A multiplicity-free pair is decided by the same code path; the released
 scalar `equivalence@v1` invariants stay authoritative in the v1 adapter and

@@ -16,11 +16,29 @@
 > replace duplicated launch mechanics consumer by consumer rather than remain
 > as an additional framework.
 >
+> **2026-08-28 Z5 C7 provenance successor:** current persisted replay exposed
+> that the historical exact-`e6b475d7` survivor-1-versus-10 bundle carries a
+> false route label: its bounded permutation search found the exact witness,
+> but the producer serialized `DIRECT_EXACT_WITNESS_REPLAY`.  The witness and
+> its dual-basis exact replay remain useful historical mathematical evidence,
+> but the mislabeled bundle is ineligible for current category-v2 handoff or
+> partition evidence and is never repaired in place.  The producer now records
+> direct, structured-permutation, and Gröbner routes separately; persisted
+> replay recomputes the same deterministic direct/structured selector.  A new
+> proved-parent entry byte-binds the exact pair and its two positive receipts,
+> parses both presentations, skips only the already proved C1--C5 predicates,
+> and freshly replays complete C7.  This is conservative proposition reuse,
+> not resume, cache recovery, or permission to reuse a terminal database.
+> Focused route and handoff controls pass; a full immutable replay-suite rerun
+> and a fresh clean-commit survivor-1-versus-10 root are the next closure.
+>
 > Z5 currently has eight complete current-reopened verifier-positive bundles:
 > 1, 2, 3, 5, 6, 8, 9, and 10.  Current exact replay accepts the compilations
 > for 4 and 7, whose fresh immutable canonical-verifier runs are active but
-> nonterminal.  The proved 1-versus-10 equivalence closes one pair, not the
-> selected finite quotient.  The A1 levels-5-through-13 dense/path
+> nonterminal.  The historical 1-versus-10 exact witness identifies the
+> mathematical duplicate, but no current admissible pair root closes that edge
+> until it is regenerated with correct route provenance.  The A1
+> levels-5-through-13 dense/path
 > differential has a fresh same-campaign continuation: complete levels 5--12
 > were imported and level 13 restarted whole; no old partial level-13 file is
 > completion evidence.  Two R4 workers remain active—batch8-mstd and
@@ -36,8 +54,10 @@
 > terminal partition are not resume inputs; all scientific, quotient, census,
 > release, writer, and product authorities remain false.
 >
-> Ordered next work is: obtain the ADR-0052 human disposition; finish Z5 4/7
-> and then execute only the planner-selected pairs needed to close the full
+> Ordered next work is: finish the immutable replay qualification and mint a
+> fresh correctly labelled Z5 1-versus-10 pair; obtain the ADR-0052 human
+> disposition; finish Z5 4/7 and then execute only the planner-selected pairs
+> needed to close the full
 > ten-member Z5 equivalence scope; keep the A1 and two R4 computations
 > dynamically monitored without blocking development; consolidate the Z14
 > backend boundary under the accepted policy; freeze Z14 target/profile,
@@ -153,10 +173,11 @@
 > complete-`N/F` compile, canonical-verifier, and selected-equivalence
 > calibration plus an explicit frozen Z14 execution budget.  Four current Z5
 > verification bundles deeply reopen as `PROVED`.  At exact commit
-> `e6b475d7`, the preselected survivor-1-versus-10 pair deeply reopens as
-> `EQUIVALENT` with a replayed exact permutation-gauge witness; this removes
-> one duplicate pair but does not quotient the ten keys or supply a
-> distinct-category count.  The detailed evidence and nonclaims are in the
+> `e6b475d7`, the preselected survivor-1-versus-10 pair produced a replayed
+> exact permutation-gauge witness; the current successor above explains why
+> its mislabeled route makes that historical root ineligible for the current
+> partition.  It never quotiented the ten keys or supplied a distinct-category
+> count.  The detailed evidence and nonclaims are in the
 > [calibration review](docs/reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md).
 > The focused equivalence evidence and performance boundary are in the
 > [Z5 pair review](docs/reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).

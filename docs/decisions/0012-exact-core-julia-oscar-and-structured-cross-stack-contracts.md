@@ -8,6 +8,13 @@ pseudo-unitary-branch classifications with T-fingerprint candidate
 corroboration, not compatible-unitarity proofs, S-matrix comparisons, or
 object-identity edges.
 
+**Proposed successor under review (2026-08-28):**
+[ADR 0052](0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+would supersede only conflicting language-responsibility and migration-order
+rules while preserving structured contracts, independent-oracle roles, and
+scientific authority boundaries.  It is not accepted; this ADR remains
+governing until explicit human disposition.
+
 **Scope clarification (2026-08-20):** “one exact core” identifies the owner of
 the expensive exact algebraic kernels and reusable mathematical contexts for
 their declared domains. It does not say that Julia replaces the Python

@@ -1,6 +1,6 @@
 # Scientific overview
 
-> **2026-08-27 scientific successor:** the current development mainline is a
+> **2026-08-28 scientific and architecture successor:** the current development mainline is a
 > rapid, method-neutral complete-category loop: freeze an answer-blind stratum,
 > collect an untrusted proposal, run cheap exact necessary filters,
 > deterministically materialize the asserted profile, verify it canonically,
@@ -23,6 +23,15 @@
 > exact SP2 classes, 22 duplicate presentations, and zero unresolved.  This
 > closes bounded internal identity/equivalence, not global family coverage,
 > external status, novelty, or lifecycle authority.
+> The [whole-repository language/backend audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+> and [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> add an explicit architecture gate before the first Z14 solver call.  The
+> proposal makes Python the default new control plane, consolidates narrow
+> adapters at cross-language or replaceable native exact boundaries, migrates
+> solver paths before the canonical
+> verifier, and excludes a large custom C/C++ kernel from the current critical
+> path.  ADR 0012 remains governing; the inactive adapter candidate changes no
+> current proposition or scientific consumer.
 > Separately, the even full fusion subcategory of A1 level 7 now supplies one
 > complete exact `R4_005` realization with `30/335/23` `N/F/R`.  Ordinary
 > coherence, independent C6, SP2 identity, independent C7, and Julia-free
@@ -30,10 +39,18 @@
 > exhaustive categorifications and the complete ten-ring campaign remain
 > open.  See the
 > [focused resolution](reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
+> Z5 now has eight complete current-reopened verifier-positive representatives
+> (1, 2, 3, 5, 6, 8, 9, and 10); 4 and 7 have current-replayed compilations and
+> active fresh canonical verifiers but remain nonterminal.  The selected
+> quotient remains open.  The A1 levels-5-through-13 dense/path continuation
+> has imported only complete levels 5--12 and reruns level 13 whole, so no old
+> partial output is promoted.
 > External three-database comparison and stronger assurance proceed after
 > candidate freeze and may finish asynchronously.  See
 > [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
-> [ROADMAP section 5](ROADMAP.md), and the
+> [ROADMAP section 5](ROADMAP.md), the
+> [2026-08-28 architecture audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md),
+> and the
 > [2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md).
 > Earlier live/current/next passages below are retained historical evidence.
 

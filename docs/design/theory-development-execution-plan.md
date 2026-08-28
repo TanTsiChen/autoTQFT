@@ -10,6 +10,14 @@
 > first braided pilots require complete exact `N/F/R`, one canonical exact
 > verifier, and exact internal identity/equivalence accounting.  Partial `N`,
 > an ansatz, a family label, or a model response is proposal evidence only.
+> The [repository-wide language/backend audit](../reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+> and [proposed ADR 0052](../decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> are part of E0, not deferred cleanup.  They place new Z14 control in Python,
+> preserve exact Julia/native compatibility kernels behind a narrow adapter,
+> order solver migration before verifier migration, and require a human
+> decision before any source-bound consumer is rewired.  The current adapter
+> candidate is inactive and must replace, not duplicate, a selected local
+> launcher after qualification.
 >
 > The current GAP finite-group control now bridges `Rep(S3)`, order-22
 > `Rep(D11)`, and `Rep(A4)` full-`N` proposals to complete exact `N/F/R` and
@@ -79,12 +87,13 @@
 > selected pair; remaining complete-`N/F` compilation and canonical
 > verification still gate the Z14 budget freeze.  See the
 > [Z5 pair review](../reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
-> The ten exact-invariant keys now separate cleanly into four complete
-> verifier-positive bundles (survivors 1, 5, 6, and 10), two compiled-only
-> subjects (4 and the freshly current-reopened 7), and four immutable verifier
-> runs in progress (2, 3, 8, and 9).  Six keys therefore still require terminal
-> canonical verification; no compile receipt counts as a category, and no
-> nonterminal verifier progress opens Z14.
+> The ten exact-invariant keys now separate into eight complete
+> verifier-positive bundles (1, 2, 3, 5, 6, 8, 9, and 10) and two
+> current-replayed compilations (4 and 7) whose fresh immutable canonical
+> verifiers are active but nonterminal.  No compile receipt or process presence
+> counts as a category, and no nonterminal progress opens Z14.  The separate A1
+> levels-5-through-13 dense/path continuation has imported only complete levels
+> 5--12 and restarted level 13 whole in a fresh root.
 >
 > On the independent product/release line, the additive A1 construction-edge
 > adapter now proves only proposal-record mechanics.  Live issuance requires a

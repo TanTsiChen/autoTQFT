@@ -17,6 +17,12 @@
 > require a reviewed stop decision.  Do not stop them, import their partial
 > CAS state, or call them failed merely because the positive route closed.
 > See the [focused resolution](reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
+> The [2026-08-28 language/backend audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+> and [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> do not change current installation or run commands.  ADR 0012 remains
+> governing, and the inactive shared process-adapter candidate must not be used
+> as a production launcher before explicit human disposition and focused
+> qualification.
 > Earlier live/current/next statements
 > below are historical.
 

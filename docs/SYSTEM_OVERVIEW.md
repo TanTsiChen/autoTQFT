@@ -8,6 +8,16 @@ autoTQFT is organized around an artifact and claim graph rather than a single
 script. Search, exact verification, numerical work and human curation all feed
 one scientific memory while retaining different standards of evidence.
 
+The current language boundary is governed by
+[ADR 0012](decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md).
+The [2026-08-28 architecture audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+and [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+would make Python the default new control plane, place cross-language or
+control-selected native exact boundaries behind narrow adapters, and
+investigate solver migration before
+the canonical verifier.  The proposal is not accepted and the inactive shared
+process-adapter candidate has no production consumer or authority.
+
 ## Logical components
 
 ```text

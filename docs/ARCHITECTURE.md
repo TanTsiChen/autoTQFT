@@ -11,6 +11,13 @@
 > exact asserted data count as verified yield.  See the
 > [2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 > before treating older current/next prose as live status.  The current
+> [language/backend audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+> and [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> add a human architecture gate: Python-first new control, narrow adapters at
+> cross-language or replaceable native exact boundaries, solver review before
+> verifier migration, and no broad rewrite.  ADR 0052 is not accepted, ADR
+> 0012 remains governing, and the
+> inactive adapter candidate is not a production path.  The current
 > reusable full-subcategory route identifies `R4_005` with the A1 level-7 even
 > subcategory and carries complete `N/F/R` through ordinary verification,
 > independent C6, SP2, independent C7, and public reopen.  It adds no generic

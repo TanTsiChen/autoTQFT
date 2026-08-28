@@ -200,7 +200,11 @@ computations, may enter the broader strict machine-exact view at their
 achieved assurance level but cannot be projected into the Lean-formal view.
 Additional formal backends receive distinct method profiles and evidence; they
 do not overwrite or impersonate a Lean result.
-(Engine set superseded by ADR 0012: the exact core is Julia {Singular.jl, Nemo, Hecke}; sympy remains an E3 oracle.)
+(Engine set superseded by ADR 0012: the exact core is Julia {Singular.jl, Nemo,
+Hecke}; sympy remains an E3 oracle.  Proposed ADR 0052 is under human review for
+a Python-first control plane and narrow cross-language or control-selected
+backend adapters; it is not
+accepted and changes no evidence class or backend authority in this model.)
 
 Normative terminology reserves **Lean-formal** and **formal-kernel** for claims
 that actually satisfy the corresponding method-assurance profile. The broader

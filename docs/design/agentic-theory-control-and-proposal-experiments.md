@@ -679,14 +679,13 @@ The following residual-route matrix pentagon was stopped nonterminal after the
 planned performance checkpoints, so no whole-run speed, memory, or category
 result follows from it.
 The ten exact-invariant Z5 keys are now accounted without collapsing
-compilation into category validity.  Survivors 1, 5, 6, and 10 have complete
-verifier-positive bundles.  Survivor 7 has terminally compiled its complete
-41-row `N` and 1,497-coordinate `F` and passed a fresh current-checker reopen,
-but has not run canonical verification; survivor 4 is also compiled only; and
-survivors 2, 3, 8, and 9 are inside immutable canonical-verifier runs.  Thus
-six keys still require terminal canonical verification, while no key still
-requires compilation.  Continue those exact obligations with controlled
-concurrency.
+compilation into category validity.  Survivors 1, 2, 3, 5, 6, 8, 9, and 10
+have complete current-reopened verifier-positive bundles.  The complete
+41-row `N` and 1,497-coordinate `F` compilations for survivors 4 and 7 pass
+current exact replay; fresh immutable canonical-verifier runs are active for
+both but remain nonterminal.  Thus two keys still require terminal canonical
+verification, while no key requires compilation.  Continue those exact
+obligations with controlled concurrency.
 A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing
 full-matrix C7 executor; they retain both complete source closures and the pair

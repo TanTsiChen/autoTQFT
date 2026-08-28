@@ -10,6 +10,15 @@ It does not make GAP a verifier or a generic solver, and all higher authorities
 remain false. See [ADR 0051](../../docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
 and the [current repository audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md).
 
+The [2026-08-28 whole-repository language/backend audit](../../docs/reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+and [proposed ADR 0052](../../docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+place future search, campaign, resume, and reporting control in Python by
+default while retaining qualified Julia/Nemo/Singular/Hecke kernels behind a
+narrow cross-language process boundary.  The proposal reviews solver migration
+before the canonical verifier and does not authorize deleting or translating
+this tree by file count.  ADR 0052 is not accepted; ADR 0012 remains governing,
+and the shared Python process-adapter candidate has no active consumer.
+
 The exact-arithmetic verifier engine. Chosen over sympy/Sage after a layered benchmark: building a
 primitive-element number field for the degree≥3 F-symbol frontier stalls in BOTH sympy
 (`primitive_element`) and Sage (`number_field_elements_from_algebraics`) at >200s, while Hecke's

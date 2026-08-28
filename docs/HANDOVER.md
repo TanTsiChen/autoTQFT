@@ -4,6 +4,15 @@
 > development, with the immediate loop and ordered open work owned by
 > [ROADMAP section 5](ROADMAP.md) and
 > [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
+> The whole-repository language/backend audit and
+> [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> are an explicit P0 architecture gate: Python is proposed as the default new
+> control plane, cross-language or replaceable native exact boundaries use
+> narrow adapters, solver migration
+> precedes verifier migration, and no large custom C/C++ kernel enters the
+> critical path.  ADR 0012 still governs.  The shared process-adapter candidate
+> is inactive and must not be wired into a source-bound consumer before human
+> review and affected qualification.
 > Treat proposal method and scientific coordinate as independent choices;
 > retain only terminal complete exact category profiles that pass the canonical
 > verifier and exact internal identity/equivalence.  Do not call partial `N`,
@@ -32,12 +41,14 @@
 > pair and retires its superseded nonterminal Singular worker; it does not
 > quotient the ten Z5 keys or open Z14.  See the
 > [focused pair review](reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
-> Of the ten exact-invariant keys, survivors 1, 5, 6, and 10 have complete
-> verifier-positive bundles; 4 and 7 are compiled only; and 2, 3, 8, and 9
-> have nonterminal immutable verifier runs.  Six therefore still require
-> terminal canonical verification, but none still requires compilation.
-> Survivor 7's fresh current-checker reopen is compilation evidence only, not
-> a category.
+> Of the ten exact-invariant keys, survivors 1, 2, 3, 5, 6, 8, 9, and 10 have
+> complete current-reopened verifier-positive bundles.  Current exact replay
+> accepts the compilations for 4 and 7; fresh immutable canonical-verifier runs
+> are active for both but remain nonterminal.  Neither process presence nor a
+> compilation is category yield.  The selected finite quotient is still open.
+> The A1 levels-5-through-13 dense/path differential is also active through its
+> narrow same-campaign continuation: it imported only root-last complete
+> levels 5--12 and restarted level 13 whole in a fresh output root.
 > `R4_005` now has one complete exact positive realization through the A1
 > level-7 even full subcategory.  Its `30/335/23` `N/F/R` passes the ordinary
 > verifier, independent C6, SP2 identity, independent C7, and Julia-free public
@@ -59,9 +70,11 @@
 > remains pending a real harness.  Keep long work
 > observable in named `tmux` safe copies and continue
 > disjoint development rather than serializing the project behind it.  The
+> [2026-08-28 architecture audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+> and the
 > [2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
-> is the current whole-repository checkpoint.  Earlier current/next blocks
-> below are historical evidence.
+> are the current architecture and broader repository checkpoints.  Earlier
+> current/next blocks below are historical evidence.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and

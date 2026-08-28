@@ -193,15 +193,15 @@ permutation-gauge proposal was accepted only after complete exact witness
 replay.  This proves one duplicate presentation pair and validates one
 positive-witness optimization.  It does not quotient all ten Z5 keys, count
 distinct categories, compare proposal methods, establish novelty, or open
-Z14.  The remaining Z5 representatives still have to compile and pass the
-unchanged canonical verifier before the Z14 execution budget can freeze.
-The ten exact-invariant keys currently comprise four complete
-verifier-positive bundles (survivors 1, 5, 6, and 10), two compiled-only
-subjects (4 and the freshly current-reopened 7), two immutable verifier runs
-in progress (2 and 3), and two subjects still requiring compilation (8 and
-9).  Six keys therefore still require terminal canonical verification.
-Compilation, current-checker replay, and live progress remain strictly below
-category validity.
+Z14.  Fresh current-process reopen subsequently established complete
+verifier-positive bundles for survivors 2, 3, 8, and 9 as well as the existing
+1, 5, 6, and 10 bundles.  Current exact replay also accepts the complete
+compilations for survivors 4 and 7, and fresh immutable canonical-verifier
+runs are active for both.  Thus eight of ten representatives have scoped
+exact fusion-category validity and two still need
+canonical verification; the selected finite equivalence quotient remains
+open.  A wrapper exit, compilation receipt, current-checker compilation
+reopen, and live progress remain strictly below category validity.
 
 ### Count composed reopen work before accepting a retained-outcome path
 
@@ -263,6 +263,40 @@ When a local mechanism grows, ask:
 
 If those questions have no clear answer, stop expanding the mechanism and
 recheck the project-level design.
+
+### Review language boundaries without confusing them with scientific authority
+
+**Lesson:** choose the host language at a responsibility boundary, not by
+counting files or assuming that a wrapper rewrite changes the cost of its
+native algebra backend.  Repository-wide inventory is useful design evidence,
+but it is neither runtime evidence nor permission to migrate an accepted proof
+path.
+
+**Evidence basis and why:** the 2026-08-28 architecture audit found a large
+Python control and contract surface, a substantial Julia exact-kernel and
+replay surface, and real use of Singular, Nemo, and Hecke.  The observed
+rank-four bottleneck is inside native Singular work.  Replacing only its Julia
+launcher with Python would therefore change maintenance shape without removing
+the measured symbolic-computation cost.
+
+**Practice and boundary:** default new orchestration, policy, persistence, and
+product-facing control code to Python; keep cross-language or control-selected
+exact engines behind small typed process adapters without wrapping typed
+in-process kernel calls again; and require a focused same-input differential
+before moving an accepted boundary.  Evaluate the solver boundary before the
+canonical verifier, because solver experiments have a narrower authority
+surface.
+Independent implementations may intentionally remain language-diverse when
+that diversity supplies real checking value.  A custom C or C++ component is
+appropriate only for an isolated measured hotspot with explicit ownership and
+equivalence tests, not as a repository-wide rewrite.
+
+The concrete Python-first migration sequence is still a proposal in
+[ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md).
+Until a human accepts or revises it, ADR 0012 remains governing and no active
+source-bound Julia path is migrated.  This architecture question does not
+weaken database immutability, claim-specific resume boundaries, verifier
+authority, or the requirement to materialize and verify a complete category.
 
 ## Keep causal scientific results out of historical compatibility ladders
 

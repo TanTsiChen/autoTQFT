@@ -59,6 +59,11 @@ deterministic materialization of complete asserted data, one canonical exact
 verifier, exact internal identity/equivalence, and measured rather than fixed
 LLM allocation. For the first braided pilots the terminal data boundary is
 complete exact `N/F/R`.
+The [2026-08-28 language/backend audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+and [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+are the next rule-evolution question, not part of the accepted 0002--0051
+baseline.  Until explicit human disposition, ADR 0012 governs and no inactive
+adapter or static inventory changes a production route.
 The active ordinary-push boundary is the checked 51-entry static G0/G1
 inventory. It binds exact commands but has no semantic selector,
 classification, or stronger-claim authority.

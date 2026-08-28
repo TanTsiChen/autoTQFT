@@ -1,5 +1,44 @@
 # Project status
 
+> **2026-08-28 architecture and execution successor (supersedes earlier
+> current/next counts below):** the repository remains in rapid scientific
+> development, not production release.  ADR 0051 keeps scientific coordinate
+> and proposal mechanism orthogonal: category and symmetry coordinates are
+> coequal, while deterministic, LLM, GAP, and literature-informed proposal
+> methods are replaceable.  Every route is followed by complete exact
+> materialization, canonical verification, and exact identity/equivalence.
+> The repository-wide
+> [Python/Julia/native-backend audit](docs/reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+> and [proposed ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> are now explicit P0 work.  ADR 0012 still governs until human acceptance;
+> no active scientific consumer has been rewired.  The inactive shared-process
+> adapter candidate is reviewable scaffolding only and, if accepted, must
+> replace duplicated launch mechanics consumer by consumer rather than remain
+> as an additional framework.
+>
+> Z5 currently has eight complete current-reopened verifier-positive bundles:
+> 1, 2, 3, 5, 6, 8, 9, and 10.  Current exact replay accepts the compilations
+> for 4 and 7, whose fresh immutable canonical-verifier runs are active but
+> nonterminal.  The proved 1-versus-10 equivalence closes one pair, not the
+> selected finite quotient.  The A1 levels-5-through-13 dense/path
+> differential has a fresh same-campaign continuation: complete levels 5--12
+> were imported and level 13 restarted whole; no old partial level-13 file is
+> completion evidence.  Two R4 workers remain active—batch8-mstd and
+> toric-v8fix—as generic enumeration/performance observations only; the
+> verifier-PROVED A1-level-7 even-subcategory already closes the scoped
+> `R4_005` existence question.
+>
+> Ordered next work is: obtain the ADR-0052 human disposition; finish Z5 4/7
+> and the selected Z5 equivalence scope; keep the A1 and two R4 computations
+> dynamically monitored without blocking development; consolidate the Z14
+> backend boundary under the accepted policy; freeze Z14 target/profile,
+> progress, concurrency, resource, and conservative-resume bindings; then run
+> the source-blind Z14 rapid-search loop.  Solver-backend experiments and
+> demand-pulled Julia-glue retirement follow fixed exact controls; canonical
+> verifier migration is last.  External-database reproduction, product
+> release, and broad cleanup remain separate lanes and do not replace this
+> scientific order.
+
 > **2026-08-27 science/development successor:** the repository is still in
 > development.  The immediate E0 node is the complete-category rapid search
 > loop fixed by [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md):

@@ -389,6 +389,17 @@ production owner, qualification role, and non-substitutability boundary.
 Removing routine double execution therefore never means deleting a necessary
 language-specific capability or pretending that one stack covers the other.
 
+The [2026-08-28 language/backend audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+and [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+refine the implementation direction without changing this proof boundary:
+new search and campaign control would default to Python, cross-language or
+control-selected native exact kernels would sit behind one narrow structured
+adapter, solver migration would
+be tested before verifier migration, and historical paths would remain bound
+to their original code.  ADR 0052 is not accepted; ADR 0012 continues to
+govern, and the inactive adapter candidate is not a search or verification
+route.
+
 ### High-throughput source-blind execution
 
 The concrete current audit and implementation order are recorded in

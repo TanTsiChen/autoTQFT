@@ -39,14 +39,24 @@ claim-specific policy requires them. Fresh replay protects persisted bytes and
 causality but is not automatically algorithmic independence. See
 [ADR 0046](docs/decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
 
+Under accepted [ADR 0012](docs/decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md),
 Python and Julia are complementary implementation layers, not replaceable
 complete theory backends. Julia owns the declared expensive exact kernels and
 reusable mathematical contexts; Python owns scientific control, lossless
 source/occurrence accounting, typed contracts and failures, orchestration,
-cheap routing, and lookup. Run a cross-route differential when it qualifies a
-changed production route or the selected claim requires that evidence. Do not
-require routine double execution for every candidate, and do not delete an
-owned language-specific capability under the label of deduplication.
+cheap routing, and lookup.  The
+[2026-08-28 architecture audit](docs/reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+and [proposed ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+would make Python the default for new control code, consolidate cross-language
+or control-selected native exact processes behind narrow adapters, and review
+solver migration before the canonical verifier.  That proposal is not
+accepted: do not migrate an active
+consumer or treat the inactive adapter candidate as production until the human
+rule-evolution gate and its focused differential close.  Run a cross-route
+differential when it qualifies a changed production route or the selected
+claim requires that evidence. Do not require routine double execution for
+every candidate, and do not delete an owned language-specific capability under
+the label of deduplication.
 
 Scientific priority also governs task selection. State the current scientific
 claim, build its required proof and data-integrity path, and optimize that path
@@ -229,8 +239,8 @@ older candidate.
   `docs/decisions/` holds ADRs; `docs/README.md` is the map.
 - `kb/` — the dynamic knowledge base: canonical entries + event log.
 - `rings/` — the self-enumerated fusion-ring lists (committed writer output).
-- `prototype/` — the scientific system: Julia exact core, drivers, contracts,
-  fixtures.
+- `prototype/` — the scientific system: Python control and contracts, the
+  current Julia exact core and compatibility drivers, and fixtures.
 - `harness/` — agent profiles (single source), generated adapters, contracts,
   the agent-system loop.
 - `tasks/` — the append-only task ledger + resumable checkpoint.

@@ -1,5 +1,20 @@
 # Prototype: the exact verifier
 
+> **2026-08-28 navigation and architecture successor:** current execution
+> state, scientific priorities, and ordered work are owned by
+> [STATUS](../STATUS.md), [the roadmap](../docs/ROADMAP.md), and the task
+> ledger.  Treat every older live/current/next block in this file as historical
+> evidence at its stated date and commit, not as today's queue.  The
+> [whole-repository language/backend audit](../docs/reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+> and [proposed ADR 0052](../docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> recommend Python-first control with narrow adapters at cross-language or
+> replaceable native exact boundaries,
+> solver migration before verifier migration, and no broad rewrite.  ADR 0052
+> is not accepted: ADR 0012 remains governing.  The new shared process-adapter
+> candidate is inactive, has no production consumer, and grants no scientific
+> authority; activating it requires explicit human disposition plus a focused
+> same-input boundary differential.
+
 > **2026-08-27 complete-category proposal control:**
 > `gap_rep_complete_category_proposal_adapter_candidate.py` reuses the
 > version-pinned GAP character/full-`N` trial, selects a canonical label

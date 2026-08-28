@@ -1,10 +1,21 @@
 # autoTQFT
 
 > **2026-08-28 science-mainline successor:** autoTQFT remains in rapid
-> scientific development, not production release.  The immediate loop is a
-> portfolio of answer-blind proposal methods followed by deterministic
-> exactification/materialization, complete exact category data, one canonical
-> exact verifier, and exact identity/equivalence accounting.  For the first
+> scientific development, not production release.  The
+> [whole-repository Python/Julia/native-backend audit](docs/reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
+> is now an explicit P0 work line.  It proposes
+> [ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md):
+> Python-first new control code, narrow adapters at cross-language or
+> replaceable native exact boundaries, solver migration before verifier
+> migration, and no large custom C/C++ critical
+> path.  ADR 0052 is still proposed; ADR 0012 remains governing, and the
+> focused shared-process adapter candidate is inactive until human review and
+> consumer-specific requalification.  It must replace duplicated launch
+> mechanics when activated, not become a second permanent launcher framework.
+> The immediate rapid-search loop remains a portfolio of answer-blind proposal
+> methods followed by deterministic exactification/materialization, complete
+> exact category data, one canonical exact verifier, and exact
+> identity/equivalence accounting.  For the first
 > braided pilots, only complete verified `N/F/R` contributes to yield;
 > partial fusion data, an ansatz, or a model response does not.  Category and
 > symmetry coordinates are coequal scientific organizations, while LLM,
@@ -40,11 +51,16 @@
 > the preselected Z5 survivor-1-versus-10 pair now terminally reopens as
 > `EQUIVALENT` through a bounded exact permutation-gauge witness, so those two
 > presentations are not two category identities; the other Z5 keys remain
-> outside any global quotient.  Four keys currently have complete verifier-
-> positive bundles; survivors 4 and 7 are compiled only, while 2, 3, 8, and 9
-> have nonterminal immutable verifier runs.  Six keys still require terminal
-> canonical verification, but none now requires compilation.  Compile
-> receipts and live progress are not categories.  See the
+> outside any global quotient.  Eight keys—1, 2, 3, 5, 6, 8, 9, and 10—now
+> have complete current-reopened verifier-positive bundles.  The compilations
+> for survivors 4 and 7 also pass current exact replay, and fresh immutable
+> canonical-verifier runs are active; they remain nonterminal and therefore
+> are not yet category yield.  No key now requires compilation, but the
+> selected finite quotient remains open.  Compile receipts, active processes,
+> and live progress are not categories.  The A1 levels-5-through-13
+> dense-versus-path differential has separately begun its conservative
+> same-campaign continuation: only root-last complete levels 5--12 were
+> imported, and level 13 restarted from scratch in a fresh root.  See the
 > [optimization and pair-result review](docs/reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 > Separately, exact commit
 > `785b4611` rebuilt and reopened the six-member category/symmetry
@@ -71,6 +87,7 @@
 > Long A1, remaining rank-four, and Z5 work does not block development.
 > [ROADMAP section 5](docs/ROADMAP.md),
 > [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
+> the [2026-08-28 architecture audit](docs/reports/python-julia-native-backend-architecture-audit-2026-08-28.md),
 > and the [2026-08-27 repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 > own the current order, boundaries, and open work; earlier current/next
 > statements below are historical.

@@ -196,9 +196,14 @@ handoff or partition evidence and are never patched in place.  The corrected
 producer names direct, structured, and Gröbner routes separately; the replay
 recomputes the same pair-wide route selector.  Its proved-parent entry consumes
 the exact pair and positive receipts only to skip repeated C1--C5, then freshly
-replays C7.  This is neither resume nor reuse of a terminal database.  A fresh
-clean-commit 1-versus-10 root must replace the historical edge before the
-selected partition can use it.  None of this quotients all ten Z5 keys, counts
+replays C7.  This is neither resume nor reuse of a terminal database.  Exact
+clean commit `f43d2c19` has now produced corrected root
+`cyclic-near-group-seed-survivor-equivalence-sha256-0726aa6af27a9fbfc7e908d3d0f6f0c83abc4314dcda706272792f2f86d24973`;
+a separate fresh handoff reproduced the structured relabelling-2 witness,
+entered no C1--C5 matrix predicate, and emitted terminal category-v2 pair
+disposition `CPD22-sha256-f4ec5c8b15ce8ed2447f15553a00aea1b8ec6997c7ca993ce535e2e3dba23c8b`.
+The immutable safe-copy persisted-replay suite passed `168/168` in `5m14.7s`
+with exit status zero.  None of this quotients all ten Z5 keys, counts
 distinct categories, compares proposal methods, establishes novelty, or opens
 Z14.  Fresh current-process reopen subsequently established complete
 verifier-positive bundles for survivors 2, 3, 8, and 9 as well as the existing

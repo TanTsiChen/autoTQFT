@@ -39,10 +39,15 @@
 > produced a replayed exact permutation-gauge witness at commit `e6b475d7`,
 > but current persisted replay found its structured-search route mislabeled as
 > direct.  Preserve that root as historical witness evidence only; do not feed
-> it to category-v2 or the planner and do not repair its bytes.  Regenerate the
-> pair from the corrected clean commit, then use the proved-parent C7 replay
-> that skips only already proved C1--C5.  This does not quotient the ten Z5 keys
-> or open Z14.  See the
+> it to category-v2 or the planner and do not repair its bytes.  Exact clean
+> commit `f43d2c19` has now generated corrected root
+> `cyclic-near-group-seed-survivor-equivalence-sha256-0726aa6af27a9fbfc7e908d3d0f6f0c83abc4314dcda706272792f2f86d24973`.
+> A separate fresh proved-parent C7 replay reproduced the structured witness,
+> skipped only already proved C1--C5, and emitted terminal category-v2 pair
+> disposition `CPD22-sha256-f4ec5c8b15ce8ed2447f15553a00aea1b8ec6997c7ca993ce535e2e3dba23c8b`.
+> The full immutable persisted-replay suite passed `168/168` in `5m14.7s`
+> with exit status zero, closing the implementation qualification gate.  This
+> does not quotient the ten Z5 keys or open Z14.  See the
 > [focused pair review](reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 > Of the ten exact-invariant keys, survivors 1, 2, 3, 5, 6, 8, 9, and 10 have
 > complete current-reopened verifier-positive bundles.  Current exact replay

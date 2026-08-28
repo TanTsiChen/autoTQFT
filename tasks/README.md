@@ -89,9 +89,14 @@ opening gate are in the
 The preselected Z5 survivor-1-versus-10 run at exact commit `e6b475d7`
 contains a dual-basis-replayed exact permutation-gauge witness, but its producer
 mislabeled the structured route as direct.  Current replay rejects that
-artifact, so it is not an eligible category-v2/planner edge and must be
-regenerated from the corrected clean commit rather than edited.  This leaves
-the selected quotient and distinct-category count open; the remaining Z5
+artifact, so it is not an eligible category-v2/planner edge and was not edited.
+Exact clean commit `f43d2c19` has now generated corrected root
+`cyclic-near-group-seed-survivor-equivalence-sha256-0726aa6af27a9fbfc7e908d3d0f6f0c83abc4314dcda706272792f2f86d24973`;
+a fresh proved-parent replay emitted terminal category-v2 pair disposition
+`CPD22-sha256-f4ec5c8b15ce8ed2447f15553a00aea1b8ec6997c7ca993ce535e2e3dba23c8b`
+without repeating C1--C5.  Its full safe-copy replay suite passed `168/168` in
+`5m14.7s` with exit status zero.  This leaves the selected quotient and
+distinct-category count open; the remaining Z5
 compile/verify coverage still gates the Z14 budget freeze.  See the
 [focused pair review](../docs/reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 

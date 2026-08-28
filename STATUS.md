@@ -29,15 +29,27 @@
 > parses both presentations, skips only the already proved C1--C5 predicates,
 > and freshly replays complete C7.  This is conservative proposition reuse,
 > not resume, cache recovery, or permission to reuse a terminal database.
-> Focused route and handoff controls pass; a full immutable replay-suite rerun
-> and a fresh clean-commit survivor-1-versus-10 root are the next closure.
+> Focused route and handoff controls pass.  Exact clean commit `f43d2c19` has
+> now minted the corrected survivor-1-versus-10 root
+> `cyclic-near-group-seed-survivor-equivalence-sha256-0726aa6af27a9fbfc7e908d3d0f6f0c83abc4314dcda706272792f2f86d24973`.
+> The producer rejected all four direct routes, found the structured witness
+> at relabelling 2 after 129 cumulative bounded proposals, and returned
+> terminal `EQUIVALENT` without entering Singular.  A separate fresh
+> proved-parent replay reproduced that route and emitted terminal category-v2
+> pair disposition `CPD22-sha256-f4ec5c8b15ce8ed2447f15553a00aea1b8ec6997c7ca993ce535e2e3dba23c8b`.
+> Its transcript contains no C1--C5 matrix predicate phase.  The full
+> immutable safe-copy replay suite then passed `168/168` in `5m14.7s` with
+> exit status zero and transcript SHA-256
+> `35879f988b332bd42d62e81f8993dbf980ca5854e8a0a8392c0e2f7f7fe5da45`,
+> closing the implementation-wide qualification gate for this change.
 >
 > Z5 currently has eight complete current-reopened verifier-positive bundles:
 > 1, 2, 3, 5, 6, 8, 9, and 10.  Current exact replay accepts the compilations
 > for 4 and 7, whose fresh immutable canonical-verifier runs are active but
-> nonterminal.  The historical 1-versus-10 exact witness identifies the
-> mathematical duplicate, but no current admissible pair root closes that edge
-> until it is regenerated with correct route provenance.  The A1
+> nonterminal.  The corrected current 1-versus-10 root and fresh category-v2
+> handoff now close that selected equivalence edge at candidate-evidence scope;
+> they do not quotient the remaining keys or establish a category identity.
+> The A1
 > levels-5-through-13 dense/path
 > differential has a fresh same-campaign continuation: complete levels 5--12
 > were imported and level 13 restarted whole; no old partial level-13 file is
@@ -53,9 +65,16 @@
 > graph plus direct class-anchor distinctness proofs.  Partial pair work and a
 > terminal partition are not resume inputs; all scientific, quotient, census,
 > release, writer, and product authorities remain false.
+> A real eight-positive-root dry run has now crossed the complete reopen,
+> fresh pair-handoff, and planner boundary.  It consumed the qualified
+> 1-versus-10 pair and correctly returned `PAIR_REQUIRED` with no partition.
+> Its provisional next request is survivor 10 versus 5, but that request is
+> not scheduled: adding positive survivors 4 and 7 can change the canonical
+> ten-member order, so only the complete selected scope may freeze the next
+> scientific pair.
 >
-> Ordered next work is: finish the immutable replay qualification and mint a
-> fresh correctly labelled Z5 1-versus-10 pair; obtain the ADR-0052 human
+> Ordered next work is: register the qualified corrected Z5 1-versus-10 pair;
+> obtain the ADR-0052 human
 > disposition; finish Z5 4/7 and then execute only the planner-selected pairs
 > needed to close the full
 > ten-member Z5 equivalence scope; keep the A1 and two R4 computations

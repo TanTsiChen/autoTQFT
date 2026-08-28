@@ -296,7 +296,12 @@ still re-proves each object.  This boundary also exposed a historical defect:
 the exact-`e6b475d7` Z5 1-versus-10 result contains a valid structured
 permutation witness but labels its search route as direct.  That immutable
 root is retained only as historical witness evidence and cannot enter the
-current handoff or planner; a fresh corrected root is required.
+current handoff or planner.  Exact commit `f43d2c19` has now minted the
+corrected successor, whose fresh proved-parent replay and category-v2 handoff
+pass; the full persisted-replay suite passes `168/168`.  A real dry run over
+the eight currently positive roots reaches `PAIR_REQUIRED` without emitting a
+partition.  It does not schedule the provisional next pair because positive
+survivors 4 and 7 must first fix the canonical ten-member selected scope.
 
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE

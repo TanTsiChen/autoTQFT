@@ -84,9 +84,15 @@
 > found a complete pair-wide permutation-gauge witness before Singular, and
 > the exact dual-basis checker replayed it.  Current persisted replay later
 > found that the bundle falsely named this structured hit as a direct route.
-> It is historical witness evidence, not a current pair/partition edge; a fresh
-> corrected clean-commit root is required.  Remaining complete-`N/F`
-> compilation and canonical
+> It is historical witness evidence, not a current pair/partition edge.  Exact
+> clean commit `f43d2c19` has now minted the corrected successor root
+> `cyclic-near-group-seed-survivor-equivalence-sha256-0726aa6af27a9fbfc7e908d3d0f6f0c83abc4314dcda706272792f2f86d24973`;
+> a separate proved-parent replay reproduced the structured witness and
+> emitted terminal category-v2 pair disposition
+> `CPD22-sha256-f4ec5c8b15ce8ed2447f15553a00aea1b8ec6997c7ca993ce535e2e3dba23c8b`
+> without repeating C1--C5.  The full safe-copy replay suite passed `168/168`
+> in `5m14.7s` with exit status zero.  Remaining complete-`N/F` compilation
+> and canonical
 > verification still gate the Z14 budget freeze.  See the
 > [Z5 pair review](../reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 > The ten exact-invariant keys now separate into eight complete

@@ -1,10 +1,12 @@
 # Z5 permutation-gauge equivalence optimization and pair result
 
 **Status:** historical exact-witness development evidence at commit
-`e6b475d7b59e528aa73c6e3e8f9a374953674e8c`; current persisted replay rejects
-the bundle's mislabeled route provenance, so it is not current category-v2 or
-partition evidence; no global quotient, discovery, novelty, method-comparison,
-lifecycle, writer, or product authority
+`e6b475d7b59e528aa73c6e3e8f9a374953674e8c`, plus a corrected immutable
+successor at commit `f43d2c1984f842de55a961bdd367d147f8fd13af`; the old
+bundle remains ineligible, the new pair and fresh category-v2 handoff are
+terminal, and the implementation-wide replay suite passes; no
+global quotient, discovery, novelty, method-comparison, lifecycle, writer, or
+product authority
 
 > **2026-08-28 provenance correction:** the run did execute the bounded
 > structured permutation search and its exact witness still passes the
@@ -13,8 +15,33 @@ lifecycle, writer, or product authority
 > false execution-route field.  It is preserved rather than rewritten and
 > cannot cross the current persisted handoff.  The producer now distinguishes
 > direct, structured-permutation, and Gröbner routes, and replay reconstructs
-> the same deterministic selector.  A fresh clean-commit pair root is required
-> before this edge enters the Z5 selected partition.
+> the same deterministic selector.  A fresh clean-commit pair root was
+> therefore required; the corrected successor below satisfies that pair gate.
+
+> **2026-08-28 corrected successor:** the clean `f43d2c19` producer minted
+> `cyclic-near-group-seed-survivor-equivalence-sha256-0726aa6af27a9fbfc7e908d3d0f6f0c83abc4314dcda706272792f2f86d24973`.
+> It rejected the direct route for all four based-ring isomorphisms, then found
+> the same exact structured witness at relabelling 2 after `119 + 10 = 129`
+> bounded proposals.  The 46,521-byte root has SHA-256
+> `66c639a79ef61af4c60e777de4fc0f6c4f8af20b14805192976a15e9ffb0dec3`,
+> retains 68 dependency artifacts, and binds receipt
+> `verification-receipt-sha256-52449e716104f11d4eebcd6b1a142bc029bfb3efbd88568dc11b038acb0a81c8`.
+> A separate fresh proved-parent replay reproduced the deterministic structured
+> route and exact witness, entered no associator-invertibility, pentagon, or
+> hexagon phase, and emitted terminal `EQUIVALENT` category-v2 disposition
+> `CPD22-sha256-f4ec5c8b15ce8ed2447f15553a00aea1b8ec6997c7ca993ce535e2e3dba23c8b`.
+> Its replay receipt is
+> `matrix-equivalence-proved-parent-persisted-replay-sha256-cdd4c838b1ddfa58ec8dd9b547dcc265207de0d37839376897999bb944e93e50`.
+> Producer and handoff transcripts have SHA-256
+> `9e0b5dd0cb3fcbef490e9f9214cc355489f1b0bf3a0205b13badc5636e384116`
+> and `4b8ed588ff384eb2d43b5cdc8d3bdd1f8bb8b9957926611795d871aabc875b4c`;
+> both exit statuses are zero.  The immutable full replay suite separately
+> passed `168/168` in `5m14.7s`, exit status zero; its 200,763-byte transcript
+> has SHA-256
+> `35879f988b332bd42d62e81f8993dbf980ca5854e8a0a8392c0e2f7f7fe5da45`.
+> An earlier one-line handoff wrapper failed at
+> Python parsing before importing or running the scientific module; its retry
+> is the successful run described here.  All authority fields remain false.
 
 ## Scientific question and boundary
 
@@ -116,8 +143,10 @@ The exact witness establishes that survivors 1 and 10 are mathematically
 equivalent presentations.  The historical bundle must nevertheless not be
 counted as a current terminal partition edge because one of its provenance
 claims is false.  The corrected implementation retains the positive-witness
-optimization and requires a freshly minted root before closing that operational
-pair obligation.
+optimization, and the `f43d2c19` successor now closes that exact pair
+obligation at candidate-evidence scope.  The full replay-suite result closes
+implementation-wide qualification, and neither one pair nor its
+two-member handoff forms the ten-member selected partition.
 
 It does not quotient all ten Z5 survivors, validate an unverified survivor,
 measure proposal-method advantage, supply an LLM result, establish novelty,
@@ -128,3 +157,15 @@ budget informed by the returned Z5 costs and failures.  Category and symmetry
 remain coequal scientific coordinates; this optimization improves their
 shared exact identity/equivalence owner rather than turning either coordinate
 into a proposal method.
+
+A real partial-scope integration dry run subsequently reopened the eight
+currently positive survivor roots, freshly replayed the corrected pair, and
+fed its category-v2 disposition to the adaptive planner.  It returned
+`PAIR_REQUIRED`, processed one member, retained one terminal input pair,
+emitted no partition, and kept every authority false.  The 7,712-byte
+transcript has SHA-256
+`ba91a826c59236ecdc82b1ddf2f3b9ce06652e0d5cb9cd21799236c0dc393ded`.
+The provisional eight-member next pair is survivor 10 versus 5.  It must not
+be executed from this dry run because adding positive survivors 4 and 7 can
+change the canonical order; the complete ten-member scope owns the first real
+planner request.

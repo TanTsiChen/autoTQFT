@@ -52,9 +52,15 @@
 > permutation-gauge witness, so the two presentations are mathematically
 > equivalent.  A stricter current replay subsequently found that the bundle
 > mislabeled the structured search as a direct hit.  The historical bytes are
-> not current category-v2 or partition evidence and will be replaced by a fresh
-> correctly labelled clean-commit root, never patched in place.  The other Z5
-> keys remain outside any global quotient.  Eight keys—1, 2, 3, 5, 6, 8, 9,
+> not current category-v2 or partition evidence and was not patched in place.
+> Exact clean commit `f43d2c19` has instead minted corrected root
+> `cyclic-near-group-seed-survivor-equivalence-sha256-0726aa6af27a9fbfc7e908d3d0f6f0c83abc4314dcda706272792f2f86d24973`;
+> a separate fresh proved-parent replay reproduced its structured witness and
+> emitted terminal category-v2 pair disposition
+> `CPD22-sha256-f4ec5c8b15ce8ed2447f15553a00aea1b8ec6997c7ca993ce535e2e3dba23c8b`
+> without rerunning C1--C5.  The full immutable persisted-replay suite then
+> passed `168/168` in `5m14.7s` with exit status zero.  The other Z5 keys
+> remain outside any global quotient.  Eight keys—1, 2, 3, 5, 6, 8, 9,
 > and 10—now
 > have complete current-reopened verifier-positive bundles.  The compilations
 > for survivors 4 and 7 also pass current exact replay, and fresh immutable

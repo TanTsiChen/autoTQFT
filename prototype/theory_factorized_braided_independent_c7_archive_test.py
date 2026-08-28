@@ -5,6 +5,7 @@ import contextlib
 import io
 import os
 from pathlib import Path
+import shutil
 import tempfile
 
 import jsonschema
@@ -133,6 +134,43 @@ def main():
     assert document["body"]["member_count"] == 1
     assert document["body"]["solution_family_exhaustion_computed"] is False
     assert document["body"]["family_quotient_computed"] is False
+
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-factorized-c7-source-bound-") as parent:
+        historical_repo = Path(parent) / "historical"
+        source_repo = Path(ARCHIVE_C7.CORE.C7_RECORD._REPO)
+        source_paths = (
+            set(ARCHIVE_C7.CORE.C7_RECORD._MATH_COMPONENT_FILES) |
+            set(ARCHIVE_C7._SOURCE_PATHS))
+        for relative in sorted(source_paths):
+            source_path = source_repo / relative
+            target_path = historical_repo / relative
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source_path, target_path)
+        math_path = historical_repo / "prototype/atlas_f_primary_artifact.py"
+        math_path.write_bytes(
+            math_path.read_bytes() + b"# focused historical source\n")
+        wrapper_path = historical_repo / ARCHIVE_C7._SOURCE_PATHS[0]
+        wrapper_path.write_bytes(
+            wrapper_path.read_bytes() + b"# focused historical wrapper\n")
+        historical_implementation = (
+            ARCHIVE_C7.CORE.C7_RECORD.implementation_document(
+                str(historical_repo)))
+        assert historical_implementation != (
+            ARCHIVE_C7.CORE.C7_RECORD.implementation_document())
+        ARCHIVE_C7.CORE.C7_RECORD.implementation_assignments(
+            historical_implementation, str(historical_repo))
+        try:
+            ARCHIVE_C7.CORE.C7_RECORD.implementation_assignments(
+                historical_implementation, str(source_repo))
+        except ARCHIVE_C7.CORE.C7_RECORD.IndependentC7RecordRejected:
+            pass
+        else:
+            raise AssertionError(
+                "historical C7 implementation accepted current source bytes")
+        assert ARCHIVE_C7._implementation_reference(
+            historical_repo) != ARCHIVE_C7._implementation_reference()
+    ARCHIVE_C7.CORE.C7_RECORD.implementation_document.cache_clear()
 
     forged = CI.loads_exact_json(CI.canonical_json(document))
     forged["body"]["scientific_authority"] = True
@@ -277,7 +315,8 @@ def main():
         assert forbidden not in source
     print(
         "theory_factorized_braided_independent_c7_archive_test=PASS "
-        "source_member=1 joint_c7=1 durable_roundtrip=true authority=false")
+        "source_member=1 joint_c7=1 durable_roundtrip=true "
+        "historical_source_bound=true authority=false")
 
 
 if __name__ == "__main__":

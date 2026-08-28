@@ -293,10 +293,12 @@ def _component_reference(relative, raw):
 
 
 @lru_cache(maxsize=1)
-def implementation_document():
+def implementation_document(repo=None):
+    """Bind exact C7 mathematics from the selected source checkout."""
+    source_repo = _REPO if repo is None else os.fspath(repo)
     rows = []
     for relative in _MATH_COMPONENT_FILES:
-        with open(os.path.join(_REPO, relative), "rb") as handle:
+        with open(os.path.join(source_repo, relative), "rb") as handle:
             raw = handle.read()
         if any(token.encode("utf-8") in raw for token in _PROHIBITED_MATH_IMPORTS):
             raise IndependentC7RecordRejected(
@@ -437,14 +439,15 @@ def implementation_occurrences(document):
         for index, row in enumerate(document["body"]["components"]))
 
 
-def implementation_assignments(document=None):
+def implementation_assignments(document=None, repo=None):
     """Return the implementation and every exact mathematical source byte."""
-    document = implementation_document() if document is None else document
+    document = implementation_document(repo) if document is None else document
+    source_repo = _REPO if repo is None else os.fspath(repo)
     validate_implementation(document)
     rows = []
     for component in document["body"]["components"]:
         relative = component["logical_name"]
-        with open(os.path.join(_REPO, relative), "rb") as handle:
+        with open(os.path.join(source_repo, relative), "rb") as handle:
             raw = handle.read()
         if _component_reference(relative, raw) != component["artifact"]:
             raise IndependentC7RecordRejected(

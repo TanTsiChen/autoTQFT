@@ -21,8 +21,12 @@
 > selected 32-point pointed-`V4` quadratic-form successor now has complete
 > constructor/verifier qualification and a fixed terminal campaign owner over
 > that same bridge.  Its conservative continuation and SP2-partition controls
-> pass, but the real clean-commit denominator is unrun; no class count or
-> discovery may be inferred before all 32 outcomes reopen and are inspected.
+> pass.  At exact commit `785b4611`, the fixed denominator returned exit zero,
+> published `RESULT`, its SP2 partition, and root-last `COMPLETE`, and deeply
+> publicly reopened all 32 outcomes.  The selected labelled stratum has 10
+> exact SP2 classes and 22 duplicate presentations, with zero unresolved.
+> This is measured deduplication for that bounded known-family calibration,
+> not 10 discoveries, a global family quotient, or external novelty.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and

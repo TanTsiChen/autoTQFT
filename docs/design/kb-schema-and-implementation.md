@@ -241,7 +241,7 @@ availability, policy coverage, and scientific validity remain orthogonal.
 
 The discovery claim
 registry now also encodes no-ingest external route qualification, both
-proposal-coordinate parents of blind genesis, exactly-once product identity,
+scientific-coordinate parents of blind genesis, exactly-once product identity,
 and the separation of native-profile reproduction from exact external
 mapping. Released edge profiles and witnesses, guarded writers, assembled
 views, real

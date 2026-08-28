@@ -25,8 +25,11 @@ product current view. An authority-free common-writer candidate passes one
 complete causal Vec(Z2) package and a real two-package rank-one extension
 through generation two. The package-bound current scalar F/R route and the
 early no-write `INDETERMINATE` route for every other well-formed profile have
-passed. Release/bootstrap activation, canonical repeated-genesis/scientific-
-root equality, and symmetry-package routing and activation remain open;
+passed. The exact six-member factorized-siblings/A1 category/symmetry package
+now also crosses the common writer, and its ADR-0050 two-clean development
+trial closes P0/P1/P2 plus independent run-local P3 receipt mechanics.
+Release/bootstrap, edge adequacy, selected-tip qualification, trust, and
+activation remain open;
 none writes this legacy tree. The 18 historical C4/EMPTY NOCAT rows remain
 `UNDER_REVIEW` until their certificate content is independently replayed and
 reminted; manifest and witness-hash binding alone grants no product authority.

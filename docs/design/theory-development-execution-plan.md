@@ -55,9 +55,15 @@
 > pass.  Per-member progress declares exact `16/27/9` input dimensions and
 > measured elapsed time, and the shared owner exposes ordinary-verification,
 > fresh-replay, and logical-replay/SP2 boundaries with returned or failed
-> elapsed time.  The real clean-commit campaign remains unrun.  E0 therefore
-> moves to that execution and result inspection, not more generic resume
-> machinery or rank-eight widening.
+> elapsed time.  At exact commit `785b4611`, the fixed campaign returned zero,
+> published `RESULT`, `PARTITION`, and root-last `COMPLETE`, and deeply
+> publicly reopened all 32 complete presentations.  The selected labelled
+> stratum has zero unresolved members, ten exact SP2 classes with sizes
+> `1/3/3/6/3/3/3/6/1/3`, and 22 duplicate presentations.  E0 therefore moves
+> to freezing and analyzing this measured calibration, then selecting and
+> preregistering the next bounded discovery experiment—not more generic resume
+> machinery or automatic rank-eight widening.  This is no global census,
+> external novelty, lifecycle authority, or reusable terminal campaign.
 >
 > A matched real-LLM pair remains pending a real configured model harness.
 > Fake backends, answer-aware responses, or the current controlling agent do
@@ -1034,9 +1040,10 @@ stages; scaling decisions use measured hot-path and operational-memory data.
 3. Release category and symmetry admission through the lane-neutral member.
 4. Complete package routing, bootstrap, common writer, and immutable
    activation boundaries.
-5. Human-freeze lineage-independent L0/L1/L2 comparison roots, the first
-   category windows, symmetry family manifests, equivalence rules, source
-   snapshots, and Kac query scope.
+5. Human-freeze the accepted ADR-0050 comparison policy and semantic scope,
+   require cross-run equality of P0/P1/P2, independently validate each P3,
+   and freeze the first category windows, symmetry family manifests,
+   equivalence rules, source snapshots, and Kac query scope.
 6. Complete source-shaped no-ingest qualification across all supported routes.
    Operational stops remain nonterminal, and no source row becomes a proposal
    answer.

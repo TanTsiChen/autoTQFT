@@ -51,7 +51,7 @@ def main():
         base = Path(temporary)
         output = base / "archive"
         summary = LANE._archive_compiled(compiled, output, registry)
-        assert summary["artifact_count"] == 99
+        assert summary["artifact_count"] == 100
         assert summary["artifact_count"] == (
             len(compiled["artifact_assignments"]) + 1)
         assert summary["root_count"] == 1
@@ -122,7 +122,7 @@ def main():
         "(explicit --run-real required)\n")
     print(
         "theory_factorized_braided_lane_neutral_archive_test=PASS "
-        "artifacts=99 root=1 physical_reopen=true idempotent=true "
+        "artifacts=100 root=1 physical_reopen=true idempotent=true "
         "category_algebra_recomputed=false authority=false")
 
 

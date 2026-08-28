@@ -4,16 +4,20 @@
 import copy
 import os
 import pickle
+import stat
 import sys
 import tempfile
 
 import canonical_identity as CI
 import solver_verifier_causal_product_current_view as PRODUCT
+import solver_verifier_causal_product_current_view_test as PRODUCT_TEST
 import solver_verifier_causal_product_lane_neutral_comparison as COMPARISON
 import solver_verifier_category_v2_release_candidate as RELEASE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_lane_neutral_factorized_siblings_a1_product_projection \
     as SOURCE_PROJECTION
+import solver_verifier_lane_neutral_factorized_siblings_a1_release_package \
+    as PACKAGE
 import solver_verifier_proposal_adapters as ORIGIN
 
 
@@ -132,6 +136,107 @@ def _resolver_and_origin_contracts():
     progress("resolver-origin-contracts", "RETURNED")
 
 
+def _transaction_receipt_contracts():
+    progress("transaction-receipt-contracts", "STARTED")
+    package_id = PACKAGE.PACKAGE_PREFIX + "a" * 64
+    package_raw = CI.canonical_bytes({
+        "schema": PACKAGE.SCHEMA,
+        "package_id": package_id,
+    })
+    package_reference = CONTRACT.artifact_reference(
+        package_id, PACKAGE.SCHEMA, package_raw)
+    identity, _distinct, logical, membership, _other_membership = (
+        PRODUCT_TEST.exact_membership_inputs())
+    physical = PRODUCT_TEST.reference(
+        "comparison-receipt-physical",
+        "complete-exact-nf-presentation@v1")
+    member = PRODUCT_TEST.member(
+        membership, logical, physical,
+        assurance_name="comparison-receipt-assurance-placeholder",
+        package_name="comparison-receipt-package-placeholder",
+        origin_name="comparison-receipt-origin")
+    occurrence = member["assurance_occurrences"][0]
+    occurrence["assurance_claim"] = PRODUCT_TEST.reference(
+        "comparison-receipt-assurance", PACKAGE.ASSURANCE_SCHEMA)
+    occurrence["source_release_package"] = copy.deepcopy(package_reference)
+    record = PRODUCT._build_record("F", identity, [member])
+    records = {record["body"]["record_key"]: record}
+    empty = PRODUCT.ResolvedCausalProductCurrentView(
+        PRODUCT._empty_snapshot(), None, {})
+    snapshot = PRODUCT._build_snapshot(empty, records, [package_reference])
+    head = PRODUCT._build_head(snapshot, None)
+    receipt = PRODUCT._receipt(
+        outcome="COMMITTED", package_reference=package_reference,
+        expected_head_revision_id=None, head=head, snapshot=snapshot,
+        objects_published=0, objects_idempotent=0,
+        head_root_publication="PUBLISHED",
+        active_head_replacement="REPLACED")
+    assignments = {}
+    references = COMPARISON._transaction_receipts(
+        [receipt], snapshot, head, package_reference, assignments)
+    assert len(references) == 1
+    reference = references[0]
+    assert assignments[reference["artifact_id"]] == CI.canonical_bytes(
+        receipt)
+    assert PRODUCT.validate_receipt(CI.loads_exact_json(
+        assignments[reference["artifact_id"]].decode("utf-8"))) == receipt
+
+    rejects(
+        lambda: COMPARISON._transaction_receipts(
+            [receipt, receipt], snapshot, head, package_reference, {}),
+        "two generation-one transaction receipts")
+    other_package_id = PACKAGE.PACKAGE_PREFIX + "b" * 64
+    other_package_raw = CI.canonical_bytes({
+        "schema": PACKAGE.SCHEMA,
+        "package_id": other_package_id,
+    })
+    other_package_reference = CONTRACT.artifact_reference(
+        other_package_id, PACKAGE.SCHEMA, other_package_raw)
+    crossed_receipt = PRODUCT._receipt(
+        outcome="COMMITTED", package_reference=other_package_reference,
+        expected_head_revision_id=None, head=head, snapshot=snapshot,
+        objects_published=0, objects_idempotent=0,
+        head_root_publication="PUBLISHED",
+        active_head_replacement="REPLACED")
+    rejects(
+        lambda: COMPARISON._transaction_receipts(
+            [crossed_receipt], snapshot, head, package_reference, {}),
+        "a receipt for another release package")
+    progress("transaction-receipt-contracts", "RETURNED")
+
+
+def _retained_transaction_receipts():
+    path = os.environ.get(
+        "AUTOTQFT_LANE_NEUTRAL_CAUSAL_PRODUCT_TRANSACTION_RECEIPT")
+    if path is None:
+        return ()
+    if not path:
+        raise AssertionError("real transaction-receipt path is empty")
+    try:
+        before = os.lstat(path)
+        if (
+                stat.S_ISLNK(before.st_mode) or
+                not stat.S_ISREG(before.st_mode) or
+                before.st_nlink != 1):
+            raise ValueError("transaction receipt is not one regular leaf")
+        with open(path, "rb") as handle:
+            raw = handle.read()
+        after = os.lstat(path)
+        document = CI.loads_exact_json(raw.decode("utf-8"))
+    except (OSError, TypeError, UnicodeError, ValueError) as exc:
+        raise AssertionError(
+            "real transaction receipt is unavailable or invalid") from exc
+    if (
+            (before.st_dev, before.st_ino, before.st_mode, before.st_nlink,
+             before.st_size, before.st_mtime_ns, before.st_ctime_ns) !=
+                (after.st_dev, after.st_ino, after.st_mode, after.st_nlink,
+                 after.st_size, after.st_mtime_ns, after.st_ctime_ns) or
+            len(raw) != after.st_size or
+            CI.canonical_bytes(document) != raw):
+        raise AssertionError("real transaction receipt changed while loading")
+    return (PRODUCT.validate_receipt(document),)
+
+
 def _real_contract():
     product_directory = os.environ.get(
         "AUTOTQFT_LANE_NEUTRAL_CAUSAL_PRODUCT_DIRECTORY")
@@ -141,8 +246,9 @@ def _real_contract():
         raise AssertionError("real causal-product directory is empty")
 
     progress("real-product-projection", "STARTED")
+    receipts = _retained_transaction_receipts()
     resolved = COMPARISON.project_product_directory(
-        product_directory,
+        product_directory, transaction_receipts=receipts,
         progress_observer=lambda phase: progress(phase, "OBSERVED"))
     progress("real-product-projection", "RETURNED")
     document = resolved.document
@@ -177,8 +283,8 @@ def _real_contract():
     assert p2["projected_membership_evidence_obligations_satisfied"] is True
     assert p2["edge_evidence_adequacy_established"] is False
     assert p3["evidence_occurrence_count"] == 12
-    assert p3["transaction_receipt_count"] == 0
-    assert p3["complete_transaction_receipt_accounting"] is False
+    assert p3["transaction_receipt_count"] == len(receipts)
+    assert p3["complete_transaction_receipt_accounting"] is bool(receipts)
     assert body["category_algebra_recomputed"] is False
     assert body["equivalence_recomputed"] is False
     assert all(body[field] is False for field in
@@ -215,6 +321,7 @@ def _real_contract():
 
 def main():
     _resolver_and_origin_contracts()
+    _transaction_receipt_contracts()
     real = _real_contract()
     print(
         "solver_verifier_causal_product_lane_neutral_comparison_test=PASS "

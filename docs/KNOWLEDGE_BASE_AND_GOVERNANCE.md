@@ -6,25 +6,22 @@
 > evolution), `kb-entry@v1` operative in `kb/`. This document is retained as
 > draft invariants.
 
-> Current implementation boundary (2026-08-18): `kb/` and the legacy Runtime
+> Current implementation boundary (2026-08-27): `kb/` and the legacy Runtime
 > projection are not the writer for the autonomous theory product. The causal
-> scalar lane emits a qualified finite-family package, and an authority-free
-> current-view/common-writer candidate consumes one complete Vec(Z2) package
-> without repeating solver, category-algebra, or equivalence work. A real two-
-> package rank-one existing-identity extension also passes. Its package-bound
-> category router sends current scalar F/R packages to the writer and returns
-> nonterminal no-write `INDETERMINATE` for every other well-formed profile
-> before full replay, product-state access, locking, or writer invocation.
-> Release/bootstrap, canonical scientific-root comparison, symmetry-package
-> routing, and activation remain open. The A1 symmetry lane has primary N/F/R
-> transport, subject-bound local validity and SP2, plus a separately
-> implemented per-member local-validity replay. Its candidate C6 assurance
-> join now binds exact primary/independent evidence without category-algebra
-> recomputation. Independent C7 now passes at strict candidate scope for four
-> ranks 2--5, eight F/R identities, all six rank-cardinality pair obstructions,
-> and the unique level-1 full-category cross-path. It is not a census;
-> released category admission, transitive release, qualification, and common-
-> writer traversal remain open. This
+> writer now consumes both scalar category packages and one exactly qualified
+> six-member category/symmetry package without repeating solver,
+> category-algebra, or equivalence work. The latter publicly reopens nine
+> mathematical records, eleven memberships, eleven physical presentations,
+> and twelve assurance occurrences through the same object-first/root-last
+> transaction, recovery, and idempotence boundary. Unsupported registered
+> profiles remain no-write `INDETERMINATE` before product-state access.
+> ADR 0050 defines a separate authority-free comparison projection: P0 is the
+> typed mathematical inventory, P1 the lossless scientific graph, P2 semantic
+> evidence adequacy, and P3 one exact run history. Repeated clean products must
+> agree at P0/P1/P2 and each P3 must validate completely; P3 equality is not
+> required. Construction/relation-edge closure, authority-bearing scope,
+> released identity/admission, out-of-package trust, immutable activation,
+> clean genesis, and external-union closure remain open. This
 > draft's long-term event/materialized-view model must not be mistaken for an
 > implemented Stage-I bridge; [ROADMAP section 5](ROADMAP.md) owns current
 > status, while the [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)

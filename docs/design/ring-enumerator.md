@@ -2,15 +2,21 @@
 
 Status: design + first build landed; assurance correction 2026-07-25; durable
 contract implemented 2026-07-27; first finite release manifest and cross-rank
-release validator implemented 2026-07-28. `Enumerate.jl` has a deterministic
-static subtree partition and historical complete runs through rank 7.
+release validator implemented 2026-07-28. The selected clean snapshot
+`703d0b8` subsequently generated and freshly replayed every multiplicity-free
+rank-1--7 member (1/2/4/10/16/39/43; 115 total); three replay paths reproduced
+the same `REPLAYED_FINITE_WINDOW_EXHAUSTION` bytes, and the release-only writer
+published the seven `rings@v2` members plus the set manifest root-last.
+`Enumerate.jl` has a deterministic
+static subtree partition and complete runs through rank 7.
 `L0Exhaustion.jl` adds canonical immutable subtree artifacts, lossless resume,
 accepted-leaf digests, and a fresh full-cover replayer. The explicit release
-manifest selects ranks 1--7 at `fusion_multiplicity_window_max=1`, but it has
-not yet been executed from a clean frozen snapshot. Historical outputs
-therefore remain exact candidate lists and complete-run records, not admitted
-exhaustion certificates. ADR 0016 fixes what an entry is; this design fixes
-where the ring list must ultimately come from.
+manifest selects exactly ranks 1--7 at
+`fusion_multiplicity_window_max=1`. It claims neither categorification, larger
+multiplicity, unlisted ranks, nor an absolute census. Historical predecessor
+outputs remain candidate lists and complete-run records rather than silently
+inheriting the released claim. ADR 0016 fixes what an entry is; this design
+fixes where the ring list comes from.
 
 ## Object
 
@@ -47,7 +53,7 @@ output must pass the rung-0 checker verbatim). Commutativity is NOT assumed (Vec
   records its prefix and counters, rung-0 checks every accepted leaf, and hashes the emitted
   list under a declared encoding. Counters are telemetry; they do not independently prove that
   no subtree or accepted leaf was omitted.
-- **Locally implemented release contract:** one canonical plan
+- **Released finite-window contract:** one canonical plan
   binds rank, multiplicity window, ruleset, code snapshot, implementation-source hashes, every
   canonical duality layout, and every consistent prefix. Each completed subtree is written once
   with exact counters, rung-0-clean accepted leaves, and an accepted-leaf digest. A partial or
@@ -65,11 +71,14 @@ output must pass the rung-0 checker verbatim). Commutativity is NOT assumed (Vec
   construction, the fully-determined-associativity-only pruning rule, the full
   stabilizer quotient, and regressions. The independent Python path checks
   based-ring validity and identity, not enumeration completeness.
-- **Required released grade:** freeze a clean code snapshot, run and freshly
-  replay every rank 1--7 subtree with the source firewall closed, retain the
-  exact artifact set and cross-rank release identity, and admit the finite
-  based-ring-window claim only when every declared member is checker-clean and
-  no planned subtree is missing or unexpected.
+- **Executed grade for the selected window:** clean snapshot `703d0b8` ran and
+  freshly replayed every rank-1--7 subtree with the source firewall closed,
+  retained the exact artifact set and cross-rank release identity, and admitted
+  the 115-member finite based-ring-window claim only after every declared
+  member was checker-clean and no planned subtree was missing or unexpected.
+  Any successor window must repeat this contract under its own frozen manifest;
+  the current release does not transfer exhaustion to rank 8, higher
+  multiplicity, or categorifications.
 - **Upgrade path (same program as A1's witnesses):** an independent second implementation
   (different language or different cell order — the tree differs, the LIST must not) turns
   common-mode exhaustion into a cross-checked one; the Lean lane's eventual target is the

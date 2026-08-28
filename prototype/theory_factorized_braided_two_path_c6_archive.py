@@ -93,14 +93,15 @@ def _copy_exact(value):
     return CI.loads_exact_json(CI.canonical_json(value))
 
 
-def _binding(relative):
-    raw = (_ROOT / relative).read_bytes()
+def _binding(relative, repo=None):
+    source_root = _ROOT if repo is None else Path(repo)
+    raw = (source_root / relative).read_bytes()
     return {"path": relative, "byte_count": len(raw), "sha256": _sha256(raw)}
 
 
-def _implementation_reference():
+def _implementation_reference(repo=None):
     try:
-        bindings = [_binding(relative) for relative in _SOURCE_PATHS]
+        bindings = [_binding(relative, repo) for relative in _SOURCE_PATHS]
     except OSError as exc:
         raise FactorizedBraidedTwoPathC6Unavailable(
             "factorized two-path C6 source is unavailable") from exc
@@ -301,7 +302,7 @@ def _deep_validate(resolved, discovery_directory, source_root, repo):
     body = root["body"]
     if (
             root["assurance_id"] != root_id or
-            body["implementation"] != _implementation_reference()):
+            body["implementation"] != _implementation_reference(repo)):
         _reject("factorized two-path C6 implementation changed")
     source, identity_reference, pair = _source_state(
         discovery_directory, source_root, repo)
@@ -311,7 +312,8 @@ def _deep_validate(resolved, discovery_directory, source_root, repo):
         result = CORE.validate_primary_pair_reopened(
             resolved, root_id, body["artifact_index"],
             source["identity"]["result_id"], SOURCE.IDENTITY.SCHEMA,
-            source["identity_raw"], pair, body)
+            source["identity_raw"], pair, body,
+            implementation_repo=repo)
     except CORE.ExactIndependentC6ArchiveCoreRejected as exc:
         raise FactorizedBraidedTwoPathC6Rejected(str(exc)) from exc
     kernel = result.pop("kernel")

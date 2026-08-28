@@ -92,9 +92,13 @@ The [2026-08-20 audit](reports/repository-science-code-and-documentation-audit-2
 preserves its dated checkpoint and links to that successor. Historical counts
 and “next” prose do not override ROADMAP section 5, ADR 0051, or the task
 ledger.
-The accepted ordering correction that put complete external scientific
-validation before search optimization is retained in the
+The historical ordering correction that restored complete external scientific
+validation as a Stage-I gate is retained in the
 [external scientific benchmark note](reports/external-scientific-benchmark-completeness-correction-2026-08-17.md).
+Its earlier serial scheduling language is superseded by
+[ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md):
+bounded verified search and the independent external benchmark now advance in
+parallel, while both remain conjunctive Stage-I obligations.
 The current detailed dependency decomposition is the
 [theory-side development execution plan](design/theory-development-execution-plan.md).
 It expands ROADMAP section 5 into parallel work waves, stage barriers, harness

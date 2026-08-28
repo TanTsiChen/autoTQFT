@@ -4,17 +4,18 @@
 **Status:** draft future-policy design; no verifier release process exists yet
 **Purpose:** collect trust failures and candidate controls for later executable slices
 
-> **Current implementation boundary (2026-08-18):** this draft is not a
+> **Current implementation boundary (2026-08-27):** this draft is not a
 > prerequisite to invent a general trust framework. The selected Stage-I
 > release needs a minimal authenticated rule/bootstrap record, exact current
 > profiles and components, the causal qualification package, and activation of
-> the common guarded writer. An authority-free writer candidate now passes a
-> real two-package existing-identity extension. Its package-bound category
-> router sends current scalar F/R packages to the writer and returns
-> nonterminal no-write `INDETERMINATE` for every other well-formed profile
-> before full replay, product-state access, locking, or writer invocation.
-> Release/bootstrap, canonical scientific-root comparison, symmetry-package
-> routing, and activation remain open.
+> the common guarded writer. The authority-free writer candidate now passes
+> scalar controls and the exact six-member category/symmetry package. Its
+> package-bound router returns nonterminal no-write `INDETERMINATE` for other
+> well-formed registered profiles before product-state access. The ADR-0050
+> two-clean development trial closes P0/P1/P2 equality and independently
+> validates each run-local P3 receipt. Construction/relation-edge adequacy,
+> selected-tip qualification, release/bootstrap, concrete trust selection,
+> and activation remain open.
 > Implement those concrete claim-required slices first;
 > shared-ledger/adversarial mechanisms below activate only under their stated
 > threat model. See the
@@ -724,6 +725,9 @@ Before this policy can govern authoritative publication, tests MUST show that:
 - cold restart and resume do not recover authority from stale scratch state;
 - a checker defect identifies all and only dependency-reachable claims for
   review; and
+- a historical replay reads its declared frozen implementation checkout and
+  rejects a different current checkout, rather than silently substituting
+  successor source bytes; and
 - old releases and snapshots remain historically replayable after a successor
   is published when their admitted evidence remains available; otherwise their
   identity, tombstone, asserted history, and loss-of-replay impact remain

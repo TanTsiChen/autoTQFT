@@ -38,11 +38,15 @@ matched trial; it supplies no LLM observation, permanent share, method
 advantage, equivalence, novelty, or lifecycle authority.  The complete
 32-point labelled quadratic-form successor now has a fixed terminal campaign
 over the same owner.  Constructor, canonical-verifier, conservative
-continuation, unresolved, and synthetic SP2-partition controls pass; its real
-clean-commit run remains pending and therefore supplies no observed identity
-yield or proposer-allocation evidence.
+continuation, unresolved, and synthetic SP2-partition controls pass.  The
+exact-commit `785b4611` campaign returned zero, published root-last complete
+evidence, and deeply publicly reopened all 32 complete presentations.  The
+selected labelled stratum partitions into ten exact SP2 classes of sizes
+`1/3/3/6/3/3/3/6/1/3`, with 22 duplicate presentations and zero unresolved.
+This is measured known-family identity yield, not proposer advantage, ten new
+categories, a global quotient/census, external novelty, or lifecycle authority.
 
-**Current Stage-I boundary (2026-08-18):** the control plane is implemented,
+**Current Stage-I boundary (2026-08-27):** the control plane is implemented,
 but autonomous theory-product genesis is not. The registered discovery
 actions terminate at an object-existence-only local admission check. They do
 not create an authenticated product current view, invoke a common guarded
@@ -59,10 +63,14 @@ A1 members of ranks 2--5: a separate implementation replays all eight F/R C7
 identities, closes all six cross-member pairs by rank-cardinality obstruction,
 and recovers the unique level-1 full-category cross-path. It is not a family/
 category census. Transitive release closure, released admission,
-qualification, release, and writer traversal remain open. The package-bound
-category router supports current scalar F/R packages; every other well-formed
-profile returns early nonterminal no-write `INDETERMINATE`. Release/bootstrap,
-canonical scientific-root equality, and symmetry-package routing remain open.
+qualification, release, and writer traversal were open at that earlier
+four-member checkpoint. The exact four-member A1 evidence now composes with
+two factorized category-coordinate siblings into a six-member authority-free
+qualification, package, common-writer traversal, and ADR-0050 two-clean
+P0/P1/P2 plus independently validated P3 mechanics. Unsupported registered
+profiles still return early nonterminal no-write `INDETERMINATE`.
+Release/bootstrap, edge adequacy, selected-tip qualification, trust, and
+activation remain open.
 The AI proposal-placement experiment is scientifically useful, but it is not a
 prerequisite for closing that deterministic product path.
 Nor does it replace the active external benchmark. Complete external-profile
@@ -734,9 +742,10 @@ supplies the explicit abelian `3`-cocycle representative: its multiplicative
 `h` becomes scalar `F` and its `c` becomes scalar `R` in the repository
 convention. Its implementation materializes complete exact `N/F/R` and
 encodes all fourth roots without numerical selectors. Ordinary-verifier
-qualification and the fixed campaign implementation are complete; a real
-terminal SP2 identity/equivalence outcome remains required before a point
-contributes to distinct-category yield.
+qualification and the fixed campaign implementation are complete.  The real
+terminal SP2 outcome below measures distinct internal identities only inside
+this selected labelled stratum; no point thereby becomes externally novel or
+admitted to the product.
 <!-- scientific-ref:Braunling_pointed_braided_quadratic_cocycle@arxiv_2005_05243v1 -->
 
 This finite source parameter cover includes nontrivial associators and moves
@@ -763,9 +772,14 @@ delegates every member to the existing retained-outcome bridge, and permits
 continuation only for complete identical-plan members.  Partial bridge staging
 is orphaned and recomputed; changed code or bytes fail closed; an unresolved
 member suppresses the SP2 partition; and a terminal campaign is never a resume
-input.  Focused controls pass, but the real denominator has not run.  It does
-not yet supply 32 retained terminal outcomes, an observed SP2 identity
-partition, equivalence-class yield, novelty, or any lifecycle authority.
+input.  Focused controls pass.  At exact commit `785b4611`, the fixed campaign
+returned zero, published `RESULT`, `PARTITION`, and root-last `COMPLETE`, and
+deeply publicly reopened all 32 complete `16/27/9` presentations.  It records
+zero unresolved members and ten exact SP2 classes of sizes
+`1/3/3/6/3/3/3/6/1/3`, hence 22 duplicate presentations.  The terminal
+campaign is not a resume input.  This closes the selected-stratum compiler and
+dedup calibration only; it grants no global quotient/census, external novelty,
+admission, release, writer, product, lifecycle, or proposer-allocation authority.
 
 Exact commit `d610fa8abb77e6a4f1c3f97f4fc69bdd2dee8942` now closes the
 first genuine-multiplicity throughput calibration for that compiler boundary.

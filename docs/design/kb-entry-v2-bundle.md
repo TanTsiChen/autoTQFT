@@ -11,26 +11,26 @@ payloads, supersession migration), ADR 0016 (equivalence convention; D7 orbit en
 0014 (canonical text + derived index), the kb-schema design, and the S3 goal (the DB
 self-describes its guarantee).
 
-> **Successor boundary (2026-08-18):** this is the historical debug-KB v2
+> **Successor boundary (2026-08-27):** this is the historical debug-KB v2
 > bundle, not the autonomous theory-product contract. All current v1/v2 rows
 > remain calibration/migration inputs without product authority. The causal
-> scalar lane now terminates in a qualified family package and an authority-
-> free current-view/writer candidate passes one Vec(Z2) package plus a real
-> two-package rank-one existing-identity extension. A package-bound category
-> router now sends the current scalar F/R profile to that writer and returns
-> no-write `INDETERMINATE` for a well-formed unsupported profile before full
-> package replay or product-state access; the first package in the real
-> generation-two control traverses it. Release/bootstrap, symmetry-package
-> routing, canonical scientific-root comparison, and activation remain open;
-> unavailable or boundary-invalid package input now fails before state layout.
+> scalar lane now terminates in qualified family packages. The authority-free
+> current-view/common-writer candidate passes scalar controls and the exact
+> six-member category/symmetry package; other well-formed registered profiles
+> return no-write `INDETERMINATE` before product-state access. The ADR-0050
+> two-clean development trial closes P0/P1/P2 equality and independently
+> validates each run-local P3 receipt. Edge adequacy, selected-tip
+> qualification, release/bootstrap, trust, and activation remain open;
+> unavailable or boundary-invalid package input still fails before state
+> layout.
 > The symmetry package has primary transport,
 > subject-bound local validity and SP2 plus separately implemented per-member
 > local-validity evidence. Its candidate C6 assurance join now binds exact
 > primary/independent evidence without rerunning category algebra. Independent
-> C7 now passes at strict candidate scope for four ranks 2--5, all eight F/R
+> C7 passes at strict candidate scope for four ranks 2--5, all eight F/R
 > identities, all six rank-cardinality pair obstructions, and the unique level-
-> 1 full-category cross-path. It is not a census. Released category admission,
-> transitive release, qualification, and writer traversal remain open.
+> 1 full-category cross-path. It is not a census. Released category identity/
+> admission and every product authority remain open.
 > Migration is required only for a
 > selected released denominator or supported archive, not as unconditional
 > work ahead of the new causal path. See the current

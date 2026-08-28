@@ -12,6 +12,17 @@ incidental proof realization, and removes future scalar/matrix overlap from
 the first projector's blockers.  The proposal below remains historical review
 input and is not implementation authority where it differs from ADR 0050.
 
+**Implementation successor (2026-08-27):** the authority-free ADR-0050
+projector now resolves a predeclared semantic scope from an authenticated
+public product reopen, reconstructs P0/P1/P2 from the exact P3 closure, and
+retains the exact generation-one transaction receipt in each P3. A two-clean
+trial at exact commit `785b4611` reproduced the same scope and P0/P1/P2 roots;
+both P3 histories independently validated one receipt. P3 equality was
+observed but is not required. Construction/relation-edge accounting, evidence
+adequacy, final-tip qualification, trust selection, and immutable activation
+remain open. The exact evidence is recorded in the
+[current-view readiness successor](lane-neutral-six-member-current-view-readiness-2026-08-26.md).
+
 ## Question
 
 The real six-member lane-neutral package has crossed the common router,
@@ -138,7 +149,7 @@ The exact field list for every registered route is a human scientific policy
 decision.  A generic "drop IDs" rule is too weak, while comparing every raw
 origin byte is too strong.
 
-## Blocking decisions before implementation
+## Historical blocking decisions before ADR 0050
 
 The following choices cannot be inferred from the current artifact bytes:
 
@@ -155,7 +166,7 @@ Until these are accepted, an implementation could emit only an
 authority-free full-fidelity observation.  It must not call that observation
 a released L0/L1/L2 root or use it for immutable activation.
 
-## Recommended implementation order after review
+## Historical recommended implementation order
 
 1. Accept an additive policy decision fixing the five choices above and an
    exact current-scope proposition for the selected denominator.

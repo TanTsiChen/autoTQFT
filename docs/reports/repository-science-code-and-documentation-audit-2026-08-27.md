@@ -34,10 +34,10 @@ No permanent LLM percentage is accepted; the first 50/50 pair is a matched
 calibration only, and deterministic exploration retains a floor until terminal
 evidence supports a change.
 
-The long A1, `R4_005`, Z5, and external-validation lines remain scientifically
-useful pressure tests. They do not serialize development of the rapid search
-loop, symmetry proposals, solver/verifier/equivalence improvements, or product
-boundaries. [ROADMAP section 5](../ROADMAP.md) owns current order,
+The long A1, `R4_005`, Z5, and external-validation computations remain
+scientifically useful pressure tests. They do not serialize development of
+either coordinate of the rapid search loop, solver/verifier/equivalence
+improvements, or product boundaries. [ROADMAP section 5](../ROADMAP.md) owns current order,
 [ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
 owns the rapid loop, and the task ledger owns execution state.
 
@@ -125,9 +125,9 @@ canonical full-`N` label isomorphism, delegates to existing exact
 Clebsch--Gordan constructors, compares independent planned and constructed
 full-`N` digests, and emits the existing `theory-candidate@v1` envelope with
 all authorities false. Commit `97a6749a` factors the exact scalar terminal
-identity calculation into one lane-neutral owner so GAP, category-coordinate,
-symmetry-coordinate, deterministic, and generated proposal routes cannot
-silently acquire different identity mathematics.
+identity calculation into one lane-neutral owner so proposal routes,
+regardless of method or category/symmetry coordinate, cannot silently acquire
+different identity mathematics.
 
 A clean immutable safe-copy general-verifier rerun completed with exit status
 zero. The exact `97a6749a` identity successor separately printed its terminal
@@ -277,16 +277,28 @@ canonical SP2 identity partition; an unresolved member remains explicit and
 suppresses that partition.  `COMPLETE` is root-last and the terminal campaign
 itself is not a resume input.  Fault-injection, drift,
 orphan, terminal-root, and unresolved controls pass, as do the real singleton
-and batch SP2 Julia controls.  The full clean-commit denominator has not yet
-run, so there is no observed class count, external comparison, novelty,
-admission, release, writer, or product conclusion.  Its first clean-commit
-one-member observability preflight failed closed before publishing a member or
+and batch SP2 Julia controls.  Its first clean-commit one-member observability
+preflight failed closed before publishing a member or
 terminal document: the outer campaign passed an absolute source-candidate path
 to the bridge's safe-relative-path API.  The preserved root contains `PLAN` and
 materialized inputs, reports zero published members, and cannot continue after
 the implementation binding changes.  The wrapper now supplies fixed relative
 `CANDIDATE.json`; a direct production-call regression locks that contract.  A
-new exact-commit preflight is therefore required before the denominator starts.
+clean preflight at exact commit `785b4611` then returned one complete publicly
+reopenable member.  The same fixed denominator subsequently returned zero,
+published `RESULT`, `PARTITION`, and root-last `COMPLETE`, and deeply publicly
+reopened all 32 complete `16/27/9` presentations.  Result
+`pointed-quadratic-v4-terminal-result-sha256-36403ce3805270ae545a7ce9bed6a44262a1154a8a2ee31ac59dfc440826c592`
+and partition
+`pointed-quadratic-v4-terminal-partition-sha256-dae44373549d8adb570a2a3e313a87b1d6cbc746684586c628acdc48b4b006c3`
+record zero unresolved members and ten exact SP2 classes of sizes
+`1/3/3/6/3/3/3/6/1/3`, hence 22 duplicate presentations; complete marker
+`pointed-quadratic-v4-terminal-complete-sha256-312e814c265e946be602a6253dbe89d2b746fc11be29b3e92f14a68a5ee0041a`
+publicly reopens.  This is the internal identity/equivalence partition of the
+selected labelled stratum only—not ten new categories, a global family
+quotient/census, external comparison or novelty, admission, release, writer,
+product, or resume authority.  All authority fields remain false, and the
+terminal campaign is not a resume input.
 
 ### Generated proposal experiment
 
@@ -298,15 +310,46 @@ or response authored by the controlling agent cannot substitute for that
 experiment. This is the only current blocker to the real pair; it does not
 block deterministic, symmetry, GAP, verifier, equivalence, or benchmark work.
 
+### Historical source-bound replay correction
+
+Requalifying the six-member lane-neutral package exposed one provenance bug in
+the factorized braided C6/C7 archive readers.  Their outer replay accepted a
+selected historical repository, but several inner implementation snapshots
+still read the process's current checkout.  A verdict-inert boundary-registry
+change was therefore enough to make a valid historical result appear
+unreopenable.  Substituting current bytes would violate ADR 0044 D5 even when
+the mathematical algorithm had not changed.
+
+The replay path now threads one explicit selected source checkout through the
+two-path C6, independent C6, and independent C7 wrappers and their underlying
+implementation/component reconstruction.  Fresh generation still defaults to
+the executing checkout.  Exact byte equality remains mandatory, and focused
+controls prove that a different checkout is rejected.  In a clean detached
+checkout of source commit `49609b4f`, the current reader then reproduced the
+original historical outcome
+`theory-factorized-braided-candidate-outcome-sha256-c747440b7332512710082d14912032bf9eb8c93f7231c2cf4a76845f7c75a7c3`
+and passed public durable reopen with every authority false.
+
+This is historical replay correctness, not migration, current promotion,
+resume, or permission to retain evidence produced by falsified code.  A frozen
+result remains bound to its own exact source and contract; a fresh current
+qualification must still bind the selected current source bytes.
+
 ### Product and external-validation boundary
 
 The repository has an authority-free six-member category/symmetry package,
 qualification, package routing, common-writer traversal, recovery, and durable
 current-view reopen. [ADR 0050](../decisions/0050-lane-neutral-product-comparison-scope-and-trust-selection.md)
 fixes layered P0--P3 comparison, closure-derived current scope, and a
-non-self-referential trust/signature design. Released current-view, writer,
-product, exact current-scope, concrete trust backend/signer, immutable
-activation, clean genesis, and Stage-I authority remain open.
+non-self-referential trust/signature design. Exact commit `785b4611` now
+supplies a publicly reopened 596-artifact qualification, 611-artifact package,
+and two fresh product directories. Both resolve the same semantic scope and
+agree at P0/P1/P2; each run-local P3 independently validates one complete
+generation-one transaction receipt. P3 equality was observed but is not
+required. Construction/relation-edge accounting and evidence adequacy, fresh
+selected-final-tip qualification, released current-view/writer/product,
+concrete trust backend/signer, immutable activation, clean genesis, and
+Stage-I authority remain open.
 
 The finite-Kac 11-record and complete 121-pair roots are retained. Their exact
 complete-`N` fibre histogram contains 102 empty fibres, 14 of size 2, two of
@@ -341,9 +384,9 @@ production backend, or grant scientific authority.
 
 | priority | line | next closure condition |
 |---|---|---|
-| E0 | rapid complete-category search | repeat the fixed 32-point pointed-`V4` campaign's one-member observability preflight from the new clean commit, then execute and inspect its complete retained-outcome/SP2 identity-equivalence partition; run the first real matched proposal pair when a real harness exists; keep rank 8 and method reallocation behind that complete terminal inspection |
+| E0 | rapid complete-category search | freeze and inspect the exact-`785b4611` terminal pointed-`V4` calibration—32 retained presentations, zero unresolved, ten exact SP2 classes, and 22 duplicate presentations—then use measured yield, class structure, failures, and cost to select and preregister the next discovery-oriented bounded stratum; run the first real matched pair when a real harness exists; do not infer method advantage, global census, novelty, or automatic rank-eight widening from this known-family slice |
 | E1 | solver, verifier, equivalence, performance, and observability | retain the now-closed transaction-staging duplicate-work boundary and use terminal or phase-native A1/R4/Z5 evidence to remove only the next measured duplicate exact work, expose remaining black boxes, and improve exact equivalence; accept only equation/output-preserving changes and never patch a live run |
-| E2 | external benchmark and lane-neutral product boundary | close source-owned AnyonWiki/GHY/Kac semantic residuals and complete record dispositions; separately implement ADR-0050 P0--P3 comparison, exact current scope, trust selection, and immutable product activation at their dependencies |
+| E2 | external benchmark and lane-neutral product boundary | close source-owned AnyonWiki/GHY/Kac semantic residuals and complete record dispositions; retain the implemented ADR-0050 P0/P1/P2 plus run-local P3 mechanics, close construction/relation-edge adequacy, freshly qualify the selected final tip, then select trust and perform immutable activation at their dependencies |
 | E3 | assurance and common writer | attach claim-selected independent evidence, released category identity/admission, and the common writer to retained candidates without repeating proposal or category algebra |
 | E4 | declared scale windows and family manifests | expand category-coordinate finite windows and symmetry manifests only after the bounded loop is measured, observable, and identity-complete |
 | E5 | rule/trust/genesis activation | freeze released rules and trust, generate a source-blind product from empty state, complete zero-unresolved external comparison, and repeat independently before Stage-I activation |
@@ -355,15 +398,15 @@ can be inferred from a valid candidate.
 
 ## Full remaining work and shortfalls
 
-1. Retain the implemented 32-point pointed-`V4` quadratic-form compiler, its
-   32-positive/one-negative canonical-verifier qualification, and the fixed
-   terminal campaign owner.  From the exact clean commit that passes the
-   claim-scoped development gate, repeat the one-member observability preflight
-   in an immutable visible `tmux` safe copy.  The prior zero-member failed root
-   is evidence only and must not be continued.  After the fixed invocation
-   passes, continue the real denominator and inspect all 32 retained outcomes
-   plus the exact SP2 partition before widening to rank 8.  Any unresolved
-   member blocks the partition rather than becoming a negative.
+1. Retain and freeze the complete exact-`785b4611` pointed-`V4` calibration:
+   all 32 retained outcomes deeply publicly reopen, zero are unresolved, and
+   the exact SP2 partition has ten classes and 22 duplicate presentations.
+   Inspect its per-member cost, identity yield, and class structure, then
+   select and preregister the next discovery-oriented bounded stratum.  The
+   prior zero-member failed root remains operational evidence only, and the
+   terminal campaign is not a continuation input.  Do not treat the selected
+   stratum as ten new categories, a global family quotient/census, novelty, or
+   an automatic instruction to widen to rank 8.
 2. Configure and run the real generated matched pair twice under the frozen
    harness when that real harness is available; inspect generation manifests
    and cheap exactification accounting before expensive `F/R` work.
@@ -388,10 +431,11 @@ can be inferred from a valid candidate.
 7. Close AnyonWiki, GHY, and finite-Kac field semantics, exact mappings,
    comparison routes, exact-negative admission, and deterministic five-way
    record assembly without shrinking the frozen denominator.
-8. Implement ADR-0050's layered product comparator and closure-derived current
-   scope over public durable reopen; close category/construction admission and
-   fresh release replay; then select the concrete trust backend, signer, and
-   independent trust anchor at the human genesis gate.
+8. Retain the implemented ADR-0050 comparator, predeclared scope, one-receipt
+   P3 accounting, and two-clean P0/P1/P2 development result. Close the
+   remaining construction/relation-edge adequacy, rebuild and independently
+   replay the selected final tip, then select the concrete trust backend,
+   signer, and independent trust anchor at the human genesis gate.
 9. Generate the released product from empty state, prove exactly-once category
    membership under released equivalence and family/window scopes, compare all
    selected external records with zero unresolved, and repeat the clean genesis
@@ -418,9 +462,10 @@ The next milestones are evidence boundaries rather than dates:
 3. **Sustained search pilot:** bounded category and symmetry strata produce
    terminal yield/cost/failure evidence sufficient to revise method allocation
    and performance priorities without a fixed LLM percentage.
-4. **Released lane-neutral product boundary:** P0--P3 equality, selected current
-   scope, released category identity/admission, common writer, and human trust
-   selection close under ADR 0050.
+4. **Released lane-neutral product boundary:** P0/P1/P2 equality and separate
+   complete validation of each run-local P3 history, selected current scope,
+   released category identity/admission, common writer, and human trust
+   selection close under ADR 0050. P3 equality is not required.
 5. **External benchmark closure:** the frozen clean product receives exact
    complete three-source dispositions with zero unresolved, then the entire
    genesis/validation result repeats independently.
@@ -450,14 +495,15 @@ execution refinement. The reusable safe-copy, `tmux`, observability, and local
 resume lessons remain in Project Continuity and `AGENTS.md` rather than being
 reimplemented as a generic durable supervisor.
 
-The post-bridge refinement checks 237 Markdown documents and 1,153 local
-targets with zero missing links. Regenerating the ten generic harness adapters
-and five Claude adapters produces no diff from their ten profile sources. The
-task ledger validates at 762 events across 58 tasks with 29 open, all 33
-registered scientific dependencies pass the reference checker, the privacy
-scan passes across 40,001 items, and Git whitespace/conflict checking reports
-no diff error. These are repository and documentation checks; they grant no
-scientific or release authority.
+The post-refinement review checks 237 Markdown documents and 1,164 rendered
+local targets with zero missing links. Regenerating the ten generic harness
+adapters and five Claude adapters produces no diff from their ten profile
+sources. The task ledger validates at 778 events across 58 tasks with 29 open,
+all 34 registered scientific dependencies pass the reference checker, the
+changed-file privacy scan passes all 55 outbound files, and Git
+whitespace/conflict checking reports no diff error. The full exact-tip privacy
+and development suites remain the separate pre-push gate. These are repository
+and documentation checks; they grant no scientific or release authority.
 
 The first exact pre-push replay subsequently failed closed because four
 verdict-inert progress prefixes were indistinguishable from environment inputs

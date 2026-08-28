@@ -21,10 +21,22 @@
 > member under the identical clean commit/tree and exact input bytes, discards
 > interrupted staging, and publishes an SP2 equivalence partition only after
 > all 32 complete members reopen.  Fault-injection and real Julia controls are
-> qualified; the clean-commit 32-point campaign itself is still unrun, so no
-> observed class count or discovery follows.  A matched real-LLM pair still
-> requires a real configured
-> model harness.  Long A1, `R4_005`, and Z5 computations are monitored
+> qualified.  At exact commit `785b4611`, the fixed campaign returned exit
+> zero after publishing `RESULT`, the SP2 partition, and root-last `COMPLETE`,
+> then deeply publicly reopening the terminal root.  All 32 complete
+> `16/27/9` presentations have terminal SP2 identities and zero are unresolved;
+> the selected labelled stratum has 10 exact classes of sizes
+> `1/3/3/6/3/3/3/6/1/3`, hence 22 duplicate presentations.  This is exact
+> identity/equivalence for those selected presentations—not 10 new categories,
+> a global family census, external novelty, or lifecycle authority.  The
+> terminal campaign is evidence, not a resume input.  Separately, exact commit
+> `785b4611` rebuilt and reopened the six-member category/symmetry
+> qualification and 611-artifact package. Two fresh products agree at the
+> ADR-0050 semantic scope and P0/P1/P2; each run-local P3 independently retains
+> one complete transaction receipt. P3 equality was observed but is not
+> required. Edge adequacy, final-tip qualification, trust, activation, and all
+> product authority remain open. A matched real-LLM pair still requires a real
+> configured model harness.  Long A1, `R4_005`, and Z5 computations are monitored
 > background evidence and do not block development.  [ROADMAP section 5](docs/ROADMAP.md),
 > [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
 > and the [2026-08-27 repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
@@ -621,7 +633,7 @@ orchestration, cheap routing, and reference lookup. Cross-route execution is
 qualification or claim-selected evidence, not a routine requirement to run
 both languages for every candidate.
 
-As of the 2026-08-20 repository audit, the finite scalar category path already
+As of the 2026-08-27 repository audit, the finite scalar category path already
 has a durable causal family package, exact finite quotients, primary and
 independent identity/local-validity replay, lossless admission grouping, and a
 fresh qualification package. An authority-free current-view/common-writer
@@ -635,8 +647,11 @@ creating the product/archive layout. Typed unsupported-profile routing for the
 current category package is now package-bound and returns no-write
 `INDETERMINATE` before full package replay; its real
 generation-two control passes with the first package traversing this router.
-Release/bootstrap activation, a canonical
-clean-genesis comparison root, and symmetry-package routing remain open. The
+The exact six-member factorized-siblings/A1 package now also crosses the
+category/symmetry router and common writer. ADR-0050 P0/P1/P2 projection plus
+independent run-local P3 receipt accounting passes a two-clean development
+trial. Release/bootstrap activation, construction/relation-edge adequacy,
+fresh final-tip qualification, and trust remain open. The
 main-agent proposal registry now also has an F-only causal successor candidate:
 it freezes one source-blind exact-N campaign, retains the complete normal-
 return F batch, and checks every archived presentation in one homogeneous

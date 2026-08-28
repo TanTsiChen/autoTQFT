@@ -8,15 +8,17 @@ entries; gate-failure intake -> quarantine; re-run fully idempotent). That
 historical write result is not current product authority. Public legacy
 category/NOCAT/spine mutation now fails closed; the content-closed successor,
 released admission/current view, and product activation remain open. An
-authority-free common-writer candidate now passes one complete causal Vec(Z2)
-package and a real two-package rank-one existing-identity extension.
-Its package-bound category router sends current scalar F/R packages to the
-writer and returns nonterminal no-write `INDETERMINATE` for every other well-
-formed profile before full package replay, product/archive layout, locking, or
-writer invocation. Release/bootstrap, canonical scientific-root comparison,
-symmetry-package routing, and activation are not yet closed. Unavailable or
-boundary-invalid release-package input still fails before product/archive
-layout creation. Batch parallelism landed
+authority-free common-writer candidate passes the scalar controls and the
+exact six-member category/symmetry package. Its package-bound router sends
+registered scalar F/R and six-member category/symmetry packages to the writer
+and returns nonterminal no-write `INDETERMINATE` for other well-formed
+registered profiles before full package replay, product/archive layout,
+locking, or writer invocation. The ADR-0050 two-clean development trial closes
+P0/P1/P2 equality and independent run-local P3 receipt validation.
+Construction/relation-edge adequacy, fresh selected-tip qualification,
+release/bootstrap, trust, and activation remain open. Unavailable or boundary-
+invalid release-package input still fails before product/archive layout
+creation. Batch parallelism landed
 (`ring_pipeline --jobs`, ring-grain worker pool with a serialized ingest tail). Not yet
 wired: ledger/report refresh station, F_PRESENT-lane ingest. Governing rule
 (the mechanization ruling): the entire data path is mechanical — no human and no LLM plays any role

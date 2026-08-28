@@ -543,12 +543,14 @@ every installation or push.
 The authority-free package application router is an internal candidate
 boundary, not a release command. It first reads the content-bound routing
 descriptor from the named package root. A current category-coordinate scalar
-F/R package proceeds to the complete package replay and guarded writer; any
-other well-formed profile returns no-write `INDETERMINATE` before full package
-loading, product layout, locking, or writer invocation. A missing or malformed
-root rejects. This behavior grants no category, release, writer, product, or
-genesis authority; release/bootstrap activation, canonical scientific-root
-equality, and symmetry-package routing remain open.
+F/R package or the registered exact six-member category/symmetry package
+proceeds to complete package replay and the guarded common writer; any other
+well-formed registered profile returns no-write `INDETERMINATE` before full
+package loading, product layout, locking, or writer invocation. A missing or
+malformed root rejects. The separate ADR-0050 comparison command below
+validates P0/P1/P2 and each run-local P3 receipt without granting category,
+release, writer, product, or genesis authority. Edge adequacy, selected-tip
+qualification, release/bootstrap, trust, and activation remain open.
 
 The committed scalar/A1 external-runtime inventory is a path-free observation
 of one development environment, not a portable release package. Its normal
@@ -1037,6 +1039,36 @@ PYTHONPATH=prototype "$AUTOTQFT_PYTHON" \
 Neither command qualifies or activates the verifier domain, establishes
 independent R evidence, or grants identity, novelty, admission, release,
 writer, product, census, or genesis authority.
+
+The authority-free lane-neutral product comparator can replay an already
+committed product directory and, when available, retain its exact generation-
+one `COMMITTED` transaction receipt in P3:
+
+```bash
+. .autotqft/env.local
+export AUTOTQFT_LANE_NEUTRAL_CAUSAL_PRODUCT_DIRECTORY=/absolute/product
+export AUTOTQFT_LANE_NEUTRAL_CAUSAL_PRODUCT_TRANSACTION_RECEIPT=/absolute/receipt.json
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" \
+  prototype/solver_verifier_causal_product_lane_neutral_comparison_test.py
+```
+
+The receipt path is an exact canonical regular leaf retained outside the
+product directory.  The test rejects a symlink, a multiply linked file, bytes
+that change during loading, a receipt for another package/head/snapshot, or
+more than one generation-one commit receipt.  Omitting the receipt variable
+keeps the historical no-receipt diagnostic path and correctly leaves P3
+receipt accounting incomplete; it must not be used as evidence that the
+receipt-bearing trial passed.
+
+For a two-clean-run trial, apply one independently reopened package to two
+previously absent product directories, retain each initial `COMMITTED` receipt,
+resolve the semantic scope before comparison, and supply the same exact scope
+to both projectors.  Require the same policy/scope and P0/P1/P2 roots, but
+validate each P3 and its receipt closure independently; P3 equality is not a
+scientific requirement.  This is still authority-free development evidence.
+Construction/relation-edge adequacy, trust/signer selection, immutable
+activation, released writer/current view, product, and genesis remain separate
+gates.
 
 ### Blind production
 

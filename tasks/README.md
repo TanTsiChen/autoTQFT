@@ -62,19 +62,31 @@ their own ledger evidence but do not serialize development of this loop.
 The immediate fixed-denominator node is no longer campaign-framework design.
 The complete 32-point pointed-`V4` constructor, canonical-verifier controls,
 shared bridge route, and conservative terminal campaign owner are implemented
-and focused-tested.  The next execution consumes only an exact clean commit
-that passes the claim-scoped development gate: run the real campaign from an
-immutable visible `tmux` safe copy, then inspect all retained outcomes plus the
-SP2 partition.  The first one-member observability preflight failed closed
+and focused-tested.  Every execution consumes only an exact clean commit that
+passes the claim-scoped development gate.  The first one-member
+observability preflight failed closed
 before any member or terminal document was published because its wrapper
 violated the bridge's safe-relative source-path contract.  The fixed relative
 `CANDIDATE.json` call is regression-tested; the old zero-member root is
-preserved as operational evidence but is not reusable.  Repeat that preflight
-from the new exact clean commit before continuing the denominator.  Only a
-complete member under the identical clean
-commit/tree and exact input plan may continue after interruption; partial
-staging, terminal campaigns, changed code, and released data remain ineligible.
-An unresolved member keeps the partition open and is never nonexistence.
+preserved as operational evidence but is not reusable.  A clean preflight at
+exact commit `785b4611` returned one complete publicly reopenable member.  The
+same fixed campaign then returned zero, published `RESULT`, `PARTITION`, and
+root-last `COMPLETE`, and deeply publicly reopened all 32 complete
+presentations.  The selected labelled stratum has zero unresolved members,
+ten exact SP2 classes of sizes `1/3/3/6/3/3/3/6/1/3`, and 22 duplicate
+presentations.  Freeze and inspect this calibration before choosing and
+preregistering the next bounded stratum.  The terminal campaign is not a
+resume input, and the result is not ten new categories, a global census,
+external novelty, admission, release, writer, or product authority.
+
+The disjoint `T-PRODUCT-COMP` mechanism has also advanced without becoming a
+search gate. Exact commit `785b4611` rebuilt and publicly reopened the
+six-member qualification and 611-artifact package. Two clean product
+directories agree at the ADR-0050 semantic scope and P0/P1/P2; each run-local
+P3 independently validates one complete generation-one transaction receipt.
+P3 equality was observed but is not required. Construction/relation-edge
+adequacy, fresh selected-final-tip qualification, out-of-package trust,
+immutable activation, and every product authority remain open.
 
 `checkpoint.json` remains one resumable checkpoint for the primary in-flight
 scientific lane; it is not a serialization lock on every safe parallel task.

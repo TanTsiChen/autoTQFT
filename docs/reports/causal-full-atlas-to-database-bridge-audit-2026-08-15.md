@@ -1,5 +1,11 @@
 # Causal full-atlas to database bridge audit — 2026-08-15
 
+> **Historical checkpoint:** this report preserves its 2026-08-15 bridge
+> analysis. Current product status and execution order are owned by the
+> [2026-08-27 repository audit](repository-science-code-and-documentation-audit-2026-08-27.md)
+> and [ROADMAP section 5](../ROADMAP.md); do not treat older current/open prose
+> below as live status.
+
 > **Current ordering note (2026-08-16):** the family package, primary identity,
 > independent C6/C7, admission grouping, release-basis join, isolated driver,
 > and durable qualification package described below are implemented for the

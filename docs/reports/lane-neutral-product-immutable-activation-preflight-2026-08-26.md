@@ -10,6 +10,17 @@ commit or tree identity.  The signed annotated tag binds the commit, and the
 commit binds the manifest.  The proposal below remains historical preflight
 input and is not implementation authority where it differs from ADR 0050.
 
+**Implementation evidence successor (2026-08-27):** the authority-free
+comparison projector and an exact-`785b4611` two-clean trial now close the
+mechanics of predeclared scope resolution, authenticated product reopen,
+P0/P1/P2 equality, independently validated P3 histories, and one retained
+generation-one transaction receipt per P3. P3 equality is not a policy
+requirement. This does not select a signer or trust anchor and does not create
+an activation packet. Construction/relation-edge accounting, evidence
+adequacy, fresh selected-final-tip qualification, canonical trust-manifest
+implementation, and the human activation decision remain open. See the
+[current-view readiness successor](lane-neutral-six-member-current-view-readiness-2026-08-26.md).
+
 ## Outcome
 
 The repository has no existing release tag, detached-signature convention, or
@@ -17,7 +28,7 @@ out-of-package trust-manifest implementation.  ADR 0043 requires a separately
 accepted trust record because a package and a verifier shipped inside that
 package cannot authenticate their own bytes.
 
-The smallest repository-native choice is:
+ADR 0050 accepts the following repository-native architecture:
 
 1. a strict canonical trust manifest outside the portable package;
 2. one human-reviewed activation commit containing that manifest and the
@@ -25,9 +36,11 @@ The smallest repository-native choice is:
 3. a signed annotated Git tag over that exact commit, with the trusted signer
    key or fingerprint distributed independently of the package.
 
-This is a recommendation for human selection, not an accepted trust decision.
-An out-of-band published digest of the same commit and manifest is an
-acceptable manual fallback, but supplies less automatic provenance checking.
+This accepts the architecture, not a concrete signature backend, signer,
+independently distributed trust anchor, or activation packet.  Those choices
+remain a later human genesis decision.  An out-of-band published digest of the
+same commit and manifest remains a possible manual fallback, but supplies less
+automatic provenance checking.
 
 ## Threat boundary
 
@@ -61,7 +74,8 @@ document with at least:
 - portable package schema, content identity, byte count, and SHA-256;
 - distinct release-verifier schema, content identity, byte count, and
   SHA-256;
-- accepted product-comparison policy identity and L0/L1/L2 root references;
+- accepted product-comparison policy identity plus P0/P1/P2/P3 root
+  references;
 - exact current-scope proposition reference;
 - independently reconstructed four-closure receipt references;
 - fresh release-replay result and closure references;
@@ -114,8 +128,8 @@ operator's behalf.
 The human activation packet should contain, without recomputing category
 algebra during the review:
 
-1. the accepted product-comparison L0/L1/L2 policy and exact current-scope
-   proposition;
+1. the accepted ADR-0050 comparison policy, exact current-scope proposition,
+   and P0/P1/P2/P3 roots;
 2. the frozen six-member release qualification and portable package roots;
 3. the independent package-verifier root and complete public reopen result;
 4. exact authority-acceptance, execution-influence, source-byte, and
@@ -135,9 +149,10 @@ algebra during the review:
 
 The current six-member evidence is not ready for activation because:
 
-- the product-comparison L0/L1/L2 policy is proposed but not human accepted;
-- the exact current-scope proposition for the 9-record F/R denominator does
-  not exist;
+- the authority-free semantic scope and P0/P1/P2/P3 mechanics have not been
+  freshly qualified at a selected final tip or frozen as an authority-bearing
+  activation input, and construction/relation-edge accounting remains
+  incomplete;
 - the signature format and trusted signer/key are not selected;
 - no canonical trust manifest or distinct verification command has been
   implemented;
@@ -149,10 +164,10 @@ These blockers do not invalidate the authority-free current-view traversal
 and do not block search or retention of another exactly verified positive
 category.
 
-## Ordered next actions after human selection
+## Ordered next actions before activation
 
-1. Accept or amend the product-comparison policy and select the exact current
-   scope.
+1. Freeze the exact ADR-0050 scope and P0/P1/P2/P3 evidence only after its
+   remaining edge obligations close.
 2. Select the signature format and independently trusted signer/key boundary.
 3. Implement the strict trust-manifest schema, canonical builder, and a small
    verifier that receives the trust anchor independently of the package.

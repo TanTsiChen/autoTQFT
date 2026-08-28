@@ -1,5 +1,11 @@
 # Current identity-interface migration impact audit — 2026-08-15
 
+> **Historical checkpoint:** this report preserves its 2026-08-15 migration
+> analysis. Current product status and execution order are owned by the
+> [2026-08-27 repository audit](repository-science-code-and-documentation-audit-2026-08-27.md)
+> and [ROADMAP section 5](../ROADMAP.md); do not treat older current/open prose
+> below as live status.
+
 > **Successor scope note (2026-08-16):** the counts below describe the then-
 > selected direct predecessor route. The ordinary direct causal category roots
 > now reach 87 local modules and no old identity/subject/component registry

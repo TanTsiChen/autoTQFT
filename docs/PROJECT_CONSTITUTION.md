@@ -25,16 +25,18 @@ not compute.
 The current project ends at lattice proposals and numerical evidence. Material
 proposals belong to a later version.
 
-The current theory execution order first validates the instrument against the
-complete scientific content of the three selected external databases. Those
-records are answer keys used only after source-blind generation. Passing means
-the system's own product covers every assertion, or exceptionally that an
-independently replayed theorem-level certificate and strict human review reject
-a source assertion. Broad category proposal coverage, exact equivalence,
-verified yield, and search efficiency advance now in parallel with that
-benchmark. Stage-I activation still requires both the external benchmark and
-one real database-answer-blind new internal identity with
-`THREE_DATABASE_UNMATCHED` status; neither substitutes for the other, and
+The current theory program advances two non-serial scientific lines. The rapid
+search line combines replaceable answer-blind proposal methods with
+deterministic complete-profile materialization, the canonical exact verifier,
+and exact internal identity/equivalence; the first braided pilots count only
+complete verified `N/F/R`. In parallel, the instrument is validated against
+the complete scientific content of the three selected external databases.
+Those records are answer keys used only after source-blind generation. Passing
+means the system's own product covers every assertion, or exceptionally that
+an independently replayed theorem-level certificate and strict human review
+reject a source assertion. Stage-I activation still requires both complete
+external validation and one real database-answer-blind new internal identity
+with `THREE_DATABASE_UNMATCHED` status; neither substitutes for the other, and
 neither serializes development of the other.
 
 ## Decision order

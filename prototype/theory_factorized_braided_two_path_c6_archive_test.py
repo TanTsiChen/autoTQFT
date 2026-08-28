@@ -8,6 +8,7 @@ import copy
 import io
 import os
 from pathlib import Path
+import shutil
 import tempfile
 
 import jsonschema
@@ -54,6 +55,7 @@ def main():
     original_source_state = ASSURE._source_state
     original_kernel = ASSURE.CORE._kernel_execution
     original_runtime_loader = ASSURE.CORE._runtime_loader
+    original_c6_repo = ASSURE.CORE.C6._REPO
 
     def source_state(_discovery, _source_root, _repo):
         return copy.deepcopy(source), copy.deepcopy(source_reference), copy.deepcopy(pair)
@@ -73,9 +75,27 @@ def main():
             base = Path(temporary)
             repository = base / "repository"
             discovery = base / "discovery"
-            repository.mkdir()
+            component_files = (
+                set(ASSURE.CORE.C6._COMPONENT_FILES) |
+                set(ASSURE._SOURCE_PATHS) | {
+                    "prototype/category_l0_exact_independent_c6_archive_"
+                    "core_candidate.py",
+                })
+            for relative in sorted(component_files):
+                source_path = Path(original_c6_repo) / relative
+                target_path = repository / relative
+                target_path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source_path, target_path)
+            registry_path = repository / "prototype/theory_boundary_registry.json"
+            registry = CI.loads_exact_json(
+                registry_path.read_text(encoding="utf-8"))
+            registry["focused_verdict_inert_metadata"] = {
+                "purpose": "prove source-bound historical replay",
+            }
+            registry_path.write_bytes(CI.canonical_bytes(registry))
             discovery.mkdir()
             output = base / "assurance"
+            ASSURE.CORE.C6._REPO = str(repository)
             summary = ASSURE.run_real(
                 discovery, base, output, repo=repository,
                 environment=dict(os.environ))
@@ -84,6 +104,12 @@ def main():
             assert summary["braided_execution_count"] == 1
             assert summary["all_six_receipts_proved"] is True
             assert summary["public_durable_reopen_passed"] is True
+            ASSURE.CORE.C6._REPO = original_c6_repo
+            _must_reject(
+                lambda: ASSURE.reopen(
+                    discovery, base, output, summary["manifest_id"],
+                    repo=original_c6_repo),
+                "a different implementation checkout")
             assert ASSURE.reopen(
                 discovery, base, output, summary["manifest_id"],
                 repo=repository) == summary
@@ -137,6 +163,7 @@ def main():
         ASSURE._source_state = original_source_state
         ASSURE.CORE._kernel_execution = original_kernel
         ASSURE.CORE._runtime_loader = original_runtime_loader
+        ASSURE.CORE.C6._REPO = original_c6_repo
         ASSURE._profile_registry.cache_clear()
 
     progress = io.StringIO()
@@ -163,7 +190,7 @@ def main():
     print(
         "theory_factorized_braided_two_path_c6_archive_test=PASS "
         "one_kernel=true six_receipts=true durable_reopen=true "
-        "default_unrun=true authority=false")
+        "historical_source_bound=true default_unrun=true authority=false")
 
 
 if __name__ == "__main__":

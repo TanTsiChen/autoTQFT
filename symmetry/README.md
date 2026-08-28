@@ -1,6 +1,6 @@
 # Symmetry-coordinate releases
 
-Current lane status and its join into the external-first Stage-I order are
+Current lane status and its join into the non-serial Stage-I order are
 owned by [ROADMAP section 5](../docs/ROADMAP.md). The
 [2026-08-27 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 records the current point-in-time evidence.
@@ -41,11 +41,13 @@ members of ranks 2--5: a separate implementation replays all eight F/R C7
 identities, all six unordered cross-member pairs close by simple-object-rank
 cardinality obstruction, and the unique level-1 full-category cross-path is
 recovered. This is not a family or category census. Released category identity/
-admission, transitive release, current-view, qualification, and writer
-authority remain false. Their completion must precede the common writer. The
-package-bound product router currently supports only its
-exact category-coordinate scalar F/R domain; symmetry-package routing remains
-open. The category-lane package continues to reject a caller-supplied
+admission and every writer/product authority remain false. Those four A1
+members now compose with two factorized category-coordinate siblings into an
+exact six-member authority-free qualification, portable package, common-writer
+traversal, and ADR-0050 two-clean P0/P1/P2 comparison with independent P3
+receipt validation. Construction/relation-edge adequacy, fresh selected-tip
+qualification, trust, and immutable activation remain open. The category-lane
+package continues to reject a caller-supplied
 `symmetry_coordinates` label;
 the symmetry lane supplies its own causal evidence instead of relabelling
 category evidence. Broader root data and construction operations are selected

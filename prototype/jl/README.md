@@ -224,8 +224,11 @@ for current point-in-time evidence.
   and recovers the unique level-1 full-category cross-path. It grants no family
   or category census. The final current-byte integration passed in 339.21
   seconds and independent code re-audit found no P0/P1 defect; the timing is an
-  observation, not a limit. Transitive release closure, released identity/
-  admission, qualification, release, and writer traversal remain open.
+  observation, not a limit. These four A1 members now compose with two
+  category-coordinate siblings into the exact authority-free six-member
+  qualification, package, common-writer traversal, and ADR-0050 two-clean
+  comparison. Released identity/admission, edge adequacy, trust, activation,
+  and product authority remain open.
 - `scientific_local_verification_batch_driver.jl` is the shared-process
   execution adapter for one immutable homogeneous proposal batch. It reuses
   only exact C1 under the full N-domain key; each presentation still receives

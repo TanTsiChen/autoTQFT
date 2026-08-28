@@ -176,9 +176,14 @@ is now implemented and fault-qualified: it retains one complete shared-bridge
 root per exact parameter, permits continuation only for an identical clean
 commit/tree and exact input bytes, orphans incomplete staging, and forms a
 selected-denominator SP2 equivalence partition only after all 32 members
-publicly reopen.  The real campaign remains unrun; therefore terminal
-retained-outcome accounting, the observed equivalence/deduplication result,
-and external comparison remain separate downstream obligations.
+publicly reopen.  At exact commit `785b4611`, the campaign returned exit zero,
+published its root-last terminal documents, and deeply publicly reopened all
+32 members.  The selected labelled stratum has 32 terminal identities, zero
+unresolved members, 10 exact SP2 classes, and 22 duplicate presentations.
+This closes its retained-outcome accounting and selected-stratum
+identity/deduplication boundary only.  External comparison, global family
+coverage, novelty, admission, release, writer, and product authority remain
+separate downstream obligations; the terminal campaign is never resume input.
 
 ### Count composed reopen work before accepting a retained-outcome path
 
@@ -255,12 +260,15 @@ Capability routing belongs before that expensive consumption boundary. The
 current package-bound application router reads the small content-bound package
 root and derives the contained membership-profile domain from the package,
 never from a caller's claim. A supported category-coordinate scalar F/R domain
-continues to the full package replay and guarded writer; any other well-formed
-domain remains no-write `INDETERMINATE` before full package loading, product
-layout, locking, or writer invocation. This is a cheap routing result, not
-release/bootstrap authority, a canonical scientific-root equality claim, or
-support for a symmetry-coordinate package. Those stronger routes remain
-separate open obligations.
+and the exact six-member factorized-siblings/A1 category/symmetry domain
+continue to full package replay and the guarded writer; any other well-formed
+registered domain remains no-write `INDETERMINATE` before full package loading,
+product layout, locking, or writer invocation. The six-member route also has
+authority-free P0/P1/P2 comparison and independently validated run-local P3
+receipt mechanics. These are cheap routing and comparison results, not
+release/bootstrap, edge-adequacy, final-tip qualification, trust, activation,
+or general symmetry-family authority. Those stronger claims remain separate
+open obligations.
 
 Historical readers remain available for an explicit archive or migration
 claim. They are not automatically a prerequisite for a new production path,

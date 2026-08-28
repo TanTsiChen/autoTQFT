@@ -64,12 +64,16 @@ release authority. The finite-symmetry pointed-`V4` control additionally
 exercises the existing parameter-to-complete-`N/F/R` constructor, shared
 scalar verifier/identity owner, atomic retention, and public reopen. It is
 known-family plumbing, not a new authority or discovery result.  The selected
-32-point pointed-`V4` quadratic-form denominator now composes those existing
+32-point pointed-`V4` quadratic-form denominator composes those existing
 owners through one fixed terminal campaign.  Its only continuation unit is a
 fully published bridge member under the identical clean commit/tree and exact
 input plan; it emits the SP2 partition only after all 32 terminal members
-reopen.  The campaign implementation is qualified but the real denominator is
-unrun, so no observed class count or higher authority exists.
+reopen.  At exact commit `785b4611`, the fixed campaign returned exit zero,
+published `RESULT`, its SP2 partition, and root-last `COMPLETE`, and deeply
+publicly reopened all 32 members.  Its selected labelled stratum has 10 exact
+SP2 classes of sizes `1/3/3/6/3/3/3/6/1/3`, 22 duplicate presentations, and
+zero unresolved.  This is a bounded exact identity/equivalence result, not a
+global quotient, external novelty result, or higher lifecycle authority.
 
 A deterministic search scorer or ranker still belongs to this proposal layer;
 only the released exact-verifier path can establish an exact scientific claim.
@@ -128,8 +132,16 @@ category algebra. Independent C7 now passes at strict candidate scope for the
 four A1 members of ranks 2--5: the separate path replays all eight F/R C7
 identities, closes all six cross-member pairs by rank-cardinality obstruction,
 and recovers the unique level-1 full-category cross-path. It is not a family or
-category census. Released category identity/admission, transitive release,
-qualification, and common-writer traversal remain open.
+category census. The exact four-member symmetry evidence now composes with two
+factorized category-coordinate siblings into one six-member authority-free
+qualification, 611-artifact portable package, and common-writer traversal. Its
+public view retains nine mathematical records, eleven memberships, eleven
+physical presentations, and twelve assurance occurrences. The ADR-0050
+projector separately derives P0/P1/P2 and one exact run-local P3; a two-clean
+development trial agrees at P0/P1/P2 and validates each P3 independently.
+Construction/relation-edge closure, released category identity/admission,
+authority-bearing scope, trust, activation, and every product authority remain
+open.
 Matrix-valued local
 verification exists, while general matrix solving and quotient/census
 capabilities remain claim-triggered open work.
@@ -206,12 +218,14 @@ uses the already proved mathematical identity to decide whether to add a
 category row or only new presentations, assurances, and origins. The complete
 single-package Vec(Z2) vertical and a real two-package rank-one existing-
 identity extension through generation two both pass. Release/bootstrap
-authentication, canonical scientific-root equality, symmetry-package routing,
-and activation remain open. The package-bound category router derives its
-domain from the exact package root: current scalar F/R packages traverse the
-writer, while every other well-formed profile returns nonterminal no-write
-`INDETERMINATE` before full package replay, product-state access, locking, or
-writer invocation.
+authentication and activation remain open. The package-bound router derives
+its domain from the exact package root: current scalar F/R and the exact
+six-member category/symmetry package traverse the writer, while every other
+well-formed registered profile returns nonterminal no-write `INDETERMINATE`
+before full package replay, product-state access, locking, or writer
+invocation. The ADR-0050 projector and two-clean development trial close
+P0/P1/P2 equality and independent run-local P3 receipt validation, not edge
+adequacy, final-tip qualification, trust, or product authority.
 
 One source-blind guarded writer is designed to serve both category and symmetry
 proposals. It
@@ -222,9 +236,9 @@ annex. This layer is not yet activated as the production current view/writer.
 The candidate implements these mechanics across two real qualified packages,
 including commit-response-loss recovery, collision quarantine, reopen, and
 deterministic clean replay. It is not production authority until the release
-contract is activated, canonical scientific-root equality and symmetry-package
-routing are closed, and a lineage-independent scientific product projection
-supports repeated clean-genesis comparison.
+contract is activated, construction/relation-edge adequacy and selected-tip
+qualification close, and the accepted trust record authenticates the repeated
+clean-genesis comparison evidence.
 
 ### Construction and realization layer
 

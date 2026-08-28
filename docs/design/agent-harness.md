@@ -35,16 +35,18 @@ explicit package/replay interface, while G6 remains `not_implemented`. This is
 not a path-based impact selector and
 does not replace scientific dependency review.
 
-**Current theory-product boundary (2026-08-18):** this harness supplies a
+**Current theory-product boundary (2026-08-27):** this harness supplies a
 control and capability boundary, not a database-release proof. The causal
 scalar solver/verifier emits a content-bound qualification package and an
 authority-free current-view/writer candidate passes one complete Vec(Z2)
 package and a real two-package rank-one existing-identity extension.
-The package-bound category router sends current scalar F/R packages to the
-writer and returns nonterminal no-write `INDETERMINATE` for every other well-
-formed profile before full package replay, product-state access, locking, or
-writer invocation. Release/bootstrap, canonical scientific-root comparison,
-symmetry-package routing, and activation remain open;
+The package-bound router sends current scalar F/R packages and the exact
+six-member category/symmetry package to the common writer, while unsupported
+registered profiles return nonterminal no-write `INDETERMINATE` before full
+package replay or product-state access. The ADR-0050 two-clean development
+trial closes P0/P1/P2 equality and independent run-local P3 receipt mechanics.
+Release/bootstrap, edge adequacy, selected-tip qualification, trust, and
+activation remain open;
 the A1 symmetry constructor has raw causal archival, four typed memberships,
 primary N/F/R transport/local validity/SP2, and separately implemented per-
 member local-validity replay. Its candidate C6 assurance join now binds exact
@@ -52,8 +54,8 @@ primary/independent evidence without category-algebra recomputation.
 Independent C7 now passes at strict candidate scope for four A1 members of
 ranks 2--5, eight F/R identities, all six rank-cardinality pair obstructions,
 and the unique level-1 full-category cross-path. It is not a family/category
-census. Released category identity/admission, transitive release,
-qualification, and writer traversal remain open.
+census. The six-member traversal above does not close released category
+identity/admission, edge adequacy, trust, activation, or product authority.
 Discovery actions
 that stop at local object-existence checks therefore have no product-admission,
 equivalence, novelty, or external-union authority. [ROADMAP section 5](../ROADMAP.md)

@@ -304,12 +304,15 @@ def execute(rows, *, math_prefix, progress=None):
     }
 
 
-def validate_reopened(resolved, body_rows, source_rows, *, math_prefix):
+def validate_reopened(
+        resolved, body_rows, source_rows, *, math_prefix,
+        implementation_repo=None):
     validated = validate_source_rows(source_rows)
-    implementation = C7_RECORD.implementation_document()
+    implementation = C7_RECORD.implementation_document(implementation_repo)
     implementation_reference = C7_RECORD.implementation_reference(implementation)
     referenced = {}
-    for reference, raw in C7_RECORD.implementation_assignments(implementation):
+    for reference, raw in C7_RECORD.implementation_assignments(
+            implementation, implementation_repo):
         if resolved.artifact_bytes(reference["artifact_id"]) != raw:
             _reject("independent C7 implementation source bytes changed")
         referenced[reference["artifact_id"]] = reference

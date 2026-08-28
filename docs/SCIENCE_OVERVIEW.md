@@ -17,8 +17,12 @@
 > quadratic-form stratum and its fixed terminal owner are now
 > implementation-qualified.  Only fully published same-plan bridge members
 > survive interruption, and an SP2 partition is withheld unless all 32
-> members are terminal.  The real campaign remains unrun, so its class count,
-> external status, and discovery status remain open.
+> members are terminal.  At exact commit `785b4611`, the campaign returned
+> exit zero after publishing its root-last terminal documents and deeply
+> publicly reopening all 32 outcomes.  The selected labelled stratum has 10
+> exact SP2 classes, 22 duplicate presentations, and zero unresolved.  This
+> closes bounded internal identity/equivalence, not global family coverage,
+> external status, novelty, or lifecycle authority.
 > External three-database comparison and stronger assurance proceed after
 > candidate freeze and may finish asynchronously.  See
 > [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),

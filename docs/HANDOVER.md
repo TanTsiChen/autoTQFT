@@ -14,11 +14,20 @@
 > the shared complete scalar retained-outcome path and a fresh public reopen;
 > it remains known-family plumbing rather than discovery or LLM evidence.  The
 > complete 32-point quadratic-form successor and its conservative terminal
-> campaign owner are implemented and focused-qualified; from the reviewed
-> clean commit containing those bytes, run the fixed denominator in a visible
-> immutable `tmux` safe copy,
-> and inspect the all-member SP2 partition.  Do not reuse partial staging or
-> infer a partition from unresolved members.  The real generated-LLM pair
+> campaign owner are implemented and focused-qualified.  At exact commit
+> `785b4611`, the fixed campaign returned zero, published root-last complete
+> evidence, and deeply publicly reopened all 32 presentations.  Its selected
+> labelled stratum has zero unresolved members and ten exact SP2 classes of
+> sizes `1/3/3/6/3/3/3/6/1/3`, hence 22 duplicate presentations.  Freeze and
+> inspect that measured calibration before selecting and preregistering the
+> next bounded search stratum.  Do not reuse the terminal campaign or infer ten
+> new categories, a global quotient/census, or external novelty.  The separate
+> product line has now rebuilt and reopened the six-member qualification and 611-artifact
+> package at exact commit `785b4611`; two clean product directories agree at
+> the ADR-0050 scope and P0/P1/P2, and each P3 validates one complete commit
+> receipt. P3 equality is not required. Edge adequacy, fresh selected-tip
+> qualification, trust, immutable activation, and every product authority
+> remain open. The real generated-LLM pair
 > remains pending a real harness.  Keep long work
 > observable in named `tmux` safe copies and continue
 > disjoint development rather than serializing the project behind it.  The
@@ -395,8 +404,11 @@ only the narrative and the working-style distillation.
 > now derives the exact profile domain from the package root: supported scalar
 > F/R packages continue to the existing writer, while a well-formed unsupported
 > profile returns no-write `INDETERMINATE` before full package replay, product
-> layout, locking, or writer invocation. Release/bootstrap activation, canonical
-> scientific-root equality, and symmetry-package routing remain open. The A1
+> layout, locking, or writer invocation. The exact six-member
+> factorized-siblings/A1 package now also traverses the common router/writer,
+> and its two-clean ADR-0050 trial closes P0/P1/P2 plus independent run-local
+> P3 receipt mechanics. Release/bootstrap activation, edge adequacy, selected-
+> tip qualification, and trust remain open. The A1
 > symmetry pilot now has raw causal
 > attempt/package archival, four typed construction-presentation memberships,
 > lossless N/F/R transport, subject-bound F then R validity, primary SP2, and
@@ -411,8 +423,11 @@ only the narrative and the working-style distillation.
 > scope for all four ranks 2--5: its separate implementation replays eight F/R
 > C7 identities, closes all six cross-member pairs by rank-cardinality
 > obstruction, and recovers the unique level-1 full-category cross-path. It is
-> not a family/category census. Released category identity/admission,
-> transitive release qualification, and common-writer traversal remain open.
+> not a family/category census. The four-member A1 chain now composes with two
+> factorized category-coordinate siblings into the exact six-member
+> authority-free qualification, package, common-writer traversal, and
+> ADR-0050 two-clean comparison. Released category identity/admission, edge
+> adequacy, trust, and immutable activation remain open.
 > One current88 relation and
 > all four retained admission receipts pass the additive current validator;
 > all four real admission manifests now also pass their exact closed-DAG,

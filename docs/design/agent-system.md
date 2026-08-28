@@ -355,7 +355,7 @@ deduplication. The project must maintain an open-literature knowledge plane for
 proposal and theorem strategy, but literature coverage is not a per-candidate
 admission condition and carries no verifier authority.
 
-**Current product correction (2026-08-18):** the controller and these local
+**Current product correction (2026-08-27):** the controller and these local
 discovery actions are not the autonomous theory database. The admission action
 proves only the selected object-existence proposition; it cannot write
 canonical product state and has no equivalence, novelty, coverage, or external
@@ -365,10 +365,12 @@ real two-package rank-one existing-identity extension now passes. A package-
 bound category router sends current scalar F/R packages to the writer and
 returns nonterminal no-write `INDETERMINATE` for every other well-formed
 profile before full package replay, product-state access, locking, or writer
-invocation. Release/bootstrap, canonical scientific-root comparison,
-symmetry-package routing, and activation remain open. Unavailable or boundary-
-invalid release-package input already fails before any product/archive layout
-is created.
+invocation. The exact six-member category/symmetry package now also traverses
+the same common writer, and its ADR-0050 two-clean development trial closes
+P0/P1/P2 equality plus independent run-local P3 receipt mechanics. Edge
+adequacy, fresh selected-tip qualification, release/bootstrap, trust, and
+activation remain open. Unavailable or boundary-invalid release-package input
+still fails before any product/archive layout is created.
 The symmetry lane has raw causal attempt/package archival, typed memberships,
 primary N/F/R transport/local validity/SP2, and separately implemented per-
 member local-validity replay for all four A1 members. Its candidate C6
@@ -381,9 +383,11 @@ not reminted absent a selected current consumer. Independent C7 now passes at
 strict candidate scope for the
 four ranks 2--5, all eight F/R identities, all six rank-cardinality pair
 obstructions, and the unique level-1 full-category cross-path. It is not a
-family/category census. Released category identity/admission, transitive
-release, qualification, and writer traversal remain the next deterministic
-Stage-I integration steps; optional agent-proposal
+family/category census. The exact four-member A1 evidence now composes with
+two category-coordinate siblings into the authority-free six-member package,
+common-writer traversal, and ADR-0050 two-clean comparison. Released category
+identity/admission, edge adequacy, trust, activation, and product authority
+remain deterministic Stage-I integration steps; optional agent-proposal
 experiments must not displace them. [ROADMAP section 5](../ROADMAP.md) owns
 current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 records the current point-in-time evidence.

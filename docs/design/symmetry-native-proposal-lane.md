@@ -24,10 +24,16 @@ materializes complete exact `16/27/9` `N/F/R`, and passes local formula checks
 plus the canonical Julia verifier.  Its fixed terminal campaign is also
 implementation-qualified: it delegates to the same bridge, permits only
 complete same-commit/same-input member continuation, and withholds its SP2
-partition if any member is unresolved.  The real 32-member run remains unrun,
-so the immediate symmetry E0 node is execution and inspection of that exact
-denominator—not a claimed 32-class quotient.  Broader discovery-oriented
-symmetry families and the matched real LLM pilot remain separate later nodes.
+partition if any member is unresolved.  At exact commit `785b4611`, that
+campaign returned zero, published `RESULT`, `PARTITION`, and root-last
+`COMPLETE`, and deeply publicly reopened all 32 complete presentations.  Its
+selected labelled stratum has zero unresolved members and ten exact SP2
+classes of sizes `1/3/3/6/3/3/3/6/1/3`, hence 22 duplicate presentations.
+The immediate symmetry E0 node is now to freeze and analyze this measured
+calibration and select the next bounded stratum—not to claim ten new
+categories, a global quotient/census, or external novelty.  Broader
+discovery-oriented symmetry families and the matched real LLM pilot remain
+separate later nodes.
 
 **Status:** architecture plus a proposal-only exact `A1` S0 slice and the first
 finite exact `A1` S1 family manifest. The listed S1 levels have complete
@@ -58,12 +64,14 @@ Independent C7 now passes at strict candidate scope for the four members of
 ranks 2--5: the separate implementation replays all eight F/R C7 identities,
 closes all six unordered cross-member pairs by rank-cardinality obstruction,
 and recovers the unique level-1 full-category cross-path. This is not a family
-or category census. Transitive release closure, released category identity/
-admission, release qualification, and traversal of the authority-free common
-current-view/writer remain open. That writer's real category two-package
-extension and package-bound scalar-F/R-versus-unsupported routing pass, while
-release/bootstrap, canonical scientific-root equality, symmetry-package
-routing, and activation remain open.
+or category census. Those four A1 members now compose with two factorized
+category-coordinate siblings into the exact six-member authority-free
+qualification, package, common-writer traversal, and ADR-0050 two-clean
+P0/P1/P2 plus independently validated P3 mechanics. The writer's scalar
+controls and unsupported no-write route also pass. Released category identity/
+admission, construction/relation-edge adequacy, selected-tip qualification,
+release/bootstrap, trust, activation, census, and product authority remain
+open.
 
 Older immediate-next statements later in this document that still place N/F/R
 transport, primary SP2, or the separate local-validity kernel before this

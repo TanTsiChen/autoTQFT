@@ -456,10 +456,11 @@ def _pair_primary_receipt(reference, raw, subject, level,
     return receipt
 
 
-def _pair_join_implementation():
+def _pair_join_implementation(repo=None):
     relative = "prototype/category_l0_exact_independent_c6_archive_core_candidate.py"
+    snapshot_repo = C6._REPO if repo is None else os.fspath(repo)
     try:
-        raw = open(os.path.join(C6._REPO, relative), "rb").read()
+        raw = open(os.path.join(snapshot_repo, relative), "rb").read()
     except OSError as exc:
         raise ExactIndependentC6ArchiveCoreUnavailable(
             "independent C6 pair join implementation is unavailable") from exc
@@ -521,7 +522,9 @@ def _assurance_receipt(
         outcome="PROVED")
 
 
-def _build_pair_receipts(pair, common, fusion_primary, braided_primary):
+def _build_pair_receipts(
+        pair, common, fusion_primary, braided_primary,
+        *, implementation_repo=None):
     f_stage = common["kernel"]["fusion_results"][0]["fusion"]
     r_kernel = common["kernel"]["braided_results"][0]
     f_trace = C6._f_trace(
@@ -567,7 +570,8 @@ def _build_pair_receipts(pair, common, fusion_primary, braided_primary):
             braided_independent["body"]["outcome"] != "PROVED"):
         _reject(
             "independent C6 pair cannot compose a non-positive replay")
-    join_reference, join_raw = _pair_join_implementation()
+    join_reference, join_raw = _pair_join_implementation(
+        implementation_repo)
     join_closure = sorted(
         [join_reference, *common["component_closure"]],
         key=lambda row: row["artifact_id"])
@@ -692,8 +696,8 @@ def execute_primary_pair(source_id, source_schema, source_root_raw, pair,
 
 def validate_primary_pair_reopened(
         resolved, root_id, artifact_index, source_id, source_schema,
-        source_root_raw, pair, body):
-    """Deep-replay one archived F/R two-path receipt chain without Julia."""
+        source_root_raw, pair, body, *, implementation_repo=None):
+    """Deep-replay one F/R chain against its selected source checkout."""
     indexed = {row["artifact_id"]: row for row in artifact_index}
     physical = set(resolved.artifact_ids) - {
         root_id, resolved.manifest["body"]["profile_registry"]["artifact_id"]}
@@ -741,7 +745,8 @@ def validate_primary_pair_reopened(
                 input_state["raw"]):
         _reject("independent C6 pair input changed")
     (implementation, implementation_raw, implementation_reference,
-     component_closure, sources) = C6._implementation_snapshot()
+     component_closure, sources) = C6._implementation_snapshot(
+         implementation_repo)
     if (
             body["independent_implementation"] != implementation_reference or
             resolved.artifact_bytes(implementation_reference[
@@ -781,7 +786,8 @@ def validate_primary_pair_reopened(
         "kernel": kernel,
     }
     receipts = _build_pair_receipts(
-        pair, common, fusion_primary, braided_primary)
+        pair, common, fusion_primary, braided_primary,
+        implementation_repo=implementation_repo)
     expected_paths = {
         "fusion": {
             "subject": pair["fusion_subject"],
@@ -851,8 +857,9 @@ def validate_primary_pair_reopened(
 
 def validate_reopened(
         resolved, root_id, artifact_index, source_id, source_schema,
-        source_root_raw, source_rows, body, *, contract_proposition):
-    """Replay the independent implementation, kernel, and receipt joins."""
+        source_root_raw, source_rows, body, *, contract_proposition,
+        implementation_repo=None):
+    """Replay implementation, kernel, and receipts from one source checkout."""
     indexed = {row["artifact_id"]: row for row in artifact_index}
     physical = set(resolved.artifact_ids) - {
         root_id, resolved.manifest["body"]["profile_registry"]["artifact_id"]}
@@ -876,7 +883,8 @@ def validate_reopened(
                 input_state["raw"]):
         _reject("independent C6 input changed")
     (implementation, implementation_raw, implementation_reference,
-     component_closure, sources) = C6._implementation_snapshot()
+     component_closure, sources) = C6._implementation_snapshot(
+         implementation_repo)
     if (
             body["independent_implementation"] != implementation_reference or
             resolved.artifact_bytes(implementation_reference["artifact_id"]) !=

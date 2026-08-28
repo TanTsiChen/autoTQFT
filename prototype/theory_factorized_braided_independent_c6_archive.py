@@ -102,14 +102,15 @@ def _copy_exact(value):
     return CI.loads_exact_json(CI.canonical_json(value))
 
 
-def _binding(relative):
-    raw = (_ROOT / relative).read_bytes()
+def _binding(relative, repo=None):
+    source_root = _ROOT if repo is None else Path(repo)
+    raw = (source_root / relative).read_bytes()
     return {"path": relative, "byte_count": len(raw), "sha256": _sha256(raw)}
 
 
-def _implementation_reference():
+def _implementation_reference(repo=None):
     try:
-        bindings = [_binding(relative) for relative in _SOURCE_PATHS]
+        bindings = [_binding(relative, repo) for relative in _SOURCE_PATHS]
     except OSError as exc:
         raise FactorizedBraidedIndependentC6Unavailable(
             "factorized independent-C6 source is unavailable") from exc
@@ -322,7 +323,7 @@ def _deep_validate(resolved, discovery_directory, source_root,
     body = root["body"]
     if (
             root["assurance_id"] != root_id or
-            body["implementation"] != _implementation_reference() or
+            body["implementation"] != _implementation_reference(repo) or
             body["source_verification_manifest_id"] != source_manifest_id):
         _reject("factorized C6 implementation or source manifest changed")
     source_summary, source_resolved, source_document, source_raw = _open_primary(
@@ -341,6 +342,7 @@ def _deep_validate(resolved, discovery_directory, source_root,
             source_rows,
             body,
             contract_proposition=CONTRACT_PROPOSITION,
+            implementation_repo=repo,
         )
     except CORE.ExactIndependentC6ArchiveCoreRejected as exc:
         raise FactorizedBraidedIndependentC6Rejected(str(exc)) from exc

@@ -204,14 +204,16 @@ def _component_reference(relative, raw):
         artifact_id, schema, raw, media_type=media_type)
 
 
-def _implementation_snapshot():
+def _implementation_snapshot(repo=None):
+    """Bind exact implementation bytes from the selected source checkout."""
+    snapshot_repo = _REPO if repo is None else os.fspath(repo)
     if any(relative.endswith("/Verify.jl") for relative in _COMPONENT_FILES):
         raise CausalFamilyIndependentC6Rejected(
             "family independent C6 imported the primary verifier")
     rows = []
     sources = {}
     for relative in _COMPONENT_FILES:
-        with open(os.path.join(_REPO, relative), "rb") as handle:
+        with open(os.path.join(snapshot_repo, relative), "rb") as handle:
             raw = handle.read()
         sources[relative] = raw
         rows.append({

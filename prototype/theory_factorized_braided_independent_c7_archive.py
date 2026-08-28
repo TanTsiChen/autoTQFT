@@ -107,14 +107,15 @@ def _parse_json(raw, label):
         raise FactorizedBraidedIndependentC7ArchiveRejected(str(exc)) from exc
 
 
-def _binding(relative):
-    raw = (_ROOT / relative).read_bytes()
+def _binding(relative, repo=None):
+    source_root = _ROOT if repo is None else Path(repo)
+    raw = (source_root / relative).read_bytes()
     return {"path": relative, "byte_count": len(raw), "sha256": _sha256(raw)}
 
 
-def _implementation_reference():
+def _implementation_reference(repo=None):
     try:
-        bindings = [_binding(relative) for relative in _SOURCE_PATHS]
+        bindings = [_binding(relative, repo) for relative in _SOURCE_PATHS]
     except OSError as exc:
         raise FactorizedBraidedIndependentC7ArchiveUnavailable(
             "factorized C7 implementation source is unavailable") from exc
@@ -386,7 +387,7 @@ def _deep_validate(resolved, discovery_directory, source_root, repo):
     if root["assurance_id"] != root_id:
         _reject("factorized C7 root address changed")
     body = root["body"]
-    if body["implementation"] != _implementation_reference():
+    if body["implementation"] != _implementation_reference(repo):
         _reject("factorized C7 implementation bytes changed")
     indexed = {row["artifact_id"]: row for row in body["artifact_index"]}
     physical = set(resolved.artifact_ids) - {
@@ -408,7 +409,7 @@ def _deep_validate(resolved, discovery_directory, source_root, repo):
     try:
         implementation_reference, orders, children = CORE.validate_reopened(
             resolved, (body["row"],), (plain_source,),
-            math_prefix=MATH_PREFIX)
+            math_prefix=MATH_PREFIX, implementation_repo=repo)
     except CORE.ExactIndependentC7ArchiveCoreRejected as exc:
         raise FactorizedBraidedIndependentC7ArchiveRejected(str(exc)) from exc
     if body["independent_c7_implementation"] != implementation_reference:

@@ -23,21 +23,27 @@ head. Public positive minting is additionally fail-closed before planning
 because the current ruleset and payload envelope cannot type the new category
 records truthfully; only isolated fault-injected tests exercise this candidate.
 
-The causal scalar path, extended through the 2026-08-18 checkpoint, supplies a
-stronger admissible input than the old debug-KB transaction: one freshly reloadable finite-family
-qualification package with complete identities, independent C6/C7 assurance,
-memberships, and origins. An authority-free minimal current-view/common-writer
-candidate now loads one snapshot, runs cheap exact accounting/collision checks,
-retains every occurrence, invokes no category algebra or equivalence search,
-and passes one complete Vec(Z2) package with interruption/retry controls. A
-real two-package rank-one existing-identity extension also passes generation
-two, reopen, recovery, retry, and deterministic clean replay. It is not a
-released protocol. Its package-bound category router sends current scalar F/R
-packages to the writer and returns nonterminal no-write `INDETERMINATE` for
-every other well-formed profile before full replay, product-state access,
-locking, or writer invocation. Release/bootstrap, canonical repeated-genesis
-comparison, symmetry-package routing, and activation remain open. This draft's
-broader future invariants do not make unimplemented
+The causal product path, extended through the 2026-08-27 checkpoint, supplies
+stronger admissible inputs than the old debug-KB transaction: freshly
+reloadable finite-family packages with complete identities, independent C6/C7
+assurance, memberships, and origins. An authority-free minimal
+current-view/common-writer loads one snapshot, runs cheap exact
+accounting/collision checks, retains every occurrence, and invokes no category
+algebra or equivalence search. It passes the complete scalar controls and one
+qualified six-member category/symmetry package, whose public view retains nine
+records, eleven memberships, eleven physical presentations, and twelve
+assurance occurrences. Interruption, retry, recovery, idempotence, and durable
+reopen use the same transaction owner. Unsupported registered profiles remain
+no-write `INDETERMINATE` before product-state access.
+
+ADR 0050's separate authority-free comparison candidate derives P0/P1/P2 from
+the authenticated public-view closure and retains exact transaction lineage in
+P3. Scientific clean-run equality applies to P0/P1/P2; every P3 must validate
+independently, but P3 equality is not required. This is not a released
+protocol. Construction/relation-edge closure, authority-bearing current scope,
+released category identity/admission, out-of-package trust, immutable
+activation, clean genesis, and external-union closure remain open. This
+draft's broader future invariants do not make unimplemented
 adversarial machinery a prerequisite for that selected Stage-I slice.
 
 **Purpose:** explore durable-write invariants without selecting an implementation

@@ -81,18 +81,29 @@
 > the real singleton/batch SP2 Julia controls pass.  Per-member exact input
 > dimensions and elapsed time plus timed verifier/replay/SP2 phase returns now
 > close its observability-before-launch boundary.  This closes campaign
-> implementation and continuation qualification, not its real denominator.
+> implementation and continuation qualification, not a terminal denominator.
 > The first clean-commit one-member observability preflight failed closed
 > before publishing any member or terminal document because the outer wrapper
 > supplied an absolute candidate path to the bridge's safe-relative-path API.
 > The preserved root contains only `PLAN` and materialized inputs, reports zero
 > published members, and is ineligible for continuation after the code change.
 > The wrapper now supplies fixed relative `CANDIDATE.json`, with a direct
-> production-call regression locking that contract.  No clean-commit 32-point
-> retained-outcome run, observed SP2 class count, external comparison, or
-> novelty claim has yet closed.  Repeating the one-member preflight from the
-> new exact commit, then executing and inspecting the terminal denominator, is
-> the immediate E0 node.
+> production-call regression locking that contract.  A new one-member
+> preflight at exact commit `785b4611` returned a complete publicly reopenable
+> bridge root.  The same fixed campaign then returned exit zero after
+> publishing `RESULT`, the SP2 partition, and root-last `COMPLETE` and deeply
+> publicly reopening all 32 members.  It has 32 terminal identities, zero
+> unresolved members, 10 exact selected-stratum SP2 classes, and 22 duplicate
+> presentations.  This closes the fixed-denominator execution and inspection
+> prerequisite, not global family coverage, external comparison or novelty,
+> admission, release, writer, product, or resume authority.
+> In the independent product line, exact commit `785b4611` rebuilt and
+> publicly reopened the six-member qualification and 611-artifact package.
+> Two fresh products agree at the ADR-0050 scope and P0/P1/P2, while each P3
+> independently validates one generation-one transaction receipt. P3 equality
+> was observed but is not required. Construction/relation-edge adequacy,
+> selected-final-tip qualification, trust, immutable activation, and every
+> released product authority remain open; this evidence does not block search.
 > These known controls grant no discovery,
 > novelty, release, or product authority.  The real generated-LLM matched pair
 > is implemented but remains scientifically unrun until a real configured

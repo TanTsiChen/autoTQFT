@@ -196,23 +196,22 @@
 
 **Status:** prototype; replaceable; not released authority
 
-**Current causal boundary (audited 2026-08-20):** ADR 0039 supersedes ADR
+**Current causal boundary (audited 2026-08-27):** ADR 0039 supersedes ADR
 0009's monolithic process topology. The scalar multiplicity-free path now
 publishes a durable complete finite-family package, runs one-object validity,
 finite coverage/quotients, primary identity, independently implemented C6/C7,
 lossless admission grouping, and a fresh qualification package as separate
 claims. An authority-free current-view/common-writer candidate that performs
-no category algebra now passes the complete single-package Vec(Z2) vertical.
-Two independently qualified rank-one packages with equal mathematical
-identities and distinct exact memberships also pass generation-two extension,
-reopen, recovery, and deterministic clean replay. Release/bootstrap,
-canonical scientific-root comparison, symmetry-package routing, and activation
-remain open; unavailable or boundary-invalid package input now fails before any
-product/archive layout is created. A package-bound category router derives its
-profile domain from the exact package root: current scalar F/R packages proceed
-to the guarded writer, while any other well-formed profile remains no-write
-`INDETERMINATE` before full package replay, product layout, locking, or writer
-invocation. The symmetry A1 family now
+no category algebra passes the scalar controls and the exact six-member
+category/symmetry package. Its package-bound router derives the profile domain
+from the exact package root: registered scalar F/R and six-member packages
+proceed to the guarded writer, while other well-formed registered profiles
+remain no-write `INDETERMINATE` before product-state access. The ADR-0050
+two-clean development trial closes P0/P1/P2 equality and independently
+validates each run-local P3 receipt. Construction/relation-edge adequacy,
+fresh selected-tip qualification, release/bootstrap, trust, and activation
+remain open; unavailable or boundary-invalid package input still fails before
+any product/archive layout is created. The symmetry A1 family now
 has raw causal
 attempt/package archival, four typed construction-presentation memberships,
 lossless N/F/R transport, fresh subject-bound F then dependent-R validity,
@@ -232,9 +231,12 @@ scope for the four A1 members of
 ranks 2--5: the separate implementation replays all eight F/R C7 identities,
 closes all six unordered cross-member pairs by simple-object-rank cardinality
 obstruction, and recovers the unique level-1 full-category cross-path. This is
-not a family/category census. Released category identity/admission, transitive
-release qualification, and common-writer traversal remain open; matrix
-generality remains claim-triggered. [ROADMAP section 5](../docs/ROADMAP.md)
+not a family/category census. Those four members now compose with two
+factorized category-coordinate siblings into the exact six-member authority-
+free qualification, package, common-writer traversal, and ADR-0050 two-clean
+comparison described above. Released identity/admission, edge adequacy, trust,
+activation, and product authority remain open; matrix generality remains
+claim-triggered. [ROADMAP section 5](../docs/ROADMAP.md)
 owns current status and the current88 reader's claim-scoped place; the
 [repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 records the current point-in-time evidence.
@@ -2350,16 +2352,19 @@ the parent performs only exact action-local result checking, while a later
   adversarial control implement package-bound capability routing at candidate
   scope. The request names only a package ID and expected current head; the
   exact package root supplies a content-bound source lane and membership-
-  profile domain. The immutable supported set contains only the current
-  category-coordinate scalar F/R bridges and delegates those packages to the
-  existing full replay/writer. Every other well-formed declared domain returns
+  profile domain. The immutable supported set contains the current
+  category-coordinate scalar F/R bridges and the exact six-member
+  factorized-siblings/A1 lane-neutral package; both delegate to the existing
+  full replay/common writer. Every other well-formed declared domain returns
   no-write `INDETERMINATE` after the cheap root decision and before full package
   replay, product layout, locking, or writer invocation. Missing or
   malformed roots reject instead of masquerading as unsupported science. Paths
   never enter request/result identity, and the router grants no category,
   release, current-view, writer, product, census, novelty, union, or genesis
-  authority. Release/bootstrap activation, canonical scientific-root equality,
-  and symmetry-package routing remain open.
+  authority. The lane-neutral ADR-0050 projector and two-clean development
+  trial close P0/P1/P2 plus independently validated run-local P3 receipt
+  mechanics. Release/bootstrap, edge adequacy, selected-tip qualification,
+  trust, and activation remain open.
 - `symmetry_a1_s1.py` + `symmetry_a1_s1_campaign.py` +
   `campaigns/symmetry_a1_s1_release_v1.json` +
   `schemas/symmetry_a1_s1_artifact_v1.schema.json` +
@@ -2610,8 +2615,9 @@ are separate propositions.
   proposal adapter and finite-symmetry bridge now accept this as their third
   finite family.  These controls do not compute an automorphism quotient,
   terminal SP2 partition, external novelty, admission, release, or product
-  state; the fixed campaign below now owns that downstream computation, but
-  its real retained-outcome denominator is still unrun.
+  state; the fixed campaign below owns that downstream computation.  At exact
+  commit `785b4611`, that campaign returned zero and deeply publicly reopened
+  all 32 complete presentations with its terminal SP2 partition.
 - `symmetry_pointed_quadratic_form_v4_terminal_campaign.py` owns that fixed
   32-member execution and no broader family.  Its immutable `PLAN` binds the
   clean Git commit/tree, exact stratum/ruleset, and all parameter/candidate
@@ -2635,15 +2641,21 @@ are separate propositions.
   partition.  Each member exposes its exact `16/27/9` input dimensions and
   measured operational elapsed time, while the shared outcome owner reports
   ordinary verification, fresh replay, and logical-replay/SP2 phase
-  boundaries with returned or failed elapsed time.  The real 32-point
-  denominator remains unrun.  Its first clean-commit one-member observability
+  boundaries with returned or failed elapsed time.  Its first clean-commit
+  one-member observability
   preflight stopped before publishing a member because this outer wrapper
   passed an absolute candidate path to the bridge's safe-relative-path API.
   The wrapper now passes fixed relative `CANDIDATE.json`, and a direct
   production-call regression locks the bridge invocation.  The preserved
   zero-member root is operational failure evidence, not continuation input.
-  These tests and that failed preflight grant no observed class count,
-  global family census, external comparison,
+  A later clean preflight at exact commit `785b4611` returned one complete
+  publicly reopenable member.  The same fixed campaign then returned zero,
+  published `RESULT`, `PARTITION`, and root-last `COMPLETE`, and deeply
+  publicly reopened all 32 complete `16/27/9` presentations.  Its selected
+  labelled stratum has zero unresolved members and ten exact SP2 classes of
+  sizes `1/3/3/6/3/3/3/6/1/3`, hence 22 duplicate presentations.  The
+  terminal campaign is not a continuation input.  This result grants no ten
+  new categories, global family quotient/census, external comparison or
   novelty, admission, release, writer, or product authority.
 - `candidate_equivalence.py` decides one frozen candidate/reference pair. It
   first proves the candidate profile and the reference based ring. Exhaustive

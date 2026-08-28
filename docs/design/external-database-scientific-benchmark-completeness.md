@@ -24,7 +24,9 @@ benchmark. Search may generate and retain narrower exact categories before
 benchmark closure; each result carries only its closed claims. The benchmark
 cannot be replaced by search yield, and it is not a scheduling prerequisite
 for discovery development. This proportional boundary is fixed by
-[ADR 0048](../decisions/0048-search-mainline-and-proportionate-exact-validation.md).
+[ADR 0048](../decisions/0048-search-mainline-and-proportionate-exact-validation.md)
+and the rapid-loop refinement in
+[ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
 
 This criterion does **not** require proving that the external union, the
 autoTQFT database, or all modular categories of unbounded rank are globally
@@ -186,8 +188,11 @@ The implementation order is scientific rather than format-driven:
    for bounded verified search.
 
 The category-rank lane and the symmetry/Kac--Moody lane both remain required.
-They are complementary proposal coordinates; neither replaces the other, and
-neither changes the benchmark acceptance standard.
+They are complementary scientific coordinates inside rapid search; neither
+replaces the other, and neither changes the benchmark acceptance standard.
+Deterministic, LLM-guided, literature-informed, GAP-backed, and human proposal
+methods may operate in either coordinate and acquire no completeness or
+verdict authority from their origin.
 
 ### 7.1 Current denominator campaign
 

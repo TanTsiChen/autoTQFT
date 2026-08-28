@@ -8,6 +8,7 @@ import copy
 import io
 import os
 from pathlib import Path
+import shutil
 import tempfile
 
 import jsonschema
@@ -117,6 +118,35 @@ def main():
             "byte_count": len(raw),
             "sha256": ASSURE._sha256(raw),
         }
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-factorized-c6-source-bound-") as parent:
+        historical_repo = Path(parent) / "historical"
+        source_paths = (
+            set(ASSURE._SOURCE_PATHS) | set(ASSURE.C6._COMPONENT_FILES))
+        for relative in sorted(source_paths):
+            target = historical_repo / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ASSURE._ROOT / relative, target)
+        changed_source = historical_repo / ASSURE._SOURCE_PATHS[0]
+        changed_source.write_bytes(
+            changed_source.read_bytes() + b"# focused historical wrapper\n")
+        changed_component = (
+            historical_repo / "prototype/theory_boundary_registry.json")
+        registry_document = CI.loads_exact_json(
+            changed_component.read_text(encoding="utf-8"))
+        registry_document["focused_verdict_inert_metadata"] = {
+            "purpose": "prove source-bound independent C6 replay",
+        }
+        changed_component.write_bytes(CI.canonical_bytes(registry_document))
+        assert ASSURE._implementation_reference(
+            historical_repo) != ASSURE._implementation_reference()
+        historical_snapshot = ASSURE.C6._implementation_snapshot(
+            historical_repo)
+        current_snapshot = ASSURE.C6._implementation_snapshot()
+        assert historical_snapshot[2] != current_snapshot[2]
+        assert historical_snapshot[4][
+            "prototype/theory_boundary_registry.json"] == (
+                changed_component.read_bytes())
     registry = ASSURE._profile_registry()
     assert ASSURE.SCHEMA in registry._profiles
     assert ASSURE.PRIMARY.SCHEMA in registry._profiles
@@ -207,7 +237,7 @@ def main():
     print(
         "theory_factorized_braided_independent_c6_archive_test=PASS "
         "source_member=1 fusion=1 braided=1 fresh_process=1 "
-        "default_unrun=true authority=false")
+        "historical_source_bound=true default_unrun=true authority=false")
 
 
 if __name__ == "__main__":

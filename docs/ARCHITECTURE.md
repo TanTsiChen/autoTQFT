@@ -10,7 +10,12 @@
 > is independent of category versus symmetry coordinates, and only complete
 > exact asserted data count as verified yield.  See the
 > [2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
-> before treating older current/next prose as live status.
+> before treating older current/next prose as live status.  At the product
+> boundary, the exact six-member category/symmetry package now crosses the
+> authority-free common writer, and a two-clean ADR-0050 trial closes
+> P0/P1/P2 equality plus independent run-local P3 receipt validation. Edge
+> adequacy, fresh selected-tip qualification, trust, activation, and every
+> released product authority remain open.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and

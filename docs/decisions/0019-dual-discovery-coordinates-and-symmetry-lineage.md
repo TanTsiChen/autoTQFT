@@ -27,6 +27,16 @@ refinement hierarchy)
 > claiming the symmetry lane complete or changing the independent family-
 > completeness proposition in D2.
 
+> **Implementation successor (2026-08-27):** the exact four-member A1
+> evidence now composes with two factorized category-coordinate siblings into
+> a six-member authority-free qualification, portable package, common-writer
+> traversal, and ADR-0050 two-clean P0/P1/P2 comparison with independent P3
+> receipt validation. This closes the earlier routing/traversal mechanics, not
+> released category identity/admission, construction/relation-edge adequacy,
+> final-tip qualification, trust, activation, census, novelty, or product
+> authority. The two scientific coordinates remain distinct; proposal methods
+> remain orthogonal to both.
+
 ## Context
 
 The current implementation organizes production search primarily by

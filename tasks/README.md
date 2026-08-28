@@ -86,6 +86,12 @@ and the result is not ten new categories, a global census, external novelty,
 admission, release, writer, or product authority.  The detailed evidence and
 opening gate are in the
 [calibration review](../docs/reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md).
+The preselected Z5 survivor-1-versus-10 pair has since terminally reopened as
+`EQUIVALENT` at exact commit `e6b475d7` through a bounded exact
+permutation-gauge witness.  It removes one duplicate presentation pair without
+creating a global quotient or distinct-category count; the remaining Z5
+compile/verify coverage still gates the Z14 budget freeze.  See the
+[focused pair review](../docs/reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 
 The disjoint `T-PRODUCT-COMP` mechanism has also advanced without becoming a
 search gate. Exact commit `785b4611` rebuilt and publicly reopened the

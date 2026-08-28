@@ -92,7 +92,7 @@
 > preflight at exact commit `785b4611` returned a complete publicly reopenable
 > bridge root.  The same fixed campaign then returned exit zero after
 > publishing `RESULT`, the SP2 partition, and root-last `COMPLETE` and deeply
-> publicly reopening all 32 members.  It has 32 terminal identities, zero
+> publicly reopening all 32 members.  It has 32 terminal presentations, zero
 > unresolved members, 10 exact selected-stratum SP2 classes, and 22 duplicate
 > presentations.  This closes the fixed-denominator execution and inspection
 > prerequisite, not global family coverage, external comparison or novelty,
@@ -104,10 +104,14 @@
 > target behind terminal completion of the smaller `Z5+5` mechanical
 > complete-`N/F` compile, canonical-verifier, and selected-equivalence
 > calibration plus an explicit frozen Z14 execution budget.  Four current Z5
-> verification bundles deeply reopen as `PROVED`; selected equivalence remains
-> unresolved, so no distinct-category count follows.  The detailed evidence
-> and nonclaims are in the
+> verification bundles deeply reopen as `PROVED`.  At exact commit
+> `e6b475d7`, the preselected survivor-1-versus-10 pair deeply reopens as
+> `EQUIVALENT` with a replayed exact permutation-gauge witness; this removes
+> one duplicate pair but does not quotient the ten keys or supply a
+> distinct-category count.  The detailed evidence and nonclaims are in the
 > [calibration review](docs/reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md).
+> The focused equivalence evidence and performance boundary are in the
+> [Z5 pair review](docs/reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 > In the independent product line, exact commit `785b4611` rebuilt and
 > publicly reopened the six-member qualification and 611-artifact package.
 > Two fresh products agree at the ADR-0050 scope and P0/P1/P2, while each P3

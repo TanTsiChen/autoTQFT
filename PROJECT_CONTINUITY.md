@@ -178,12 +178,23 @@ commit/tree and exact input bytes, orphans incomplete staging, and forms a
 selected-denominator SP2 equivalence partition only after all 32 members
 publicly reopen.  At exact commit `785b4611`, the campaign returned exit zero,
 published its root-last terminal documents, and deeply publicly reopened all
-32 members.  The selected labelled stratum has 32 terminal identities, zero
+32 members.  The selected labelled stratum has 32 terminal presentations, zero
 unresolved members, 10 exact SP2 classes, and 22 duplicate presentations.
 This closes its retained-outcome accounting and selected-stratum
 identity/deduplication boundary only.  External comparison, global family
 coverage, novelty, admission, release, writer, and product authority remain
 separate downstream obligations; the terminal campaign is never resume input.
+
+The next frozen calibration keeps `Z14+14` unopened behind terminal `Z5+5`
+complete-`N/F` compilation, canonical verification, and an explicit execution
+budget.  At exact commit `e6b475d7`, the preselected Z5
+survivor-1-versus-10 pair terminally reopens as `EQUIVALENT`: a bounded generic
+permutation-gauge proposal was accepted only after complete exact witness
+replay.  This proves one duplicate presentation pair and validates one
+positive-witness optimization.  It does not quotient all ten Z5 keys, count
+distinct categories, compare proposal methods, establish novelty, or open
+Z14.  The remaining Z5 representatives still have to compile and pass the
+unchanged canonical verifier before the Z14 execution budget can freeze.
 
 ### Count composed reopen work before accepting a retained-outcome path
 

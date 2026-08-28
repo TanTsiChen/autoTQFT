@@ -72,6 +72,13 @@
 > global census, external novelty, lifecycle authority, or reusable terminal
 > campaign.  The evidence and nonclaims are frozen in the
 > [calibration review](../reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md).
+> The preselected Z5 survivor-1-versus-10 pair is now terminally
+> `EQUIVALENT` at exact commit `e6b475d7`: a generic pair-wide bounded
+> permutation-gauge proposer found a complete witness before Singular, and
+> the existing exact dual-basis checker replayed it.  This closes only the
+> selected pair; remaining complete-`N/F` compilation and canonical
+> verification still gate the Z14 budget freeze.  See the
+> [Z5 pair review](../reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
 >
 > A matched real-LLM pair remains pending a real configured model harness.
 > Fake backends, answer-aware responses, or the current controlling agent do

@@ -26,7 +26,13 @@
 > complete-`N/F` compilation, canonical verification, selected equivalence,
 > and a separately frozen Z14 execution budget.  Do not reuse the V4 terminal
 > campaign or infer ten new categories, a global quotient/census, external
-> novelty, or method advantage.  The separate
+> novelty, or method advantage.  The preselected Z5 survivor-1-versus-10 pair
+> has since terminally reopened as `EQUIVALENT` at exact commit `e6b475d7`
+> through the bounded exact permutation-gauge fast path.  This closes that one
+> pair and retires its superseded nonterminal Singular worker; it does not
+> quotient the ten Z5 keys or open Z14.  See the
+> [focused pair review](reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
+> The separate
 > product line has now rebuilt and reopened the six-member qualification and 611-artifact
 > package at exact commit `785b4611`; two clean product directories agree at
 > the ADR-0050 scope and P0/P1/P2, and each P3 validates one complete commit

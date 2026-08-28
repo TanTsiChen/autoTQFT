@@ -36,7 +36,13 @@
 > `Z14+14` cyclic near-group target behind completion of the smaller `Z5+5`
 > mechanical complete-`N/F` compile/verify/equivalence calibration and a
 > separately frozen execution budget.  The absent real-LLM arm blocks method
-> comparison, not deterministic development.  Separately, exact commit
+> comparison, not deterministic development.  At exact commit `e6b475d7`,
+> the preselected Z5 survivor-1-versus-10 pair now terminally reopens as
+> `EQUIVALENT` through a bounded exact permutation-gauge witness, so those two
+> presentations are not two category identities; the other Z5 keys remain
+> outside any global quotient.  See the
+> [optimization and pair-result review](docs/reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
+> Separately, exact commit
 > `785b4611` rebuilt and reopened the six-member category/symmetry
 > qualification and 611-artifact package. Two fresh products agree at the
 > ADR-0050 semantic scope and P0/P1/P2; each run-local P3 independently retains

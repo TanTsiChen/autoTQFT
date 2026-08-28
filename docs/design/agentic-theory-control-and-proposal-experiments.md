@@ -855,8 +855,10 @@ The equal-slot `Z5+5` denominator and common seed-to-exact-`b` boundary are now
 frozen.  The mechanical arm has accounted for all 48 slots and retains 23
 exact occurrences under ten exact-invariant coordinate keys.  Four complete
 survivor bundles currently deep-reopen with the unchanged general matrix
-verifier equal to `PROVED`; their selected equivalence remains unresolved, so
-they are not four distinct categories.  Complete the remaining mechanical
+verifier equal to `PROVED`.  The preselected survivor-1-versus-10 pair now
+deep-reopens as `EQUIVALENT` through a replayed exact permutation-gauge
+witness; those two presentations are one identity, but no quotient of all ten
+keys follows.  Complete the remaining mechanical
 compile/verify/equivalence calibration, then freeze the measured execution
 budget before opening the already frozen `Z14+14` discovery target.  The
 [pointed-V4 calibration review](../reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md)
@@ -865,6 +867,9 @@ remains limited to ansatz or seed proposal until measured terminal evidence
 justifies more; only complete exact presentations accepted by the unchanged
 general matrix verifier and resolved by exact identity/equivalence count as
 distinct category yield.
+The [focused Z5 pair review](../reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md)
+records the bounded-positive optimization, exact terminal bundle, and
+remaining nonclaims.
 
 ## Experiment required before registering a permanent subagent
 

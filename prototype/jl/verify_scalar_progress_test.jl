@@ -73,6 +73,51 @@ end
     @test reordered_decoder.misses == 1
     @test reordered_decoder.hits == 1
 
+    algebraic_token = only(setdiff(
+        collect(keys(reordered_decoder.token_values)), [
+            Verify._EXACT_LITERAL_ZERO_TOKEN,
+            Verify._EXACT_LITERAL_ONE_TOKEN]))
+    literal_replay = Verify._ExactLiteralResidualReplay(
+        reordered_decoder.token_values)
+    Verify._add_exact_literal_term!(
+        literal_replay, 1, algebraic_token,
+        Verify._EXACT_LITERAL_ONE_TOKEN)
+    Verify._add_exact_literal_term!(
+        literal_replay, -1, Verify._EXACT_LITERAL_ONE_TOKEN,
+        algebraic_token)
+    @test Verify._finish_exact_literal_residual!(literal_replay)
+    @test literal_replay.formal_zero_predicates == 1
+    for _ in 1:2
+        Verify._add_exact_literal_term!(
+            literal_replay, 1, algebraic_token, algebraic_token)
+        Verify._add_exact_literal_term!(
+            literal_replay, 1, algebraic_token,
+            Verify._EXACT_LITERAL_ONE_TOKEN)
+        Verify._add_exact_literal_term!(
+            literal_replay, 1, Verify._EXACT_LITERAL_ONE_TOKEN,
+            Verify._EXACT_LITERAL_ONE_TOKEN)
+        @test Verify._finish_exact_literal_residual!(literal_replay)
+    end
+    @test literal_replay.exact_residual_evaluations == 1
+    @test literal_replay.exact_residual_cache_hits == 1
+
+    token_decoder = Verify._ExactSpecValueDecoder()
+    token_first, first_token =
+        Verify._decode_exact_spec_value_and_token!(
+            token_decoder, repeated_literal)
+    token_second, second_token =
+        Verify._decode_exact_spec_value_and_token!(
+            token_decoder, deepcopy(repeated_literal))
+    @test first_token == second_token ==
+          Verify._EXACT_LITERAL_ONE_TOKEN
+    @test token_first == token_second == token_decoder.token_values[
+        first_token]
+    @test token_first !== token_second
+    @test length(token_decoder.token_values) == 2
+    Verify.Nemo.zero!(token_first)
+    @test token_second == token_decoder.token_values[first_token] ==
+          Verify.QQBAR(1)
+
     # Reuse is structural, not algebraic: a noncanonical encoding of the
     # already decoded value 1 must still pass through the exact contract and
     # fail closed. Boolean/integer equality must not collide in the key.
@@ -375,6 +420,18 @@ end
                event.state == "RETURNED"])
         @test pentagon_returned.completed ==
               pentagon_returned.total == 16
+        @test pentagon_returned.formal_zero_predicates +
+              pentagon_returned.exact_residual_evaluations +
+              pentagon_returned.exact_residual_cache_hits ==
+              pentagon_returned.total
+        @test pentagon_returned.monomial_evaluations >= 0
+        @test pentagon_returned.monomial_cache_hits >= 0
+        @test pentagon_returned.monomial_cache_entries <=
+              Verify._EXACT_LITERAL_MONOMIAL_CACHE_LIMIT
+        @test pentagon_returned.residual_cache_entries <=
+              Verify._EXACT_LITERAL_RESIDUAL_CACHE_LIMIT
+        @test pentagon_returned.monomial_cache_saturated === false
+        @test pentagon_returned.residual_cache_saturated === false
         @test hexagon_returned.completed ==
               hexagon_returned.total == 16
         @test any(

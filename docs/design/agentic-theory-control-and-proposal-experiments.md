@@ -594,6 +594,27 @@ broad overlapping ranges.  No runtime direction is established.  The exact
 structural reduction remains valid, and a same-input degree-sixteen run remains
 necessary before a Z5 runtime or peak-memory claim.  Existing immutable workers
 continue under their original source bytes.
+The next verifier candidate addresses the remaining degree-sixteen arithmetic
+directly without replacing QQBar or adding a category-specific identity.  A
+`spec@v3` load assigns process-local integer tokens to canonical exact-root
+literals after their ordinary full reconstruction; equal tokens therefore
+denote the same admitted exact scalar, while differently encoded literals are
+never merged merely because they may be algebraically equal.  Each matrix
+pentagon residual is first collected in the free commutative ring on those
+tokens.  A formally empty residual is exactly zero; every nonempty residual
+signature is still evaluated in QQBar, and only a byte-for-structure identical
+later signature may reuse that exact Boolean result.  Both process-local caches
+have fixed entry caps; saturation falls back to uncached exact evaluation and
+has no verdict meaning.  Legacy `spec@v2` retains the previous direct-QQBar
+path.  A read-only traversal of the completed
+survivor-five spec counted 37,909 formally empty predicates and 15,644 residual
+signatures across the unchanged 61,250-predicate denominator, with only 960
+distinct nonzero pair monomials and 8,991 distinct nonzero triple monomials.
+These are structural opportunity counts, not a runtime claim.  Focused A4,
+`Aff_1(F5)`, scalar-to-matrix progress, legacy-v2, exact-literal mutation, and
+unchanged-first-failure controls pass; the phase reports formal-zero, exact-
+evaluation, residual-cache, and monomial-cache counts so a same-input Z5 run
+can audit both the optimization and its cost before any broader use.
 Schedule the remaining nine mechanical survivors through
 the same route with controlled concurrency. A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing

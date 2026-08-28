@@ -144,6 +144,17 @@ mktempdir() do directory
         (starts[index][1], starts[index][2], starts[index][2])
         for index in eachindex(starts)) ||
         error("A4 matrix progress did not close")
+    pentagon_returned = only(event for event in events
+        if event.phase == "MATRIX_PENTAGON" && event.state == "RETURNED")
+    pentagon_returned.formal_zero_predicates > 0 ||
+        error("A4 matrix verifier did not expose formal-zero replay")
+    pentagon_returned.exact_residual_evaluations +
+        pentagon_returned.exact_residual_cache_hits > 0 ||
+        error("A4 matrix verifier did not retain exact residual replay")
+    pentagon_returned.formal_zero_predicates +
+        pentagon_returned.exact_residual_evaluations +
+        pentagon_returned.exact_residual_cache_hits == 1846 ||
+        error("A4 matrix residual replay accounting changed")
     all(
         event.scientific_authority === false &&
         event.execution_authority === false &&

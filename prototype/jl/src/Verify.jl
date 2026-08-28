@@ -230,13 +230,16 @@ key order is not part of the literal identity.
 """
 mutable struct _ExactSpecValueDecoder
     values::Dict{Any,QQBarFieldElem}
+    tokens::Dict{Any,Int}
+    token_values::Vector{QQBarFieldElem}
     hits::Int
     misses::Int
 end
 
 _ExactSpecValueDecoder() =
     _ExactSpecValueDecoder(
-        Dict{Any,QQBarFieldElem}(), 0, 0)
+        Dict{Any,QQBarFieldElem}(), Dict{Any,Int}(),
+        QQBarFieldElem[QQb(0), QQb(1)], 0, 0)
 
 function _exact_literal_key(value)
     if value isa AbstractDict
@@ -253,20 +256,35 @@ function _exact_literal_key(value)
     (:scalar, typeof(value), value)
 end
 
-function _decode_exact_spec_value!(decoder::_ExactSpecValueDecoder, value)
+function _decode_exact_spec_value_and_token!(
+        decoder::_ExactSpecValueDecoder, value)
     key = _exact_literal_key(value)
     if haskey(decoder.values, key)
         decoder.hits += 1
         # QQBarFieldElem is mutable.  Cache the expensive exact-root
         # reconstruction, not object identity: every loaded coordinate keeps
         # the independent element semantics of a fresh rebuild.
-        return deepcopy(decoder.values[key])
+        return deepcopy(decoder.values[key]), decoder.tokens[key]
     end
     decoded = rebuild_exact(value)
     # Keep a private source for subsequent copies so the first returned
     # coordinate can never mutate the cached representative.
     decoder.values[key] = deepcopy(decoded)
+    token = if iszero(decoded)
+        1
+    elseif isone(decoded)
+        2
+    else
+        push!(decoder.token_values, deepcopy(decoded))
+        length(decoder.token_values)
+    end
+    decoder.tokens[key] = token
     decoder.misses += 1
+    decoded, token
+end
+
+function _decode_exact_spec_value!(decoder::_ExactSpecValueDecoder, value)
+    decoded, _ = _decode_exact_spec_value_and_token!(decoder, value)
     decoded
 end
 
@@ -275,6 +293,21 @@ function _decode_exact_spec_value!(
         progress, coordinate; orientation)
     try
         decoded = _decode_exact_spec_value!(decoder, value)
+        _advance_equation_progress!(
+            progress, coordinate; orientation = orientation)
+        decoded
+    catch
+        _fail_equation_progress!(
+            progress, coordinate; orientation = orientation)
+        rethrow()
+    end
+end
+
+function _decode_exact_spec_value_and_token!(
+        decoder::_ExactSpecValueDecoder, value,
+        progress, coordinate; orientation)
+    try
+        decoded = _decode_exact_spec_value_and_token!(decoder, value)
         _advance_equation_progress!(
             progress, coordinate; orientation = orientation)
         decoded
@@ -692,6 +725,9 @@ function _load_spec_v3_matrix_envelope(
     FM = Dict{
         NTuple{6,String},
         Dict{NTuple{4,Int},QQBarFieldElem}}()
+    F_tokens = Dict{
+        NTuple{6,String},
+        Dict{NTuple{4,Int},Int}}()
     for (k, x) in j["F"]
         p = split(k, "|")
         length(p) == 10 ||
@@ -717,13 +753,20 @@ function _load_spec_v3_matrix_envelope(
         haskey(block, idx) &&
             throw(SpecificationInputError(
                 "duplicate logical F-symbol key $k"))
-        block[idx] = _decode_exact_spec_value!(
+        decoded, token = _decode_exact_spec_value_and_token!(
             decoder, x, exact_progress, k;
             orientation = "F")
+        block[idx] = decoded
+        get!(
+            F_tokens, NTuple{6,String}(p[1:6]),
+            Dict{NTuple{4,Int},Int}())[idx] = token
     end
     RM = Dict{
         NTuple{3,String},
         Dict{NTuple{2,Int},QQBarFieldElem}}()
+    R_tokens = Dict{
+        NTuple{3,String},
+        Dict{NTuple{2,Int},Int}}()
     for (k, x) in j["R"]
         p = split(k, "|")
         length(p) == 5 ||
@@ -746,9 +789,13 @@ function _load_spec_v3_matrix_envelope(
         haskey(block, idx) &&
             throw(SpecificationInputError(
                 "duplicate logical R-symbol key $k"))
-        block[idx] = _decode_exact_spec_value!(
+        decoded, token = _decode_exact_spec_value_and_token!(
             decoder, x, exact_progress, k;
             orientation = "R")
+        block[idx] = decoded
+        get!(
+            R_tokens, NTuple{3,String}(p[1:3]),
+            Dict{NTuple{2,Int},Int}())[idx] = token
     end
     _finish_equation_progress!(
         exact_progress;
@@ -758,7 +805,12 @@ function _load_spec_v3_matrix_envelope(
     (
         data = (labels, unit, Nd, FM, RM),
         unrecognised = unrecognised,
-        multiplicity_free = multiplicity_free)
+        multiplicity_free = multiplicity_free,
+        exact_literal_tokens = (
+            F = F_tokens,
+            R = R_tokens,
+            values = QQBarFieldElem[
+                deepcopy(value) for value in decoder.token_values]))
 end
 
 function _load_matrix_spec_envelope(path; progress = nothing)
@@ -893,7 +945,7 @@ end
 
 @inline function _advance_equation_progress!(
         tracker::Union{Nothing,_EquationProgressTracker}, coordinate;
-        orientation = nothing)
+        orientation = nothing, details...)
     tracker === nothing && return nothing
     tracker.callback === nothing && return nothing
     tracker.completed += 1
@@ -905,7 +957,8 @@ end
                     tracker.completed == tracker.total)
                 _emit_equation_progress(
                     tracker, "OBSERVED";
-                    coordinate = coordinate, orientation = orientation)
+                    coordinate = coordinate, orientation = orientation,
+                    details...)
             end
         catch
             nothing
@@ -919,11 +972,12 @@ end
 
 function _fail_equation_progress!(
         tracker::Union{Nothing,_EquationProgressTracker}, coordinate;
-        orientation = nothing)
+        orientation = nothing, details...)
     tracker === nothing && return nothing
     _emit_equation_progress(
         tracker, "FAILED";
-        coordinate = coordinate, orientation = orientation)
+        coordinate = coordinate, orientation = orientation,
+        details...)
 end
 
 function _finish_equation_progress!(
@@ -1064,6 +1118,155 @@ function _observe_equation_progress_if_due!(
     nothing
 end
 
+# A spec@v3 literal is a canonical exact-root selector, not a floating-point
+# approximation.  Equal literal tokens therefore denote equal scalar field
+# elements.  Matrix-pentagon products may be collected in the free
+# commutative ring on those tokens before the remaining residual is evaluated
+# in QQBar.  This removes repeated algebraic operations without weakening the
+# predicate: only syntactically identical exact literals cancel formally, and
+# every distinct nonempty residual signature still reaches exact QQBar
+# arithmetic and `iszero`.
+const _EXACT_LITERAL_ZERO_TOKEN = 1
+const _EXACT_LITERAL_ONE_TOKEN = 2
+const _EXACT_LITERAL_MONOMIAL_CACHE_LIMIT = 100_000
+const _EXACT_LITERAL_RESIDUAL_CACHE_LIMIT = 100_000
+const _ExactLiteralMonomial = NTuple{3,Int}
+
+mutable struct _ExactLiteralResidualReplay
+    token_values::Vector{QQBarFieldElem}
+    terms::Dict{_ExactLiteralMonomial,BigInt}
+    monomial_values::Dict{_ExactLiteralMonomial,QQBarFieldElem}
+    residual_verdicts::Dict{Any,Bool}
+    formal_zero_predicates::Int
+    exact_residual_evaluations::Int
+    exact_residual_cache_hits::Int
+    monomial_evaluations::Int
+    monomial_cache_hits::Int
+end
+
+function _ExactLiteralResidualReplay(values)
+    length(values) >= 2 ||
+        error("exact literal token table omits zero/one representatives")
+    iszero(values[_EXACT_LITERAL_ZERO_TOKEN]) ||
+        error("exact literal zero token is not zero")
+    isone(values[_EXACT_LITERAL_ONE_TOKEN]) ||
+        error("exact literal one token is not one")
+    _ExactLiteralResidualReplay(
+        QQBarFieldElem[deepcopy(value) for value in values],
+        Dict{_ExactLiteralMonomial,BigInt}(),
+        Dict{_ExactLiteralMonomial,QQBarFieldElem}(),
+        Dict{Any,Bool}(), 0, 0, 0, 0, 0)
+end
+
+@inline function _exact_literal_pair(left::Int, right::Int)
+    (left == _EXACT_LITERAL_ZERO_TOKEN ||
+     right == _EXACT_LITERAL_ZERO_TOKEN) && return nothing
+    left == _EXACT_LITERAL_ONE_TOKEN &&
+        return right == _EXACT_LITERAL_ONE_TOKEN ?
+            (0, 0, 0) : (right, 0, 0)
+    right == _EXACT_LITERAL_ONE_TOKEN && return (left, 0, 0)
+    left <= right ? (left, right, 0) : (right, left, 0)
+end
+
+@inline function _exact_literal_monomial(
+        first::Int, second::Int,
+        third::Int = _EXACT_LITERAL_ONE_TOKEN)
+    (first == _EXACT_LITERAL_ZERO_TOKEN ||
+     second == _EXACT_LITERAL_ZERO_TOKEN ||
+     third == _EXACT_LITERAL_ZERO_TOKEN) && return nothing
+    first == _EXACT_LITERAL_ONE_TOKEN &&
+        return _exact_literal_pair(second, third)
+    second == _EXACT_LITERAL_ONE_TOKEN &&
+        return _exact_literal_pair(first, third)
+    third == _EXACT_LITERAL_ONE_TOKEN &&
+        return _exact_literal_pair(first, second)
+    a, b, c = first, second, third
+    a > b && ((a, b) = (b, a))
+    b > c && ((b, c) = (c, b))
+    a > b && ((a, b) = (b, a))
+    (a, b, c)
+end
+
+@inline function _add_exact_literal_term!(
+        replay::_ExactLiteralResidualReplay, coefficient::Int,
+        first::Int, second::Int,
+        third::Int = _EXACT_LITERAL_ONE_TOKEN)
+    monomial = _exact_literal_monomial(first, second, third)
+    monomial === nothing && return nothing
+    updated = get(replay.terms, monomial, BigInt(0)) + coefficient
+    if updated == 0
+        delete!(replay.terms, monomial)
+    else
+        replay.terms[monomial] = updated
+    end
+    nothing
+end
+
+function _exact_literal_monomial_value!(
+        replay::_ExactLiteralResidualReplay,
+        monomial::_ExactLiteralMonomial)
+    if haskey(replay.monomial_values, monomial)
+        replay.monomial_cache_hits += 1
+        return replay.monomial_values[monomial]
+    end
+    value = QQb(1)
+    for token in monomial
+        token == 0 && break
+        value = value * replay.token_values[token]
+    end
+    replay.monomial_evaluations += 1
+    length(replay.monomial_values) <
+        _EXACT_LITERAL_MONOMIAL_CACHE_LIMIT &&
+        (replay.monomial_values[monomial] = value)
+    value
+end
+
+function _finish_exact_literal_residual!(
+        replay::_ExactLiteralResidualReplay)
+    if isempty(replay.terms)
+        replay.formal_zero_predicates += 1
+        return true
+    end
+    entries = [
+        (monomial, coefficient)
+        for (monomial, coefficient) in replay.terms]
+    sort!(entries; by = first)
+    signature = Tuple(entries)
+    empty!(replay.terms)
+    if haskey(replay.residual_verdicts, signature)
+        replay.exact_residual_cache_hits += 1
+        return replay.residual_verdicts[signature]
+    end
+    residual = QQb(0)
+    for (monomial, coefficient) in entries
+        residual = residual +
+            coefficient * _exact_literal_monomial_value!(replay, monomial)
+    end
+    verdict = iszero(residual)
+    replay.exact_residual_evaluations += 1
+    length(replay.residual_verdicts) >=
+        _EXACT_LITERAL_RESIDUAL_CACHE_LIMIT ||
+        (replay.residual_verdicts[signature] = verdict)
+    verdict
+end
+
+function _exact_literal_replay_stats(
+        replay::_ExactLiteralResidualReplay)
+    (
+        formal_zero_predicates = replay.formal_zero_predicates,
+        exact_residual_evaluations = replay.exact_residual_evaluations,
+        exact_residual_cache_hits = replay.exact_residual_cache_hits,
+        monomial_evaluations = replay.monomial_evaluations,
+        monomial_cache_hits = replay.monomial_cache_hits,
+        monomial_cache_entries = length(replay.monomial_values),
+        monomial_cache_saturated = length(replay.monomial_values) >=
+            _EXACT_LITERAL_MONOMIAL_CACHE_LIMIT,
+        residual_cache_entries = length(replay.residual_verdicts),
+        residual_cache_saturated = length(replay.residual_verdicts) >=
+            _EXACT_LITERAL_RESIDUAL_CACHE_LIMIT,
+    )
+end
+
 function _verify_fusion_category_v2_loaded(
         loaded,
         based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
@@ -1145,6 +1348,20 @@ function _verify_fusion_category_v2_loaded(
         c == unit && return (e == d && f == b && al == de) ? O : Z
         FM[(a, b, c, d, e, f)][(al, be, ga, de)]
     end
+    exact_literal_tokens = hasproperty(loaded, :exact_literal_tokens) ?
+        loaded.exact_literal_tokens : nothing
+    exact_literal_replay = exact_literal_tokens === nothing ? nothing :
+        _ExactLiteralResidualReplay(exact_literal_tokens.values)
+    function FMtoken_known_supported(a, b, c, d, e, f, al, be, ga, de)
+        a == unit && return (e == b && f == d && be == ga) ?
+            _EXACT_LITERAL_ONE_TOKEN : _EXACT_LITERAL_ZERO_TOKEN
+        b == unit && return (e == a && f == c && be == de) ?
+            _EXACT_LITERAL_ONE_TOKEN : _EXACT_LITERAL_ZERO_TOKEN
+        c == unit && return (e == d && f == b && al == de) ?
+            _EXACT_LITERAL_ONE_TOKEN : _EXACT_LITERAL_ZERO_TOKEN
+        exact_literal_tokens.F[(a, b, c, d, e, f)][
+            (al, be, ga, de)]
+    end
     # Rigidity is not implied by pentagon plus invertible associator blocks.
     # With the simple-unit pairing already certified at rung 0, the standard
     # skeletal rigidity criterion is the non-vanishing of the unit-to-unit
@@ -1189,7 +1406,9 @@ function _verify_fusion_category_v2_loaded(
                     rhs_prefix_reuse = sum(
                         Nv(c, d, l) * Nv(b, l, k)
                         for l in positive_outputs[(c, d)]; init=0)
-                    rhs_prefix_cache = rhs_prefix_reuse > 1 ?
+                    rhs_prefix_cache = (
+                        exact_literal_replay === nothing &&
+                        rhs_prefix_reuse > 1) ?
                         Dict{
                             Tuple{
                                 String,Int,Int,Int,Int,Int,Int,Int},
@@ -1203,53 +1422,88 @@ function _verify_fusion_category_v2_loaded(
                             r1 in 1:Nv(b, l, k),
                             r2 in 1:Nv(a, k, e)
                             lhs = Z
-                            for n2 in 1:Nv(f, l, e)
-                                lhs += FMel_known_supported(
-                                           f, c, d, e, g, l,
-                                           m2, m3, n1, n2) *
-                                       FMel_known_supported(
-                                           a, b, l, e, f, k,
-                                           m1, n2, r1, r2)
-                            end
                             rhs = Z
+                            exact_literal_replay === nothing ||
+                                empty!(exact_literal_replay.terms)
+                            for n2 in 1:Nv(f, l, e)
+                                if exact_literal_replay === nothing
+                                    lhs += FMel_known_supported(
+                                               f, c, d, e, g, l,
+                                               m2, m3, n1, n2) *
+                                           FMel_known_supported(
+                                               a, b, l, e, f, k,
+                                               m1, n2, r1, r2)
+                                else
+                                    _add_exact_literal_term!(
+                                        exact_literal_replay, 1,
+                                        FMtoken_known_supported(
+                                            f, c, d, e, g, l,
+                                            m2, m3, n1, n2),
+                                        FMtoken_known_supported(
+                                            a, b, l, e, f, k,
+                                            m1, n2, r1, r2))
+                                end
+                            end
                             for h in positive_outputs[(b, c)]
                                 (Nc(a, h, g) && Nc(h, d, k)) || continue
                                 for s1 in 1:Nv(b, c, h),
                                     s2 in 1:Nv(a, h, g),
                                     t1 in 1:Nv(h, d, k)
-                                    prefix = if rhs_prefix_cache === nothing
-                                        FMel_known_supported(
-                                            a, b, c, g, f, h,
-                                            m1, m2, s1, s2) *
-                                        FMel_known_supported(
-                                            a, h, d, e, g, k,
-                                            s2, m3, t1, r2)
-                                    else
-                                        cache_key = (
-                                            h, m1, m2, s1, s2,
-                                            m3, t1, r2)
-                                        get!(rhs_prefix_cache, cache_key) do
+                                    if exact_literal_replay === nothing
+                                        prefix = if rhs_prefix_cache === nothing
                                             FMel_known_supported(
                                                 a, b, c, g, f, h,
                                                 m1, m2, s1, s2) *
                                             FMel_known_supported(
                                                 a, h, d, e, g, k,
                                                 s2, m3, t1, r2)
+                                        else
+                                            cache_key = (
+                                                h, m1, m2, s1, s2,
+                                                m3, t1, r2)
+                                            get!(rhs_prefix_cache, cache_key) do
+                                                FMel_known_supported(
+                                                    a, b, c, g, f, h,
+                                                    m1, m2, s1, s2) *
+                                                FMel_known_supported(
+                                                    a, h, d, e, g, k,
+                                                    s2, m3, t1, r2)
+                                            end
                                         end
+                                        rhs += prefix *
+                                               FMel_known_supported(
+                                                   b, c, d, k, h, l,
+                                                   s1, t1, n1, r1)
+                                    else
+                                        _add_exact_literal_term!(
+                                            exact_literal_replay, -1,
+                                            FMtoken_known_supported(
+                                                a, b, c, g, f, h,
+                                                m1, m2, s1, s2),
+                                            FMtoken_known_supported(
+                                                a, h, d, e, g, k,
+                                                s2, m3, t1, r2),
+                                            FMtoken_known_supported(
+                                                b, c, d, k, h, l,
+                                                s1, t1, n1, r1))
                                     end
-                                    rhs += prefix *
-                                           FMel_known_supported(
-                                               b, c, d, k, h, l,
-                                               s1, t1, n1, r1)
                                 end
                             end
                             coordinate = (
                                 a, b, c, d, e, f, g, k, l,
                                 m1, m2, m3, n1, r1, r2)
-                            if !iszero(lhs - rhs)
+                            holds = exact_literal_replay === nothing ?
+                                iszero(lhs - rhs) :
+                                _finish_exact_literal_residual!(
+                                    exact_literal_replay)
+                            replay_stats = exact_literal_replay === nothing ?
+                                (;) : _exact_literal_replay_stats(
+                                    exact_literal_replay)
+                            if !holds
                                 pentagon_progress === nothing ||
                                     _fail_equation_progress!(
-                                        pentagon_progress, coordinate)
+                                        pentagon_progress, coordinate;
+                                        replay_stats...)
                                 return (
                                     :DISPROVED,
                                     "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
@@ -1257,14 +1511,21 @@ function _verify_fusion_category_v2_loaded(
                             end
                             pentagon_progress === nothing ||
                                 _advance_equation_progress!(
-                                    pentagon_progress, coordinate)
+                                    pentagon_progress, coordinate;
+                                    replay_stats...)
                         end
                     end
                 end
             end
         end
     end
-    _finish_equation_progress!(pentagon_progress)
+    if exact_literal_replay === nothing
+        _finish_equation_progress!(pentagon_progress)
+    else
+        _finish_equation_progress!(
+            pentagon_progress;
+            _exact_literal_replay_stats(exact_literal_replay)...)
+    end
     return (:PROVED, "all pentagon equations hold (multiplicity lane)")
 end
 

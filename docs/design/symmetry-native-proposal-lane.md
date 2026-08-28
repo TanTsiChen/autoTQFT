@@ -84,24 +84,26 @@ external query, a producer input, or a family-completeness claim.
 typed realization seeds that they may supply to Track R. This document does not
 turn the external Kac database into a producer.
 
-## 1. Two required discovery coordinate systems
+## 1. Two required scientific coordinates in one search line
 
-The project must build both of the following as complete production lanes:
+The project must build both of the following as complete scientific
+coordinates inside one production search line:
 
-| lane | primary coordinates | scientific strength | unavoidable limitation |
+| coordinate | primary coordinates | scientific strength | unavoidable limitation |
 |---|---|---|---|
 | category-coordinate | categorical rank, fusion multiplicity, then every admissible structure constant | replayable, unbiased completeness over a declared finite categorical window | reaches large-rank structured families only after traversing the intervening combinatorial space |
 | symmetry-coordinate | root datum, level, global form, extension/condensation/coset data, and other construction parameters | reaches high-rank, physically interpretable families directly and retains a construction lineage | complete only inside the named family and parameter manifest; cannot prove that no other categories exist |
 
-These are two different ways of organizing the scientific landscape, not a
-primary lane plus an optimization or fallback. Both are required Track-T
-deliverables, both get an independent first quantifier and coverage
+These are two different ways of organizing the scientific landscape, not
+separate lifecycle lanes, proposal methods, or a primary path plus an
+optimization or fallback. Both are required Track-T deliverables inside the
+same search line, both get an independent first quantifier and coverage
 certificate, and neither may silently inherit the other's completeness claim.
 They meet only at exact category equivalence.
 
-The symmetry-coordinate lane cannot replace category-coordinate L0: without
+The symmetry coordinate cannot replace category-coordinate L0: without
 L0 the catalogue loses its finite-window global completeness claim. L0 cannot
-replace the symmetry-coordinate lane as a discovery strategy: ordering solely
+replace the symmetry coordinate as a discovery strategy: ordering solely
 by categorical rank and maximum fusion multiplicity biases the frontier toward
 small abstract tables rather than toward families with a known algebraic or
 physical mechanism.
@@ -162,10 +164,11 @@ environment variable unset and produce the same internal artifacts. Kac is a
 useful development answer key and later validation source; it is never the
 implementation of this lane and never a source of product candidates.
 
-The symmetry-coordinate lane is a fourth producer at the common typed intake,
-alongside category-coordinate L0, external validation adapters, and
-hand-authored candidates. Unlike an external adapter, it is a production
-producer. Unlike L0, its exhaustion claim is family-relative.
+The symmetry-coordinate constructor is one proposal route at the common typed
+intake, alongside category-coordinate L0 and hand-authored or other
+replaceable proposal methods. External validation adapters remain behind the
+answer-key firewall and are not proposal producers. Unlike L0, the symmetry
+coordinate's exhaustion claim is family-relative.
 
 ## 4. Exact theory contract
 
@@ -521,8 +524,8 @@ finite manifest. The governed campaign makes the family quantifier explicit:
 all listed members must persist exactly once, resume byte-identically, replay
 independently, and match one unique leaf in the real released L0 canon. Each
 complete member also enters the ordinary scalar `equivalence@v1` and joint
-`equivalence@v1-joint-fr-gauge@2` spine path; the symmetry lane does not define
-a private identity rule. The L0 match remains a based-ring origin and is not
+`equivalence@v1-joint-fr-gauge@2` spine path; the symmetry coordinate does not
+define a private identity rule. The L0 match remains a based-ring origin and is not
 misreported as category equivalence. An independently generated
 category-coordinate F/R presentation merges only if the complete ordinary
 spine identity agrees. Clean snapshot `613ebcf` completed the exact run and a

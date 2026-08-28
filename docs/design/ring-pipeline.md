@@ -74,8 +74,9 @@ The symmetry-coordinate generator belongs to that product path: it consumes
 only internal family manifests, never Kac output or an external source row. Its
 family cover is not an L0/global completeness certificate, and exact `N/S/T`
 without replayed complete `F/R` remains a partial candidate. Category-coordinate
-L0 and symmetry-coordinate construction are both required production lanes;
-neither is an optimization or fallback for the other.
+L0 and symmetry-coordinate construction are both required scientific
+coordinates inside one production search line; neither is an optimization or
+fallback for the other, and neither is a proposal method or lifecycle lane.
 
 ### Blind-product launch authority
 

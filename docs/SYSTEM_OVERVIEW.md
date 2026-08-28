@@ -122,7 +122,8 @@ causal finite-family package is the solver--verifier handoff. A current view or
 writer must not rerun any of those mathematical stages.
 
 This vertical is implemented for the scalar multiplicity-free category
-control. The symmetry lane has exact A1 family science, raw causal
+control. The symmetry coordinate of the same production search line has exact
+A1 family science, raw causal
 attempt/package archival, four typed construction-presentation memberships,
 lossless logical N/F/R transport, fresh subject-bound F then dependent-R
 validity, primary SP2, and a separately implemented per-member local-validity

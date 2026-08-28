@@ -157,15 +157,17 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     section 2. Mechanical contract:
     `prototype/schemas/external_error_dossier_v2.schema.json` +
     `prototype/external_error_dossier.py`.
-14. **Both discovery coordinate systems are mandatory** — category-coordinate L0
-    enumerates by categorical rank and fusion multiplicity and owns global
-    completeness over a declared finite window; the symmetry-coordinate
-    construction lane enumerates by root datum, level, global form and
-    construction operations and owns family-parameter coverage plus traceable
-    realization seeds. Neither is an optimization, fallback, or replacement
-    for the other. Their claims remain separate and their outputs merge only
-    through exact category equivalence. Kac is validation-only and never
-    supplies the production symmetry lane. Owner:
+14. **Both scientific coordinates inside the production search line are
+    mandatory** — category-coordinate L0 enumerates by categorical rank and
+    fusion multiplicity and owns global completeness over a declared finite
+    window; the symmetry coordinate enumerates by root datum, level, global
+    form and construction operations and owns family-parameter coverage plus
+    traceable realization seeds. Neither is an optimization, fallback, or
+    replacement for the other. These are not separate lifecycle lanes or
+    proposal methods: their claims remain separate inside one search line and
+    their outputs merge only through exact category equivalence. Kac is
+    validation-only and never supplies the production symmetry coordinate.
+    Owner:
     [docs/design/symmetry-native-proposal-lane.md](docs/design/symmetry-native-proposal-lane.md)
     + [docs/ROADMAP.md](docs/ROADMAP.md) I.e.
 15. **Agentic control is distinct from a specialized proposer** — the target

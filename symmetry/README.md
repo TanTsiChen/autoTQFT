@@ -23,7 +23,8 @@ data, compatible unitarity, microscopic realization, or a categorical-rank
 census. A category-L0 leaf match is only a based-ring origin; full category
 merging still requires ordinary exact category equivalence.
 
-This writer-produced pilot is not yet the complete production symmetry lane.
+This writer-produced pilot is not yet the complete symmetry coordinate of the
+production search line.
 It now has source-blind causal attempt archives, a raw finite-family package,
 four typed construction-presentation memberships for levels 1--4, lossless
 logical N/F/R transport, fresh subject-bound F then dependent-R validity, and
@@ -46,10 +47,11 @@ members now compose with two factorized category-coordinate siblings into an
 exact six-member authority-free qualification, portable package, common-writer
 traversal, and ADR-0050 two-clean P0/P1/P2 comparison with independent P3
 receipt validation. Construction/relation-edge adequacy, fresh selected-tip
-qualification, trust, and immutable activation remain open. The category-lane
-package continues to reject a caller-supplied
+qualification, trust, and immutable activation remain open. The
+category-coordinate package continues to reject a caller-supplied
 `symmetry_coordinates` label;
-the symmetry lane supplies its own causal evidence instead of relabelling
-category evidence. Broader root data and construction operations are selected
-by a released family manifest, frozen-union residual, or discovery claim
-rather than expanded automatically.
+the symmetry coordinate supplies its own causal evidence instead of
+relabelling category-coordinate evidence. Both coordinates remain inside the
+same production search line. Broader root data and construction operations are
+selected by a released family manifest, frozen-union residual, or discovery
+claim rather than expanded automatically.

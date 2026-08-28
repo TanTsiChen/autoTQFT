@@ -130,8 +130,8 @@
 > supersede earlier live/current/next text below; this file retains phase
 > history rather than owning the task queue.
 
-> **2026-08-27 verifier-development successor:** current `main` now gives the
-> complete matrix verifier a literal-polynomial residual replay, an explicit
+> **2026-08-27 verifier-development checkpoint:** the candidate matrix
+> verifier added literal-polynomial residual replay, an explicit
 > `MATRIX_ASSOCIATOR_INVERTIBILITY` denominator, and an exact row-isometry
 > sufficient certificate for large `spec@v3` associator blocks.  Focused exact
 > positive, negative, legacy, first-failure, and progress controls pass.  In an
@@ -142,6 +142,21 @@
 > existing degree-sixteen literals as single generators for all 49 exact
 > values.  These are phase/performance facts only—not a complete verifier
 > result, category, negative field theorem, reusable cache, or resume state.
+> The 2026-08-28 successor immediately below retains the exact-token engine for
+> row-isometry but retires it from the pentagon hot path.
+
+> **2026-08-28 pentagon-route successor:** a clean same-input control kept the
+> literal-token loader and exact row-isometry certificate while selecting the
+> direct-QQBar pentagon predicate.  Its first timed point tied the residual
+> route (`26236/61250` at about 911.55 seconds versus `26208/61250` at about
+> 905.70 seconds), but its second point reached `27048/61250` at about 1852.39
+> seconds; the residual route reached only `26355/61250` at about 1827.99
+> seconds and needed about 2792.33 seconds to reach `27097/61250`.  Current
+> `main` therefore removes token-residual replay from the pentagon hot loop
+> while retaining it for the row-isometry certificate.  Focused exact
+> positive, mutation, first-failure, and progress controls pass.  The
+> deliberately stopped diagnostic is local performance evidence only, not a
+> terminal verifier/category result or a reusable/resumable unit.
 
 > **2026-08-25 live operational and development successor:** development
 > remains active on `main` while four scientific workers run in isolated,
@@ -398,7 +413,8 @@
 > supervisor state read-only pending a separately reviewed continuation or
 > fresh-rerun decision.
 >
-> In the coequal symmetry lane, the singleton A1 level-five real construction
+> On the symmetry coordinate of the shared search line, the singleton A1
+> level-five real construction
 > prerequisite completed and passed independent audit at exact clean commit
 > `00d0d3d90246af90f6fbd45610300705391f018f`. Its durable supervisor exited
 > zero with the child process group drained, and the public durable reopen
@@ -410,12 +426,14 @@
 > unqualified, and every higher scientific and lifecycle authority remains
 > false.
 >
-> In the coequal category lane, the complete source-derived rank-five
+> On the category coordinate of the shared search line, the complete
+> source-derived rank-five
 > 16-record/620-row synthetic focused test passes, while the real rank-five
 > search remains UNRUN. The complete-N-fibre-to-F/R handoff is qualified:
 > an empty fibre is only an exact necessary-invariant exclusion, and every
-> nonempty fibre remains unresolved pending exact joint F/R C7. In the coequal
-> symmetry lane, the source-blind A1 level-14 A0 is qualified at 680 nonzero N
+> nonempty fibre remains unresolved pending exact joint F/R C7. On the
+> symmetry coordinate, the source-blind A1 level-14 A0 is qualified at 680
+> nonzero N
 > rows, 94,836 nonunit scalar F keys, and 651 nonunit scalar R keys. Its
 > default-unrun real harness is independently qualified. Real level-14
 > construction and Julia execution remain UNRUN. All serialized scientific and
@@ -909,7 +927,8 @@
 > selected current consumer. It carries
 > no identity/equivalence, novelty, admission, release, writer,
 > product, or genesis authority. The
-> symmetry lane has complete exact A1 levels 1--4, one full category
+> symmetry coordinate of the same search line has complete exact A1 levels
+> 1--4, one full category
 > cross-path, raw causal attempt/package archival, four typed construction-
 > presentation memberships, lossless N/F/R transport, fresh subject-bound
 > F-then-R validity, primary SP2 identities, and a separately implemented

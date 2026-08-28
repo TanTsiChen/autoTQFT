@@ -209,7 +209,7 @@ construction.
 Layer-B construction lineage retains the exact construction presentation,
 parameters, conventions, ruleset, hypotheses, independently replayed
 constructor evidence, and exact category output through a registered
-construction edge.  A family label or symmetry lane alone cannot establish
+construction edge.  A family label or symmetry coordinate alone cannot establish
 that edge.
 
 A raw origin or solver ordinal may leave the compared semantic projection only

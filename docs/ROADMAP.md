@@ -127,6 +127,24 @@
 > caches and probes are call-local diagnostics, never resume or scientific
 > state.
 
+> **2026-08-28 matrix-pentagon A/B successor:** a clean same-input safe-copy
+> control retained literal tokens and the large-block row-isometry certificate
+> but selected the predecessor direct-QQBar pentagon predicate.  Its first
+> timed checkpoint, `26236/61250` at about 911.55 seconds, was indistinguishable
+> from the residual route's `26208/61250` at about 905.70 seconds.  In the next
+> expensive region the direct route reached `27048/61250` at about 1852.39
+> seconds, while the residual route had reached only `26355/61250` at about
+> 1827.99 seconds and did not reach `27097/61250` until about 2792.33 seconds.
+> The control changed only pentagon residual selection; intervening main
+> commits did not change that residual algorithm.  Current `main` therefore
+> keeps exact-token replay for the sufficient row-isometry proof but restores
+> the canonical `iszero(lhs-rhs)` pentagon path and removes the dead hot-loop
+> branches.  Exact progress, A4/`Aff_1(F5)`, mutation, and first-failure
+> controls pass.  This is a strong local route-selection observation under
+> concurrent load, not a universal speedup, whole-verifier result, category
+> verdict, or reusable computation.  The diagnostic was deliberately stopped
+> after the second checkpoint and grants no terminal scientific authority.
+
 > **2026-08-27T15:18Z matrix-verifier supported-path successor:** after the
 > existing matrix-F completeness pass has proved every required nonunit block
 > and coordinate, the pentagon hot path now uses a local accessor whose callers
@@ -752,7 +770,7 @@
 > levels 5--12 and is in the independent dense replay for level 13.  Its
 > latest exact pentagon observation was 31,689,884 of 52,930,944 equation
 > predicates.  The family root is still incomplete, so no whole-family claim
-> or path activation follows.  In the independent L0 category lane, the
+> or path activation follows.  On the independent L0 category coordinate, the
 > rank-eight partial-canonical campaign produced and freshly replayed all
 > 1,024 subtree artifacts.  Independent durable audit reproduced the exact
 > 308,197,208 visited nodes and 96 accepted based-ring occurrences, including
@@ -1059,7 +1077,8 @@
 > supervisor state read-only pending a separately reviewed continuation or
 > fresh-rerun decision.
 >
-> In the coequal symmetry lane, the singleton A1 level-five real construction
+> On the symmetry coordinate of the shared search line, the singleton A1
+> level-five real construction
 > prerequisite completed and passed independent audit at exact clean commit
 > `00d0d3d90246af90f6fbd45610300705391f018f`. Its public durable reopen passed.
 > The canonical primary SHA-256 is
@@ -1075,12 +1094,14 @@
 > unactivated, its serialized qualification and every higher scientific and
 > lifecycle authority remain false.
 >
-> In the coequal category lane, the complete source-derived rank-five
+> On the category coordinate of the shared search line, the complete
+> source-derived rank-five
 > 16-record/620-row synthetic focused test passes, while the real rank-five
 > search remains UNRUN. The complete-N-fibre-to-F/R handoff is qualified:
 > an empty fibre is only an exact necessary-invariant exclusion, and every
-> nonempty fibre remains unresolved pending exact joint F/R C7. In the coequal
-> symmetry lane, the source-blind A1 level-14 A0 is qualified at 680 nonzero N
+> nonempty fibre remains unresolved pending exact joint F/R C7. On the
+> symmetry coordinate, the source-blind A1 level-14 A0 is qualified at 680
+> nonzero N
 > rows, 94,836 nonunit scalar F keys, and 651 nonunit scalar R keys. Its
 > default-unrun real harness is independently qualified. Real level-14
 > construction and Julia execution remain UNRUN. All serialized scientific and
@@ -2725,7 +2746,7 @@ claim runs exact joint `F/R` equivalence.  The roots grant no category
 equivalence, reproduction, benchmark-completion, novelty, admission, release,
 writer, product, or lifecycle authority and do not become proposal inputs.
 
-The symmetry lane has complete exact A1 `N/F/R` at levels 1--4, independent
+The symmetry coordinate has complete exact A1 `N/F/R` at levels 1--4, independent
 formula and pentagon/hexagon replay, family coverage, scalable exact
 canonicalization controls, and one complete A1 level-1 category cross-path.
 Its causal path now retains all four normal returns and origins, binds four
@@ -3184,9 +3205,9 @@ dependency order that proceeds beside E0--E1:
    candidate two-path C6 assurance join plus independent C7 four-member
    identity partition. Add category/construction admission, transitive release
    closure, and release qualification. Route A1 levels 1--4 through the common writer and
-   reproduce the level-1 cross-path without either lane serving as the other's
+   reproduce the level-1 cross-path without either coordinate serving as the other's
    answer key. Qualify each distinct based-ring/rank member; do not fabricate
-   the category lane's one-shared-F-family quotient shape.
+   the category coordinate's one-shared-F-family quotient shape.
 7. Resolve the exact product domains needed to cover every benchmark
    assertion. Close the currently exposed 116 compatible-N fibres and 22 rank
    memberships, but treat the rank-at-most-6 census only as a diagnostic
@@ -3692,7 +3713,8 @@ multiplicity-free scalar pair-4/A1-level-one fixture passed in 8,183.01 seconds
 with maximum RSS 1,139,916,800 bytes and zero swaps. Its scope is not a
 permanent rank, level, memory, or time bound. The complete
 audit, nonclaims, efficiency analysis, and ordered path through immutable
-release, production accounting, matrix/high-rank work, both proposal lanes,
+release, production accounting, matrix/high-rank work, both scientific
+coordinates of the production search line,
 three-source route qualification, and repeated source-blind genesis are in
 the [pre-full-validation audit](reports/solver-verifier-chain-and-plan-pre-full-validation-audit-2026-08-07.md).
 
@@ -4238,7 +4260,7 @@ qualified surfaces establish no exact match, per-database fold, aggregate, or
 | `T-DISC-NOVELTY` | Three-database-relative discovery infrastructure (legacy slice done; successor activation open) | Candidate-centered exact pair disposition and `novelty-dossier@v1` are implemented, but v1's literature-universe model and broad novelty name are historical compatibility only. An authenticated valid reference based ring that is exhaustively nonisomorphic to the proved candidate is an exact necessary-invariant exclusion; same-ring scalar close matches require complete exact character-lattice decisions, and same-ring matrix close matches remain unresolved pending their claim-required method. Terminal pair results and first-positive evidence require their selected exact replay. Source-local replay implementations now exist outside the dossier, but the original full-`spec@v3` inventory contract has not yet been replaced and its validator registry intentionally remains fail-closed. The [v2 activation audit](reports/stage1-novelty-v2-activation-audit-2026-08-08.md) establishes that frozen v1 cannot select current reference roles. ADR 0047 now fixes the successor result as `THREE_DATABASE_UNMATCHED` over authenticated AnyonWiki, GHY, and finite-Kac category-reference scopes; own-canon identity is separate internal deduplication. Open literature informs proposals and characterization but is not a finite denominator or admission blocker. No current path can assert the successor status. |
 | `T-DISC-REFS` | External comparison/status | ADR 0049 remains the accepted v1 role/capability policy over all 3,848 ordered occurrences: 2,745/677/426 by source; roles 2,659 category references, 110 existential fibres, 653 noncategory, and 426 unresolved Kac. Exact commit `f3d5fdf` passed the real rank-two action over all 34,632 pairs, with five complete labelled-N fibres and 24,549 scoped necessary exclusions. At clean computation commit `b9cd285`, the rank-three action/durable replay covered all 119,288 pairs through 592 groups and 16 complete-N fibres; its durable partition remains 81,499 rank mismatch, 1,683 empty-fibre exclusion, 735 nonempty-fibre unresolved, 1,240 compatible-rank unresolved, 13,206 Kac-role unresolved, 682 no-exact-comparison unresolved, and 20,243 noncategory. The exact `4a3119d` connected run added process-local braided theorem evidence: two rank-two matches and four common-mode rank-three matches, the latter joining candidate occurrences 3 and 8 to GHY ordinal 2928 and Kac ordinal 3458 without rebuilding or durably validating either action. The other 119,284 rank-three dispositions are unchanged, both target folds remain not-unmatched, and no match artifact persists. V1 terminal exclusions remain limited to exact rank mismatch or an exhaustive empty unit-fixing based-ring fibre; equal rank/N and nonempty fibres stay unresolved. Continue rank-four action/dossier and Kac-role resolution while bounded search and high-rank feedback run in parallel. Own-canon remains separate and open literature remains outside this finite denominator. |
 | `T-CAP-REUSE-AUDIT` | Cross-cutting assurance | The shared-path audit is recorded in the Stage-1 capability-boundary report: stronger mechanisms are preserved and classified by exact proposition, theorem domain, assurance, generality, future consumer, regressions, and adverse Stage-1 coupling. Re-audit the relevant row whenever a candidate uses it or an implementation changes. |
-| `T-GAP-CAP-AUDIT` | Discovery + Census tooling (in progress; not an unconditional release gate) | Before implementing a selected broader finite-group/group-theoretical category family, expanding the symmetry lane where group computation is a material dependency, replacing the existing exact `Aut(N)`, group-action/orbit, representation, or character-table paths, **or selecting the production high-rank/genuine-multiplicity equivalence algorithm**, audit the [official GAP system](https://www.gap-system.org/) and relevant versioned packages. Inventory the exact repository propositions and current implementations first; map only semantically matching GAP operations and hypotheses; test representative exact workloads for correctness, replayability, interoperability, provenance, and resource behavior; and record whether to adopt a backend, borrow an algorithm, or retain the current route. In particular, do not infer that finite-group functionality decides the continuous product-`GL` gauge problem. Pin all adopted core/package versions and complete input/output artifacts. GAP remains an untrusted proposer/certificate backend: the independent repository checker retains every validity, completeness, equivalence, identity, admission, writer, and product verdict. The [capability audit](reports/gap-capability-audit-2026-08-08.md), proposal-only fixed-control character-table/full-N differential, faithful-coloured-graph `Aut(N)` differential, and fixed `V4` F/R orbit/stabilizer differential now pass. The first exhausts every unit-preserving N-isomorphism for three controls while excluding backend metadata and category equivalence from its proof; the second agrees with the exhaustive repo oracle on all 16 automorphisms of four controls; and the third exhausts the complete six-element action, 108 action laws, three-point orbit, two-element stabilizer, and wrong-action negative control. All remain proposal-only with no runtime authority. HAP, content-bound interoperation, authenticated environment, scaling, and non-diagonal continuous-gauge boundary trials remain open. This work does not block earlier selected scalar/A1 claims. |
+| `T-GAP-CAP-AUDIT` | Discovery + Census tooling (in progress; not an unconditional release gate) | Before implementing a selected broader finite-group/group-theoretical category family, expanding the symmetry coordinate where group computation is a material dependency, replacing the existing exact `Aut(N)`, group-action/orbit, representation, or character-table paths, **or selecting the production high-rank/genuine-multiplicity equivalence algorithm**, audit the [official GAP system](https://www.gap-system.org/) and relevant versioned packages. Inventory the exact repository propositions and current implementations first; map only semantically matching GAP operations and hypotheses; test representative exact workloads for correctness, replayability, interoperability, provenance, and resource behavior; and record whether to adopt a backend, borrow an algorithm, or retain the current route. In particular, do not infer that finite-group functionality decides the continuous product-`GL` gauge problem. Pin all adopted core/package versions and complete input/output artifacts. GAP remains an untrusted proposer/certificate backend: the independent repository checker retains every validity, completeness, equivalence, identity, admission, writer, and product verdict. The [capability audit](reports/gap-capability-audit-2026-08-08.md), proposal-only fixed-control character-table/full-N differential, faithful-coloured-graph `Aut(N)` differential, and fixed `V4` F/R orbit/stabilizer differential now pass. The first exhausts every unit-preserving N-isomorphism for three controls while excluding backend metadata and category equivalence from its proof; the second agrees with the exhaustive repo oracle on all 16 automorphisms of four controls; and the third exhausts the complete six-element action, 108 action laws, three-point orbit, two-element stabilizer, and wrong-action negative control. All remain proposal-only with no runtime authority. HAP, content-bound interoperation, authenticated environment, scaling, and non-diagonal continuous-gauge boundary trials remain open. This work does not block earlier selected scalar/A1 claims. |
 | `T-SCI-REF` | Cross-cutting scientific assurance | The active scientific-reference policy requires an inspected source, stable version, precise locator, repository role, hypotheses, and convention translation for every external result that supports a claim. The reviewed Ciamprone--Giannone--Pinzari specialization and Kac-manual semantics support only the approved braided, common-mode A1 theorem conclusions; they claim neither ribbon/UMTC equivalence nor locator-encoded global form. Exact commit `4a3119d` applied these level-one and levels-two-through-four conclusions once through a sealed process-local C7/handoff, producing two rank-two and four rank-three theorem matches. Serialized controls remain nonauthoritative and no positive match artifact persisted. Terminal exact-algebra, torsion/field, L0-exhaustion, constructor/interpretation, and legacy-prose backfill remain open in the linked audit. This is not a literature searcher and a green structural binding check is not semantic citation completeness. |
 | `T-SYM` | Discovery + Census | The finite simply connected positive-chiral A1 levels-one-through-four assurance chain remains the released symmetry surface. Exact commit `4a3119d` executed independent C7 once and produced the lane-neutral handoff; its sealed theorem consumers established the retained rank-two and common-mode rank-three matches without novelty or lifecycle authority. The development surface also contains the literature-bound 64-point braided Tambara--Yamagami `V4` normal form and its method-neutral finite-symmetry adapter; the frozen 4+4 calibration reached complete ordinary, logical, and SP2 terminal categories but is not a 64-point quotient or discovery result. Exact commits `e014cb38`, `52ebc874`, and `bcb877c6` close the common pointed-`V4` complete-`N/F/R` retained-outcome control and reduce composed duplicate validation from six to four to three 650-event cycles while preserving one byte-identical fresh public reopen. All 32 labelled quadratic-form parameters compile to complete exact `16/27/9` N/F/R; 24 have nontrivial associators, all pass local cocycle/hexagon replay and the canonical verifier, and a corrupted control is rejected. At exact commit `785b4611`, the fixed campaign deeply reopened all 32 and partitioned the selected cover into ten SP2 classes with 22 duplicates and zero unresolved. The frozen review records `10/32` selected-cover identity yield and selects the already frozen `Z14+14` cyclic near-group target behind the smaller terminal `Z5+5` mechanical calibration and an explicit Z14 execution budget. This remains a bounded known-family calibration and target selection, not ten new categories, a global quotient/census, external novelty, method advantage, or lifecycle authority. The exact four-member A1 evidence composes with two factorized category-coordinate siblings into one six-member authority-free qualification, package, router, common-writer traversal, and ADR-0050 two-clean comparison. Released category/construction identity and admission, immutable rule release, C6/C7 where selected, edge adequacy, trust, activation, and every novelty/product authority remain open. Broader root-data/level/operation coverage is selected-manifest or later family-census work, not an implicit Stage-I demand. |
 | `T-CAT-RELEASE` | Census + integrated activation (done for its declared proposition) | The explicit first manifest selects every multiplicity-free based ring at ranks 1--7 and states that neither all categorifications, larger multiplicity, unlisted ranks, nor an absolute census is claimed. Clean snapshot `703d0b8` generated and freshly replayed all seven members (1/2/4/10/16/39/43); the canonical 115-ring artifact carries `REPLAYED_FINITE_WINDOW_EXHAUSTION`, and three full replay paths produced identical release bytes. The release-only single writer promoted all seven `rings@v2` files and published `category-l0-canon@v1` last. Product intake and the strict braided campaign require the complete release-bound canon with no historical fallback; the reconciler and dashboard do likewise. `T-46` rank-8/9 work remains proposal/census work unless a later manifest selects it. |
@@ -4579,7 +4601,8 @@ not.
    general search tools and human domain review; do not introduce a dedicated
    provider search engine or claim exhaustive literature coverage. Admit a
    discovery only with a terminal novelty dossier. Either coordinate may
-   supply it, but both production lanes remain required.
+   supply it, but both scientific coordinates inside the production search
+   line remain required.
 5. Freeze the Stage-I release domains: the product profiles, category window,
    symmetry-family manifests, source snapshots, and Kac query manifest. From
    this point, broaden them only to resolve an item already inside those

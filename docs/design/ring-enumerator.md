@@ -96,7 +96,7 @@ blanket “LLM-based versus mechanical” answer:
 |---|---|---|
 | coverage generation (certified lane) | finite CSP exhaustion | mechanical — completeness certificates only exist for deterministic search trees |
 | frontier scheduling | state-dependent strategy and priority | one main agent nominates an eligible action; a deterministic kernel enforces contracts, locks, budgets, and postconditions; a deterministic fallback remains |
-| beyond-frontier discovery | interesting objects past certified bounds | the [symmetry-coordinate construction lane](symmetry-native-proposal-lane.md) supplies proof-carrying family coverage; optional heuristic proposals may add positives but no coverage |
+| beyond-frontier discovery | interesting objects past certified bounds | the [symmetry coordinate](symmetry-native-proposal-lane.md) of the shared search line supplies proof-carrying family coverage; optional heuristic proposals may add positives but no coverage |
 | target-directed entry | invariants → objects | constrained solvers and constructors, with AI proposal as an untrusted experimental input |
 
 Hard algebraic constraints, finite-window completeness, and replay make

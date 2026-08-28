@@ -80,6 +80,16 @@ historical file: complete inspection means every path was in the inventory and
 consistency scans, while historical evidence changes only when a successor
 pointer is necessary.
 
+The final terminology refinement reconciled 28 current entry, operating,
+design, decision-index, and successor-note surfaces. Category and symmetry are
+now stated consistently as mandatory scientific coordinates inside one
+production search line; they are not proposal methods or peer lifecycle lines.
+External benchmark and product/release work remain separate parallel lines,
+and external adapters remain validation inputs behind the answer-key firewall
+rather than proposal producers. Historical ADR and report bodies retain their
+point-in-time wording, with current successor interpretation supplied by ADR
+0051 and the live authority chain.
+
 ## Scientific objective and development principles
 
 The project goal remains to build a reliable machine for proposing,
@@ -376,12 +386,17 @@ isolated from the mutable main worktree:
   verifier verdict, completion percentage, or defensible ETA;
 - four Z5 keys have complete verifier-positive bundles, keys 4 and 7 are
   compiled only, keys 2 and 3 have nonterminal immutable verifier runs, and
-  keys 8 and 9 still require compilation.  The selected survivor-1-versus-10
+  keys 8 and 9 have nonterminal immutable compilation runs.  The selected
+  survivor-1-versus-10
   pair terminally reopens as one exact equivalence; it is one duplicate pair,
-  not a quotient of all ten keys.  Separate current-verifier survivor-five
-  target runs have closed an associator-invertibility subphase and remain
-  nonterminal inside matrix pentagons.  Compilation, phase completion, and
-  process state are not category closure.
+  not a quotient of all ten keys.  A same-input survivor-five control retained
+  exact row-isometry but selected the direct-QQBar pentagon predicate; its
+  first timed checkpoint tied the residual route, while the second exposed a
+  strong local residual-replay cost.  Both diagnostic target runs were stopped
+  nonterminal after their planned checkpoints.  Current `main` retains token
+  replay only for row-isometry and uses the canonical direct pentagon
+  predicate.  Compilation, phase completion, stopped diagnostics, and process
+  state are not category closure.
 
 These observations distinguish active computation, silent internal work, and
 terminal artifacts. They do not diagnose a hang, prove convergence, select a
@@ -505,7 +520,7 @@ reimplemented as a generic durable supervisor.
 The post-refinement review checks 239 Markdown documents and 1,180 rendered
 local targets with zero missing links. Regenerating the ten generic harness
 adapters and five Claude adapters produces no diff from their ten profile
-sources. The task ledger validates at 782 events across 58 tasks with 29 open,
+sources. The task ledger validates at 783 events across 58 tasks with 29 open,
 all 34 registered scientific dependencies pass the reference checker, the
 incremental privacy scan passes, and Git whitespace/conflict checking reports
 no diff error.  Incremental item counts depend on the shared verified-frontier

@@ -330,7 +330,7 @@ Possible proposal representations are:
 | Representation | Proposed output | Fit to current architecture | Main risk |
 |---|---|---|---|
 | direct-data proposer | full or partial exact `N/F/R` and refinement payload | simple proposal/check loop for small objects | tensor volume, exact-number syntax, duplicates, and poor scaling |
-| structured-ansatz proposer | family, gauge/basis choice, constraints, partial symbols, or repair hypothesis | aligns with the symmetry lane and solver interfaces | needs a typed ansatz compiler and exact coverage semantics |
+| structured-ansatz proposer | family, gauge/basis choice, constraints, partial symbols, or repair hypothesis | aligns with the symmetry coordinate and solver interfaces | needs a typed ansatz compiler and exact coverage semantics |
 | generator-program proposer | restricted code or declarative constructor that emits candidates | highest leverage and potentially replayable after review | sandboxing, semantic review, and accidental promotion of finite tests to a family theorem |
 
 A feedback-driven variant of any option may consume localized exact residues and
@@ -347,7 +347,7 @@ small objects, local repairs, and algebraic-pattern tests.
 ### LLM proposal share is a measured control, not a coordinate lane
 
 The fraction of proposals produced with an LLM is not fixed in advance and is
-not identified with the symmetry lane.  Proposal method and mathematical
+not identified with the symmetry coordinate.  Proposal method and mathematical
 representation are two independent axes:
 
 - the proposal method may be a deterministic enumeration or constructor, an
@@ -562,9 +562,10 @@ scan returned normally after about 66.52 seconds.  Thus none of those three
 existing values generates a field containing all 49 literals, and that narrow
 single-existing-generator design is rejected.  This does not rule out a
 carefully measured multi-generator or constructed primitive-element backend,
-but it supplies no reason to add that more complex path before the current
-residual replay has terminal target evidence.  The probe was diagnostic only
-and creates no verifier, category, resume, or persistence authority.
+but it supplies no reason to add that more complex path.  The later same-input
+A/B below rejected pentagon residual replay, so a more complex common-field
+backend has no active hot-path consumer.  The probe was diagnostic only and
+creates no verifier, category, resume, or persistence authority.
 The primary general matrix verifier now also removes one exact duplication
 visible in the active Z5 verification traces.  For a fixed
 `(a,b,c,d,e,f,g,k)` pentagon block, the first two left-associated RHS `F`
@@ -604,28 +605,38 @@ broad overlapping ranges.  No runtime direction is established.  The exact
 structural reduction remains valid, and a same-input degree-sixteen run remains
 necessary before a Z5 runtime or peak-memory claim.  Existing immutable workers
 continue under their original source bytes.
-The next verifier candidate addresses the remaining degree-sixteen arithmetic
-directly without replacing QQBar or adding a category-specific identity.  A
-`spec@v3` load assigns process-local integer tokens to canonical exact-root
-literals after their ordinary full reconstruction; equal tokens therefore
-denote the same admitted exact scalar, while differently encoded literals are
-never merged merely because they may be algebraically equal.  Each matrix
-pentagon residual is first collected in the free commutative ring on those
-tokens.  A formally empty residual is exactly zero; every nonempty residual
-signature is still evaluated in QQBar, and only a byte-for-structure identical
-later signature may reuse that exact Boolean result.  Both process-local caches
-have fixed entry caps; saturation falls back to uncached exact evaluation and
-has no verdict meaning.  Legacy `spec@v2` retains the previous direct-QQBar
-path.  A read-only traversal of the completed
+The next verifier experiment addressed the remaining degree-sixteen arithmetic
+without replacing QQBar or adding a category-specific identity.  A `spec@v3`
+load assigned process-local integer tokens to canonical exact-root literals
+after their ordinary full reconstruction.  The experimental pentagon route
+collected each residual in the free commutative ring on those tokens, evaluated
+every nonempty signature in QQBar, and reused only exact Boolean results for
+byte-for-structure identical signatures.  Its fixed cache caps fell back to
+uncached exact evaluation.  A read-only traversal of the completed
 survivor-five spec counted 37,909 formally empty predicates and 15,643
-distinct nonempty residual signatures across the unchanged 61,250-predicate
-denominator, with only 960 distinct nonzero pair monomials and 8,991 distinct
-nonzero triple monomials.
-These are structural opportunity counts, not a runtime claim.  Focused A4,
-`Aff_1(F5)`, scalar-to-matrix progress, legacy-v2, exact-literal mutation, and
-unchanged-first-failure controls pass; the phase reports formal-zero, exact-
-evaluation, residual-cache, and monomial-cache counts so a same-input Z5 run
-can audit both the optimization and its cost before any broader use.
+distinct nonempty signatures across the unchanged 61,250-predicate
+denominator, with 960 distinct nonzero pair monomials and 8,991 distinct
+nonzero triple monomials.  Those are historical structural opportunity counts,
+not a runtime claim or a current execution contract.
+
+A clean same-input control retained the token loader and large-block
+row-isometry certificate but selected the predecessor direct-QQBar pentagon
+predicate.  Its first timed checkpoint tied the residual route:
+`26236/61250` at about 911.55 seconds versus `26208/61250` at about 905.70
+seconds.  In the next expensive region the direct route reached
+`27048/61250` at about 1852.39 seconds, while the residual route had reached
+only `26355/61250` at about 1827.99 seconds and needed about 2792.33 seconds
+to reach `27097/61250`.  The control changed only pentagon residual selection;
+intervening main commits did not change that residual algorithm.  Current
+`main` therefore removes the residual branches from the matrix-pentagon hot
+loop and uses the canonical exact `iszero(lhs-rhs)` predicate.  The token
+engine remains reusable by row-isometry.  Exact progress, A4/`Aff_1(F5)`,
+mutation, and first-failure controls pass; current pentagon progress
+deliberately carries no token-residual counters, while associator progress
+retains its isometry-prefixed costs.  This is strong local route-selection
+evidence under concurrent load, not a universal speedup or whole-verifier
+result.  The diagnostic stopped after its second planned checkpoint and is
+neither terminal scientific evidence nor resumable state.
 The same first degree-sixteen rerun also separated a previously unnamed stage:
 after exact-value reconstruction returned, the verifier remained inside exact
 polynomial arithmetic while checking full associator-matrix invertibility,
@@ -636,11 +647,11 @@ the four external labels and exact matrix dimension, then counts the block
 only after its determinant returns; a singular determinant reports the same
 scientific failure while closing the operational phase as failed.  The
 progress callback remains verdict-inert, and no partial block or observation
-is reusable state.  The common stderr adapter now carries the block dimension
-and the formal-zero, exact-residual, monomial-cache, and saturation counters
-that the verifier already supplied.  This corrects an observability loss at
-the adapter boundary; the fields remain operational and have no scientific,
-execution, resume, or standalone authority.
+is reusable state.  The common stderr adapter carries the block dimension and
+the isometry-prefixed formal-zero, exact-residual, monomial-cache, and
+saturation counters that the verifier supplies for that phase.  This corrects
+an observability loss at the adapter boundary; the fields remain operational
+and have no scientific, execution, resume, or standalone authority.
 The generic successor also admits an exact sufficient certificate before an
 expensive determinant on a large `spec@v3` associator block.  At dimension 16
 or greater, it reuses the literal-polynomial engine to prove every row inner
@@ -656,17 +667,17 @@ exact fallback, and progress distinguishes attempts, certificates,
 determinant evaluations, and replay costs.  Focused exact Hadamard and
 non-isometry controls, the full
 A4 matrix verifier with an unchanged first-failure mutation, and
-`Aff_1(F5)` pass.  A target-sized same-input run is still required before a
-runtime or peak-memory claim.  The immutable survivor-five target run has
+`Aff_1(F5)` pass.  The immutable survivor-five target run has
 already closed the associator-invertibility subphase, but not the whole
 verifier: all 296 blocks returned in about 169.18 seconds, with 295 unchanged
 determinant evaluations and one exact row-isometry certificate for the
 30-by-30 rho block.  That certificate used 250 formal-zero predicates, 182
 exact residual evaluations, 33 exact residual-cache hits, 441 monomial
 evaluations, and 760 monomial-cache hits, with neither cache saturated.  This
-is terminal phase evidence for the sufficient certificate and observability;
-the following 61,250-predicate matrix pentagon remains nonterminal, so no
-whole-run speed, memory, or category result follows yet.
+is terminal phase evidence for the sufficient certificate and observability.
+The following residual-route matrix pentagon was stopped nonterminal after the
+planned performance checkpoints, so no whole-run speed, memory, or category
+result follows from it.
 The ten exact-invariant Z5 keys are now accounted without collapsing
 compilation into category validity.  Survivors 1, 5, 6, and 10 have complete
 verifier-positive bundles.  Survivor 7 has terminally compiled its complete

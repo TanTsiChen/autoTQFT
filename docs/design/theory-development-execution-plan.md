@@ -201,7 +201,8 @@
 > supervisor state read-only pending a separately reviewed continuation or
 > fresh-rerun decision.
 >
-> In the coequal symmetry lane, the singleton A1 level-five real construction
+> On the symmetry coordinate of the shared search line, the singleton A1
+> level-five real construction
 > prerequisite completed and passed independent audit at exact clean commit
 > `00d0d3d90246af90f6fbd45610300705391f018f`. Its durable supervisor exited
 > zero with the child process group drained, and the public durable reopen
@@ -213,12 +214,14 @@
 > unqualified, and every higher scientific and lifecycle authority remains
 > false.
 >
-> In the coequal category lane, the complete source-derived rank-five
+> On the category coordinate of the shared search line, the complete
+> source-derived rank-five
 > 16-record/620-row synthetic focused test passes, while the real rank-five
 > search remains UNRUN. The complete-N-fibre-to-F/R handoff is qualified:
 > an empty fibre is only an exact necessary-invariant exclusion, and every
-> nonempty fibre remains unresolved pending exact joint F/R C7. In the coequal
-> symmetry lane, the source-blind A1 level-14 A0 is qualified at 680 nonzero N
+> nonempty fibre remains unresolved pending exact joint F/R C7. On the
+> symmetry coordinate, the source-blind A1 level-14 A0 is qualified at 680
+> nonzero N
 > rows, 94,836 nonunit scalar F keys, and 651 nonunit scalar R keys. Its
 > default-unrun real harness is independently qualified. Real level-14
 > construction and Julia execution remain UNRUN. All serialized scientific and
@@ -419,8 +422,9 @@ frozen answer-blind stratum
 
 Proposal methods and scientific coordinates are orthogonal.  A real LLM may
 propose within either coordinate, just as a deterministic or GAP-backed method
-may; the symmetry lane is neither an optimization of nor subordinate to the
-category lane.  External database adapters remain validation inputs behind
+may; the symmetry coordinate is neither an optimization of nor subordinate to
+the category coordinate. Both belong to the single production search line.
+External database adapters remain validation inputs behind
 the answer-key firewall, not proposal producers.  Development optimizes this
 loop using terminal verified yield, distinct exact identities, wall time,
 memory, failure localization, and observability.  It does not weaken the
@@ -886,7 +890,7 @@ Start this workstream now; it does not wait for a frozen positive or the
 external benchmark. Give the main agent access to inspected papers, books,
 citation chains, and general retrieval so it can propose constructions,
 families, exact ansatzes, theorem-driven coordinates, and equivalence
-strategies in both category and symmetry lanes.
+strategies on both category and symmetry coordinates of the search line.
 
 Keep two interfaces distinct:
 

@@ -31,8 +31,9 @@ data for the asserted profile have passed the ordinary verifier.
 
 Small symmetry-structured targets often offer the fastest route from one typed
 parameter to complete `N/F/R`.  That makes them useful first experiments; it
-does not make the symmetry coordinate an optimization under the category lane
-or let family construction replace finite-window category completeness.
+does not make the symmetry coordinate an optimization under the category
+coordinate or let family construction replace finite-window category
+completeness.
 
 ## Decisions
 

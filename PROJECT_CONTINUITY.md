@@ -136,7 +136,7 @@ invariant exclusion; every nonempty fibre remains unresolved until exact joint
 `F/R` C7 closes it. Own-canon identity, three-database comparison, scoped
 novelty, admission, and release are separate layers and must not be promoted by
 one another. Category-coordinate search and symmetry-coordinate construction
-remain coequal scientific lanes.
+remain coequal scientific coordinates inside one production search line.
 
 ### Separate proposal method from scientific coordinates and terminal yield
 
@@ -362,21 +362,24 @@ completion gate. The policy, index, and legacy backfill inventory are in
 [the scientific reference policy](docs/SCIENTIFIC_REFERENCE_POLICY.md) and
 [the scientific-reference audit](docs/reports/scientific-reference-audit-2026-07-28.md).
 
-## Preserve both discovery coordinates
+## Preserve both scientific coordinates inside the search line
 
-The theory search has two required first quantifiers. Category-coordinate L0
+The production theory search line has two required first quantifiers.
+Category-coordinate L0
 enumerates by categorical rank and fusion multiplicity and earns unbiased
-completeness inside a declared finite window. The symmetry-coordinate lane
+completeness inside a declared finite window. The symmetry coordinate
 enumerates versioned construction families by root datum, level, global form
 and operations such as extension, condensation, coset and gauging; it reaches
 structured high-rank objects and can retain a theory-to-lattice construction
 lineage.
 
-Do not describe either lane as an optimization or fallback for the other.
+Do not describe either coordinate as an optimization or fallback for the
+other, or as a separate lifecycle lane or proposal method.
 Family-parameter exhaustion is not global categorical exhaustion, while an L0
 rank window does not exhaust high-rank structured families. Both are
-production paths, both fail closed, and they merge only through exact category
-equivalence. External Kac records validate the frozen result and never seed the
+subcoordinates of one production search line, both fail closed, and they merge
+only through exact category equivalence. External Kac records validate the
+frozen result and never seed the
 symmetry-coordinate producer. The full contract is
 [symmetry-native-proposal-lane.md](docs/design/symmetry-native-proposal-lane.md).
 

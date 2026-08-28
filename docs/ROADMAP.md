@@ -2524,11 +2524,12 @@ only their proved claims while database-relative status remains pending.
 External records schedule post-freeze validation and comparison; they never
 supply proposal or solver answers to the blind product.
 
-Both discovery coordinates are required production lanes. The category lane
-owns finite `(rank, fusion multiplicity)` window claims. The symmetry lane
-owns finite construction-family manifest claims. They meet only through exact
-category equivalence. This target is complete inside every declared claim but
-does not require an unbounded all-rank census.
+Both discovery coordinates are required scientific coordinates inside the
+production search line.  The category coordinate owns finite
+`(rank, fusion multiplicity)` window claims.  The symmetry coordinate owns
+finite construction-family manifest claims.  They meet only through exact
+category equivalence.  This target is complete inside every declared claim
+but does not require an unbounded all-rank census.
 
 The present fast-development node is the complete-category proposal portfolio,
 not completion of rank four or of the external union.  The first connected

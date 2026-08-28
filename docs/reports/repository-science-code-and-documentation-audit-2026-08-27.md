@@ -507,10 +507,12 @@ local targets with zero missing links. Regenerating the ten generic harness
 adapters and five Claude adapters produces no diff from their ten profile
 sources. The task ledger validates at 782 events across 58 tasks with 29 open,
 all 34 registered scientific dependencies pass the reference checker, the
-incremental privacy scan passes all 8,404 inspected items, and Git
-whitespace/conflict checking reports no diff error. The full exact-tip privacy
-and development suites remain the separate pre-push gate. These are repository
-and documentation checks; they grant no scientific or release authority.
+incremental privacy scan passes, and Git whitespace/conflict checking reports
+no diff error.  Incremental item counts depend on the shared verified-frontier
+state and are therefore run diagnostics, not a fixed corpus total.  The full
+exact-tip privacy and development suites remain the separate pre-push gate.
+These are repository and documentation checks; they grant no scientific or
+release authority.
 
 The first exact pre-push replay subsequently failed closed because four
 verdict-inert progress prefixes were indistinguishable from environment inputs

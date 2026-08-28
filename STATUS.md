@@ -97,6 +97,17 @@
 > presentations.  This closes the fixed-denominator execution and inspection
 > prerequisite, not global family coverage, external comparison or novelty,
 > admission, release, writer, product, or resume authority.
+> The frozen review measures ten exact identities among 32 selected-cover
+> presentations, with 22 duplicate presentations, and the
+> member/retained-outcome phase costs.  It
+> selects the already frozen, unopened source-blind `Z14+14` cyclic near-group
+> target behind terminal completion of the smaller `Z5+5` mechanical
+> complete-`N/F` compile, canonical-verifier, and selected-equivalence
+> calibration plus an explicit frozen Z14 execution budget.  Four current Z5
+> verification bundles deeply reopen as `PROVED`; selected equivalence remains
+> unresolved, so no distinct-category count follows.  The detailed evidence
+> and nonclaims are in the
+> [calibration review](docs/reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md).
 > In the independent product line, exact commit `785b4611` rebuilt and
 > publicly reopened the six-member qualification and 611-artifact package.
 > Two fresh products agree at the ADR-0050 scope and P0/P1/P2, while each P3

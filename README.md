@@ -29,7 +29,14 @@
 > `1/3/3/6/3/3/3/6/1/3`, hence 22 duplicate presentations.  This is exact
 > identity/equivalence for those selected presentations—not 10 new categories,
 > a global family census, external novelty, or lifecycle authority.  The
-> terminal campaign is evidence, not a resume input.  Separately, exact commit
+> terminal campaign is evidence, not a resume input.  The frozen
+> [calibration review](docs/reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md)
+> measures `10/32` selected-cover identity yield and `22/32` duplicate
+> presentations, and selects the already frozen, unopened source-blind
+> `Z14+14` cyclic near-group target behind completion of the smaller `Z5+5`
+> mechanical complete-`N/F` compile/verify/equivalence calibration and a
+> separately frozen execution budget.  The absent real-LLM arm blocks method
+> comparison, not deterministic development.  Separately, exact commit
 > `785b4611` rebuilt and reopened the six-member category/symmetry
 > qualification and 611-artifact package. Two fresh products agree at the
 > ADR-0050 semantic scope and P0/P1/P2; each run-local P3 independently retains

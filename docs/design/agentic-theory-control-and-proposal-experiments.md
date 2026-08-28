@@ -851,12 +851,20 @@ is expressly not an independent equation rank, and neither target contains a
 `b` solution, F/R coordinates, category verdict, equivalence result, external
 comparison answer, or proposal-method selection.
 
-Next freeze an equal-budget mechanical-versus-LLM seed/ansatz denominator,
-implement the common seed-to-exact-`b` boundary, and run `Z5+5` calibration
-before opening the already frozen `Z14+14` discovery target.  LLM participation
-remains limited to ansatz or seed proposal until measured evidence justifies
-more; only complete exact presentations accepted by the unchanged general
-matrix verifier count as category yield.
+The equal-slot `Z5+5` denominator and common seed-to-exact-`b` boundary are now
+frozen.  The mechanical arm has accounted for all 48 slots and retains 23
+exact occurrences under ten exact-invariant coordinate keys.  Four complete
+survivor bundles currently deep-reopen with the unchanged general matrix
+verifier equal to `PROVED`; their selected equivalence remains unresolved, so
+they are not four distinct categories.  Complete the remaining mechanical
+compile/verify/equivalence calibration, then freeze the measured execution
+budget before opening the already frozen `Z14+14` discovery target.  The
+[pointed-V4 calibration review](../reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md)
+records why that target is selected but still gated.  LLM participation
+remains limited to ansatz or seed proposal until measured terminal evidence
+justifies more; only complete exact presentations accepted by the unchanged
+general matrix verifier and resolved by exact identity/equivalence count as
+distinct category yield.
 
 ## Experiment required before registering a permanent subagent
 

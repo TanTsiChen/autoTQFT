@@ -60,10 +60,18 @@
 > publicly reopened all 32 complete presentations.  The selected labelled
 > stratum has zero unresolved members, ten exact SP2 classes with sizes
 > `1/3/3/6/3/3/3/6/1/3`, and 22 duplicate presentations.  E0 therefore moves
-> to freezing and analyzing this measured calibration, then selecting and
-> preregistering the next bounded discovery experiment—not more generic resume
-> machinery or automatic rank-eight widening.  This is no global census,
-> external novelty, lifecycle authority, or reusable terminal campaign.
+> through the completed frozen calibration review: selected-cover identity
+> yield is `10/32`, duplication is `22/32`, and the three named verifier/replay
+> phases account for 58.00% of fresh-member reported elapsed time.  The review
+> selects the already frozen, unopened `Z14+14` cyclic near-group equation
+> target as the next discovery-oriented stratum.  Its opening gate is terminal
+> completion of the smaller `Z5+5` mechanical complete-`N/F` compiler,
+> canonical-verifier, and selected-equivalence calibration, followed by an
+> explicit frozen Z14 seed/resource/concurrency budget.  This is not more
+> generic resume machinery or automatic rank-eight widening, and it grants no
+> global census, external novelty, lifecycle authority, or reusable terminal
+> campaign.  The evidence and nonclaims are frozen in the
+> [calibration review](../reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md).
 >
 > A matched real-LLM pair remains pending a real configured model harness.
 > Fake backends, answer-aware responses, or the current controlling agent do

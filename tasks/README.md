@@ -74,10 +74,18 @@ same fixed campaign then returned zero, published `RESULT`, `PARTITION`, and
 root-last `COMPLETE`, and deeply publicly reopened all 32 complete
 presentations.  The selected labelled stratum has zero unresolved members,
 ten exact SP2 classes of sizes `1/3/3/6/3/3/3/6/1/3`, and 22 duplicate
-presentations.  Freeze and inspect this calibration before choosing and
-preregistering the next bounded stratum.  The terminal campaign is not a
-resume input, and the result is not ten new categories, a global census,
-external novelty, admission, release, writer, or product authority.
+presentations.  The frozen review records `10/32` selected-cover identity
+yield, `22/32` duplicate presentations, and the measured per-member and
+retained-outcome phase costs.  It selects the already frozen, unopened
+source-blind `Z14+14` cyclic near-group target as the next discovery-oriented
+stratum, behind completion of the smaller `Z5+5` mechanical
+compile/verify/equivalence calibration and a separately frozen Z14 execution
+budget.  The absent real clean-context LLM arm blocks method comparison, not
+deterministic development.  The terminal V4 campaign is not a resume input,
+and the result is not ten new categories, a global census, external novelty,
+admission, release, writer, or product authority.  The detailed evidence and
+opening gate are in the
+[calibration review](../docs/reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md).
 
 The disjoint `T-PRODUCT-COMP` mechanism has also advanced without becoming a
 search gate. Exact commit `785b4611` rebuilt and publicly reopened the

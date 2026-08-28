@@ -18,10 +18,15 @@
 > `785b4611`, the fixed campaign returned zero, published root-last complete
 > evidence, and deeply publicly reopened all 32 presentations.  Its selected
 > labelled stratum has zero unresolved members and ten exact SP2 classes of
-> sizes `1/3/3/6/3/3/3/6/1/3`, hence 22 duplicate presentations.  Freeze and
-> inspect that measured calibration before selecting and preregistering the
-> next bounded search stratum.  Do not reuse the terminal campaign or infer ten
-> new categories, a global quotient/census, or external novelty.  The separate
+> sizes `1/3/3/6/3/3/3/6/1/3`, hence 22 duplicate presentations.  The frozen
+> [calibration review](reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md)
+> now records `10/32` selected-cover identity yield, `22/32` duplication, and
+> the measured member/phase cost.  It selects the already frozen, unopened
+> `Z14+14` cyclic near-group target behind terminal `Z5+5` mechanical
+> complete-`N/F` compilation, canonical verification, selected equivalence,
+> and a separately frozen Z14 execution budget.  Do not reuse the V4 terminal
+> campaign or infer ten new categories, a global quotient/census, external
+> novelty, or method advantage.  The separate
 > product line has now rebuilt and reopened the six-member qualification and 611-artifact
 > package at exact commit `785b4611`; two clean product directories agree at
 > the ADR-0050 scope and P0/P1/P2, and each P3 validates one complete commit

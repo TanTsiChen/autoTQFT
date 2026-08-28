@@ -384,7 +384,7 @@ production backend, or grant scientific authority.
 
 | priority | line | next closure condition |
 |---|---|---|
-| E0 | rapid complete-category search | freeze and inspect the exact-`785b4611` terminal pointed-`V4` calibration—32 retained presentations, zero unresolved, ten exact SP2 classes, and 22 duplicate presentations—then use measured yield, class structure, failures, and cost to select and preregister the next discovery-oriented bounded stratum; run the first real matched pair when a real harness exists; do not infer method advantage, global census, novelty, or automatic rank-eight widening from this known-family slice |
+| E0 | rapid complete-category search | the frozen pointed-`V4` review records ten exact identities among 32 selected-cover presentations, 22 duplicate presentations, zero unresolved, and measured member/phase cost; complete the smaller frozen `Z5+5` mechanical complete-`N/F` compile/verify/selected-equivalence calibration, freeze a controlled execution budget, and only then open the already frozen source-blind `Z14+14` discovery target; run a real matched LLM arm only when its clean harness exists; infer no method advantage, global census, novelty, or automatic rank-eight widening |
 | E1 | solver, verifier, equivalence, performance, and observability | retain the now-closed transaction-staging duplicate-work boundary and use terminal or phase-native A1/R4/Z5 evidence to remove only the next measured duplicate exact work, expose remaining black boxes, and improve exact equivalence; accept only equation/output-preserving changes and never patch a live run |
 | E2 | external benchmark and lane-neutral product boundary | close source-owned AnyonWiki/GHY/Kac semantic residuals and complete record dispositions; retain the implemented ADR-0050 P0/P1/P2 plus run-local P3 mechanics, close construction/relation-edge adequacy, freshly qualify the selected final tip, then select trust and perform immutable activation at their dependencies |
 | E3 | assurance and common writer | attach claim-selected independent evidence, released category identity/admission, and the common writer to retained candidates without repeating proposal or category algebra |
@@ -398,15 +398,15 @@ can be inferred from a valid candidate.
 
 ## Full remaining work and shortfalls
 
-1. Retain and freeze the complete exact-`785b4611` pointed-`V4` calibration:
-   all 32 retained outcomes deeply publicly reopen, zero are unresolved, and
-   the exact SP2 partition has ten classes and 22 duplicate presentations.
-   Inspect its per-member cost, identity yield, and class structure, then
-   select and preregister the next discovery-oriented bounded stratum.  The
-   prior zero-member failed root remains operational evidence only, and the
-   terminal campaign is not a continuation input.  Do not treat the selected
-   stratum as ten new categories, a global family quotient/census, novelty, or
-   an automatic instruction to widen to rank 8.
+1. Retain the completed exact-`785b4611` pointed-`V4` review: all 32 outcomes
+   deeply publicly reopen, zero are unresolved, and the selected cover has ten
+   SP2 classes and 22 duplicate presentations.  Its measured review selects
+   the already frozen, unopened source-blind `Z14+14` cyclic near-group target
+   behind terminal `Z5+5` mechanical complete-`N/F` compilation, canonical
+   verification, selected equivalence, and a separately frozen Z14 execution
+   budget.  The prior zero-member root and terminal campaign remain ineligible
+   continuation inputs.  Do not infer ten new categories, global family
+   coverage, novelty, method advantage, or rank-eight widening.
 2. Configure and run the real generated matched pair twice under the frozen
    harness when that real harness is available; inspect generation manifests
    and cheap exactification accounting before expensive `F/R` work.

@@ -782,7 +782,7 @@ end
                   wrong_map, identity_gauge)[1] == :DISPROVED
 end
 
-@testset "Rep(A4) permutation gauge replays before the full gauge ideal" begin
+@testset "Rep(A4) structured permutation witness is exact and bounded" begin
     labels, unit, Nd, FM, RM = Verify.load_spec_v2(FIXTURE)
     gauge = Dict(
         key => identity_matrix(Q, multiplicity)
@@ -799,6 +799,29 @@ end
     @test Verify.verify_fusion_category_v2(candidate_path)[1] ==
           :PROVED
 
+    candidate = MatrixEquivalence._load_proved_side(candidate_path)
+    reference = MatrixEquivalence._load_proved_side(FIXTURE)
+    isomorphisms = MatrixEquivalence.based_ring_isomorphisms(
+        candidate, reference)
+    selected = findfirst(
+        sigma -> !MatrixEquivalence._sigma_fast_path(
+            candidate, reference, sigma, false),
+        isomorphisms)
+    @test selected !== nothing
+    sigma = isomorphisms[selected]
+    structured_gauge, attempts, truncated =
+        MatrixEquivalence._structured_permutation_witness(
+            candidate, reference, sigma;
+            braided = false, maximum_attempts = 8)
+    @test structured_gauge !== nothing
+    @test attempts == 1
+    @test truncated === false
+    @test verify_matrix_parent_gauge_witness_dual_basis(
+                  candidate.labels, candidate.unit, candidate.fusion,
+                  reference.labels, reference.unit, reference.fusion,
+                  reference.FM, nothing, candidate.FM, nothing,
+                  sigma, structured_gauge)[1] == :PROVED
+
     progress_events = Any[]
     result = MatrixEquivalence.decide_pair(
         candidate_path, FIXTURE, "fusion_category";
@@ -812,13 +835,6 @@ end
     @test result["evidence"]["witness_replay"] == "PROVED"
     @test result["evidence"]["witness_search_route"] ==
           "DIRECT_EXACT_WITNESS_REPLAY"
-    @test any(
-        event ->
-            event.phase ==
-                "STRUCTURED_PERMUTATION_GAUGE_REPLAY" &&
-            event.state == "RETURNED" &&
-            occursin("matched=true", event.message),
-        progress_events)
     @test !any(
         event -> event.phase == "RELABELING_STANDARD_BASIS",
         progress_events)

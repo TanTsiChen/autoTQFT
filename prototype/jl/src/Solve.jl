@@ -4083,6 +4083,85 @@ function _embedded_value(K, root, value)
         init = QQBAR(0))
 end
 
+function _observed_coefficient_minimal_polynomial(
+        value, supplied, progress, phase, unit_kind,
+        unit_id, ordinal, count)
+    source = supplied === nothing ? "computed" : "provided"
+    started = time_ns()
+    _coefficient_home_progress(
+        progress, phase, unit_kind, unit_id,
+        ordinal, count, "STARTED";
+        message = "source=$source")
+    polynomial = if supplied === nothing
+        Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
+        Nemo.minpoly(Zx, value)
+    else
+        supplied
+    end
+    _coefficient_home_progress(
+        progress, phase, unit_kind, unit_id,
+        ordinal, count, "RETURNED";
+        message =
+            "source=$source degree=$(Nemo.degree(polynomial)) " *
+            "elapsed_ns=$(time_ns() - started)")
+    polynomial
+end
+
+"""Factor one exact minimal polynomial over `K` and return only a linear
+factor whose image is exactly `value` under `evaluate`.
+
+Factorization proposes field elements; exact embedded equality remains the
+admission rule.  The helper preserves factor iteration and first-match order
+while giving the primitive and cyclotomic routes one shared observable path.
+"""
+function _linear_preimage_from_minimal_polynomial(
+        value, K, minimal_polynomial, evaluate;
+        progress = nothing,
+        unit_id = "field-value",
+        ordinal = 1,
+        count = 1)
+    factor_started = time_ns()
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_FIELD_FACTORIZATION", "FIELD_VALUE",
+        unit_id, ordinal, count, "STARTED";
+        message =
+            "field_degree=$(Nemo.degree(K)) " *
+            "minimal_polynomial_degree=$(Nemo.degree(minimal_polynomial))")
+    polynomial_over_field = Nemo.change_base_ring(
+        K, minimal_polynomial)
+    factorization = Nemo.factor(polynomial_over_field)
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_FIELD_FACTORIZATION", "FIELD_VALUE",
+        unit_id, ordinal, count, "RETURNED";
+        message = "elapsed_ns=$(time_ns() - factor_started)")
+
+    match_started = time_ns()
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_EXACT_EMBEDDING_MATCH", "FIELD_VALUE",
+        unit_id, ordinal, count, "STARTED")
+    linear_factor_count = 0
+    hit = nothing
+    for (factor, _) in factorization
+        Nemo.degree(factor) == 1 || continue
+        linear_factor_count += 1
+        candidate = Nemo.divexact(
+            -Nemo.coeff(factor, 0),
+            Nemo.coeff(factor, 1))
+        if evaluate(candidate) == value
+            hit = candidate
+            break
+        end
+    end
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_EXACT_EMBEDDING_MATCH", "FIELD_VALUE",
+        unit_id, ordinal, count, "RETURNED";
+        message =
+            "matched=$(hit !== nothing) " *
+            "linear_factors_tested=$linear_factor_count " *
+            "elapsed_ns=$(time_ns() - match_started)")
+    hit
+end
+
 """Return the exact preimage of `value` in the embedded field `(K, root)`, or
 `nothing` when `value` is not in that field.
 
@@ -4091,28 +4170,28 @@ preimage.  Admission requires a linear factor whose root evaluates to the
 original QQBar element under the pinned embedding, using exact equality.
 """
 function _value_in_embedded_field(
-        value, K, root; minimal_polynomial = nothing)
-    mp = if minimal_polynomial === nothing
-        Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
-        Nemo.minpoly(Zx, value)
-    else
-        minimal_polynomial
-    end
+        value, K, root;
+        minimal_polynomial = nothing,
+        progress = nothing,
+        unit_id = "embedded-value",
+        ordinal = 1,
+        count = 1)
+    mp = _observed_coefficient_minimal_polynomial(
+        value, minimal_polynomial, progress,
+        "COEFFICIENT_HOME_VALUE_MINIMAL_POLYNOMIAL", "FIELD_VALUE",
+        unit_id, ordinal, count)
     if Nemo.degree(mp) == 1
         q = Nemo.divexact(
             -Nemo.coeff(mp, 0), Nemo.coeff(mp, 1))
         return K(q)
     end
-    mpK = Nemo.change_base_ring(K, mp)
-    for (factor, _) in Nemo.factor(mpK)
-        Nemo.degree(factor) == 1 || continue
-        candidate = Nemo.divexact(
-            -Nemo.coeff(factor, 0),
-            Nemo.coeff(factor, 1))
-        _embedded_value(K, root, candidate) == value &&
-            return candidate
-    end
-    nothing
+    _linear_preimage_from_minimal_polynomial(
+        value, K, mp,
+        candidate -> _embedded_value(K, root, candidate);
+        progress = progress,
+        unit_id = unit_id,
+        ordinal = ordinal,
+        count = count)
 end
 
 function _monic_coefficient_field_polynomial(polynomial)
@@ -4176,17 +4255,31 @@ function _descriptor_int(value, label::String)
 end
 
 function _field_from_embedded_generator(
-        root; minimal_polynomial = nothing)
-    polynomial = if minimal_polynomial === nothing
-        Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
-        Nemo.minpoly(Zx, root)
-    else
-        minimal_polynomial
-    end
+        root;
+        minimal_polynomial = nothing,
+        progress = nothing,
+        unit_id = "field-generator",
+        ordinal = 1,
+        count = 1)
+    polynomial = _observed_coefficient_minimal_polynomial(
+        root, minimal_polynomial, progress,
+        "COEFFICIENT_HOME_GENERATOR_MINIMAL_POLYNOMIAL", "FIELD_GENERATOR",
+        unit_id, ordinal, count)
     polynomial = _monic_coefficient_field_polynomial(
         polynomial)
+    field_started = time_ns()
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_NUMBER_FIELD_CONSTRUCTION",
+        "FIELD_GENERATOR", unit_id, ordinal, count, "STARTED";
+        message = "polynomial_degree=$(Nemo.degree(polynomial))")
     K, _ = Nemo.number_field(
         polynomial, "a"; cached = false)
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_NUMBER_FIELD_CONSTRUCTION",
+        "FIELD_GENERATOR", unit_id, ordinal, count, "RETURNED";
+        message =
+            "field_degree=$(Nemo.degree(K)) " *
+            "elapsed_ns=$(time_ns() - field_started)")
     K, root
 end
 
@@ -4331,7 +4424,11 @@ function _primitive_coefficient_home_ordered(
         "primitive-initial", 1, 1, "STARTED")
     K, root = _field_from_embedded_generator(
         first(ordered);
-        minimal_polynomial = first(minimal_polynomials))
+        minimal_polynomial = first(minimal_polynomials),
+        progress = progress,
+        unit_id = "primitive-initial",
+        ordinal = 1,
+        count = 1)
     root_minimal_polynomial = Nemo.defining_polynomial(K)
     _coefficient_home_progress(
         progress, "COEFFICIENT_HOME_PRIMITIVE_INITIAL_FIELD", "FIELD",
@@ -4358,7 +4455,11 @@ function _primitive_coefficient_home_ordered(
             message = "current_degree=$(Nemo.degree(K))")
         contained = _value_in_embedded_field(
             value, K, root;
-            minimal_polynomial = value_minimal_polynomial) !== nothing
+            minimal_polynomial = value_minimal_polynomial,
+            progress = progress,
+            unit_id = unit_id * "-containment",
+            ordinal = merge_ordinal,
+            count = merge_count) !== nothing
         _coefficient_home_progress(
             progress, "COEFFICIENT_HOME_PRIMITIVE_CONTAINMENT", "FIELD_VALUE",
             unit_id, merge_ordinal, merge_count, "RETURNED";
@@ -4385,16 +4486,59 @@ function _primitive_coefficient_home_ordered(
                 message =
                     "candidate_attempt=$attempt candidate_state=STARTED " *
                     "coefficient=$coefficient")
-            candidate_root = root + coefficient * value
+            candidate_unit_id = unit_id * "-candidate-" *
+                lpad(string(attempt), 8, '0')
+            scaling_started = time_ns()
+            _coefficient_home_progress(
+                progress, "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_SCALING",
+                "FIELD_VALUE", candidate_unit_id,
+                merge_ordinal, merge_count, "STARTED";
+                message = "coefficient=$coefficient")
+            scaled_value = coefficient * value
+            _coefficient_home_progress(
+                progress, "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_SCALING",
+                "FIELD_VALUE", candidate_unit_id,
+                merge_ordinal, merge_count, "RETURNED";
+                message =
+                    "coefficient=$coefficient " *
+                    "elapsed_ns=$(time_ns() - scaling_started)")
+            addition_started = time_ns()
+            _coefficient_home_progress(
+                progress, "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_ADDITION",
+                "FIELD_VALUE", candidate_unit_id,
+                merge_ordinal, merge_count, "STARTED";
+                message =
+                    "current_degree=$(Nemo.degree(K)) " *
+                    "value_degree=$(Nemo.degree(value_minimal_polynomial))")
+            candidate_root = root + scaled_value
+            _coefficient_home_progress(
+                progress, "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_ADDITION",
+                "FIELD_VALUE", candidate_unit_id,
+                merge_ordinal, merge_count, "RETURNED";
+                message =
+                    "elapsed_ns=$(time_ns() - addition_started)")
             candidate_field, _ =
-                _field_from_embedded_generator(candidate_root)
+                _field_from_embedded_generator(
+                    candidate_root;
+                    progress = progress,
+                    unit_id = candidate_unit_id,
+                    ordinal = merge_ordinal,
+                    count = merge_count)
             contains_root = _value_in_embedded_field(
                 root, candidate_field, candidate_root;
-                minimal_polynomial = root_minimal_polynomial) !== nothing
+                minimal_polynomial = root_minimal_polynomial,
+                progress = progress,
+                unit_id = candidate_unit_id * "-current-root",
+                ordinal = merge_ordinal,
+                count = merge_count) !== nothing
             contains_value = contains_root &&
                 _value_in_embedded_field(
                     value, candidate_field, candidate_root;
-                    minimal_polynomial = value_minimal_polynomial) !== nothing
+                    minimal_polynomial = value_minimal_polynomial,
+                    progress = progress,
+                    unit_id = candidate_unit_id * "-new-value",
+                    ordinal = merge_ordinal,
+                    count = merge_count) !== nothing
             accepted = contains_root && contains_value
             _coefficient_home_progress(
                 progress, "COEFFICIENT_HOME_PRIMITIVE_MERGE", "FIELD_VALUE",
@@ -4434,7 +4578,11 @@ function _primitive_coefficient_home_ordered(
             message = "field_degree=$(Nemo.degree(K))")
         preimage = _value_in_embedded_field(
             value, K, root;
-            minimal_polynomial = minimal_polynomial)
+            minimal_polynomial = minimal_polynomial,
+            progress = progress,
+            unit_id = unit_id,
+            ordinal = ordinal,
+            count = length(ordered))
         preimage === nothing &&
             error("primitive coefficient field lost an input value")
         val2field[value] = preimage
@@ -4519,16 +4667,12 @@ function _cyclotomic_home_ordered(
                 value_id, value_ordinal, length(nonrat), "STARTED";
                 message =
                     "conductor=$conductor minpoly_degree=$(degs[value_ordinal])")
-            mpK = Nemo.change_base_ring(
-                K, minimal_polynomials[value_ordinal])
-            hit = nothing
-            for (g, _) in Nemo.factor(mpK)
-                Nemo.degree(g) == 1 || continue
-                r = Nemo.divexact(-Nemo.coeff(g, 0), Nemo.coeff(g, 1))
-                if k2q(r) == v                             # EXACT identification in QQBar
-                    hit = r; break
-                end
-            end
+            hit = _linear_preimage_from_minimal_polynomial(
+                v, K, minimal_polynomials[value_ordinal], k2q;
+                progress = progress,
+                unit_id = value_id,
+                ordinal = value_ordinal,
+                count = length(nonrat))
             _coefficient_home_progress(
                 progress, "COEFFICIENT_HOME_CYCLOTOMIC_VALUE", "FIELD_VALUE",
                 value_id, value_ordinal, length(nonrat), "RETURNED";

@@ -553,6 +553,40 @@ primitive_phases = Set(event.phase for event in primitive_progress)
 @assert "COEFFICIENT_HOME_PRIMITIVE_MERGE" in primitive_phases
 @assert "COEFFICIENT_HOME_PRIMITIVE_PREIMAGE" in primitive_phases
 @assert "COEFFICIENT_HOME_DESCRIPTOR" in primitive_phases
+@assert "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_SCALING" in primitive_phases
+@assert "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_ADDITION" in primitive_phases
+@assert "COEFFICIENT_HOME_GENERATOR_MINIMAL_POLYNOMIAL" in primitive_phases
+@assert "COEFFICIENT_HOME_NUMBER_FIELD_CONSTRUCTION" in primitive_phases
+@assert "COEFFICIENT_HOME_FIELD_FACTORIZATION" in primitive_phases
+@assert "COEFFICIENT_HOME_EXACT_EMBEDDING_MATCH" in primitive_phases
+for phase in (
+        "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_SCALING",
+        "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_ADDITION",
+        "COEFFICIENT_HOME_GENERATOR_MINIMAL_POLYNOMIAL",
+        "COEFFICIENT_HOME_NUMBER_FIELD_CONSTRUCTION",
+        "COEFFICIENT_HOME_FIELD_FACTORIZATION",
+        "COEFFICIENT_HOME_EXACT_EMBEDDING_MATCH")
+    starts = [
+        (event.unit_id, event.ordinal, event.count)
+        for event in primitive_progress
+        if event.phase == phase && event.state == "STARTED"]
+    returns = [
+        (event.unit_id, event.ordinal, event.count)
+        for event in primitive_progress
+        if event.phase == phase && event.state == "RETURNED"]
+    @assert !isempty(starts)
+    @assert starts == returns
+end
+generator_minpoly_returns = [
+    event for event in primitive_progress
+    if event.phase == "COEFFICIENT_HOME_GENERATOR_MINIMAL_POLYNOMIAL" &&
+       event.state == "RETURNED"]
+@assert any(
+    event -> occursin("source=provided", event.message),
+    generator_minpoly_returns)
+@assert any(
+    event -> occursin("source=computed", event.message),
+    generator_minpoly_returns)
 @assert all(
     event ->
         event.state != "RETURNED" ||

@@ -151,6 +151,34 @@ def _exercise_progress_transport():
     assert observed["kwargs"]["stdout"] is EXECUTOR.subprocess.DEVNULL
     assert observed["kwargs"]["stderr"] is None
     assert observed["kwargs"]["check"] is False
+    assert observed["argv"][-1].endswith("proved-parent-pair.json")
+
+    try:
+        EXECUTOR.subprocess.run = fake_run
+        experimental = EXECUTOR._run_kernel(
+            b"{}", b"{}", "fusion_category", {}, b"{}",
+            implementation_snapshot={
+                relative: b"source"
+                for relative in EXECUTOR._JULIA_SNAPSHOT_FILES
+            },
+            environment={
+                "JULIA_BIN": "/operational/fake-julia",
+                "JULIA_VERIFY_PROJECT": "/operational/fake-project",
+            },
+            coefficient_home_experiment=(
+                EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT))
+    finally:
+        EXECUTOR.subprocess.run = original_run
+    assert experimental["proof_kind"] == "RUNTIME_FAILURE"
+    assert observed["argv"][-1] == (
+        EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)
+    assert experimental["evidence"] == {
+        "nondefault_coefficient_home_experiment": True,
+        "coefficient_home_construction_requested":
+            EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT,
+        "coefficient_home_construction_observed": "NOT_REACHED",
+        "default_coefficient_home_route_changed": False,
+    }
 
 
 def main():
@@ -236,6 +264,85 @@ def main():
     assert distinct_kernel["evidence"][
         "repeated_object_verification_skipped"] is True
     assert distinct_kernel["evidence"]["global_quotient_claimed"] is False
+
+    relative_execution = EXECUTOR.execute_exact_matrix_presentation_pair(
+        distinct_resolved,
+        "a4-matrix-presentation-a",
+        "a4-matrix-presentation-b",
+        "fusion_category",
+        coefficient_home_experiment=(
+            EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT))
+    relative_receipt = relative_execution.receipt
+    CONTRACT.validate_verification_receipt(relative_receipt)
+    relative_body = relative_receipt["body"]
+    assert relative_body["outcome"] == distinct_body["outcome"]
+    relative_kernel_reference = relative_body["execution_trace"][1][
+        "evidence_artifacts"][0]
+    relative_kernel = CI.loads_exact_json(
+        relative_execution.artifact_bytes(
+            relative_kernel_reference["artifact_id"]).decode("utf-8"))
+    assert relative_kernel["outcome"] == distinct_kernel["outcome"]
+    assert relative_kernel["proof_kind"] == distinct_kernel["proof_kind"]
+    assert relative_kernel["evidence"][
+        "nondefault_coefficient_home_experiment"] is True
+    assert relative_kernel["evidence"][
+        "coefficient_home_construction_requested"] == (
+            EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)
+    assert relative_kernel["evidence"][
+        "coefficient_home_construction_observed"] == (
+            EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)
+    assert relative_kernel["evidence"][
+        "default_coefficient_home_route_changed"] is False
+
+    relative_pair = EXECUTOR.PAIR_CONTRACT.build_exact_presentation_pair(
+        distinct_resolved,
+        "a4-matrix-presentation-a",
+        "a4-matrix-presentation-b",
+        "fusion_category")
+    relative_ordered_ids = [
+        row["subject"]["artifact_id"]
+        for row in relative_pair["body"]["members"]]
+    relative_candidate_raw = distinct_resolved.subject_bytes(
+        relative_ordered_ids[0])
+    relative_reference_raw = distinct_resolved.subject_bytes(
+        relative_ordered_ids[1])
+    EXECUTOR._validate_kernel(
+        relative_kernel, relative_pair,
+        relative_candidate_raw, relative_reference_raw)
+    rejects(
+        lambda: EXECUTOR._validate_kernel(
+            relative_kernel, relative_pair,
+            relative_candidate_raw, relative_reference_raw,
+            coefficient_home_experiment=None),
+        "an experimental kernel as a default-route result")
+    partial_experiment = copy.deepcopy(relative_kernel)
+    del partial_experiment["evidence"][
+        "default_coefficient_home_route_changed"]
+    rejects(
+        lambda: EXECUTOR._validate_kernel(
+            partial_experiment, relative_pair,
+            relative_candidate_raw, relative_reference_raw,
+            coefficient_home_experiment=(
+                EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)),
+        "partial coefficient-home experiment evidence")
+    wrong_observation = copy.deepcopy(relative_kernel)
+    wrong_observation["evidence"][
+        "coefficient_home_construction_observed"] = "unknown-route"
+    rejects(
+        lambda: EXECUTOR._validate_kernel(
+            wrong_observation, relative_pair,
+            relative_candidate_raw, relative_reference_raw,
+            coefficient_home_experiment=(
+                EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)),
+        "an unregistered observed coefficient-home route")
+    rejects(
+        lambda: EXECUTOR.execute_exact_matrix_presentation_pair(
+            distinct_resolved,
+            "a4-matrix-presentation-a",
+            "a4-matrix-presentation-b",
+            "fusion_category",
+            coefficient_home_experiment="unknown-route"),
+        "an unregistered coefficient-home experiment")
 
     for reference in (
             [body["subject"], body["runtime_contract"],

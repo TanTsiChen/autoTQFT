@@ -587,7 +587,7 @@ def _persist_bundle(output_root, document, raws):
 
 def _execute_with_commit(
         left_root, right_root, output_root, repository_commit,
-        *, environment=None):
+        *, environment=None, coefficient_home_experiment=None):
     if (
             not isinstance(repository_commit, str) or
             len(repository_commit) != 40 or
@@ -611,7 +611,8 @@ def _execute_with_commit(
     try:
         execution = MATRIX.execute_exact_matrix_presentation_pair(
             resolved, *resolved.member_ids, "fusion_category",
-            environment=environment)
+            environment=environment,
+            coefficient_home_experiment=coefficient_home_experiment)
     except MATRIX.MatrixPairEquivalenceUnavailable as exc:
         raise SurvivorEquivalenceUnavailable(
             "the existing exact matrix pair executor was unavailable") \
@@ -622,16 +623,18 @@ def _execute_with_commit(
 
 
 def run_equivalence(
-        left_root, right_root, output_root, *, environment=None):
+        left_root, right_root, output_root, *, environment=None,
+        coefficient_home_experiment=None):
     repository_commit = SURVIVOR._git_observation()
     return _execute_with_commit(
         left_root, right_root, output_root, repository_commit,
-        environment=dict(os.environ if environment is None else environment))
+        environment=dict(os.environ if environment is None else environment),
+        coefficient_home_experiment=coefficient_home_experiment)
 
 
-def _summary(document):
+def _summary(document, *, coefficient_home_experiment=None):
     body = document["body"]
-    return {
+    summary = {
         "schema": (
             "cyclic-near-group-seed-survivor-equivalence-summary@v1-"
             "candidate"),
@@ -651,6 +654,10 @@ def _summary(document):
         "category_identity_authority": False,
         "novelty_authority": False,
     }
+    if coefficient_home_experiment is not None:
+        summary["coefficient_home_experiment"] = (
+            coefficient_home_experiment)
+    return summary
 
 
 def main(argv=None):
@@ -658,12 +665,22 @@ def main(argv=None):
     parser.add_argument("left_verification_root")
     parser.add_argument("right_verification_root")
     parser.add_argument("fresh_output_root")
+    parser.add_argument(
+        "--coefficient-home-experiment",
+        choices=(MATRIX.RELATIVE_COEFFICIENT_HOME_EXPERIMENT,),
+        default=None,
+        help=(
+            "run the registered non-default exact coefficient-home route; "
+            "the public default remains unchanged"))
     args = parser.parse_args(argv)
     document = run_equivalence(
         args.left_verification_root,
         args.right_verification_root,
-        args.fresh_output_root)
-    print(CI.canonical_json(_summary(document)))
+        args.fresh_output_root,
+        coefficient_home_experiment=args.coefficient_home_experiment)
+    print(CI.canonical_json(_summary(
+        document,
+        coefficient_home_experiment=args.coefficient_home_experiment)))
     return 0 if document["body"]["terminal_pair_decision"] else 2
 
 

@@ -17,6 +17,7 @@ import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
 import solver_verifier_object_executor as OBJECT
+import solver_verifier_matrix_equivalence_executor as MATRIX
 
 
 HERE = Path(__file__).resolve().parent
@@ -79,6 +80,14 @@ def main():
             right_document["verification_id"],
         }
         assert EQUIVALENCE.reopen_equivalence(result_root) == result
+        experimental_summary = EQUIVALENCE._summary(
+            result,
+            coefficient_home_experiment=(
+                MATRIX.RELATIVE_COEFFICIENT_HOME_EXPERIMENT))
+        assert experimental_summary["coefficient_home_experiment"] == (
+            MATRIX.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)
+        assert EQUIVALENCE._summary(result).get(
+            "coefficient_home_experiment") is None
 
         comparison_subjects = {
             subject["presentation"]["artifact_id"]: subject

@@ -92,6 +92,17 @@ _PAIR_PROPOSITIONS = {
     "braided_fusion_category": (
         "exact-braided-fusion-category-presentation-equivalence@v2-matrix-candidate"),
 }
+RELATIVE_COEFFICIENT_HOME_EXPERIMENT = (
+    "embedded_relative_candidate@v1")
+_COEFFICIENT_HOME_EXPERIMENTS = {
+    RELATIVE_COEFFICIENT_HOME_EXPERIMENT}
+_COEFFICIENT_HOME_EVIDENCE_FIELDS = {
+    "nondefault_coefficient_home_experiment",
+    "coefficient_home_construction_requested",
+    "coefficient_home_construction_observed",
+    "default_coefficient_home_route_changed",
+}
+_INFER_COEFFICIENT_HOME_EXPERIMENT = object()
 
 
 class MatrixPairEquivalenceRejected(ValueError):
@@ -216,8 +227,24 @@ def _expected_parent_evidence(pair):
     return expected
 
 
+def _coefficient_home_evidence(coefficient_home_experiment):
+    if coefficient_home_experiment is None:
+        return {}
+    if coefficient_home_experiment not in _COEFFICIENT_HOME_EXPERIMENTS:
+        raise MatrixPairEquivalenceRejected(
+            "unsupported matrix coefficient-home experiment")
+    return {
+        "nondefault_coefficient_home_experiment": True,
+        "coefficient_home_construction_requested":
+            coefficient_home_experiment,
+        "coefficient_home_construction_observed": "NOT_REACHED",
+        "default_coefficient_home_route_changed": False,
+    }
+
+
 def _nonterminal_kernel(
-        candidate_raw, reference_raw, profile, proof_kind, detail):
+        candidate_raw, reference_raw, profile, proof_kind, detail,
+        *, coefficient_home_experiment=None):
     return {
         "schema": KERNEL_SCHEMA,
         "ruleset": KERNEL_RULESET,
@@ -226,7 +253,8 @@ def _nonterminal_kernel(
         "categorical_profile": profile,
         "proof_kind": proof_kind,
         "detail": detail,
-        "evidence": {},
+        "evidence": _coefficient_home_evidence(
+            coefficient_home_experiment),
         "subjects": {
             "schema": "matrix-equivalence-subject-pair@proposal-v1",
             "candidate": _expected_subject_binding(
@@ -237,7 +265,10 @@ def _nonterminal_kernel(
     }
 
 
-def _validate_kernel(kernel, pair, candidate_raw, reference_raw):
+def _validate_kernel(
+        kernel, pair, candidate_raw, reference_raw,
+        *, coefficient_home_experiment=
+        _INFER_COEFFICIENT_HOME_EXPERIMENT):
     required = {
         "schema", "ruleset", "claim_scope", "outcome",
         "categorical_profile", "proof_kind", "detail", "evidence",
@@ -279,8 +310,37 @@ def _validate_kernel(kernel, pair, candidate_raw, reference_raw):
                 _expected_subject_binding(reference_raw, "reference")):
         raise MatrixPairEquivalenceRejected(
             "matrix pair kernel subject binding changed")
-    expected_evidence = _expected_parent_evidence(pair)
     evidence = kernel["evidence"]
+    present_experiment_fields = (
+        _COEFFICIENT_HOME_EVIDENCE_FIELDS & set(evidence))
+    if present_experiment_fields:
+        if present_experiment_fields != _COEFFICIENT_HOME_EVIDENCE_FIELDS:
+            raise MatrixPairEquivalenceRejected(
+                "matrix coefficient-home experiment evidence is partial")
+        requested = evidence[
+            "coefficient_home_construction_requested"]
+        if (
+                requested not in _COEFFICIENT_HOME_EXPERIMENTS or
+                evidence["nondefault_coefficient_home_experiment"] is not
+                True or
+                evidence["default_coefficient_home_route_changed"] is not
+                False or
+                evidence["coefficient_home_construction_observed"] not in {
+                    requested, "QQ", "NOT_REACHED"}):
+            raise MatrixPairEquivalenceRejected(
+                "matrix coefficient-home experiment evidence changed")
+        if (
+                coefficient_home_experiment is None or
+                (coefficient_home_experiment is not
+                 _INFER_COEFFICIENT_HOME_EXPERIMENT and
+                 requested != coefficient_home_experiment)):
+            raise MatrixPairEquivalenceRejected(
+                "matrix coefficient-home experiment request changed")
+    elif coefficient_home_experiment not in (
+            None, _INFER_COEFFICIENT_HOME_EXPERIMENT):
+        raise MatrixPairEquivalenceRejected(
+            "matrix coefficient-home experiment evidence is absent")
+    expected_evidence = _expected_parent_evidence(pair)
     for key, value in expected_evidence.items():
         if evidence.get(key) != value:
             if proof in {
@@ -295,14 +355,17 @@ def _validate_kernel(kernel, pair, candidate_raw, reference_raw):
 
 def _run_kernel(
         candidate_raw, reference_raw, profile, runtime_attestation,
-        pair_raw, *, implementation_snapshot, environment):
+        pair_raw, *, implementation_snapshot, environment,
+        coefficient_home_experiment=None):
+    _coefficient_home_evidence(coefficient_home_experiment)
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
     if not julia or not project:
         return _nonterminal_kernel(
             candidate_raw, reference_raw, profile,
             "RUNTIME_UNAVAILABLE",
-            "the pinned Julia matrix runtime is unavailable")
+            "the pinned Julia matrix runtime is unavailable",
+            coefficient_home_experiment=coefficient_home_experiment)
     missing = set(_JULIA_SNAPSHOT_FILES) - set(implementation_snapshot)
     if missing:
         raise MatrixPairEquivalenceRejected(
@@ -334,8 +397,7 @@ def _run_kernel(
         driver = os.path.join(
             snapshot_root,
             _DRIVER.removeprefix("prototype/jl/"))
-        completed = subprocess.run(
-            [
+        command = [
                 julia,
                 "--startup-file=no",
                 "--history-file=no",
@@ -347,7 +409,11 @@ def _run_kernel(
                 runtime_path,
                 output_path,
                 pair_path,
-            ],
+            ]
+        if coefficient_home_experiment is not None:
+            command.append(coefficient_home_experiment)
+        completed = subprocess.run(
+            command,
             cwd=temporary,
             env=environment,
             check=False,
@@ -361,21 +427,24 @@ def _run_kernel(
             return _nonterminal_kernel(
                 candidate_raw, reference_raw, profile,
                 "RUNTIME_FAILURE",
-                "the exact matrix pair process did not complete")
+                "the exact matrix pair process did not complete",
+                coefficient_home_experiment=coefficient_home_experiment)
         try:
             raw = open(output_path, "rb").read()
         except OSError:
             return _nonterminal_kernel(
                 candidate_raw, reference_raw, profile,
                 "MISSING_KERNEL_ARTIFACT",
-                "the exact matrix pair process emitted no kernel")
+                "the exact matrix pair process emitted no kernel",
+                coefficient_home_experiment=coefficient_home_experiment)
     try:
         return CI.loads_exact_json(raw.decode("utf-8"))
     except (UnicodeDecodeError, ValueError):
         return _nonterminal_kernel(
             candidate_raw, reference_raw, profile,
             "IMPLEMENTATION_FAILURE",
-            "the exact matrix pair process emitted invalid JSON")
+            "the exact matrix pair process emitted invalid JSON",
+            coefficient_home_experiment=coefficient_home_experiment)
 
 
 def _receipt_outcome(kernel):
@@ -390,8 +459,10 @@ def _receipt_outcome(kernel):
 
 def execute_exact_matrix_presentation_pair(
         resolved_family, left_artifact_id, right_artifact_id,
-        categorical_profile, *, environment=None):
+        categorical_profile, *, environment=None,
+        coefficient_home_experiment=None):
     """Execute one complete matrix C7 proposition over proved parents."""
+    _coefficient_home_evidence(coefficient_home_experiment)
     pair = PAIR_CONTRACT.build_exact_presentation_pair(
         resolved_family, left_artifact_id, right_artifact_id,
         categorical_profile)
@@ -422,8 +493,11 @@ def execute_exact_matrix_presentation_pair(
         candidate_raw, reference_raw, categorical_profile,
         runtime_attestation, pair_raw,
         implementation_snapshot=implementation_snapshot,
-        environment=scientific_environment)
-    _validate_kernel(kernel, pair, candidate_raw, reference_raw)
+        environment=scientific_environment,
+        coefficient_home_experiment=coefficient_home_experiment)
+    _validate_kernel(
+        kernel, pair, candidate_raw, reference_raw,
+        coefficient_home_experiment=coefficient_home_experiment)
     kernel_reference, kernel_raw = _kernel_reference(kernel)
     outcome = _receipt_outcome(kernel)
 

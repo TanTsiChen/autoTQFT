@@ -77,11 +77,20 @@
 > direct and 476 bounded structured positive replays missed before the complete
 > route entered coefficient-home construction; this is not a distinctness
 > verdict.  Qualified successor `708c2fbd` removes duplicate exact-value
-> `minpoly` work and exposes timed coefficient-field substages.  A real-input
-> isolated observation reduced 2,994 coordinates to 66 unique values and
-> reached primitive merge 34/63, where field degree rises from eight to
-> sixteen.  Keep both nonterminal runs, reuse no partial state, and start no
-> third identical heavy worker before the isolated run releases its resources.
+> `minpoly` work and exposes timed coefficient-field substages.  Exact
+> `4b2a6c48` reuses classified minimal polynomials only within that call, and
+> `42f42fe0` separately observes candidate scaling/addition, generator/value
+> minimal polynomials, field construction, factorization, and embedding match.
+> Focused gates and the full immutable Python-plus-Julia matrix-equivalence
+> battery pass.  The older real-input observation reduced 2,994 coordinates to
+> 66 unique values and reached primitive merge 44/63.  A bounded sample found
+> all 82 captured main-thread stacks in QQBar binary arithmetic over FLINT
+> factorization before the candidate returned, strongly locating the current
+> hour-scale wall without proving convergence or speedup.  Keep both
+> nonterminal runs, reuse no partial state, and start no third identical heavy
+> worker before the isolated run releases its resources.  The first successor
+> real-input comparison must use exact `42f42fe0` or a later separately
+> qualified clean commit.
 > See the
 > [complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 > The A1 levels-5-through-13 dense/path differential is also active through its

@@ -99,10 +99,20 @@
 > route entered coefficient-home construction; none of those observations is
 > a negative verdict.  Exact commit `708c2fbd` now removes repeated QQBar
 > `minpoly` work and exposes timed unique-value, cyclotomic, primitive merge,
-> preimage, and descriptor stages.  On the same 2,994 values an isolated run
-> retained 66 unique values and located the next hotspot at primitive merge
-> 34/63, where the field degree rises from eight to sixteen.  Both runs remain
-> nonterminal.  Their subject
+> preimage, and descriptor stages.  Exact successor `4b2a6c48` reuses each
+> classified minimal polynomial within that one call while preserving exact
+> value order, admission, primitive-coefficient order, and descriptor
+> semantics.  Exact successor `42f42fe0` splits candidate scaling and addition,
+> generator/value minimal-polynomial work, number-field construction, field
+> factorization, and exact embedding matching into paired verdict-inert events.
+> Focused gates and the full immutable Python-plus-Julia matrix-equivalence
+> battery pass.  On the same 2,994 values the older isolated run retained 66
+> unique values and reached primitive merge 44/63.  A one-second read-only
+> sample placed all 82 captured main-thread stacks in QQBar binary arithmetic
+> over FLINT polynomial factorization before that candidate returned.  This
+> strongly locates the current hour-scale wall in candidate-root arithmetic;
+> it proves neither convergence, a universal backend limit, nor a speedup.
+> Both runs remain nonterminal.  Their subject
 > keys, transcript hashes, terminal verification IDs, and nonclaims are in the
 > [complete-inventory review](docs/reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 > The earlier eight-root survivor-10-versus-5 request remains diagnostic and
@@ -119,10 +129,12 @@
 >
 > Ordered next work is: continue the immutable planner-selected Z5
 > 10-versus-7 pair and finish the isolated coefficient-home observation;
-> after that duplicate releases its resources, run the qualified `708c2fbd`
+> after that duplicate releases its resources, run qualified `42f42fe0`
 > timed surface on the real input, then rerun the planner after each terminal
-> pair until the ten-member equivalence scope closes; obtain the ADR-0052 human
-> disposition;
+> pair until the ten-member equivalence scope closes; independently review and
+> refine the completed repository-wide Python/Julia/native ownership audit,
+> then obtain human disposition of the still-proposed ADR 0052 before any
+> backend cutover;
 > keep the A1 and two R4 computations
 > dynamically monitored without blocking development; consolidate the Z14
 > backend boundary under the accepted policy; use the bound frozen target and

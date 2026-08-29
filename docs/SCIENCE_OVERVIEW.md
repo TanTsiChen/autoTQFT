@@ -54,9 +54,16 @@
 > `e535c8e6`; its bounded positive routes missed before coefficient-home
 > construction, which is not a `DISTINCT` result.  Qualified successor
 > `708c2fbd` removes duplicate exact-value classification and exposes timed
-> coefficient-field substages.  A same-input isolated observation retained 66
-> exact values from 2,994 coordinates and located the next hotspot at
-> primitive merge 34/63.  Both observations remain nonterminal and the
+> coefficient-field substages.  Successor `4b2a6c48` adds call-local reuse of
+> each classified minimal polynomial without changing exact order or descriptor
+> semantics, and `42f42fe0` splits candidate-root arithmetic, minimal-
+> polynomial, field-construction, factorization, and embedding-match phases.
+> The complete immutable Python-plus-Julia matrix-equivalence battery passes.
+> The older same-input isolated observation retained 66 exact values from
+> 2,994 coordinates and reached primitive merge 44/63; a bounded stack sample
+> strongly locates its current hour-scale wall in QQBar candidate-root
+> arithmetic over FLINT factorization.  No real-input speedup follows.  Both
+> observations remain nonterminal and the
 > selected quotient remains open.  See the
 > [complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 > The A1 levels-5-through-13 dense/path continuation

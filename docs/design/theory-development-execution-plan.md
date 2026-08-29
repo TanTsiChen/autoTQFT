@@ -121,11 +121,21 @@
 > neither Singular progress nor a negative verdict.  Exact commit `708c2fbd`
 > centralizes QQBar de-duplication before `minpoly` and reports timed
 > classification, cyclotomic, primitive containment/candidate/merge, preimage,
-> and descriptor stages.  On the real 2,994-coordinate input an isolated
-> observation retained 66 unique values and reached primitive merge 34/63,
-> exposing a minutes-scale degree-eight to degree-sixteen synthesis step.  The
-> older production attempt and isolated observation remain nonterminal and
-> neither supplies reusable partial state.
+> and descriptor stages.  Exact successor `4b2a6c48` reuses every classified
+> minimal polynomial only within that call, preserving exact order, admission,
+> primitive-coefficient sequence, and descriptor semantics.  Exact successor
+> `42f42fe0` adds paired verdict-inert stages around candidate scaling/addition,
+> generator/value minimal polynomials, number-field construction, field
+> factorization, and exact embedding matching.  Focused gates and the full
+> immutable Python-plus-Julia matrix-equivalence battery pass.  On the real
+> 2,994-coordinate input the older isolated observation retained 66 unique
+> values and reached primitive merge 44/63.  A bounded read-only stack sample
+> placed all 82 captured main-thread stacks in QQBar binary arithmetic over
+> FLINT factorization before the active candidate returned, strongly locating
+> the current hour-scale candidate-root arithmetic wall.  It is not a speedup,
+> convergence, or general backend-limit claim.  The older production attempt
+> and isolated observation remain nonterminal and neither supplies reusable
+> partial state.
 > The corrected handoff reuses no partial computation: it byte-binds the exact
 > positive-parent pair, skips only the C1--C5 proposition already closed by its
 > two receipts, and freshly replays all of C7.  This narrow proposition reuse is

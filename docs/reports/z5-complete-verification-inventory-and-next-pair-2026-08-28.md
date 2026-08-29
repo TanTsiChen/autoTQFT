@@ -5,6 +5,8 @@ fusion-category verification; the selected category partition remains open;
 the complete-inventory planner selected survivor 10 versus survivor 7, whose
 first immutable production comparison is active
 
+**Evidence updated through:** 2026-08-29
+
 ## Verification closure
 
 The two previously nonterminal canonical-verifier attempts at exact commit
@@ -99,35 +101,54 @@ construction.  Descriptor replay consumes the same shared classification
 path.  No finite mathematical proposition, routing fallback, exact equality,
 or result envelope changed.
 
-A real-input isolated observation under the new path reduced the same 2,994
-coordinate values to 66 exact unique values, completed classification and the
-finite cyclotomic route, and reached primitive merge 34 of 63.  That merge
-increased the common field degree from eight to sixteen and itself consumed
-minutes, identifying primitive-field synthesis as the next performance and
-observability target after duplicate `minpoly` work.  This operational sample
-is not a differential verdict or a replacement for the immutable production
-pair.
+A real-input isolated observation under that path reduced the same 2,994
+coordinate values to 66 exact unique values and completed classification and
+the finite cyclotomic route.  It later reached primitive merge 44 of 63 and
+remained within its first candidate attempt.  A one-second read-only process
+sample captured 82/82 main-thread stacks in QQBar binary arithmetic backed by
+FLINT polynomial factorization while that candidate had started but not
+returned.  This strongly localizes the current hour-scale wall in candidate-
+root arithmetic; it neither proves that the call will converge nor establishes
+a universal backend limit.
 
-Qualification at `708c2fbd` includes:
+Exact successor `4b2a6c4850aaf26e88dfebdb5efac0d7b17a74bb` reuses each
+classified minimal polynomial throughout the same coefficient-home call,
+including cyclotomic factorization, primitive containment and preimages,
+initial-field construction, and descriptor replay.  The cache is call-local
+and preserves first-occurrence value order, exact QQBar equality admission,
+primitive-coefficient order, and descriptor semantics.  Exact successor
+`42f42fe0085631ae29654d749ea8a2dcdf9280fc` then separates candidate scaling,
+candidate addition, generator/value minimal-polynomial work, number-field
+construction, field factorization, and exact embedding matching into paired
+verdict-inert events.  These changes make the next same-input run able to
+distinguish the observed arithmetic wall without treating a monitor as a
+substitute for phase-native evidence.
+
+Qualification through `42f42fe0` includes:
 
 - a 3,000-coordinate repeated-value control that performs only three unique
   classifications;
 - exact descriptor construction and replay controls, including the general
   primitive-field fallback;
 - a throwing observer that leaves the exact descriptor unchanged;
+- independent cached-versus-recomputed minimal-polynomial and preimage
+  controls;
+- paired start/return coverage for every new coefficient-field algebra phase;
 - `gate_test.jl` passing; and
-- the complete matrix-equivalence Julia battery passing with all pinned result
-  digests unchanged.
+- the complete immutable Python-plus-Julia matrix-equivalence battery passing
+  with all pinned results unchanged.
 
 ## Next boundary
 
 Continue the immutable `e535c8e6` survivor-10-versus-7 comparison to a terminal
 boundary without patching or importing its partial state.  In parallel,
 finish the isolated coefficient-home observation.  Only after that duplicate
-experiment releases its resources should a fresh `708c2fbd` real-input run
+experiment releases its resources should a fresh `42f42fe0` real-input run
 qualify the new timed surface end to end; do not stack another identical heavy
-worker merely to obtain newer logs.  A later complete C7 route may still enter
-a long Gröbner stage.  Failure to find a bounded positive witness, timeout,
+worker merely to obtain newer logs.  Its exact descriptor and terminal result
+must be compared with the unchanged route before any performance conclusion.
+A later complete C7 route may still enter a long Gröbner stage.  Failure to
+find a bounded positive witness, timeout,
 interruption, or resource exhaustion remains nonterminal.
 
 After each terminal `EQUIVALENT` or `DISTINCT` result, freshly adapt that exact

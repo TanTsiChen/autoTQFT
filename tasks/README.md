@@ -148,11 +148,22 @@ missed and the complete route exposed coefficient-home construction—not
 Singular—as the next coarse black box.  Exact commit `708c2fbd` removes
 duplicate QQBar `minpoly` work before field construction and reports timed
 unique-value, cyclotomic, primitive containment/candidate/merge, preimage, and
-descriptor stages.  On the same 2,994 real coordinate values an isolated
-observation retained 66 exact unique values and reached the degree-eight to
-degree-sixteen primitive merge.  The unchanged production attempt and the
-isolated observation remain nonterminal and are not resume inputs or pair
-verdicts; start no third identical heavy worker until the isolated observation
+descriptor stages.  Successor `4b2a6c48` reuses those classified minimal
+polynomials only inside the same coefficient-home call, without changing
+first-occurrence order, exact-equality admission, primitive-coefficient order,
+or descriptor semantics.  Successor `42f42fe0` separately observes candidate
+scaling, candidate addition, generator/value minimal polynomials, number-field
+construction, field factorization, and exact embedding matching.  Focused
+gates and the full immutable Python-plus-Julia matrix-equivalence battery pass.
+On the same 2,994 real coordinate values the older isolated observation
+retained 66 exact unique values and reached primitive merge 44/63.  A bounded
+read-only process sample found all 82 captured main-thread stacks in QQBar
+binary arithmetic over FLINT polynomial factorization while that candidate
+had not returned, strongly locating the current hour-scale wall in candidate-
+root arithmetic.  It neither proves convergence nor a general backend limit.
+The unchanged production attempt and isolated observation remain nonterminal
+and are not resume inputs or pair verdicts; no real-input speedup is claimed,
+and no third identical heavy worker starts until the isolated observation
 releases its resources.
 
 The disjoint `T-PRODUCT-COMP` mechanism has also advanced without becoming a

@@ -247,11 +247,21 @@ distinctness result.  Exact commit `708c2fbd` keeps the same complete fallback
 and exact equality while de-duplicating QQBar values before `minpoly` and
 reporting timed unique-value, cyclotomic, primitive containment/candidate/
 merge, preimage, and descriptor stages.  A same-input isolated observation
-reduced 2,994 coordinates to 66 unique values and reached primitive merge
-34/63, locating a minutes-scale degree-eight to degree-sixteen field synthesis
-after the removed duplicate work.  Do not patch the older live attempt, reuse
+reduced 2,994 coordinates to 66 unique values.  Exact successor `4b2a6c48`
+reuses each classified minimal polynomial only within the same call while
+preserving first-occurrence order, exact-equality admission, primitive-
+coefficient order, and descriptor semantics.  Exact successor `42f42fe0`
+separately observes candidate scaling, candidate addition, generator/value
+minimal-polynomial work, field construction, factorization, and exact
+embedding match.  The older observation reached primitive merge 44/63; a
+bounded process sample placed every captured main-thread stack in QQBar binary
+arithmetic over FLINT polynomial factorization while the candidate remained
+open.  This is strong localization evidence, not convergence, backend-limit,
+or real-input speedup evidence.  Do not patch the older live attempt, reuse
 either partial state, or start a third identical heavy worker while the
-isolated observation is active.
+isolated observation is active.  After it releases resources, the same real
+input must run on the qualified successor and preserve its exact descriptor
+and terminal result before any performance conclusion.
 
 ### Count composed reopen work before accepting a retained-outcome path
 

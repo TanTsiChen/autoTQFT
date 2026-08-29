@@ -689,9 +689,21 @@ the complete route entered coefficient-home construction without a negative
 verdict.  Qualified successor `708c2fbd` de-duplicates exact QQBar values
 before `minpoly` and exposes timed coefficient-field substages.  On the same
 real input, an isolated observation retained 66 unique values from 2,994
-coordinates and reached primitive merge 34/63.  This closes the object-
-verification denominator and improves execution evidence, not the selected
-equivalence quotient or a ten-distinct-category claim.
+coordinates.  Exact successor `4b2a6c48` reuses each classified minimal
+polynomial only within that same coefficient-home call while retaining exact
+first-occurrence order, equality admission, primitive-coefficient order, and
+descriptor semantics.  Exact successor `42f42fe0` splits candidate scaling,
+candidate addition, generator/value minimal-polynomial work, number-field
+construction, field factorization, and exact embedding matching into paired
+verdict-inert events.  Focused gates and the full immutable Python-plus-Julia
+matrix-equivalence battery pass.  The older observation reached primitive
+merge 44/63; all 82 main-thread stacks in a bounded read-only sample were in
+QQBar binary arithmetic over FLINT polynomial factorization before the active
+candidate returned.  This strongly localizes the current hour-scale wall but
+does not establish convergence, a universal backend limit, or a real-input
+speedup.  This closes the object-verification denominator and improves
+execution evidence, not the selected equivalence quotient or a ten-distinct-
+category claim.
 A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing
 full-matrix C7 executor; they retain both complete source closures and the pair

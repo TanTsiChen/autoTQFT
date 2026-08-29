@@ -69,11 +69,20 @@
 > positive routes missed before the complete path entered coefficient-home
 > construction; no negative verdict follows.  Exact commit `708c2fbd`
 > centralizes exact QQBar de-duplication before `minpoly` and adds timed
-> coefficient-field stages.  A real-input isolated observation retained 66
-> unique values from 2,994 coordinates and reached primitive merge 34/63,
-> exposing the next degree-eight to degree-sixteen synthesis hotspot.  The
-> immutable production pair and isolated observation are both nonterminal and
-> partial state from neither is reusable.  The earlier eight-member
+> coefficient-field stages.  Exact successor `4b2a6c48` reuses classified
+> minimal polynomials only within one coefficient-home call while retaining
+> exact order and descriptor semantics; `42f42fe0` then exposes candidate
+> scaling/addition, generator/value minimal polynomials, field construction,
+> factorization, and exact embedding matching as paired verdict-inert phases.
+> Focused gates and the full immutable Python-plus-Julia matrix-equivalence
+> battery pass.  The older real-input observation retained 66 unique values
+> from 2,994 coordinates and reached primitive merge 44/63.  All 82 stacks in
+> a bounded main-thread sample were inside QQBar binary arithmetic over FLINT
+> factorization before that candidate returned, strongly locating—not solving—
+> the current hour-scale candidate-root arithmetic wall.  No real-input speedup
+> is established.  The immutable production pair and isolated observation are
+> both nonterminal and partial state from neither is reusable.  The earlier
+> eight-member
 > survivor-10-versus-5 result remains a diagnostic of incomplete scope and is
 > not executable work.  See the
 > [complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).

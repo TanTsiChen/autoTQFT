@@ -2,14 +2,17 @@
 """Inventory tracked implementation languages and static backend boundaries.
 
 The report is a deterministic, read-only architecture aid.  Role labels and
-backend signals are lexical heuristics: they do not prove that a path executes,
-owns a scientific proposition, or should be migrated.  Scientific and release
-authority therefore remain false regardless of the counts reported here.
+backend signals are lexical heuristics; Python process callsites additionally
+use syntax-tree import/call resolution.  Neither analysis proves that a path
+executes, owns a scientific proposition, selects a backend at runtime, or
+should be migrated.  Scientific and release authority therefore remain false
+regardless of the counts reported here.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import os
 import re
@@ -20,7 +23,7 @@ from typing import Iterator
 
 
 REPO = Path(__file__).resolve().parent.parent
-SCHEMA = "language-backend-inventory@v1"
+SCHEMA = "language-backend-inventory@v2"
 LANGUAGE_BY_SUFFIX = {
     ".c": "c",
     ".cc": "cpp",
@@ -40,6 +43,9 @@ LANGUAGE_BY_SUFFIX = {
 
 PYTHON_PROCESS_RE = re.compile(
     r"\bsubprocess\.(?:Popen|run|call|check_call|check_output)\b")
+PYTHON_PROCESS_APIS = frozenset({
+    "Popen", "run", "call", "check_call", "check_output",
+})
 PYTHON_SYMPY_RE = re.compile(r"(?m)^\s*(?:from\s+sympy\b|import\s+sympy\b)")
 JULIA_IMPORT_TEMPLATE = r"(?m)^\s*(?:using|import)\s+(?:[^\n#]*\b)?{name}\b"
 
@@ -215,6 +221,108 @@ def _signals(path: str, language: str, text: str) -> set[str]:
     return signals
 
 
+def _python_process_call_target(
+        function: ast.expr,
+        module_aliases: set[str],
+        function_aliases: dict[str, str]) -> str | None:
+    if (
+            isinstance(function, ast.Attribute) and
+            isinstance(function.value, ast.Name) and
+            function.value.id in module_aliases and
+            function.attr in PYTHON_PROCESS_APIS):
+        return function.attr
+    if isinstance(function, ast.Name):
+        return function_aliases.get(function.id)
+    return None
+
+
+def _process_command_expression(call: ast.Call) -> ast.expr | None:
+    if call.args:
+        return call.args[0]
+    for keyword in call.keywords:
+        if keyword.arg == "args":
+            return keyword.value
+    return None
+
+
+def _command_evidence(expression: ast.expr | None) -> str:
+    """Classify only tokens visible at one process callsite.
+
+    An unresolved command may still execute Julia through a local variable or
+    helper.  The inventory therefore reports absence of syntactic evidence,
+    never a negative runtime conclusion.
+    """
+
+    if expression is None:
+        return "missing_command_argument"
+    tokens: list[str] = []
+    for node in ast.walk(expression):
+        if isinstance(node, ast.Name):
+            tokens.append(node.id)
+        elif isinstance(node, ast.Attribute):
+            tokens.append(node.attr)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            tokens.append(node.value)
+    if any(
+            "julia" in token.lower() or ".jl" in token.lower()
+            for token in tokens):
+        return "syntactic_julia_token"
+    return "not_observed_at_callsite"
+
+
+def python_process_callsites(path: str, text: str) -> tuple[list[dict], dict | None]:
+    """Return AST-resolved subprocess callsites and any parse failure.
+
+    This resolves standard-library import aliases, call locations, and command
+    tokens present directly at each call.  It deliberately does not infer
+    helper flow, process reachability, or the backend selected at runtime.
+    """
+
+    try:
+        tree = ast.parse(text, filename=path)
+    except SyntaxError as exc:
+        return [], {
+            "path": path,
+            "line": exc.lineno,
+            "offset": exc.offset,
+            "reason": "python_ast_parse_failed",
+        }
+
+    module_aliases: set[str] = set()
+    function_aliases: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "subprocess":
+                    module_aliases.add(alias.asname or alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.module == "subprocess":
+            for alias in node.names:
+                if alias.name in PYTHON_PROCESS_APIS:
+                    function_aliases[alias.asname or alias.name] = alias.name
+
+    callsites = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        api = _python_process_call_target(
+            node.func, module_aliases, function_aliases)
+        if api is None:
+            continue
+        callsites.append({
+            "path": path,
+            "line": node.lineno,
+            "column": node.col_offset,
+            "api": api,
+            "role_hint": _role(path, "python"),
+            "command_evidence": _command_evidence(
+                _process_command_expression(node)),
+        })
+    return sorted(
+        callsites,
+        key=lambda item: (
+            item["line"], item["column"], item["api"])), None
+
+
 def analyze_text(path: str, data: bytes) -> dict:
     """Analyze one tracked text candidate for tests and inventory assembly."""
 
@@ -223,11 +331,16 @@ def analyze_text(path: str, data: bytes) -> dict:
     if language is None:
         raise ValueError("unsupported inventory suffix: " + suffix)
     text = data.decode("utf-8", errors="replace")
+    process_callsites, process_parse_failure = (
+        python_process_callsites(path, text)
+        if language == "python" else ([], None))
     return {
         "language": language,
         "lines": _line_count(data),
         "role_hint": _role(path, language),
         "signals": sorted(_signals(path, language, text)),
+        "python_process_callsites": process_callsites,
+        "python_process_parse_failure": process_parse_failure,
     }
 
 
@@ -249,6 +362,8 @@ def build_inventory(repo: Path = REPO, revision: str | None = None) -> dict:
     role_paths: dict[str, dict[str, list[str]]] = defaultdict(
         lambda: defaultdict(list))
     signal_paths: dict[str, list[str]] = defaultdict(list)
+    python_process_callsites_inventory: list[dict] = []
+    python_process_parse_failures: list[dict] = []
 
     for relative, data in source_files:
         analysis = analyze_text(relative, data)
@@ -259,6 +374,11 @@ def build_inventory(repo: Path = REPO, revision: str | None = None) -> dict:
         role_paths[language][analysis["role_hint"]].append(relative)
         for signal in analysis["signals"]:
             signal_paths[signal].append(relative)
+        python_process_callsites_inventory.extend(
+            analysis["python_process_callsites"])
+        if analysis["python_process_parse_failure"] is not None:
+            python_process_parse_failures.append(
+                analysis["python_process_parse_failure"])
 
     languages = {
         language: {
@@ -279,6 +399,28 @@ def build_inventory(repo: Path = REPO, revision: str | None = None) -> dict:
         }
         for signal, paths in sorted(signal_paths.items())
     }
+    python_process_callsites_inventory.sort(
+        key=lambda item: (
+            item["path"], item["line"], item["column"], item["api"]))
+    python_process_parse_failures.sort(key=lambda item: item["path"])
+    process_callsite_paths = {
+        item["path"] for item in python_process_callsites_inventory}
+    command_evidence_counts = Counter(
+        item["command_evidence"]
+        for item in python_process_callsites_inventory)
+    role_callsite_counts = Counter(
+        item["role_hint"]
+        for item in python_process_callsites_inventory)
+    command_evidence_file_counts: dict[str, int] = {}
+    command_evidence_by_role: dict[str, dict[str, int]] = {}
+    for evidence in sorted(command_evidence_counts):
+        matching = [
+            item for item in python_process_callsites_inventory
+            if item["command_evidence"] == evidence]
+        command_evidence_file_counts[evidence] = len({
+            item["path"] for item in matching})
+        command_evidence_by_role[evidence] = dict(sorted(Counter(
+            item["role_hint"] for item in matching).items()))
     return {
         "schema": SCHEMA,
         "scope": {
@@ -289,12 +431,30 @@ def build_inventory(repo: Path = REPO, revision: str | None = None) -> dict:
             "resolved_revision": resolved_revision,
             "runtime_reachability_proved": False,
             "role_classification": "lexical_heuristic_only",
+            "process_callsite_classification": (
+                "python_ast_without_runtime_reachability"),
             "migration_authority": False,
             "scientific_authority": False,
             "release_authority": False,
         },
         "languages": languages,
         "static_backend_signals": static_signals,
+        "python_process_callsites": {
+            "analysis": "python_ast_callsites_without_runtime_reachability",
+            "callsite_count": len(python_process_callsites_inventory),
+            "file_count": len(process_callsite_paths),
+            "command_evidence_counts": dict(sorted(
+                command_evidence_counts.items())),
+            "command_evidence_file_counts": command_evidence_file_counts,
+            "command_evidence_by_role": command_evidence_by_role,
+            "role_hint_callsite_counts": dict(sorted(
+                role_callsite_counts.items())),
+            "parse_failures": python_process_parse_failures,
+            "callsites": python_process_callsites_inventory,
+            "runtime_reachability_proved": False,
+            "backend_identity_proved_for_unresolved_calls": False,
+            "migration_authority": False,
+        },
     }
 
 
@@ -308,7 +468,7 @@ def _human_report(document: dict) -> str:
     lines = [
         "Tracked language/backend inventory",
         "source: " + source,
-        "classification: lexical heuristic only; no migration or scientific authority",
+        "classification: lexical signals plus AST process callsites; no runtime, migration, or scientific authority",
         "",
         "Language totals:",
     ]
@@ -319,6 +479,21 @@ def _human_report(document: dict) -> str:
     lines.extend(("", "Static backend signals:"))
     for signal, record in document["static_backend_signals"].items():
         lines.append(f"  {signal:42s} {record['file_count']:6d} files")
+    process = document["python_process_callsites"]
+    lines.extend((
+        "",
+        "Python process callsites (AST, runtime reachability unproved):",
+        f"  callsites {process['callsite_count']:6d}",
+        f"  files     {process['file_count']:6d}",
+    ))
+    for evidence, count in process["command_evidence_counts"].items():
+        files = process["command_evidence_file_counts"][evidence]
+        lines.append(
+            f"  {evidence:42s} {count:6d} callsites "
+            f"in {files:6d} files")
+    lines.append(
+        f"  {'parse_failures':42s} "
+        f"{len(process['parse_failures']):6d} files")
     return "\n".join(lines) + "\n"
 
 

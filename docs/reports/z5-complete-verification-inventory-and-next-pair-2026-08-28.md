@@ -177,13 +177,40 @@ passes 27 assertions, the structural gate passes, and the CLI control records
 are control observations only; the frozen Z5 input has not run through this
 entry.
 
+Exact commit `bddda97c983b52a186dc98f7606fd1fb40dca44b` next carries the
+relative constructor through the existing internal proved-parent pair path.
+The public `decide_proved_pair` still explicitly supplies the default
+constructor.  The focused Julia receipt suite passes 31/31, including the
+direct-witness no-call boundary and a real child-process/runtime-attested
+seven-argument request.  The full immutable matrix battery returned zero; its
+25-line transcript SHA-256 is
+`e6cfdc89d6a74eaf1e9dd4dea4b3a13d29452535e98a845cb9daa090901f8bb7`.
+
+Exact implementation commit `7b1098c0a8a61b2bc2ec922b1d8e1d35a344e7ba`
+then carries the same single registered request through the existing Python
+snapshot executor and existing Z5 survivor-pair owner; test-only successor
+`eb4219374c619c6fe677201265ba02b68fc1e9bd` proves API and CLI transport.
+The default Python-to-Julia argv remains unchanged.  Experimental kernels bind
+the requested and observed construction routes, retain `NOT_REACHED` across
+operational failure, reject partial or unknown evidence, and cannot validate
+as default-route output.  A fresh exact A4 executor differential returns the
+same terminal `DISTINCT` outcome and
+`EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION` proof kind under the default
+and relative constructors.  The immutable `7b1098c0` integration returned
+zero; its 483-line, 246,600-byte transcript SHA-256 is
+`b9761a875a431e3433bfc6be1f521730b3eb346152ae550945cdf77cbcd6050e`.
+No real Z5 input has used either experimental entry, and none of these controls
+establish speedup, a pair result, default activation, resume, or database
+authority.
+
 ## Next boundary
 
 Continue the immutable `e535c8e6` survivor-10-versus-7 comparison to a terminal
 boundary without patching or importing its partial state.  In parallel,
 finish the isolated coefficient-home observation.  Only after that duplicate
-experiment releases its resources should a fresh immutable `18207c40`
-real-input experiment exercise the relative-field candidate; do not stack
+experiment releases its resources should the existing Z5 pair owner in a fresh
+immutable clean commit containing `7b1098c0` explicitly request
+`embedded_relative_candidate@v1`; do not stack
 another identical heavy worker merely to obtain newer logs.  Compare every
 input's exact descriptor replay, the downstream pair disposition, and the
 phase/resource trajectory.  Do not require descriptor-byte identity: two

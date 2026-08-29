@@ -112,6 +112,18 @@
 > equality, and emits a hash/count/degree/timing summary with every authority
 > false and no descriptor body.  The A4 exact and CLI controls pass; this is
 > neither real Z5 performance evidence nor a downstream pair disposition.
+> Exact commit `bddda97c` then routes the same constructor through an internal
+> proved-parent pair seam while the public pair entry still pins the default
+> constructor.  The focused Julia receipt controls pass 31/31, and the full
+> immutable matrix battery returns zero.  Exact commit `7b1098c0`, with
+> transport-test successor `eb421937`, carries that single registered,
+> default-off request through the existing Python snapshot executor and the
+> existing Z5 survivor-pair owner.  Default argv is unchanged; experimental
+> kernels bind requested/observed route evidence and cannot reopen as default
+> results.  A fresh A4 executor differential returns the same terminal
+> `DISTINCT` outcome and exact proof kind under both constructors.  This closes
+> the experimental downstream plumbing, not a real Z5 run, speedup, activation,
+> or public-route decision.
 > The earlier eight-member survivor-10-versus-5 result remains a diagnostic of
 > incomplete scope and is not executable work.  See the
 > [complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).

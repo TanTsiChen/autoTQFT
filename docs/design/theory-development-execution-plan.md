@@ -160,6 +160,17 @@
 > emits no descriptor, pair verdict, DB output, or resume artifact.  Its small
 > exact control passes; the frozen Z5 observation remains unrun and must wait
 > for the older duplicate to release resources.
+> Exact commit `bddda97c` adds the internal proved-parent injection seam while
+> leaving the public pair API pinned to the default constructor.  Exact commit
+> `7b1098c0`, followed by transport-test commit `eb421937`, carries the one
+> registered opt-in through the existing snapshot executor and Z5 pair owner;
+> it neither adds a launcher nor changes the persisted root schema.  Complete
+> route evidence is checked before operational-failure return, and default
+> argv remains unchanged.  The real A4 executor differential closes with the
+> same exact `DISTINCT` proof under both constructors.  Thus the same-input Z5
+> experiment can exercise descriptor replay and downstream disposition in one
+> existing route when resources release, but no real-input timing or default
+> activation exists yet.
 > The corrected handoff reuses no partial computation: it byte-binds the exact
 > positive-parent pair, skips only the C1--C5 proposition already closed by its
 > two receipts, and freshly replays all of C7.  This narrow proposition reuse is

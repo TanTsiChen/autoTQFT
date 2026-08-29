@@ -75,6 +75,12 @@
 > scope 10-versus-5 request remains diagnostic only.  The selected finite
 > identity/equivalence partition therefore remains open; see the
 > [complete-inventory review](docs/reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
+> A non-default exact relative coefficient-field candidate is now qualified
+> through the existing Julia pair seam, Python snapshot executor, and Z5 pair
+> owner on A4 controls.  The public/default route is unchanged, and no real Z5
+> timing or pair result exists; the identical-input opt-in differential waits
+> for the older isolated duplicate to release resources rather than launching
+> a third heavy worker.
 > The A1
 > levels-5-through-13
 > dense-versus-path differential has separately begun its conservative

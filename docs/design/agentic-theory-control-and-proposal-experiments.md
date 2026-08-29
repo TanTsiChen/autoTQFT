@@ -723,6 +723,16 @@ replayer, proves both coordinate maps by exact QQBar equality, and returns only
 an operational hash/count/degree/timing summary.  It neither emits the
 descriptor body nor decides the pair.  The A4 control and CLI protocol pass;
 the real Z5 run and downstream disposition remain open.
+Exact commits `bddda97c` and `7b1098c0`, with transport-test successor
+`eb421937`, close the second half of the experiment surface without adding a
+new execution framework.  The internal proved-parent seam accepts the relative
+constructor, and the existing Python snapshot executor plus Z5 pair owner carry
+one registered explicit request while the public/default command remains
+unchanged.  Experimental route evidence is retained even for operational
+failure and cannot be reopened as a default result.  A fresh exact A4
+differential returns the same terminal `DISTINCT` proof kind; this is control
+evidence only, not a Z5 observation, speedup, equivalence result, or proposal-
+method measurement.
 A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing
 full-matrix C7 executor; they retain both complete source closures and the pair

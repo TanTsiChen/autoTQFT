@@ -232,6 +232,18 @@ existing Julia fresh re-derivation remains the exact mathematical owner.  This
 is target/input binding for future Python control, not a boundary cutover and
 not evidence that ADR 0052 has been accepted.
 
+The coefficient-home experiment supplies a separate boundary-control lesson.
+Exact implementation commit `7b1098c0` adds one registered, default-off route
+to the existing matrix snapshot executor and existing Z5 survivor-pair owner;
+it does not import the inactive process-adapter candidate or create another
+launcher.  The public/default argv is unchanged, while the experimental kernel
+binds complete requested/observed route evidence and rejects default-route
+reinterpretation.  This is the preferred shape for an experiment within an
+already bound consumer: extend its narrow typed request and retain its existing
+runtime, failure, artifact, and receipt owners.  It is not a backend migration,
+does not accept ADR 0052, and does not imply that every existing launcher
+should independently acquire another option.
+
 The first practical cut is narrower than the aggregate process count suggests.
 `solver_verifier_proposal_adapters.py` already owns the shared proposal-lane
 Julia command and package-sysimage selection, and

@@ -140,6 +140,18 @@
 > A4 exact control passes 27 assertions and the CLI control observes 120 typed
 > events over 246 values with a degree-four field.  This is control evidence,
 > not a real Z5 timing or downstream disposition.
+> Exact commit `bddda97c` now injects the candidate through the internal
+> proved-parent pair path without changing the public pair entry, and its
+> 31/31 focused controls plus the immutable full matrix battery pass.  Exact
+> commit `7b1098c0` and test successor `eb421937` extend the existing Python
+> snapshot executor and existing Z5 pair owner with one explicit
+> `embedded_relative_candidate@v1` request.  The default command remains
+> unchanged; complete request/observation evidence is fail-closed, including
+> operational failures, and an experimental kernel is rejected as a default
+> result.  A fresh exact A4 executor run reproduces the default terminal
+> `DISTINCT` outcome and proof kind.  The immutable test returned zero with a
+> 483-line transcript; this is downstream control evidence, not real Z5 timing,
+> equivalence, speedup, or activation.
 > Both live runs remain nonterminal.  Their subject
 > keys, transcript hashes, terminal verification IDs, and nonclaims are in the
 > [complete-inventory review](docs/reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
@@ -157,8 +169,9 @@
 >
 > Ordered next work is: continue the immutable planner-selected Z5
 > 10-versus-7 pair and finish the isolated coefficient-home observation;
-> after that duplicate releases its resources, run exact `18207c40` on the
-> identical frozen coefficient values in a fresh immutable tmux checkout.
+> after that duplicate releases its resources, use the existing Z5 owner from
+> a fresh immutable clean commit containing `7b1098c0` and explicitly select
+> `embedded_relative_candidate@v1` on the identical frozen pair.
 > Compare exact per-value descriptor replay, downstream pair disposition, and
 > phase/resource evidence rather than descriptor bytes; keep the old route as
 > default until that differential and affected qualification close.  Then

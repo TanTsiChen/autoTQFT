@@ -175,6 +175,17 @@ and are not resume inputs or pair verdicts; no real-input speedup is claimed,
 and no third identical heavy worker starts until the isolated observation
 releases its resources.
 
+The relative-field successor is now executable end to end without changing
+the default.  Commit `18207c40` owns the read-only construction/replay probe;
+`bddda97c` injects that constructor only through the internal proved-parent
+pair seam; and `7b1098c0` plus transport-test `eb421937` carry one registered
+explicit request through the existing Python snapshot executor and existing
+Z5 pair owner.  Real A4 default/relative runs close with the same exact
+terminal `DISTINCT` proof.  No real Z5 input has used the route.  When the
+older isolated duplicate releases resources, the next same-input experiment
+uses this existing owner in a fresh immutable checkout; it does not launch a
+third worker now, change the public default, or import partial state.
+
 The disjoint `T-PRODUCT-COMP` mechanism has also advanced without becoming a
 search gate. Exact commit `785b4611` rebuilt and publicly reopened the
 six-member qualification and 611-artifact package. Two clean product

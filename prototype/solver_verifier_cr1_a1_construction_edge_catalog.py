@@ -202,6 +202,7 @@ _CONFLICT_REPORT_MINT = ASSEMBLY.mint_current_claim_conflict_report
 _SCOPE_MINT = CATALOG.mint_edge_catalog_scope_manifest
 _REVISION_MINT = CATALOG.mint_edge_catalog_revision
 _REVISION_SET_VALIDATE = CATALOG.validate_edge_catalog_revision_set
+_ITERATIVE_CANONICAL_BYTES = CI.iterative_canonical_bytes
 _OPEN_FILE = builtins.open
 _SOURCE_PATH = __file__
 
@@ -230,6 +231,7 @@ _ROUTE_BINDINGS = (
     (CATALOG, "mint_edge_catalog_scope_manifest", _SCOPE_MINT),
     (CATALOG, "mint_edge_catalog_revision", _REVISION_MINT),
     (CATALOG, "validate_edge_catalog_revision_set", _REVISION_SET_VALIDATE),
+    (CI, "iterative_canonical_bytes", _ITERATIVE_CANONICAL_BYTES),
     (builtins, "open", _OPEN_FILE),
 )
 
@@ -987,14 +989,17 @@ class A1ConstructionEdgeCatalogExecution:
     __slots__ = (
         "_admission", "_result_raw", "_retained_raws", "_sealed")
 
-    def __init__(self, admission_execution, built, *, _factory_token=None):
+    def __init__(
+            self, admission_execution, built, *, progress_observer=None,
+            _factory_token=None):
         if _factory_token is not _EXECUTION_FACTORY_TOKEN:
             raise A1ConstructionEdgeCatalogRejected(
                 "A1 edge catalog lacks its exact factory")
+        result_raw, retained_raws = _sealed_bytes(
+            built, progress_observer=progress_observer)
         object.__setattr__(self, "_admission", admission_execution)
-        object.__setattr__(
-            self, "_result_raw", CI.canonical_bytes(built["result"]))
-        object.__setattr__(self, "_retained_raws", _retained_bytes(built))
+        object.__setattr__(self, "_result_raw", result_raw)
+        object.__setattr__(self, "_retained_raws", retained_raws)
         object.__setattr__(self, "_sealed", True)
 
     def __setattr__(self, _name, _value):
@@ -1017,19 +1022,37 @@ def build_a1_construction_edge_catalog(
     built = _build(
         admission_execution, progress_observer=progress_observer)
     return A1ConstructionEdgeCatalogExecution(
-        admission_execution, built, _factory_token=_EXECUTION_FACTORY_TOKEN)
+        admission_execution, built, progress_observer=progress_observer,
+        _factory_token=_EXECUTION_FACTORY_TOKEN)
 
 
-def _retained_bytes(built):
-    return tuple(
-        (
-            key,
-            tuple(CI.canonical_bytes(row) for row in built[key])
-            if isinstance(built[key], list) else
-            CI.canonical_bytes(built[key]),
-        )
-        for key in _RETAINED_KEYS
-    )
+def _retention_bytes(value):
+    """Materialize exact bytes linearly after scientific validation closes."""
+
+    return _ITERATIVE_CANONICAL_BYTES(value)
+
+
+def _retained_bytes(built, *, progress_observer=None):
+    retained = []
+    for key in _RETAINED_KEYS:
+        phase = "retained-canonicalization:" + key
+        _observe(progress_observer, phase, "STARTED")
+        value = built[key]
+        raw = (
+            tuple(_retention_bytes(row) for row in value)
+            if isinstance(value, list) else _retention_bytes(value))
+        retained.append((key, raw))
+        _observe(progress_observer, phase, "RETURNED")
+    return tuple(retained)
+
+
+def _sealed_bytes(built, *, progress_observer=None):
+    _observe(progress_observer, "catalog-result-canonicalization", "STARTED")
+    result_raw = _retention_bytes(built["result"])
+    _observe(progress_observer, "catalog-result-canonicalization", "RETURNED")
+    retained_raws = _retained_bytes(
+        built, progress_observer=progress_observer)
+    return result_raw, retained_raws
 
 
 def _validated_build(execution, *, progress_observer=None):
@@ -1038,9 +1061,11 @@ def _validated_build(execution, *, progress_observer=None):
             "A1 edge-catalog validation requires its exact capability")
     built = _build(
         execution._admission, progress_observer=progress_observer)
+    result_raw, retained_raws = _sealed_bytes(
+        built, progress_observer=progress_observer)
     if (
-            CI.canonical_bytes(built["result"]) != execution._result_raw or
-            _retained_bytes(built) != execution._retained_raws):
+            result_raw != execution._result_raw or
+            retained_raws != execution._retained_raws):
         raise A1ConstructionEdgeCatalogRejected(
             "A1 edge-catalog execution changed after issuance")
     return built

@@ -6,6 +6,7 @@ import sys
 
 import atlas_claim_bundle as BUNDLES
 import atlas_edge_catalog as ATLAS_CATALOG
+import canonical_identity as CI
 import solver_verifier_cr1_a1_construction_edge_admission as ADMISSION
 import solver_verifier_cr1_a1_construction_edge_admission_test as \
     ADMISSION_TEST
@@ -29,6 +30,14 @@ def progress(phase, state):
 
 
 def main():
+    shared = {"nfc": "catalog retention", "values": [1, True, None]}
+    representative = {
+        "left": [shared, {"nested": shared}],
+        "right": {"shared": shared},
+    }
+    assert EDGE_CATALOG._retention_bytes(representative) == \
+        CI.canonical_bytes(representative)
+
     joined = ADMISSION_TEST._join_execution()
 
     progress("proposal-admission-fixture", "STARTED")
@@ -48,7 +57,15 @@ def main():
         admission, progress_observer=broken_progress)
     assert observer_events[0] == (
         "source-proposal-admission-replay", "STARTED")
-    assert observer_events[-1] == ("edge-catalog-revision", "RETURNED")
+    expected_seal_events = [
+        ("catalog-result-canonicalization", "STARTED"),
+        ("catalog-result-canonicalization", "RETURNED"),
+    ]
+    for key in EDGE_CATALOG._RETAINED_KEYS:
+        phase = "retained-canonicalization:" + key
+        expected_seal_events += [(phase, "STARTED"), (phase, "RETURNED")]
+    assert observer_events[-len(expected_seal_events):] == \
+        expected_seal_events
     progress("selected-edge-catalog", "RETURNED")
 
     progress("selected-edge-catalog-reopen", "STARTED")

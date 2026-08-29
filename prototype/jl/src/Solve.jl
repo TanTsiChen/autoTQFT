@@ -4120,20 +4120,12 @@ function _linear_preimage_from_minimal_polynomial(
         unit_id = "field-value",
         ordinal = 1,
         count = 1)
-    factor_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_FIELD_FACTORIZATION", "FIELD_VALUE",
-        unit_id, ordinal, count, "STARTED";
-        message =
-            "field_degree=$(Nemo.degree(K)) " *
-            "minimal_polynomial_degree=$(Nemo.degree(minimal_polynomial))")
-    polynomial_over_field = Nemo.change_base_ring(
-        K, minimal_polynomial)
-    factorization = Nemo.factor(polynomial_over_field)
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_FIELD_FACTORIZATION", "FIELD_VALUE",
-        unit_id, ordinal, count, "RETURNED";
-        message = "elapsed_ns=$(time_ns() - factor_started)")
+    factorization = _observed_field_factorization(
+        K, minimal_polynomial;
+        progress = progress,
+        unit_id = unit_id,
+        ordinal = ordinal,
+        count = count)
 
     match_started = time_ns()
     _coefficient_home_progress(
@@ -4160,6 +4152,34 @@ function _linear_preimage_from_minimal_polynomial(
             "linear_factors_tested=$linear_factor_count " *
             "elapsed_ns=$(time_ns() - match_started)")
     hit
+end
+
+"""Factor one exact rational polynomial over `K` with paired observation.
+
+Both embedded-field constructors use this one factorization boundary.  The
+observer is verdict-inert; the returned exact factorization is unchanged.
+"""
+function _observed_field_factorization(
+        K, minimal_polynomial;
+        progress = nothing,
+        unit_id = "field-value",
+        ordinal = 1,
+        count = 1)
+    factor_started = time_ns()
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_FIELD_FACTORIZATION", "FIELD_VALUE",
+        unit_id, ordinal, count, "STARTED";
+        message =
+            "field_degree=$(Nemo.degree(K)) " *
+            "minimal_polynomial_degree=$(Nemo.degree(minimal_polynomial))")
+    polynomial_over_field = Nemo.change_base_ring(
+        K, minimal_polynomial)
+    factorization = Nemo.factor(polynomial_over_field)
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_FIELD_FACTORIZATION", "FIELD_VALUE",
+        unit_id, ordinal, count, "RETURNED";
+        message = "elapsed_ns=$(time_ns() - factor_started)")
+    factorization
 end
 
 """Return the exact preimage of `value` in the embedded field `(K, root)`, or
@@ -4210,10 +4230,14 @@ function _monic_coefficient_field_polynomial(polynomial)
     polynomial
 end
 
-function _embedded_field_descriptor(K, root)
+function _embedded_field_descriptor(K, root; enumerated_roots = nothing)
     polynomial = _monic_coefficient_field_polynomial(
         Nemo.defining_polynomial(K))
-    roots = unique(Nemo.roots(QQBAR, polynomial))
+    roots = enumerated_roots === nothing ?
+        unique(Nemo.roots(QQBAR, polynomial)) :
+        copy(enumerated_roots)
+    length(roots) == Nemo.degree(K) ||
+        error("embedded coefficient field root enumeration is incomplete")
     sort!(roots; lt = Nemo.is_less_root_order)
     root_index = findfirst(==(root), roots)
     root_index === nothing &&
@@ -4600,6 +4624,490 @@ function _primitive_coefficient_home_ordered(
     _coefficient_home_progress(
         progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
         "primitive-descriptor", 1, 1, "RETURNED";
+        message =
+            "field_degree=$(Nemo.degree(K)) " *
+            "elapsed_ns=$(time_ns() - descriptor_started)")
+    CoefficientHome(
+        "embedded_primitive@v1", K, root,
+        val2field, descriptor)
+end
+
+# This is an operational refinement starting point, not a mathematical search
+# bound.  Certified ball comparisons double the precision until exactly one
+# member of the complete finite root set overlaps.
+const COEFFICIENT_HOME_CERTIFIED_INITIAL_PRECISION_BITS = 64
+const COEFFICIENT_HOME_ROOT_ISOLATION_RETRY_PREFIX =
+    "unable to isolate all roots"
+
+function _next_coefficient_home_precision(precision::Int)
+    precision > 0 ||
+        error("coefficient-field embedding precision is not positive")
+    precision <= div(typemax(Int), 2) ||
+        error("coefficient-field embedding precision overflowed")
+    2 * precision
+end
+
+"""Select one member of a complete finite set by rigorous unique overlap.
+
+Both target and candidate callbacks return certified Acb enclosures at the
+requested precision.  Multiple overlaps trigger precision refinement; zero
+overlaps violate the caller's exact-root invariant and fail closed.
+"""
+function _certified_unique_overlap(
+        candidates, target_at_precision, candidate_at_precision;
+        progress = nothing,
+        phase,
+        unit_kind,
+        unit_id,
+        ordinal = 1,
+        count = 1,
+        start_message = nothing,
+        zero_match_error)
+    isempty(candidates) && error(zero_match_error)
+    started = time_ns()
+    _coefficient_home_progress(
+        progress, phase, unit_kind,
+        unit_id, ordinal, count, "STARTED";
+        message = start_message)
+    precision = COEFFICIENT_HOME_CERTIFIED_INITIAL_PRECISION_BITS
+    while true
+        target = target_at_precision(precision)
+        matches = Any[]
+        for candidate in candidates
+            image = candidate_at_precision(candidate, precision)
+            Nemo.overlaps(image, target) && push!(matches, candidate)
+        end
+        if length(matches) == 1
+            _coefficient_home_progress(
+                progress, phase, unit_kind,
+                unit_id, ordinal, count, "RETURNED";
+                message =
+                    "precision_bits=$precision " *
+                    "elapsed_ns=$(time_ns() - started)")
+            return only(matches)
+        end
+        isempty(matches) && error(zero_match_error)
+        _coefficient_home_progress(
+            progress, phase, unit_kind,
+            unit_id, ordinal, count, "OBSERVED";
+            message =
+                "precision_bits=$precision " *
+                "overlapping_candidates=$(length(matches)) refinement=RETRY")
+        precision = _next_coefficient_home_precision(precision)
+    end
+end
+
+"""Isolate every root of `factor` under one certified base-field embedding.
+
+The coefficient balls and returned root balls are rigorous Acb enclosures.
+`factor` is an exact irreducible factor of a characteristic-zero minimal
+polynomial, hence squarefree.  Failure to isolate at this working precision is
+operational only; the caller retries at doubled precision.
+"""
+function _factor_root_balls_under_embedding(
+        factor, embedding, precision::Int)
+    work_precision = _next_coefficient_home_precision(precision)
+    CC = Nemo.AcbField(work_precision; cached = false)
+    CCx, _ = Nemo.polynomial_ring(
+        CC, "coefficient_root"; cached = false)
+    polynomial = CCx([
+        CC(embedding(Nemo.coeff(factor, i), work_precision))
+        for i in 0:Nemo.degree(factor)])
+    Nemo.roots(
+        polynomial;
+        target = precision,
+        initial_prec = work_precision)
+end
+
+"""Select the unique exact factor containing `value` under `embedding`.
+
+This is not a numerical guess.  The complete exact factorization is scanned,
+all roots are enclosed rigorously, and precision grows until exactly one root
+ball overlaps the exact QQBar value's enclosure.  Distinct factors are
+coprime and the original characteristic-zero minimal polynomial is separable,
+so that unique overlap identifies one exact factor.  No finite precision is a
+scientific cutoff.
+"""
+function _certified_embedded_factor(
+        value, embedding, factorization;
+        progress = nothing,
+        unit_id = "relative-factor",
+        ordinal = 1,
+        count = 1)
+    factors = collect(factorization)
+    isempty(factors) &&
+        error("coefficient-field factorization returned no factors")
+    started = time_ns()
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION",
+        "FIELD_VALUE", unit_id, ordinal, count, "STARTED";
+        message = "factor_count=$(length(factors))")
+    precision = COEFFICIENT_HOME_CERTIFIED_INITIAL_PRECISION_BITS
+    while true
+        target_field = Nemo.AcbField(precision; cached = false)
+        target = target_field(value)
+        matches = Tuple{Any,Int}[]
+        roots_examined = 0
+        isolation_retry = false
+        for (factor_ordinal, (factor, _)) in enumerate(factors)
+            isolation_unit_id = unit_id * "-factor-" *
+                lpad(string(factor_ordinal), 8, '0')
+            isolation_started = time_ns()
+            _coefficient_home_progress(
+                progress,
+                "COEFFICIENT_HOME_CERTIFIED_FACTOR_ROOT_ISOLATION",
+                "FIELD_FACTOR", isolation_unit_id,
+                factor_ordinal, length(factors), "STARTED";
+                message =
+                    "precision_bits=$precision " *
+                    "factor_degree=$(Nemo.degree(factor))")
+            roots = try
+                _factor_root_balls_under_embedding(
+                    factor, embedding, precision)
+            catch err
+                retryable = err isa ErrorException && occursin(
+                    COEFFICIENT_HOME_ROOT_ISOLATION_RETRY_PREFIX,
+                    err.msg)
+                retryable || rethrow(err)
+                isolation_retry = true
+                _coefficient_home_progress(
+                    progress,
+                    "COEFFICIENT_HOME_CERTIFIED_FACTOR_ROOT_ISOLATION",
+                    "FIELD_FACTOR", isolation_unit_id,
+                    factor_ordinal, length(factors), "OBSERVED";
+                    message =
+                        "precision_bits=$precision " *
+                        "root_isolation=RETRY " *
+                        "elapsed_ns=$(time_ns() - isolation_started)")
+                Any[]
+            end
+            isolation_retry && break
+            _coefficient_home_progress(
+                progress,
+                "COEFFICIENT_HOME_CERTIFIED_FACTOR_ROOT_ISOLATION",
+                "FIELD_FACTOR", isolation_unit_id,
+                factor_ordinal, length(factors), "RETURNED";
+                message =
+                    "precision_bits=$precision " *
+                    "root_count=$(length(roots)) " *
+                    "elapsed_ns=$(time_ns() - isolation_started)")
+            for (root_index, root_ball) in enumerate(roots)
+                roots_examined += 1
+                Nemo.overlaps(target, root_ball) &&
+                    push!(matches, (factor, root_index))
+            end
+        end
+        if isolation_retry
+            _coefficient_home_progress(
+                progress, "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION",
+                "FIELD_VALUE", unit_id, ordinal, count, "OBSERVED";
+                message =
+                    "precision_bits=$precision " *
+                    "root_isolation=RETRY")
+            precision = _next_coefficient_home_precision(precision)
+            continue
+        end
+        if length(matches) == 1
+            factor, root_index = only(matches)
+            _coefficient_home_progress(
+                progress, "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION",
+                "FIELD_VALUE", unit_id, ordinal, count, "RETURNED";
+                message =
+                    "precision_bits=$precision " *
+                    "roots_examined=$roots_examined " *
+                    "factor_degree=$(Nemo.degree(factor)) " *
+                    "factor_root_index=$root_index " *
+                    "elapsed_ns=$(time_ns() - started)")
+            return factor
+        end
+        isempty(matches) &&
+            error("no exact coefficient-field factor matches the pinned embedding")
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION",
+            "FIELD_VALUE", unit_id, ordinal, count, "OBSERVED";
+            message =
+                "precision_bits=$precision " *
+                "overlapping_roots=$(length(matches)) refinement=RETRY")
+        precision = _next_coefficient_home_precision(precision)
+    end
+end
+
+"""Select one absolute number-field embedding by certified unique overlap."""
+function _certified_absolute_embedding(
+        K, target_at_precision;
+        progress = nothing,
+        phase = "COEFFICIENT_HOME_CERTIFIED_ABSOLUTE_EMBEDDING",
+        unit_id = "absolute-embedding",
+        ordinal = 1,
+        count = 1)
+    enumeration_started = time_ns()
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_ABSOLUTE_EMBEDDING_ENUMERATION",
+        "FIELD", unit_id, ordinal, count, "STARTED";
+        message = "field_degree=$(Nemo.degree(K))")
+    embeddings = Hecke.complex_embeddings(K)
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_ABSOLUTE_EMBEDDING_ENUMERATION",
+        "FIELD", unit_id, ordinal, count, "RETURNED";
+        message =
+            "embedding_count=$(length(embeddings)) " *
+            "elapsed_ns=$(time_ns() - enumeration_started)")
+    generator = Nemo.gen(K)
+    _certified_unique_overlap(
+        embeddings,
+        target_at_precision,
+        (embedding, precision) -> embedding(generator, precision);
+        progress = progress,
+        phase = phase,
+        unit_kind = "FIELD_EMBEDDING",
+        unit_id = unit_id,
+        ordinal = ordinal,
+        count = count,
+        start_message =
+            "field_degree=$(Nemo.degree(K)) " *
+            "embedding_count=$(length(embeddings))",
+        zero_match_error =
+            "no absolute field embedding matches the certified target")
+end
+
+"""Evaluate one relative-field element in rigorous complex balls.
+
+`base_embedding` fixes the old absolute field and `new_value` fixes the
+relative generator.  Horner evaluation controls enclosure growth without
+changing the represented exact algebraic number.
+"""
+function _relative_element_ball(
+        element, base_embedding, new_value, precision::Int)
+    CC = Nemo.AcbField(precision; cached = false)
+    generator_ball = CC(new_value)
+    relative_field = Nemo.parent(element)
+    result = CC(0)
+    for i in (Nemo.degree(relative_field) - 1):-1:0
+        result *= generator_ball
+        result += CC(base_embedding(Nemo.coeff(element, i), precision))
+    end
+    result
+end
+
+"""Return the exact QQBar root and complete root set for one Hecke embedding.
+
+The complete exact root set is enumerated only here, after all relative-field
+merges.  Unique overlap with the Hecke embedding's rigorous enclosure selects
+an existing exact QQBar root; it never constructs a primitive root by QQBar
+binary arithmetic.
+"""
+function _exact_root_from_certified_embedding(
+        K, embedding;
+        progress = nothing,
+        unit_id = "relative-final-root")
+    polynomial = _monic_coefficient_field_polynomial(
+        Nemo.defining_polynomial(K))
+    enumeration_started = time_ns()
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_EXACT_ROOT_ENUMERATION", "FIELD",
+        unit_id, 1, 1, "STARTED";
+        message = "field_degree=$(Nemo.degree(K))")
+    roots = unique(Nemo.roots(QQBAR, polynomial))
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_EXACT_ROOT_ENUMERATION", "FIELD",
+        unit_id, 1, 1, "RETURNED";
+        message =
+            "root_count=$(length(roots)) " *
+            "elapsed_ns=$(time_ns() - enumeration_started)")
+    length(roots) == Nemo.degree(K) ||
+        error("exact coefficient-field root enumeration is incomplete")
+
+    generator = Nemo.gen(K)
+    root = _certified_unique_overlap(
+        roots,
+        precision -> embedding(generator, precision),
+        (candidate, precision) -> Nemo.AcbField(
+            precision; cached = false)(candidate);
+        progress = progress,
+        phase = "COEFFICIENT_HOME_CERTIFIED_ROOT_SELECTION",
+        unit_kind = "FIELD",
+        unit_id = unit_id,
+        start_message = "root_count=$(length(roots))",
+        zero_match_error =
+            "certified coefficient-field embedding names no exact root")
+    root, roots
+end
+
+"""Experimental exact coefficient-home candidate using relative extensions.
+
+This function is deliberately not selected by `coefficient_home`.  It is a
+differential candidate for the observed QQBar primitive-sum bottleneck.  At
+each value it factors the exact minimal polynomial over the current field,
+selects the unique embedded factor with certified Acb enclosures, constructs
+that relative extension, converts it exactly to an absolute simple field, and
+transports every retained coordinate through the exact isomorphism.  It
+enumerates an exact QQBar primitive root only once at the end.
+
+Every returned coordinate is exact number-field arithmetic.  Ball arithmetic
+only selects among complete finite exact root sets by unique rigorous overlap;
+it never decides an approximate equality or a scientific verdict.
+"""
+function _relative_coefficient_home(values; progress = nothing)
+    classified = _classify_coefficient_values(
+        values, progress, "relative-input")
+    _relative_coefficient_home_ordered(
+        classified.values, classified.minimal_polynomials;
+        progress = progress)
+end
+
+function _relative_coefficient_home_ordered(
+        ordered, minimal_polynomials; progress = nothing)
+    length(ordered) == length(minimal_polynomials) ||
+        error("relative coefficient inputs lost minimal-polynomial bindings")
+    isempty(ordered) &&
+        return CoefficientHome(
+            "QQ", nothing, nothing,
+            Dict{Nemo.QQBarFieldElem,Any}(), "QQ")
+
+    K, _ = _field_from_embedded_generator(
+        first(ordered);
+        minimal_polynomial = first(minimal_polynomials),
+        progress = progress,
+        unit_id = "relative-initial",
+        ordinal = 1,
+        count = 1)
+    first_value = first(ordered)
+    embedding = _certified_absolute_embedding(
+        K,
+        precision -> Nemo.AcbField(
+            precision; cached = false)(first_value);
+        progress = progress,
+        phase = "COEFFICIENT_HOME_RELATIVE_INITIAL_EMBEDDING",
+        unit_id = "relative-initial")
+    val2field = Dict{Nemo.QQBarFieldElem,Any}(
+        first_value => Nemo.gen(K))
+
+    merge_count = length(ordered) - 1
+    for merge_ordinal in 1:merge_count
+        value_index = merge_ordinal + 1
+        value = ordered[value_index]
+        minimal_polynomial = minimal_polynomials[value_index]
+        unit_id = "relative-merge-" *
+            lpad(string(merge_ordinal), 8, '0')
+        merge_started = time_ns()
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_RELATIVE_MERGE", "FIELD_VALUE",
+            unit_id, merge_ordinal, merge_count, "STARTED";
+            message = "current_degree=$(Nemo.degree(K))")
+
+        factorization = _observed_field_factorization(
+            K, minimal_polynomial;
+            progress = progress,
+            unit_id = unit_id,
+            ordinal = merge_ordinal,
+            count = merge_count)
+        factor = _certified_embedded_factor(
+            value, embedding, factorization;
+            progress = progress,
+            unit_id = unit_id,
+            ordinal = merge_ordinal,
+            count = merge_count)
+        factor_degree = Nemo.degree(factor)
+        if factor_degree == 1
+            val2field[value] = Nemo.divexact(
+                -Nemo.coeff(factor, 0),
+                Nemo.coeff(factor, 1))
+            _coefficient_home_progress(
+                progress, "COEFFICIENT_HOME_RELATIVE_MERGE", "FIELD_VALUE",
+                unit_id, merge_ordinal, merge_count, "RETURNED";
+                message =
+                    "already_contained=true degree=$(Nemo.degree(K)) " *
+                    "elapsed_ns=$(time_ns() - merge_started)")
+            continue
+        end
+
+        relative_started = time_ns()
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_RELATIVE_EXTENSION", "FIELD_VALUE",
+            unit_id, merge_ordinal, merge_count, "STARTED";
+            message =
+                "base_degree=$(Nemo.degree(K)) " *
+                "relative_degree=$factor_degree")
+        relative_field, relative_generator = Nemo.number_field(
+            factor, "b"; cached = false, check = false)
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_RELATIVE_EXTENSION", "FIELD_VALUE",
+            unit_id, merge_ordinal, merge_count, "RETURNED";
+            message = "elapsed_ns=$(time_ns() - relative_started)")
+
+        absolute_started = time_ns()
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_RELATIVE_ABSOLUTIZATION", "FIELD",
+            unit_id, merge_ordinal, merge_count, "STARTED";
+            message =
+                "base_degree=$(Nemo.degree(K)) " *
+                "relative_degree=$factor_degree")
+        absolute_field, absolute_to_relative =
+            Hecke.absolute_simple_field(
+                relative_field; cached = false, simplify = false)
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_RELATIVE_ABSOLUTIZATION", "FIELD",
+            unit_id, merge_ordinal, merge_count, "RETURNED";
+            message =
+                "absolute_degree=$(Nemo.degree(absolute_field)) " *
+                "elapsed_ns=$(time_ns() - absolute_started)")
+
+        primitive_image = absolute_to_relative(
+            Nemo.gen(absolute_field))
+        old_embedding = embedding
+        embedding = _certified_absolute_embedding(
+            absolute_field,
+            precision -> _relative_element_ball(
+                primitive_image, old_embedding, value, precision);
+            progress = progress,
+            phase = "COEFFICIENT_HOME_RELATIVE_EMBEDDING",
+            unit_id = unit_id,
+            ordinal = merge_ordinal,
+            count = merge_count)
+
+        transport_started = time_ns()
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_RELATIVE_COORDINATE_TRANSPORT",
+            "FIELD", unit_id, merge_ordinal, merge_count, "STARTED";
+            message = "coordinate_count=$(length(val2field) + 1)")
+        transported = Dict{Nemo.QQBarFieldElem,Any}()
+        for (old_value, coordinate) in val2field
+            transported[old_value] = Hecke.preimage(
+                absolute_to_relative,
+                relative_field(coordinate))
+        end
+        transported[value] = Hecke.preimage(
+            absolute_to_relative, relative_generator)
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_RELATIVE_COORDINATE_TRANSPORT",
+            "FIELD", unit_id, merge_ordinal, merge_count, "RETURNED";
+            message =
+                "coordinate_count=$(length(transported)) " *
+                "elapsed_ns=$(time_ns() - transport_started)")
+
+        K = absolute_field
+        val2field = transported
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_RELATIVE_MERGE", "FIELD_VALUE",
+            unit_id, merge_ordinal, merge_count, "RETURNED";
+            message =
+                "already_contained=false relative_degree=$factor_degree " *
+                "degree=$(Nemo.degree(K)) " *
+                "elapsed_ns=$(time_ns() - merge_started)")
+    end
+
+    root, enumerated_roots = _exact_root_from_certified_embedding(
+        K, embedding; progress = progress)
+    descriptor_started = time_ns()
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
+        "relative-descriptor", 1, 1, "STARTED";
+        message = "field_degree=$(Nemo.degree(K))")
+    descriptor = _embedded_field_descriptor(
+        K, root; enumerated_roots = enumerated_roots)
+    _coefficient_home_progress(
+        progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
+        "relative-descriptor", 1, 1, "RETURNED";
         message =
             "field_degree=$(Nemo.degree(K)) " *
             "elapsed_ns=$(time_ns() - descriptor_started)")

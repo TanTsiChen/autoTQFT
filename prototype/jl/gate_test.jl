@@ -613,6 +613,89 @@ end
     sqrt2 + cbrt2, general_home.field,
     general_home.embedding_root) !== nothing
 
+# The relative-extension candidate is deliberately not the public default.
+# It must nevertheless preserve the same exact coefficient-home contract
+# without constructing every successive primitive generator by QQBar binary
+# arithmetic.  Rigorous Acb enclosures only select one member of complete
+# finite exact factor/root sets; the returned coordinates remain exact number-
+# field elements and replay through the unchanged descriptor consumer.
+relative_progress = Any[]
+relative_general_home = Solve._relative_coefficient_home(
+    [sqrt2, cbrt2, sqrt2];
+    progress = coefficient_progress_recorder(relative_progress))
+@assert relative_general_home.route == "embedded_primitive@v1"
+@assert Nemo.degree(relative_general_home.field) == 6
+for value in (sqrt2, cbrt2)
+    @assert Solve._embedded_value(
+        relative_general_home.field,
+        relative_general_home.embedding_root,
+        relative_general_home.val2field[value]) == value
+end
+relative_general_replay = Solve.coefficient_home_from_descriptor(
+    [sqrt2, cbrt2], relative_general_home.descriptor)
+for value in (sqrt2, cbrt2)
+    @assert Solve._embedded_value(
+        relative_general_replay.field,
+        relative_general_replay.embedding_root,
+        relative_general_replay.val2field[value]) == value
+end
+relative_phases = Set(event.phase for event in relative_progress)
+for phase in (
+        "COEFFICIENT_HOME_FIELD_FACTORIZATION",
+        "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION",
+        "COEFFICIENT_HOME_CERTIFIED_FACTOR_ROOT_ISOLATION",
+        "COEFFICIENT_HOME_RELATIVE_EXTENSION",
+        "COEFFICIENT_HOME_RELATIVE_ABSOLUTIZATION",
+        "COEFFICIENT_HOME_ABSOLUTE_EMBEDDING_ENUMERATION",
+        "COEFFICIENT_HOME_RELATIVE_EMBEDDING",
+        "COEFFICIENT_HOME_RELATIVE_COORDINATE_TRANSPORT",
+        "COEFFICIENT_HOME_EXACT_ROOT_ENUMERATION",
+        "COEFFICIENT_HOME_CERTIFIED_ROOT_SELECTION",
+        "COEFFICIENT_HOME_DESCRIPTOR")
+    @assert phase in relative_phases
+    starts = [
+        (event.unit_id, event.ordinal, event.count)
+        for event in relative_progress
+        if event.phase == phase && event.state == "STARTED"]
+    returns = [
+        (event.unit_id, event.ordinal, event.count)
+        for event in relative_progress
+        if event.phase == phase && event.state == "RETURNED"]
+    @assert !isempty(starts)
+    @assert starts == returns
+end
+
+# Exercise a contained conjugate, selection of the other factor over the base
+# field, and a genuinely complex embedded extension.  These are distinct from
+# the coprime-degree compositum control above.
+sqrt3 = sqrt(Solve.QQBAR(3))
+branched_values = [sqrt2, -sqrt2, sqrt2 - sqrt3]
+relative_branched_home = Solve._relative_coefficient_home(branched_values)
+@assert Nemo.degree(relative_branched_home.field) == 4
+for value in branched_values
+    @assert Solve._embedded_value(
+        relative_branched_home.field,
+        relative_branched_home.embedding_root,
+        relative_branched_home.val2field[value]) == value
+end
+imaginary_unit = sqrt(Solve.QQBAR(-1))
+complex_values = [sqrt2, sqrt2 + imaginary_unit]
+relative_complex_home = Solve._relative_coefficient_home(complex_values)
+@assert Nemo.degree(relative_complex_home.field) == 4
+for value in complex_values
+    @assert Solve._embedded_value(
+        relative_complex_home.field,
+        relative_complex_home.embedding_root,
+        relative_complex_home.val2field[value]) == value
+end
+
+# Observation remains fail-open and cannot perturb scientific bytes.
+relative_broken_observer_home = Solve._relative_coefficient_home(
+    [sqrt2, cbrt2];
+    progress = (args...; kwargs...) -> error("observer failed"))
+@assert relative_broken_observer_home.descriptor ==
+        relative_general_home.descriptor
+
 # Legacy specs remain fail-closed: their approximate selector must refuse two
 # nearby roots rather than guess. New production specs identify the same
 # mathematical root without approximation, by a canonical exact root index.

@@ -45,12 +45,12 @@
 > fully qualifying the implementation change at its declared scope.
 >
 > Fresh current-process reopen now establishes complete verifier-positive Z5
-> bundles for survivors 1, 2, 3, 5, 6, 8, 9, and 10.  Survivor 7 is compiled
-> and current-reopened but unverified; survivor 4's compilation has also passed
-> a current exact replay.  Fresh immutable verifier runs are active for both 4
-> and 7 but remain nonterminal.  The historical 1-versus-10 witness establishes
-> the mathematical equivalence but its route-mislabeled root remains
-> ineligible.  The fresh corrected root and category-v2 handoff now close the
+> bundles for all ten survivors.  The survivor-4 and survivor-7 immutable runs
+> at exact commit `35d5392d` returned zero with complete 26-artifact roots and
+> `61,250/61,250` matrix pentagon predicates.  This establishes ten valid
+> presentations, not ten distinct categories.  The historical 1-versus-10
+> witness establishes the mathematical equivalence but its route-mislabeled
+> root remains ineligible.  The fresh corrected root and category-v2 handoff now close the
 > selected 1-versus-10 edge at candidate-evidence scope; the full ten-member
 > quotient remains open.  The A1 construction and its dense-versus-path
 > differential remain
@@ -60,12 +60,13 @@
 > as a whole in a fresh output root.  Two R4 workers remain active and
 > unchanged: batch8-mstd and
 > toric-v8fix.  They supply operational/performance observations only.
-> A real partial-scope dry run has reopened all eight positive roots, freshly
-> replayed the corrected pair, and reached the adaptive planner.  It returned
-> `PAIR_REQUIRED` and emitted no partition or authority.  Its eight-member
-> ordering would next compare survivors 10 and 5, but that is not an execution
-> request: positive roots 4 and 7 must first fix the canonical ten-member
-> selected scope.
+> A clean-`409efdeb` production call has deeply reopened the complete ten-root
+> inventory, freshly replayed the corrected pair, and reached the adaptive
+> planner.  It returned `PAIR_REQUIRED`, emitted no partition or authority,
+> and selected survivor 10 versus survivor 7 as the first complete-scope exact
+> pair.  The earlier eight-member survivor-10-versus-5 result remains a
+> diagnostic of incomplete scope and is not executable work.  See the
+> [complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 >
 > **2026-08-28 science-mainline successor:** ADR 0051 fixes the first rapid
 > iteration chain as method-labelled source-blind proposal -> cheap exact
@@ -3193,7 +3194,7 @@ own lane*.  Current cross-lane priority is:
 
 | priority | active outcome | stop/review boundary |
 |---|---|---|
-| E0 | obtain human disposition of proposed ADR 0052; close Z5 survivors 4 and 7 plus the selected finite equivalence scope; consolidate the Z14 Python-to-exact-backend boundary; then freeze the controlled execution/profile/resume budget and open the already frozen source-blind `Z14+14` discovery target; run the matched clean-context LLM arm only when its real harness exists; retain GAP-assisted structured controls | eight of ten Z5 representatives are verifier-positive and one pair is equivalent, but no selected quotient exists; neither incomplete Z5, an unaccepted architecture proposal, nor one pair permits method advantage, rank-eight widening, or a Z14 solver call before its explicit gates |
+| E0 | execute only the Z5 planner-selected pairs beginning with survivor 10 versus 7 and close the selected finite equivalence scope; obtain human disposition of proposed ADR 0052; consolidate the Z14 Python-to-exact-backend boundary; then freeze the controlled execution/profile/resume budget and open the already frozen source-blind `Z14+14` discovery target; run the matched clean-context LLM arm only when its real harness exists; retain GAP-assisted structured controls | all ten Z5 representatives are verifier-positive and one pair is equivalent, but no selected partition exists; neither unclosed equivalence, an unaccepted architecture proposal, nor one pair permits method advantage, rank-eight widening, or a Z14 solver call before its explicit gates |
 | E1 | conservatively rerun A1 differential level 13 after importing only complete levels 5--12; improve solver, verifier, observability, and equivalence from real A1/R4/Z5 and bounded-pilot evidence while the two retained immutable R4 computations continue | accept only exact-output/equation-preserving changes; no live run is patched, no incomplete A1 level is reused, and no nonterminal R4 arm selects production policy |
 | E2 | advance complete source-owned AnyonWiki/GHY/Kac profiles and the zero-unresolved external benchmark in parallel; advance the lane-neutral product comparison/release boundary only at its own dependency nodes, with construction-edge proposal, independent replay, admission/catalog closure, and P1/P2 integration kept distinct | neither line supplies proposal answers or blocks retaining a narrower exact category; each grants only its selected claim, and a proposal edge is never an admitted product edge |
 | E3 | attach claim-selected assurance, three-database status, and common-writer admission to selected exact internal identities | no status or product claim is inferred from local validity, a name, same rank, same `N`, or a nonempty relabelling fibre |
@@ -3210,10 +3211,12 @@ all class anchors.  It adds no equivalence algorithm, global quotient, generic
 resume framework, or lifecycle authority.  Its production entry additionally
 requires every root to bind the same canonical frozen inventory and exact
 coverage of its declared contiguous ordinals and coordinate keys before the
-generic planner may return a pair.  Focused fail-closed controls pass, and the
-real eight-positive-root call rejects incomplete inventory coverage without a
-pair or partition.  The full ten-member scope is therefore not instantiated
-until survivors 4 and 7 terminally verify.
+generic planner may return a pair.  Focused fail-closed controls pass.  The
+clean-`409efdeb` real call now deeply reopens all ten positive roots and the
+corrected 1-versus-10 edge.  It returns `PAIR_REQUIRED` with no partition and
+selects survivor 10 versus survivor 7 as the first complete-scope request.
+The earlier eight-root 10-versus-5 request remains diagnostic only.  See the
+[complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 
 The disjoint Z14 control surface now begins with a read-only Python selected-
 target binding rather than an execution framework.  It reopens the exact
@@ -4388,6 +4391,13 @@ C7/handoff across the level-one and levels-two--four consumers.
 Rank-five search may later supply the level-four candidate overlay. These
 qualified surfaces establish no exact match, per-database fold, aggregate, or
 `THREE_DATABASE_UNMATCHED` verdict.
+
+The `T-DISCOVERY` and `T-AI-PROPOSE` rows below retain accumulated historical
+detail.  Their embedded eight-root/nonterminal-4-and-7 statements are
+superseded by the complete-inventory checkpoint above: all ten roots now
+reopen as `PROVED`, no selected partition exists, and survivor 10 versus 7 is
+the production planner's next pair.  No other obligation in those rows is
+weakened.
 
 | Ledger item | Gate(s) | Reclassified obligation |
 |---|---|---|

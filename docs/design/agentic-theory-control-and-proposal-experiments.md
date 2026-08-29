@@ -678,14 +678,14 @@ is terminal phase evidence for the sufficient certificate and observability.
 The following residual-route matrix pentagon was stopped nonterminal after the
 planned performance checkpoints, so no whole-run speed, memory, or category
 result follows from it.
-The ten exact-invariant Z5 keys are now accounted without collapsing
-compilation into category validity.  Survivors 1, 2, 3, 5, 6, 8, 9, and 10
-have complete current-reopened verifier-positive bundles.  The complete
-41-row `N` and 1,497-coordinate `F` compilations for survivors 4 and 7 pass
-current exact replay; fresh immutable canonical-verifier runs are active for
-both but remain nonterminal.  Thus two keys still require terminal canonical
-verification, while no key requires compilation.  Continue those exact
-obligations with controlled concurrency.
+The ten exact-invariant Z5 keys are now accounted without collapsing local
+validity into category identity.  All ten have complete current-reopened
+verifier-positive bundles; the survivor-4 and survivor-7 immutable runs at
+exact commit `35d5392d` each returned zero after all 61,250 matrix pentagon
+predicates.  A clean complete-inventory call retains no partition and selects
+survivor 10 versus survivor 7 as the first production pair.  This closes the
+object-verification denominator, not the selected equivalence quotient or a
+ten-distinct-category claim.
 A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing
 full-matrix C7 executor; they retain both complete source closures and the pair

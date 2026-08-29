@@ -206,14 +206,12 @@ The immutable safe-copy persisted-replay suite passed `168/168` in `5m14.7s`
 with exit status zero.  None of this quotients all ten Z5 keys, counts
 distinct categories, compares proposal methods, establishes novelty, or opens
 Z14.  Fresh current-process reopen subsequently established complete
-verifier-positive bundles for survivors 2, 3, 8, and 9 as well as the existing
-1, 5, 6, and 10 bundles.  Current exact replay also accepts the complete
-compilations for survivors 4 and 7, and fresh immutable canonical-verifier
-runs are active for both.  Thus eight of ten representatives have scoped
-exact fusion-category validity and two still need
-canonical verification; the selected finite equivalence quotient remains
-open.  A wrapper exit, compilation receipt, current-checker compilation
-reopen, and live progress remain strictly below category validity.
+verifier-positive bundles for every survivor.  The immutable survivor-4 and
+survivor-7 runs at exact commit `35d5392d` each returned zero with a complete
+26-artifact root after all 61,250 matrix pentagon predicates.  Thus all ten
+presentations have scoped exact fusion-category validity, but the selected
+finite identity/equivalence partition remains open and no ten-distinct-
+category count follows.
 
 The selected-scope successor does not create another quotient engine or a
 campaign-wide resume layer.  It projects one stable category-v2 subject from
@@ -229,8 +227,11 @@ partition is an immutable scientific result, never a resume source.
 The production entry first proves that all positive roots bind byte-identical
 copies of one canonical frozen inventory and cover every declared contiguous
 ordinal with its unchanged coordinate key and a unique comparison subject.
-The generic eight-root dry run remains diagnostic; a real production-entry
-call on those same roots rejects incomplete coverage before returning a pair.
+The generic eight-root dry run remains diagnostic.  A clean-`409efdeb`
+production call on all ten roots now passes the complete-inventory boundary,
+emits no partition, and selects survivor 10 versus survivor 7 as the first
+real exact pair.  See the
+[complete-inventory review](docs/reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 
 ### Count composed reopen work before accepting a retained-outcome path
 

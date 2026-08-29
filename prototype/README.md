@@ -292,9 +292,11 @@ survivor ordinals and coordinate keys, and refuses to plan until every
 declared survivor has exactly one positive root and comparison subject.  A
 focused synthetic test closes the complete path and rejects incomplete,
 mixed, duplicate, noncontiguous, coordinate-mutated, and duplicate-subject
-inputs.  A real call over the eight currently positive roots fails closed as
-`selected positive roots do not cover the frozen inventory`; it emits neither
-a pair request nor a partition.
+inputs.  The earlier real eight-root call failed closed as
+`selected positive roots do not cover the frozen inventory`.  After survivor
+4 and 7 verification completed, a clean-`409efdeb` call deeply reopened all
+ten roots, returned `PAIR_REQUIRED` without a partition, and selected survivor
+10 versus survivor 7.
 
 `cyclic_near_group_selected_target_binding.py` is the first read-only Python
 owner on the later Z14 control surface.  It binds the already frozen target's
@@ -325,12 +327,12 @@ permutation witness but labels its search route as direct.  That immutable
 root is retained only as historical witness evidence and cannot enter the
 current handoff or planner.  Exact commit `f43d2c19` has now minted the
 corrected successor, whose fresh proved-parent replay and category-v2 handoff
-pass; the full persisted-replay suite passes `168/168`.  A real dry run over
-the eight currently positive roots through the generic control reaches
-`PAIR_REQUIRED` without emitting a partition.  Its provisional next pair is
-diagnostic only: the production complete-inventory entry rejects the same
-eight roots before pair planning, so positive survivors 4 and 7 must first fix
-the canonical ten-member selected scope.
+pass; the full persisted-replay suite passes `168/168`.  The earlier generic
+eight-root dry run reached `PAIR_REQUIRED`, but its provisional 10-versus-5
+pair is diagnostic only.  The production complete-inventory entry now accepts
+the ten current positive roots and selects 10 versus 7 as the first real pair.
+See the
+[complete-inventory review](../docs/reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE

@@ -8,6 +8,15 @@ terminal, and the implementation-wide replay suite passes; no
 global quotient, discovery, novelty, method-comparison, lifecycle, writer, or
 product authority
 
+> **2026-08-28 complete-scope successor:** survivors 4 and 7 subsequently
+> returned complete verifier-positive roots, so all ten frozen presentations
+> now deeply reopen as valid.  A clean complete-inventory planner call retained
+> the corrected 1-versus-10 edge, emitted no partition, and selected survivor
+> 10 versus survivor 7 next.  Statements below that describe only eight
+> positive roots or a provisional 10-versus-5 pair are preserved historical
+> preconditions, not current scheduling.  See the
+> [complete-inventory review](z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
+
 > **2026-08-28 provenance correction:** the run did execute the bounded
 > structured permutation search and its exact witness still passes the
 > dual-label-basis checker, but `_equivalent_result` serialized that hit as

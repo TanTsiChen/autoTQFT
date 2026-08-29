@@ -96,23 +96,25 @@
 > emitted terminal category-v2 pair disposition
 > `CPD22-sha256-f4ec5c8b15ce8ed2447f15553a00aea1b8ec6997c7ca993ce535e2e3dba23c8b`
 > without repeating C1--C5.  The full safe-copy replay suite passed `168/168`
-> in `5m14.7s` with exit status zero.  Remaining complete-`N/F` compilation
-> and canonical
-> verification still gate the Z14 budget freeze.  See the
+> in `5m14.7s` with exit status zero.  See the
 > [Z5 pair review](../reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
-> The ten exact-invariant keys now separate into eight complete
-> verifier-positive bundles (1, 2, 3, 5, 6, 8, 9, and 10) and two
-> current-replayed compilations (4 and 7) whose fresh immutable canonical
-> verifiers are active but nonterminal.  No compile receipt or process presence
-> counts as a category, and no nonterminal progress opens Z14.  The separate A1
+> All ten exact-invariant keys now have complete current-reopened verifier-
+> positive bundles.  The fresh immutable survivor-4 and survivor-7 runs at
+> exact commit `35d5392d` returned zero with complete 26-artifact roots and
+> `61,250/61,250` matrix pentagon predicates.  This establishes ten valid
+> presentations, not ten distinct categories, and closes only the Z5 object-
+> verification part of the later Z14 gate.  The separate A1
 > levels-5-through-13 dense/path continuation has imported only complete levels
 > 5--12 and restarted level 13 whole in a fresh root.
 > The production partition entry now refuses to call the generic finite-scope
 > planner unless the positive roots bind one byte-identical frozen inventory
 > and exactly cover its complete ordinal/coordinate-key denominator.  Focused
-> mutation controls pass; the real eight-positive-root call rejects incomplete
-> coverage before returning a pair or partition.  Consequently the generic
-> dry-run survivor-10-versus-5 request is not executable work.
+> mutation controls pass.  At clean commit `409efdeb`, the real ten-root call
+> deeply reopened the complete inventory, freshly replayed the corrected
+> 1-versus-10 edge, returned `PAIR_REQUIRED` without a partition, and selected
+> survivor 10 versus survivor 7 as the first production pair.  The earlier
+> eight-root survivor-10-versus-5 request is not executable work.  See the
+> [complete-inventory review](../reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 > The corrected handoff reuses no partial computation: it byte-binds the exact
 > positive-parent pair, skips only the C1--C5 proposition already closed by its
 > two receipts, and freshly replays all of C7.  This narrow proposition reuse is

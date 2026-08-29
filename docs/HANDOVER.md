@@ -54,17 +54,21 @@
 > with exit status zero, closing the implementation qualification gate.  This
 > does not quotient the ten Z5 keys or open Z14.  See the
 > [focused pair review](reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
-> Of the ten exact-invariant keys, survivors 1, 2, 3, 5, 6, 8, 9, and 10 have
-> complete current-reopened verifier-positive bundles.  Current exact replay
-> accepts the compilations for 4 and 7; fresh immutable canonical-verifier runs
-> are active for both but remain nonterminal.  Neither process presence nor a
-> compilation is category yield.  The selected finite quotient is still open.
+> All ten exact-invariant keys now have complete current-reopened verifier-
+> positive bundles.  The fresh survivor-4 and survivor-7 canonical-verifier
+> runs at exact commit `35d5392d` returned zero, each with a complete
+> 26-artifact root and `61,250/61,250` matrix pentagon predicates.  This proves
+> ten valid presentations, not ten distinct categories.  The selected finite
+> identity/equivalence partition is still open.
 > The Z5 production planner now requires every positive root to bind one common
 > frozen inventory and exactly cover its complete ordinal/coordinate-key
-> denominator before it may emit a pair.  Focused mutation controls pass, and
-> the current real eight-root call fails closed before pair planning.  The
-> earlier generic eight-root survivor-10-versus-5 request is diagnostic only;
-> do not schedule it before survivors 4 and 7 close the ten-member scope.
+> denominator before it may emit a pair.  Focused mutation controls pass.  A
+> clean-`409efdeb` call deeply reopened the complete ten-root inventory,
+> freshly replayed the corrected 1-versus-10 edge, emitted no partition, and
+> selected survivor 10 versus survivor 7 as the first production pair.  The
+> earlier eight-root survivor-10-versus-5 request remains diagnostic only.
+> See the
+> [complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 > The A1 levels-5-through-13 dense/path differential is also active through its
 > narrow same-campaign continuation: it imported only root-last complete
 > levels 5--12 and restarted level 13 whole in a fresh output root.

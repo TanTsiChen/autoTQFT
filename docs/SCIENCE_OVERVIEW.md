@@ -39,10 +39,14 @@
 > exhaustive categorifications and the complete ten-ring campaign remain
 > open.  See the
 > [focused resolution](reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
-> Z5 now has eight complete current-reopened verifier-positive representatives
-> (1, 2, 3, 5, 6, 8, 9, and 10); 4 and 7 have current-replayed compilations and
-> active fresh canonical verifiers but remain nonterminal.  The selected
-> quotient remains open.  The A1 levels-5-through-13 dense/path continuation
+> Z5 now has ten complete current-reopened verifier-positive presentations.
+> The survivor-4 and survivor-7 runs returned zero with all 61,250 matrix
+> pentagon predicates.  This closes object validity, not ten distinct-category
+> identities.  The complete-inventory planner emits no partition and selects
+> survivor 10 versus survivor 7 as the next exact pair; the selected quotient
+> remains open.  See the
+> [complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
+> The A1 levels-5-through-13 dense/path continuation
 > has imported only complete levels 5--12 and reruns level 13 whole, so no old
 > partial output is promoted.
 > External three-database comparison and stronger assurance proceed after

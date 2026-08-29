@@ -43,12 +43,14 @@
 > `35879f988b332bd42d62e81f8993dbf980ca5854e8a0a8392c0e2f7f7fe5da45`,
 > closing the implementation-wide qualification gate for this change.
 >
-> Z5 currently has eight complete current-reopened verifier-positive bundles:
-> 1, 2, 3, 5, 6, 8, 9, and 10.  Current exact replay accepts the compilations
-> for 4 and 7, whose fresh immutable canonical-verifier runs are active but
-> nonterminal.  The corrected current 1-versus-10 root and fresh category-v2
-> handoff now close that selected equivalence edge at candidate-evidence scope;
-> they do not quotient the remaining keys or establish a category identity.
+> Z5 now has ten complete current-reopened verifier-positive bundles.  The
+> fresh immutable survivor-4 and survivor-7 runs at exact commit `35d5392d`
+> each returned zero with `61,250/61,250` matrix pentagon predicates and a
+> complete 26-artifact positive root.  These are ten valid presentations, not
+> ten distinct categories.  The corrected current 1-versus-10 root and fresh
+> category-v2 handoff close that selected equivalence edge at candidate-
+> evidence scope; they do not quotient the remaining keys or establish a
+> category identity.
 > The A1
 > levels-5-through-13 dense/path
 > differential has a fresh same-campaign continuation: complete levels 5--12
@@ -65,18 +67,17 @@
 > graph plus direct class-anchor distinctness proofs.  Partial pair work and a
 > terminal partition are not resume inputs; all scientific, quotient, census,
 > release, writer, and product authorities remain false.
-> A generic eight-positive-root dry run crossed the complete reopen, fresh
-> pair-handoff, and finite-scope planner boundary.  It consumed the qualified
-> 1-versus-10 pair and returned `PAIR_REQUIRED` with no partition; its
-> provisional survivor-10-versus-5 request is diagnostic only.  The
-> production entry now deeply reopens all roots and requires exact coverage
+> The production entry deeply reopens all roots and requires exact coverage
 > of one common frozen inventory, including its declared denominator,
 > contiguous ordinals, coordinate keys, and unique subjects, before calling
-> that generic planner.  Focused mutation controls pass.  The real eight-root
-> production call rejects the incomplete coverage before emitting any pair or
-> partition.  Thus code, rather than operator convention, prevents a partial
-> scope from freezing the next scientific pair; survivors 4 and 7 must first
-> make the ten-member scope complete.
+> the generic planner.  Focused mutation controls pass.  A clean-`409efdeb`
+> call now reopened all ten positive roots, freshly replayed the corrected
+> 1-versus-10 pair, and returned `PAIR_REQUIRED` with no partition.  The first
+> complete-scope request is survivor 10 versus survivor 7.  Its two subject
+> keys, transcript hashes, terminal verification IDs, and nonclaims are in the
+> [complete-inventory review](docs/reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
+> The earlier eight-root survivor-10-versus-5 request remains diagnostic and
+> is not scheduled.
 > The next disjoint Python-control increment is also implemented without
 > opening Z14: a read-only owner binds the preselected 125,205-byte target,
 > its SHA-256 and domain-separated artifact ID, six cyclic unit parameters,
@@ -87,11 +88,10 @@
 > execution budget, or grant execution/resume/scientific authority.  ADR 0052
 > remains proposed and ADR 0012 remains governing.
 >
-> Ordered next work is: register the qualified corrected Z5 1-versus-10 pair;
-> obtain the ADR-0052 human
-> disposition; finish Z5 4/7 and then execute only the planner-selected pairs
-> needed to close the full
-> ten-member Z5 equivalence scope; keep the A1 and two R4 computations
+> Ordered next work is: preflight and execute only the planner-selected Z5
+> 10-versus-7 pair, then rerun the planner after each terminal pair until the
+> ten-member equivalence scope closes; obtain the ADR-0052 human disposition;
+> keep the A1 and two R4 computations
 > dynamically monitored without blocking development; consolidate the Z14
 > backend boundary under the accepted policy; use the bound frozen target and
 > freeze the backend profile, seed, progress, concurrency, resource, and

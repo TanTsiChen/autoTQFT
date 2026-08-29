@@ -96,17 +96,26 @@ a fresh proved-parent replay emitted terminal category-v2 pair disposition
 `CPD22-sha256-f4ec5c8b15ce8ed2447f15553a00aea1b8ec6997c7ca993ce535e2e3dba23c8b`
 without repeating C1--C5.  Its full safe-copy replay suite passed `168/168` in
 `5m14.7s` with exit status zero.  This leaves the selected quotient and
-distinct-category count open; the remaining Z5
-compile/verify coverage still gates the Z14 budget freeze.  See the
+distinct-category count open.  See the
 [focused pair review](../docs/reports/z5-permutation-gauge-equivalence-optimization-2026-08-27.md).
+
+All ten Z5 presentations now have complete current-reopened positive verifier
+roots.  The survivor-4 and survivor-7 immutable runs at exact commit
+`35d5392d` returned zero with `61,250/61,250` matrix pentagon predicates.  A
+clean-`409efdeb` production planner call reopened the full frozen inventory,
+freshly replayed the corrected 1-versus-10 edge, returned `PAIR_REQUIRED`
+without a partition, and selected survivor 10 versus survivor 7 next.  This
+closes object verification, not the selected equivalence partition or a
+distinct-category count.  See the
+[complete-inventory review](../docs/reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 
 The production Z5 partition entry now enforces the complete denominator.  It
 requires all positive roots to bind one byte-identical frozen inventory and to
 cover every declared contiguous survivor ordinal with the unchanged exact
 coordinate key and a unique comparison subject before the generic planner can
-return a pair.  Focused mutation controls pass, and the current real eight-root
-call rejects incomplete coverage before pair planning.  The earlier generic
-survivor-10-versus-5 request remains a diagnostic observation, not queued work.
+return a pair.  Focused mutation controls pass.  The current real ten-root
+call returns survivor 10 versus survivor 7; the earlier generic 10-versus-5
+request remains a diagnostic observation, not queued work.
 
 The selected Z14 control surface now has a read-only Python input-binding
 owner.  It validates the real frozen bytes, digest, artifact ID, existing

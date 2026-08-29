@@ -56,26 +56,26 @@
 > permutation-gauge witness, so the two presentations are mathematically
 > equivalent.  A stricter current replay subsequently found that the bundle
 > mislabeled the structured search as a direct hit.  The historical bytes are
-> not current category-v2 or partition evidence and was not patched in place.
+> not current category-v2 or partition evidence and were not patched in place.
 > Exact clean commit `f43d2c19` has instead minted corrected root
 > `cyclic-near-group-seed-survivor-equivalence-sha256-0726aa6af27a9fbfc7e908d3d0f6f0c83abc4314dcda706272792f2f86d24973`;
 > a separate fresh proved-parent replay reproduced its structured witness and
 > emitted terminal category-v2 pair disposition
 > `CPD22-sha256-f4ec5c8b15ce8ed2447f15553a00aea1b8ec6997c7ca993ce535e2e3dba23c8b`
 > without rerunning C1--C5.  The full immutable persisted-replay suite then
-> passed `168/168` in `5m14.7s` with exit status zero.  The other Z5 keys
-> remain outside any global quotient.  Eight keys—1, 2, 3, 5, 6, 8, 9,
-> and 10—now
-> have complete current-reopened verifier-positive bundles.  The compilations
-> for survivors 4 and 7 also pass current exact replay, and fresh immutable
-> canonical-verifier runs are active; they remain nonterminal and therefore
-> are not yet category yield.  No key now requires compilation, but the
-> selected finite quotient remains open.  Compile receipts, active processes,
-> and live progress are not categories.  The production partition entry now
-> requires exact positive-root coverage of one common frozen inventory before
-> it may return a pair.  Focused mutation controls pass, and a real call over
-> the eight positive roots rejects incomplete coverage before pair planning;
-> the generic dry-run survivor-10-versus-5 request is diagnostic only.  The A1
+> passed `168/168` in `5m14.7s` with exit status zero.  All ten Z5 keys now
+> have complete current-reopened verifier-positive bundles: the survivor-4
+> and survivor-7 immutable runs returned zero at exact commit `35d5392d`, each
+> closing all `61,250/61,250` matrix pentagon predicates and a 26-artifact
+> positive root.  This establishes ten valid presentations, not ten distinct
+> categories.  A clean-`409efdeb` read-only production call deeply reopened
+> the common ten-member inventory, freshly replayed the corrected 1-versus-10
+> edge, returned `PAIR_REQUIRED` with no partition, and selected survivor 10
+> versus survivor 7 as the first real exact pair.  The earlier incomplete-
+> scope 10-versus-5 request remains diagnostic only.  The selected finite
+> identity/equivalence partition therefore remains open; see the
+> [complete-inventory review](docs/reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
+> The A1
 > levels-5-through-13
 > dense-versus-path differential has separately begun its conservative
 > same-campaign continuation: only root-last complete levels 5--12 were

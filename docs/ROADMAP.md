@@ -14,6 +14,11 @@
 > first long call.  It does not require eliminating the current Julia exact
 > kernel before Z14 and does not authorize a cosmetic rewrite or custom large
 > C/C++ kernel.
+> A v2 AST refinement separates 349 concrete Python standard-library process
+> callsites from the older broad file-level signal.  Ninety-three callsites
+> visibly carry a Julia or `.jl` token; 256 remain backend-unresolved at the
+> callsite.  It proves neither runtime reachability nor a cutover denominator,
+> so architecture work remains consumer- and proposition-scoped.
 > A focused shared-process adapter candidate now exists but is deliberately
 > inactive: no source-bound scientific consumer has been rewired.  Acceptance
 > must be followed by consumer-specific dependency review and qualification,

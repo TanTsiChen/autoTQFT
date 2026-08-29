@@ -12,7 +12,10 @@
 > precedes verifier migration, and no large custom C/C++ kernel enters the
 > critical path.  ADR 0012 still governs.  The shared process-adapter candidate
 > is inactive and must not be wired into a source-bound consumer before human
-> review and affected qualification.
+> review and affected qualification.  The v2 audit finds 349 AST-resolved
+> Python process callsites, only 93 with a visible Julia/`.jl` command token;
+> unresolved helpers and unproved runtime reachability prevent either count
+> from becoming a migration list.
 > Treat proposal method and scientific coordinate as independent choices;
 > retain only terminal complete exact category profiles that pass the canonical
 > verifier and exact internal identity/equivalence.  Do not call partial `N`,

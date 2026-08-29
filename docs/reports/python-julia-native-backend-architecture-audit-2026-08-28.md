@@ -5,6 +5,8 @@ migration order proposed for human review; no backend migration, verifier
 qualification, scientific result, release, writer, product, or genesis
 authority follows.
 
+**Evidence updated through:** 2026-08-29
+
 This report is an implementation-architecture audit under the project's
 science-first ordering.  It does not change the accepted exact-core decision
 in [ADR 0012](../decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md).
@@ -20,6 +22,8 @@ python3 scripts/language_backend_inventory.py
 python3 scripts/language_backend_inventory.py --json
 python3 scripts/language_backend_inventory.py \
   --revision 35d5392dee04fe0c21c6be124db79477ac333ec9 --json
+python3 scripts/language_backend_inventory.py \
+  --revision 1b549b45a2cdaaf2d48364d4266ef1741e61f5e5 --json
 python3 scripts/language_backend_inventory_test.py
 ```
 
@@ -66,6 +70,29 @@ The static backend scan found:
 | Julia threading reference | 16 | real but limited threaded implementation surface |
 | Julia dynamic `Dict{String,Any}` JSON-shape candidate | 180 | substantial protocol/driver surface rather than typed mathematical kernels |
 
+The original file-level Julia-process signal is intentionally broad.  The
+`language-backend-inventory@v2` successor therefore adds a Python AST pass
+without creating a second inventory framework.  Run from the current tool
+against exact analyzed revision
+`1b549b45a2cdaaf2d48364d4266ef1741e61f5e5`, it resolves standard-library
+process import aliases and reports:
+
+| AST observation | Callsites | Files | Boundary |
+|---|---:|---:|---|
+| all standard `subprocess` callsites | 349 | 187 | static syntax only; runtime reachability unproved |
+| command expression visibly contains a Julia or `.jl` token | 93 | 80 | positive token evidence, not proof that the branch executes |
+| backend token not visible at the callsite | 256 | 116 | unresolved, not non-Julia; file sets may overlap the preceding row |
+| Python parse failures | 0 | 0 | complete AST coverage of the selected Python files at this revision |
+
+The 93 visible-token calls split into 52 prototype/control-or-implementation
+callsites across 47 files and 41 test/qualification callsites across 33 files.
+This refines but does not replace the broader 147-file lexical signal.  In
+particular, helper variables and command builders can hide Julia from the
+callsite, while an unexecuted branch can still contain a visible token.  No
+one of these numbers is a migration denominator.  Consumer reachability,
+scientific proposition ownership, failure semantics, and displaced-launcher
+closure still require one selected-boundary audit at a time.
+
 The Julia project declares only `Singular`, `Nemo`, `Hecke`, and `JSON` as
 direct dependencies.  There is therefore real Julia ecosystem value in the
 repository, especially typed Nemo/Singular objects and a few threaded
@@ -87,8 +114,10 @@ selection drift, test duplication, and the chance that stdout or incidental
 process behavior becomes an undeclared contract.
 
 The immediate defect is boundary fragmentation, not the mere coexistence of
-two languages.  Consolidating launch mechanics is lower risk and more useful
-than translating mathematical code file by file.
+two languages.  The AST refinement confirms many concrete process callsites
+while rejecting the file-level lexical count as a cutover list.  Consolidating
+one selected launch boundary is lower risk and more useful than translating
+mathematical code file by file.
 
 ### 2. R4 is not evidence that the Julia host language is the bottleneck
 

@@ -38,7 +38,10 @@
 > solver paths before the canonical
 > verifier, and excludes a large custom C/C++ kernel from the current critical
 > path.  ADR 0012 remains governing; the inactive adapter candidate changes no
-> current proposition or scientific consumer.
+> current proposition or scientific consumer.  The audit now distinguishes
+> 349 AST-resolved Python process callsites from the earlier broad lexical file
+> count; only 93 visibly carry Julia syntax at the callsite, and none proves
+> runtime reachability or authorizes migration.
 > Separately, the even full fusion subcategory of A1 level 7 now supplies one
 > complete exact `R4_005` realization with `30/335/23` `N/F/R`.  Ordinary
 > coherence, independent C6, SP2 identity, independent C7, and Julia-free

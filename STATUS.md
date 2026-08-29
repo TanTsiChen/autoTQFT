@@ -33,7 +33,11 @@
 > no active scientific consumer has been rewired.  The inactive shared-process
 > adapter candidate is reviewable scaffolding only and, if accepted, must
 > replace duplicated launch mechanics consumer by consumer rather than remain
-> as an additional framework.
+> as an additional framework.  The audit's v2 AST refinement now records 349
+> Python process callsites in 187 files: 93 callsites visibly contain a Julia
+> or `.jl` token, while 256 remain backend-unresolved at the callsite.  Runtime
+> reachability is unproved, so neither this nor the older 147-file lexical
+> signal is a migration denominator.
 >
 > **2026-08-28 Z5 C7 provenance successor:** current persisted replay exposed
 > that the historical exact-`e6b475d7` survivor-1-versus-10 bundle carries a
@@ -131,10 +135,9 @@
 > 10-versus-7 pair and finish the isolated coefficient-home observation;
 > after that duplicate releases its resources, run qualified `42f42fe0`
 > timed surface on the real input, then rerun the planner after each terminal
-> pair until the ten-member equivalence scope closes; independently review and
-> refine the completed repository-wide Python/Julia/native ownership audit,
-> then obtain human disposition of the still-proposed ADR 0052 before any
-> backend cutover;
+> pair until the ten-member equivalence scope closes; obtain human disposition
+> of the still-proposed ADR 0052 from the completed static and AST-refined
+> architecture audit before any backend cutover;
 > keep the A1 and two R4 computations
 > dynamically monitored without blocking development; consolidate the Z14
 > backend boundary under the accepted policy; use the bound frozen target and

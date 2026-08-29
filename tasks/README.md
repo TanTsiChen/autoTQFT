@@ -135,6 +135,15 @@ generic control.  It invokes no backend and does not replace Julia's exact
 re-derivation.  ADR 0052, backend cutover, the Z5 opening gate, and the frozen
 execution budget all remain open.
 
+The repository-wide architecture inventory now has an AST-level v2 boundary
+view without granting migration authority.  At exact analyzed revision
+`1b549b45`, it resolves 349 Python standard-library process callsites in 187
+files; 93 visibly carry a Julia or `.jl` command token and 256 remain backend-
+unresolved at the callsite.  Runtime reachability and proposition ownership
+remain unproved.  Neither this refinement nor the older 147-file lexical
+signal is a cutover denominator; ADR 0052 still requires human disposition
+and each accepted migration remains consumer-specific.
+
 The future-run observability boundary is now typed without changing those
 gates.  The shared exact-verifier callback exposes elapsed nanoseconds, and the
 existing watcher can opt into whole/trailing-half/trailing-quarter summaries

@@ -32,6 +32,12 @@ Z14 solver call.
 
 The supporting static evidence and migration matrix are recorded in the
 [2026-08-28 architecture audit](../reports/python-julia-native-backend-architecture-audit-2026-08-28.md).
+Its `language-backend-inventory@v2` refinement resolves 349 Python standard-
+library process callsites at the selected revision, of which 93 visibly carry
+a Julia or `.jl` token and 256 remain backend-unresolved at the callsite.  This
+is static boundary evidence only.  It specifically forbids treating the older
+147-file lexical signal—or the 93 visible-token callsites—as an automatic
+migration denominator.
 
 ## Context
 

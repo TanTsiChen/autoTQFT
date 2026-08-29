@@ -337,7 +337,11 @@ Python control and contract surface, a substantial Julia exact-kernel and
 replay surface, and real use of Singular, Nemo, and Hecke.  The observed
 rank-four bottleneck is inside native Singular work.  Replacing only its Julia
 launcher with Python would therefore change maintenance shape without removing
-the measured symbolic-computation cost.
+the measured symbolic-computation cost.  The v2 inventory sharpens the same
+boundary: 349 AST-resolved Python process callsites include only 93 whose
+command expression visibly carries a Julia or `.jl` token, while 256 remain
+backend-unresolved at the callsite.  Static visibility is neither runtime
+reachability nor an exhaustive migration denominator.
 
 **Practice and boundary:** default new orchestration, policy, persistence, and
 product-facing control code to Python; keep cross-language or control-selected

@@ -386,6 +386,10 @@ end
         progress_events)
     progress_phases = Set(event.phase for event in progress_events)
     @test "BASED_RING_ISOMORPHISM_SEARCH" in progress_phases
+    @test "COEFFICIENT_HOME_ROUTE" in progress_phases
+    @test "COEFFICIENT_HOME_VALUE_CLASSIFICATION" in progress_phases
+    @test "COEFFICIENT_HOME_EXACT_DEDUPLICATION" in progress_phases
+    @test "COEFFICIENT_HOME_UNIQUE_VALUE_CLASSIFICATION" in progress_phases
     @test "RELABELING_STANDARD_BASIS" in progress_phases
     @test "UNIT_IDEAL_TRACKED_BASIS" in progress_phases
     @test !("UNIT_IDEAL_LIFT" in progress_phases)

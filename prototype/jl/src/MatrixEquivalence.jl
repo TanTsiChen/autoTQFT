@@ -1771,7 +1771,8 @@ function _decide_loaded(
         "candidate-reference", 1, 1, "STARTED")
     coefficient_started = time_ns()
     home = Solve.coefficient_home(
-        _pair_values(A, B, braided))
+        _pair_values(A, B, braided);
+        progress = progress)
     _emit_progress(
         progress, "COEFFICIENT_HOME_CONSTRUCTION", "PAIR",
         "candidate-reference", 1, 1, "RETURNED";

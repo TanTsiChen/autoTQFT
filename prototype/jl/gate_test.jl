@@ -417,6 +417,62 @@ zeta5 = Nemo.root_of_unity(Solve.QQBAR, 5)
 home5 = Solve.cyclotomic_home(
     [zeta5]; max_conductor = 5)
 @assert home5 !== nothing && home5[1] == 5
+
+# Repeated matrix coordinates must not repeat `minpoly` work or flood the
+# observer.  Exact QQBar de-duplication retains first-occurrence order, then
+# reports only the genuinely distinct values that enter classification.
+function coefficient_progress_recorder(events)
+    (
+        phase, unit_kind, unit_id, ordinal, count, state;
+        message = nothing) -> push!(events, (
+            phase = String(phase),
+            unit_kind = String(unit_kind),
+            unit_id = String(unit_id),
+            ordinal = Int(ordinal),
+            count = Int(count),
+            state = String(state),
+            message = message))
+end
+
+coefficient_progress = Any[]
+repeated_zeta5_values = vcat(
+    fill(zeta5, 2_000),
+    fill(Solve.QQBAR(1), 500),
+    fill(Solve.QQBAR(0), 500))
+repeated_zeta5_home = Solve.coefficient_home(
+    repeated_zeta5_values;
+    cyclotomic_route_max_conductor = 5,
+    progress = coefficient_progress_recorder(coefficient_progress))
+single_zeta5_home = Solve.coefficient_home(
+    [zeta5]; cyclotomic_route_max_conductor = 5)
+@assert repeated_zeta5_home.route == "cyclotomic@v1"
+@assert repeated_zeta5_home.descriptor == single_zeta5_home.descriptor
+repeated_zeta5_replay = Solve.coefficient_home_from_descriptor(
+    repeated_zeta5_values, repeated_zeta5_home.descriptor)
+@assert Solve._embedded_value(
+    repeated_zeta5_replay.field,
+    repeated_zeta5_replay.embedding_root,
+    repeated_zeta5_replay.val2field[zeta5]) == zeta5
+@assert all(
+    event -> 1 <= event.ordinal <= event.count,
+    coefficient_progress)
+unique_value_starts = filter(
+    event ->
+        event.phase == "COEFFICIENT_HOME_UNIQUE_VALUE_CLASSIFICATION" &&
+        event.state == "STARTED",
+    coefficient_progress)
+@assert length(unique_value_starts) == 3
+dedup_returned = only(filter(
+    event ->
+        event.phase == "COEFFICIENT_HOME_EXACT_DEDUPLICATION" &&
+        event.state == "RETURNED",
+    coefficient_progress))
+@assert occursin("distinct_values=3", dedup_returned.message)
+broken_progress_home = Solve.coefficient_home(
+    repeated_zeta5_values;
+    cyclotomic_route_max_conductor = 5,
+    progress = (args...; kwargs...) -> error("observer failed"))
+@assert broken_progress_home.descriptor == repeated_zeta5_home.descriptor
 fallback5 = Solve.coefficient_home(
     [zeta5];
     cyclotomic_route_max_conductor = 4)
@@ -467,11 +523,24 @@ end
 # is recovered through exact factorization plus the pinned QQBar embedding.
 sqrt2 = sqrt(Solve.QQBAR(2))
 cbrt2 = Nemo.root(Solve.QQBAR(2), 3)
+primitive_progress = Any[]
 general_home = Solve.coefficient_home(
     [sqrt2, cbrt2];
-    cyclotomic_route_max_conductor = 2)
+    cyclotomic_route_max_conductor = 2,
+    progress = coefficient_progress_recorder(primitive_progress))
 @assert general_home.route == "embedded_primitive@v1"
 @assert Nemo.degree(general_home.field) == 6
+primitive_phases = Set(event.phase for event in primitive_progress)
+@assert "COEFFICIENT_HOME_PRIMITIVE_CONTAINMENT" in primitive_phases
+@assert "COEFFICIENT_HOME_PRIMITIVE_MERGE" in primitive_phases
+@assert "COEFFICIENT_HOME_PRIMITIVE_PREIMAGE" in primitive_phases
+@assert "COEFFICIENT_HOME_DESCRIPTOR" in primitive_phases
+@assert all(
+    event ->
+        event.state != "RETURNED" ||
+        (event.message !== nothing &&
+         occursin("elapsed_ns=", event.message)),
+    primitive_progress)
 for value in (sqrt2, cbrt2, sqrt2 + cbrt2)
     preimage = Solve._value_in_embedded_field(
         value, general_home.field,

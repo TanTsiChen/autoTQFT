@@ -67,6 +67,9 @@ const CLAIM_SCOPE =
 const PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
 const PROGRESS_SCHEMA =
     "scientific-operational-progress-event@v1-candidate"
+const _PROGRESS_VERBOSE_UNIT_COUNT = 8
+const _PROGRESS_INITIAL_INTERVAL_NS = UInt64(60_000_000_000)
+const _PROGRESS_MAXIMUM_INTERVAL_NS = UInt64(1_800_000_000_000)
 
 # Proposer-only witness-search controls.  These bound ONLY the search for a
 # positive witness; a miss is nonterminal (`INDETERMINATE`) and no negative
@@ -93,24 +96,67 @@ function _emit_progress(
     nothing
 end
 
-"""Build one fail-open common-protocol stderr sink for an operational caller."""
-function stderr_progress_callback(context)
+function _stderr_progress_callback(
+        context; clock = time_ns,
+        initial_interval_ns = _PROGRESS_INITIAL_INTERVAL_NS,
+        maximum_interval_ns = _PROGRESS_MAXIMUM_INTERVAL_NS)
+    initial_interval_ns isa UInt64 && initial_interval_ns > 0 ||
+        error("progress initial interval must be a positive UInt64")
+    maximum_interval_ns isa UInt64 &&
+        maximum_interval_ns >= initial_interval_ns ||
+        error("progress maximum interval must cover the initial interval")
     context_string = String(context)
-    started_ns = time_ns()
+    started_ns = clock()
+    last_report_ns = Dict{String,UInt64}()
+    report_interval_ns = Dict{String,UInt64}()
+    observed_event_count = Dict{String,Int}()
+    completed_phases = Set{String}()
     (phase, unit_kind, unit_id, ordinal, count, state;
             message = nothing) -> begin
         try
-            elapsed_nanoseconds = Int(time_ns() - started_ns)
+            phase_string = String(phase)
+            state_string = String(state)
+            ordinal_int = Int(ordinal)
+            count_int = Int(count)
+            now = clock()
+            seen = get(observed_event_count, phase_string, 0) + 1
+            observed_event_count[phase_string] = seen
+            prior = get(last_report_ns, phase_string, nothing)
+            interval = get(
+                report_interval_ns, phase_string, initial_interval_ns)
+            due = prior !== nothing && now >= prior &&
+                now - prior >= interval
+            first_completion = state_string == "RETURNED" &&
+                ordinal_int == count_int &&
+                !(phase_string in completed_phases)
+            initial_small_batch =
+                count_int <= _PROGRESS_VERBOSE_UNIT_COUNT &&
+                seen <= 2 * max(count_int, 1)
+            emit = initial_small_batch ||
+                state_string == "FAILED" || prior === nothing || due ||
+                first_completion
+            emit || return nothing
+            first_completion && push!(completed_phases, phase_string)
+            if due
+                report_interval_ns[phase_string] = min(
+                    maximum_interval_ns,
+                    interval > maximum_interval_ns ÷ 2 ?
+                        maximum_interval_ns : 2 * interval)
+            else
+                get!(report_interval_ns, phase_string, initial_interval_ns)
+            end
+            last_report_ns[phase_string] = now
+            elapsed_nanoseconds = Int(now - started_ns)
             document = Dict{String,Any}(
                 "schema" => PROGRESS_SCHEMA,
                 "lane" => "category_matrix_equivalence",
                 "context" => context_string,
-                "phase" => String(phase),
+                "phase" => phase_string,
                 "unit_kind" => String(unit_kind),
                 "unit_id" => String(unit_id),
-                "unit_ordinal" => Int(ordinal),
-                "unit_count" => Int(count),
-                "state" => String(state),
+                "unit_ordinal" => ordinal_int,
+                "unit_count" => count_int,
+                "state" => state_string,
                 "elapsed_nanoseconds" => elapsed_nanoseconds,
                 "scientific_authority" => false,
                 "execution_authority" => false,
@@ -132,6 +178,9 @@ function stderr_progress_callback(context)
         nothing
     end
 end
+
+"""Build one dynamically paced, fail-open stderr sink for an operational caller."""
+stderr_progress_callback(context) = _stderr_progress_callback(context)
 
 function _observed_singular(worker, progress)
     (progress === nothing || !Solve.C4_NATIVE_PROTOCOL_ENABLED[]) &&

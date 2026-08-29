@@ -4077,10 +4077,11 @@ _qq_text(q) =
     string(Nemo.denominator(q))
 
 function _embedded_value(K, root, value)
-    sum(
-        QQBAR(Nemo.coeff(value, i)) * root^i
-        for i in 0:(Nemo.degree(K) - 1);
-        init = QQBAR(0))
+    # Evaluate the exact power-basis polynomial through FLINT's dedicated
+    # QQBar primitive.  Rebuilding `root^i` (and even Julia-level Horner
+    # arithmetic) made degree-32 descriptor replay needlessly expensive.
+    polynomial = parent(Nemo.defining_polynomial(K))(value)
+    Nemo.evaluate(polynomial, root)
 end
 
 function _observed_coefficient_minimal_polynomial(
@@ -4131,15 +4132,43 @@ function _linear_preimage_from_minimal_polynomial(
     _coefficient_home_progress(
         progress, "COEFFICIENT_HOME_EXACT_EMBEDDING_MATCH", "FIELD_VALUE",
         unit_id, ordinal, count, "STARTED")
+    linear_factors = [
+        factor for (factor, _) in factorization
+        if Nemo.degree(factor) == 1]
     linear_factor_count = 0
     hit = nothing
-    for (factor, _) in factorization
-        Nemo.degree(factor) == 1 || continue
-        linear_factor_count += 1
+    for (factor_ordinal, factor) in enumerate(linear_factors)
+        linear_factor_count = factor_ordinal
+        factor_id = unit_id * "-factor-" *
+            lpad(string(factor_ordinal), 8, '0')
         candidate = Nemo.divexact(
             -Nemo.coeff(factor, 0),
             Nemo.coeff(factor, 1))
-        if evaluate(candidate) == value
+        evaluation_started = time_ns()
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_EMBEDDED_VALUE_EVALUATION",
+            "FIELD_FACTOR", factor_id, factor_ordinal,
+            length(linear_factors), "STARTED")
+        candidate_image = evaluate(candidate)
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_EMBEDDED_VALUE_EVALUATION",
+            "FIELD_FACTOR", factor_id, factor_ordinal,
+            length(linear_factors), "RETURNED";
+            message = "elapsed_ns=$(time_ns() - evaluation_started)")
+        comparison_started = time_ns()
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_EXACT_VALUE_COMPARISON",
+            "FIELD_FACTOR", factor_id, factor_ordinal,
+            length(linear_factors), "STARTED")
+        matched = candidate_image == value
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_EXACT_VALUE_COMPARISON",
+            "FIELD_FACTOR", factor_id, factor_ordinal,
+            length(linear_factors), "RETURNED";
+            message =
+                "matched=$matched " *
+                "elapsed_ns=$(time_ns() - comparison_started)")
+        if matched
             hit = candidate
             break
         end
@@ -5163,7 +5192,7 @@ function _cyclotomic_home_ordered(
                 "nonrational_values=$(length(nonrat))")
         K, _ = Nemo.cyclotomic_field(conductor)
         zq = Nemo.root_of_unity(QQBAR, conductor)
-        k2q(c) = sum(QQBAR(Nemo.coeff(c, i)) * zq^i for i in 0:(Nemo.degree(K) - 1); init = QQBAR(0))
+        k2q(c) = _embedded_value(K, zq, c)
         val2K = Dict{Nemo.QQBarFieldElem,Any}()
         ok = true
         tested = 0
@@ -5272,13 +5301,14 @@ This is the witness-side route: the field representation is certificate data,
 while exact QQBar equality re-establishes every input coercion.  Consequently
 replay is independent of the emitter's cyclotomic routing threshold.
 """
-function coefficient_home_from_descriptor(values, descriptor)
+function coefficient_home_from_descriptor(
+        values, descriptor; progress = nothing)
     # Descriptor replay consumes the same exact non-rational alphabet as
     # construction.  Share its exact de-duplication/classification path so a
     # witness replay cannot reintroduce one `minpoly` call per matrix
     # coordinate.
     classified = _classify_coefficient_values(
-        values, nothing, "descriptor-input")
+        values, progress, "descriptor-input")
     Zx, x = Nemo.polynomial_ring(Nemo.QQ, "t")
     if descriptor == "QQ"
         isempty(classified.values) ||
@@ -5338,7 +5368,19 @@ function coefficient_home_from_descriptor(values, descriptor)
             polynomial,
             Nemo.degree(polynomial)) == 1 ||
             error("embedded field defining polynomial is not monic")
-        Nemo.is_irreducible(polynomial) ||
+        irreducibility_started = time_ns()
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_DESCRIPTOR_IRREDUCIBILITY",
+            "FIELD", "descriptor-field", 1, 1, "STARTED";
+            message = "polynomial_degree=$(Nemo.degree(polynomial))")
+        irreducible = Nemo.is_irreducible(polynomial)
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_DESCRIPTOR_IRREDUCIBILITY",
+            "FIELD", "descriptor-field", 1, 1, "RETURNED";
+            message =
+                "irreducible=$irreducible " *
+                "elapsed_ns=$(time_ns() - irreducibility_started)")
+        irreducible ||
             error("embedded field defining polynomial is reducible")
         declared_degree = _descriptor_int(
             primitive["degree"],
@@ -5348,12 +5390,34 @@ function coefficient_home_from_descriptor(values, descriptor)
         Nemo.degree(polynomial) ==
             declared_degree ||
             error("embedded field degree does not match its polynomial")
+        field_started = time_ns()
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_DESCRIPTOR_FIELD_CONSTRUCTION",
+            "FIELD", "descriptor-field", 1, 1, "STARTED";
+            message = "field_degree=$declared_degree")
         K, _ = Nemo.number_field(
             polynomial, "a"; cached = false)
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_DESCRIPTOR_FIELD_CONSTRUCTION",
+            "FIELD", "descriptor-field", 1, 1, "RETURNED";
+            message =
+                "field_degree=$(Nemo.degree(K)) " *
+                "elapsed_ns=$(time_ns() - field_started)")
         Nemo.degree(K) == declared_degree ||
             error("embedded field degree does not match its descriptor")
+        roots_started = time_ns()
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_DESCRIPTOR_ROOT_ENUMERATION",
+            "FIELD", "descriptor-field", 1, 1, "STARTED";
+            message = "field_degree=$declared_degree")
         roots = unique(Nemo.roots(QQBAR, polynomial))
         sort!(roots; lt = Nemo.is_less_root_order)
+        _coefficient_home_progress(
+            progress, "COEFFICIENT_HOME_DESCRIPTOR_ROOT_ENUMERATION",
+            "FIELD", "descriptor-field", 1, 1, "RETURNED";
+            message =
+                "root_count=$(length(roots)) " *
+                "elapsed_ns=$(time_ns() - roots_started)")
         length(roots) == declared_degree ||
             error("embedded field root enumeration is incomplete")
         root_index = _descriptor_int(
@@ -5364,7 +5428,8 @@ function coefficient_home_from_descriptor(values, descriptor)
         root = roots[root_index]
         route = "embedded_primitive@v1"
         canonical =
-            _embedded_field_descriptor(K, root)
+            _embedded_field_descriptor(
+                K, root; enumerated_roots = roots)
     else
         error("unsupported coefficient-field descriptor")
     end
@@ -5372,11 +5437,16 @@ function coefficient_home_from_descriptor(values, descriptor)
         error("coefficient-field descriptor is not canonical")
 
     val2field = Dict{Nemo.QQBarFieldElem,Any}()
-    for (value, minimal_polynomial) in zip(
-            classified.values, classified.minimal_polynomials)
+    value_count = length(classified.values)
+    for (ordinal, (value, minimal_polynomial)) in enumerate(zip(
+            classified.values, classified.minimal_polynomials))
         preimage = _value_in_embedded_field(
             value, K, root;
-            minimal_polynomial = minimal_polynomial)
+            minimal_polynomial = minimal_polynomial,
+            progress = progress,
+            unit_id = "descriptor-value-" * lpad(string(ordinal), 8, '0'),
+            ordinal = ordinal,
+            count = value_count)
         preimage === nothing &&
             error("declared coefficient field does not contain an input value")
         val2field[value] = preimage

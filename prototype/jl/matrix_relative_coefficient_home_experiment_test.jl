@@ -57,6 +57,11 @@ const FIXTURE = joinpath(
         returned_phases
     @test "COEFFICIENT_HOME_RELATIVE_MERGE" in returned_phases
     @test "COEFFICIENT_HOME_EXACT_ROOT_ENUMERATION" in returned_phases
+    @test "COEFFICIENT_HOME_DESCRIPTOR_IRREDUCIBILITY" in returned_phases
+    @test "COEFFICIENT_HOME_DESCRIPTOR_FIELD_CONSTRUCTION" in returned_phases
+    @test "COEFFICIENT_HOME_DESCRIPTOR_ROOT_ENUMERATION" in returned_phases
+    @test "COEFFICIENT_HOME_EMBEDDED_VALUE_EVALUATION" in returned_phases
+    @test "COEFFICIENT_HOME_EXACT_VALUE_COMPARISON" in returned_phases
     @test "RELATIVE_COEFFICIENT_HOME_EXPERIMENT_DESCRIPTOR_REPLAY" in
         returned_phases
     @test "RELATIVE_COEFFICIENT_HOME_EXPERIMENT_EXACT_REPLAY" in

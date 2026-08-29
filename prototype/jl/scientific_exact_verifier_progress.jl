@@ -12,6 +12,8 @@ export verifier_progress_callback
 const PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
 const PROGRESS_SCHEMA =
     "scientific-operational-progress-event@v1-candidate"
+const _OBSERVED_INITIAL_INTERVAL_NS = UInt64(60_000_000_000)
+const _OBSERVED_MAXIMUM_INTERVAL_NS = UInt64(1_800_000_000_000)
 
 function _unit_ordinal(event)
     total = event.total
@@ -161,10 +163,54 @@ function _emit(lane, context, unit_id, unit_kind, event, started_ns)
     nothing
 end
 
+function _verifier_progress_callback(
+        lane, context, unit_id; unit_kind="EQUATION_PREDICATE",
+        clock=time_ns,
+        observed_initial_interval_ns=_OBSERVED_INITIAL_INTERVAL_NS,
+        observed_maximum_interval_ns=_OBSERVED_MAXIMUM_INTERVAL_NS)
+    observed_initial_interval_ns isa UInt64 &&
+        observed_initial_interval_ns > 0 ||
+        error("progress initial interval must be a positive UInt64")
+    observed_maximum_interval_ns isa UInt64 &&
+        observed_maximum_interval_ns >= observed_initial_interval_ns ||
+        error("progress maximum interval must cover the initial interval")
+    started_ns = clock()
+    phase_state = Dict{String,Tuple{UInt64,UInt64}}()
+    event -> begin
+        phase = String(event.phase)
+        state = String(event.state)
+        now = clock()
+        emit = true
+        if state == "STARTED"
+            phase_state[phase] = (now, observed_initial_interval_ns)
+        elseif state == "OBSERVED"
+            prior = get(phase_state, phase, nothing)
+            if prior === nothing
+                phase_state[phase] = (now, observed_initial_interval_ns)
+            else
+                last_report_ns, interval_ns = prior
+                emit = now >= last_report_ns &&
+                    now - last_report_ns >= interval_ns
+                if emit
+                    next_interval_ns = min(
+                        observed_maximum_interval_ns,
+                        interval_ns > observed_maximum_interval_ns ÷ 2 ?
+                            observed_maximum_interval_ns : 2 * interval_ns)
+                    phase_state[phase] = (now, next_interval_ns)
+                end
+            end
+        elseif state == "RETURNED" || state == "FAILED"
+            delete!(phase_state, phase)
+        end
+        emit && _emit(lane, context, unit_id, unit_kind, event, started_ns)
+        nothing
+    end
+end
+
 function verifier_progress_callback(
         lane, context, unit_id; unit_kind="EQUATION_PREDICATE")
-    started_ns = time_ns()
-    event -> _emit(lane, context, unit_id, unit_kind, event, started_ns)
+    _verifier_progress_callback(
+        lane, context, unit_id; unit_kind=unit_kind)
 end
 
 end

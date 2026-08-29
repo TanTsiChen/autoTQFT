@@ -87,7 +87,7 @@ function relative_coefficient_home_experiment(
         progress, "RELATIVE_COEFFICIENT_HOME_EXPERIMENT_DESCRIPTOR_REPLAY",
         "PAIR_VALUE_SET", "descriptor-replay", 1, 1, "STARTED")
     replay = MatrixEquivalence.Solve.coefficient_home_from_descriptor(
-        values, home.descriptor)
+        values, home.descriptor; progress = progress)
     replay_elapsed = time_ns() - replay_started
     MatrixEquivalence._emit_progress(
         progress, "RELATIVE_COEFFICIENT_HOME_EXPERIMENT_DESCRIPTOR_REPLAY",

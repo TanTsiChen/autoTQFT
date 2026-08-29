@@ -454,6 +454,54 @@ end
         "scientific_authority", "execution_authority",
         "resume_authority", "standalone_authority"))
 
+    paced_path, paced_handle = mktemp()
+    close(paced_handle)
+    clock = Ref(UInt64(0))
+    paced = MatrixEquivalence._stderr_progress_callback(
+        "PACED_TEST";
+        clock = () -> clock[],
+        initial_interval_ns = UInt64(60),
+        maximum_interval_ns = UInt64(240))
+    open(paced_path, "w") do handle
+        redirect_stderr(handle) do
+            paced("FINE_PHASE", "FIELD_VALUE", "value-1", 1, 100, "STARTED")
+            clock[] = 59
+            paced("FINE_PHASE", "FIELD_VALUE", "value-2", 2, 100, "RETURNED")
+            clock[] = 60
+            paced("FINE_PHASE", "FIELD_VALUE", "value-3", 3, 100, "RETURNED")
+            clock[] = 179
+            paced("FINE_PHASE", "FIELD_VALUE", "value-4", 4, 100, "RETURNED")
+            clock[] = 180
+            paced("FINE_PHASE", "FIELD_VALUE", "value-5", 5, 100, "RETURNED")
+            clock[] = 181
+            paced("FINE_PHASE", "FIELD_VALUE", "value-100", 100, 100, "RETURNED")
+            paced("SMALL_PHASE", "RELABELING", "small", 1, 4, "STARTED")
+            paced("SMALL_PHASE", "RELABELING", "small", 1, 4, "RETURNED")
+            for repetition in 1:10
+                paced(
+                    "REPEATED_SMALL_PHASE", "FIELD_FACTOR",
+                    "factor-$repetition", 1, 1, "STARTED")
+                paced(
+                    "REPEATED_SMALL_PHASE", "FIELD_FACTOR",
+                    "factor-$repetition", 1, 1, "RETURNED")
+            end
+        end
+    end
+    paced_documents = [
+        JSON.parse(line[length(MatrixEquivalence.PROGRESS_PREFIX) + 1:end])
+        for line in eachline(paced_path)]
+    rm(paced_path)
+    fine_documents = filter(
+        document -> document["phase"] == "FINE_PHASE", paced_documents)
+    @test [document["unit_ordinal"] for document in fine_documents] ==
+        [1, 3, 5, 100]
+    @test count(
+        document -> document["phase"] == "SMALL_PHASE",
+        paced_documents) == 2
+    @test count(
+        document -> document["phase"] == "REPEATED_SMALL_PHASE",
+        paced_documents) == 2
+
     certificates =
         result["evidence"]["unit_ideal_certificates"]
     # Z2 has exactly one unit-fixing based-ring automorphism.

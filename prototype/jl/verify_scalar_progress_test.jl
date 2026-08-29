@@ -460,6 +460,47 @@ end
             @test length(document["message"]) < 360
         end
 
+        mktemp() do _stderr_path, stderr_io
+            clock = Ref(UInt64(0))
+            callback = ScientificExactVerifierProgress.
+                _verifier_progress_callback(
+                    "category_local_verifier", "THROTTLE_TEST",
+                    "long-phase";
+                    clock=() -> clock[],
+                    observed_initial_interval_ns=UInt64(60),
+                    observed_maximum_interval_ns=UInt64(240))
+            event(state, completed) = (
+                phase="LONG_EXACT_PHASE",
+                state=state,
+                completed=completed,
+                total=10,
+                coordinate=(completed,),
+                orientation=nothing,
+                elapsed_nanoseconds=Int(clock[]),
+            )
+            redirect_stderr(stderr_io) do
+                callback(event("STARTED", 0))
+                clock[] = 59
+                callback(event("OBSERVED", 1))
+                clock[] = 60
+                callback(event("OBSERVED", 2))
+                clock[] = 179
+                callback(event("OBSERVED", 3))
+                clock[] = 180
+                callback(event("OBSERVED", 4))
+                clock[] = 181
+                callback(event("RETURNED", 10))
+            end
+            seekstart(stderr_io)
+            documents = [
+                JSON.parse(line[length("AUTOTQFT_PROGRESS ") + 1:end])
+                for line in eachline(stderr_io)]
+            @test [document["state"] for document in documents] == [
+                "STARTED", "OBSERVED", "OBSERVED", "RETURNED"]
+            @test [document["unit_ordinal"] for document in documents] == [
+                1, 2, 4, 10]
+        end
+
         observer_calls = Ref(0)
         broken = Verify.verify_closed_scalar_object(
             path; progress = event -> begin

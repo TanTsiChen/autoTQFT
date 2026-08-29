@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/theory_symmetry_pointed_bicharacter_proposal_response_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "authority", "protocol", "experiment_key", "arm",
+    "producer_ruleset", "stratum_id", "proposal_count", "matrix_codes",
+    "authority_boundaries"
+  ],
+  "properties": {
+    "schema": {
+      "const": "symmetry-pointed-bicharacter-proposal-response@v1-candidate"
+    },
+    "authority": {
+      "const": "bounded_untrusted_symmetry_parameter_response_no_verdict"
+    },
+    "protocol": {
+      "const": "bounded-tool-free-symmetry-parameter-proposal@v1-candidate"
+    },
+    "experiment_key": {
+      "const": "v4-real-llm-first-calibration-v1"
+    },
+    "arm": {"const": "llm_guided"},
+    "producer_ruleset": {
+      "const": "bounded-tool-free-v4-bicharacter-selection@v1"
+    },
+    "stratum_id": {
+      "type": "string",
+      "pattern": "^symmetry-pointed-bicharacter-stratum-sha256-[0-9a-f]{64}$"
+    },
+    "proposal_count": {"const": 4},
+    "matrix_codes": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "enum": [
+          "0010", "0011", "0100", "0101",
+          "1010", "1011", "1100", "1101"
+        ]
+      }
+    },
+    "authority_boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scientific_authority", "execution_authority", "resume_authority",
+        "standalone_authority", "constructor_validity_authority",
+        "family_exhaustion_authority", "category_validity_authority",
+        "category_identity_authority", "equivalence_authority",
+        "external_comparison_authority", "novelty_authority",
+        "admission_authority", "release_authority", "writer_authority",
+        "product_authority", "permanent_proposer_role_authority"
+      ],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "execution_authority": {"const": false},
+        "resume_authority": {"const": false},
+        "standalone_authority": {"const": false},
+        "constructor_validity_authority": {"const": false},
+        "family_exhaustion_authority": {"const": false},
+        "category_validity_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "external_comparison_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "permanent_proposer_role_authority": {"const": false}
+      }
+    }
+  }
+}

@@ -14,7 +14,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
 import shutil
@@ -29,6 +28,7 @@ import theory_candidate as CANDIDATE
 import theory_structured_ansatz_exactification_observation as OBSERVATION
 import theory_structured_ansatz_proposal_method_experiment as EXPERIMENT
 import theory_structured_ansatz_proposal_response as RESPONSE
+import theory_agent_run_manifest as AGENT_RUN
 
 
 AUTHORITY = "generated_response_pair_materialized_as_untrusted_inputs_no_verdict"
@@ -187,8 +187,7 @@ def _validate_response(document, arm):
 
 
 def _manifest_artifact_bytes(response):
-    return (json.dumps(response, indent=1, sort_keys=True) + "\n").encode(
-        "utf-8")
+    return AGENT_RUN.artifact_bytes(response)
 
 
 def _validate_response_raw(raw, arm):
@@ -206,116 +205,32 @@ def _validate_response_raw(raw, arm):
     return validated
 
 
-def _validate_usage(generation):
-    usage = generation["reported_usage"]
-    if usage is None:
-        if generation["reported_usage_complete"] is not False:
-            _reject("generated-pair provider usage completeness changed")
-        return
-    if (
-            generation["reported_usage_complete"] is not True or
-            not isinstance(usage, dict) or
-            set(usage) != {"input_tokens", "output_tokens", "total_tokens"} or
-            any(type(usage[name]) is not int or usage[name] < 0
-                for name in usage) or
-            usage["total_tokens"] !=
-                usage["input_tokens"] + usage["output_tokens"]):
-        _reject("generated-pair provider usage changed")
-
-
 def _validate_manifest(raw, response, arm):
-    if not isinstance(raw, bytes) or not raw:
-        _reject("generated-pair agent manifest is absent")
     try:
-        manifest = CANDIDATE._load_json_bytes(
-            raw, "generated-pair agent manifest", allow_float=True)
-    except (TypeError, UnicodeError, ValueError) as exc:
+        manifest = AGENT_RUN.validate(
+            raw, _manifest_artifact_bytes(response),
+            kind="experimental-propose-structured-ansatz",
+            profile="theory-proposer-experiment",
+            backend="openai-compat",
+            adjudicator=(
+                "theory_structured_ansatz_proposal_response.validate"),
+            artifact_prefix="proposals/theory/",
+            wall_time_budget_seconds=1800,
+            max_output_tokens=4096)
+    except AGENT_RUN.TheoryAgentRunManifestRejected as exc:
         raise GeneratedStructuredAnsatzPairRejected(
-            "generated-pair agent manifest is invalid JSON") from exc
-    if not isinstance(manifest, dict):
-        _reject("generated-pair agent manifest is not an object")
-    required = {
-        "schema", "run", "task", "kind", "profile", "backend", "model",
-        "started", "seconds", "verdict", "adjudicator", "artifact",
-        "prompt_sha256", "output_sha256", "artifact_sha256", "generation",
-    }
-    generation = manifest.get("generation")
-    canonical_manifest = (
-        json.dumps(manifest, indent=1, sort_keys=True) + "\n").encode("utf-8")
-    if (
-            raw != canonical_manifest or set(manifest) != required or
-            manifest["schema"] != "agent-run@v1" or
-            manifest["kind"] != "experimental-propose-structured-ansatz" or
-            manifest["profile"] != "theory-proposer-experiment" or
-            manifest["backend"] != "openai-compat" or
-            manifest["verdict"] != "ACCEPTED" or
-            manifest["adjudicator"] !=
-                "theory_structured_ansatz_proposal_response.validate" or
-            type(manifest["model"]) is not str or not manifest["model"] or
-            type(manifest["run"]) is not str or not manifest["run"] or
-            type(manifest["task"]) is not str or not manifest["task"] or
-            type(manifest["artifact"]) is not str or not manifest["artifact"] or
-            os.path.isabs(manifest["artifact"]) or
-            "\\" in manifest["artifact"] or
-            any(part in ("", ".", "..")
-                for part in manifest["artifact"].split("/")) or
-            not manifest["artifact"].startswith("proposals/theory/") or
-            not manifest["artifact"].endswith(".json") or
-            type(manifest["started"]) is not int or manifest["started"] < 0 or
-            type(manifest["seconds"]) not in {int, float} or
-            not math.isfinite(manifest["seconds"]) or manifest["seconds"] < 0 or
-            any(type(manifest[name]) is not str or
-                len(manifest[name]) != 64 or
-                any(character not in "0123456789abcdef"
-                    for character in manifest[name])
-                for name in (
-                    "prompt_sha256", "output_sha256", "artifact_sha256")) or
-            manifest["artifact_sha256"] !=
-                _sha256(_manifest_artifact_bytes(response)) or
-            not isinstance(generation, dict) or
-            set(generation) != {
-                "protocol", "configured_wall_time_budget_seconds",
-                "configured_max_output_tokens", "configured_tools",
-                "configured_tool_count", "feedback_round_count",
-                "reported_usage", "reported_usage_complete",
-                "actual_hidden_compute_equality_attested",
-                "scientific_authority", "execution_authority",
-                "permanent_proposer_role_authority",
-            } or
-            generation["protocol"] !=
-                "bounded-agent-generation-observation@v1-candidate" or
-            generation["configured_wall_time_budget_seconds"] != 1800 or
-            generation["configured_max_output_tokens"] != 4096 or
-            generation["configured_tools"] != [] or
-            generation["configured_tool_count"] != 0 or
-            generation["feedback_round_count"] != 0 or
-            generation["actual_hidden_compute_equality_attested"] is not False or
-            generation["scientific_authority"] is not False or
-            generation["execution_authority"] is not False or
-            generation["permanent_proposer_role_authority"] is not False):
-        _reject("generated-pair agent manifest boundary changed")
-    _validate_usage(generation)
+            "generated-pair agent manifest boundary changed") from exc
     if response["arm"] != arm:
         _reject("generated-pair manifest response arm changed")
     return manifest
 
 
 def _matched_generation(control, informed):
-    if (
-            control["model"] != informed["model"] or
-            control["backend"] != informed["backend"] or
-            control["run"] == informed["run"] or
-            control["task"] == informed["task"]):
-        _reject("generated-pair runs are not one matched distinct pair")
-    omitted = {"reported_usage", "reported_usage_complete"}
-    left = {
-        key: value for key, value in control["generation"].items()
-        if key not in omitted}
-    right = {
-        key: value for key, value in informed["generation"].items()
-        if key not in omitted}
-    if left != right:
-        _reject("generated-pair configured generation envelopes differ")
+    try:
+        AGENT_RUN.validate_matched_generation(control, informed)
+    except AGENT_RUN.TheoryAgentRunManifestRejected as exc:
+        raise GeneratedStructuredAnsatzPairRejected(
+            "generated-pair runs are not one matched distinct pair") from exc
 
 
 def _plans(context):

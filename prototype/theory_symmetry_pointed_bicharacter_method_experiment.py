@@ -431,8 +431,8 @@ def _finite_symmetry_slot_row(
         })
 
 
-def _slot_row(plan, ordinal, candidate_raw, root, environment):
-    row, _terminal = _finite_symmetry_slot_row(
+def _slot_result(plan, ordinal, candidate_raw, root, environment):
+    return _finite_symmetry_slot_row(
         ordinal, candidate_raw, root, environment,
         candidate_loader=_parameter_metadata,
         candidate_validator=lambda candidate, parameter:
@@ -445,6 +445,12 @@ def _slot_row(plan, ordinal, candidate_raw, root, environment):
             TypeError, ValueError,
         ),
         integrity_reject=_reject)
+
+
+def _slot_row(plan, ordinal, candidate_raw, root, environment):
+    """Compatibility surface returning only the method-accounting row."""
+    row, _terminal = _slot_result(
+        plan, ordinal, candidate_raw, root, environment)
     return row
 
 
@@ -789,8 +795,9 @@ def _observe_slot(progress, plan, row, state, slot_count):
         return
 
 
-def run_arm(plan, candidate_raws, *, root, environment=None, progress=None):
-    """Evaluate exactly the frozen proposal slots without persisting a root."""
+def _run_arm(
+        plan, candidate_raws, *, root, environment, progress,
+        retain_terminal_presentations):
     exact_plan = validate_plan(plan)
     try:
         submitted = list(candidate_raws)
@@ -800,6 +807,7 @@ def run_arm(plan, candidate_raws, *, root, environment=None, progress=None):
     if len(submitted) != exact_plan["body"]["budget"]["proposal_slots"]:
         _reject("symmetry method arm must account for every planned slot")
     rows = []
+    terminals = []
     for ordinal, candidate_raw in enumerate(submitted, 1):
         started = {
             "ordinal": ordinal,
@@ -809,9 +817,17 @@ def run_arm(plan, candidate_raws, *, root, environment=None, progress=None):
         }
         _observe_slot(progress, exact_plan, started, "STARTED", len(submitted))
         try:
-            row = _slot_row(
-                exact_plan, ordinal, candidate_raw, root,
+            slot_environment = (
                 None if environment is None else dict(environment))
+            if retain_terminal_presentations:
+                row, terminal = _slot_result(
+                    exact_plan, ordinal, candidate_raw, root,
+                    slot_environment)
+            else:
+                row = _slot_row(
+                    exact_plan, ordinal, candidate_raw, root,
+                    slot_environment)
+                terminal = None
         except Exception:
             failed = {
                 **started,
@@ -823,8 +839,33 @@ def run_arm(plan, candidate_raws, *, root, environment=None, progress=None):
                 progress, exact_plan, failed, "FAILED", len(submitted))
             raise
         rows.append(row)
+        if terminal is not None:
+            terminals.append({"ordinal": ordinal, **terminal})
         _observe_slot(progress, exact_plan, row, "RETURNED", len(submitted))
-    return _evaluation_document(exact_plan, rows)
+    evaluation = _evaluation_document(exact_plan, rows)
+    if retain_terminal_presentations:
+        return evaluation, tuple(terminals)
+    return evaluation
+
+
+def run_arm(plan, candidate_raws, *, root, environment=None, progress=None):
+    """Evaluate exactly the frozen proposal slots without persisting a root."""
+    return _run_arm(
+        plan, candidate_raws, root=root, environment=environment,
+        progress=progress, retain_terminal_presentations=False)
+
+
+def run_arm_with_terminal_presentations(
+        plan, candidate_raws, *, root, environment=None, progress=None):
+    """Evaluate one arm and return every terminal complete exact presentation.
+
+    The returned presentations are ordinary in-memory outputs from the same
+    constructor/verifier/SP2 calls.  They are not a resume source, category
+    database, release artifact, or replacement for the evaluation rows.
+    """
+    return _run_arm(
+        plan, candidate_raws, root=root, environment=environment,
+        progress=progress, retain_terminal_presentations=True)
 
 
 def compare_evaluations(

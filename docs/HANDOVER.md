@@ -21,7 +21,13 @@
 > GAP S3/D11/A4 control passes complete `N/F/R` plus general verification with
 > all authorities false.  The pointed-`V4` finite-symmetry control also closes
 > the shared complete scalar retained-outcome path and a fresh public reopen;
-> it remains known-family plumbing rather than discovery or LLM evidence.  The
+> it remains known-family plumbing rather than discovery or LLM evidence.
+> Exact commit `aad50c27` separately implements the real-response contract:
+> four frozen-stratum codes and four deterministic controls enter the same
+> complete constructor, verifier, logical replay, and SP2 path, with every
+> terminal exact presentation retained. The strict bridge requires an
+> `openai-compat` manifest and rejects fake manifests. No real response or 4+4
+> runtime comparison exists, so this changes no method allocation. The
 > complete 32-point quadratic-form successor and its conservative terminal
 > campaign owner are implemented and focused-qualified.  At exact commit
 > `785b4611`, the fixed campaign returned zero, published root-last complete
@@ -98,8 +104,9 @@
 > mathematics.  Bind the existing independent construction replay, admit the
 > complete selected edge scope through the common Atlas catalog, and only then
 > extend ADR-0050 P1/P2.  Edge adequacy, fresh selected-tip qualification,
-> trust, immutable activation, and every product authority remain open. The real generated-LLM pair
-> remains pending a real harness.  Keep long work
+> trust, immutable activation, and every product authority remain open. The
+> real generated-LLM executions remain pending a real harness even though
+> their response/materialization boundaries are implemented. Keep long work
 > observable in named `tmux` safe copies and continue
 > disjoint development rather than serializing the project behind it.  The
 > [2026-08-28 architecture audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)

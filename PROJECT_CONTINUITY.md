@@ -161,6 +161,13 @@ then compute exact internal identity/equivalence. For the first braided pilots,
 only complete exact `N/F/R` reaching that boundary contributes to verified
 yield. A real-LLM allocation is calibrated and revisable, never a permanent
 fraction; fake or answer-aware fixtures do not enter its real denominator.
+The current pointed-`V4` bridge enforces this mechanically: a real response
+selects four frozen-stratum parameters only, a strict `openai-compat` manifest
+precedes construction, duplicate slots remain visible, and only complete
+terminal presentations after ordinary verification, logical replay, and SP2
+enter the comparison. Its fake backend is transport-test evidence and cannot
+enter that real bridge. Implementation readiness is not model evidence; the
+real response and runtime denominator remain separately outstanding.
 External comparison and stronger assurance can close asynchronously after
 candidate freeze. This rule does not claim search completeness, novelty,
 release, or that one proposal method is generally superior. The owning

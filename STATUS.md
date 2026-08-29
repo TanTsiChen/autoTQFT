@@ -1,5 +1,24 @@
 # Project status
 
+> **2026-08-29 real pointed-V4 proposer boundary:** exact commit `aad50c27`
+> adds a bounded, tool-free `experimental-propose-symmetry-parameter` kind.
+> One accepted response contains exactly four codes from the frozen eight-point
+> pointed-`V4` stratum; repeated codes remain visible proposal slots. A strict
+> `openai-compat` manifest bridge freezes those four inputs beside the same four
+> deterministic controls, then sends both arms through the existing
+> method-neutral complete-`N/F/R` constructor, ordinary exact verifier, second
+> logical replay, and SP2 identity route. Every terminal slot retains its
+> complete exact presentation. The model cannot emit category coordinates or
+> acquire validity, identity, novelty, admission, release, writer, product, or
+> permanent-allocation authority. A shared manifest validator removes the
+> duplicate reader from the earlier structured-ansatz bridge without changing
+> its accepted envelope. Focused AgentSystem, response, materialization,
+> terminal-binding, mutation, and prior-path regressions pass. The fake backend
+> is hermetic transport evidence only and is rejected by the real bridge. No
+> real model response or eight-slot runtime comparison has run; both remain
+> pending a configured real endpoint and do not block deterministic or other
+> symmetry development.
+>
 > **2026-08-28 architecture and execution successor (supersedes earlier
 > current/next counts below):** the repository remains in rapid scientific
 > development, not production release.  ADR 0051 keeps scientific coordinate

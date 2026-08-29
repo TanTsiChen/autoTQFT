@@ -142,9 +142,12 @@
 > the ADR-0050 P1/P2 integration.  Proposal origin never substitutes for one
 > of those proofs.
 >
-> A matched real-LLM pair remains pending a real configured model harness.
-> Fake backends, answer-aware responses, or the current controlling agent do
-> not count as that experiment.  There is no permanent LLM allocation: the
+> A matched real-LLM execution remains pending a real configured model harness.
+> Exact commit `aad50c27` now closes the pointed-`V4` response, strict
+> `openai-compat` manifest, 4+4 frozen-input, complete-terminal-presentation,
+> and common verifier/SP2 bridge boundaries. Fake backends, answer-aware
+> responses, or the current controlling agent do not count as that experiment.
+> There is no permanent LLM allocation: the
 > initial matched trial is a 50/50 calibration only, and deterministic
 > exploration retains a floor until measured terminal verified yield,
 > diversity, cost, and failure evidence support a new allocation.  The
@@ -495,9 +498,12 @@ complete-category boundary or turn an empty lookup into novelty.
 At the current fixed GAP control scope, the repository can already produce
 and generally verify complete exact `N/F/R` for three finite-group
 representation categories.  This is executable control evidence for the
-portfolio, not a new-category claim.  The generated real-LLM matched pair is
-implemented through its proposal/outcome boundary but is not scientifically
-run until a real model endpoint is configured.
+portfolio, not a new-category claim. The category structured-ansatz pair and
+the pointed-`V4` parameter pair are implemented through their distinct
+proposal/materialization boundaries. The latter also binds every terminal
+complete exact presentation after the common verifier/SP2 chain. Neither is
+scientifically run until a real model endpoint is configured; fake manifests
+cannot enter the real bridge.
 
 The current category-coordinate path already has:
 

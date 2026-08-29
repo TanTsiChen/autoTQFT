@@ -568,6 +568,8 @@ must content-bind them first.
 | kind | profile | executor | adjudicator | destination | attempts |
 |---|---|---|---|---|---|
 | propose-lattice-model | proposer | session (no tools) | `lattice_contracts.validate_lattice_model` | `proposals/lattice_models/` | 3 |
+| experimental-propose-structured-ansatz | theory-proposer-experiment | session (no tools; `openai-compat`, with fake only for hermetic tests) | `theory_structured_ansatz_proposal_response.validate` | `proposals/theory/` | 2 |
+| experimental-propose-symmetry-parameter | theory-proposer-experiment | session (no tools; `openai-compat`, with fake only for hermetic tests) | `theory_symmetry_pointed_bicharacter_proposal_response.validate` | `proposals/theory/` | 2 |
 | audit-claims | claims-audit | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 | audit-docs-consistency | docs-consistency | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 | algorithm-proposal | algorithm-proposer | session (Read/Glob/Grep/Bash) | `algorithm_contracts.validate_algorithm_proposal`; advisory only, bound to its wall digest | `proposals/algorithms/` | 2 |
@@ -582,6 +584,14 @@ must content-bind them first.
 | discovery-theory-proposal | orchestrator | verb (zero LLM) | predecessor first-positive, F-only causal archive-qualified candidate, persistent F-to-parent-bound-R successor, and registered action-local post-freeze identity; only exact local positives escape, complete opened batches are retained, every operational miss remains unresolved, and singleton reference construction/comparison remains test-only | `proposals/ops/` | 2 |
 | discovery-candidate-replay | orchestrator | verb (zero LLM) | predecessor replay plus the causal successor's fresh `AtlasFIndependent` replay of the selected exact F presentation; no identity, novelty, or admission | `proposals/ops/` | 2 |
 | discovery-candidate-admission | orchestrator | verb (zero LLM) | object-existence-only local verifier/replay check; no novelty, ingest, writer, or verdict authority | `proposals/ops/` | 2 |
+
+The two experimental proposal kinds fix a 1,800-second outer budget, 4,096
+configured output tokens, zero tools, and zero feedback rounds. Their
+`agent-run@v1` manifests report provider usage separately and explicitly do
+not attest equality of hidden inference compute. The pointed-`V4` kind emits
+only four frozen-stratum parameter codes. Its separate real-response bridge
+requires `backend=openai-compat`; a fake manifest can test AgentSystem
+transport but cannot reach category construction or count as model evidence.
 
 The two trial kinds are TEST machinery end to end: their driver
 (`harness/sandbox/trial_breakpoint.py`) also routes every ledger read/write to

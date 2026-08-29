@@ -13,7 +13,14 @@
 > A method-neutral finite-symmetry bridge now also takes one pointed-`V4`
 > parameter through complete `N/F/R`, shared exact identity, retention, and a
 > fresh public reopen; as a known-family control it establishes no discovery
-> or proposal-method advantage.  The complete labelled 32-point
+> or proposal-method advantage. Exact commit `aad50c27` now adds a distinct
+> real-model response contract over that finite stratum: four parameter codes,
+> with duplicates retained, are frozen beside four deterministic controls
+> before the common complete constructor, verifier, logical replay, and SP2
+> path; terminal slots retain complete exact presentations. The strict bridge
+> accepts only an `openai-compat` run manifest. Its contract tests pass, but no
+> real response or runtime comparison exists and fake transport supplies no
+> model evidence. The complete labelled 32-point
 > quadratic-form stratum and its fixed terminal owner are now
 > implementation-qualified.  Only fully published same-plan bridge members
 > survive interruption, and an SP2 partition is withheld unless all 32

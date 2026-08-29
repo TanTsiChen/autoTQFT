@@ -59,6 +59,16 @@ to category versus symmetry coordinates; no permanent LLM fraction is a task
 invariant. Long A1, `R4_005`, Z5, and external benchmark computations retain
 their own ledger evidence but do not serialize development of this loop.
 
+The first real-model pointed-`V4` input boundary is now code-complete at exact
+commit `aad50c27`. One tool-free response selects four frozen-stratum matrix
+codes; a strict `openai-compat` manifest bridge materializes those four slots
+beside four deterministic controls and routes both arms through the existing
+complete constructor, ordinary verifier, logical replay, and SP2 identity.
+Terminal slots retain complete exact `N/F/R`, while duplicates remain in the
+proposal denominator. Fake execution is hermetic transport evidence only.
+The real response and 4+4 runtime observation remain pending external model
+configuration and do not block deterministic or other symmetry work.
+
 The immediate fixed-denominator node is no longer campaign-framework design.
 The complete 32-point pointed-`V4` constructor, canonical-verifier controls,
 shared bridge route, and conservative terminal campaign owner are implemented

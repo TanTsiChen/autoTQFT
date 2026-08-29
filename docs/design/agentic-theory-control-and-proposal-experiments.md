@@ -780,6 +780,19 @@ not an independent specialized proposer, hidden inference compute was not
 attested, and one small selected difference cannot establish an LLM advantage
 or a permanent LLM share.
 
+A separate real-response successor is now implemented at exact commit
+`aad50c27`; it does not relabel that historical main-agent selection as an LLM
+run. The tool-free proposer may select exactly four codes from the same frozen
+eight-point stratum, with duplicates retained as separate slots. Its accepted
+response must carry a strict `openai-compat` `agent-run@v1` manifest. The
+bridge freezes those inputs and the canonical first-four control before both
+arms enter the unchanged complete constructor, ordinary verifier, logical
+replay, and SP2 route, and it retains the complete exact presentation for every
+terminal slot. Fake manifests are transport-test inputs only and fail at the
+real bridge. Contract and mutation controls pass, while the actual real-model
+response and 4+4 runtime observation remain absent. Therefore no measured
+method advantage or allocation change follows.
+
 This checkpoint does not compute a global family quotient, run C6/C7,
 establish novelty, admit a category, or claim that exhausting these eight
 presentations is a category census.

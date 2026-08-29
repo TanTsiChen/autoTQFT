@@ -1,5 +1,17 @@
 # Symmetry-native structured proposals and realization seeds
 
+**2026-08-29 real-proposer boundary:** exact commit `aad50c27` adds the first
+real-model input contract for the finite pointed-`V4` route. The model selects
+four codes from the frozen eight-point stratum and emits no `N/F/R`; duplicates
+remain measured slots. A strict `openai-compat` run manifest and all eight
+control/generated candidate inputs are frozen before the existing deterministic
+constructor, ordinary verifier, second logical replay, and SP2 identity path.
+Only terminal slots are retained as complete exact category presentations.
+Focused transport, materialization, topology, content-binding, and authority
+mutations pass. No real model response or runtime comparison has run, fake
+execution is harness-only, and no proposal-method advantage, permanent share,
+discovery, family coverage, novelty, or lifecycle authority follows.
+
 **2026-08-27 rapid-loop successor:** symmetry coordinates are one of two
 coequal scientific organizations, not a lower-level optimization and not the
 same axis as proposal method. Under

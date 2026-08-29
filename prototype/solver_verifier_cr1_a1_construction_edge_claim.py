@@ -642,8 +642,8 @@ def package_reference(document):
         validate_package(document), "edge_claim_package_id", SCHEMA)
 
 
-def validate_package_with_artifacts(document, artifacts):
-    """Replay exact retained structure, never live issuance or mathematics."""
+def _reopen_package_with_artifacts(document, artifacts):
+    """Replay one package and retain its process-local Atlas contexts."""
     exact = validate_package(document)
     if not isinstance(artifacts, Mapping) or any(
             not isinstance(key, str) or not isinstance(raw, bytes)
@@ -727,7 +727,18 @@ def validate_package_with_artifacts(document, artifacts):
     if set(artifacts) != expected_artifact_ids:
         raise A1ConstructionEdgeClaimRejected(
             "construction-edge retained artifact closure is not exact")
-    return exact
+    return {
+        "package": exact,
+        "claim": claim,
+        "projection": projection,
+        "claim_context": context,
+        "edge_context": parts["edge_context"],
+    }
+
+
+def validate_package_with_artifacts(document, artifacts):
+    """Replay exact retained structure, never live issuance or mathematics."""
+    return _reopen_package_with_artifacts(document, artifacts)["package"]
 
 
 def issue_after_validated_binding(
@@ -817,3 +828,20 @@ class ResolvedA1ConstructionEdgeClaim:
         except KeyError as exc:
             raise A1ConstructionEdgeClaimRejected(
                 "construction-edge artifact is absent") from exc
+
+
+def reopen_resolved_atlas_claim(resolved):
+    """Reopen the exact MC-4 claim and its runtime-only validation contexts.
+
+    The contexts are derived again from retained bytes.  They grant no
+    admission or persistence authority and exist only for a downstream
+    process-local selected-scope adapter.
+    """
+    if type(resolved) is not ResolvedA1ConstructionEdgeClaim:
+        raise A1ConstructionEdgeClaimRejected(
+            "Atlas claim reopen requires an exact resolved edge package")
+    artifacts = {
+        artifact_id: resolved.artifact_bytes(artifact_id)
+        for artifact_id in resolved.artifact_ids
+    }
+    return _reopen_package_with_artifacts(resolved.document, artifacts)

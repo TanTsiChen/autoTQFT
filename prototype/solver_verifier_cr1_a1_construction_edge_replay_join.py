@@ -660,3 +660,9 @@ def validate_execution(execution):
         raise A1ConstructionEdgeReplayJoinRejected(
             "construction-edge join execution changed after issuance")
     return result
+
+
+def reopen_join_sources(execution):
+    """Return the replayed result and its still-live exact inputs once."""
+    result = validate_execution(execution)
+    return result, tuple(execution._edges), execution._closure

@@ -523,6 +523,24 @@ end
 # is recovered through exact factorization plus the pinned QQBar embedding.
 sqrt2 = sqrt(Solve.QQBAR(2))
 cbrt2 = Nemo.root(Solve.QQBAR(2), 3)
+classified_general = Solve._classify_coefficient_values(
+    [sqrt2, cbrt2, sqrt2], nothing, "gate-general")
+@assert classified_general.values == [sqrt2, cbrt2]
+@assert classified_general.degrees == [2, 3]
+@assert length(classified_general.minimal_polynomials) == 2
+gate_Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "gate_t")
+for (value, cached_minimal_polynomial) in zip(
+        classified_general.values,
+        classified_general.minimal_polynomials)
+    independently_computed = Nemo.minpoly(gate_Zx, value)
+    @assert Nemo.degree(cached_minimal_polynomial) ==
+        Nemo.degree(independently_computed)
+    @assert [
+        Nemo.coeff(cached_minimal_polynomial, i)
+        for i in 0:Nemo.degree(cached_minimal_polynomial)] == [
+        Nemo.coeff(independently_computed, i)
+        for i in 0:Nemo.degree(independently_computed)]
+end
 primitive_progress = Any[]
 general_home = Solve.coefficient_home(
     [sqrt2, cbrt2];
@@ -541,16 +559,25 @@ primitive_phases = Set(event.phase for event in primitive_progress)
         (event.message !== nothing &&
          occursin("elapsed_ns=", event.message)),
     primitive_progress)
-for value in (sqrt2, cbrt2, sqrt2 + cbrt2)
+for (value, minimal_polynomial) in zip(
+        classified_general.values,
+        classified_general.minimal_polynomials)
     preimage = Solve._value_in_embedded_field(
         value, general_home.field,
-        general_home.embedding_root)
+        general_home.embedding_root;
+        minimal_polynomial = minimal_polynomial)
     @assert preimage !== nothing
+    @assert preimage == Solve._value_in_embedded_field(
+        value, general_home.field,
+        general_home.embedding_root)
     @assert Solve._embedded_value(
         general_home.field,
         general_home.embedding_root,
         preimage) == value
 end
+@assert Solve._value_in_embedded_field(
+    sqrt2 + cbrt2, general_home.field,
+    general_home.embedding_root) !== nothing
 
 # Legacy specs remain fail-closed: their approximate selector must refuse two
 # nearby roots rather than guess. New production specs identify the same

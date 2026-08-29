@@ -379,7 +379,7 @@ def main():
     solve_text = open(
         os.path.join(HERE, "jl", "src", "Solve.jl"),
         encoding="utf-8").read()
-    assert "primitive_coefficient_home(values)" in solve_text
+    assert "function primitive_coefficient_home(values;" in solve_text
     assert "routing preference only" in solve_text
     recognition_text = open(
         os.path.join(HERE, "db_numeric_categories.py"),

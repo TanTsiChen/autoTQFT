@@ -821,6 +821,7 @@ def _build(admission_execution, *, progress_observer=None):
             scope["edge_catalog_scope_id"]: scope_identity},
     )
     _observe(progress_observer, "edge-catalog-revision", "STARTED")
+    _observe(progress_observer, "edge-catalog-revision-mint", "STARTED")
     revision = _REVISION_MINT(
         scope,
         claim_state_fold=admitted["claim_state_fold"],
@@ -829,7 +830,12 @@ def _build(admission_execution, *, progress_observer=None):
         conflict_report=conflict_report,
         expected_run_receipts=[expected_receipt],
         context=catalog_context)
+    _observe(progress_observer, "edge-catalog-revision-mint", "RETURNED")
+    _observe(
+        progress_observer, "edge-catalog-revision-set-validation", "STARTED")
     history = _REVISION_SET_VALIDATE([revision], catalog_context)
+    _observe(
+        progress_observer, "edge-catalog-revision-set-validation", "RETURNED")
     revision_identity = revision["canonical_identity"]
     _same_identity(
         history["active_head"], revision_identity,
@@ -848,9 +854,12 @@ def _build(admission_execution, *, progress_observer=None):
             "A1 catalog revision changed its four construction-edge partition")
     _observe(progress_observer, "edge-catalog-revision", "RETURNED")
 
+    _observe(progress_observer, "catalog-member-projection", "STARTED")
     product_by_claim = {row["id"]: row for row in product_edges}
     members = []
     for level in _LEVELS:
+        phase = "catalog-member-projection-level-%d" % level
+        _observe(progress_observer, phase, "STARTED")
         row = by_level[level]
         claim = row["claim"]["canonical_identity"]
         members.append({
@@ -864,6 +873,8 @@ def _build(admission_execution, *, progress_observer=None):
             "catalog_current_edge": _copy_exact(
                 product_by_claim[claim["id"]]),
         })
+        _observe(progress_observer, phase, "RETURNED")
+    _observe(progress_observer, "catalog-member-projection", "RETURNED")
 
     body = {
         "activation": "scientific-milestone-candidate",
@@ -886,13 +897,18 @@ def _build(admission_execution, *, progress_observer=None):
         **{field: True for field in _TRUE_FIELDS},
         **{field: False for field in _FALSE_FIELDS},
     }
-    result = validate_result({
+    _observe(progress_observer, "catalog-result-content-id", "STARTED")
+    catalog_id = _content_id(body)
+    _observe(progress_observer, "catalog-result-content-id", "RETURNED")
+    _observe(progress_observer, "catalog-result-validation", "STARTED")
+    result = _validate_exact_result({
         "schema": SCHEMA,
         "canonicalizer": CONTRACT.CANONICALIZER,
         "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
-        "catalog_id": _content_id(body),
+        "catalog_id": catalog_id,
         "body": body,
-    })
+    }, _minted_catalog_id=catalog_id)
+    _observe(progress_observer, "catalog-result-validation", "RETURNED")
     return {
         "result": result,
         "source_admission": admitted,
@@ -914,8 +930,16 @@ def _build(admission_execution, *, progress_observer=None):
     }
 
 
-def validate_result(document):
-    exact = _copy_exact(document)
+def _validate_exact_result(
+        exact, *, _minted_catalog_id=None, progress_observer=None):
+    """Validate one exact result object without choosing its copy policy.
+
+    ``_minted_catalog_id`` is private to ``_build``: it is the recursive-oracle
+    ID computed on the immediately preceding line, before the body can escape
+    or mutate.  Public validation never supplies it and therefore always
+    recomputes the scientific content ID independently.
+    """
+
     if (
             not isinstance(exact, dict) or
             set(exact) != {
@@ -936,8 +960,20 @@ def validate_result(document):
             body["member_count"] != len(_LEVELS) or
             body["catalog_current_edge_count"] != len(_LEVELS) or
             any(body[field] is not True for field in _TRUE_FIELDS) or
-            any(body[field] is not False for field in _FALSE_FIELDS) or
-            exact["catalog_id"] != _content_id(body)):
+            any(body[field] is not False for field in _FALSE_FIELDS)):
+        raise A1ConstructionEdgeCatalogRejected(
+            "A1 edge-catalog result crossed its fixed authority boundary")
+    if _minted_catalog_id is None:
+        _observe(
+            progress_observer,
+            "catalog-result-content-id-validation", "STARTED")
+        expected_catalog_id = _content_id(body)
+        _observe(
+            progress_observer,
+            "catalog-result-content-id-validation", "RETURNED")
+    else:
+        expected_catalog_id = _minted_catalog_id
+    if exact["catalog_id"] != expected_catalog_id:
         raise A1ConstructionEdgeCatalogRejected(
             "A1 edge-catalog result crossed its fixed authority boundary")
     try:
@@ -974,9 +1010,29 @@ def validate_result(document):
     return exact
 
 
-def result_reference(document):
-    exact = validate_result(document)
+def validate_result(document, *, progress_observer=None):
+    _observe(progress_observer, "catalog-result-exact-copy", "STARTED")
+    exact = _copy_exact(document)
+    _observe(progress_observer, "catalog-result-exact-copy", "RETURNED")
+    _observe(
+        progress_observer, "catalog-result-structure-validation", "STARTED")
+    exact = _validate_exact_result(
+        exact, progress_observer=progress_observer)
+    _observe(
+        progress_observer, "catalog-result-structure-validation", "RETURNED")
+    return exact
+
+
+def result_reference(document, *, progress_observer=None):
+    exact = validate_result(
+        document, progress_observer=progress_observer)
+    _observe(
+        progress_observer,
+        "catalog-result-reference-canonicalization", "STARTED")
     raw = CI.canonical_bytes(exact)
+    _observe(
+        progress_observer,
+        "catalog-result-reference-canonicalization", "RETURNED")
     return CONTRACT.artifact_reference(exact["catalog_id"], SCHEMA, raw)
 
 

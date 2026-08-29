@@ -3,6 +3,7 @@
 
 import pickle
 import sys
+import time
 
 import atlas_claim_bundle as BUNDLES
 import atlas_edge_catalog as ATLAS_CATALOG
@@ -11,6 +12,9 @@ import solver_verifier_cr1_a1_construction_edge_admission as ADMISSION
 import solver_verifier_cr1_a1_construction_edge_admission_test as \
     ADMISSION_TEST
 import solver_verifier_cr1_a1_construction_edge_catalog as EDGE_CATALOG
+
+
+_STARTED_NS = time.monotonic_ns()
 
 
 def rejects(action, label, contains=None):
@@ -26,7 +30,16 @@ def rejects(action, label, contains=None):
 def progress(phase, state):
     print(
         "A1_CONSTRUCTION_EDGE_CATALOG_TEST phase=%s state=%s "
-        "authority=false" % (phase, state), file=sys.stderr, flush=True)
+        "elapsed_ns=%d authority=false" % (
+            phase, state, time.monotonic_ns() - _STARTED_NS),
+        file=sys.stderr, flush=True)
+
+
+def _source_join_fixture():
+    progress("source-join-fixture", "STARTED")
+    joined = ADMISSION_TEST._join_execution()
+    progress("source-join-fixture", "RETURNED")
+    return joined
 
 
 def main():
@@ -38,7 +51,7 @@ def main():
     assert EDGE_CATALOG._retention_bytes(representative) == \
         CI.canonical_bytes(representative)
 
-    joined = ADMISSION_TEST._join_execution()
+    joined = _source_join_fixture()
 
     progress("proposal-admission-fixture", "STARTED")
     admission = ADMISSION.build_a1_construction_edge_admission(
@@ -57,6 +70,18 @@ def main():
         admission, progress_observer=broken_progress)
     assert observer_events[0] == (
         "source-proposal-admission-replay", "STARTED")
+    for phase in (
+            "edge-catalog-revision-mint",
+            "edge-catalog-revision-set-validation",
+            "catalog-member-projection",
+            *("catalog-member-projection-level-%d" % level
+              for level in EDGE_CATALOG._LEVELS),
+            "catalog-result-content-id",
+            "catalog-result-validation"):
+        assert (phase, "STARTED") in observer_events
+        assert (phase, "RETURNED") in observer_events
+        assert observer_events.index((phase, "STARTED")) < \
+            observer_events.index((phase, "RETURNED"))
     expected_seal_events = [
         ("catalog-result-canonicalization", "STARTED"),
         ("catalog-result-canonicalization", "RETURNED"),
@@ -74,8 +99,22 @@ def main():
     progress("selected-edge-catalog-reopen", "RETURNED")
     result = opened["result"]
     body = result["body"]
-    assert EDGE_CATALOG.result_reference(result)["artifact_id"] == result[
-        "catalog_id"]
+    reference_events = []
+    reference = EDGE_CATALOG.result_reference(
+        result,
+        progress_observer=lambda phase, state: reference_events.append(
+            (phase, state)))
+    assert reference["artifact_id"] == result["catalog_id"]
+    assert reference_events == [
+        ("catalog-result-exact-copy", "STARTED"),
+        ("catalog-result-exact-copy", "RETURNED"),
+        ("catalog-result-structure-validation", "STARTED"),
+        ("catalog-result-content-id-validation", "STARTED"),
+        ("catalog-result-content-id-validation", "RETURNED"),
+        ("catalog-result-structure-validation", "RETURNED"),
+        ("catalog-result-reference-canonicalization", "STARTED"),
+        ("catalog-result-reference-canonicalization", "RETURNED"),
+    ]
     assert body["levels"] == [1, 2, 3, 4]
     assert body["member_count"] == 4
     assert body["catalog_current_edge_count"] == 4

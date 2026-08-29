@@ -23,6 +23,7 @@ def _raw(**changes) -> bytes:
         "unit_ordinal": 1,
         "unit_count": 11,
         "state": "STARTED",
+        "elapsed_nanoseconds": 1_000_000_000,
         "scientific_authority": False,
         "execution_authority": False,
         "resume_authority": False,
@@ -46,6 +47,12 @@ def main() -> int:
     raw = _raw()
     event = WATCH.parse_event(WATCH.PREFIX + raw + b"\n")
     assert event is not None
+    legacy_event = json.loads(raw)
+    del legacy_event["elapsed_nanoseconds"]
+    legacy_raw = json.dumps(
+        legacy_event, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":")).encode("utf-8")
+    assert WATCH.parse_event(legacy_raw + b"\n") == legacy_event
     rendered = WATCH.render_event(event, "focused.log")
     assert "focused_lane" in rendered
     assert "CANONICAL_VALIDATOR STARTED" in rendered
@@ -118,6 +125,9 @@ def main() -> int:
     _reject(_raw(unit_count=0) + b"\n")
     _reject(_raw(state=[]) + b"\n")
     _reject(_raw(state="PROVED") + b"\n")
+    _reject(_raw(elapsed_nanoseconds=True) + b"\n")
+    _reject(_raw(elapsed_nanoseconds=-1) + b"\n")
+    _reject(_raw(elapsed_nanoseconds=1.5) + b"\n")
     nan_event = json.loads(raw)
     nan_event["message"] = float("nan")
     _reject(json.dumps(
@@ -268,6 +278,77 @@ def main() -> int:
             concurrent_lines[3]
         assert "returned_units=1024/1024" not in \
             concurrent_output.getvalue()
+
+        finite_events = [WATCH.parse_event(_raw(
+            context="FINITE", phase="EXACT_ROWS", unit_kind="row",
+            unit_id="selected-subject", unit_ordinal=ordinal,
+            unit_count=1000, state="OBSERVED",
+            elapsed_nanoseconds=elapsed * 1_000_000_000) + b"\n")
+            for ordinal, elapsed in (
+                (100, 100), (200, 200), (300, 300), (500, 400))]
+        finite_summary = WATCH.summarize_finite_progress(finite_events)
+        assert finite_summary["completed"] == 500
+        assert finite_summary["total"] == 1000
+        assert finite_summary["exact_unit_fraction"] == 0.5
+        assert finite_summary["whole_rate_units_per_second"] == 4 / 3
+        assert finite_summary["trailing_half_rate_units_per_second"] == 2
+        assert finite_summary[
+            "trailing_quarter_rate_units_per_second"] == 2
+        assert finite_summary["whole_linear_remaining_seconds"] == 375
+        assert finite_summary[
+            "trailing_half_linear_remaining_seconds"] == 250
+        assert finite_summary[
+            "linear_remaining_projection_low_seconds"] == 250
+        assert finite_summary[
+            "linear_remaining_projection_high_seconds"] == 375
+        finite_history = {}
+        for finite_event in finite_events:
+            WATCH._retain_finite_progress(
+                finite_history, "finite-progress.jsonl", finite_event)
+        legacy_finite = dict(finite_events[-1])
+        del legacy_finite["elapsed_nanoseconds"]
+        WATCH._retain_finite_progress(
+            finite_history, "legacy-progress.jsonl", legacy_finite)
+        assert len(finite_history) == 1
+        finite_output = io.StringIO()
+        with contextlib.redirect_stdout(finite_output):
+            assert WATCH._render_finite_trends(finite_history) == 1
+        rendered_finite = finite_output.getvalue()
+        assert "finite_progress_trend" in rendered_finite
+        assert "completed=500 total=1000" in rendered_finite
+        assert "linear_remaining_projection_low_seconds=250" in \
+            rendered_finite
+        assert "variable_unit_cost_allowed=true" in rendered_finite
+        assert "verdict_authority=false resume_authority=false" in \
+            rendered_finite
+
+        finite_path = os.path.join(temporary, "finite-progress.jsonl")
+        with open(finite_path, "wb") as handle:
+            for finite_event in finite_events:
+                handle.write(WATCH.PREFIX + json.dumps(
+                    finite_event, ensure_ascii=False, sort_keys=True,
+                    separators=(",", ":")).encode("utf-8") + b"\n")
+        finite_cli_output = io.StringIO()
+        with contextlib.redirect_stdout(finite_cli_output):
+            assert WATCH.main(["--finite-trends", finite_path]) == 0
+        assert finite_cli_output.getvalue().count(
+            "finite_progress_trend") == 1
+
+        bounded_history = {}
+        for ordinal in range(1, 2051):
+            event = WATCH.parse_event(_raw(
+                context="BOUNDED", phase="EXACT_ROWS", unit_kind="row",
+                unit_id="selected-subject", unit_ordinal=ordinal,
+                unit_count=3000, state="OBSERVED",
+                elapsed_nanoseconds=ordinal * 1_000_000_000) + b"\n")
+            WATCH._retain_finite_progress(
+                bounded_history, "bounded-progress.jsonl", event)
+        bounded_rows = next(iter(bounded_history.values()))
+        assert len(bounded_rows) == 2048
+        assert bounded_rows[0]["unit_ordinal"] == 1
+        assert bounded_rows[-1]["unit_ordinal"] == 2050
+        bounded_summary = WATCH.summarize_finite_progress(bounded_rows)
+        assert bounded_summary["whole_rate_units_per_second"] == 1
 
         hostile_path = os.path.join(temporary, "bad\n\x1b[2J.log")
         with open(hostile_path, "wb") as handle:
@@ -425,7 +506,8 @@ def main() -> int:
         assert len(trend_calls) == 2
         assert (
             "operational_progress_periodic singular_trends=true "
-            "trend_summaries=1") in \
+            "singular_trend_summaries=1 pending_streams=0 "
+            "finite_trends=false finite_trend_summaries=0") in \
             periodic_output.getvalue()
         assert "operational_progress_stable" not in \
             periodic_output.getvalue()

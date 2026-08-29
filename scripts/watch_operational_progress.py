@@ -8,6 +8,9 @@ retained until more bytes arrive and is never interpreted as an event.  With
 ``--singular-trends``, a recognisable unterminated Singular native-protocol
 line may additionally produce a periodic byte-growth snapshot.  That snapshot
 is a read-only terminal observation, not a scientific event or liveness proof.
+With ``--finite-trends``, typed producer elapsed-time observations may instead
+produce bounded whole/trailing-window rate and remaining-work projections.
+Those projections likewise carry no scientific, liveness, or resume meaning.
 """
 
 from __future__ import annotations
@@ -137,6 +140,11 @@ def parse_event(raw_line: bytes) -> dict[str, Any] | None:
             "progress event unit count is not an exact upper bound")
     if type(document["state"]) is not str or document["state"] not in _STATE:
         raise OperationalProgressRejected("progress event state is unsupported")
+    if "elapsed_nanoseconds" in document and (
+            type(document["elapsed_nanoseconds"]) is not int or
+            document["elapsed_nanoseconds"] < 0):
+        raise OperationalProgressRejected(
+            "progress event elapsed time is not a nonnegative integer")
     if any(document[field] is not False for field in _FALSE_AUTHORITIES):
         raise OperationalProgressRejected(
             "progress event acquired authority")
@@ -432,11 +440,216 @@ def _refresh_tails(
         tails.setdefault(path, _Tail(path, start_at_end=start_at_end))
 
 
+def _retain_finite_progress(
+        history: dict[
+            tuple[str, str, str, str, str, str, int],
+            list[dict[str, Any]]
+        ], source: str, event: dict[str, Any]) -> None:
+    """Retain one monotone finite-loop observation segment.
+
+    This consumes only typed common-protocol fields.  It deliberately does not
+    parse the human-readable message for elapsed time or completed work.
+    """
+    count = event["unit_count"]
+    if (
+            count is None or
+            "elapsed_nanoseconds" not in event or
+            event["state"] not in {"OBSERVED", "RETURNED"}):
+        return
+    key = (
+        source, event["lane"], event["context"], event["phase"],
+        event["unit_kind"], event["unit_id"], count)
+    retained = history.setdefault(key, [])
+    if retained:
+        previous = retained[-1]
+        if (
+                event["elapsed_nanoseconds"] <=
+                    previous["elapsed_nanoseconds"] or
+                event["unit_ordinal"] < previous["unit_ordinal"]):
+            retained[:] = []
+        elif event["unit_ordinal"] == previous["unit_ordinal"]:
+            retained[-1] = event
+            return
+    retained.append(event)
+    # Preserve the first observation so that the whole-trajectory rate remains
+    # whole even after bounding memory.  At a fifteen-minute reporting cadence
+    # the recent tail still spans more than three weeks.  Source logs remain
+    # the complete operational record.
+    if len(retained) > 2048:
+        del retained[1:-2047]
+
+
+def _finite_rate(
+        rows: list[dict[str, Any]], start_index: int) -> float | None:
+    first = rows[start_index]
+    last = rows[-1]
+    elapsed = (
+        last["elapsed_nanoseconds"] - first["elapsed_nanoseconds"])
+    completed = last["unit_ordinal"] - first["unit_ordinal"]
+    if elapsed <= 0 or completed <= 0:
+        return None
+    return completed / (elapsed / 1_000_000_000)
+
+
+def _trailing_start_index(
+        rows: list[dict[str, Any]], fraction: float) -> int:
+    first_elapsed = rows[0]["elapsed_nanoseconds"]
+    last_elapsed = rows[-1]["elapsed_nanoseconds"]
+    cutoff = last_elapsed - (last_elapsed - first_elapsed) * fraction
+    index = 0
+    while index < len(rows) - 1 and (
+            rows[index]["elapsed_nanoseconds"] < cutoff):
+        index += 1
+    return min(index, len(rows) - 2)
+
+
+def summarize_finite_progress(
+        events: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize a typed finite loop without assuming uniform unit cost."""
+    if type(events) is not list or len(events) < 2:
+        raise OperationalProgressRejected(
+            "finite progress needs at least two observations")
+    rows = list(events)
+    first = rows[0]
+    fields = (
+        "lane", "context", "phase", "unit_kind", "unit_id", "unit_count")
+    identity = tuple(first[field] for field in fields)
+    count = first["unit_count"]
+    if type(count) is not int or count < 1:
+        raise OperationalProgressRejected(
+            "finite progress has no exact positive denominator")
+    for index, event in enumerate(rows):
+        if tuple(event.get(field) for field in fields) != identity:
+            raise OperationalProgressRejected(
+                "finite progress observations cross one loop identity")
+        if event.get("state") not in {"OBSERVED", "RETURNED"}:
+            raise OperationalProgressRejected(
+                "finite progress contains a non-observation state")
+        elapsed = event.get("elapsed_nanoseconds")
+        ordinal = event.get("unit_ordinal")
+        if (
+                type(elapsed) is not int or elapsed < 0 or
+                type(ordinal) is not int or not 1 <= ordinal <= count):
+            raise OperationalProgressRejected(
+                "finite progress contains an invalid typed counter")
+        if index and (
+                elapsed <= rows[index - 1]["elapsed_nanoseconds"] or
+                ordinal <= rows[index - 1]["unit_ordinal"]):
+            raise OperationalProgressRejected(
+                "finite progress observations are not strictly increasing")
+
+    whole_rate = _finite_rate(rows, 0)
+    half_rate = _finite_rate(
+        rows, _trailing_start_index(rows, 0.5))
+    quarter_rate = _finite_rate(
+        rows, _trailing_start_index(rows, 0.25))
+    latest = rows[-1]
+    remaining = count - latest["unit_ordinal"]
+
+    def projection(rate):
+        if remaining == 0:
+            return 0.0
+        return None if rate is None else remaining / rate
+
+    projections = tuple(
+        value for value in map(
+            projection, (whole_rate, half_rate, quarter_rate))
+        if value is not None)
+    return {
+        "lane": latest["lane"],
+        "context": latest["context"],
+        "phase": latest["phase"],
+        "unit_kind": latest["unit_kind"],
+        "unit_id": latest["unit_id"],
+        "state": latest["state"],
+        "completed": latest["unit_ordinal"],
+        "total": count,
+        "exact_unit_fraction": latest["unit_ordinal"] / count,
+        "elapsed_seconds": latest["elapsed_nanoseconds"] / 1_000_000_000,
+        "observation_count": len(rows),
+        "whole_rate_units_per_second": whole_rate,
+        "trailing_half_rate_units_per_second": half_rate,
+        "trailing_quarter_rate_units_per_second": quarter_rate,
+        "whole_linear_remaining_seconds": projection(whole_rate),
+        "trailing_half_linear_remaining_seconds": projection(half_rate),
+        "trailing_quarter_linear_remaining_seconds": projection(quarter_rate),
+        "linear_remaining_projection_low_seconds": (
+            min(projections) if projections else None),
+        "linear_remaining_projection_high_seconds": (
+            max(projections) if projections else None),
+    }
+
+
+def _trend_number(value: float | None) -> str:
+    return "unknown" if value is None else "%.6g" % value
+
+
+def _render_finite_trends(
+        history: dict[
+            tuple[str, str, str, str, str, str, int],
+            list[dict[str, Any]]
+        ]) -> int:
+    emitted = 0
+    for key, events in sorted(history.items()):
+        if len(events) < 2:
+            continue
+        try:
+            summary = summarize_finite_progress(events)
+        except OperationalProgressRejected as exc:
+            print(
+                "finite_trend_rejected source=%s reason=%s" % (
+                    _display_text(key[0]), exc),
+                file=sys.stderr, flush=True)
+            continue
+        print(
+            "finite_progress_trend source=%s lane=%s context=%s phase=%s "
+            "unit_kind=%s unit_id=%s state=%s completed=%d total=%d "
+            "exact_unit_fraction=%.8f elapsed_seconds=%.3f "
+            "observations=%d whole_rate_units_per_second=%s "
+            "trailing_half_rate_units_per_second=%s "
+            "trailing_quarter_rate_units_per_second=%s "
+            "whole_linear_remaining_seconds=%s "
+            "trailing_half_linear_remaining_seconds=%s "
+            "trailing_quarter_linear_remaining_seconds=%s "
+            "linear_remaining_projection_low_seconds=%s "
+            "linear_remaining_projection_high_seconds=%s "
+            "projection_is_observational=true variable_unit_cost_allowed=true "
+            "scientific_event=false process_liveness_inferred=false "
+            "verdict_authority=false resume_authority=false" % (
+                _display_source(key[0]), summary["lane"],
+                _display_token(summary["context"]), summary["phase"],
+                summary["unit_kind"], _display_token(summary["unit_id"]),
+                summary["state"], summary["completed"], summary["total"],
+                summary["exact_unit_fraction"], summary["elapsed_seconds"],
+                summary["observation_count"],
+                _trend_number(summary["whole_rate_units_per_second"]),
+                _trend_number(
+                    summary["trailing_half_rate_units_per_second"]),
+                _trend_number(
+                    summary["trailing_quarter_rate_units_per_second"]),
+                _trend_number(summary["whole_linear_remaining_seconds"]),
+                _trend_number(
+                    summary["trailing_half_linear_remaining_seconds"]),
+                _trend_number(
+                    summary["trailing_quarter_linear_remaining_seconds"]),
+                _trend_number(
+                    summary["linear_remaining_projection_low_seconds"]),
+                _trend_number(
+                    summary["linear_remaining_projection_high_seconds"])),
+            flush=True)
+        emitted += 1
+    return emitted
+
+
 def _render_new(
         tails: list[_Tail],
         singular_history: dict[str, list[dict[str, Any]]] | None = None,
         returned_unit_ids: dict[
             tuple[str, str, str, str, str, int | None], set[str]
+        ] | None = None,
+        finite_history: dict[
+            tuple[str, str, str, str, str, str, int],
+            list[dict[str, Any]]
         ] | None = None,
         ) -> int:
     emitted = 0
@@ -482,6 +695,9 @@ def _render_new(
                             # bounded; the source JSONL remains the durable
                             # operational trace.
                             del retained[:-2048]
+                if finite_history is not None:
+                    _retain_finite_progress(
+                        finite_history, tail.path, event)
                 emitted += 1
     return emitted
 
@@ -624,8 +840,8 @@ def main(argv: list[str] | None = None) -> int:
         "--stable-seconds", type=float,
         help=(
             "with --follow, emit a stable summary after this quiet interval; "
-            "with --singular-trends, also emit periodic trend summaries at "
-            "this task-chosen interval"))
+            "with --singular-trends or --finite-trends, also emit periodic "
+            "trend summaries at this task-chosen interval"))
     parser.add_argument(
         "--poll-seconds", type=float, default=1.0,
         help="silent file polling interval (default: 1 second)")
@@ -635,6 +851,12 @@ def main(argv: list[str] | None = None) -> int:
             "retain native Singular observations in bounded process memory "
             "and render a two-hour trend plus any identifiable partial "
             "native-stream snapshot at each stable report"))
+    parser.add_argument(
+        "--finite-trends", action="store_true",
+        help=(
+            "retain typed elapsed-time observations for exact finite loops "
+            "and render whole/trailing-half/trailing-quarter linear "
+            "projections without assuming uniform unit cost"))
     arguments = parser.parse_args(argv)
     if not math.isfinite(arguments.poll_seconds) or arguments.poll_seconds <= 0:
         parser.error("--poll-seconds must be positive")
@@ -663,15 +885,20 @@ def main(argv: list[str] | None = None) -> int:
         for path in arguments.files}
     singular_history = {} if arguments.singular_trends else None
     singular_pending_history = {} if arguments.singular_trends else None
+    finite_history = {} if arguments.finite_trends else None
     returned_unit_ids = {}
     _refresh_tails(
         tails, arguments.discover_under, discovery_basenames,
         start_at_end=arguments.start_at_end)
-    _render_new(list(tails.values()), singular_history, returned_unit_ids)
+    _render_new(
+        list(tails.values()), singular_history, returned_unit_ids,
+        finite_history)
     if singular_history is not None:
         _render_singular_trends(singular_history)
         _render_pending_singular_streams(
             list(tails.values()), singular_pending_history)
+    if finite_history is not None:
+        _render_finite_trends(finite_history)
     if not arguments.follow:
         return 0
     last_visible = time.monotonic()
@@ -682,22 +909,35 @@ def main(argv: list[str] | None = None) -> int:
             _refresh_tails(
                 tails, arguments.discover_under, discovery_basenames)
             emitted = _render_new(
-                list(tails.values()), singular_history, returned_unit_ids)
+                list(tails.values()), singular_history, returned_unit_ids,
+                finite_history)
             now = time.monotonic()
             if emitted:
                 last_visible = now
-            if (
-                    singular_history is not None and
+            if ((
+                    singular_history is not None or
+                    finite_history is not None) and
                     now - last_trend_report >= arguments.stable_seconds):
-                trend_count = _render_singular_trends(singular_history)
-                pending_count = _render_pending_singular_streams(
-                    list(tails.values()), singular_pending_history,
-                    now_monotonic=now)
+                singular_trend_count = (
+                    0 if singular_history is None else
+                    _render_singular_trends(singular_history))
+                pending_count = (
+                    0 if singular_history is None else
+                    _render_pending_singular_streams(
+                        list(tails.values()), singular_pending_history,
+                        now_monotonic=now))
+                finite_trend_count = (
+                    0 if finite_history is None else
+                    _render_finite_trends(finite_history))
                 print(
-                    "operational_progress_periodic singular_trends=true "
-                    "trend_summaries=%d pending_streams=%d sources=%d "
+                    "operational_progress_periodic singular_trends=%s "
+                    "singular_trend_summaries=%d pending_streams=%d "
+                    "finite_trends=%s finite_trend_summaries=%d sources=%d "
                     "discovery_roots=%d" % (
-                        trend_count, pending_count, len(tails),
+                        str(singular_history is not None).lower(),
+                        singular_trend_count, pending_count,
+                        str(finite_history is not None).lower(),
+                        finite_trend_count, len(tails),
                         len(arguments.discover_under)),
                     flush=True)
                 last_trend_report = now

@@ -116,6 +116,13 @@ generic control.  It invokes no backend and does not replace Julia's exact
 re-derivation.  ADR 0052, backend cutover, the Z5 opening gate, and the frozen
 execution budget all remain open.
 
+The future-run observability boundary is now typed without changing those
+gates.  The shared exact-verifier callback exposes elapsed nanoseconds, and the
+existing watcher can opt into whole/trailing-half/trailing-quarter summaries
+for finite denominators.  The summaries are observational projections under
+possibly nonuniform unit cost, not scientific events, liveness evidence,
+resume inputs, or permission to modify existing immutable Z5/A1 attempts.
+
 The disjoint `T-PRODUCT-COMP` mechanism has also advanced without becoming a
 search gate. Exact commit `785b4611` rebuilt and publicly reopened the
 six-member qualification and 611-artifact package. Two clean product

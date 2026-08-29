@@ -1344,8 +1344,9 @@ supervisor or resume framework:
 - publish phase entry, phase completion, failure, and terminal changes
   immediately;
 - for a finite exact loop, publish the exact unit or row ordinal and exact
-  denominator; choose reporting granularity from observed wall time and unit
-  cost rather than a repository-wide fixed interval;
+  denominator plus typed elapsed nanoseconds; choose reporting granularity
+  from observed wall time and unit cost rather than a repository-wide fixed
+  interval;
 - for an opaque algebra kernel or external process, publish no fabricated
   percentage or ETA: retain the last confirmed phase, exact input dimensions,
   elapsed wall time, and operational CPU/RSS observations instead;
@@ -1414,11 +1415,12 @@ exists.  Its default discovery set covers the standard category producer
 sidecar and the standard symmetry primary, independent-replay, and
 differential stderr logs.  For example, the following visible terminal
 discovers those regular progress sources as they appear below one fresh output
-root:
+root and enables finite-loop trend summaries when the producer supplies the
+typed elapsed field:
 
 ```bash
 "$AUTOTQFT_PYTHON" scripts/watch_operational_progress.py \
-  --follow --poll-seconds 2 --stable-seconds 1200 \
+  --follow --finite-trends --poll-seconds 2 --stable-seconds 1200 \
   --discover-under /absolute/path/to/fresh-output
 ```
 
@@ -1427,7 +1429,12 @@ multi-hour opaque stage, not a project default.  Choose it from the route's
 prior wall time and current event cadence.  The renderer never launches,
 signals, resumes, or validates the task.  Discovery ignores a root that is
 itself a symlink, never descends into symlinked directories, and never opens a
-symlinked sidecar.
+symlinked sidecar.  Its opt-in finite-loop view uses the whole observed
+trajectory and its trailing half and quarter.  It reports all three linear
+remaining-work projections, rather than presenting one window as a reliable
+ETA, and explicitly permits nonuniform unit cost.  Old events without typed
+elapsed time remain displayable but do not acquire a projection by parsing
+their human-readable message.
 
 ### Opaque exact-kernel escalation
 
@@ -1517,10 +1524,11 @@ across the strategy change.
 Python and Julia lanes should converge on the minimal
 `scientific-operational-progress-event@v1-candidate` shape: `lane`, `context`,
 `phase`, `unit_kind`, `unit_id`, exact `unit_ordinal`, exact `unit_count` when
-known, `state`, and explicit false scientific/execution/resume/standalone
-authority fields. Lane-specific details may be added locally. This is a shared
-display vocabulary, not a shared execution module, schema authority, or
-checkpoint format.
+known, `state`, typed nonnegative `elapsed_nanoseconds` when measured by the
+producer, and explicit false scientific/execution/resume/standalone authority
+fields. Lane-specific details may be added locally. This is a shared display
+vocabulary, not a shared execution module, schema authority, or checkpoint
+format.
 
 Do not run multiple memory-heavy Julia or external campaigns concurrently on
 one machine without measured headroom. The useful default is one heavy exact

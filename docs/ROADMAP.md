@@ -3225,6 +3225,18 @@ still owns exact algebraic target re-derivation; the inactive process adapter
 has no consumer; ADR 0052 remains proposed; no budget is frozen and no Z14
 solver call, scientific verdict, or resume authority follows.
 
+The shared exact-verifier progress callback now exposes its already measured
+elapsed time as a typed nonnegative field as well as retained display text.
+The existing read-only watcher has an opt-in finite-loop view that reports the
+exact completed denominator together with whole-trajectory, trailing-half,
+and trailing-quarter rates and linear remaining-work projections.  It never
+parses old human-readable messages to manufacture typed history, assumes
+uniform equation cost, or grants liveness, verdict, resume, execution, or
+lifecycle authority.  Focused Julia/Python and cross-process controls preserve
+the exact scientific output.  Existing immutable Z5/A1 attempts remain bound
+to their original progress bytes; this successor is for later run identities
+and the Z14 observability preflight, not a live-run patch.
+
 The release nodes are likewise cumulative rather than rhetorical: an untrusted
 proposal; a complete verifier-positive presentation; an exact internal
 identity/equivalence result; a claim-selected assurance and optional external

@@ -31,7 +31,7 @@ function _display_value(value)
     string(value)
 end
 
-function _message(event, fallback_elapsed_nanoseconds)
+function _message(event, elapsed_nanoseconds)
     coordinate_value = _optional(event, :coordinate, nothing)
     coordinate = if coordinate_value === nothing
         "none"
@@ -44,8 +44,6 @@ function _message(event, fallback_elapsed_nanoseconds)
     orientation = orientation_value === nothing ?
         "none" : string(orientation_value)
     total = event.total === nothing ? "?" : string(event.total)
-    elapsed_nanoseconds = _optional(
-        event, :elapsed_nanoseconds, fallback_elapsed_nanoseconds)
     message = (
         "completed=$(event.completed)/$total " *
         "coordinate=$coordinate orientation=$orientation " *
@@ -115,6 +113,13 @@ function _event_document(
     # scientific 0/0 work count.
     effective_unit_count = event.total === nothing ?
         nothing : max(1, Int(event.total))
+    elapsed_nanoseconds = _optional(
+        event, :elapsed_nanoseconds, fallback_elapsed_nanoseconds)
+    elapsed_nanoseconds isa Integer &&
+        !(elapsed_nanoseconds isa Bool) &&
+        0 <= elapsed_nanoseconds <= typemax(Int) ||
+        error("progress elapsed time must be an addressable nonnegative integer")
+    elapsed_nanoseconds = Int(elapsed_nanoseconds)
     Dict{String,Any}(
         "schema" => PROGRESS_SCHEMA,
         "lane" => String(lane),
@@ -125,7 +130,8 @@ function _event_document(
         "unit_ordinal" => _unit_ordinal(event),
         "unit_count" => effective_unit_count,
         "state" => String(event.state),
-        "message" => _message(event, fallback_elapsed_nanoseconds),
+        "elapsed_nanoseconds" => elapsed_nanoseconds,
+        "message" => _message(event, elapsed_nanoseconds),
         "scientific_authority" => false,
         "execution_authority" => false,
         "resume_authority" => false,

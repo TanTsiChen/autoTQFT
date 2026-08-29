@@ -169,7 +169,11 @@ def _assert_real_driver(name, module, document, expected_contexts):
         assert event["schema"] == (
             "scientific-operational-progress-event@v1-candidate")
         assert event["lane"] == "atlas_%s_primary_dual_replay" % name.lower()
-        assert event["unit_kind"] == "EQUATION_PREDICATE"
+        assert event["unit_kind"] == (
+            "EXACT_VALUE" if event["phase"] ==
+            "EXACT_SPEC_VALUE_RECONSTRUCTION" else "EQUATION_PREDICATE")
+        assert type(event["elapsed_nanoseconds"]) is int
+        assert event["elapsed_nanoseconds"] >= 0
         assert all(event[field] is False for field in (
             "scientific_authority", "execution_authority",
             "resume_authority", "standalone_authority"))

@@ -279,6 +279,11 @@ end
             @test document["phase"] ==
                   "EXACT_SPEC_VALUE_RECONSTRUCTION"
             @test document["unit_kind"] == "EXACT_VALUE"
+            @test document["elapsed_nanoseconds"] isa Integer
+            @test document["elapsed_nanoseconds"] >= 0
+            @test occursin(
+                "elapsed_ns=$(document["elapsed_nanoseconds"])",
+                document["message"])
             @test occursin("unique_values=", document["message"])
             @test occursin("cache_hits=", document["message"])
             @test occursin("cache_misses=", document["message"])
@@ -306,6 +311,7 @@ end
                 "AUTOTQFT_PROGRESS ") + 1:end])
             @test document["unit_ordinal"] == 1
             @test document["unit_count"] == 1
+            @test document["elapsed_nanoseconds"] == 1
             @test occursin("completed=0/0", document["message"])
         end
         pentagon = events[5]

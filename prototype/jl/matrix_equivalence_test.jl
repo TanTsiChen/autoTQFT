@@ -444,6 +444,8 @@ end
           MatrixEquivalence.PROGRESS_SCHEMA
     @test common_document["lane"] == "category_matrix_equivalence"
     @test common_document["context"] == "TEST_PAIR"
+    @test common_document["elapsed_nanoseconds"] isa Integer
+    @test common_document["elapsed_nanoseconds"] >= 0
     @test all(common_document[key] === false for key in (
         "scientific_authority", "execution_authority",
         "resume_authority", "standalone_authority"))

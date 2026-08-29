@@ -96,9 +96,11 @@ end
 """Build one fail-open common-protocol stderr sink for an operational caller."""
 function stderr_progress_callback(context)
     context_string = String(context)
+    started_ns = time_ns()
     (phase, unit_kind, unit_id, ordinal, count, state;
             message = nothing) -> begin
         try
+            elapsed_nanoseconds = Int(time_ns() - started_ns)
             document = Dict{String,Any}(
                 "schema" => PROGRESS_SCHEMA,
                 "lane" => "category_matrix_equivalence",
@@ -109,6 +111,7 @@ function stderr_progress_callback(context)
                 "unit_ordinal" => Int(ordinal),
                 "unit_count" => Int(count),
                 "state" => String(state),
+                "elapsed_nanoseconds" => elapsed_nanoseconds,
                 "scientific_authority" => false,
                 "execution_authority" => false,
                 "resume_authority" => false,

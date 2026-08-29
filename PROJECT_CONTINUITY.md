@@ -275,6 +275,16 @@ coordinate replay, downstream pair disposition, and phase/resource evidence;
 do not demand identical descriptor bytes from two valid primitive-field
 presentations.  The current route remains default until the real differential
 and affected qualification close, so no speedup or activation claim exists.
+Exact commit `18207c40` provides the read-only entry for that first real
+differential without adding another loader, logger, persistence layer, or pair
+decision.  It uses the existing exact pair parser and value order, calls the
+non-default relative constructor, reconstructs the emitted descriptor through
+the public replayer, proves both coordinate maps by exact QQBar equality, and
+checks that input bytes did not change.  The operational summary deliberately
+omits the descriptor and carries no category, pair, DB, execution, or resume
+authority.  Its A4 control and CLI protocol pass, but no Z5 value has run
+through this entry yet.  Use immutable exact commit `18207c40` after the older
+duplicate releases resources; do not stack a third real worker before then.
 
 ### Count composed reopen work before accepting a retained-outcome path
 

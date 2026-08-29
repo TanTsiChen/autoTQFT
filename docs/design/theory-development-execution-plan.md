@@ -153,6 +153,13 @@
 > and compares exact replay, downstream pair disposition, and phase/resource
 > evidence.  Different canonical primitive presentations need not have the
 > same descriptor bytes.  No real-input speedup or activation is established.
+> Exact commit `18207c40` closes the pre-execution seam with a read-only driver
+> over the existing exact pair parser, value ordering, progress callback,
+> relative constructor, and descriptor replayer.  It independently checks the
+> constructed and reconstructed coordinate maps by exact QQBar equality and
+> emits no descriptor, pair verdict, DB output, or resume artifact.  Its small
+> exact control passes; the frozen Z5 observation remains unrun and must wait
+> for the older duplicate to release resources.
 > The corrected handoff reuses no partial computation: it byte-binds the exact
 > positive-parent pair, skips only the C1--C5 proposition already closed by its
 > two receipts, and freshly replays all of C7.  This narrow proposition reuse is

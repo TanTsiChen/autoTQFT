@@ -716,6 +716,13 @@ successor `822505a2` distinguishes the emitter as
 public route remains unchanged; the next same-input experiment waits for the
 older isolated duplicate to release resources and compares exact replay and
 downstream pair disposition rather than primitive-descriptor bytes.
+Exact commit `18207c40` makes the first half of that comparison executable
+without widening authority: one read-only driver reuses the exact pair loader,
+value ordering, progress protocol, relative constructor, and public descriptor
+replayer, proves both coordinate maps by exact QQBar equality, and returns only
+an operational hash/count/degree/timing summary.  It neither emits the
+descriptor body nor decides the pair.  The A4 control and CLI protocol pass;
+the real Z5 run and downstream disposition remain open.
 A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing
 full-matrix C7 executor; they retain both complete source closures and the pair

@@ -105,6 +105,13 @@
 > route.  No real Z5 timing, default-route replacement, pair verdict, or
 > scientific authority follows.  The immutable production pair and isolated
 > observation are both nonterminal and partial state from neither is reusable.
+> Exact commit `18207c40` adds only the read-only experiment entry needed after
+> the older duplicate returns.  It reuses the exact matrix loader and pair
+> value order, runs the non-default constructor, reconstructs its descriptor
+> through the public replay path, proves both coordinate maps by exact QQBar
+> equality, and emits a hash/count/degree/timing summary with every authority
+> false and no descriptor body.  The A4 exact and CLI controls pass; this is
+> neither real Z5 performance evidence nor a downstream pair disposition.
 > The earlier eight-member survivor-10-versus-5 result remains a diagnostic of
 > incomplete scope and is not executable work.  See the
 > [complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).

@@ -163,12 +163,26 @@ commit.  Exact label-only successor `822505a2` names the construction route
 is selected by `coefficient_home`, and no real Z5 performance or pair result
 has been observed.
 
+Exact commit `18207c408abee9816233d535826c7256fffbeda8` adds the read-only
+real-input experiment entry without changing that routing boundary.  It uses
+the existing exact pair parser and `_pair_values` order, invokes the
+non-default relative constructor, reconstructs the emitted descriptor through
+`coefficient_home_from_descriptor`, proves both non-rational coordinate maps
+by exact QQBar equality, and rejects an input-byte change.  Its summary exposes
+only subject/descriptor hashes, value counts, field degree, phase timings, and
+explicit false authority fields; it does not persist the descriptor, decide a
+pair, write a database, or provide resume state.  The small exact A4 control
+passes 27 assertions, the structural gate passes, and the CLI control records
+120 typed progress events for 246 input values and a degree-four field.  Those
+are control observations only; the frozen Z5 input has not run through this
+entry.
+
 ## Next boundary
 
 Continue the immutable `e535c8e6` survivor-10-versus-7 comparison to a terminal
 boundary without patching or importing its partial state.  In parallel,
 finish the isolated coefficient-home observation.  Only after that duplicate
-experiment releases its resources should a fresh immutable `822505a2`
+experiment releases its resources should a fresh immutable `18207c40`
 real-input experiment exercise the relative-field candidate; do not stack
 another identical heavy worker merely to obtain newer logs.  Compare every
 input's exact descriptor replay, the downstream pair disposition, and the

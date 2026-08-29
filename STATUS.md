@@ -129,6 +129,17 @@
 > `embedded_relative_candidate@v1` provenance label and passes the focused
 > gate.  It is not selected by public `coefficient_home`, has no real Z5
 > observation, and grants no speedup, pair, equivalence, or activation result.
+> Exact commit `18207c40` now supplies the narrow read-only execution surface
+> for that next observation.  It reuses the existing exact matrix parser,
+> pair-value order, progress protocol, relative constructor, and public
+> descriptor replayer; checks every constructed and reconstructed
+> non-rational coordinate by exact QQBar equality; and binds unchanged input
+> bytes before returning.  Its stdout summary contains subject and descriptor
+> hashes, counts, degree, timings, and explicit false authorities, but not the
+> descriptor itself, a pair/category verdict, a DB write, or resume state.  The
+> A4 exact control passes 27 assertions and the CLI control observes 120 typed
+> events over 246 values with a degree-four field.  This is control evidence,
+> not a real Z5 timing or downstream disposition.
 > Both live runs remain nonterminal.  Their subject
 > keys, transcript hashes, terminal verification IDs, and nonclaims are in the
 > [complete-inventory review](docs/reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
@@ -146,7 +157,7 @@
 >
 > Ordered next work is: continue the immutable planner-selected Z5
 > 10-versus-7 pair and finish the isolated coefficient-home observation;
-> after that duplicate releases its resources, run qualified `822505a2` on the
+> after that duplicate releases its resources, run exact `18207c40` on the
 > identical frozen coefficient values in a fresh immutable tmux checkout.
 > Compare exact per-value descriptor replay, downstream pair disposition, and
 > phase/resource evidence rather than descriptor bytes; keep the old route as

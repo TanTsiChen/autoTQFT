@@ -563,7 +563,6 @@ class ProfiledCausalProposalCampaignSession(BASE.CausalProposalCampaignSession):
             self._environment.update(dict(_THREAD_ITEMS))
             self._environment.pop("JULIA_SYSIMAGE", None)
             contract.validate_profiled_environment(self._environment, arm)
-            julia, project = ADAPTER._julia_runtime(self._environment)
             self._temporary = tempfile.TemporaryDirectory(
                 prefix="autotqft-profiled-proposal-campaign-")
             self._root = os.path.realpath(self._temporary.name)
@@ -592,7 +591,7 @@ class ProfiledCausalProposalCampaignSession(BASE.CausalProposalCampaignSession):
             started = time.perf_counter_ns()
             self._process = BASE._launch_worker(
                 ADAPTER._category_driver_command(
-                    self._environment, julia, project, driver, self._root),
+                    self._environment, driver, self._root),
                 environment=self._environment)
             self._telemetry["worker_process_started_count"] = 1
             ready = (

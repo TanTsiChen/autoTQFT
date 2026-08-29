@@ -374,7 +374,6 @@ class CausalProposalCampaignSession:
             self._snapshot_manifest_raw = CI.canonical_bytes(
                 self._snapshot_manifest)
             self._environment = ADAPTER._scrubbed_environment(environment)
-            julia, project = ADAPTER._julia_runtime(self._environment)
             self._temporary = tempfile.TemporaryDirectory(
                 prefix="autotqft-causal-proposal-campaign-")
             self._root = os.path.realpath(self._temporary.name)
@@ -389,7 +388,7 @@ class CausalProposalCampaignSession:
             started = time.perf_counter_ns()
             self._process = _launch_worker(
                 ADAPTER._category_driver_command(
-                    self._environment, julia, project, driver, self._root),
+                    self._environment, driver, self._root),
                 environment=self._environment)
             self._telemetry["worker_process_started_count"] = 1
             self._read_marker("AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr")

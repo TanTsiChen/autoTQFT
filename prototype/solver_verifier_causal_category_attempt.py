@@ -2387,7 +2387,6 @@ def propose_archived_scalar_braiding_coverage_candidate(
     parent_raw = upstream["execution"].artifact_bytes(
         parent_reference["artifact_id"])
     scientific_environment = ADAPTER._scrubbed_environment(environment)
-    julia, project = ADAPTER._julia_runtime(scientific_environment)
     with tempfile.TemporaryDirectory(
             prefix="autotqft-braiding-count-candidate-") as temporary:
         parent_path = os.path.join(temporary, "fusion-parent.spec.json")
@@ -2396,11 +2395,10 @@ def propose_archived_scalar_braiding_coverage_candidate(
             handle.write(parent_raw)
         try:
             completed = subprocess.run(
-                [
-                    julia, "--startup-file=no", "--history-file=no",
-                    "--project=" + project, _BRAIDING_COUNT_DRIVER,
+                ADAPTER._category_driver_command(
+                    scientific_environment, _BRAIDING_COUNT_DRIVER,
                     parent_path, str(len(replay_rows)), output_directory,
-                ],
+                ),
                 cwd=ADAPTER._REPO, env=scientific_environment,
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                 stderr=(

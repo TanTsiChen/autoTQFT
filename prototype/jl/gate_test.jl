@@ -623,7 +623,8 @@ relative_progress = Any[]
 relative_general_home = Solve._relative_coefficient_home(
     [sqrt2, cbrt2, sqrt2];
     progress = coefficient_progress_recorder(relative_progress))
-@assert relative_general_home.route == "embedded_primitive@v1"
+@assert relative_general_home.route ==
+        Solve.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
 @assert Nemo.degree(relative_general_home.field) == 6
 for value in (sqrt2, cbrt2)
     @assert Solve._embedded_value(

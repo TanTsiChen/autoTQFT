@@ -4638,6 +4638,8 @@ end
 const COEFFICIENT_HOME_CERTIFIED_INITIAL_PRECISION_BITS = 64
 const COEFFICIENT_HOME_ROOT_ISOLATION_RETRY_PREFIX =
     "unable to isolate all roots"
+const COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE =
+    "embedded_relative_candidate@v1"
 
 function _next_coefficient_home_precision(precision::Int)
     precision > 0 ||
@@ -5112,7 +5114,7 @@ function _relative_coefficient_home_ordered(
             "field_degree=$(Nemo.degree(K)) " *
             "elapsed_ns=$(time_ns() - descriptor_started)")
     CoefficientHome(
-        "embedded_primitive@v1", K, root,
+        COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE, K, root,
         val2field, descriptor)
 end
 

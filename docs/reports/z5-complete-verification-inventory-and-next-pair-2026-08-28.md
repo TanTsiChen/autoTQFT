@@ -2,7 +2,8 @@
 
 **Status:** all ten frozen Z5 presentations have complete current-reopened
 fusion-category verification; the selected category partition remains open;
-the complete-inventory planner requests survivor 10 versus survivor 7 next
+the complete-inventory planner selected survivor 10 versus survivor 7, whose
+first immutable production comparison is active
 
 ## Verification closure
 
@@ -64,12 +65,69 @@ an incomplete scope and is not executable work.  Survivor 10 versus survivor
 request itself is not an equivalence verdict and does not authorize a
 partition.
 
+## First 10-versus-7 execution and coefficient-field finding
+
+Before launch, exact commit `e535c8e6` passed the complete
+`matrix_equivalence_test.py --julia` battery and freshly replayed the ten
+positive roots plus the existing survivor-1-versus-10 disposition.  The
+planner reproduced the same CPD22 identity, ten-member denominator,
+`PAIR_REQUIRED` status, and survivor-10-versus-7 subject pair.  The production
+comparison then started from a fresh output root in a visible persistent
+terminal; it imported no partial pair state.
+
+Its early operational observations are:
+
+- both 1,497-coordinate exact presentations reconstructed completely;
+- survivor 10 used 34 unique exact values and 1,463 cache hits, while survivor
+  7 used 49 unique values and 1,448 cache hits;
+- four based-ring isomorphisms were found;
+- all four direct gauge replays missed, and 119 bounded structured-permutation
+  proposals per relabelling (476 total) also missed without truncation; and
+- the complete route then entered `COEFFICIENT_HOME_CONSTRUCTION` and remained
+  CPU-active without an internal event under that older commit.
+
+The positive-route misses are not negative evidence.  In particular, they do
+not establish `DISTINCT`, and the active coefficient-home call is not a
+Singular or Gröbner-basis observation.
+
+That live evidence exposed two separable costs.  Exact commit `708c2fbd`
+therefore centralizes first-occurrence QQBar de-duplication before minimal-
+polynomial classification and adds verdict-inert timed stages for exact
+de-duplication, each unique value, finite cyclotomic routing, primitive-field
+containment and candidate construction, preimage recovery, and descriptor
+construction.  Descriptor replay consumes the same shared classification
+path.  No finite mathematical proposition, routing fallback, exact equality,
+or result envelope changed.
+
+A real-input isolated observation under the new path reduced the same 2,994
+coordinate values to 66 exact unique values, completed classification and the
+finite cyclotomic route, and reached primitive merge 34 of 63.  That merge
+increased the common field degree from eight to sixteen and itself consumed
+minutes, identifying primitive-field synthesis as the next performance and
+observability target after duplicate `minpoly` work.  This operational sample
+is not a differential verdict or a replacement for the immutable production
+pair.
+
+Qualification at `708c2fbd` includes:
+
+- a 3,000-coordinate repeated-value control that performs only three unique
+  classifications;
+- exact descriptor construction and replay controls, including the general
+  primitive-field fallback;
+- a throwing observer that leaves the exact descriptor unchanged;
+- `gate_test.jl` passing; and
+- the complete matrix-equivalence Julia battery passing with all pinned result
+  digests unchanged.
+
 ## Next boundary
 
-Run only the selected 10-versus-7 exact pair in a clean immutable safe copy
-after its observability and resource preflight.  A positive structured witness
-may return quickly; otherwise the unchanged complete C7 route may enter a long
-opaque Gröbner stage.  Failure to find a bounded positive witness, timeout,
+Continue the immutable `e535c8e6` survivor-10-versus-7 comparison to a terminal
+boundary without patching or importing its partial state.  In parallel,
+finish the isolated coefficient-home observation.  Only after that duplicate
+experiment releases its resources should a fresh `708c2fbd` real-input run
+qualify the new timed surface end to end; do not stack another identical heavy
+worker merely to obtain newer logs.  A later complete C7 route may still enter
+a long Gröbner stage.  Failure to find a bounded positive witness, timeout,
 interruption, or resource exhaustion remains nonterminal.
 
 After each terminal `EQUIVALENT` or `DISTINCT` result, freshly adapt that exact

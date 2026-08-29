@@ -132,6 +132,19 @@ for finite denominators.  The summaries are observational projections under
 possibly nonuniform unit cost, not scientific events, liveness evidence,
 resume inputs, or permission to modify existing immutable Z5/A1 attempts.
 
+The first complete-inventory Z5 pair is now actively comparing survivor 10
+with survivor 7 at immutable commit `e535c8e6`.  Its positive replay routes
+missed and the complete route exposed coefficient-home construction—not
+Singular—as the next coarse black box.  Exact commit `708c2fbd` removes
+duplicate QQBar `minpoly` work before field construction and reports timed
+unique-value, cyclotomic, primitive containment/candidate/merge, preimage, and
+descriptor stages.  On the same 2,994 real coordinate values an isolated
+observation retained 66 exact unique values and reached the degree-eight to
+degree-sixteen primitive merge.  The unchanged production attempt and the
+isolated observation remain nonterminal and are not resume inputs or pair
+verdicts; start no third identical heavy worker until the isolated observation
+releases its resources.
+
 The disjoint `T-PRODUCT-COMP` mechanism has also advanced without becoming a
 search gate. Exact commit `785b4611` rebuilt and publicly reopened the
 six-member qualification and 611-artifact package. Two clean product

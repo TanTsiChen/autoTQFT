@@ -115,6 +115,17 @@
 > survivor 10 versus survivor 7 as the first production pair.  The earlier
 > eight-root survivor-10-versus-5 request is not executable work.  See the
 > [complete-inventory review](../reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
+> Exact commit `e535c8e6` passed the full pair battery, reproduced that request,
+> and launched the pair in a fresh immutable root.  Its bounded positive routes
+> missed and the complete path entered coefficient-home construction; this is
+> neither Singular progress nor a negative verdict.  Exact commit `708c2fbd`
+> centralizes QQBar de-duplication before `minpoly` and reports timed
+> classification, cyclotomic, primitive containment/candidate/merge, preimage,
+> and descriptor stages.  On the real 2,994-coordinate input an isolated
+> observation retained 66 unique values and reached primitive merge 34/63,
+> exposing a minutes-scale degree-eight to degree-sixteen synthesis step.  The
+> older production attempt and isolated observation remain nonterminal and
+> neither supplies reusable partial state.
 > The corrected handoff reuses no partial computation: it byte-binds the exact
 > positive-parent pair, skips only the C1--C5 proposition already closed by its
 > two receipts, and freshly replays all of C7.  This narrow proposition reuse is

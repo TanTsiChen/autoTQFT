@@ -233,6 +233,19 @@ emits no partition, and selects survivor 10 versus survivor 7 as the first
 real exact pair.  See the
 [complete-inventory review](docs/reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 
+The selected pair is now active at immutable commit `e535c8e6`.  Its four
+direct and 476 bounded structured positive replays missed before the complete
+route entered coefficient-home construction; a positive-route miss is not a
+distinctness result.  Exact commit `708c2fbd` keeps the same complete fallback
+and exact equality while de-duplicating QQBar values before `minpoly` and
+reporting timed unique-value, cyclotomic, primitive containment/candidate/
+merge, preimage, and descriptor stages.  A same-input isolated observation
+reduced 2,994 coordinates to 66 unique values and reached primitive merge
+34/63, locating a minutes-scale degree-eight to degree-sixteen field synthesis
+after the removed duplicate work.  Do not patch the older live attempt, reuse
+either partial state, or start a third identical heavy worker while the
+isolated observation is active.
+
 ### Count composed reopen work before accepting a retained-outcome path
 
 **Lesson:** nested root-last owners can be scientifically correct yet multiply

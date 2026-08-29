@@ -73,7 +73,17 @@
 > the generic planner.  Focused mutation controls pass.  A clean-`409efdeb`
 > call now reopened all ten positive roots, freshly replayed the corrected
 > 1-versus-10 pair, and returned `PAIR_REQUIRED` with no partition.  The first
-> complete-scope request is survivor 10 versus survivor 7.  Its two subject
+> complete-scope request is survivor 10 versus survivor 7.  Exact commit
+> `e535c8e6` passed the full matrix-equivalence Julia battery, reproduced that
+> planner request, and launched the pair from a fresh immutable root.  Four
+> direct and 476 structured positive replays missed, after which the complete
+> route entered coefficient-home construction; none of those observations is
+> a negative verdict.  Exact commit `708c2fbd` now removes repeated QQBar
+> `minpoly` work and exposes timed unique-value, cyclotomic, primitive merge,
+> preimage, and descriptor stages.  On the same 2,994 values an isolated run
+> retained 66 unique values and located the next hotspot at primitive merge
+> 34/63, where the field degree rises from eight to sixteen.  Both runs remain
+> nonterminal.  Their subject
 > keys, transcript hashes, terminal verification IDs, and nonclaims are in the
 > [complete-inventory review](docs/reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 > The earlier eight-root survivor-10-versus-5 request remains diagnostic and
@@ -88,9 +98,12 @@
 > execution budget, or grant execution/resume/scientific authority.  ADR 0052
 > remains proposed and ADR 0012 remains governing.
 >
-> Ordered next work is: preflight and execute only the planner-selected Z5
-> 10-versus-7 pair, then rerun the planner after each terminal pair until the
-> ten-member equivalence scope closes; obtain the ADR-0052 human disposition;
+> Ordered next work is: continue the immutable planner-selected Z5
+> 10-versus-7 pair and finish the isolated coefficient-home observation;
+> after that duplicate releases its resources, run the qualified `708c2fbd`
+> timed surface on the real input, then rerun the planner after each terminal
+> pair until the ten-member equivalence scope closes; obtain the ADR-0052 human
+> disposition;
 > keep the A1 and two R4 computations
 > dynamically monitored without blocking development; consolidate the Z14
 > backend boundary under the accepted policy; use the bound frozen target and

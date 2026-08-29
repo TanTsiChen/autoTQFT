@@ -683,9 +683,15 @@ validity into category identity.  All ten have complete current-reopened
 verifier-positive bundles; the survivor-4 and survivor-7 immutable runs at
 exact commit `35d5392d` each returned zero after all 61,250 matrix pentagon
 predicates.  A clean complete-inventory call retains no partition and selects
-survivor 10 versus survivor 7 as the first production pair.  This closes the
-object-verification denominator, not the selected equivalence quotient or a
-ten-distinct-category claim.
+survivor 10 versus survivor 7 as the first production pair.  The pair is now
+active at immutable commit `e535c8e6`; its bounded positive routes missed and
+the complete route entered coefficient-home construction without a negative
+verdict.  Qualified successor `708c2fbd` de-duplicates exact QQBar values
+before `minpoly` and exposes timed coefficient-field substages.  On the same
+real input, an isolated observation retained 66 unique values from 2,994
+coordinates and reached primitive merge 34/63.  This closes the object-
+verification denominator and improves execution evidence, not the selected
+equivalence quotient or a ten-distinct-category claim.
 A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing
 full-matrix C7 executor; they retain both complete source closures and the pair

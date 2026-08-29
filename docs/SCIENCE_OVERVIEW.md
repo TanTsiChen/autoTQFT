@@ -43,8 +43,14 @@
 > The survivor-4 and survivor-7 runs returned zero with all 61,250 matrix
 > pentagon predicates.  This closes object validity, not ten distinct-category
 > identities.  The complete-inventory planner emits no partition and selects
-> survivor 10 versus survivor 7 as the next exact pair; the selected quotient
-> remains open.  See the
+> survivor 10 versus survivor 7.  That pair is active at immutable commit
+> `e535c8e6`; its bounded positive routes missed before coefficient-home
+> construction, which is not a `DISTINCT` result.  Qualified successor
+> `708c2fbd` removes duplicate exact-value classification and exposes timed
+> coefficient-field substages.  A same-input isolated observation retained 66
+> exact values from 2,994 coordinates and located the next hotspot at
+> primitive merge 34/63.  Both observations remain nonterminal and the
+> selected quotient remains open.  See the
 > [complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 > The A1 levels-5-through-13 dense/path continuation
 > has imported only complete levels 5--12 and reruns level 13 whole, so no old

@@ -67,6 +67,15 @@
 > freshly replayed the corrected 1-versus-10 edge, emitted no partition, and
 > selected survivor 10 versus survivor 7 as the first production pair.  The
 > earlier eight-root survivor-10-versus-5 request remains diagnostic only.
+> The 10-versus-7 pair is active at immutable commit `e535c8e6`.  Its four
+> direct and 476 bounded structured positive replays missed before the complete
+> route entered coefficient-home construction; this is not a distinctness
+> verdict.  Qualified successor `708c2fbd` removes duplicate exact-value
+> `minpoly` work and exposes timed coefficient-field substages.  A real-input
+> isolated observation reduced 2,994 coordinates to 66 unique values and
+> reached primitive merge 34/63, where field degree rises from eight to
+> sixteen.  Keep both nonterminal runs, reuse no partial state, and start no
+> third identical heavy worker before the isolated run releases its resources.
 > See the
 > [complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 > The A1 levels-5-through-13 dense/path differential is also active through its

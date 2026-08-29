@@ -64,8 +64,18 @@
 > inventory, freshly replayed the corrected pair, and reached the adaptive
 > planner.  It returned `PAIR_REQUIRED`, emitted no partition or authority,
 > and selected survivor 10 versus survivor 7 as the first complete-scope exact
-> pair.  The earlier eight-member survivor-10-versus-5 result remains a
-> diagnostic of incomplete scope and is not executable work.  See the
+> pair.  Exact commit `e535c8e6` passed the complete pair battery, reproduced
+> that request, and started the pair from a fresh immutable root.  Its bounded
+> positive routes missed before the complete path entered coefficient-home
+> construction; no negative verdict follows.  Exact commit `708c2fbd`
+> centralizes exact QQBar de-duplication before `minpoly` and adds timed
+> coefficient-field stages.  A real-input isolated observation retained 66
+> unique values from 2,994 coordinates and reached primitive merge 34/63,
+> exposing the next degree-eight to degree-sixteen synthesis hotspot.  The
+> immutable production pair and isolated observation are both nonterminal and
+> partial state from neither is reusable.  The earlier eight-member
+> survivor-10-versus-5 result remains a diagnostic of incomplete scope and is
+> not executable work.  See the
 > [complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 >
 > **2026-08-28 science-mainline successor:** ADR 0051 fixes the first rapid

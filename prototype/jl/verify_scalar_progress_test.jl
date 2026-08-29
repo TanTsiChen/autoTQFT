@@ -243,12 +243,13 @@ end
         @test ordinary.fusion[1] == :PROVED
         @test ordinary.braided !== nothing
         @test ordinary.braided[1] == :PROVED
+        @test ordinary.classification[1] == :MTC_pseudounitary
 
         events = Any[]
         observed = Verify.verify_closed_scalar_object(
             path; progress = event -> push!(events, event))
         @test observed == ordinary
-        @test [(event.phase, event.state) for event in events] == [
+        @test [(event.phase, event.state) for event in events[1:9]] == [
             ("EXACT_SPEC_VALUE_RECONSTRUCTION", "STARTED"),
             ("EXACT_SPEC_VALUE_RECONSTRUCTION", "OBSERVED"),
             ("EXACT_SPEC_VALUE_RECONSTRUCTION", "RETURNED"),
@@ -259,6 +260,47 @@ end
             ("SCALAR_HEXAGON", "OBSERVED"),
             ("SCALAR_HEXAGON", "RETURNED"),
         ]
+        classification_phases = [
+            "MODULAR_CLASSIFICATION_PERRON_ROOTS",
+            "MODULAR_CLASSIFICATION_NORMS",
+            "MODULAR_CLASSIFICATION_MUGER_CENTER",
+            "MODULAR_CLASSIFICATION_CANONICAL_TWISTS",
+            "MODULAR_CLASSIFICATION_TWIST_ORDERS",
+            "MODULAR_CLASSIFICATION_TOTAL_DIMENSION",
+            "MODULAR_CLASSIFICATION_MODULAR_DATA",
+            "MODULAR_CLASSIFICATION_TWIST_PHASES",
+            "MODULAR_CLASSIFICATION_S_DETERMINANT",
+            "MODULAR_CLASSIFICATION_ST_MATRIX",
+            "MODULAR_CLASSIFICATION_S_SYMMETRY",
+            "MODULAR_CLASSIFICATION_S_SQUARED",
+            "MODULAR_CLASSIFICATION_ST_CUBED",
+            "MODULAR_CLASSIFICATION_GAUSS_NORM",
+            "MODULAR_CLASSIFICATION_GAUSS_ORDER",
+            "MODULAR_CLASSIFICATION_GAUSS_PHASE",
+        ]
+        @test unique([event.phase for event in events]) == vcat(
+            [
+                "EXACT_SPEC_VALUE_RECONSTRUCTION",
+                "SCALAR_PENTAGON",
+                "SCALAR_HEXAGON",
+            ],
+            classification_phases)
+        for phase in classification_phases
+            phase_events = [
+                event for event in events if event.phase == phase]
+            @test first(phase_events).state == "STARTED"
+            @test last(phase_events).state == "RETURNED"
+            @test any(event.state == "OBSERVED" for event in phase_events)
+        end
+        perron_events = [
+            event for event in events
+            if event.phase == "MODULAR_CLASSIFICATION_PERRON_ROOTS"]
+        @test first(perron_events).total == 2
+        @test [
+            only(event.coordinate) for event in perron_events
+            if event.orientation == "ROOT_STARTED"] == ["0", "1"]
+        @test last(perron_events).completed ==
+              last(perron_events).total == 2
         exact_load = events[3]
         @test exact_load.completed == exact_load.total ==
               length(spec["F"]) + length(spec["R"])

@@ -111,19 +111,34 @@ mktempdir() do directory
                   if event.state == "STARTED"]
         returns = [(event.phase, event.completed, event.total) for event in events
                    if event.state == "RETURNED"]
-        starts == [
+        classification_denominators = [
+            ("MODULAR_CLASSIFICATION_PERRON_ROOTS",
+             length(category.labels)),
+            ("MODULAR_CLASSIFICATION_NORMS", 1),
+            ("MODULAR_CLASSIFICATION_MUGER_CENTER", 1),
+            ("MODULAR_CLASSIFICATION_CANONICAL_TWISTS", 1),
+            ("MODULAR_CLASSIFICATION_TWIST_ORDERS", 1),
+            ("MODULAR_CLASSIFICATION_TOTAL_DIMENSION", 1),
+            ("MODULAR_CLASSIFICATION_MODULAR_DATA", 1),
+            ("MODULAR_CLASSIFICATION_TWIST_PHASES", 1),
+            ("MODULAR_CLASSIFICATION_S_DETERMINANT", 1),
+        ]
+        starts == vcat([
             ("EXACT_SPEC_VALUE_RECONSTRUCTION",
              case.counts[2] + case.counts[3]),
             ("SCALAR_PENTAGON", case.equations[1]),
             ("SCALAR_HEXAGON", case.equations[2]),
-        ] || error("$(case.name) progress denominator changed")
-        returns == [
+        ], classification_denominators) ||
+            error("$(case.name) progress denominator changed")
+        returns == vcat([
             ("EXACT_SPEC_VALUE_RECONSTRUCTION",
              case.counts[2] + case.counts[3],
              case.counts[2] + case.counts[3]),
             ("SCALAR_PENTAGON", case.equations[1], case.equations[1]),
             ("SCALAR_HEXAGON", case.equations[2], case.equations[2]),
-        ] || error("$(case.name) progress closure changed")
+        ], [(phase, total, total)
+            for (phase, total) in classification_denominators]) ||
+            error("$(case.name) progress closure changed")
         push!(observations,
             "$(case.name):$(join(case.counts, '/'))")
     end

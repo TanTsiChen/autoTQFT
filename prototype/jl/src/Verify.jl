@@ -875,11 +875,11 @@ function _consume_based_ring_domain(loaded, domain::_VerifiedBasedRingDomain)
     nothing
 end
 
-# Operational progress for exact scalar and matrix pentagon/hexagon equations
-# is deliberately a callback rather than verifier output.  The exact verifier
-# owns neither a terminal stream nor a persisted progress protocol.  Callers
-# may translate these immutable payloads to stderr; callback failure and
-# return values are ignored and can never change a verdict.
+# Operational progress for exact verifier phases is deliberately a callback
+# rather than verifier output.  The exact verifier owns neither a terminal
+# stream nor a persisted progress protocol.  Callers may translate these
+# immutable payloads to stderr; callback failure and return values are ignored
+# and can never change a verdict.
 const _EQUATION_PROGRESS_TARGET_CHECKS = 10_000
 const _EQUATION_PROGRESS_MIN_INTERVAL_NS = 900_000_000_000
 
@@ -1133,6 +1133,31 @@ function _observe_equation_progress_if_due!(
         nothing
     end
     nothing
+end
+
+"""Observe one indivisible exact operation without changing its result.
+
+This is the shared boundary for exact algebra calls that do not expose an
+internal work counter.  A caller sees the named operation start and return;
+if the underlying package call is long, an external liveness monitor can then
+attribute that interval to a precise mathematical operation rather than to an
+unlabelled verifier black box.  Observer failures remain verdict-inert.
+"""
+@inline function _observed_exact_operation(
+        operation, progress, phase::AbstractString)
+    progress === nothing && return operation()
+    tracker = _start_equation_progress(progress, phase, () -> 1)
+    result = try
+        operation()
+    catch
+        _fail_equation_progress!(
+            tracker, (String(phase),); orientation = "EXCEPTION")
+        rethrow()
+    end
+    _advance_equation_progress!(
+        tracker, (String(phase),); orientation = "RETURNED")
+    _finish_equation_progress!(tracker)
+    result
 end
 
 # A spec@v3 literal is a canonical exact-root selector, not a floating-point
@@ -4122,19 +4147,35 @@ function verify_unitary_ribbon_child(
 end
 
 "Frobenius-Perron dimension of `a`: the largest real root of the fusion matrix N_a's charpoly."
-function perron_dims(labels, unit, Nd)
+function perron_dims(labels, unit, Nd; progress = nothing)
     Zx, _ = polynomial_ring(Nemo.ZZ, "x")
     n = length(labels)
     d = Dict{String,QQBarFieldElem}()
+    perron_progress = _start_equation_progress(
+        progress, "MODULAR_CLASSIFICATION_PERRON_ROOTS",
+        () -> length(labels))
     for a in labels
+        perron_progress === nothing || _emit_equation_progress(
+            perron_progress, "OBSERVED";
+            coordinate = (a,), orientation = "ROOT_STARTED",
+            subject_role = "fusion_matrix")
         Na = zero_matrix(Nemo.ZZ, n, n)
         for (j, b) in enumerate(labels), (k, c) in enumerate(labels)
             Na[j, k] = get(Nd, (a, b, c), 0)
         end
         reals = [r for r in roots(QQBAR, charpoly(Zx, Na)) if isreal(r)]
-        isempty(reals) && return nothing
+        if isempty(reals)
+            _fail_equation_progress!(
+                perron_progress, (a,); orientation = "NO_REAL_ROOT",
+                subject_role = "fusion_matrix")
+            return nothing
+        end
         d[a] = maximum(reals)
+        _advance_equation_progress!(
+            perron_progress, (a,); orientation = "ROOT_RETURNED",
+            subject_role = "fusion_matrix")
     end
+    _finish_equation_progress!(perron_progress)
     du = d[unit]
     return Dict(a => d[a] / du for a in labels)
 end
@@ -4146,7 +4187,8 @@ end
 # dim(C) == FPdim(C). Pseudo-unitarity is not a
 # proof of existence of a compatible positive dagger structure, so this verifier never promotes
 # it to a UnitaryModularTensorCategoryProfile claim.
-function _classify_modular_after_lower_loaded(loaded)
+function _classify_modular_after_lower_loaded(
+        loaded; progress = nothing)
     labels, unit, Nd, Ftab, Rtab = loaded.data
     n = length(labels)
     has_nonunit = any(a != unit for a in labels)
@@ -4158,24 +4200,38 @@ function _classify_modular_after_lower_loaded(loaded)
         st = [b for b in labels if get(Nd, (a, b, unit), 0) == 1]
         dual[a] = length(st) == 1 ? st[1] : a
     end
-    dFP = perron_dims(labels, unit, Nd)
+    dFP = perron_dims(labels, unit, Nd; progress = progress)
     dFP === nothing && return (:UNRESOLVED, "no positive Perron eigenvector")
     # The individual reciprocal bubble 1/F^{a,a*,a}_a is NOT gauge invariant
     # when a != a*: a general vertex-basis change rescales the a and a*
     # bubbles inversely. The gauge-invariant squared norm is their reciprocal
     # product. Pseudo-unitarity is DEFINED by equality of global and FP
     # dimensions, not by an arbitrary presented pivotal dimension.
+    norm_progress = _start_equation_progress(
+        progress, "MODULAR_CLASSIFICATION_NORMS", () -> 1)
     bub = Dict(a => FK(a, dual[a], a, a, unit, unit) for a in labels)
-    any(iszero(bub[a]) for a in labels) &&
+    if any(iszero(bub[a]) for a in labels)
+        _fail_equation_progress!(
+            norm_progress, ("simple_object_norms",);
+            orientation = "ZERO_F_BUBBLE")
         return (:DISPROVED, "rigidity: zero F-bubble")
+    end
     norm2 = Dict(a => O / (bub[a] * bub[dual[a]]) for a in labels)
-    all(isreal(norm2[a]) && norm2[a] > 0 for a in labels) ||
+    if !all(isreal(norm2[a]) && norm2[a] > 0 for a in labels)
+        _fail_equation_progress!(
+            norm_progress, ("simple_object_norms",);
+            orientation = "NONPOSITIVE_OR_NONREAL")
         return (:UNRESOLVED,
                 "the reconstructed simple-object squared norms are not positive real; " *
                 "the declared F convention is insufficient for this profile")
+    end
     global_dim = sum(norm2[a] for a in labels)
     fp_global_dim = sum(dFP[a]^2 for a in labels)
     pseudo_unitary = global_dim == fp_global_dim
+    _advance_equation_progress!(
+        norm_progress, ("simple_object_norms",);
+        orientation = "RETURNED")
+    _finish_equation_progress!(norm_progress)
     su(tag) = pseudo_unitary ? tag : Symbol(string(tag) * "_nonunitary")
     base_data = Dict{String,Any}(
         "rank" => n,
@@ -4199,11 +4255,14 @@ function _classify_modular_after_lower_loaded(loaded)
 
     # ---- braided rung: pentagon + hexagon already verified above ----
     R(a, b, c) = !Nc(a, b, c) ? Z : (a == unit || b == unit) ? O : get(Rtab, (a, b, c), Z)
-    transparent = [
-        a for a in labels
-        if all(!Nc(a, b, c) || isone(R(a, b, c) * R(b, a, c))
-               for b in labels, c in labels)
-    ]
+    transparent = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_MUGER_CENTER") do
+        [
+            a for a in labels
+            if all(!Nc(a, b, c) || isone(R(a, b, c) * R(b, a, c))
+                   for b in labels, c in labels)
+        ]
+    end
     center_kind = length(transparent) == 1 && only(transparent) == unit ? "trivial" :
                   length(transparent) == n ? "symmetric" : "nontrivial"
     merge!(base_data, Dict{String,Any}(
@@ -4232,31 +4291,63 @@ function _classify_modular_after_lower_loaded(loaded)
     # On the pseudo-unitary branch the canonical spherical dimensions are the
     # positive Frobenius-Perron dimensions.
     d = dFP
-    theta = Dict(a => (sum(Nv(a, a, c) * d[c] * R(a, a, c) for c in labels) / d[a]) for a in labels)
+    theta = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_CANONICAL_TWISTS") do
+        Dict(
+            a => (
+                sum(Nv(a, a, c) * d[c] * R(a, a, c)
+                    for c in labels) / d[a])
+            for a in labels)
+    end
     # Failure of the derived canonical twist to have finite order cannot refute
     # the already-proved braided category. It signals a convention/checker
     # mismatch in this stronger derived profile and therefore fails closed.
-    all(is_root_of_unity(theta[a]) for a in labels) ||
+    twists_have_finite_order = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_TWIST_ORDERS") do
+        all(is_root_of_unity(theta[a]) for a in labels)
+    end
+    twists_have_finite_order ||
         return (:UNRESOLVED,
                 "pseudo-unitary braided category proved, but the reconstructed " *
                 "canonical twist was not certified as finite order",
                 merge(base_data, Dict("lower_rung" => "braided_pseudounitary")))
 
-    D2 = sum(d[a]^2 for a in labels); Dtot = sqrt(D2)
+    D2, Dtot = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_TOTAL_DIMENSION") do
+        exact_squared_dimension = sum(d[a]^2 for a in labels)
+        (exact_squared_dimension, sqrt(exact_squared_dimension))
+    end
     iszero(Dtot) &&
         return (:UNRESOLVED, "canonical total quantum dimension D^2 = 0", base_data)
-    Sij(a, b) = sum(Nv(dual[a], b, c) * theta[c] / (theta[a] * theta[b]) * d[c] for c in labels) / Dtot
-    S = matrix(QQBAR, [Sij(labels[i], labels[j]) for i in 1:n, j in 1:n])
-    Cmat = matrix(QQBAR, [labels[j] == dual[labels[i]] ? O : Z for i in 1:n, j in 1:n])
-    Tv = [theta[labels[i]] for i in 1:n]
-    cc = sum(d[a]^2 * theta[a] for a in labels) / Dtot               # e^{2πic/8} (Gauss sum)
+    Sij(a, b) = sum(
+        Nv(dual[a], b, c) * theta[c] /
+            (theta[a] * theta[b]) * d[c]
+        for c in labels) / Dtot
+    S, Cmat, Tv, cc = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_MODULAR_DATA") do
+        exact_s = matrix(
+            QQBAR,
+            [Sij(labels[i], labels[j]) for i in 1:n, j in 1:n])
+        exact_c = matrix(
+            QQBAR,
+            [labels[j] == dual[labels[i]] ? O : Z
+             for i in 1:n, j in 1:n])
+        exact_t = [theta[labels[i]] for i in 1:n]
+        # e^{2πic/8} (Gauss sum)
+        exact_cc = sum(d[a]^2 * theta[a] for a in labels) / Dtot
+        (exact_s, exact_c, exact_t, exact_cc)
+    end
     # Exact root-of-unity phases are available directly from Calcium.  Preserve
     # both the label-indexed T data and its sorted relabelling-invariant
     # fingerprint as canonical rational strings.  `twist_h` remains a numeric
     # compatibility/display field for verdicts@v1; no scientific equality or
     # catalogue identity decision may depend on it.
-    twist_phase = Dict(a => _root_of_unity_phase(theta[a]) for a in labels)
-    twist_h_exact = sort(collect(values(twist_phase)))
+    twist_phase, twist_h_exact = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_TWIST_PHASES") do
+        exact_phases = Dict(
+            a => _root_of_unity_phase(theta[a]) for a in labels)
+        (exact_phases, sort(collect(values(exact_phases))))
+    end
     twist_h_by_label_exact = Dict(
         a => _rational_string(twist_phase[a]) for a in labels)
     braided_data = merge(copy(base_data), Dict{String,Any}(
@@ -4267,7 +4358,10 @@ function _classify_modular_after_lower_loaded(loaded)
     # Müger degeneracy is checked directly from the exact double braiding; the
     # derived S determinant is an independent consistency check, not the sole
     # classification oracle.
-    s_degenerate = iszero(det(S))
+    s_degenerate = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_S_DETERMINANT") do
+        iszero(det(S))
+    end
     center_degenerate = center_kind != "trivial"
     s_degenerate == center_degenerate ||
         return (:UNRESOLVED,
@@ -4287,9 +4381,26 @@ function _classify_modular_after_lower_loaded(loaded)
     # triviality of the Müger center has been proved, is treated as an
     # unresolved verifier/convention defect rather than a new mathematical
     # "non-modular" type.
-    ST = S * diagonal_matrix(Tv)
-    s_sym = (S == transpose(S)); s2c = (S * S == Cmat)
-    st3 = (ST * ST * ST == cc * (S * S)); gok = iszero(cc * conj(cc) - O)
+    ST = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_ST_MATRIX") do
+        S * diagonal_matrix(Tv)
+    end
+    s_sym = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_S_SYMMETRY") do
+        S == transpose(S)
+    end
+    s2c = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_S_SQUARED") do
+        S * S == Cmat
+    end
+    st3 = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_ST_CUBED") do
+        ST * ST * ST == cc * (S * S)
+    end
+    gok = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_GAUSS_NORM") do
+        iszero(cc * conj(cc) - O)
+    end
     if !(s_sym && s2c && st3 && gok)
         why = !s_sym ? "S not symmetric" : !s2c ? "S^2 != charge conjugation" :
               !st3 ? "(ST)^3 != e^{2πic/8} S^2" : "|Gauss| != 1"
@@ -4302,13 +4413,20 @@ function _classify_modular_after_lower_loaded(loaded)
     # A numeric complex pair is retained for plots and legacy reports, while
     # the scientific invariant is the exact root-of-unity phase.  Failure to
     # establish finite order cannot be replaced by a floating argument.
-    is_root_of_unity(cc) ||
+    gauss_has_finite_order = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_GAUSS_ORDER") do
+        is_root_of_unity(cc)
+    end
+    gauss_has_finite_order ||
         return (:UNRESOLVED,
                 "the exact modular identities hold, but the Gauss anomaly was " *
                 "not certified as a root of unity",
                 merge(braided_data,
                       Dict("lower_rung" => "nondegenerate_braided_pseudounitary")))
-    gauss_phase = _root_of_unity_phase(cc)
+    gauss_phase = _observed_exact_operation(
+            progress, "MODULAR_CLASSIFICATION_GAUSS_PHASE") do
+        _root_of_unity_phase(cc)
+    end
     central_charge_mod_8 = 8 * gauss_phase
     gz = cnum(cc)
     return (:MTC_pseudounitary,
@@ -4361,7 +4479,8 @@ function _verify_closed_scalar_loaded(
         scope = "single_exact_scalar_presentation",
         fusion = fusion,
         braided = braided,
-        classification = _classify_modular_after_lower_loaded(loaded))
+        classification = _classify_modular_after_lower_loaded(
+            loaded; progress = progress))
 end
 
 function _prepare_closed_scalar_object(path; progress = nothing)
@@ -4389,7 +4508,7 @@ verify_closed_scalar_object(path; progress = nothing) =
     _prepare_closed_scalar_object(
         path; progress = progress).verification
 
-function _verify_modular_loaded(loaded)
+function _verify_modular_loaded(loaded; progress = nothing)
     labels, unit, _, _, Rtab = loaded.data
     # Verify the complete lower rung before deriving any dimensions or modular
     # data. An invalid presentation must not be masked by a stronger-rung
@@ -4398,19 +4517,22 @@ function _verify_modular_loaded(loaded)
     # fusion data.
     has_nonunit = any(a != unit for a in labels)
     lower = if isempty(Rtab) && has_nonunit
-        _verify_fusion_category_loaded(loaded)
+        _verify_fusion_category_loaded(loaded; progress = progress)
     else
-        _verify_braided_loaded(loaded)
+        _verify_braided_loaded(loaded; progress = progress)
     end
     lower[1] == :PROVED || return lower
-    _classify_modular_after_lower_loaded(loaded)
+    _classify_modular_after_lower_loaded(loaded; progress = progress)
 end
 
-function verify_modular(path)
+function verify_modular(path; progress = nothing)
     loaded, input_error =
-        _safe_load(_load_scalar_spec_envelope, path)
+        _safe_load(
+            input_path -> _load_scalar_spec_envelope(
+                input_path; progress = progress),
+            path)
     input_error === nothing || return input_error
-    _verify_modular_loaded(loaded)
+    _verify_modular_loaded(loaded; progress = progress)
 end
 
 function _scalar_child_matches_parent(

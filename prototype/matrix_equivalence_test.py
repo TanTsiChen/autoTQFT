@@ -19,6 +19,10 @@ MODULE = os.path.join(HERE, "jl", "src", "MatrixEquivalence.jl")
 DUAL_BASIS_CHECKER = os.path.join(
     HERE, "jl", "src", "MatrixGaugeWitnessDualBasis.jl")
 DRIVER = os.path.join(HERE, "jl", "matrix_equivalence_driver.jl")
+RELATIVE_EXPERIMENT_DRIVER = os.path.join(
+    HERE, "jl", "matrix_relative_coefficient_home_experiment.jl")
+RELATIVE_EXPERIMENT_TEST = os.path.join(
+    HERE, "jl", "matrix_relative_coefficient_home_experiment_test.jl")
 BATTERY = os.path.join(HERE, "jl", "matrix_equivalence_test.jl")
 RELEASED_DRIVER = os.path.join(
     HERE, "jl", "candidate_equivalence_driver.jl")
@@ -85,6 +89,24 @@ def structural():
     assert "MatrixEquivalence" in driver
     assert "releases no rule" in driver
 
+    relative_experiment = _read(RELATIVE_EXPERIMENT_DRIVER)
+    assert "matrix-relative-coefficient-home-experiment@v1-candidate" in (
+        relative_experiment)
+    assert "_relative_coefficient_home" in relative_experiment
+    assert "coefficient_home_from_descriptor" in relative_experiment
+    assert "no_category_verdict_no_pair_verdict_no_db_write_no_resume" in (
+        relative_experiment)
+    assert '"endpoint_profile_reverified" => false' in relative_experiment
+    assert '"scientific_authority" => false' in relative_experiment
+    assert '"resume_authority" => false' in relative_experiment
+    assert '"descriptor" =>' not in relative_experiment
+
+    relative_experiment_test = _read(RELATIVE_EXPERIMENT_TEST)
+    assert "constructed_coordinates_exact" in relative_experiment_test
+    assert "descriptor_reconstructed_coordinates_exact" in (
+        relative_experiment_test)
+    assert "COEFFICIENT_HOME_RELATIVE_MERGE" in relative_experiment_test
+
     battery = _read(BATTERY)
     assert "replay_distinct_certificate" in battery
     assert "a4_neargroup_classification_certificate.json" in battery
@@ -140,6 +162,20 @@ def julia_battery():
     )
     if completed.returncode != 0:
         raise SystemExit("matrix equivalence Julia battery failed")
+    completed = subprocess.run(
+        [
+            julia,
+            "--startup-file=no",
+            "--history-file=no",
+            "--project=" + project,
+            RELATIVE_EXPERIMENT_TEST,
+        ],
+        cwd=os.path.join(HERE, "jl"),
+        check=False,
+    )
+    if completed.returncode != 0:
+        raise SystemExit(
+            "relative coefficient-home experiment Julia test failed")
     print("matrix_equivalence_test: Julia battery PASS")
 
 

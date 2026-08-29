@@ -1,6 +1,6 @@
 # Architecture
 
-> **2026-08-28 current orientation:** this document retains detailed
+> **2026-08-29 current orientation:** this document retains detailed
 > architectural history.  Current scientific order is owned by
 > [ROADMAP section 5](ROADMAP.md), while
 > [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
@@ -12,12 +12,17 @@
 > [2026-08-27 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
 > before treating older current/next prose as live status.  The current
 > [language/backend audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-> and [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
-> add a human architecture gate: Python-first new control, narrow adapters at
+> and accepted [ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> set Python-first new control, narrow adapters at
 > cross-language or replaceable native exact boundaries, solver review before
-> verifier migration, and no broad rewrite.  ADR 0052 is not accepted, ADR
-> 0012 remains governing, and the
-> inactive adapter candidate is not a production path.  The current
+> verifier migration, and no broad rewrite.  Its first scoped implementation
+> places the finite-symmetry search vertical in `prototype/search/` and the
+> configured Julia process-command boundary in `prototype/backends/`.
+> The v2 proposal adapter is the first consumer; it keeps its existing scrub,
+> I/O, progress, failure, and scientific semantics, and passes focused plus
+> real-runtime differential controls.  Old fixed-calibration executors were
+> removed rather than hidden behind shims.  Exact Julia/Nemo/Singular/Hecke
+> kernels remain until a proposition-scoped successor is qualified.  The current
 > reusable full-subcategory route identifies `R4_005` with the A1 level-7 even
 > subcategory and carries complete `N/F/R` through ordinary verification,
 > independent C6, SP2, independent C7, and public reopen.  It adds no generic

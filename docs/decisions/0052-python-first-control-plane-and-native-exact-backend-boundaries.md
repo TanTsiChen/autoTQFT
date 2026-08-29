@@ -1,8 +1,9 @@
 # 0052 — Python-first control plane and native exact-backend boundaries
 
-**Status:** proposed human rule-evolution decision, 2026-08-28; no migration,
-activation, verifier qualification, scientific result, release, writer,
-product, or genesis authority
+**Status:** accepted human rule-evolution decision, 2026-08-29;
+implementation proceeds one proposition-scoped cutover at a time; no backend
+qualification, scientific result, release, writer, product, or genesis
+authority follows from acceptance alone
 
 **Builds on:**
 [ADR 0012](0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md),
@@ -11,24 +12,20 @@ product, or genesis authority
 [ADR 0046](0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md),
 and [ADR 0051](0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
 
-## Proposal boundary
+## Decision boundary
 
-This record is not accepted.  ADR 0012 remains governing until a human reviews
-and accepts the exact successor text.  Inventorying the repository, adding a
-non-semantic shared launcher, or running a frozen differential does not imply
-acceptance.  If accepted, this record supersedes ADR 0012 only where the two
-decisions conflict; ADR 0012's structured-contract, independent-oracle, and
-no-prose-scraping rules remain in force.
-The current shared-process adapter candidate is therefore inactive and has no
-consumers.  A later accepted cutover must replace the selected local launcher
-after its dependency audit and qualification; it must not leave a second
-permanent execution framework beside it.
+The human review accepted all six decisions below on 2026-08-29.  This record
+supersedes ADR 0012 only where the two decisions conflict; ADR 0012's
+structured-contract, independent-oracle, and no-prose-scraping rules remain in
+force.  Acceptance authorizes the migration order and responsibility boundary,
+not a blanket source migration.  Each active cutover must replace one selected
+local launcher after its dependency audit and qualification; it must not leave
+a second permanent execution framework beside it.
 
 A read-only Python owner now binds the already selected frozen Z14 target bytes
 and declared finite denominator without importing the adapter or executing a
-backend.  That ADR-0012-compatible input-control step does not accept this
-proposal, qualify a process boundary, freeze a runtime budget, or authorize a
-Z14 solver call.
+backend.  That input-control step does not qualify a process boundary, freeze
+a runtime budget, or authorize a Z14 solver call.
 
 The supporting static evidence and migration matrix are recorded in the
 [2026-08-28 architecture audit](../reports/python-julia-native-backend-architecture-audit-2026-08-28.md).
@@ -59,7 +56,7 @@ work.  Changing the host language alone does not remove that complexity.
 Conversely, waiting for every external reproduction or a full exact-core
 rewrite would incorrectly serialize the ADR-0051 rapid search line.
 
-## Proposed decisions
+## Decisions
 
 ### D1 — Python is the default first-party control language
 
@@ -168,7 +165,7 @@ Success is measured by fewer duplicated boundaries, preserved propositions,
 complete typed outcomes, better observability, and fixed-workload performance
 or maintenance evidence.  It is not measured by Python/Julia file ratios.
 
-## Consequences if accepted
+## Consequences
 
 - The repository gains one shared Python-to-Julia proposal-runtime adapter
   before new Z14 execution; broader process modes are added only for a selected
@@ -182,9 +179,9 @@ or maintenance evidence.  It is not measured by Python/Julia file ratios.
 - Any later removal of a direct boundary occurs only after all live consumers,
   tests, compatibility obligations, and historical replay needs are audited.
 
-## Human review questions
+## Accepted human decision
 
-Acceptance requires explicit agreement on all of the following:
+The 2026-08-29 review explicitly accepted all of the following:
 
 1. Python is the default for new first-party control code.
 2. Julia exceptions are restricted to exact kernels, measured threaded
@@ -197,7 +194,7 @@ Acceptance requires explicit agreement on all of the following:
 
 ## Nonclaims
 
-This proposal does not establish that Python is mathematically safer or faster
+This decision does not establish that Python is mathematically safer or faster
 than Julia, that any native backend is equivalent to the current one, that R4
 has converged, that Z14 is categorifiable, that a Julia module may be deleted,
 or that any candidate, database, writer, release, product, or genesis state is

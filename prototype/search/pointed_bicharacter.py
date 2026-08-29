@@ -44,12 +44,13 @@ _RULESET_PREFIX = "symmetry-pointed-bicharacter-ruleset-sha256-"
 _CONSTRUCTION_PREFIX = "symmetry-pointed-bicharacter-construction-sha256-"
 _DOMAIN = b"autoTQFT\0symmetry-pointed-bicharacter@v1\0"
 _HERE = Path(__file__).resolve().parent
-_ROOT = _HERE.parent
+_PROTOTYPE = _HERE.parent
+_ROOT = _PROTOTYPE.parent
 _SCHEMA_PATH = (
-    _HERE / "schemas" /
+    _PROTOTYPE / "schemas" /
     "symmetry_pointed_bicharacter_parameter_v1_candidate.schema.json")
 _IMPLEMENTATION_FILES = (
-    "prototype/symmetry_pointed_bicharacter.py",
+    "prototype/search/pointed_bicharacter.py",
     "prototype/schemas/"
     "symmetry_pointed_bicharacter_parameter_v1_candidate.schema.json",
     "prototype/db_schema.py",

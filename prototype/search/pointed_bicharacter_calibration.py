@@ -28,12 +28,11 @@ import jsonschema
 import canonical_identity as CI
 import db_schema as DBS
 import solver_verifier_proposal_adapters as PROPOSAL
-import symmetry_pointed_bicharacter as CONSTRUCTOR
+from . import pointed_bicharacter as CONSTRUCTOR
 import theory_agent_run_manifest as AGENT_RUN
 import theory_candidate as CANDIDATE
-import theory_symmetry_pointed_bicharacter_first_calibration as FIRST
-import theory_symmetry_pointed_bicharacter_method_experiment as EXPERIMENT
-import theory_symmetry_pointed_bicharacter_proposal_response as RESPONSE
+from . import pointed_bicharacter_experiment as EXPERIMENT
+from . import pointed_bicharacter_response as RESPONSE
 
 
 OBSERVATION_SCHEMA = (
@@ -45,6 +44,8 @@ _DOMAIN = b"autoTQFT\0pointed-v4-generated-calibration@v1\0"
 _AUTHORITY = "real_model_proposal_calibration_no_scientific_or_lifecycle_authority"
 _PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
 _ROOT_FIXED_FILES = frozenset({"response.json", "agent-run.json"})
+CONTROL_RULESET = "v4-lexicographic-first-four@v1"
+CONTROL_CODES = ("0010", "0011", "0100", "0101")
 _FALSE_AUTHORITIES = {
     "scientific_authority": False,
     "execution_authority": False,
@@ -146,8 +147,7 @@ def _manifest_from_raw(raw, response_raw):
             profile="theory-proposer-experiment",
             backend="openai-compat",
             adjudicator=(
-                "theory_symmetry_pointed_bicharacter_proposal_response."
-                "validate"),
+                "search.pointed_bicharacter_response.validate"),
             artifact_prefix="proposals/theory/",
             wall_time_budget_seconds=1800,
             max_output_tokens=4096)
@@ -213,7 +213,7 @@ def materialize_inputs(root_directory, response_raw, manifest_raw):
 
     control_plan, guided_plan = EXPERIMENT.build_paired_plans(
         RESPONSE.EXPERIMENT_KEY,
-        deterministic_ruleset=FIRST.CONTROL_RULESET,
+        deterministic_ruleset=CONTROL_RULESET,
         llm_ruleset=RESPONSE.PRODUCER_RULESET,
         llm_producer_kind="untrusted_worker",
         proposal_slots=RESPONSE.PROPOSAL_COUNT)
@@ -222,8 +222,8 @@ def materialize_inputs(root_directory, response_raw, manifest_raw):
     control_raws = tuple(
         _candidate(
             root, "deterministic-%02d" % ordinal, parameters[code],
-            "deterministic_enumerator", FIRST.CONTROL_RULESET)
-        for ordinal, code in enumerate(FIRST.CONTROL_CODES, 1))
+            "deterministic_enumerator", CONTROL_RULESET)
+        for ordinal, code in enumerate(CONTROL_CODES, 1))
     guided_raws = tuple(
         _candidate(
             root, "llm-guided-%02d" % ordinal, parameters[code],
@@ -239,7 +239,7 @@ def materialize_inputs(root_directory, response_raw, manifest_raw):
         "manifest_raw": manifest_raw,
         "control_plan": control_plan,
         "guided_plan": guided_plan,
-        "control_codes": tuple(FIRST.CONTROL_CODES),
+        "control_codes": CONTROL_CODES,
         "guided_codes": tuple(response["matrix_codes"]),
         "control_raws": control_raws,
         "guided_raws": guided_raws,
@@ -433,7 +433,7 @@ def validate_observation(document):
         body["deterministic_plan"], body["llm_guided_plan"])
     expected_control, expected_guided = EXPERIMENT.build_paired_plans(
         RESPONSE.EXPERIMENT_KEY,
-        deterministic_ruleset=FIRST.CONTROL_RULESET,
+        deterministic_ruleset=CONTROL_RULESET,
         llm_ruleset=RESPONSE.PRODUCER_RULESET,
         llm_producer_kind="untrusted_worker",
         proposal_slots=RESPONSE.PROPOSAL_COUNT)
@@ -461,7 +461,7 @@ def validate_observation(document):
             "deterministic_control", "llm_guided"}:
         _reject("generated symmetry frozen-input arms changed")
     for arm, codes, evaluation in (
-            ("deterministic_control", FIRST.CONTROL_CODES, control),
+            ("deterministic_control", CONTROL_CODES, control),
             ("llm_guided", response["matrix_codes"], guided)):
         rows = bindings[arm]
         evaluation_rows = evaluation["body"]["rows"]

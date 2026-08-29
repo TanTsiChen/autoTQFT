@@ -569,7 +569,7 @@ must content-bind them first.
 |---|---|---|---|---|---|
 | propose-lattice-model | proposer | session (no tools) | `lattice_contracts.validate_lattice_model` | `proposals/lattice_models/` | 3 |
 | experimental-propose-structured-ansatz | theory-proposer-experiment | session (no tools; `openai-compat`, with fake only for hermetic tests) | `theory_structured_ansatz_proposal_response.validate` | `proposals/theory/` | 2 |
-| experimental-propose-symmetry-parameter | theory-proposer-experiment | session (no tools; `openai-compat`, with fake only for hermetic tests) | `theory_symmetry_pointed_bicharacter_proposal_response.validate` | `proposals/theory/` | 2 |
+| experimental-propose-symmetry-parameter | theory-proposer-experiment | session (no tools; `openai-compat`, with fake only for hermetic tests) | `search.pointed_bicharacter_response.validate` | `proposals/theory/` | 2 |
 | audit-claims | claims-audit | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 | audit-docs-consistency | docs-consistency | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 | algorithm-proposal | algorithm-proposer | session (Read/Glob/Grep/Bash) | `algorithm_contracts.validate_algorithm_proposal`; advisory only, bound to its wall digest | `proposals/algorithms/` | 2 |

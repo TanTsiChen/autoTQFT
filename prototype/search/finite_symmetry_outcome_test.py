@@ -16,11 +16,11 @@ import tempfile
 import canonical_identity as CI
 import discovery_candidate_context as CONTEXT
 import solver_verifier_proposal_adapters as PROPOSAL
-import symmetry_braided_tambara_yamagami_v4 as BRAIDED_TY
-import symmetry_pointed_bicharacter as POINTED
-import symmetry_pointed_quadratic_form_v4 as POINTED_QUADRATIC
+from . import braided_ty_v4 as BRAIDED_TY
+from . import pointed_bicharacter as POINTED
+from . import pointed_quadratic_v4 as POINTED_QUADRATIC
 import theory_candidate as CANDIDATE
-import theory_finite_symmetry_complete_scalar_braided_outcome as BRIDGE
+from . import finite_symmetry_outcome as BRIDGE
 
 
 def _rejects(action, label):
@@ -263,7 +263,7 @@ def main():
             "rat": [-1, 1]}
 
     print(
-        "theory_finite_symmetry_complete_scalar_braided_outcome_test: PASS "
+        "search.finite_symmetry_outcome_test: PASS "
         "families=3 method_neutral_spec=true verifier_owner=shared "
         "interrupted=0-complete resume=false authority=false")
 

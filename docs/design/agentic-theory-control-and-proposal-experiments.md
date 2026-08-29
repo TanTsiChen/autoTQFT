@@ -8,6 +8,20 @@ specialized AI topological-data proposer remains an experimental decision
 **Purpose:** separate the required main-agent control architecture from the
 open question of whether a theory-proposal subagent improves scientific search
 
+**2026-08-29 implementation-layout successor:** accepted
+[ADR 0052](../decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+keeps new proposal/search control in Python.  The active finite-symmetry
+vertical now lives in `../../prototype/search/`, spanning strict real-response
+validation, deterministic complete-`N/F/R` constructors, matched method
+evaluation, retained outcomes, and the bounded pointed-quadratic campaign.
+Two fixed historical calibration executors were removed rather than preserved
+through import wrappers.  Configured Julia command construction for the first
+selected v2 consumer now crosses `../../prototype/backends/julia_process.py`;
+the consumer retains all I/O, failure, progress, accounting, and scientific
+semantics.  This organization changes no proposal share or authority.  The
+real pointed-V4 model response remains unrun; deterministic symmetry work
+continues without waiting for it, R4, or external-database closure.
+
 **2026-08-27 proposal-portfolio successor:**
 [ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
 keeps one controlling agent but treats LLM proposal as one replaceable method,
@@ -1004,16 +1018,16 @@ comparison answer, or proposal-method selection.
 
 The equal-slot `Z5+5` denominator and common seed-to-exact-`b` boundary are now
 frozen.  The mechanical arm has accounted for all 48 slots and retains 23
-exact occurrences under ten exact-invariant coordinate keys.  Four complete
-survivor bundles currently deep-reopen with the unchanged general matrix
-verifier equal to `PROVED`.  The preselected survivor-1-versus-10 run produced
+exact occurrences under ten exact-invariant coordinate keys.  All ten complete
+survivor bundles deep-reopen with the unchanged general matrix verifier equal
+to `PROVED`.  The preselected survivor-1-versus-10 run produced
 a replayed exact permutation-gauge witness, but a stricter current replay found
 that its artifact mislabeled the structured search as a direct hit.  The
 mathematical equivalence remains a historical observation; the root is not
-current category-v2 or partition evidence.  Regenerate it from the corrected
-producer before counting the selected edge.  No quotient of all ten keys
-follows.  Complete the remaining mechanical
-compile/verify/equivalence calibration, then freeze the measured execution
+current category-v2 or partition evidence.  A corrected root and fresh
+category-v2 handoff now close that selected edge; no quotient of all ten keys
+follows.  Complete the remaining planner-selected equivalence calibration,
+then freeze the measured execution
 budget before opening the already frozen `Z14+14` discovery target.  The
 [pointed-V4 calibration review](../reports/pointed-v4-terminal-calibration-and-next-stratum-selection-2026-08-27.md)
 records why that target is selected but still gated.  LLM participation

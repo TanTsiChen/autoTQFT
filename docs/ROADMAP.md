@@ -1,11 +1,11 @@
 # Scope, stages, status — the canonical map
 
-> **2026-08-28 architecture and state-reconciliation successor:** the
+> **2026-08-29 architecture and mainline-refactor successor:** the
 > [whole-repository language/backend audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-> establishes a reproducible tracked-file inventory and proposes
+> establishes a reproducible tracked-file inventory, and the human review has
+> accepted
 > [ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md).
-> ADR 0052 is not accepted: ADR 0012 remains governing until explicit human
-> review.  The proposed cut makes Python the default new control plane,
+> The accepted cut makes Python the default new control plane,
 > consolidates cross-language or replaceable native exact boundaries behind
 > narrow structured adapters, permits Julia
 > only for justified exact/threaded/independent-compatibility kernels, places
@@ -14,16 +14,19 @@
 > first long call.  It does not require eliminating the current Julia exact
 > kernel before Z14 and does not authorize a cosmetic rewrite or custom large
 > C/C++ kernel.
-> A v2 AST refinement separates 349 concrete Python standard-library process
-> callsites from the older broad file-level signal.  Ninety-three callsites
-> visibly carry a Julia or `.jl` token; 256 remain backend-unresolved at the
-> callsite.  It proves neither runtime reachability nor a cutover denominator,
-> so architecture work remains consumer- and proposition-scoped.
-> A focused shared-process adapter candidate now exists but is deliberately
-> inactive: no source-bound scientific consumer has been rewired.  Acceptance
-> must be followed by consumer-specific dependency review and qualification,
-> and each cutover must remove its displaced local launcher rather than leave
-> two permanent execution frameworks.
+> The first consumer-scoped cutover is implemented and qualified: the v2
+> proposal adapter delegates only configured Julia command construction to
+> `prototype/backends/julia_process.py`; its environment scrub, process I/O,
+> typed output/failure semantics, progress, and accounting remain local.  The
+> shared boundary shape tests, dependency-closure controls, and a real Julia
+> end-to-end differential pass.  The active finite-symmetry search chain is
+> grouped under `prototype/search/`, and two superseded fixed-calibration
+> executors were deleted rather than wrapped.  This is the first reduction of
+> real boundaries and root-level code, not a migration denominator or blanket
+> rewrite.  Next: run the real four-plus-four model calibration when provider
+> configuration exists; continue deterministic symmetry search meanwhile;
+> compare solver backends on fixed exact workloads; retire Julia driver/glue
+> only when pulled by a live consumer; consider the canonical verifier last.
 >
 > **2026-08-28 exact-pair provenance correction:** the historical
 > exact-`e6b475d7` Z5 survivor-1-versus-10 root contains a valid exact
@@ -3267,7 +3270,7 @@ own lane*.  Current cross-lane priority is:
 
 | priority | active outcome | stop/review boundary |
 |---|---|---|
-| E0 | execute only the Z5 planner-selected pairs beginning with survivor 10 versus 7 and close the selected finite equivalence scope; obtain human disposition of proposed ADR 0052; consolidate the Z14 Python-to-exact-backend boundary; then freeze the controlled execution/profile/resume budget and open the already frozen source-blind `Z14+14` discovery target; run the matched clean-context LLM arm only when its real harness exists; retain GAP-assisted structured controls | all ten Z5 representatives are verifier-positive and one pair is equivalent, but no selected partition exists; neither unclosed equivalence, an unaccepted architecture proposal, nor one pair permits method advantage, rank-eight widening, or a Z14 solver call before its explicit gates |
+| E0 | finish the rapid-search vertical: run the real four-plus-four LLM calibration when a provider is configured, continue deterministic symmetry-family construction meanwhile, and retain only complete exact `N/F/R` that pass the ordinary verifier and identity/equivalence path; close planner-selected Z5 pairs as the smaller opening preflight, then extend the accepted shared backend boundary to the selected Z14 execution, freeze its controlled execution/profile/resume budget, and open the source-blind `Z14+14` target | neither an unconfigured model, unfinished R4/external work, nor architecture migration blocks deterministic search development; unclosed Z5 equivalence still blocks the selected Z14 long call, and no partial proposal, one pair, or calibration permits method advantage, rank-eight widening, novelty, or release claims |
 | E1 | conservatively rerun A1 differential level 13 after importing only complete levels 5--12; improve solver, verifier, observability, and equivalence from real A1/R4/Z5 and bounded-pilot evidence while the two retained immutable R4 computations continue | accept only exact-output/equation-preserving changes; no live run is patched, no incomplete A1 level is reused, and no nonterminal R4 arm selects production policy |
 | E2 | advance complete source-owned AnyonWiki/GHY/Kac profiles and the zero-unresolved external benchmark in parallel; advance the lane-neutral product comparison/release boundary only at its own dependency nodes, with construction-edge proposal, independent replay, admission/catalog closure, and P1/P2 integration kept distinct | neither line supplies proposal answers or blocks retaining a narrower exact category; each grants only its selected claim, and a proposal edge is never an admitted product edge |
 | E3 | attach claim-selected assurance, three-database status, and common-writer admission to selected exact internal identities | no status or product claim is inferred from local validity, a name, same rank, same `N`, or a nonempty relabelling fibre |
@@ -3297,9 +3300,10 @@ target binding rather than an execution framework.  It reopens the exact
 existing schema, source firewall, six cyclic unit parameters, 36 branches,
 and 239-per-branch/8,604-total residual denominator.  Focused real-Z14,
 generic-Z5, mutation, canonical-byte, and direct-file controls pass.  Julia
-still owns exact algebraic target re-derivation; the inactive process adapter
-has no consumer; ADR 0052 remains proposed; no budget is frozen and no Z14
-solver call, scientific verdict, or resume authority follows.
+still owns exact algebraic target re-derivation.  The accepted shared process
+adapter has one qualified v2 proposal consumer but the Z14 execution consumer
+and budget remain unopened; no Z14 solver call, scientific verdict, or resume
+authority follows.
 
 The shared exact-verifier progress callback now exposes its already measured
 elapsed time as a typed nonnegative field as well as retained display text.
@@ -4517,7 +4521,7 @@ weakened.
 | `T-45` | Genesis | Final union-blind clean-room replay and three-source native-profile validation report, with exact category mappings, compatibility-fiber status, scientific-error dossiers, and source-integrity dispositions reported separately and zero unresolved records. |
 | `T-KB-CHAR` | Genesis | The [classification-semantics audit](reports/modular-category-classification-semantics-authority-audit-2026-07-28.md) confirms that the exact verifier foundation is sound but the flat KB vocabulary is not genesis-ready: `classification.type` is overloaded, all 5,029 current `derived` rows are numeric `twist_h` only, and all 189 family-tag occurrences on 69 entries are external GHY fingerprint matches. ADRs [0025](decisions/0025-open-world-faceted-modular-category-atlas.md) through [0033](decisions/0033-global-selected-run-edge-catalog-assembly.md) fix the design direction; the [MC-1 through MC-6 science-first audit](reports/mc1-mc6-science-first-goal-alignment-audit-2026-07-28.md) clears all six designs for implementation only under their release-blocking obligations. Proposal all-occurrence disposition, four-view, and explicit-domain count mechanisms now pass synthetic adversarial controls, but no real legacy root is thereby migrated or released. Release the successor registry/schemas/writer, including native-profile external reproduction separate from exact mapping; inventory and disposition every legacy identity and semantic occurrence; migrate source material only to the annex; independently regenerate exactly-once product claims and construction lineage; and rebuild separated citable, scope-disclosing views without information loss. No current compatibility field or index acquires successor authority. |
 | `AUD-9` | Genesis | Materialize entry-to-spine joins after `T-SPINE`; it cannot establish novelty for a candidate. |
-| `T-AI-PROPOSE` | Research method | Controlled candidate-yield experiment only. The pointed and braided-TY `V4` 4+4 controls reached complete exact `N/F/R`, canonical verification, and SP2 identity but were known/synthetic calibrations with no hidden-inference attestation, so neither selects an LLM share. The A4/`Aff_1(F5)` and `Z3+3` routes separately calibrate genuine-multiplicity and Cuntz-invariant-to-complete-F compilation; they are known fusion-category controls, not discovery. The frozen `Z5+5` target has 12 pairing/`a`/`c` branches and 41 residuals per branch; its equal 48+48 plan binds one common solve/exact/compiler/verifier route and only a local fully returned seed-slot interruption boundary. The mechanical arm has accounted for all 48 slots, retaining 23 exact occurrences under ten exact-invariant coordinate keys. Eight complete survivor bundles (1, 2, 3, 5, 6, 8, 9, and 10) freshly reopen with the unchanged matrix verifier equal to `PROVED`; survivors 4 and 7 have current-replayed compilations and active fresh canonical verifiers but remain nonterminal. The historical survivor-1-versus-10 root retains a valid exact permutation witness but is ineligible for current handoff because it mislabeled the structured route as direct; the qualified `f43d2c19` successor and fresh category-v2 handoff now close that pair edge, while the ten-member partition waits for 4/7 and planner-selected comparisons. The clean-context LLM response remains honestly absent; this blocks matched method evidence, not deterministic completion. The pointed-V4 review selects the pre-registered, still-unopened `Z14+14` blind-discovery target—36 branches and 239 residuals per branch, 8,604 slots, SHA-256 `8ae2dc12...`—behind terminal Z5 mechanical compilation/verification/equivalence, human disposition of proposed ADR 0052, a shared backend boundary, and a separately frozen Z14 execution budget. Residual-slot counts are not equation ranks. Partial numerical state, complete F, verified-category roots, terminal campaigns, published data, and databases are never generic resume inputs. No arm owns negative, global-quotient, census, completeness, proposal-method advantage, permanent share, novelty, admission, release, writer, product, or lifecycle authority. |
+| `T-AI-PROPOSE` | Research method | Controlled candidate-yield experiment only. The pointed and braided-TY `V4` 4+4 controls reached complete exact `N/F/R`, canonical verification, and SP2 identity but were known/synthetic calibrations with no hidden-inference attestation, so neither selects an LLM share. The A4/`Aff_1(F5)` and `Z3+3` routes separately calibrate genuine-multiplicity and Cuntz-invariant-to-complete-F compilation; they are known fusion-category controls, not discovery. The frozen `Z5+5` target has 12 pairing/`a`/`c` branches and 41 residuals per branch; its equal 48+48 plan binds one common solve/exact/compiler/verifier route and only a local fully returned seed-slot interruption boundary. The mechanical arm has accounted for all 48 slots, retaining 23 exact occurrences under ten exact-invariant coordinate keys. All ten survivor bundles freshly reopen with the unchanged matrix verifier equal to `PROVED`. The historical survivor-1-versus-10 root retains a valid exact permutation witness but is ineligible for current handoff because it mislabeled the structured route as direct; the qualified `f43d2c19` successor and fresh category-v2 handoff close that pair edge, while the ten-member partition waits for planner-selected comparisons. The clean-context LLM response remains honestly absent; this blocks matched method evidence, not deterministic completion. The pointed-V4 review selects the pre-registered, still-unopened `Z14+14` blind-discovery target—36 branches and 239 residuals per branch, 8,604 slots, SHA-256 `8ae2dc12...`—behind terminal Z5 mechanical compilation/verification/equivalence, the accepted ADR 0052 boundary, a selected Z14 execution consumer, and a separately frozen Z14 execution budget. The first v2 shared-boundary consumer is qualified, but it does not itself open Z14. Residual-slot counts are not equation ranks. Partial numerical state, complete F, verified-category roots, terminal campaigns, published data, and databases are never generic resume inputs. No arm owns negative, global-quotient, census, completeness, proposal-method advantage, permanent share, novelty, admission, release, writer, product, or lifecycle authority. |
 | `T-LIT-KNOWLEDGE` | Discovery proposal knowledge (in progress) | The first authority-free context/attribution interface is implemented: inspected-source metadata and concise non-verbatim proposal notes can be rendered for an untrusted proposer, while a fixed candidate's exact envelope, payload, claim request, and verifier input remain independent of context provenance and retrieval order. An initial three-entry seed covers one symmetry construction, one structural search strategy, and one exact obstruction using already inspected repository references. No broad corpus, retrieval connector, registered theory-proposer profile, or yield/diversity experiment exists yet. Continue building the essential open-literature knowledge plane accepted by ADR 0047: inspected papers, books, citation graphs, and retrieval may improve constructions, theorem hypotheses, ansatzes, equivalence strategies, interpretation, and campaign direction before and during proposal generation. This project-level capability is required, while no individual candidate requires a citation or exhaustive literature search. Literature-derived outputs remain untrusted proposals; exact verification and claim-selected evidence own every verdict. The lane must keep exact external-database rows and post-freeze comparison answers behind the source firewall, must measure verified yield and diversity rather than retrieval volume, and must not introduce an exhaustive-literature denominator or an admission blocker. Any external result actually used to support a scientific claim still closes `T-SCI-REF`. |
 | `T-WITT` | Downstream characterization/realization | Valuable for physical prioritization and lattice-realization seeds after a modular candidate exists; not a category-consistency or novelty gate. |
 | `AUD-4` | Maintenance | Correct a prototype README self-test overclaim. |

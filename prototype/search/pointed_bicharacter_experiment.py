@@ -26,7 +26,7 @@ import canonical_identity as CI
 import solver_verifier_causal_survivor_identity as IDENTITY
 import solver_verifier_complete_scalar_category_identity as SCALAR_IDENTITY
 import solver_verifier_proposal_adapters as PROPOSAL
-import symmetry_pointed_bicharacter as CONSTRUCTOR
+from . import pointed_bicharacter as CONSTRUCTOR
 
 
 PLAN_SCHEMA = (

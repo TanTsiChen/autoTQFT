@@ -68,6 +68,8 @@ _CONTROLLER_FILES = (
     "prototype/solver_verifier_causal_proposal_profile_v3_candidate.py",
     "prototype/solver_verifier_causal_proposal_profile_v2_candidate.py",
     "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
+    "prototype/backends/__init__.py",
+    "prototype/backends/julia_process.py",
     "prototype/solver_verifier_proposal_adapters.py",
     "prototype/solver_verifier_contract.py",
     "prototype/production_specs.py",

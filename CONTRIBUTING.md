@@ -39,24 +39,30 @@ claim-specific policy requires them. Fresh replay protects persisted bytes and
 causality but is not automatically algorithmic independence. See
 [ADR 0046](docs/decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
 
-Under accepted [ADR 0012](docs/decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md),
-Python and Julia are complementary implementation layers, not replaceable
-complete theory backends. Julia owns the declared expensive exact kernels and
-reusable mathematical contexts; Python owns scientific control, lossless
-source/occurrence accounting, typed contracts and failures, orchestration,
-cheap routing, and lookup.  The
+Under accepted [ADR 0012](docs/decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md)
+as narrowed by accepted
+[ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md),
+Python is the default for new scientific control, search, accounting,
+orchestration, and reporting. Julia is retained where a selected proposition
+still needs a current exact Nemo/Singular/Hecke kernel, a measured threaded
+kernel, or independent/historical replay. The
 [2026-08-28 architecture audit](docs/reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-and [proposed ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
-would make Python the default for new control code, consolidate cross-language
-or control-selected native exact processes behind narrow adapters, and review
-solver migration before the canonical verifier.  That proposal is not
-accepted: do not migrate an active
-consumer or treat the inactive adapter candidate as production until the human
-rule-evolution gate and its focused differential close.  Run a cross-route
+records the static inventory and ordered migration. Cross-language or control-
+selected native exact processes use narrow adapters, and solver migration is
+reviewed before the canonical verifier. Migrate one audited consumer at a
+time, include the new dependency in its source closure, and remove displaced
+launch mechanics rather than retain parallel frameworks. Run a cross-route
 differential when it qualifies a changed production route or the selected
 claim requires that evidence. Do not require routine double execution for
 every candidate, and do not delete an owned language-specific capability under
 the label of deduplication.
+
+Current mainline code belongs in coherent packages rather than the flat
+`prototype/` root: the active finite-symmetry proposal-to-retained-outcome
+vertical is in `prototype/search/`, and selected exact process boundaries are
+in `prototype/backends/`. Do not add import shims for deleted, unreleased
+historical modules. Historical and released artifacts remain bound to their
+original source bytes and are not migrated in place.
 
 Scientific priority also governs task selection. State the current scientific
 claim, build its required proof and data-integrity path, and optimize that path

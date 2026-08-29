@@ -39,6 +39,8 @@ _CONTROLLER_SNAPSHOT_FILES = (
     "prototype/solver_verifier_causal_proposal_campaign.py",
     "prototype/singular_native_protocol_telemetry.py",
     "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
+    "prototype/backends/__init__.py",
+    "prototype/backends/julia_process.py",
 )
 _SNAPSHOT_FILES = (
     _DRIVER_RELATIVE,

@@ -14,7 +14,7 @@ from pathlib import Path
 import jsonschema
 
 import canonical_identity as CI
-import symmetry_pointed_bicharacter as CONSTRUCTOR
+from . import pointed_bicharacter as CONSTRUCTOR
 
 
 SCHEMA = "symmetry-pointed-bicharacter-proposal-response@v1-candidate"
@@ -43,8 +43,9 @@ _FALSE_AUTHORITIES = {
     "permanent_proposer_role_authority": False,
 }
 _HERE = Path(__file__).resolve().parent
+_PROTOTYPE = _HERE.parent
 _SCHEMA_PATH = (
-    _HERE / "schemas" /
+    _PROTOTYPE / "schemas" /
     "theory_symmetry_pointed_bicharacter_proposal_response_v1_candidate."
     "schema.json")
 

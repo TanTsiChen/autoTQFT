@@ -1,18 +1,22 @@
 # Handover — the science, the arc of the design, and the working style
 
-> **2026-08-28 handover successor:** the project is in rapid scientific
+> **2026-08-29 handover successor:** the project is in rapid scientific
 > development, with the immediate loop and ordered open work owned by
 > [ROADMAP section 5](ROADMAP.md) and
 > [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md).
-> The whole-repository language/backend audit and
-> [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
-> are an explicit P0 architecture gate: Python is proposed as the default new
+> The whole-repository language/backend audit and accepted
+> [ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> are an explicit P0 architecture line: Python is the default new
 > control plane, cross-language or replaceable native exact boundaries use
 > narrow adapters, solver migration
 > precedes verifier migration, and no large custom C/C++ kernel enters the
-> critical path.  ADR 0012 still governs.  The shared process-adapter candidate
-> is inactive and must not be wired into a source-bound consumer before human
-> review and affected qualification.  The v2 audit finds 349 AST-resolved
+> critical path.  ADR 0012's structured-contract and evidence-separation rules
+> survive where they do not conflict. The first selected v2 proposal consumer
+> now uses `prototype/backends/julia_process.py` only for configured command
+> construction and passes focused plus real-runtime differential controls.
+> The active finite-symmetry vertical is grouped under `prototype/search/`;
+> two historical fixed-calibration executors were removed rather than wrapped.
+> The v2 audit finds 349 AST-resolved
 > Python process callsites, only 93 with a visible Julia/`.jl` command token;
 > unresolved helpers and unproved runtime reachability prevent either count
 > from becoming a migration list.
@@ -47,8 +51,9 @@
 > novelty, or method advantage.  A read-only Python owner now binds the frozen
 > target bytes, digest, artifact ID, source firewall, 36 branches, and
 > 239/8,604 residual denominator.  It neither re-derives Julia's exact roots
-> nor imports the inactive adapter, executes a backend, freezes the budget, or
-> opens Z14; proposed ADR 0052 is still unaccepted.  The preselected Z5
+> nor imports the shared process backend, executes a backend, freezes the budget,
+> or opens Z14.  Accepted ADR 0052 and the first qualified v2 consumer do not
+> themselves authorize that Z14 execution.  The preselected Z5
 > survivor-1-versus-10 pair
 > produced a replayed exact permutation-gauge witness at commit `e6b475d7`,
 > but current persisted replay found its structured-search route mislabeled as

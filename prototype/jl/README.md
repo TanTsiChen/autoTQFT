@@ -8,16 +8,17 @@ complete-category proposal adapter. That fixed S3/D11/A4 control materializes
 complete exact `N/F/R` and passes the ordinary scalar/matrix verifier routes.
 It does not make GAP a verifier or a generic solver, and all higher authorities
 remain false. See [ADR 0051](../../docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
-and the [current repository audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md).
+and the [2026-08-27 repository baseline audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md).
 
 The [2026-08-28 whole-repository language/backend audit](../../docs/reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-and [proposed ADR 0052](../../docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+and accepted [ADR 0052](../../docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
 place future search, campaign, resume, and reporting control in Python by
 default while retaining qualified Julia/Nemo/Singular/Hecke kernels behind a
-narrow cross-language process boundary.  The proposal reviews solver migration
+narrow cross-language process boundary.  The decision orders solver migration
 before the canonical verifier and does not authorize deleting or translating
-this tree by file count.  ADR 0052 is not accepted; ADR 0012 remains governing,
-and the shared Python process-adapter candidate has no active consumer.
+this tree by file count. The first selected v2 proposal consumer now uses
+`../backends/julia_process.py` only for configured command construction; the
+Julia exact driver and all caller-owned scientific semantics remain unchanged.
 
 The exact-arithmetic verifier engine. Chosen over sympy/Sage after a layered benchmark: building a
 primitive-element number field for the degree≥3 F-symbol frontier stalls in BOTH sympy
@@ -40,8 +41,8 @@ route source inventory. This is a current-reader integration defect, not a
 Julia category-algebra verdict; add a current-aware route validator without
 loosening exact profile checks or editing any frozen reader.
 See [ROADMAP section 5](../../docs/ROADMAP.md) for current status and the
-[current repository audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
-for current point-in-time evidence.
+[2026-08-27 repository baseline audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
+for its point-in-time evidence.
 
 ## Files
 - `src/Exact.jl` — algebraic-number core: new `spec@v3` values use a primitive
@@ -125,6 +126,15 @@ for current point-in-time evidence.
   process. The committed `Z5+5` calibration and `Z14+14` blind-discovery
   targets select no proposal method and grant no category, equivalence,
   comparison, novelty, or lifecycle authority.
+- `src/CyclicNearGroupCorollary5Equivalence.jl` is a bounded exact theorem
+  kernel over two already validated cyclic near-group invariant artifacts.  It
+  exhausts the finite unit group of `Z_n` and compares the Corollary-5
+  `c`/pairing/`a`/`b` tuple exactly.  The focused `Z3+3` controls cover a
+  positive automorphism orbit, exact separation of the conjugate branch,
+  replay, malformed input, and tamper rejection.  The result remains
+  invariant-pair evidence only; it is not yet wired into the Z5 selected-pair
+  planner and owns no compiled-F validity, category-v2 identity, quotient, or
+  lifecycle authority.
 - `src/CyclicNearGroupSeedExactification.jl`,
   `src/CyclicNearGroupSeedProposal.jl`,
   `src/CyclicNearGroupSeedExperimentArtifact.jl`, and
@@ -142,9 +152,10 @@ for current point-in-time evidence.
   output remains an untrusted proposal. The immutable mechanical
   seed-to-exact run has returned all 48 external-work checkpoints; its
   current-checker inventory retains 23 exact occurrences under 10 distinct
-  exact-coordinate keys. The first representative now has one complete F
-  output and a fresh exact general-matrix fusion-category verdict; identity,
-  equivalence, external comparison, and novelty remain open. Generate/replay
+  exact-coordinate keys. All ten representatives now have complete F outputs
+  and fresh exact general-matrix fusion-category verdicts; their selected
+  category-equivalence partition, external comparison, and novelty remain
+  open. Generate/replay
   the frozen plan with
   `cyclic_near_group_seed_calibration_generate.jl` and
   `cyclic_near_group_seed_calibration_replay.jl`. Run the numerical-to-exact

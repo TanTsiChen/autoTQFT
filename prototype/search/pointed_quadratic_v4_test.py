@@ -12,11 +12,11 @@ import tempfile
 
 import canonical_identity as CI
 import solver_verifier_proposal_adapters as PROPOSAL
-import symmetry_pointed_quadratic_form_v4 as QUADRATIC
+from . import pointed_quadratic_v4 as QUADRATIC
 import theory_candidate as CANDIDATE
 
 
-HERE = Path(__file__).resolve().parent
+PROTOTYPE = Path(__file__).resolve().parents[1]
 
 
 def _rejects(action, label):
@@ -209,10 +209,10 @@ def _julia_controls(constructions):
         result = subprocess.run(
             [julia, "--startup-file=no", "--history-file=no",
              "--project=" + project,
-             os.fspath(HERE / "jl" /
+             os.fspath(PROTOTYPE / "jl" /
                        "pointed_quadratic_v4_verifier_driver.jl"),
              os.fspath(manifest_path)],
-            cwd=HERE, text=True, stdout=subprocess.PIPE,
+            cwd=PROTOTYPE, text=True, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, check=False)
         if result.returncode != 0:
             raise AssertionError(
@@ -228,11 +228,11 @@ def main():
     run_julia = sys.argv[1:] == ["--julia"]
     if sys.argv[1:] not in ([], ["--julia"]):
         raise SystemExit(
-            "usage: symmetry_pointed_quadratic_form_v4_test.py [--julia]")
+            "usage: python -m search.pointed_quadratic_v4_test [--julia]")
     if run_julia:
         _julia_controls(constructions)
     print(
-        "symmetry_pointed_quadratic_form_v4_test: PASS points=32 "
+        "search.pointed_quadratic_v4_test: PASS points=32 "
         "nontrivial_associator=24 complete_nfr=true local_pentagon=256 "
         "local_hexagons=64+64 adapter=true julia=%s authority=false" %
         str(run_julia).lower())

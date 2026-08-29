@@ -1,6 +1,6 @@
 # Theory-side development execution plan
 
-> **2026-08-28 science-mainline successor (supersedes only earlier current,
+> **2026-08-29 science-mainline successor (supersedes only earlier current,
 > live, next, and execution-order statements below):** [ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
 > makes the immediate development loop method-neutral and terminal-data
 > strict.  A proposal method may use category coordinates, symmetry
@@ -11,13 +11,17 @@
 > verifier, and exact internal identity/equivalence accounting.  Partial `N`,
 > an ansatz, a family label, or a model response is proposal evidence only.
 > The [repository-wide language/backend audit](../reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-> and [proposed ADR 0052](../decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
-> are part of E0, not deferred cleanup.  They place new Z14 control in Python,
+> and accepted [ADR 0052](../decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> are part of E0, not deferred cleanup. They place new Z14 control in Python,
 > preserve exact Julia/native compatibility kernels behind a narrow adapter,
-> order solver migration before verifier migration, and require a human
-> decision before any source-bound consumer is rewired.  The current adapter
-> candidate is inactive and must replace, not duplicate, a selected local
-> launcher after qualification.
+> and order solver migration before verifier migration. The first selected v2
+> proposal consumer now delegates only Julia command construction to
+> `../../prototype/backends/julia_process.py`, with its source closure and
+> focused/real-runtime differentials closed. The active finite-symmetry
+> proposal-to-retained-outcome vertical is grouped in
+> `../../prototype/search/`; superseded fixed calibrations were removed rather
+> than wrapped. The next architecture work is demand-pulled by a live
+> proposition, not a file-count rewrite.
 >
 > The current GAP finite-group control now bridges `Rep(S3)`, order-22
 > `Rep(D11)`, and `Rep(A4)` full-`N` proposals to complete exact `N/F/R` and
@@ -83,8 +87,9 @@
 > A read-only Python control now binds the selected target's exact 125,205
 > bytes, file digest, artifact ID, source firewall, six unit parameters, 36
 > branches, and 239/8,604 residual denominator.  It executes no backend and
-> does not replace Julia's exact re-derivation.  The process adapter remains
-> inactive, ADR 0052 remains proposed, and the Z5 and budget gates remain open.
+> does not replace Julia's exact re-derivation. The selected shared command
+> boundary is active for the v2 proposal consumer; broader backend migration,
+> Z5 completion, and the Z14 budget gate remain open.
 > The preselected Z5 survivor-1-versus-10 run at exact commit `e6b475d7`
 > found a complete pair-wide permutation-gauge witness before Singular, and
 > the exact dual-basis checker replayed it.  Current persisted replay later

@@ -15,7 +15,7 @@ import tempfile
 import jsonschema
 
 import canonical_identity as CI
-import symmetry_pointed_quadratic_form_v4_terminal_campaign as CAMPAIGN
+from . import pointed_quadratic_campaign as CAMPAIGN
 
 
 _IDENTITY_DOMAIN = "autotqft.test.pointed-quadratic-v4.r@v1"
@@ -208,7 +208,7 @@ def main():
         "environment": {"AUTOTQFT_TEST": "relative-source"},
     }
 
-    repo = os.fspath(Path(__file__).resolve().parents[1])
+    repo = os.fspath(Path(__file__).resolve().parents[2])
     with tempfile.TemporaryDirectory(
             prefix="autotqft-pointed-quadratic-v4-terminal-test-") as root:
         parent = Path(root)
@@ -410,7 +410,7 @@ def main():
         assert not inside_repo.exists()
 
     print(
-        "symmetry_pointed_quadratic_form_v4_terminal_campaign_test: PASS "
+        "search.pointed_quadratic_campaign_test: PASS "
         "members=32 classes=8 duplicate_presentations=24 "
         "prefix_reused=5 hidden_partial_reused=false unresolved_partition=false "
         "fresh_immediate_reopen=false terminal_resume=false authority=false")

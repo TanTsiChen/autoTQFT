@@ -49,6 +49,15 @@ Search-origin display tags are optional metadata, not a task or admission
 gate. Test and independent-evidence work is selected by proposition and
 dependency impact rather than appended to every candidate.
 
+Accepted ADR 0052 now fixes the implementation boundary: new search/control
+code is Python-first, selected native exact engines cross narrow adapters, and
+solver migration precedes the canonical verifier.  The active finite-symmetry
+vertical is grouped under `prototype/search/`; the first v2 proposal consumer
+uses `prototype/backends/julia_process.py` only for configured Julia command
+construction and passes its real-runtime differential.  Further consumer
+cutovers remain proposition-scoped.  This changes no task's scientific state
+or authority.
+
 The immediate `T-DISCOVERY` subloop follows
 [ADR 0051](../docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md):
 replaceable answer-blind proposals, cheap exact filters, deterministic
@@ -132,7 +141,8 @@ owner.  It validates the real frozen bytes, digest, artifact ID, existing
 schema, source firewall, six cyclic unit parameters, 36 branches, and
 239-per-branch/8,604-total residual denominator, with the Z5 target as a
 generic control.  It invokes no backend and does not replace Julia's exact
-re-derivation.  ADR 0052, backend cutover, the Z5 opening gate, and the frozen
+re-derivation.  ADR 0052 is accepted and the first unrelated v2 consumer is
+qualified, but the selected Z14 consumer, Z5 opening gate, and frozen
 execution budget all remain open.
 
 The repository-wide architecture inventory now has an AST-level v2 boundary
@@ -141,8 +151,8 @@ view without granting migration authority.  At exact analyzed revision
 files; 93 visibly carry a Julia or `.jl` command token and 256 remain backend-
 unresolved at the callsite.  Runtime reachability and proposition ownership
 remain unproved.  Neither this refinement nor the older 147-file lexical
-signal is a cutover denominator; ADR 0052 still requires human disposition
-and each accepted migration remains consumer-specific.
+signal is a cutover denominator; accepted ADR 0052 still requires each
+migration to remain consumer-specific and independently qualified.
 
 The future-run observability boundary is now typed without changing those
 gates.  The shared exact-verifier callback exposes elapsed nanoseconds, and the

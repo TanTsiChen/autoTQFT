@@ -14,9 +14,8 @@ import solver_verifier_contract as CONTRACT
 import solver_verifier_object_executor as OBJECT
 import solver_verifier_product_exact_algebraic as ALGEBRAIC
 import solver_verifier_proposal_adapters as PROPOSAL
-import symmetry_braided_tambara_yamagami_v4 as TY
+from . import braided_ty_v4 as TY
 import theory_candidate as CANDIDATE
-import theory_symmetry_braided_ty_v4_first_calibration as FIRST
 
 
 def rejects(action, label):
@@ -228,187 +227,6 @@ def _exercise_adapter_contract():
             "a category-coordinate TY parameter")
 
 
-def _exercise_frozen_first_calibration_inputs():
-    selection = FIRST.selection_document()
-    assert FIRST.validate_selection(selection) == selection
-    assert selection["selection_id"] == FIRST.FROZEN_SELECTION_ID
-    body = selection["body"]
-    control = body["deterministic_control"]
-    guided = body["main_agent_structural"]
-    assert control["point_ordinals"] == [1, 2, 3, 4]
-    assert guided["point_ordinals"] == [8, 29, 35, 58]
-    assert FIRST.KNOWN_PROBE_ORDINAL not in (
-        control["point_ordinals"] + guided["point_ordinals"])
-    assert [
-        row["matrix_code"] for row in guided["selected_points"]
-    ] == ["0110", "0111", "1001", "1110"]
-    for field in (
-            "tau_sign", "epsilon_sign"):
-        assert sorted(
-            row[field] for row in guided["selected_points"]) == [
-                -1, -1, 1, 1]
-    for index in (0, 1):
-        assert sorted(
-            row["generator_delta_signs"][index]
-            for row in guided["selected_points"]) == [-1, -1, 1, 1]
-    boundary = body["pre_verification_information_boundary"]
-    assert boundary["selected_point_ordinary_verifier_outcomes_available"] \
-        is False
-    assert boundary["selected_point_atlas_replay_outcomes_available"] is False
-    assert boundary["selected_point_sp2_identities_available"] is False
-    assert boundary[
-        "known_representative_point_excluded_from_both_arms"] is True
-    assert not any(body["authorities"].values())
-
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-braided-ty-v4-first-inputs-") as temporary:
-        frozen = FIRST.materialize_inputs(temporary)
-        assert len(tuple(Path(temporary).iterdir())) == 16
-        assert frozen["selection"] == selection
-        for arm, expected_kind, expected_ruleset in (
-                ("deterministic_control", "deterministic_enumerator",
-                 FIRST.CONTROL_RULESET),
-                ("main_agent_structural", "main_agent",
-                 FIRST.GUIDED_RULESET)):
-            rows = frozen[arm]
-            assert len(rows) == 4
-            assert tuple(
-                row["candidate_record_id"] for row in rows
-            ) == FIRST.FROZEN_CANDIDATE_IDS[arm]
-            for row in rows:
-                envelope = CI.loads_exact_json(
-                    row["candidate_raw"].decode("utf-8"))
-                CANDIDATE.validate_envelope(envelope, root=temporary)
-                assert envelope["body"]["origin"] == {
-                    "coordinate_lane": "symmetry_coordinate",
-                    "producer_kind": expected_kind,
-                    "producer_ruleset": expected_ruleset,
-                }
-                payload = Path(temporary) / envelope["body"]["payload"][
-                    "file"]
-                parameter = TY.validate_parameter(CI.loads_exact_json(
-                    payload.read_text(encoding="utf-8")))
-                assert parameter["parameter_id"] == row["parameter_id"]
-                batch = PROPOSAL.propose_braided_ty_v4_symmetry_category(
-                    row["candidate_raw"], root=temporary,
-                    source_mode="synthetic_regression")
-                _reference, spec_raw = batch.proposal(batch.proposal_ids[0])
-                DBS.validate_spec_v3(CI.loads_exact_json(
-                    spec_raw.decode("utf-8")))
-        rejects(
-            lambda: FIRST.materialize_inputs(temporary),
-            "a nonempty first-calibration input root")
-
-    changed = copy.deepcopy(selection)
-    changed["body"]["main_agent_structural"]["point_ordinals"][0] = 16
-    rejects(
-        lambda: FIRST.validate_selection(changed),
-        "a post-freeze first-calibration selection change")
-
-
-def _exercise_first_calibration_executor_without_runtime():
-    progress = []
-    observation = FIRST.run(environment={}, progress=progress.append)
-    assert FIRST.validate_observation(observation) == observation
-    assert len(progress) == 16
-    assert [event["state"] for event in progress] == [
-        state for _slot in range(8) for state in ("STARTED", "RETURNED")]
-    assert all(
-        event["lane"] == "symmetry_braided_ty_v4_first_calibration" and
-        event["scientific_authority"] is False and
-        event["execution_authority"] is False and
-        event["resume_authority"] is False
-        for event in progress)
-    body = observation["body"]
-    assert body["terminal_categories"] == []
-    assert body["execution_scope"] == {
-        "all_sixteen_input_files_materialized_before_verification": True,
-        "complete_nfr_embedded_only_for_terminal_verified_slots": True,
-        "ephemeral_non_resumable_execution": True,
-        "sequential_slot_execution": True,
-        "unverified_materializations_emitted_as_categories": False,
-    }
-    for arm in ("deterministic_control", "main_agent_structural"):
-        evaluation = body["evaluations"][arm]
-        accounting = evaluation["proposal_accounting"]
-        assert accounting["proposal_slot_count"] == 4
-        assert accounting["complete_exact_nfr_materialization_count"] == 4
-        assert accounting["terminal_complete_verified_slot_count"] == 0
-        assert accounting[
-            "distinct_terminal_braided_category_identity_count"] == 0
-        assert accounting["unresolved_count"] == 4
-        assert all(
-            row["disposition"] == "OPERATIONAL_UNRESOLVED" and
-            row["complete_exact_nfr_materialized"] is True and
-            row["ordinary_verifier_receipt_id"] is None and
-            row["terminal_success"] is False
-            for row in evaluation["rows"])
-    assert not any(body["authorities"].values())
-
-    changed = copy.deepcopy(observation)
-    changed["body"]["comparison"][
-        "main_agent_structural_distinct_identity_count"] = 1
-    changed["observation_id"] = FIRST._content_id(
-        FIRST._OBSERVATION_PREFIX, "OBSERVATION", changed["body"])
-    rejects(
-        lambda: FIRST.validate_observation(changed),
-        "a self-hashed calibration observation with false accounting")
-
-
-def _exercise_first_calibration_terminal_embedding_contract():
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-braided-ty-v4-terminal-output-") as temporary:
-        frozen = FIRST.materialize_inputs(temporary)
-        input_row = frozen["deterministic_control"][0]
-        original_verify = PROPOSAL.verify_one_proposal
-        original_identity = FIRST.METHOD._exact_identity
-
-        class FakeExecution:
-            receipt = {
-                "receipt_id": "synthetic-terminal-receipt-control",
-                "body": {"outcome": "PROVED"},
-            }
-
-        def fake_verify(*_args, **_kwargs):
-            return FakeExecution()
-
-        def fake_identity(_spec_raw, _environment, *, stage_observer=None):
-            if stage_observer is not None:
-                stage_observer("IDENTITY_KERNEL_INVOKED")
-            return {"id": "SP2-sha256-" + "a" * 64}
-
-        try:
-            PROPOSAL.verify_one_proposal = fake_verify
-            FIRST.METHOD._exact_identity = fake_identity
-            row, category = FIRST._slot_row(
-                "deterministic_control", input_row, temporary, {})
-        finally:
-            PROPOSAL.verify_one_proposal = original_verify
-            FIRST.METHOD._exact_identity = original_identity
-
-        assert row["terminal_success"] is True
-        assert row["ordinary_verifier_outcome"] == "PROVED"
-        assert category["coordinate_counts"] == {"N": 28, "F": 106, "R": 19}
-        binding = FIRST._input_bindings(frozen)["deterministic_control"][0]
-        assert FIRST._terminal_category(
-            "deterministic_control", row, binding, category) == category
-
-        changed = copy.deepcopy(category)
-        coordinate = next(iter(
-            changed["complete_exact_nfr_presentation"]["R"]))
-        changed["complete_exact_nfr_presentation"]["R"][coordinate] = {
-            "rat": [7, 1]}
-        changed_raw = CI.canonical_bytes(
-            changed["complete_exact_nfr_presentation"])
-        changed["proposal_artifact"] = CONTRACT.artifact_reference(
-            row["proposal_artifact_id"],
-            PROPOSAL.BRAIDED_PRESENTATION_PROFILE, changed_raw)
-        rejects(
-            lambda: FIRST._terminal_category(
-                "deterministic_control", row, binding, changed),
-            "self-consistent mutated bytes as a terminal category")
-
-
 def _subject(spec, artifact_id):
     raw = CI.canonical_bytes(spec)
     return (
@@ -457,12 +275,9 @@ def main():
     _exercise_exact_root_contract()
     _exercise_parameter_and_construction_contracts()
     _exercise_adapter_contract()
-    _exercise_frozen_first_calibration_inputs()
-    _exercise_first_calibration_terminal_embedding_contract()
-    _exercise_first_calibration_executor_without_runtime()
     exact_status = _exercise_real_verifier_gate()
     print(
-        "symmetry_braided_tambara_yamagami_v4_test: exact 64-point "
+        "search.braided_ty_v4_test: exact 64-point "
         "normal-form denominator, complete 28/106/19 N/F/R materialization, "
         "strict source/ruleset/parameter bindings, and " + exact_status +
         " passed")

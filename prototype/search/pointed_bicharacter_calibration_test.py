@@ -12,9 +12,9 @@ import tempfile
 import canonical_identity as CI
 import theory_agent_run_manifest as AGENT_RUN
 import theory_candidate as CANDIDATE
-import theory_symmetry_pointed_bicharacter_generated_calibration as CALIBRATION
-import theory_symmetry_pointed_bicharacter_method_experiment as EXPERIMENT
-import theory_symmetry_pointed_bicharacter_proposal_response as RESPONSE
+from . import pointed_bicharacter_calibration as CALIBRATION
+from . import pointed_bicharacter_experiment as EXPERIMENT
+from . import pointed_bicharacter_response as RESPONSE
 import solver_verifier_proposal_adapters as PROPOSAL
 
 
@@ -39,7 +39,7 @@ def _manifest(response_raw, *, backend="openai-compat", update=None):
         "seconds": 1.25,
         "verdict": "ACCEPTED",
         "adjudicator": (
-            "theory_symmetry_pointed_bicharacter_proposal_response.validate"),
+            "search.pointed_bicharacter_response.validate"),
         "artifact": "proposals/theory/TASK-v4-generated__llm_guided.json",
         "prompt_sha256": "a" * 64,
         "output_sha256": "b" * 64,

@@ -3,8 +3,11 @@
 **Audience:** project lead, scientific developers, reviewers, and release
 operators
 
-**Status:** current complete repository checkpoint; authority-free development
-audit, not a scientific release
+**Status:** complete point-in-time repository checkpoint through 2026-08-27;
+authority-free development audit, not a scientific release.  Current ordering
+is owned by the roadmap; the accepted language boundary and 2026-08-29
+mainline-refactor successor are recorded in the
+[Python/Julia/native-backend architecture audit](python-julia-native-backend-architecture-audit-2026-08-28.md).
 
 **Purpose:** reconcile the scientific objective, implemented capabilities,
 active computation boundaries, full remaining order, and complete

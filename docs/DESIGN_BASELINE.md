@@ -20,10 +20,10 @@ The durable direction is summarized by the
 [system overview](SYSTEM_OVERVIEW.md):
 
 - proposals are separated from verification authority;
-- Python scientific control/orchestration/accounting and Julia exact
-  kernels/reusable mathematical contexts are complementary, non-substitutable
-  responsibilities; cross-route execution is qualification- or claim-selected,
-  not a routine duplicate candidate path;
+- Python is the default first-party control/search/accounting language; Julia
+  is retained for proposition-selected exact kernels, measured threaded
+  kernels, and independent/historical replay; cross-route execution is
+  qualification- or claim-selected, not a routine duplicate candidate path;
 - exact and numerical claims use different evidence standards;
 - proof, refutation and unresolved work are distinct;
 - one main agent supplies strategic control through mechanical action guards,
@@ -36,7 +36,7 @@ The durable direction is summarized by the
 
 The accepted decisions that fix this direction in detail are the numbered
 [decision records](decisions/) and the [credibility-grading model](CREDIBILITY_GRADING.md):
-ADR 0002--0051 (`docs/ROADMAP.md` places them and records each implementation
+ADR 0002--0052 (`docs/ROADMAP.md` places them and records each implementation
 boundary). Acceptance fixes a reviewed design baseline; it does not by itself
 release a checker, current view, writer, database, or scientific result.
 
@@ -60,10 +60,11 @@ verifier, exact internal identity/equivalence, and measured rather than fixed
 LLM allocation. For the first braided pilots the terminal data boundary is
 complete exact `N/F/R`.
 The [2026-08-28 language/backend audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-and [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
-are the next rule-evolution question, not part of the accepted 0002--0051
-baseline.  Until explicit human disposition, ADR 0012 governs and no inactive
-adapter or static inventory changes a production route.
+and accepted [ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+now belong to the baseline.  They authorize only proposition-scoped cutovers,
+not blanket source translation or scientific authority.  The first shared
+Julia command boundary and selected v2 consumer differential pass; broader
+solver/glue/verifier migration remains ordered and evidence-scoped.
 The active ordinary-push boundary is the checked 51-entry static G0/G1
 inventory. It binds exact commands but has no semantic selector,
 classification, or stronger-claim authority.

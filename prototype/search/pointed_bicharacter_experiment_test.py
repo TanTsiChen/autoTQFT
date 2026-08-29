@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import copy
-import hashlib
 import os
 from pathlib import Path
 import tempfile
@@ -14,10 +13,9 @@ import db_schema as DBS
 import discovery_campaign as CAMPAIGN
 import solver_verifier_proposal_adapters as PROPOSAL
 import solver_verifier_scalar_spec_transport as TRANSPORT
-import symmetry_pointed_bicharacter as CONSTRUCTOR
+from . import pointed_bicharacter as CONSTRUCTOR
 import theory_candidate as CANDIDATE
-import theory_symmetry_pointed_bicharacter_method_experiment as EXPERIMENT
-import theory_symmetry_pointed_bicharacter_first_calibration as FIRST
+from . import pointed_bicharacter_experiment as EXPERIMENT
 
 
 def rejects(action, label):
@@ -151,27 +149,6 @@ def main():
     assert control_plan["body"]["budget"] == guided_plan["body"]["budget"]
     assert control_plan["body"]["source_firewall"] == (
         guided_plan["body"]["source_firewall"])
-
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-first-v4-input-test-") as temporary:
-        frozen_inputs = FIRST.materialize_inputs(temporary)
-        assert len(tuple(Path(temporary).iterdir())) == 16
-        assert frozen_inputs["selection"] == FIRST.selection_document()
-        for field, expected_codes in (
-                ("control_raws", FIRST.CONTROL_CODES),
-                ("guided_raws", FIRST.GUIDED_CODES)):
-            observed_codes = []
-            for raw in frozen_inputs[field]:
-                envelope = CI.loads_exact_json(raw.decode("utf-8"))
-                payload = Path(temporary) / envelope["body"]["payload"]["file"]
-                parameter = CI.loads_exact_json(
-                    payload.read_text(encoding="utf-8"))
-                observed_codes.append(parameter["body"]["matrix_code"])
-            assert tuple(observed_codes) == expected_codes
-    changed_selection = copy.deepcopy(frozen_inputs["selection"])
-    changed_selection["body"]["llm_guided"]["matrix_codes"][0] = "1101"
-    rejects(lambda: FIRST.validate_selection(changed_selection),
-            "a changed first-calibration selection")
 
     with tempfile.TemporaryDirectory(
             prefix="autotqft-pointed-bicharacter-test-") as temporary:
@@ -374,58 +351,6 @@ def main():
         "deterministic_only_terminal_identity_count"] == 0
     assert comparison["body"]["llm_guided_only_terminal_identity_count"] == 1
     assert comparison["body"]["permanent_llm_share_selected"] is False
-
-    first_control_rows = [
-        _synthetic_row(ordinal, "EXACT_VERIFIER_REJECTED")
-        for ordinal in range(1, 5)]
-    first_guided_rows = copy.deepcopy(first_control_rows)
-    for rows, codes, raws in (
-            (first_control_rows, FIRST.CONTROL_CODES,
-             frozen_inputs["control_raws"]),
-            (first_guided_rows, FIRST.GUIDED_CODES,
-             frozen_inputs["guided_raws"])):
-        for row, code, raw in zip(rows, codes, raws):
-            row["matrix_code"] = code
-            row["submitted_bytes_sha256"] = hashlib.sha256(raw).hexdigest()
-    first_control_evaluation = EXPERIMENT._evaluation_document(
-        frozen_inputs["control_plan"], first_control_rows)
-    first_guided_evaluation = EXPERIMENT._evaluation_document(
-        frozen_inputs["guided_plan"], first_guided_rows)
-    first_comparison = EXPERIMENT.compare_evaluations(
-        first_control_evaluation, first_guided_evaluation,
-        control_plan=frozen_inputs["control_plan"],
-        guided_plan=frozen_inputs["guided_plan"])
-    first_observation = FIRST._observation(
-        frozen_inputs, first_control_evaluation,
-        first_guided_evaluation, first_comparison)
-    assert FIRST.validate_observation(first_observation) == first_observation
-    changed_observation = copy.deepcopy(first_observation)
-    changed_observation["body"]["scientific_verdict"] = "PROVED"
-    changed_observation["observation_id"] = FIRST._content_id(
-        "pointed-v4-calibration-observation-sha256-", "OBSERVATION",
-        changed_observation["body"])
-    rejects(lambda: FIRST.validate_observation(changed_observation),
-            "a reminted first calibration with a scientific verdict")
-    changed_observation = copy.deepcopy(first_observation)
-    changed_observation["body"]["deterministic_evaluation"]["body"][
-        "rows"][0]["matrix_code"] = FIRST.CONTROL_CODES[1]
-    changed_observation["body"]["deterministic_evaluation"][
-        "evaluation_id"] = EXPERIMENT._content_id(
-            EXPERIMENT._EVALUATION_PREFIX, "EVALUATION",
-            changed_observation["body"]["deterministic_evaluation"]["body"])
-    changed_observation["body"]["comparison"]["body"][
-        "deterministic_evaluation"] = EXPERIMENT._reference(
-            changed_observation["body"]["deterministic_evaluation"],
-            "evaluation_id", EXPERIMENT.EVALUATION_SCHEMA)
-    changed_observation["body"]["comparison"]["comparison_id"] = (
-        EXPERIMENT._content_id(
-            EXPERIMENT._COMPARISON_PREFIX, "COMPARISON",
-            changed_observation["body"]["comparison"]["body"]))
-    changed_observation["observation_id"] = FIRST._content_id(
-        "pointed-v4-calibration-observation-sha256-", "OBSERVATION",
-        changed_observation["body"])
-    rejects(lambda: FIRST.validate_observation(changed_observation),
-            "a reminted first calibration with changed matrix order")
 
     incomplete_as_success = copy.deepcopy(control_rows)
     incomplete_as_success[2]["terminal_success"] = True

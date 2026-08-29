@@ -40,13 +40,13 @@ _STRATUM_PREFIX = "symmetry-braided-ty-v4-stratum-sha256-"
 _RULESET_PREFIX = "symmetry-braided-ty-v4-ruleset-sha256-"
 _CONSTRUCTION_PREFIX = "symmetry-braided-ty-v4-construction-sha256-"
 _DOMAIN = b"autoTQFT\0symmetry-braided-ty-v4@v1\0"
-_HERE = Path(__file__).resolve().parent
-_ROOT = _HERE.parent
+_PROTOTYPE = Path(__file__).resolve().parents[1]
+_ROOT = _PROTOTYPE.parent
 _SCHEMA_PATH = (
-    _HERE / "schemas" /
+    _PROTOTYPE / "schemas" /
     "symmetry_braided_tambara_yamagami_v4_parameter_v1_candidate.schema.json")
 _IMPLEMENTATION_FILES = (
-    "prototype/symmetry_braided_tambara_yamagami_v4.py",
+    "prototype/search/braided_ty_v4.py",
     "prototype/schemas/"
     "symmetry_braided_tambara_yamagami_v4_parameter_v1_candidate.schema.json",
     "prototype/db_schema.py",

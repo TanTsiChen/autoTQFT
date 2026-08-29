@@ -378,20 +378,24 @@ that diversity supplies real checking value.  A custom C or C++ component is
 appropriate only for an isolated measured hotspot with explicit ownership and
 equivalence tests, not as a repository-wide rewrite.
 
-The concrete Python-first migration sequence is still a proposal in
+The concrete Python-first migration sequence is accepted in
 [ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md).
-Until a human accepts or revises it, ADR 0012 remains governing and no active
-source-bound Julia path is migrated.  This architecture question does not
-weaken database immutability, claim-specific resume boundaries, verifier
-authority, or the requirement to materialize and verify a complete category.
-Python-side work may still close a real pre-execution responsibility without
-performing a cutover.  The selected-Z14 target binding now checks the frozen
-canonical bytes, content identities, finite denominator, and source firewall,
-while explicitly leaving exact algebraic re-derivation with Julia and leaving
-the adapter, runtime budget, solver call, and every authority untouched.  This
-is the preferred pattern: implement the smallest selected control owner, then
-wait for the actual human/runtime gate instead of generalizing an unused
-backend framework.
+It does not weaken database immutability, claim-specific resume boundaries,
+verifier authority, or the requirement to materialize and verify a complete
+category.  The first implementation increment demonstrates the intended
+pattern: group the active finite-family search vertical under one Python
+package, delete historical fixed-calibration executors rather than preserving
+them behind compatibility wrappers, and move only configured Julia command
+construction into one shared backend module.  The selected v2 consumer retains
+its own scrub, I/O, failure, progress, and scientific semantics and passes a
+real-runtime differential.  Further cutovers remain demand-pulled.  The
+selected-Z14 target binding checks frozen canonical bytes, content identities,
+finite denominator, and source firewall while leaving exact algebraic
+re-derivation with Julia and leaving its runtime budget, solver call, and every
+authority untouched.  This is the preferred pattern: reduce one real boundary
+or duplicate owner for a selected consumer, then qualify it before migrating
+another; do not create a wrapper layer merely to make architecture look
+uniform.
 
 ## Keep causal scientific results out of historical compatibility ladders
 

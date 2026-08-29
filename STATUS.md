@@ -1,5 +1,28 @@
 # Project status
 
+> **2026-08-29 search-layout and backend-boundary successor:** the human
+> architecture review accepted [ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md).
+> Python is now the default for new search/control code; Julia remains a
+> bounded exact/threaded/independent-compatibility implementation pending
+> proposition-scoped successors.  The first real cutover is complete at the
+> command-construction boundary: `prototype/backends/julia_process.py` owns
+> configured Julia executable/project/sysimage resolution for the v2 proposal
+> adapter, with caller-owned scrub, I/O, progress, failure, persistence, and
+> scientific semantics unchanged.  Focused shape tests and a real Julia
+> end-to-end v2 differential pass.  The active LLM/symmetry finite-family
+> vertical now lives in `prototype/search/`, covering response validation,
+> deterministic complete `N/F/R` constructors, matched evaluation, retained
+> outcome, and the bounded pointed-quadratic campaign.  Two historical fixed
+> calibration executors and their dedicated tests were removed; their closed
+> results remain available at their bound commits.  This reduces live code
+> rather than adding compatibility wrappers.  It grants no category,
+> discovery, backend-equivalence, release, writer, product, or resume
+> authority.  The next implementation order is real-model calibration when a
+> provider is configured, continued symmetry-family development, fixed-input
+> solver-backend experiments, demand-pulled Julia glue retirement, and the
+> canonical verifier last.  Existing R4/A1 workers remain isolated historical
+> calculations and do not block this development line.
+
 > **2026-08-29 A1 four-edge evidence-join successor:** the existing
 > construction-edge adapter still emits proposal-only Atlas claims whose
 > retained proof replays structure rather than construction mathematics.
@@ -47,10 +70,10 @@
 > materialization, canonical verification, and exact identity/equivalence.
 > The repository-wide
 > [Python/Julia/native-backend audit](docs/reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-> and [proposed ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
-> are now explicit P0 work.  ADR 0012 still governs until human acceptance;
-> no active scientific consumer has been rewired.  The inactive shared-process
-> adapter candidate is reviewable scaffolding only and, if accepted, must
+> and the then-proposed [ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> were explicit P0 work at that snapshot.  The 2026-08-29 successor above
+> records human acceptance and the first active consumer cutover.  The former
+> inactive shared-process adapter candidate was reviewable scaffolding and had to
 > replace duplicated launch mechanics consumer by consumer rather than remain
 > as an additional framework.  The audit's v2 AST refinement now records 349
 > Python process callsites in 187 files: 93 callsites visibly contain a Julia
@@ -195,12 +218,12 @@
 > phase/resource evidence rather than descriptor bytes; keep the old route as
 > default until that differential and affected qualification close.  Then
 > rerun the planner after each terminal
-> pair until the ten-member equivalence scope closes; obtain human disposition
-> of the still-proposed ADR 0052 from the completed static and AST-refined
-> architecture audit before any backend cutover;
+> pair until the ten-member equivalence scope closes; apply the now-accepted
+> ADR 0052 through one selected, qualified backend cutover at a time;
 > keep the A1 and two R4 computations
-> dynamically monitored without blocking development; consolidate the Z14
-> backend boundary under the accepted policy; use the bound frozen target and
+> dynamically monitored without blocking development; extend the shared Z14
+> backend boundary only for a selected execution consumer; use the bound
+> frozen target and
 > freeze the backend profile, seed, progress, concurrency, resource, and
 > conservative-resume bindings; then run
 > the source-blind Z14 rapid-search loop.  Solver-backend experiments and

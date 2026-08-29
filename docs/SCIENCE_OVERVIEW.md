@@ -31,14 +31,16 @@
 > closes bounded internal identity/equivalence, not global family coverage,
 > external status, novelty, or lifecycle authority.
 > The [whole-repository language/backend audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-> and [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
-> add an explicit architecture gate before the first Z14 solver call.  The
-> proposal makes Python the default new control plane, consolidates narrow
-> adapters at cross-language or replaceable native exact boundaries, migrates
-> solver paths before the canonical
-> verifier, and excludes a large custom C/C++ kernel from the current critical
-> path.  ADR 0012 remains governing; the inactive adapter candidate changes no
-> current proposition or scientific consumer.  The audit now distinguishes
+> and accepted [ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> add an explicit architecture boundary before the first Z14 solver call.
+> Python is the default new control plane.  Narrow adapters own
+> cross-language or replaceable native exact boundaries; solver paths migrate
+> before the canonical verifier, and a large custom C/C++ kernel is excluded
+> from the current critical path.  The first v2 proposal-consumer cutover and its real-runtime
+> differential now pass; active finite-symmetry code is grouped under
+> `prototype/search/`, while the shared command boundary is under
+> `prototype/backends/`.  This changes no proposition or authority.  The audit
+> distinguishes
 > 349 AST-resolved Python process callsites from the earlier broad lexical file
 > count; only 93 visibly carry Julia syntax at the callsite, and none proves
 > runtime reachability or authorizes migration.

@@ -1,19 +1,21 @@
 # Prototype: the exact verifier
 
-> **2026-08-28 navigation and architecture successor:** current execution
+> **2026-08-29 navigation and architecture successor:** current execution
 > state, scientific priorities, and ordered work are owned by
 > [STATUS](../STATUS.md), [the roadmap](../docs/ROADMAP.md), and the task
 > ledger.  Treat every older live/current/next block in this file as historical
 > evidence at its stated date and commit, not as today's queue.  The
 > [whole-repository language/backend audit](../docs/reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-> and [proposed ADR 0052](../docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
-> recommend Python-first control with narrow adapters at cross-language or
+> and accepted [ADR 0052](../docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> require Python-first control with narrow adapters at cross-language or
 > replaceable native exact boundaries,
-> solver migration before verifier migration, and no broad rewrite.  ADR 0052
-> is not accepted: ADR 0012 remains governing.  The new shared process-adapter
-> candidate is inactive, has no production consumer, and grants no scientific
-> authority; activating it requires explicit human disposition plus a focused
-> same-input boundary differential.
+> solver migration before verifier migration, and no broad rewrite. Active
+> finite-symmetry search code is grouped in `search/`; selected exact process
+> boundaries are grouped in `backends/`. The first v2 proposal-consumer
+> cutover delegates only Julia command construction and passes its focused and
+> real-runtime differential. Two superseded fixed-calibration executors were
+> removed. Historical/released artifacts remain bound to their original
+> source bytes, and none of these changes grants scientific authority.
 
 > **2026-08-27 complete-category proposal control:**
 > `gap_rep_complete_category_proposal_adapter_candidate.py` reuses the
@@ -282,8 +284,8 @@ direct exact distinctness between class anchors.  Partial pair outputs are
 never reused, extra terminal pairs are consistency inputs rather than required
 partition baggage, and every authority remains false.  The planner is control
 logic only: the exact pair decision stays in the existing Julia-backed
-equivalence path, consistent with ADR 0012 while proposed ADR 0052 awaits
-human disposition.
+equivalence path.  Accepted ADR 0052 does not migrate an exact consumer without
+its proposition-scoped differential and qualification.
 
 The production entry is stricter than the generic finite-scope planner.  It
 deeply reopens every positive root, requires all roots to bind byte-identical
@@ -306,7 +308,7 @@ schema and source firewall, six cyclic unit parameters, 36 branches, and
 real Z14 bytes and generic Z5 target and rejects ID, multiplicity, parameter,
 matrix, branch, coordinate, denominator, authority, firewall, noncanonical,
 changed-file, symlink, and oversized-order cases.  It does not reconstruct
-the target's algebraic roots, import the inactive process adapter, call Julia
+the target's algebraic roots, import the shared process backend, call Julia
 or a solver, freeze the execution budget, persist state, or grant authority.
 The existing Julia fresh target re-derivation remains the mathematical owner.
 The separate inactive process-adapter control now also proves exact resolver-
@@ -2690,7 +2692,7 @@ are separate propositions.
   reusable, while a complete outcome is durable evidence rather than resume
   input. It owns no proposer, solver, verifier mathematics, database,
   assurance, novelty, release, writer, or product decision.
-- `theory_finite_symmetry_complete_scalar_braided_outcome.py` is the thin
+- `search/finite_symmetry_outcome.py` is the thin
   finite-symmetry handoff into that owner. It accepts one frozen pointed-V4,
   braided-TY-V4, or pointed quadratic-form-V4 parameter candidate, calls the
   existing deterministic proposal adapter exactly once, retains the complete
@@ -2712,7 +2714,7 @@ are separate propositions.
   materialization are checked before that expensive call. This removes
   duplicate identity work without turning a returned summary into durable
   evidence or resume state.
-- `symmetry_pointed_quadratic_form_v4.py` owns the selected complete labelled
+- `search/pointed_quadratic_v4.py` owns the selected complete labelled
   `V4=(Z/2)^2` quadratic-form source stratum.  It enumerates exactly
   `p0,p1 in Z/4` and `q01 in Z/2`, hence 32 points, and uses the registered
   finite-abelian cocycle formula to emit complete exact `16 N / 27 F / 9 R`.
@@ -2727,7 +2729,7 @@ are separate propositions.
   state; the fixed campaign below owns that downstream computation.  At exact
   commit `785b4611`, that campaign returned zero and deeply publicly reopened
   all 32 complete presentations with its terminal SP2 partition.
-- `symmetry_pointed_quadratic_form_v4_terminal_campaign.py` owns that fixed
+- `search/pointed_quadratic_campaign.py` owns that fixed
   32-member execution and no broader family.  Its immutable `PLAN` binds the
   clean Git commit/tree, exact stratum/ruleset, and all parameter/candidate
   bytes.  Each member is the existing complete finite-symmetry bridge root;

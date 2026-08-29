@@ -35,9 +35,9 @@ import canonical_identity as CI
 import discovery_campaign as CAMPAIGN
 import kb_identity_v2 as K2
 import solver_verifier_contract as CONTRACT
-import symmetry_pointed_quadratic_form_v4 as QUADRATIC
+from . import pointed_quadratic_v4 as QUADRATIC
 import theory_candidate as CANDIDATE
-import theory_finite_symmetry_complete_scalar_braided_outcome as BRIDGE
+from . import finite_symmetry_outcome as BRIDGE
 
 
 SCHEMA = "pointed-quadratic-v4-terminal-campaign@v1-candidate"
@@ -46,9 +46,9 @@ RESULT_PREFIX = "pointed-quadratic-v4-terminal-result-sha256-"
 PARTITION_PREFIX = "pointed-quadratic-v4-terminal-partition-sha256-"
 COMPLETE_PREFIX = "pointed-quadratic-v4-terminal-complete-sha256-"
 _DOMAIN = b"autoTQFT\0pointed-quadratic-v4-terminal-campaign@v1\0"
-_HERE = Path(__file__).resolve().parent
+_PROTOTYPE = Path(__file__).resolve().parents[1]
 _SCHEMA_PATH = (
-    _HERE / "schemas" /
+    _PROTOTYPE / "schemas" /
     "symmetry_pointed_quadratic_form_v4_terminal_campaign_v1_candidate."
     "schema.json")
 _PLAN_FILE = "PLAN.json"

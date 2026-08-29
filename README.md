@@ -1,17 +1,25 @@
 # autoTQFT
 
-> **2026-08-28 science-mainline successor:** autoTQFT remains in rapid
+> **2026-08-29 science-mainline and architecture successor:** autoTQFT remains in rapid
 > scientific development, not production release.  The
 > [whole-repository Python/Julia/native-backend audit](docs/reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-> is now an explicit P0 work line.  It proposes
+> is now an explicit P0 work line.  The human review accepted
 > [ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md):
 > Python-first new control code, narrow adapters at cross-language or
 > replaceable native exact boundaries, solver migration before verifier
 > migration, and no large custom C/C++ critical
-> path.  ADR 0052 is still proposed; ADR 0012 remains governing, and the
-> focused shared-process adapter candidate is inactive until human review and
-> consumer-specific requalification.  It must replace duplicated launch
-> mechanics when activated, not become a second permanent launcher framework.
+> path.  Acceptance changes the responsibility and migration order, not
+> scientific authority.  The first scoped cutover is implemented: the active
+> v2 proposal consumer uses `prototype/backends/julia_process.py` for only
+> Julia executable/project/sysimage command construction, while the caller
+> retains source scrubbing, I/O, typed failures, progress, and proposal
+> accounting.  A real Julia end-to-end differential and the affected source-
+> closure controls pass.  The current finite-symmetry search vertical is now
+> grouped under `prototype/search/`; two superseded fixed-calibration
+> executors were removed instead of retained behind wrappers.  Historical and
+> released artifacts remain bound to their original source bytes.  This is a
+> proposition-scoped refactor, not a blanket Python translation or a second
+> execution framework.
 > The immediate rapid-search loop remains a portfolio of answer-blind proposal
 > methods followed by deterministic exactification/materialization, complete
 > exact category data, one canonical exact verifier, and exact
@@ -964,7 +972,8 @@ independent repeat. High-rank external replay is both benchmark evidence and a
 continuing source of verifier, equivalence, and hot-path improvements; it is
 not a serial prerequisite for beginning search. Three-database-relative status
 still requires its complete authenticated three-source comparison.
-See the [current repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md);
+See the [2026-08-27 repository baseline audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-27.md)
+and its [architecture successor](docs/reports/python-julia-native-backend-architecture-audit-2026-08-28.md);
 [ROADMAP section 5](docs/ROADMAP.md) owns the current order.
 
 ## Start here

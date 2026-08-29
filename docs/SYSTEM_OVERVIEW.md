@@ -8,15 +8,20 @@ autoTQFT is organized around an artifact and claim graph rather than a single
 script. Search, exact verification, numerical work and human curation all feed
 one scientific memory while retaining different standards of evidence.
 
-The current language boundary is governed by
-[ADR 0012](decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md).
-The [2026-08-28 architecture audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-and [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
-would make Python the default new control plane, place cross-language or
-control-selected native exact boundaries behind narrow adapters, and
-investigate solver migration before
-the canonical verifier.  The proposal is not accepted and the inactive shared
-process-adapter candidate has no production consumer or authority.
+The current language boundary is governed jointly by the surviving structured-
+contract rules in
+[ADR 0012](decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md)
+and accepted
+[ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md).
+Python is the default for new control/search/accounting code; Julia remains a
+bounded exact, measured-threaded, or independent/historical implementation.
+Cross-language or control-selected native exact processes use narrow adapters,
+with solver migration evaluated before the canonical verifier.  The first
+scoped cutover is `prototype/backends/julia_process.py`, used by the v2
+proposal adapter only for Julia command construction.  The active finite-
+symmetry vertical is grouped under `prototype/search/`.  Neither directory,
+the ADR, nor the cutover grants scientific authority or authorizes a blanket
+source translation.
 
 ## Logical components
 

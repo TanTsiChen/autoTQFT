@@ -21,9 +21,9 @@ import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_object_executor as OBJECT
 import symmetry_a1_s1 as A1
-import symmetry_braided_tambara_yamagami_v4 as BRAIDED_TY_V4
-import symmetry_pointed_bicharacter as POINTED_BICHARACTER
-import symmetry_pointed_quadratic_form_v4 as POINTED_QUADRATIC_V4
+from search import braided_ty_v4 as BRAIDED_TY_V4
+from search import pointed_bicharacter as POINTED_BICHARACTER
+from search import pointed_quadratic_v4 as POINTED_QUADRATIC_V4
 import theory_candidate as CANDIDATE
 
 

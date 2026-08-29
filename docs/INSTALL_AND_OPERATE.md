@@ -18,11 +18,14 @@
 > CAS state, or call them failed merely because the positive route closed.
 > See the [focused resolution](reports/r4-005-a1-level7-even-positive-resolution-2026-08-28.md).
 > The [2026-08-28 language/backend audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-> and [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
-> do not change current installation or run commands.  ADR 0012 remains
-> governing, and the inactive shared process-adapter candidate must not be used
-> as a production launcher before explicit human disposition and focused
-> qualification.
+> and accepted [ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+> do not change environment-variable names or the existing Julia project.
+> New control defaults to Python. The selected v2 proposal path now obtains its
+> Julia command from `prototype/backends/julia_process.py`; callers still own
+> environment scrubbing, process I/O, progress, typed failure, persistence,
+> and scientific semantics. Run package tests as modules from `prototype/`,
+> for example `"$AUTOTQFT_PYTHON" -m backends.julia_process_test` and
+> `"$AUTOTQFT_PYTHON" -m search.pointed_bicharacter_experiment_test`.
 > Earlier live/current/next statements
 > below are historical.
 

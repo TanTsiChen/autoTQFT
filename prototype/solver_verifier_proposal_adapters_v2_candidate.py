@@ -17,6 +17,7 @@ import jsonschema
 import canonical_identity as CI
 import db_schema
 import discovery_campaign as CAMPAIGN
+from backends import julia_process as BACKEND
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_object_executor as OBJECT
@@ -105,19 +106,14 @@ def _scrubbed_environment(environment=None):
     return clean
 
 
-def _julia_runtime(environment):
-    julia = environment.get("JULIA_BIN", "").strip()
-    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
+def _category_driver_command(environment, *arguments):
+    """Use the shared Python-owned Julia process boundary."""
+    try:
+        return BACKEND.configured_julia_command(
+            environment, *arguments, repo=_REPO)
+    except BACKEND.ExactBackendProcessConfigurationError as exc:
         raise ProposalAdapterUnavailable(
-            "JULIA_BIN and JULIA_VERIFY_PROJECT are required")
-    return julia, project
-
-
-def _category_driver_command(environment, julia, project, *arguments):
-    """Use the predecessor's shared untrusted-proposer runtime routing."""
-    return BASE._proposal_julia_command(
-        environment, julia, project, *arguments)
+            "JULIA_BIN and JULIA_VERIFY_PROJECT are required") from exc
 
 
 def _validate_category_output(output, mode, input_document):
@@ -270,7 +266,6 @@ def _validate_atlas_output(output, input_document, witness_bytes):
 
 def _run_category_driver(
         mode, input_raw, environment, *, launch_observer=None):
-    julia, project = _julia_runtime(environment)
     with tempfile.TemporaryDirectory(
             prefix="autotqft-category-proposals-") as temporary:
         input_path = os.path.join(temporary, "input.spec.json")
@@ -280,8 +275,7 @@ def _run_category_driver(
         try:
             process = subprocess.Popen(
                 _category_driver_command(
-                    environment, julia, project,
-                    _CATEGORY_DRIVER, mode, input_path),
+                    environment, _CATEGORY_DRIVER, mode, input_path),
                 cwd=_REPO,
                 env=environment,
                 stdin=subprocess.DEVNULL,
@@ -318,7 +312,6 @@ def _run_category_driver(
 def _run_category_atlas_driver(
         input_raw, environment, *, launch_observer=None):
     """Run one full-atlas producer and retain every witness before cleanup."""
-    julia, project = _julia_runtime(environment)
     with tempfile.TemporaryDirectory(
             prefix="autotqft-category-atlas-") as temporary:
         input_path = os.path.join(temporary, "input.spec.json")
@@ -329,7 +322,7 @@ def _run_category_atlas_driver(
         try:
             process = subprocess.Popen(
                 _category_driver_command(
-                    environment, julia, project, _CATEGORY_DRIVER,
+                    environment, _CATEGORY_DRIVER,
                     "fusion_atlas", input_path, witness_directory),
                 cwd=_REPO, env=environment, stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,

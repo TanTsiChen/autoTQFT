@@ -390,15 +390,15 @@ Removing routine double execution therefore never means deleting a necessary
 language-specific capability or pretending that one stack covers the other.
 
 The [2026-08-28 language/backend audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-and [proposed ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
-refine the implementation direction without changing this proof boundary:
-new search and campaign control would default to Python, cross-language or
-control-selected native exact kernels would sit behind one narrow structured
-adapter, solver migration would
-be tested before verifier migration, and historical paths would remain bound
-to their original code.  ADR 0052 is not accepted; ADR 0012 continues to
-govern, and the inactive adapter candidate is not a search or verification
-route.
+and accepted [ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+refine the implementation direction without changing this proof boundary.
+New search and campaign control defaults to Python; cross-language or control-
+selected native exact kernels sit behind narrow structured adapters; solver
+migration is tested before verifier migration; historical paths remain bound
+to their original code. The first v2 proposal-consumer cutover passes focused
+and real-runtime differential controls. The active finite-symmetry vertical is
+now in `prototype/search/`, with its configured Julia command boundary in
+`prototype/backends/`. Neither path is a verifier or authority source.
 
 ### High-throughput source-blind execution
 

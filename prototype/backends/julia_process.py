@@ -1,27 +1,21 @@
-"""Candidate operational boundary for Python-to-Julia exact processes.
+"""Small Python boundary for configured Julia exact-process commands.
 
-This module only resolves configured process tokens, constructs one fixed
-Julia command shape, and delegates one-shot process launch.  It
-does not scrub source-sensitive environment variables, attest a runtime,
-interpret stdout, map failures, assign a scientific verdict, persist state, or
-decide whether a backend is qualified.  Those remain caller-owned contracts.
-
-The boundary is not active merely because this module and its focused controls
-exist.  Migrating a source-bound consumer requires a separate dependency audit
-and the applicable scientific requalification.
+This module owns only executable/project/sysimage resolution and the fixed
+Julia command shape.  Callers retain environment scrubbing, input/output
+contracts, progress, failure semantics, persistence, resume, and every
+scientific decision.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 import os
-from pathlib import Path
 import subprocess
-from typing import Any, Mapping
+from typing import Mapping
 
 
 class ExactBackendProcessConfigurationError(ValueError):
-    """The configured operational process boundary is incomplete."""
+    """The configured Julia process boundary is incomplete."""
 
 
 def _configured_string(
@@ -35,8 +29,6 @@ def _configured_string(
 
 @dataclass(frozen=True)
 class JuliaProcessRuntime:
-    """Process-local Julia executable/project tokens with no authority."""
-
     executable: str
     project: str
 
@@ -80,37 +72,14 @@ class JuliaProcessRuntime:
         command.extend(os.fspath(argument) for argument in arguments)
         return command
 
-    def run(
-            self, *arguments: os.PathLike[str] | str,
-            environment: Mapping[str, str],
-            cwd: os.PathLike[str] | str,
-            sysimage: os.PathLike[str] | str | None = None,
-            stdin: Any = None,
-            stdout: Any = None,
-            stderr: Any = None,
-            timeout: float | None = None,
-            text: bool = False) -> subprocess.CompletedProcess:
-        """Launch once and return the uninterpreted process result."""
-
-        return subprocess.run(
-            self.command(*arguments, sysimage=sysimage),
-            cwd=os.fspath(cwd),
-            env=environment,
-            stdin=stdin,
-            stdout=stdout,
-            stderr=stderr,
-            timeout=timeout,
-            text=text,
-            check=False,
-        )
 
 def resolve_package_sysimage(
         environment: Mapping[str, str], runtime: JuliaProcessRuntime, *,
         repo: os.PathLike[str] | str) -> str | None:
     """Return the configured package image only when its resolver agrees.
 
-    Missing, stale, malformed, or operationally unavailable images fall back
-    to plain Julia.  This is process routing, never a scientific outcome.
+    Missing, stale, malformed, or unavailable images fall back to plain Julia.
+    This is process routing and never a scientific outcome.
     """
 
     configured = _configured_string(environment, "JULIA_SYSIMAGE")
@@ -139,13 +108,10 @@ def resolve_package_sysimage(
         )
     except OSError:
         return None
-    if completed.returncode != 0:
-        return None
-    raw = completed.stdout
-    if not isinstance(raw, bytes):
+    if completed.returncode != 0 or not isinstance(completed.stdout, bytes):
         return None
     try:
-        selected = raw.decode("utf-8").strip()
+        selected = completed.stdout.decode("utf-8").strip()
     except UnicodeDecodeError:
         return None
     if (
@@ -155,21 +121,12 @@ def resolve_package_sysimage(
     return configured
 
 
-def candidate_status() -> dict[str, bool | str]:
-    """Expose the deliberately authority-free activation boundary."""
+def configured_julia_command(
+        environment: Mapping[str, str],
+        *arguments: os.PathLike[str] | str,
+        repo: os.PathLike[str] | str) -> list[str]:
+    """Build the one configured Julia command used at process boundaries."""
 
-    return {
-        "schema": "exact-backend-process-adapter-status@v1-candidate",
-        "activation": "NOT_ACTIVE",
-        "environment_scrubbing_owned": False,
-        "runtime_attestation_owned": False,
-        "stdout_contract_owned": False,
-        "failure_semantics_owned": False,
-        "resume_semantics_owned": False,
-        "scientific_authority": False,
-        "verification_authority": False,
-        "migration_authority": False,
-        "release_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
-    }
+    runtime = JuliaProcessRuntime.from_environment(environment)
+    sysimage = resolve_package_sysimage(environment, runtime, repo=repo)
+    return runtime.command(*arguments, sysimage=sysimage)

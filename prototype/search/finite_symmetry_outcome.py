@@ -33,9 +33,9 @@ import db_schema as DBS
 import discovery_campaign as CAMPAIGN
 import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_adapters as PROPOSAL
-import symmetry_braided_tambara_yamagami_v4 as BRAIDED_TY
-import symmetry_pointed_bicharacter as POINTED
-import symmetry_pointed_quadratic_form_v4 as POINTED_QUADRATIC
+from . import braided_ty_v4 as BRAIDED_TY
+from . import pointed_bicharacter as POINTED
+from . import pointed_quadratic_v4 as POINTED_QUADRATIC
 import theory_candidate as CANDIDATE
 import theory_complete_scalar_braided_candidate_outcome as OUTCOME
 
@@ -46,9 +46,9 @@ AUTHORITY = (
     "one_frozen_finite_symmetry_parameter_materialized_to_shared_complete_"
     "scalar_outcome_no_method_scientific_or_lifecycle_authority")
 _DOMAIN = b"autoTQFT\0finite-symmetry-complete-scalar-outcome@v1\0"
-_HERE = Path(__file__).resolve().parent
+_PROTOTYPE = Path(__file__).resolve().parents[1]
 _SCHEMA_PATH = (
-    _HERE / "schemas" /
+    _PROTOTYPE / "schemas" /
     "finite_symmetry_complete_scalar_braided_outcome_v1_candidate.schema.json")
 
 _SOURCE_CANDIDATE_FILE = "SOURCE_CANDIDATE.json"

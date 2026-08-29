@@ -52,13 +52,13 @@ _RULESET_PREFIX = "symmetry-pointed-quadratic-form-v4-ruleset-sha256-"
 _CONSTRUCTION_PREFIX = (
     "symmetry-pointed-quadratic-form-v4-construction-sha256-")
 _DOMAIN = b"autoTQFT\0symmetry-pointed-quadratic-form-v4@v1\0"
-_HERE = Path(__file__).resolve().parent
-_ROOT = _HERE.parent
+_PROTOTYPE = Path(__file__).resolve().parents[1]
+_ROOT = _PROTOTYPE.parent
 _SCHEMA_PATH = (
-    _HERE / "schemas" /
+    _PROTOTYPE / "schemas" /
     "symmetry_pointed_quadratic_form_v4_parameter_v1_candidate.schema.json")
 _IMPLEMENTATION_FILES = (
-    "prototype/symmetry_pointed_quadratic_form_v4.py",
+    "prototype/search/pointed_quadratic_v4.py",
     "prototype/schemas/"
     "symmetry_pointed_quadratic_form_v4_parameter_v1_candidate.schema.json",
     "prototype/db_schema.py",

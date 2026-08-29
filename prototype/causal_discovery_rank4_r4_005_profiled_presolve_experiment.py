@@ -91,6 +91,8 @@ _SOURCE_FILES = (
     "prototype/campaigns/causal_discovery_bounded_rank4_manifest_v1.json",
     "prototype/schemas/causal_discovery_bounded_rank4_manifest_v1_candidate.schema.json",
     "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
+    "prototype/backends/__init__.py",
+    "prototype/backends/julia_process.py",
     "prototype/solver_verifier_proposal_adapters.py",
     "prototype/solver_verifier_contract.py",
     "prototype/db_schema.py",

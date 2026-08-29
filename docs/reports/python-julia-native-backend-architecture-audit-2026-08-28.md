@@ -1,17 +1,18 @@
 # Python/Julia/native-backend architecture audit — 2026-08-28
 
 **Status:** repository-wide static audit complete; target architecture and
-migration order proposed for human review; no backend migration, verifier
-qualification, scientific result, release, writer, product, or genesis
-authority follows.
+migration order accepted by human review on 2026-08-29; the first bounded
+process-boundary cutover is qualified.  No broader backend qualification,
+scientific result, release, writer, product, or genesis authority follows.
 
 **Evidence updated through:** 2026-08-29
 
 This report is an implementation-architecture audit under the project's
-science-first ordering.  It does not change the accepted exact-core decision
-in [ADR 0012](../decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md).
-The proposed successor is
-[ADR 0052](../decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md).
+science-first ordering.  Accepted
+[ADR 0052](../decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
+supersedes [ADR 0012](../decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md)
+only where the decisions conflict; ADR 0012's structured-contract and
+independent-evidence rules remain in force.
 
 ## Reproducible inventory and limits
 
@@ -157,7 +158,7 @@ or implementation change.  A migration may replay a closed input in a fresh
 output root, but partial internal state from different code is never promoted
 to evidence.
 
-## Proposed target architecture
+## Accepted target architecture
 
 ```text
 Python scientific and control plane
@@ -189,36 +190,29 @@ roles:
    is itself evidentiary.
 
 New Julia orchestration, campaign, artifact, database, search-controller, and
-reporting code should not be added if ADR 0052 is accepted.  Historical Julia
-drivers may be frozen rather than translated when no current claim consumes
-them.
+reporting code is outside the accepted default.  Historical Julia drivers may
+be frozen rather than translated when no current claim consumes them.
 
 ## Current implementation checkpoint
 
-`prototype/exact_backend_process_adapter_candidate.py` and its focused test
-now provide an inactive review candidate for the narrow process layer: strict
-configured Julia executable/project resolution, one fixed command shape,
-optional package-sysimage agreement, and uninterpreted one-shot process
-launch.  A persistent mode is deliberately absent until a selected consumer
-requires it.  Its focused control now compares the resolver invocation and
-final command exactly with the current proposal-lane builder for no sysimage,
-an accepted configured package sysimage, and resolver-disagreement fallback.
-That is shape evidence, not a consumer cutover or scientific differential.
-The status is explicitly
-`NOT_ACTIVE`.  It owns no
-environment scrub, runtime attestation, stdout schema, failure mapping,
-scientific verdict, persistence, resume, writer, or migration authority.
+`prototype/backends/julia_process.py` is now the single small process layer for
+configured Julia executable/project resolution, one fixed command shape, and
+optional package-sysimage agreement.  It deliberately owns no environment
+scrub, runtime attestation, stdout schema, failure mapping, scientific verdict,
+persistence, resume, or writer authority.  Its focused test covers invalid
+configuration, plain Julia, accepted sysimage, resolver disagreement, and exact
+command-shape agreement with the predecessor.
 
-No current consumer imports the candidate.  Existing callers are source-bound
-into campaigns, runtime attestations, tests, and scientific contracts, while
-ADR 0052 is not accepted.  Wiring one merely to demonstrate reuse would
-silently remint those bindings.  If the proposal is accepted, migration must
-proceed one audited consumer at a time, preserve caller-owned semantics, pass
-the affected controls, and remove the displaced local launch helper.  The
-candidate is a consolidation target, not permission to maintain two active
-frameworks or to copy another launcher into each module.
+The v2 solver/verifier proposal adapter is the first selected consumer.  It
+delegates only command construction to the shared boundary and retains its
+existing scrub, temporary-artifact, I/O, failure, progress, and proposal
+accounting semantics.  The displaced inactive candidate and its duplicate test
+were removed.  A real Julia end-to-end differential and affected focused tests
+pass.  Campaign source closures now include the shared module, so a runtime
+binding cannot omit the code it executes.  This is one qualified cutover, not a
+blanket migration or permission to maintain two active frameworks.
 
-The first ADR-0012-compatible Python control increment now lands strictly
+The earlier ADR-0012-compatible Python control increment remains strictly
 before that execution boundary.  The read-only
 `cyclic_near_group_selected_target_binding.py` owner reopens the already
 selected 125,205-byte Z14 target, binds its file SHA-256 and domain-separated
@@ -226,38 +220,34 @@ artifact ID, reuses the existing JSON schema, and checks the declared cyclic
 unit parameters, matrix and branch dimensions, 36-branch denominator,
 239-per-branch/8,604-total residual accounting, source firewall, and false
 authorities.  It also structurally reopens the Z5 target as a generic control.
-It does not re-derive the exact algebraic roots, import or activate the process
-adapter, call Julia or a solver, freeze an execution budget, or open Z14.  The
+It does not re-derive the exact algebraic roots, call Julia or a solver, freeze
+an execution budget, or open Z14.  The
 existing Julia fresh re-derivation remains the exact mathematical owner.  This
-is target/input binding for future Python control, not a boundary cutover and
-not evidence that ADR 0052 has been accepted.
+is target/input binding for future Python control, not a solver invocation or
+scientific result.
 
 The coefficient-home experiment supplies a separate boundary-control lesson.
 Exact implementation commit `7b1098c0` adds one registered, default-off route
 to the existing matrix snapshot executor and existing Z5 survivor-pair owner;
-it does not import the inactive process-adapter candidate or create another
-launcher.  The public/default argv is unchanged, while the experimental kernel
+it did not create another launcher.  The public/default argv is unchanged,
+while the experimental kernel
 binds complete requested/observed route evidence and rejects default-route
 reinterpretation.  This is the preferred shape for an experiment within an
 already bound consumer: extend its narrow typed request and retain its existing
 runtime, failure, artifact, and receipt owners.  It is not a backend migration,
-does not accept ADR 0052, and does not imply that every existing launcher
-should independently acquire another option.
+and does not imply that every existing launcher should independently acquire
+another option.
 
 The first practical cut is narrower than the aggregate process count suggests.
-`solver_verifier_proposal_adapters.py` already owns the shared proposal-lane
-Julia command and package-sysimage selection, and
-`solver_verifier_proposal_adapters_v2_candidate.py` delegates that command
-back to the predecessor.  A lexical direct-import audit finds 49 Python modules
-importing the predecessor and 28 importing the v2 successor; these counts
-include tests and do not prove runtime reachability, but they do prove that an
-in-place edit has broad source-binding consequences.  The Z14 cut should
-therefore use a narrowly qualified successor that delegates only process
-mechanics to the shared adapter while retaining the existing scrub, temporary
-artifact, stdout, failure, and proposal-accounting owners.  A given request
-uses exactly one boundary.  The old module remains frozen compatibility code
-until its live consumers migrate; it is not invoked in parallel merely to
-demonstrate the new adapter.
+`solver_verifier_proposal_adapters_v2_candidate.py` now delegates only process
+mechanics to `prototype/backends/julia_process.py`, while retaining the
+existing scrub, temporary artifact, stdout, failure, and proposal-accounting
+owners.  A given request uses exactly one boundary.  The predecessor module
+remains compatibility code until a selected consumer justifies another
+cutover; it is not invoked in parallel merely to demonstrate the new adapter.
+Earlier lexical direct-import counts remain useful only as a warning that an
+in-place migration has broad source-binding consequences; they are not a
+migration denominator.
 
 ## Documentation reconciliation
 
@@ -265,9 +255,9 @@ The repository-wide documentation review combined the tracked Markdown
 inventory with a corpus search for current/live/next, language, backend, and
 architecture claims.  Current navigation, coordination, architecture,
 contributor, runbook, theory-execution, and prototype entry points now all
-route to this audit and proposed ADR 0052 while stating that ADR 0012 remains
-governing.  The proposed decision is also cross-linked from ADR 0012 without
-editing its accepted historical rationale.
+route to this audit and accepted ADR 0052 while retaining the non-conflicting
+scientific-contract obligations of ADR 0012.  ADR 0012 is cross-linked without
+rewriting its accepted historical rationale.
 
 Point-in-time reports, superseded status blocks, frozen decision rationale,
 and historical execution evidence were not rewritten to sound current.  They
@@ -275,18 +265,18 @@ retain their dates and source bindings; active entry points explicitly route
 readers to the roadmap and label older live/current prose as historical.
 Unrelated scientific contracts, schemas, generated agent prompts, and
 external-source documentation were reviewed by relevance and left unchanged
-because this proposal changes neither their propositions nor their authority.
-This is a semantic reconciliation, not a requirement to touch every document
-or to make historical prose conform to an unaccepted future architecture.
+because this decision changes neither their propositions nor their authority.
+This is a semantic reconciliation, not permission to rewrite point-in-time
+evidence as though it had been produced under the successor architecture.
 
 ## Component decisions and migration timing
 
 | Component | Target | Timing and gate |
 |---|---|---|
-| Search, LLM proposal, symmetry/category coordination | Python | Work compatible with ADR 0012 and the proposal may continue now; acceptance is required only for new mandatory policy or a boundary cutover; no scientific verdict authority |
+| Search, LLM proposal, symmetry/category coordination | Python | Active finite-family code is grouped under `prototype/search/`; new control stays Python; no scientific verdict authority |
 | Campaign, progress, monitoring, conservative resume | Python | Before the first Z14 long run; resume identity must include backend/profile/code/input bindings |
 | Contracts, artifacts, identity, KB, product accounting | Python | Remain Python; preserve existing canonical writers and authority firewalls |
-| Julia launch/configuration/sysimage mechanics | One shared Python adapter | Consolidate before new Z14 execution; callers retain their scientific error semantics |
+| Julia launch/configuration/sysimage mechanics | One shared Python adapter | First v2 consumer cut over and qualified; migrate further consumers only when selected; callers retain their scientific error semantics |
 | Current Julia exact verifier | Retain initially | Migrate last, only after successor differential and affected-domain qualification |
 | Current Julia/Nemo/Singular solver kernels | Retain as compatibility backends while testing successors | Solver pilots precede verifier work; use fixed exact corpora and full output checks |
 | Singular standard-basis work | Backend behind an explicit solver profile | Improve formulation/algorithm/observability; changing only host language is not an optimization claim |
@@ -318,19 +308,22 @@ into a prerequisite for scientific search.
 
 ## Ordered implementation plan
 
-1. **Human architecture decision.** Review proposed ADR 0052.  Until accepted,
-   ADR 0012 remains governing and no active boundary is cut over.  Python
-   control work already compatible with ADR 0012, state reconciliation,
-   focused tests, and disjoint scientific development may continue.
+1. **Human architecture decision — complete.** ADR 0052 was accepted on
+   2026-08-29.  Its bounded responsibility and migration order now govern;
+   the non-conflicting exact-contract obligations of ADR 0012 remain.
 2. **State reconciliation.** Preserve the closed Z5 2/3/8/9 status, terminally
    finish the active fresh 4/7 verifiers, and finish the active A1 continuation
    that imported only complete levels 5--12 and restarted level 13 whole.
-3. **One backend boundary.** Review the already implemented, focused-tested,
-   inactive Julia process adapter; after policy acceptance, qualify a thin
-   Z14 proposal-adapter successor that uses it without changing environment
-   scrub, exact kernel, typed outcomes, proposal accounting, or verdict
-   semantics.
-4. **Python-first rapid-search control.** Keep LLM proposal, symmetry
+3. **One backend boundary — first consumer complete.** The shared Julia
+   process-command module and v2 proposal-adapter cutover preserve environment
+   scrub, exact kernel, typed outcomes, proposal accounting, and verdict
+   semantics.  Add consumers only when a selected path needs them.
+4. **Search-mainline consolidation — first increment complete.** Active
+   finite-family constructors, response validation, matched evaluation,
+   retained outcomes, and bounded campaign code now live under
+   `prototype/search/`; two historical fixed calibration executors were
+   removed instead of wrapped.  Continue Python-first rapid-search control:
+   keep LLM proposal, symmetry
    materialization, complete `N/F/R` verification, identity/equivalence, and
    retained outcome in the existing common chain.  The read-only selected-Z14
    byte/denominator binding is implemented without execution; the later

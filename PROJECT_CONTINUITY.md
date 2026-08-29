@@ -259,9 +259,22 @@ arithmetic over FLINT polynomial factorization while the candidate remained
 open.  This is strong localization evidence, not convergence, backend-limit,
 or real-input speedup evidence.  Do not patch the older live attempt, reuse
 either partial state, or start a third identical heavy worker while the
-isolated observation is active.  After it releases resources, the same real
-input must run on the qualified successor and preserve its exact descriptor
-and terminal result before any performance conclusion.
+isolated observation is active.  Exact candidate `f0bbf466` now constructs
+the same coefficient-home contract through exact relative extensions instead
+of successive QQBar primitive sums: a unique certified Acb root overlap
+selects the exact factor, Hecke absolutization and inverse maps transport exact
+coordinates, and the exact QQBar root set is enumerated once at the final
+descriptor boundary.  Its expensive subphases are observable; real, complex,
+contained, overlapping-subfield, broken-observer, exact-value, and independent
+descriptor-replay controls pass, together with the immutable
+matrix-equivalence battery.  Label-only successor `822505a2` names this
+non-default emitter `embedded_relative_candidate@v1` and passes its focused
+gate.  After the older duplicate releases resources, run the same frozen input
+through that candidate in a fresh immutable tmux checkout.  Compare exact
+coordinate replay, downstream pair disposition, and phase/resource evidence;
+do not demand identical descriptor bytes from two valid primitive-field
+presentations.  The current route remains default until the real differential
+and affected qualification close, so no speedup or activation claim exists.
 
 ### Count composed reopen work before accepting a retained-outcome path
 

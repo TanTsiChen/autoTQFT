@@ -138,15 +138,44 @@ Qualification through `42f42fe0` includes:
 - the complete immutable Python-plus-Julia matrix-equivalence battery passing
   with all pinned results unchanged.
 
+Exact candidate `f0bbf4660916fe67c21f30927da299ffd04430b8` then opens a
+separately versioned performance experiment without changing the public route.
+Instead of forming a QQBar primitive sum at every non-contained merge, it
+factors the incoming exact minimal polynomial over the current absolute field,
+uses unique overlap across the complete rigorously enclosed Acb roots to select
+the embedded factor, constructs that relative extension, applies Hecke's exact
+absolute-simple-field isomorphism, and transports every retained coordinate
+through its exact inverse.  Only the final absolute primitive is selected from
+the complete exact QQBar root set.  That enumeration is reused by the existing
+embedded-number-field descriptor; independent descriptor replay still proves
+each input coordinate by exact QQBar equality.
+
+The candidate exposes factorization, each factor-root isolation, relative
+construction, absolutization, complete embedding enumeration and certified
+selection, coordinate transport, final exact-root enumeration, and descriptor
+construction.  Controls cover the degree-six `Q(sqrt(2), cbrt(2))` field, an
+already-contained conjugate, selection of the other factor in an overlapping
+quadratic extension, a complex extension, a throwing observer, exact recovery
+of every input, and independent descriptor replay.  `gate_test.jl` passes and
+the immutable Python-plus-Julia matrix-equivalence battery passes on that exact
+commit.  Exact label-only successor `822505a2` names the construction route
+`embedded_relative_candidate@v1` and passes the focused gate.  Neither commit
+is selected by `coefficient_home`, and no real Z5 performance or pair result
+has been observed.
+
 ## Next boundary
 
 Continue the immutable `e535c8e6` survivor-10-versus-7 comparison to a terminal
 boundary without patching or importing its partial state.  In parallel,
 finish the isolated coefficient-home observation.  Only after that duplicate
-experiment releases its resources should a fresh `42f42fe0` real-input run
-qualify the new timed surface end to end; do not stack another identical heavy
-worker merely to obtain newer logs.  Its exact descriptor and terminal result
-must be compared with the unchanged route before any performance conclusion.
+experiment releases its resources should a fresh immutable `822505a2`
+real-input experiment exercise the relative-field candidate; do not stack
+another identical heavy worker merely to obtain newer logs.  Compare every
+input's exact descriptor replay, the downstream pair disposition, and the
+phase/resource trajectory.  Do not require descriptor-byte identity: two
+valid primitive generators may give different exact defining polynomials and
+root indices.  The current public route stays unchanged until this differential
+and its affected qualification close.
 A later complete C7 route may still enter a long Gröbner stage.  Failure to
 find a bounded positive witness, timeout,
 interruption, or resource exhaustion remains nonterminal.

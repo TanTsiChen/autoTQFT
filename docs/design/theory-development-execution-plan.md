@@ -136,6 +136,23 @@
 > convergence, or general backend-limit claim.  The older production attempt
 > and isolated observation remain nonterminal and neither supplies reusable
 > partial state.
+> Exact candidate `f0bbf466` adds a separate non-default relative-extension
+> constructor.  It selects the incoming exact factor by unique overlap among
+> complete certified Acb root enclosures, constructs and absolutizes that
+> relative field, transports retained coordinates through exact maps, and
+> enumerates QQBar roots only once at final descriptor construction.  It emits
+> pre/post events for factor-root isolation, relative construction,
+> absolutization, complete embedding enumeration/selection, coordinate
+> transport, and final exact-root work.  Small real/complex, contained,
+> overlapping-subfield, broken-observer, exact-coordinate, and independent
+> replay controls pass; the immutable matrix-equivalence battery also passes.
+> Exact successor `822505a2` distinguishes the emitter as
+> `embedded_relative_candidate@v1`; public `coefficient_home` remains
+> unchanged.  Once the older duplicate releases its resources, the next real
+> experiment uses the identical frozen values in an immutable tmux checkout
+> and compares exact replay, downstream pair disposition, and phase/resource
+> evidence.  Different canonical primitive presentations need not have the
+> same descriptor bytes.  No real-input speedup or activation is established.
 > The corrected handoff reuses no partial computation: it byte-binds the exact
 > positive-parent pair, skips only the C1--C5 proposition already closed by its
 > two receipts, and freshly replays all of C7.  This narrow proposition reuse is

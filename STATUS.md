@@ -116,7 +116,20 @@
 > over FLINT polynomial factorization before that candidate returned.  This
 > strongly locates the current hour-scale wall in candidate-root arithmetic;
 > it proves neither convergence, a universal backend limit, nor a speedup.
-> Both runs remain nonterminal.  Their subject
+> Exact commit `f0bbf466` adds a non-default exact relative-extension
+> candidate: certified complete-root overlap selects the embedded factor,
+> Hecke constructs and absolutizes the relative field, exact isomorphisms
+> transport all retained coordinates, and QQBar roots are enumerated only at
+> the final descriptor boundary.  Every potentially long algebra transition
+> has paired pre/post events at its call boundary.  Real, complex,
+> already-contained, overlapping-subfield,
+> broken-observer, exact-coordinate, and independent descriptor-replay controls
+> pass, as does the immutable matrix-equivalence battery.  Exact successor
+> `822505a2` gives the emitter the distinct
+> `embedded_relative_candidate@v1` provenance label and passes the focused
+> gate.  It is not selected by public `coefficient_home`, has no real Z5
+> observation, and grants no speedup, pair, equivalence, or activation result.
+> Both live runs remain nonterminal.  Their subject
 > keys, transcript hashes, terminal verification IDs, and nonclaims are in the
 > [complete-inventory review](docs/reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 > The earlier eight-root survivor-10-versus-5 request remains diagnostic and
@@ -133,8 +146,12 @@
 >
 > Ordered next work is: continue the immutable planner-selected Z5
 > 10-versus-7 pair and finish the isolated coefficient-home observation;
-> after that duplicate releases its resources, run qualified `42f42fe0`
-> timed surface on the real input, then rerun the planner after each terminal
+> after that duplicate releases its resources, run qualified `822505a2` on the
+> identical frozen coefficient values in a fresh immutable tmux checkout.
+> Compare exact per-value descriptor replay, downstream pair disposition, and
+> phase/resource evidence rather than descriptor bytes; keep the old route as
+> default until that differential and affected qualification close.  Then
+> rerun the planner after each terminal
 > pair until the ten-member equivalence scope closes; obtain human disposition
 > of the still-proposed ADR 0052 from the completed static and AST-refined
 > architecture audit before any backend cutover;

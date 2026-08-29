@@ -704,6 +704,18 @@ does not establish convergence, a universal backend limit, or a real-input
 speedup.  This closes the object-verification denominator and improves
 execution evidence, not the selected equivalence quotient or a ten-distinct-
 category claim.
+Exact candidate `f0bbf466` now provides a non-default relative-extension
+coefficient constructor for the localized wall.  Certified complete-root
+overlap selects the exact relative factor, exact field isomorphisms transport
+all coordinates, and one final exact QQBar root enumeration supplies the
+unchanged descriptor/replay boundary.  Real, complex, contained,
+overlapping-subfield, broken-observer, exact-coordinate, and independent replay
+controls plus the immutable matrix-equivalence battery pass.  Label-only
+successor `822505a2` distinguishes the emitter as
+`embedded_relative_candidate@v1`.  There is no real Z5 observation and the
+public route remains unchanged; the next same-input experiment waits for the
+older isolated duplicate to release resources and compares exact replay and
+downstream pair disposition rather than primitive-descriptor bytes.
 A narrow proved-parent export and
 two-root adapter now connect any two positive survivor closures to the existing
 full-matrix C7 executor; they retain both complete source closures and the pair

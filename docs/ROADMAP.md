@@ -85,11 +85,28 @@
 > a bounded main-thread sample were inside QQBar binary arithmetic over FLINT
 > factorization before that candidate returned, strongly locating—not solving—
 > the current hour-scale candidate-root arithmetic wall.  No real-input speedup
-> is established.  The immutable production pair and isolated observation are
-> both nonterminal and partial state from neither is reusable.  The earlier
-> eight-member
-> survivor-10-versus-5 result remains a diagnostic of incomplete scope and is
-> not executable work.  See the
+> is established.  Exact candidate `f0bbf466` now supplies a separate,
+> non-default coefficient-field construction that never forms each successive
+> primitive generator by QQBar binary addition.  It factors the incoming exact
+> minimal polynomial over the current field, selects one factor by unique
+> overlap across the complete certified Acb root enclosures, constructs the
+> selected relative extension, converts it to an absolute simple field, and
+> transports all retained coordinates through the exact isomorphism.  It
+> enumerates an exact QQBar primitive root once at the end and reuses that root
+> enumeration in the unchanged embedded-field descriptor.  Factorization,
+> factor-root isolation, relative construction, absolutization, embedding
+> enumeration/selection, coordinate transport, final exact-root enumeration,
+> and descriptor construction all have pre/post progress events.  Real,
+> complex, already-contained, overlapping-subfield, throwing-observer, exact
+> coordinate, and independent descriptor-replay controls pass; the immutable
+> matrix-equivalence battery passes on `f0bbf466`.  Label-only successor
+> `822505a2` identifies the emitter as `embedded_relative_candidate@v1` and its
+> focused gate passes.  The public `coefficient_home` still selects the old
+> route.  No real Z5 timing, default-route replacement, pair verdict, or
+> scientific authority follows.  The immutable production pair and isolated
+> observation are both nonterminal and partial state from neither is reusable.
+> The earlier eight-member survivor-10-versus-5 result remains a diagnostic of
+> incomplete scope and is not executable work.  See the
 > [complete-inventory review](reports/z5-complete-verification-inventory-and-next-pair-2026-08-28.md).
 >
 > **2026-08-28 science-mainline successor:** ADR 0051 fixes the first rapid

@@ -27,6 +27,8 @@
 #   AUTOTQFT_C4_PROFILE_SEARCH=geometric_prefix|term_count_windows|priority_only
 #   AUTOTQFT_C4_PROFILE_WINDOW=2048
 #   AUTOTQFT_C4_PROFILE_MAX_GENERATORS=<optional geometric-prefix cap>
+#   AUTOTQFT_C4_BOUNDED_GB=std|slimgb
+#   AUTOTQFT_C4_BOUNDED_STAGE_BUDGET=<whole bounded-candidate seconds; 0 disables>
 #   AUTOTQFT_C4_PROFILE_PIVOT_LOCAL=0|1
 #   AUTOTQFT_C4_PROFILE_STRATA_PRESOLVE=0|1
 #   AUTOTQFT_C4_PROFILE_BASIS_RETAIN=<optional comma-separated candidate rows>
@@ -91,6 +93,9 @@ end
 
 function _candidate(name::String, R, gens, b, priority, degree_bounds, smax)
     t0 = time()
+    bounded_gb = get(ENV, "AUTOTQFT_C4_BOUNDED_GB", "std")
+    bounded_gb in ("std", "slimgb") ||
+        error("AUTOTQFT_C4_BOUNDED_GB must be std or slimgb")
     hint_path = get(ENV, "AUTOTQFT_C4_PROFILE_HINT", "")
     if !isempty(hint_path)
         prior = JSON.parsefile(hint_path)
@@ -122,7 +127,7 @@ function _candidate(name::String, R, gens, b, priority, degree_bounds, smax)
             direct === nothing ? nothing : direct.s
         elseif method == "bounded_gb"
             Solve.Witness._bounded_membership_probe(
-                R, gens[indices], b, smax, db, "std")
+                R, gens[indices], b, smax, db, bounded_gb)
         else
             error("profile hint has an unsupported candidate method")
         end
@@ -135,6 +140,7 @@ function _candidate(name::String, R, gens, b, priority, degree_bounds, smax)
             "selected_generators" => length(indices),
             "total_generators" => length(gens),
             "generator_indices" => sort!(unique(indices)),
+            "bounded_gb_engine" => bounded_gb,
             "hint_revalidated" => true,
             "seconds" => round(time() - t0; digits = 3))
         ddmin = get(ENV, "AUTOTQFT_C4_PROFILE_DDMIN", "0")
@@ -146,7 +152,7 @@ function _candidate(name::String, R, gens, b, priority, degree_bounds, smax)
             dt0 = time()
             compact = Solve.Witness._compact_membership_core(
                 R, gens, b, smax, db, indices, s;
-                max_probes = max_probes, gb_engine = "std",
+                max_probes = max_probes, gb_engine = bounded_gb,
                 progress = _progress(name))
             row["pre_ddmin_selected_generators"] = length(indices)
             row["selected_generators"] = length(compact.indices)
@@ -167,17 +173,47 @@ function _candidate(name::String, R, gens, b, priority, degree_bounds, smax)
         isempty(max_raw) ? typemax(Int) : parse(Int, max_raw)
     maximum_generators > 0 ||
         error("AUTOTQFT_C4_PROFILE_MAX_GENERATORS must be positive")
-    hit = Solve.Witness.bounded_membership_candidate(
-        R, gens; bub = b, smax = smax, degree_bounds = degree_bounds,
-        generator_core_strategy = "term_count_geometric_prefix",
-        generator_core_threshold = 4096,
-        core_priority = priority, search_strategy = search,
-        window_size = window,
-        maximum_generators = maximum_generators,
-        gb_engine = "std", progress = _progress(name))
+    stage_budget = parse(
+        Int, get(ENV, "AUTOTQFT_C4_BOUNDED_STAGE_BUDGET", "0"))
+    stage_budget >= 0 ||
+        error("AUTOTQFT_C4_BOUNDED_STAGE_BUDGET must be nonnegative")
+    budget_exhausted = false
+    hit = try
+        Solve.Witness.bounded_membership_candidate(
+            R, gens; bub = b, smax = smax,
+            degree_bounds = degree_bounds,
+            generator_core_strategy = "term_count_geometric_prefix",
+            generator_core_threshold = 4096,
+            core_priority = priority, search_strategy = search,
+            window_size = window,
+            maximum_generators = maximum_generators,
+            gb_engine = bounded_gb,
+            stage_budget_seconds = stage_budget,
+            progress = _progress(name))
+    catch err
+        if err isa Solve.Witness.BoundedProbeBudgetExceeded
+            budget_exhausted = true
+            println(
+                "profile obligation=", name,
+                " event=stage_budget_exhausted seconds=",
+                stage_budget)
+            flush(stdout)
+            nothing
+        else
+            rethrow()
+        end
+    end
     row = Dict{String,Any}(
         "name" => name, "candidate_found" => hit !== nothing,
         "total_generators" => length(gens),
+        "candidate_search" => search,
+        "candidate_window" => window,
+        "maximum_generators" =>
+            maximum_generators == typemax(Int) ? nothing :
+            maximum_generators,
+        "bounded_gb_engine" => bounded_gb,
+        "bounded_stage_budget_seconds" => stage_budget,
+        "bounded_stage_budget_exhausted" => budget_exhausted,
         "seconds" => round(time() - t0; digits = 3))
     if hit !== nothing
         row["candidate_method"] = hit.method
@@ -198,7 +234,8 @@ function _candidate(name::String, R, gens, b, priority, degree_bounds, smax)
             function probe(k)
                 pt0 = time()
                 s = Solve.Witness._bounded_membership_probe(
-                    R, gens[order[1:k]], b, smax, hit.degBound, "std")
+                    R, gens[order[1:k]], b, smax, hit.degBound,
+                    bounded_gb)
                 println("profile obligation=", name, " event=refine",
                         " db=", hit.degBound, " generators=", k,
                         " s=", s, " seconds=", round(time() - pt0; digits = 3))
@@ -255,7 +292,8 @@ function _candidate(name::String, R, gens, b, priority, degree_bounds, smax)
                     isempty(trial) && continue
                     pt0 = time()
                     s = Solve.Witness._bounded_membership_probe(
-                        R, gens[trial], b, smax, hit.degBound, "std")
+                        R, gens[trial], b, smax, hit.degBound,
+                        bounded_gb)
                     probes += 1
                     println("profile obligation=", name, " event=ddmin",
                             " db=", hit.degBound, " generators=", length(trial),
@@ -418,7 +456,8 @@ function _extract_slice!(
             exact_core = Int.(row["generator_indices"]),
             exact_power = Int(row["exponent"]),
             gauge_complement = gauge_complement,
-            bounded_gb_engine = "std")
+            bounded_gb_engine = String(get(
+                row, "bounded_gb_engine", "std")))
         GC.gc(true)
         replay = Solve.Witness.replay_pentagon(path, labels, unit, Nc)
         extraction["replayed"] = get(replay, "replayed", false)
@@ -695,7 +734,8 @@ function _extract_stratum!(
             core_priority = priority,
             exact_core = Int.(row["generator_indices"]),
             exact_power = Int(row["exponent"]),
-            bounded_gb_engine = "std",
+            bounded_gb_engine = String(get(
+                row, "bounded_gb_engine", "std")),
             context_extra = context_extra)
         GC.gc(true)
         replay = Solve.Witness.replay_pentagon(path, labels, unit, Nc)

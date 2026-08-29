@@ -810,6 +810,10 @@ no_probe = Solve._c4_exact_standard_basis(
     Rprobe, [xprobe], xprobe, 2, 2, "std", 5) == 1
 @assert Solve.Witness._bounded_membership_probe_isolated(
     Rprobe, [xprobe * yprobe], xprobe, 2, 2, "std", 5) === nothing
+@assert Solve.Witness._bounded_membership_probe_isolated(
+    Rprobe, [xprobe], xprobe, 2, 2, "slimgb", 5) == 1
+@assert Solve.Witness._bounded_membership_probe_isolated(
+    Rprobe, [xprobe * yprobe], xprobe, 2, 2, "slimgb", 5) === nothing
 @assert Solve.Witness._unit_ideal_probe_isolated(
     Rprobe, [xprobe, xprobe - 1], "std", 5)
 @assert !Solve.Witness._unit_ideal_probe_isolated(
@@ -887,6 +891,17 @@ isolated_probe = Solve.Witness.bounded_membership_candidate(
     Rprobe, probe_gens; degree_bounds = (2,), stage_budget_seconds = 5)
 @assert isolated_probe !== nothing
 @assert isolated_probe.s == raw_probe.s
+slimgb_probe = Solve.Witness.bounded_membership_candidate(
+    Rprobe, probe_gens; degree_bounds = (2,), gb_engine = "slimgb")
+@assert slimgb_probe !== nothing
+slimgb_selected = probe_gens[slimgb_probe.indices]
+slimgb_lift = Solve.Witness._bounded_exact_lift(
+    Rprobe, slimgb_selected, one(Rprobe), 16,
+    slimgb_probe.degBound, "slimgb"; required_power = slimgb_probe.s)
+@assert sum(
+    (slimgb_lift.row[i] * slimgb_selected[i]
+     for i in eachindex(slimgb_selected)); init = zero(Rprobe)) ==
+        one(Rprobe)
 @assert Solve.Witness.bounded_membership_candidate(
     Rprobe, [xprobe * yprobe]; degree_bounds = (2,),
     core_compaction = "ddmin") === nothing

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Focused proved-parent, exact-C7, and root-last Z5 pair controls."""
 
+import contextlib
 import copy
+import io
 import os
 from pathlib import Path
 import subprocess
@@ -31,6 +33,68 @@ def _must_fail(callback):
     raise AssertionError("expected survivor pair boundary rejection")
 
 
+def _exercise_coefficient_home_experiment_transport():
+    route = MATRIX.RELATIVE_COEFFICIENT_HOME_EXPERIMENT
+    observed = {}
+    terminal = {"body": {"terminal_pair_decision": True}}
+    original_git_observation = EQUIVALENCE.SURVIVOR._git_observation
+    original_execute = EQUIVALENCE._execute_with_commit
+
+    def fake_execute(
+            left, right, output, commit, *, environment=None,
+            coefficient_home_experiment=None):
+        observed["api"] = (
+            left, right, output, commit, environment,
+            coefficient_home_experiment)
+        return terminal
+
+    try:
+        EQUIVALENCE.SURVIVOR._git_observation = lambda: "a" * 40
+        EQUIVALENCE._execute_with_commit = fake_execute
+        assert EQUIVALENCE.run_equivalence(
+            "left", "right", "output",
+            environment={"CONTROL": "1"},
+            coefficient_home_experiment=route) is terminal
+    finally:
+        EQUIVALENCE._execute_with_commit = original_execute
+        EQUIVALENCE.SURVIVOR._git_observation = original_git_observation
+    assert observed["api"] == (
+        "left", "right", "output", "a" * 40, {"CONTROL": "1"}, route)
+
+    original_run_equivalence = EQUIVALENCE.run_equivalence
+    original_summary = EQUIVALENCE._summary
+
+    def fake_run_equivalence(
+            left, right, output, *, environment=None,
+            coefficient_home_experiment=None):
+        observed["cli_run"] = (
+            left, right, output, environment,
+            coefficient_home_experiment)
+        return terminal
+
+    def fake_summary(document, *, coefficient_home_experiment=None):
+        assert document is terminal
+        observed["cli_summary"] = coefficient_home_experiment
+        return {"coefficient_home_experiment": coefficient_home_experiment}
+
+    try:
+        EQUIVALENCE.run_equivalence = fake_run_equivalence
+        EQUIVALENCE._summary = fake_summary
+        stream = io.StringIO()
+        with contextlib.redirect_stdout(stream):
+            assert EQUIVALENCE.main([
+                "left", "right", "output",
+                "--coefficient-home-experiment", route]) == 0
+    finally:
+        EQUIVALENCE._summary = original_summary
+        EQUIVALENCE.run_equivalence = original_run_equivalence
+    assert observed["cli_run"] == (
+        "left", "right", "output", None, route)
+    assert observed["cli_summary"] == route
+    assert CI.loads_exact_json(stream.getvalue().strip()) == {
+        "coefficient_home_experiment": route}
+
+
 def _verified_root(parent, name, presentation):
     raw = CI.canonical_bytes(presentation)
     source = VERIFY_TEST._source(raw, presentation)
@@ -44,6 +108,7 @@ def _verified_root(parent, name, presentation):
 
 
 def main():
+    _exercise_coefficient_home_experiment_transport()
     if not (os.environ.get("JULIA_BIN") and
             os.environ.get("JULIA_VERIFY_PROJECT")):
         print(

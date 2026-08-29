@@ -3,6 +3,7 @@
 import copy
 import json
 import os
+import sys
 from dataclasses import replace
 
 import jsonschema
@@ -16,6 +17,12 @@ import atlas_edge_record_test as EDGE_TEST
 import atlas_release_gate as GATES
 import canonical_identity as CI
 import kb_identity_v2 as K2
+
+
+def progress(phase, state):
+    print(
+        "ATLAS_EDGE_CATALOG_TEST phase=%s state=%s authority=false" % (
+            phase, state), file=sys.stderr, flush=True)
 
 
 def rejects(action, label):
@@ -41,8 +48,12 @@ def _key(document):
 
 
 def main():
+    progress("edge-record-fixture", "STARTED")
     edges = EDGE_TEST.main()
+    progress("edge-record-fixture", "RETURNED")
+    progress("claim-state-fixture", "STARTED")
     state_fixture = STATE_TEST.main()
+    progress("claim-state-fixture", "RETURNED")
     suite = state_fixture["suite"]
 
     construction = edges["construction_claim"]
@@ -120,6 +131,7 @@ def main():
         scope_validators={
             "synthetic-selected-edge-run@v1": catalog_scope_validator},
     )
+    progress("selected-scope-manifest", "STARTED")
     scope = CATALOG.mint_edge_catalog_scope_manifest(
         catalog_scope_specification,
         scope_profile="synthetic-selected-edge-run@v1",
@@ -127,6 +139,7 @@ def main():
         scope_inputs=[catalog_scope_input],
         required_edge_claim_keys=[construction_key, mapping_key],
         context=bootstrap_context)
+    progress("selected-scope-manifest", "RETURNED")
     assert scope["canonical_identity"]["payload"]["scope_semantics"] == (
         "closed_selected_run_not_universal_relation_completeness")
     rejects(
@@ -144,6 +157,7 @@ def main():
         scope["edge_catalog_scope_id"]: scope["canonical_identity"]}
 
     def build_closed_run(label, admitted_claims, roots):
+        progress(label + "-claim-state", "STARTED")
         template = state_fixture["state_context"]
         state_context = replace(
             template,
@@ -169,6 +183,7 @@ def main():
                 manifest["manifest_id"]: manifest["canonical_identity"]})
         state_fold = STATE.mint_state_fold(
             manifest, context=state_context)
+        progress(label + "-claim-state", "RETURNED")
 
         run_spec = _identity(
             "autotqft.test.edge-catalog-run-spec@v1", "XR",
@@ -223,6 +238,7 @@ def main():
                     "canonical_identity"]},
         )
 
+        progress(label + "-expected-run", "STARTED")
         bundle = BUNDLES.pack_documents(roots)
         logical = BUNDLES.unpack_logical_items(bundle)
         expected_manifest = GATES.mint_expected_run_manifest(
@@ -239,6 +255,7 @@ def main():
                 bundle["bundle_id"]: bundle["canonical_identity"]})
         expected_receipt = GATES.mint_expected_run_receipt(
             expected_manifest, bundle, context=gate_context)
+        progress(label + "-expected-run", "RETURNED")
 
         def availability_scope_validator(catalog, *, component):
             if (
@@ -297,6 +314,7 @@ def main():
                     availability_scope_validator},
             availability_validators={
                 "synthetic-edge-availability@v1": availability_validator})
+        progress(label + "-availability", "STARTED")
         availability_scope = GATES.mint_availability_scope(
             resource_catalog,
             scope_profile="synthetic-edge-resource-closure@v1",
@@ -334,6 +352,7 @@ def main():
             state_fold, availability_scope,
             availability_events=availability_documents,
             context=gate_context)
+        progress(label + "-availability", "RETURNED")
 
         required_policy_refs = required_edge_refs
 
@@ -399,6 +418,7 @@ def main():
             policy_coverage_validators={
                 "synthetic-edge-policy-coverage@v1":
                     policy_coverage_validator})
+        progress(label + "-policy", "STARTED")
         policy = GATES.mint_policy_manifest(
             scope["canonical_identity"], suite,
             policy_profile="synthetic-edge-catalog-policy@v1",
@@ -434,12 +454,15 @@ def main():
         policy_fold = GATES.mint_policy_coverage_fold(
             state_fold, policy, policy_coverage_events=policy_documents,
             context=gate_context)
+        progress(label + "-policy", "RETURNED")
+        progress(label + "-conflict-fold", "STARTED")
         assembly_context = ASSEMBLY.ValidationContext(
             gate_context=gate_context,
             dependency_resolver=dependencies,
             component_resolver=component_resolver)
         conflict_report = ASSEMBLY.mint_current_claim_conflict_report(
             policy_fold, context=assembly_context)
+        progress(label + "-conflict-fold", "RETURNED")
         return {
             "state_fold": state_fold,
             "availability_fold": availability_fold,
@@ -461,6 +484,7 @@ def main():
         gate_context=good["gate_context"],
         assembly_context=good["assembly_context"],
         edge_catalog_scope_resolver=scope_resolver)
+    progress("good-revision-and-writer", "STARTED")
     revision = CATALOG.mint_edge_catalog_revision(
         scope,
         claim_state_fold=good["state_fold"],
@@ -487,6 +511,7 @@ def main():
         "EXACTLY_ONE_ACTIVE_EDGE_CATALOG_REVISION")
     assert writer_body["external_annex_product_leakage_count"] == 0
     assert writer_body["writer_decision"] == "NO_WRITE_PROPOSAL_ONLY"
+    progress("good-revision-and-writer", "RETURNED")
 
     # An independently admitted unequal output for the same construction key
     # reaches the same global fold and blocks the catalog, irrespective of any
@@ -503,6 +528,7 @@ def main():
         gate_context=conflict["gate_context"],
         assembly_context=conflict["assembly_context"],
         edge_catalog_scope_resolver=scope_resolver)
+    progress("conflict-revision-rejection", "STARTED")
     rejects(
         lambda: CATALOG.mint_edge_catalog_revision(
             scope,
@@ -513,6 +539,7 @@ def main():
             expected_run_receipts=[conflict["expected_receipt"]],
             context=conflict_context),
         "same edge key with unequal outputs escaped through different spines")
+    progress("conflict-revision-rejection", "RETURNED")
 
     # Two independently valid unsuperseded global revisions are ambiguous.
     second = build_closed_run(
@@ -523,6 +550,7 @@ def main():
         gate_context=second["gate_context"],
         assembly_context=second["assembly_context"],
         edge_catalog_scope_resolver=scope_resolver)
+    progress("revision-lineage-controls", "STARTED")
     second_revision = CATALOG.mint_edge_catalog_revision(
         scope,
         claim_state_fold=second["state_fold"],
@@ -570,7 +598,9 @@ def main():
         })
     CATALOG.mint_edge_catalog_writer_proposal(
         scope, [revision, successor], context=successor_context)
+    progress("revision-lineage-controls", "RETURNED")
 
+    progress("writer-tamper-and-schema-controls", "STARTED")
     tampered_body = copy.deepcopy(writer_body)
     tampered_body["external_annex_product_leakage_count"] = 1
     tampered = CI.mint_identity(
@@ -595,6 +625,7 @@ def main():
         "scientific_edge_catalog_scope_manifest",
         "scientific_edge_catalog_writer_proposal",
     }
+    progress("writer-tamper-and-schema-controls", "RETURNED")
     print(
         "atlas_edge_catalog_test: complete selected-run key accounting, "
         "global cross-spine edge conflicts, retained equal proofs, strict "

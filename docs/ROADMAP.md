@@ -372,7 +372,7 @@
 > loaded host are not a performance comparison, and every activation,
 > release, identity, novelty, writer, and product authority remains false.
 >
-> **2026-08-26T22:22Z live scientific/product successor (supersedes every
+> **2026-08-29 live scientific/product successor (supersedes every
 > earlier live-status paragraph below, while retaining their completed
 > evidence):** the exact six-member factorized-siblings/A1 route has now
 > crossed the full authority-free product-candidate boundary.  A fresh
@@ -421,25 +421,35 @@
 > Its retained replay is deliberately structural: it serializes no live
 > credential, reruns no category algebra, and establishes neither independent
 > construction replay nor scientific edge admission.  It therefore cannot be
-> placed directly in ADR-0050 P1.  The next product-side dependency order is to
-> bind the existing independent A1 construction-membership replay to the same
-> category output, assemble and admit the complete selected four-edge scope
-> through the existing global `atlas_edge_catalog`, establish P2 evidence
-> adequacy, and only then add an ADR-0050 P1/P2 successor.  Origin, family
-> labels, and proposal provenance remain insufficient shortcuts.
+> placed directly in ADR-0050 P1.  Exact commit `1c906c33` now closes the next
+> evidence-connection node without altering that proposal: one process-local
+> four-edge capability joins levels 1--4 to the existing typed A1 transitive
+> closure at identical finite-manifest member, construction replay, complete
+> presentation bytes, and F/R SP2 output, and binds the independent
+> formula/general-verifier, C6, and C7 evidence.  It grants no standalone,
+> admission, catalog, P2, or product authority.  The next product-side
+> dependency order is to consume this capability at scientific admission,
+> assemble the complete selected four-edge scope through the existing global
+> `atlas_edge_catalog`, resolve conflicts, establish P2 evidence adequacy, and
+> only then add an ADR-0050 P1/P2 successor.  Origin, family labels, proposal
+> provenance, and the unchanged structural proposal claim remain insufficient
+> shortcuts.
 >
 > The A1 levels-five-through-thirteen differential has advanced through the
 > complete level-12 dense pentagon denominator of 28,477,943, dense hexagon
 > denominator of 466,102, path pentagon denominator of 5,770,583, and path
 > hexagon denominator of 87,906.  Its immutable worker has entered the
-> level-13 dense pentagon denominator of 52,930,944, so no family root or path
-> activation exists.  All five R4_005 exact-GB arms
-> remain CPU-active and nonterminal.  The 16-generator `std` and 8-generator
-> `mstd` arms continue to emit new native basis/reduction events with observed
-> critical-pair queues near 4.01 million and 4.50 million respectively; the
-> other three retain their previously distinguished pending stages.  No R4
-> arm has produced a proposal, verifier receipt, result, failure root, or
-> COMPLETE, and no whole-task percentage or ETA is inferred.
+> level-13 dense pentagon denominator of 52,930,944 and was observed through
+> at least 41,976,126 predicates on 2026-08-29, so no family root or path
+> activation exists.  The two retained R4_005 exact-GB arms remain CPU-active
+> and nonterminal.  The 8-generator `mstd` arm continues to emit new native
+> basis/reduction events, with its observed critical-pair queue reaching
+> 5,686,376; the toric arm remains CPU-active after its last exposed product-
+> and chain-criterion counts but has emitted no newer internal stage.  The
+> other three experimental arms are retired historical observations, not live
+> workers or resume inputs.  Neither retained arm has produced a proposal,
+> verifier receipt, result, failure root, or COMPLETE, and no whole-task
+> percentage or ETA is inferred.
 >
 > Main development remains in the primary `main` worktree; long scientific
 > computations use detached safe copies. Search remains the primary line. The
@@ -3135,11 +3145,14 @@ correctness, external-error, writer, product, and union authority remain false.
 - **Construction-edge proposal is not admission:** the additive A1 adapter
   now requires a live validated CR-1 binding, reopens every referenced evidence
   byte, and emits the common Atlas claim/projection with exact structural
-  durable replay.  Independent construction mathematics, edge admission,
-  complete selected-scope conflict/catalog closure, and product evidence
-  adequacy all remain false.  Reuse the existing independent construction-
-  membership replay and `atlas_edge_catalog`; do not route the proposal package
-  directly into ADR-0050 P1.
+  durable replay.  A separate exact four-member capability now joins those
+  proposal edges to the existing independent construction-membership,
+  formula/general-verifier, C6, C7, and typed-closure evidence at the same
+  member, presentation, and F/R output.  It does not replace or admit the
+  proposal claim.  Edge admission, complete selected-scope conflict/catalog
+  closure, and product evidence adequacy remain false.  Consume the join at
+  the existing admission and `atlas_edge_catalog` boundaries; do not route
+  either the proposal package or the join directly into ADR-0050 P1.
 - **Symmetry qualification incomplete:** raw causal archival, typed
   construction-presentation membership, lossless logical N/F/R transport,
   primary subject-bound F-to-R validity, primary SP2, and separately

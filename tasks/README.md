@@ -198,10 +198,14 @@ immutable activation, and every product authority remain open.
 The current additive A1 edge adapter closes only a proposal-record mechanism
 inside `T-PRODUCT-COMP`: one live binding can yield a generic Atlas edge claim
 whose exact retained closure replays structurally.  It is not an admitted P1
-construction edge and supplies no P2 adequacy.  The ordered successors are an
-independent construction replay bound to the same category output, complete
-selected-scope admission through the existing global edge catalog, and only
-then an ADR-0050 product projection update.
+construction edge and supplies no P2 adequacy.  Exact commit `1c906c33` adds a
+separate process-local four-edge join that binds the existing independent A1
+formula/general-verifier, C6, C7, and typed-closure evidence to the same
+finite-manifest members, complete presentations, and F/R SP2 outputs.  It
+neither replaces nor admits the proposal claims.  The ordered successors are
+evidence-backed scientific admission, complete selected-scope conflict closure
+through the existing global edge catalog, P2 adequacy, and only then an
+ADR-0050 product projection update.
 
 `checkpoint.json` remains one resumable checkpoint for the primary in-flight
 scientific lane; it is not a serialization lock on every safe parallel task.

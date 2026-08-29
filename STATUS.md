@@ -1,5 +1,24 @@
 # Project status
 
+> **2026-08-29 A1 four-edge evidence-join successor:** the existing
+> construction-edge adapter still emits proposal-only Atlas claims whose
+> retained proof replays structure rather than construction mathematics.
+> Exact commit `1c906c33` adds the next separate boundary without mutating
+> those claims.  One process-local capability accepts exactly four live edge
+> packages plus the existing A1 typed transitive closure and, for each level
+> 1--4, requires the identical finite-manifest member, construction-replay
+> identity, complete `N/F/R` presentation bytes, and F/R SP2 output.  It binds
+> the already independent q-integer/q-6j formula/general-verifier replay,
+> independent C6 local validity, and independent C7 identity evidence without
+> rerunning category algebra.  The exact immutable focused suite passed all
+> positive and cross-level/partial/repeated/forged/replaced-validator controls;
+> its 23-line, 2,618-byte transcript has SHA-256
+> `242ec6d40a01ae4fe581bec0a1e464fbdbef79ad10173534cc16239746633730`.
+> This closes the evidence connection only.  No proposal claim was replaced or
+> admitted; selected-scope admission, global catalog conflict closure, P2
+> adequacy, ADR-0050 projection, release, writer, product, and scientific
+> authorities remain false.
+>
 > **2026-08-29 real pointed-V4 proposer boundary:** exact commit `aad50c27`
 > adds a bounded, tool-free `experimental-propose-symmetry-parameter` kind.
 > One accepted response contains exactly four codes from the frozen eight-point

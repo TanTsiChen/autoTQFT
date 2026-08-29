@@ -180,12 +180,17 @@
 > adapter now proves only proposal-record mechanics.  Live issuance requires a
 > validated CR-1 binding and reopens its complete evidence-byte closure; the
 > retained package emits the common Atlas claim/projection but replays structure
-> rather than construction mathematics.  The ordered successors are to bind
-> the existing independent construction-membership replay to the same category
-> output, assemble and scientifically admit the complete four-edge selected
-> scope through `atlas_edge_catalog`, establish P2 adequacy, and only then add
-> the ADR-0050 P1/P2 integration.  Proposal origin never substitutes for one
-> of those proofs.
+> rather than construction mathematics.  Exact commit `1c906c33` closes the
+> first ordered successor in a separate process-local capability: all four
+> levels match the existing typed A1 transitive closure at identical
+> finite-manifest member, construction replay, complete presentation bytes,
+> and F/R SP2 output while binding independent formula/general-verifier, C6,
+> and C7 evidence.  It does not replace the structural proposal claim or grant
+> admission.  The remaining ordered successors are to consume that capability
+> in scientific admission, assemble the complete four-edge selected scope
+> through `atlas_edge_catalog`, resolve conflicts, establish P2 adequacy, and
+> only then add the ADR-0050 P1/P2 integration.  Proposal origin never
+> substitutes for one of those proofs.
 >
 > A matched real-LLM execution remains pending a real configured model harness.
 > Exact commit `aad50c27` now closes the pointed-`V4` response, strict

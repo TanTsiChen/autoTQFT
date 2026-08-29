@@ -95,11 +95,17 @@
 > required.  A proposal-only A1 construction-edge adapter now turns a live
 > validated binding into the common Atlas edge-claim/projection form while
 > reopening its exact evidence closure.  Its retained replay is structural:
-> independent construction replay, scientific edge admission, selected-scope
-> catalog closure, and product edge adequacy remain false.  Those obligations
-> must close in that order before an ADR-0050 P1/P2 successor may consume the
-> edge.  Final-tip qualification, trust, activation, and all product authority
-> also remain open. A matched real-LLM pair still requires a real
+> the proposal claim itself is not admitted.  Exact commit `1c906c33` adds a
+> separate process-local four-edge evidence join.  It reopens the existing A1
+> typed transitive closure and, for each level 1--4, requires the identical
+> finite-manifest member, construction replay, complete presentation bytes,
+> and F/R SP2 output while binding the independent formula/general-verifier,
+> C6, and C7 evidence.  It neither replaces the proposal claims nor mints an
+> admitted claim.  Complete selected-scope admission/catalog conflict closure
+> and P2 edge adequacy remain, in that order, before an ADR-0050 P1/P2
+> successor may consume the edges.  Final-tip qualification, trust,
+> activation, and all product authority also remain open. A matched real-LLM
+> pair still requires a real
 > configured model harness.  The `R4_005` existential categorifiability
 > question is now closed by the even full fusion subcategory of A1 level 7:
 > complete `30/335/23` `N/F/R` passes the ordinary verifier, independent C6,

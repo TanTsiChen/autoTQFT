@@ -243,10 +243,16 @@ It consumes one process-local validated construction binding, reopens every
 referenced evidence byte, and emits the shared Atlas edge claim and projection.
 Its retained replay checks exact structural derivation only.  A product edge
 must additionally bind an independent construction replay to the same category
-output, pass scientific admission in a complete selected edge scope, enter the
-global Atlas edge catalog without conflict, and satisfy P2 evidence adequacy.
-This ordering reuses the common claim/catalog machinery and prevents origin or
-proposal provenance from becoming an edge shortcut.
+output.  Exact commit `1c906c33` closes that first connection for the complete
+four-member A1 scope in a process-local capability: each proposal edge matches
+the typed transitive closure at the same finite-manifest member, construction
+replay, complete presentation bytes, and F/R SP2 output, with formula/general-
+verifier, C6, and C7 evidence retained.  It does not rewrite or admit the
+proposal claim.  The next boundary must consume that capability in scientific
+admission, close the complete selected edge scope in the global Atlas catalog
+without conflict, and establish P2 evidence adequacy. This ordering reuses the
+common claim/catalog machinery and prevents origin or proposal provenance from
+becoming an edge shortcut.
 
 One source-blind guarded writer is designed to serve both category and symmetry
 proposals. It

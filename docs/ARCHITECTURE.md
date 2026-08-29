@@ -30,10 +30,15 @@
 > additive A1 construction-edge adapter is deliberately below that product
 > boundary: it requires a live validated binding and emits the common Atlas
 > claim/projection, but its durable replay proves only exact structural
-> derivation from that binding.  Independent construction replay, edge
-> admission, global selected-scope catalog closure, and semantic edge adequacy
-> remain separate successors.  Fresh selected-tip qualification, trust,
-> activation, and every released product authority remain open.
+> derivation from that binding.  A separate process-local join at exact commit
+> `1c906c33` now binds all four proposal edges to the existing independently
+> reconstructed A1 construction memberships and C6/C7 typed transitive
+> closure at identical member, construction, complete-presentation, and F/R
+> SP2 bytes.  The original proposal claims remain unchanged and unadmitted.
+> Evidence-backed admission, global selected-scope catalog closure, and
+> semantic edge adequacy remain separate successors.  Fresh selected-tip
+> qualification, trust, activation, and every released product authority
+> remain open.
 
 > **2026-08-22 current operational successor
 > (supersedes the exact-commit `d23d397` operational status and

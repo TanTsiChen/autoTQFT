@@ -40,14 +40,21 @@ function validate_runtime_request(path)
 end
 
 function main()
-    length(ARGS) in (5, 6) || error(
+    length(ARGS) in (5, 6, 7) || error(
         "usage: matrix_equivalence_parent_receipt_driver.jl " *
         "CANDIDATE REFERENCE PROFILE PROVED_PARENT_PAIR OUTPUT; or " *
-        "CANDIDATE REFERENCE PROFILE RUNTIME OUTPUT PROVED_PARENT_PAIR")
+        "CANDIDATE REFERENCE PROFILE RUNTIME OUTPUT PROVED_PARENT_PAIR; or " *
+        "CANDIDATE REFERENCE PROFILE RUNTIME OUTPUT PROVED_PARENT_PAIR " *
+        "embedded_relative_candidate@v1")
     candidate_path, reference_path, profile = ARGS[1:3]
-    runtime_path = length(ARGS) == 6 ? ARGS[4] : nothing
+    runtime_path = length(ARGS) in (6, 7) ? ARGS[4] : nothing
     output_path = ARGS[5]
-    parent_pair_path = length(ARGS) == 6 ? ARGS[6] : ARGS[4]
+    parent_pair_path = length(ARGS) in (6, 7) ? ARGS[6] : ARGS[4]
+    coefficient_home_request = length(ARGS) == 7 ? ARGS[7] : nothing
+    coefficient_home_request === nothing ||
+        coefficient_home_request ==
+            MatrixEquivalence.Solve.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE ||
+        error("unsupported non-default coefficient-home experiment")
     output_absolute = abspath(output_path)
     exact_inputs = runtime_path === nothing ?
         [candidate_path, reference_path, parent_pair_path] :
@@ -57,11 +64,25 @@ function main()
     MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
     progress = MatrixEquivalence.stderr_progress_callback(
         "PARENT_RECEIPT_PAIR")
+    observed_coefficient_home_route = Ref{Union{Nothing,String}}(nothing)
     result = try
         runtime_path === nothing || validate_runtime_request(runtime_path)
-        MatrixEquivalence.decide_proved_pair(
-            candidate_path, reference_path, profile, parent_pair_path;
-            progress = progress)
+        if coefficient_home_request === nothing
+            MatrixEquivalence.decide_proved_pair(
+                candidate_path, reference_path, profile, parent_pair_path;
+                progress = progress)
+        else
+            constructor = (values; progress = nothing) -> begin
+                home = MatrixEquivalence.Solve._relative_coefficient_home(
+                    values; progress = progress)
+                observed_coefficient_home_route[] = home.route
+                home
+            end
+            MatrixEquivalence._decide_proved_pair(
+                candidate_path, reference_path, profile, parent_pair_path;
+                progress = progress,
+                coefficient_home_constructor = constructor)
+        end
     catch error
         (error isa InterruptException || error isa OutOfMemoryError) &&
             rethrow()
@@ -77,6 +98,15 @@ function main()
             "detail" =>
                 "the receipt-consuming matrix process did not close",
             "evidence" => Dict{String,Any}())
+    end
+    if coefficient_home_request !== nothing
+        result["evidence"]["nondefault_coefficient_home_experiment"] = true
+        result["evidence"]["coefficient_home_construction_requested"] =
+            coefficient_home_request
+        result["evidence"]["coefficient_home_construction_observed"] =
+            observed_coefficient_home_route[] === nothing ?
+            "NOT_REACHED" : observed_coefficient_home_route[]
+        result["evidence"]["default_coefficient_home_route_changed"] = false
     end
     if !haskey(result, "subjects")
         try

@@ -1694,7 +1694,9 @@ end
 
 "Run only the exact pair proposition on two already proved endpoints."
 function _decide_loaded(
-        A::PairSide, B::PairSide, profile; progress = nothing)
+        A::PairSide, B::PairSide, profile;
+        progress = nothing,
+        coefficient_home_constructor = Solve.coefficient_home)
     braided = profile == "braided_fusion_category"
 
     _emit_progress(
@@ -1770,7 +1772,7 @@ function _decide_loaded(
         progress, "COEFFICIENT_HOME_CONSTRUCTION", "PAIR",
         "candidate-reference", 1, 1, "STARTED")
     coefficient_started = time_ns()
-    home = Solve.coefficient_home(
+    home = coefficient_home_constructor(
         _pair_values(A, B, braided);
         progress = progress)
     _emit_progress(
@@ -1946,17 +1948,16 @@ function decide_pair(
     end
 end
 
-"""Decide one exact pair while consuming two already positive parent receipts.
+"""Internal proved-parent pair entry with an injectable coefficient-home route.
 
-The proved-parent document is the same no-verdict frozen-family dependency
-used by the scalar C7 executor.  This route parses and reconstructs both
-complete exact matrix presentations, then runs the unchanged exhaustive C7
-pair engine.  It does not replay based-ring, pentagon, or hexagon predicates,
-and it grants no quotient, identity, admission, writer, or product authority.
+The public entry below always supplies `Solve.coefficient_home`.  The injection
+exists only so a separately labelled experiment can run the unchanged
+downstream pair proposition with a qualified non-default exact constructor.
 """
-function decide_proved_pair(
+function _decide_proved_pair(
         candidate_path, reference_path, profile, parent_pair_path;
-        progress = nothing)
+        progress = nothing,
+        coefficient_home_constructor = Solve.coefficient_home)
     profile in ("fusion_category",
                 "braided_fusion_category") ||
         return _result(
@@ -1983,7 +1984,9 @@ function decide_proved_pair(
             reference_path;
             progress = progress, unit_id = "reference")
         result = _decide_loaded(
-            A, B, profile; progress = progress)
+            A, B, profile;
+            progress = progress,
+            coefficient_home_constructor = coefficient_home_constructor)
         if !_subject_pair_unchanged(
                 candidate_path, reference_path, subjects) ||
            !_subject_unchanged(parent_pair_path, dependency)
@@ -2032,6 +2035,23 @@ function decide_proved_pair(
                 parent_pair_binding["sha256"])
         result
     end
+end
+
+"""Decide one exact pair while consuming two already positive parent receipts.
+
+The proved-parent document is the same no-verdict frozen-family dependency
+used by the scalar C7 executor.  This route parses and reconstructs both
+complete exact matrix presentations, then runs the unchanged exhaustive C7
+pair engine.  It does not replay based-ring, pentagon, or hexagon predicates,
+and it grants no quotient, identity, admission, writer, or product authority.
+"""
+function decide_proved_pair(
+        candidate_path, reference_path, profile, parent_pair_path;
+        progress = nothing)
+    _decide_proved_pair(
+        candidate_path, reference_path, profile, parent_pair_path;
+        progress = progress,
+        coefficient_home_constructor = Solve.coefficient_home)
 end
 
 end # module

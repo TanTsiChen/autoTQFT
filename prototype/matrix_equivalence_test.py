@@ -19,6 +19,8 @@ MODULE = os.path.join(HERE, "jl", "src", "MatrixEquivalence.jl")
 DUAL_BASIS_CHECKER = os.path.join(
     HERE, "jl", "src", "MatrixGaugeWitnessDualBasis.jl")
 DRIVER = os.path.join(HERE, "jl", "matrix_equivalence_driver.jl")
+PARENT_RECEIPT_DRIVER = os.path.join(
+    HERE, "jl", "matrix_equivalence_parent_receipt_driver.jl")
 RELATIVE_EXPERIMENT_DRIVER = os.path.join(
     HERE, "jl", "matrix_relative_coefficient_home_experiment.jl")
 RELATIVE_EXPERIMENT_TEST = os.path.join(
@@ -88,6 +90,16 @@ def structural():
     driver = _read(DRIVER)
     assert "MatrixEquivalence" in driver
     assert "releases no rule" in driver
+
+    parent_receipt_driver = _read(PARENT_RECEIPT_DRIVER)
+    assert "length(ARGS) in (5, 6, 7)" in parent_receipt_driver
+    assert "embedded_relative_candidate@v1" in parent_receipt_driver
+    assert "MatrixEquivalence._decide_proved_pair" in parent_receipt_driver
+    assert "nondefault_coefficient_home_experiment" in parent_receipt_driver
+    assert '"default_coefficient_home_route_changed"] = false' in (
+        parent_receipt_driver)
+    assert "unsupported non-default coefficient-home experiment" in (
+        parent_receipt_driver)
 
     relative_experiment = _read(RELATIVE_EXPERIMENT_DRIVER)
     assert "matrix-relative-coefficient-home-experiment@v1-candidate" in (

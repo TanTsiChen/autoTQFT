@@ -6,6 +6,8 @@ import SHA
 
 include(joinpath(@__DIR__, "src", "MatrixEquivalence.jl"))
 using .MatrixEquivalence
+include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
+using .ExactRuntimeProbe
 
 const FIXTURE = joinpath(
     @__DIR__, "..", "fixtures", "mult_control_a4.spec.json")
@@ -159,6 +161,88 @@ end
             "repeated_object_verification_skipped"] === true
         @test length(receipt_bound_distinct["evidence"][
             "unit_ideal_certificates"]) == 2
+
+        relative_routes = String[]
+        relative_constructor = (values; progress = nothing) -> begin
+            home = MatrixEquivalence.Solve._relative_coefficient_home(
+                values; progress = progress)
+            push!(relative_routes, home.route)
+            home
+        end
+        relative_distinct = MatrixEquivalence._decide_proved_pair(
+            candidate_path, twisted_path, "fusion_category",
+            twisted_pair_path;
+            coefficient_home_constructor = relative_constructor)
+        expected_relative_route = MatrixEquivalence.Solve.
+            COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
+        @test relative_routes == [expected_relative_route]
+        @test relative_distinct["outcome"] ==
+            receipt_bound_distinct["outcome"]
+        @test relative_distinct["proof_kind"] ==
+            receipt_bound_distinct["proof_kind"]
+        @test length(relative_distinct["evidence"][
+            "unit_ideal_certificates"]) == 2
+
+        direct_with_injection = MatrixEquivalence._decide_proved_pair(
+            candidate_path, reference_path, "fusion_category", pair_path;
+            coefficient_home_constructor =
+                (_values; progress = nothing) ->
+                    error("direct witness unexpectedly built a field"))
+        @test direct_with_injection["outcome"] == "EQUIVALENT"
+        @test direct_with_injection["proof_kind"] ==
+            receipt_bound["proof_kind"]
+
+        runtime_path = joinpath(temporary, "runtime.json")
+        experimental_output_path = joinpath(
+            temporary, "relative-pair.json")
+        experimental_stdout_path = joinpath(
+            temporary, "relative-pair.stdout")
+        experimental_stderr_path = joinpath(
+            temporary, "relative-pair.stderr")
+        write_json(
+            runtime_path,
+            Dict{String,Any}(
+                "schema" => "exact-runtime-attestation@v1",
+                "attestation_id" => "matrix-relative-control",
+                "observation_context" =>
+                    "candidate_equivalence_parent_receipt_process",
+                "body" => ExactRuntimeProbe.observe_julia_runtime()))
+        driver = joinpath(
+            @__DIR__, "matrix_equivalence_parent_receipt_driver.jl")
+        julia_command = Base.julia_cmd()
+        project_directory = dirname(Base.active_project())
+        command = `$julia_command --startup-file=no --history-file=no --project=$project_directory $driver $candidate_path $twisted_path fusion_category $runtime_path $experimental_output_path $twisted_pair_path $expected_relative_route`
+        process = open(experimental_stdout_path, "w") do stdout_handle
+            open(experimental_stderr_path, "w") do stderr_handle
+                run(pipeline(
+                    ignorestatus(command),
+                    stdout = stdout_handle,
+                    stderr = stderr_handle))
+            end
+        end
+        @test success(process)
+        if success(process)
+            experimental = JSON.parsefile(experimental_output_path)
+            @test experimental["outcome"] ==
+                receipt_bound_distinct["outcome"]
+            @test experimental["proof_kind"] ==
+                receipt_bound_distinct["proof_kind"]
+            @test experimental["evidence"][
+                "nondefault_coefficient_home_experiment"] === true
+            @test experimental["evidence"][
+                "coefficient_home_construction_requested"] ==
+                expected_relative_route
+            @test experimental["evidence"][
+                "coefficient_home_construction_observed"] ==
+                expected_relative_route
+            @test experimental["evidence"][
+                "default_coefficient_home_route_changed"] === false
+            @test experimental["evidence"][
+                "scientific_process_runtime_attested"] === true
+            @test occursin(
+                "COEFFICIENT_HOME_RELATIVE_MERGE",
+                read(experimental_stderr_path, String))
+        end
 
         forged = deepcopy(pair)
         forged["body"]["members"][1]["subject"]["sha256"] =

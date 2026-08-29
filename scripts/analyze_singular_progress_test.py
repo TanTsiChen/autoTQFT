@@ -48,6 +48,33 @@ def _event(ordinal: int, queue: int) -> bytes:
         separators=(",", ":")).encode("utf-8") + b"\n"
 
 
+def _heartbeat() -> bytes:
+    document = {
+        "schema": WATCH.SCHEMA,
+        "lane": "category_persistent_proposer",
+        "context": "focused-no-native-session",
+        "phase": "producer_worker",
+        "unit_kind": "proposal_request",
+        "unit_id": "request-000001",
+        "unit_ordinal": 1,
+        "unit_count": None,
+        "state": "OBSERVED",
+        "event_kind": "WORKER_RESPONSE_PENDING",
+        "event_ordinal": 1,
+        "elapsed_nanoseconds": 1800 * 1_000_000_000,
+        "message": (
+            "worker response pending for 1800 seconds; last complete "
+            "protocol line: product criterion:1 chain criterion:1"),
+        "scientific_authority": False,
+        "execution_authority": False,
+        "resume_authority": False,
+        "standalone_authority": False,
+    }
+    return json.dumps(
+        document, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":")).encode("utf-8") + b"\n"
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(
             prefix="autotqft-singular-analysis-test-") as temporary:
@@ -59,6 +86,9 @@ def main() -> int:
         for path in (first, second):
             with open(path, "wb") as handle:
                 handle.write(raw)
+        heartbeat = os.path.join(temporary, "heartbeat-only.jsonl")
+        with open(heartbeat, "wb") as handle:
+            handle.write(_heartbeat())
         calibration_path = os.path.join(temporary, "calibrations.jsonl")
         calibration = {
             "schema": "singular-terminal-runtime-calibration@v1-candidate",
@@ -85,6 +115,18 @@ def main() -> int:
         assert analysis["source_stale_after_seconds"] == 4500
         assert analysis["source_freshness"] == "FRESH"
         assert analysis["process_liveness_inferred"] is False
+        assert analysis["analysis_state"] == "NATIVE_PROGRESS_OBSERVED"
+        assert analysis["native_observation_count"] == 13
+        heartbeat_now = os.stat(heartbeat).st_mtime_ns + 1_000_000_000
+        heartbeat_analysis = ANALYZE.analyze_file(
+            heartbeat, now_nanoseconds=heartbeat_now)
+        assert heartbeat_analysis["analysis_state"] == \
+            "NO_NATIVE_OBSERVATIONS"
+        assert heartbeat_analysis["source_event_count"] == 1
+        assert heartbeat_analysis["native_observation_count"] == 0
+        assert heartbeat_analysis["summaries"] == []
+        assert heartbeat_analysis["completion_fraction"] is None
+        assert heartbeat_analysis["eta_seconds"] is None
         stale = ANALYZE.analyze_file(
             first,
             now_nanoseconds=(
@@ -103,23 +145,39 @@ def main() -> int:
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             assert ANALYZE.main([
-                "batch16=" + first, "batch8_mstd=" + second]) == 0
+                "batch16=" + first, "batch8_mstd=" + second,
+                "heartbeat_only=" + heartbeat]) == 0
         rendered = output.getvalue()
         assert "state=EXPANDING" in rendered
         assert "stale_after_seconds=4500" in rendered
         assert "completion_fraction=unknown eta_seconds=unknown" in rendered
         assert "strategy_winner=unknown" in rendered
+        assert "heartbeat_only state=NO_NATIVE_OBSERVATIONS" in rendered
+        assert "no_native_observation_inputs=heartbeat_only" in rendered
+        no_native_output = io.StringIO()
+        with contextlib.redirect_stdout(no_native_output):
+            assert ANALYZE.main([
+                "heartbeat_only=" + heartbeat]) == 0
+        assert "native_observation_inputs=none" in \
+            no_native_output.getvalue()
 
         json_output = io.StringIO()
         with contextlib.redirect_stdout(json_output):
             assert ANALYZE.main([
                 "--json", "batch16=" + first,
                 "batch8_mstd=" + second,
+                "heartbeat_only=" + heartbeat,
                 "--configuration", "batch16=exact-batch16-fixture",
                 "--calibration", calibration_path]) == 0
         report = json.loads(json_output.getvalue())
         assert report["comparison"]["winner"] is None
         assert report["standalone_authority"] is False
+        assert report["native_observation_inputs"] == [
+            "batch16", "batch8_mstd"]
+        assert report["no_native_observation_inputs"] == [
+            "heartbeat_only"]
+        assert report["analyses"]["heartbeat_only"]["analysis_state"] == \
+            "NO_NATIVE_OBSERVATIONS"
         estimate = report["analyses"]["batch16"]["empirical_eta"]
         assert estimate["estimate_kind"] == "EMPIRICAL_SAME_CONFIGURATION"
         assert estimate["matching_terminal_sample_count"] == 1

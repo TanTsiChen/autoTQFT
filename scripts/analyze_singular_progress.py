@@ -91,6 +91,19 @@ def _events(raw: bytes) -> tuple[list[dict], bool]:
     return events, incomplete_tail
 
 
+def _native_observation_count(events: list[dict]) -> int:
+    count = 0
+    for event in events:
+        try:
+            observation = TELEMETRY.observation_from_progress_event(event)
+        except TELEMETRY.SingularTelemetryRejected as exc:
+            raise SingularProgressAnalysisRejected(
+                "Singular native observation is malformed") from exc
+        if observation is not None:
+            count += 1
+    return count
+
+
 def analyze_file(
         path: str, *,
         windows_seconds: tuple[int, ...] = DEFAULT_WINDOWS_SECONDS,
@@ -105,22 +118,26 @@ def analyze_file(
             "Singular analysis windows must be unique increasing seconds")
     raw, mtime_ns = _read_regular(path)
     events, incomplete_tail = _events(raw)
+    native_observation_count = _native_observation_count(events)
     summaries = []
-    for seconds in windows_seconds:
-        try:
-            summary = TELEMETRY.summarize_events(
-                events, window_seconds=seconds)
-        except TELEMETRY.SingularTelemetryRejected as exc:
-            raise SingularProgressAnalysisRejected(str(exc)) from exc
-        summaries.append({"requested_window_seconds": seconds, **summary})
+    if native_observation_count:
+        for seconds in windows_seconds:
+            try:
+                summary = TELEMETRY.summarize_events(
+                    events, window_seconds=seconds)
+            except TELEMETRY.SingularTelemetryRejected as exc:
+                raise SingularProgressAnalysisRejected(str(exc)) from exc
+            summaries.append({
+                "requested_window_seconds": seconds, **summary})
     observed_now = time.time_ns() if now_nanoseconds is None else now_nanoseconds
     if type(observed_now) is not int or observed_now < mtime_ns:
         raise SingularProgressAnalysisRejected(
             "Singular analysis observation clock precedes its input")
     source_age_seconds = (observed_now - mtime_ns) / 1_000_000_000
-    stale_after_seconds = max(
-        DEFAULT_STALE_AFTER_SECONDS,
-        summaries[-1]["suggested_stale_after_seconds"])
+    stale_after_seconds = (
+        DEFAULT_STALE_AFTER_SECONDS if not summaries else
+        max(DEFAULT_STALE_AFTER_SECONDS,
+            summaries[-1]["suggested_stale_after_seconds"]))
     source_freshness = (
         "FRESH" if source_age_seconds <= stale_after_seconds else
         "STALE_REQUIRES_EXTERNAL_LIVENESS_CHECK")
@@ -132,6 +149,11 @@ def analyze_file(
         "source_age_seconds": source_age_seconds,
         "source_stale_after_seconds": stale_after_seconds,
         "source_freshness": source_freshness,
+        "analysis_state": (
+            "NATIVE_PROGRESS_OBSERVED" if native_observation_count else
+            "NO_NATIVE_OBSERVATIONS"),
+        "source_event_count": len(events),
+        "native_observation_count": native_observation_count,
         "process_liveness_inferred": False,
         "summaries": summaries,
         "completion_fraction": None,
@@ -185,6 +207,19 @@ def _finite(value: float | None, digits: int = 3) -> str:
 
 
 def render_analysis(name: str, analysis: dict) -> str:
+    if not analysis["summaries"]:
+        return (
+            "%s state=NO_NATIVE_OBSERVATIONS confidence=NONE "
+            "stage=unknown queue=unknown queue_slope_per_hour=unknown "
+            "basis_per_second=unknown zero_reductions_per_second=unknown "
+            "log_age_seconds=%s stale_after_seconds=%s freshness=%s "
+            "source_events=%d native_observations=0 "
+            "completion_fraction=unknown eta_seconds=unknown "
+            "eta_kind=UNAVAILABLE" % (
+                name, _finite(analysis["source_age_seconds"], 1),
+                analysis["source_stale_after_seconds"],
+                analysis["source_freshness"],
+                analysis["source_event_count"]))
     current = analysis["summaries"][1 if len(analysis["summaries"]) > 1 else 0]
     stage = current["stage"] or {}
     stage_text = "stage=unknown"
@@ -250,7 +285,16 @@ def main(argv=None) -> int:
         calibrations = _read_calibrations(arguments.calibration)
         for name, analysis in analyses.items():
             configuration_id = configurations.get(name)
-            if configuration_id is None:
+            if not analysis["summaries"]:
+                analysis["empirical_eta"] = {
+                    "estimate_kind": "UNAVAILABLE",
+                    "eta_seconds": None,
+                    "matching_terminal_sample_count": 0,
+                    "boundary": (
+                        "no Singular native observation exists for this "
+                        "input"),
+                }
+            elif configuration_id is None:
                 analysis["empirical_eta"] = {
                     "estimate_kind": "UNAVAILABLE",
                     "eta_seconds": None,
@@ -265,8 +309,26 @@ def main(argv=None) -> int:
         current_summaries = {
             name: analysis["summaries"][1]
             for name, analysis in analyses.items()
+            if analysis["summaries"]
         }
-        comparison = TELEMETRY.compare_summaries(current_summaries)
+        if current_summaries:
+            comparison = TELEMETRY.compare_summaries(current_summaries)
+        else:
+            comparison = {
+                "schema":
+                    "singular-operational-strategy-comparison@v1-candidate",
+                "rows": [],
+                "winner": None,
+                "winner_boundary": (
+                    "no strategy has a native observation, comparable "
+                    "terminal run, or completion-time basis"),
+                "scientific_authority": False,
+                "execution_authority": False,
+                "resume_authority": False,
+                "standalone_authority": False,
+            }
+        native_inputs = sorted(current_summaries)
+        no_native_inputs = sorted(set(names) - set(current_summaries))
     except (
             SingularProgressAnalysisRejected,
             TELEMETRY.SingularTelemetryRejected) as exc:
@@ -276,6 +338,8 @@ def main(argv=None) -> int:
             "schema": "singular-progress-comparison-report@v1-candidate",
             "analyses": analyses,
             "comparison": comparison,
+            "native_observation_inputs": native_inputs,
+            "no_native_observation_inputs": no_native_inputs,
             "scientific_authority": False,
             "execution_authority": False,
             "resume_authority": False,
@@ -288,7 +352,11 @@ def main(argv=None) -> int:
         for name in names:
             print(render_analysis(name, analyses[name]))
         print(
-            "strategy_winner=unknown boundary=no-comparable-terminal-runs")
+            "strategy_winner=unknown boundary=no-comparable-terminal-runs "
+            "native_observation_inputs=%s "
+            "no_native_observation_inputs=%s" % (
+                ",".join(native_inputs) or "none",
+                ",".join(no_native_inputs) or "none"))
     return 0
 
 

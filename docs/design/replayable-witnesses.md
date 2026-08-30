@@ -1,8 +1,11 @@
 # Replayable completeness witnesses (S2/D1) — Singular exits the trust base
 
-Status: IMPLEMENTED (2026-07-21) — `prototype/jl/src/Witness.jl` (emitter + replayer) +
-`prototype/jl/src/SparsePoly.jl` (the replayer's own polynomial layer); roundtrip evidence in
-`prototype/fixtures/witness_roundtrip.json`. Problem this solves: EXISTENCE verdicts are
+**Status:** implemented claim-scoped exact-witness design, not the live solver
+owner or a released completeness rule. The retained implementation is
+`prototype/jl/src/Witness.jl` plus `prototype/jl/src/SparsePoly.jl`; its frozen
+round-trip fixture is `prototype/fixtures/witness_roundtrip.json`.
+
+Problem this solves: EXISTENCE verdicts are
 checker-certified (trust = Nemo/Calcium QQBar only), but COMPLETENESS verdicts (R4 vdim, strata
 emptiness, hexagon vdim) trusted Singular's `std`/`vdim`/`saturation` — a single Groebner engine
 sitting inside the trust base for one claim class. The witness format below removes it.

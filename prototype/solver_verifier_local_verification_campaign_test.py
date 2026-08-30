@@ -244,7 +244,7 @@ def main():
     # accounts for its own complete N and F proof.
     session = _instrumented_session()
     assert not (
-        set(OBJECT.CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) &
+        set(OBJECT.VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) &
         set(session._environment))
     primary_fusion = session.execute_primary_batch([fusion_item])
     primary_rank_one = session.execute_primary_batch([rank_one_item])

@@ -2,7 +2,7 @@
 
 Status: accepted Stage-1 design boundary. Current implementation evidence and
 remaining order are owned by
-[ROADMAP section 5](../ROADMAP.md#5-audited-current-position-and-full-remaining-order),
+[the roadmap](../ROADMAP.md),
 with the detailed parallel decomposition in the
 [theory-side development execution plan](theory-development-execution-plan.md).
 

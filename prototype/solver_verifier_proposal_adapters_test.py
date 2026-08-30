@@ -94,23 +94,40 @@ def _producer_documents(batch):
 
 
 def main():
-    original_sysimage_resolver = PROPOSAL._resolved_package_sysimage
-    PROPOSAL._resolved_package_sysimage = (
-        lambda _environment, _julia, _project: "/runtime/packages.so")
+    backend_calls = []
+    process_calls = []
+    original_command = PROPOSAL.BACKEND.configured_julia_command
+    original_run = PROPOSAL.subprocess.run
+
+    def configured_command(environment, *arguments, repo):
+        backend_calls.append((environment, arguments, repo))
+        return ["configured-julia", *arguments]
+
+    class Completed:
+        returncode = 0
+        stdout = b"{}"
+
+    def run_process(command, **keywords):
+        process_calls.append((command, keywords))
+        return Completed()
+
+    PROPOSAL.BACKEND.configured_julia_command = configured_command
+    PROPOSAL.subprocess.run = run_process
     try:
-        assert PROPOSAL._proposal_julia_command(
-            {}, "/runtime/julia", "/runtime/project", "driver.jl", "arg") == [
-                "/runtime/julia", "--startup-file=no", "--history-file=no",
-                "-J", "/runtime/packages.so",
-                "--project=/runtime/project", "driver.jl", "arg"]
-        PROPOSAL._resolved_package_sysimage = (
-            lambda _environment, _julia, _project: None)
-        assert PROPOSAL._proposal_julia_command(
-            {}, "/runtime/julia", "/runtime/project", "driver.jl") == [
-                "/runtime/julia", "--startup-file=no", "--history-file=no",
-                "--project=/runtime/project", "driver.jl"]
+        assert PROPOSAL._run_category_driver(
+            "fusion", b"{}", {"JULIA_BIN": "configured"}) == {}
     finally:
-        PROPOSAL._resolved_package_sysimage = original_sysimage_resolver
+        PROPOSAL.BACKEND.configured_julia_command = original_command
+        PROPOSAL.subprocess.run = original_run
+    assert len(backend_calls) == 1
+    assert backend_calls[0][0] == {"JULIA_BIN": "configured"}
+    assert backend_calls[0][1][0:2] == (
+        PROPOSAL._CATEGORY_DRIVER, "fusion")
+    assert backend_calls[0][2] == PROPOSAL._REPO
+    assert len(process_calls) == 1
+    assert process_calls[0][0][0:3] == [
+        "configured-julia", PROPOSAL._CATEGORY_DRIVER, "fusion"]
+    assert process_calls[0][1]["cwd"] == PROPOSAL._REPO
 
     rank_one_n = {
         "schema": "spec@v3",

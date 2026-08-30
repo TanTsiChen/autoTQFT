@@ -17,7 +17,7 @@ import jsonschema
 import canonical_identity as CI
 import db_schema
 import discovery_campaign as CAMPAIGN
-from backends import julia_process as BACKEND
+from autotqft.backends import julia_process as BACKEND
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_object_executor as OBJECT

@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 
 import canonical_identity as CI
+from autotqft.backends import julia_process as BACKEND
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
@@ -71,17 +72,15 @@ def _artifact_bytes_match(reference, raw, label):
 
 def _run(kind, arguments, environment):
     scientific_environment = ADAPTER._scrubbed_environment(environment)
-    julia, project = ADAPTER._julia_runtime(scientific_environment)
     driver = _F_DRIVER if kind == "fusion" else _R_DRIVER
     with tempfile.TemporaryDirectory(
             prefix="autotqft-postarchive-quotient-proposer-") as temporary:
         output_path = os.path.join(temporary, "output.json")
         try:
             completed = subprocess.run(
-                [
-                    julia, "--startup-file=no", "--history-file=no",
-                    "--project=" + project, driver, *arguments, output_path,
-                ],
+                BACKEND.configured_julia_command(
+                    scientific_environment, driver, *arguments, output_path,
+                    repo=ADAPTER._REPO),
                 cwd=ADAPTER._REPO, env=scientific_environment,
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                 stderr=(
@@ -89,7 +88,9 @@ def _run(kind, arguments, environment):
                         "AUTOTQFT_REPLAY_DEBUG", "0") == "1" else
                     subprocess.DEVNULL),
                 check=False)
-        except OSError as exc:
+        except (
+                BACKEND.ExactBackendProcessConfigurationError,
+                OSError) as exc:
             raise PostArchiveQuotientCandidateRejected(
                 "quotient proposer process could not start") from exc
         if completed.returncode != 0 or not os.path.isfile(output_path):

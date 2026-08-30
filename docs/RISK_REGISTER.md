@@ -1,87 +1,81 @@
 # Risk register
 
-**Audience:** project maintainers and component owners
-**Status:** active living index
-**Purpose:** expose cross-cutting failure modes and their current controls
+This is the living index of cross-cutting failure modes. Current task detail
+belongs in the roadmap and ledger; exact incidents and measurements belong in
+dated reports. A risk is not closed by rewriting this table.
 
-This is a concise living index of known project risks. Detailed failure
-fixtures belong with the component that can test them; future task and risk
-state should be stored as structured records rather than an ever-growing prose
-table.
+## Scientific claims
 
-| Risk | Consequence | Current control | Status |
+| Risk | Consequence | Control | State |
 |---|---|---|---|
-| A proposer, LLM or candidate-specific program is treated as authority | False scientific acceptance | Separate proposal artifacts from released exact checkers and evidence | Open |
-| A main agent's selected action or narrative is treated as a successful state transition | Silent campaign drift or false closure | `main-agent-action@v1`; deterministic kernel rechecks exact state/capability/source/snapshot/item-accounting bindings before lease, then the original writer/coverage/postconditions; invalid control uses fresh FIFO without consuming a task attempt | Mitigated mechanically; ongoing adversarial regression |
-| A permanent AI topology proposer is assumed from architecture rather than measured | Biased search, duplicated context and avoidable coordination without scientific gain | ADR 0051 separates method from category/symmetry coordinates, makes the first 50/50 pair calibration-only, retains a deterministic exploration floor, and requires terminal complete-category yield/cost/failure evidence before allocation changes | Partly mitigated by decision; real matched experiment remains open under `T-AI-PROPOSE` |
-| Floating-point agreement is used to establish an algebraic identity | Incorrect exact claim | Exact representations and replay; Lean 4 as the highest assurance target | Open |
-| Failure to find a witness is reported as a refutation | False no-go result | Distinct unresolved, refuted and operational-failure states | Mitigated; mechanical control operative (ADR 0011 classifier verdicts; AGENTS.md invariant 4) |
-| A source-negative Boolean, blank field, solver-empty result, or bounded search miss is promoted to a mathematical negative | False nonexistence claim or false external-error disposition | ADR 0045 separates source polarity, exact-negative certificates, unresolved states, and the existing five record dispositions; only complete exact proof routes may close a negative | Partly mitigated: the v2 complete-N noncommutativity candidate has exact reference/component/source-item byte and independent replay; its real item is `OPEN` with no record disposition. Released source inventory/runtime/applicability, additional routes, and five-disposition assembly remain open |
-| A category is identified with an unspecified TQFT | Ill-typed scientific claim | Typed constructions record dimension, tangential structure, anomaly and premises | Open |
-| A verifier or its production path is wrong | Systematic false results | Qualify one versioned canonical verifier/domain with complete predicate-generation controls, positive/negative and mutation fixtures, and the independent/formal evidence selected by its assurance profile; bind every production result to that identity and requalify affected closures after change | Open; ADR 0046 removes blanket per-candidate duplicate execution but does not yet release a canonical verifier |
-| Development differential implementations remain in every discovery candidate loop after qualification | Verifier throughput, LLM/constructor search yield, and scientific iteration collapse without strengthening the ordinary result | Separate verifier qualification from candidate verification; one qualified canonical verifier runs once in the hot path, while claim-selected independent/formal evidence runs only at promotion or after requalification triggers | Partly mitigated by the connected persistent proposer/verifier and action-local identity path; bounded search and external high-rank benchmark profiling now advance in parallel, with each claim retaining its own gate |
-| A mismatch with an external database is called a source error before the exact proposition, source interpretation and independent replay close | False accusation against an external source; corrupted calibration | `external-error-dossier@v2`, full source/normalization/entity audits, independent implementation replay and expert confirmation | Partly mitigated: eleven AnyonWiki upper-series candidates were withdrawn after correcting transition-local presentation semantics. Complete factorized coordinate fibres now close all 47 multi-transition chains modulo relabelling without choosing a map or alleging an error. The three grading-table residuals have two content-bound exact candidate replays, 350 sibling controls, exact named-group/Cayley-table and exhaustive relabeling checks, and `PENDING` dossiers. The ten Frobenius--Perron symbolic residuals likewise have two source-bound complete-projection candidate certificates and ten historical `PENDING` predecessors while retaining 3,061 symbolic siblings and 6,142 decimal controls. A separate human scientific review confirms those ten equality contradictions at assertion scope, but rejects no complete record or database. Ten different-ID successors now bind the predecessor and report bytes and pass as `OPEN` receipts; released admission and complete-record assembly remain mandatory before any external-error disposition or authority |
-| A source-local adapter pass, selector count, or process-local selected-native stream is reported as ADR 0031 native-profile reproduction or a record disposition | False external-validation closure without blind-product witnesses, record dispositions, or exact comparisons | Keep source-universe enumeration, source-local primary/independent adapter replay, selector membership, process-local selector-to-adapter composition, blind-product reproduction, record assembly, and exact mappings as separately typed claims | Partly mitigated: GHY 677, AnyonWiki 2,745, and Kac 426 source-local candidate replays pass; selector membership is 3,848/3,848; and the exact ordered process-local stream passes all 3,848 with GHY-annex exclusion and every authority false. Persistent reproduction artifacts, the assembler, dispositions, and every stronger authority remain open |
-| An assertion item or dossier helper decides a whole external record | One partial field silently overwrites other assertions/absences, or a structurally valid but unreplayed mismatch becomes an error disposition | Assertion artifacts carry only item support; the deterministic assembler alone consumes the complete item inventory and mints one of five dispositions; external-error input requires a content-bound independently replayed admission receipt | Candidate interface repaired: v2 exact-negative items own no disposition and typed admission replaces the helper Boolean for synthetic and real FP successor routes. Release remains open: FP receipts are `OPEN`, six blockers remain, and no candidate receipt has assembler authority |
-| A repository-wide open capability is made a blind-product blocker without proving that the selected manifest or validation proposition consumes it | Scientifically irrelevant framework work displaces complete benchmark validation, or maintainers weaken the registry to make progress | Compile an exact transitive applicability manifest from typed product/validation subjects; every selected open gap blocks, unknown/stale entries fail closed, unrelated gaps gain no authority | Decision open: legacy v1 is restored; the structural claim-scope candidate uses caller-declared roots/edges and remains `scope_policy` unresolved and never ready until humans freeze typed subjects and deterministic compilers |
-| A complete source-local page inventory or exact source parse is reported as source truth or native-profile reproduction | Unchecked character, SL2, or categorification semantics enter external validation | Keep token/availability/polarity inventory and exact parsing separate from exact validity, product comparison, source correctness, reproduction, and disposition | Partly mitigated: the 353-page candidate accounts all occurrences; seven multiline character grids are losslessly reconstructed with unresolved numeric/character semantics. The 46 data-present SL2 records pass source-occurrence replay and corrected Python/SymPy versus Julia/Nemo exact source-value joins under the accepted dual-first-index convention. The complete frozen 410-pair primary/independent validity campaign passes with 382 proved self-consistency candidates, eight exact refutation candidates, and 20 typed-unresolved data. Exact source-blind modular projection, complete two-path based-ring fibres, and the first real `FR_2_1_0_1` product/source comparison now pass at a live-execution-bound process-local assertion boundary after the source-blind freeze. Durable comparison closure, the full 46-record product comparison, source correctness, database-error review, record disposition, and every stronger authority remain open. Five manual claims remain open |
-| A source pin depends on an absolute path or is recomputed to accommodate a new machine | Migrated contributors unknowingly validate a different external snapshot | Portable relative-name-plus-byte hashes; no host metadata; external artifacts env-located; migration is copy + non-mutating check, while changed bytes require a new version | Mitigated in `sources-manifest@v3`; cross-machine package replay remains an I.b obligation |
-| One discovery coordinate is mistaken for a complete search of the other | Structured high-rank families or unbiased finite-window objects are silently missed | ADR 0019 keeps category-coordinate global-window completeness and symmetry-coordinate family-manifest completeness as separate quantified claims | Open |
-| Construction symmetry, categorical symmetry and microscopic symmetry are conflated | Unjustified lattice-model or physical-symmetry claim | Typed construction lineage and realization seeds; Track-R applicability and evidence remain separate | Open |
-| Opaque characterization or derived fields conflate intrinsic facts, refinement children, construction lineage and external labels | Wrong subject identity, external-source leakage into the blind product, or lost provenance | Typed subject split; source-derived tags migrate to annex; internal construction edges regenerated independently | Open; genesis blocker `T-KB-CHAR` |
-| Numerical lattice evidence is promoted to exact proof | Overstated physical conclusion | Separate Hamiltonian conformance, runs, analyses, uncertainty and exact claims | Open |
-| Dynamic test or catalog membership changes evaluation meaning silently | Irreproducible comparison | Versioned collection snapshots and provenance-bound results | Open |
-| Records, memory, prompts or model inputs are truncated for convenience | Decisions are made from hidden partial evidence | Preserve full sources; use reference-backed views, exhaustive chunking and explicit incomplete states | Open |
-| Scientific records lose provenance or cannot migrate | Unreliable long-term database | Early identity/version/history boundaries; vertical-slice migration tests | Open |
-| Credentials, personal paths or private endpoints enter Git or CI output | Privacy or security incident | Lightweight deterministic repository lint, safe diagnostics and history audit | Open; control = the privacy scanner + pre-push scan (`scripts/privacy_scan.sh`) |
-| A later deletion commit is mistaken for privacy remediation | Prohibited bytes remain reachable | Rewrite earliest affected commit and descendants; rescan replacement history | Open; policy defined |
-| A claimed validation layer is skipped or a development-push pass is misread as release authority | Broken repository state or false scientific milestone/product claim | Canonical G0--G6 applicability contract permits only G0/G1 automatic pre-push; a checked static inventory binds the exact 51-entry ordinary gate (22 G0, 29 G1), 14 reviewed transitions, command/owner metadata, and the four-body Julia aggregate; exact-clean-HEAD development gate and explicit nonclaims; current milestone command fails `INCOMPLETE` | Locally mitigated; the inventory has no semantic-selector or classification authority, coordinated inventory/shell changes remain human-reviewed rule evolution, G2 scope adequacy remains a scientific review obligation, remote CI currently enforces privacy only, and milestone/production enforcement remain open |
-| Unreleased candidate versions acquire accidental compatibility obligations | Scientific development and performance work is displaced by recursive registry/provenance remints that protect no released consumer | ADR 0044: no compatibility by default before release; focused claim-selected tests; full closure SHA only for the owning milestone/release; explicit migration/archive decision required to retain old readers | Mitigated by the 2026-08-15 second gate split; broader pre-release version consolidation remains incremental |
-| Optional defensive or framework work outranks realization of the selected scientific objective | The project can become elaborate without producing or validating new categories | Constitution work-priority order; every mechanism names its selected scientific claim and consumer; defer optional compatibility and threat-model machinery | Open; repository-wide audit corrected current priorities |
-| A frozen historical reader is made permissive so that a new Runtime identity passes | Exact provenance or relation semantics are silently weakened | Keep frozen reader and bytes immutable; add exact current-aware validators profile by profile and replay the complete current closure | Open; relation, four receipts, and four real manifests pass; current88 now fails closed at the frozen Layer80 release-route source-inventory projection |
-| A historical C6/C7 replay reads the current checkout instead of its selected frozen source | A valid archive becomes spuriously unreadable, or successor implementation bytes are substituted into historical evidence | Pass one explicit selected source checkout through every wrapper and independent-mathematics replay; compare every exact bound byte; require the wrong checkout to fail | Mitigated for the factorized braided two-path C6, independent C6, and independent C7 archives; a frozen historical outcome reopens under its original source bytes and rejects current-source substitution. Broader archive families remain subject to the same audit rule |
-| The qualification package is treated as a database write or is routed through category algebra again | Missing current-state authentication, lost evidence, or prohibitive duplicate computation | Separate minimal current-view/common writer; derive capability from the content-bound package root; snapshot once; cheap exact checks first; no solver/C6/C7/orbit work in state mutation | Partly mitigated by scalar controls and the exact six-member category/symmetry package traversal. Unsupported profiles remain no-write `INDETERMINATE`; release/bootstrap and activation remain open |
-| Clean-product equality either ignores run history or requires incidental whole-output/P3 equality | Missing receipts can be normalized away, or scientifically equal products can fail because transaction lineage differs | ADR 0050 compares P0/P1/P2, validates every run-local P3 independently, and requires complete transaction-receipt accounting without requiring P3 equality | Mechanically mitigated by the exact two-clean trial with one receipt per P3; construction/relation-edge adequacy, final-tip qualification, trust, and activation remain open |
-| Container nonemptiness is mistaken for completeness of categorical data | Valid strict-unit-normalized cases with an empty coordinate universe are rejected, or incomplete higher-rank data are admitted | Derive the exact required F/R coordinate universe from `N` and require exact key equality; retain nonempty-universe empty-map negatives in primary and independent paths | Mitigated for causal scalar identity/C6 by the rank-one correction and rank-two fail-closed controls; audit each future representation profile separately |
-| A structural record-merge unit test is treated as evidence that two real qualified packages compose | Hidden package-reader, generation, lineage, retry, or reconstruction defect corrupts an existing category record | Require a second genuinely qualified package to extend an existing identity through the full load/write/reopen/retry transaction | Mechanically mitigated by the real rank-one generation-two extension; matrix and unsupported-profile generality remain claim-triggered |
-| A red legacy coverage denominator is treated as a universal scientific blocker | Disjoint discovery/family work is stalled, or the denominator is weakened to escape the block | Compile coverage from the selected claim; red blocks only claims containing the leaked records; retain every legacy leak in the full todo | Open; documentation corrected, executable claim compilation remains work |
-| Current entry documents lag code and historical “next” prose becomes operational authority | Contributors repeat closed work or optimize the wrong path | ROADMAP section 5 + task ledger own current order; complete-corpus documentation audits; successor notes on misleading point-in-time reports | Recurring risk; the 2026-08-27 complete-corpus audit reconciles the rapid complete-category loop and preserves dated evidence |
-| Several coherent tested increments remain uncommitted in one long-lived mutable worktree | Lost causal boundaries, hard recovery, ambiguous test attribution, and risky outbound review | Local commits at semantic checkpoints; long runs bind an exact commit; push remains a separate milestone/shared-state action | Open; policy corrected after the large 2026-08-17 checkpoint |
-| Recent operational incidents dominate the scientific architecture | Scope drift and unreadable design | Short high-level spine; operational details remain with their owner | Open; current control exists |
-| Speculative machinery is built before a real workload tests it | High complexity with weak confidence | Small end-to-end scientific slices and explicit revisit conditions | Open |
-| Simplification defers schema, provenance or migration foundations | Expensive integrity-breaking retrofit | Long-horizon invariant review alongside practice-driven implementation | Open |
+| Proposal/model/solver output is treated as authority | false category claim | untrusted method-labelled proposals; complete exact downstream verification | controlled in live vertical; ongoing |
+| Partial `N`, `F`, or `R` is called a category | incomplete object retained as valid | profile-derived complete-coordinate equality before verification | controlled for current rapid path |
+| Failure to find a witness becomes a refutation | false nonexistence result | typed unsupported/unresolved/resource/implementation outcomes; exact negative certificates | ongoing across claim-scoped solvers |
+| A positive verifier result becomes identity, census, or novelty | duplicated or overstated discoveries | separate exact identity/equivalence, finite partition, family coverage, and external comparison | selected Z5 partition still open |
+| Category data are cast to an unspecified TQFT | ill-typed field-theory claim | typed construction with dimension, tangential structure, anomaly, and premises | design boundary active |
+| Numerical lattice evidence is promoted to exact proof | overstated realization | separate Hamiltonian conformance, empirical evidence, uncertainty, and exact claims | later lane |
+| A symmetry-family manifest is confused with category-window exhaustiveness | hidden search bias or false global coverage | orthogonal category/symmetry quantified scopes | controlled by ADR 0019/0051 |
 
-Risks are not scientific verdicts. A risk closes only when the owning component
-has evidence appropriate to the stated failure mode; rewriting prose alone does
-not close it.
+## Verifier and algebra
 
-## Threat model and deferred adversarial controls
+| Risk | Consequence | Control | State |
+|---|---|---|---|
+| Canonical verifier or production path is wrong | systematic false positives/negatives | domain qualification, complete predicate generation, mutation controls, source/runtime binding, selected independent evidence | current scalar path qualified; release provenance review remains |
+| Every candidate runs duplicate independent implementations | throughput collapse without added ordinary assurance | qualify once; run canonical verifier once; add independent evidence only when selected | active design |
+| Floating agreement is used as algebraic equality | false exact identity | canonical exact encodings and exact replay | active invariant |
+| Symbolic-engine liveness is mistaken for progress | multi-day opaque or stuck work | phase entry/return plus internal basis/queue/degree/protocol events | batch8 observable; toric inner phase remains opaque |
+| Backend cost or nontermination is interpreted as category nonexistence | invalid mathematical conclusion | fixed-workload algorithm evidence separated from verifier outcome | R4 high-priority open risk |
+| An optimization changes the proposition | faster but scientifically weaker result | frozen exact workload/projection, complete accounting differential, mutations | required for every performance change |
 
-The risks above are scientific and operational. Several drafted mechanisms —
-the ledger-genesis bootstrap
-([verifier trust](VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md) §9.1), Byzantine
-tamper-evidence and privacy-receipt acyclicity
-([write protocol](WRITE_PROTOCOL_AND_INTEGRITY.md) §2, §4), and benchmark
-anti-cheating ([benchmark strategy](BENCHMARK_STRATEGY.md)) — instead address an
-**adversarial** threat model the project has not yet stated. Until it is stated
-and shown to apply, that depth is scope-tangential (ADR
-[0001](decisions/0001-design-review.md) D7) and is retained as a design sketch,
-not a current-milestone obligation.
+## Evidence, resume, and history
 
-The adversarial assumptions to make explicit before those controls are built out:
+| Risk | Consequence | Control | State |
+|---|---|---|---|
+| Partial computation survives invalidated code through resume | stale/false data reused | local resume only for whole independently reopened units under identical bindings | implemented only on selected routes |
+| Attempt-resume policy is applied to a completed database | immutable evidence mutated or discarded | completed compiler/verifier/results/databases are downstream inputs, not checkpoints | explicit invariant |
+| Historical replay silently reads current source | old claim is reinterpreted | bind exact historical source checkout and reject substitution | selected archives controlled; audit remains claim-scoped |
+| Repository contraction deletes source-bound evidence | loss of reproducibility or independence | lifecycle inventory plus source/artifact/dynamic-include review before retirement | active; claim-scoped corpus remains large |
+| Current code is made permissive to accept old bytes | weakened present proposition | preserve frozen reader/data; add an explicit scoped successor reader only when needed | active invariant |
 
-| Assumed adversary | Control it justifies | Activates when |
-|---|---|---|
-| A writer forging or reordering committed history | hash-linked tamper-evident ledger, writer attestation | a shared/multi-party ledger with untrusted writers exists |
-| A self-improving generator gaming its own evaluator | protected holdout, anti-cheating gate, evaluator isolation | an automated generator is scored against a protected benchmark |
-| Circular trust in the first release with no prior ledger | one-time genesis bootstrap | the first authoritative ledger is actually released |
+## External sources and product
 
-Single-operator, pre-release scientific development does not exhibit these
-adversaries. The repository now has an append-only **operating task ledger** in
-`tasks/`, while scientific prototype records retain the migratable pre-release
-shape decided in [ADR 0003](decisions/0003-pre-ledger-persistence.md):
-content-addressed artifacts, append-only trails and replay. Neither is the
-future authoritative released-science ledger. The one-time genesis,
-tamper-evident shared-writer chain and admission control remain deferred until
-a first authoritative release or a shared/multi-writer threat model requires
-them (storage architecture since decided in ADR 0014).
+| Risk | Consequence | Control | State |
+|---|---|---|---|
+| External mismatch is called a source error too early | false accusation and corrupted benchmark | authenticate source, fix proposition/conventions/entity map, independent replay, human/admission review | external lane remains open |
+| Source inventory/parse is called product reproduction | false benchmark closure | separate occurrence, parse, source validity, product mapping, record disposition, and union claims | design accepted; implementation incomplete |
+| One assertion item decides a whole external record | partial evidence overwrites other fields | complete item denominator and deterministic record assembler | later release work |
+| External answers leak into source-blind proposal | invalid novelty/method experiment | source firewall and post-freeze comparison | active experiment control |
+| Legacy coverage gap becomes a universal blocker | scientific mainline stalls or denominator is weakened | applicability follows selected claim; preserve unrelated backlog without gating it | documentation corrected; executable scope work later |
+| Theory success activates writer/product state | premature public authority | separate admission, trust/signature, writer, migration, rollback, and human release review | inactive by decision |
+
+## Repository and operation
+
+| Risk | Consequence | Control | State |
+|---|---|---|---|
+| Multiple live owners/wrappers obscure the scientific path | maintenance errors and proof-boundary drift | stage packages, no flat live owner/private cross-call, lifecycle gate | substantially mitigated by ADR 0053 refactor |
+| Framework/log/resume machinery outranks science | large codebase with little yield | smallest real-proposition implementation; no generic supervisor; demand-pulled abstractions | recurring review risk |
+| Language choice becomes ideology rather than evidence | expensive rewrite or missed backend advantage | consumer-scoped exact differential and measurement | active Python-first policy |
+| Too many anonymous background tasks | resource contention and unreviewable ownership | one named `tmux` task and one watcher per worker; measured concurrency | active operating control; live task count belongs in status/operations |
+| Known-long test runs in mutable main worktree | development stalls or result source changes | frozen safe copy, fresh external root, observability preflight | active operating rule |
+| Multi-agent development drifts | accumulated context/error risk | one main workflow; delegate only bounded independent work with byte review | active policy |
+| Current docs accumulate successor timelines | competing priorities and stale paths | one current owner per fact; dated reports/ADRs/Git preserve history | current repository contraction addresses this |
+| Dirty worktree becomes one unreviewable publication | lost causal boundaries and test attribution | coherent checkpoints, exact diff/staged review, final safe-copy regression | current milestone still uncommitted |
+| Secret or personal machine detail enters Git | privacy/security incident | privacy scanner, safe diagnostics, history remediation | active local/CI control |
+
+## Deferred adversarial controls
+
+Tamper-evident shared-writer ledgers, evaluator anti-gaming holdouts, and a
+one-time genesis bootstrap address future multi-party or product threat models.
+They are not current search prerequisites.
+
+Activate them only when the corresponding adversary exists:
+
+| Assumption | Justified control |
+|---|---|
+| untrusted shared writers | hash-linked ledger and writer attestation |
+| adaptive generator scored on protected data | isolated evaluator and exposure-governed holdout |
+| first authoritative product release | explicit genesis basis and human approval |
+
+Pre-release single-workflow research still requires immutable evidence,
+content references, append-only task events, and exact replay. It does not need
+the full future product security framework to run the next scientific search.

@@ -35,8 +35,9 @@ The durable direction is summarized by the
 - detailed architecture is learned from real vertical slices.
 
 The accepted decisions that fix this direction in detail are the numbered
-[decision records](decisions/) and the [credibility-grading model](CREDIBILITY_GRADING.md):
-ADR 0002--0052 (`docs/ROADMAP.md` places them and records each implementation
+[decision records](decisions/) and the
+[credibility-grading model](CREDIBILITY_GRADING.md): ADR 0002--0053
+(`docs/ROADMAP.md` places them and records each implementation
 boundary). Acceptance fixes a reviewed design baseline; it does not by itself
 release a checker, current view, writer, database, or scientific result.
 
@@ -65,8 +66,13 @@ now belong to the baseline.  They authorize only proposition-scoped cutovers,
 not blanket source translation or scientific authority.  The first shared
 Julia command boundary and selected v2 consumer differential pass; broader
 solver/glue/verifier migration remains ordered and evidence-scoped.
-The active ordinary-push boundary is the checked 51-entry static G0/G1
-inventory. It binds exact commands but has no semantic selector,
+ADR 0053 adds the repository-contraction boundary: the live theory path is one
+stage-owned proposal-to-evidence vertical, while other executable sources are
+explicitly claim-scoped or historical. It does not erase their evidence or
+silently migrate released data.
+The active ordinary-push boundary is the checked static G0/G1 inventory with
+zero temporary transitions. Its machine-readable inventory owns the current
+entry count. It binds exact commands but has no semantic selector,
 classification, or stronger-claim authority.
 
 ## Foundation authority

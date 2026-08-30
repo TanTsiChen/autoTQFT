@@ -4,16 +4,12 @@
 **Status:** draft exploratory contract; not released
 **Purpose:** define one project-wide `VERIFIED` label whose meaning is fixed per module by a versioned assurance bar
 
-> **Current implementation boundary (2026-08-16):** no project-wide E4/Lean
-> assurance bar or uniform `VERIFIED` view described below is released. Current
-> Stage-I theory work reports the exact claim-specific profile and achieved
-> replay/assurance rung directly. E4 remains a valuable stronger target and is
-> mandatory only where a released claim profile selects it; this exploratory
-> document must not make universal formalization a prerequisite for the causal
-> current-view/writer bridge, source-blind discovery, or three-source union
-> validation. [ROADMAP section 5](ROADMAP.md) owns current status; the
-> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
-> records the current point-in-time evidence.
+No project-wide E4/Lean assurance bar or uniform `VERIFIED` view described
+below is released. Current theory work reports its exact claim-specific profile
+and achieved assurance directly. E4 is required only when a released claim
+profile selects it; this exploratory document must not make universal
+formalization a prerequisite for search. See [Status](../STATUS.md) for the
+current implementation boundary.
 
 Scope: how every result — exact-algebraic, exact-finite, numerical-lattice, or
 human/LLM judgment — is graded for credibility, and what the single word

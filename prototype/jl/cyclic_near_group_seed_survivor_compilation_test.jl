@@ -71,7 +71,16 @@ end
             repeat("e", 64),
         "body" => Dict{String,Any}("arm" => "mechanical_control"),
     )
-    exact_invariant = (invariants=invariants,)
+    exact_invariant_artifact = Artifact.build_exact_invariant_artifact(
+        invariants;
+        pairing_parameter=1,
+        ansatz_key="z3-source-to-complete-f-control",
+        producer_kind="deterministic_constructor",
+        producer_ruleset="source-to-complete-f-control@v1")
+    exact_invariant = (
+        invariants=invariants,
+        document=exact_invariant_artifact,
+    )
     presentation = Compilation._expected_presentation(invariants, survivor)
     category = Cuntz.construct_cyclic_near_group_category(
         invariants; ring=presentation.ring, category=presentation.category)
@@ -120,6 +129,25 @@ end
             replay_path;
             rblocks=category.R, ring=category.ring, cat=category.category)
         @test read(replay_path) == read(spec_path)
+
+        source_replay = Compilation.replay_exact_invariant_to_complete_f(
+            exact_invariant_artifact, spec_path)
+        @test source_replay.exact_invariant_artifact_id ==
+            exact_invariant_artifact["artifact_id"]
+        @test source_replay.spec_sha256 == receipt["body"]["spec_sha256"]
+        @test source_replay.F_coordinate_count == 263
+        @test source_replay.R_coordinate_count == 0
+        @test source_replay.complete_exact_byte_match === true
+
+        changed_f = deepcopy(observations.document)
+        changed_key = first(keys(changed_f["F"]))
+        changed_f["F"][changed_key] = Dict{String,Any}("rat" => Any[0, 1])
+        changed_f_path = write_document(
+            joinpath(temporary, "changed-f.json"), changed_f)
+        @test_throws Compilation.SeedSurvivorCompilationRejected begin
+            Compilation.replay_exact_invariant_to_complete_f(
+                exact_invariant_artifact, changed_f_path)
+        end
 
         incomplete = deepcopy(observations.document)
         delete!(incomplete["F"], first(keys(incomplete["F"])))

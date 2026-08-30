@@ -9,42 +9,12 @@
 > (`docs/design/ring-pipeline.md`). This document is the invariant sketch for
 > the genesis-era ledger, not the KB design of record.
 
-The retained native scalar transaction candidate is a narrower implementation control:
-its durable intent binds both a new-object manifest and an exact occupied-object
-read set, publishes complete files without clobbering, reopens both sets before
-completion, and recovers an interrupted prefix only under the original
-sequence and bytes. This closes parent/child snapshot drift for cooperating
-native callers. It is not this document's released protocol: legacy writers do
-not yet share its lock, legacy readers can observe a published object prefix
-before the completion event, and a noncooperating write can still race the
-final read-set check. Final genesis therefore requires one guarded writer and
-readers that consume only an atomically published completed manifest/current
-head. Public positive minting is additionally fail-closed before planning
-because the current ruleset and payload envelope cannot type the new category
-records truthfully; only isolated fault-injected tests exercise this candidate.
-
-The causal product path, extended through the 2026-08-27 checkpoint, supplies
-stronger admissible inputs than the old debug-KB transaction: freshly
-reloadable finite-family packages with complete identities, independent C6/C7
-assurance, memberships, and origins. An authority-free minimal
-current-view/common-writer loads one snapshot, runs cheap exact
-accounting/collision checks, retains every occurrence, and invokes no category
-algebra or equivalence search. It passes the complete scalar controls and one
-qualified six-member category/symmetry package, whose public view retains nine
-records, eleven memberships, eleven physical presentations, and twelve
-assurance occurrences. Interruption, retry, recovery, idempotence, and durable
-reopen use the same transaction owner. Unsupported registered profiles remain
-no-write `INDETERMINATE` before product-state access.
-
-ADR 0050's separate authority-free comparison candidate derives P0/P1/P2 from
-the authenticated public-view closure and retains exact transaction lineage in
-P3. Scientific clean-run equality applies to P0/P1/P2; every P3 must validate
-independently, but P3 equality is not required. This is not a released
-protocol. Construction/relation-edge closure, authority-bearing current scope,
-released category identity/admission, out-of-package trust, immutable
-activation, clean genesis, and external-union closure remain open. This
-draft's broader future invariants do not make unimplemented
-adversarial machinery a prerequisite for that selected Stage-I slice.
+Implementation checkpoints for earlier transaction, causal-product, and
+comparison candidates are historical evidence, not authority for this
+contract. Current implementation state and execution order are owned by
+[Project status](../STATUS.md) and the [roadmap](ROADMAP.md). No retained
+candidate releases a writer, product view, admission rule, or database merely
+by satisfying a subset of the future invariants below.
 
 **Purpose:** explore durable-write invariants without selecting an implementation
 

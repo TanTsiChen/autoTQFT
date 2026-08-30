@@ -161,8 +161,9 @@ _CAUSAL_DISCOVERY_POSITIVE_IMPLEMENTATION_FILES = (
         "scientific_causal_category_attempt_terminal_v1_candidate.schema.json",
         "prototype/solver_verifier_normal_return_batch_archive_candidate.py",
         "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
-        "prototype/backends/__init__.py",
-        "prototype/backends/julia_process.py",
+        "prototype/autotqft/__init__.py",
+        "prototype/autotqft/backends/__init__.py",
+        "prototype/autotqft/backends/julia_process.py",
         "prototype/solver_verifier_local_verification_batch.py",
         "prototype/solver_verifier_object_executor.py",
         "prototype/solver_verifier_contract.py",
@@ -189,8 +190,9 @@ _CAUSAL_DISCOVERY_BRAIDED_POSITIVE_IMPLEMENTATION_FILES = (
         "scientific_causal_category_attempt_terminal_v1_candidate.schema.json",
         "prototype/solver_verifier_normal_return_batch_archive_candidate.py",
         "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
-        "prototype/backends/__init__.py",
-        "prototype/backends/julia_process.py",
+        "prototype/autotqft/__init__.py",
+        "prototype/autotqft/backends/__init__.py",
+        "prototype/autotqft/backends/julia_process.py",
         "prototype/solver_verifier_local_verification_campaign.py",
         "prototype/solver_verifier_local_verification_batch.py",
         "prototype/solver_verifier_object_executor.py",
@@ -2064,7 +2066,7 @@ class AgentSystem:
         del kind
         arm = self._symmetry_parameter_arm(directive)
         sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
-        from search import pointed_bicharacter as constructor
+        from autotqft.search import pointed_bicharacter as constructor
         response_schema = open(self._p(
             "prototype", "schemas",
             "theory_symmetry_pointed_bicharacter_proposal_response_v1_"
@@ -2106,10 +2108,10 @@ class AgentSystem:
         self._symmetry_parameter_arm(directive or {})
         document = _extract_json(text)
         sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
-        from search import pointed_bicharacter_response as response
+        from autotqft.search import pointed_bicharacter_response as response
         response.validate(document)
         return document, (
-            "search.pointed_bicharacter_response.validate")
+            "autotqft.search.pointed_bicharacter_response.validate")
 
     # -------------------------------------------------- task kind: propose-lattice-model
 

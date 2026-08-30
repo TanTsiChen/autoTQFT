@@ -13,10 +13,9 @@ import subprocess
 import tempfile
 
 import canonical_identity as CI
-import discovery_campaign as CAMPAIGN
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import exact_runtime_attestation as RUNTIME
 import solver_verifier_contract as CONTRACT
-import theory_candidate as CANDIDATE
 
 
 KERNEL_SCHEMA = "scientific-closed-object-kernel@v1-candidate"
@@ -38,11 +37,10 @@ _PROPOSITION_PROFILES = {
 }
 _COMPONENT_FILES = (
     "prototype/solver_verifier_object_executor.py",
+    "prototype/autotqft/verification/environment.py",
     "prototype/solver_verifier_contract.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
     "prototype/canonical_identity.py",
-    "prototype/discovery_campaign.py",
-    "prototype/theory_candidate.py",
     "prototype/theory_boundary_registry.json",
     "prototype/exact_runtime_attestation.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
@@ -149,19 +147,10 @@ def _implementation_snapshot():
 
 
 def _scrubbed_environment(environment, implementation_snapshot):
-    clean = dict(os.environ if environment is None else environment)
-    registry_raw = implementation_snapshot[
-        "prototype/theory_boundary_registry.json"]
-    registry = CANDIDATE._load_json_bytes(
-        registry_raw, "theory boundary registry", allow_float=False)
-    theory_controls = {
-        control
-        for entry in registry["entries"]
-        for control in entry["controls"]
-    }
-    for key in set(CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | theory_controls:
-        clean.pop(key, None)
-    return clean
+    return VERIFY_ENVIRONMENT.scrub_source_blind(
+        environment,
+        registry_raw=implementation_snapshot[
+            "prototype/theory_boundary_registry.json"])
 
 
 def _implementation_failure(profile, detail):
@@ -450,7 +439,7 @@ def execute_closed_presentation(
     if not isinstance(subject_raw, bytes):
         raise ClosedObjectRejected("closed-object subject bytes are not frozen")
     try:
-        CONTRACT._validate_artifact_reference(subject_reference)
+        CONTRACT.validate_artifact_reference(subject_reference)
         expected_subject = CONTRACT.artifact_reference(
             subject_reference["artifact_id"],
             subject_reference["artifact_schema"],

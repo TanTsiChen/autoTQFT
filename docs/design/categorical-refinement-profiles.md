@@ -1,9 +1,9 @@
-# Categorical refinement profiles — accepted release scope
+# Categorical refinement profiles — accepted design scope
 
 **Audience:** theory-track builders and rule-evolution reviewers
-**Status:** accepted scope 2026-07-25 under ADR 0018; amended exact child
-contract accepted 2026-07-27 under ADR 0022; implementation partial and not
-product-authoritative
+**Status:** accepted claim-scoped design under ADRs 0018 and 0022;
+implementation remains partial and non-product-authoritative. Current priority
+and completion state are owned by the [roadmap](../ROADMAP.md).
 **Owner:** `T-UNIT-RIB`
 **Authority:** ADR 0017 fixes the semantic separations; ADR 0018 accepts the
 release quantifiers. This document owns their implementation design.
@@ -389,7 +389,9 @@ resumable, never semantic limits.
 7. Replay historical profile rows, retaining every unresolved existence or completeness
    obligation explicitly.
 
-Current proposal status (updated 2026-07-29): exact pivotal/spherical,
+## Retained claim-scoped implementation snapshot
+
+The retained proposal snapshot includes exact pivotal/spherical,
 balancing/ribbon, and parent-unitarity predicates, each with a
 multiplicity-free wrapper, implement the complete pivotal-operator,
 double-braiding, and positive-metric equations. Pivotal controls cover

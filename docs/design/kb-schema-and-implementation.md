@@ -121,7 +121,8 @@ fiber coverage, source-integrity disposition, and final-union closure are fixed
 separately by
 [ADR 0031](../decisions/0031-native-profile-external-record-reproduction-and-union-closure.md).
 
-Implementation checkpoint (through 2026-07-29):
+## Retained claim-scoped implementation snapshot
+
 `prototype/atlas_profile_registry.py` and its proposal JSON/schema implement
 the first executable MC-1 through MC-3 registry slice. It freezes the exact
 subject/profile DAG, dual-parent ribbon path, same-child UMTC join,

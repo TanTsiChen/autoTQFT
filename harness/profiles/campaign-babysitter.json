@@ -1,6 +1,6 @@
 {
  "body": "campaign-babysitter.md",
- "description": "Watch a running autoTQFT campaign (ring_pipeline or s2_campaign) via its results file and run directory - report per-item TIMEOUT_BUDGET/MEM_BUDGET/quarantine rows, stalls and crashes as they land, and propose the exact resume command when the run ends. Use whenever a campaign is launched and expected to run more than a few minutes.",
+ "description": "Optional read-only observer for one explicitly selected frozen long worker; reports route-native progress and terminal state without supervising, mutating, or inventing resume.",
  "name": "campaign-babysitter",
  "schema": "harness-profile@v1",
  "surface": "agent",

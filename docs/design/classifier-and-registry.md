@@ -5,21 +5,11 @@ concrete sketch of the L1 profile interface and the L2 classifier, so a new math
 plugs in without touching the exact substrate (L0) or the classifier driver (L2). This is a design
 note (not a decision); the current fusion/modular region is the first registered profile.
 
-> **Successor boundary (2026-08-27):** this early sketch is not the current
-> product schema. ADRs 0025 and 0028--0033 separate intrinsic typed claims,
-> construction/family lineage, external-source assessments, and novelty;
-> `named-family` and `NOVEL` are therefore not generic intrinsic invariants of
-> the classifier. The autonomous product has an authority-free current-view/
-> writer candidate whose scalar controls and exact six-member category/
-> symmetry package traversal pass. Its package-bound router returns
-> nonterminal no-write `INDETERMINATE` for other well-formed registered
-> profiles before full replay or product-state access. The ADR-0050 two-clean
-> development trial closes P0/P1/P2 equality and independent run-local P3
-> validation. Edge adequacy, final-tip qualification, release/bootstrap,
-> trust, activation, and repeated clean genesis remain open. Use
-> [characterization-and-construction-lineage.md](characterization-and-construction-lineage.md)
-> and the current [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-27.md)
-> for those boundaries.
+This early sketch is not the current product schema. ADRs 0025 and 0028--0033
+separate intrinsic typed claims, construction/family lineage, external-source
+assessments, and novelty; `named-family` and `NOVEL` are therefore not generic
+intrinsic classifier fields. See
+[characterization and lineage](characterization-and-construction-lineage.md).
 
 ## The profile interface (L1)
 

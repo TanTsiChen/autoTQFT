@@ -2,16 +2,10 @@
 
 **Audience:** external-validation implementers and scientific reviewers
 
-**Status:** accepted implementation design after source-grammar and science-
-boundary audit on 2026-08-18; the closed Python primary and separately written
-Julia/Nemo independent paths now reconstruct complete candidate receipts and
-pass an exact streamed join over all 46 currently supported records. The
-[canonical-root correction report](../reports/anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md)
-supersedes the earlier primary-only algebraic-value evidence. Source-datum
-validity now passes for the frozen current domain. The first exact source-blind
-product comparison and its live causal product/source execution join also
-pass; complete product coverage, durable comparison closure, released
-transitive closure, record disposition, and every product authority remain open
+**Status:** accepted claim-scoped parser/replay design; no database, product,
+release, or source-truth authority. Dated outcomes belong to the linked audit
+reports, while current priority and implementation state are owned by the
+[roadmap](../ROADMAP.md) and [project status](../../STATUS.md).
 
 **Purpose:** specify how the 46 inventoried AnyonWiki `S+h` records may acquire
 exact mathematical source values without guessing syntax, using a numeric
@@ -54,29 +48,13 @@ validity consumer checks the complete exact source pair against the corrected
 fourteen conditions in the separate
 [source-datum validity equation audit](../reports/anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md).
 
-**Successor implementation checkpoint (2026-08-20):** both exact parser paths
-and the complete current parser join pass. The following validity interface is
-also implemented at candidate scope: a complete exact primary
-PARI/GP-or-SymPy route and a separate Julia/Nemo replay. Their targeted
-`FR_6_1_0_14` and `FR_6_1_0_18` runs agree on the full fourteen-equation
-results and give assertion-level refutation candidates. The latter also
-proves that source `S` roots may need the exact positive-total-dimension field
-rather than the base twist field. A later successor also evaluates the exact
-positive-Gauss condition directly from complete FP dimensions and rational
-`h` data when the source `S` layout is typed-unresolved; the proposition stays
-in scope even though the unrelated `S` syntax does not. The frozen full
-410-pair campaign now passes exact primary/independent replay over all 46
-records and 97 physical `S` blocks, with 382 proved self-consistency
-candidates, eight exact refutation candidates, and 20 typed-unresolved data.
-The source-blind projection, complete relabelling-fibre enumeration, exact
-comparator, and first real `FR_2_1_0_1` sentinel now pass at a process-local
-candidate boundary. The same comparator now also passes over the actual live
-causal product projection and primary/independent source parses after the
-source-blind freeze. Durable comparison closure and the complete 46-record
-product comparison remain open. The design
-requirements below remain normative; no
-database-error, disposition, release, writer, product, or union authority
-follows from this successor status.
+The
+[canonical-root correction report](../reports/anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md),
+[source-datum equation audit](../reports/anyonwiki-sl2-source-datum-validity-equation-audit-2026-08-18.md),
+and [source-blind end-to-end review](../reports/source-blind-discover-e2e-scientific-review-2026-08-20.md)
+retain the frozen parser, replay, and comparison observations. Those results
+are candidate evidence under their exact snapshots; they do not broaden this
+design's authority.
 
 The ADR-0031 reproduction consumer separately derives the same pair
 from one complete verified pseudo-unitary ribbon/modular product child and
@@ -536,39 +514,31 @@ parse per occurrence, exact global occurrence accounting, zero swallowed
 operational failures, and no partial sealed result. Snapshot counts and timing/
 memory observations are reported but never used as admission thresholds.
 
-## 10. Implementation order and stop conditions
+## 10. Qualification order and stop conditions
 
-Implement in this order:
+Any implementation of this design is qualified in this order:
 
 1. freeze candidate schemas for the exact AST, algebraic value, per-coordinate
-   result, whole-block receipt, and disjoint failure states (**implemented**);
-2. implement the Python parser/evaluator, authenticated primary-receipt path,
-   and focused grammar/branch/source-binding controls (**implemented; complete
-   current-snapshot primary integration passed at the stated candidate-only
-   boundary**);
-3. implement the Julia/Nemo parser/evaluator without importing the primary
-   grammar or AST (**implemented, including independent exact `N`/FP remint,
-   physical source-span and alias reconstruction, and whole-receipt
-   reconstruction**);
-4. reconstruct the complete independent receipt, close exact primary/
-   independent joins, and run the real complete-source streamed integration
-   (**implemented and passed for the current 46-record pinned domain; candidate
-   and process-local only**);
-5. retain the implemented complete exact primary PARI/GP-or-SymPy checker and
-   separate Julia/Nemo checker, then close the complete current 410-pair
-   validity campaign (**completed on the frozen current snapshot: all 46
-   records, 97 physical `S` blocks, and 410 `S+h` pairs passed exact primary/
-   independent replay; the assertion-level state partition is 382 proved
-   self-consistency candidates, eight exact refutation candidates, and 20
-   typed-unresolved data, with no source-correctness, database-error, record-
-   disposition, release, writer, product, or union authority**);
-6. retain the implemented labelled exact product `s_EGNO`/`S_AW` projection
-   and distinct replay;
-7. retain both implemented complete dual-preserving relabelling-fibre
-   enumerators and the exact two-path comparator; and
-8. bind them to the actual package/source-parser execution before building
-   assertion-level applicability/admission artifacts for the
-   deterministic complete-record assembler.
+   result, whole-block receipt, and disjoint failure states;
+2. qualify the Python parser/evaluator, authenticated primary-receipt path,
+   and focused grammar, branch, and source-binding controls;
+3. qualify a separately implemented Julia/Nemo parser/evaluator without
+   importing the primary grammar or AST;
+4. reconstruct complete independent receipts and prove exact primary/
+   independent selected-set and occurrence joins over the frozen source
+   domain;
+5. run the complete exact primary and independent source-datum validity
+   propositions over that same domain;
+6. qualify a labelled exact product `s_EGNO`/`S_AW` projection and distinct
+   replay;
+7. qualify both complete dual-preserving relabelling-fibre enumerators and the
+   exact two-path comparator; and
+8. bind them to actual package/source-parser execution before building any
+   assertion-level applicability or admission artifact.
+
+Frozen observations from earlier qualifications are retained in the reports
+linked at the beginning of this document. Reusing them under a changed source
+snapshot, grammar, checker, or product subject requires a new bound run.
 
 Pause for a new human rule decision if the source grammar requires a construct,
 alias, branch, root order, or matrix interpretation not defined here or in the

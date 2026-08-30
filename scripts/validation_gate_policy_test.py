@@ -55,8 +55,8 @@ def main():
         "claim_selected_active")
     assert by_id["production_activation"]["execution_status"] == "not_implemented"
 
-    # The fixed kernel keeps one current source-blind proposal/N/F/R/identity
-    # known-match vertical and
+    # The fixed kernel keeps one current method-labelled
+    # proposal/N/F/R/verifier/identity/result vertical and
     # the public KB no-mint boundary.  Standalone executor regressions and the
     # test-only legacy/debug KB candidate mechanics remain mandatory when
     # their proposition changes, but ordinary pushes must not rerun their
@@ -67,6 +67,7 @@ def main():
             module.CURRENT_DEVELOPMENT_SENTINEL):
         assert prepush_text.count(retained) == 1
     assert module.PREDECESSOR_PROPOSAL_ADAPTER not in prepush_text
+    assert module.PREDECESSOR_DEVELOPMENT_SENTINEL not in prepush_text
     assert module.FULL_OWN_CANON_INTEGRATION not in prepush_text
     assert os.path.isfile(os.path.join(
         module.REPO, "prototype", module.PREDECESSOR_PROPOSAL_ADAPTER))
@@ -74,11 +75,20 @@ def main():
         '"$PY" scripts/development_gate_entry_inventory.py --check')
     inventory_test_command = (
         '"$PY" scripts/development_gate_entry_inventory_test.py')
+    source_inventory_command = (
+        '"$PY" scripts/source_lifecycle_inventory.py --check')
+    source_inventory_test_command = (
+        '"$PY" scripts/source_lifecycle_inventory_test.py')
     policy_command = '"$PY" scripts/validation_gate_policy.py --check'
     assert prepush_text.count(inventory_command) == 1
     assert prepush_text.count(inventory_test_command) == 1
+    assert prepush_text.count(source_inventory_command) == 1
+    assert prepush_text.count(source_inventory_test_command) == 1
     assert prepush_text.index(inventory_command) < prepush_text.index(
-        inventory_test_command) < prepush_text.index(policy_command)
+        inventory_test_command) < prepush_text.index(
+            source_inventory_command) < prepush_text.index(
+                source_inventory_test_command) < prepush_text.index(
+                    policy_command)
     assert prepush_text.count("development_push_scientific_kernel.jl") == 2
     assert "matrix_equivalence_test.py --julia" not in prepush_text
     for separately_launched_julia in (
@@ -173,7 +183,7 @@ def main():
     changed_inventory = copy.deepcopy(inventory_document)
     current_entry = next(
         entry for entry in changed_inventory["entries"]
-        if entry["entry_id"] == "g1-source-blind-own-canon-known-match")
+        if entry["entry_id"] == "g1-finite-symmetry-complete-vertical")
     current_entry["exact_command"] = (
         '"$PY" "' + module.PREDECESSOR_PROPOSAL_ADAPTER + '"')
     predecessor_shell = prepush_text.replace(
@@ -192,7 +202,7 @@ def main():
     changed_inventory = copy.deepcopy(inventory_document)
     current_entry = next(
         entry for entry in changed_inventory["entries"]
-        if entry["entry_id"] == "g1-source-blind-own-canon-known-match")
+        if entry["entry_id"] == "g1-finite-symmetry-complete-vertical")
     current_entry["exact_command"] = (
         '"$PY" "' + module.FULL_OWN_CANON_INTEGRATION + '"')
     full_shell = prepush_text.replace(

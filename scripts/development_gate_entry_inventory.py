@@ -26,6 +26,7 @@ PREPUSH_PATH = os.path.join(REPO, "scripts", "prepush_suites.sh")
 
 TOP_LEVEL_KEYS = {
     "schema", "policy_authority", "selection_semantics", "entries",
+    "claim_scoped_selectors",
 }
 SELECTION_SEMANTICS = {
     "inventory_is_static": True,
@@ -45,18 +46,18 @@ ENTRY_KEYS = {
     "current_execution_class",
     "exact_proposition",
     "owner",
-    "lifecycle",
     "composite_components",
-    "planned_claim_scoped_destination",
-    "replacement_or_removal_blocker",
 }
 COMPONENT_KEYS = {"component_id", "target", "exact_proposition"}
+CLAIM_SCOPED_SELECTOR_KEYS = {
+    "selector_id", "gates", "working_directory", "exact_command",
+    "exact_proposition", "owner",
+}
 ENTRY_ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-LOOP_ITEM_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]*\.py$")
+LOOP_ITEM_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_./-]*\.py$")
 SUITE_ECHO_RE = re.compile(r'^echo "suite: ([A-Za-z0-9_./:(), -]+)"$')
 ALLOWED_CLASSES = {"G0", "G1"}
 ALLOWED_OWNERS = {"production", "qualification", "compatibility"}
-ALLOWED_LIFECYCLES = {"current_fixed", "temporary_transition"}
 ALLOWED_SHELL_GROUPS = {"direct", "prototype_python_loop"}
 ALLOWED_DESTINATIONS = {"G2", "G3", "G4", "G5", "G6"}
 
@@ -281,7 +282,10 @@ def extract_shell_entries(prepush_text):
                 raise ValueError("development gate has an unsupported shell loop")
             item_text = declaration[len("for t in "):-len("; do")].strip()
             items = item_text.split()
-            if not items or any(not LOOP_ITEM_RE.fullmatch(item) for item in items):
+            if not items or any(
+                    not LOOP_ITEM_RE.fullmatch(item) or
+                    os.path.normpath(item) != item or item.startswith("../")
+                    for item in items):
                 raise ValueError("prototype Python aggregate has an invalid component list")
             if len(items) != len(set(items)):
                 raise ValueError("prototype Python aggregate repeats a component")
@@ -351,7 +355,7 @@ def _validate_component(component, *, seen_ids, seen_targets):
 def _validate_inventory_shape(document):
     if not isinstance(document, dict) or set(document) != TOP_LEVEL_KEYS:
         raise ValueError("development-gate inventory has an unexpected top-level shape")
-    if document["schema"] != "development-gate-entry-inventory@v1":
+    if document["schema"] != "development-gate-entry-inventory@v2":
         raise ValueError("development-gate inventory schema changed")
     if document["policy_authority"] != (
             "docs/decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md"):
@@ -362,6 +366,9 @@ def _validate_inventory_shape(document):
     entries = document["entries"]
     if not isinstance(entries, list) or not entries:
         raise ValueError("development-gate inventory must contain entries")
+    selectors = document["claim_scoped_selectors"]
+    if not isinstance(selectors, list):
+        raise ValueError("claim-scoped selector inventory must be a list")
 
     seen_ids = set()
     seen_commands = set()
@@ -394,24 +401,6 @@ def _validate_inventory_shape(document):
             raise ValueError("development-gate entry needs one exact proposition")
         if entry["owner"] not in ALLOWED_OWNERS:
             raise ValueError("development-gate entry owner is invalid")
-        if entry["lifecycle"] not in ALLOWED_LIFECYCLES:
-            raise ValueError("development-gate entry lifecycle is invalid")
-        destinations = entry["planned_claim_scoped_destination"]
-        if not isinstance(destinations, list) or any(
-                destination not in ALLOWED_DESTINATIONS
-                for destination in destinations):
-            raise ValueError("claim-scoped destination is invalid")
-        if len(destinations) != len(set(destinations)):
-            raise ValueError("claim-scoped destination is duplicated")
-        blocker = entry["replacement_or_removal_blocker"]
-        if entry["lifecycle"] == "temporary_transition":
-            if not destinations or not _nonempty_string(blocker):
-                raise ValueError(
-                    "temporary transition needs a destination and exact blocker")
-        elif destinations or blocker is not None:
-            raise ValueError(
-                "current-fixed entry cannot claim a pending transition")
-
         components = entry["composite_components"]
         if not isinstance(components, list):
             raise ValueError("composite component list must be explicit")
@@ -466,7 +455,42 @@ def _validate_inventory_shape(document):
     if observed_components != expected_components:
         raise ValueError(
             "development-gate Julia aggregate component set changed")
-    return entries, normalized, composite_target_ids
+
+    normalized_selectors = []
+    for selector in selectors:
+        if (
+                not isinstance(selector, dict) or
+                set(selector) != CLAIM_SCOPED_SELECTOR_KEYS):
+            raise ValueError("claim-scoped selector has an unexpected shape")
+        selector_id = selector["selector_id"]
+        if (
+                not _nonempty_string(selector_id) or
+                not ENTRY_ID_RE.fullmatch(selector_id) or
+                selector_id in seen_ids):
+            raise ValueError("claim-scoped selector ID is invalid or duplicated")
+        seen_ids.add(selector_id)
+        gates = selector["gates"]
+        if (
+                not isinstance(gates, list) or not gates or
+                len(gates) != len(set(gates)) or
+                any(gate not in ALLOWED_DESTINATIONS for gate in gates)):
+            raise ValueError("claim-scoped selector gates are invalid")
+        if selector["working_directory"] not in {".", "prototype"}:
+            raise ValueError("claim-scoped selector working directory changed")
+        command = selector["exact_command"]
+        if not _nonempty_string(command) or "\n" in command:
+            raise ValueError("claim-scoped selector command is invalid")
+        command_key = (selector["working_directory"], "direct", command)
+        if command_key in seen_commands:
+            raise ValueError("claim-scoped selector command is duplicated")
+        seen_commands.add(command_key)
+        _runner_kind(command)
+        if not _nonempty_string(selector["exact_proposition"]):
+            raise ValueError("claim-scoped selector needs one exact proposition")
+        if selector["owner"] not in ALLOWED_OWNERS:
+            raise ValueError("claim-scoped selector owner is invalid")
+        normalized_selectors.append(selector)
+    return entries, normalized, composite_target_ids, normalized_selectors
 
 
 def _aggregate_source(repo, repo_target, aggregate_texts):
@@ -484,7 +508,7 @@ def _aggregate_source(repo, repo_target, aggregate_texts):
         return handle.read()
 
 
-def _validate_declared_files(entries, repo):
+def _validate_declared_files(entries, repo, selectors):
     targets = []
     for entry in entries:
         targets.append(_repo_target(
@@ -492,6 +516,11 @@ def _validate_declared_files(entries, repo):
         targets.extend(
             _repo_target(entry["working_directory"], component["target"])
             for component in entry["composite_components"])
+    targets.extend(
+        _repo_target(
+            selector["working_directory"],
+            _command_target(selector["exact_command"]))
+        for selector in selectors)
     for target in targets:
         full_path = os.path.realpath(os.path.join(repo, target))
         try:
@@ -545,8 +574,8 @@ def validate_inventory(
         document, *, repo=REPO, prepush_text=None, aggregate_texts=None):
     """Validate inventory shape and exact equality with the current shell gate."""
 
-    entries, expected_shell, _ = _validate_inventory_shape(document)
-    _validate_declared_files(entries, repo)
+    entries, expected_shell, _, selectors = _validate_inventory_shape(document)
+    _validate_declared_files(entries, repo, selectors)
     if prepush_text is None:
         with open(os.path.join(repo, "scripts", "prepush_suites.sh"),
                   encoding="utf-8") as handle:
@@ -567,8 +596,6 @@ def validate_inventory(
             "development-gate shell inventory differs at logical entry %d; "
             "expected=%r observed=%r" % (mismatch + 1, expected, observed))
 
-    transition_count = sum(
-        entry["lifecycle"] == "temporary_transition" for entry in entries)
     component_count = sum(
         len(entry["composite_components"]) for entry in entries)
     runner_kind_counts = {
@@ -578,7 +605,7 @@ def validate_inventory(
     }
     return {
         "entry_count": len(entries),
-        "temporary_transition_count": transition_count,
+        "claim_scoped_selector_count": len(selectors),
         "composite_component_count": component_count,
         "runner_kind_counts": runner_kind_counts,
     }
@@ -594,12 +621,13 @@ def main(argv=None):
     counts = validate_inventory(load_inventory())
     print(
         "development_gate_entry_inventory: PASS "
-        "(%d exact G0/G1 entries; %d named temporary transitions; "
+        "(%d exact G0/G1 entries; zero temporary transitions by schema; "
+        "%d retained claim-scoped selectors; "
         "%d Julia aggregate components; active ordinary-push enforcement; "
         "no selector or "
         "scientific-classification authority)" % (
             counts["entry_count"],
-            counts["temporary_transition_count"],
+            counts["claim_scoped_selector_count"],
             counts["composite_component_count"],
         ))
 

@@ -1,42 +1,19 @@
-# kb-entry@v2 schema-evolution bundle (construction step 3 — RULED, in implementation)
+# `kb-entry@v2` schema-evolution bundle — historical ruled design
 
-Status: RULED by the lead (2026-07-21), all four gate points: (1) the window vocabulary
-(ruleset × reach[rung × completeness × budget × outcome] × engine pin × scope_caveats) —
-APPROVED as proposed; (2) `residual_gauge ∈ {trivial | finite:<n> | unresolved}` — APPROVED;
-(3) `autotqft-rules@0.1` with the proposed content — SIGNED OFF; (4) migration — **ONE-SHOT
-BULK supersession wave AT GENESIS** (the lead's choice over touch-by-touch): new ingests write
-v2 immediately; every surviving v1 entry receives its v2 successor in a single pre-release wave
-so the published DB is schema-homogeneous. Sources consolidated: ADR 0015 D1 (envelope + typed
-payloads, supersession migration), ADR 0016 (equivalence convention; D7 orbit entries), ADR
-0014 (canonical text + derived index), the kb-schema design, and the S3 goal (the DB
-self-describes its guarantee).
+**Status:** historical debug-KB migration design; not the live theory-product
+contract and not product authority. The original ruling selected a
+schema-homogeneous, one-shot v1-to-v2 supersession wave for any future genesis
+that adopts this bundle. Current architecture and execution state are owned by
+[the repository architecture](../ARCHITECTURE.md), [project status](../../STATUS.md),
+and the [roadmap](../ROADMAP.md).
 
-> **Successor boundary (2026-08-27):** this is the historical debug-KB v2
-> bundle, not the autonomous theory-product contract. All current v1/v2 rows
-> remain calibration/migration inputs without product authority. The causal
-> scalar lane now terminates in qualified family packages. The authority-free
-> current-view/common-writer candidate passes scalar controls and the exact
-> six-member category/symmetry package; other well-formed registered profiles
-> return no-write `INDETERMINATE` before product-state access. The ADR-0050
-> two-clean development trial closes P0/P1/P2 equality and independently
-> validates each run-local P3 receipt. Edge adequacy, selected-tip
-> qualification, release/bootstrap, trust, and activation remain open;
-> unavailable or boundary-invalid package input still fails before state
-> layout.
-> The symmetry package has primary transport,
-> subject-bound local validity and SP2 plus separately implemented per-member
-> local-validity evidence. Its candidate C6 assurance join now binds exact
-> primary/independent evidence without rerunning category algebra. Independent
-> C7 passes at strict candidate scope for four ranks 2--5, all eight F/R
-> identities, all six rank-cardinality pair obstructions, and the unique level-
-> 1 full-category cross-path. It is not a census. Released category identity/
-> admission and every product authority remain open.
-> Migration is required only for a
-> selected released denominator or supported archive, not as unconditional
-> work ahead of the new causal path. See the current
-> [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-27.md).
+This record consolidates ADR 0015 D1 (envelope and typed payload evolution),
+ADR 0016 (equivalence and orbit entries), ADR 0014 (canonical text and derived
+index), the KB schema design, and the requirement that a database
+self-describe its guarantee. Existing v1/v2 rows remain historical calibration
+or migration inputs unless a later released contract explicitly admits them.
 
-## What v1 looks like today (`kb/objects/*.json`)
+## What v1 looked like at the decision snapshot (`kb/objects/*.json`)
 
 Flat record: `id, phase, classification{type}, grades, history, object{N,F,R,labels,rank,unit},
 characterization{families}, derived{twist_h}, provenance{engine, source, f_r_origin}, schema`.
@@ -124,7 +101,7 @@ adding a key (append-only), never editing an existing one.
 New ingests write v2 immediately. Existing v1 entries stay valid and untouched until GENESIS,
 where a single bulk wave writes each surviving entry's v2 successor (supersession events naming
 the superseded ids, per ADR 0015 D1 append-only philosophy) — the published DB is
-schema-homogeneous v2. Rationale of the lead's choice: release-time homogeneity outweighs the
+schema-homogeneous v2. Rationale for the decision: release-time homogeneity outweighs the
 incremental-touch economy; #50's regeneration already re-derives most entries, and the genesis
 wave catches the remainder. `validate` gains a v2 schema; ingest gains the v2 writer; the v1
 reader survives only inside the genesis wave tooling.

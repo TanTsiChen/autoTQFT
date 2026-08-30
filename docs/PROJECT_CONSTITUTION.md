@@ -22,22 +22,18 @@ Frozen checkers and mechanical state transitions, never an LLM, issue the
 verdict. The rate-limiting resource is the released rule and checker library,
 not compute.
 
-The current project ends at lattice proposals and numerical evidence. Material
-proposals belong to a later version.
+Material proposals are outside the theory-and-lattice scope described by these
+principles and require a separately reviewed release scope.
 
-The current theory program advances two non-serial scientific lines. The rapid
-search line combines replaceable answer-blind proposal methods with
-deterministic complete-profile materialization, the canonical exact verifier,
-and exact internal identity/equivalence; the first braided pilots count only
-complete verified `N/F/R`. In parallel, the instrument is validated against
-the complete scientific content of the three selected external databases.
-Those records are answer keys used only after source-blind generation. Passing
-means the system's own product covers every assertion, or exceptionally that
-an independently replayed theorem-level certificate and strict human review
-reject a source assertion. Stage-I activation still requires both complete
-external validation and one real database-answer-blind new internal identity
-with `THREE_DATABASE_UNMATCHED` status; neither substitutes for the other, and
-neither serializes development of the other.
+Rapid complete-category search and external scientific benchmarking are
+non-serial lines. Search may retain a complete verifier-positive internal
+identity before external coverage is exhausted. Conversely, external
+reproduction validates the instrument but does not by itself discover a new
+internal identity. A claim of three-database-relative novelty or complete
+external coverage must still close its exact declared comparison scope.
+Whether a later product release requires either or both outcomes is a human
+release decision; the [roadmap](ROADMAP.md) alone owns their current execution
+order and release nodes.
 
 ## Decision order
 
@@ -213,10 +209,10 @@ and exact category equivalence may never be replaced by heuristics, numerical
 proximity, labels, or search absence. Conversely, unrelated benchmark,
 literature, census, release, optional-enrichment, and product claims do not
 become prerequisites for retaining a narrower exact result. Search and
-equivalence capability are active development priorities while the complete
-external benchmark closes in parallel. Tests, independent routes, and closure
-work are selected by the changed claim and dependency impact rather than
-accumulated defensively on every candidate. See
+equivalence capability may advance while the complete external benchmark
+closes in parallel. Tests, independent routes, and closure work are selected
+by the changed claim and dependency impact rather than accumulated defensively
+on every candidate. See
 [ADR 0048](decisions/0048-search-mainline-and-proportionate-exact-validation.md).
 
 The discovery of one such object does not require an exhaustive table of every
@@ -235,19 +231,16 @@ without proving matrix-solver exhaustion or a global quotient. A close novelty
 match may still require a candidate-specific matrix-equivalence decision and
 remain unresolved if that decision is unavailable.
 
-The current Stage-I theory production target is conjunctive even though these
-claims use separate lanes: it requires both one certified new internal product
-identity with `THREE_DATABASE_UNMATCHED` status and a repeated empty-state blind
-product build whose
-frozen output clears the authenticated record-level union of the three
-external databases. Closing one lane never waives the other, and a repository
-commit or push is not product activation. This conjunction does not authorize
-unbounded scope growth. During this target, breadth expands only to discharge
-a frozen-union record, a released finite-window or family-manifest quantifier,
-or a proof obligation of the selected discovery claim. Work outside those
-declared domains is preserved as a proposal or successor task rather than
-silently added to the release gate. Exactness and completeness inside the
-declared domains remain absolute.
+Discovery, finite-window census, external-union coverage, and product genesis
+are separate claims. A release may select a conjunction of them only through
+an explicit human-reviewed scope; completing one never silently supplies the
+others. Such a selection does not authorize unbounded scope growth. Breadth
+expands only to discharge a released finite-window or family-manifest
+quantifier, an authenticated external-scope assertion, or a proof obligation
+of the selected claim. Work outside those domains is preserved as a proposal
+or successor task rather than silently added to the release gate. Exactness
+and completeness inside each declared domain remain absolute, and a repository
+commit or push is never product activation.
 
 Use one verifier semantics and authority through multiple typed execution
 lanes. The categorical profile is a branch DAG: fusion, braided, pivotal,

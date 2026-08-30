@@ -1,8 +1,11 @@
 # Lattice-verifiable TQFT data × numerical methods (Stage-I Track-R data note, 2026-07-22)
 
-Seeded during a theory-track wait by the lead's question; the realization track's data
-inventory and its verification semantics (stage naming per ROADMAP: realization is Track R
-INSIDE Stage I).  The theory-side philosophy transfers wholesale: QUANTIZED targets +
+**Status:** deferred historical Track-R design note; it is not a current
+execution owner or numerical-evidence authority. The active order is owned by
+the [roadmap](../ROADMAP.md).
+
+This note records the realization track's data inventory and verification
+semantics. The theory-side philosophy transfers wholesale: QUANTIZED targets +
 untrusted extraction + a self-produced exact answer key.  The verification ARCHITECTURE
 (RV ladder, S/T extraction protocol, finite-size systematics, bias defenses, search
 engine) is owned by [realization-protocol.md](realization-protocol.md); this note owns
@@ -48,7 +51,7 @@ the datum-by-datum inventory and the bar.
   docs/design/realization-protocol.md) is now the named chiral positive-control route;
   this staging predates it.]
 
-## Measuring fusion and F/R specifically (the lead's question)
+## Measuring fusion and F/R specifically
 
 **Fusion N (integer targets, four routes):** punctured-GSD counting (fusion-space dims as
 near-degeneracies with explicit anyon insertions); the Verlinde route (MES -> S -> integrality
@@ -76,7 +79,7 @@ machinery is, unchanged, the realization side's comparator: both stages share on
 spine.
 
 
-## REVISION (the lead's parsimony cut, same day)
+## Revision: practical parsimony cut
 
 The elaborate F/R section above conflates in-principle constructions with practice.  Honest
 state: the standard numerical toolkit (MES, momentum polarization, entanglement spectra, TEE)

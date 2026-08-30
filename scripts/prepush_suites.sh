@@ -54,6 +54,10 @@ echo "suite: development_gate_entry_inventory.py"
 "$PY" scripts/development_gate_entry_inventory.py --check
 echo "suite: development_gate_entry_inventory_test.py"
 "$PY" scripts/development_gate_entry_inventory_test.py
+echo "suite: source_lifecycle_inventory.py"
+"$PY" scripts/source_lifecycle_inventory.py --check
+echo "suite: source_lifecycle_inventory_test.py"
+"$PY" scripts/source_lifecycle_inventory_test.py
 echo "suite: validation_gate_policy.py"
 "$PY" scripts/validation_gate_policy.py --check
 echo "suite: validation_gate_policy_test.py"
@@ -75,10 +79,7 @@ echo "suite: scientific_reference_check.py"
 echo "suite: anyonwiki_sl2_source_semantics_test.py"
 "$PY" prototype/anyonwiki_sl2_source_semantics_test.py
 cd prototype
-for t in db_schema_test.py \
-         kb_legacy_writer_boundary_test.py \
-         kb_spine_test.py \
-         kb_validity_test.py \
+for t in kb_legacy_writer_boundary_test.py \
          fusion_rings_test.py \
          fusion_realization_test.py \
          mult_control_test.py \
@@ -86,8 +87,6 @@ for t in db_schema_test.py \
          completeness_semantics_test.py \
          recognition_semantics_test.py \
          resource_semantics_test.py \
-         trace_form_independent_test.py \
-         nocat_recert_test.py \
          canonical_identity_test.py \
          identity_domain_registry_test.py \
          spine_record_test.py \
@@ -97,25 +96,15 @@ for t in db_schema_test.py \
          solver_verifier_frozen_family_test.py \
          solver_verifier_equivalence_executor_test.py \
          solver_verifier_solution_domain_test.py \
-         source_blind_discover_own_canon_known_match_test.py \
          solver_verifier_proposal_bundle_v2_test.py \
          closed_artifact_closure_test.py \
-         atlas_admission_deterministic_boundary_test.py \
-         atlas_record_assembly_engine_test.py \
-         atlas_record_state_engine_test.py \
          theory_boundary_registry_test.py \
          theory_boundary_gate_test.py \
-         ops_test.py \
-         ring_pipeline_test.py \
-         run_manifest.py \
-         negative_test.py \
          numberfield_test.py \
-         metamorphic_test.py; do
+         autotqft/evidence/finite_symmetry_test.py; do
     echo "suite: $t"
     "$PY" "$t"
 done
-echo "suite: rung0_differential.py"
-"$PY" rung0_differential.py
 echo "suite: matrix_equivalence_test.py (structural)"
 "$PY" matrix_equivalence_test.py
 echo "suite: development_push_scientific_kernel.jl"

@@ -13,7 +13,7 @@ import canonical_identity as CI
 import discovery_campaign as CAMPAIGN
 import gap_rep_character_fusion_trial_candidate as GAP_TRIAL
 import gap_rep_complete_category_proposal_adapter_candidate as ADAPTER
-import solver_verifier_complete_scalar_category_identity as SCALAR_IDENTITY
+from autotqft.identity import complete_scalar as SCALAR_IDENTITY
 import solver_verifier_contract as CONTRACT
 import solver_verifier_object_executor as EXECUTOR
 

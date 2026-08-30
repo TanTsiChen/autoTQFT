@@ -18,7 +18,7 @@ from decimal import Decimal, InvalidOperation
 
 import jsonschema
 
-import theory_candidate as CANDIDATE
+import canonical_identity as CI
 
 
 SCHEMA = "exact-runtime-attestation@v1"
@@ -169,9 +169,11 @@ def observe(
     )
     if completed.returncode != 0:
         raise ValueError("exact Julia runtime probe failed")
-    julia_observation = CANDIDATE._load_json_bytes(
-        completed.stdout.encode("utf-8"),
-        "exact Julia runtime probe", allow_float=False)
+    try:
+        julia_observation = CI.loads_exact_json(completed.stdout)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            "exact Julia runtime probe did not emit exact JSON") from exc
     if set(julia_observation) != set(REQUIRED_KEYS) - {
             "python_runtime", "resource_controls"}:
         raise ValueError("exact Julia runtime probe fields changed")

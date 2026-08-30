@@ -18,6 +18,8 @@ POLICY_PATH = os.path.join(REPO, "scripts", "validation_gate_policy.json")
 PREPUSH_PATH = os.path.join(REPO, "scripts", "prepush_suites.sh")
 
 CURRENT_DEVELOPMENT_SENTINEL = (
+    "autotqft/evidence/finite_symmetry_test.py")
+PREDECESSOR_DEVELOPMENT_SENTINEL = (
     "source_blind_discover_own_canon_known_match_test.py")
 PREDECESSOR_PROPOSAL_ADAPTER = "solver_verifier_proposal_adapters_test.py"
 FULL_OWN_CANON_INTEGRATION = (
@@ -231,6 +233,10 @@ def validate_policy(
         '"$PY" scripts/development_gate_entry_inventory.py --check')
     inventory_test_command = (
         '"$PY" scripts/development_gate_entry_inventory_test.py')
+    source_inventory_command = (
+        '"$PY" scripts/source_lifecycle_inventory.py --check')
+    source_inventory_test_command = (
+        '"$PY" scripts/source_lifecycle_inventory_test.py')
     policy_command = '"$PY" scripts/validation_gate_policy.py --check'
     policy_test_command = '"$PY" scripts/validation_gate_policy_test.py'
     privacy_command = "./scripts/test_privacy_scan.sh"
@@ -240,6 +246,12 @@ def validate_policy(
     if command_lines.count(inventory_test_command) != 1:
         raise ValueError(
             "development gate must execute the inventory regression once")
+    if command_lines.count(source_inventory_command) != 1:
+        raise ValueError(
+            "development gate must execute the source lifecycle inventory once")
+    if command_lines.count(source_inventory_test_command) != 1:
+        raise ValueError(
+            "development gate must execute the source lifecycle regression once")
     if command_lines.count(policy_command) != 1:
         raise ValueError("development gate must execute the policy validator exactly once")
     if command_lines.count(policy_test_command) != 1:
@@ -249,6 +261,8 @@ def validate_policy(
     early_checks = [
         command_lines.index(inventory_command),
         command_lines.index(inventory_test_command),
+        command_lines.index(source_inventory_command),
+        command_lines.index(source_inventory_test_command),
         command_lines.index(policy_command),
         command_lines.index(policy_test_command),
         command_lines.index(privacy_command),
@@ -263,7 +277,12 @@ def validate_policy(
         '"$PY" "' + CURRENT_DEVELOPMENT_SENTINEL + '"')
     if inventory_commands.count(current_sentinel_command) != 1:
         raise ValueError(
-            "ordinary gate must retain the one current source-blind sentinel")
+            "ordinary gate must retain the one current complete vertical")
+    if any(
+            PREDECESSOR_DEVELOPMENT_SENTINEL in command
+            for command in inventory_commands):
+        raise ValueError(
+            "predecessor development sentinel returned to ordinary pre-push")
     if any(
             PREDECESSOR_PROPOSAL_ADAPTER in command
             for command in inventory_commands):

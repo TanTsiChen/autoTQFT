@@ -1,10 +1,12 @@
 # Multiplicity capability (D3 / I.g / #49) — design
 
 **Audience:** theory-track builders; the genesis gate
-**Status:** open implementation design (first draft 2026-07-24; correctness audit
-2026-07-25; window policy accepted in ADR 0018). The first public product is
-intended to include a finite multiplicity window, so every capability required
-by that frozen window is genesis-blocking. Local matrix verification,
+**Status:** accepted claim-scoped design for the bounded-multiplicity programme
+under ADR 0018; it is not the live rapid-search path or a released census.
+Current priority and implementation state are owned by the
+[roadmap](../ROADMAP.md). A future public product may select a finite
+multiplicity window, so every capability required by that frozen window would
+be release-blocking. Local matrix verification,
 candidate-specific equivalence, global quotient exhaustion, matrix solving,
 and multiplicity L0 are nevertheless different propositions: none is a
 universal prerequisite for a scalar discovery or for a matrix claim that does
@@ -123,7 +125,7 @@ unitarizability. A unitary claim requires supplied or constructed positive
 Hermitian forms and an exact check that F and R are unitary with respect to
 those forms. Modular S/T remain label-indexed scalar data after the necessary
 pivotal/spherical/ribbon structure has been supplied or constructed.
-Status (2026-07-27): the matrix PENTAGON checker is validated on both landed F-level
+Historical checker evidence includes validation of the matrix pentagon on both retained F-level
 vectors (embedding regression + Rep(A4) control). The proposal-only compatible-unitary
 metric checker also passes Rep(A4)'s exact `N^{3,3}_3=2` witness and rejects
 Hermiticity, positivity, completeness, and associator-isometry mutations; failure of
@@ -314,12 +316,10 @@ determine the value from the complete declared slice. If any source row lacks
 an exact N reconstruction, the census remains incomplete rather than assigning
 a smaller cap.
 
-The 2026-08-16 first exact preflight exercises that rule and remains
-`UNRESOLVED`: among 3,848 records, 1,856 are exact-N singletons, 1,854 are
-outside rank at most 6, 116 in-window compatible exact-N fibres remain open,
-and 22 rank memberships remain open. Therefore `m_external` is null. The
-singleton histogram (1,855 at multiplicity one and one at multiplicity two)
-is an observed subset, not the accepted window.
+The first exact preflight remained `UNRESOLVED`, so `m_external` is still null;
+its dated counts and limitations are retained in the
+[repository science audit](../reports/repository-science-code-and-documentation-audit-2026-08-16.md).
+An observed singleton subset is not the accepted window.
 Kac records are a third external-database membership set, although not a third
 online set. Shared Kac generation provenance lowers corroboration independence
 without removing any source row from the census.
@@ -338,28 +338,14 @@ Verdict discipline (TIMEOUT/UNRESOLVED stay operational); the classifier frame (
 (D3 rule releases pass gate 1; nothing else new); the honest-lane machinery; the
 KB/event-sourcing model (spec@v2 entries are ordinary entries under the re-key).
 
-## 4. Order of work and current position
+## 4. Dependency order
 
-D3.1 typed input contract -> D3.2 checker (+ its three validation vectors) ->
+D3.1 typed input contract -> D3.2 checker and independent controls ->
 candidate-specific D3.4 equivalence evidence -> the claim-selected solver or
 completion route. A declared finite multiplicity census additionally requires
 the general quotient/completeness route, D3.6 bounded multiplicity-ring
-enumeration, and D3.5 release/re-close. This distinction preserves the stronger
-programme without forcing global quotient exhaustion into every supplied-
-object verification. Only the `spec@v2` part of D3.1 has landed as a released
-contract; the proposal-only exact positive parent-witness
-replayer, common full-equation/factor artifact, ring-specific Rep(A4)
-exactly-once theorem certificate, and now the proposal-only candidate-pair
-orbit decision have landed, but the released general equivalence rule, the
-global quotient, and every census obligation remain open. D3.2 checker controls now include
-matrix pentagon, both matrix hexagons, and supplied compatible-unitary metrics
-on the genuine-multiplicity braided Rep(A4) vector. Both current external
-multiplicity rows also have exact N-level determinations. General matrix F/R
-solving and complete metric-existence artifacts remain; D3.3/D3.4 computations
-are bounded mini-trials by construction.
-This document closes the "design doc pending" cell at ROADMAP I.g. The window policy is
-accepted; the pinned census that determines `m_external`, the quotient route, and the
-implementation remain open. The next Stage-I decision point is after the
-complete pinned rank-at-most-6 census determines `m_external` and the first
-product window is frozen; that finite proposition selects which open matrix
-capabilities are actual genesis blockers.
+enumeration, and D3.5 release/re-close. This preserves the stronger programme
+without forcing global quotient exhaustion into every supplied-object
+verification. D3.3/D3.4 computations remain bounded mini-trials by
+construction. The roadmap owns which of these dependencies is active; the
+finite window decision, not this document, determines any release blocker.

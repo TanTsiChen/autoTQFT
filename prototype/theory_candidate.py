@@ -106,6 +106,11 @@ def _payload_path(root, relative):
     return resolved
 
 
+def payload_path(root, relative):
+    """Resolve one candidate payload without escaping its frozen root."""
+    return _payload_path(root, relative)
+
+
 def _validate_payload(payload, requested_claim, root):
     path = _payload_path(root, payload["file"])
     raw = open(path, "rb").read()

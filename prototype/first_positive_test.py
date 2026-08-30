@@ -547,7 +547,7 @@ def main():
             "replay_id": POSITIVE._replay_id(forged_replay_body),
             "body": forged_replay_body,
         }
-        POSITIVE._validate_replay_structure(
+        POSITIVE.validate_replay_structure(
             forged_replay,
             forged_result_path,
             semion_campaign_path,

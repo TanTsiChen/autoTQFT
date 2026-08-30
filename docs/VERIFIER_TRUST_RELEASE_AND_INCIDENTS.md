@@ -4,33 +4,11 @@
 **Status:** draft future-policy design; no verifier release process exists yet
 **Purpose:** collect trust failures and candidate controls for later executable slices
 
-> **Current implementation boundary (2026-08-27):** this draft is not a
-> prerequisite to invent a general trust framework. The selected Stage-I
-> release needs a minimal authenticated rule/bootstrap record, exact current
-> profiles and components, the causal qualification package, and activation of
-> the common guarded writer. The authority-free writer candidate now passes
-> scalar controls and the exact six-member category/symmetry package. Its
-> package-bound router returns nonterminal no-write `INDETERMINATE` for other
-> well-formed registered profiles before product-state access. The ADR-0050
-> two-clean development trial closes P0/P1/P2 equality and independently
-> validates each run-local P3 receipt. Construction/relation-edge adequacy,
-> selected-tip qualification, release/bootstrap, concrete trust selection,
-> and activation remain open.
-> Implement those concrete claim-required slices first;
-> shared-ledger/adversarial mechanisms below activate only under their stated
-> threat model. See the
-> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md).
-> For external-error assembly, a dossier's structural validation and human
-> state are not release evidence by themselves. A separate admission receipt
-> must replay and content-bind the mathematical certificate, source inventory,
-> component/runtime closure, and review event before the deterministic record
-> assembler may consume it.
-> The current typed admission candidate demonstrates that boundary on a
-> synthetic route and the real FP assertion-successor route. The ten real
-> receipts remain `OPEN`. It does not authenticate human identity, establish released
-> primary/independent execution, close transitive runtime or source-profile
-> release, grant dossier admission authority, or authorize the assembler. Those
-> six blockers remain explicit.
+This is a stable future-policy design, not the current release plan. Implement
+only the assurance or incident slice selected by a real claim; do not make the
+whole framework a prerequisite for rapid scientific search. Current release
+state and blockers are owned by [Status](../STATUS.md) and the
+[Roadmap](ROADMAP.md).
 
 Scope: exact verifiers, certificate checkers, Hamiltonian implementation
 checkers, numerical evaluators, their release identities, production entry

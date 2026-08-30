@@ -262,6 +262,11 @@ def _validate_artifact_reference(reference):
     return reference
 
 
+def validate_artifact_reference(reference):
+    """Validate one portable path-free exact artifact reference."""
+    return _validate_artifact_reference(reference)
+
+
 def _require_sorted(values, key, label):
     if values != sorted(values, key=key):
         raise ExecutionContractRejected(label + " is not in canonical order")

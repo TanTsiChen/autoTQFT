@@ -1,13 +1,10 @@
 # Realization-side protocol architecture (Stage I, Track R — design owner)
 
 **Audience:** realization-lane builders and reviewers
-**Status:** design-level; Track-R IMPLEMENTATION is frozen until the Track-T DONE
-gate (ROADMAP §Track R). The lead approved the THINKING (2026-07-23) and ruled every
-concrete detail PROVISIONAL: each clause below must be re-verified one by one during
-implementation — the S/T extraction protocol above all — against literature anchors and
-exactly-known control cases (toric-code ED first, where MES/overlaps/momentum
-polarization are analytically computable, then LW Fibonacci). Implementation-time
-findings supersede this document clause by clause.
+**Status:** deferred Track-R design. Implementation remains closed until the
+[roadmap](../ROADMAP.md) opens Track R. Every concrete protocol below is
+provisional and must be rechecked against literature and exact controls before
+implementation; this page is not numerical or product authority.
 **Relations:** [lattice-verifiables.md](lattice-verifiables.md) owns the data inventory
 and the modular-data-level bar; THIS document owns the verification architecture,
 measurement protocol, proposal pipeline and search engine. The lane/role frame is
@@ -42,7 +39,7 @@ therefore machine-checkable: a per-entry LAGRANGIAN-ALGEBRA SCAN over the catalo
 (etale-algebra search from S/T/N data; doubles as R5 characterization content) — a
 theory-side deliverable feeding this map.
 
-**The lead's ruling (2026-07-23): exactly-solvable models are CALIBRATION OBJECTS, never
+**Accepted calibration rule (2026-07-23): exactly-solvable models are CALIBRATION OBJECTS, never
 search targets** *[refined 2026-07-24, see the three-tier stance below: the "never" binds
 NEW-framework searches; SINGLE exactly-solvable models are an active bounded search lane,
 with serendipity flags on every model]*. They are the perfect full-chain test objects (exactly known answers);
@@ -66,7 +63,7 @@ partition under ADR 0013. Class membership is assigned MECHANICALLY by the T-WIT
 Lagrangian scan, never read off the central charge alone. The search target list is
 read off this artifact.
 
-## 1b. The final goal (the lead's rulings, 2026-07-24)
+## 1b. The final goal (accepted 2026-07-24)
 
 **Generic models are the scientific CORE of Track R, not a fallback**: beyond the Witt
 line, exact solvability in strict 2d is dead (Kapustin-Fidkowski for c != 0; conjectured
@@ -132,7 +129,7 @@ randomized measurements, interferometry, braiding via pinning — no MES on cold
 the error-model architecture carries over, the observable set changes.
 
 **The effective-theory track — PARALLEL to the lattice model, never an intermediate
-layer (the lead's correction, 2026-07-24):** `effective-theory@v1` is a typed COMPANION
+layer (accepted correction, 2026-07-24):** `effective-theory@v1` is a typed COMPANION
 artifact, optional per proposal, recording derivation hops with grades (exact /
 perturbative-to-order-k with cluster-PT mechanical verification / mean-field /
 conjectural — the last two advisory, never evidence). The topology is two parallel
@@ -170,7 +167,7 @@ Plus one REVERSE flow: measurements accumulate an ET VALIDITY MAP (which approxi
 holds to where, measured) — a secondary science output of direct value to platform
 experiment design.
 
-**ET trust discipline (the lead's point, 2026-07-24): ET proposing/solving is
+**ET trust discipline (accepted 2026-07-24): ET proposing/solving is
 LLM-adjacent and its mathematics is NOT Lean-verified — so ET content lives in the
 untrusted-advisory lane PERMANENTLY (formalizing RG/continuum limits is beyond the
 global formalization frontier; this is priced in, not pending).** Four mechanisms make
@@ -187,7 +184,7 @@ never an expedition. (4) Long-run trust IS the measured track record: per-ET-fam
 hit rates and validity windows from the comparison point — epistemically the ET is a
 calibrated instrument like the numerical proxies, never a truth source.
 
-**ET non-uniqueness (the lead's second point, 2026-07-24): for one lattice model there
+**ET non-uniqueness (accepted 2026-07-24): for one lattice model there
 are MANY constructions** — parton decompositions carry gauge redundancy (Abrikosov
 fermions vs Schwinger bosons give different mean-field theories of the same spin
 model), dualities mean several mutually dissimilar continuum descriptions are
@@ -212,8 +209,8 @@ miss kills that construction only, sibling constructions stay live.  (d) The val
 map is naturally compatible: it records each construction's measured competence
 domain, never "which ET is true".
 
-**ET design CONVERGED (co-design with the lead, closed 2026-07-24).**  The master
-invariant, the lead's fixed point: **ET existence, absence, or quality NEVER affects
+**ET design converged (accepted 2026-07-24).** The master invariant is that
+**ET existence, absence, or quality NEVER affects
 whether a lattice model is verified, nor the confidence tier of the verification** —
 everything in this track operates strictly outside the adjudication chain.  ET is
 BIDIRECTIONAL: descent artifacts (topo data -> ET -> lattice; generative) and ascent
@@ -256,7 +253,7 @@ non-Abelian, Witt-trivial / beyond); a budget controller follows measured track
 records with the floor as guardrail.  "Descent through ET is the better route to good
 lattice models" — and its sharper form, "ET is the only entry-specific prior source
 in the beyond region" — are HYPOTHESES this experiment adjudicates, never design
-premises.  Both failure modes the lead named (dying at the ET construction; a crude
+premises. Both registered failure modes (dying at the ET construction; a crude
 ET misleading proposals into regions that look good in ET and measure badly) are
 exactly what per-lane scoring detects and prices, continuously.
 
@@ -296,7 +293,7 @@ P3 cheap screen              (minutes-grade small ED battery over the proposed r
 ```
 
 **Search engine = a committed loop harness; the LLM sits only in the generative seat.**
-Inverse-design framing (the lead's three structural points): verification is slow, so
+Inverse-design framing: verification is slow, so
 funnel economics rule; parameters are continuous with no coverage guarantee (a scan can
 skip the topological sliver; the whole ansatz family may be incapable); the search is
 legitimately MORE heuristic than theory-side search — safe because nothing downstream
@@ -320,7 +317,7 @@ trusts the proposer.
   best-effort, honestly labeled); failure analysis is a formal loop step — the same
   death is not died twice.
 - **Family playbooks** (committed, versioned; the vendor-neutral knowledge carrier):
-  first batch = coupled-wire + FCI + parton, written together (the lead's ruling).
+  first batch = coupled-wire + FCI + parton, written together under one accepted rule.
   Proposals cite playbooks, not remembered literature.
 - **Wire-compiler — design seat authorized as INFRASTRUCTURE, not the flagship (lead
   ruling, 2026-07-24)**: mechanize the settled coupled-wire grammar (Abelian

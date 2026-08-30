@@ -13,7 +13,9 @@ to preserve the selected claim are mandatory; optional compatibility,
 defensive machinery, and release ceremony must not displace implementation or
 validation of that claim. “Focused” always means complete for the declared
 proposition, never a weakened proposition chosen for speed. The work-priority
-owner is the [project constitution](PROJECT_CONSTITUTION.md).
+owner is the [roadmap](ROADMAP.md); the
+[project constitution](PROJECT_CONSTITUTION.md) supplies the durable decision
+order.
 
 ## Commits
 
@@ -128,24 +130,21 @@ obligation. Evolving the matrix is rule evolution, not an incidental test-list
 edit.
 
 [`scripts/development_gate_entry_inventory.json`](../scripts/development_gate_entry_inventory.json)
-is the separate static binding of the active G0/G1 shell sequence. It currently
-contains 51 ordered entries: 22 G0 and 29 G1; 48 Python commands, two shell
-commands, and one Julia aggregate; 18 production-owned, 30 qualification-
-owned, and three compatibility-owned entries. Fourteen entries are explicit
-temporary transitions with a named blocker and G2/G4/G5/G6 destination. The
+is the separate static binding of the active ordered G0/G1 shell sequence.
+The inventory validator reports the current entry, owner, wrapper, and
+aggregate counts; prose does not duplicate those generated values. The
 inventory and its one-fault controls reject omission, duplication, reorder,
-unknown commands, hidden work after PASS, stronger default gates, and Julia
-wrapper/body drift. It grants no semantic classification or impact-selection
-authority. A coordinated inventory and shell change is human-reviewed rule
-evolution; an unknown entry fails closed.
+unknown commands, hidden work after PASS, temporary-transition entries,
+stronger default gates, and Julia wrapper/body drift. It grants no semantic
+classification or impact-selection authority. A coordinated inventory and
+shell change is human-reviewed rule evolution; an unknown entry fails closed.
 
-## Current repository validation
+## Repository validation boundary
 
-The repository-level checks are the privacy scanner and its focused synthetic
-test; the scientific surfaces (`prototype/`, `kb/`) carry their own focused
-suites.  The development-push gate is one script and every supported local
-push path runs it.  Its fixed suite is a cross-cutting kernel, not a claim that every
-candidate test in the repository is relevant to every change:
+The development-push gate is one script and every supported local push path
+runs it. Its fixed suite is a cross-cutting repository and scientific kernel,
+not a claim that every candidate test in the repository is relevant to every
+change.
 
 The fixed kernel is proposition-deduplicated, not merely filename-deduplicated.
 One integrated vertical may represent shared category algebra in the ordinary
@@ -159,32 +158,12 @@ claim-scoped: the fixed kernel proves the public route stops before mathematics,
 while the complete fault-injected candidate mechanics remain executable for
 changes to that candidate. Runtime alone never authorizes either exclusion.
 
-The same rule separates an active scientific identity regression from its
-unreleased successor packaging.  The fixed kernel retains the exact SAT
-differential over the current 115-ring rank-1--7 corpus because it checks the
-present canonical identity and complete `Aut(N)` counts.  LRAT-v2 generation
-and replay, the portable certificate package, and the claim-calibrated
-canonicalization integration remain mandatory focused checks when those
-candidate implementations or contracts change.  Until an immutable rule,
-writer, archive, or product claim consumes them, rerunning all three on every
-ordinary push would repeat unreleased packaging rather than strengthen the
-current scientific kernel.  This boundary follows claim authority, never test
-duration; activation of a consumer moves its required proposition to the gate
-that owns that claim.
-
-The current discovery regression in that kernel is the compact source-blind
-Vec(Z2) production-prefix-to-known-match sentinel. The predecessor complete
-proposal-adapter differential remains callable as G2 affected-semantics or
-historical qualification and was not deleted. The complete 25F/35R own-canon
-batch-versus-singleton qualification remains an explicit claim-scoped test and
-never enters ordinary pre-push. The four fixed Julia kernel bodies run in one
-shared process through distinct wrapper modules. The aggregate creates no
-shared verdict object, but Julia/package startup and runtime state are shared;
-the wrappers are not evidence of process isolation.
-
-The measured proposition map, retained scientific boundaries, and staged
-solver--verifier refactor order are recorded in the
-[2026-08-20 duplication/performance audit](reports/solver-verifier-duplication-performance-and-gate-audit-2026-08-20.md).
+This boundary follows claim authority, never test duration. Activation of an
+immutable rule, archive, writer, or product consumer moves its required
+proposition to the gate that owns that claim. Candidate packaging,
+qualification batteries, and historical replays remain mandatory focused
+checks when their own semantics change even when they are absent from the
+ordinary gate.
 
 ```bash
 ./scripts/prepush_suites.sh   # repository checks -> conservative current
@@ -201,14 +180,10 @@ Before closing a scientific milestone, its stronger gate must pass:
 ```
 
 The entrypoint rejects implicit inputs and consumes exactly one already
-published self-contained package. The finite 2026-08-15 scalar/A1
-returned-batch instance has passed its independent package replay. This closes
-only its declared finite validity, equivalence-partition, A1-intersection, and
-current-terminal propositions. It does not establish the broader
-fresh-end-to-end, immutable-release, external-union, empty-state genesis,
-writer, or product propositions. A later G5 claim requires its own package and
-absent receipt target. G6 still requires the repeated source-blind empty-state
-and complete authenticated three-database union propositions in the roadmap.
+published self-contained package. A G5 pass closes only the claims bound by
+that package; it does not establish fresh end-to-end generation, a broader
+external union, empty-state genesis, writer authority, or product activation.
+G6 remains a separate product-activation proposition.
 
 Unreleased `@candidate` formats and provenance observations have no default
 backward-compatibility promise.  Keep or test an older reader only when an

@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""Focused controls for the contracted finite-symmetry result boundary."""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import os
+from pathlib import Path
+import shutil
+import tempfile
+
+import canonical_identity as CI
+import solver_verifier_contract as CONTRACT
+from autotqft.completion import finite_symmetry as COMPLETION
+from autotqft.identity import complete_scalar as IDENTITY
+from autotqft.search import braided_ty_v4 as BRAIDED_TY
+from autotqft.search import candidate as CANDIDATE
+from autotqft.search import pointed_bicharacter as POINTED
+from autotqft.search import pointed_quadratic_v4 as POINTED_QUADRATIC
+from autotqft.verification import finite_symmetry as VERIFICATION
+from autotqft.evidence import finite_symmetry as RESULT
+
+
+def _rejects(action, label):
+    try:
+        action()
+    except RESULT.FiniteSymmetryVerifiedCategoryRejected:
+        return
+    raise AssertionError("finite-symmetry result accepted " + label)
+
+
+def _write_source(root, stem, parameter, constructor,
+                  producer_kind, producer_ruleset, *, lane="symmetry_coordinate"):
+    payload = stem + "-parameter.json"
+    candidate_file = stem + "-candidate.json"
+    (root / payload).write_bytes(CI.canonical_bytes(parameter))
+    candidate = CANDIDATE.build_parameter_candidate(
+        os.fspath(root), payload, constructor.PARAMETER_SCHEMA, lane,
+        producer_kind, producer_ruleset)
+    (root / candidate_file).write_bytes(CI.canonical_bytes(candidate))
+    return candidate_file, candidate
+
+
+def _artifact(stem, schema, raw=b"test\n"):
+    return CONTRACT.artifact_reference(
+        stem + "-sha256-" + hashlib.sha256(raw).hexdigest(), schema, raw)
+
+
+def _proof(reference):
+    kernel = {
+        "schema": VERIFICATION.KERNEL_SCHEMA,
+        "scope": VERIFICATION.KERNEL_SCOPE,
+        "categorical_profile": "braided_fusion_category",
+        "indexing": "scalar@v1",
+        "contract": {"outcome": "PROVED", "detail": "contract proved"},
+        "fusion": {"outcome": "PROVED", "detail": "fusion proved"},
+        "braided": {"outcome": "PROVED", "detail": "braiding proved"},
+        "outcome": "PROVED",
+        "detail": "complete braided presentation proved",
+        "unknown_coordinates_selected": False,
+        "solver_invoked": False,
+        "heuristic_pruning_used": False,
+        "solution_family_exhaustion_computed": False,
+        "equivalence_computed": False,
+        "global_quotient_computed": False,
+        "category_identity_computed": False,
+        "writer_invoked": False,
+    }
+    kernel_raw = CI.canonical_bytes(kernel)
+    kernel_reference = _artifact(
+        "closed-object-kernel", VERIFICATION.KERNEL_SCHEMA, kernel_raw)
+    plan = [{
+        "predicate_id": "contract",
+        "cost_class": "C0_contract_bytes",
+        "depends_on": [],
+        "proposition": "exact-spec-v3-contract-and-indexing@v1",
+    }, {
+        "predicate_id": "fusion_coherence",
+        "cost_class": "C4_global_coherence",
+        "depends_on": ["contract"],
+        "proposition": "exact-fusion-category-validity@v1",
+    }, {
+        "predicate_id": "braided_coherence",
+        "cost_class": "C5_child_profile",
+        "depends_on": ["fusion_coherence"],
+        "proposition": "exact-braided-fusion-category-validity@v1",
+    }]
+    trace = [{
+        "predicate_id": row["predicate_id"],
+        "outcome": "PROVED",
+        "evidence_artifacts": [kernel_reference],
+    } for row in plan]
+    receipt = CONTRACT.build_primary_object_receipt(
+        subject=reference,
+        proposition_profile="braided-fusion-category-validity@v1",
+        verification_route_profile="exact-scalar-closed-object@v1",
+        runtime_contract=_artifact("runtime", "runtime-attestation@v1"),
+        implementation=_artifact("implementation", "implementation@v1"),
+        component_closure=[_artifact("component", "python-source@v1")],
+        predicate_plan=plan,
+        execution_trace=trace,
+        outcome="PROVED")
+    return VERIFICATION.validate_proof(
+        reference, CI.canonical_bytes(receipt), kernel_raw)
+
+
+def _identity(spec_raw):
+    subject = CI.mint_identity(
+        "autotqft.test.finite-symmetry-sp2.v1", "SP", {
+            "schema": "spine-canonical-key@v3",
+            "level": "R",
+            "spec_sha256": hashlib.sha256(spec_raw).hexdigest(),
+        })
+    return {
+        "schema": IDENTITY.KERNEL_SCHEMA,
+        "semantic_subject": subject,
+        "test_only": True,
+    }
+
+
+def _operations(events, *, interrupt=False):
+    def verify(_batch, _proposal_id, reference, _environment):
+        events.append("verify")
+        if interrupt:
+            raise RuntimeError("synthetic verifier interruption")
+        return _proof(reference)
+
+    def identity_compute(spec_raw, _environment):
+        events.append("identity-compute")
+        return _identity(spec_raw)
+
+    def identity_validate(spec_raw, kernel):
+        events.append("identity-validate")
+        assert kernel == _identity(spec_raw)
+        return kernel
+
+    return {
+        "verify": verify,
+        "proof_validate": VERIFICATION.validate_proof,
+        "identity_compute": identity_compute,
+        "identity_validate": identity_validate,
+        "mkdtemp": tempfile.mkdtemp,
+        "replace": os.replace,
+        "rmtree": shutil.rmtree,
+    }
+
+
+def _run(candidate_file, source, output, operations):
+    return RESULT._execute(
+        candidate_file, os.fspath(source), os.fspath(output),
+        RESULT.DEFAULT_REPO, dict(os.environ), operations,
+        _test_token=RESULT._TEST_TOKEN)
+
+
+def main():
+    stream = io.StringIO()
+    with contextlib.redirect_stdout(stream):
+        assert RESULT.main([]) == 0
+    assert stream.getvalue() == (
+        "finite-symmetry verified category: UNRUN "
+        "(explicit --run-real required)\n")
+
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-finite-symmetry-result-test-") as temporary:
+        parent = Path(temporary)
+        source = parent / "source"
+        source.mkdir()
+        pointed = POINTED.all_parameters()[0]
+        control_file, control_candidate = _write_source(
+            source, "control", pointed, POINTED,
+            "deterministic_enumerator", "pointed-test-control@v1")
+        guided_file, guided_candidate = _write_source(
+            source, "guided", pointed, POINTED,
+            "main_agent", "pointed-test-guided@v1")
+
+        events = []
+        operations = _operations(events)
+        control_output = parent / "control-output"
+        guided_output = parent / "guided-output"
+        control = _run(control_file, source, control_output, operations)
+        guided = _run(guided_file, source, guided_output, operations)
+        assert events.count("verify") == 2
+        assert control["disposition"] == (
+            "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
+        assert control["braided_category_identity_id"] == guided[
+            "braided_category_identity_id"]
+        assert control["proposal_artifact_id"] == guided[
+            "proposal_artifact_id"]
+        assert control["result_id"] != guided["result_id"]
+        assert control["source_candidate_record_id"] == control_candidate[
+            "candidate_record_id"]
+        assert guided["source_candidate_record_id"] == guided_candidate[
+            "candidate_record_id"]
+        assert control["proposal_method_origin"]["producer_kind"] == (
+            "deterministic_enumerator")
+        assert guided["proposal_method_origin"]["producer_kind"] == "main_agent"
+        assert (control_output / RESULT._SPEC_FILE).read_bytes() == (
+            guided_output / RESULT._SPEC_FILE).read_bytes()
+        assert all(control[field] is False for field in RESULT._FALSE_AUTHORITIES)
+
+        parameter_path = source / "control-parameter.json"
+        parameter_raw = parameter_path.read_bytes()
+        original_candidate_validation = (
+            COMPLETION.CANDIDATE.validate_parameter_candidate)
+
+        def swap_parameter_after_validation(document, *, root):
+            validated = original_candidate_validation(document, root=root)
+            parameter_path.write_bytes(CI.canonical_bytes(
+                POINTED.all_parameters()[1]))
+            return validated
+
+        COMPLETION.CANDIDATE.validate_parameter_candidate = (
+            swap_parameter_after_validation)
+        try:
+            try:
+                COMPLETION.complete_pointed_bicharacter(
+                    (source / control_file).read_bytes(),
+                    root=os.fspath(source))
+            except COMPLETION.FiniteSymmetryCompletionRejected:
+                pass
+            else:
+                raise AssertionError(
+                    "completion accepted parameter bytes swapped after "
+                    "candidate validation")
+        finally:
+            COMPLETION.CANDIDATE.validate_parameter_candidate = (
+                original_candidate_validation)
+            parameter_path.write_bytes(parameter_raw)
+
+        reopened = RESULT._validate_core(control_output, operations)
+        assert reopened == control
+        retained = RESULT.inspect_retained_result(control_output, control)
+        assert retained["result"]["result_id"] == control["result_id"]
+        assert retained["source_candidate_raw"] == (
+            source / control_file).read_bytes()
+
+        extra = control_output / "EXTRA"
+        extra.write_bytes(b"not part of the result\n")
+        _rejects(
+            lambda: RESULT._validate_core(control_output, operations),
+            "an extra result leaf")
+        extra.unlink()
+
+        spec_path = control_output / RESULT._SPEC_FILE
+        spec_raw = spec_path.read_bytes()
+        spec_path.write_bytes(spec_raw + b"\n")
+        _rejects(
+            lambda: RESULT._validate_core(control_output, operations),
+            "changed complete N/F/R bytes")
+        spec_path.write_bytes(spec_raw)
+
+        receipt_path = control_output / RESULT._RECEIPT_FILE
+        receipt_raw = receipt_path.read_bytes()
+        receipt_path.write_bytes(receipt_raw + b"\n")
+        _rejects(
+            lambda: RESULT._validate_core(control_output, operations),
+            "changed verification receipt bytes")
+        receipt_path.write_bytes(receipt_raw)
+
+        _rejects(
+            lambda: _run(control_file, source, control_output, operations),
+            "a completed result as resume input")
+
+        interrupted_output = parent / "interrupted-output"
+        _rejects(
+            lambda: _run(
+                control_file, source, interrupted_output,
+                _operations([], interrupt=True)),
+            "an interrupted verifier")
+        assert not interrupted_output.exists()
+        assert not tuple(parent.glob(".autotqft-finite-symmetry-v2-*"))
+
+        wrong_file, _wrong_candidate = _write_source(
+            source, "wrong-lane", pointed, POINTED,
+            "main_agent", "pointed-test-wrong@v1",
+            lane="category_coordinate")
+        _rejects(
+            lambda: _run(
+                wrong_file, source, parent / "wrong-output", operations),
+            "a category-coordinate parameter")
+
+        for stem, parameter, constructor, expected_counts in (
+                ("ty", BRAIDED_TY.all_parameters()[0], BRAIDED_TY,
+                 (28, 106, 19)),
+                ("quadratic", POINTED_QUADRATIC.build_parameter([1, 3], 1),
+                 POINTED_QUADRATIC, (16, 27, 9))):
+            candidate_file, _candidate = _write_source(
+                source, stem, parameter, constructor,
+                "deterministic_enumerator", stem + "-test@v1")
+            output = parent / (stem + "-output")
+            summary = _run(candidate_file, source, output, operations)
+            assert summary["complete_exact_nfr_materialized"] is True
+            spec = CI.loads_exact_json(
+                (output / RESULT._SPEC_FILE).read_text(encoding="utf-8"))
+            assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
+                expected_counts)
+
+        real_output = parent / "production-output"
+        real = RESULT.run_real(
+            control_file, source_root=os.fspath(source),
+            output_directory=os.fspath(real_output), repo=RESULT.DEFAULT_REPO,
+            environment=os.environ.copy())
+        assert RESULT.reopen(real_output) == real
+        assert real["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
+        assert real["complete_exact_nfr_materialized"] is True
+        identity_kernel = CI.loads_exact_json(
+            (real_output / RESULT._IDENTITY_KERNEL_FILE).read_text(
+                encoding="utf-8"))
+        result_document = CI.loads_exact_json(
+            (real_output / RESULT.RESULT_FILE).read_text(encoding="utf-8"))
+        assert identity_kernel["schema"] == IDENTITY.KERNEL_SCHEMA
+        assert "upstream_validity_receipts_consumed_by_python" not in (
+            identity_kernel)
+        assert result_document["body"][
+            "identity_domain_lattice_and_envelope_validated_against_complete_spec"
+        ] is True
+        assert "identity_kernel_validated_against_complete_spec" not in (
+            result_document["body"])
+
+    print(
+        "autotqft.evidence.finite_symmetry_test: PASS "
+        "families=3 complete=true qualified_verifier=true identity=true "
+        "production_vertical=1 atomic=true resume=false authority=false")
+
+
+if __name__ == "__main__":
+    main()

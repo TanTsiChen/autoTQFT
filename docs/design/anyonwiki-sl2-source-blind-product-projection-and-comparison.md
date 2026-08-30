@@ -1,12 +1,12 @@
 # Source-blind modular projection and AnyonWiki `S+h` comparison
 
-**Status:** source-blind exact projection, distinct replay, complete two-path
-based-ring-isomorphism fibre, exact two-path comparator, first real source
-sentinel, and live causal product/source execution join implemented; durable
-comparison closure and the complete 46-record product campaign remain open
+**Status:** accepted claim-scoped projection/comparison design; retained
+implementations have candidate-evidence authority only. Current completion and
+priority are owned by [project status](../../STATUS.md) and the
+[roadmap](../ROADMAP.md).
 
-**Scope:** one complete scalar braided-category member already qualified by the
-current causal family pipeline, followed by an exact modular-data projection
+**Scope:** one complete scalar braided-category member qualified by the live
+family pipeline, followed by an exact modular-data projection
 and a separate external-source comparison
 
 **Authority:** candidate assertion evidence only; no category equivalence,

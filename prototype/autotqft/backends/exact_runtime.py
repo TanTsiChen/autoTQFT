@@ -1,0 +1,190 @@
+"""Pinned Julia/Singular runtime observation for current exact verification."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+import platform as python_platform
+import subprocess
+import sys
+import tomllib
+
+import jsonschema
+
+from autotqft.evidence import exact_json as CI
+
+
+SCHEMA = "exact-runtime-attestation@v1"
+_CONTEXT = "single_closed_presentation_primary_process"
+_REQUIRED_KEYS = {
+    "python_runtime", "julia_runtime", "oscar_environment",
+    "singular_runtime", "platform", "thread_environment",
+    "resource_controls",
+}
+_PROTOTYPE = Path(__file__).resolve().parents[2]
+_DEFAULT_REPO = _PROTOTYPE.parent
+_SCHEMA_PATH = (
+    _PROTOTYPE / "schemas" / "exact_runtime_attestation_v1.schema.json")
+_PROBE = _PROTOTYPE / "jl" / "exact_runtime_probe.jl"
+_PROJECT_IDENTITY = "prototype/jl/Project.toml+Manifest.toml"
+
+
+def _sha256(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _pinned_files(repo):
+    root = Path(repo)
+    project = root / "prototype" / "jl" / "Project.toml"
+    manifest = root / "prototype" / "jl" / "Manifest.toml"
+    if not project.is_file() or not manifest.is_file():
+        raise ValueError("repository-pinned exact Julia environment is absent")
+    return project, manifest
+
+
+def _same_environment(configured_project, repo):
+    expected_project, expected_manifest = _pinned_files(repo)
+    configured = Path(configured_project).resolve()
+    project = configured / "Project.toml"
+    manifest = configured / "Manifest.toml"
+    if (
+            not project.is_file() or not manifest.is_file() or
+            project.read_bytes() != expected_project.read_bytes() or
+            manifest.read_bytes() != expected_manifest.read_bytes()):
+        raise ValueError(
+            "configured Julia environment differs from the repository pin")
+    return configured
+
+
+def _manifest_version(manifest, name):
+    entry = manifest.get("deps", {}).get(name)
+    if entry is None:
+        return None
+    if isinstance(entry, list):
+        if len(entry) != 1:
+            raise ValueError("ambiguous %s entries in pinned Manifest" % name)
+        entry = entry[0]
+    version = entry.get("version")
+    if not isinstance(version, str):
+        raise ValueError("%s version is absent from pinned Manifest" % name)
+    return version
+
+
+def _attestation_id(body):
+    return "exact-runtime-attestation-sha256:" + _sha256(
+        b"autoTQFT\0exact-runtime-attestation@v1\0" +
+        CI.canonical_bytes({
+            "observation_context": _CONTEXT,
+            "body": body,
+        }))
+
+
+def _validate_live(document, repo):
+    schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
+    jsonschema.Draft202012Validator(schema).validate(document)
+    if (
+            document["schema"] != SCHEMA or
+            document["observation_context"] != _CONTEXT or
+            set(document["body"]) != _REQUIRED_KEYS or
+            document["attestation_id"] != _attestation_id(document["body"])):
+        raise ValueError("exact runtime attestation contract changed")
+    body = document["body"]
+    project, manifest_path = _pinned_files(repo)
+    project_raw = project.read_bytes()
+    manifest_raw = manifest_path.read_bytes()
+    manifest = tomllib.loads(manifest_raw.decode("utf-8"))
+    environment = body["oscar_environment"]
+    if (
+            environment["project_identity"] != _PROJECT_IDENTITY or
+            environment["project_toml_sha256"] != _sha256(project_raw) or
+            environment["manifest_toml_sha256"] != _sha256(manifest_raw) or
+            body["julia_runtime"]["version"] !=
+                environment["manifest_julia_version"] or
+            environment["manifest_julia_version"] !=
+                manifest.get("julia_version")):
+        raise ValueError("exact runtime differs from its repository pin")
+    for name in ("Hecke", "Nemo", "Singular"):
+        row = environment["package_versions"][name]
+        expected = _manifest_version(manifest, name)
+        if row["manifest"] != expected or row["runtime"] != expected:
+            raise ValueError("%s runtime differs from its manifest pin" % name)
+    oscar = environment["package_versions"]["Oscar"]
+    expected_oscar = _manifest_version(manifest, "Oscar")
+    if expected_oscar is None:
+        if oscar != {
+                "manifest": "NOT_IN_PINNED_MANIFEST",
+                "runtime": "NOT_IN_PINNED_PROJECT"}:
+            raise ValueError("Oscar absence differs from the pinned manifest")
+    elif oscar != {"manifest": expected_oscar, "runtime": expected_oscar}:
+        raise ValueError("Oscar runtime differs from its manifest pin")
+    singular = body["singular_runtime"]
+    if (
+            singular["julia_package_version"] !=
+                environment["package_versions"]["Singular"]["runtime"] or
+            singular["singular_jll_manifest_version"] !=
+                _manifest_version(manifest, "Singular_jll")):
+        raise ValueError("Singular runtime differs from its manifest pin")
+    if body["resource_controls"] != {
+            "wall_time_seconds": "DISABLED",
+            "memory_limit": "NOT_INSTALLED",
+            "semantics": "operational_only_nonterminal_on_exhaustion"}:
+        raise ValueError("current exact verifier changed its resource controls")
+    if (
+            sys.implementation.name != "cpython" or
+            body["python_runtime"] != {
+                "implementation": "CPython",
+                "version": python_platform.python_version()}):
+        raise ValueError("exact runtime differs from its producing Python")
+    return document
+
+
+def observe(environment, *, repo=_DEFAULT_REPO):
+    """Observe the source-blind pinned runtime used by one closed verifier."""
+    julia = environment.get("JULIA_BIN", "").strip()
+    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
+    if not julia or not project:
+        raise ValueError(
+            "JULIA_BIN and JULIA_VERIFY_PROJECT are required for attestation")
+    configured = _same_environment(project, repo)
+    completed = subprocess.run(
+        [
+            julia,
+            "--startup-file=no",
+            "--history-file=no",
+            "--project=" + os.fspath(configured),
+            os.fspath(_PROBE),
+        ],
+        cwd=repo,
+        env=environment,
+        check=False,
+        capture_output=True,
+        text=True)
+    if completed.returncode != 0:
+        raise ValueError("exact Julia runtime probe failed")
+    try:
+        observation = CI.loads_exact_json(completed.stdout)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("exact Julia runtime probe did not emit exact JSON") \
+            from exc
+    if set(observation) != _REQUIRED_KEYS - {
+            "python_runtime", "resource_controls"}:
+        raise ValueError("exact Julia runtime probe fields changed")
+    body = {
+        "python_runtime": {
+            "implementation": "CPython",
+            "version": python_platform.python_version(),
+        },
+        **observation,
+        "resource_controls": {
+            "wall_time_seconds": "DISABLED",
+            "memory_limit": "NOT_INSTALLED",
+            "semantics": "operational_only_nonterminal_on_exhaustion",
+        },
+    }
+    return _validate_live({
+        "schema": SCHEMA,
+        "attestation_id": _attestation_id(body),
+        "observation_context": _CONTEXT,
+        "body": body,
+    }, repo)

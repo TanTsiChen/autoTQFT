@@ -1,13 +1,10 @@
 # Characterization, derived facts, and construction lineage
 
 **Audience:** verifier, knowledge-base, symmetry-lane, and validation builders
-**Status:** design review; semantic split, normalized claim storage, edge
-ontology, legacy disposition, and public-view policy fixed by ADRs 0025,
-0028–0033; the proposal-only profile/core-vocabulary registry, typed
-claim/assessment/attempt mechanism, edge registry/adapters, and global
-selected-run edge catalog plus proposal occurrence-disposition/four-view
-mechanisms are implemented, while released validators, writers, real-root
-migration/remint, citable views, and product activation remain open
+**Status:** accepted claim-scoped design under ADRs 0025 and 0028–0033. The
+retained proposal mechanisms are not the live theory architecture, released
+validators, writers, citable product views, or product authority. Current
+priority and implementation state are owned by the [roadmap](../ROADMAP.md).
 **Owner:** `T-KB-CHAR`
 **Purpose:** remove the ambiguous catch-all `characterization`/`derived`
 placement before the genesis migration
@@ -91,7 +88,7 @@ Before archival disposition and the independent empty-state genesis:
    confusion, fingerprint-as-identity, and lineage transfer across a
    category-only collision.
 
-## Physical-schema status
+## Physical-schema contract and retained claim-scoped snapshot
 
 [ADR 0028](../decisions/0028-normalized-immutable-claim-ledger-and-assembled-view.md)
 fixes the canonical storage boundary: typed scientific claims live in an
@@ -134,7 +131,7 @@ nonterminal assessments, and the validation annex are separate opt-in views.
 The old flat classification and opaque catch-all fields retain only
 compatibility or historical authority.
 
-The current implementation slices are proposal-only. The
+The retained implementation slices are proposal-only. The
 `prototype/atlas_profile_registry.py` registry and its JSON/schema make the
 accepted subject/profile DAG, same-child UMTC conjunction, open-world
 semantics, six predicates, and seventeen subject-typed data definitions

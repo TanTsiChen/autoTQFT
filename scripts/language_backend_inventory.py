@@ -351,7 +351,10 @@ def build_inventory(repo: Path = REPO, revision: str | None = None) -> dict:
         source_files = (
             (relative, (repo / relative).read_bytes())
             for relative in _tracked_paths(repo)
-            if Path(relative).suffix.lower() in LANGUAGE_BY_SUFFIX
+            if (
+                Path(relative).suffix.lower() in LANGUAGE_BY_SUFFIX and
+                (repo / relative).is_file()
+            )
         )
     else:
         resolved_revision = _resolved_commit(repo, revision)

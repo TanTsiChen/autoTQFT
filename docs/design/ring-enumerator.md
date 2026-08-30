@@ -1,21 +1,21 @@
 # The L0 ring enumerator — owning the catalogue's first quantifier
 
-Status: design + first build landed; assurance correction 2026-07-25; durable
-contract implemented 2026-07-27; first finite release manifest and cross-rank
-release validator implemented 2026-07-28. The selected clean snapshot
-`703d0b8` subsequently generated and freshly replayed every multiplicity-free
-rank-1--7 member (1/2/4/10/16/39/43; 115 total); three replay paths reproduced
-the same `REPLAYED_FINITE_WINDOW_EXHAUSTION` bytes, and the release-only writer
-published the seven `rings@v2` members plus the set manifest root-last.
-`Enumerate.jl` has a deterministic
-static subtree partition and complete runs through rank 7.
-`L0Exhaustion.jl` adds canonical immutable subtree artifacts, lossless resume,
-accepted-leaf digests, and a fresh full-cover replayer. The explicit release
-manifest selects exactly ranks 1--7 at
-`fusion_multiplicity_window_max=1`. It claims neither categorification, larger
+**Status:** accepted claim-scoped category-lane design. Its retained finite
+release is immutable evidence, not the current rapid-search path or a claim
+about categorification. Current category-lane priority and implementation state
+are owned by the [roadmap](../ROADMAP.md).
+
+The selected historical snapshot `703d0b8` generated and freshly replayed the
+multiplicity-free rank-1--7 window (1/2/4/10/16/39/43; 115 total). Three replay
+paths reproduced the same `REPLAYED_FINITE_WINDOW_EXHAUSTION` bytes, and the
+release-only writer published the seven `rings@v2` members plus the set
+manifest root-last. `Enumerate.jl` provides deterministic static subtree
+partitioning; `L0Exhaustion.jl` adds canonical immutable subtree artifacts,
+whole-unit resume, accepted-leaf digests, and a fresh full-cover replayer. The
+released manifest selects exactly ranks 1--7 at
+`fusion_multiplicity_window_max=1`; it claims neither categorification, larger
 multiplicity, unlisted ranks, nor an absolute census. Historical predecessor
-outputs remain candidate lists and complete-run records rather than silently
-inheriting the released claim. ADR 0016 fixes what an entry is; this design
+outputs do not inherit that claim. ADR 0016 fixes what an entry is; this design
 fixes where the ring list comes from.
 
 ## Object

@@ -148,7 +148,7 @@ def _within(base, path):
         return False
 
 
-def _unguarded_output_path(path, repo, label):
+def resolve_unguarded_output_path(path, repo, label):
     """Resolve an output while excluding every canonical scientific tree."""
     direct = os.path.abspath(path)
     resolved = os.path.realpath(path)
@@ -175,7 +175,7 @@ def _unguarded_output_path(path, repo, label):
 
 
 def _guard_output_directory(output_dir, repo):
-    direct, resolved = _unguarded_output_path(
+    direct, resolved = resolve_unguarded_output_path(
         output_dir, repo, "first-positive output")
     if os.path.lexists(output_dir) and direct != resolved:
         raise ValueError("first-positive output directory may not be a symlink")
@@ -188,7 +188,7 @@ def _guard_output_directory(output_dir, repo):
 
 
 def _guard_output_file(output_path, repo):
-    direct, _resolved = _unguarded_output_path(
+    direct, _resolved = resolve_unguarded_output_path(
         output_path, repo, "first-positive replay output")
     if os.path.lexists(output_path):
         raise ValueError(
@@ -850,7 +850,7 @@ def _validate_replay_frozen(replay, frozen, *, repo=REPO):
     return replay
 
 
-def _validate_replay_structure(
+def validate_replay_structure(
         replay, result_path, campaign_path, *, root, repo=REPO):
     frozen = _freeze_replay_inputs(
         result_path, campaign_path, root=root, repo=repo)

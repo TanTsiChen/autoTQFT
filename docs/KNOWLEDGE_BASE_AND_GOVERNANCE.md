@@ -1,44 +1,15 @@
 # Knowledge Base and Scientific Data Governance
 
-> Decisions of record (2026-07-20): the storage/federation choices this draft
-> left open are now made — ADR 0014 (canonical git-text ledger + derived query
-> index), ADR 0015 (theory/realization canons, spine identity, schema
-> evolution), `kb-entry@v1` operative in `kb/`. This document is retained as
-> draft invariants.
-
-> Current implementation boundary (2026-08-27): `kb/` and the legacy Runtime
-> projection are not the writer for the autonomous theory product. The causal
-> writer now consumes both scalar category packages and one exactly qualified
-> six-member category/symmetry package without repeating solver,
-> category-algebra, or equivalence work. The latter publicly reopens nine
-> mathematical records, eleven memberships, eleven physical presentations,
-> and twelve assurance occurrences through the same object-first/root-last
-> transaction, recovery, and idempotence boundary. Unsupported registered
-> profiles remain no-write `INDETERMINATE` before product-state access.
-> ADR 0050 defines a separate authority-free comparison projection: P0 is the
-> typed mathematical inventory, P1 the lossless scientific graph, P2 semantic
-> evidence adequacy, and P3 one exact run history. Repeated clean products must
-> agree at P0/P1/P2 and each P3 must validate completely; P3 equality is not
-> required. Construction/relation-edge closure, authority-bearing scope,
-> released identity/admission, out-of-package trust, immutable activation,
-> clean genesis, and external-union closure remain open. This
-> draft's long-term event/materialized-view model must not be mistaken for an
-> implemented Stage-I bridge; [ROADMAP section 5](ROADMAP.md) owns current
-> status, while the [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-27.md)
-> records the current point-in-time evidence.
-> The next external-record writer boundary is stricter: assertion artifacts
-> never own a record disposition, and the deterministic assembler consumes a
-> complete item inventory plus independently replayed admission receipts
-> before minting exactly one of the five dispositions.
-> Current candidates respect only the first interface boundary: exact-negative
-> v2 items are `OPEN` with no disposition. The typed admission route has passed
-> a synthetic fixture and the real FP assertion-successor route. The latter's
-> ten receipts remain `OPEN`; no dossier has released admission, six release
-> blockers remain, and no candidate receipt is an assembler input.
-
 **Audience:** scientific-data, API and storage contributors
 **Status:** draft exploratory governance and reference design
 **Purpose:** identify long-term record invariants for testing in real workloads
+
+ADRs 0014, 0015, and 0028--0033 own the accepted storage, identity, normalized
+claim, relation, migration, and external-source decisions. This document
+retains the long-term invariants; it is not a current product implementation or
+release plan. The debug `kb/` tree is not the live theory writer. Current
+product state is owned by [Status](../STATUS.md) and the
+[Roadmap](ROADMAP.md).
 
 Scope: all scientific records produced, imported, reviewed, or used by autoTQFT
 

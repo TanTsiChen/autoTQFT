@@ -1,12 +1,10 @@
 # equivalence@v2 candidate-pair orbit decision — design
 
 **Audience:** theory-track builders; the D3 station owners
-**Status:** implementation design for a sound, partial candidate-pair procedure
-(first draft 2026-08-04; dual-label-basis successor 2026-08-05;
-proved-parent-receipt execution surface 2026-08-16;
-bounded exact permutation-gauge proposer 2026-08-27).
-Proposal-only until the rule-evolution human gate; this design releases NO
-rule. Anchors: `docs/design/multiplicity.md` D3.1/D3.4,
+**Status:** accepted claim-scoped design for a sound, partial candidate-pair
+procedure. It remains proposal-only until the rule-evolution human gate and
+releases no equivalence rule. Current execution priority is owned by the
+[roadmap](../ROADMAP.md). Anchors: `docs/design/multiplicity.md` D3.1/D3.4,
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md` Section 3
 route 3, ADR 0016 D6, ROADMAP I.g/T-49.
 
@@ -346,11 +344,11 @@ Tests, all exact and self-contained:
    exactly two distinct map certificates. Missing, duplicate, mutated,
    cross-profile, wrong-route, and nonterminal persisted artifacts reject.
 
-### 6.1 Receipt-consuming regression evidence
+### 6.1 Historical receipt-consuming regression evidence
 
-The 2026-08-16 integration worktree produced the following observed results.
-They are focused implementation evidence, not a release, a full-suite pass, a
-performance budget, or an operational limit:
+The recorded 2026-08-16 integration snapshot produced the following observed
+results. They are retained focused evidence, not current project status, a
+release, a full-suite pass, a performance budget, or an operational limit:
 
 - `prototype/jl/matrix_equivalence_parent_receipt_test.jl`: 16/16 passed.
   In that run, the positive standalone/receipt-bound observations were

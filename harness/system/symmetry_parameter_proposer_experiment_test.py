@@ -17,7 +17,7 @@ sys.path.insert(0, str(_HERE.parents[1] / "prototype"))
 
 from agent_system import AgentSystem, BACKENDS  # noqa: E402
 from agent_system_test import build_root, fake_output, ledger  # noqa: E402
-from search import pointed_bicharacter_response as RESPONSE  # noqa: E402
+from autotqft.search import pointed_bicharacter_response as RESPONSE  # noqa: E402
 
 
 def _copy_surface(root, relative):

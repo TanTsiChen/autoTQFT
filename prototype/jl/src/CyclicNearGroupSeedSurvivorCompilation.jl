@@ -23,7 +23,8 @@ export SCHEMA,
        SeedSurvivorCompilationRejected,
        compile_seed_survivor_to_complete_f,
        validate_seed_survivor_compilation,
-       reopen_seed_survivor_compilation
+       reopen_seed_survivor_compilation,
+       replay_exact_invariant_to_complete_f
 
 const Cuntz = CyclicNearGroupCuntzCategory
 const InvariantArtifact = CyclicNearGroupInvariantArtifact
@@ -302,6 +303,52 @@ function _spec_observations(path)
         maximum_multiplicity=maximum(multiplicities),
         fusion=fusion,
         expected_F_count=expected_F_count,
+    )
+end
+
+"""Reconstruct a complete F presentation from one exact source artifact.
+
+This is a narrow scientific bridge, not a new receipt type: it revalidates the
+source equations, reconstructs the full Cuntz presentation, and requires its
+canonical bytes to equal an already materialized complete spec.  Category
+validity and equivalence remain separate verification steps.
+"""
+function replay_exact_invariant_to_complete_f(
+        exact_invariant_document, spec_path; progress=nothing)
+    exact_invariant = try
+        InvariantArtifact.validate_exact_invariant_artifact(
+            exact_invariant_document)
+    catch error
+        error isa InterruptException && rethrow()
+        reject("source-to-F replay received an invalid exact invariant: " *
+            sprint(showerror, error))
+    end
+    observed = _spec_observations(spec_path)
+    category = Cuntz.construct_cyclic_near_group_category(
+        exact_invariant.invariants;
+        ring=observed.document["ring"],
+        category=observed.document["cat"],
+        progress=progress)
+    expected_raw = mktemp() do path, io
+        close(io)
+        Solve.emit_matrix_spec(
+            category.labels, category.unit, category.fusion, category.F,
+            path;
+            rblocks=category.R,
+            ring=category.ring,
+            cat=category.category)
+        read(path)
+    end
+    expected_raw == observed.raw ||
+        reject("complete F presentation differs from exact source replay")
+    (
+        exact_invariant_artifact_id=exact_invariant.document["artifact_id"],
+        spec_sha256=bytes2hex(SHA.sha256(observed.raw)),
+        spec_byte_count=length(observed.raw),
+        fusion_nonzero_row_count=observed.fusion_count,
+        F_coordinate_count=observed.F_count,
+        R_coordinate_count=observed.R_count,
+        complete_exact_byte_match=true,
     )
 end
 

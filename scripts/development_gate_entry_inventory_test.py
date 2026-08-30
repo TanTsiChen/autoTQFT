@@ -43,6 +43,12 @@ def _entry(document, entry_id):
         if entry["entry_id"] == entry_id)
 
 
+def _selector(document, selector_id):
+    return next(
+        selector for selector in document["claim_scoped_selectors"]
+        if selector["selector_id"] == selector_id)
+
+
 def main():
     module = _load_module()
     document = module.load_inventory()
@@ -59,11 +65,11 @@ def main():
         aggregate_texts=aggregate_texts,
     )
     assert counts == {
-        "entry_count": 51,
-        "temporary_transition_count": 14,
+        "entry_count": 39,
+        "claim_scoped_selector_count": 15,
         "composite_component_count": 4,
         "runner_kind_counts": {
-            "python": 48,
+            "python": 36,
             "shell": 2,
             "julia": 1,
         },
@@ -78,11 +84,11 @@ def main():
     assert all(
         entry["current_execution_class"] in {"G0", "G1"}
         for entry in document["entries"])
-    transition_ids = {
-        entry["entry_id"] for entry in document["entries"]
-        if entry["lifecycle"] == "temporary_transition"
+    selector_ids = {
+        selector["selector_id"]
+        for selector in document["claim_scoped_selectors"]
     }
-    assert transition_ids == {
+    assert selector_ids == {
         "g0-python-schema-contracts",
         "g0-kb-spine-fixture-mechanics",
         "g0-kb-validity-events",
@@ -97,12 +103,11 @@ def main():
         "g1-negative-perturbation-qualification",
         "g1-metamorphic-verifier-qualification",
         "g1-rung0-python-julia-differential",
+        "g1-source-blind-own-canon-known-match",
     }
     assert all(
-        entry["planned_claim_scoped_destination"]
-        and entry["replacement_or_removal_blocker"]
-        for entry in document["entries"]
-        if entry["lifecycle"] == "temporary_transition")
+        selector["gates"] and selector["exact_proposition"]
+        for selector in document["claim_scoped_selectors"])
 
     preamble_injection = prepush_text.replace(
         'PY="${AUTOTQFT_PYTHON:-python3}"',
@@ -136,11 +141,12 @@ def main():
     _reject(module, document, "reordered direct entries", prepush_text=reordered,
             aggregate_texts=aggregate_texts)
 
-    loop_reordered = prepush_text.replace("db_schema_test.py", "__DB__", 1)
+    loop_reordered = prepush_text.replace(
+        "kb_legacy_writer_boundary_test.py", "__FIRST__", 1)
     loop_reordered = loop_reordered.replace(
-        "kb_legacy_writer_boundary_test.py", "db_schema_test.py", 1)
+        "fusion_rings_test.py", "kb_legacy_writer_boundary_test.py", 1)
     loop_reordered = loop_reordered.replace(
-        "__DB__", "kb_legacy_writer_boundary_test.py", 1)
+        "__FIRST__", "fusion_rings_test.py", 1)
     _reject(module, document, "reordered aggregate loop entries",
             prepush_text=loop_reordered, aggregate_texts=aggregate_texts)
 
@@ -179,7 +185,7 @@ def main():
             prepush_text=predecessor_default, aggregate_texts=aggregate_texts)
 
     predecessor_substitution = prepush_text.replace(
-        "source_blind_discover_own_canon_known_match_test.py",
+        "autotqft/evidence/finite_symmetry_test.py",
         "solver_verifier_proposal_adapters_test.py",
         1,
     )
@@ -326,23 +332,8 @@ def main():
             prepush_text=prepush_text, aggregate_texts=aggregate_texts)
 
     changed = copy.deepcopy(document)
-    fixed = _entry(changed, "g1-common-number-field")
-    fixed["planned_claim_scoped_destination"] = ["G2"]
-    fixed["replacement_or_removal_blocker"] = (
-        "not permitted on a current-fixed entry")
-    _reject(module, changed, "a current-fixed entry with a destination",
-            prepush_text=prepush_text, aggregate_texts=aggregate_texts)
-
-    changed = copy.deepcopy(document)
-    transition = _entry(changed, "g1-rung0-python-julia-differential")
-    transition["replacement_or_removal_blocker"] = None
-    _reject(module, changed, "a temporary transition without its blocker",
-            prepush_text=prepush_text, aggregate_texts=aggregate_texts)
-
-    changed = copy.deepcopy(document)
-    transition = _entry(changed, "g1-rung0-python-julia-differential")
-    transition["planned_claim_scoped_destination"] = []
-    _reject(module, changed, "a temporary transition without its destination",
+    _selector(changed, "g1-rung0-python-julia-differential")["gates"] = []
+    _reject(module, changed, "a claim-scoped selector without a gate",
             prepush_text=prepush_text, aggregate_texts=aggregate_texts)
 
     changed = copy.deepcopy(document)
@@ -423,11 +414,12 @@ def main():
             prepush_text=prepush_text, aggregate_texts=aggregate_texts)
 
     print(
-        "development_gate_entry_inventory_test: exact 51-entry ordering, "
-        "14 audited transitions with blockers, four-body Julia aggregation, "
+        "development_gate_entry_inventory_test: exact 39-entry ordering, "
+        "transition-free schema, 15 retained claim-scoped selectors, "
+        "four-body Julia aggregation, "
         "exact preamble/status labels, derived runner kinds, no standalone "
-        "duplication or Python/Julia substitution, current source-blind "
-        "known-match sentinel with no predecessor/full-own-canon/G4/G5 "
+        "duplication or Python/Julia substitution, current finite-symmetry "
+        "vertical with no predecessor/full-own-canon/G4/G5 "
         "default, active enforcement, and no path/learned/semantic selector "
         "authority PASS")
 

@@ -1,6 +1,6 @@
 {
  "body": "docs-consistency.md",
- "description": "Sweep the documentation corpus (README, STATUS, PROJECT_CONTINUITY, docs/ incl. decisions/, design/, reports/) for contradictions, retraction bleed, broken references and rule-ownership drift. Use after doc-heavy commits, after any ADR or retraction lands, and before genesis-gate reviews. Read-only.",
+  "description": "Optional read-only audit of current-owner drift, stable-contract chronology, generated-count duplication, and links while preserving ADR/report history.",
  "name": "docs-consistency",
  "schema": "harness-profile@v1",
  "surface": "agent",

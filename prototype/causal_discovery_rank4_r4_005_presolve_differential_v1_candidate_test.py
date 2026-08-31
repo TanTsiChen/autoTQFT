@@ -343,10 +343,23 @@ def main():
         TORIC_PROFILE.BRANCH_VARIABLE_CONTROL,
         TORIC_PROFILE.EXACT_PROBE_CONTROL,
     }
-    toric_snapshot = snapshot(TORIC_PROFILE.ARM)
-    assert toric_snapshot["body"]["solver_profile"] == toric
-    assert toric_snapshot["body"]["solver_profile_reference"] == (
-        TORIC_PROFILE.profile_reference(TORIC_PROFILE.ARM))
+    bounded_localized, bounded_toric = (
+        TORIC_PROFILE.validate_toric_successor(TORIC_PROFILE.BOUNDED_ARM))
+    assert bounded_localized == localized
+    assert {
+        key
+        for key in (
+            set(toric["solver_environment"]) |
+            set(bounded_toric["solver_environment"]))
+        if toric["solver_environment"].get(key) !=
+            bounded_toric["solver_environment"].get(key)
+    } == {TORIC_PROFILE.BOUNDED_STAGE_CONTROL}
+    for arm in TORIC_PROFILE.ARMS:
+        toric_snapshot = snapshot(arm)
+        assert toric_snapshot["body"]["solver_profile"] == (
+            TORIC_PROFILE.profile_document(arm))
+        assert toric_snapshot["body"]["solver_profile_reference"] == (
+            TORIC_PROFILE.profile_reference(arm))
     driver_raw = (
         D._HERE / "jl" /
         "scientific_scalar_category_profiled_proposal_campaign_"
@@ -371,6 +384,7 @@ def main():
     assert "exact_gb_incremental_batch4_mstd_v6" in driver_raw
     assert "exact_gb_localized_m1_incremental_std_v7" in driver_raw
     assert "exact_gb_toric_full_determinant_v8" in driver_raw
+    assert "exact_gb_toric_full_determinant_bounded_v9" in driver_raw
     assert "exact_backend_equivalence_authority" in driver_raw
     assert "registry = JSON.parse(String(copy(registry_raw)))" in driver_raw
     assert "registry = _read_exact_json(registry_path)" not in driver_raw
@@ -440,6 +454,13 @@ def main():
         on_plan = D._arm_plan(
             commit, "presolve_on", input_context, source_rows,
             controller_runtime)
+        bounded_toric_plan = D._arm_plan(
+            commit, TORIC_PROFILE.BOUNDED_ARM, input_context, source_rows,
+            controller_runtime)
+        assert bounded_toric_plan["body"]["solver_profile"] == (
+            TORIC_PROFILE.profile_document(TORIC_PROFILE.BOUNDED_ARM))
+        assert bounded_toric_plan["body"]["solver_profile_reference"] == (
+            TORIC_PROFILE.profile_reference(TORIC_PROFILE.BOUNDED_ARM))
         startup_session = object.__new__(
             SESSION.ProfiledCausalProposalCampaignSession)
         startup_session._process = FakeExitedProcess(7)
@@ -706,6 +727,9 @@ def main():
     assert D._parser().parse_args([
         "--run-arm", "exact_gb_toric_full_determinant_v8",
     ]).run_arm == "exact_gb_toric_full_determinant_v8"
+    assert D._parser().parse_args([
+        "--run-arm", "exact_gb_toric_full_determinant_bounded_v9",
+    ]).run_arm == "exact_gb_toric_full_determinant_bounded_v9"
 
     original_core = ATTEMPT._supervise_prepared
     core_entered = []

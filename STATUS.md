@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,534 executable sources:
-59 `live-core`, 1,475 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,531 executable sources:
+59 `live-core`, 1,472 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -83,12 +83,25 @@ The generic search remains important for enumeration, algorithm choice,
 performance, and handover. At the last review:
 
 - batch8-mstd continued emitting native Singular basis/queue progress;
-- toric-v8fix remained CPU-active but exposed only worker-pending observations,
-  so its current inner phase was still opaque; and
+- toric-v8fix remained CPU-active without a new protocol line; replay of its
+  earlier phase log and a read-only stack sample now locate it inside the
+  2,048-generator `Singular.std` call of the global toric membership
+  candidate, after prefixes through 1,024 returned in seconds; and
 - neither run had a terminal proposal or backend-comparison result.
 
 These runs are evidence about selected algorithms. Nontermination or resource
 cost is not a category nonexistence proof.
+
+The toric diagnosis exposed one operational defect rather than a new
+mathematical result: v8 left the untrusted bounded-membership shortcut at the
+ambient `0` (no deadline), even though a miss is supposed to fall through to
+the complete localized-v7 exact route. The current v9 candidate changes only
+that control to a 900-second killable child-process budget. Timeout discards
+the entire partial Singular state and takes the unchanged exact fallback; v8
+canonical profile bytes remain unchanged. Profile, R4 routing/schema,
+hostile-environment, real
+Julia startup, and rank-one completion controls pass. No v9 R4 run, speedup,
+terminal result, or strategy activation is claimed.
 
 A frozen-contract audit confirms that both runs use the same exact `R4_005`
 input, original pentagon equations, initial gauge construction, pinned exact
@@ -278,6 +291,18 @@ selected mathematical controls, and current candidate tests remain. This
 retirement removes failed migration scripts; it does not repair or retire the
 broader Atlas component graph, whose stale composite Runtime remains an
 explicit semantic-selection TODO.
+
+The next proposed contraction boundary was rejected rather than forced. The
+fresh-current scalar/A1 G5 package and independent replay cluster remain
+selected by the explicit scientific-milestone suite, and its Julia replay is
+the unique current implementation that reconstructs both F, all four joint
+F/R, and A1 presentations, the complete pointed-rank-two gauge/automorphism
+partition, and the unique scalar/A1 intersection. A current occurrence check
+now rejects because the present Runtime ID differs from the persisted
+observation, but that current-source drift does not invalidate or authorize
+deletion of the completed finite G5 package and receipt. The cluster remains
+until its scientific role is replaced or explicitly retired under a complete
+non-weakening review.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

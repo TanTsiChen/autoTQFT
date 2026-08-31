@@ -111,7 +111,8 @@
                     "exact_gb_incremental_batch8_mstd_v5",
                     "exact_gb_incremental_batch4_mstd_v6",
                     "exact_gb_localized_m1_incremental_std_v7",
-                    "exact_gb_toric_full_determinant_v8"
+                    "exact_gb_toric_full_determinant_v8",
+                    "exact_gb_toric_full_determinant_bounded_v9"
                   ]
                 },
                 "wait_status_kind": {
@@ -167,7 +168,8 @@
                     "exact_gb_incremental_batch8_mstd_v5",
                     "exact_gb_incremental_batch4_mstd_v6",
                     "exact_gb_localized_m1_incremental_std_v7",
-                    "exact_gb_toric_full_determinant_v8"
+                    "exact_gb_toric_full_determinant_v8",
+                    "exact_gb_toric_full_determinant_bounded_v9"
                   ]
                 },
                 "rank4_manifest_id": {"type": "string", "minLength": 1},
@@ -250,7 +252,8 @@
                     "exact_gb_incremental_batch8_mstd_v5",
                     "exact_gb_incremental_batch4_mstd_v6",
                     "exact_gb_localized_m1_incremental_std_v7",
-                    "exact_gb_toric_full_determinant_v8"
+                    "exact_gb_toric_full_determinant_v8",
+                    "exact_gb_toric_full_determinant_bounded_v9"
                   ]
                 },
                 "proposal": {"$ref": "#/$defs/artifactReference"},
@@ -312,7 +315,8 @@
                     "exact_gb_incremental_batch8_mstd_v5",
                     "exact_gb_incremental_batch4_mstd_v6",
                     "exact_gb_localized_m1_incremental_std_v7",
-                    "exact_gb_toric_full_determinant_v8"
+                    "exact_gb_toric_full_determinant_v8",
+                    "exact_gb_toric_full_determinant_bounded_v9"
                   ]
                 },
                 "profile_reference": {"$ref": "#/$defs/artifactReference"},
@@ -408,7 +412,8 @@
                     "exact_gb_incremental_batch8_mstd_v5",
                     "exact_gb_incremental_batch4_mstd_v6",
                     "exact_gb_localized_m1_incremental_std_v7",
-                    "exact_gb_toric_full_determinant_v8"
+                    "exact_gb_toric_full_determinant_v8",
+                    "exact_gb_toric_full_determinant_bounded_v9"
                   ]
                 },
                 "immutable_complete_arm_only": {"const": true},

@@ -174,6 +174,14 @@ whole-ladder retirement; any later current projection still begins by
 selecting its scientific roles and rebuilding a passing fixed semantic
 differential rather than reviving these failed leaves.
 
+The next candidate unit is intentionally retained. The claim-selected G5
+milestone entry still consumes the fresh-current scalar/A1 package and its
+unique independent Julia replay. A changed current Runtime identity prevents
+the old occurrence observation from serving as a current reconstruction, but
+does not weaken or erase the completed finite package/receipt. Physical
+contraction resumes with another whole cluster; it does not delete selected
+G5 mathematics merely because unrelated current source has drifted.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:
@@ -231,15 +239,21 @@ remain open. The latter is a high-priority algorithm and handover problem:
 3. treat the current pair as separate route observations, not a controlled
    speed comparison: they bind different commits, presolve closure, and
    localization paths despite sharing the same input and original equations;
-4. make the next comparison on one frozen commit with the same exact input,
+4. retain v8 unchanged, and cheap-qualify its v9 successor whose only solver
+   environment difference is a 900-second killable budget on the untrusted
+   toric membership shortcut. A timeout discards the partial Singular state
+   and continues through the unchanged complete exact fallback; do not launch
+   the real v9 arm until its frozen run boundary and current resource budget
+   are reviewed;
+5. make the next comparison on one frozen commit with the same exact input,
    runtime, equations, gauge, terminal projection, and verifier. An end-to-end
    route change supports only a route-level claim; attribution to presolve,
    decomposition, normalization, incremental Gröbner, or an external CAS
    requires varying that component alone;
-5. require exact transformation replay, complete terminal accounting, and
+6. require exact transformation replay, complete terminal accounting, and
    canonical verification before any correctness or performance conclusion;
-6. use internal queue/basis/degree telemetry to decide algorithm changes; and
-7. leave the canonical verifier unchanged until a proposition-scoped
+7. use internal queue/basis/degree telemetry to decide algorithm changes; and
+8. leave the canonical verifier unchanged until a proposition-scoped
    differential supports a replacement.
 
 R4 performance must be made understandable enough for another researcher to

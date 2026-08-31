@@ -29,6 +29,8 @@ const EXACT_GB_CONTROL = "AUTOTQFT_C4_EXACT_GB"
 const TORIC_FULL_CONTROL = "AUTOTQFT_C4_TORIC_FULL_DETERMINANT"
 const TORIC_BRANCH_CONTROL = "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"
 const TORIC_EXACT_PROBE_CONTROL = "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET"
+const BOUNDED_STAGE_CONTROL = "AUTOTQFT_C4_BOUNDED_STAGE_BUDGET"
+const BOUNDED_STAGE_VALUE = "900"
 const PROFILE_NAMES = Dict(
     "presolve_off" => "reviewed-exact-scalar-fr-presolve-off@v3-candidate",
     "presolve_on" => "reviewed-exact-scalar-fr-presolve-on@v3-candidate",
@@ -48,7 +50,9 @@ const PROFILE_NAMES = Dict(
     "exact_gb_localized_m1_incremental_std_v7" =>
         "fixed-experimental-exact-scalar-fr-gb-localized-m1-incremental-std-v7@v4-candidate",
     "exact_gb_toric_full_determinant_v8" =>
-        "fixed-experimental-exact-scalar-fr-toric-full-determinant-v8@v5-candidate")
+        "fixed-experimental-exact-scalar-fr-toric-full-determinant-v8@v5-candidate",
+    "exact_gb_toric_full_determinant_bounded_v9" =>
+        "fixed-experimental-exact-scalar-fr-toric-full-determinant-bounded-v9@v5-candidate")
 
 function _profile_contract(arm)
     if arm == "presolve_off" || arm == "presolve_on"
@@ -59,7 +63,8 @@ function _profile_contract(arm)
             value = arm == "presolve_off" ? "0" : "1",
             environment_count = 14,
             fixed_presolve = false,
-            toric_profile = false)
+            toric_profile = false,
+            bounded_stage_budget = nothing)
     elseif arm in (
             "exact_gb_std", "exact_gb_incremental_std_v1",
             "exact_gb_incremental_coverage_std_v2",
@@ -89,16 +94,21 @@ function _profile_contract(arm)
                     "localized_m1_incremental_std_v7")[arm],
             environment_count = 15,
             fixed_presolve = true,
-            toric_profile = false)
-    elseif arm == "exact_gb_toric_full_determinant_v8"
+            toric_profile = false,
+            bounded_stage_budget = nothing)
+    elseif arm in (
+            "exact_gb_toric_full_determinant_v8",
+            "exact_gb_toric_full_determinant_bounded_v9")
+        bounded = arm == "exact_gb_toric_full_determinant_bounded_v9"
         return (
             schema = PROFILE_V5_SCHEMA,
             tag = PROFILE_V5_TAG,
             control = TORIC_FULL_CONTROL,
             value = "1",
-            environment_count = 18,
+            environment_count = bounded ? 19 : 18,
             fixed_presolve = true,
-            toric_profile = true)
+            toric_profile = true,
+            bounded_stage_budget = bounded ? BOUNDED_STAGE_VALUE : nothing)
     end
     error("profiled v2 proposal driver arm changed")
 end
@@ -174,7 +184,11 @@ function _validate_profile(root)
         (get(installed, EXACT_GB_CONTROL, nothing) ==
              "localized_m1_incremental_std_v7" &&
          get(installed, TORIC_BRANCH_CONTROL, nothing) == "12" &&
-         get(installed, TORIC_EXACT_PROBE_CONTROL, nothing) == "0")) ||
+         get(installed, TORIC_EXACT_PROBE_CONTROL, nothing) == "0" &&
+         (contract.bounded_stage_budget === nothing ?
+          !haskey(installed, BOUNDED_STAGE_CONTROL) :
+          get(installed, BOUNDED_STAGE_CONTROL, nothing) ==
+              contract.bounded_stage_budget))) ||
         error("profiled v2 toric arm changed its exact fallback")
     scrub_keys = _string_vector(profile["scrub_keys"], "profiled v2 scrub keys")
     threads = _string_dict(
@@ -257,6 +271,12 @@ function _validate_profile(root)
         expected_document["fixed_toric_exact_probe_value"] = "0"
         expected_document["fallback_profile_arm"] =
             "exact_gb_localized_m1_incremental_std_v7"
+        if contract.bounded_stage_budget !== nothing
+            expected_document["fixed_bounded_stage_control"] =
+                BOUNDED_STAGE_CONTROL
+            expected_document["fixed_bounded_stage_value"] =
+                contract.bounded_stage_budget
+        end
     end
     for field in document_false
         expected_document[field] = false

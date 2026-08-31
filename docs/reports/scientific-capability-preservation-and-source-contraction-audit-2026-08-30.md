@@ -530,6 +530,27 @@ The generic solver is reviewed before the canonical verifier. Verifier
 migration is considered only after the proposal/completion boundary is small,
 stable, and dynamically qualified.
 
+## Rejected contraction boundary: selected finite G5 replay
+
+The fresh-current scalar/A1 milestone cluster is not the next deletion unit.
+The explicit scientific-milestone suite still selects
+`run_scalar_a1_fresh_current_milestone_independent_replay.py`, whose Julia
+implementation uniquely recomputes both returned F presentations, all four
+returned scalar F/R presentations, the A1 presentation, the complete pointed
+rank-two gauge/automorphism action and batch partition, and the unique
+scalar/A1 intersection before checking the named terminal. The retained
+finite package and independent receipt therefore have a current selected
+scientific consumer.
+
+The current downstream-occurrence observation test now rejects because the
+current qualification Runtime ID differs from the persisted observation. That
+proves the old observation is not a reconstruction from current source. It
+does not invalidate the already completed G5 package, remint its bytes, or
+authorize removal of its unique independent mathematics. This candidate
+contraction was rejected; another whole cluster must be selected unless a
+future review supplies an exact replacement or explicitly retires the finite
+G5 claim.
+
 The static review identified an existing narrow Julia candidate:
 `prototype/jl/scientific_scalar_category_proposal_driver.jl` accepts one exact
 N-only `spec@v3` and emits one structured, authority-free proposal result while
@@ -642,6 +663,28 @@ a resource stop remain `UNRESOLVED`; none is evidence of noncategorifiability.
 An empty-locus theorem would additionally require independently replayed trace,
 localization, membership, and global slice/strata coverage for the exact
 subject. No such terminal artifact has returned from either retained worker.
+
+The toric worker is no longer unexplained at the call boundary. Its retained
+progress log shows transformed-system construction completing at 158
+variables and 5,344 generators, followed by global membership prefixes 64,
+128, 256, 512, and 1,024. Those prefixes returned in about 0.01--2.3 seconds;
+the 2,048-generator prefix then entered `Singular.std` and emitted only native
+criterion totals. A read-only process sample later placed the worker inside
+the same direct libSingular C++ call, not Julia postprocessing. This remains an
+active nonterminal observation, not a hang theorem or permission to stop the
+frozen v8 process.
+
+The source audit found the operational cause: v8 fixes the toric determinant,
+branch-variable, and optional exact-probe controls but inherits
+`AUTOTQFT_C4_BOUNDED_STAGE_BUDGET=0`, meaning no deadline for this untrusted
+candidate shortcut. The existing implementation already supports the safe
+boundary when that value is positive: each expensive membership call runs in
+a killable Singular watchdog child; timeout returns no candidate, retains no
+partial basis, and falls through to the complete localized-v7 exact route.
+The v9 profile therefore changes only this control to 900 seconds. The v8
+canonical profile hash remains unchanged, Python profile/R4 routing/schema
+tests pass, and a real Julia v9 child completed a rank-one control. No real v9
+R4 arm has been launched, and no performance or activation conclusion follows.
 
 A future comparison must use one frozen commit, the same exact input, runtime,
 original equations, gauge policy, terminal projection, and verifier. An

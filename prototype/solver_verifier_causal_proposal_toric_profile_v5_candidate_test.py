@@ -21,8 +21,12 @@ def _expect_rejected(function) -> None:
 
 def main() -> None:
     baseline, toric = PROFILE.validate_toric_successor()
-    assert tuple(PROFILE.ARMS) == (PROFILE.ARM,)
+    bounded_baseline, bounded = PROFILE.validate_toric_successor(
+        PROFILE.BOUNDED_ARM)
+    assert bounded_baseline == baseline
+    assert tuple(PROFILE.ARMS) == (PROFILE.ARM, PROFILE.BOUNDED_ARM)
     assert toric == PROFILE.profile_document(PROFILE.ARM)
+    assert bounded == PROFILE.profile_document(PROFILE.BOUNDED_ARM)
     assert toric["experimental_control"] == (
         PROFILE.FULL_DETERMINANT_CONTROL)
     assert toric["experimental_value"] == "1"
@@ -43,8 +47,21 @@ def main() -> None:
         PROFILE.BRANCH_VARIABLE_CONTROL,
         PROFILE.EXACT_PROBE_CONTROL,
     }
+    bounded_environment = bounded["solver_environment"]
+    assert len(bounded_environment) == 19
+    assert bounded_environment[PROFILE.BOUNDED_STAGE_CONTROL] == "900"
+    assert bounded["fixed_bounded_stage_control"] == (
+        PROFILE.BOUNDED_STAGE_CONTROL)
+    assert bounded["fixed_bounded_stage_value"] == "900"
+    assert {
+        key
+        for key in set(environment) | set(bounded_environment)
+        if environment.get(key) != bounded_environment.get(key)
+    } == {PROFILE.BOUNDED_STAGE_CONTROL}
     assert all(
-        toric[field] is False for field in (
+        document[field] is False
+        for document in (toric, bounded)
+        for field in (
             "scientific_authority", "execution_authority",
             "categorifiability_authority", "category_validity_authority",
             "candidate_search_completeness_authority",
@@ -53,10 +70,14 @@ def main() -> None:
             "category_equivalence_authority", "admission_authority",
             "release_authority", "writer_authority", "product_authority",
             "standalone_authority"))
-    reference = PROFILE.profile_reference(PROFILE.ARM)
-    raw = CI.canonical_bytes(toric)
-    assert reference["byte_count"] == len(raw)
-    assert reference["sha256"] == hashlib.sha256(raw).hexdigest()
+    for arm, document in (
+            (PROFILE.ARM, toric), (PROFILE.BOUNDED_ARM, bounded)):
+        reference = PROFILE.profile_reference(arm)
+        raw = CI.canonical_bytes(document)
+        assert reference["byte_count"] == len(raw)
+        assert reference["sha256"] == hashlib.sha256(raw).hexdigest()
+    assert PROFILE.profile_reference(PROFILE.ARM)["sha256"] == (
+        "e72dc2b839e6a4325e986a99790e394614857f1f6d82d20f0e948ea204b7f0f1")
 
     hostile = dict(os.environ)
     for key in PROFILE.SCRUB_KEYS:
@@ -74,6 +95,14 @@ def main() -> None:
     _expect_rejected(lambda: PROFILE.validate_profile_document(
         mutated, PROFILE.ARM))
     _expect_rejected(lambda: PROFILE.profile_document("toric"))
+
+    bounded_built = PROFILE.build_profiled_environment(
+        hostile, PROFILE.BOUNDED_ARM)
+    assert bounded_built[PROFILE.BOUNDED_STAGE_CONTROL] == "900"
+    assert PROFILE.validate_profiled_environment(
+        bounded_built, PROFILE.BOUNDED_ARM) == bounded_built
+    _expect_rejected(lambda: PROFILE.validate_profiled_environment(
+        built, PROFILE.BOUNDED_ARM))
 
     public_faults = (
         ("profile_document", lambda original: original(PROFILE.ARM)),
@@ -108,7 +137,8 @@ def main() -> None:
         finally:
             setattr(PROFILE, name, original)
     PROFILE.validate_toric_successor()
-    print("PASS: toric full-determinant profile is fixed and authority-free")
+    PROFILE.validate_toric_successor(PROFILE.BOUNDED_ARM)
+    print("PASS: toric profiles are fixed, bounded, and authority-free")
 
 
 if __name__ == "__main__":

@@ -176,6 +176,16 @@ deferred to P3 and must be rebuilt from current category/equivalence and
 external-comparison owners if selected again. It was not a current search,
 verification, identity, R4, release, or database capability.
 
+The second P1-R unit has removed the inactive rank-four external-action
+registration chain: three executables, one private schema, and one inactive
+registration record (1,081 source lines excluding the data record). That chain
+had no terminal R4 result, no candidate batch, no action, and no consumer; it
+implemented only layered proof that those capabilities were unavailable. The
+retained ten-ring/214-row R4 manifest/runner controls and generic 31-by-3,848
+external-action accounting control pass before and after deletion. A minimal
+rank-four adapter remains a real post-result TODO, not code to preserve before
+the exact result bytes and occurrence denominator exist.
+
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source
 contraction. Neither may create a parallel framework, and neither may block

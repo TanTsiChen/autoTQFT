@@ -111,6 +111,41 @@ overlay. If the external level-two comparison becomes a selected P3 claim,
 it must be rebuilt through current owners and freshly qualified; the retired
 historical runner is not silently treated as current evidence.
 
+## Second physical contraction unit
+
+The next whole-consumer review selected the inactive rank-four external-action
+scaffold. Its only executable proposition was that the complete ten-ring,
+214-row rank-four input denominator exists while no exact terminal rank-four
+result, result occurrence denominator, candidate batch, or three-database
+action exists. It implemented that absence as a 488-line registration owner,
+a 125-line unreachable CLI, a 207-line anti-bypass test, a private 261-line
+schema, and one inactive registration JSON record.
+
+Static search found no importer outside those files and no ordinary-gate or
+active-search consumer. The scaffold neither adapted a result nor executed an
+action; self-hashes, frozen callpoint identities, and typed-unavailable public
+surfaces only proved that future work had not happened. Retaining it would
+therefore preserve prebuilt framework rather than a mathematical kernel,
+independent implementation, result replay, or selected failure control.
+
+Before deletion, its own unavailable-state control passed. The retained
+rank-four manifest/runner then passed its complete synthetic search, freeze,
+occurrence-preserving SP2, and authority controls, and the existing generic
+external-action executor passed the complete 31-by-3,848 accounting control.
+Those same retained controls passed after deletion. Lifecycle and scientific
+reference checks also passed. The unit removed three executables and one
+private schema, totaling 1,081 source lines, plus the inactive registration
+record; it added no wrapper or replacement.
+
+This is an explicit defer-until-input-exists decision. The generic rank-four
+completion runner, frozen ten-ring/214-row manifest, and generic external-action
+executor remain. Once a complete exact rank-four result reaches a reviewed
+terminal boundary, its actual bytes and derived occurrence denominator will
+define the smallest adapter and action qualification. No rank-three result,
+provisional R4 output, or precomputed unavailable registration may substitute.
+Lifecycle coverage after this second unit reports 59 `live-core`, 1,529
+`claim-scoped`, 0 `historical`, and 0 `retire` executable entries.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

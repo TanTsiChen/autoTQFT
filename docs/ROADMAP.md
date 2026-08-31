@@ -93,6 +93,16 @@ historical overlay is explicitly deferred external-comparison capability, not
 a silently claimed current replacement; selecting it again requires a current
 P3 implementation and fresh exact comparison.
 
+The second closed unit removed the inactive rank-four external-action
+registration, unreachable CLI, anti-bypass test, private schema, and inactive
+registration record: three executables and one schema totaling 1,081 source
+lines. It had no terminal R4 result and could only prove its own unavailability.
+The retained ten-ring/214-row R4 manifest and runner controls and the generic
+31-by-3,848 external-action accounting control pass before and after deletion.
+A rank-four action is deliberately implemented only after a complete terminal
+result exists, so its actual bytes and derived occurrence denominator can
+drive one minimal adapter rather than a speculative framework.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

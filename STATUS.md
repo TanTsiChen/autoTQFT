@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,505 executable sources:
-59 `live-core`, 1,446 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,501 executable sources:
+59 `live-core`, 1,442 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -318,7 +318,7 @@ All 13 candidate file digests are unchanged. The G5 Python package/receipt/
 cardinality controls and independent Julia algebra replay pass before and
 after removal. The older composite Runtime keeps the same callback-source,
 module-set, and execution-policy fail-closures; contraction neither remints
-nor repairs it. Lifecycle coverage is now 59 `live-core`, 1,446
+nor repairs it. After that unit, lifecycle coverage was 59 `live-core`, 1,446
 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
 The broader proposed G5 contraction boundary remains rejected rather than
@@ -333,6 +333,21 @@ observation, but that current-source drift does not invalidate or authorize
 deletion of the completed finite G5 package and receipt. The cluster remains
 until its scientific role is replaced or explicitly retired under a complete
 non-weakening review.
+
+The eleventh P1-R unit has removed the proposal-only MC-6 legacy-migration and
+public-query cluster: four executables, two private schemas, and one frozen
+proposal-policy document totaling 3,669 lines. Its synthetic controls proved
+that the mechanism consistently separated identity and semantic dispositions,
+four public views, and explicit-domain counts, but it had no real-root run,
+current caller, gate entry, retained result, path/digest binding, released
+validator, writer, or product authority. The separately selected ADR-0023
+`migration_universe` all-root scanner remains, including its theory-boundary
+registry and test. A later P3 product review must implement the minimum
+approved consumer from the live retained-result boundary rather than revive
+this unused proposal framework by compatibility. Historical ADR 0030 remains
+unchanged as the record of the then-current design. Lifecycle coverage is now
+59 `live-core`, 1,442 `claim-scoped`, 0 `historical`, and 0 `retire`
+executables.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

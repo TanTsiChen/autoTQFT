@@ -194,7 +194,7 @@ semantic-seed writers. Static path and digest searches found no current or
 external consumer of the retired entrypoints. All 13 candidate digests are
 unchanged, the G5 Python controls and independent Julia replay pass, and the
 old current-source Runtime tests retain their same fail-closed drift errors.
-Lifecycle coverage is now 59 `live-core`, 1,446 `claim-scoped`, 0
+After that unit, lifecycle coverage was 59 `live-core`, 1,446 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
 
 The broader G5 candidate unit is intentionally retained. The claim-selected G5
@@ -204,6 +204,19 @@ the old occurrence observation from serving as a current reconstruction, but
 does not weaken or erase the completed finite package/receipt. Physical
 contraction resumes with another whole cluster; it does not delete selected
 G5 mathematics merely because unrelated current source has drifted.
+
+The eleventh closed unit removed the unused proposal-only MC-6
+legacy-migration/public-query implementation: four executables, two private
+schemas, and one proposal-policy JSON totaling 3,669 lines. It had only
+synthetic roots and no caller, gate, retained result, path/digest binding,
+released component, writer, or product authority. Its pre-deletion policy and
+all-root/four-view/count controls passed. The independent ADR-0023
+`migration_universe` mechanism remains selected by the identity-migration
+boundary and was not part of this deletion. If P3/M4 is later opened by human
+review, the approved public view and counts are rebuilt as the minimum
+consumer of live retained results; this retired candidate is not a default
+compatibility layer. Lifecycle coverage is now 59 `live-core`, 1,442
+`claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
 ### P1-A — active rapid LLM-compatible symmetry search
 

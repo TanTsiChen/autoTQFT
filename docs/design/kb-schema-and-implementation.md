@@ -215,21 +215,15 @@ replays each predecessor with that predecessor run's exact proposal context.
 The edge writer also returns `NO_WRITE_PROPOSAL_ONLY`; finite selected-run
 closure does not assert universal relation completeness.
 
-`atlas_migration_policy_registry.py` and `atlas_migration_views.py` implement
-the proposal-only MC-6 boundary over the same ADR 0023 universe. The
-content-bound proposal registry freezes the admitted profile and routing/count
-semantics; callbacks under those profiles independently classify each MUI as
-an identity or semantic occurrence. Immutable disposition records
-carry exact review evidence and required successor references without granting
-current authority; and one manifest proves exactly-once coverage. A separate
-independently replayed record scope and deterministic fold build the four
-public views. Current records cannot be supplied by migration projection,
-annex/history leakage fails closed, and explicit-domain count reports require
-current admitted support for both proved truth and proved falsity. The tests
-use synthetic roots. Real-root census/disposition, released content-bound
-classifiers and validators, exact count-domain membership and claim/support
-correspondence, remint, citable snapshots, and product writers remain open.
-The proposal registry does not itself content-bind or release a callback.
+The former proposal-only MC-6 migration/public-query implementation and its
+private policy registry were retired after a whole-consumer audit found only
+synthetic roots and no current caller, gate, retained result, released
+component, writer, or product authority. ADR 0030 remains the historical
+design record. ADR 0023's independently selected `migration_universe` scanner
+and exactly-once all-root accounting remain in the current tree. If a later
+human P3/M4 review selects public views or explicit-domain counts, their
+minimum implementation starts from the live retained-result boundary and the
+approved scope rather than reviving the retired proposal framework.
 
 The slice remains explicitly non-authoritative pending released content-bound
 subject/artifact/assurance/proposition/evidence/admission/state validators,

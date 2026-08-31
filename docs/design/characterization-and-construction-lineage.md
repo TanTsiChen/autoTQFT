@@ -298,23 +298,14 @@ annex/support projections, and a one-global-head immutable revision history.
 Each historical revision replays under its own exact run context. Its guarded
 writer performs no mutation and has no product authority.
 
-`prototype/atlas_migration_views.py` now supplies the proposal-only MC-6
-mechanism over ADR 0023's one all-root inventory. Identity and semantic MUI
-occurrences receive separate independently replayed kinds and disposition
-vocabularies, exact review evidence, and exactly-once manifest accounting.
-Terminal current/regenerated/reminted/annex dispositions require an exact
-successor link, but neither the disposition nor the link establishes current
-authority. An independent query scope and deterministic fold expose current,
-history, nonterminal, and annex views without cross-view record reuse; only the
-query-scope current lane can populate `current_admitted`. Counts additionally
-bind an explicit finite subject domain and keep proved true, proved false,
-unknown, and conflict distinct. This synthetic proposal evidence does not
-disposition the real legacy roots or activate a public query.
-`prototype/atlas_migration_policy_registry.py` content-binds the allowed
-profile names, disposition/view routing, and count support minima, preventing a
-caller from silently selecting alternative semantics. It does not release the
-proposal callbacks; exact domain membership, claim-state, and supporting-record
-correspondence remain obligations of a released content-bound count validator.
+The former proposal-only MC-6 public-view/count mechanism and its private
+policy registry were retired after their synthetic controls passed but a
+whole-consumer audit found no real-root run, current caller, retained result,
+released component, writer, or product authority. The accepted ADR 0030 keeps
+the historical semantics, while ADR 0023's separately selected
+`migration_universe` scanner remains current. A later human-approved product
+increment must bind its exact view/count scope to live retained results and
+released validators; it does not inherit the retired proposal callback graph.
 
 None of these slices can self-release, issue a product verdict, or write the
 KB. MC-4 still requires released subject/primary-artifact and assurance-bundle

@@ -502,6 +502,41 @@ names exactly one explicit archive/package/absent-output replay. No category
 algebra, verifier, identity, finite package, completed database, release,
 writer, product, or scientific authority changes.
 
+## Eleventh physical contraction unit
+
+The next whole-consumer audit selected the proposal-only MC-6 legacy
+migration/public-query cluster: `atlas_migration_views`, its private policy
+registry, both focused tests, two private schemas, and the policy proposal
+JSON. Together they contained 3,669 lines. The mechanism classified synthetic
+all-root occurrences into separate identity and semantic dispositions, built
+four isolated public views, and counted an explicitly supplied finite subject
+domain. Both focused controls passed before deletion, including
+zero-omission/zero-unresolved accounting, annex/history non-authority, and the
+rule that absence cannot establish falsehood.
+
+Passing synthetic controls did not make the cluster current. Static basename,
+module-stem, path, and exact source-digest searches found no importer outside
+the cluster, gate entry, tracked or external artifact binding, retained result,
+real-root run, released callback, writer, or product consumer. Its policy JSON
+and schemas were private inputs to the same unused cluster. Historical ADR
+0030 records the then-current implementation and is not rewritten.
+
+The deletion deliberately excludes ADR 0023's `migration_universe` module,
+schema, test, surface registry, and theory-boundary entry. That independently
+selected mechanism still owns portable all-root scanning and exactly-once
+identity-migration accounting. The retirement therefore removes a speculative
+public-query framework, not the selected collision-safe identity-migration
+boundary. If human review later opens P3/M4, the approved public views and
+counts begin as a minimum consumer of live retained results and released
+validators rather than a compatibility wrapper around this proposal graph.
+
+This unit removes four executables and four lifecycle rows plus three private
+data/schema files, with no replacement code. Lifecycle coverage now reports
+59 `live-core`, 1,442 `claim-scoped`, 0 `historical`, and 0 `retire`
+executables. It changes no category algebra, verifier, identity result,
+completed database, retained migration universe, release, writer, product, or
+scientific authority.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

@@ -112,10 +112,6 @@ prototype/atlas_fr_receipt_backed_subject.py,claim-scoped
 prototype/atlas_fr_receipt_backed_subject_import_boundary_test.py,claim-scoped
 prototype/atlas_fr_receipt_backed_subject_test.py,claim-scoped
 prototype/atlas_legacy_state_assembly_differential_test.py,claim-scoped
-prototype/atlas_migration_policy_registry.py,claim-scoped
-prototype/atlas_migration_policy_registry_test.py,claim-scoped
-prototype/atlas_migration_views.py,claim-scoped
-prototype/atlas_migration_views_test.py,claim-scoped
 prototype/atlas_n_based_ring_independent.py,claim-scoped
 prototype/atlas_n_primary_artifact.py,claim-scoped
 prototype/atlas_n_primary_artifact_test.py,claim-scoped

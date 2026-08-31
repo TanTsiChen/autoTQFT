@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,462 executable sources:
-59 `live-core`, 1,403 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,460 executable sources:
+59 `live-core`, 1,401 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -482,6 +482,17 @@ the retired v2 experiment requires Git recovery; future external comparison
 must instead implement the current source-role policy with a minimum selected
 consumer. Lifecycle coverage is now 59 `live-core`, 1,403 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
+
+The twentieth P1-R unit removes the orphaned six-member factorized-
+siblings/A1 product projection and its focused control (599 source lines).
+Its current-view consumer had already been retired, and no current caller,
+gate, process, result root, or selected product scope consumed the remaining
+process-local adapter. The exact six-member package, its 611-artifact closure,
+verification/equivalence/identity evidence, and generic edge-conflict semantics
+remain. This removes old product compatibility code; it does not retract the
+historical product experiment or open P3. Lifecycle coverage is now 59
+`live-core`, 1,401 `claim-scoped`, 0 `historical`, and 0 `retire`
+executables.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

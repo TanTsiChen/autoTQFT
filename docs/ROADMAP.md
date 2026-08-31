@@ -341,6 +341,17 @@ minimum current consumer rather than preserving this obsolete substrate.
 Lifecycle coverage is now 59 `live-core`, 1,403 `claim-scoped`, 0 `historical`,
 and 0 `retire` executables.
 
+The twentieth closed unit removed the now-orphaned process-local projection
+from the retained six-member factorized-siblings/A1 package into the already
+retired causal current-view experiment. The implementation and its focused
+control totaled 599 lines and had no consumer beyond that control after the
+current-view removal. The complete package and all scientific verification,
+equivalence, identity, and construction evidence remain unchanged; a future
+P3/M4 product increment must start from a newly selected minimum consumer,
+scope, edge-adequacy, trust, and activation review. Lifecycle coverage is now
+59 `live-core`, 1,401 `claim-scoped`, 0 `historical`, and 0 `retire`
+executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

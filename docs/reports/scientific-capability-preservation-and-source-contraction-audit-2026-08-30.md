@@ -1087,6 +1087,37 @@ candidate is not retained as speculative scaffolding. No proposal result,
 complete category, verifier verdict, identity result, completed database,
 release, writer, product, novelty, or scientific authority changes.
 
+## Twentieth physical contraction unit
+
+The next whole-consumer audit selected the process-local six-member
+factorized-siblings/A1 product projection after its causal current-view
+consumer had already been retired. The 430-line implementation and 169-line
+focused control totaled 599 lines and 25,468 bytes. Their pre-removal SHA-256
+values were respectively
+`49e5549246e951ce4d956b5dde098fe1dab10aec48be663954039d6fea05a3a4`
+and
+`1b4a052f8054dba5f7c574a196ef866ed306bff0de1f013353071a5fd91ddc73`.
+
+Static import, path, ordinary-gate, current-document, task, process, and
+external-work-result review found no consumer beyond the focused control.
+Historical frozen checkouts still contain the exact source, as expected, but
+no current result root binds it. The focused origin/guard/no-mint control
+passed in 0.66 seconds before removal. The adapter itself minted no category,
+edge, writer, current-view, or product record; it only converted the already
+resolved scientific package into the input shape of the retired product
+experiment.
+
+Removal does not touch the exact six-member package, its 611-artifact closure,
+the complete verification/equivalence/identity and construction evidence, or
+the generic global edge-conflict semantics. Historical product observations
+remain available at their producing Git revisions. A future P3/M4 increment
+must select and qualify its current retained-result scope, edge adequacy,
+trust, writer, activation boundary, and minimum real consumer rather than
+preserving this now-orphaned compatibility adapter. Lifecycle coverage becomes
+59 `live-core`, 1,401 `claim-scoped`, 0 `historical`, and 0 `retire`
+executables. No proposal, category, identity, completed database, release,
+writer, product, or scientific authority changes.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

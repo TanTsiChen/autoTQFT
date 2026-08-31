@@ -309,7 +309,7 @@ and partition
 `pointed-quadratic-v4-terminal-partition-sha256-dae44373549d8adb570a2a3e313a87b1d6cbc746684586c628acdc48b4b006c3`
 record zero unresolved members and ten exact SP2 classes of sizes
 `1/3/3/6/3/3/3/6/1/3`, hence 22 duplicate presentations; complete marker
-`pointed-quadratic-v4-terminal-complete-sha256-312e814c265e946be602a6253dbe89d2b746fc11be29b3e92f14a68a5ee0041a`
+`pointed-quadratic-v4-terminal-complete-sha256-312e814c265e946be602a6253dbe89d2b746fc11be29b3e92f14a68a5ee0041`
 publicly reopens.  This is the internal identity/equivalence partition of the
 selected labelled stratum only—not ten new categories, a global family
 quotient/census, external comparison or novelty, admission, release, writer,

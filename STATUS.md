@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,459 executable sources:
-59 `live-core`, 1,400 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,454 executable sources:
+59 `live-core`, 1,395 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -512,6 +512,19 @@ category verifier/evidence path remain. Historical v1 compatibility evidence
 remains in Git and its audit records; selecting a future novelty claim requires
 a minimum current consumer rather than reviving the obsolete exhaustive-
 literature envelope. Lifecycle coverage is now 59 `live-core`, 1,400
+`claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
+The twenty-second P1-R unit removes five unconsumed flat-current Atlas writer
+entrypoints: identity, subject/artifact, validator-component, base Runtime,
+and CR-1 Runtime. The 796 executable lines rebuilt broad numbered predecessor
+graphs only to replace proposal-only current JSON; no importer, gate, current
+command, tracked result, or source-bound consumer selected any writer. The
+five frozen current artifacts and schemas are unchanged, as are their
+read-only loaders, selected N callback, mathematical validators, and G5
+package/replay path. Retained flat-interface and G5 controls pass. The known
+stale composite Runtime and profile bindings still fail closed for the same
+pre-existing callback-source reasons, so this contraction neither refreshes
+nor activates Atlas. Lifecycle coverage is now 59 `live-core`, 1,395
 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid

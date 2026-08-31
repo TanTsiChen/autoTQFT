@@ -95,7 +95,10 @@ artifacts and selected mathematical validators remain claim-scoped, but its
 composite Runtime currently fails closed because part of the recorded source
 closure is stale. Failed predecessor-to-current differential leaves are not
 kept as architecture: a later selected Atlas role must establish a new
-passing proposition-sized differential against immutable frozen bytes.
+passing proposition-sized differential against immutable frozen bytes. No
+broad flat-current writer is selected: the current artifacts are read-only
+inputs, and a future selected role builds only its minimum successor rather
+than reminting the whole numbered graph.
 
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by

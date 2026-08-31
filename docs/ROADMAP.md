@@ -369,6 +369,21 @@ legacy envelope requires Git recovery; future novelty work starts from a
 selected minimum current consumer. Lifecycle coverage is now 59 `live-core`,
 1,400 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
+The twenty-second closed unit removed the five unconsumed flat-current Atlas
+writer entrypoints for identity, subject/artifact, validator-component, base
+Runtime, and CR-1 Runtime candidates: 796 executable lines. They reconstructed
+broad numbered predecessor graphs and atomically replaced proposal-only JSON,
+but had no importer, gate, current command, path/hash-bound result, or selected
+artifact consumer. The five frozen current JSON artifacts, their schemas and
+read-only loaders, selected N-scope callback, mathematical implementations,
+and G5 package/replay path remain. Exact retained flat-interface and G5
+controls pass; the already documented stale composite Runtime and profile
+bindings retain the same fail-closed dispositions. A later selected Atlas role
+must build the minimum proposition-sized successor and differential against
+immutable bytes rather than implicitly remint the whole historical graph.
+Lifecycle coverage is now 59 `live-core`, 1,395 `claim-scoped`, 0 `historical`,
+and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

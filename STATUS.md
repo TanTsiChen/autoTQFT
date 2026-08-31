@@ -365,6 +365,18 @@ their scientific requirements, but do not select this direct-tensor framework
 as a current implementation. Lifecycle coverage is now 59 `live-core`, 1,440
 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
+The thirteenth P1-R unit has removed the two completed but unselected GAP
+fixed-differential clusters: the faithful-coloured-graph `Aut(N)` trial and
+the pointed-V4 finite orbit/stabilizer trial. Their four Python owner/control
+files and one Julia repository replay totaled 3,215 lines. Before deletion,
+both controls reproduced their recorded exact document digests and finite
+counts. They had no current caller, gate, runtime/backend selection, retained
+artifact file, or current-document owner; their dated reports, task events,
+and exact producing revision remain. The separately selected GAP `Rep(G)`
+full-`N` proposal control, complete `N/F/R` bridge, and ordinary proposal
+adapter all pass unchanged. Lifecycle coverage is now 59 `live-core`, 1,435
+`claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source
 contraction. Neither may create a parallel framework, and neither may block
@@ -378,6 +390,12 @@ the [roadmap](docs/ROADMAP.md).
 - No selected family census, global equivalence quotient, or external novelty
   claim is complete.
 - The LLM proposal method is not scientifically calibrated on a real endpoint.
+- The completed finite G5 package and independent receipt remain named by
+  exact IDs and reports, but a current project-storage audit did not locate
+  their 4,666-byte and 2,614-byte canonical files. Until that archive is
+  restored or a fresh qualified result replaces it, the explicit G5 entry
+  cannot reopen the historical result. This is an artifact-availability gap,
+  not a refutation of the recorded finite computation.
 - Identity implementation provenance is not yet packaged as a release artifact.
   Current identity kernels receive independent Python checks of the complete
   coordinate domain, canonical gauge lattice, and SP2 envelope binding, but

@@ -545,10 +545,6 @@ prototype/fusion_realization.py,claim-scoped
 prototype/fusion_realization_test.py,claim-scoped
 prototype/fusion_rings.py,claim-scoped
 prototype/fusion_rings_test.py,claim-scoped
-prototype/gap_aut_n_graph_differential_candidate.py,claim-scoped
-prototype/gap_aut_n_graph_differential_candidate_test.py,claim-scoped
-prototype/gap_orbit_stabilizer_trial_candidate.py,claim-scoped
-prototype/gap_orbit_stabilizer_trial_candidate_test.py,claim-scoped
 prototype/gap_rep_character_fusion_trial_candidate.py,claim-scoped
 prototype/gap_rep_character_fusion_trial_candidate_test.py,claim-scoped
 prototype/gap_rep_complete_category_proposal_adapter_candidate.py,claim-scoped
@@ -701,7 +697,6 @@ prototype/jl/finite_group_scalar_rep_category_replay.jl,claim-scoped
 prototype/jl/finite_group_scalar_rep_category_test.jl,claim-scoped
 prototype/jl/first_positive_replay.jl,claim-scoped
 prototype/jl/first_positive_runner.jl,claim-scoped
-prototype/jl/gap_orbit_stabilizer_repo_differential.jl,claim-scoped
 prototype/jl/gate_test.jl,claim-scoped
 prototype/jl/hexagon_driver.jl,claim-scoped
 prototype/jl/identity_domain_registry_current_candidate_test.jl,claim-scoped

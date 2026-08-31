@@ -205,6 +205,13 @@ does not weaken or erase the completed finite package/receipt. Physical
 contraction resumes with another whole cluster; it does not delete selected
 G5 mathematics merely because unrelated current source has drifted.
 
+A current project-storage audit could not locate the recorded 4,666-byte G5
+package or 2,614-byte independent receipt. Their exact IDs and historical
+reports remain, but they are not substitutes for reopenable bytes. Restoring
+the archive or producing a fresh qualified replacement is therefore required
+before the explicit G5 entry can be executed again; this availability gap does
+not authorize deletion of the selected independent replay mathematics.
+
 The eleventh closed unit removed the unused proposal-only MC-6
 legacy-migration/public-query implementation: four executables, two private
 schemas, and one proposal-policy JSON totaling 3,669 lines. It had only
@@ -230,6 +237,17 @@ context remain. Future category-coordinate model work starts from one selected
 workload and its minimum exactifier rather than reviving this parallel direct-
 tensor evaluation API. Lifecycle coverage is now 59 `live-core`, 1,440
 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
+The thirteenth closed unit removed the two unselected fixed GAP differential
+clusters: faithful-coloured-graph `Aut(N)` and pointed-V4 finite
+orbit/stabilizer. Four Python files and one Julia replay totaling 3,215 lines
+served only their own controls and dated audit records; neither entered a
+current gate, runtime, retained artifact, or backend selection. Both controls
+reproduced their recorded document digests immediately before deletion. The
+ADR-0051-selected `Rep(S3)`, `Rep(D11)`, and `Rep(A4)` full-`N` proposal trial,
+complete exact `N/F/R` bridge, and ordinary proposal adapter remain and pass.
+Lifecycle coverage is now 59 `live-core`, 1,435 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
 
 ### P1-A — active rapid LLM-compatible symmetry search
 

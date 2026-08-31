@@ -577,6 +577,48 @@ executables. It changes no proposal response, complete category, verifier
 receipt, identity result, retained evidence, completed database, release,
 writer, product, or scientific authority.
 
+## Thirteenth physical contraction unit
+
+The next whole-cluster audit separated the selected GAP finite-group proposal
+control from two earlier proposal-only differentials. ADR 0051 selects the
+`Rep(S3)`, `Rep(D11)`, and `Rep(A4)` character/full-`N` trial and its bridge to
+existing deterministic complete-category constructors. It does not select the
+faithful-coloured-graph `Aut(N)` fixed control or the pointed-V4 finite
+orbit/stabilizer fixed control as a current runtime or assurance backend.
+
+The latter two clusters consisted of their Python owner/control pairs and one
+Julia orbit-edge repository replay. Their only current-tree consumers were
+their own controls, lifecycle rows, task history, and dated GAP reports. They
+had no ordinary or milestone gate, runtime caller, active-stage owner,
+persisted trial document, release binding, or product authority. The reports
+and task events retain the fixed observations, and all five implementations
+remain recoverable at producing revision `ef4c103d`.
+
+Immediately before deletion, the `Aut(N)` control again proved all 16 elements
+over four faithful coloured graphs and 408 dense coordinates, reproducing
+document digest `7edd6eab6ff9321c2c9c51e056cc98c1b840d2531f069affec0d5c94d7c785b0`.
+The orbit/stabilizer control again proved six elements, three F/R points,
+108/108 right-action laws, 54 wrong-action failures, and 18 Julia-replayed
+edges, reproducing digest
+`53541fe9addc3f968fb6d788d71e9bd4a6e9c9ed5b70ef1ca86f9f5b7a986854`.
+These are finite historical trial reproductions, not permanent source-retention
+requirements.
+
+The non-weakening control is the separately selected GAP proposal route. Its
+full-character/full-`N` test retained digest
+`6fe8cd823898da634dae218d20a76f051c3df238d47ed1fdf7a09ccc359d852e`;
+the complete-category bridge retained three full-`N` joins and three complete
+`N/F/R` proposals; and the ordinary adapter retained three fusion and three
+braiding batches with every authority false. Those sources and tests are not
+part of this deletion.
+
+This unit removes five executable source files and five lifecycle rows,
+totaling 3,215 lines, with no replacement framework. Lifecycle coverage now
+reports 59 `live-core`, 1,435 `claim-scoped`, 0 `historical`, and 0 `retire`
+executables. It changes no selected GAP proposal, complete category, verifier,
+identity result, retained evidence, completed database, release, writer,
+product, or scientific authority.
+
 ## Required non-weakening proof
 
 ### Static semantic differential
@@ -713,6 +755,14 @@ authorize removal of its unique independent mathematics. This candidate
 contraction was rejected; another whole cluster must be selected unless a
 future review supplies an exact replacement or explicitly retires the finite
 G5 claim.
+
+A 2026-08-31 project-storage audit also failed to locate the recorded
+4,666-byte package or 2,614-byte independent receipt in the repository data
+root or retained worktrees. Exact IDs and reports establish the historical
+event but do not make the result reopenable. Archive restoration or a fresh
+qualified replacement is now an explicit evidence-availability prerequisite;
+the missing bytes neither refute the historical computation nor permit
+retirement of the unique independent replay.
 
 The static review identified an existing narrow Julia candidate:
 `prototype/jl/scientific_scalar_category_proposal_driver.jl` accepts one exact

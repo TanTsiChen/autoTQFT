@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,501 executable sources:
-59 `live-core`, 1,442 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,499 executable sources:
+59 `live-core`, 1,440 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -348,6 +348,22 @@ this unused proposal framework by compatibility. Historical ADR 0030 remains
 unchanged as the record of the then-current design. Lifecycle coverage is now
 59 `live-core`, 1,442 `claim-scoped`, 0 `historical`, and 0 `retire`
 executables.
+
+The twelfth P1-R unit has removed the unused direct-exact proposal-method
+experiment: two executables and one private schema totaling 1,723 lines. It
+asked context-free and literature-informed proposers to submit complete exact
+`spec@v3` presentations, then wrapped the shared closed-object verifier in a
+second plan/evaluation/comparison API. Its synthetic paired-arm control passed,
+but the only importer was that control; no real response, caller, gate,
+retained result, source/path/digest binding, or external work artifact consumed
+the mechanism. The selected proposal-method proposition remains implemented by
+the live pointed-V4 parameter calibration, where both four-slot methods enter
+the same deterministic complete-N/F/R constructor, verifier, SP2 identity, and
+retained-result path. The independent literature-context seed and the generic
+candidate/verifier owners remain. Historical task events and ADR 0051 retain
+their scientific requirements, but do not select this direct-tensor framework
+as a current implementation. Lifecycle coverage is now 59 `live-core`, 1,440
+`claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

@@ -537,6 +537,46 @@ executables. It changes no category algebra, verifier, identity result,
 completed database, retained migration universe, release, writer, product, or
 scientific authority.
 
+## Twelfth physical contraction unit
+
+The next bounded audit selected the direct-exact proposal-method experiment,
+its focused control, and its private schema. The mechanism asked context-free
+and literature-informed producers to submit complete exact `spec@v3`
+presentations under the same item and byte budgets, invoked the existing
+closed-object verifier, and assembled process-local plan, evaluation, and
+comparison documents. Its pre-deletion synthetic paired-arm control passed:
+both arms had the same budget, duplicate caching and invalid dispositions were
+accounted exactly, verified yield was reported, and equivalence, novelty,
+admission, and every authority remained false.
+
+That passing control was the complete consumer boundary. Static module,
+protocol, schema-name, path, and exact SHA-256 searches found no importer other
+than the focused test, no ordinary or milestone gate, no real proposal
+response, no retained result, and no tracked or external-work artifact binding
+the source, test, or schema bytes. The private schema was read only by the
+module. The experiment was never a completed database or a source-bound
+scientific result.
+
+The retained proposition is matched proposal-method calibration, not direct
+generation of a large exact tensor. The live pointed-V4 4+4 owner accepts four
+compact untrusted model parameters beside four deterministic controls and
+routes every successful slot through the same deterministic complete-N/F/R
+constructor, qualified verifier, logical replay, SP2 identity, atomic retained
+result, and public reopen. Removing the old direct-presentation wrapper does
+not remove the generic candidate or verifier owners, the independent
+literature-context seed, or the possibility of a later category-coordinate
+model experiment around one selected exactifier workload. Historical ADR 0051
+and task events retain the broader context-free/literature-informed scientific
+obligation; they do not select this unused implementation as its permanent
+owner.
+
+This unit removes two executables and two lifecycle rows plus one private
+schema, totaling 1,723 lines, with no replacement code. Lifecycle coverage now
+reports 59 `live-core`, 1,440 `claim-scoped`, 0 `historical`, and 0 `retire`
+executables. It changes no proposal response, complete category, verifier
+receipt, identity result, retained evidence, completed database, release,
+writer, product, or scientific authority.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

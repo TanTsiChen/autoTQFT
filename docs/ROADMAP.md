@@ -218,6 +218,19 @@ consumer of live retained results; this retired candidate is not a default
 compatibility layer. Lifecycle coverage is now 59 `live-core`, 1,442
 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
+The twelfth closed unit removed the unused direct-exact proposal-method
+experiment: two executables and one private schema totaling 1,723 lines. Its
+synthetic control compared context-free and literature-informed submissions of
+complete `spec@v3` presentations, but it had no real response, caller, gate,
+retained result, or tracked/external source binding. The live pointed-V4 4+4
+owner already carries the selected matched-method proposition through compact
+parameters and one shared complete-N/F/R, verifier, identity, and retained-
+result route. The generic candidate/verifier owners and independent literature
+context remain. Future category-coordinate model work starts from one selected
+workload and its minimum exactifier rather than reviving this parallel direct-
+tensor evaluation API. Lifecycle coverage is now 59 `live-core`, 1,440
+`claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

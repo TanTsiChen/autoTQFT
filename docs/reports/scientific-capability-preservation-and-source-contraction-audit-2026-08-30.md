@@ -777,6 +777,70 @@ complete category, canonical verifier, identity result, retained category,
 selected independent G5 mathematics, completed database, released artifact,
 release, writer, product, or scientific authority changed.
 
+## Sixteenth physical contraction unit
+
+The next bounded audit selected the proposal-only ADR-0031 `T-EXT-QUAL`
+declared-dependency-graph scaffold as one complete leaf. The cluster contained
+one 865-line implementation, its 413-line focused control, and one 405-line
+private schema: 1,683 lines and 67,302 bytes in total. It had no persisted
+candidate record. The three file SHA-256 values before removal were:
+
+- implementation:
+  `92cdb79ef90e965ac0e622e441b0223da453b7a239726250df6433f208c3a8f2`;
+- control:
+  `693b1daef17d1ca14e6c9049fef0bdb1aaf955917c76763313c726b23c73fd40`;
+  and
+- schema:
+  `0f23cdafd9d24fedd07ad0dcd4a64cf0ee8058b432442bf7107b8bf5ef11997c`.
+
+All three files were introduced together at exact revision `ef4c103d` and
+were byte-unchanged before deletion. A clean detached worktree at that
+revision and the current pre-deletion tree each passed the synthetic control
+within one second. Its fixture supplied two routes and 29 dependency
+occurrences spanning the 20 mandatory role labels. The control proved
+canonical ordering, path containment, exact-byte and locator-base binding,
+occurrence accounting, route-local structural deltas, and rejection of byte,
+role, profile, media-type, capability, alias, omission, orphan, and path-escape
+mutations.
+
+That proposition was deliberately weaker than D9 qualification. The caller
+invented the complete plan and role labels; the module did not discover the
+legitimate route inventory, compile transitive imports, establish role
+semantics, attest backend or environment adequacy, replay source adapters, or
+execute qualification. Its registered compiler, route validator, import
+closure, adapter replay, attestation, and qualification fields all remained
+`PENDING`. Replay exemption, route qualification, scientific verdict, ingest,
+admission, mapping, external-error, release, writer, and product authority were
+all false. Equal declared closure IDs meant only equality inside two
+caller-declared graphs.
+
+Static review found no importer beyond the focused control and no ordinary or
+milestone gate, task-ledger owner, retained candidate or package, KB/data
+object, external work record, launcher, running process, current document, or
+source-bound result. ADR 0031 states the normative D9 requirement but did not
+bind this candidate implementation. Deletion therefore does not claim a D9
+replacement: complete pre-genesis dependency qualification remains open until
+a future human-selected product/release route supplies a real consumer and
+registered discovery/replay/attestation implementation. The live generic
+closed-artifact closure and solver/verifier contracts retain their narrower
+current roles and pass unchanged.
+
+After physical removal, lifecycle inventory and its control, scientific
+reference checking and its control, development-gate inventory and its
+control, validation-gate policy and its control, milestone-suite selection,
+task-ledger validation, the generic closed-artifact closure control, and the
+solver/verifier contract control passed. No non-historical working-tree
+reference to a removed member remained and `git diff --check` passed. A frozen
+safe copy also passed all seven live `autotqft` package controls, including the
+complete finite-symmetry production path through exact `N/F/R`, qualified
+closed verification, SP2 identity, and root-last publication. The unit removes
+two executable source files, one private schema, and two lifecycle rows with no
+replacement wrapper or framework. Lifecycle coverage now reports 59
+`live-core`, 1,416 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
+No proposal, complete category, canonical verifier, identity result, retained
+category, selected independent evidence, completed database, released
+artifact, release, writer, product, or scientific authority changed.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

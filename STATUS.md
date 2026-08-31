@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,477 executable sources:
-59 `live-core`, 1,418 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,475 executable sources:
+59 `live-core`, 1,416 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -410,6 +410,22 @@ live controls; the four-closure release rule remains in ADR 0043. No completed
 database, released artifact, retained G5 mathematics, or current Runtime owner
 was removed. Lifecycle coverage is now 59 `live-core`, 1,418 `claim-scoped`,
 0 `historical`, and 0 `retire` executables.
+
+The sixteenth P1-R unit has removed the unselected ADR-0031 `T-EXT-QUAL`
+declared-graph scaffold: one implementation, its focused synthetic control,
+and one private schema totaling 1,683 lines and 67,302 bytes. The exact
+producing revision and the unchanged current pre-deletion source both passed
+the control, but the proved proposition was only canonical byte binding,
+containment, occurrence accounting, and structural comparison inside a graph
+supplied by the caller. The scaffold did not discover legitimate routes,
+compile transitive imports, attest backend/environment adequacy, replay source
+adapters, or execute qualification; every scientific, replay-exemption,
+release, writer, and product authority remained false. It had no caller beyond
+its own control and no gate, task, retained artifact, external work record,
+launcher, or current-document owner. ADR 0031 still specifies the real D9
+requirement, which remains open; the live generic closure and solver/verifier
+contracts remain. Lifecycle coverage is now 59 `live-core`, 1,416
+`claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

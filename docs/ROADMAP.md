@@ -279,6 +279,22 @@ snapshot. No completed database or released artifact was deleted. Lifecycle
 coverage is now 59 `live-core`, 1,418 `claim-scoped`, 0 `historical`, and 0
 `retire` executables.
 
+The sixteenth closed unit removed the proposal-only ADR-0031 `T-EXT-QUAL`
+declared-graph scaffold: one implementation, one synthetic control, and one
+private schema totaling 1,683 lines and 67,302 bytes. Its exact producing
+revision and unchanged current source both passed the same canonical binding,
+containment, accounting, mutation, and structural-delta controls. Those tests
+never discovered a route or established transitive import closure, backend or
+environment adequacy, source-adapter replay, actual qualification, or replay
+exemption; the implementation explicitly left all such steps pending and all
+authorities false. No current consumer, gate, task, retained artifact,
+external work record, launcher, or documentation owner selected it. The D9
+release rule remains in ADR 0031 and remains unimplemented until a future
+human-selected product/release route supplies a real consumer. Current generic
+closed-artifact and solver/verifier controls pass without the scaffold.
+Lifecycle coverage is now 59 `live-core`, 1,416 `claim-scoped`, 0 `historical`,
+and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

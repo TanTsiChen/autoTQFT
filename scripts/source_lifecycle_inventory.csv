@@ -1371,8 +1371,6 @@ prototype/symmetry_a1_s1_campaign.py,claim-scoped
 prototype/symmetry_a1_s1_crosspath.py,claim-scoped
 prototype/symmetry_a1_s1_crosspath_test.py,claim-scoped
 prototype/symmetry_a1_s1_test.py,claim-scoped
-prototype/t_ext_qual_dependency_closure_candidate.py,claim-scoped
-prototype/t_ext_qual_dependency_closure_candidate_test.py,claim-scoped
 prototype/theory_agent_run_manifest.py,claim-scoped
 prototype/theory_based_ring_ansatz_exactifier.py,claim-scoped
 prototype/theory_based_ring_ansatz_exactifier_test.py,claim-scoped

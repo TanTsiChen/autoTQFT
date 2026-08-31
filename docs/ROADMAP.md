@@ -415,8 +415,11 @@ After the M0 publication:
 The chain is code-complete for known-family controls. The four-plus-four owner
 uses the ordinary retained-category bridge per slot and writes its aggregate
 observation only after all eight public reopens; it has no parallel
-verifier/identity runner and no partial-result resume. A real-model yield claim
-and a source-blind new-category result are still open.
+verifier/identity runner and no partial-result resume. The real model arm uses
+one direct tool-free request and the existing strict response/manifest
+contracts; it no longer enters the general AgentSystem scheduler. A real
+provider remains unconfigured, so a real-model yield claim and a source-blind
+new-category result are still open.
 
 The retained A1 level-14 A0 is an authority-free performance denominator, not
 an active search owner. Its dedicated real harness was unrun and is retired;

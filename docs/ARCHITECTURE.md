@@ -125,6 +125,12 @@ scientific vertical. Its plan/accounting code compares proposal methods; each
 successful slot is independently retained and publicly reopened by the common
 bridge before the aggregate observation can exist.
 
+The model arm is a claim-scoped direct call owned by
+`autotqft.search.pointed_bicharacter_proposer`. It sends one fixed tool-free
+request, validates the existing four-slot response, and writes the existing
+portable run manifest last. It is not a scheduler, retry system, agent role,
+or alternate completion/verifier/evidence path.
+
 The frozen A1 level-14 A0 manifest remains a claim-scoped performance
 denominator. It has no dedicated execution architecture: a future selected
 stress run must cross the minimum current completion, verifier, and evidence

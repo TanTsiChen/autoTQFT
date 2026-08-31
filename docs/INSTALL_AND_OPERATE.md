@@ -115,16 +115,30 @@ vertical can be checked with:
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_v4_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_experiment_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_campaign_test
 ```
 
-After the harness has produced a real accepted V4 response and matching
-`openai-compat` run manifest, run the fixed calibration into one fresh output
-root outside the repository:
+Configure `AUTOTQFT_AGENT_ENDPOINT`, `AUTOTQFT_AGENT_MODEL`, and any required
+`AUTOTQFT_AGENT_API_KEY` only in `.autotqft/env.local`. Then make the single
+tool-free request into one fresh output root outside the repository:
 
 ```sh
+PROPOSER_OUTPUT="${AUTOTQFT_WORK}/v4-s1-proposal"
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer \
+  --output "$PROPOSER_OUTPUT"
+```
+
+The command writes `response.json`, the exact raw model output, and
+`agent-run.json` last. It does not retry, construct category data, or enter
+AgentSystem. With a real accepted response and matching manifest, run the
+fixed calibration into another fresh output root outside the repository:
+
+```sh
+RESPONSE_JSON="${PROPOSER_OUTPUT}/response.json"
+AGENT_RUN_JSON="${PROPOSER_OUTPUT}/agent-run.json"
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration \
   --response "$RESPONSE_JSON" \
   --manifest "$AGENT_RUN_JSON" \

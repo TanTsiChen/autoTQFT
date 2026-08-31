@@ -96,6 +96,7 @@ Run active Python tests as modules so package imports match real use:
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_v4_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_experiment_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_campaign_test

@@ -55,10 +55,11 @@ mechanism. A separate deterministic confirmer must check it:
 Failure, timeout, or malformed output remains operational/nonterminal. No verb
 may edit a verifier, write product state, or promote its own proposal.
 
-## Maintained calibration use
+## Current theory boundary
 
-The bounded tool-free V4 parameter experiment is the maintained calibration
-consumer. Its model response is retained as proposal provenance and then
-processed by the normal deterministic completion/verifier/identity chain. The
-harness itself is not a search lane, verifier, resume system, or release gate.
-Current execution state belongs in [Status](../../STATUS.md).
+The bounded pointed-V4 calibration uses a direct one-request runner outside
+this harness. Its model response and portable manifest are untrusted proposal
+provenance and then enter the normal deterministic
+completion/verifier/identity chain. The harness is not a required model
+transport, search lane, verifier, resume system, or release gate. Current
+execution state belongs in [Status](../../STATUS.md).

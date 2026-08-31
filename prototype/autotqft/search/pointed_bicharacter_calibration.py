@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run one real-model V4 response through the retained exact category path.
 
-The accepted response and its ``openai-compat`` AgentSystem manifest are
+The accepted response and its ``openai-compat`` bounded-run manifest are
 untrusted proposal provenance.  Four selected matrix codes and four fixed
 deterministic controls are materialized before verification.  Every slot then
 uses the same public finite-symmetry bridge as ordinary search: complete exact

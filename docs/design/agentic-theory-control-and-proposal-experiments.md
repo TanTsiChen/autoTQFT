@@ -36,9 +36,9 @@ The first real calibration uses the committed pointed-V4 bicharacter stratum.
 Its contract is implemented in:
 
 - `prototype/autotqft/search/pointed_bicharacter_response.py`
+- `prototype/autotqft/search/pointed_bicharacter_proposer.py`
 - `prototype/autotqft/search/pointed_bicharacter_calibration.py`
 - `prototype/autotqft/search/pointed_bicharacter_experiment.py`
-- the claim-scoped harness transport in `harness/system/`
 
 The fixed comparison has two four-slot arms:
 
@@ -68,9 +68,10 @@ has no final observation, is not a completed calibration, and is never reused
 as resume data. Aggregate reopen re-reads each frozen candidate and parameter
 and joins both exact byte identities to the corresponding retained member.
 
-The fake backend qualifies transport and failure behavior only. A real-model
-observation exists only when a configured real endpoint produced a validated
-response and run manifest.
+The focused fake transport qualifies the one-request body, failure behavior,
+strict output validation, and portable manifest only. A real-model observation
+exists only when a configured real endpoint produced a validated response and
+run manifest.
 
 ## Success accounting
 

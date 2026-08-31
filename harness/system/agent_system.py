@@ -100,10 +100,6 @@ _GUARDED_WRITER_PATHS = (
     "tasks/ledger.jsonl",
 )
 
-_SYMMETRY_PARAMETER_EXPERIMENT_KEY = "v4-real-llm-first-calibration-v1"
-_SYMMETRY_PARAMETER_RULESET = (
-    "bounded-tool-free-v4-bicharacter-selection@v1")
-
 _DISCOVERY_CONTRACT_FILES = (
     "prototype/discovery_campaign.py",
     "prototype/discovery_claims.py",
@@ -600,20 +596,6 @@ class AgentSystem:
                 "adjudicate": self._adjudicate_lattice_model,
                 "dest": os.path.join("proposals", "lattice_models"),
                 "slug_key": "model", "tools": (), "budget_s": 900, "max_attempts": 3,
-            },
-            "experimental-propose-symmetry-parameter": {
-                "profile": "theory-proposer-experiment",
-                "ready": self._ready_symmetry_parameter_experiment,
-                "prompt": self._prompt_symmetry_parameter_experiment,
-                "adjudicate": self._adjudicate_symmetry_parameter_experiment,
-                "dest": os.path.join("proposals", "theory"),
-                "slug_key": "arm", "tools": (), "budget_s": 1800,
-                "max_attempts": 2,
-                "allowed_backends": ("openai-compat", "fake"),
-                "generation": {
-                    "max_output_tokens": 4096,
-                    "feedback_round_count": 0,
-                },
             },
             "audit-claims": {
                 "profile": "claims-audit", "prompt": self._prompt_audit,
@@ -1935,78 +1917,6 @@ class AgentSystem:
                                  "stale agent lease reclaimed (run %s)" % m.group(1))
                 reclaimed.append(t["task"])
         return reclaimed
-
-    # ------------------------- task kind: experimental symmetry parameter
-
-    @staticmethod
-    def _symmetry_parameter_arm(directive):
-        params = directive.get("params")
-        if (
-                not isinstance(params, dict) or
-                set(params) != {"arm"} or
-                params["arm"] != "llm_guided"):
-            raise ValueError(
-                "symmetry-parameter experiment requires the fixed LLM arm")
-        return params["arm"]
-
-    def _ready_symmetry_parameter_experiment(self, task, directive):
-        del task
-        try:
-            self._symmetry_parameter_arm(directive)
-        except ValueError as exc:
-            return False, "BAD_DIRECTIVE: %s" % exc
-        return True, ""
-
-    def _prompt_symmetry_parameter_experiment(self, task, directive, kind):
-        del kind
-        arm = self._symmetry_parameter_arm(directive)
-        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
-        from autotqft.search import pointed_bicharacter as constructor
-        response_schema = open(self._p(
-            "prototype", "schemas",
-            "theory_symmetry_pointed_bicharacter_proposal_response_v1_"
-            "candidate.schema.json")).read()
-        stratum = constructor.stratum_document()
-        return "\n".join([
-            "TASK %s: %s" % (task["task"], task["title"]),
-            "",
-            "BOUNDED SOURCE-BLIND V4 SYMMETRY-PARAMETER EXPERIMENT",
-            "Experiment key: " + _SYMMETRY_PARAMETER_EXPERIMENT_KEY,
-            "Arm: " + arm,
-            "Producer ruleset: " + _SYMMETRY_PARAMETER_RULESET,
-            "",
-            "Select exactly four proposal slots from the frozen finite stratum",
-            "below. A matrix code lists m00,m01,m10,m11 for a two-by-two",
-            "matrix M over F2. The deterministic downstream constructor uses",
-            "R(a,b)=(-1)^(a^T M b) and the trivial associator. Repeated codes",
-            "are permitted but remain repeated proposal slots in the measured",
-            "denominator. Choose parameters that you hypothesize will maximize",
-            "distinct complete braided-category identities per four slots.",
-            "",
-            "Do not emit N, F, or R coordinates. Do not claim category validity,",
-            "equivalence, novelty, family coverage, or completeness. Exact",
-            "external-database rows, prior product entries, and post-freeze",
-            "comparison answers are unavailable. You have no tools or feedback.",
-            "",
-            "Frozen constructor stratum:",
-            json.dumps(stratum, indent=1, sort_keys=True),
-            "",
-            "Response schema:",
-            response_schema,
-            "",
-            "Output exactly one JSON document and no surrounding prose.",
-        ])
-
-    def _adjudicate_symmetry_parameter_experiment(
-            self, text, kind, directive=None):
-        del kind
-        self._symmetry_parameter_arm(directive or {})
-        document = _extract_json(text)
-        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
-        from autotqft.search import pointed_bicharacter_response as response
-        response.validate(document)
-        return document, (
-            "autotqft.search.pointed_bicharacter_response.validate")
 
     # -------------------------------------------------- task kind: propose-lattice-model
 

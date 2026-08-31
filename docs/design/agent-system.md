@@ -73,16 +73,15 @@ finite experiment boundary. That capability does not recommend routine
 delegation, create a persistent theory-proposer role, or change the project's
 main-agent policy.
 
-## Maintained theory-proposal calibration
+## Boundary to the current theory proposal
 
-The bounded tool-free V4 symmetry-parameter experiment is the maintained
-calibration consumer. It asks a configured model endpoint for four parameter
-codes, validates the response, and retains the run manifest. Deterministic
-code then constructs and verifies complete category data outside the harness.
-
-The harness does not supply `N/F/R`, inspect external answer rows, alter the
-verifier, or decide success. A direct bounded endpoint call remains preferable
-if additional agent machinery does not improve the scientific experiment.
+The pointed-V4 calibration does not enter this scheduler. Its one tool-free
+model request is owned by
+`prototype/autotqft/search/pointed_bicharacter_proposer.py`, which validates
+the existing response contract and writes the existing portable run manifest
+last. Construction, verification, identity, and retained outcomes remain in
+the live scientific vertical. The direct runner is not a persistent proposer
+role, retry framework, or scientific authority.
 
 Current readiness and execution state belong in [Status](../../STATUS.md), and
 work order belongs in [Roadmap](../ROADMAP.md).
@@ -111,7 +110,6 @@ Focused harness tests include:
 ```sh
 source .autotqft/env.local
 "$AUTOTQFT_PYTHON" harness/system/agent_system_test.py
-"$AUTOTQFT_PYTHON" harness/system/symmetry_parameter_proposer_experiment_test.py
 "$AUTOTQFT_PYTHON" harness/gen_adapters.py --check
 ```
 

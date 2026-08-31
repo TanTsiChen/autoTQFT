@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Shared strict reader for bounded tool-free ``agent-run@v1`` manifests.
 
-The AgentSystem owns execution and writes one accepted response plus one
-manifest.  Downstream proposal bridges consume those bytes as untrusted
-provenance.  This module validates only the portable execution envelope and
-its content hashes; it grants no scientific, execution, resume, proposer-role,
-or lifecycle authority.
+One bounded proposer execution writes one accepted response plus one manifest.
+Downstream proposal bridges consume those bytes as untrusted provenance.  This
+module validates only the portable execution envelope and its content hashes;
+it grants no scientific, execution, resume, proposer-role, or lifecycle
+authority.
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def sha256(raw):
 
 
 def artifact_bytes(document):
-    """Reproduce AgentSystem's portable accepted-artifact serialization."""
+    """Serialize one portable accepted response or manifest."""
     try:
         return (json.dumps(document, indent=1, sort_keys=True) + "\n").encode(
             "utf-8")

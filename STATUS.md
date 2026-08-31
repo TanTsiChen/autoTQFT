@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,451 executable sources:
-59 `live-core`, 1,392 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,452 executable sources:
+59 `live-core`, 1,393 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -53,8 +53,13 @@ resume source or a completed observation.
 The real LLM arm is still an experiment. No real-model yield comparison,
 permanent proposal share, or method advantage has been established. A fixed
 real-model/deterministic calibration and a source-blind symmetry stratum remain
-open roadmap work. The remaining calibration blocker is a real configured
-endpoint/model/credential, not a separate scientific execution path.
+open roadmap work. Its execution boundary is now one claim-scoped direct,
+tool-free request that validates the existing response contract and writes the
+existing portable manifest last; the V4 task no longer enters AgentSystem's
+scheduler. The focused fake transport and complete 4+4 downstream controls
+pass. The remaining calibration blocker is a real configured
+endpoint/model/credential, not a separate scientific execution path, and no
+real response or scientific authority has been produced.
 
 ### Z5 near-group lane
 
@@ -565,6 +570,11 @@ the [roadmap](docs/ROADMAP.md).
   review must select the final implementation/evaluator binding and any
   claim-required independent C7 replay.
 - R4 toric inner progress remains insufficiently observable.
+- The full claim-scoped AgentSystem regression currently reaches its late DP1
+  discovery-adapter fixture and returns `RUNNER_ERROR`. The same assertion
+  fails on the frozen pre-cutover `c4a681c8` tree, so this is not a pointed-V4
+  cutover regression and the V4 request no longer depends on that scheduler;
+  the harness fixture failure itself remains open.
 - The old Atlas validator-component ladder is not a current reproducible
   writer path, and 33 of 47 descriptors in its flat current projection have
   stale live-source digests. Selected N-scope callback controls still pass;

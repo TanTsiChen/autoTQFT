@@ -118,6 +118,12 @@ def main():
     _reject(module, document, "executable work before the Python boundary",
             prepush_text=preamble_injection, aggregate_texts=aggregate_texts)
 
+    caller_path_dependency = prepush_text.replace(
+        'export PYTHONPATH="$(pwd)/prototype"\n', "", 1)
+    _reject(module, document, "caller-dependent prototype imports",
+            prepush_text=caller_path_dependency,
+            aggregate_texts=aggregate_texts)
+
     interpreter_drift = prepush_text.replace("#!/bin/sh", "#!/bin/bash", 1)
     _reject(module, document, "a changed gate shell interpreter",
             prepush_text=interpreter_drift, aggregate_texts=aggregate_texts)

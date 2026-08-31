@@ -70,6 +70,7 @@ EXECUTABLE_PREAMBLE = [
     'unset "$git_local_env_var"',
     "done",
     "[ -f .autotqft/env.local ] && . .autotqft/env.local",
+    'export PYTHONPATH="$(pwd)/prototype"',
     PYTHON_BOUNDARY,
 ]
 TERMINAL_PASS = 'echo "prepush suites: DEVELOPMENT PUSH GATE PASS"'

@@ -414,6 +414,47 @@ scientific authority. The broader Atlas graph remains a semantic-selection
 audit: a future selected role must bind immutable inputs, current live source,
 and a new passing proposition-sized differential before cutover.
 
+## Ninth physical contraction unit
+
+The next bounded unit selected only the 12 one-version
+`gen_atlas_runtime_contract_v*.py` entrypoints and the v6--v12 aggregate
+writer. Together they contained 508 source lines. Each one-version file called
+the retained Runtime module's `expected_document()`, serialized canonical
+bytes, atomically replaced that version's candidate JSON, and printed its
+digest. The aggregate repeated the same operation sequentially while sharing
+process-local validation caches. Static basename and module-stem searches
+found no importer, launcher, gate entry, current-document command, external
+path binding, tracked artifact closure, or nonhistorical consumer for any of
+the 13 writer entrypoints.
+
+The Runtime family itself is not this deletion unit. A frozen baseline v1
+control spent about three and a half minutes in the exact registry traversal
+and then rejected the already documented stale v12 based-ring component
+overlay. The flat current Runtime likewise retained its known
+callback-binding rejection. The selected current validator-component runtime
+passed its cold N-scope source-closure and callable-resolution control. Thus
+the numbered writers are neither a current reconstruction path nor selected
+scientific evidence, but the failure does not invalidate their completed
+candidate bytes or authorize deletion of the Runtime modules and consumers.
+
+All v1--v12 Runtime implementations, focused tests, schemas, candidate JSON,
+the flat current generator/loader, and the claim-selected G5 independent
+mathematics remain. Direct SHA-256 checks before and after deletion reproduce
+the same twelve frozen candidate files. The scientific-milestone selector
+still invokes exactly one current independent G5 replay, source-reference
+checks pass, and the composite current Runtime preserves the same fail-closed
+error. No frozen JSON or completed evidence was regenerated.
+
+This unit removes 13 executables and 13 lifecycle rows with no replacement
+writer. Lifecycle coverage now reports 59 `live-core`, 1,459 `claim-scoped`,
+0 `historical`, and 0 `retire` executable entries. The same increment fixes an
+ordinary-gate launch defect exposed during the preceding publication: the gate
+now sets `PYTHONPATH` to the `prototype/` directory of its own checkout before
+running its exact inventory. Its 39 ordered G0/G1 entries, applicability,
+verifier/identity content, and explicit nonclaims do not change. No category
+algebra, verifier result, identity result, completed database, immutable
+artifact, release, writer, product, or scientific authority changes.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

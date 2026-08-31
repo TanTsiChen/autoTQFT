@@ -174,6 +174,18 @@ whole-ladder retirement; any later current projection still begins by
 selecting its scientific roles and rebuilding a passing fixed semantic
 differential rather than reviving these failed leaves.
 
+The ninth closed unit removed 13 unconsumed versioned Atlas Runtime writer
+entrypoints, totaling 508 source lines. They only called a retained version
+module's `expected_document()`, atomically replaced that version's candidate
+JSON, and printed a digest; the v6--v12 aggregate repeated the same operation
+in one process. The unchanged numbered reconstruction fails closed at the
+stale v12 based-ring overlay, while the selected current N-scope callback
+runtime passes and the composite current Runtime retains its known
+callback-binding fail-closure. All Runtime modules, tests, schemas, frozen
+JSON, the flat current generator, and selected G5 replay remain; the twelve
+candidate SHA-256 values are unchanged. The ordinary gate now also binds its
+own `prototype/` import root, without changing its 39-entry G0/G1 scope.
+
 The next candidate unit is intentionally retained. The claim-selected G5
 milestone entry still consumes the fresh-current scalar/A1 package and its
 unique independent Julia replay. A changed current Runtime identity prevents

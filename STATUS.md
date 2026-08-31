@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,531 executable sources:
-59 `live-core`, 1,472 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,518 executable sources:
+59 `live-core`, 1,459 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -291,6 +291,20 @@ selected mathematical controls, and current candidate tests remain. This
 retirement removes failed migration scripts; it does not repair or retire the
 broader Atlas component graph, whose stale composite Runtime remains an
 explicit semantic-selection TODO.
+
+The ninth P1-R unit has removed 13 unconsumed versioned Atlas Runtime writer
+entrypoints, totaling 508 source lines. Twelve were one-version atomic JSON
+replacement wrappers and one repeated the same operation for v6--v12 in one
+process. None had a caller, gate entry, current-document command, external
+path binding, or tracked source-bound consumer. The unchanged baseline v1
+reconstruction still fails closed at the stale v12 based-ring component
+overlay, and the composite current Runtime still rejects its stale callback
+binding; the selected current N-scope callback runtime passes. All v1--v12
+Runtime modules, tests, schemas, candidate JSON, selected G5 mathematics, and
+the flat current generator remain, and all twelve candidate JSON SHA-256
+values are unchanged. The same increment makes the ordinary gate bind
+`prototype/` from its own checkout instead of relying on caller
+`PYTHONPATH`; its 39-entry G0/G1 inventory and scientific scope are unchanged.
 
 The next proposed contraction boundary was rejected rather than forced. The
 fresh-current scalar/A1 G5 package and independent replay cluster remain

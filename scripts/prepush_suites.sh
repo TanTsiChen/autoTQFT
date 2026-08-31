@@ -49,6 +49,7 @@ for git_local_env_var in $git_local_env_vars; do
 done
 
 [ -f .autotqft/env.local ] && . .autotqft/env.local
+export PYTHONPATH="$(pwd)/prototype"
 PY="${AUTOTQFT_PYTHON:-python3}"
 echo "suite: development_gate_entry_inventory.py"
 "$PY" scripts/development_gate_entry_inventory.py --check

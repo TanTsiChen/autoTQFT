@@ -124,6 +124,16 @@ the final SP2 batch. This deletion changes neither completed databases nor the
 retained external attempt store; the historical validator remains available
 at its Git revision.
 
+The fifth closed unit removed the unrun structured-ansatz LLM proposal leaf:
+nine executables, two private schemas, and the unused AgentSystem kind,
+totaling 4,527 implementation, test, and schema lines. It had no real model
+response, queued task, retained artifact, gate entry, or external consumer.
+The shared tool-free model transport and manifest reader, the active
+pointed-V4 S1 path, and the generic exactifier/candidate/outcome owners remain.
+This explicitly defers a category-coordinate LLM comparison until a selected
+current workload can consume it; it does not turn the symmetry coordinate
+into a category-coordinate coverage claim.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

@@ -100,11 +100,6 @@ _GUARDED_WRITER_PATHS = (
     "tasks/ledger.jsonl",
 )
 
-_STRUCTURED_PROPOSAL_EXPERIMENT_KEY = "heldout-rank4-rank5-v1"
-_STRUCTURED_PROPOSAL_RULESET = (
-    "bounded-tool-free-heldout-rank4-rank5@v1")
-_STRUCTURED_PROPOSAL_CONTEXT = os.path.join(
-    "prototype", "literature", "initial_theory_proposal_context_v1.json")
 _SYMMETRY_PARAMETER_EXPERIMENT_KEY = "v4-real-llm-first-calibration-v1"
 _SYMMETRY_PARAMETER_RULESET = (
     "bounded-tool-free-v4-bicharacter-selection@v1")
@@ -605,20 +600,6 @@ class AgentSystem:
                 "adjudicate": self._adjudicate_lattice_model,
                 "dest": os.path.join("proposals", "lattice_models"),
                 "slug_key": "model", "tools": (), "budget_s": 900, "max_attempts": 3,
-            },
-            "experimental-propose-structured-ansatz": {
-                "profile": "theory-proposer-experiment",
-                "ready": self._ready_structured_ansatz_experiment,
-                "prompt": self._prompt_structured_ansatz_experiment,
-                "adjudicate": self._adjudicate_structured_ansatz_experiment,
-                "dest": os.path.join("proposals", "theory"),
-                "slug_key": "arm", "tools": (), "budget_s": 1800,
-                "max_attempts": 2,
-                "allowed_backends": ("openai-compat", "fake"),
-                "generation": {
-                    "max_output_tokens": 4096,
-                    "feedback_round_count": 0,
-                },
             },
             "experimental-propose-symmetry-parameter": {
                 "profile": "theory-proposer-experiment",
@@ -1954,92 +1935,6 @@ class AgentSystem:
                                  "stale agent lease reclaimed (run %s)" % m.group(1))
                 reclaimed.append(t["task"])
         return reclaimed
-
-    # ----------------------------- task kind: experimental structured ansatz
-
-    @staticmethod
-    def _structured_ansatz_arm(directive):
-        params = directive.get("params")
-        if (
-                not isinstance(params, dict) or
-                set(params) != {"arm"} or
-                params["arm"] not in {
-                    "context_free", "literature_informed"}):
-            raise ValueError(
-                "structured-ansatz experiment requires exactly one fixed arm")
-        return params["arm"]
-
-    def _ready_structured_ansatz_experiment(self, task, directive):
-        del task
-        try:
-            self._structured_ansatz_arm(directive)
-        except ValueError as exc:
-            return False, "BAD_DIRECTIVE: %s" % exc
-        return True, ""
-
-    def _prompt_structured_ansatz_experiment(self, task, directive, kind):
-        del kind
-        arm = self._structured_ansatz_arm(directive)
-        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
-        import literature_proposal_context as literature
-        response_schema = open(self._p(
-            "prototype", "schemas",
-            "theory_structured_ansatz_proposal_response_v1_candidate.schema.json"
-        )).read()
-        ansatz_schema = open(self._p(
-            "prototype", "schemas",
-            "structured_based_ring_ansatz_v1_candidate.schema.json"
-        )).read()
-        if arm == "context_free":
-            context_block = "NO LITERATURE PROPOSAL CONTEXT PROVIDED"
-        else:
-            context_path = self._p(
-                *_STRUCTURED_PROPOSAL_CONTEXT.split(os.sep))
-            context, _context_raw = literature.load_context(context_path)
-            context_block = literature.render_prompt_context(context)
-        return "\n".join([
-            "TASK %s: %s" % (task["task"], task["title"]),
-            "",
-            "BOUNDED SOURCE-BLIND STRUCTURED-ANSATZ EXPERIMENT",
-            "Experiment key: " + _STRUCTURED_PROPOSAL_EXPERIMENT_KEY,
-            "Arm: " + arm,
-            "Producer ruleset: " + _STRUCTURED_PROPOSAL_RULESET,
-            "",
-            "Emit exactly two complete sparse structured fusion-tensor ansatzes,",
-            "in order: one rank four, then one rank five.  Every nonzero",
-            "multiplicity must be one.  Use coefficient ring Z and declare all",
-            "labels, the unit label, and every nonzero N coefficient.",
-            "Do not emit F or R coordinates.  Do not claim based-ring validity,",
-            "category existence, equivalence, novelty, or completeness.",
-            "The exactifier may reject either proposal; that is a valid experiment",
-            "outcome.  Exact external-database rows, prior product entries, and",
-            "post-freeze comparison answers are unavailable.",
-            "",
-            context_block,
-            "",
-            "The outer response schema:",
-            response_schema,
-            "",
-            "The nested ansatz schema:",
-            ansatz_schema,
-            "",
-            "Output exactly one JSON document and no surrounding prose.",
-        ])
-
-    def _adjudicate_structured_ansatz_experiment(
-            self, text, kind, directive=None):
-        del kind
-        arm = self._structured_ansatz_arm(directive or {})
-        document = _extract_json(text)
-        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
-        import theory_structured_ansatz_proposal_response as response
-        response.validate(
-            document,
-            experiment_key=_STRUCTURED_PROPOSAL_EXPERIMENT_KEY,
-            arm=arm,
-            producer_ruleset=_STRUCTURED_PROPOSAL_RULESET)
-        return document, (
-            "theory_structured_ansatz_proposal_response.validate")
 
     # ------------------------- task kind: experimental symmetry parameter
 

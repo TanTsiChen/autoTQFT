@@ -219,6 +219,43 @@ replacement wrapper and no change to a completed result or database.
 Lifecycle coverage after this fourth unit reports 59 `live-core`, 1,516
 `claim-scoped`, 0 `historical`, and 0 `retire` executable entries.
 
+## Fifth physical contraction unit
+
+The selected leaf was the unrun context-free-versus-literature-informed
+structured-ansatz LLM experiment. It asked one tool-free backend for two
+multiplicity-free rank-four/rank-five fusion tensors per arm, validated the
+responses and run manifests, materialized candidate envelopes, and compared
+their downstream exact-outcome accounting. Its own contracts granted no
+category, equivalence, novelty, coverage, release, or lifecycle authority.
+
+Static importer and artifact review found no real response, proposal package,
+queued ledger directive, gate entry, path binding, or source-bound result.
+Every consumer was inside one leaf: the generated-pair, method-calibration,
+method-experiment, response, and AgentSystem-kind tests. Exact SHA-256 search
+over the nine executables and two private schemas found no other repository
+reference. The conceptual option of proposing a structured ansatz remains in
+the design; this particular held-out rank-four/rank-five experiment had no
+current scientific consumer.
+
+The lower exact route is deliberately retained. The shared AgentSystem
+`openai-compat` transport and strict run-manifest reader still serve the
+pointed-V4 S1 calibration. The generic based-ring exactifier, structured
+candidate batch, candidate-level exactification observation, whole-candidate
+outcome/resume owner, and both rank-eight remaining-workload adapters remain
+unchanged. Before deletion all five leaf controls passed. After deletion the
+full AgentSystem suite, pointed-V4 proposer and 4+4 retained-category controls,
+generic candidate-batch/outcome controls, and both retained rank-eight adapter
+controls pass.
+
+This unit removes nine executables, two private schemas, and 105 lines from the
+unused AgentSystem kind: 4,527 implementation, test, and schema lines, plus
+nine lifecycle rows. It adds no replacement wrapper and changes no completed
+result or database. Lifecycle coverage after this fifth unit reports 59
+`live-core`, 1,507 `claim-scoped`, 0 `historical`, and 0 `retire` executable
+entries. A future category-coordinate LLM experiment begins from one selected
+current workload and the retained generic exact-outcome owners; it does not
+resurrect this parallel comparison framework by default.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

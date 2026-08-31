@@ -10,7 +10,6 @@ harness/system/agent_system_test.py,claim-scoped
 harness/system/sandbox.py,claim-scoped
 harness/system/sandbox_test.py,claim-scoped
 harness/system/symmetry_parameter_proposer_experiment_test.py,claim-scoped
-harness/system/theory_proposer_experiment_test.py,claim-scoped
 prototype/a4_neargroup_certificate.py,claim-scoped
 prototype/a4_neargroup_certificate_progress_test.py,claim-scoped
 prototype/a4_neargroup_certificate_test.py,claim-scoped
@@ -1515,14 +1514,6 @@ prototype/theory_structured_ansatz_candidate_batch.py,claim-scoped
 prototype/theory_structured_ansatz_candidate_batch_test.py,claim-scoped
 prototype/theory_structured_ansatz_exactification_observation.py,claim-scoped
 prototype/theory_structured_ansatz_exactification_observation_test.py,claim-scoped
-prototype/theory_structured_ansatz_generated_pair.py,claim-scoped
-prototype/theory_structured_ansatz_generated_pair_test.py,claim-scoped
-prototype/theory_structured_ansatz_proposal_method_calibration.py,claim-scoped
-prototype/theory_structured_ansatz_proposal_method_calibration_test.py,claim-scoped
-prototype/theory_structured_ansatz_proposal_method_experiment.py,claim-scoped
-prototype/theory_structured_ansatz_proposal_method_experiment_test.py,claim-scoped
-prototype/theory_structured_ansatz_proposal_response.py,claim-scoped
-prototype/theory_structured_ansatz_proposal_response_test.py,claim-scoped
 prototype/three_database_category_reference_policy.py,claim-scoped
 prototype/three_database_category_reference_policy_test.py,claim-scoped
 prototype/three_database_current_invariant_root_bundle.py,claim-scoped

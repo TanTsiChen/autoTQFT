@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,575 executable sources:
-59 `live-core`, 1,516 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,566 executable sources:
+59 `live-core`, 1,507 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -216,6 +216,18 @@ ring bytes are discarded, drift or tampering rejects the prior, and all ten
 rings receive fresh C4/C5 replay before the final SP2 batch. The retired plan
 remains recoverable from Git; no completed result, database, or external
 attempt store was changed.
+
+The fifth P1-R unit has removed the unrun structured-ansatz LLM proposal leaf:
+nine executables, two private schemas, and the corresponding unused
+AgentSystem kind, totaling 4,527 implementation, test, and schema lines. That
+experiment compared context-free and literature-informed rank-four/rank-five
+fusion-tensor proposals, but it had no real response, queued consumer,
+retained proposal artifact, gate entry, or source-bound result. The shared
+model transport and manifest reader, current pointed-V4 S1 proposal path,
+generic exactifier, structured candidate batch, and rank-eight whole-outcome
+campaign remain. A later category-coordinate model experiment must be rebuilt
+around one selected current workload rather than preserving this speculative
+parallel framework.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

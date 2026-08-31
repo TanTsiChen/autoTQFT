@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,543 executable sources:
-59 `live-core`, 1,484 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,534 executable sources:
+59 `live-core`, 1,475 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -242,6 +242,29 @@ before this deletion, and the composite current Runtime consequently failed
 closed on its callback binding. That larger product/evidence cluster therefore
 remains an explicit audit obligation rather than being silently refreshed or
 retired.
+
+The seventh P1-R unit has removed the obsolete authority-free causal product
+current-view, application-router, and lane-neutral P0/P1/P2/P3 comparison
+candidate cluster: nine executables and one private schema totaling 6,624
+lines. The cluster had no released current-view, writer, product, genesis,
+novelty, census, or scientific authority, no current-document or ordinary-gate
+owner, and no tracked source-bound result. Its only scientific integration
+consumer was a product-only tail in the retained rank-two full-atlas control.
+That tail is removed while the complete two-F/four-FR proposal, verification,
+C8, quotient, identity, independent-C6/C7, admission, qualification, modular
+projection, and exact `R2_001` differential remain in the test. The retained
+long control now reports seven natural phase groups. No current product writer
+is selected; a later P3/M4 implementation must begin from the live
+retained-result boundary and the separately reviewed current scope, trust, and
+release decision rather than revive this candidate by default.
+
+The safe-copy non-weakening run also exposed a pre-existing two-schema drift
+between the live causal-attempt intent registry and its standard-library-only
+independent package reader. The reader now recognizes both persistent campaign
+snapshot profiles, and its focused control compares the complete intent,
+terminal, and batch descriptor sets. The successor full-atlas control passes;
+the reader's independent import boundary and all false authority fields remain
+unchanged.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

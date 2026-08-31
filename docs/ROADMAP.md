@@ -146,6 +146,23 @@ Atlas product/evidence ladder a separately bounded semantic-selection audit;
 they are not permission to regenerate frozen artifacts or delete selected
 independent mathematics.
 
+The seventh closed unit removed the authority-free causal product
+current-view, package router, and lane-neutral P0/P1/P2/P3 comparison
+candidates: nine executables and one private schema totaling 6,624 lines.
+They had no current owner, gate entry, released authority, or tracked
+source-bound result. The product-only transaction tail was also removed from
+the retained rank-two full-atlas test without changing its complete proposal,
+N/F/R verification, coverage, quotient, identity, independent assurance,
+qualification, modular-projection, or exact historical-coordinate
+differential. Product implementation remains a P3/M4 human-reviewed boundary;
+there is deliberately no current writer candidate to preserve before that
+scope and its retained-result consumer are selected.
+
+The full retained control exposed and closed a pre-existing two-schema drift
+in the independent archive reader. The reader remains standard-library-only,
+and one focused equality control now binds its complete expected intent,
+terminal, and batch profile descriptors to the live registries.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:
@@ -269,6 +286,10 @@ with explicit provenance and comparison scope.
 Product `L0/L1/L2`, trust/signature activation, public writer state, and a
 released database require a later human review. No current candidate result,
 including a new verified category, automatically authorizes those layers.
+There is no selected current-view or writer implementation. If that review
+opens P3/M4, build the minimum consumer of the live retained-result boundary
+for the approved scope instead of routing through a retired causal-package
+compatibility product.
 
 Registered later obligations remain visible without becoming present
 blockers. `T-KB-CHAR` owns named-family characterization/lineage migration.

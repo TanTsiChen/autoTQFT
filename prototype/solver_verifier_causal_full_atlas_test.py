@@ -22,7 +22,6 @@ import solver_verifier_causal_family_release_qualification as \
     FAMILY_RELEASE_QUALIFICATION
 import solver_verifier_causal_family_release_package as \
     FAMILY_RELEASE_PACKAGE
-import solver_verifier_causal_product_current_view as CAUSAL_PRODUCT
 import solver_verifier_causal_product_modular_projection as MODULAR_PROJECTION
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
@@ -50,6 +49,12 @@ def reject(action, label):
     except (KeyError, TypeError, ValueError, RuntimeError):
         return
     raise AssertionError("causal full-atlas path accepted " + label)
+
+
+def progress(phase, state):
+    print(
+        "CAUSAL_FULL_ATLAS_TEST phase=" + phase + " state=" + state +
+        " authority=false", flush=True)
 
 
 def _coordinate_projection(raw, *, include_r):
@@ -264,6 +269,7 @@ def main(*, post_modular_projection=None, post_modular_denominator=None):
         "complete-exact-n-presentation@v1", n_raw)
     with tempfile.TemporaryDirectory(
             prefix="autotqft-causal-full-atlas-") as temporary:
+        progress("fusion-family", "STARTED")
         poisoned_environment = dict(os.environ)
         for key in (
                 "AUTOTQFT_EXTERNAL_DB_ROOT", "ANYONWIKI_DIR",
@@ -371,6 +377,9 @@ def main(*, post_modular_projection=None, post_modular_denominator=None):
         assert frozen_f_quotient["body"]["quotient_claim"]["orbits"] == [
             [1], [2]]
         package_objects.add_execution(f_quotient_execution)
+
+        progress("fusion-family", "RETURNED")
+        progress("braiding-families-and-quotients", "STARTED")
 
         # Every proved atlas F parent owns one distinct causal R producer
         # attempt.  Its entire normal-return batch is archived before any
@@ -571,6 +580,9 @@ def main(*, post_modular_projection=None, post_modular_denominator=None):
             row["terminal_kind"] == "nonempty_solution_family"
             for row in accounting_input["body"]["terminal_domains"])
 
+        progress("braiding-families-and-quotients", "RETURNED")
+        progress("family-package-and-physical-replay", "STARTED")
+
         # Freeze the completed causal calculation as one portable package
         # index.  This copies exact scientific evidence objects but retains
         # the causal attempts as physical archives under the same run root;
@@ -688,6 +700,9 @@ def main(*, post_modular_projection=None, post_modular_denominator=None):
             assert not os.path.exists(missing_output)
         finally:
             os.rename(retained_path, withheld_path)
+
+        progress("family-package-and-physical-replay", "RETURNED")
+        progress("identity-c6-c7-and-qualification", "STARTED")
 
         # Consume only the freshly reopened package capability.  One batched
         # exact kernel constructs the common based-ring context once,
@@ -898,6 +913,9 @@ def main(*, post_modular_projection=None, post_modular_denominator=None):
             lambda: qualification_execution_type({}, {}),
             "a caller-forged family release-qualification capability")
 
+        progress("identity-c6-c7-and-qualification", "RETURNED")
+        progress("fresh-qualification-package", "STARTED")
+
         # Production uses the durable family package as the solver/verifier
         # interface.  Launch a new isolated Python process from only that root;
         # it runs primary identity, independent C6, independent C7, admission,
@@ -958,6 +976,9 @@ def main(*, post_modular_projection=None, post_modular_denominator=None):
             qualification_execution.result["qualification_id"])
         assert set(qualification_execution.artifact_ids).issubset(
             fresh_release_package.artifact_ids)
+
+        progress("fresh-qualification-package", "RETURNED")
+        progress("modular-projection", "STARTED")
 
         # Project every qualified braided category through the new source-
         # blind modular-data lane.  The two symmetric Vec(Z2) braidings remain
@@ -1044,169 +1065,8 @@ def main(*, post_modular_projection=None, post_modular_denominator=None):
         finally:
             os.rename(retained_qualification_path, qualification_path)
 
-        # The first real current-view/writer vertical consumes only the fresh
-        # causal qualification package.  It performs no category algebra or
-        # equivalence search: six complete mathematical identities become six
-        # current records, while all presentations, memberships, assurances,
-        # and origins remain exact referenced members.  Immutable objects are
-        # published before one head-revision root and the single active head is
-        # replaced last.  The directory is a candidate product only; every
-        # release/product authority field remains false.
-        first_product_directory = os.path.join(
-            temporary, "candidate-product-first-clean-genesis")
-        first_write = CAUSAL_PRODUCT.apply_release_package(
-            first_product_directory, temporary,
-            fresh_output["release_package_id"],
-            expected_head_revision_id=None)
-        first_write_body = first_write["body"]
-        assert first_write_body["outcome"] == "COMMITTED"
-        assert first_write_body["prewrite_current_view_load_count"] == 1
-        assert first_write_body["postwrite_fresh_reload_count"] == 1
-        assert first_write_body["input_release_package_load_count"] == 1
-        assert first_write_body["head_root_publication"] == "PUBLISHED"
-        assert first_write_body["active_head_replacement"] == "REPLACED"
-        assert first_write_body["commit_response_loss_recovered"] is False
-        assert first_write_body["category_algebra_recomputed"] is False
-        assert first_write_body["equivalence_recomputed"] is False
-        assert first_write_body[
-            "declared_source_modes_source_blind"] is True
-        assert first_write_body[
-            "external_source_influence_closure_established"] is False
-        assert all(
-            first_write_body[field] is False
-            for field in CAUSAL_PRODUCT._FALSE_AUTHORITY_FIELDS)
-        first_head_id = first_write_body["active_head"]["artifact_id"]
-        first_view = CAUSAL_PRODUCT.open_current_view(
-            first_product_directory,
-            expected_head_revision_id=first_head_id)
-        first_snapshot = first_view.snapshot["body"]
-        assert first_snapshot["generation"] == 1
-        assert first_snapshot["record_count"] == 6
-        assert first_snapshot["fusion_category_count"] == 2
-        assert first_snapshot["braided_category_count"] == 4
-        assert first_snapshot["physical_presentation_count"] == 6
-        assert first_snapshot["logical_presentation_count"] == 6
-        assert first_snapshot["membership_count"] == 6
-        assert first_snapshot["assurance_occurrence_count"] == 6
-        assert first_snapshot["assurance_artifact_count"] == 6
-        assert first_snapshot["origin_occurrence_count"] == 6
-        assert first_snapshot["origin_artifact_count"] == 6
-        assert first_snapshot["release_package_count"] == 1
-        assert first_snapshot["source_lanes"] == ["category_coordinates"]
-        assert len(first_view.records) == 6
-
-        # Exact retry from the selected head changes no object, root, or
-        # active pointer.  Repeating the original request after a lost commit
-        # response recognizes its exact immutable old-head/package transition
-        # rather than treating the committed write as a stale-head failure.
-        retry = CAUSAL_PRODUCT.apply_release_package(
-            first_product_directory, temporary,
-            fresh_output["release_package_id"],
-            expected_head_revision_id=first_head_id)
-        assert retry["body"]["outcome"] == "IDEMPOTENT"
-        assert retry["body"]["active_head"]["artifact_id"] == first_head_id
-        assert retry["body"]["product_mutation_performed"] is False
-        assert retry["body"]["commit_response_loss_recovered"] is False
-        recovered = CAUSAL_PRODUCT.apply_release_package(
-            first_product_directory, temporary,
-            fresh_output["release_package_id"],
-            expected_head_revision_id=None)
-        assert recovered["body"]["outcome"] == "RECOVERED_COMMIT"
-        assert recovered["body"]["active_head"]["artifact_id"] == (
-            first_head_id)
-        assert recovered["body"]["product_mutation_performed"] is False
-        assert recovered["body"]["commit_response_loss_recovered"] is True
-
-        # Fault injection at each durable publication boundary leaves either
-        # the old empty selector or one exactly recoverable committed head.
-        # Retrying never reruns solver, C6, C7, or equivalence work.
-        for phase in (
-                "object_published", "snapshot_object_published",
-                "objects_published", "head_root_published",
-                "active_head_staged", "active_head_replaced"):
-            interrupted_product = os.path.join(
-                temporary, "candidate-product-interrupted-" + phase)
-
-            def stop_at(observed, expected=phase):
-                if observed == expected:
-                    raise RuntimeError("fault injection at " + observed)
-
-            reject(
-                lambda: CAUSAL_PRODUCT.apply_release_package(
-                    interrupted_product, temporary,
-                    fresh_output["release_package_id"],
-                    expected_head_revision_id=None,
-                    _publication_observer=stop_at),
-                "an injected publication interruption at " + phase)
-            interrupted_view = CAUSAL_PRODUCT.open_current_view(
-                interrupted_product)
-            resumed = CAUSAL_PRODUCT.apply_release_package(
-                interrupted_product, temporary,
-                fresh_output["release_package_id"],
-                expected_head_revision_id=None)
-            if phase == "active_head_replaced":
-                assert interrupted_view.head is not None
-                assert resumed["body"]["outcome"] == "RECOVERED_COMMIT"
-            else:
-                assert interrupted_view.head is None
-                assert resumed["body"]["outcome"] == "COMMITTED"
-            assert CAUSAL_PRODUCT.open_current_view(
-                interrupted_product).snapshot == first_view.snapshot
-
-        # A second independent empty directory obtains the identical current
-        # snapshot and head bytes.  This is a deterministic finite vertical,
-        # not the later all-manifest Stage-I genesis claim.
-        second_product_directory = os.path.join(
-            temporary, "candidate-product-second-clean-genesis")
-        second_write = CAUSAL_PRODUCT.apply_release_package(
-            second_product_directory, temporary,
-            fresh_output["release_package_id"],
-            expected_head_revision_id=None)
-        assert second_write["body"]["outcome"] == "COMMITTED"
-        assert second_write["body"]["active_head"] == (
-            first_write_body["active_head"])
-        assert second_write["body"]["current_snapshot"] == (
-            first_write_body["current_snapshot"])
-
-        # Equal-address unequal-byte state is never selected by first/last
-        # writer policy.  The common publisher quarantines it, no active head
-        # appears, and the candidate product remains at empty state.
-        collision_product_directory = os.path.join(
-            temporary, "candidate-product-collision-control")
-        (_product, collision_objects, _roots, _active,
-         _locks) = CAUSAL_PRODUCT._layout(
-             collision_product_directory, create=True)
-        outer_package_reference = (
-            CAUSAL_PRODUCT._release_package_reference(
-                fresh_release_package.document))
-        collision_path = CAUSAL_PRODUCT._object_path(
-            collision_objects, outer_package_reference["artifact_id"])
-        with open(collision_path, "xb") as handle:
-            handle.write(b"unequal-collision-control")
-            handle.flush()
-            os.fsync(handle.fileno())
-        reject(
-            lambda: CAUSAL_PRODUCT.apply_release_package(
-                collision_product_directory, temporary,
-                fresh_output["release_package_id"],
-                expected_head_revision_id=None),
-            "an unequal-byte object collision")
-        collision_view = CAUSAL_PRODUCT.open_current_view(
-            collision_product_directory, expected_head_revision_id=None)
-        assert collision_view.head is None
-        assert collision_view.snapshot["body"]["record_count"] == 0
-        quarantine_directory = collision_product_directory + "-quarantine"
-        quarantine_entries = sorted(os.listdir(quarantine_directory))
-        assert len(quarantine_entries) == 1
-        with open(os.path.join(
-                quarantine_directory, quarantine_entries[0],
-                "manifest.json"), "rb") as handle:
-            collision_manifest = CI.loads_exact_json(
-                handle.read().decode("utf-8"))
-        assert collision_manifest["address_kind"] == "artifact"
-        assert collision_manifest["address"] == (
-            outer_package_reference["artifact_id"])
-        assert collision_manifest["product_authority"] is False
+        progress("modular-projection", "RETURNED")
+        progress("negative-controls-and-r2-differential", "STARTED")
 
         missing = dict(witness_bytes)
         missing.pop(next(iter(missing)))
@@ -1244,6 +1104,7 @@ def main(*, post_modular_projection=None, post_modular_denominator=None):
         assert len(new_fr) == len(old_fr) == 4
         assert new_f == old_f
         assert new_fr == old_fr
+        progress("negative-controls-and-r2-differential", "RETURNED")
 
     print(
         "solver_verifier_causal_full_atlas_test: Vec(Z2) returns two exact "
@@ -1286,15 +1147,7 @@ def main(*, post_modular_projection=None, post_modular_denominator=None):
         "qualification exactly, publishes its complete reachable artifact "
         "closure objects-first/root-last, reloads it physically, and fails "
         "closed when the qualification object is withheld, while trust, "
-        "current-view, release, and writer authority remain false; "
-        "the authority-free causal product transaction then consumes that "
-        "qualification once, retains six exact category records and all "
-        "presentation/membership/assurance/origin edges, publishes immutable "
-        "objects before one head root and atomically selects one active head "
-        "without category-algebra or equivalence recomputation, proves exact "
-        "retry idempotence, stale-head rejection, unequal-byte collision "
-        "quarantine, and identical output from a second empty directory; "
-        "only "
+        "current-view, release, and writer authority remain false; only "
         "after closure, the complete 2-F/4-FR coordinate sets reproduce the "
         "pinned prior R2_001 release exactly")
 

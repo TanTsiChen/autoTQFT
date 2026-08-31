@@ -218,7 +218,10 @@ planes remain valid later layers, but they are not on the immediate rapid
 search critical path. They consume only appropriately verified scientific
 objects and preserve claim provenance, conflicts, invalidation, and release
 scope. Current theory success does not activate public writer or product
-state.
+state. No current-view or product-writer implementation is selected in the
+current architecture. A later human-reviewed product increment starts from
+the live retained-result boundary and implements only its approved scope; it
+does not inherit a historical causal-package writer by compatibility.
 
 ## 11. Architectural invariants
 

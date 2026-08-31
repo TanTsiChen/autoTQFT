@@ -53,6 +53,20 @@ def main():
     }
     assert not imports & forbidden_names
 
+    registries = {
+        "intent": PACKAGE_TEST.ATTEMPT._intent_registry().document,
+        "terminal": PACKAGE_TEST.ATTEMPT._terminal_registry().document,
+        "batch": (
+            PACKAGE_TEST.BATCH_ARCHIVE
+            .compile_normal_return_batch_archive_profile_registry_candidate()
+            .document),
+    }
+    for kind, registry in registries.items():
+        actual = {
+            row["artifact_schema"]: row
+            for row in registry["body"]["profiles"]}
+        assert actual == REPLAY._expected_registry_profiles(kind)
+
     package, _assignments = PACKAGE_TEST._fixture()
     assert REPLAY._validate_package(package) == package
 

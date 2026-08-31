@@ -67,6 +67,10 @@ COMPONENT_SCHEMA = "producer-component-bytes@v1-candidate"
 N_SCHEMA = "complete-exact-n-presentation@v1"
 NF_SCHEMA = "complete-exact-nf-presentation@v1"
 NFR_SCHEMA = "complete-exact-nfr-presentation@v1"
+CAMPAIGN_SNAPSHOT_SCHEMA = (
+    "scientific-causal-proposal-campaign-snapshot@v1-candidate")
+PROFILED_CAMPAIGN_SNAPSHOT_SCHEMA = (
+    "scientific-causal-profiled-proposal-campaign-snapshot@v2-candidate")
 
 _ARCHIVE_ADDRESS_TAG = "autotqft-closed-artifact-archive-address@v1"
 _REGISTRY_TAG = "autotqft-closed-artifact-profile-registry@v1"
@@ -649,7 +653,8 @@ def _expected_registry_profiles(kind):
     if kind == "intent":
         json_schemas = sorted({
             REQUEST_SCHEMA, RECEIPT_SCHEMA, N_SCHEMA, NF_SCHEMA,
-            TERMINAL_SCHEMA, SELECTION_SCHEMA,
+            TERMINAL_SCHEMA, SELECTION_SCHEMA, CAMPAIGN_SNAPSHOT_SCHEMA,
+            PROFILED_CAMPAIGN_SNAPSHOT_SCHEMA,
         })
         targets = sorted([*json_schemas, COMPONENT_SCHEMA])
         result = {

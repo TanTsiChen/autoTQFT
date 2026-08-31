@@ -292,6 +292,84 @@ reports 59 `live-core`, 1,484 `claim-scoped`, 0 `historical`, and 0 `retire`
 executable entries. No category algebra, verifier result, identity, completed
 database, release, writer, product, or scientific authority changes.
 
+## Seventh physical contraction unit
+
+The follow-up Atlas audit first bounded why the stale flat-current interface
+is not itself one deletion unit. Its four current component/Runtime roots have
+41 direct Python importers; a static reverse traversal reaches 386 consumers
+and about 150,000 lines because the roots couple mathematical artifact
+validators, historical archive replays, scalar/A1 release candidates, and old
+product orchestration. That connected component is evidence of architectural
+coupling, not a scientific retention set or a deletion denominator.
+
+The exact flat component artifact contains 47 scoped or unscoped descriptors.
+Fourteen still match their complete live-source dependency digests: the four
+unscoped registry validators and ten N/based-ring parser, proposition,
+subject, locator, relation, and replay descriptors. The other 33 are stale.
+The flat base Runtime selects nine component scopes, including stale scalar
+F/FR-context subjects, and therefore fails closed before serving its old
+record/admission product route. Current causal-package design also explicitly
+does not require that predecessor route for a later database hot path.
+
+These facts do not authorize whole-Atlas deletion. The same connected graph
+still mixes selected mathematical validators and independent replay code with
+obsolete product glue. Refreshing all 33 digests would likewise manufacture a
+new product projection before its propositions were selected. The broader
+Atlas work therefore remains a semantic split: retain named mathematics,
+retire product/history orchestration only in whole bounded consumer units, and
+leave frozen candidate bytes unchanged.
+
+The selected seventh unit was the old authority-free causal product
+current-view, application router, and lane-neutral P0/P1/P2/P3 comparison.
+All of its released-current-view, writer, product, census, novelty,
+external-union, genesis, and scientific authorities were false. It had no
+current-document owner, ordinary-gate entry, or tracked artifact containing an
+exact source-file digest. The only scientific integration consumer was the
+product transaction tail of the rank-two causal full-atlas test; one separate
+edge-catalog test mentioned the comparison module only as a forbidden import.
+
+Before deletion, the focused current-view, routing, and P0/P1/P2/P3 comparison
+controls passed, establishing the exact candidate capability being retired.
+The retained full-atlas test removes only product mutation and keeps the whole
+two-F/four-FR proposal and archive chain, exact verification, C8 coverage,
+quotients, terminal accounting, physical package replay, primary identity,
+independent C6/C7, candidate admission, fresh qualification package, exact
+modular projection, negative controls, and the final exact `R2_001`
+coordinate differential. Seven coarse STARTED/RETURNED phase pairs now expose
+that known-long retained control without changing scientific artifacts.
+
+The first safe-copy execution returned through the complete F/R and quotient
+groups, then failed closed in the fresh independent package replay because the
+intent archive profile registry differed from the reader's fixed semantic
+table. Both affected files were unchanged from the published baseline: the
+live intent registry had acquired the ordinary and profiled persistent
+campaign snapshot schemas, while the standard-library-only reader still
+listed the older six JSON profiles. This was a pre-existing assurance drift,
+not an effect of removing the product tail.
+
+The repair adds those two exact schemas to the independent table and makes the
+focused control compare the complete intent, terminal, and batch descriptor
+maps against their live registries. It adds no runtime import or inferred
+profile. The successor safe-copy full-atlas execution passed all seven groups
+in 446.51 seconds, including physical replay, primary identity, independent
+C6/C7, qualification, modular projection, negative controls, and the exact
+`R2_001` differential.
+
+The contraction itself removes nine executable files and one private schema
+totaling 6,624 lines, plus the 173 product-only lines in the retained
+integration test and nine lifecycle rows. It adds 26 lines of coarse test
+observability, for a net executable/schema reduction of 6,771 lines. The
+adjacent registry-parity repair is 20 insertions and one deletion across the
+reader and focused control, so the coherent executable/schema diff has a net
+reduction of 6,752 lines; the lifecycle rows are removed separately. Lifecycle
+coverage reports 59 `live-core`, 1,475 `claim-scoped`, 0 `historical`, and 0
+`retire` executable entries. Product L0/L1/L2, current scope, trust/signatures,
+writer activation, and database release remain later human decisions; there is
+no selected current product writer after this contraction. A later approved
+implementation
+must consume the live retained-result boundary directly rather than revive
+this compatibility candidate by default.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

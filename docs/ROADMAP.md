@@ -163,6 +163,17 @@ in the independent archive reader. The reader remains standard-library-only,
 and one focused equality control now binds its complete expected intent,
 terminal, and batch profile descriptors to the live registries.
 
+The eighth closed unit removed three unconsumed flat-current Atlas historical
+differential tests, totaling 515 source lines. All three failed on the
+unchanged baseline: two were stopped by the stale callback closure before
+their semantic comparisons, and the third found the already documented 33 of
+47 stale live-source digests. Frozen Runtime v1/v2 and effective-v25 bytes,
+their validators, the current flat candidate/runtime controls, and selected
+mathematical implementations remain. This is not an Atlas refresh or
+whole-ladder retirement; any later current projection still begins by
+selecting its scientific roles and rebuilding a passing fixed semantic
+differential rather than reviving these failed leaves.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

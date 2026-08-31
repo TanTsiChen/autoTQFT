@@ -92,7 +92,6 @@ prototype/atlas_compatible_unitary_primary_artifact_test.py,claim-scoped
 prototype/atlas_compatible_unitary_primary_replay_progress_test.py,claim-scoped
 prototype/atlas_cr1_runtime_contract_current_candidate.py,claim-scoped
 prototype/atlas_cr1_runtime_contract_current_candidate_test.py,claim-scoped
-prototype/atlas_cr1_runtime_contract_current_historical_differential_test.py,claim-scoped
 prototype/atlas_edge_catalog.py,claim-scoped
 prototype/atlas_edge_catalog_test.py,claim-scoped
 prototype/atlas_edge_profile_registry.py,claim-scoped
@@ -144,7 +143,6 @@ prototype/atlas_release_gate.py,claim-scoped
 prototype/atlas_release_gate_test.py,claim-scoped
 prototype/atlas_runtime_contract_current_candidate.py,claim-scoped
 prototype/atlas_runtime_contract_current_candidate_test.py,claim-scoped
-prototype/atlas_runtime_contract_current_historical_differential_test.py,claim-scoped
 prototype/atlas_runtime_contract_v1.py,claim-scoped
 prototype/atlas_runtime_contract_v10.py,claim-scoped
 prototype/atlas_runtime_contract_v10_test.py,claim-scoped
@@ -200,7 +198,6 @@ prototype/atlas_validation_session.py,claim-scoped
 prototype/atlas_validation_session_test.py,claim-scoped
 prototype/atlas_validator_component_current_candidate.py,claim-scoped
 prototype/atlas_validator_component_current_candidate_test.py,claim-scoped
-prototype/atlas_validator_component_current_historical_differential_test.py,claim-scoped
 prototype/atlas_validator_component_current_runtime.py,claim-scoped
 prototype/atlas_validator_component_current_runtime_test.py,claim-scoped
 prototype/atlas_validator_component_effective_sealed_source_test.py,claim-scoped

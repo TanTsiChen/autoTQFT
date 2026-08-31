@@ -370,6 +370,50 @@ implementation
 must consume the live retained-result boundary directly rather than revive
 this compatibility candidate by default.
 
+## Eighth physical contraction unit
+
+The next bounded review selected exactly three flat-current Atlas historical
+differential tests: base Runtime v1 to current, CR-1 Runtime v2 to current,
+and validator-component effective-v25 to current. Together they contained 515
+source lines. Their only repository references were their own lifecycle rows;
+they had no gate entry, caller, current-document command, or tracked artifact
+whose source closure named them.
+
+Reachability was not the deciding evidence. All three controls were executed
+on the unchanged published baseline. The base Runtime and CR-1 differentials
+both failed in under one second while opening the current Runtime: the current
+callback runtime rejected a changed dependency closure before either test
+reached its historical semantic assertions. The validator-component
+differential opened the frozen effective-v25 and flat-current documents but
+failed while comparing recorded dependency digests with live source. A
+complete read-only recount confirmed 14 matching and 33 stale descriptors out
+of 47, across artifact parsing, profile-registry validation, primary-artifact
+validation, proposition validation, and subject/parent validation.
+
+Those failures make the files neither current non-weakening evidence nor
+supported frozen replays. Retaining their intended assertions as executable
+tests would imply a reproducibility boundary that does not exist. The exact
+frozen Runtime v1/v2 and effective-v25 candidate JSON, their versioned
+validators and tests, the flat-current candidate/runtime implementation, and
+selected mathematical controls remain. The flat validator artifact and its
+selected N-scope callback runtime still pass their own focused controls; the
+composite current Runtime and CR-1 Runtime remain fail-closed baseline TODOs.
+Direct SHA-256 checks reproduce the recorded frozen Runtime v1/v2 and
+effective-v25 bytes. Their numbered live-source reconstruction controls remain
+fail-closed at the unchanged v12 based-ring overlay; frozen-byte preservation
+is therefore kept distinct from current source-chain reproducibility.
+Git history retains the superseded migration source, but history is not
+substituted for a passing scientific differential.
+
+This unit removes the three executables and their three lifecycle rows, for
+518 deleted repository lines and no replacement wrapper. Lifecycle coverage
+reports 59 `live-core`, 1,472 `claim-scoped`, 0 `historical`, and 0 `retire`
+executables. It changes no category algebra, verifier, identity result,
+completed database, immutable artifact, release, writer, product, or
+scientific authority. The broader Atlas graph remains a semantic-selection
+audit: a future selected role must bind immutable inputs, current live source,
+and a new passing proposition-sized differential before cutover.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

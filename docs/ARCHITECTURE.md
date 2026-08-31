@@ -90,6 +90,13 @@ replay consumers must be resolved first. After that review, an obsolete whole
 owner/backend/glue/test chain is removed rather than preserved behind a
 wrapper or merely moved to another historical directory.
 
+The flat-current Atlas candidate graph is not a live owner. Its frozen
+artifacts and selected mathematical validators remain claim-scoped, but its
+composite Runtime currently fails closed because part of the recorded source
+closure is stale. Failed predecessor-to-current differential leaves are not
+kept as architecture: a later selected Atlas role must establish a new
+passing proposition-sized differential against immutable frozen bytes.
+
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by
 repository contraction.

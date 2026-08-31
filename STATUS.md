@@ -266,6 +266,19 @@ terminal, and batch descriptor sets. The successor full-atlas control passes;
 the reader's independent import boundary and all false authority fields remain
 unchanged.
 
+The eighth P1-R unit has removed the three flat-current Atlas historical
+differential leaves, totaling 515 source lines. They had no caller, gate
+entry, tracked source-bound result, or passing current proposition. On the
+unchanged baseline, the base Runtime and CR-1 differentials were rejected by
+the stale callback closure before reaching their historical semantic checks,
+while the validator-component differential failed on the already recorded 33
+of 47 stale live dependency digests. The exact frozen Runtime v1/v2 and
+effective-v25 artifacts, their validators, the flat current candidate/runtime,
+selected mathematical controls, and current candidate tests remain. This
+retirement removes failed migration scripts; it does not repair or retire the
+broader Atlas component graph, whose stale composite Runtime remains an
+explicit semantic-selection TODO.
+
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source
 contraction. Neither may create a parallel framework, and neither may block

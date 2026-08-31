@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,467 executable sources:
-59 `live-core`, 1,408 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,465 executable sources:
+59 `live-core`, 1,406 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -445,6 +445,26 @@ identity, and root-last retention vertical. The current checkout deliberately
 cannot rerun that specialized four-edge proposal/admission/catalog result; Git
 recovery or a future minimum current consumer is required if P3/M4 reselects
 it. Lifecycle coverage is now 59 `live-core`, 1,408 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
+
+The eighteenth P1-R unit removes the released-window watched/Julia G2
+campaign shell: one implementation, one focused control, and one private
+schema totaling 1,844 lines and 73,424 bytes. The shell serialized 115
+released based rings through the retained compatibility validator, watched
+validator, and independent Julia replay, and persisted a same-campaign
+whole-ring continuation boundary. It had no caller beyond its own control,
+gate entry, launcher, current-document command, or selected result consumer.
+The exact historical campaign at `756b8fc3` still reopens with the RESULT and
+COMPLETE IDs bound by the current watched-only production validator. A fresh
+exact-current pre-deletion campaign at `db2e5f84` then completed 115/115 rings
+in about 441 seconds, with all compatibility, watched, and Julia projections
+exact and every authority false. After removal, the complete 115-ring SAT
+regression, current Julia replay, watched qualification, released-corpus
+denominator, Kac single-validator boundary, and structural gates pass. The
+current checkout deliberately loses only the one-call persisted triple-replay
+campaign and its local whole-ring continuation; Git recovery or a future
+claim-selected minimal harness is required to run that exact orchestration
+again. Lifecycle coverage is now 59 `live-core`, 1,406 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid

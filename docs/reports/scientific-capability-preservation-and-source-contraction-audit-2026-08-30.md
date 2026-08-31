@@ -936,6 +936,83 @@ owners. Its 127-line, 51,017-byte transcript has SHA-256
 The ordinary exact-commit pre-push gate remains the publication boundary; it
 does not create an additional scientific claim.
 
+## Eighteenth physical contraction unit
+
+The next bounded audit selected the released-window watched/Julia G2 campaign
+shell. The candidate is one 1,070-line implementation, one 405-line focused
+control, and one 369-line private schema: 1,844 lines and 73,424 bytes, plus
+two lifecycle rows. The pre-removal SHA-256 values are:
+
+- campaign implementation:
+  `125f84ef9e7341ec356fb13e1e8de8c0abd5abb636ce4c84f3855a919235bc54`;
+- focused campaign control:
+  `922c60f2e7ce06a89bfa7f950895430cacf9151aacac2f15f55eb50f1476a97b`;
+  and
+- private campaign schema:
+  `b6b62322fcddcb67c07c23d0c235075f9df316a2b811dbb55f1a9ef0a7661df9`.
+
+The campaign was a qualification and persistence wrapper, not a mathematical
+owner. For each of the 115 released rank-one-through-seven based rings it
+built the existing certificate and four blobs, required byte-identical output
+from the compatibility and watched Python validators, invoked the existing
+independent Julia replay, and published a root-last ring unit. Its conservative
+continuation could reuse only a complete ring under the same campaign plan,
+commit, corpus, runtime, and source closure; it discarded an interrupted ring
+and never resumed inside a proof. Every persisted authority was false, and a
+completed campaign was not a continuation root.
+
+Static import, gate, path, artifact, document, and process review found no
+consumer beyond the focused control. The current Kac route consumes
+`based_ring_canonical_sat.validate_certificate_bundle`, not this campaign.
+The retained released-corpus qualification still owns the complete 115-ring,
+375-primary-choice, 460-compatibility-check, and 230-watched-check denominator.
+The retained Julia source and direct Python/Julia differential still own the
+selected independent replay proposition. The production validator continues
+to bind exact commit `756b8fc31c5dd0782e4d106c786cf7b18a249c82`, 115 Julia
+replays, result ID
+`based-ring-watched-julia-g2-result-sha256-5b61837aa6b2a8e3481cd3685f93450a66c94b6566bcc1a04f1e1673696dcf57`,
+and complete ID
+`based-ring-watched-julia-g2-complete-sha256-151cf5cc94a2666c1595aabeab76025e69b9525e3b4463a08edb83a910edbab1`.
+
+The historical exact output was reopened from its 1,038-file, zero-symlink
+root with RESULT SHA-256
+`793935177c16ec416f5fe16c722a63cd9f4cf750b0ff874951b373a69b1df321`
+and COMPLETE SHA-256
+`a7923f78119a36f3205c72f4a479627f74f27b3d24459de90470f20970fe806b`.
+That read-only reopen returned in 1.27 seconds, matched the production binding,
+and neither invoked Julia nor changed the completed output.
+
+A fresh clean detached copy of exact current commit
+`db2e5f848432c965187a604d72fe5fadc8549ef7` then ran the full campaign rather
+than inferring compatibility from the historical result. It completed all 115
+rings in about 441 seconds and produced 1,038 files, zero symlinks, and about
+15 MB. All Python compatibility, Python watched, and independent Julia
+projections were exact; every authority remained false and no production
+switch was performed. The current result ID is
+`based-ring-watched-julia-g2-result-sha256-4385979cbf8cb4eb6458a76199b1b5a538619fa01b691142f2ef8b1ade2af954`,
+the complete ID is
+`based-ring-watched-julia-g2-complete-sha256-8f350578a577327b2974ecb74c83abf537d0aa3e86c0d02b202cb46b69e4890b`,
+and the 1,610-line, 804,383-byte progress transcript has SHA-256
+`13d1f2f6cca41ff4e570a8a807fdd8431b81b8b753a7572a91f3d16cfe8166db`.
+
+After physical removal, the complete 115-ring canonical-SAT regression and
+its current Julia boundary passed, as did the nine-subject watched production
+qualification, the cheap complete released-corpus denominator control, and
+the Kac untrusted-proposal/single-validator differential. Lifecycle inventory
+reports 59 `live-core`, 1,406 `claim-scoped`, 0 `historical`, and 0 `retire`
+executables. Development-gate inventory, lifecycle control, validation policy,
+milestone selection, and scientific-reference checks also pass, and
+`git diff --check` is clean.
+
+The capability loss is explicit and narrow. The current checkout no longer
+offers one command that persists all three replays for all 115 rings or
+continues that exact campaign at complete-ring boundaries. The validators,
+independent Julia checker, current production binding, complete released
+denominator, historical exact evidence, and ordinary regression remain. If a
+future checker change selects another durable whole-corpus requalification,
+the minimum harness must be rebuilt for that claim or recovered from Git; this
+historical campaign shell is not retained as a permanent framework.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

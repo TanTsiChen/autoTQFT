@@ -311,6 +311,22 @@ scope, edge adequacy, trust, and minimum consumer before product work reopens.
 Lifecycle coverage is now 59 `live-core`, 1,408 `claim-scoped`, 0 `historical`,
 and 0 `retire` executables.
 
+The eighteenth closed unit removed the released-window watched/Julia G2
+campaign shell: one implementation, one focused control, and one private
+schema totaling 1,844 lines and 73,424 bytes. Its only unique capability was
+one-call persistent orchestration and conservative whole-ring continuation
+for 115 compatibility/watched/Julia replays. The exact historical campaign
+still reopens at its producing revision and remains bound by the production
+validator; a fresh exact-current pre-deletion campaign also completed all 115
+rings with exact projections and false authorities. Current SAT, watched,
+released-corpus, Julia, Kac boundary, lifecycle, gate, policy, milestone, and
+reference controls pass after removal. The validators, independent Julia
+implementation, complete released denominator, exact evidence, and
+production binding remain; future requalification must select a minimum
+current harness instead of preserving this historical campaign framework.
+Lifecycle coverage is now 59 `live-core`, 1,406 `claim-scoped`, 0 `historical`,
+and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

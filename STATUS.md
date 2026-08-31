@@ -1,6 +1,6 @@
 # Project status
 
-Last structural review: 2026-08-30.
+Last structural review: 2026-08-31.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,579 executable sources:
-59 `live-core`, 1,520 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,575 executable sources:
+59 `live-core`, 1,516 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -204,6 +204,18 @@ consumer. The nine independent replay implementations, their focused Julia
 tests, all receipt/schema bytes, and the current 85/88-profile replay consumers
 remain. Retained receipt, current-cardinality, fresh-current, Julia layer-85,
 lifecycle, and scientific-reference controls pass after deletion.
+
+The fourth P1-R unit has removed the unconsumed rank-four 44-plus-1
+interruption-plan cluster: four executables and one private schema totaling
+2,512 source lines. It deeply reopened one historical attempt prefix but, by
+its own contract, never executed a continuation. No importer, launcher, gate,
+dynamic/path binding, current document, or source-bound artifact consumed it.
+The separate retained ring-resume v2 remains the conservative executable
+boundary: only a same-campaign root-last `COMPLETE` ring is copied, incomplete
+ring bytes are discarded, drift or tampering rejects the prior, and all ten
+rings receive fresh C4/C5 replay before the final SP2 batch. The retired plan
+remains recoverable from Git; no completed result, database, or external
+attempt store was changed.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

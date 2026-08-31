@@ -182,6 +182,43 @@ release state, writer state, or product authority. Lifecycle coverage after
 this third unit reports 59 `live-core`, 1,520 `claim-scoped`, 0 `historical`,
 and 0 `retire` executable entries.
 
+## Fourth physical contraction unit
+
+The selected unit was the rank-four resume-v1 cluster created for the exact
+44-complete-plus-1-nonterminal interruption. Its module deeply reopened that
+specific attempt topology, reconstructed the old proposer snapshot, and could
+mint process-local continuation and final-projection comparison capabilities.
+Its public contract and real-integration harness nevertheless stopped at
+read-only checkpoint validation: neither executed request 46 nor completed a
+fresh-output rank-four run.
+
+Static importer, command, gate, generator, dynamic-path, and current-document
+search found no consumer outside the four-file self-test cluster and its
+private schema. Exact SHA-256 search found no current source-bound artifact for
+any of the five files. The only external references were their four
+`claim-scoped` lifecycle rows. The interrupted external attempt bytes and the
+introduction commit remain unchanged and recoverable; current R4 workers run
+different frozen implementations and do not import this cluster.
+
+The retained resume proposition is the separate ring-resume v2. It admits only
+a same-campaign ring whose root-last `COMPLETE` closure reopens under identical
+input, implementation, proposer, verifier, and runtime bindings. It imports no
+operational telemetry, discards every incomplete-ring byte, rejects changed or
+tampered complete roots and prior final markers, and freshly reruns C4/C5 over
+all ten rings plus the final SP2 batch. Its fresh-versus-resumed synthetic
+control requires the same prepublication scientific projection and exercises
+incomplete restart, drift, tamper, post-validity interruption, and verifier
+mismatch failures.
+
+Before deletion both resume-v1 self-controls passed, establishing the exact
+scope being retired, and the retained ring-resume-v2 control passed. After
+deletion the same v2 control, retained rank-four runner/resume controls,
+lifecycle inventory, and scientific-reference checks pass. The unit removes
+four executables and one private schema totaling 2,512 source lines, with no
+replacement wrapper and no change to a completed result or database.
+Lifecycle coverage after this fourth unit reports 59 `live-core`, 1,516
+`claim-scoped`, 0 `historical`, and 0 `retire` executable entries.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

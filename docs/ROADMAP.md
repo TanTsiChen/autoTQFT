@@ -112,6 +112,18 @@ receipt/schema records, and current 85/88-profile consumers remain and pass
 their retained controls. This is wrapper contraction, not retirement of the
 selected independent implementation.
 
+The fourth closed unit removed the rank-four 44-plus-1 interruption-plan
+cluster: four claim-scoped executables and one private schema totaling 2,512
+source lines. That cluster validated one historical attempt topology and
+minted a process-local plan capability, but explicitly did not run a resumed
+request and had no current consumer or source-bound artifact. The retained
+same-campaign ring-resume v2 is the executable policy: reuse only a whole
+root-last `COMPLETE` ring under exact bindings, discard an incomplete ring,
+reject drift or tampering, and freshly replay C4/C5 for all ten rings before
+the final SP2 batch. This deletion changes neither completed databases nor the
+retained external attempt store; the historical validator remains available
+at its Git revision.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

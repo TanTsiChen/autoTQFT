@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import copy
-import os
 from pathlib import Path
 import tempfile
 
@@ -94,10 +93,6 @@ def main():
     assert len({
         CI.canonical_bytes(row["body"]["spec"])
         for row in constructions}) == 8
-    logicals = []
-    exact_runtime_available = bool(
-        os.environ.get("JULIA_BIN", "").strip() and
-        os.environ.get("JULIA_VERIFY_PROJECT", "").strip())
     for construction in constructions:
         body = construction["body"]
         spec = body["spec"]
@@ -110,8 +105,7 @@ def main():
         assert body["structural_checks"]["associativity_checks"] == 64
         assert body["structural_checks"]["symmetrized_rank_over_f2"] == 2
         assert not any(body["authorities"].values())
-        logical = TRANSPORT.complete_scalar_logical_coordinates(spec)
-        logicals.append(logical)
+        TRANSPORT.complete_scalar_logical_coordinates(spec)
     rejects(lambda: CONSTRUCTOR.build_parameter([[0, 0], [0, 0]]),
             "an off-stratum singular matrix")
     rejects(lambda: CONSTRUCTOR.build_parameter([[0, 0], [1, True]]),
@@ -187,39 +181,6 @@ def main():
             "all_materialized_complete_presentations_accounted": True,
             "all_raw_candidate_dispositions_accounted": True,
         }
-        # Runtime-backed work is intentionally one representative here.  The
-        # pure exact constructor/transport checks retain all eight points;
-        # exhaustive arm execution belongs in a monitored calibration.
-        if exact_runtime_available:
-            runtime_plan = EXPERIMENT.build_plan(
-                "v4-representative-runtime-control",
-                "deterministic_control",
-                producer_kind="deterministic_enumerator",
-                producer_ruleset="v4-lexicographic-matrix-selection@v1",
-                proposal_slots=1)
-            runtime_progress = []
-            runtime_evaluation = EXPERIMENT.run_arm(
-                runtime_plan, [control_raw], root=temporary,
-                environment=dict(os.environ),
-                progress=runtime_progress.append)
-            assert [event["state"] for event in runtime_progress] == [
-                "STARTED", "RETURNED"]
-            runtime_row = runtime_evaluation["body"]["rows"][0]
-            assert runtime_row["disposition"] == (
-                EXPERIMENT._TERMINAL_DISPOSITION)
-            assert runtime_row["complete_exact_nfr_materialized"] is True
-            assert runtime_row["ordinary_verifier_outcome"] == "PROVED"
-            assert runtime_row["terminal_success"] is True
-            assert runtime_row["resources"][
-                "proposal_constructor_invocations"] == 1
-            assert runtime_row["resources"][
-                "ordinary_verifier_invocations"] == 1
-            assert runtime_row["resources"][
-                "logical_validity_replay_invocations"] == 1
-            assert runtime_row["resources"][
-                "identity_kernel_invocations"] == 1
-            assert runtime_row["resources"]["solver_invocations"] == 0
-
         noncanonical = control_raw + b"\n"
         rejects(
             lambda: COMPLETION.complete_pointed_bicharacter(
@@ -235,59 +196,12 @@ def main():
                 CI.canonical_bytes(wrong_lane), root=temporary,
                 source_mode="synthetic_regression"),
             "a category-coordinate parameter envelope")
-        rejects(lambda: EXPERIMENT._validate_candidate_for_plan(
-            control_plan, guided_envelope, parameters[0]),
-            "an LLM producer in the deterministic arm")
-
         invalid_plan = EXPERIMENT.build_plan(
             "invalid-slot-control", "deterministic_control",
             producer_kind="deterministic_enumerator",
             producer_ruleset="v4-invalid-slot@v1", proposal_slots=1)
-        progress_events = []
-        invalid_evaluation = EXPERIMENT.run_arm(
-            invalid_plan, [b"{}"], root=temporary, environment={},
-            progress=progress_events.append)
-        assert [event["state"] for event in progress_events] == [
-            "STARTED", "RETURNED"]
-        assert all(
-            event["unit_ordinal"] == event["unit_count"] == 1 and
-            not any(event[name] for name in (
-                "scientific_authority", "execution_authority",
-                "resume_authority", "standalone_authority"))
-            for event in progress_events)
-        original_slot_row = EXPERIMENT._slot_row
-        fixed_row = _synthetic_row(1, "PARAMETER_REJECTED")
-
-        def fixed_slot_row(*_args, **_kwargs):
-            return copy.deepcopy(fixed_row)
-
-        def broken_progress(_event):
-            raise RuntimeError("synthetic broken observation sink")
-
-        try:
-            EXPERIMENT._slot_row = fixed_slot_row
-            observed = EXPERIMENT.run_arm(
-                invalid_plan, [b"{}"], root=temporary, environment={},
-                progress=lambda _event: None)
-            broken = EXPERIMENT.run_arm(
-                invalid_plan, [b"{}"], root=temporary, environment={},
-                progress=broken_progress)
-            assert observed == broken
-
-            failure_events = []
-
-            def failing_slot_row(*_args, **_kwargs):
-                raise RuntimeError("synthetic slot failure")
-
-            EXPERIMENT._slot_row = failing_slot_row
-            rejects(lambda: EXPERIMENT.run_arm(
-                invalid_plan, [b"{}"], root=temporary, environment={},
-                progress=failure_events.append),
-                "an uncaught synthetic slot failure")
-            assert [event["state"] for event in failure_events] == [
-                "STARTED", "FAILED"]
-        finally:
-            EXPERIMENT._slot_row = original_slot_row
+        invalid_evaluation = EXPERIMENT.build_evaluation(
+            invalid_plan, [_synthetic_row(1, "PARAMETER_REJECTED")])
         assert invalid_evaluation["body"]["proposal_accounting"] == {
             "proposal_slot_count": 1,
             "complete_exact_nfr_materialization_count": 0,
@@ -315,9 +229,9 @@ def main():
         _synthetic_row(2, EXPERIMENT._TERMINAL_DISPOSITION, identity_b),
         _synthetic_row(3, "VERIFIER_NORMAL_RETURN_UNRESOLVED"),
     ]
-    control_evaluation = EXPERIMENT._evaluation_document(
+    control_evaluation = EXPERIMENT.build_evaluation(
         control_plan, control_rows)
-    guided_evaluation = EXPERIMENT._evaluation_document(
+    guided_evaluation = EXPERIMENT.build_evaluation(
         guided_plan, guided_rows)
     assert control_evaluation["body"]["proposal_accounting"] == {
         "proposal_slot_count": 3,
@@ -340,12 +254,12 @@ def main():
 
     incomplete_as_success = copy.deepcopy(control_rows)
     incomplete_as_success[2]["terminal_success"] = True
-    rejects(lambda: EXPERIMENT._evaluation_document(
+    rejects(lambda: EXPERIMENT.build_evaluation(
         control_plan, incomplete_as_success),
         "an incomplete proposal counted as terminal success")
     solver_crossing = copy.deepcopy(control_rows)
     solver_crossing[0]["resources"]["solver_invocations"] = 1
-    rejects(lambda: EXPERIMENT._evaluation_document(
+    rejects(lambda: EXPERIMENT.build_evaluation(
         control_plan, solver_crossing),
         "a symmetry calibration row that invoked a solver")
     disagreement = _synthetic_row(
@@ -373,10 +287,10 @@ def main():
     print(
         "theory_symmetry_pointed_bicharacter_method_experiment_test: PASS "
         "stratum=8 exact_nfr=8 matched_bridge=true method_neutral=true "
-        "logical_transport=true representative_terminal_runtime=%s "
+        "logical_transport=true retained_execution_owned_by_public_bridge=true "
         "denominator_retained=true "
         "distinct_identity_accounting=true source_firewall=true "
-        "authority=false" % str(exact_runtime_available).lower())
+        "authority=false")
 
 
 if __name__ == "__main__":

@@ -109,6 +109,12 @@ suggest the parameter; it never supplies a validity verdict. The generic
 category lane may solve pentagon/braiding systems, but every normal-return
 candidate enters the same complete verification and identity boundary.
 
+The matched pointed-V4 model calibration is an aggregate consumer of the
+public `autotqft.evidence.finite_symmetry.run_real` entrypoint, not another
+scientific vertical. Its plan/accounting code compares proposal methods; each
+successful slot is independently retained and publicly reopened by the common
+bridge before the aggregate observation can exist.
+
 GAP is useful for group, cohomology, orbit, and representation computations.
 It is not assumed to replace a symbolic pentagon solver. Backend selection is
 made per exact proposition and fixed workload.

@@ -43,10 +43,18 @@ SP2 identity, and retain a root-last result. Known pointed/braided V4 controls
 pass, including one production-path completion/verifier/identity/reopen
 vertical. This establishes executable search infrastructure, not discovery.
 
+The fixed four-plus-four calibration now delegates every successful slot to
+that same public retained-result bridge; the calibration layer no longer owns
+a second verifier/identity runner. Each terminal slot is therefore a complete
+publicly reopenable category root, and the aggregate observation is written
+last only after all eight roots reopen. A failed partial calibration is not a
+resume source or a completed observation.
+
 The real LLM arm is still an experiment. No real-model yield comparison,
 permanent proposal share, or method advantage has been established. A fixed
 real-model/deterministic calibration and a source-blind symmetry stratum remain
-open roadmap work; all their outputs must use the same exact downstream chain.
+open roadmap work. The remaining calibration blocker is a real configured
+endpoint/model/credential, not a separate scientific execution path.
 
 ### Z5 near-group lane
 

@@ -6,27 +6,20 @@ deterministic complete-N/F/R constructor, ordinary closed-object verifier, and
 scalar SP2 identity kernel.  Producer method is retained as proposal origin
 only; it never changes construction, verification, or identity semantics.
 
-This module writes no scientific state.  Its in-memory exact observation counts
-every proposal slot, including malformed, off-stratum, rejected, unresolved,
-and duplicate submissions.  A success is counted only after complete N/F/R,
-ordinary ``PROVED`` verification, a second exact logical-validity replay, and
-one complete scalar braided orbit identity.  C6/C7 assurance, novelty,
-admission, release, writer, product, and any permanent LLM allocation remain
-outside this calibration.
+This module owns only matched plans, exact slot accounting, and method
+comparison.  Execution and retention belong to the public finite-symmetry
+bridge; keeping verifier or identity calls here would create a second
+scientific path.  C6/C7 assurance, novelty, admission, release, writer,
+product, and any permanent LLM allocation remain outside this calibration.
 """
 
 from __future__ import annotations
 
 import hashlib
-import resource
-import time
 from types import MappingProxyType
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
-from autotqft.completion import finite_symmetry as COMPLETION
-from autotqft.identity import complete_scalar as IDENTITY
-from autotqft.verification import finite_symmetry as VERIFICATION
 from . import pointed_bicharacter as CONSTRUCTOR
 
 
@@ -36,7 +29,6 @@ EVALUATION_SCHEMA = (
     "symmetry-pointed-bicharacter-proposal-method-evaluation@v1-candidate")
 COMPARISON_SCHEMA = (
     "symmetry-pointed-bicharacter-proposal-method-comparison@v1-candidate")
-PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
 _PLAN_PREFIX = "symmetry-pointed-bicharacter-method-plan-sha256-"
 _EVALUATION_PREFIX = (
     "symmetry-pointed-bicharacter-method-evaluation-sha256-")
@@ -271,190 +263,6 @@ def validate_plan_pair(control, guided):
     return left, right
 
 
-def _usage_snapshot():
-    own = resource.getrusage(resource.RUSAGE_SELF)
-    children = resource.getrusage(resource.RUSAGE_CHILDREN)
-    return {
-        "cpu_ns": int(round(
-            (own.ru_utime + own.ru_stime +
-             children.ru_utime + children.ru_stime) * 1_000_000_000)),
-        "self_peak_rss_platform_units": int(own.ru_maxrss),
-        "children_peak_rss_platform_units": int(children.ru_maxrss),
-    }
-
-
-def _resource_delta(started_ns, before, counters):
-    after = _usage_snapshot()
-    return {
-        "elapsed_ns": time.monotonic_ns() - started_ns,
-        "process_tree_cpu_ns": max(0, after["cpu_ns"] - before["cpu_ns"]),
-        "self_peak_rss_platform_units": after[
-            "self_peak_rss_platform_units"],
-        "children_peak_rss_platform_units": after[
-            "children_peak_rss_platform_units"],
-        "peak_rss_unit": "platform-native-getrusage",
-        "proposal_constructor_invocations": counters["constructor"],
-        "ordinary_verifier_invocations": counters["verifier"],
-        "logical_validity_replay_invocations": counters["logical_replay"],
-        "identity_kernel_invocations": counters["identity"],
-        "solver_invocations": 0,
-    }
-
-
-def _parameter_metadata(candidate_raw, root):
-    (
-        candidate, _candidate_reference, _candidate_raw,
-        parameter, _parameter_reference, _parameter_raw,
-    ) = COMPLETION.load_pointed_bicharacter_candidate(candidate_raw, root)
-    return candidate, parameter
-
-
-def _validate_candidate_for_plan(plan, candidate, parameter):
-    method = plan["body"]["proposal_method"]
-    origin = candidate["body"]["origin"]
-    if (
-            origin["producer_kind"] != method["producer_kind"] or
-            origin["producer_ruleset"] != method["producer_ruleset"] or
-            parameter["body"]["stratum_id"] !=
-                CONSTRUCTOR.stratum_document()["stratum_id"]):
-        _reject("symmetry proposal slot differs from its matched plan")
-
-
-def _exact_identity(spec_raw, environment, *, stage_observer=None):
-    """Compatibility callpoint for existing finite-symmetry experiments."""
-    return IDENTITY.compute_complete_scalar_braided_identity(
-        spec_raw, environment, stage_observer=stage_observer)
-
-
-def _finite_symmetry_slot_row(
-        ordinal, candidate_raw, root, environment, *, candidate_loader,
-        candidate_validator, proposer, parameter_rejections,
-        integrity_reject):
-    """Run the shared complete-N/F/R -> verifier -> logical -> SP2 chain.
-
-    The callbacks bind one finite-symmetry parameter family.  This function
-    owns no selection, denominator, comparison, persistence, or resume policy.
-    """
-    started_ns = time.monotonic_ns()
-    before = _usage_snapshot()
-    counters = {
-        "constructor": 0, "verifier": 0, "logical_replay": 0, "identity": 0}
-    row = {
-        "ordinal": ordinal,
-        "submitted_bytes_sha256": (
-            _sha256(candidate_raw) if isinstance(candidate_raw, bytes) else None),
-        "candidate_record_id": None,
-        "parameter_id": None,
-        "matrix_code": None,
-        "proposal_artifact_id": None,
-        "ordinary_verifier_receipt_id": None,
-        "ordinary_verifier_outcome": None,
-        "braided_category_identity_id": None,
-        "disposition": "PARAMETER_REJECTED",
-        "complete_exact_nfr_materialized": False,
-        "terminal_success": False,
-    }
-
-    def observe_identity_stage(observed):
-        if observed != "IDENTITY_KERNEL_INVOKED":
-            raise PointedBicharacterMethodExperimentRejected(
-                "symmetry identity stage observer received an unknown stage")
-        counters["identity"] = 1
-
-    stage = "PARAMETER"
-    try:
-        candidate, parameter = candidate_loader(candidate_raw, root)
-        candidate_validator(candidate, parameter)
-        row["candidate_record_id"] = candidate["candidate_record_id"]
-        row["parameter_id"] = parameter["parameter_id"]
-        row["matrix_code"] = parameter["body"]["matrix_code"]
-        stage = "CONSTRUCTION"
-        counters["constructor"] = 1
-        batch = proposer(
-            candidate_raw, root=root, source_mode="source_blind_discovery")
-        if len(batch.proposal_ids) != 1:
-            integrity_reject(
-                "one symmetry parameter did not produce exactly one proposal")
-        proposal_id = batch.proposal_ids[0]
-        proposal_reference, spec_raw = batch.proposal(proposal_id)
-        row["proposal_artifact_id"] = proposal_reference["artifact_id"]
-        row["complete_exact_nfr_materialized"] = True
-        stage = "VERIFICATION"
-        counters["verifier"] = 1
-        execution = VERIFICATION.verify_complete_presentation(
-            batch, proposal_id, environment=environment)
-        receipt = execution.receipt
-        outcome = receipt["body"]["outcome"]
-        row["ordinary_verifier_receipt_id"] = receipt["receipt_id"]
-        row["ordinary_verifier_outcome"] = outcome
-        if outcome == "PROVED":
-            stage = "IDENTITY"
-            counters["logical_replay"] = 1
-            subject = _exact_identity(
-                spec_raw, environment,
-                stage_observer=observe_identity_stage)
-            row["braided_category_identity_id"] = subject["id"]
-            row["disposition"] = _TERMINAL_DISPOSITION
-            row["terminal_success"] = True
-        elif outcome in {"DISPROVED", "INPUT_INVALID", "INPUT_INCOMPLETE"}:
-            row["disposition"] = "EXACT_VERIFIER_REJECTED"
-        else:
-            row["disposition"] = "VERIFIER_NORMAL_RETURN_UNRESOLVED"
-    except (
-            IDENTITY.CompleteScalarIdentityDisagreement,
-            IDENTITY.CompleteScalarIdentityRejected):
-        row["disposition"] = "IDENTITY_DISAGREEMENT_UNRESOLVED"
-        row["terminal_success"] = False
-        row["braided_category_identity_id"] = None
-    except VERIFICATION.ClosedObjectRejected:
-        row["disposition"] = "OPERATIONAL_UNRESOLVED"
-        row["terminal_success"] = False
-        row["braided_category_identity_id"] = None
-    except parameter_rejections:
-        row["disposition"] = (
-            "PARAMETER_REJECTED" if stage in {"PARAMETER", "CONSTRUCTION"}
-            else "OPERATIONAL_UNRESOLVED")
-        row["terminal_success"] = False
-        row["braided_category_identity_id"] = None
-    except (
-            COMPLETION.FiniteSymmetryCompletionUnavailable,
-            VERIFICATION.ClosedObjectUnavailable,
-            IDENTITY.CompleteScalarIdentityUnavailable,
-            OSError, RuntimeError):
-        row["disposition"] = "OPERATIONAL_UNRESOLVED"
-        row["terminal_success"] = False
-        row["braided_category_identity_id"] = None
-    row["resources"] = _resource_delta(started_ns, before, counters)
-    return row, (
-        None if not row["terminal_success"] else {
-            "proposal_artifact": _copy_exact(proposal_reference),
-            "spec_raw": spec_raw,
-        })
-
-
-def _slot_result(plan, ordinal, candidate_raw, root, environment):
-    return _finite_symmetry_slot_row(
-        ordinal, candidate_raw, root, environment,
-        candidate_loader=_parameter_metadata,
-        candidate_validator=lambda candidate, parameter:
-            _validate_candidate_for_plan(plan, candidate, parameter),
-        proposer=COMPLETION.complete_pointed_bicharacter,
-        parameter_rejections=(
-            COMPLETION.FiniteSymmetryCompletionRejected,
-            CONSTRUCTOR.PointedBicharacterRejected,
-            PointedBicharacterMethodExperimentRejected,
-            TypeError, ValueError,
-        ),
-        integrity_reject=_reject)
-
-
-def _slot_row(plan, ordinal, candidate_raw, root, environment):
-    """Compatibility surface returning only the method-accounting row."""
-    row, _terminal = _slot_result(
-        plan, ordinal, candidate_raw, root, environment)
-    return row
-
-
 def _is_digest(value):
     return (
         type(value) is str and len(value) == 64 and
@@ -622,7 +430,8 @@ def _validate_rows(rows, expected_slots=None, *, allowed_matrix_codes=None):
     return exact_rows
 
 
-def _evaluation_document(plan, rows):
+def build_evaluation(plan, rows):
+    """Build one exact method evaluation from already executed slot rows."""
     exact_plan = validate_plan(plan)
     slots = exact_plan["body"]["budget"]["proposal_slots"]
     exact_rows = _validate_rows(rows, expected_slots=slots)
@@ -763,110 +572,6 @@ def validate_evaluation(document):
     if body.get("verification_resource_accounting") != expected_resources:
         _reject("symmetry method verification-resource accounting changed")
     return exact
-
-
-def _observe_slot(progress, plan, row, state, slot_count):
-    if progress is None:
-        return
-    message = (
-        "submitted_bytes_sha256=%s" % row["submitted_bytes_sha256"]
-        if state == "STARTED" else
-        "disposition=%s matrix_code=%s terminal_success=%s" % (
-            row["disposition"], row["matrix_code"],
-            "true" if row["terminal_success"] else "false"))
-    event = {
-        "schema": PROGRESS_SCHEMA,
-        "lane": "symmetry_pointed_bicharacter_method",
-        "context": "MATCHED_" + plan["body"]["arm"].upper(),
-        "phase": "COMPLETE_CATEGORY_PROPOSAL_SLOT",
-        "unit_kind": "COMPLETE_CATEGORY_PROPOSAL",
-        "unit_id": "slot-%08d" % row["ordinal"],
-        "unit_ordinal": row["ordinal"],
-        "unit_count": slot_count,
-        "state": state,
-        "message": message,
-        "scientific_authority": False,
-        "execution_authority": False,
-        "resume_authority": False,
-        "standalone_authority": False,
-    }
-    try:
-        progress(_copy_exact(event))
-    except Exception:
-        return
-
-
-def _run_arm(
-        plan, candidate_raws, *, root, environment, progress,
-        retain_terminal_presentations):
-    exact_plan = validate_plan(plan)
-    try:
-        submitted = list(candidate_raws)
-    except TypeError as exc:
-        raise PointedBicharacterMethodExperimentRejected(
-            "symmetry method submissions are absent") from exc
-    if len(submitted) != exact_plan["body"]["budget"]["proposal_slots"]:
-        _reject("symmetry method arm must account for every planned slot")
-    rows = []
-    terminals = []
-    for ordinal, candidate_raw in enumerate(submitted, 1):
-        started = {
-            "ordinal": ordinal,
-            "submitted_bytes_sha256": (
-                _sha256(candidate_raw)
-                if isinstance(candidate_raw, bytes) else None),
-        }
-        _observe_slot(progress, exact_plan, started, "STARTED", len(submitted))
-        try:
-            slot_environment = (
-                None if environment is None else dict(environment))
-            if retain_terminal_presentations:
-                row, terminal = _slot_result(
-                    exact_plan, ordinal, candidate_raw, root,
-                    slot_environment)
-            else:
-                row = _slot_row(
-                    exact_plan, ordinal, candidate_raw, root,
-                    slot_environment)
-                terminal = None
-        except Exception:
-            failed = {
-                **started,
-                "disposition": "UNCAUGHT_IMPLEMENTATION_FAILURE",
-                "matrix_code": None,
-                "terminal_success": False,
-            }
-            _observe_slot(
-                progress, exact_plan, failed, "FAILED", len(submitted))
-            raise
-        rows.append(row)
-        if terminal is not None:
-            terminals.append({"ordinal": ordinal, **terminal})
-        _observe_slot(progress, exact_plan, row, "RETURNED", len(submitted))
-    evaluation = _evaluation_document(exact_plan, rows)
-    if retain_terminal_presentations:
-        return evaluation, tuple(terminals)
-    return evaluation
-
-
-def run_arm(plan, candidate_raws, *, root, environment=None, progress=None):
-    """Evaluate exactly the frozen proposal slots without persisting a root."""
-    return _run_arm(
-        plan, candidate_raws, root=root, environment=environment,
-        progress=progress, retain_terminal_presentations=False)
-
-
-def run_arm_with_terminal_presentations(
-        plan, candidate_raws, *, root, environment=None, progress=None):
-    """Evaluate one arm and return every terminal complete exact presentation.
-
-    The returned presentations are ordinary in-memory outputs from the same
-    constructor/verifier/SP2 calls.  They are not a resume source, category
-    database, release artifact, or replacement for the evaluation rows.
-    """
-    return _run_arm(
-        plan, candidate_raws, root=root, environment=environment,
-        progress=progress, retain_terminal_presentations=True)
 
 
 def compare_evaluations(

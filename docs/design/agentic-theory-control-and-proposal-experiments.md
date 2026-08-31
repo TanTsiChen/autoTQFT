@@ -57,7 +57,16 @@ parameter
   -> canonical exact verifier
   -> second logical-validity replay
   -> complete scalar braided SP2 identity
+  -> atomic retained category root and public reopen
 ```
+
+The calibration code owns only frozen 4+4 inputs, resource/accounting rows,
+and method comparison. Every slot delegates execution and retention to the
+ordinary finite-symmetry evidence bridge. `OBSERVATION.json` is written last
+after all eight category roots reopen. If a slot fails, the attempted output
+has no final observation, is not a completed calibration, and is never reused
+as resume data. Aggregate reopen re-reads each frozen candidate and parameter
+and joins both exact byte identities to the corresponding retained member.
 
 The fake backend qualifies transport and failure behavior only. A real-model
 observation exists only when a configured real endpoint produced a validated
@@ -65,7 +74,8 @@ response and run manifest.
 
 ## Success accounting
 
-Each submitted slot receives one terminal disposition. Count at least:
+A completed aggregate observation accounts for every submitted slot. Across
+completed observations and failed operational attempts, distinguish at least:
 
 - malformed or off-stratum response;
 - exact parameter rejection;

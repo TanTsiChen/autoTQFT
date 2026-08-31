@@ -6,11 +6,14 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 import tempfile
 
 import canonical_identity as CI
 from autotqft.completion import finite_symmetry as COMPLETION
+from autotqft.evidence import finite_symmetry as BRIDGE
+from autotqft.evidence import reference as REFERENCE
 from autotqft.search import candidate as CANDIDATE
 import theory_agent_run_manifest as AGENT_RUN
 from . import pointed_bicharacter_calibration as CALIBRATION
@@ -69,7 +72,10 @@ def _manifest(response_raw, *, backend="openai-compat", update=None):
 
 
 def _terminal_row(ordinal, candidate_raw, root):
-    candidate, parameter = EXPERIMENT._parameter_metadata(candidate_raw, root)
+    (
+        candidate, _candidate_reference, _candidate_raw,
+        parameter, _parameter_reference, _parameter_raw,
+    ) = COMPLETION.load_pointed_bicharacter_candidate(candidate_raw, root)
     batch = COMPLETION.complete_pointed_bicharacter(
         candidate_raw, root=root, source_mode="source_blind_discovery")
     reference, spec_raw = batch.proposal(batch.proposal_ids[0])
@@ -116,9 +122,32 @@ def _arm(inputs, plan_key, raws_key):
         rows.append(row)
         terminals.append(terminal)
     return (
-        EXPERIMENT._evaluation_document(inputs[plan_key], rows),
+        EXPERIMENT.build_evaluation(inputs[plan_key], rows),
         tuple(terminals),
     )
+
+
+def _retained_rows(evaluation, terminals, stem):
+    rows = []
+    for terminal in terminals:
+        ordinal = terminal["ordinal"]
+        evaluation_row = evaluation["body"]["rows"][ordinal - 1]
+        result_raw = CI.canonical_bytes({
+            "test": "retained-v4-calibration", "ordinal": ordinal})
+        rows.append({
+            "ordinal": ordinal,
+            "member_directory": "members/%s-%02d" % (stem, ordinal),
+            "result": REFERENCE.build(
+                "synthetic-retained-result-%s-%02d" % (stem, ordinal),
+                BRIDGE.SCHEMA, result_raw),
+            "complete_presentation": terminal["proposal_artifact"],
+            "verification_receipt_id": evaluation_row[
+                "ordinary_verifier_receipt_id"],
+            "braided_category_identity_id": evaluation_row[
+                "braided_category_identity_id"],
+            "public_reopen_passed": True,
+        })
+    return rows
 
 
 def _remint_observation(document):
@@ -165,34 +194,30 @@ def main():
             control, guided,
             control_plan=inputs["control_plan"],
             guided_plan=inputs["guided_plan"])
+        control_retained = _retained_rows(
+            control, control_terminals, "deterministic")
+        guided_retained = _retained_rows(
+            guided, guided_terminals, "llm-guided")
         observation = CALIBRATION._observation(
             inputs, control, guided, comparison,
-            control_terminals, guided_terminals)
+            control_retained, guided_retained)
         assert CALIBRATION.validate_observation(observation) == observation
         assert observation["body"]["response"]["matrix_codes"] == (
             response["matrix_codes"])
-        terminals = observation["body"]["terminal_complete_presentations"]
-        assert len(terminals["deterministic_control"]) == 4
-        assert len(terminals["llm_guided"]) == 4
-        for terminal in (
-                terminals["deterministic_control"] +
-                terminals["llm_guided"]):
-            spec = terminal["presentation"]
-            assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
-                16, 27, 9)
+        retained = observation["body"]["retained_complete_categories"]
+        assert len(retained["deterministic_control"]) == 4
+        assert len(retained["llm_guided"]) == 4
+        assert all(
+            row["public_reopen_passed"] is True
+            for rows in retained.values() for row in rows)
 
         changed = copy.deepcopy(observation)
-        presentation = changed["body"]["terminal_complete_presentations"][
-            "llm_guided"][0]["presentation"]
-        r_key = sorted(presentation["R"])[0]
-        presentation["R"][r_key] = (
-            {"rat": [-1, 1]}
-            if presentation["R"][r_key] == {"rat": [1, 1]} else
-            {"rat": [1, 1]})
+        changed["body"]["retained_complete_categories"][
+            "llm_guided"][0]["complete_presentation"]["sha256"] = "0" * 64
         _remint_observation(changed)
         _rejects(
             lambda: CALIBRATION.validate_observation(changed),
-            "a reminted complete presentation with a stale artifact binding")
+            "a reminted complete-presentation reference with a stale digest")
 
         changed = copy.deepcopy(observation)
         changed["body"]["authorities"]["scientific_authority"] = True
@@ -203,9 +228,9 @@ def main():
 
         changed = copy.deepcopy(observation)
         fake_id = "solver-proposal-sha256-" + "0" * 64
-        changed_terminal = changed["body"][
-            "terminal_complete_presentations"]["deterministic_control"][0]
-        changed_terminal["proposal_artifact"]["artifact_id"] = fake_id
+        changed_retained = changed["body"][
+            "retained_complete_categories"]["deterministic_control"][0]
+        changed_retained["complete_presentation"]["artifact_id"] = fake_id
         changed_evaluation = changed["body"]["deterministic_evaluation"]
         changed_evaluation["body"]["rows"][0][
             "proposal_artifact_id"] = fake_id
@@ -225,28 +250,43 @@ def main():
             lambda: CALIBRATION.validate_observation(changed),
             "a reminted non-content-derived proposal identity")
 
-        original_slot_result = EXPERIMENT._slot_result
-        retained_row = copy.deepcopy(control["body"]["rows"][0])
-        retained_terminal = copy.deepcopy(control_terminals[0])
+        exact_runtime_available = bool(
+            os.environ.get("JULIA_BIN", "").strip() and
+            os.environ.get("JULIA_VERIFY_PROJECT", "").strip())
+        if exact_runtime_available:
+            member = Path(temporary) / "retained-member"
+            row, retained_row = CALIBRATION._retained_slot(
+                inputs["control_plan"], 1, inputs["control_raws"][0],
+                "deterministic-01-candidate.json",
+                input_root=root, member_directory=member,
+                member_relative="members/deterministic-01",
+                repo=str(Path(__file__).resolve().parents[3]),
+                environment=dict(os.environ))
+            reopened = BRIDGE.reopen(member)
+            retained_member = BRIDGE.inspect_retained_result(member, reopened)
+            assert row["disposition"] == (
+                EXPERIMENT._TERMINAL_DISPOSITION)
+            assert row["ordinary_verifier_outcome"] == "PROVED"
+            spec = CI.loads_exact_json(
+                retained_member["complete_spec_raw"].decode("utf-8"))
+            assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
+                16, 27, 9)
+            assert retained_row["result"] == retained_member["result_reference"]
+            assert retained_row["complete_presentation"] == (
+                retained_member["complete_presentation_reference"])
+            assert retained_row["public_reopen_passed"] is True
+            assert retained_member["source_parameter_raw"] == (
+                root / "deterministic-01-parameter.json").read_bytes()
 
-        def fixed_slot_result(*_args, **_kwargs):
-            return copy.deepcopy(retained_row), copy.deepcopy(retained_terminal)
-
-        one_slot_plan = EXPERIMENT.build_plan(
-            "v4-terminal-retention-test", "deterministic_control",
-            producer_kind="deterministic_enumerator",
-            producer_ruleset="v4-terminal-retention-test@v1",
-            proposal_slots=1)
-        try:
-            EXPERIMENT._slot_result = fixed_slot_result
-            retained_evaluation, retained = (
-                EXPERIMENT.run_arm_with_terminal_presentations(
-                    one_slot_plan, [inputs["control_raws"][0]],
-                    root=str(root), environment={}))
-        finally:
-            EXPERIMENT._slot_result = original_slot_result
-        assert retained_evaluation["body"]["rows"] == [retained_row]
-        assert retained == ({"ordinal": 1, **retained_terminal},)
+        parameter_path = root / "deterministic-01-parameter.json"
+        original_parameter_raw = parameter_path.read_bytes()
+        parameter_path.write_bytes(
+            (root / "deterministic-02-parameter.json").read_bytes())
+        _rejects(
+            lambda: CALIBRATION._candidate_metadata(
+                inputs["control_raws"][0], root, inputs["control_plan"]),
+            "a valid but differently bound frozen parameter")
+        parameter_path.write_bytes(original_parameter_raw)
 
         extra = root / "unexpected"
         extra.write_text("unexpected", encoding="utf-8")
@@ -280,14 +320,33 @@ def main():
 
     _rejects(
         lambda: CALIBRATION.run(
-            response_raw, manifest_raw, environment={}),
+            response_raw, manifest_raw,
+            output_directory="unused-with-invalid-environment",
+            environment={}),
         "a run without the exact Julia verifier runtime")
+
+    with tempfile.TemporaryDirectory() as temporary:
+        output = Path(temporary) / "aggregate"
+        output.mkdir()
+        (output / "inputs").mkdir()
+        (output / "members").mkdir()
+        pending = output / CALIBRATION._PENDING_OBSERVATION_FILE
+        pending.write_bytes(b"{}")
+        CALIBRATION._validate_output_topology(
+            output, set(),
+            observation_file=CALIBRATION._PENDING_OBSERVATION_FILE)
+        _rejects(
+            lambda: CALIBRATION._validate_output_topology(output, set()),
+            "a pending observation as a final aggregate root")
+        pending.replace(output / CALIBRATION.OBSERVATION_FILE)
+        CALIBRATION._validate_output_topology(output, set())
 
     print(
         "theory_symmetry_pointed_bicharacter_generated_calibration_test: "
         "PASS slots=4+4 duplicate_slots=2 complete_nfr=8 "
-        "terminal_presentations=8 openai_manifest_required=true "
-        "runtime_execution=UNRUN authority=false")
+        "retained_category_roots=8 openai_manifest_required=true "
+        "public_retained_bridge=%s authority=false" %
+        str(exact_runtime_available).lower())
 
 
 if __name__ == "__main__":

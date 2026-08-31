@@ -120,6 +120,23 @@ vertical can be checked with:
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_campaign_test
 ```
 
+After the harness has produced a real accepted V4 response and matching
+`openai-compat` run manifest, run the fixed calibration into one fresh output
+root outside the repository:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration \
+  --response "$RESPONSE_JSON" \
+  --manifest "$AGENT_RUN_JSON" \
+  --output "$CALIBRATION_OUTPUT"
+
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration \
+  --reopen --output "$CALIBRATION_OUTPUT"
+```
+
+The output is complete only when root-level `OBSERVATION.json` exists. A
+partial root from a failed attempt is diagnostic output, not resume input.
+
 Run repository structure and policy checks with:
 
 ```sh

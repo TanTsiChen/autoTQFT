@@ -619,6 +619,88 @@ executables. It changes no selected GAP proposal, complete category, verifier,
 identity result, retained evidence, completed database, release, writer,
 product, or scientific authority.
 
+## Fourteenth physical contraction unit
+
+The next whole-cluster audit selected the partial ADR-0043 authority diagnostic
+chain. It comprised the v1/v2 authority-acceptance audits, their positive-only
+independent reconstruction, the clean direct-terminal replay, the direct-chain
+execution inventory and its independent reconstruction, all six focused
+controls, six private schemas, and six candidate JSON records. The 12
+executables contained 5,546 lines, the schemas 1,187 lines, and the six
+single-line canonical records 990,039 bytes. The complete unit contained 6,739
+lines and 1,289,586 bytes.
+
+The cluster established only historical partial observations. Its positive
+authority subset bound ten route Runtime roots, three downstream Runtime roots,
+85 profiles, 677 type edges, 170 callback slots, and 179 selected occurrence
+edges. Its direct-chain safety envelope bound 132 statically imported modules,
+138 registered-dynamic modules, and 389 repository files. Its clean replay
+checked one 1,015-artifact/6,639-occurrence terminal graph behind a finite
+31-entrypoint guard. Every record explicitly kept complete negative-boundary
+replay, complete authority-graph reconstruction, complete execution influence,
+exact source closure, portable packaging, fresh release replay, scientific
+authority, release, writer, and product authority false.
+
+Static consumer review found no importer outside the cluster, no ordinary or
+milestone gate entry, no retained package, KB/data object, launcher, current
+document, or source-bound current result. The only external references were
+ADR 0043, dated reports, and the task ledger. Those documents preserve the
+four-closure release rule and the exact historical interpretation; they do not
+select this incomplete implementation as a present product boundary. The six
+candidate JSON records were unreleased authority-free experiment output, not a
+completed database or released artifact.
+
+The exact producing revision `ef4c103d` passed all six controls immediately
+before retirement review. The current pre-deletion tree failed all six closed
+in less than one second each: the two authority audits rejected changed
+callback-source closure, the independent positive inventory rejected the same
+callback drift, the clean replay rejected changed fixed Runtime references,
+the direct-chain inventory rejected a changed adapter binding, and its
+independent reconstruction rejected the changed static module set. Refreshing
+those records would have reminted an unselected historical safety envelope and
+preserved another product framework, so no refresh or compatibility wrapper was
+added.
+
+After physical removal, lifecycle inventory and its control, scientific
+reference checking and its control, development-gate inventory and its control,
+validation-gate policy and its control, and milestone-suite selection all
+passed. The three current G5 package/cardinality/replay boundary controls
+passed; the separately retained current-control Runtime test continued to fail
+closed at its pre-existing callback source-closure drift. With the pinned Julia
+environment loaded, all seven live `autotqft` package controls passed, including
+the production finite-symmetry vertical through complete exact `N/F/R`, the
+qualified closed verifier, SP2 identity, and root-last publication. No
+non-historical working-tree reference to a removed member remained, `git diff
+--check` passed, and the privacy scanner passed its 20-case self-test and all
+8,304 working-tree items.
+
+The removed canonical record SHA-256 values were:
+
+- v1 authority acceptance:
+  `c5d2e4dbc1d81fcaef3d5c73e79420bd74302b30a7542319f201f1cd16c86044`;
+- v2 authority acceptance:
+  `2b5b080116d069321e002c4750e9590be779e36c6c596ce6be0189116e9717e5`;
+- positive independent reconstruction:
+  `b1137e7db47d0a73f2fb7b464ed520c66ce9c1a32bfa528cb25d96e9245e81a5`;
+- clean direct-terminal replay:
+  `0764eae09b187096e29dbf55ec36832f4b9c698dc98feb76fa4c23ed6f7cb301`;
+- direct-chain inventory:
+  `38b9fa72fc0330606a5610e7e61e70e8496ebf3ed906fe6cfd742f60323b5e3f`;
+  and
+- independent direct-chain reconstruction:
+  `f73bd6f3e9869677f019da43813b126f1fd1162542fc55f8fe138fd2773bf8d3`.
+
+This unit removes 12 executable source files, six private schemas, six
+unreleased candidate records, and 12 lifecycle rows with no replacement
+framework. ADR 0043 remains the general release rule. If a later human review
+opens P3/M4, the minimum approved consumer derives its four closures from the
+then-current live retained-result boundary rather than reviving this obsolete
+scalar/A1 diagnostic chain. Lifecycle coverage now reports 59 `live-core`,
+1,423 `claim-scoped`, 0 `historical`, and 0 `retire` executables. No proposal,
+complete category, canonical verifier, identity result, retained category,
+selected independent G5 mathematics, completed database, released artifact,
+release, writer, product, or scientific authority changed.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

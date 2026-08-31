@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,499 executable sources:
-59 `live-core`, 1,440 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,482 executable sources:
+59 `live-core`, 1,423 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -376,6 +376,23 @@ and exact producing revision remain. The separately selected GAP `Rep(G)`
 full-`N` proposal control, complete `N/F/R` bridge, and ordinary proposal
 adapter all pass unchanged. Lifecycle coverage is now 59 `live-core`, 1,435
 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
+The fourteenth P1-R unit has removed the obsolete ADR-0043 partial-authority
+diagnostic cluster: six implementations, six focused controls, six private
+schemas, and six unreleased candidate JSON records totaling 6,739 lines and
+about 1.29 MB. At its producing revision all six controls reproduced the
+authority-acceptance, positive-inventory, clean-terminal, and direct-chain
+safety observations while explicitly leaving complete denial, execution
+influence, source closure, portable packaging, fresh release replay, and every
+authority false. On the unchanged pre-deletion current tree, all six already
+failed closed against changed callback, Runtime, adapter, or module-set
+bindings and had no current caller, gate, package, KB, data, or current-document
+consumer. ADR 0043 and its dated reports retain the four-closure rule and the
+historical observations; a later human-approved product increment starts from
+the live retained-result boundary rather than reviving this stale diagnostic
+implementation. No completed database or released artifact was removed.
+Lifecycle coverage is now 59 `live-core`, 1,423 `claim-scoped`, 0 `historical`,
+and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

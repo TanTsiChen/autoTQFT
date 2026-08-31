@@ -249,6 +249,20 @@ complete exact `N/F/R` bridge, and ordinary proposal adapter remain and pass.
 Lifecycle coverage is now 59 `live-core`, 1,435 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
 
+The fourteenth closed unit removed the stale ADR-0043 partial-authority
+diagnostic cluster: six implementations, six focused controls, six private
+schemas, and six unreleased candidate records totaling 6,739 lines and about
+1.29 MB. The exact producing revision still passes all six historical controls,
+but the current pre-deletion tree fails each one closed because its callback,
+Runtime, adapter, or module-set source binding has changed. No current caller,
+gate, retained package, KB/data object, or current documentation selected the
+cluster. The general four-closure release rule remains in ADR 0043; its old
+positive subset and safety-envelope experiments are not a current product
+implementation. Future P3/M4 work must derive the approved closure from the
+live retained-result consumer selected at that time. No released artifact or
+completed database was deleted. Lifecycle coverage is now 59 `live-core`,
+1,423 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

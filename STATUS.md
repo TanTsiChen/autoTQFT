@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,465 executable sources:
-59 `live-core`, 1,406 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,462 executable sources:
+59 `live-core`, 1,403 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -465,6 +465,22 @@ current checkout deliberately loses only the one-call persisted triple-replay
 campaign and its local whole-ring continuation; Git recovery or a future
 claim-selected minimal harness is required to run that exact orchestration
 again. Lifecycle coverage is now 59 `live-core`, 1,406 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
+
+The nineteenth P1-R unit removes the unactivated own-canon v2 novelty-
+substrate experiment as one whole cluster: primary and independent source-
+universe implementations, their focused control, one candidate manifest, and
+one private schema totaling 2,054 lines and 81,216 bytes. The experiment
+proved fail-closed occurrence routing over the then-current KB, but no current
+consumer, gate, task, artifact binding, or selected scientific claim uses it.
+ADR 0047/0049 subsequently separated internal own-canon identity from the
+three-database-relative comparison denominator, so this old candidate is not
+a current implementation of the accepted discovery route. The released v1
+own-canon replay and its exact-N/negative-separation control remain, as do the
+current complete-category verifier and identity/equivalence owners. Reopening
+the retired v2 experiment requires Git recovery; future external comparison
+must instead implement the current source-role policy with a minimum selected
+consumer. Lifecycle coverage is now 59 `live-core`, 1,403 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid

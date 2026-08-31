@@ -20,6 +20,14 @@ does not change these release nonclaims.
 > informs proposals and scientific interpretation without defining a finite
 > completeness denominator.
 
+> **P1-R19 implementation retirement (2026-08-31):** the unactivated
+> own-canon v2 novelty-substrate implementation named in this point-in-time
+> graph has been removed from the current checkout and remains recoverable
+> from Git. The released v1 replay remains at its historical scope. A future
+> discovery consumer must implement ADR 0047/0049's separate internal-identity
+> and source-native three-database comparison boundaries rather than revive
+> the older candidate by default.
+
 ## Safepoint
 
 The fourth current-byte scalar/A1 full vertical exited zero after 8,183.01
@@ -64,10 +72,11 @@ route-scoped immutable releases
 The discovery path may run in parallel but cannot replace any product-genesis
 edge.
 
-The current novelty consumer is not yet on that discovery path: frozen v1 is
-historical compatibility, own-canon v2 is candidate-only, and no typed
-four-source novelty action exists.  The source-role/profile decision and exact
-activation order are recorded in the
+At this safepoint the novelty consumer was not yet on that discovery path:
+frozen v1 was historical compatibility, own-canon v2 was candidate-only, and
+no typed four-source novelty action existed. The v2 candidate was later
+retired under the successor boundary above. The historical source-role/profile
+analysis is recorded in the
 [novelty-v2 activation audit](stage1-novelty-v2-activation-audit-2026-08-08.md).
 
 ## Dependency defects that must be repaired

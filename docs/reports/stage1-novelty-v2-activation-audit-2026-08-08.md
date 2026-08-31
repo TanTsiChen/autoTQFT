@@ -14,13 +14,23 @@ writer, product, external-union, or genesis authority.
 > is separate internal deduplication, and open literature is agent proposal and
 > theorem-strategy knowledge rather than an admission gate.
 
+> **P1-R19 implementation retirement (2026-08-31):** the candidate primary,
+> independent replay, focused control, manifest, and private schema described
+> below were never activated and have been removed from the current checkout.
+> Their exact historical implementation remains recoverable from Git. The
+> released v1 own-canon replay remains; any future discovery implementation
+> must follow ADR 0047/0049's separate internal-identity and three-database
+> source-role boundaries rather than revive this older novelty model by
+> default.
+
 ## Outcome
 
-The source-universe v2 candidate is the correct fail-closed substrate, but the
-repository does not yet have a released v2 own-canon universe, a typed novelty
-consumer, a source-profile-aware comparison layer, or a main-agent novelty
-action.  The historical novelty dossier cannot consume the current typed
-source universes.
+At the time of this audit, the source-universe v2 candidate demonstrated the
+required fail-closed occurrence-routing semantics, but the repository had no
+released v2 own-canon universe, typed novelty consumer, source-profile-aware
+comparison layer, or main-agent novelty action. The historical novelty
+dossier could not consume the typed source universes. That unactivated
+candidate has since been retired under the successor policy noted above.
 
 Before implementation, one human scientific-policy decision is required:
 
@@ -165,7 +175,12 @@ accounted.  Necessary-invariant routing is therefore both cheaper and
 scientifically exact, while unresolved buckets retain the complete heavy
 equivalence obligation.
 
-## Implementation order
+## Historical implementation order (superseded)
+
+The following was the proposed order at this audit's safepoint. It is retained
+as decision history, not as the current roadmap. ADR 0047/0049 replaced the
+four-source novelty model, and P1-R19 retired the unactivated v2 implementation
+described in item 2.
 
 1. Make and version the source-role plus invariant-profile human decision.
 2. Release own-canon v2 with exact definition, schemas, primary and independent

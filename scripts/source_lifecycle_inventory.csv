@@ -1321,9 +1321,6 @@ prototype/source_universe_own_canon.py,claim-scoped
 prototype/source_universe_own_canon_independent.py,claim-scoped
 prototype/source_universe_own_canon_release.py,claim-scoped
 prototype/source_universe_own_canon_test.py,claim-scoped
-prototype/source_universe_own_canon_v2_candidate.py,claim-scoped
-prototype/source_universe_own_canon_v2_candidate_test.py,claim-scoped
-prototype/source_universe_own_canon_v2_independent.py,claim-scoped
 prototype/source_universe_test.py,claim-scoped
 prototype/spec_v3_e2e_test.py,claim-scoped
 prototype/spine_origin.py,claim-scoped

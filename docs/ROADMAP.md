@@ -327,6 +327,20 @@ current harness instead of preserving this historical campaign framework.
 Lifecycle coverage is now 59 `live-core`, 1,406 `claim-scoped`, 0 `historical`,
 and 0 `retire` executables.
 
+The nineteenth closed unit removed the unactivated own-canon v2 novelty-
+substrate experiment: primary and independent implementations, one focused
+control, one candidate manifest, and one private schema totaling 2,054 lines
+and 81,216 bytes. It had demonstrated fail-closed occurrence routing but had
+no consumer beyond its own control, no selected artifact, and no current
+discovery authority. ADR 0047/0049 now make internal own-canon identity and
+the occurrence-preserving three-database comparison separate propositions;
+the old v2 candidate implemented neither current end-to-end route. The
+released v1 own-canon replay remains available, while future external-
+comparison work must begin from the accepted source-native role policy and a
+minimum current consumer rather than preserving this obsolete substrate.
+Lifecycle coverage is now 59 `live-core`, 1,403 `claim-scoped`, 0 `historical`,
+and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

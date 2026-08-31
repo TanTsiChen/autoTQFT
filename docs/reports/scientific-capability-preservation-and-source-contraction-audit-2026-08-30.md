@@ -1013,6 +1013,80 @@ future checker change selects another durable whole-corpus requalification,
 the minimum harness must be rebuilt for that claim or recovered from Git; this
 historical campaign shell is not retained as a permanent framework.
 
+## Nineteenth physical contraction unit
+
+The next bounded audit selected the unactivated own-canon v2 novelty-
+substrate experiment as one complete unit: a 650-line primary implementation,
+a 785-line independent implementation, a 405-line adversarial control, a
+92-line candidate manifest, and a 122-line private schema. The five files
+totaled 2,054 lines and 81,216 bytes, plus three lifecycle rows. Their
+pre-removal SHA-256 values were:
+
+- primary implementation:
+  `631ec378ec10dddb4e5027c848cec4c3a1a72123596e059d85f1305ded4d0818`;
+- independent implementation:
+  `c410637f8205a4cbfa642a5a97387ce3096a003eb4717aa4bca789ef462dd06d`;
+- focused control:
+  `498626e6443cfc56ce1adfa548428105baffdb4cec68da3b175c5e0b1879373f`;
+- candidate manifest:
+  `64613912f163c38ca1e914cac5b00f4360abae89f738acfbabb2511d6029a672`;
+  and
+- private schema:
+  `0039248af59fd27b326d2064d26423fa1c7b6184f47f1e17e37906f8218a0ff5`.
+
+The experiment's proposition was real but superseded and unselected. It
+losslessly assigned every raw own-KB object occurrence to a finite positive,
+negative, known-quarantine, or fail-closed unknown route and independently
+replayed exact rank/N mappings. It never became a released universe, identity
+owner, novelty consumer, writer, product path, or three-database comparison
+scope. Static import, path, gate, task, artifact, process, and current-document
+review found no consumer beyond its own focused control and the historical
+activation audit. Its candidate manifest and schema were private to the same
+unit. A repository-wide wording review found two other dated reports that
+still described v2 as a future action; both now carry explicit ADR 0047/0049
+and P1-R19 successor corrections instead of silently presenting the retired
+candidate as current work.
+
+ADR 0047 and ADR 0049 changed the relevant scientific architecture after the
+experiment. Exact internal own-canon identity is separate from the
+occurrence-preserving AnyonWiki/GHY/finite-Kac denominator, and the first
+external comparison policy derives source-native reference roles rather than
+using this own-KB novelty partition. The immutable released v1 own-canon
+universe and its independent replay remain available at their exact historical
+scope; they are not promoted into a live selector for new data. Current exact
+category verification and identity/equivalence owners are also unchanged.
+
+The exact pre-removal adversarial control passed in 0.27 seconds. A full
+current-KB generation returned 5,566 records over 5,570 source items: 5,524
+category references, 24 negative metadata records, 12 known-quarantine
+records, zero unknown-quarantine records, and six positive-witness references.
+The emitted 19,592,101-byte universe document had SHA-256
+`59687aef6f8cab57f1327c60c3f70dad367e0902ebe20e9a7be75c2b8cdbb56f`.
+Fresh primary replay passed in 36.83 seconds and the independent replay passed
+in 11.16 seconds with the same complete counts. The retained released-v1
+own-canon control independently passed complete KB/evidence membership,
+negative-claim separation, exact-N mapping, mutation fail-closure, and its
+selected replay.
+
+After physical removal, the retained own-canon and generic source-universe
+controls pass, as do lifecycle inventory, the exact 39-entry development-gate
+inventory, validation policy, milestone selection, and scientific-reference
+checks. The configured production finite-symmetry vertical also passes all
+three known families and one real complete `N/F/R` materialization, qualified
+exact verification, SP2 identity, root-last publication, public reopen, and
+negative controls in 26.22 seconds. Lifecycle coverage is 59 `live-core`,
+1,403 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
+The capability loss is explicit. The current checkout cannot regenerate or
+independently replay that old fail-closed v2 own-KB occurrence partition.
+Selecting its historical proposition again requires Git recovery. A future
+current discovery implementation must instead start from ADR 0047/0049's
+separate internal-identity and source-native three-database role contracts,
+with a minimum selected consumer and proposition-sized controls; this retired
+candidate is not retained as speculative scaffolding. No proposal result,
+complete category, verifier verdict, identity result, completed database,
+release, writer, product, novelty, or scientific authority changes.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

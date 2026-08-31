@@ -6,6 +6,14 @@ Status: blocking findings repaired and focused controls pass; the worktree is
 still a moving development snapshot and is not a frozen release, database, or
 scientific-claim authority.
 
+> **ADR-0047/0049 and P1-R19 successor correction (2026-08-31):** the
+> source-universe v2 novelty substrate proposed below was never activated and
+> its implementation has been retired from the current checkout. Internal
+> own-canon identity and the occurrence-preserving AnyonWiki/GHY/finite-Kac
+> comparison are now separate propositions. Future discovery work must follow
+> the source-native three-database role policy; Git retains the exact older
+> experiment.
+
 ## Audit rule
 
 The audit ranks scientific correctness, accuracy, completeness, and rigor
@@ -127,8 +135,10 @@ Before this development line can be treated as a frozen milestone:
    decision, and the accepted D5 causal attempt/topology plus archive-aware
    consumer remain mandatory before production activation, not prerequisites
    for preserving this explicit no-authority candidate milestone;
-3. activate successor novelty only through the source-universe v2 path before
-   any unknown-category claim;
+3. the then-planned source-universe v2 novelty path was never activated; the
+   successor discovery implementation must instead close ADR 0047/0049's
+   exact internal-identity and source-native three-database comparison
+   propositions before any `THREE_DATABASE_UNMATCHED` claim;
 4. update the append-only task ledger and checkpoint to the exact current
    evidence;
 5. freeze the complete outbound byte manifest, rerun all tests affected by the

@@ -307,6 +307,7 @@ prototype/braided_campaign.py,claim-scoped
 prototype/braided_campaign_test.py,claim-scoped
 prototype/candidate_equivalence.py,claim-scoped
 prototype/candidate_equivalence_progress_test.py,claim-scoped
+prototype/candidate_equivalence_test.py,claim-scoped
 prototype/canonical_gauge_lattice.py,claim-scoped
 prototype/canonical_gauge_lattice_incremental_candidate.py,claim-scoped
 prototype/canonical_gauge_lattice_incremental_candidate_test.py,claim-scoped
@@ -933,8 +934,6 @@ prototype/negative_test.py,claim-scoped
 prototype/nocat_recert.py,claim-scoped
 prototype/nocat_recert_test.py,claim-scoped
 prototype/nocat_solver_contract_test.py,claim-scoped
-prototype/novelty_dossier.py,claim-scoped
-prototype/novelty_dossier_test.py,claim-scoped
 prototype/numberfield.py,claim-scoped
 prototype/numberfield_test.py,claim-scoped
 prototype/obstructions.py,claim-scoped

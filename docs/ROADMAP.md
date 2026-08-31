@@ -352,6 +352,23 @@ scope, edge-adequacy, trust, and activation review. Lifecycle coverage is now
 59 `live-core`, 1,401 `claim-scoped`, 0 `historical`, and 0 `retire`
 executables.
 
+The twenty-first closed unit removed the compatibility-only
+`novelty-dossier@v1` module, its mixed 706-line dossier/equivalence control,
+and three private schemas totaling 2,594 lines and 102,761 bytes. The module
+registered no real finite-source or literature replayer, had no current
+consumer or retained result, and could only return a real reference claim as
+unresolved. ADR 0047's current boundary remains: typed finite-source
+comparison follows terminal internal identity, while open literature is a
+separate candidate-bound human review rather than a finitely exhaustive search
+universe. A new 188-line control preserves the selected
+`candidate-equivalence@v1` exact outcome and fail-closed propositions without
+retaining the dossier; the net source/schema contraction is 2,406 lines and
+96,250 bytes. All source-local universe implementations, three-database role
+separation, and the active complete-category path remain. Reusing the exact
+legacy envelope requires Git recovery; future novelty work starts from a
+selected minimum current consumer. Lifecycle coverage is now 59 `live-core`,
+1,400 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

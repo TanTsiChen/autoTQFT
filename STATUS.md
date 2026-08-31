@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,460 executable sources:
-59 `live-core`, 1,401 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,459 executable sources:
+59 `live-core`, 1,400 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -493,6 +493,26 @@ remain. This removes old product compatibility code; it does not retract the
 historical product experiment or open P3. Lifecycle coverage is now 59
 `live-core`, 1,401 `claim-scoped`, 0 `historical`, and 0 `retire`
 executables.
+
+The twenty-first P1-R unit removes the legacy `novelty-dossier@v1`
+implementation, its 706-line mixed dossier/equivalence control, and three
+private schemas: 2,594 lines and 102,761 bytes. The v1 source and literature
+replay registries contained no released replayer, so every real dossier
+remained unresolved; there was no current caller, gate, process, retained
+result, data-root binding, or source-bound artifact. The accepted discovery
+design instead compares a terminal complete category against typed finite
+sources and treats open literature as a separate candidate-bound human review.
+The selected scalar pair proposition is not left untested: a new 188-line
+`candidate_equivalence_test.py` retains its exact equivalent, distinct,
+N-only, incomplete, matrix, invalid-input, runtime, forgery, and byte-binding
+controls without importing the retired dossier. This is a net contraction of
+2,406 source/schema lines and 96,250 bytes. All source-universe
+implementations, internal identity, three-database roles, and the complete-
+category verifier/evidence path remain. Historical v1 compatibility evidence
+remains in Git and its audit records; selecting a future novelty claim requires
+a minimum current consumer rather than reviving the obsolete exhaustive-
+literature envelope. Lifecycle coverage is now 59 `live-core`, 1,400
+`claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

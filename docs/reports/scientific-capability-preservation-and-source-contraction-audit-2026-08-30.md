@@ -1118,6 +1118,81 @@ preserving this now-orphaned compatibility adapter. Lifecycle coverage becomes
 executables. No proposal, category, identity, completed database, release,
 writer, product, or scientific authority changes.
 
+## Twenty-first physical contraction unit
+
+The next whole-consumer audit selected the compatibility-only
+`novelty-dossier@v1` cluster. The candidate contained one 1,159-line
+implementation, its mixed 706-line dossier/equivalence control, and three
+private schemas of 402, 166, and 161 lines: 2,594 lines and 102,761 bytes in
+total. Their pre-removal SHA-256 values were:
+
+- implementation:
+  `867f6281a5ab1c7ca4e5ba8fb1b0f8a6be0c30fd8afa97460b7d5883b1386794`;
+- mixed control:
+  `fdf9ac015c130abcf2c918d19e8a11d1ed26b12a0826aca142d45fa339b60799`;
+- dossier schema:
+  `b4e5867bdc08d0ab33e274eb069f44656526e2a99423b543f680384916da9098`;
+- finite-source inventory schema:
+  `d9236e1dcb84c8b454f9d75fa19565e06cde5355c0a884895e29b9ae249368ed`;
+  and
+- literature-scope schema:
+  `9c0c704ce8d4229c4ffcb888113ffeef1691281764f1cc6123843d5fdd542599`.
+
+The implementation itself declares the boundary that makes it obsolete. All
+four finite-source universe and record-mapping replayers and the literature
+replayers are `None`; a real dossier can therefore close neither source
+authentication nor its reference claim. The v1 schema models literature as a
+finite versioned universe, while ADR 0047's accepted route uses exact typed
+finite-source comparison plus a separate candidate-bound human open-world
+review. Static importer, schema-ID, gate, task-owner, process, tracked-path,
+data-root, and external-work-result searches found no current consumer beyond
+the mixed control and historical decision/report/ledger records. No retained
+category, database, source-universe result, or released component binds these
+five files.
+
+The first deletion draft exposed an important non-weakening issue: the mixed
+control also exercised the still-selected scalar
+`candidate-equivalence@v1` pair decision. Removing that control without a
+replacement would have silently weakened exact equivalence coverage. The
+final unit therefore adds one 188-line, 6,511-byte proposition-sized
+`candidate_equivalence_test.py`, with SHA-256
+`f2076f4b34701d11a6d0076a0717467a1ed4c51dd05f5d2a3eaaf4ecb15b2566`.
+It imports no dossier code and directly checks exact relabeling equivalence,
+braiding separation, exhaustive N-only necessary-invariant exclusion,
+incomplete and matrix nonterminal outcomes, invalid based-ring input, runtime
+attestation mismatch, forged terminal rejection, guarded output paths, and
+exact reference-byte binding. This is a control extraction, not a replacement
+novelty framework.
+
+The complete pre-removal mixed control passed from a frozen safe copy of exact
+commit `bda65355f8c9dee7998bba4270239d42437e3375`, including its synthetic
+all-source/literature accounting and mutation rejection. The extracted test
+then passed from frozen post-contraction tree
+`44d21903ccbdaa2538d42a7f5a1455b6cf0e99b0`, as did the existing operational-
+progress control with 15 phase events. The retained generic, AnyonWiki, GHY,
+Kac, and own-canon source-universe tests all pass, and the current three-
+database category-reference policy still accounts for all 3,848 records with
+roles `2659/110/653/426` and zero exact positives.
+
+The gross obsolete-cluster removal is 2,594 lines and 102,761 bytes; after the
+focused equivalence control is added, the net source/schema contraction is
+2,406 lines and 96,250 bytes. One executable lifecycle row is removed net, so
+coverage becomes 59 `live-core`, 1,400 `claim-scoped`, 0 `historical`, and 0
+`retire`. Candidate equivalence, its Julia exact kernel, every source-universe
+implementation, internal identity, three-database role separation, and the
+active complete-category verifier/evidence path remain.
+
+The capability loss is explicit. The current checkout no longer builds or
+validates the exact legacy `novelty-dossier@v1` envelope. Its historical
+compatibility evidence remains recoverable from Git and recorded in the
+decision, audit, and task histories. If a future terminal candidate selects a
+novelty proposition, its minimum current consumer must join typed finite-
+source results and the separately reviewed open-literature evidence; the
+obsolete exhaustive-literature envelope is not revived by default. No
+proposal, complete category, verifier verdict, identity result, completed
+database, three-database status, novelty, release, writer, product, or
+scientific authority changes.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

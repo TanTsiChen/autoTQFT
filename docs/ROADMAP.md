@@ -186,7 +186,18 @@ JSON, the flat current generator, and selected G5 replay remain; the twelve
 candidate SHA-256 values are unchanged. The ordinary gate now also binds its
 own `prototype/` import root, without changing its 39-entry G0/G1 scope.
 
-The next candidate unit is intentionally retained. The claim-selected G5
+The tenth closed unit removed 13 unconsumed scalar/A1 one-shot artifact
+writers, totaling 568 source lines. The frozen authority, direct-chain,
+execution-boundary, Runtime, and profile candidate JSON files and their
+implementation/validator modules remain; so do the three consumed current or
+semantic-seed writers. Static path and digest searches found no current or
+external consumer of the retired entrypoints. All 13 candidate digests are
+unchanged, the G5 Python controls and independent Julia replay pass, and the
+old current-source Runtime tests retain their same fail-closed drift errors.
+Lifecycle coverage is now 59 `live-core`, 1,446 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
+
+The broader G5 candidate unit is intentionally retained. The claim-selected G5
 milestone entry still consumes the fresh-current scalar/A1 package and its
 unique independent Julia replay. A changed current Runtime identity prevents
 the old occurrence observation from serving as a current reconstruction, but

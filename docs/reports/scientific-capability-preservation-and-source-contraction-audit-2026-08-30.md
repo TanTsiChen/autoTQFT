@@ -455,6 +455,53 @@ verifier/identity content, and explicit nonclaims do not change. No category
 algebra, verifier result, identity result, completed database, immutable
 artifact, release, writer, product, or scientific authority changes.
 
+## Tenth physical contraction unit
+
+The next bounded review separated the selected fresh-current scalar/A1 G5
+mathematics from 13 older one-shot artifact writer entrypoints. The retired
+files covered the authority-audit v1/v2, authority-positive independent
+receipt, direct-chain inventory and independent receipt, execution-boundary,
+external-runtime, profile registry/callback/component/effective projections,
+repository-byte envelope, and Runtime candidate. Together they contained 568
+source lines. Each writer only constructed or independently replayed a
+retained document, atomically replaced one canonical JSON target, and in some
+cases printed its digest.
+
+Exact basename, module-stem, and source-file SHA-256 searches found no
+importer, launcher, ordinary or milestone gate entry, current-document
+command, tracked source closure, or nonhistorical consumer. The same path and
+digest search under the configured external data root found no binding. Three
+different writers are deliberately retained: the current profile-registry
+snapshot and callback-binding writers are consumed by their current binding
+control, and the semantic-seed writer is consumed by its focused test.
+
+This is writer-glue contraction, not retirement of the scalar/A1 scientific
+cluster. The implementation and validator modules, schemas, all frozen
+candidate JSON, fresh-current package and receipt contracts, the 37--85
+root-derived cardinality path, and the unique independent Julia replay remain.
+Before and after deletion, four focused Python controls passed the isolated
+G5 command boundary, exact package/receipt binding, two-F/four-joint-F/R/A1
+accounting, finite equivalence partition, unique A1 intersection, and complete
+current-terminal cardinality. The Julia replay independently passed the full
+pointed-rank-two coordinate, gauge/automorphism, pentagon, hexagon, partition,
+and exclusive-publication controls. The 85-profile registry snapshot control
+also passed.
+
+The pre-existing current-source failures remain the same fail-closed
+diagnostics after deletion: the composite Runtime and authority-positive
+replay reject changed callback source bytes; the direct-chain replay rejects
+its stale module set; and the execution-boundary candidate rejects its stale
+selected policy. Those failures neither authorize deletion of the G5
+mathematics nor require regenerating completed artifacts. Direct SHA-256
+comparison preserves every one of the 13 candidate JSON files byte for byte.
+
+This unit removes 13 executables and 13 lifecycle rows without a replacement
+wrapper. Lifecycle coverage now reports 59 `live-core`, 1,446 `claim-scoped`,
+0 `historical`, and 0 `retire` executable entries. The G5 selector still
+names exactly one explicit archive/package/absent-output replay. No category
+algebra, verifier, identity, finite package, completed database, release,
+writer, product, or scientific authority changes.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

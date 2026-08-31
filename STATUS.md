@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,518 executable sources:
-59 `live-core`, 1,459 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,505 executable sources:
+59 `live-core`, 1,446 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -306,9 +306,25 @@ values are unchanged. The same increment makes the ordinary gate bind
 `prototype/` from its own checkout instead of relying on caller
 `PYTHONPATH`; its 39-entry G0/G1 inventory and scientific scope are unchanged.
 
-The next proposed contraction boundary was rejected rather than forced. The
-fresh-current scalar/A1 G5 package and independent replay cluster remain
-selected by the explicit scientific-milestone suite, and its Julia replay is
+The tenth P1-R unit has removed 13 unconsumed scalar/A1 artifact writer
+entrypoints, totaling 568 source lines. They were one-shot canonical-JSON
+publishers for frozen authority, direct-chain, execution-boundary, Runtime,
+and profile candidates; none had an importer, launcher, gate entry, current
+document command, tracked or external source binding, or selected milestone
+consumer. Their implementation/validator modules, schemas, all 13 candidate
+JSON files, the current profile snapshot/callback writers, the semantic-seed
+writer, and the selected G5 package and independent Julia mathematics remain.
+All 13 candidate file digests are unchanged. The G5 Python package/receipt/
+cardinality controls and independent Julia algebra replay pass before and
+after removal. The older composite Runtime keeps the same callback-source,
+module-set, and execution-policy fail-closures; contraction neither remints
+nor repairs it. Lifecycle coverage is now 59 `live-core`, 1,446
+`claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
+The broader proposed G5 contraction boundary remains rejected rather than
+forced. The fresh-current scalar/A1 G5 package and independent replay cluster
+remain selected by the explicit scientific-milestone suite, and its Julia
+replay is
 the unique current implementation that reconstructs both F, all four joint
 F/R, and A1 presentations, the complete pointed-rank-two gauge/automorphism
 partition, and the unique scalar/A1 intersection. A current occurrence check

@@ -146,6 +146,42 @@ provisional R4 output, or precomputed unavailable registration may substitute.
 Lifecycle coverage after this second unit reports 59 `live-core`, 1,529
 `claim-scoped`, 0 `historical`, and 0 `retire` executable entries.
 
+## Third physical contraction unit
+
+The next audit first rejected a tempting but invalid unit: the numbered Atlas
+Runtime files are not a self-contained version ladder. They remain coupled to
+numbered validator and subject registries, category-v2 release candidates,
+frozen G4/G5 reconstruction, current flat-runtime differentials, and exact
+source-bound artifacts. Removing only the Runtime filenames would fragment the
+consumer and evidence boundary; auditing that larger family remains separate
+work.
+
+The selected bounded unit was instead the nine lowercase Julia CLI drivers
+for the independent scalar/A1 layer-37, 49, 58, 62, 66, 70, 80, 83, and 85
+milestones. Static search found no importer, external path or source binding,
+ordinary-gate entry, generator, or current consumer. Each driver included the
+corresponding retained `src/ScalarA1ReleaseIndependentLayer*Replay.jl` module
+and repeated the same exclusive, write-once receipt publication code. The
+completed receipts already exist and no current replay invokes these CLIs.
+
+This unit deliberately does not remove or flatten the independent mathematics.
+All nine nested Julia replay modules remain because the current 85/88-profile
+and fresh-current independent consumers use them. Their focused Julia tests,
+the Python exact-receipt controls, all nine immutable candidate receipts, and
+all nine schemas also remain. Before deletion the exact receipt controls for
+layers 37 through 83 passed over their complete recorded artifact and
+occurrence sets. After deletion, the current root-derived 37--85 cardinality
+boundary, fresh-current independent receipt contract, complete layer-85
+receipt projection, Julia layer-85 registry/receipt tests, lifecycle inventory,
+and scientific-reference checks passed.
+
+The unit removed nine claim-scoped executable files and 827 source lines with
+no replacement wrapper. It changes no category algebra, independent replay
+implementation, receipt bytes, schema bytes, verifier, identity result,
+release state, writer state, or product authority. Lifecycle coverage after
+this third unit reports 59 `live-core`, 1,520 `claim-scoped`, 0 `historical`,
+and 0 `retire` executable entries.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

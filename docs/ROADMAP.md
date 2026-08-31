@@ -103,6 +103,15 @@ A rank-four action is deliberately implemented only after a complete terminal
 result exists, so its actual bytes and derived occurrence denominator can
 drive one minimal adapter rather than a speculative framework.
 
+The third closed unit removed nine unconsumed Julia CLI drivers for the
+layer-37-through-layer-85 independent scalar/A1 replay milestones, totaling
+827 source lines. Each duplicated the same write-once publication wrapper;
+none was imported, path-bound, gate-selected, or needed to reopen a retained
+receipt. The independent replay mathematics, focused tests, immutable
+receipt/schema records, and current 85/88-profile consumers remain and pass
+their retained controls. This is wrapper contraction, not retirement of the
+selected independent implementation.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

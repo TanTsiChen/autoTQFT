@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,591 executable sources:
-59 `live-core`, 1,532 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,579 executable sources:
+59 `live-core`, 1,520 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -58,9 +58,12 @@ The source-level Evans--Gannon exact equivalence kernel is available. The
 current refactor adds one minimal bridge that revalidates an exact invariant,
 reconstructs every Cuntz N/F coordinate, and requires canonical byte equality
 with the complete presentation. A Z3 safe-copy positive/negative control passes
-24/24. Clean Z5 replay, positive-verifier-parent joins, and the terminal
-selected partition remain open. Provisional dirty-worktree source/F and pair
-documents are not current evidence.
+24/24. A clean frozen survivor-10-versus-7 run has reconstructed both complete
+presentations, built an exact relative coefficient home, and entered the first
+of four exact relabelling standard-basis calls with native Singular progress;
+it has no terminal pair disposition. Positive-verifier-parent joins and the
+terminal selected partition remain open. Provisional dirty-worktree source/F
+and pair documents are not current evidence.
 
 ### Rank-four category lane
 
@@ -144,7 +147,7 @@ extraction wave:
 - ordinary-gate contraction and source-boundary checks;
 - conservative Z5 source-to-F extraction from a failed dirty experiment;
 - cleanup from more than twenty temporary worktrees to one main development
-  worktree, two active frozen computations, and the retained completed A1
+  worktree, separately frozen computations, and the retained completed A1
   safe-copy result; and
 - replacement of duplicated current-status documentation followed by a second
   repository-wide code/document consistency review;
@@ -185,6 +188,14 @@ retained ten-ring/214-row R4 manifest/runner controls and generic 31-by-3,848
 external-action accounting control pass before and after deletion. A minimal
 rank-four adapter remains a real post-result TODO, not code to preserve before
 the exact result bytes and occurrence denominator exist.
+
+The third P1-R unit has removed nine unused layer-37-through-layer-85 Julia
+CLI drivers (827 source lines). They duplicated one write-once receipt
+publication wrapper and had no importer, path binding, gate entry, or current
+consumer. The nine independent replay implementations, their focused Julia
+tests, all receipt/schema bytes, and the current 85/88-profile replay consumers
+remain. Retained receipt, current-cardinality, fresh-current, Julia layer-85,
+lifecycle, and scientific-reference controls pass after deletion.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

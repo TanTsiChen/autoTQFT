@@ -841,6 +841,101 @@ No proposal, complete category, canonical verifier, identity result, retained
 category, selected independent evidence, completed database, released
 artifact, release, writer, product, or scientific authority changed.
 
+## Seventeenth physical contraction unit
+
+The next whole-consumer audit selected the specialized four-level A1
+construction-edge product tail. The candidate boundary contains the
+proposal-only edge claim and private schema, exact independent-evidence replay
+join, proposal admission, selected-scope catalog adapter, and the four focused
+controls. It is eight executable files plus one schema: 4,687 lines and
+191,231 bytes. The pre-removal SHA-256 values are:
+
+- edge-claim implementation:
+  `068ba35bdbb26df2a3ceabf4c785c7e60cca97d0d44dd3c93e8d4ebf2a6d6e5b`;
+- edge-claim control:
+  `974b8b4b5dd24e1def7f20b966efefb229e673ca381a23eb945b01305e965daa`;
+- private edge-claim schema:
+  `67edcef95800f5e32612f4e10191fc7fe8f792a227b6c1ded4a7171d047bcff5`;
+- evidence-join implementation:
+  `577864aa44b607f40aed79ad88658dddfc6a69da8da38186af2c2b77e379dff6`;
+- evidence-join control:
+  `943bd9a1306901bf1b69253be16110cb68c7c887f1dc5fbc7161df1618bd5021`;
+- admission implementation:
+  `9007ab38ba675a6fa38c2585b1292592af804f5ad13cf00f2668a698b6aba966`;
+- admission control:
+  `caca21e34659f67c62cd71a92e1aef135abd07cebc0ab69dd517d364ce92587b`;
+- specialized catalog implementation:
+  `2ae1e3c0bcb27207781d967855ac54963db47fdb79b3b986463fcfd6ad57560d`;
+  and
+- specialized catalog control:
+  `e4185bbdd86d6e41dfd7a0badb03c08749a4965ba8c742cefd5965dcb36a12bb`.
+
+This is one connected tail, not four independent scientific owners. The
+claim converted one already validated process-local A1 construction binding
+into an authority-free MC-4 proposal record. The join then required levels
+one through four to match the existing finite-family member, construction
+replay identity, complete exact `N/F/R` presentation bytes, F/R SP2 output,
+formula/general-verifier replay, C6 local-validity evidence, C7 identity
+evidence, and typed closure. Admission and catalog assembly reused the generic
+claim-state and global exact-value conflict mechanisms. Every layer explicitly
+left release, writer, product, genesis, and scientific authority false, and
+the catalog stopped before P2 edge adequacy or ADR-0050 P1/P2 integration.
+
+Static import, path, gate, artifact, and process review found no consumer
+outside this tail and its controls. There is no tracked result, current
+package, KB/data object, external work record, launcher, ordinary or milestone
+gate, or live process bound to these files. The open `T-PRODUCT-COMP` task and
+ADR 0050 specify future product obligations, but neither selects this
+specialized proposal tail as a current implementation. Completed observations
+remain recoverable at their exact Git revisions; this deletion neither
+rewrites nor applies resume policy to a completed database.
+
+The retained boundary is materially stronger than a placeholder. Complete A1
+categories, their exact N/F/R data, general verification, C6/C7 evidence,
+identity results, and the source-bound construction-to-category binding all
+remain. The accepted generic `atlas_edge_catalog` global-conflict semantics,
+its identity/claim registry profiles, ADR 0033, and construction-lineage
+design also remain. The generic catalog is retained despite having no current
+runtime importer because it owns accepted lane-neutral scientific conflict
+semantics; the specialized tail is removed because no selected product
+consumer owns its four-level assembly. A later P3/M4 review must choose a real
+retained-result scope, edge adequacy, trust model, and minimum consumer before
+rebuilding product integration.
+
+The capability loss is explicit: the current checkout no longer offers the
+one-call specialized four-edge claim/admission/catalog replay. That proposal
+product experiment is Git-recoverable and deliberately deferred, not silently
+represented as replaced by the retained binding or generic catalog.
+
+The exact current pre-deletion control passed from a clean frozen copy of
+commit `1f6669770b1aa8bffca4122d44de2758fe294711`. It returned through source
+join, independent replay, admission, availability and policy folds, global
+conflict closure, two catalog-revision mint/validation traversals, public
+reopen, a separate generic revision replay, and adversarial mutation and route
+replacement checks in 4,442.051 seconds. Its 211-line, 27,002-byte transcript
+has SHA-256
+`0b6dc209a7121e0b4535c037da91ee25c8448407ed58e20b5f3923ad8f65591f`.
+The terminal proposition retains exactly four unchanged admitted construction
+claims while universal completeness, P2, release, writer, product, and
+scientific authorities remain false. The earlier 4,440.99-second pass remains
+supporting duration evidence only; the exact-current result now supplies the
+deletion control.
+
+The reversible post-removal tree passes lifecycle inventory and its control,
+development-gate inventory and its control, validation-gate policy and its
+control, milestone-suite selection, scientific-reference checking and its
+control, JSON syntax, and `git diff --check`. Lifecycle coverage is 59
+`live-core`, 1,408 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
+An exact staged tree
+`5f649bba9137a89f0f1125ad43809f0398feb0d3` over the same base commit then
+passed all seven retained live-package controls in 92 seconds: the Julia
+process boundary, complete finite-symmetry vertical, braided TY V4, pointed
+bicharacter calibration and experiment, and pointed-quadratic campaign and V4
+owners. Its 127-line, 51,017-byte transcript has SHA-256
+`1d73dc2f435942ed076a9cbc2fbd4fb4686f72d5af0b8d4edf1dba39b1f47ebb`.
+The ordinary exact-commit pre-push gate remains the publication boundary; it
+does not create an additional scientific claim.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

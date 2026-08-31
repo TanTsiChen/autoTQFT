@@ -295,6 +295,22 @@ closed-artifact and solver/verifier controls pass without the scaffold.
 Lifecycle coverage is now 59 `live-core`, 1,416 `claim-scoped`, 0 `historical`,
 and 0 `retire` executables.
 
+The seventeenth closed unit removed the specialized four-level A1
+construction-edge product tail: four implementations, four focused controls,
+and one private schema totaling 4,687 lines and 191,231 bytes. An exact-current
+frozen pre-deletion control passed in 4,442.051 seconds through the complete
+claim, independent-evidence, admission, global-conflict, revision-replay, and
+adversarial boundary. The exact post-removal staged tree then passed all seven
+retained live-package controls in 92 seconds, including complete finite-
+symmetry N/F/R, qualified verification, identity, and root-last retention.
+Complete A1 categories and construction binding remain, as do the accepted
+generic `atlas_edge_catalog` conflict semantics and ADR 0033. The one-call
+specialized four-edge product experiment is now Git-recoverable rather than a
+current capability; a P3/M4 human review must select a real retained-result
+scope, edge adequacy, trust, and minimum consumer before product work reopens.
+Lifecycle coverage is now 59 `live-core`, 1,408 `claim-scoped`, 0 `historical`,
+and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

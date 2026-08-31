@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,475 executable sources:
-59 `live-core`, 1,416 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,467 executable sources:
+59 `live-core`, 1,408 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -67,11 +67,13 @@ current refactor adds one minimal bridge that revalidates an exact invariant,
 reconstructs every Cuntz N/F coordinate, and requires canonical byte equality
 with the complete presentation. A Z3 safe-copy positive/negative control passes
 24/24. A clean frozen survivor-10-versus-7 run has reconstructed both complete
-presentations, built an exact relative coefficient home, and entered the first
-of four exact relabelling standard-basis calls with native Singular progress;
-it has no terminal pair disposition. Positive-verifier-parent joins and the
-terminal selected partition remain open. Provisional dirty-worktree source/F
-and pair documents are not current evidence.
+presentations and built an exact relative coefficient home. The first of four
+exact relabellings has returned its initial standard-basis call with
+`unit_ideal=true` and entered the separately tracked-basis replay; this is one
+nonterminal relabelling observation, not a pair disposition. Positive-
+verifier-parent joins and the terminal selected partition remain open.
+Provisional dirty-worktree source/F and pair documents are not current
+evidence.
 
 ### Rank-four category lane
 
@@ -426,6 +428,24 @@ launcher, or current-document owner. ADR 0031 still specifies the real D9
 requirement, which remains open; the live generic closure and solver/verifier
 contracts remain. Lifecycle coverage is now 59 `live-core`, 1,416
 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
+The seventeenth P1-R unit removes the unconsumed specialized A1
+construction-edge claim, independent-evidence join, proposal admission, and
+four-level catalog tail: four implementations, four focused controls, and one
+private schema totaling 4,687 lines and 191,231 bytes. Complete A1 N/F/R,
+general verification, C6/C7,
+identity, and the exact construction-to-category binding remain, as do the
+accepted generic `atlas_edge_catalog` global-conflict semantics and ADR 0033.
+The specialized tail had no current product consumer and granted no release,
+writer, product, or scientific authority. Its exact-current pre-deletion
+safe-copy control passed in 4,442.051 seconds with the same four claims and all
+later authorities false. A seven-module post-removal retained-package suite
+passed in 92 seconds, including the complete finite-symmetry N/F/R, verifier,
+identity, and root-last retention vertical. The current checkout deliberately
+cannot rerun that specialized four-edge proposal/admission/catalog result; Git
+recovery or a future minimum current consumer is required if P3/M4 reselects
+it. Lifecycle coverage is now 59 `live-core`, 1,408 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

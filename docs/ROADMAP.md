@@ -263,6 +263,22 @@ live retained-result consumer selected at that time. No released artifact or
 completed database was deleted. Lifecycle coverage is now 59 `live-core`,
 1,423 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
+The fifteenth closed unit removed the stale scalar/A1 execution-boundary and
+external-runtime-inventory leaf: three implementations, two focused controls,
+two private schemas, and two unreleased candidate records totaling 3,083 lines
+and about 3.82 MB. The exact producing revision `ef4c103d` still passes both
+historical controls, recording a six-role no-authority execution policy and
+15,298 path-free entries across nine machine-runtime roots. The unchanged
+current pre-deletion tree fails both controls closed because their selected
+Runtime binding is obsolete. No current caller, gate, package, KB/data object,
+launcher, or current documentation selected this leaf. ADR 0039 and the live
+solver/verifier contract retain the execution rules; ADR 0043 retains the
+four-closure release rule. A future portable release must inventory and replay
+the runtime selected by that future package rather than revive this old machine
+snapshot. No completed database or released artifact was deleted. Lifecycle
+coverage is now 59 `live-core`, 1,418 `claim-scoped`, 0 `historical`, and 0
+`retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

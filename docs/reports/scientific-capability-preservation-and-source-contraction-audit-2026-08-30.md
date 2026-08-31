@@ -701,6 +701,82 @@ complete category, canonical verifier, identity result, retained category,
 selected independent G5 mathematics, completed database, released artifact,
 release, writer, product, or scientific authority changed.
 
+## Fifteenth physical contraction unit
+
+The next whole-consumer audit selected one leaf of the old scalar/A1 release
+experiment: the execution-boundary manifest and the external-runtime inventory
+that consumed it. The unit comprised three implementations, two focused
+controls, two private schemas, and two canonical candidate records. Its five
+executables contained 2,680 lines, its schemas 401 lines, and its two records
+two canonical single lines. The complete unit contained 3,083 lines and
+3,819,866 bytes.
+
+The exact producing revision `ef4c103d` passed both controls in a clean detached
+worktree. The execution-boundary control took 0.11 seconds and reproduced six
+separate no-authority roles, immutable canonical-byte handoff, fresh
+independent/release replay requirements, isolated Python/Julia policy, no
+scientific truncation, and nonterminal resource stops. The inventory control
+took 5.07 seconds and replayed the committed path-free record of nine runtime
+roots, 15,298 entries, 13,060 regular files, 87 relative symlinks,
+1,189,855,728 regular-file bytes, 11 Python distributions, and 2,808
+distribution-file occurrences. It explicitly did not run the opt-in live
+machine re-inventory.
+
+Neither historical result was a portable or released runtime. The record kept
+complete execution influence, complete external-runtime byte closure, native
+loader/system-library closure, package-artifact reachability, excluded-byte
+unreachability, portable packaging, relocation, out-of-package trust, fresh
+release replay, scientific authority, release, writer, and product authority
+false. Its two raw canonical-record SHA-256 values were:
+
+- execution-boundary manifest:
+  `be1c9626a6a5ccd509ead9bf062a6930b516072b8530337ba9b1cc057d8726d9`;
+  and
+- external-runtime inventory:
+  `c9a7883aaebbde0e16bc7b7105a4e454b1aa25f354768a29438ad7db346db8b1`.
+
+On the unchanged current pre-deletion tree, the execution-boundary control
+failed closed in 0.07 seconds and its dependent inventory control failed closed
+in 0.26 seconds. The frozen boundary selected Runtime ID
+`scalar-a1-release-runtime-sha256-d0658240f267f4b357af375d3339c8fae5cfe3e8d119629a3ee0cee81c2aa638`
+with 21,637 recorded bytes; the retained current lightweight Runtime owner
+selects ID
+`scalar-a1-release-runtime-sha256-00464bf829c89708d9d7c67b51d9d3fed301f15036fe01fdb0984391c256f421`
+with 21,191 canonical bytes. Refreshing the inventory would therefore create a
+new machine snapshot rather than preserve the old proposition.
+
+Static review found no importer outside the leaf and no ordinary or milestone
+gate, retained package, KB/data object, launcher, current document, or
+source-bound current result. The leaf depended on the retained lightweight
+Runtime record, but no retained consumer depended on the leaf. That direction
+fixes the contraction boundary: the current Runtime owner and every live
+release/CR1/G5 consumer remain. ADR 0039 and the live
+`solver_verifier_contract` controls retain the normative solver/verifier
+separation; ADR 0040 retains exact-byte closure semantics; ADR 0043 retains the
+four-closure release rule. A later portable release must bind and replay the
+runtime selected by that future package rather than reviving this obsolete
+machine observation.
+
+After physical removal, lifecycle inventory and its control, scientific
+reference checking and its control, development-gate inventory and its control,
+validation-gate policy and its control, milestone-suite selection, and task-
+ledger validation passed. The retained normative solver/verifier contract,
+closed-artifact closure, lightweight current Runtime record, and three current
+G5 package/cardinality/replay boundary controls also passed. A detached snapshot
+of the complete working tree passed all seven live `autotqft` package controls,
+including the production finite-symmetry path through complete exact `N/F/R`,
+qualified closed verification, SP2 identity, and root-last publication. No
+non-historical working-tree reference to a removed member remained, `git diff
+--check` passed, and the privacy scanner passed every changed persistent file.
+
+This unit removes five executable source files, two private schemas, two
+unreleased candidate records, and five lifecycle rows with no replacement
+framework. Lifecycle coverage now reports 59 `live-core`, 1,418
+`claim-scoped`, 0 `historical`, and 0 `retire` executables. No proposal,
+complete category, canonical verifier, identity result, retained category,
+selected independent G5 mathematics, completed database, released artifact,
+release, writer, product, or scientific authority changed.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

@@ -256,6 +256,42 @@ entries. A future category-coordinate LLM experiment begins from one selected
 current workload and the retained generic exact-outcome owners; it does not
 resurrect this parallel comparison framework by default.
 
+## Sixth physical contraction unit
+
+The selected boundary was the 23 one-shot writers for numbered Atlas
+validator-component registry and effective candidate JSON. Each was a
+35-or-36-line copy of the same operation: call its version module's
+`expected_document()`, atomically replace that version's candidate JSON, and
+print a digest. None had an importer, gate entry, current-document command,
+external path binding, or nonhistorical consumer. The current flat generator
+is a distinct retained owner and was not included.
+
+The deletion audit found a stronger reason not to preserve these entrypoints.
+Before deletion the numbered source chain failed closed from its v12
+based-ring component binding, so the later writers could not reproduce their
+frozen artifacts against current source. The frozen effective-v25 and flat
+current JSON nevertheless retain their exact recorded SHA-256 bytes. The flat
+loader test passes, and its selected N-scope callback runtime still validates
+its source closure and resolves four callables without executing them.
+
+The broader Atlas component framework is not declared healthy or retired.
+Its historical differential failed before this deletion because 33 of the 47
+flat scoped/unscoped descriptors no longer matched live dependency digests.
+The composite current Runtime also failed closed on its callback binding in an
+unchanged baseline checkout. That is a visible follow-up audit: select which
+product/evidence propositions and independent implementations remain
+scientifically required before either rebuilding a current projection or
+retiring a whole predecessor cluster. It must not be handled by overwriting
+frozen candidate JSON.
+
+This unit removes 23 executables and 23 lifecycle rows, totaling 806 source
+lines, with no replacement wrapper. Every numbered registry/effective module,
+test, schema, frozen JSON artifact, source-bound replay, and selected
+independent implementation remains. Lifecycle coverage after this sixth unit
+reports 59 `live-core`, 1,484 `claim-scoped`, 0 `historical`, and 0 `retire`
+executable entries. No category algebra, verifier result, identity, completed
+database, release, writer, product, or scientific authority changes.
+
 ## Required non-weakening proof
 
 ### Static semantic differential

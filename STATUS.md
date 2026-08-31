@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,566 executable sources:
-59 `live-core`, 1,507 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,543 executable sources:
+59 `live-core`, 1,484 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -229,6 +229,20 @@ campaign remain. A later category-coordinate model experiment must be rebuilt
 around one selected current workload rather than preserving this speculative
 parallel framework.
 
+The sixth P1-R unit has removed 23 obsolete one-shot writers for the numbered
+Atlas validator-component registry/effective candidates, totaling 806 source
+lines. They had no consumer outside lifecycle and historical records, and the
+numbered source chain now rejects its own live-source reconstruction before a
+writer can reproduce the frozen candidate bytes. All numbered registry and
+effective implementations, tests, schemas, frozen JSON artifacts, selected
+independent replays, and the one current flat generator remain. The flat
+current loader and its selected N-scope callback control pass; its broader
+historical differential already had 33 of 47 live dependency digests stale
+before this deletion, and the composite current Runtime consequently failed
+closed on its callback binding. That larger product/evidence cluster therefore
+remains an explicit audit obligation rather than being silently refreshed or
+retired.
+
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source
 contraction. Neither may create a parallel framework, and neither may block
@@ -249,6 +263,12 @@ the [roadmap](docs/ROADMAP.md).
   review must select the final implementation/evaluator binding and any
   claim-required independent C7 replay.
 - R4 toric inner progress remains insufficiently observable.
+- The old Atlas validator-component ladder is not a current reproducible
+  writer path, and 33 of 47 descriptors in its flat current projection have
+  stale live-source digests. Selected N-scope callback controls still pass;
+  the composite Runtime fails closed, and deciding which broader
+  product/evidence roles remain scientifically selected precedes any refresh
+  or whole-ladder retirement.
 - The generic category experiment has passing R2 predecessor/candidate and
   R3_001 source-blind exact-output observations, but its unconsumed cutover
   source was rejected rather than retained as a parallel framework. There is

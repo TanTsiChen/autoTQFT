@@ -134,6 +134,18 @@ This explicitly defers a category-coordinate LLM comparison until a selected
 current workload can consume it; it does not turn the symmetry coordinate
 into a category-coordinate coverage claim.
 
+The sixth closed unit removed 23 unconsumed one-shot writers for numbered
+Atlas validator-component registry/effective candidate JSON, totaling 806
+source lines. The frozen JSON, schemas, readers, tests, selected independent
+replays, and current flat generator remain unchanged. The old numbered chain
+already failed closed against evolved live source before these writers were
+removed, while the current flat loader and selected N-scope callback control
+pass. The composite current Runtime already fails closed on a stale callback
+binding. The observed 33-of-47 stale live dependency digests make the broader
+Atlas product/evidence ladder a separately bounded semantic-selection audit;
+they are not permission to regenerate frozen artifacts or delete selected
+independent mathematics.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

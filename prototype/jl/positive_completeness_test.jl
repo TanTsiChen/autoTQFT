@@ -352,6 +352,55 @@ z2_N = Dict(
 z2_F = Dict{NTuple{6,String},Nemo.QQBarFieldElem}(
     ("s", "s", "s", "s", "1", "1") =>
         Solve.QQBAR(1))
+
+# Vec(Z2) has a nonempty pentagon coordinate universe but a rank-zero gauge
+# action, so its exact main slice fixes no coordinate.  The witness must bind
+# that fact as `gauge_fixed=false`; claiming a gauge-fixed slice would make the
+# independent sparse replayer reject otherwise correct completeness evidence.
+z2_Nc(a, b, c) = get(z2_N, (a, b, c), 0) > 0
+z2_pentagon = Solve.solve_pentagon(
+    z2_labels, z2_unit, z2_Nc)
+@assert z2_pentagon isa Solve.PentagonSolved
+@assert length(z2_pentagon.solutions) == 2
+z2_fusion_proved = 0
+for (index, table) in enumerate(z2_pentagon.solutions)
+    candidate_path = joinpath(
+        work, "vec_z2_fusion_$(index).json")
+    Solve.emit_spec(
+        z2_labels, z2_unit, z2_N, table, candidate_path;
+        ring = "vec_z2", cat = string(index))
+    global z2_fusion_proved +=
+        Solve.Verify.verify_fusion_category(candidate_path)[1] ==
+            :PROVED
+end
+@assert z2_fusion_proved == length(z2_pentagon.solutions)
+z2_fusion_proofdir = joinpath(work, "vec_z2_fusion_coverage")
+mkpath(z2_fusion_proofdir)
+z2_fusion_slice_path = joinpath(
+    z2_fusion_proofdir, "slice_vdim.json")
+z2_fusion_slice = Solve.pentagon_completeness(
+    z2_labels, z2_unit, z2_Nc,
+    length(z2_pentagon.solutions);
+    witness = z2_fusion_slice_path,
+    proof_context = z2_pentagon.proof_context)
+@assert z2_fusion_slice["certified"] === true
+@assert z2_fusion_slice["trust"] == "witnessed"
+@assert z2_fusion_slice["replay"]["replayed"] === true
+@assert JSON.parsefile(z2_fusion_slice_path)[
+    "context"]["gauge_fixed"] === false
+z2_fusion_coverage = Solve.certify_positive_coverage(
+    z2_labels, z2_unit, z2_Nc, z2_fusion_slice,
+    Dict{String,Any}(
+        "total" => z2_fusion_proved,
+        "proved" => z2_fusion_proved,
+        "disproved" => 0,
+        "unresolved" => 0),
+    z2_fusion_proofdir;
+    proof_context = z2_pentagon.proof_context)
+@assert z2_fusion_coverage["certified"] === true
+@assert z2_fusion_coverage["route"] ==
+        "main_slice_plus_empty_pivot_strata"
+
 z2_spec = joinpath(work, "vec_z2_trivial.json")
 Solve.emit_spec(
     z2_labels, z2_unit, z2_N, z2_F, z2_spec;
@@ -1022,7 +1071,13 @@ try
     @assert localized_cert["certified"] === true
     @assert localized_cert["trust"] == "witnessed"
     @assert localized_cert["localization"]["scope"] == "all_m1_1x1_nonzero"
-    @assert localized_cert["localization"]["reduced_nvars"] == 5
+    # The number of variables eliminated is an implementation outcome, not a
+    # scientific invariant.  Require a genuine nonempty reduction and let the
+    # independently replayed complete generator/localization binding below
+    # certify whichever exact presolve trace the selected implementation made.
+    reduced_nvars = localized_cert["localization"]["reduced_nvars"]
+    @assert 0 < reduced_nvars < length(
+        Solve.pentagon_keys(rank3_labels, "1", rank3_Nc))
     @assert localized_cert["localization"]["factor_count"] == 1
     @assert localized_cert["replay"]["checks"]["binding_localization_factors"] === true
 

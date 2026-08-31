@@ -126,7 +126,7 @@ def freeze_proof(execution, reference):
 
 def verify_complete_presentation(batch, proposal_id, *, environment=None):
     """Verify one complete exact N/F/R presentation without other authority."""
-    if not isinstance(batch, COMPLETION.MaterializedProposalBatch):
+    if not isinstance(batch, COMPLETION_CONTRACT.MaterializedProposalBatch):
         raise FiniteSymmetryVerificationRejected(
             "finite-symmetry verification requires a materialized batch")
     request = batch.request

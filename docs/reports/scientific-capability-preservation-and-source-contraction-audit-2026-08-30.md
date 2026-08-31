@@ -1,0 +1,405 @@
+# Scientific capability preservation and source contraction audit
+
+Date: 2026-08-30
+
+## Conclusion
+
+Physical source contraction must be derived from the current scientific loop,
+not from the chronology of old modules or from the decision-record hierarchy:
+
+```text
+method-labelled proposal
+  -> complete exact materialization
+  -> canonical exact verification
+  -> exact identity/equivalence
+  -> retained evidence
+```
+
+Low-rank replay, rank-four algorithm experiments, external-source comparison,
+and independent implementations are controls on particular propositions in
+this loop. They are not additional runtime stages and must not each acquire a
+new permanent framework.
+
+An old implementation is therefore not scientific evidence merely because it
+once produced a result. Conversely, a source cannot be retired merely because
+its output or a Git commit still exists. Retirement requires a static semantic
+comparison and a dynamic experiment showing that the selected current owner is
+not weaker for the proposition being retained. Released data and frozen
+historical artifacts are never rewritten as part of that comparison.
+
+The published M0 tree established a small active dependency closure; it did
+not establish that the physical repository is already focused, maintainable,
+or easy to use. The large flat claim-scoped corpus remains an open refactor
+obligation. Lifecycle classification prevents accidental live dependency, but
+does not replace deletion of obsolete duplicate code or reduction of the
+ordinary execution surface.
+
+## Capability state by scientific stage
+
+| Stage or control | Current capability | Exact scope established now | Gap relevant to contraction |
+| --- | --- | --- | --- |
+| proposal: finite symmetry | one live method-neutral candidate contract and deterministic finite-symmetry constructors | known-family controls can reach complete exact braided data | real-model yield and a source-blind new-category result remain open |
+| proposal: based rings | claim-scoped exact multiplicity-free enumerator and released ranks 1--7 artifacts | a fresh current-main ranks 1--3 run reproduced counts `1/2/4` and all three accepted-ring-list digests without using the historical ring list as input | this proves a finite based-ring window only; it is not a fusion- or braided-category census |
+| completion: finite symmetry | live deterministic completion to complete exact `N/F/R` for the selected families | retained V4 complete-vertical controls pass | the supported parameter domain is still deliberately narrow |
+| completion: generic category coordinate | the existing narrow Julia coordinate solver and claim-scoped campaign paths remain; a Python-control candidate was tested and then removed before promotion because it replaced no bounded consumer cluster | the experiment materialized `2` F and `4` N/F/R presentations for `R2_001` with exact predecessor equality and 4/4 verifier-positive results; from exact `R3_001` N it materialized `4` F and 16 distinct complete N/F/R presentations with 16/16 positive verdicts. A separate current-main experiment recovered and fusion-verified `1,2,2,4,6,3,3` exact F presentations from all seven canonical rank 1--3 `N` tensors | no current generic Python completion owner was promoted; parent-F reuse and global solution-family coverage remain open |
+| verification | one live canonical exact scalar verifier boundary | current complete finite-symmetry controls are verifier-positive | historical `497/497` solver-output certification is calibration history, not a current full-corpus or current-input qualification |
+| identity/equivalence | live based-ring spine, gauge lattice, and complete scalar SP2 path for the selected vertical, plus a claim-scoped exact scalar fusion quotient | the current low-rank experiment exactly quotiented the 21 presentations into per-ring `Aut(N)`-by-gauge orbit counts `1,2,2,2,3,3,3`; all seven quotient replays were certified with no missing automorphism image | complete global solution-family coverage remains distinct from quotienting the extracted main-slice presentations |
+| retained evidence | one root-last current complete-result writer/read path | current complete finite-symmetry evidence can be reopened and rebound | old campaign artifacts remain frozen evidence but do not justify retaining every producer wrapper |
+| external comparison | source-scoped frozen calibration records and current generic action contracts | useful selected comparisons and mismatch candidates exist; the current generic rank-three action accounts for all 31 by 3,848 pairs without granting an exact-positive verdict | the retired historical level-two overlay is not executable in the current checkout; selecting that comparison again requires a current P3 implementation and fresh exact replay |
+| rank four and above | fixed claim-scoped algorithm experiments and partial solver reports | `R4_005` existence is positive through a complete verified A1 construction; selected generic workers expose algorithm behavior | generic enumeration, terminal accounting, and practical solver performance remain open; partial high-rank results are not a census |
+
+The first attempt to reuse the historical low-rank runner stopped before
+mathematics: it expected top-level `spec@v1`, whereas the currently located
+object snapshot stores scientific fields in an `object` envelope. The
+subsequent control avoided that obsolete binding and solved directly from the
+canonical ring outputs. No compatibility adapter was added. The old fixture
+alone still cannot support source retirement.
+
+The stronger global-coverage control exposed two further boundaries. Four of
+the first five completed rings obtained independently replayed main-slice and
+empty-pivot-strata coverage. `R2_001` initially failed because a nonempty
+pentagon system with rank-zero gauge action was incorrectly emitted with
+`gauge_fixed=true`; the minimal metadata fix and focused regression now give a
+witnessed slice and certified global coverage. `R3_003` was operationally
+stopped after its independent completeness basis exceeded 15 GB RSS without a
+phase return, to protect the retained rank-four workers. No mathematical
+negative follows. `R3_003` and the not-yet-run `R3_004` therefore remain open
+as isolated, observable, per-ring controls.
+
+A separate localized rank-three control currently reduces 14 variables to 4,
+rather than the historical test literal 5. The independently reconstructed
+generator and localization-factor witness still replays and certifies all four
+extracted points. Reduced-variable count is therefore recorded as route
+telemetry, not used as a theorem invariant; any performance comparison must
+bind the actual presolve trace, source, runtime, and route.
+
+## First physical contraction unit
+
+The first whole-consumer review selected the obsolete rank-three historical
+replay chain rather than any R4, live completion, verifier, identity, or
+symmetry source. Its complete executable boundary was:
+
+```text
+frozen rank-three result compatibility replay
+  -> historical three-database action
+  -> historical and inactive level-two overlays
+  -> combined A1 C7-to-overlay connected harness
+```
+
+Static search found no current importer outside that closed chain. None of its
+commands belonged to the 39-entry ordinary development gate, and its two A1
+connected files mixed otherwise independently tested A1 C7, rank-two overlay,
+and retired historical-overlay claims. The current exact A1 C7 test, current
+rank-two exact-positive-overlay test, and current generic 31-by-3,848
+rank-three action/accounting test all passed before deletion. The complete
+finite-symmetry vertical and ordinary development gate had also passed.
+
+The contraction removed 15 Python executables and four schemas, totaling
+9,793 source lines. It removed the owner, replay child, action, launchers,
+focused tests, connected consumer, and private schemas together; no wrapper,
+alias, compatibility adapter, or replacement framework was added. Lifecycle
+coverage now reports 59 `live-core`, 1,532 `claim-scoped`, 0 `historical`, and
+0 `retire` executable entries.
+
+The two campaign JSON records were left byte-for-byte unchanged, and the
+historical source remains recoverable at its recorded Git commits. This is an
+explicit capability deferral, not a claim that the current generic action
+reproduces the old process-local exact-positive overlay. Current search,
+completion, exact verification, identity, finite-symmetry evidence, generic
+rank-three action accounting, and both frozen R4 workers do not consume that
+overlay. If the external level-two comparison becomes a selected P3 claim,
+it must be rebuilt through current owners and freshly qualified; the retired
+historical runner is not silently treated as current evidence.
+
+## Required non-weakening proof
+
+### Static semantic differential
+
+For one proposed predecessor-to-current cutover, compare only the scientific
+contract that the current loop needs:
+
+1. accepted input domain and all mathematical hypotheses;
+2. variables, equations, saturation, gauge fixing, and exact coefficient
+   domain;
+3. solution extraction and complete normal-return accounting;
+4. verifier predicates and typed invalid, disproved, unsupported, unresolved,
+   and operational outcomes;
+5. identity/equivalence quotient and canonical representative convention;
+6. any finite window, cap, timeout, heuristic, or omitted branch;
+7. source bytes, implementation/backend binding, and evidence identity; and
+8. whether a second route is a fresh replay or a genuinely independent
+   implementation selected for a named assurance claim.
+
+A file-import graph or equal output count does not establish these facts.
+
+### Dynamic controls
+
+The minimum controls are proposition-sized rather than repository-sized:
+
+1. **L0 based-ring control — passed:** freshly exhaust the complete
+   multiplicity-free ranks 1--3 windows from current code; require counts,
+   accepted canonical bytes/digests, complete subtree accounting, and exact
+   based-ring checks to match the released finite-window records.
+2. **Generic completion control — experimental R2 and selected R3_001 controls passed; no cutover retained:** take the seven freshly selected
+   canonical rank 1--3 rings as `N` inputs, solve all supported pentagon
+   systems, preserve every terminal outcome, and exact-verify every emitted
+   complete `F` presentation. The one-off current-main run passed 21/21. The
+   bounded stage-bound experiment took source-blind `R2_001` N through
+   Python-owned request/output accounting and the existing Julia coordinate
+   kernel, obtained two F and four N/F/R presentations, and received four
+   positive canonical complete-object verdicts. The predecessor and candidate
+   paths emit the same four exact N/F/R SHA-256 projections. External category
+   files may be answer keys after the run but may not supply the solver input.
+   A second source-blind control took only exact `R3_001` N, returned four F
+   rows with four R children each, and obtained 16/16 positive canonical
+   complete-object verdicts over 16 distinct exact projections. This is a
+   materialization control, not a global solution-family or quotient claim.
+3. **Fusion identity control — experimentally passed, global coverage open:**
+   quotient the emitted presentations by the declared monoidal equivalence.
+   The current exact quotient resolved the known residual discrete-gauge
+   overcounts and reproduced the historical per-ring class counts without
+   using them as inputs. The complete rank 1--3 category claim still requires
+   the two remaining global-coverage controls.
+4. **Braided complete-category control — already available for the selected
+   symmetry domain:** require complete exact `N/F/R`, positive canonical
+   verification, identity/equivalence, retained evidence, and successful
+   reopen. Do not generalize this family control to a rank-wide census.
+5. **Failure controls — open per migrated backend:** include at least one
+   invalid input, one unsupported domain, and one fixed unresolved or
+   resource-bounded workload so that a cutover cannot turn capability limits
+   into false mathematical negatives or silent omissions.
+6. **Rank-four and higher controls — separate:** use fixed exact workloads for
+   algorithm and performance differentials. A selected positive, timeout, or
+   nontermination observation does not replace the low-rank completeness
+   control and does not establish a high-rank census.
+7. **External-source controls — later and source-local:** replay a finite named
+   source scope through the current parser, completion, verifier, and exact
+   comparison path. Preserve source bytes and object mappings; do not retain
+   old orchestration solely because a historical T fingerprint matched.
+
+## Source-retirement unit and gate
+
+The review unit is an entire scientific capability chain: owner, backend,
+tests, launchers, generators, and path-bound consumers. It is not one easy-to-
+delete wrapper at a time.
+
+A chain may be physically removed only when all of the following are true:
+
+- its retained proposition is named with scope and quantifier;
+- one current stage owner or an explicit decision to defer that capability is
+  recorded;
+- the static semantic differential is complete;
+- the applicable dynamic controls pass from current source without using the
+  historical answer as solver input;
+- all path-, source-, artifact-, and dynamic-load bindings have been audited;
+- every selected independent-evidence role still has an implementation, while
+  unselected duplicate replay routes do not remain by inertia;
+- released and historical artifact bytes remain unchanged and their producing
+  revision is recoverable; and
+- the whole obsolete chain, its obsolete tests, and its private glue can be
+  removed together without introducing a successor wrapper stack.
+
+If a scientifically planned capability has no qualified current replacement,
+its smallest coherent predecessor remains `claim-scoped`. It is not promoted
+into `live-core` merely to make the inventory look cleaner.
+
+## Python/Julia boundary inside the same experiment
+
+Language contraction is evaluated at the same scientific stage boundary; it
+is not a separate rewrite program. For the first generic category-completion
+cutover, Python should own frozen input selection, budget and concurrency,
+complete attempt accounting, progress reporting, typed failure semantics, and
+evidence assembly. Julia, Singular, GAP, or another mature system remains
+behind one narrow structured contract only where it supplies the selected
+exact mathematical kernel.
+
+The predecessor and candidate paths must receive the same fixed exact inputs.
+Correct input domain, complete outputs, exact verifier results, failure
+classes, and identity quotient are compared before wall time, memory, startup
+cost, or observability. A Julia driver or JSON/replay layer is migrated only
+when the experiment shows that it contributes no unique mathematical kernel
+or selected independent-evidence role. A Julia kernel is retained when it is
+still the best qualified implementation; moving line count into Python is not
+an outcome. No permanent parallel Python and Julia control planes remain
+after a successful cutover.
+
+The generic solver is reviewed before the canonical verifier. Verifier
+migration is considered only after the proposal/completion boundary is small,
+stable, and dynamically qualified.
+
+The static review identified an existing narrow Julia candidate:
+`prototype/jl/scientific_scalar_category_proposal_driver.jl` accepts one exact
+N-only `spec@v3` and emits one structured, authority-free proposal result while
+calling the existing `Solve` kernel. The one-shot process contract was
+tested on `R2_001`: fusion returns two complete N/F rows and each row returns two
+complete N/F/R children; every authority and verdict field remains false or
+`NONE` as declared. A claim-scoped Python experiment reused the configured
+Julia-process boundary, froze the exact partial presentation, validated the
+full producer return, retained every materialization origin, and exposed solver
+stderr progress. It added neither persistent process state nor resume.
+
+The candidate/predecessor dynamic differential produced the same four exact
+N/F/R byte digests and positive verdicts. A separate parent-reuse experiment
+then compared four current complete-object verifications against two
+predecessor F-parent plus four parent-bound R-child verifications. The current
+route took `53.918` seconds. The parent-bound route took `81.713` seconds
+(`28.056` for parents and `53.657` for children). Every child named its positive
+parent receipt and both routes proved all four objects, so the scientific
+capability is real; on this small one-shot workload the two additional process
+starts cost more than the avoided pentagon evaluations. A dependent-verifier
+migration would therefore add code without a demonstrated present performance
+gain. It remains a later heavier-workload experiment after process startup is
+amortized, and the predecessor cannot yet be retired.
+
+The minimal batch-scoped experiment reused only one explicitly closed Julia
+process, wrote each exact result to its own temporary file, and spooled the
+potentially newline-free native stdout to disk while Python scanned fixed-size
+chunks for the unique result marker. A synthetic
+`20,000,049`-byte newline-free stream retained only `48` cross-chunk carry
+bytes. On one paired frozen `R2_001` run, three current one-shot proposal calls
+took `75.978` seconds and the batch took `26.794` seconds; both emitted the same
+four exact N/F/R hashes. The real batch then closed with no surviving worker
+and all four outputs passed the canonical verifier. A selected longer
+`R3_001` run then started from exact N alone and returned four F rows, four R
+children per row, and 16 distinct complete N/F/R projections. All 16 passed the
+canonical complete-object verifier; proposal took `38.341` seconds, serial
+verification took `223.215` seconds, and the native protocol spool contained
+`10,090` bytes. These concurrent-host samples have no portable performance
+authority. They qualified the tested completion boundary, not the existing
+1,000-line campaign controller, a durable service, global solution-family
+coverage, or an equivalence quotient. The multi-layer profiled R4 campaign
+remains experiment-specific and is not promoted into the completion
+architecture.
+
+The first consumer audit prevented a false cutover. The experimental
+completion module was about 610 lines and its focused control about 250 lines;
+they were additional source, not repository contraction. The older 1,053-line
+proposal-session controller still uniquely supports component-bound session
+snapshots, dispatch and progress observers,
+native Singular event extraction, worker-exit diagnostics, and the attempt
+bindings consumed by retained rank and resume experiments. Its 664-line
+profiled specialization additionally binds the selected R4 solver profile,
+theory-boundary registry, and startup runtime attestation. The minimal batch
+deliberately implements none of those experiment-specific claims. Therefore
+the old controller chain could not be deleted as a whole. A broader audit also
+found that the rank-two pilot is shared by later-rank and identity controls,
+while the old first-positive action is coupled to replay, AgentSystem, and
+factorized-fusion consumers. No bounded non-R4 cluster could be replaced in
+the same increment. The candidate was consequently rejected and its
+unconsumed module/test pair removed before promotion, leaving the shared live
+completion contract only where finite symmetry already consumes it. On fixed
+pointed-bicharacter, braided-Tambara--Yamagami, and pointed-quadratic inputs,
+the pre-refactor and current completion paths produced identical request,
+bundle, proposal, and complete artifact-closure bytes; the locked-runtime
+complete verification/identity/publication vertical also passed. A future
+generic cutover begins with a named whole consumer cluster and either removes
+that cluster after the differential or rejects the new candidate again. The
+frozen R4 experiment controller remains claim-scoped and is reviewed
+separately from generic completion.
+
+## Rank-four path-comparison boundary
+
+The retained `R4_005` batch8-mstd and toric-v8fix workers start from the same
+scientific subject, but they are not a one-variable performance experiment.
+The comparison boundary is:
+
+| Dimension | batch8-mstd | toric-v8fix | What may be compared |
+| --- | --- | --- | --- |
+| exact subject | the same 649-byte exact N presentation for `R4_005` | the same presentation and digest | yes: both ask for scalar F completions of the same based ring |
+| original equations and gauge | the initial `Solve.jl` equation/gauge region has SHA-256 `2c887f7c880661bfbe28409dcfa5ef1a0016a683e4a1f23b45bec663eded72f5` | byte-identical region and digest | yes: the unreduced pentagon system and initial gauge construction agree |
+| exact runtime | Julia 1.12.6, Nemo 0.56.1, Singular 0.28.15, one thread | the same pinned versions and thread count | yes: runtime identity is controlled |
+| presolve | one published sparse pass; localized monomial-zero elimination enabled | denominator-clear fixed-point passes; localized monomial-zero elimination initially disabled to retain toric branch data, then restored on exact fallback | no direct stage-time or reduced-shape comparison |
+| algebraic route | reduced exact basis built incrementally in batches of eight with `mstd` carriers | full-associator-determinant transformed localization and membership route, followed by a different exact localized fallback when needed | only end-to-end route observations, not causal attribution to one substep |
+| bound source | older frozen commit; 42 listed closure entries | descendant frozen commit; 43 listed closure entries | not a controlled source comparison |
+| terminal fusion verifier | older source-bound verifier | verifier source adds verdict-inert progress callbacks | fixed positive/negative differential passed with identical output bytes |
+| present outcome | no terminal proposal result | no terminal proposal result | liveness and within-route telemetry only |
+| authority | every scientific, validity, exhaustion, identity, admission, writer, product, and release authority is false | the same | neither run can itself establish a category census or nonexistence claim |
+
+The two listed source closures contain 26 byte-identical entries, 16
+same-path entries with different bytes, and one toric-only profile entry. Both
+plans explicitly decline to claim a complete transitive source closure; the
+bound Git commits therefore remain part of the experiment identity. Equal
+input and runtime are not enough to turn the current runs into a causal
+backend benchmark.
+
+The terminal verifier difference was checked separately rather than inferred
+from source shape. The same frozen scalar positive, perturbed-F negative,
+missing-F incomplete, genuine-multiplicity positive, and duplicate-key invalid
+controls produced byte-identical output under the two verifier revisions, with
+SHA-256 `9875b7de82cba7630bd5dfbf308eaee6a0f90b286a0cf94e30bb0b4325f012f8`.
+This establishes the fusion-verdict equivalence needed by these F-only runs;
+it is not a general verifier migration qualification.
+
+The operational safety boundary is already fail-closed. A positive F proposal
+must be a complete exact presentation and must pass the independent exact
+fusion verifier. A `PentagonEmptyCandidate` is projected by the profiled
+proposal worker as a completed batch with zero proposals and explicitly no
+empty-locus authority. Timeout, nonreturn, a growing basis or pair queue, and
+a resource stop remain `UNRESOLVED`; none is evidence of noncategorifiability.
+An empty-locus theorem would additionally require independently replayed trace,
+localization, membership, and global slice/strata coverage for the exact
+subject. No such terminal artifact has returned from either retained worker.
+
+A future comparison must use one frozen commit, the same exact input, runtime,
+original equations, gauge policy, terminal projection, and verifier. An
+end-to-end route experiment may vary a named route package, but then supports
+only a route-level conclusion. Attribution to presolve, localization,
+generator normalization, basis engine, or batch size requires changing that
+one component while the others remain fixed. In either case, mathematical
+claims precede timing claims: every transformation must have an exact
+equivalence argument or independent replay, every returned presentation must
+verify, terminal accounting must close, and nonterminal arms stay unresolved.
+
+## Execution order
+
+1. Keep the active LLM-compatible finite-symmetry loop as the primary rapid
+   development line; source contraction is not a gate on bounded verified
+   search.
+2. Retain the passing `R2_001` predecessor differential and source-blind
+   `R3_001` batch as architectural findings, not current source. Reopen the
+   generic cutover only with a named whole consumer cluster; recreate the
+   minimum boundary, rerun the exact output/failure/verifier controls, and
+   remove the predecessor cluster in the same increment or reject the
+   candidate again. Do not add an adapter solely for an obsolete envelope.
+3. Run `R3_003` and `R3_004` global-coverage controls individually from frozen
+   safe copies with native phase telemetry and resource observations. Until
+   both pass, describe the generic result as a complete set of exact verified
+   main-slice presentations and their quotient, not a complete rank 1--3
+   fusion-category census.
+4. For any later successful fixed-workload differential, promote only the
+   Python completion control and minimum selected Julia exact kernel while
+   removing the predecessor control glue one complete consumer cluster at a
+   time. Solver review still precedes canonical-verifier migration. Do not
+   count a new candidate as contraction until one replaced cluster is gone.
+5. Retire one complete predecessor chain that passes the gate, run the same
+   dynamic controls again, and measure physical contraction. Do not perform a
+   repository-wide bulk deletion.
+6. Repeat only for the next high-value cluster. Favor clusters whose removal
+   also reduces duplicated process launch, schemas, and tests rather than
+   chasing small files.
+7. Continue the retained R4 workers as frozen algorithm experiments and use
+   their telemetry to select later fixed-workload backend comparisons. They do
+   not block steps 1--6 and are not modified by refactoring.
+8. Advance Z5 and external-source work at their existing scientific scopes;
+   neither becomes an excuse to preserve unrelated historical control code.
+
+## Review against the established development path
+
+The current scientific structure is primary. Earlier decisions serve as
+consistency checks:
+
+| Existing decision/path | Effect on this plan |
+| --- | --- |
+| project constitution and ADR 0048 | verified search remains active; broad defensive cleanup and complete external benchmarking do not become prerequisites |
+| ADR 0051 | terminal search yield is a complete verified category, not a ring, ansatz, modular signature, or partial `N/F/R` record |
+| ADR 0044 | tests and retention are selected by the proposition; static reachability alone cannot authorize deletion |
+| ADR 0046 | ordinary production uses one qualified canonical verifier; only claim-selected independent implementations deserve permanent retention |
+| ADR 0052 | Python remains the default control plane, exact backends cross narrow contracts, solver migration precedes verifier migration, and released data are immutable |
+| ADR 0053 / M0 | the five-stage live architecture and lifecycle inventory stand; M0 did not prove that every claim-scoped source can already be deleted |
+| actual rank-four and high-rank runs | partial and nonterminal experiments constrain algorithm claims but do not establish complete category coverage |
+
+No new runtime layer follows from this audit. A later material change to an
+accepted scientific rule would require a successor decision; ordinary
+implementation and source retirement should remain visible in the roadmap,
+tests, inventory, and Git diff rather than generating a new decision for every
+file cluster.

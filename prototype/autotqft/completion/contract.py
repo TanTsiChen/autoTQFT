@@ -1,4 +1,4 @@
-"""Exact request and complete-proposal accounting for symmetry completion."""
+"""Exact request, origin, and proposal accounting for completion stages."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from autotqft.evidence import reference as REFERENCE
 
 REQUEST_SCHEMA = "scientific-solver-request@v1-candidate"
 BUNDLE_SCHEMA = "scientific-solver-proposal-bundle@v1-candidate"
+ORIGIN_SCHEMA = "scientific-proposal-origin@v1-candidate"
 CANONICALIZER = "autotqft-exact-json@v1"
 DIGEST_ALGORITHM = "sha256"
 _REQUEST_AUTHORITY = (
@@ -153,7 +154,7 @@ def validate_request(document):
             body["scientific_scope"] != _SCIENTIFIC_SCOPE or
             body["source_mode"] not in _SOURCE_MODES or
             body["operational_controls"] != _operational_controls()):
-        raise CompletionContractRejected("symmetry completion request changed")
+        raise CompletionContractRejected("completion request changed")
     _artifact_ids(body["input_artifacts"], "completion input artifacts")
     REFERENCE.validate(body["exact_coordinate_domain"])
     return document
@@ -229,7 +230,7 @@ def validate_bundle(document, request):
             body["execution_outcome"] not in _OUTCOMES or
             body["certificate_candidates"] != [] or
             body["resume_frontiers"] != []):
-        raise CompletionContractRejected("symmetry completion bundle changed")
+        raise CompletionContractRejected("completion bundle changed")
     proposals = body["proposals"]
     _require_sorted(
         proposals, lambda row: row["proposal_artifact"]["artifact_id"],
@@ -281,3 +282,262 @@ def loads_exact_document(raw, request=None):
     if document.get("schema") == BUNDLE_SCHEMA and request is not None:
         return validate_bundle(document, request)
     raise CompletionContractRejected("unknown or unbound completion contract")
+
+
+def validate_artifact_bytes(reference, raw, label):
+    """Require one reference to bind the supplied immutable bytes exactly."""
+    if not isinstance(raw, bytes):
+        raise CompletionContractRejected(label + " bytes are not frozen")
+    try:
+        expected = REFERENCE.build(
+            reference["artifact_id"], reference["artifact_schema"], raw,
+            media_type=reference["media_type"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CompletionContractRejected(
+            label + " artifact reference is invalid") from exc
+    if expected != reference:
+        raise CompletionContractRejected(
+            label + " bytes differ from their artifact reference")
+
+
+def _origin_document(
+        lane, route, source_mode, input_references, producer_artifacts,
+        raw_origin_id, solver_index, proposal_reference):
+    body = {
+        "authority": (
+            "untrusted_proposal_origin_no_verdict_no_identity_no_writer"),
+        "lane": lane,
+        "route": route,
+        "source_mode": source_mode,
+        "input_artifacts": REFERENCE.copy_exact(input_references),
+        "producer_artifacts": REFERENCE.copy_exact(producer_artifacts),
+        "raw_origin_id": raw_origin_id,
+        "solver_index": solver_index,
+        "proposal_artifact": REFERENCE.copy_exact(proposal_reference),
+        "scientific_verdict": "NONE",
+        "coverage_authority": False,
+        "equivalence_authority": False,
+        "category_identity_authority": False,
+        "admission_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+    origin_id = "proposal-origin-sha256-" + hashlib.sha256(
+        CI.canonical_bytes([
+            "autotqft-scientific-proposal-origin@v1", body])).hexdigest()
+    return {
+        "schema": ORIGIN_SCHEMA,
+        "canonicalizer": CANONICALIZER,
+        "digest_algorithm": DIGEST_ALGORITHM,
+        "origin_id": origin_id,
+        "body": body,
+    }
+
+
+class MaterializedProposalBatch:
+    """Process-local exact completion request, proposals, and origins."""
+
+    __slots__ = (
+        "_request_raw", "_bundle_raw", "_artifact_bytes", "_detail",
+        "_proposal_rows")
+
+    def __init__(self, request_raw, bundle_raw, artifact_bytes, detail):
+        self._request_raw = request_raw
+        self._bundle_raw = bundle_raw
+        self._artifact_bytes = artifact_bytes
+        self._detail = detail
+        bundle = CI.loads_exact_json(bundle_raw.decode("utf-8"))
+        self._proposal_rows = {
+            row["proposal_artifact"]["artifact_id"]:
+                CI.canonical_bytes(row)
+            for row in bundle["body"]["proposals"]
+        }
+
+    def __reduce__(self):
+        raise TypeError("materialized proposal batches are process-local")
+
+    def __reduce_ex__(self, _protocol):
+        raise TypeError("materialized proposal batches are process-local")
+
+    def __copy__(self):
+        raise TypeError("materialized proposal batches cannot be copied")
+
+    def __deepcopy__(self, _memo):
+        raise TypeError("materialized proposal batches cannot be copied")
+
+    @property
+    def request(self):
+        return loads_exact_document(self._request_raw)
+
+    @property
+    def bundle(self):
+        return loads_exact_document(self._bundle_raw, request=self.request)
+
+    @property
+    def detail(self):
+        return self._detail
+
+    @property
+    def proposal_ids(self):
+        return tuple(sorted(self._proposal_rows))
+
+    @property
+    def artifact_ids(self):
+        return tuple(sorted(self._artifact_bytes))
+
+    def artifact_bytes(self, artifact_id):
+        try:
+            return self._artifact_bytes[artifact_id]
+        except KeyError as exc:
+            raise CompletionContractRejected(
+                "artifact is outside this materialized proposal batch") \
+                from exc
+
+    def proposal(self, proposal_id):
+        """Resolve one exact proposal without changing its archive state."""
+        try:
+            row = CI.loads_exact_json(
+                self._proposal_rows[proposal_id].decode("utf-8"))
+        except (KeyError, TypeError, UnicodeDecodeError, ValueError) as exc:
+            raise CompletionContractRejected(
+                "proposal is outside this materialized proposal batch") \
+                from exc
+        reference = row["proposal_artifact"]
+        return reference, self.artifact_bytes(reference["artifact_id"])
+
+
+def materialize_batch(
+        request, materialized_rows, execution_outcome, raw_count, detail, *,
+        lane, route, source_mode, presentation_profile, input_artifacts,
+        retained_input_bytes, producer_artifacts, retained_producer_bytes):
+    """Bind one untrusted normal-return batch without adding a verdict."""
+    if not isinstance(materialized_rows, list):
+        raise CompletionContractRejected(
+            "materialized proposal rows are not a list")
+    exact_inputs = REFERENCE.copy_exact(input_artifacts)
+    exact_producers = sorted(
+        REFERENCE.copy_exact(producer_artifacts),
+        key=lambda reference: reference["artifact_id"])
+    try:
+        if (
+                request["body"]["input_artifacts"] != exact_inputs or
+                request["body"]["solver_route_profile"] != route or
+                request["body"]["presentation_profile"] !=
+                    presentation_profile or
+                request["body"]["source_mode"] != source_mode):
+            raise CompletionContractRejected(
+                "completion request and materialized batch differ")
+        for reference in exact_inputs + exact_producers:
+            REFERENCE.validate(reference)
+    except CompletionContractRejected:
+        raise
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CompletionContractRejected(
+            "completion artifact closure is invalid") from exc
+    input_ids = [reference["artifact_id"] for reference in exact_inputs]
+    producer_ids = [
+        reference["artifact_id"] for reference in exact_producers]
+    if (
+            len(input_ids) != len(set(input_ids)) or
+            len(producer_ids) != len(set(producer_ids)) or
+            not producer_ids or
+            set(input_ids) != {
+                reference["artifact_id"]
+                for reference, _raw in retained_input_bytes} or
+            set(producer_ids) != {
+                reference["artifact_id"]
+                for reference, _raw in retained_producer_bytes}):
+        raise CompletionContractRejected(
+            "retained completion artifact closure is incomplete")
+    origins_by_key = {}
+    references_by_key = {}
+    raw_by_key = {}
+    origin_documents = []
+    for solver_index, row in enumerate(materialized_rows, 1):
+        try:
+            raw_origin_id = row["origin_id"]
+            spec_raw = CI.canonical_bytes(row["spec"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise CompletionContractRejected(
+                "materialized proposal row is malformed") from exc
+        if not isinstance(raw_origin_id, str) or not raw_origin_id:
+            raise CompletionContractRejected(
+                "materialized proposal origin is absent")
+        key = (len(spec_raw), hashlib.sha256(spec_raw).hexdigest())
+        prior = raw_by_key.get(key)
+        if prior is not None and prior != spec_raw:
+            raise CompletionContractRejected(
+                "proposal digest collision has unequal exact bytes")
+        raw_by_key[key] = spec_raw
+        proposal_reference = references_by_key.get(key)
+        if proposal_reference is None:
+            typed_digest = hashlib.sha256(CI.canonical_bytes([
+                "autotqft-solver-proposal-artifact@v1",
+                presentation_profile,
+                len(spec_raw),
+                key[1],
+            ])).hexdigest()
+            proposal_reference = REFERENCE.build(
+                "solver-proposal-sha256-" + typed_digest,
+                presentation_profile, spec_raw)
+            references_by_key[key] = proposal_reference
+            origins_by_key[key] = []
+        origin = _origin_document(
+            lane, route, source_mode, exact_inputs, exact_producers,
+            raw_origin_id, solver_index, proposal_reference)
+        origin_documents.append(origin)
+        origins_by_key[key].append(origin["origin_id"])
+    proposals = []
+    for key, reference in references_by_key.items():
+        proposals.append({
+            "proposal_artifact": reference,
+            "origin_ids": sorted(origins_by_key[key]),
+            "coordinate_closure": "solver_asserted_complete_unverified",
+            "verification_state": "NOT_YET_VERIFIED",
+            "source_mode": source_mode,
+        })
+    proposals.sort(key=lambda row: row["proposal_artifact"]["artifact_id"])
+    bundle = build_bundle(
+        request=request,
+        execution_outcome=execution_outcome,
+        proposals=proposals,
+        raw_engine_candidates_seen=raw_count,
+        complete_presentations_materialized=len(materialized_rows),
+        all_raw_candidate_dispositions_accounted=True)
+    request_raw = CI.canonical_bytes(request)
+    bundle_raw = CI.canonical_bytes(bundle)
+    artifacts = {}
+
+    def put(reference, raw):
+        prior = artifacts.get(reference["artifact_id"])
+        if prior is not None and prior != raw:
+            raise CompletionContractRejected(
+                "completion artifact collision has unequal bytes")
+        artifacts[reference["artifact_id"]] = raw
+
+    put(document_reference(request), request_raw)
+    put(bundle_reference(bundle, request), bundle_raw)
+    for reference, raw in retained_input_bytes:
+        validate_artifact_bytes(reference, raw, "completion input")
+        put(reference, raw)
+    for reference, raw in retained_producer_bytes:
+        validate_artifact_bytes(
+            reference, raw, "completion producer output")
+        put(reference, raw)
+    for key, reference in references_by_key.items():
+        put(reference, raw_by_key[key])
+    for origin in origin_documents:
+        raw = CI.canonical_bytes(origin)
+        reference = REFERENCE.build(
+            origin["origin_id"], ORIGIN_SCHEMA, raw)
+        put(reference, raw)
+    expected_origins = {
+        origin_id
+        for row in bundle["body"]["proposals"]
+        for origin_id in row["origin_ids"]}
+    if expected_origins != {
+            origin["origin_id"] for origin in origin_documents}:
+        raise CompletionContractRejected(
+            "proposal bundle and content-bound origin closure differ")
+    return MaterializedProposalBatch(
+        request_raw, bundle_raw, artifacts, detail)

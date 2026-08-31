@@ -2,6 +2,7 @@
 """Mutation controls for scientific_reference_check.py."""
 
 from pathlib import Path
+import subprocess
 import tempfile
 
 import scientific_reference_check as CHECK
@@ -57,6 +58,17 @@ def main():
         registry() + registry(),
         "# %s RefA\n" % MARKER_LABEL)
     assert any("duplicate scientific reference id" in error for error in errors)
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        tracked = root / "deleted_science.py"
+        tracked.write_text("# %s RefA\n" % MARKER_LABEL, encoding="utf-8")
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        subprocess.run(
+            ["git", "add", tracked.name], cwd=root, check=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        tracked.unlink()
+        assert tracked not in CHECK.repository_text_files(root)
 
     print("scientific_reference_check_test: all tests passed")
 

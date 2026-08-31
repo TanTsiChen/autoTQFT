@@ -382,7 +382,8 @@ def _resolve(source):
             "request_reference": COMPLETION_CONTRACT.document_reference(request),
             "bundle": bundle,
             "bundle_raw": CI.canonical_bytes(bundle),
-            "bundle_reference": COMPLETION.bundle_reference(bundle, request),
+            "bundle_reference": COMPLETION_CONTRACT.bundle_reference(
+                bundle, request),
             "proposal_reference": proposal_reference,
             "spec": spec,
             "spec_raw": spec_raw,

@@ -62,10 +62,10 @@ def repository_text_files(root):
         stderr=subprocess.PIPE,
         text=True,
     )
+    paths = (root / line for line in result.stdout.splitlines())
     return [
-        root / line
-        for line in result.stdout.splitlines()
-        if Path(line).suffix.lower() in TEXT_SUFFIXES
+        path for path in paths
+        if path.is_file() and path.suffix.lower() in TEXT_SUFFIXES
     ]
 
 

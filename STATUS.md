@@ -18,12 +18,12 @@ The live theory implementation is:
   closure;
 - explicit stages for search, completion, verification, identity, and evidence;
 - no flat `prototype/*.py` live owner;
-- no active predecessor/candidate/replay chain;
+- no predecessor/candidate/replay chain in the live dependency graph;
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,606 executable sources:
-59 `live-core`, 1,540 `claim-scoped`, 7 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,591 executable sources:
+59 `live-core`, 1,532 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -79,6 +79,39 @@ performance, and handover. At the last review:
 These runs are evidence about selected algorithms. Nontermination or resource
 cost is not a category nonexistence proof.
 
+A frozen-contract audit confirms that both runs use the same exact `R4_005`
+input, original pentagon equations, initial gauge construction, pinned exact
+runtime stack, and fusion proposition. They are nevertheless not a controlled
+performance pair: the toric descendant changes presolve closure, localization,
+and several bound source files in addition to the named route. Their current queue,
+criterion, memory, and wall-time observations therefore cannot be compared as
+a speedup or attributed to one algorithmic component. The source-bound
+terminal fusion verifiers passed the same fixed positive and negative controls
+with byte-identical outputs. Both live plans retain zero scientific authority,
+and an empty internal candidate still projects only to zero proposals, never a
+noncategorifiability verdict.
+
+### Generic scalar category completion
+
+A bounded architecture experiment showed that Python-owned exact request and
+origin accounting can drive the existing Julia `N -> F` / `N/F -> R` kernel.
+Fixed source-blind `R2_001` predecessor/candidate outputs were byte-identical
+and verifier-positive; an explicitly closed local batch also returned 16
+distinct `R3_001` N/F/R presentations with 16/16 positive complete-object
+verdicts. These are retained experimental findings, not a current completion
+owner or a rank-wide census.
+
+The consumer audit found no bounded cluster that the candidate could replace.
+The rank-two pilot is shared by later-rank and identity controls, while the old
+first-positive action is coupled to replay, AgentSystem, and factorized-fusion
+consumers. Publishing the new approximately 860-line module/test pair would
+therefore have created a second framework without retiring a predecessor. The
+unconsumed candidate source was removed before promotion; the smaller shared
+completion contract remains live through the finite-symmetry path. A future
+generic cutover starts only after naming one whole replaceable consumer
+cluster and reruns the exact differential. Parent-F proof reuse and global
+`R3_003`/`R3_004` coverage remain open.
+
 ### A1 symmetry verification
 
 The retained levels 5--13 path differential finished with process exit 0. All
@@ -99,9 +132,10 @@ External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live
 LLM/symmetry chain.
 
-## Repository-contraction status
+## Active-mainline extraction and repository-contraction status
 
-The coherent M0 publication tree completes:
+The coherent M0 publication tree completed the first active-mainline
+extraction wave:
 
 - ADR 0053 and the executable-source lifecycle inventory;
 - active Python stage package and removal of flat live predecessors;
@@ -120,11 +154,34 @@ The coherent M0 publication tree completes:
 - privacy, reference, lifecycle, ordinary-gate, and exact outbound-tree
   checks.
 
-M0 is the publication boundary for these bytes on `main`; it does not depend
-on either retained R4 worker becoming terminal. The next active scientific
-node is the rapid LLM-compatible symmetry search in the
-[roadmap](docs/ROADMAP.md), with Z5 partition closure and practical R4
-algorithm work continuing in parallel.
+M0 is the publication boundary for those bytes on `main`; it does not depend
+on either retained R4 worker becoming terminal. It is not the end of the
+full-repository refactor. The current checkout still contains a large flat
+claim-scoped source corpus whose physical size, chronological naming, repeated
+contracts, and gate surface materially impair navigation and maintenance.
+Lifecycle classification records the debt; it does not justify retaining it.
+
+The first P1-R physical-contraction unit has now removed 15 obsolete
+executables and four private schemas (9,793 source lines) from the old
+rank-three historical-replay, three-database-action, level-two-overlay, and A1
+connected-harness chain. The retained A1 C7, rank-two overlay, current generic
+31-by-3,848 rank-three action, and complete finite-symmetry vertical pass their
+focused controls. The two frozen rank-three campaign JSON records were not
+rewritten, and the exact historical implementations remain recoverable at
+their recorded Git revisions.
+
+This deletion intentionally does not claim that the current checkout can rerun
+the retired historical level-two overlay. That external-comparison subpath is
+deferred to P3 and must be rebuilt from current category/equivalence and
+external-comparison owners if selected again. It was not a current search,
+verification, identity, R4, release, or database capability.
+
+The next active work therefore has two coupled axes: the rapid
+LLM-compatible symmetry search and whole-consumer-cluster physical source
+contraction. Neither may create a parallel framework, and neither may block
+safe progress in the other. Z5 partition closure and practical generic R4
+algorithm work continue at their declared scopes and resource boundaries in
+the [roadmap](docs/ROADMAP.md).
 
 ## Nonclaims and known gaps
 
@@ -139,8 +196,16 @@ algorithm work continuing in parallel.
   review must select the final implementation/evaluator binding and any
   claim-required independent C7 replay.
 - R4 toric inner progress remains insufficiently observable.
-- Claim-scoped code volume remains large and must be retired only with explicit
-  replacement/source-binding evidence.
+- The generic category experiment has passing R2 predecessor/candidate and
+  R3_001 source-blind exact-output observations, but its unconsumed cutover
+  source was rejected rather than retained as a parallel framework. There is
+  no current verifier cutover or rank-wide braided census; global low-rank
+  fusion coverage for `R3_003` and `R3_004` remains open.
+- Claim-scoped code volume remains large. Classification alone is not a
+  maintenance or retention result: obsolete owner/backend/glue/test chains
+  must be physically removed after proposition-scoped non-weakening and
+  source-binding review, while selected independent implementations remain
+  separate.
 - Product L0/L1/L2, signatures, admission, writer, and database release remain
   inactive pending human review.
 

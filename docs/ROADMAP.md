@@ -29,7 +29,7 @@ more cheaply.
 
 ## Priority order
 
-### M0 — repository-contraction publication boundary
+### M0 — active-mainline extraction publication boundary
 
 1. Keep one current owner for each active stage under `prototype/autotqft/`.
 2. Keep only justified exact kernels in the live Julia closure.
@@ -42,11 +42,56 @@ more cheaply.
 6. Review the exact outbound diff, then publish one coherent local-main
    milestone.
 
-The coherent M0 tree closes these items together; moving only code, only
-documents, or only gate entries would not close the milestone. Publication of
-that reviewed tree on `main` is the boundary, and it does not wait for the
-inherited A1 or rank-four computations. No further implementation work is
-scheduled inside M0 after that publication.
+The coherent M0 tree closed these items together; moving only code, only
+documents, or only gate entries would not have closed the milestone.
+Publication of that reviewed tree on `main` is the boundary, and it did not
+wait for the inherited A1 or rank-four computations. M0 extracted and
+qualified the active mainline; it did not finish physical contraction of the
+large claim-scoped corpus or establish the desired repository usability.
+
+### P1-R — physical repository focus and usability
+
+Physical source contraction is a coupled active P1 axis, not a third search
+lane and not a reason to suspend bounded verified search. It is complete only
+through actual repository simplification, not through lifecycle labels:
+
+1. map one whole scientific consumer cluster, including owner, backend,
+   launchers, generators, tests, dynamic/path bindings, and selected
+   independent-evidence roles;
+2. state the exact retained proposition and compare its current and proposed
+   implementations statically;
+3. run a proposition-sized dynamic non-weakening control without using a
+   historical answer as solver input;
+4. delete the obsolete cluster in the same increment as a successful cutover,
+   or reject the replacement; and
+5. reduce the ordinary gate and documented entry surface when their old
+   owners no longer serve current science.
+
+The target is a repository in which the scientific vertical and a small set
+of named active experiments dominate normal navigation, execution, and code
+search. A large unstructured flat source corpus is not an acceptable final
+state even when every file is classified. Completed obsolete experiments are
+recoverable from Git and retained artifacts; selected independent evidence
+remains only when its scientific role is named. No bulk deletion follows from
+reachability or file count alone, and no deletion wave may rewrite completed
+databases or released evidence.
+
+Python/Julia contraction occurs inside the same fixed-workload cutovers:
+Python owns control by default, while a Julia or native exact kernel remains
+only when the differential justifies it. No parallel replacement framework is
+kept after cutover, and generic solver review precedes canonical-verifier
+migration. The current preservation evidence and execution gate are recorded
+in the [2026-08-30 capability-preservation audit](reports/scientific-capability-preservation-and-source-contraction-audit-2026-08-30.md).
+
+The first closed P1-R unit removed the obsolete rank-three historical replay,
+historical three-database action, inactive and historical level-two overlays,
+and their connected A1 harness as one consumer chain: 15 executables plus four
+private schemas, totaling 9,793 source lines. Focused current A1 C7, rank-two
+overlay, generic rank-three action/accounting, and complete finite-symmetry
+controls passed. Frozen campaign JSON bytes remain unchanged. The retired
+historical overlay is explicitly deferred external-comparison capability, not
+a silently claimed current replacement; selecting it again requires a current
+P3 implementation and fresh exact comparison.
 
 ### P1-A — active rapid LLM-compatible symmetry search
 
@@ -84,18 +129,33 @@ category partition is not yet established.
 
 ### P1-C — resolve the practical rank-four computation boundary
 
-Rank-four is no longer an existence blocker for `R4_005`, because a complete
-verified A1-level-7 even subcategory supplies a positive witness. It remains a
-high-priority algorithm and handover problem:
+Generic rank-four completion is a first-class node of the category coordinate:
+
+```text
+based ring N -> generic exact F/R completion -> common verifier/identity/evidence
+```
+
+For `R4_005`, distinguish two propositions. Category existence is positively
+closed because a complete verified A1-level-7 even subcategory supplies a
+witness. Generic enumeration and practical category-coordinate completion
+remain open. The latter is a high-priority algorithm and handover problem:
 
 1. continue observing the retained batch8 and toric runs without changing
    their frozen code;
 2. classify terminal output, or persistent nontermination, as evidence about
    the selected algorithms rather than about category nonexistence;
-3. compare fixed exact workloads across presolve, decomposition, incremental
-   Gröbner, and justified external CAS routes;
-4. use internal queue/basis/degree telemetry to decide algorithm changes; and
-5. leave the canonical verifier unchanged until a proposition-scoped
+3. treat the current pair as separate route observations, not a controlled
+   speed comparison: they bind different commits, presolve closure, and
+   localization paths despite sharing the same input and original equations;
+4. make the next comparison on one frozen commit with the same exact input,
+   runtime, equations, gauge, terminal projection, and verifier. An end-to-end
+   route change supports only a route-level claim; attribution to presolve,
+   decomposition, normalization, incremental Gröbner, or an external CAS
+   requires varying that component alone;
+5. require exact transformation replay, complete terminal accounting, and
+   canonical verification before any correctness or performance conclusion;
+6. use internal queue/basis/degree telemetry to decide algorithm changes; and
+7. leave the canonical verifier unchanged until a proposition-scoped
    differential supports a replacement.
 
 R4 performance must be made understandable enough for another researcher to
@@ -124,6 +184,15 @@ scientific code change by assumption, or rewrites a completed database.
 Continue category-coordinate work without making exhaustive external-database
 reproduction a gate:
 
+- retain the R2/R3 Python-control experiment as an architectural finding, not
+  as a second implementation: its unconsumed module/test pair was removed
+  after no bounded predecessor consumer cluster could be retired;
+- reopen a generic scalar cutover only after naming one whole replaceable
+  consumer cluster. Rebuild the minimum boundary, rerun the fixed R2/R3 exact
+  output and failure controls, and delete the obsolete cluster in the same
+  increment or reject the candidate again;
+- remeasure parent-F proof reuse at the verifier boundary on a selected heavier
+  fixed workload before retiring the old dependent-verifier capability;
 - reduce polynomial systems using proved structure before invoking a CAS;
 - test decomposition and alternative exact engines on fixed workloads;
 - use GAP where group/cohomology/orbit algorithms genuinely replace custom
@@ -157,7 +226,7 @@ entity mapping.
 
 | Node | Required outcome | Explicit nonclaim |
 | --- | --- | --- |
-| M0 repository contraction | coherent stage owners, lifecycle/gate checks, current docs, safe-copy regression | no new category or product release |
+| M0 active-mainline extraction | coherent stage owners, lifecycle/gate checks, current docs, safe-copy regression | no full physical source contraction, new category, or product release |
 | M1 experimental search readiness | real method-neutral calibration plus complete verifier-positive retention | no permanent LLM share or novelty |
 | M2 source-blind scientific candidate | at least one complete positive with identity/equivalence and retained provenance | no global census or database admission |
 | M3 scientific candidate release | independent/claim-required evidence, comparison scope, reproducible source/runtime bindings | no product activation |
@@ -177,15 +246,16 @@ entity mapping.
   minute indefinitely and do not invent percentages or ETAs.
 - Never let a long computation block safe, unrelated development.
 
-## M0 closure boundary
+## M0 closure boundary and remaining refactor
 
-The repository contraction is complete only when all conditions in
-[ADR 0053](decisions/0053-scientific-mainline-repository-contraction.md) hold,
+The M0 active-mainline extraction closed after all conditions in
+[ADR 0053](decisions/0053-scientific-mainline-repository-contraction.md) were satisfied,
 including code/document agreement and a complete retained finite-symmetry
 vertical. Moving files, adding an inventory, or rewriting documentation alone
 is not completion. The coherent publication tree for this roadmap satisfies
-that engineering boundary through its reviewed lifecycle inventory, contracted
-live closure, second documentation review, clean Z5/Z14 controls, and frozen
-safe-copy development gate. This closes M0 only; it does not certify a new
-category, retire the claim-scoped research corpus wholesale, close Z5/R4, or
-activate a product layer.
+that first engineering boundary through its reviewed lifecycle inventory,
+contracted live closure, second documentation review, clean Z5/Z14 controls,
+and frozen-safe-copy development gate. It does not complete P1-R, certify a
+new category, retire the claim-scoped research corpus, close Z5/R4, or activate
+a product layer. Current documents must not use M0 to imply that repository
+focus, maintainability, or usability has already reached its end state.

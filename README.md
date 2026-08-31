@@ -38,10 +38,12 @@ The live implementation is deliberately small and stage-shaped:
 | retained evidence | `prototype/autotqft/evidence/` |
 | exact runtime boundary | `prototype/autotqft/backends/` and selected `prototype/jl/` kernels |
 
-The flat `prototype/` tree is retained for explicitly claim-scoped,
-qualification, or historical propositions. It is not the current production
-namespace. Every executable source has a reviewed lifecycle in
-`scripts/source_lifecycle_inventory.csv`.
+The flat `prototype/` tree is not the current production namespace. Its
+remaining claim-scoped and historical sources are transitional repository
+debt, retained only until whole-consumer source/artifact review either names a
+continuing scientific role or permits physical removal. Lifecycle entries in
+`scripts/source_lifecycle_inventory.csv` prevent silent live use; they are not
+by themselves retention or refactor-completion evidence.
 
 ## Current position
 

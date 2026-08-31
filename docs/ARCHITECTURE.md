@@ -80,10 +80,15 @@ The inventory gate rejects unclassified source, a flat `prototype/*.py` live
 owner, live imports/includes of non-live source, non-live package initializers,
 live `sys.path` mutation, and live cross-stage private calls.
 
-The large flat `prototype/` tree is therefore a claim/history laboratory, not
-the architecture of the current vertical. It is not bulk-moved or deleted
-from static reachability alone: source-bound artifacts, dynamic includes, and
-historical replay consumers must be resolved first.
+The large flat `prototype/` tree is transitional claim/history laboratory
+debt, not the architecture or desired end state of the current vertical.
+Lifecycle classification prevents it from silently re-entering live code, but
+classification alone neither makes the repository focused nor grants a
+retention reason. It is not bulk-moved or deleted from static reachability
+alone: source-bound artifacts, dynamic includes, and selected independent
+replay consumers must be resolved first. After that review, an obsolete whole
+owner/backend/glue/test chain is removed rather than preserved behind a
+wrapper or merely moved to another historical directory.
 
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by
@@ -224,6 +229,12 @@ state.
    development.
 9. Performance changes require fixed scientific differentials.
 10. Documentation must name the same current owners and priorities as code.
+11. Claim-scoped code remains only for a named active proposition or selected
+    independent evidence role; Git history and immutable artifacts, rather
+    than duplicate current source, preserve completed obsolete experiments.
+12. Repository usability is part of correctness: current science has direct
+    documented entrypoints, and ordinary code search and validation are not
+    dominated by inactive chronological implementations.
 
 See [ADR 0053](decisions/0053-scientific-mainline-repository-contraction.md)
 for the contraction completion conditions.

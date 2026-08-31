@@ -3995,7 +3995,8 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int;
         w, rep, err = witnessed(
             () -> Witness.emit_gb(
                 witness, R, gens, Dict{String,Any}("vdim" => vd);
-                ordering = :degrevlex, system = "pentagon", gauge_fixed = true,
+                ordering = :degrevlex, system = "pentagon",
+                gauge_fixed = !isempty(fixed),
                 context_extra = witness_context, progress = progress))
         if w !== nothing
             ret["witness"] = w
@@ -4032,7 +4033,8 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int;
                 "distinct_points" => vr,
                 "point_count_method" => "trace_form_rank_char0");
             ordering = :degrevlex, system = "pentagon",
-            gauge_fixed = true, context_extra = witness_context,
+            gauge_fixed = !isempty(fixed),
+            context_extra = witness_context,
             basis = G, progress = progress))
     if w !== nothing
         ret["witness"] = w

@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,454 executable sources:
-59 `live-core`, 1,395 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,451 executable sources:
+59 `live-core`, 1,392 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -526,6 +526,18 @@ stale composite Runtime and profile bindings still fail closed for the same
 pre-existing callback-source reasons, so this contraction neither refreshes
 nor activates Atlas. Lifecycle coverage is now 59 `live-core`, 1,395
 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
+The twenty-third P1-R unit removes the default-unrun A1 level-14 performance
+harness, its synthetic control, private result schema, and private Julia
+raw-primary adapter: 2,682 lines and three executable owners. No caller, gate,
+task, process, tracked artifact, or external result selected this orchestration,
+and real level-14 construction had never run. The frozen source-blind A0
+manifest and exact 680/94,836/651 N/F/R denominator remain, as do the common
+A1 constructor, independent formula reconstruction, general verifier, and the
+active levels-5--13 evidence chain. A later selected level-14 stress run must
+start from that retained denominator through a minimum current execution
+boundary. Lifecycle coverage is now 59 `live-core`, 1,392 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

@@ -859,7 +859,6 @@ prototype/jl/src/Verify.jl,claim-scoped
 prototype/jl/src/Witness.jl,claim-scoped
 prototype/jl/sweep_verify.jl,claim-scoped
 prototype/jl/symmetry_a1_fusion_path_verifier_candidate_differential.jl,claim-scoped
-prototype/jl/symmetry_a1_level14_performance_replay.jl,claim-scoped
 prototype/jl/symmetry_a1_levels_5_13_family_replay.jl,claim-scoped
 prototype/jl/symmetry_a1_primary_sp2_bound.jl,claim-scoped
 prototype/jl/symmetry_a1_s0_replay.jl,claim-scoped
@@ -1329,8 +1328,6 @@ prototype/symmetry_a1_fusion_path_scheduler_qualification_test.py,claim-scoped
 prototype/symmetry_a1_fusion_path_verifier_candidate_test.py,claim-scoped
 prototype/symmetry_a1_level14_performance_manifest.py,claim-scoped
 prototype/symmetry_a1_level14_performance_manifest_test.py,claim-scoped
-prototype/symmetry_a1_level14_performance_real_integration.py,claim-scoped
-prototype/symmetry_a1_level14_performance_real_integration_test.py,claim-scoped
 prototype/symmetry_a1_level5_construction_freeze.py,claim-scoped
 prototype/symmetry_a1_level5_construction_freeze_test.py,claim-scoped
 prototype/symmetry_a1_level5_fusion_path_real_differential.py,claim-scoped

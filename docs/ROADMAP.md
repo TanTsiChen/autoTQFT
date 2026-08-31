@@ -384,6 +384,20 @@ immutable bytes rather than implicitly remint the whole historical graph.
 Lifecycle coverage is now 59 `live-core`, 1,395 `claim-scoped`, 0 `historical`,
 and 0 `retire` executables.
 
+The twenty-third closed unit removed the unrun A1 level-14 performance
+orchestration as one four-file cluster: a 1,528-line Python harness, its
+760-line synthetic control, a 213-line private result schema, and a 181-line
+Julia raw-primary replay adapter. Static source/path/hash/process/data-root
+review found no caller, gate, task owner, retained result, or execution; the
+real workload had never run. Its exact synthetic pre-removal boundary passed.
+The source-blind A0 manifest, campaign bytes, schema, exact
+680/94,836/651 N/F/R denominator, common A1 constructor, independent formula
+reconstruction, general verifier, and active levels-5--13 evidence chain
+remain. Future selection of this stress point starts from the retained A0 and
+a minimum current execution boundary, rather than reviving a parallel durable
+harness. Lifecycle coverage is now 59 `live-core`, 1,392 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:
@@ -403,6 +417,12 @@ uses the ordinary retained-category bridge per slot and writes its aggregate
 observation only after all eight public reopens; it has no parallel
 verifier/identity runner and no partial-result resume. A real-model yield claim
 and a source-blind new-category result are still open.
+
+The retained A1 level-14 A0 is an authority-free performance denominator, not
+an active search owner. Its dedicated real harness was unrun and is retired;
+if this stress point is selected after higher-priority calibration, it must use
+the minimum common execution/evidence boundary and expose the actual long
+verification phases.
 
 ### P1-B — close the selected Z5 scientific partition
 

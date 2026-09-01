@@ -220,9 +220,15 @@ exact plan/proposal; the Julia exact branch/seed kernels independently match
 all encoded directions, and fake resource-limit controls pass. The minimal
 Python single-slot execution/checkpoint owner now exists through the shared
 backend adapter, and focused failure/mutation plus real Julia deep-reopen
-interface controls pass. No numerical Z14 slot has run. Pass the exact commit
-through the frozen safe-copy gate before one visible-`tmux` slot; the full
-denominator and LLM arm remain closed.
+interface controls pass. Exact implementation commit `0b0e0753` then passed
+the frozen-safe-copy full gate before global ordinal 1 ran in visible `tmux`.
+It returned a complete `COARSE_NUMERICAL_MISS` checkpoint after 80 iterations
+and 4,241 residual evaluations, and an identical invocation deeply reopened
+that checkpoint without a new numerical evaluation. This closes only the
+single-slot execution/resume preflight. Keep the other 143 slots and the LLM
+arm closed until a science review justifies either returning directly to the
+rapid-search mainline or adding the smallest serial owner for the existing
+four-new-slot resumed ceiling; do not generalize a campaign framework.
 
 ## C1 — broader category-coordinate development
 

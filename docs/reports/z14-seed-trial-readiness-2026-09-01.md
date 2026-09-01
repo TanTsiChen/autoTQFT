@@ -1,4 +1,4 @@
-# Z14 seed-trial input freeze and executable single-slot boundary
+# Z14 seed-trial input freeze and completed single-slot preflight
 
 Date: 2026-09-01
 
@@ -7,11 +7,11 @@ Date: 2026-09-01
 The exact source-blind Z14 target, finite numerical plan, and mechanical seed
 proposal are frozen and rederived by the Python control owner. The existing
 Julia exact branch/seed kernels independently reproduce all 36-by-4 mechanical
-directions without owning the plan. The minimal Python execution/outcome/
-progress/resume owner required by ADR 0052 now exists, but no real Z14 seed
-slot has been opened. A clean frozen-safe-copy full gate still precedes the
-one-slot formal preflight. The selected trial remains a
-planned mechanical feasibility and observability experiment, not an LLM
+directions without owning the plan. Exact implementation commit `0b0e0753`
+passed a clean frozen-safe-copy full gate, after which global ordinal 1
+completed in visible `tmux` and an identical invocation deeply reopened its
+complete checkpoint without a new numerical evaluation. This is a mechanical
+feasibility, observability, and conservative-resume result, not an LLM
 comparison, category result, negative result, exhaustive search, or novelty
 claim.
 
@@ -71,6 +71,35 @@ unbounded. Worst-case serial coarse work over all 144 slots is on the order of
 an hour under this one observation, before fine recognition, compilation, or
 verification; it is not an ETA.
 
+## Formal one-slot result
+
+The formal preflight fixed the following portable bindings:
+
+- implementation commit: `0b0e0753`;
+- request: `cyclic-near-group-z14-seed-slot-request-sha256-216fccc2ae4a2c1cabba20d78354c042a2972d5b90ed053c2b2cd699fc593049`;
+- outcome: `cyclic-near-group-z14-seed-slot-outcome-sha256-153e90acd9d92d8350658e10564e2937b72e8c5d0ed430ea676fd0dee42f462a`;
+- arm and ordinal: `mechanical_control`, global ordinal 1;
+- branch and seed: `z14-plus-14-p1-q13-c1`, slot ordinal 1,
+  `uniform-linear-grid`; and
+- terminal state: `COARSE_NUMERICAL_MISS` with coarse status
+  `ITERATION_LIMIT`.
+
+The coarse call used 256-bit arithmetic and returned after 80 accepted steps,
+80 Jacobian builds, and 4,241 residual evaluations. Its numerical progress
+clock recorded 19,038,551,250 nanoseconds. The maximum residual was
+approximately `0.3794979892503668761`, the residual norm approximately
+`0.6322022272575632131`, and the last step norm approximately
+`1.098822175027797e-10`. Fine refinement is absent; exactification is
+`NOT_RUN`; no complete F-symbol presentation or verifier input was produced.
+Every authority flag is false, and no partial numerical state was persisted.
+
+The subsequent identical invocation emitted a deep-reopen start and return,
+validated the whole checkpoint with the current Julia implementation, reused
+the one complete slot, and evaluated zero new slots. It emitted no second
+numerical-refinement event. This is the intended narrow resume result: only a
+complete local slot under identical request and implementation bindings was
+reused.
+
 The persistent input controls prove:
 
 - exact Python plan/proposal construction, schema binding, canonical bytes,
@@ -79,7 +108,7 @@ The persistent input controls prove:
 - an order-14 fake resource-limit return before any Jacobian is built; and
 - unchanged Z5 artifact bytes and focused Z5 execution behavior.
 
-## Executable boundary and remaining gate
+## Executable boundary and remaining scope
 
 The frozen plan declares serial execution, at most one fresh slot, at most four
 new slots in an identical resumed invocation, and a five-minute first
@@ -102,8 +131,13 @@ independently rederived all 36-by-4 directions and deeply reopened a synthetic
 complete coarse-miss outcome. That control did not execute a numerical slot
 and does not establish convergence or any scientific result.
 
-The next action is a frozen-safe-copy full gate at the exact implementation
-commit, followed by one fresh slot in visible `tmux`. Only its observed
-progress and complete checkpoint can justify adding up to four slots under an
-identical request. The full 144-slot denominator and any LLM proposal arm
-remain unopened.
+The formal numerical phase finished before the first five-minute periodic
+interval, so its immediate start and terminal events were sufficient; this
+run does not yet exercise periodic or increasing-interval progress. The other
+143 mechanical slots remain unopened. The frozen plan's four-new-slot resumed
+limit is a maximum, but the current owner deliberately owns one exact ordinal
+and does not schedule a multi-slot continuation. Before expansion, decide
+whether another small mechanical sample is scientifically useful. If so, add
+only a minimal serial plan-level owner enforcing the frozen ceiling; do not
+generalize a campaign framework or start the full denominator unattended.
+The LLM proposal arm remains unopened.

@@ -207,8 +207,27 @@ own campaign scheduling or persistence.
 Focused process, progress, mutation, missing-output, and resume controls pass.
 A real Julia validate-mode control independently rederived all 36-by-4 frozen
 directions and deeply reopened a synthetic complete coarse-miss outcome; it
-did not run a numerical Z14 slot. The first numerical slot remains gated on a
-clean frozen-safe-copy full suite and a visible `tmux` launch.
+did not run a numerical Z14 slot. At that implementation checkpoint, the first
+numerical slot remained gated on a clean frozen-safe-copy full suite and a
+visible `tmux` launch.
+
+### 2026-09-01 formal one-slot preflight
+
+Exact implementation commit `0b0e0753` passed the clean frozen-safe-copy full
+suite before global ordinal 1 ran in visible `tmux`. The mechanical coarse
+route returned `COARSE_NUMERICAL_MISS` after 80 iterations, 80 Jacobian
+builds, 4,241 residual evaluations, and 19.039 seconds of numerical work. No
+fine refinement, exactification, complete-F compilation, or general
+verification ran. An identical invocation then deeply reopened the complete
+checkpoint with the current Julia checker and evaluated no new slot. This
+confirms the D4 single-slot process and conservative complete-slot recovery
+boundary; it confers no category, negative, comparison, or novelty authority.
+
+The remaining 143 mechanical slots stay closed. The frozen plan permits at
+most four new slots in an identical resumed invocation, but the current owner
+deliberately owns only one ordinal. Any expansion therefore requires a
+separate decision that the evidence justifies a minimal serial plan-level
+owner; it does not authorize general campaign infrastructure.
 
 ## Accepted human decision
 

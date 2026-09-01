@@ -184,22 +184,23 @@ identity, and census authority false.
 
 ### Z14 and external sources
 
-The source-blind Z14 target remains numerically unopened. Its bounded
-[input freeze](docs/reports/z14-seed-trial-readiness-2026-09-01.md) now binds
-one mechanical-only plan over 36 exact branches with four source-blind polar
-directions each. Python independently reconstructs the canonical target/plan/
-proposal bytes, budgets, intended serial policy, and all-false authorities;
-the Julia exact branch/seed kernels independently reproduce all 36-by-4
-mechanical directions without owning the plan, and historical Z5 bytes remain
-unchanged. The small ADR 0052 Python owner now binds one exact slot and Julia
-source/runtime closure, streams five-to-thirty-minute in-kernel progress,
-publishes only an atomic complete-slot checkpoint, and deeply revalidates that
-checkpoint before local reuse. Focused fake failure/mutation controls, the
-existing 42-test seed-evaluation kernel suite, and a real Julia deep-reopen
-interface control pass. The latter used a synthetic complete coarse-miss
-document and did not run a numerical slot. A frozen-safe-copy full gate still
-precedes the first one-slot preflight. No real Z14 slot, LLM proposal,
-category, negative result, or novelty result has been produced.
+The source-blind Z14 target has completed exactly one formal mechanical slot.
+Its bounded [trial record](docs/reports/z14-seed-trial-readiness-2026-09-01.md)
+binds one 144-slot plan over 36 exact branches with four source-blind polar
+directions each. At exact implementation commit `0b0e0753`, the clean
+frozen-safe-copy full gate passed and global ordinal 1 ran in visible `tmux`.
+The coarse solver returned `ITERATION_LIMIT` after 80 accepted iterations, 80
+Jacobian builds, 4,241 residual evaluations, and 19.039 seconds of numerical
+work, so the complete slot outcome is `COARSE_NUMERICAL_MISS`. Fine
+refinement, exactification, complete-F compilation, and the general verifier
+did not run. An identical subsequent invocation deeply reopened the complete
+checkpoint with the current Julia checker and performed no new numerical slot
+evaluation. This closes the one-slot execution and conservative whole-slot
+resume preflight only. The other 143 mechanical slots and every LLM slot
+remain unopened; the current owner is deliberately single-slot and does not
+yet implement the plan-level allowance of up to four new slots in a resumed
+invocation. No category, category-nonexistence, proposal-method comparison,
+novelty, or other scientific result follows from the coarse miss.
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live

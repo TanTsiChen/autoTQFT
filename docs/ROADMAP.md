@@ -237,17 +237,25 @@ now freezes:
   and four-slot resumed cap; and
 - the only eligible recovery unit: one complete slot under exact bindings.
 
-No numerical slot has run. The Python owner now enforces one exact request,
-live structured progress, typed process failures, atomic whole-slot
-checkpoints, and deep resume reopen through the shared Julia-process adapter.
-Its fake failure/mutation controls and real Julia reopen interface control
-pass; the latter did not execute a numerical slot. The old Julia Z5 campaign
-CLI remains Z5-only. Next commit this boundary and pass the frozen-safe-copy
-full gate, then execute only one fresh slot in visible `tmux`, inspect its
-progress/checkpoint, and decide whether an identical invocation may add up to
-four slots. Do not start the 144-slot denominator unattended. The LLM arm
-remains outside this trial and still depends on the P1-A real-model
-calibration; neither arm receives a permanent share from this boundary.
+At exact implementation commit `0b0e0753`, the frozen-safe-copy full gate
+passed and global ordinal 1 completed in visible `tmux`. Its coarse route
+ended `COARSE_NUMERICAL_MISS` after 80 iterations, 4,241 residual evaluations,
+and 19.039 seconds of numerical work; fine refinement, exactification,
+complete-F compilation, and general verification did not run. A second
+identical invocation deeply reopened the atomic complete-slot checkpoint with
+the current Julia checker and evaluated zero new slots. This establishes the
+minimal execution/progress/whole-slot-resume mechanism, not a category or
+negative result.
+
+Keep the remaining 143 slots closed pending a science review. The plan's
+four-new-slot resumed bound is a ceiling, while the current owner deliberately
+owns one ordinal and cannot schedule a serial multi-slot continuation. If more
+mechanical evidence is justified, add only the smallest serial plan-level
+owner needed to enforce that existing bound; do not create a generic campaign
+framework or launch the full denominator unattended. The old Julia Z5
+campaign CLI remains Z5-only. The LLM arm remains outside this trial and still
+depends on the P1-A real-model calibration; neither arm receives a permanent
+share from this boundary.
 
 Resume may reuse only independently closed attempt units such as a whole ring,
 level, or proposal member under identical scientific inputs and implementation

@@ -551,6 +551,23 @@ identity/evidence boundary directly; it must not revive this old mixed
 persistence envelope. Lifecycle coverage is now 58 `live-core`, 1,347
 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
+The thirty-third closed unit removes the unrun AnyonWiki rank-nine
+external-feedback wrapper, its synthetic control, frozen private cohort
+manifest, and private schema: four files and 1,589 lines. The wrapper fixed a
+nine-record/31-block/151-assertion reviewed selection and a three-record pilot,
+but both real scopes remained unrun and any returned payload was explicitly
+process-local, non-durable, non-replayable evidence with every scientific and
+release authority false. Static caller, gate, task-command, result,
+external-work, path/digest, and process review found no selected consumer. Its
+exact-current synthetic denominator, accounting, telemetry-invariance, and
+adversarial control passes before removal; the retained generic
+modular-coverage campaign control passes afterward. The pinned source universe,
+primary and independent exact S+h parsers, common exact comparison owner, and
+current external-source obligations remain. A later selected rank-nine
+benchmark must bind its current denominator directly to those common owners
+and persist independently reopenable evidence. Lifecycle coverage is now 58
+`live-core`, 1,345 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

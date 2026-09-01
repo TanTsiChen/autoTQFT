@@ -707,6 +707,27 @@ unselected persistence envelope, not internal identity or exact equivalence
 capability. Lifecycle coverage is now 58 `live-core`, 1,347 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
 
+The thirty-third P1-R unit removes the default-unrun AnyonWiki rank-nine
+external-feedback scaffold as one private four-file consumer cluster: its
+process-local wrapper, synthetic control, frozen cohort manifest, and private
+manifest schema totaled 1,589 lines and 65,465 bytes. The wrapper selected
+nine reviewed records with 31 physical S blocks and 151 S+h assertions, plus a
+three-record profiling scope, then routed caller-supplied sessions through the
+retained generic modular-coverage campaign. Neither real scope ever ran, no
+result was retained, and the serialized shape explicitly lacked durable replay,
+execution provenance, source-universe completeness, or scientific authority.
+No caller, gate, current task command, tracked or external result, path/digest
+consumer, or protected process selected the cluster. Its unchanged synthetic
+scope/accounting and adversarial control passes on the exact pre-removal tree;
+after removal the retained common modular-coverage campaign control passes with
+its exact product/source denominators and typed covered/nonmatch/unavailable
+partition. The pinned AnyonWiki universe, primary and independent exact
+parsers, exact comparison campaign, and current external-source work remain.
+Future rank-nine feedback, if selected, must freeze a current denominator and
+run those common owners directly rather than revive a non-durable wrapper.
+Lifecycle coverage is now 58 `live-core`, 1,345 `claim-scoped`, 0 `historical`,
+and 0 `retire` executables.
+
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source
 contraction. Neither may create a parallel framework, and neither may block

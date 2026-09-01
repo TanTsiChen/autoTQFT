@@ -32,8 +32,6 @@ prototype/anyonwiki_grading_conflict_dossier.py,claim-scoped
 prototype/anyonwiki_grading_conflict_independent.py,claim-scoped
 prototype/anyonwiki_grading_conflict_integration_test.py,claim-scoped
 prototype/anyonwiki_grading_conflict_test.py,claim-scoped
-prototype/anyonwiki_rank9_external_feedback.py,claim-scoped
-prototype/anyonwiki_rank9_external_feedback_test.py,claim-scoped
 prototype/anyonwiki_sl2_exact_source_parse_contract.py,claim-scoped
 prototype/anyonwiki_sl2_exact_source_parse_contract_test.py,claim-scoped
 prototype/anyonwiki_sl2_exact_source_parse_independent.py,claim-scoped

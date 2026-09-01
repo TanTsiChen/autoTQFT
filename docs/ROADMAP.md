@@ -85,7 +85,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-The first thirty-nine closed units removed whole unselected clusters rather
+The first forty closed units removed whole unselected clusters rather
 than preserving them as wrappers or moving them to a historical directory.
 They covered obsolete replay and handoff chains, speculative product/current-
 view layers, unused writers and launchers, the generic AgentSystem, and
@@ -94,14 +94,16 @@ pre/post controls, immutable-artifact boundaries, and producing revisions are
 recorded in `tasks/ledger.jsonl`, dated reports, and Git; they are not
 duplicated in this current execution-order document.
 
-P1-R39 removes the unconsumed standalone verdict-chunk merger. Its complete
-`verdicts@v1` projection is already owned by the selected `verify_parallel`
-execution boundary, which also enforces disjointness and complete input
-accounting. The current consumer and schema remain; no replacement wrapper or
-second merge path is introduced.
+P1-R40 removes the unconsumed rank-two three-database exact-positive overlay,
+its synthetic control, and its private schema. Its only exercised route
+changed two dispositions in one frozen 34,632-pair control without rerunning
+category algebra, persisting a result, or supplying scientific authority.
+The exact A1 theorem and the complete source-native three-database comparison
+surfaces remain; future comparison work must select their minimum current
+consumer rather than revive this overlay by default.
 
-After P1-R39 the lifecycle inventory contains 58 `live-core` and
-1,340 `claim-scoped` executable sources. This remains too large for the
+After P1-R40 the lifecycle inventory contains 58 `live-core` and
+1,338 `claim-scoped` executable sources. This remains too large for the
 desired repository usability. Classification is an audit boundary, not a
 retention result.
 

@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,398 executable sources:
-58 `live-core`, 1,340 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,396 executable sources:
+58 `live-core`, 1,338 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -214,7 +214,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first thirty-nine bounded units physically
+flat claim-scoped corpus. The first forty bounded units physically
 removed whole unselected consumer clusters rather than hiding them behind
 wrappers or lifecycle labels. The retired surfaces included obsolete replay
 chains, speculative product/current-view layers, unused writers and launchers,
@@ -222,13 +222,14 @@ the generic AgentSystem, and proposal frameworks with no real consumer.
 Immutable scientific data, completed results, selected independent
 implementations, and protected computations were not rewritten or stopped.
 
-P1-R39 removes the obsolete standalone `merge_verdicts.py` utility. The current
-`verify_parallel` owner already performs the same exact `verdicts@v1` union
-inside its disjoint exhaustive execution boundary and additionally refuses
-overlap and coverage holes. Its public consumer, schema validation, campaign
-artifacts, frozen snapshots, and protected computations remain unchanged. No
-gate, current task, result, source/digest binding, or process selected the
-removed predecessor.
+P1-R40 removes the unconsumed rank-two three-database exact-positive overlay,
+its synthetic control, and its private schema. The cluster could replace two
+of 34,632 frozen candidate/source occurrence-pair dispositions for one
+candidate occurrence, but it executed no category algebra, retained no result,
+and served no current caller, gate, task command, source closure, or process.
+The exact A1 presentation theorem, complete three-database reference scope,
+rank-two action dossier, source-native comparison obligations, immutable
+evidence, and protected computations remain unchanged.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

@@ -903,8 +903,6 @@ prototype/positive_strata.py,claim-scoped
 prototype/positive_strata_test.py,claim-scoped
 prototype/production_specs.py,claim-scoped
 prototype/production_specs_test.py,claim-scoped
-prototype/rank2_three_database_exact_positive_overlay.py,claim-scoped
-prototype/rank2_three_database_exact_positive_overlay_test.py,claim-scoped
 prototype/rank_one_braided_replay_test.py,claim-scoped
 prototype/recognition_semantics_test.py,claim-scoped
 prototype/report_contracts.py,claim-scoped

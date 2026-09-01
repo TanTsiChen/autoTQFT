@@ -85,7 +85,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-The first forty closed units removed whole unselected clusters rather
+The first forty-one closed units removed whole unselected clusters rather
 than preserving them as wrappers or moving them to a historical directory.
 They covered obsolete replay and handoff chains, speculative product/current-
 view layers, unused writers and launchers, the generic AgentSystem, and
@@ -102,8 +102,13 @@ The exact A1 theorem and the complete source-native three-database comparison
 surfaces remain; future comparison work must select their minimum current
 consumer rather than revive this overlay by default.
 
-After P1-R40 the lifecycle inventory contains 58 `live-core` and
-1,338 `claim-scoped` executable sources. This remains too large for the
+P1-R41 removes the default-unrun three-database invariant-root bundle producer
+and its sole synthetic control. The bundle had no real result or selected
+consumer after P1-R40; the existing source generators, complete 3,848-record
+reference scope, and rank-two action dossier remain their direct owners.
+
+After P1-R41 the lifecycle inventory contains 58 `live-core` and
+1,336 `claim-scoped` executable sources. This remains too large for the
 desired repository usability. Classification is an audit boundary, not a
 retention result.
 

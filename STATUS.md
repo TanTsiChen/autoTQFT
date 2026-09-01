@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,396 executable sources:
-58 `live-core`, 1,338 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,394 executable sources:
+58 `live-core`, 1,336 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -214,7 +214,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first forty bounded units physically
+flat claim-scoped corpus. The first forty-one bounded units physically
 removed whole unselected consumer clusters rather than hiding them behind
 wrappers or lifecycle labels. The retired surfaces included obsolete replay
 chains, speculative product/current-view layers, unused writers and launchers,
@@ -230,6 +230,13 @@ and served no current caller, gate, task command, source closure, or process.
 The exact A1 presentation theorem, complete three-database reference scope,
 rank-two action dossier, source-native comparison obligations, immutable
 evidence, and protected computations remain unchanged.
+
+P1-R41 removes the default-unrun three-database invariant-root bundle producer
+and its sole synthetic control. It was introduced only as a persistent input
+for the now-retired rank-two overlay, had no caller or real result, and was not
+bound by any gate, task command, source closure, path, digest, or protected
+process. The three source generators, complete reference scope, rank-two
+action dossier, immutable evidence, and protected computations remain.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

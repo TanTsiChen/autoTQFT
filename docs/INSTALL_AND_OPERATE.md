@@ -118,7 +118,7 @@ vertical can be checked with:
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_experiment_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_campaign_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign_test
 ```
 
 Configure `AUTOTQFT_AGENT_ENDPOINT`, `AUTOTQFT_AGENT_MODEL`, and any required

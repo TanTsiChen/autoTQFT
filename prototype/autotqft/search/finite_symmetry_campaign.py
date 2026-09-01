@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Run the fixed 32-point V4 stratum to retained SP2 equivalence classes.
+"""Run one frozen finite-symmetry stratum to retained SP2 classes.
 
 Every member delegates parameter materialization, ordinary verification,
 fresh replay, logical replay, SP2 identity, atomic publication, and public
-reopen to the existing finite-symmetry bridge.  This owner adds only the
-fixed 32-point denominator, conservative completed-member continuation, and
-the terminal partition by the existing complete scalar SP2 key.
+reopen to the existing finite-symmetry bridge.  This owner adds only a frozen
+constructor denominator, conservative completed-member continuation, and the
+terminal partition by the existing complete scalar SP2 key.  Family formulas,
+verification, identity, and evidence remain in their existing owners.
 
 Continuation is deliberately local.  A complete bridge root may satisfy one
 member of the same incomplete campaign only when the clean Git commit, tree,
@@ -37,24 +38,20 @@ from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import spine as SPINE
 from autotqft.search import candidate as CANDIDATE
-from . import pointed_quadratic_v4 as QUADRATIC
+from . import braided_ty_v4 as BRAIDED_TY
+from . import pointed_quadratic_v4 as POINTED_QUADRATIC
 from autotqft.evidence import finite_symmetry as BRIDGE
 
 
-SCHEMA = "pointed-quadratic-v4-terminal-campaign@v1-candidate"
-PLAN_PREFIX = "pointed-quadratic-v4-terminal-plan-sha256-"
-RESULT_PREFIX = "pointed-quadratic-v4-terminal-result-sha256-"
-PARTITION_PREFIX = "pointed-quadratic-v4-terminal-partition-sha256-"
-COMPLETE_PREFIX = "pointed-quadratic-v4-terminal-complete-sha256-"
-_DOMAIN = b"autoTQFT\0pointed-quadratic-v4-terminal-campaign@v1\0"
+SCHEMA = "finite-symmetry-terminal-campaign@v1-candidate"
+PLAN_PREFIX = "finite-symmetry-terminal-plan-sha256-"
+COMPLETE_PREFIX = "finite-symmetry-terminal-complete-sha256-"
+_DOMAIN = b"autoTQFT\0finite-symmetry-terminal-campaign@v1\0"
 _PROTOTYPE = Path(__file__).resolve().parents[2]
 _SCHEMA_PATH = (
     _PROTOTYPE / "schemas" /
-    "symmetry_pointed_quadratic_form_v4_terminal_campaign_v1_candidate."
-    "schema.json")
+    "finite_symmetry_terminal_campaign_v1_candidate.schema.json")
 _PLAN_FILE = "PLAN.json"
-_RESULT_FILE = "RESULT.json"
-_PARTITION_FILE = "PARTITION.json"
 _COMPLETE_FILE = "COMPLETE.json"
 _INPUTS = "inputs"
 _MEMBERS = "members"
@@ -86,19 +83,58 @@ _FALSE_AUTHORITIES = MappingProxyType({
 })
 
 
-class PointedQuadraticV4TerminalCampaignRejected(ValueError):
+def _pointed_quadratic_key(parameter):
+    return parameter["body"]["parameter_code"]
+
+
+def _braided_ty_key(parameter):
+    return "ty-%04d" % parameter["body"]["point_ordinal"]
+
+
+_FAMILIES = MappingProxyType({
+    "pointed-quadratic-v4": MappingProxyType({
+        "constructor": POINTED_QUADRATIC,
+        "parameter_key": _pointed_quadratic_key,
+        "producer_ruleset": "v4-quadratic-form-lexicographic@v1",
+        "coordinate_counts": (16, 27, 9),
+    }),
+    "braided-ty-v4": MappingProxyType({
+        "constructor": BRAIDED_TY,
+        "parameter_key": _braided_ty_key,
+        "producer_ruleset": "braided-ty-v4-stratum-order@v1",
+        "coordinate_counts": (28, 106, 19),
+    }),
+})
+
+
+def _family(family_key):
+    try:
+        return _FAMILIES[family_key]
+    except (KeyError, TypeError) as exc:
+        raise FiniteSymmetryTerminalCampaignRejected(
+            "terminal campaign family is unsupported") from exc
+
+
+def _member_count(family):
+    count = len(family["constructor"].all_parameters())
+    if type(count) is not int or count <= 0:
+        _reject("terminal campaign family has no finite denominator")
+    return count
+
+
+class FiniteSymmetryTerminalCampaignRejected(ValueError):
     """The denominator, completed member, partition, or topology changed."""
 
 
 def _reject(message: str) -> None:
-    raise PointedQuadraticV4TerminalCampaignRejected(message)
+    raise FiniteSymmetryTerminalCampaignRejected(message)
 
 
 def _copy_exact(value: object):
     try:
         return CI.loads_exact_json(CI.canonical_json(value))
     except (TypeError, ValueError) as exc:
-        raise PointedQuadraticV4TerminalCampaignRejected(
+        raise FiniteSymmetryTerminalCampaignRejected(
             "terminal campaign value is not exact JSON") from exc
 
 
@@ -117,20 +153,23 @@ def _reference(document, id_field, schema, raw=None):
         document[id_field], schema, frozen)
 
 
-def _emit_progress(phase, state, ordinal, message, *,
-                   unit_kind="V4_QUADRATIC_PARAMETER", unit_id=None,
-                   unit_count=32):
+def _emit_progress(family_key, member_count, phase, state, ordinal, message, *,
+                   unit_kind="FINITE_SYMMETRY_PARAMETER", unit_id=None,
+                   unit_count=None):
     try:
+        total = member_count if unit_count is None else unit_count
         event = {
             "schema": "scientific-operational-progress-event@v1-candidate",
-            "lane": "pointed_quadratic_v4_terminal_campaign",
-            "context": "FIXED_32_POINT_RETAINED_OUTCOME_AND_SP2_PARTITION",
+            "lane": "finite_symmetry_terminal_campaign",
+            "context": (
+                "FROZEN_%d_MEMBER_%s_RETAINED_OUTCOME_AND_SP2_PARTITION" %
+                (member_count, family_key.upper().replace("-", "_"))),
             "phase": phase,
             "unit_kind": unit_kind,
             "unit_id": (
                 "point-%04d" % ordinal if unit_id is None else unit_id),
             "unit_ordinal": ordinal,
-            "unit_count": unit_count,
+            "unit_count": total,
             "state": state,
             "message": message,
             "scientific_authority": False,
@@ -152,7 +191,7 @@ def _schema_validator():
         jsonschema.Draft202012Validator.check_schema(schema)
     except (OSError, TypeError, UnicodeError, ValueError,
             jsonschema.SchemaError) as exc:
-        raise PointedQuadraticV4TerminalCampaignRejected(
+        raise FiniteSymmetryTerminalCampaignRejected(
             "terminal campaign schema is unavailable") from exc
     return jsonschema.Draft202012Validator(schema)
 
@@ -162,13 +201,11 @@ def _validate_document(document):
     try:
         _schema_validator().validate(exact)
     except jsonschema.ValidationError as exc:
-        raise PointedQuadraticV4TerminalCampaignRejected(
+        raise FiniteSymmetryTerminalCampaignRejected(
             "terminal campaign document fails its strict schema") from exc
     kind = exact["document_kind"]
     field, prefix = {
         "PLAN": ("plan_id", PLAN_PREFIX),
-        "RESULT": ("result_id", RESULT_PREFIX),
-        "PARTITION": ("partition_id", PARTITION_PREFIX),
         "COMPLETE": ("complete_id", COMPLETE_PREFIX),
     }[kind]
     if (
@@ -186,10 +223,10 @@ def _read_regular(path: Path, label: str) -> bytes:
             _reject(label + " is not one regular file")
         raw = path.read_bytes()
         after = path.lstat()
-    except PointedQuadraticV4TerminalCampaignRejected:
+    except FiniteSymmetryTerminalCampaignRejected:
         raise
     except OSError as exc:
-        raise PointedQuadraticV4TerminalCampaignRejected(
+        raise FiniteSymmetryTerminalCampaignRejected(
             label + " is unavailable") from exc
     if ((before.st_dev, before.st_ino, before.st_size) !=
             (after.st_dev, after.st_ino, after.st_size) or
@@ -203,7 +240,7 @@ def _read_exact(path: Path, label: str):
     try:
         document = CI.loads_exact_json(raw.decode("utf-8"))
     except (TypeError, UnicodeError, ValueError) as exc:
-        raise PointedQuadraticV4TerminalCampaignRejected(
+        raise FiniteSymmetryTerminalCampaignRejected(
             label + " is not exact JSON") from exc
     if CI.canonical_bytes(document) != raw:
         _reject(label + " is not canonical exact JSON")
@@ -216,28 +253,31 @@ def _write_document(path: Path, document) -> bytes:
         return EVIDENCE_FILES.write_bytes_new(
             path, CI.canonical_bytes(exact))
     except (OSError, TypeError) as exc:
-        raise PointedQuadraticV4TerminalCampaignRejected(
+        raise FiniteSymmetryTerminalCampaignRejected(
             "terminal campaign document could not be written") from exc
 
 
-def _candidate_document(input_root: Path, parameter_raw: bytes):
+def _candidate_document(input_root: Path, parameter_raw: bytes, family):
     if _read_regular(
             input_root / _PARAMETER_FILE,
             "terminal campaign parameter") != parameter_raw:
         _reject("terminal campaign parameter changed before candidate build")
     return CANDIDATE.build_parameter_candidate(
-        os.fspath(input_root), _PARAMETER_FILE, QUADRATIC.PARAMETER_SCHEMA,
+        os.fspath(input_root), _PARAMETER_FILE,
+        family["constructor"].PARAMETER_SCHEMA,
         "symmetry_coordinate", "deterministic_enumerator",
-        "v4-quadratic-form-lexicographic@v1")
+        family["producer_ruleset"])
 
 
-def _input_row(input_root: Path, ordinal: int, parameter):
-    parameter = QUADRATIC.validate_parameter(parameter)
+def _input_row(input_root: Path, ordinal: int, parameter, family):
+    constructor = family["constructor"]
+    parameter = constructor.validate_parameter(parameter)
     parameter_raw = CI.canonical_bytes(parameter)
     candidate, candidate_raw = _read_exact(
         input_root / _CANDIDATE_FILE,
         "terminal campaign source candidate")
-    expected_candidate = _candidate_document(input_root, parameter_raw)
+    expected_candidate = _candidate_document(
+        input_root, parameter_raw, family)
     if candidate != expected_candidate:
         _reject("terminal campaign source candidate changed")
     try:
@@ -245,14 +285,14 @@ def _input_row(input_root: Path, ordinal: int, parameter):
             candidate, root=os.fspath(input_root))
     except (OSError, TypeError, ValueError,
             jsonschema.ValidationError) as exc:
-        raise PointedQuadraticV4TerminalCampaignRejected(
+        raise FiniteSymmetryTerminalCampaignRejected(
             "terminal campaign source candidate is invalid") from exc
     return {
         "member_ordinal": ordinal,
-        "parameter_code": parameter["body"]["parameter_code"],
+        "parameter_key": family["parameter_key"](parameter),
         "input_directory": "%s/point-%04d" % (_INPUTS, ordinal),
         "parameter": _reference(
-            parameter, "parameter_id", QUADRATIC.PARAMETER_SCHEMA,
+            parameter, "parameter_id", constructor.PARAMETER_SCHEMA,
             parameter_raw),
         "source_candidate": _reference(
             candidate, "candidate_record_id", CANDIDATE.SCHEMA,
@@ -260,33 +300,36 @@ def _input_row(input_root: Path, ordinal: int, parameter):
     }
 
 
-def _create_inputs(root: Path):
+def _create_inputs(root: Path, family):
     inputs = root / _INPUTS
     inputs.mkdir()
     rows = []
-    for ordinal, parameter in enumerate(QUADRATIC.all_parameters(), 1):
+    for ordinal, parameter in enumerate(
+            family["constructor"].all_parameters(), 1):
         member = inputs / ("point-%04d" % ordinal)
         member.mkdir()
         parameter_raw = EVIDENCE_FILES.write_bytes_new(
             member / _PARAMETER_FILE, CI.canonical_bytes(parameter))
-        candidate = _candidate_document(member, parameter_raw)
+        candidate = _candidate_document(member, parameter_raw, family)
         EVIDENCE_FILES.write_bytes_new(
             member / _CANDIDATE_FILE, CI.canonical_bytes(candidate))
-        rows.append(_input_row(member, ordinal, parameter))
+        rows.append(_input_row(member, ordinal, parameter, family))
         EVIDENCE_FILES.fsync_directory(member)
     EVIDENCE_FILES.fsync_directory(inputs)
     return rows
 
 
-def _open_inputs(root: Path):
+def _open_inputs(root: Path, family):
     inputs = root / _INPUTS
     if inputs.is_symlink() or not inputs.is_dir():
         _reject("terminal campaign input snapshot is unavailable")
-    expected_names = {"point-%04d" % ordinal for ordinal in range(1, 33)}
+    count = _member_count(family)
+    expected_names = {
+        "point-%04d" % ordinal for ordinal in range(1, count + 1)}
     if {path.name for path in inputs.iterdir()} != expected_names:
         _reject("terminal campaign input denominator changed")
     rows = []
-    parameters = QUADRATIC.all_parameters()
+    parameters = family["constructor"].all_parameters()
     for ordinal, expected_parameter in enumerate(parameters, 1):
         member = inputs / ("point-%04d" % ordinal)
         if member.is_symlink() or not member.is_dir():
@@ -299,21 +342,39 @@ def _open_inputs(root: Path):
         if (parameter != expected_parameter or
                 parameter_raw != CI.canonical_bytes(expected_parameter)):
             _reject("terminal campaign parameter order or bytes changed")
-        rows.append(_input_row(member, ordinal, parameter))
+        rows.append(_input_row(member, ordinal, parameter, family))
     return rows
 
 
-def _plan_document(snapshot, rows):
-    stratum_reference, _stratum_raw = QUADRATIC.stratum_reference()
-    ruleset_reference, _ruleset_raw = QUADRATIC.ruleset_reference()
+def _plan_document(snapshot, rows, family_key, family):
+    constructor = family["constructor"]
+    count = _member_count(family)
+    if (
+            len(rows) != count or
+            [row.get("member_ordinal") for row in rows] !=
+                list(range(1, count + 1)) or
+            len({row.get("parameter_key") for row in rows}) != count):
+        _reject("terminal campaign plan denominator changed")
+    stratum_reference, _stratum_raw = constructor.stratum_reference()
+    ruleset_reference, _ruleset_raw = constructor.ruleset_reference()
     body = {
         "authority": (
-            "fixed_32_point_terminal_campaign_plan_complete_bridge_"
+            "frozen_finite_symmetry_terminal_campaign_plan_complete_bridge_"
             "member_reuse_only_no_verdict"),
+        "family_key": family_key,
+        "family": constructor.FAMILY,
+        "parameter_schema": constructor.PARAMETER_SCHEMA,
+        "constructor_route": constructor.CONSTRUCTOR_ROUTE,
+        "coordinate_counts": {
+            "n": family["coordinate_counts"][0],
+            "f": family["coordinate_counts"][1],
+            "r": family["coordinate_counts"][2],
+        },
+        "producer_ruleset": family["producer_ruleset"],
         "code_snapshot": _copy_exact(snapshot),
         "stratum": stratum_reference,
         "ruleset": ruleset_reference,
-        "member_count": 32,
+        "member_count": count,
         "members": _copy_exact(rows),
         "member_order": "constructor-stratum-ordinal",
         "complete_bridge_is_campaign_member_unit": True,
@@ -335,7 +396,7 @@ def _plan_document(snapshot, rows):
 
 def _external_output(path, repo):
     direct, resolved = EVIDENCE_FILES.resolve_output_path(
-        path, repo, "pointed quadratic V4 terminal campaign output")
+        path, repo, "finite-symmetry terminal campaign output")
     repo_resolved = os.path.realpath(repo)
     try:
         inside = os.path.commonpath([repo_resolved, resolved]) == repo_resolved
@@ -361,21 +422,21 @@ def _code_snapshot(repo):
     }
 
 
-def _initialize(output: Path, repo, operations):
+def _initialize(output: Path, repo, operations, family_key, family):
     if os.path.lexists(os.fspath(output)):
         _reject("fresh terminal campaign output already exists")
     parent = output.parent
     if parent.is_symlink() or not parent.is_dir():
         _reject("terminal campaign output parent is unavailable")
     staging = Path(operations["mkdtemp"](
-        prefix=".autotqft-pointed-quadratic-v4-terminal-",
+        prefix=".autotqft-finite-symmetry-terminal-",
         dir=os.fspath(parent)))
     try:
-        rows = _create_inputs(staging)
+        rows = _create_inputs(staging, family)
         (staging / _MEMBERS).mkdir()
         (staging / _ORPHANS).mkdir()
         snapshot = operations["snapshot"](repo)
-        plan = _plan_document(snapshot, rows)
+        plan = _plan_document(snapshot, rows, family_key, family)
         _write_document(staging / _PLAN_FILE, plan)
         EVIDENCE_FILES.fsync_directory(staging)
         operations["replace"](os.fspath(staging), os.fspath(output))
@@ -393,19 +454,28 @@ def _root_directories(output: Path):
             _reject("terminal campaign %s directory is unavailable" % name)
 
 
-def _open_plan(output: Path, repo, operations):
+def _open_plan(output: Path, repo, operations, expected_family_key=None):
     if output.is_symlink() or not output.is_dir():
         _reject("terminal campaign root is unavailable")
     _root_directories(output)
     plan, _plan_raw = _read_exact(
         output / _PLAN_FILE, "terminal campaign plan")
     plan = _validate_document(plan)
-    rows = _open_inputs(output)
+    try:
+        family_key = plan["body"]["family_key"]
+    except (KeyError, TypeError) as exc:
+        raise FiniteSymmetryTerminalCampaignRejected(
+            "terminal campaign plan has no family") from exc
+    if (expected_family_key is not None and
+            family_key != expected_family_key):
+        _reject("terminal campaign output belongs to a different family")
+    family = _family(family_key)
+    rows = _open_inputs(output, family)
     snapshot = operations["snapshot"](repo)
-    expected = _plan_document(snapshot, rows)
+    expected = _plan_document(snapshot, rows, family_key, family)
     if plan != expected:
         _reject("terminal campaign plan, commit, or inputs changed")
-    return plan, rows
+    return plan, rows, family, _plan_raw
 
 
 def _move_orphan_staging(output: Path, operations):
@@ -447,7 +517,7 @@ def _production_member_evidence(
         retained = BRIDGE.inspect_retained_result(member, summary)
     except (KeyError, TypeError, ValueError,
             jsonschema.ValidationError) as exc:
-        raise PointedQuadraticV4TerminalCampaignRejected(
+        raise FiniteSymmetryTerminalCampaignRejected(
             "terminal member retained evidence is invalid") from exc
     if (
             retained["source_parameter_raw"] != parameter_raw or
@@ -458,6 +528,7 @@ def _production_member_evidence(
     result = retained["result"]
     bridge_reference = retained["complete_presentation_reference"]
     outcome_reference = retained["result_reference"]
+    identity = result["body"]["braided_category_identity"]
     if (
             parameter_reference != plan_row["parameter"] or
             candidate_reference != plan_row["source_candidate"] or
@@ -472,24 +543,17 @@ def _production_member_evidence(
             result["body"]["artifacts"]["complete_presentation"] !=
                 bridge_reference or
             outcome_reference["artifact_id"] != result["result_id"] or
-            result["body"]["braided_category_identity"]["id"] !=
-                summary.get("braided_category_identity_id")):
+            summary.get("disposition") !=
+                "TERMINAL_COMPLETE_VERIFIED_IDENTITY" or
+            not isinstance(identity, dict) or
+            identity.get("id") != summary.get(
+                "braided_category_identity_id")):
         _reject("terminal member public reopen crossed its plan binding")
-    identity = result["body"]["braided_category_identity"]
-    terminal = summary["disposition"] == (
-        "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
-    if terminal != (identity is not None):
-        _reject("terminal member disposition and identity disagree")
-    if terminal:
-        try:
-            SPINE.validate_spine_identity(identity, expected_level="R")
-        except (KeyError, TypeError, ValueError) as exc:
-            raise PointedQuadraticV4TerminalCampaignRejected(
-                "terminal member SP2 identity is invalid") from exc
-        if identity["id"] != summary["braided_category_identity_id"]:
-            _reject("terminal member summary changed its SP2 identity")
-    elif summary["braided_category_identity_id"] is not None:
-        _reject("unresolved terminal member acquired an SP2 identifier")
+    try:
+        SPINE.validate_spine_identity(identity, expected_level="R")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise FiniteSymmetryTerminalCampaignRejected(
+            "terminal member SP2 identity is invalid") from exc
     return {
         "parameter": parameter_reference,
         "source_candidate": candidate_reference,
@@ -518,76 +582,40 @@ def _result_member(plan_row, evidence):
     if (
             evidence["parameter"] != plan_row["parameter"] or
             evidence["source_candidate"] != plan_row["source_candidate"] or
-            evidence["disposition"] not in {
-                "TERMINAL_COMPLETE_VERIFIED_IDENTITY",
-                "UNRESOLVED_NORMAL_RETURN"} or
-            (evidence["disposition"] ==
-             "TERMINAL_COMPLETE_VERIFIED_IDENTITY") !=
-                (identity is not None)):
+            evidence["disposition"] !=
+                "TERMINAL_COMPLETE_VERIFIED_IDENTITY" or
+            identity is None):
         _reject("terminal campaign member evidence changed")
-    if identity is not None:
-        try:
-            CI.validate_identity(identity, expected_namespace="SP")
-        except (KeyError, TypeError, ValueError) as exc:
-            raise PointedQuadraticV4TerminalCampaignRejected(
-                "terminal campaign member identity is malformed") from exc
+    try:
+        CI.validate_identity(identity, expected_namespace="SP")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise FiniteSymmetryTerminalCampaignRejected(
+            "terminal campaign member identity is malformed") from exc
     return {
         "member_ordinal": plan_row["member_ordinal"],
-        "parameter_code": plan_row["parameter_code"],
+        "parameter_key": plan_row["parameter_key"],
         "parameter": _copy_exact(evidence["parameter"]),
         "source_candidate": _copy_exact(evidence["source_candidate"]),
         "bridge": _copy_exact(evidence["bridge"]),
         "outcome": _copy_exact(evidence["outcome"]),
         "disposition": evidence["disposition"],
-        "braided_category_identity_id": (
-            None if identity is None else identity["id"]),
+        "braided_category_identity_id": identity["id"],
     }
 
 
-def _result_document(plan, result_members):
+def _complete_document(plan, plan_raw, result_members, evidences):
+    count = plan["body"]["member_count"]
     if (
-            len(result_members) != 32 or
+            len(result_members) != count or
+            len(evidences) != count or
             [row["member_ordinal"] for row in result_members] !=
-                list(range(1, 33)) or
-            [row["parameter_code"] for row in result_members] != [
-                row["parameter_code"] for row in plan["body"]["members"]]):
-        _reject("terminal campaign result denominator changed")
-    terminal = sum(
-        row["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
-        for row in result_members)
-    unresolved = 32 - terminal
-    body = {
-        "authority": (
-            "complete_32_point_retained_outcome_accounting_"
-            "no_lifecycle_authority"),
-        "plan_id": plan["plan_id"],
-        "member_count": 32,
-        "completed_member_count": 32,
-        "terminal_identity_member_count": terminal,
-        "unresolved_normal_return_member_count": unresolved,
-        "ordered_members": _copy_exact(result_members),
-        "all_members_publicly_reopened": True,
-        "all_members_accounted": True,
-        "unresolved_is_not_nonexistence": True,
-        "reuse_provenance_is_scientifically_inert": True,
-        "authorities": dict(_FALSE_AUTHORITIES),
-    }
-    return _validate_document({
-        "schema": SCHEMA,
-        "document_kind": "RESULT",
-        "result_id": _content_id(RESULT_PREFIX, "RESULT", body),
-        "body": body,
-    })
-
-
-def _partition_document(plan, result, evidences):
-    if (result["body"]["terminal_identity_member_count"] != 32 or
-            len(evidences) != 32):
-        return None
+                list(range(1, count + 1)) or
+            [row["parameter_key"] for row in result_members] != [
+                row["parameter_key"] for row in plan["body"]["members"]]):
+        _reject("terminal campaign complete denominator changed")
     classes_by_raw = {}
     identities_by_id = {}
-    for result_row, evidence in zip(result["body"]["ordered_members"],
-                                    evidences):
+    for result_row, evidence in zip(result_members, evidences):
         identity = evidence["identity"]
         if identity is None or identity["id"] != result_row[
                 "braided_category_identity_id"]:
@@ -604,11 +632,11 @@ def _partition_document(plan, result, evidences):
                 "braided_category_identity": _copy_exact(identity),
                 "first_member_ordinal": result_row["member_ordinal"],
                 "member_ordinals": [],
-                "parameter_codes": [],
+                "parameter_keys": [],
             }
             classes_by_raw[raw] = group
         group["member_ordinals"].append(result_row["member_ordinal"])
-        group["parameter_codes"].append(result_row["parameter_code"])
+        group["parameter_keys"].append(result_row["parameter_key"])
     classes = []
     for group in classes_by_raw.values():
         group = _copy_exact(group)
@@ -616,60 +644,32 @@ def _partition_document(plan, result, evidences):
         classes.append(group)
     covered = [
         ordinal for group in classes for ordinal in group["member_ordinals"]]
-    if sorted(covered) != list(range(1, 33)) or len(covered) != 32:
+    if (sorted(covered) != list(range(1, count + 1)) or
+            len(covered) != count):
         _reject("terminal SP2 partition does not cover every member once")
+    plan_reference = _reference(plan, "plan_id", SCHEMA, plan_raw)
     body = {
         "authority": (
-            "selected_32_presentation_exact_sp2_equivalence_partition_"
-            "no_global_census_or_lifecycle_authority"),
-        "plan_id": plan["plan_id"],
-        "result_id": result["result_id"],
+            "terminal_finite_symmetry_denominator_and_sp2_partition_"
+            "no_resume_census_or_lifecycle_authority"),
+        "plan": plan_reference,
+        "family_key": plan["body"]["family_key"],
+        "member_count": count,
+        "ordered_members": _copy_exact(result_members),
         "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2",
-        "member_count": 32,
         "equivalence_class_count": len(classes),
-        "duplicate_presentation_count": 32 - len(classes),
+        "duplicate_presentation_count": count - len(classes),
         "identity_classes": classes,
-        "all_32_terminal_sp2_identities_consumed": True,
+        "all_members_publicly_reopened": True,
+        "all_terminal_sp2_identities_consumed": True,
         "sp2_is_complete_supported_scalar_equivalence_class_key": True,
-        "selected_32_presentation_equivalence_partition_established": True,
+        "selected_parameter_cover_equivalence_partition_established": True,
         "distinct_sp2_keys_interpreted_as_inequivalent_in_ruleset": True,
         "all_members_partitioned_exactly_once": True,
         "automorphism_and_gauge_action_included_by_sp2": True,
         "selected_parameter_cover_is_not_global_family_census": True,
         "external_comparison_performed": False,
-        "authorities": dict(_FALSE_AUTHORITIES),
-    }
-    return _validate_document({
-        "schema": SCHEMA,
-        "document_kind": "PARTITION",
-        "partition_id": _content_id(
-            PARTITION_PREFIX, "PARTITION", body),
-        "body": body,
-    })
-
-
-def _complete_document(plan, result, result_raw,
-                       partition, partition_raw):
-    result_reference = _reference(
-        result, "result_id", SCHEMA, result_raw)
-    partition_reference = (
-        None if partition is None else
-        _reference(partition, "partition_id", SCHEMA, partition_raw))
-    terminal = result["body"]["terminal_identity_member_count"]
-    unresolved = result["body"]["unresolved_normal_return_member_count"]
-    if (partition is not None) != (terminal == 32 and unresolved == 0):
-        _reject("terminal campaign partition availability changed")
-    body = {
-        "authority": (
-            "terminal_32_point_campaign_observation_"
-            "no_resume_or_lifecycle_authority"),
-        "plan_id": plan["plan_id"],
-        "result": result_reference,
-        "partition": partition_reference,
-        "member_count": 32,
-        "terminal_identity_member_count": terminal,
-        "unresolved_normal_return_member_count": unresolved,
-        "selected_stratum_sp2_partition_established": partition is not None,
+        "reuse_provenance_is_scientifically_inert": True,
         "terminal_campaign_is_resume_input": False,
         "published_last": True,
         "authorities": dict(_FALSE_AUTHORITIES),
@@ -686,10 +686,10 @@ def _member_directory(output, ordinal):
     return output / _MEMBERS / ("%s%04d" % (_MEMBER_PREFIX, ordinal))
 
 
-def _check_member_names(output, *, complete):
+def _check_member_names(output, member_count, *, complete):
     members = output / _MEMBERS
     allowed = {"%s%04d" % (_MEMBER_PREFIX, ordinal)
-               for ordinal in range(1, 33)}
+               for ordinal in range(1, member_count + 1)}
     names = {path.name for path in members.iterdir()}
     if any(name not in allowed for name in names):
         _reject("terminal campaign member directory has an extra entry")
@@ -701,7 +701,8 @@ def _check_member_names(output, *, complete):
 
 
 def _open_members(output, plan, operations, repo, *, require_all):
-    _check_member_names(output, complete=require_all)
+    _check_member_names(
+        output, plan["body"]["member_count"], complete=require_all)
     evidences = []
     result_members = []
     for plan_row in plan["body"]["members"]:
@@ -730,55 +731,40 @@ def _publish_or_validate(path, expected):
 
 
 def _finalize(output, plan, result_members, evidences):
-    result = _result_document(plan, result_members)
-    result_raw = _publish_or_validate(output / _RESULT_FILE, result)
-    partition = _partition_document(plan, result, evidences)
-    partition_path = output / _PARTITION_FILE
-    if partition is None:
-        if partition_path.exists() or partition_path.is_symlink():
-            _reject("unresolved campaign acquired an SP2 partition")
-        partition_raw = None
-    else:
-        partition_raw = _publish_or_validate(partition_path, partition)
+    observed_plan, plan_raw = _read_exact(
+        output / _PLAN_FILE, "terminal campaign plan")
+    if _validate_document(observed_plan) != plan:
+        _reject("terminal campaign plan changed before finalization")
     complete = _complete_document(
-        plan, result, result_raw, partition, partition_raw)
+        plan, plan_raw, result_members, evidences)
     _publish_or_validate(output / _COMPLETE_FILE, complete)
     EVIDENCE_FILES.fsync_directory(output)
-    return result, partition, complete
+    return complete
 
 
-def _topology(output, partition_expected):
+def _topology(output):
     expected = {
-        _PLAN_FILE, _RESULT_FILE, _COMPLETE_FILE,
-        _INPUTS, _MEMBERS, _ORPHANS,
+        _PLAN_FILE, _COMPLETE_FILE, _INPUTS, _MEMBERS, _ORPHANS,
     }
-    if partition_expected:
-        expected.add(_PARTITION_FILE)
     if {path.name for path in output.iterdir()} != expected:
         _reject("terminal campaign root topology changed")
 
 
-def _summary(plan, result, partition, complete, *, reused, fresh):
+def _summary(plan, complete, *, reused, fresh):
+    body = complete["body"]
     return {
+        "family_key": plan["body"]["family_key"],
         "plan_id": plan["plan_id"],
-        "result_id": result["result_id"],
-        "partition_id": (
-            None if partition is None else partition["partition_id"]),
         "complete_id": complete["complete_id"],
-        "member_count": 32,
-        "terminal_identity_member_count": result["body"][
-            "terminal_identity_member_count"],
-        "unresolved_normal_return_member_count": result["body"][
-            "unresolved_normal_return_member_count"],
-        "equivalence_class_count": (
-            None if partition is None else partition["body"][
-                "equivalence_class_count"]),
-        "selected_stratum_sp2_partition_established": partition is not None,
+        "member_count": plan["body"]["member_count"],
+        "terminal_identity_member_count": body["member_count"],
+        "equivalence_class_count": body["equivalence_class_count"],
+        "duplicate_presentation_count": body[
+            "duplicate_presentation_count"],
+        "selected_stratum_sp2_partition_established": True,
         "campaign_complete": True,
         "review_boundary_reached": False,
         "campaign_terminal": True,
-        "result_published": True,
-        "partition_published": partition is not None,
         "complete_published": True,
         "completed_member_reused_count": reused,
         "completed_member_fresh_count": fresh,
@@ -789,37 +775,21 @@ def _summary(plan, result, partition, complete, *, reused, fresh):
 
 
 def _reopen_core(output, repo, operations, *, reused=0, fresh=0):
-    plan, _rows = _open_plan(output, repo, operations)
+    plan, _rows, _family_config, plan_raw = _open_plan(
+        output, repo, operations)
     result_members, evidences = _open_members(
         output, plan, operations, repo, require_all=True)
-    expected_result = _result_document(plan, result_members)
-    result, result_raw = _read_exact(
-        output / _RESULT_FILE, "terminal campaign result")
-    result = _validate_document(result)
-    if result != expected_result:
-        _reject("terminal campaign result changed after member reopen")
-    expected_partition = _partition_document(
-        plan, result, evidences)
-    if expected_partition is None:
-        partition = partition_raw = None
-    else:
-        partition, partition_raw = _read_exact(
-            output / _PARTITION_FILE, "terminal campaign partition")
-        partition = _validate_document(partition)
-        if partition != expected_partition:
-            _reject("terminal campaign SP2 partition changed")
     complete, _complete_raw = _read_exact(
         output / _COMPLETE_FILE, "terminal campaign complete join")
     complete = _validate_document(complete)
     if complete != _complete_document(
-            plan, result, result_raw, partition, partition_raw):
+            plan, plan_raw, result_members, evidences):
         _reject("terminal campaign COMPLETE join changed")
-    _topology(output, partition is not None)
-    return _summary(
-        plan, result, partition, complete, reused=reused, fresh=fresh)
+    _topology(output)
+    return _summary(plan, complete, reused=reused, fresh=fresh)
 
 
-def _execute(output_directory, repo, environment, operations,
+def _execute(family_key, output_directory, repo, environment, operations,
              review_after_fresh_members=None, *, _test_token=None):
     if (_test_token is not _TEST_TOKEN and
             operations is not _PRODUCTION_OPERATIONS):
@@ -829,16 +799,20 @@ def _execute(output_directory, repo, environment, operations,
             (type(review_after_fresh_members) is not int or
              review_after_fresh_members <= 0)):
         _reject("terminal campaign review boundary is invalid")
+    family = _family(family_key)
+    count = _member_count(family)
     output = _external_output(output_directory, repo)
     if output.exists() and os.path.lexists(
             os.fspath(output / _COMPLETE_FILE)):
         _reject("terminal campaign root is complete and not resume eligible")
     if output.exists():
-        plan, _rows = _open_plan(output, repo, operations)
+        plan, _rows, family, _plan_raw = _open_plan(
+            output, repo, operations, family_key)
     else:
-        plan, _rows = _initialize(output, repo, operations)
+        plan, _rows = _initialize(
+            output, repo, operations, family_key, family)
     _move_orphan_staging(output, operations)
-    _check_member_names(output, complete=False)
+    _check_member_names(output, count, complete=False)
 
     evidences = []
     result_members = []
@@ -848,10 +822,14 @@ def _execute(output_directory, repo, environment, operations,
         ordinal = plan_row["member_ordinal"]
         input_root = output / plan_row["input_directory"]
         member = _member_directory(output, ordinal)
+        coordinate_counts = plan["body"]["coordinate_counts"]
         _emit_progress(
+            family_key, count,
             "RETAINED_MEMBER", "STARTED", ordinal,
-            "parameter=%s; expected_nfr_coordinates=16/27/9; complete "
-            "bridge reuse not yet determined" % plan_row["parameter_code"])
+            "parameter=%s; expected_nfr_coordinates=%d/%d/%d; complete "
+            "bridge reuse not yet determined" % (
+                plan_row["parameter_key"], coordinate_counts["n"],
+                coordinate_counts["f"], coordinate_counts["r"]))
         member_started = time.monotonic()
         was_reused = member.exists()
         if was_reused:
@@ -873,17 +851,19 @@ def _execute(output_directory, repo, environment, operations,
         evidences.append(evidence)
         result_members.append(_result_member(plan_row, evidence))
         _emit_progress(
+            family_key, count,
             "RETAINED_MEMBER", "RETURNED", ordinal,
             "parameter=%s; disposition=%s; complete bridge durably "
             "reopened; reused=%s; elapsed_seconds=%.3f" %
-            (plan_row["parameter_code"],
+            (plan_row["parameter_key"],
              evidence["disposition"],
              "true" if was_reused else "false",
              time.monotonic() - member_started))
         if (
                 review_after_fresh_members is not None and
-                fresh >= review_after_fresh_members and ordinal < 32):
+                fresh >= review_after_fresh_members and ordinal < count):
             _emit_progress(
+                family_key, count,
                 "CAMPAIGN_REVIEW_BOUNDARY", "RETURNED", ordinal,
                 "operational review boundary reached after fresh complete "
                 "bridge members",
@@ -894,8 +874,6 @@ def _execute(output_directory, repo, environment, operations,
                 "campaign_complete": False,
                 "review_boundary_reached": True,
                 "campaign_terminal": False,
-                "result_published": False,
-                "partition_published": False,
                 "complete_published": False,
                 "completed_member_count": len(result_members),
                 "next_member_ordinal": ordinal + 1,
@@ -904,25 +882,28 @@ def _execute(output_directory, repo, environment, operations,
                 **dict(_FALSE_AUTHORITIES),
             }
 
-    current_plan, _current_rows = _open_plan(output, repo, operations)
+    current_plan, _current_rows, _current_family, _current_plan_raw = _open_plan(
+        output, repo, operations, family_key)
     if current_plan != plan:
         _reject("terminal campaign plan changed during execution")
     _emit_progress(
+        family_key, count,
         "CAMPAIGN_FINALIZATION", "STARTED", 1,
-        "publishing result, optional SP2 partition, and COMPLETE after all "
-        "members reopened",
-        unit_kind="CAMPAIGN_FINALIZATION", unit_id="fixed-32-result",
+        "publishing one root-last COMPLETE with the full SP2 partition after "
+        "all members reopened",
+        unit_kind="CAMPAIGN_FINALIZATION", unit_id="terminal-result",
         unit_count=1)
-    result, partition, complete = _finalize(
+    complete = _finalize(
         output, plan, result_members, evidences)
     reopened = _reopen_core(
         output, repo, operations, reused=reused, fresh=fresh)
     if reopened["complete_id"] != complete["complete_id"]:
         _reject("terminal campaign public reopen changed its COMPLETE join")
     _emit_progress(
+        family_key, count,
         "CAMPAIGN_FINALIZATION", "RETURNED", 1,
         "terminal campaign durably reopened",
-        unit_kind="CAMPAIGN_FINALIZATION", unit_id="fixed-32-result",
+        unit_kind="CAMPAIGN_FINALIZATION", unit_id="terminal-result",
         unit_count=1)
     return reopened
 
@@ -938,7 +919,7 @@ _PRODUCTION_OPERATIONS = MappingProxyType({
 })
 
 
-def run_real(output_directory, *, repo=BRIDGE.DEFAULT_REPO,
+def run_real(family_key, output_directory, *, repo=BRIDGE.DEFAULT_REPO,
              environment=None, review_after_fresh_members=None):
     try:
         configured = (
@@ -946,13 +927,14 @@ def run_real(output_directory, *, repo=BRIDGE.DEFAULT_REPO,
         if configured != dict(os.environ):
             _reject("terminal campaign requires the current environment")
         return _execute(
-            output_directory, repo, configured, _PRODUCTION_OPERATIONS,
+            family_key, output_directory, repo, configured,
+            _PRODUCTION_OPERATIONS,
             review_after_fresh_members=review_after_fresh_members)
-    except PointedQuadraticV4TerminalCampaignRejected:
+    except FiniteSymmetryTerminalCampaignRejected:
         raise
     except (KeyError, OSError, RuntimeError, TypeError, ValueError,
             jsonschema.ValidationError) as exc:
-        raise PointedQuadraticV4TerminalCampaignRejected(
+        raise FiniteSymmetryTerminalCampaignRejected(
             "terminal campaign execution failed closed") from exc
 
 
@@ -960,31 +942,32 @@ def reopen(output_directory, *, repo=BRIDGE.DEFAULT_REPO):
     try:
         output = _external_output(output_directory, repo)
         return _reopen_core(output, repo, _PRODUCTION_OPERATIONS)
-    except PointedQuadraticV4TerminalCampaignRejected:
+    except FiniteSymmetryTerminalCampaignRejected:
         raise
     except (KeyError, OSError, RuntimeError, TypeError, ValueError,
             jsonschema.ValidationError) as exc:
-        raise PointedQuadraticV4TerminalCampaignRejected(
+        raise FiniteSymmetryTerminalCampaignRejected(
             "terminal campaign public reopen failed closed") from exc
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="fixed 32-point V4 retained-outcome/SP2 campaign")
+        description="frozen finite-symmetry retained-outcome/SP2 campaign")
     parser.add_argument("--run-real", action="store_true")
+    parser.add_argument("--family", choices=sorted(_FAMILIES))
     parser.add_argument("--output")
     parser.add_argument("--repo", default=BRIDGE.DEFAULT_REPO)
     parser.add_argument("--review-after-fresh-members", type=int)
     arguments = parser.parse_args(argv)
     if not arguments.run_real:
         print(
-            "pointed quadratic V4 terminal campaign: UNRUN "
+            "finite-symmetry terminal campaign: UNRUN "
             "(explicit --run-real required)")
         return 0
-    if not arguments.output:
-        parser.error("--output is required with --run-real")
+    if not arguments.family or not arguments.output:
+        parser.error("--family and --output are required with --run-real")
     print(CI.canonical_json(run_real(
-        arguments.output, repo=arguments.repo,
+        arguments.family, arguments.output, repo=arguments.repo,
         review_after_fresh_members=
             arguments.review_after_fresh_members)))
     return 0

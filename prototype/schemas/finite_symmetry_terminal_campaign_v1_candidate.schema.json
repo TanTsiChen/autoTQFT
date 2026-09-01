@@ -1,10 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/symmetry_pointed_quadratic_form_v4_terminal_campaign_v1_candidate.schema.json",
+  "$id": "https://example.invalid/finite_symmetry_terminal_campaign_v1_candidate.schema.json",
   "oneOf": [
     {"$ref": "#/$defs/plan"},
-    {"$ref": "#/$defs/result"},
-    {"$ref": "#/$defs/partition"},
     {"$ref": "#/$defs/complete"}
   ],
   "$defs": {
@@ -17,6 +15,16 @@
         "commit_sha": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
         "tree_sha": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
         "worktree_state": {"const": "clean"}
+      }
+    },
+    "coordinateCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["n", "f", "r"],
+      "properties": {
+        "n": {"type": "integer", "minimum": 1},
+        "f": {"type": "integer", "minimum": 1},
+        "r": {"type": "integer", "minimum": 1}
       }
     },
     "reference": {
@@ -89,12 +97,12 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "member_ordinal", "parameter_code", "input_directory",
+        "member_ordinal", "parameter_key", "input_directory",
         "parameter", "source_candidate"
       ],
       "properties": {
-        "member_ordinal": {"type": "integer", "minimum": 1, "maximum": 32},
-        "parameter_code": {"type": "string", "pattern": "^p[0-3][0-3]-q[01]$"},
+        "member_ordinal": {"type": "integer", "minimum": 1, "maximum": 10000},
+        "parameter_key": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:+-]{0,127}$"},
         "input_directory": {"type": "string", "pattern": "^inputs/point-[0-9]{4}$"},
         "parameter": {"$ref": "#/$defs/reference"},
         "source_candidate": {"$ref": "#/$defs/reference"}
@@ -104,28 +112,22 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "member_ordinal", "parameter_code", "parameter",
+        "member_ordinal", "parameter_key", "parameter",
         "source_candidate", "bridge", "outcome", "disposition",
         "braided_category_identity_id"
       ],
       "properties": {
-        "member_ordinal": {"type": "integer", "minimum": 1, "maximum": 32},
-        "parameter_code": {"type": "string", "pattern": "^p[0-3][0-3]-q[01]$"},
+        "member_ordinal": {"type": "integer", "minimum": 1, "maximum": 10000},
+        "parameter_key": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:+-]{0,127}$"},
         "parameter": {"$ref": "#/$defs/reference"},
         "source_candidate": {"$ref": "#/$defs/reference"},
         "bridge": {"$ref": "#/$defs/reference"},
         "outcome": {"$ref": "#/$defs/reference"},
         "disposition": {
-          "enum": [
-            "TERMINAL_COMPLETE_VERIFIED_IDENTITY",
-            "UNRESOLVED_NORMAL_RETURN"
-          ]
+          "const": "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
         },
         "braided_category_identity_id": {
-          "oneOf": [
-            {"type": "null"},
-            {"type": "string", "pattern": "^SP2-sha256-[0-9a-f]{64}$"}
-          ]
+          "type": "string", "pattern": "^SP2-sha256-[0-9a-f]{64}$"
         }
       }
     },
@@ -135,24 +137,24 @@
       "required": [
         "class_ordinal", "braided_category_identity_id",
         "braided_category_identity", "first_member_ordinal",
-        "member_ordinals", "parameter_codes", "member_count"
+        "member_ordinals", "parameter_keys", "member_count"
       ],
       "properties": {
-        "class_ordinal": {"type": "integer", "minimum": 1, "maximum": 32},
+        "class_ordinal": {"type": "integer", "minimum": 1, "maximum": 10000},
         "braided_category_identity_id": {
           "type": "string", "pattern": "^SP2-sha256-[0-9a-f]{64}$"
         },
         "braided_category_identity": {"$ref": "#/$defs/identity"},
-        "first_member_ordinal": {"type": "integer", "minimum": 1, "maximum": 32},
+        "first_member_ordinal": {"type": "integer", "minimum": 1, "maximum": 10000},
         "member_ordinals": {
-          "type": "array", "minItems": 1, "maxItems": 32,
-          "items": {"type": "integer", "minimum": 1, "maximum": 32}
+          "type": "array", "minItems": 1, "maxItems": 10000,
+          "items": {"type": "integer", "minimum": 1, "maximum": 10000}
         },
-        "parameter_codes": {
-          "type": "array", "minItems": 1, "maxItems": 32,
-          "items": {"type": "string", "pattern": "^p[0-3][0-3]-q[01]$"}
+        "parameter_keys": {
+          "type": "array", "minItems": 1, "maxItems": 10000,
+          "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:+-]{0,127}$"}
         },
-        "member_count": {"type": "integer", "minimum": 1, "maximum": 32}
+        "member_count": {"type": "integer", "minimum": 1, "maximum": 10000}
       }
     },
     "plan": {
@@ -160,17 +162,19 @@
       "additionalProperties": false,
       "required": ["schema", "document_kind", "plan_id", "body"],
       "properties": {
-        "schema": {"const": "pointed-quadratic-v4-terminal-campaign@v1-candidate"},
+        "schema": {"const": "finite-symmetry-terminal-campaign@v1-candidate"},
         "document_kind": {"const": "PLAN"},
         "plan_id": {
           "type": "string",
-          "pattern": "^pointed-quadratic-v4-terminal-plan-sha256-[0-9a-f]{64}$"
+          "pattern": "^finite-symmetry-terminal-plan-sha256-[0-9a-f]{64}$"
         },
         "body": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "authority", "code_snapshot", "stratum", "ruleset",
+            "authority", "family_key", "family", "parameter_schema",
+            "constructor_route", "coordinate_counts", "producer_ruleset",
+            "code_snapshot", "stratum", "ruleset",
             "member_count", "members", "member_order",
             "complete_bridge_is_campaign_member_unit",
             "incomplete_bridge_staging_reusable",
@@ -182,14 +186,22 @@
           ],
           "properties": {
             "authority": {
-              "const": "fixed_32_point_terminal_campaign_plan_complete_bridge_member_reuse_only_no_verdict"
+              "const": "frozen_finite_symmetry_terminal_campaign_plan_complete_bridge_member_reuse_only_no_verdict"
             },
+            "family_key": {
+              "enum": ["pointed-quadratic-v4", "braided-ty-v4"]
+            },
+            "family": {"type": "string", "minLength": 1},
+            "parameter_schema": {"type": "string", "minLength": 1},
+            "constructor_route": {"type": "string", "minLength": 1},
+            "coordinate_counts": {"$ref": "#/$defs/coordinateCounts"},
+            "producer_ruleset": {"type": "string", "minLength": 1},
             "code_snapshot": {"$ref": "#/$defs/snapshot"},
             "stratum": {"$ref": "#/$defs/reference"},
             "ruleset": {"$ref": "#/$defs/reference"},
-            "member_count": {"const": 32},
+            "member_count": {"type": "integer", "minimum": 1, "maximum": 10000},
             "members": {
-              "type": "array", "minItems": 32, "maxItems": 32,
+              "type": "array", "minItems": 1, "maxItems": 10000,
               "items": {"$ref": "#/$defs/planMember"}
             },
             "member_order": {"const": "constructor-stratum-ordinal"},
@@ -205,139 +217,65 @@
         }
       }
     },
-    "result": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["schema", "document_kind", "result_id", "body"],
-      "properties": {
-        "schema": {"const": "pointed-quadratic-v4-terminal-campaign@v1-candidate"},
-        "document_kind": {"const": "RESULT"},
-        "result_id": {
-          "type": "string",
-          "pattern": "^pointed-quadratic-v4-terminal-result-sha256-[0-9a-f]{64}$"
-        },
-        "body": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "authority", "plan_id", "member_count",
-            "completed_member_count", "terminal_identity_member_count",
-            "unresolved_normal_return_member_count", "ordered_members",
-            "all_members_publicly_reopened", "all_members_accounted",
-            "unresolved_is_not_nonexistence",
-            "reuse_provenance_is_scientifically_inert", "authorities"
-          ],
-          "properties": {
-            "authority": {
-              "const": "complete_32_point_retained_outcome_accounting_no_lifecycle_authority"
-            },
-            "plan_id": {"type": "string"},
-            "member_count": {"const": 32},
-            "completed_member_count": {"const": 32},
-            "terminal_identity_member_count": {"type": "integer", "minimum": 0, "maximum": 32},
-            "unresolved_normal_return_member_count": {"type": "integer", "minimum": 0, "maximum": 32},
-            "ordered_members": {
-              "type": "array", "minItems": 32, "maxItems": 32,
-              "items": {"$ref": "#/$defs/resultMember"}
-            },
-            "all_members_publicly_reopened": {"const": true},
-            "all_members_accounted": {"const": true},
-            "unresolved_is_not_nonexistence": {"const": true},
-            "reuse_provenance_is_scientifically_inert": {"const": true},
-            "authorities": {"$ref": "#/$defs/authorities"}
-          }
-        }
-      }
-    },
-    "partition": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["schema", "document_kind", "partition_id", "body"],
-      "properties": {
-        "schema": {"const": "pointed-quadratic-v4-terminal-campaign@v1-candidate"},
-        "document_kind": {"const": "PARTITION"},
-        "partition_id": {
-          "type": "string",
-          "pattern": "^pointed-quadratic-v4-terminal-partition-sha256-[0-9a-f]{64}$"
-        },
-        "body": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "authority", "plan_id", "result_id", "equivalence_ruleset",
-            "member_count", "equivalence_class_count",
-            "duplicate_presentation_count", "identity_classes",
-            "all_32_terminal_sp2_identities_consumed",
-            "sp2_is_complete_supported_scalar_equivalence_class_key",
-            "selected_32_presentation_equivalence_partition_established",
-            "distinct_sp2_keys_interpreted_as_inequivalent_in_ruleset",
-            "all_members_partitioned_exactly_once",
-            "automorphism_and_gauge_action_included_by_sp2",
-            "selected_parameter_cover_is_not_global_family_census",
-            "external_comparison_performed", "authorities"
-          ],
-          "properties": {
-            "authority": {
-              "const": "selected_32_presentation_exact_sp2_equivalence_partition_no_global_census_or_lifecycle_authority"
-            },
-            "plan_id": {"type": "string"},
-            "result_id": {"type": "string"},
-            "equivalence_ruleset": {"const": "equivalence@v1-joint-fr-gauge@2"},
-            "member_count": {"const": 32},
-            "equivalence_class_count": {"type": "integer", "minimum": 1, "maximum": 32},
-            "duplicate_presentation_count": {"type": "integer", "minimum": 0, "maximum": 31},
-            "identity_classes": {
-              "type": "array", "minItems": 1, "maxItems": 32,
-              "items": {"$ref": "#/$defs/identityClass"}
-            },
-            "all_32_terminal_sp2_identities_consumed": {"const": true},
-            "sp2_is_complete_supported_scalar_equivalence_class_key": {"const": true},
-            "selected_32_presentation_equivalence_partition_established": {"const": true},
-            "distinct_sp2_keys_interpreted_as_inequivalent_in_ruleset": {"const": true},
-            "all_members_partitioned_exactly_once": {"const": true},
-            "automorphism_and_gauge_action_included_by_sp2": {"const": true},
-            "selected_parameter_cover_is_not_global_family_census": {"const": true},
-            "external_comparison_performed": {"const": false},
-            "authorities": {"$ref": "#/$defs/authorities"}
-          }
-        }
-      }
-    },
     "complete": {
       "type": "object",
       "additionalProperties": false,
       "required": ["schema", "document_kind", "complete_id", "body"],
       "properties": {
-        "schema": {"const": "pointed-quadratic-v4-terminal-campaign@v1-candidate"},
+        "schema": {"const": "finite-symmetry-terminal-campaign@v1-candidate"},
         "document_kind": {"const": "COMPLETE"},
         "complete_id": {
           "type": "string",
-          "pattern": "^pointed-quadratic-v4-terminal-complete-sha256-[0-9a-f]{64}$"
+          "pattern": "^finite-symmetry-terminal-complete-sha256-[0-9a-f]{64}$"
         },
         "body": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "authority", "plan_id", "result", "partition",
-            "member_count", "terminal_identity_member_count",
-            "unresolved_normal_return_member_count",
-            "selected_stratum_sp2_partition_established",
+            "authority", "plan", "family_key", "member_count",
+            "ordered_members", "equivalence_ruleset",
+            "equivalence_class_count", "duplicate_presentation_count",
+            "identity_classes", "all_members_publicly_reopened",
+            "all_terminal_sp2_identities_consumed",
+            "sp2_is_complete_supported_scalar_equivalence_class_key",
+            "selected_parameter_cover_equivalence_partition_established",
+            "distinct_sp2_keys_interpreted_as_inequivalent_in_ruleset",
+            "all_members_partitioned_exactly_once",
+            "automorphism_and_gauge_action_included_by_sp2",
+            "selected_parameter_cover_is_not_global_family_census",
+            "external_comparison_performed",
+            "reuse_provenance_is_scientifically_inert",
             "terminal_campaign_is_resume_input", "published_last",
             "authorities"
           ],
           "properties": {
             "authority": {
-              "const": "terminal_32_point_campaign_observation_no_resume_or_lifecycle_authority"
+              "const": "terminal_finite_symmetry_denominator_and_sp2_partition_no_resume_census_or_lifecycle_authority"
             },
-            "plan_id": {"type": "string"},
-            "result": {"$ref": "#/$defs/reference"},
-            "partition": {
-              "oneOf": [{"type": "null"}, {"$ref": "#/$defs/reference"}]
+            "plan": {"$ref": "#/$defs/reference"},
+            "family_key": {"enum": ["pointed-quadratic-v4", "braided-ty-v4"]},
+            "member_count": {"type": "integer", "minimum": 1, "maximum": 10000},
+            "ordered_members": {
+              "type": "array", "minItems": 1, "maxItems": 10000,
+              "items": {"$ref": "#/$defs/resultMember"}
             },
-            "member_count": {"const": 32},
-            "terminal_identity_member_count": {"type": "integer", "minimum": 0, "maximum": 32},
-            "unresolved_normal_return_member_count": {"type": "integer", "minimum": 0, "maximum": 32},
-            "selected_stratum_sp2_partition_established": {"type": "boolean"},
+            "equivalence_ruleset": {"const": "equivalence@v1-joint-fr-gauge@2"},
+            "equivalence_class_count": {"type": "integer", "minimum": 1, "maximum": 10000},
+            "duplicate_presentation_count": {"type": "integer", "minimum": 0, "maximum": 9999},
+            "identity_classes": {
+              "type": "array", "minItems": 1, "maxItems": 10000,
+              "items": {"$ref": "#/$defs/identityClass"}
+            },
+            "all_members_publicly_reopened": {"const": true},
+            "all_terminal_sp2_identities_consumed": {"const": true},
+            "sp2_is_complete_supported_scalar_equivalence_class_key": {"const": true},
+            "selected_parameter_cover_equivalence_partition_established": {"const": true},
+            "distinct_sp2_keys_interpreted_as_inequivalent_in_ruleset": {"const": true},
+            "all_members_partitioned_exactly_once": {"const": true},
+            "automorphism_and_gauge_action_included_by_sp2": {"const": true},
+            "selected_parameter_cover_is_not_global_family_census": {"const": true},
+            "external_comparison_performed": {"const": false},
+            "reuse_provenance_is_scientifically_inert": {"const": true},
             "terminal_campaign_is_resume_input": {"const": false},
             "published_last": {"const": true},
             "authorities": {"$ref": "#/$defs/authorities"}

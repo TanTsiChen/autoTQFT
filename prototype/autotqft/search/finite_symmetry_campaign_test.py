@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Focused fixed-denominator, continuation, and SP2 partition controls."""
+"""Focused family-neutral denominator, continuation, and SP2 controls."""
 
 from __future__ import annotations
 
@@ -16,18 +16,19 @@ import jsonschema
 
 import canonical_identity as CI
 from autotqft.evidence import reference as REFERENCE
-from . import pointed_quadratic_campaign as CAMPAIGN
+from . import finite_symmetry_campaign as CAMPAIGN
 
 
 _IDENTITY_DOMAIN = "autotqft.test.pointed-quadratic-v4.r@v1"
+_CONTROL_FAMILY = "pointed-quadratic-v4"
 
 
 def _rejects(action, label):
     try:
         action()
-    except CAMPAIGN.PointedQuadraticV4TerminalCampaignRejected:
+    except CAMPAIGN.FiniteSymmetryTerminalCampaignRejected:
         return
-    raise AssertionError("V4 terminal campaign accepted " + label)
+    raise AssertionError("finite-symmetry campaign accepted " + label)
 
 
 def _digest(label, ordinal):
@@ -46,38 +47,36 @@ def _identity(ordinal):
         })
 
 
-def _parameter_code(input_root):
+def _parameter_key(input_root, family_key):
     raw = (input_root / CAMPAIGN._PARAMETER_FILE).read_bytes()
     parameter = CI.loads_exact_json(raw.decode("utf-8"))
     assert CI.canonical_bytes(parameter) == raw
-    return parameter["body"]["parameter_code"]
+    family = CAMPAIGN._family(family_key)
+    family["constructor"].validate_parameter(parameter)
+    return family["parameter_key"](parameter)
 
 
-def _marker(input_root, ordinal, unresolved_ordinals):
-    unresolved = ordinal in unresolved_ordinals
+def _marker(input_root, ordinal, family_key):
     return {
-        "schema": "synthetic-pointed-quadratic-v4-member@v1-test-only",
+        "schema": "synthetic-finite-symmetry-member@v1-test-only",
         "member_ordinal": ordinal,
-        "parameter_code": _parameter_code(input_root),
+        "parameter_key": _parameter_key(input_root, family_key),
         "bridge_id": (
             "solver-proposal-sha256-" + _digest("bridge", ordinal)),
         "outcome_id": (
             CAMPAIGN.BRIDGE.ID_PREFIX + _digest("outcome", ordinal)),
-        "disposition": (
-            "UNRESOLVED_NORMAL_RETURN" if unresolved else
-            "TERMINAL_COMPLETE_VERIFIED_IDENTITY"),
-        "identity": None if unresolved else _identity(ordinal),
+        "disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY",
+        "identity": _identity(ordinal),
     }
 
 
-def _fake_operations(unresolved_ordinals=()):
+def _fake_operations(family_key=_CONTROL_FAMILY):
     state = {
         "snapshot": {
             "commit_sha": "1" * 40,
             "tree_sha": "2" * 40,
             "worktree_state": "clean",
         },
-        "unresolved_ordinals": set(unresolved_ordinals),
         "run_ordinals": [],
         "accept_ordinals": [],
         "reopen_ordinals": [],
@@ -89,8 +88,7 @@ def _fake_operations(unresolved_ordinals=()):
     def member_run(input_root, member, _repo, _environment):
         ordinal = int(Path(input_root).name.removeprefix("point-"))
         state["run_ordinals"].append(ordinal)
-        document = _marker(
-            Path(input_root), ordinal, state["unresolved_ordinals"])
+        document = _marker(Path(input_root), ordinal, family_key)
         member = Path(member)
         member.mkdir()
         (member / "SYNTHETIC_MEMBER.json").write_bytes(
@@ -105,11 +103,10 @@ def _fake_operations(unresolved_ordinals=()):
         marker_path = Path(member) / "SYNTHETIC_MEMBER.json"
         raw = marker_path.read_bytes()
         document = CI.loads_exact_json(raw.decode("utf-8"))
-        expected = _marker(
-            Path(input_root), ordinal, state["unresolved_ordinals"])
+        expected = _marker(Path(input_root), ordinal, family_key)
         if (CI.canonical_bytes(document) != raw or document != expected or
-                document["parameter_code"] != plan_row["parameter_code"]):
-            raise CAMPAIGN.PointedQuadraticV4TerminalCampaignRejected(
+                document["parameter_key"] != plan_row["parameter_key"]):
+            raise CAMPAIGN.FiniteSymmetryTerminalCampaignRejected(
                 "synthetic completed member changed")
         bridge_raw = CI.canonical_bytes({
             "schema": CAMPAIGN.BRIDGE.COMPLETION.BRAIDED_PRESENTATION_PROFILE,
@@ -160,9 +157,10 @@ def _fake_operations(unresolved_ordinals=()):
     }, state
 
 
-def _execute(output, repo, operations, review_after=None):
+def _execute(output, repo, operations, review_after=None,
+             family_key=_CONTROL_FAMILY):
     return CAMPAIGN._execute(
-        output, repo, dict(os.environ), operations,
+        family_key, output, repo, dict(os.environ), operations,
         review_after_fresh_members=review_after,
         _test_token=CAMPAIGN._TEST_TOKEN)
 
@@ -175,11 +173,18 @@ def _read(path):
 
 
 def main():
+    for family_key in sorted(CAMPAIGN._FAMILIES):
+        family = CAMPAIGN._family(family_key)
+        parameter = family["constructor"].all_parameters()[0]
+        spec = family["constructor"].construct(parameter)["body"]["spec"]
+        assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
+            family["coordinate_counts"])
+
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
         assert CAMPAIGN.main([]) == 0
     assert stream.getvalue() == (
-        "pointed quadratic V4 terminal campaign: UNRUN "
+        "finite-symmetry terminal campaign: UNRUN "
         "(explicit --run-real required)\n")
 
     captured_bridge_call = {}
@@ -208,7 +213,7 @@ def main():
 
     repo = os.fspath(Path(__file__).resolve().parents[3])
     with tempfile.TemporaryDirectory(
-            prefix="autotqft-pointed-quadratic-v4-terminal-test-") as root:
+            prefix="autotqft-finite-symmetry-terminal-test-") as root:
         parent = Path(root)
         output = parent / "campaign"
         operations, state = _fake_operations()
@@ -223,8 +228,6 @@ def main():
         assert first["completed_member_fresh_count"] == 5
         assert first["review_boundary_reached"] is True
         assert first["campaign_terminal"] is False
-        assert first["result_published"] is False
-        assert first["partition_published"] is False
         assert first["complete_published"] is False
         assert state["run_ordinals"] == list(range(1, 6))
         assert state["accept_ordinals"] == list(range(1, 6))
@@ -232,9 +235,14 @@ def main():
         assert len(first_progress.getvalue().splitlines()) == 11
         assert '"phase":"CAMPAIGN_REVIEW_BOUNDARY"' in (
             first_progress.getvalue())
-        assert not (output / CAMPAIGN._RESULT_FILE).exists()
-        assert not (output / CAMPAIGN._PARTITION_FILE).exists()
         assert not (output / CAMPAIGN._COMPLETE_FILE).exists()
+
+        prefix_runs = list(state["run_ordinals"])
+        _rejects(
+            lambda: _execute(
+                output, repo, operations, family_key="braided-ty-v4"),
+            "a different family as continuation input")
+        assert state["run_ordinals"] == prefix_runs
 
         hidden = (
             output / CAMPAIGN._MEMBERS /
@@ -246,13 +254,11 @@ def main():
         with contextlib.redirect_stderr(resumed_progress):
             resumed = _execute(output, repo, operations)
         assert resumed["terminal_identity_member_count"] == 32
-        assert resumed["unresolved_normal_return_member_count"] == 0
         assert resumed["equivalence_class_count"] == 8
+        assert resumed["duplicate_presentation_count"] == 24
         assert resumed["selected_stratum_sp2_partition_established"] is True
         assert resumed["campaign_complete"] is True
         assert resumed["campaign_terminal"] is True
-        assert resumed["result_published"] is True
-        assert resumed["partition_published"] is True
         assert resumed["complete_published"] is True
         assert resumed["completed_member_reused_count"] == 5
         assert resumed["completed_member_fresh_count"] == 27
@@ -285,13 +291,14 @@ def main():
         assert not tuple((output / CAMPAIGN._MEMBERS).glob(
             CAMPAIGN._BRIDGE_STAGING_PREFIX + "*"))
 
-        partition = _read(output / CAMPAIGN._PARTITION_FILE)
-        assert partition["body"]["equivalence_class_count"] == 8
-        assert partition["body"]["duplicate_presentation_count"] == 24
+        complete_document = _read(output / CAMPAIGN._COMPLETE_FILE)
+        assert complete_document["body"]["equivalence_class_count"] == 8
+        assert complete_document["body"]["duplicate_presentation_count"] == 24
         assert [row["member_count"]
-                for row in partition["body"]["identity_classes"]] == [4] * 8
+                for row in complete_document["body"][
+                    "identity_classes"]] == [4] * 8
         assert [ordinal
-                for row in partition["body"]["identity_classes"]
+                for row in complete_document["body"]["identity_classes"]
                 for ordinal in row["member_ordinals"]] == list(range(1, 33))
 
         reopened = CAMPAIGN._reopen_core(output, repo, operations)
@@ -351,35 +358,15 @@ def main():
         plan.unlink()
         plan.write_bytes(plan_raw)
 
-        result = _read(output / CAMPAIGN._RESULT_FILE)
-        invalid_count = copy.deepcopy(result)
-        invalid_count["body"]["terminal_identity_member_count"] = True
+        invalid_count = copy.deepcopy(complete_document)
+        invalid_count["body"]["member_count"] = True
         try:
             CAMPAIGN._schema_validator().validate(invalid_count)
         except jsonschema.ValidationError:
             pass
         else:
-            raise AssertionError("V4 terminal schema accepted bool-as-integer")
-
-        unresolved_output = parent / "campaign-unresolved"
-        unresolved_operations, _unresolved_state = _fake_operations({32})
-        with contextlib.redirect_stderr(io.StringIO()):
-            unresolved = _execute(
-                unresolved_output, repo, unresolved_operations)
-        assert unresolved["terminal_identity_member_count"] == 31
-        assert unresolved["unresolved_normal_return_member_count"] == 1
-        assert unresolved["equivalence_class_count"] is None
-        assert unresolved[
-            "selected_stratum_sp2_partition_established"] is False
-        assert unresolved["campaign_terminal"] is True
-        assert unresolved["partition_published"] is False
-        assert unresolved["complete_published"] is True
-        assert not (unresolved_output / CAMPAIGN._PARTITION_FILE).exists()
-        unresolved_reopened = CAMPAIGN._reopen_core(
-            unresolved_output, repo, unresolved_operations)
-        assert unresolved_reopened["complete_id"] == unresolved["complete_id"]
-        assert unresolved_reopened[
-            "selected_stratum_sp2_partition_established"] is False
+            raise AssertionError(
+                "finite-symmetry schema accepted bool-as-integer")
 
         invalid_review = parent / "invalid-review"
         _rejects(lambda: _execute(
@@ -407,10 +394,45 @@ def main():
                  "an output root inside the repository")
         assert not inside_repo.exists()
 
+        ty_output = parent / "braided-ty-campaign"
+        ty_operations, ty_state = _fake_operations("braided-ty-v4")
+        ty_prefix_progress = io.StringIO()
+        with contextlib.redirect_stderr(ty_prefix_progress):
+            ty_prefix = _execute(
+                ty_output, repo, ty_operations, review_after=3,
+                family_key="braided-ty-v4")
+        assert ty_prefix["completed_member_count"] == 3
+        assert ty_prefix["next_member_ordinal"] == 4
+        assert ty_state["run_ordinals"] == [1, 2, 3]
+        assert all(
+            "expected_nfr_coordinates=28/106/19" in line
+            for line in ty_prefix_progress.getvalue().splitlines()
+            if '"phase":"RETAINED_MEMBER"' in line and
+            '"state":"STARTED"' in line)
+        with contextlib.redirect_stderr(io.StringIO()):
+            ty = _execute(
+                ty_output, repo, ty_operations,
+                family_key="braided-ty-v4")
+        assert ty["family_key"] == "braided-ty-v4"
+        assert ty["member_count"] == 64
+        assert ty["terminal_identity_member_count"] == 64
+        assert ty["equivalence_class_count"] == 16
+        assert ty["completed_member_reused_count"] == 3
+        assert ty["completed_member_fresh_count"] == 61
+        ty_plan = _read(ty_output / CAMPAIGN._PLAN_FILE)
+        assert [
+            row["parameter_key"] for row in ty_plan["body"]["members"]
+        ] == ["ty-%04d" % ordinal for ordinal in range(1, 65)]
+        assert ty_plan["body"]["coordinate_counts"] == {
+            "n": 28, "f": 106, "r": 19}
+        assert CAMPAIGN._reopen_core(
+            ty_output, repo, ty_operations)["complete_id"] == ty[
+                "complete_id"]
+
     print(
-        "autotqft.search.pointed_quadratic_campaign_test: PASS "
-        "members=32 classes=8 duplicate_presentations=24 "
-        "prefix_reused=5 hidden_partial_reused=false unresolved_partition=false "
+        "autotqft.search.finite_symmetry_campaign_test: PASS "
+        "families=2 members=32+64 classes=8+16 "
+        "prefix_reused=5 hidden_partial_reused=false root_last=true "
         "fresh_immediate_reopen=false terminal_resume=false authority=false")
 
 

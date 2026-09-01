@@ -265,8 +265,8 @@ prototype/autotqft/search/pointed_bicharacter_experiment_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_proposer.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_proposer_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_response.py,claim-scoped
-prototype/autotqft/search/pointed_quadratic_campaign.py,claim-scoped
-prototype/autotqft/search/pointed_quadratic_campaign_test.py,claim-scoped
+prototype/autotqft/search/finite_symmetry_campaign.py,claim-scoped
+prototype/autotqft/search/finite_symmetry_campaign_test.py,claim-scoped
 prototype/autotqft/search/pointed_quadratic_v4.py,live-core
 prototype/autotqft/search/pointed_quadratic_v4_test.py,claim-scoped
 prototype/autotqft/verification/__init__.py,live-core

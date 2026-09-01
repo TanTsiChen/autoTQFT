@@ -93,7 +93,7 @@ end
 
 function summary_rendering_budget(request)
   values = get(request, "rendering_budget", Dict{String, Any}())
-  defaults = LatticeNumericsHarness.DEFAULT_RENDERING_BUDGET
+  defaults = LatticeNumericsHarness.DEFAULT_NUMERICAL_SUMMARY_BUDGET
   return LatticeNumericsHarness.RenderingBudget(
     maximum_inline_scalar_count = Int(get(
       values, "maximum_inline_scalar_count", defaults.maximum_inline_scalar_count,

@@ -46,14 +46,18 @@ using TOML
 
   @test manifest["workflow_version"] == "2"
   @test manifest["status"] == "specification_only"
-  @test issubset(Set([
+  comprehensive_artifact_types = Set([
     "observable-diagnostic-v2",
     "claim-ledger-v2",
     "comprehensive-topology-report-v2",
     "report-rendering-receipt-v2",
-    "numerical-validation-summary-v1",
-    "numerical-summary-rendering-receipt-v1",
-  ]), Set(String.(manifest["produces_artifacts"]["types"])))
+  ])
+  unconditional_artifact_types = Set(String.(manifest["produces_artifacts"]["types"]))
+  optional_artifact_types = Set(String.(manifest["optional_produces_artifacts"]["types"]))
+  @test "numerical-validation-summary-v1" in unconditional_artifact_types
+  @test !("numerical-summary-rendering-receipt-v1" in unconditional_artifact_types)
+  @test "numerical-summary-rendering-receipt-v1" in optional_artifact_types
+  @test isempty(intersect(comprehensive_artifact_types, unconditional_artifact_types))
   @test issubset(Set([
     "ed-size-campaign-v2",
     "boundary-twist-flow-v2",
@@ -61,7 +65,8 @@ using TOML
     "modular-s-v2",
     "modular-data-series-v1",
     "diagnostic-export-manifest-v1",
-  ]), Set(String.(manifest["optional_produces_artifacts"]["types"])))
+  ]), optional_artifact_types)
+  @test issubset(comprehensive_artifact_types, optional_artifact_types)
 
   callable_common = [
     "campaign_index_builder",
@@ -124,7 +129,6 @@ using TOML
     "modular_s_two_basis",
     "modular_s_three_basis",
     "modular_t_mapping_class",
-    "mapping_class_projection",
     "topological_order_diagnosis",
   )
     @test common[capability_id]["status"] == "specification_only"
@@ -203,6 +207,13 @@ using TOML
     ),
   )
 
+  full_diagnostics_chain = [
+    "diagnostic_assembly",
+    "claim_evaluation",
+    "comprehensive_report",
+    "report_rendering",
+    "diagnostic_export_optional",
+  ]
   @test stages["diagnostic_assembly"]["component"] ==
     "observable_diagnostic_assembler"
   @test stages["claim_evaluation"]["component"] == "claim_ledger_evaluator"
@@ -210,7 +221,7 @@ using TOML
     "comprehensive_report_assembler"
   @test stages["report_rendering"]["component"] ==
     "comprehensive_report_renderer"
-  @test Bool(stages["diagnostic_export_optional"]["optional"])
+  @test all(stage_id -> Bool(stages[stage_id]["optional"]), full_diagnostics_chain)
   @test stages["diagnostic_export_optional"]["depends_on"] ==
     ["report_rendering"]
 
@@ -219,16 +230,66 @@ using TOML
   @test result_surface["default_files"] == [
     "outputs/summary/numerical_validation_summary.json",
     "outputs/summary/numerical_validation_summary.md",
-    "outputs/summary/numerical_validation_summary_rendering_receipt.json",
   ]
-  @test Set(String.(result_surface["default_artifact_types"])) == Set([
-    "numerical-validation-summary-v1",
-    "numerical-summary-rendering-receipt-v1",
-  ])
+  @test result_surface["default_artifact_types"] ==
+    ["numerical-validation-summary-v1"]
   @test Bool(result_surface["full_diagnostics_requires_explicit_request"])
   @test result_surface["full_diagnostics_request_flag"] == "full_diagnostics"
   @test result_surface["full_diagnostics_stage_id"] ==
-    "diagnostic_export_optional"
+    "diagnostic_assembly"
   @test result_surface["full_diagnostics_artifact_type"] ==
     "diagnostic-export-manifest-v1"
+
+  select_stage_ids = function(request_flags)
+    selected = Set(
+      String(stage["stage_id"])
+      for stage in manifest["stages"]
+      if !Bool(get(stage, "optional", false))
+    )
+    request_flag = String(result_surface["full_diagnostics_request_flag"])
+    Bool(get(request_flags, request_flag, false)) || return selected
+    pending = [String(result_surface["full_diagnostics_stage_id"])]
+    while !isempty(pending)
+      stage_id = popfirst!(pending)
+      stage_id in selected && continue
+      @test Bool(get(stages[stage_id], "optional", false))
+      push!(selected, stage_id)
+      for stage in manifest["stages"]
+        candidate_id = String(stage["stage_id"])
+        Bool(get(stage, "optional", false)) || continue
+        stage_id in String.(get(stage, "depends_on", Any[])) || continue
+        push!(pending, candidate_id)
+      end
+    end
+    return selected
+  end
+
+  ordinary_stage_ids = select_stage_ids(Dict{String, Bool}())
+  @test "numerical_summary" in ordinary_stage_ids
+  @test "summary_rendering" in ordinary_stage_ids
+  @test isempty(intersect(Set(full_diagnostics_chain), ordinary_stage_ids))
+
+  full_diagnostics_stage_ids = select_stage_ids(Dict("full_diagnostics" => true))
+  @test setdiff(full_diagnostics_stage_ids, ordinary_stage_ids) ==
+    Set(full_diagnostics_chain)
+  @test all(
+    dependency -> dependency in full_diagnostics_stage_ids,
+    Iterators.flatten(
+      String.(stages[stage_id]["depends_on"])
+      for stage_id in full_diagnostics_chain
+    ),
+  )
+
+  route_group = only(manifest["route_groups"])
+  route_branches = Dict(
+    String(branch["route_value"]) => branch
+    for branch in route_group["branches"]
+  )
+  without_mes = route_branches["MAPPING_CLASS_WITHOUT_MES"]
+  @test without_mes["component"] == "modular_t_mapping_class"
+  @test Set(String.(without_mes["expected_artifacts"])) == Set([
+    "mapping-class-operator-v1",
+    "modular-t-v1",
+    "validation-report-v1",
+  ])
 end

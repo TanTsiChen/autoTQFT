@@ -40,12 +40,7 @@ types = [
   "modular-route-v1",
   "topological-order-diagnosis-v1",
   "validation-report-v1",
-  "observable-diagnostic-v2",
-  "claim-ledger-v2",
-  "comprehensive-topology-report-v2",
-  "report-rendering-receipt-v2",
   "numerical-validation-summary-v1",
-  "numerical-summary-rendering-receipt-v1",
 ]
 
 [optional_produces_artifacts]
@@ -64,6 +59,11 @@ types = [
   "modular-s-v2",
   "modular-data-series-v1",
   "benchmark-eligibility-receipt-v1",
+  "numerical-summary-rendering-receipt-v1",
+  "observable-diagnostic-v2",
+  "claim-ledger-v2",
+  "comprehensive-topology-report-v2",
+  "report-rendering-receipt-v2",
   "diagnostic-export-manifest-v1",
 ]
 
@@ -72,15 +72,13 @@ default_surface = "concise_summary"
 default_files = [
   "outputs/summary/numerical_validation_summary.json",
   "outputs/summary/numerical_validation_summary.md",
-  "outputs/summary/numerical_validation_summary_rendering_receipt.json",
 ]
 default_artifact_types = [
   "numerical-validation-summary-v1",
-  "numerical-summary-rendering-receipt-v1",
 ]
 full_diagnostics_requires_explicit_request = true
 full_diagnostics_request_flag = "full_diagnostics"
-full_diagnostics_stage_id = "diagnostic_export_optional"
+full_diagnostics_stage_id = "diagnostic_assembly"
 full_diagnostics_artifact_type = "diagnostic-export-manifest-v1"
 
 [[stages]]
@@ -272,21 +270,25 @@ depends_on = ["ground_space_series", "modular_route", "evidence_validation"]
 stage_id = "diagnostic_assembly"
 component = "observable_diagnostic_assembler"
 depends_on = ["diagnosis", "evidence_validation"]
+optional = true
 
 [[stages]]
 stage_id = "claim_evaluation"
 component = "claim_ledger_evaluator"
 depends_on = ["diagnostic_assembly"]
+optional = true
 
 [[stages]]
 stage_id = "comprehensive_report"
 component = "comprehensive_report_assembler"
 depends_on = ["diagnostic_assembly", "claim_evaluation"]
+optional = true
 
 [[stages]]
 stage_id = "report_rendering"
 component = "comprehensive_report_renderer"
 depends_on = ["comprehensive_report"]
+optional = true
 
 [[stages]]
 stage_id = "diagnostic_export_optional"
@@ -328,6 +330,6 @@ expected_artifacts = ["cut-spec-v1", "mes-basis-v1", "modular-s-v1", "validation
 
 [[route_groups.branches]]
 route_value = "MAPPING_CLASS_WITHOUT_MES"
-component = "mapping_class_projection"
+component = "modular_t_mapping_class"
 depends_on = ["modular_route"]
-expected_artifacts = ["mapping-class-operator-v1", "validation-report-v1"]
+expected_artifacts = ["mapping-class-operator-v1", "modular-t-v1", "validation-report-v1"]

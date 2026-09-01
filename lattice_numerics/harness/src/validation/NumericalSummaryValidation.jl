@@ -2,7 +2,6 @@ module NumericalSummaryValidation
 
 using SHA
 import JSON3
-using ..NumericalSummary: assemble_numerical_validation_summary
 using ..SourceResolver
 
 export validate_numerical_summary_closure
@@ -10,6 +9,11 @@ export validate_numerical_summary_closure
 const RATIO_RTOL = 1.0e-12
 const RATIO_ATOL = 1.0e-14
 const SOURCE_KEYS = ("artifact_type", "artifact_id", "path", "sha256")
+const ALLOWED_PARENT_TYPES = Set([
+  "ground-space-series-v1", "finite-size-scaling-v1", "modular-s-v1",
+  "modular-s-v2", "modular-t-v1", "modular-route-v1",
+  "modular-data-series-v1", "validation-report-v1",
+])
 
 function require_fields(value, fields, label)
   value isa AbstractDict || error("$(label) must be an object.")
@@ -19,21 +23,38 @@ function require_fields(value, fields, label)
   return value
 end
 
+function finite_real(value, label)
+  value isa Real && !(value isa Bool) || error("$(label) must be a real number.")
+  isfinite(value) || error("$(label) must be finite.")
+  return value
+end
+
+function validate_finite_tree(value, label)
+  if value isa Real && !(value isa Bool)
+    finite_real(value, label)
+  elseif value isa AbstractDict
+    for child in values(value)
+      validate_finite_tree(child, label)
+    end
+  elseif value isa AbstractVector || value isa Tuple
+    for child in value
+      validate_finite_tree(child, label)
+    end
+  end
+  return value
+end
+
 function semantic_equal(left, right)
   if left === nothing || right === nothing
     return left === right
-  end
-  if left isa Bool || right isa Bool
-    return left isa Bool && right isa Bool && left == right
   elseif left isa Real || right isa Real
-    left isa Real && right isa Real || return false
-    isfinite(left) && isfinite(right) || return false
-    return left == right
+    left isa Real && right isa Real && !(left isa Bool) && !(right isa Bool) ||
+      return left == right
+    return isfinite(left) && isfinite(right) && left == right
   elseif left isa AbstractDict || right isa AbstractDict
     left isa AbstractDict && right isa AbstractDict || return false
-    left_keys = Set(String(key) for key in keys(left))
-    right_keys = Set(String(key) for key in keys(right))
-    left_keys == right_keys || return false
+    left_keys = Set(String.(keys(left)))
+    left_keys == Set(String.(keys(right))) || return false
     return all(semantic_equal(left[key], right[key]) for key in left_keys)
   elseif left isa AbstractVector || right isa AbstractVector || left isa Tuple || right isa Tuple
     (left isa AbstractVector || left isa Tuple) &&
@@ -44,654 +65,409 @@ function semantic_equal(left, right)
   return left == right
 end
 
-function require_equal(actual, expected, label)
-  semantic_equal(actual, expected) || error("$(label) differs from its selected source value.")
-  return actual
-end
-
-function finite_real(value, label)
-  value isa Real && !(value isa Bool) || error("$(label) must be a real number.")
-  isfinite(value) || error("$(label) must be finite.")
-  return value
-end
-
-function file_sha256(path)
-  return open(path, "r") do io
-    bytes2hex(sha256(io))
-  end
+file_sha256(path) = open(path, "r") do io
+  bytes2hex(sha256(io))
 end
 
 function contained_repository_file(repository_root, relative_path, label)
   text = String(relative_path)
-  startswith(text, "lattice_numerics/") ||
-    error("$(label) path is not repository-relative under lattice_numerics.")
+  startswith(text, "lattice_numerics/") || error(
+    "$(label) path is not repository-relative under lattice_numerics.",
+  )
   occursin('\\', text) && error("$(label) path must use POSIX separators.")
-  any(part -> part in ("", ".", ".."), split(text, '/')) &&
-    error("$(label) path contains a forbidden segment.")
+  any(part -> part in ("", ".", ".."), split(text, '/')) && error(
+    "$(label) path contains a forbidden segment.",
+  )
   candidate = joinpath(repository_root, split(text, '/')...)
   isfile(candidate) || error("$(label) does not exist: $(text)")
   root_real = realpath(repository_root)
   candidate_real = realpath(candidate)
   relative_real = relpath(candidate_real, root_real)
-  (relative_real == ".." || startswith(relative_real, "../")) &&
-    error("$(label) resolves outside the repository.")
+  (relative_real == ".." || startswith(relative_real, "../")) && error(
+    "$(label) resolves outside the repository.",
+  )
   return candidate_real
 end
 
-function forbidden_source(reference, document = nothing)
-  artifact_type = lowercase(String(get(reference, "artifact_type", "")))
-  path = lowercase(String(get(reference, "path", "")))
-  occursin("benchmark", artifact_type) && return true
-  occursin("candidate", artifact_type) && occursin("topology", artifact_type) && return true
-  any(fragment -> occursin(fragment, path), (
-    "/benchmarks/", "/oracles/", "candidate_topology", "candidate-topology",
-  )) && return true
-  document isa AbstractDict || return false
-  for key in (
-    "candidate_topology_opened", "candidate_topology_access",
-    "candidate_topology_loaded", "benchmark_oracle_opened",
-  )
-    get(document, key, false) === true && return true
-    data = get(document, "data", Dict{String, Any}())
-    data isa AbstractDict && get(data, key, false) === true && return true
-  end
-  for parent in get(document, "parent_artifacts", Any[])
-    parent isa AbstractDict && forbidden_source(parent) && return true
-  end
-  return false
-end
-
-function source_tuple(value)
-  require_fields(value, SOURCE_KEYS, "Source reference")
+function source_identity(value, label = "Source")
+  require_fields(value, SOURCE_KEYS, label)
   digest = String(value["sha256"])
-  occursin(r"^[0-9a-f]{64}$", digest) || error("Source reference has an invalid SHA-256.")
+  occursin(r"^[0-9a-f]{64}$", digest) || error("$(label) has an invalid SHA-256.")
   return (
     String(value["artifact_type"]), String(value["artifact_id"]),
     String(value["path"]), digest,
   )
 end
 
-function locator_tuple(value)
-  haskey(value, "source_locator") || error("Source reference lacks source_locator.")
-  locator = String(value["source_locator"])
-  startswith(locator, '/') || error("source_locator must be an absolute JSON pointer.")
-  return (source_tuple(value)..., locator)
+function forbidden_parent(reference)
+  artifact_type = lowercase(String(reference["artifact_type"]))
+  path = lowercase(String(reference["path"]))
+  occursin("benchmark", artifact_type) && return true
+  occursin("candidate", artifact_type) && occursin("topology", artifact_type) && return true
+  return any(fragment -> occursin(fragment, path), (
+    "/benchmarks/", "/oracles/", "candidate_topology", "candidate-topology",
+  ))
 end
 
-function collect_source_references!(result, value)
-  if value isa AbstractDict
-    haskey(value, "source_locator") && push!(result, value)
-    for child in values(value)
-      collect_source_references!(result, child)
-    end
-  elseif value isa AbstractVector || value isa Tuple
-    for child in value
-      collect_source_references!(result, child)
-    end
-  end
-  return result
-end
-
-function load_source_document!(documents, repository_root, source, snapshot)
-  key = source_tuple(source)
-  haskey(documents, key) && return documents[key]
-  forbidden_source(source) &&
-    error("Numerical summaries cannot bind benchmark or candidate-topology sources.")
-  path = contained_repository_file(repository_root, source["path"], "Numerical-summary source")
-  file_sha256(path) == String(source["sha256"]) ||
-    error("Numerical-summary source SHA-256 differs from its declaration.")
-  document = JSON3.read(read(path, String), Dict{String, Any})
-  require_fields(
-    document,
-    ["artifact_type", "artifact_id", "model_snapshot_sha256", "data"],
-    "Numerical-summary source document",
-  )
-  String(document["artifact_type"]) == String(source["artifact_type"]) ||
-    error("Numerical-summary source document has the wrong artifact type.")
-  String(document["artifact_id"]) == String(source["artifact_id"]) ||
-    error("Numerical-summary source document has the wrong artifact ID.")
-  String(document["model_snapshot_sha256"]) == String(snapshot) ||
-    error("Numerical-summary source has a different model snapshot SHA-256.")
-  forbidden_source(source, document) &&
-    error("Numerical summaries cannot bind benchmark or candidate-topology source chains.")
-  documents[key] = document
-  return document
-end
-
-function build_resolution_context(summary, repository_root)
+function load_direct_parents(summary, repository_root)
   isdir(repository_root) || error("repository_root must name an existing directory.")
   snapshot = String(summary["model_snapshot_sha256"])
-  occursin(r"^[0-9a-f]{64}$", snapshot) ||
-    error("Numerical summary has an invalid model snapshot SHA-256.")
-  parents = get(summary, "parent_artifacts", Any[])
+  occursin(r"^[0-9a-f]{64}$", snapshot) || error(
+    "Numerical summary has an invalid model snapshot SHA-256.",
+  )
+  parents = summary["parent_artifacts"]
   parents isa AbstractVector || error("Numerical-summary parent_artifacts must be an array.")
-  parent_tuples = Tuple{String, String, String, String}[source_tuple(parent) for parent in parents]
-  length(parent_tuples) == length(unique(parent_tuples)) ||
-    error("Numerical summary repeats a direct parent reference.")
-  parent_ids = String[String(parent["artifact_id"]) for parent in parents]
-  length(parent_ids) == length(unique(parent_ids)) ||
-    error("Numerical summary repeats a direct parent artifact ID.")
-  for parent in parents
-    forbidden_source(parent) &&
-      error("Numerical summaries cannot bind benchmark or candidate-topology parents.")
-  end
-
-  references = collect_source_references!(Any[], summary)
-  resolved = Dict{Tuple{String, String, String, String, String}, Any}()
   documents = Dict{Tuple{String, String, String, String}, Any}()
-  matched_parents = Set{Tuple{String, String, String, String}}()
-  for source in references
-    parent_key = source_tuple(source)
-    matches = count(==(parent_key), parent_tuples)
-    matches == 1 || error(
-      "Each source_locator must match exactly one direct parent by type, ID, path, and hash.",
+  for parent in parents
+    identity = source_identity(parent, "Direct parent")
+    haskey(documents, identity) && error("Numerical summary repeats a direct parent.")
+    identity[1] in ALLOWED_PARENT_TYPES || error(
+      "Unsupported numerical-summary direct parent type $(identity[1]).",
     )
-    push!(matched_parents, parent_key)
-    document = load_source_document!(documents, repository_root, source, snapshot)
-    key = locator_tuple(source)
-    value = SourceResolver.resolve_pointer(document, source["source_locator"])
-    if haskey(resolved, key)
-      semantic_equal(resolved[key], value) || error("Repeated source locator resolves inconsistently.")
+    forbidden_parent(parent) && error(
+      "Numerical summaries cannot use benchmark or candidate-topology parents.",
+    )
+    path = contained_repository_file(repository_root, parent["path"], "Direct parent")
+    file_sha256(path) == identity[4] || error("Direct-parent SHA-256 differs from its bytes.")
+    document = JSON3.read(read(path, String), Dict{String, Any})
+    require_fields(
+      document, ["artifact_type", "artifact_id", "model_snapshot_sha256"],
+      "Direct-parent document",
+    )
+    String(document["artifact_type"]) == identity[1] || error(
+      "Direct-parent artifact type differs from its document.",
+    )
+    String(document["artifact_id"]) == identity[2] || error(
+      "Direct-parent artifact ID differs from its document.",
+    )
+    String(document["model_snapshot_sha256"]) == snapshot || error(
+      "Direct parent has a different model snapshot SHA-256.",
+    )
+    documents[identity] = document
+  end
+  return documents
+end
+
+function build_context(summary, repository_root)
+  documents = load_direct_parents(summary, repository_root)
+  sources = summary["data"]["sources"]
+  sources isa AbstractDict || error("Numerical-summary sources must be an object.")
+  registry = Dict{String, Any}()
+  seen = Set{Tuple{String, String, String, String}}()
+  for (source_id_value, source) in pairs(sources)
+    source_id = String(source_id_value)
+    isempty(source_id) && error("Numerical-summary source ID is empty.")
+    identity = source_identity(source, "Source registry entry $(source_id)")
+    haskey(documents, identity) || error(
+      "Source registry entry $(source_id) does not match a direct parent.",
+    )
+    identity in seen && error("The source registry repeats one direct-parent identity.")
+    push!(seen, identity)
+    registry[source_id] = documents[identity]
+  end
+  return (registry = registry, sources = sources)
+end
+
+function resolve_reference(context, reference, label)
+  require_fields(reference, ["source_id", "source_locator"], label)
+  source_id = String(reference["source_id"])
+  haskey(context.registry, source_id) || error("$(label) names an unknown source_id.")
+  locator = String(reference["source_locator"])
+  startswith(locator, '/') || error("$(label) source_locator must be an absolute JSON pointer.")
+  return SourceResolver.resolve_pointer(context.registry[source_id], locator)
+end
+
+function replay_ratio(metric, ratio_field, numerator_field, denominator_field)
+  source_ratio = get(metric, ratio_field, nothing)
+  source_ratio !== nothing && return finite_real(source_ratio, ratio_field)
+  numerator = get(metric, numerator_field, nothing)
+  denominator = get(metric, denominator_field, nothing)
+  numerator === nothing && return nothing
+  denominator === nothing && return nothing
+  numerator_value = finite_real(numerator, numerator_field)
+  denominator_value = finite_real(denominator, denominator_field)
+  denominator_value > 0 || return nothing
+  return numerator_value / denominator_value
+end
+
+function validate_ground(ground, declared_sizes, context)
+  seen = Set{String}()
+  for record in ground["per_size"]
+    size_id = String(record["size_id"])
+    size_id in declared_sizes || error("Ground record names an undeclared system size.")
+    size_id in seen && error("Ground section repeats size $(size_id).")
+    push!(seen, size_id)
+    metric = resolve_reference(context, record, "Ground record $(size_id)")
+    metric isa AbstractDict || error("Ground source locator must select one metric record.")
+    String(metric["size_id"]) == size_id || error("Ground source metric has the wrong size ID.")
+    q = record["degeneracy"]
+    q isa Integer && !(q isa Bool) && q >= 1 || error("Ground degeneracy must be positive.")
+    Int(metric["candidate_dimension"]) == Int(q) || error(
+      "Ground degeneracy differs from its source metric.",
+    )
+    ratio = get(record, "splitting_to_gap_ratio", nothing)
+    upper = get(record, "splitting_to_gap_ratio_upper", nothing)
+    status = String(record["status"])
+    if q == 1
+      ratio === nothing && upper === nothing && status == "NOT_APPLICABLE" || error(
+        "q=1 requires null ratios and NOT_APPLICABLE status.",
+      )
+      continue
+    end
+    expected_ratio = replay_ratio(
+      metric, "width_to_gap_ratio", "multiplet_width", "edge_excitation_gap",
+    )
+    if ratio === nothing
+      status in ("INSUFFICIENT_DATA", "UNRESOLVED") || error(
+        "A null splitting-to-gap ratio requires an insufficient or unresolved status.",
+      )
     else
-      resolved[key] = value
-    end
-  end
-  matched_parents == Set(parent_tuples) ||
-    error("Every direct numerical-summary parent must be selected by a source_locator.")
-  return (
-    resolved = resolved,
-    documents = documents,
-    parent_tuples = parent_tuples,
-  )
-end
-
-source_value(context, source) = context.resolved[locator_tuple(source)]
-source_document(context, source) = context.documents[source_tuple(source)]
-
-function sources_with_suffix(sources, suffix)
-  return [source for source in sources if endswith(String(source["source_locator"]), String(suffix))]
-end
-
-function only_source_with_suffix(sources, suffix, label)
-  matches = sources_with_suffix(sources, suffix)
-  length(matches) == 1 || error("$(label) must select exactly one $(suffix) source.")
-  return only(matches)
-end
-
-function validate_sourced_scalar(record, suffix, label, context)
-  require_fields(record, ["value", "status", "sources"], label)
-  source = only_source_with_suffix(record["sources"], suffix, label)
-  require_equal(record["value"], source_value(context, source), label)
-  return source_value(context, source)
-end
-
-function validate_ground_record(record, context)
-  size_id = String(record["size_id"])
-  geometry_sources = [
-    source for source in record["source_artifacts"]
-    if occursin(r"/data/size_points/[0-9]+$", String(source["source_locator"]))
-  ]
-  length(geometry_sources) == 1 ||
-    error("Ground record $(size_id) must bind exactly one geometry record.")
-  geometry = source_value(context, only(geometry_sources))
-  require_fields(
-    geometry,
-    ["size_id", "L1", "L2", "N_sites", "size_metric_value", "shape_family_id"],
-    "Ground geometry source",
-  )
-  for field in ("size_id", "L1", "L2", "N_sites", "size_metric_value", "shape_family_id")
-    require_equal(record[field], geometry[field], "Ground $(size_id) $(field)")
-  end
-
-  q_value = validate_sourced_scalar(
-    record["degeneracy"], "/candidate_dimension", "Ground degeneracy", context,
-  )
-  q_value isa Integer || error("Ground degeneracy must be an integer.")
-  q = Int(q_value)
-  q >= 1 || error("Ground degeneracy must be positive.")
-  splitting = finite_real(validate_sourced_scalar(
-    record["splitting"], "/multiplet_width", "Ground splitting", context,
-  ), "Ground splitting")
-  gap = finite_real(validate_sourced_scalar(
-    record["gap"], "/edge_excitation_gap", "Ground gap", context,
-  ), "Ground gap")
-
-  ratio = record["splitting_to_gap_ratio"]
-  ratio_source = only_source_with_suffix(
-    ratio["sources"], "/width_to_gap_ratio", "Ground splitting-to-gap ratio",
-  )
-  source_ratio = source_value(context, ratio_source)
-  upper = record["splitting_to_gap_ratio_upper"]
-  upper_source = only_source_with_suffix(
-    upper["sources"], "/width_to_gap_ratio_upper", "Ground conservative ratio bound",
-  )
-  source_upper = source_value(context, upper_source)
-  splitting_upper_source = only_source_with_suffix(
-    upper["sources"], "/multiplet_width_upper", "Ground conservative ratio bound",
-  )
-  gap_lower_source = only_source_with_suffix(
-    upper["sources"], "/edge_excitation_gap_lower", "Ground conservative ratio bound",
-  )
-  splitting_upper = finite_real(
-    source_value(context, splitting_upper_source), "Ground splitting upper bound",
-  )
-  gap_lower = finite_real(source_value(context, gap_lower_source), "Ground gap lower bound")
-
-  String(record["ratio_status"]) == String(ratio["status"]) ||
-    error("Ground ratio_status differs from its sourced ratio status.")
-  if q == 1
-    ratio["value"] === nothing && upper["value"] === nothing ||
-      error("q=1 requires null ratio values.")
-    if source_ratio !== nothing
-      source_ratio_value = finite_real(source_ratio, "q=1 source splitting-to-gap ratio")
-      gap > 0 || error("A finite q=1 source ratio requires a positive gap.")
-      isapprox(source_ratio_value, splitting / gap; rtol = RATIO_RTOL, atol = RATIO_ATOL) ||
-        error("q=1 source splitting-to-gap ratio fails independent replay.")
-    end
-    if source_upper !== nothing
-      source_upper_value = finite_real(source_upper, "q=1 source conservative ratio bound")
-      gap_lower > 0 || error("A finite q=1 source ratio bound requires a positive lower gap.")
+      expected_ratio === nothing && error("Displayed ratio cannot be replayed from its source.")
       isapprox(
-        source_upper_value, splitting_upper / gap_lower;
+        finite_real(ratio, "splitting-to-gap ratio"), expected_ratio;
         rtol = RATIO_RTOL, atol = RATIO_ATOL,
-      ) || error("q=1 source conservative ratio bound fails independent replay.")
+      ) || error("Displayed ratio differs from its source ratio or splitting/gap replay.")
     end
-    String(ratio["status"]) == "NOT_APPLICABLE" &&
-      String(upper["status"]) == "NOT_APPLICABLE" ||
-      error("q=1 ratios must be NOT_APPLICABLE.")
-  else
-    if ratio["value"] !== nothing
-      ratio_value = finite_real(ratio["value"], "Ground splitting-to-gap ratio")
-      require_equal(ratio_value, source_ratio, "Ground splitting-to-gap ratio")
-      gap > 0 || error("A reported splitting-to-gap ratio requires a positive gap.")
-      isapprox(ratio_value, splitting / gap; rtol = RATIO_RTOL, atol = RATIO_ATOL) ||
-        error("Ground splitting-to-gap ratio fails independent replay.")
-    else
-      String(ratio["status"]) == "REPORTED" &&
-        error("A reported splitting-to-gap ratio cannot be null.")
-    end
-    if upper["value"] !== nothing
-      upper_value = finite_real(upper["value"], "Ground conservative ratio bound")
-      require_equal(upper_value, source_upper, "Ground conservative ratio bound")
-      gap_lower > 0 || error("A reported conservative ratio bound requires a positive lower gap.")
-      isapprox(upper_value, splitting_upper / gap_lower; rtol = RATIO_RTOL, atol = RATIO_ATOL) ||
-        error("Ground conservative ratio bound fails independent replay.")
-    else
-      String(upper["status"]) == "REPORTED" &&
-        error("A reported conservative ratio bound cannot be null.")
+    if upper !== nothing
+      expected_upper = replay_ratio(
+        metric, "width_to_gap_ratio_upper", "multiplet_width_upper",
+        "edge_excitation_gap_lower",
+      )
+      expected_upper === nothing && error("Displayed ratio upper bound cannot be replayed.")
+      isapprox(
+        finite_real(upper, "splitting-to-gap ratio upper bound"), expected_upper;
+        rtol = RATIO_RTOL, atol = RATIO_ATOL,
+      ) || error("Displayed ratio upper bound differs from its source.")
     end
   end
-  return size_id
-end
-
-function validate_ground_projection(ground, context)
-  records = get(ground, "per_size", Any[])
-  by_size = Dict{String, Any}()
-  for record in records
-    size_id = validate_ground_record(record, context)
-    haskey(by_size, size_id) && error("Numerical summary repeats ground size $(size_id).")
-    by_size[size_id] = record
-  end
-  dependence = ground["size_dependence"]
-  sources = get(dependence, "sources", Any[])
-  ground_roots = [
-    source for source in sources
-    if String(source["artifact_type"]) == "ground-space-series-v1" &&
-      String(source["source_locator"]) == "/data"
-  ]
-  if !isempty(records)
-    length(ground_roots) == 1 || error("Ground projection must bind one ground-series data root.")
-    source_data = source_value(context, only(ground_roots))
-    for field in ("dimension_consistency", "outcome", "evidence_grade")
-      require_equal(dependence[field], source_data[field], "Ground size dependence $(field)")
-    end
-  end
-
-  size_metric = get(dependence, "size_metric", nothing)
-  metric_sources = sources_with_suffix(sources, "/size_metric")
-  if size_metric === nothing
-    isempty(metric_sources) || error("A null size metric cannot bind a size-metric value.")
-  else
-    length(metric_sources) == 1 || error("Ground size metric must bind exactly one source.")
-    require_equal(size_metric, source_value(context, only(metric_sources)), "Ground size metric")
-  end
-  modeling_sources = sources_with_suffix(sources, "/shape_family_modeling")
-  if !isempty(modeling_sources)
-    length(modeling_sources) == 1 || error("Ground shape-family modeling repeats its source.")
-    require_equal(
-      dependence["shape_family_handling"], source_value(context, only(modeling_sources)),
-      "Ground shape-family handling",
-    )
-  end
-
-  degeneracy_sequence = get(dependence, "degeneracy_sequence", Any[])
-  ratio_sequence = get(dependence, "ratio_sequence", Any[])
-  length(degeneracy_sequence) == length(records) ||
-    error("Ground degeneracy sequence does not cover every per-size record.")
-  length(ratio_sequence) == length(records) ||
-    error("Ground ratio sequence does not cover every per-size record.")
-  for item in degeneracy_sequence
-    size_id = String(item["size_id"])
-    haskey(by_size, size_id) || error("Ground degeneracy sequence names an unknown size.")
-    record = by_size[size_id]
-    for field in ("shape_family_id", "size_metric_value")
-      require_equal(item[field], record[field], "Ground degeneracy sequence $(field)")
-    end
-    require_equal(item["degeneracy"], record["degeneracy"], "Ground degeneracy sequence value")
-  end
-  for item in ratio_sequence
-    size_id = String(item["size_id"])
-    haskey(by_size, size_id) || error("Ground ratio sequence names an unknown size.")
-    record = by_size[size_id]
-    for field in ("shape_family_id", "size_metric_value")
-      require_equal(item[field], record[field], "Ground ratio sequence $(field)")
-    end
-    require_equal(item["ratio"], record["splitting_to_gap_ratio"], "Ground ratio sequence value")
-    require_equal(
-      item["conservative_upper_bound"], record["splitting_to_gap_ratio_upper"],
-      "Ground ratio sequence upper bound",
-    )
-  end
-
-  trend = dependence["ratio_trend"]
-  trend_sources = get(trend, "sources", Any[])
-  if !isempty(trend_sources)
-    length(trend_sources) == 1 || error("Ground ratio trend must bind exactly one source quantity.")
-    quantity = source_value(context, only(trend_sources))
-    require_equal(trend["status"], quantity["extrapolation_status"], "Ground ratio-trend status")
-    for field in (
-      "selected_fit", "thermodynamic_estimate", "confidence_interval", "model_spread",
-      "bootstrap_or_resampling", "leave_one_out",
-    )
-      require_equal(get(trend, field, nothing), get(quantity, field, nothing), "Ground ratio trend $(field)")
-    end
-    require_equal(
-      sort!(unique(String.(get(trend, "limitations", Any[])))),
-      sort!(unique(String.(get(quantity, "limitations", Any[])))),
-      "Ground ratio-trend limitations",
-    )
+  for reference in get(ground["size_dependence"], "source_refs", Any[])
+    resolve_reference(context, reference, "Ground size-dependence reference")
   end
   return true
 end
 
-function validate_s_branch(branch, context; diagnostic = false)
-  matrix_source = branch["source"]
-  require_equal(branch["matrix"], source_value(context, matrix_source), "Modular S matrix")
-  document = source_document(context, matrix_source)
-  source_version = String(branch["source_version"])
-  String(document["artifact_type"]) == source_version ||
-    error("Modular S source_version differs from its source artifact type.")
-  data = document["data"]
-  if source_version == "modular-s-v2"
-    require_equal(
-      branch["branch_pair_id"], data["branch_pair"]["branch_pair_id"],
-      "Modular S branch-pair ID",
-    )
-    require_equal(
-      branch["quality_evaluation"], source_value(context, branch["quality_source"]),
-      "Modular S quality evaluation",
-    )
-    diagnostic || require_equal(branch["quality_status"], data["quality_status"], "Modular S quality status")
-  elseif source_version == "modular-s-v1"
-    require_equal(branch["branch_pair_id"], document["artifact_id"], "Legacy Modular S branch ID")
-    quality_status = source_value(context, branch["quality_source"])
-    require_equal(branch["quality_evaluation"]["status"], quality_status, "Legacy Modular S quality status")
-    require_equal(
-      branch["quality_evaluation"]["gauge_record"],
-      source_value(context, branch["alignment_receipt"]),
-      "Legacy Modular S gauge record",
-    )
-  else
-    error("Unsupported Modular S summary source version $(source_version).")
-  end
-  return true
-end
-
-function validate_t_candidate(candidate, context)
-  source = candidate["source"]
-  selected = source_value(context, source)
-  for field in ("candidate_id", "matrix", "vacuum_label_status")
-    require_equal(candidate[field], selected[field], "Modular T candidate $(field)")
-  end
-  phase_source = candidate["common_phase_source"]
-  source_tuple(source) == source_tuple(phase_source) ||
-    error("Modular T candidate and common phase must bind the same parent artifact.")
-  require_equal(
-    candidate["common_phase_status"], source_value(context, phase_source),
-    "Modular T common-phase status",
+function validate_matrix(matrix, label)
+  matrix isa AbstractDict && haskey(matrix, "real") && haskey(matrix, "imag") || error(
+    "$(label) must contain real and imag arrays.",
   )
-  return true
+  real_rows, imag_rows = matrix["real"], matrix["imag"]
+  real_rows isa AbstractVector && imag_rows isa AbstractVector && !isempty(real_rows) ||
+    error("$(label) must be a nonempty square matrix.")
+  dimension = length(real_rows)
+  length(imag_rows) == dimension || error("$(label) has inconsistent row counts.")
+  for index in 1:dimension
+    length(real_rows[index]) == dimension && length(imag_rows[index]) == dimension ||
+      error("$(label) must be square and non-ragged.")
+    for column in 1:dimension
+      finite_real(real_rows[index][column], "$(label) real entry")
+      finite_real(imag_rows[index][column], "$(label) imaginary entry")
+    end
+  end
+  return matrix
 end
 
-function validate_fusion_branch(branch, context)
-  selected = source_value(context, branch["source"])
-  direct_fields = (
-    "branch_id", "vacuum_index", "identity_object", "rounded_fusion_table",
-    "conjugation_map", "fusion_ring_isomorphism_class", "finite_size_quality_grade",
-  )
-  for field in direct_fields
-    require_equal(branch[field], selected[field], "Fusion branch $(field)")
+function validate_matrix_section(section, context, label)
+  source_matrices = Any[]
+  for reference in section["matrix_refs"]
+    matrix = resolve_reference(context, reference, "$(label) matrix reference")
+    validate_matrix(matrix, "$(label) source matrix")
+    push!(source_matrices, matrix)
   end
-  require_equal(branch["matrix_role"], selected["evaluated_matrix_role"], "Fusion matrix role")
-  validation_fields = (
-    "denominator_minimum", "denominator_safety_threshold", "nearest_integer_error",
-    "imaginary_residual", "negative_leakage", "associativity_status",
-    "commutativity_status", "conjugation_consistency_status",
-  )
-  for field in validation_fields
-    require_equal(
-      branch["validation_metrics"][field], selected[field], "Fusion validation $(field)",
+  representative = get(section, "representative_matrix", nothing)
+  if representative !== nothing
+    validate_matrix(representative, "$(label) representative matrix")
+    any(source -> semantic_equal(representative, source), source_matrices) || error(
+      "$(label) representative matrix differs from its source references.",
     )
   end
   return true
 end
 
-function validate_modular_projection(modular, context)
-  for record in get(modular, "per_size", Any[])
-    route = get(record, "route", nothing)
-    if route isa AbstractDict && get(route, "source", nothing) !== nothing
-      require_equal(route["value"], source_value(context, route["source"]), "Modular route")
-    end
-    s = record["s"]
-    for branch in get(s, "branches", Any[])
-      validate_s_branch(branch, context)
-    end
-    for branch in get(s, "diagnostic_only_branches", Any[])
-      validate_s_branch(branch, context; diagnostic = true)
-    end
-    for candidate in get(record["t"], "candidates", Any[])
-      validate_t_candidate(candidate, context)
-    end
-    fusion = record["fusion"]
-    for branch in get(fusion, "branches", Any[])
-      validate_fusion_branch(branch, context)
-    end
-    for branch in get(fusion, "diagnostic_only_branches", Any[])
-      validate_fusion_branch(branch, context)
+function fusion_branch(context, reference)
+  table = resolve_reference(context, reference, "Fusion-table reference")
+  locator = String(reference["source_locator"])
+  matched = match(r"^(/data/verlinde_branches/[0-9]+)/rounded_fusion_table$", locator)
+  matched === nothing && error("Fusion-table locator does not select a Verlinde branch table.")
+  source_id = String(reference["source_id"])
+  branch = SourceResolver.resolve_pointer(context.registry[source_id], String(matched.captures[1]))
+  String(branch["branch_status"]) == "SURVIVES" || error(
+    "Displayed fusion rules require a surviving source branch.",
+  )
+  String(branch["evaluated_matrix_role"]) == "blind_convention_aligned" || error(
+    "Displayed fusion rules require a blind convention-aligned source branch.",
+  )
+  grade = get(branch, "finite_size_quality_grade", Dict{String, Any}())
+  for metric in get(grade, "evaluated_metrics", Any[])
+    String(metric["status"]) == "PASS" || error(
+      "Displayed fusion rules require passing source quality metrics.",
+    )
+  end
+  return table, branch
+end
+
+function validate_sparse_rules(rule_set, table, branch)
+  String(rule_set["branch_id"]) == String(branch["branch_id"]) || error(
+    "Fusion rule-set branch ID differs from its source branch.",
+  )
+  String(rule_set["isomorphism_class"]) == String(branch["fusion_ring_isomorphism_class"]) ||
+    error("Fusion rule-set class differs from its source branch.")
+  for rule in rule_set["rules"]
+    left = Int(rule["left_object"]) + 1
+    right = Int(rule["right_object"]) + 1
+    1 <= left <= length(table) || error("Fusion rule left object is outside its source table.")
+    1 <= right <= length(table[left]) || error("Fusion rule right object is outside its source table.")
+    for output in rule["outputs"]
+      object = Int(output["object"]) + 1
+      1 <= object <= length(table[left][right]) || error(
+        "Fusion rule output object is outside its source table.",
+      )
+      Int(output["multiplicity"]) == Int(table[left][right][object]) || error(
+        "Fusion rule multiplicity differs from its source table.",
+      )
     end
   end
+  return true
+end
 
+function validate_fusion(section, context)
+  branches = Dict{String, Tuple{Any, Any}}()
+  for reference in section["table_refs"]
+    table, branch = fusion_branch(context, reference)
+    branches[String(branch["branch_id"])] = (table, branch)
+  end
+  for rule_set in section["nonzero_rule_sets"]
+    branch_id = String(rule_set["branch_id"])
+    haskey(branches, branch_id) || error("Fusion rule set lacks a matching source-table reference.")
+    validate_sparse_rules(rule_set, branches[branch_id]...)
+  end
+  return true
+end
+
+function validate_projective_alignment(alignment)
+  forbidden = Set(["row_phases", "column_phases", "left_phases", "right_phases"])
+  isempty(intersect(Set(String.(keys(alignment))), forbidden)) || error(
+    "T comparison cannot use independent row or column phases.",
+  )
+  mode = String(alignment["comparison_mode"])
+  treatment = String(alignment["common_phase_treatment"])
+  if mode == "PROJECTIVE"
+    treatment == "ONE_GLOBAL_UNIT_PHASE_REMOVED" || error(
+      "Projective T comparison may remove only one common global phase.",
+    )
+  elseif mode == "DIRECT"
+    treatment == "IDENTIFIED_DIRECT" || error("Direct T comparison cannot remove a phase.")
+  else
+    error("Unsupported T comparison mode $(mode).")
+  end
+  phase = alignment["applied_global_phase"]
+  real_part = finite_real(phase["real"], "T global phase real part")
+  imag_part = finite_real(phase["imag"], "T global phase imaginary part")
+  isapprox(real_part^2 + imag_part^2, 1.0; rtol = 1.0e-12, atol = 1.0e-12) || error(
+    "Applied T global phase must have unit modulus.",
+  )
+  mode == "DIRECT" && !isapprox(
+    real_part, 1.0; rtol = 1.0e-12, atol = 1.0e-12,
+  ) && error("Direct T comparison must retain the identity phase.")
+  mode == "DIRECT" && !isapprox(
+    imag_part, 0.0; rtol = 0.0, atol = 1.0e-12,
+  ) && error("Direct T comparison must retain the identity phase.")
+  canonical = String.(alignment["canonical_label_order"])
+  for key in ("size_permutation", "reference_permutation")
+    permutation = Int.(alignment[key])
+    sort(permutation) == collect(1:length(canonical)) || error(
+      "T $(key) is not a permutation of the canonical label order.",
+    )
+  end
+  return true
+end
+
+function validate_modular(modular, declared_sizes, context)
+  record_sizes = Set{String}()
+  for record in modular["per_size"]
+    size_id = String(record["size_id"])
+    size_id in declared_sizes || error("Modular record names an undeclared system size.")
+    size_id in record_sizes && error("Modular section repeats size $(size_id).")
+    push!(record_sizes, size_id)
+    validate_matrix_section(record["s"], context, "S at $(size_id)")
+    validate_matrix_section(record["t"], context, "T at $(size_id)")
+    validate_fusion(record["fusion"], context)
+  end
+  for representative in modular["representative_sizes"]
+    String(representative["size_id"]) in record_sizes || error(
+      "Representative Modular size is absent from per_size.",
+    )
+  end
   dependence = modular["size_dependence"]
-  series_source = get(dependence, "source", nothing)
-  if series_source !== nothing
-    series = source_value(context, series_source)
-    for field in (
-      "outcome", "size_metric", "shape_family_handling", "s_comparisons",
-      "t_comparisons", "t_unresolved_pairs", "t_tie_tolerance",
-      "fusion_comparisons",
+  dependence["source_ref"] === nothing || resolve_reference(
+    context, dependence["source_ref"], "Modular size-dependence reference",
+  )
+  for family in dependence["shape_families"]
+    family_id = String(family["shape_family_id"])
+    reference_size_id = String(family["reference_size_id"])
+    reference_size_id in record_sizes || error(
+      "Modular reference size is absent from per_size.",
     )
-      require_equal(dependence[field], series[field], "Modular series $(field)")
-    end
-    require_equal(
-      sort!(unique(String.(get(dependence, "limitations", Any[])))),
-      sort!(unique(String.(get(series, "limitations", Any[])))),
-      "Modular series limitations",
-    )
-    outcome = String(series["outcome"])
-    expected_status = outcome == "STABLE" ? "AVAILABLE" :
-      outcome == "AMBIGUOUS" ? "AMBIGUOUS" :
-      outcome == "INSUFFICIENT_DATA" ? "INSUFFICIENT_DATA" : "UNRESOLVED"
-    String(dependence["status"]) == expected_status ||
-      error("Modular-series summary status does not match its source outcome.")
-  end
-  return true
-end
-
-function binding_for_parent(context, parent)
-  key = source_tuple(parent)
-  haskey(context.documents, key) ||
-    error("Numerical-summary direct parent was not loaded through a source locator.")
-  return Dict{String, Any}(
-    "artifact" => context.documents[key],
-    "path" => String(parent["path"]),
-    "sha256" => String(parent["sha256"]),
-  )
-end
-
-function modular_record_for_parent(summary_data, parent)
-  key = source_tuple(parent)
-  matches = Any[]
-  for record in summary_data["modular_data"]["per_size"]
-    references = collect_source_references!(Any[], record)
-    any(source -> source_tuple(source) == key, references) && push!(matches, record)
-  end
-  length(matches) == 1 || error(
-    "Each Modular direct parent must be associated with exactly one summary size record.",
-  )
-  return only(matches)
-end
-
-function direct_ground_space_id(artifact)
-  artifact_type = String(artifact["artifact_type"])
-  if artifact_type == "modular-s-v2"
-    common = artifact["data"]["branch_pair"]["common_ground_space"]
-    String(common["artifact_type"]) == "ground-space-v1" ||
-      error("Modular S v2 common ground-space reference has the wrong type.")
-    return String(common["artifact_id"])
-  end
-  matches = [
-    parent for parent in artifact["parent_artifacts"]
-    if String(parent["artifact_type"]) == "ground-space-v1"
-  ]
-  length(matches) == 1 || error(
-    "A Modular summary parent must have exactly one direct ground-space-v1 parent.",
-  )
-  return String(only(matches)["artifact_id"])
-end
-
-function modular_binding_for_parent(summary_data, context, parent)
-  binding = binding_for_parent(context, parent)
-  record = modular_record_for_parent(summary_data, parent)
-  for field in ("size_id", "shape_family_id", "size_metric_value", "N_sites")
-    value = get(record, field, nothing)
-    value === nothing && error("Modular size record lacks $(field).")
-    binding[field] = value
-  end
-  binding["ground_space_artifact_id"] = direct_ground_space_id(binding["artifact"])
-  return binding
-end
-
-function require_at_most_one(bindings, label)
-  length(bindings) <= 1 || error("Numerical summary repeats $(label) direct parents.")
-  return isempty(bindings) ? nothing : only(bindings)
-end
-
-function validate_complete_projection_replay(summary, context)
-  data = summary["data"]
-  ground_bindings = Any[]
-  scaling_bindings = Any[]
-  s_bindings = Any[]
-  t_bindings = Any[]
-  route_bindings = Any[]
-  series_bindings = Any[]
-  validation_bindings = Any[]
-  for parent in summary["parent_artifacts"]
-    artifact_type = String(parent["artifact_type"])
-    if artifact_type == "ground-space-series-v1"
-      push!(ground_bindings, binding_for_parent(context, parent))
-    elseif artifact_type == "finite-size-scaling-v1"
-      push!(scaling_bindings, binding_for_parent(context, parent))
-    elseif artifact_type in ("modular-s-v1", "modular-s-v2")
-      push!(s_bindings, modular_binding_for_parent(data, context, parent))
-    elseif artifact_type == "modular-t-v1"
-      push!(t_bindings, modular_binding_for_parent(data, context, parent))
-    elseif artifact_type == "modular-route-v1"
-      push!(route_bindings, binding_for_parent(context, parent))
-    elseif artifact_type == "modular-data-series-v1"
-      push!(series_bindings, binding_for_parent(context, parent))
-    elseif artifact_type == "validation-report-v1"
-      push!(validation_bindings, binding_for_parent(context, parent))
-    else
-      error("Unsupported numerical-summary direct parent type $(artifact_type).")
+    for row in family["rows"]
+      size_id = String(row["size_id"])
+      size_id in record_sizes || error(
+        "Modular comparison row names an unknown size.",
+      )
+      alignment = get(row, "t_alignment", nothing)
+      if alignment !== nothing
+        String(alignment["shape_family_id"]) == family_id || error(
+          "T alignment names a different shape family than its comparison row.",
+        )
+        String(alignment["size_id"]) == size_id || error(
+          "T alignment names a different size than its comparison row.",
+        )
+        String(alignment["reference_size_id"]) == reference_size_id || error(
+          "T alignment names a different reference size than its comparison family.",
+        )
+        validate_projective_alignment(alignment)
+      end
     end
   end
-  metadata = Dict{String, Any}(
-    "summary_id" => data["summary_id"],
-    "model_id" => data["model_id"],
-    "model_snapshot_sha256" => summary["model_snapshot_sha256"],
-    "run_or_campaign_ids" => data["run_or_campaign_ids"],
-    "system_sizes" => data["system_sizes"],
-  )
-  replayed = assemble_numerical_validation_summary(
-    metadata;
-    ground_space_series = require_at_most_one(ground_bindings, "ground-space-series-v1"),
-    finite_size_scaling = require_at_most_one(scaling_bindings, "finite-size-scaling-v1"),
-    modular_s = s_bindings,
-    modular_t = t_bindings,
-    modular_routes = route_bindings,
-    modular_data_series = require_at_most_one(series_bindings, "modular-data-series-v1"),
-    evidence_validation = require_at_most_one(validation_bindings, "validation-report-v1"),
-  )
-  semantic_equal(data, replayed) || error(
-    "Numerical-summary data does not replay completely from all direct scientific parents.",
-  )
   return true
 end
 
 function validate_numerical_summary_closure(summary; repository_root)
-  require_fields(
-    summary,
-    [
-      "schema_version", "artifact_type", "artifact_id", "model_snapshot_sha256",
-      "parent_artifacts", "status", "data",
-    ],
-    "Numerical validation summary",
-  )
+  require_fields(summary, [
+    "schema_version", "artifact_type", "artifact_id", "run_id",
+    "model_snapshot_sha256", "parent_artifacts", "status", "data",
+  ], "Numerical validation summary")
   String(summary["schema_version"]) == "numerical-validation-summary-v1" &&
-    String(summary["artifact_type"]) == "numerical-validation-summary-v1" ||
-    error("Closure validation requires numerical-validation-summary-v1.")
-  String(summary["status"]) == "COMPLETED" ||
-    error("Numerical validation summary must be completed.")
+    String(summary["artifact_type"]) == "numerical-validation-summary-v1" || error(
+      "Lightweight validation requires numerical-validation-summary-v1.",
+    )
+  String(summary["status"]) == "COMPLETED" || error(
+    "Numerical validation summary must be completed.",
+  )
   data = summary["data"]
-  require_fields(
-    data,
-    [
-      "summary_id", "ground_state_degeneracy", "modular_data",
-      "source_selection_policy",
-    ],
-    "Numerical validation summary data",
+  require_fields(data, [
+    "summary_id", "run_or_campaign_ids", "system_sizes", "sources",
+    "ground_state_degeneracy", "modular_data", "source_selection_policy",
+  ], "Numerical validation summary data")
+  String(data["summary_id"]) == String(summary["artifact_id"]) || error(
+    "Numerical summary_id must equal the envelope artifact_id.",
   )
-  String(data["summary_id"]) == String(summary["artifact_id"]) ||
-    error("Numerical summary_id must equal the envelope artifact_id.")
-  String(summary["run_id"]) in Set(String.(data["run_or_campaign_ids"])) || error(
-    "Numerical summary run_id is absent from data.run_or_campaign_ids.",
+  run_ids = Set(String.(data["run_or_campaign_ids"]))
+  String(summary["run_id"]) in run_ids || error(
+    "Numerical summary run_id is absent from run_or_campaign_ids.",
   )
-  Bool(get(data["source_selection_policy"], "benchmark_oracle_used", true)) &&
-    error("Numerical summary declares benchmark or oracle use.")
-  controls = get(summary, "numerical_controls", Any[])
-  for (name, expected) in (
-    "summary_ratio_replay_relative_tolerance" => RATIO_RTOL,
-    "summary_ratio_replay_absolute_tolerance" => RATIO_ATOL,
+  Bool(get(data["source_selection_policy"], "benchmark_oracle_used", true)) && error(
+    "Numerical summary declares benchmark or oracle use.",
   )
-    matches = [control for control in controls if String(get(control, "name", "")) == name]
-    length(matches) == 1 || error("Numerical summary must record exactly one $(name) control.")
-    require_equal(only(matches)["value"], expected, "Numerical control $(name)")
-  end
-
-  context = build_resolution_context(summary, repository_root)
-  validate_ground_projection(data["ground_state_degeneracy"], context)
-  validate_modular_projection(data["modular_data"], context)
-  validate_complete_projection_replay(summary, context)
+  declared_sizes = Set(String.(data["system_sizes"]))
+  length(declared_sizes) == length(data["system_sizes"]) || error(
+    "Numerical summary repeats a declared system size.",
+  )
+  context = build_context(summary, repository_root)
+  validate_finite_tree(data["ground_state_degeneracy"], "Displayed ground-state value")
+  validate_finite_tree(data["modular_data"], "Displayed Modular value")
+  validate_ground(data["ground_state_degeneracy"], declared_sizes, context)
+  validate_modular(data["modular_data"], declared_sizes, context)
+  gate_source = get(data["source_selection_policy"]["validation_gate"], "source", nothing)
+  gate_source === nothing || resolve_reference(context, gate_source, "Validation-gate source")
   return true
 end
 

@@ -84,17 +84,17 @@ sha256 = "ca9714b20b24d31017929a41528633624b093c02d928ce5a00b4f421b45ef41b"
 [[schemas]]
 schema_id = "modular-data-series-v1"
 path = "lattice_numerics/library/common/artifacts/schemas/modular-data-series-v1.schema.json"
-sha256 = "ba5fc3f72fc12a15b6bc4b17ebe1b90f359e1981fc6519c1f39e38e2d04387e3"
+sha256 = "dc90573f39f326dc077bd509b0027f1ae10b679b5fc864903fbe8f07599ab659"
 
 [[schemas]]
 schema_id = "numerical-validation-summary-v1"
 path = "lattice_numerics/library/common/artifacts/schemas/numerical-validation-summary-v1.schema.json"
-sha256 = "c52015f5ddcf78c377a04058e522688f9a12158c7d61337064daf59a66e52732"
+sha256 = "15b389e19e0ac7ca1abdae3903a2e676ee3c7fdc59b346d1aeffb8ee9b869f28"
 
 [[schemas]]
 schema_id = "numerical-summary-rendering-receipt-v1"
 path = "lattice_numerics/library/common/artifacts/schemas/numerical-summary-rendering-receipt-v1.schema.json"
-sha256 = "d3d1d2620dbda6a7ecab39eaf47168f2958b1bca5e0110359c41e36539ae07f5"
+sha256 = "3eb6c86faee714c54c5db0a58e1ec91879bc1b31c3dd6f2446400d7c88337b8f"
 
 [legacy_renderer]
 template_version = "criterion-markdown-v1"

@@ -11,16 +11,19 @@ export compare_modular_t_sizes, assemble_modular_data_series,
 struct _MissingField end
 const _MISSING_FIELD = _MissingField()
 const _RUN_PAYLOAD_PATTERN = r"^lattice_numerics/work/[a-z0-9][a-z0-9._-]*/(?:ed|dmrg)/[a-z0-9][a-z0-9._-]*/(?:(?:inputs/model)|outputs)/[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*$"
+const _S_ROLES = Set([
+    "blind_convention_aligned", "raw_overlap", "lowdin_conditioned",
+    "polar_unitary",
+])
+const _FORBIDDEN_T_GAUGE_FIELDS = (
+    :gauge, :reversible_gauge, :row_phases, :column_phases, :row_phase,
+    :column_phase, :row_permutation, :column_permutation,
+)
 
 function _record_value(record, key::Symbol, default = _MISSING_FIELD)
     value = if record isa AbstractDict
-        if haskey(record, key)
-            record[key]
-        elseif haskey(record, String(key))
-            record[String(key)]
-        else
-            _MISSING_FIELD
-        end
+        haskey(record, key) ? record[key] :
+        haskey(record, String(key)) ? record[String(key)] : _MISSING_FIELD
     elseif hasproperty(record, key)
         getproperty(record, key)
     else
@@ -33,19 +36,22 @@ function _record_value(record, key::Symbol, default = _MISSING_FIELD)
     return value
 end
 
+_has_record_field(record, key::Symbol) = record isa AbstractDict ?
+    (haskey(record, key) || haskey(record, String(key))) : hasproperty(record, key)
+
 function _identifier(value, label)
     value isa Union{AbstractString,Symbol} ||
         throw(ArgumentError("$(label) must be a string or symbol"))
-    identifier = String(value)
-    isempty(identifier) && throw(ArgumentError("$(label) must be nonempty"))
-    return identifier
+    result = String(value)
+    isempty(result) && throw(ArgumentError("$(label) must be nonempty"))
+    return result
 end
 
 function _envelope_identifier(value, label)
-    identifier = _identifier(value, label)
-    occursin(r"^[a-z0-9][a-z0-9._-]*$", identifier) ||
+    result = _identifier(value, label)
+    occursin(r"^[a-z0-9][a-z0-9._-]*$", result) ||
         throw(ArgumentError("$(label) must satisfy the artifact identifier contract"))
-    return identifier
+    return result
 end
 
 function _finite_real(value, label; positive = false, nonnegative = false)
@@ -89,31 +95,31 @@ function _validate_finite_tree(value, label = "value")
     return value
 end
 
+_physical_key(record) = (
+    record.shape_family_id, record.size_metric_value, record.N_sites, record.size_id,
+)
+
 function _normalize_size_records(records::AbstractVector)
     isempty(records) && throw(ArgumentError("at least one Modular size record is required"))
     normalized = NamedTuple[]
-    for (index, record) in enumerate(records)
-        size_id = _envelope_identifier(
-            _record_value(record, :size_id), "records[$(index)].size_id",
-        )
-        family = _identifier(
-            _record_value(record, :shape_family_id),
-            "records[$(index)].shape_family_id",
-        )
-        metric = _finite_real(
-            _record_value(record, :size_metric_value),
-            "records[$(index)].size_metric_value";
-            positive = true,
-        )
-        site_count = _record_value(record, :N_sites)
-        site_count isa Integer && !(site_count isa Bool) && site_count >= 1 ||
+    for (index, source) in enumerate(records)
+        sites = _record_value(source, :N_sites)
+        sites isa Integer && !(sites isa Bool) && sites >= 1 ||
             throw(ArgumentError("records[$(index)].N_sites must be a positive integer"))
         push!(normalized, (
-            source = record,
-            size_id = size_id,
-            shape_family_id = family,
-            size_metric_value = metric,
-            N_sites = Int(site_count),
+            source = source,
+            size_id = _envelope_identifier(
+                _record_value(source, :size_id), "records[$(index)].size_id",
+            ),
+            shape_family_id = _identifier(
+                _record_value(source, :shape_family_id),
+                "records[$(index)].shape_family_id",
+            ),
+            size_metric_value = _finite_real(
+                _record_value(source, :size_metric_value),
+                "records[$(index)].size_metric_value"; positive = true,
+            ),
+            N_sites = Int(sites),
         ))
     end
     ids = [record.size_id for record in normalized]
@@ -122,180 +128,74 @@ function _normalize_size_records(records::AbstractVector)
     return sort!(normalized; by = _physical_key)
 end
 
-_physical_key(record) = (
-    record.shape_family_id,
-    record.size_metric_value,
-    record.N_sites,
-    record.size_id,
-)
-
-function _phase_record(phase::Complex)
-    isfinite(real(phase)) && isfinite(imag(phase)) ||
-        throw(ArgumentError("recorded phase must be finite"))
+function _phase_record(value::Complex)
     return Dict{String,Any}(
-        "real" => Float64(real(phase)),
-        "imag" => Float64(imag(phase)),
+        "real" => _finite_real(real(value), "phase real part"),
+        "imag" => _finite_real(imag(value), "phase imaginary part"),
     )
 end
-
-function _gauge_record(gauge::ReversibleGauge)
-    return Dict{String,Any}(
-        "row_permutation" => copy(gauge.row_permutation),
-        "column_permutation" => copy(gauge.column_permutation),
-        "row_phases" => [_phase_record(value) for value in gauge.row_phases],
-        "column_phases" => [_phase_record(value) for value in gauge.column_phases],
-    )
-end
-
-const _S_ROLE_ORDER = Dict(
-    "blind_convention_aligned" => 1,
-    "raw_overlap" => 2,
-    "lowdin_conditioned" => 3,
-    "polar_unitary" => 4,
-)
 
 function _normalize_s_entries(record)
-    source = record.source
-    entries = _record_value(source, :s_records, nothing)
+    entries = _record_value(record.source, :s_records, nothing)
     if entries === nothing
-        matrix = _record_value(source, :s_matrix, nothing)
+        matrix = _record_value(record.source, :s_matrix, nothing)
         matrix === nothing && return NamedTuple[]
         entries = [(
             matrix = matrix,
-            gauge = _record_value(source, :s_gauge),
-            matrix_role = _record_value(source, :s_matrix_role),
-            record_id = _record_value(source, :s_record_id, record.size_id),
+            gauge = _record_value(record.source, :s_gauge),
+            matrix_role = _record_value(record.source, :s_matrix_role),
+            record_id = _record_value(record.source, :s_record_id, record.size_id),
         )]
-    else
-        entries isa AbstractVector || throw(ArgumentError("s_records must be a vector"))
     end
+    entries isa AbstractVector || throw(ArgumentError("s_records must be a vector"))
     result = NamedTuple[]
     for (index, entry) in enumerate(entries)
-        role = _identifier(
-            _record_value(entry, :matrix_role),
-            "s_records[$(index)].matrix_role",
-        )
-        haskey(_S_ROLE_ORDER, role) ||
-            throw(ArgumentError("unsupported S matrix role: $(role)"))
+        role = _identifier(_record_value(entry, :matrix_role), "s_records[$(index)].matrix_role")
+        role in _S_ROLES || throw(ArgumentError("unsupported S matrix role: $(role)"))
         gauge = _record_value(entry, :gauge)
         gauge isa ReversibleGauge ||
             throw(ArgumentError("S comparisons require a ReversibleGauge"))
+        matrix = _finite_matrix(_record_value(entry, :matrix), "S matrix for $(record.size_id)")
+        length(gauge.row_permutation) == size(matrix, 1) || throw(DimensionMismatch(
+            "S matrix and reversible gauge dimensions differ for $(record.size_id)",
+        ))
         push!(result, (
-            size_id = record.size_id,
-            shape_family_id = record.shape_family_id,
-            matrix_role = role,
             record_id = _identifier(
                 _record_value(entry, :record_id, "$(record.size_id).$(role)"),
                 "s_records[$(index)].record_id",
             ),
-            matrix = _finite_matrix(
-                _record_value(entry, :matrix),
-                "S matrix for $(record.size_id)",
-            ),
+            matrix_role = role,
+            matrix = matrix,
             gauge = gauge,
-            physical_key = _physical_key(record),
         ))
     end
-    record_ids = [entry.record_id for entry in result]
-    length(record_ids) == length(unique(record_ids)) || throw(ArgumentError(
+    ids = [entry.record_id for entry in result]
+    length(ids) == length(unique(ids)) || throw(ArgumentError(
         "S record_id values must be unique within size $(record.size_id)",
     ))
-    return sort!(result; by = entry -> (
-        get(_S_ROLE_ORDER, entry.matrix_role, typemax(Int)), entry.record_id,
-    ))
-end
-
-function _compare_s_sizes(records)
-    entries = reduce(vcat, (_normalize_s_entries(record) for record in records);
-                     init = NamedTuple[])
-    groups = Dict{Tuple{String,String},Vector{NamedTuple}}()
-    for entry in entries
-        push!(get!(groups, (entry.shape_family_id, entry.matrix_role), NamedTuple[]), entry)
-    end
-    comparisons = Dict{String,Any}[]
-    for group_key in sort!(collect(keys(groups)); by = key -> (
-        key[1], get(_S_ROLE_ORDER, key[2], typemax(Int)), key[2],
-    ))
-        group = sort!(groups[group_key]; by = entry -> (
-            entry.physical_key, entry.record_id,
-        ))
-        length(group) >= 2 || continue
-        dimensions = unique(size(entry.matrix) for entry in group)
-        length(dimensions) == 1 || throw(DimensionMismatch(
-            "cross-size S matrices differ in size for shape family $(group_key[1]) " *
-            "and role $(group_key[2])",
-        ))
-
-        size_ids = unique(entry.size_id for entry in group)
-        for left_index in 1:(length(size_ids) - 1)
-            left_id = size_ids[left_index]
-            left_entries = [entry for entry in group if entry.size_id == left_id]
-            for right_index in (left_index + 1):length(size_ids)
-                right_id = size_ids[right_index]
-                right_entries = [entry for entry in group if entry.size_id == right_id]
-                for left in left_entries, right in right_entries
-                    quality_result = compare_modular_sizes([
-                        (size_id = left_id, matrix = left.matrix, gauge = left.gauge),
-                        (size_id = right_id, matrix = right.matrix, gauge = right.gauge),
-                    ])
-                    item = only(quality_result.comparisons)
-                    distance = _finite_real(
-                        item.normalized_frobenius_distance,
-                        "S normalized Frobenius distance";
-                        nonnegative = true,
-                    )
-                    push!(comparisons, Dict{String,Any}(
-                        "shape_family_id" => group_key[1],
-                        "matrix_role" => group_key[2],
-                        "left_size_id" => left_id,
-                        "right_size_id" => right_id,
-                        "left_record_id" => left.record_id,
-                        "right_record_id" => right.record_id,
-                        "normalized_frobenius_distance" => distance,
-                        "gauge_class" => "reversible_permutations_and_unit_phases",
-                        "left_applied_gauge" => _gauge_record(left.gauge),
-                        "right_applied_gauge" => _gauge_record(right.gauge),
-                        "status" => "COMPARED",
-                    ))
-                end
-            end
-        end
-    end
-    return sort!(comparisons; by = comparison -> (
-        String(comparison["shape_family_id"]),
-        get(_S_ROLE_ORDER, String(comparison["matrix_role"]), typemax(Int)),
-        findfirst(record -> record.size_id == comparison["left_size_id"], records),
-        findfirst(record -> record.size_id == comparison["right_size_id"], records),
-        String(comparison["left_record_id"]), String(comparison["right_record_id"]),
-    ))
-end
-
-const _FORBIDDEN_T_GAUGE_FIELDS = (
-    :gauge,
-    :reversible_gauge,
-    :row_phases,
-    :column_phases,
-    :row_phase,
-    :column_phase,
-    :row_permutation,
-    :column_permutation,
-)
-
-function _has_record_field(record, key::Symbol)
-    if record isa AbstractDict
-        return haskey(record, key) || haskey(record, String(key))
-    end
-    return hasproperty(record, key)
+    return sort!(result; by = entry -> (entry.matrix_role, entry.record_id))
 end
 
 function _normalize_permutation(value, dimension, label)
     value isa AbstractVector || throw(ArgumentError("$(label) must be a vector"))
     all(entry -> entry isa Integer && !(entry isa Bool), value) ||
         throw(ArgumentError("$(label) must contain integers"))
-    permutation = Int.(value)
-    sort(permutation) == collect(1:dimension) ||
+    result = Int.(value)
+    sort(result) == collect(1:dimension) ||
         throw(ArgumentError("$(label) must be a permutation of 1:$(dimension)"))
-    return permutation
+    return result
+end
+
+function _canonical_label_order(value, dimension, label)
+    value === nothing && return nothing
+    value isa AbstractVector || throw(ArgumentError("$(label) must be a vector or null"))
+    length(value) == dimension || throw(DimensionMismatch(
+        "$(label) must have $(dimension) entries",
+    ))
+    labels = [_identifier(item, label) for item in value]
+    length(labels) == length(unique(labels)) ||
+        throw(ArgumentError("$(label) must contain unique labels"))
+    return labels
 end
 
 function _normalize_t_candidates(record)
@@ -309,8 +209,7 @@ function _normalize_t_candidates(record)
             join(String.(forbidden), ", "),
         ))
         matrix = _finite_matrix(
-            _record_value(candidate, :matrix),
-            "T candidate matrix for $(record.size_id)",
+            _record_value(candidate, :matrix), "T candidate matrix for $(record.size_id)",
         )
         mode = uppercase(_identifier(
             _record_value(candidate, :comparison_mode),
@@ -318,114 +217,187 @@ function _normalize_t_candidates(record)
         ))
         mode in ("DIRECT", "PROJECTIVE") ||
             throw(ArgumentError("T comparison_mode must be DIRECT or PROJECTIVE"))
+        contract = _record_value(candidate, :alignment_contract, nothing)
+        if contract !== nothing
+            _identifier(contract, "t_candidates[$(index)].alignment_contract") ==
+                "shared_anyon_labeling_v1" || throw(ArgumentError(
+                    "unsupported T alignment contract",
+                ))
+        end
+        labels = if _has_record_field(candidate, :canonical_label_order)
+            _canonical_label_order(
+                _record_value(candidate, :canonical_label_order), size(matrix, 1),
+                "t_candidates[$(index)].canonical_label_order",
+            )
+        elseif contract === nothing
+            nothing
+        else
+            string.(1:size(matrix, 1))
+        end
         push!(result, (
-            size_id = record.size_id,
             candidate_id = _identifier(
                 _record_value(candidate, :candidate_id),
                 "t_candidates[$(index)].candidate_id",
             ),
             matrix = matrix,
             anyon_permutation = _normalize_permutation(
-                _record_value(candidate, :anyon_permutation),
-                size(matrix, 1),
+                _record_value(candidate, :anyon_permutation), size(matrix, 1),
                 "t_candidates[$(index)].anyon_permutation",
             ),
+            canonical_label_order = labels,
             comparison_mode = mode,
-            alignment_contract = _identifier(
-                _record_value(candidate, :alignment_contract),
-                "t_candidates[$(index)].alignment_contract",
-            ),
-            alignment_receipt_id = _identifier(
-                _record_value(candidate, :alignment_receipt_id),
-                "t_candidates[$(index)].alignment_receipt_id",
-            ),
         ))
     end
-    all(candidate -> candidate.alignment_contract == "shared_anyon_labeling_v1", result) ||
-        throw(ArgumentError(
-            "T candidates require the shared_anyon_labeling_v1 alignment contract",
-        ))
     ids = [candidate.candidate_id for candidate in result]
     length(ids) == length(unique(ids)) || throw(ArgumentError(
         "T candidate_id values must be unique within size $(record.size_id)",
     ))
-    return sort!(result; by = candidate -> (
-        candidate.comparison_mode,
-        Tuple(candidate.anyon_permutation),
-        candidate.candidate_id,
-    ))
+    return sort!(result; by = candidate -> candidate.candidate_id)
 end
 
-function _normalized_distance(left, right)
-    denominator = max(norm(left), norm(right), eps(Float64))
-    return norm(left - right) / denominator
+function _normalize_fusion_classes(record)
+    classes = _record_value(record.source, :fusion_classes, Any[])
+    classes isa AbstractVector || throw(ArgumentError("fusion_classes must be a vector"))
+    return sort!(unique(_identifier(item, "fusion class") for item in classes))
 end
 
-function _t_candidate_comparison(left, right)
-    left.anyon_permutation == right.anyon_permutation || return nothing
-    left.comparison_mode == right.comparison_mode || return nothing
-    size(left.matrix) == size(right.matrix) || return nothing
-    permutation = left.anyon_permutation
-    left_matrix = left.matrix[permutation, permutation]
-    right_matrix = right.matrix[permutation, permutation]
-    if left.comparison_mode == "DIRECT"
-        distance = _normalized_distance(left_matrix, right_matrix)
+_normalized_distance(left, right) =
+    norm(left - right) / max(norm(left), norm(right), eps(Float64))
+
+function _compare_unique_s(size_entries, reference_entries, size_id, reference_size_id)
+    if isempty(size_entries) || isempty(reference_entries)
+        return (status = "INSUFFICIENT_DATA", distance = nothing)
+    elseif length(size_entries) != 1 || length(reference_entries) != 1
+        return (status = "AMBIGUOUS", distance = nothing)
+    end
+    left, right = only(size_entries), only(reference_entries)
+    left.matrix_role == right.matrix_role ||
+        return (status = "UNRESOLVED", distance = nothing)
+    size(left.matrix) == size(right.matrix) ||
+        return (status = "UNRESOLVED", distance = nothing)
+    comparison = only(compare_modular_sizes([
+        (size_id = size_id, matrix = left.matrix, gauge = left.gauge),
+        (size_id = reference_size_id, matrix = right.matrix, gauge = right.gauge),
+    ]).comparisons)
+    return (
+        status = "COMPARED",
+        distance = _finite_real(
+            comparison.normalized_frobenius_distance,
+            "S normalized Frobenius distance"; nonnegative = true,
+        ),
+    )
+end
+
+function _t_comparison(size_candidate, reference_candidate)
+    size(size_candidate.matrix) == size(reference_candidate.matrix) || return nothing
+    size_candidate.comparison_mode == reference_candidate.comparison_mode || return nothing
+    labels = size_candidate.canonical_label_order
+    labels === nothing && return nothing
+    labels == reference_candidate.canonical_label_order || return nothing
+    size_matrix = size_candidate.matrix[
+        size_candidate.anyon_permutation, size_candidate.anyon_permutation,
+    ]
+    reference_matrix = reference_candidate.matrix[
+        reference_candidate.anyon_permutation, reference_candidate.anyon_permutation,
+    ]
+    if size_candidate.comparison_mode == "DIRECT"
         return (
-            comparison_mode = "DIRECT",
+            distance = _normalized_distance(size_matrix, reference_matrix),
             common_phase_treatment = "IDENTIFIED_DIRECT",
             applied_global_phase = 1.0 + 0.0im,
             phase_minimizer_status = "NOT_APPLICABLE",
-            normalized_frobenius_distance = distance,
         )
     end
-
-    inner = dot(vec(right_matrix), vec(left_matrix))
-    inner_tolerance = eps(Float64) * max(norm(left_matrix) * norm(right_matrix), 1.0)
-    unique_phase = abs(inner) > inner_tolerance
-    phase = unique_phase ? inner / abs(inner) : 1.0 + 0.0im
-    distance = _normalized_distance(left_matrix, phase .* right_matrix)
+    inner = dot(vec(reference_matrix), vec(size_matrix))
+    inner_tolerance = eps(Float64) * max(norm(size_matrix) * norm(reference_matrix), 1.0)
+    abs(inner) > inner_tolerance || return (
+        distance = nothing,
+        common_phase_treatment = "ONE_GLOBAL_UNIT_PHASE_REMOVED",
+        applied_global_phase = 1.0 + 0.0im,
+        phase_minimizer_status = "NONUNIQUE",
+    )
+    phase = inner / abs(inner)
     return (
-        comparison_mode = "PROJECTIVE",
+        distance = _normalized_distance(size_matrix, phase .* reference_matrix),
         common_phase_treatment = "ONE_GLOBAL_UNIT_PHASE_REMOVED",
         applied_global_phase = phase,
-        phase_minimizer_status = unique_phase ? "UNIQUE" : "NONUNIQUE",
-        normalized_frobenius_distance = distance,
+        phase_minimizer_status = "UNIQUE",
     )
 end
 
-function _t_pair_record(left_record, right_record, left, right, comparison, tie_count)
+function _compare_unique_t(
+    size_candidates, reference_candidates, family, size_id, reference_size_id,
+)
+    if isempty(size_candidates) || isempty(reference_candidates)
+        return nothing, Dict{String,Any}(
+            "shape_family_id" => family,
+            "reference_size_id" => reference_size_id,
+            "size_id" => size_id,
+            "status" => "INSUFFICIENT_DATA",
+            "reason" => "T candidates are unavailable",
+            "candidate_ids" => [item.candidate_id for item in size_candidates],
+            "reference_candidate_ids" => [item.candidate_id for item in reference_candidates],
+        )
+    elseif length(size_candidates) != 1 || length(reference_candidates) != 1
+        return nothing, Dict{String,Any}(
+            "shape_family_id" => family,
+            "reference_size_id" => reference_size_id,
+            "size_id" => size_id,
+            "status" => "AMBIGUOUS",
+            "reason" => "multiple surviving T candidates are retained without selection",
+            "candidate_ids" => [item.candidate_id for item in size_candidates],
+            "reference_candidate_ids" => [item.candidate_id for item in reference_candidates],
+        )
+    end
+    size_candidate, reference_candidate = only(size_candidates), only(reference_candidates)
+    comparison = _t_comparison(size_candidate, reference_candidate)
+    if comparison === nothing || comparison.distance === nothing
+        return nothing, Dict{String,Any}(
+            "shape_family_id" => family,
+            "reference_size_id" => reference_size_id,
+            "size_id" => size_id,
+            "status" => "UNRESOLVED",
+            "reason" => comparison === nothing ?
+                "no validated common canonical anyon labeling and comparison mode" :
+                "the projective global-phase minimizer is nonunique",
+            "candidate_ids" => [size_candidate.candidate_id],
+            "reference_candidate_ids" => [reference_candidate.candidate_id],
+        )
+    end
     distance = _finite_real(
-        comparison.normalized_frobenius_distance,
-        "T normalized Frobenius distance";
-        nonnegative = true,
+        comparison.distance, "T normalized Frobenius distance"; nonnegative = true,
     )
-    phase = ComplexF64(comparison.applied_global_phase)
     return Dict{String,Any}(
-        "shape_family_id" => left_record.shape_family_id,
-        "left_size_id" => left_record.size_id,
-        "right_size_id" => right_record.size_id,
-        "left_candidate_id" => left.candidate_id,
-        "right_candidate_id" => right.candidate_id,
-        "shared_anyon_permutation" => copy(left.anyon_permutation),
-        "alignment_contract" => left.alignment_contract,
-        "left_alignment_receipt_id" => left.alignment_receipt_id,
-        "right_alignment_receipt_id" => right.alignment_receipt_id,
-        "comparison_mode" => comparison.comparison_mode,
+        "shape_family_id" => family,
+        "reference_size_id" => reference_size_id,
+        "size_id" => size_id,
+        "size_candidate_id" => size_candidate.candidate_id,
+        "reference_candidate_id" => reference_candidate.candidate_id,
+        "size_permutation" => copy(size_candidate.anyon_permutation),
+        "reference_permutation" => copy(reference_candidate.anyon_permutation),
+        "canonical_label_order" => copy(size_candidate.canonical_label_order),
+        "comparison_mode" => size_candidate.comparison_mode,
         "common_phase_treatment" => comparison.common_phase_treatment,
-        "applied_global_phase" => _phase_record(phase),
-        "removed_global_phase" => _phase_record(conj(phase)),
+        "applied_global_phase" => _phase_record(comparison.applied_global_phase),
         "phase_minimizer_status" => comparison.phase_minimizer_status,
         "normalized_frobenius_distance" => distance,
-        "status" => tie_count == 1 ? "UNIQUE" : "TIED",
-        "tie_count" => tie_count,
-    )
+        "status" => "COMPARED",
+    ), nothing
 end
 
-function _tie(dist, best, tolerance)
-    return abs(dist - best) <= tolerance * max(1.0, abs(dist), abs(best))
+function _aggregate_status(statuses)
+    isempty(statuses) && return "INSUFFICIENT_DATA"
+    "INCONSISTENT" in statuses && return "INCONSISTENT"
+    "AMBIGUOUS" in statuses && return "AMBIGUOUS"
+    all(==("STABLE"), statuses) && return "STABLE"
+    all(==("INSUFFICIENT_DATA"), statuses) && return "INSUFFICIENT_DATA"
+    "PARTIAL" in statuses && return "PARTIAL"
+    any(status -> status in ("STABLE", "COMPARED"), statuses) && return "PARTIAL"
+    "UNRESOLVED" in statuses && return "UNRESOLVED"
+    return "INSUFFICIENT_DATA"
 end
 
-"""Compare T candidates without the independent row/column phase gauge used for S."""
+"""Compare unique T results only to the largest physical size in each shape family."""
 function compare_modular_t_sizes(records::AbstractVector; tie_tolerance::Real = 1e-12)
     tolerance = _finite_real(tie_tolerance, "tie_tolerance"; nonnegative = true)
     ordered = _normalize_size_records(records)
@@ -434,109 +406,26 @@ function compare_modular_t_sizes(records::AbstractVector; tie_tolerance::Real = 
     )
     comparisons = Dict{String,Any}[]
     unresolved = Dict{String,Any}[]
-    attempted_with_candidates = false
-
-    for left_index in 1:(length(ordered) - 1)
-        left_record = ordered[left_index]
-        for right_index in (left_index + 1):length(ordered)
-            right_record = ordered[right_index]
-            left_record.shape_family_id == right_record.shape_family_id || continue
-            left_candidates = candidates[left_record.size_id]
-            right_candidates = candidates[right_record.size_id]
-            if isempty(left_candidates) || isempty(right_candidates)
-                missing_ids = String[]
-                isempty(left_candidates) && push!(missing_ids, left_record.size_id)
-                isempty(right_candidates) && push!(missing_ids, right_record.size_id)
-                push!(unresolved, Dict{String,Any}(
-                    "shape_family_id" => left_record.shape_family_id,
-                    "left_size_id" => left_record.size_id,
-                    "right_size_id" => right_record.size_id,
-                    "status" => "INSUFFICIENT_DATA",
-                    "reason" => "T candidates are unavailable",
-                    "omitted_size_ids" => missing_ids,
-                ))
-                continue
-            end
-            attempted_with_candidates = true
-
-            compatible = NamedTuple[]
-            for left in left_candidates, right in right_candidates
-                result = _t_candidate_comparison(left, right)
-                result === nothing || push!(compatible, (
-                    left = left,
-                    right = right,
-                    comparison = result,
-                ))
-            end
-            if isempty(compatible)
-                push!(unresolved, Dict{String,Any}(
-                    "shape_family_id" => left_record.shape_family_id,
-                    "left_size_id" => left_record.size_id,
-                    "right_size_id" => right_record.size_id,
-                    "status" => "UNRESOLVED",
-                    "reason" => "no shared anyon permutation and phase treatment",
-                    "omitted_size_ids" => String[],
-                ))
-                continue
-            end
-
-            direct = filter(
-                item -> item.comparison.comparison_mode == "DIRECT",
-                compatible,
+    for family in sort!(unique(record.shape_family_id for record in ordered))
+        family_records = [record for record in ordered if record.shape_family_id == family]
+        length(family_records) >= 2 || continue
+        reference = last(family_records)
+        reference_candidates = candidates[reference.size_id]
+        for record in family_records[1:(length(family_records) - 1)]
+            comparison, issue = _compare_unique_t(
+                candidates[record.size_id], reference_candidates, family,
+                record.size_id, reference.size_id,
             )
-            admissible = isempty(direct) ? compatible : direct
-            best = minimum(item.comparison.normalized_frobenius_distance for item in admissible)
-            tied = filter(
-                item -> _tie(
-                    item.comparison.normalized_frobenius_distance,
-                    best,
-                    tolerance,
-                ),
-                admissible,
-            )
-            sort!(tied; by = item -> (
-                item.comparison.comparison_mode,
-                Tuple(item.left.anyon_permutation),
-                item.left.candidate_id,
-                item.right.candidate_id,
-            ))
-            for item in tied
-                push!(comparisons, _t_pair_record(
-                    left_record,
-                    right_record,
-                    item.left,
-                    item.right,
-                    item.comparison,
-                    length(tied),
-                ))
-            end
+            comparison === nothing || push!(comparisons, comparison)
+            issue === nothing || push!(unresolved, issue)
         end
     end
-
-    sort!(unresolved; by = record -> (
-        String(record["shape_family_id"]),
-        String(record["left_size_id"]),
-        String(record["right_size_id"]),
-        String(record["status"]),
-        String(record["reason"]),
-    ))
-
-    outcome = if length(ordered) < 2
-        "INSUFFICIENT_DATA"
-    elseif isempty(comparisons)
-        attempted_with_candidates ? "UNRESOLVED" : "INSUFFICIENT_DATA"
-    elseif any(record -> record["status"] == "UNRESOLVED", unresolved)
-        "UNRESOLVED"
-    elseif any(record -> record["status"] == "INSUFFICIENT_DATA", unresolved)
-        "INSUFFICIENT_DATA"
-    elseif any(record -> record["status"] == "TIED", comparisons) ||
-           any(record -> record["phase_minimizer_status"] == "NONUNIQUE", comparisons)
-        "AMBIGUOUS"
-    else
-        "STABLE"
-    end
+    statuses = vcat(
+        fill("STABLE", length(comparisons)),
+        [String(item["status"]) for item in unresolved],
+    )
     result = (
-        outcome = outcome,
+        outcome = _aggregate_status(statuses),
         comparisons = comparisons,
         unresolved_pairs = unresolved,
         tie_tolerance = tolerance,
@@ -545,85 +434,17 @@ function compare_modular_t_sizes(records::AbstractVector; tie_tolerance::Real = 
     return result
 end
 
-function _normalize_fusion_classes(record)
-    classes = _record_value(record.source, :fusion_classes, Any[])
-    classes isa AbstractVector || throw(ArgumentError("fusion_classes must be a vector"))
-    return sort!(unique(_identifier(value, "fusion class") for value in classes))
-end
-
-function _compare_fusion_sizes(records)
-    result = Dict{String,Any}[]
-    families = sort!(unique(record.shape_family_id for record in records))
-    for family in families
-        family_records = [record for record in records if record.shape_family_id == family]
-        per_size = Dict{String,Any}[]
-        available_sets = Vector{Set{String}}()
-        omitted = Dict{String,Any}[]
-        for record in family_records
-            classes = _normalize_fusion_classes(record)
-            push!(per_size, Dict{String,Any}(
-                "size_id" => record.size_id,
-                "fusion_ring_isomorphism_classes" => classes,
-            ))
-            if isempty(classes)
-                reason = _identifier(
-                    _record_value(
-                        record.source,
-                        :fusion_omission_reason,
-                        "fusion evidence unavailable",
-                    ),
-                    "fusion_omission_reason",
-                )
-                push!(omitted, Dict{String,Any}(
-                    "size_id" => record.size_id,
-                    "reason" => reason,
-                ))
-            else
-                push!(available_sets, Set(classes))
-            end
-        end
-        common = if isempty(available_sets)
-            String[]
-        else
-            sort!(collect(reduce(intersect, available_sets)))
-        end
-        status = if length(family_records) < 2 || length(available_sets) < 2
-            "INSUFFICIENT_DATA"
-        elseif isempty(common)
-            "INCONSISTENT"
-        elseif !isempty(omitted)
-            "AMBIGUOUS"
-        elseif length(common) == 1 && all(classes -> classes == Set(common), available_sets)
-            "STABLE"
-        else
-            "AMBIGUOUS"
-        end
-        push!(result, Dict{String,Any}(
-            "shape_family_id" => family,
-            "per_size_classes" => per_size,
-            "common_canonical_classes" => common,
-            "omitted_sizes" => omitted,
-            "status" => status,
-        ))
-    end
-    return result
-end
-
 function _per_size_record(record)
     s_entries = _normalize_s_entries(record)
     t_candidates = _normalize_t_candidates(record)
     fusion_classes = _normalize_fusion_classes(record)
-    role_counts = Dict{String,Int}()
-    for entry in s_entries
-        role_counts[entry.matrix_role] = get(role_counts, entry.matrix_role, 0) + 1
-    end
     return Dict{String,Any}(
         "size_id" => record.size_id,
         "shape_family_id" => record.shape_family_id,
         "size_metric_value" => record.size_metric_value,
         "N_sites" => record.N_sites,
         "s_status" => isempty(s_entries) ? "INSUFFICIENT_DATA" :
-                      any(>(1), values(role_counts)) ? "AMBIGUOUS" : "AVAILABLE",
+                      length(s_entries) == 1 ? "AVAILABLE" : "AMBIGUOUS",
         "s_matrix_roles" => [entry.matrix_role for entry in s_entries],
         "s_record_ids" => [entry.record_id for entry in s_entries],
         "t_status" => isempty(t_candidates) ? "INSUFFICIENT_DATA" :
@@ -631,10 +452,10 @@ function _per_size_record(record)
         "t_candidate_ids" => [candidate.candidate_id for candidate in t_candidates],
         "t_candidate_records" => [Dict{String,Any}(
             "candidate_id" => candidate.candidate_id,
-            "shared_anyon_permutation" => copy(candidate.anyon_permutation),
+            "anyon_permutation" => copy(candidate.anyon_permutation),
+            "canonical_label_order" => candidate.canonical_label_order === nothing ?
+                nothing : copy(candidate.canonical_label_order),
             "comparison_mode" => candidate.comparison_mode,
-            "alignment_contract" => candidate.alignment_contract,
-            "alignment_receipt_id" => candidate.alignment_receipt_id,
         ) for candidate in t_candidates],
         "fusion_status" => isempty(fusion_classes) ? "INSUFFICIENT_DATA" :
                            length(fusion_classes) == 1 ? "AVAILABLE" : "AMBIGUOUS",
@@ -642,47 +463,95 @@ function _per_size_record(record)
     )
 end
 
-function _series_limitations(records, s_comparisons, t_result, fusion_comparisons)
-    limitations = String[]
-    length(records) < 2 && push!(limitations, "cross-size comparison requires at least two sizes")
-    length(unique(record.shape_family_id for record in records)) > 1 && push!(
-        limitations,
-        "shape families are compared separately",
-    )
-    isempty(s_comparisons) && push!(limitations, "no compatible cross-size S comparison is available")
-    isempty(t_result.comparisons) && push!(limitations, "no compatible cross-size T comparison is available")
-    !isempty(t_result.unresolved_pairs) && push!(
-        limitations,
-        "one or more cross-size T pairs are unresolved or lack candidate data",
-    )
-    all(record -> record["status"] == "INSUFFICIENT_DATA", fusion_comparisons) && push!(
-        limitations,
-        "fusion comparison requires class evidence at two or more compatible sizes",
-    )
-    append!(limitations, [
-        "T comparison never uses independent row or column phases",
-        "matrix entries are not extrapolated to the thermodynamic limit",
-        "fusion data are compared only by canonical ring isomorphism class",
-    ])
-    return sort!(unique(limitations))
+function _fusion_comparison(classes, reference_classes)
+    if isempty(classes) || isempty(reference_classes)
+        return (status = "INSUFFICIENT_DATA", common = String[])
+    end
+    common = sort!(collect(intersect(Set(classes), Set(reference_classes))))
+    status = if isempty(common)
+        "INCONSISTENT"
+    elseif length(classes) == length(reference_classes) == length(common) == 1
+        "STABLE"
+    else
+        "AMBIGUOUS"
+    end
+    return (status = status, common = common)
 end
 
-function _series_outcome(records, s_comparisons, t_result, fusion_comparisons)
-    length(records) < 2 && return "INSUFFICIENT_DATA"
-    any(record -> record["status"] == "INCONSISTENT", fusion_comparisons) &&
-        return "INCONSISTENT"
-    t_result.outcome == "UNRESOLVED" && return "UNRESOLVED"
-    any(record -> record["status"] == "AMBIGUOUS", fusion_comparisons) &&
-        return "AMBIGUOUS"
-    t_result.outcome == "AMBIGUOUS" && return "AMBIGUOUS"
-    !isempty(t_result.unresolved_pairs) && return "INSUFFICIENT_DATA"
-    !isempty(s_comparisons) && return "STABLE"
-    t_result.outcome == "STABLE" && return "STABLE"
-    any(record -> record["status"] == "STABLE", fusion_comparisons) && return "STABLE"
+function _row_status(s_status, t_status, fusion_status)
+    statuses = [s_status, t_status, fusion_status]
+    "INCONSISTENT" in statuses && return "INCONSISTENT"
+    "AMBIGUOUS" in statuses && return "AMBIGUOUS"
+    all(status -> status in ("COMPARED", "STABLE"), statuses) && return "STABLE"
+    all(==("INSUFFICIENT_DATA"), statuses) && return "INSUFFICIENT_DATA"
+    any(status -> status in ("COMPARED", "STABLE"), statuses) && return "PARTIAL"
+    "UNRESOLVED" in statuses && return "UNRESOLVED"
     return "INSUFFICIENT_DATA"
 end
 
-"""Assemble deterministic Modular S, T, and fusion size-dependence data."""
+function _size_dependence(ordered)
+    result = Dict{String,Any}[]
+    for family in sort!(unique(record.shape_family_id for record in ordered))
+        records = [record for record in ordered if record.shape_family_id == family]
+        reference = last(records)
+        reference_s = _normalize_s_entries(reference)
+        reference_t = _normalize_t_candidates(reference)
+        reference_fusion = _normalize_fusion_classes(reference)
+        rows = Dict{String,Any}[]
+        for record in records[1:(length(records) - 1)]
+            s = _compare_unique_s(
+                _normalize_s_entries(record), reference_s,
+                record.size_id, reference.size_id,
+            )
+            t_comparison, t_issue = _compare_unique_t(
+                _normalize_t_candidates(record), reference_t, family,
+                record.size_id, reference.size_id,
+            )
+            t_status = t_comparison === nothing ? String(t_issue["status"]) : "COMPARED"
+            fusion = _fusion_comparison(_normalize_fusion_classes(record), reference_fusion)
+            push!(rows, Dict{String,Any}(
+                "size_id" => record.size_id,
+                "s_status" => s.status,
+                "s_distance" => s.distance,
+                "t_status" => t_status,
+                "t_distance" => t_comparison === nothing ? nothing :
+                    t_comparison["normalized_frobenius_distance"],
+                "t_alignment" => t_comparison,
+                "fusion_class_status" => fusion.status,
+                "common_fusion_classes" => fusion.common,
+                "status" => _row_status(s.status, t_status, fusion.status),
+            ))
+        end
+        push!(result, Dict{String,Any}(
+            "shape_family_id" => family,
+            "reference_size_id" => reference.size_id,
+            "rows" => rows,
+            "status" => _aggregate_status([String(row["status"]) for row in rows]),
+        ))
+    end
+    return result
+end
+
+function _series_limitations(records, per_size, dependence)
+    limitations = String[]
+    all(family -> length([record for record in records if record.shape_family_id == family]) < 2,
+        unique(record.shape_family_id for record in records)) && push!(
+        limitations, "cross-size comparison requires at least two sizes in one shape family",
+    )
+    length(unique(record.shape_family_id for record in records)) > 1 &&
+        push!(limitations, "shape families are compared separately")
+    any(record -> record["s_status"] == "AMBIGUOUS", per_size) &&
+        push!(limitations, "multiple surviving S branches are retained without selection")
+    any(record -> record["t_status"] == "AMBIGUOUS", per_size) &&
+        push!(limitations, "multiple surviving T candidates are retained without selection")
+    any(row -> row["t_status"] == "UNRESOLVED",
+        Iterators.flatten(item["rows"] for item in dependence)) && push!(
+        limitations, "a cross-size T comparison lacks a common canonical anyon labeling",
+    )
+    return sort!(unique(limitations))
+end
+
+"""Assemble compact reference-size Modular S, T, and fusion dependence data."""
 function assemble_modular_data_series(
     records::AbstractVector;
     size_metric::Union{AbstractString,Symbol} = "shortest_noncontractible_cycle",
@@ -694,34 +563,27 @@ function assemble_modular_data_series(
     handling == "SEPARATE_COMPARISONS" || throw(ArgumentError(
         "Modular series require SEPARATE_COMPARISONS shape-family handling",
     ))
+    _finite_real(t_tie_tolerance, "t_tie_tolerance"; nonnegative = true)
     ordered = _normalize_size_records(records)
-    s_comparisons = _compare_s_sizes(ordered)
-    t_result = compare_modular_t_sizes(records; tie_tolerance = t_tie_tolerance)
-    fusion_comparisons = _compare_fusion_sizes(ordered)
     per_size = [_per_size_record(record) for record in ordered]
-    limitations = _series_limitations(
-        ordered, s_comparisons, t_result, fusion_comparisons,
-    )
+    dependence = _size_dependence(ordered)
     data = Dict{String,Any}(
         "per_size_records" => per_size,
-        "s_comparisons" => s_comparisons,
-        "t_comparisons" => t_result.comparisons,
-        "t_unresolved_pairs" => t_result.unresolved_pairs,
-        "t_tie_tolerance" => t_result.tie_tolerance,
-        "fusion_comparisons" => fusion_comparisons,
+        "size_dependence" => dependence,
         "size_metric" => metric,
         "shape_family_handling" => handling,
-        "outcome" => _series_outcome(
-            ordered, s_comparisons, t_result, fusion_comparisons,
-        ),
-        "limitations" => limitations,
+        "outcome" => _aggregate_status([
+            String(item["status"]) for item in dependence
+        ]),
+        "limitations" => _series_limitations(ordered, per_size, dependence),
     )
     _validate_finite_tree(data, "Modular series data")
     return data
 end
 
 function _string_dict(value)
-    value isa AbstractDict || throw(ArgumentError("envelope metadata objects must be dictionaries"))
+    value isa AbstractDict ||
+        throw(ArgumentError("envelope metadata objects must be dictionaries"))
     return Dict{String,Any}(String(key) => child for (key, child) in pairs(value))
 end
 
@@ -731,19 +593,15 @@ function _validate_typed_evidence_parents(data, parents)
         "ground-space-series-v1", "modular-s-v1", "modular-s-v2", "modular-t-v1",
         "validation-report-v1",
     ])
-    all(parent_type -> parent_type in allowed, parent_types) || throw(ArgumentError(
-        "modular series has an unrelated direct parent type",
-    ))
+    all(parent_type -> parent_type in allowed, parent_types) ||
+        throw(ArgumentError("modular series has an unrelated direct parent type"))
     records = data["per_size_records"]
     has_s_evidence = any(record ->
         !isempty(record["s_record_ids"]) ||
-        !isempty(record["fusion_ring_isomorphism_classes"]),
-        records,
-    )
+        !isempty(record["fusion_ring_isomorphism_classes"]), records)
     has_t_evidence = any(record -> !isempty(record["t_candidate_ids"]), records)
     has_s_parents = any(parent_type ->
-        parent_type in ("modular-s-v1", "modular-s-v2"), parent_types,
-    )
+        parent_type in ("modular-s-v1", "modular-s-v2"), parent_types)
     has_t_parents = "modular-t-v1" in parent_types
     has_s_evidence == has_s_parents || throw(ArgumentError(
         "modular series S/fusion evidence does not match its typed S parents",
@@ -797,32 +655,28 @@ function modular_data_series_envelope(data; metadata, parent_artifacts)
         _record_value(metadata, :model_snapshot_sha256),
         "metadata.model_snapshot_sha256",
     ))
-    occursin(r"^[0-9a-f]{64}$", snapshot) ||
-        throw(ArgumentError("model_snapshot_sha256 must be a lowercase SHA-256 digest"))
+    occursin(r"^[0-9a-f]{64}$", snapshot) || throw(ArgumentError(
+        "model_snapshot_sha256 must be a lowercase SHA-256 digest",
+    ))
     source_hash = bytes2hex(sha256(read(@__FILE__)))
-    method = _identifier(
-        _record_value(metadata, :method, "common"), "metadata.method",
-    )
+    method = _identifier(_record_value(metadata, :method, "common"), "metadata.method")
     method in ("common", "ed", "dmrg") ||
         throw(ArgumentError("metadata.method must be common, ed, or dmrg"))
     parents = collect(parent_artifacts)
     parent_ids = String[String(parent["artifact_id"]) for parent in parents]
-    length(parent_ids) == length(unique(parent_ids)) || throw(ArgumentError(
-        "parent_artifacts must have unique artifact IDs",
-    ))
+    length(parent_ids) == length(unique(parent_ids)) ||
+        throw(ArgumentError("parent_artifacts must have unique artifact IDs"))
     numerical_controls = collect(_record_value(metadata, :numerical_controls, Any[]))
     control_names = String[
         String(control["name"]) for control in numerical_controls
         if control isa AbstractDict && haskey(control, "name")
     ]
-    length(control_names) == length(unique(control_names)) || throw(ArgumentError(
-        "numerical_controls must have unique names",
-    ))
+    length(control_names) == length(unique(control_names)) ||
+        throw(ArgumentError("numerical_controls must have unique names"))
     payloads = collect(_record_value(metadata, :payloads, Any[]))
     payload_roles = String[String(payload["role"]) for payload in payloads]
-    length(payload_roles) == length(unique(payload_roles)) || throw(ArgumentError(
-        "payloads must have unique roles",
-    ))
+    length(payload_roles) == length(unique(payload_roles)) ||
+        throw(ArgumentError("payloads must have unique roles"))
     limitations = sort!(unique(String.(get(data, "limitations", Any[]))))
     _validate_envelope_entries(parents, numerical_controls, payloads, limitations)
     implementation = _record_value(metadata, :implementation, Dict{String,Any}(

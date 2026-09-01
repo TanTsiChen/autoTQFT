@@ -69,7 +69,16 @@
             },
             "output_markdown_bytes": {"type": "integer", "minimum": 1},
             "rendering_budget": {
-              "$ref": "report-rendering-receipt-v2.schema.json#/$defs/renderingBudget"
+              "allOf": [
+                {"$ref": "report-rendering-receipt-v2.schema.json#/$defs/renderingBudget"},
+                {
+                  "properties": {
+                    "policy_id": {"const": "numerical_summary_rendering_budget_v1"},
+                    "policy_version": {"const": "1"},
+                    "maximum_markdown_bytes": {"maximum": 65536}
+                  }
+                }
+              ]
             },
             "deterministic_ordering": {"$ref": "#/$defs/ordering"},
             "externalized_payloads": {
@@ -161,10 +170,10 @@
         "passed": {"const": true},
         "checked_sections": {
           "const": [
-            "run_metadata",
+            "metadata",
             "ground_state_degeneracy",
             "modular_data",
-            "availability_and_limitations"
+            "limitations"
           ]
         },
         "forbidden_phrase_count": {"const": 0},

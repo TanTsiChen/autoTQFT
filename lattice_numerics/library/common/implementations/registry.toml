@@ -82,12 +82,6 @@ entry_point = ""
 smoke_gate = "Mapping-class parent and ambiguity retention replay"
 
 [[implementations]]
-capability_id = "mapping_class_projection"
-status = "specification_only"
-entry_point = ""
-smoke_gate = "Raw projected action and validation report retain unresolved MES interpretation"
-
-[[implementations]]
 capability_id = "tee_from_scaling"
 status = "specification_only"
 entry_point = ""
@@ -302,8 +296,8 @@ capability_id = "modular_data_series"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/topology/ModularSeries.jl"
 entry_kind = "module"
-source_sha256 = "f591572d5881316fd457f7dbe6275ff56a856e7f49ce6bb7f713204de45bf083"
-smoke_gate = "Cross-size S branch gauges, receipt-bound T alignments, complete candidate ties, and fusion classes replay deterministically"
+source_sha256 = "0ce181f4dad07a6372cd06f39a2ce86b75668014324f48ae88baab4ceb279fad"
+smoke_gate = "Reference-size S/T comparisons, independent canonical-label permutations, ambiguity IDs, and fusion classes replay deterministically"
 
 [[implementations]]
 capability_id = "numerical_validation_summary_assembler"
@@ -318,8 +312,8 @@ capability_id = "numerical_validation_summary_renderer"
 status = "experimental"
 entry_point = "lattice_numerics/tools/render_numerical_validation_summary.jl"
 entry_kind = "cli"
-source_sha256 = "18b9605c1f39fc41455a716d47401e1e120a316dbe2d00987aea42a5fec1327d"
-smoke_gate = "Fixed concise headings, payload hashes, objective-language lint, and repeated bytes replay"
+source_sha256 = "cfa96b77e83b6f33fcae50041f84764f1bd62d7ee4eac5586dabb2537f05ea2f"
+smoke_gate = "Fixed concise headings, bounded representative matrices, objective-language lint, and repeated bytes replay"
 
 [[implementations]]
 capability_id = "workspace_lifecycle"

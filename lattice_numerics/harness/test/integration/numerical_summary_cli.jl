@@ -21,7 +21,6 @@ include(VALIDATOR_PATH)
 end
 
 posix_path(parts...) = replace(joinpath(parts...), '\\' => '/')
-file_sha256(path) = bytes2hex(sha256(read(path)))
 
 function write_json_fixture(path, value)
   mkpath(dirname(path))
@@ -271,14 +270,6 @@ function run_test_cli(tool, arguments)
   return nothing
 end
 
-function payload_snapshot(payload_directory)
-  isdir(payload_directory) || return Dict{String, Vector{UInt8}}()
-  return Dict(
-    basename(path) => read(path)
-    for path in sort!(readdir(payload_directory; join = true)) if isfile(path)
-  )
-end
-
 @testset "summary CLIs are byte-stable in the default fake run tree" begin
   mktempdir() do temporary_root
     fake_repository_root = joinpath(temporary_root, "fake-repository")
@@ -325,14 +316,9 @@ end
       "$(RUN_RELATIVE_ROOT)/outputs/summary/numerical_validation_summary.md"
     receipt_relative_path =
       "$(RUN_RELATIVE_ROOT)/outputs/summary/numerical_validation_summary_rendering_receipt.json"
-    payload_relative_directory = "$(RUN_RELATIVE_ROOT)/outputs/summary/payloads"
     summary_path = joinpath(fake_repository_root, split(summary_relative_path, '/')...)
     markdown_path = joinpath(fake_repository_root, split(markdown_relative_path, '/')...)
     receipt_path = joinpath(fake_repository_root, split(receipt_relative_path, '/')...)
-    payload_directory = joinpath(
-      fake_repository_root,
-      split(payload_relative_directory, '/')...,
-    )
 
     run_test_cli(SUMMARY_ASSEMBLER_CLI, [assembler_request_path, summary_path])
     first_summary_bytes = read(summary_path)
@@ -354,57 +340,52 @@ end
     @test SummaryReceiptValidatorHarness.validate_direct_parent_schemas(
       summary, fake_repository_root,
     )
+    @test Set(String.(keys(summary["data"]))) == Set([
+      "summary_id",
+      "model_id",
+      "run_or_campaign_ids",
+      "system_sizes",
+      "generation_status",
+      "sources",
+      "ground_state_degeneracy",
+      "modular_data",
+      "source_selection_policy",
+    ])
+    @test length(summary["data"]["ground_state_degeneracy"]["per_size"]) == 1
+    @test length(summary["data"]["modular_data"]["per_size"]) == 1
     renderer_request = Dict{String, Any}(
       "summary" => summary,
       "source_summary_file" => summary_path,
       "source_summary_path" => summary_relative_path,
       "source_summary_sha256" => first_summary_hash,
       "output_markdown_path" => markdown_relative_path,
-      "payload_output_directory" => payload_directory,
-      "payload_repository_prefix" => payload_relative_directory,
-      "rendering_budget" => Dict{String, Any}(
-        "maximum_inline_scalar_count" => 10_000,
-        "maximum_inline_matrix_dimension" => 1,
-        "maximum_inline_json_bytes" => 1,
-        "maximum_markdown_bytes" => 512 * 1024,
-      ),
-      "receipt_envelope" => Dict{String, Any}(
-        "artifact_id" => "summary.cli-test.rendering",
-        "run_id" => "run.test",
-        "method" => "ed",
-      ),
     )
     renderer_request_path = joinpath(request_directory, "render.json")
     write_json_fixture(renderer_request_path, renderer_request)
 
-    run_test_cli(
-      SUMMARY_RENDERER_CLI,
-      [renderer_request_path, markdown_path, receipt_path],
+    run_test_cli(SUMMARY_RENDERER_CLI, [renderer_request_path, markdown_path])
+    first_markdown = read(markdown_path, String)
+    @test !isfile(receipt_path)
+    @test !isdir(joinpath(dirname(markdown_path), "payloads"))
+    headings = filter(
+      line -> startswith(line, "#"),
+      split(first_markdown, '\n'),
     )
-    first_markdown_bytes = read(markdown_path)
-    first_receipt_bytes = read(receipt_path)
-    first_payloads = payload_snapshot(payload_directory)
-    @test length(first_payloads) == 5
-    @test any(
-      bytes -> JSON3.read(String(copy(bytes))) isa AbstractVector,
-      values(first_payloads),
-    )
+    @test headings == [
+      "# Numerical Validation Summary",
+      "## 1. Ground-state degeneracy",
+      "## 2. Modular data",
+      "## Limitations",
+    ]
+    @test ncodeunits(first_markdown) <= 64 * 1024
     @test read(sentinel, String) == "preserve"
 
-    run_test_cli(
-      SUMMARY_RENDERER_CLI,
-      [renderer_request_path, markdown_path, receipt_path],
-    )
-    second_markdown_bytes = read(markdown_path)
-    second_receipt_bytes = read(receipt_path)
-    second_payloads = payload_snapshot(payload_directory)
-    @test first_markdown_bytes == second_markdown_bytes
-    @test bytes2hex(sha256(first_markdown_bytes)) ==
-      bytes2hex(sha256(second_markdown_bytes))
-    @test first_receipt_bytes == second_receipt_bytes
-    @test bytes2hex(sha256(first_receipt_bytes)) ==
-      bytes2hex(sha256(second_receipt_bytes))
-    @test first_payloads == second_payloads
+    run_test_cli(SUMMARY_RENDERER_CLI, [renderer_request_path, markdown_path])
+    second_markdown = read(markdown_path, String)
+    @test first_markdown == second_markdown
+    @test bytes2hex(sha256(codeunits(first_markdown))) ==
+      bytes2hex(sha256(codeunits(second_markdown)))
+    @test !isfile(receipt_path)
     @test read(sentinel, String) == "preserve"
 
     summary_directory = dirname(summary_path)
@@ -413,8 +394,28 @@ end
     @test sort(readdir(summary_directory)) == [
       "numerical_validation_summary.json",
       "numerical_validation_summary.md",
+    ]
+
+    run_test_cli(
+      SUMMARY_RENDERER_CLI,
+      [renderer_request_path, markdown_path, receipt_path],
+    )
+    first_receipt_bytes = read(receipt_path)
+    @test read(markdown_path, String) == first_markdown
+    @test !isdir(joinpath(summary_directory, "payloads"))
+    run_test_cli(
+      SUMMARY_RENDERER_CLI,
+      [renderer_request_path, markdown_path, receipt_path],
+    )
+    second_receipt_bytes = read(receipt_path)
+    @test first_receipt_bytes == second_receipt_bytes
+    @test bytes2hex(sha256(first_receipt_bytes)) ==
+      bytes2hex(sha256(second_receipt_bytes))
+    @test read(markdown_path, String) == first_markdown
+    @test sort(readdir(summary_directory)) == [
+      "numerical_validation_summary.json",
+      "numerical_validation_summary.md",
       "numerical_validation_summary_rendering_receipt.json",
-      "payloads",
     ]
 
     receipt = JSON3.read(String(second_receipt_bytes), Dict{String, Any})
@@ -424,24 +425,19 @@ end
     ))
     @test receipt["data"]["source_summary_sha256"] == first_summary_hash
     @test receipt["data"]["output_markdown_sha256"] ==
-      bytes2hex(sha256(second_markdown_bytes))
-    @test receipt["data"]["output_markdown_bytes"] == length(second_markdown_bytes)
+      bytes2hex(sha256(codeunits(second_markdown)))
+    @test receipt["data"]["output_markdown_bytes"] == ncodeunits(second_markdown)
     @test receipt["data"]["deterministic_ordering"]["passed"]
     externalized = receipt["data"]["externalized_payloads"]
-    @test length(externalized) == 5
-    for payload in externalized
-      physical_path = joinpath(fake_repository_root, split(String(payload["path"]), '/')...)
-      @test isfile(physical_path)
-      @test String(payload["sha256"]) == file_sha256(physical_path)
-      @test Int(payload["byte_count"]) == filesize(physical_path)
-      @test basename(physical_path) in keys(second_payloads)
-    end
-    @test occursin("External payload:", String(second_markdown_bytes))
+    @test isempty(externalized)
+    @test length(receipt["payloads"]) == 1
+    @test only(receipt["payloads"])["role"] == "rendered_markdown"
+    @test !occursin("External payload:", second_markdown)
 
     @test SummaryReceiptValidatorHarness.validate_numerical_summary_rendering_receipt(
       receipt, fake_repository_root,
     )
-    tampered_markdown = String(second_markdown_bytes) * "\n"
+    tampered_markdown = second_markdown * "\n"
     write(markdown_path, tampered_markdown)
     tampered_receipt = deepcopy(receipt)
     tampered_digest = bytes2hex(sha256(codeunits(tampered_markdown)))

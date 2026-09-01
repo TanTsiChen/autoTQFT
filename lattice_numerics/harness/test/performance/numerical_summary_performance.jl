@@ -13,165 +13,165 @@ end
 const SummaryRendererForPerformance =
   PerformanceRendererHarness.NumericalSummaryRenderer
 const RendererForPerformance = PerformanceRendererHarness.Renderer
-const RendererTypesForPerformance = PerformanceRendererHarness.HarnessTypes
-
-const LARGE_MATRIX_DIMENSION = 128
 const MAXIMUM_RENDER_ELAPSED_NS = 120_000_000_000
-const MAXIMUM_SOURCE_SUMMARY_BYTES = 16 * 1024 * 1024
-const MAXIMUM_EXTERNAL_PAYLOAD_BYTES = 16 * 1024 * 1024
-const PERFORMANCE_SOURCE_SHA256 = repeat("a", 64)
-const PERFORMANCE_SNAPSHOT_SHA256 = repeat("b", 64)
+const MAXIMUM_MARKDOWN_BYTES = 64 * 1024
+const MAXIMUM_SOURCE_SUMMARY_BYTES = 2 * 1024 * 1024
+const SOURCE_SHA256 = repeat("a", 64)
+const SNAPSHOT_SHA256 = repeat("b", 64)
 
-function sourced_value(value, status)
+function identity_matrix(dimension = 4)
   return Dict{String, Any}(
-    "value" => value,
-    "status" => String(status),
-    "sources" => Any[],
+    "real" => [
+      [row == column ? 1.0 : 0.0 for column in 1:dimension]
+      for row in 1:dimension
+    ],
+    "imag" => [[0.0 for _ in 1:dimension] for _ in 1:dimension],
   )
 end
 
-function performance_source(artifact_type, artifact_id, locator)
+source_ref(source_id, locator) = Dict{String, Any}(
+  "source_id" => source_id, "source_locator" => locator,
+)
+
+function source_entry(artifact_type, artifact_id)
   return Dict{String, Any}(
     "artifact_type" => artifact_type,
     "artifact_id" => artifact_id,
-    "path" => "lattice_numerics/work/source.test/ed/performance-test/outputs/$(artifact_id).json",
-    "sha256" => bytes2hex(sha256(codeunits("$(artifact_type):$(artifact_id)"))),
-    "source_locator" => locator,
+    "path" => "lattice_numerics/work/source.test/ed/performance-run/outputs/$(artifact_id).json",
+    "sha256" => bytes2hex(sha256(codeunits(artifact_id))),
   )
 end
 
-function fourier_matrix(dimension)
-  normalization = inv(sqrt(Float64(dimension)))
-  real_rows = Vector{Vector{Float64}}(undef, dimension)
-  imaginary_rows = Vector{Vector{Float64}}(undef, dimension)
-  for row in 1:dimension
-    real_row = Vector{Float64}(undef, dimension)
-    imaginary_row = Vector{Float64}(undef, dimension)
-    for column in 1:dimension
-      angle = -2pi * (row - 1) * (column - 1) / dimension
-      real_row[column] = normalization * cos(angle)
-      imaginary_row[column] = normalization * sin(angle)
-    end
-    real_rows[row] = real_row
-    imaginary_rows[row] = imaginary_row
-  end
-  return Dict{String, Any}("real" => real_rows, "imag" => imaginary_rows)
+function sparse_rules(branch_id)
+  return Dict{String, Any}(
+    "isomorphism_class" => "stable-ring",
+    "branch_id" => branch_id,
+    "rules" => Any[
+      Dict{String, Any}(
+        "left_object" => 0, "right_object" => 1,
+        "outputs" => Any[Dict{String, Any}("object" => 1, "multiplicity" => 1)],
+      ),
+      Dict{String, Any}(
+        "left_object" => 1, "right_object" => 1,
+        "outputs" => Any[Dict{String, Any}("object" => 0, "multiplicity" => 1)],
+      ),
+    ],
+  )
 end
 
-function diagonal_phase_matrix(dimension)
-  real_rows = [[0.0 for _ in 1:dimension] for _ in 1:dimension]
-  imaginary_rows = [[0.0 for _ in 1:dimension] for _ in 1:dimension]
-  for index in 1:dimension
-    angle = 2pi * (index - 1) / dimension
-    real_rows[index][index] = cos(angle)
-    imaginary_rows[index][index] = sin(angle)
-  end
-  return Dict{String, Any}("real" => real_rows, "imag" => imaginary_rows)
-end
-
-function performance_summary(dimension)
-  size_id = "size-$(dimension)"
-  ground_record = Dict{String, Any}(
+function compact_performance_summary()
+  size_ids = ["size-$(index)" for index in 1:8]
+  ground = Any[Dict{String, Any}(
     "size_id" => size_id,
-    "degeneracy" => sourced_value(dimension, "REPORTED"),
-    "splitting" => sourced_value(1.0e-8, "REPORTED"),
-    "gap" => sourced_value(1.0, "REPORTED"),
-    "splitting_to_gap_ratio" => sourced_value(1.0e-8, "REPORTED"),
-    "splitting_to_gap_ratio_upper" => sourced_value(1.1e-8, "REPORTED"),
-    "ratio_status" => "REPORTED",
-  )
-  modular_record = Dict{String, Any}(
+    "L1" => index + 3,
+    "L2" => index + 3,
+    "N_sites" => (index + 3)^2,
+    "size_metric_value" => Float64(index + 3),
+    "shape_family_id" => "square",
+    "degeneracy" => 2,
+    "splitting_to_gap_ratio" => 0.1 / index,
+    "splitting_to_gap_ratio_upper" => 0.1 / index + 0.001,
+    "status" => "REPORTED",
+    "source_id" => "ground-series",
+    "source_locator" => "/data/per_size_metrics/$(index - 1)",
+  ) for (index, size_id) in enumerate(size_ids)]
+  modular = Any[Dict{String, Any}(
     "size_id" => size_id,
     "shape_family_id" => "square",
-    "size_metric_value" => Float64(dimension),
-    "N_sites" => dimension,
+    "size_metric_value" => Float64(index + 3),
+    "N_sites" => (index + 3)^2,
     "s" => Dict{String, Any}(
-      "status" => "AVAILABLE",
-      "branches" => Any[Dict{String, Any}(
-        "branch_pair_id" => "branch-large",
-        "matrix_role" => "blind_convention_aligned",
-        "source_version" => "modular-s-v2",
-        "quality_status" => "PASS",
-        "matrix" => fourier_matrix(dimension),
-        "source" => performance_source(
-          "modular-s-v2", "modular-s.performance-test", "/data/matrix",
-        ),
-      )],
-      "diagnostic_only_branches" => Any[],
+      "status" => "AVAILABLE", "quality_status" => "PASS",
+      "branch_ids" => ["s.$(index)"],
+      "representative_matrix" => identity_matrix(),
+      "matrix_refs" => Any[source_ref("modular-s", "/data/branches/$(index - 1)/matrix")],
     ),
     "t" => Dict{String, Any}(
-      "status" => "AVAILABLE",
-      "outcome" => "UNIQUELY_IDENTIFIED",
-      "candidates" => Any[Dict{String, Any}(
-        "candidate_id" => "candidate-large",
-        "vacuum_label_status" => "IDENTIFIED",
-        "common_phase_status" => "IDENTIFIED",
-        "matrix" => diagonal_phase_matrix(dimension),
-        "source" => performance_source(
-          "modular-t-v1", "modular-t.performance-test", "/data/admissible_candidates/0",
-        ),
-      )],
+      "status" => "AVAILABLE", "quality_status" => "PASS",
+      "candidate_ids" => ["t.$(index)"],
+      "representative_matrix" => identity_matrix(),
+      "matrix_refs" => Any[source_ref("modular-t", "/data/candidates/$(index - 1)/matrix")],
     ),
     "fusion" => Dict{String, Any}(
-      "status" => "NOT_APPLICABLE",
-      "isomorphism_classes" => Any[],
-      "branches" => Any[],
-      "diagnostic_only_branches" => Any[],
+      "status" => "AVAILABLE", "quality_status" => "PASS",
+      "branch_ids" => ["fusion.$(index)"],
+      "isomorphism_classes" => ["stable-ring"],
+      "nonzero_rule_sets" => Any[sparse_rules("fusion.$(index)")],
+      "table_refs" => Any[source_ref("modular-s", "/data/branches/$(index - 1)/fusion")],
     ),
-  )
+  ) for (index, size_id) in enumerate(size_ids)]
+  rows = Any[]
+  for index in 1:7
+    distance = 0.01 * (8 - index)
+    push!(rows, Dict{String, Any}(
+      "size_id" => "size-$(index)",
+      "s_status" => "COMPARED", "s_distance" => distance,
+      "t_status" => "COMPARED", "t_distance" => distance / 2,
+      "t_alignment" => Dict{String, Any}(
+        "shape_family_id" => "square",
+        "reference_size_id" => "size-8",
+        "size_id" => "size-$(index)",
+        "size_candidate_id" => "t.$(index)",
+        "reference_candidate_id" => "t.8",
+        "size_permutation" => [1, 2, 3, 4],
+        "reference_permutation" => [2, 1, 3, 4],
+        "canonical_label_order" => ["vacuum", "a", "b", "c"],
+        "comparison_mode" => "PROJECTIVE",
+        "common_phase_treatment" => "ONE_GLOBAL_UNIT_PHASE_REMOVED",
+        "applied_global_phase" => Dict{String, Any}("real" => 1.0, "imag" => 0.0),
+        "phase_minimizer_status" => "UNIQUE",
+        "normalized_frobenius_distance" => distance / 2,
+        "status" => "COMPARED",
+      ),
+      "fusion_class_status" => "STABLE",
+      "common_fusion_classes" => ["stable-ring"],
+      "status" => "STABLE",
+    ))
+  end
   data = Dict{String, Any}(
     "summary_id" => "summary.performance-test",
     "model_id" => "model.performance-test",
-    "run_or_campaign_ids" => ["performance-test"],
-    "system_sizes" => [size_id],
-    "generation_status" => "PARTIAL",
+    "run_or_campaign_ids" => ["performance-run"],
+    "system_sizes" => size_ids,
+    "generation_status" => "COMPLETE",
+    "sources" => Dict{String, Any}(
+      "ground-series" => source_entry("ground-space-series-v1", "ground-series"),
+      "modular-s" => source_entry("modular-s-v2", "modular-s"),
+      "modular-t" => source_entry("modular-t-v1", "modular-t"),
+    ),
     "ground_state_degeneracy" => Dict{String, Any}(
-      "status" => "PARTIAL",
-      "per_size" => Any[ground_record],
+      "status" => "COMPLETE",
+      "per_size" => ground,
       "size_dependence" => Dict{String, Any}(
-        "status" => "INSUFFICIENT_DATA",
-        "size_metric" => nothing,
-        "shape_family_handling" => "UNRESOLVED",
-        "degeneracy_sequence" => Any[Dict{String, Any}(
-          "size_id" => size_id,
-          "shape_family_id" => "square",
-          "size_metric_value" => Float64(dimension),
-          "degeneracy" => sourced_value(dimension, "REPORTED"),
-        )],
-        "ratio_sequence" => Any[Dict{String, Any}(
-          "size_id" => size_id,
-          "shape_family_id" => "square",
-          "size_metric_value" => Float64(dimension),
-          "ratio" => sourced_value(1.0e-8, "REPORTED"),
-          "conservative_upper_bound" => sourced_value(1.1e-8, "REPORTED"),
-        )],
-        "dimension_consistency" => "INSUFFICIENT_DATA",
-        "ratio_trend" => Dict{String, Any}(
-          "status" => "INSUFFICIENT_DATA",
-          "selected_fit" => nothing,
-          "thermodynamic_estimate" => nothing,
-          "confidence_interval" => nothing,
-          "model_spread" => nothing,
-          "bootstrap_or_resampling" => nothing,
-          "leave_one_out" => nothing,
-          "limitations" => String[],
-        ),
+        "status" => "AVAILABLE",
+        "size_metric" => "shortest_noncontractible_cycle",
+        "shape_family_handling" => "SEPARATE",
+        "degeneracy_consistency" => "CONSISTENT",
+        "ratio_trend_status" => "TREND_ONLY",
+        "selected_fit" => nothing,
+        "thermodynamic_estimate" => nothing,
+        "confidence_interval" => nothing,
         "limitations" => String[],
+        "source_refs" => Any[source_ref("ground-series", "/data/size_dependence")],
       ),
     ),
     "modular_data" => Dict{String, Any}(
-      "status" => "PARTIAL",
-      "per_size" => Any[modular_record],
+      "status" => "COMPLETE",
+      "joint_st_compatibility" => "AVAILABLE",
+      "representative_sizes" => Any[Dict{String, Any}(
+        "shape_family_id" => "square", "size_id" => "size-8",
+      )],
+      "per_size" => modular,
       "size_dependence" => Dict{String, Any}(
-        "status" => "INSUFFICIENT_DATA",
-        "size_metric" => nothing,
-        "shape_family_handling" => "UNRESOLVED",
-        "s_comparisons" => Any[],
-        "t_comparisons" => Any[],
-        "t_unresolved_pairs" => Any[],
-        "t_tie_tolerance" => 1.0e-12,
-        "fusion_comparisons" => Any[],
+        "status" => "AVAILABLE", "outcome" => "STABLE",
+        "size_metric" => "shortest_noncontractible_cycle",
+        "shape_family_handling" => "SEPARATE_COMPARISONS",
+        "shape_families" => Any[Dict{String, Any}(
+          "shape_family_id" => "square", "reference_size_id" => "size-8",
+          "rows" => rows, "status" => "STABLE",
+        )],
         "limitations" => String[],
+        "source_ref" => source_ref("modular-s", "/data/size_dependence"),
       ),
     ),
     "source_selection_policy" => Dict{String, Any}(
@@ -179,8 +179,9 @@ function performance_summary(dimension)
       "policy_version" => "1",
       "benchmark_oracle_used" => false,
       "validation_gate" => Dict{String, Any}(
-        "status" => "INSUFFICIENT_DATA", "outcome" => nothing,
-        "cross_file_checks_passed" => nothing, "source" => nothing,
+        "status" => "AVAILABLE", "outcome" => "PASS",
+        "cross_file_checks_passed" => true,
+        "source" => source_ref("ground-series", "/data"),
       ),
     ),
   )
@@ -188,7 +189,7 @@ function performance_summary(dimension)
     "schema_version" => "numerical-validation-summary-v1",
     "artifact_type" => "numerical-validation-summary-v1",
     "artifact_id" => "summary.performance-test",
-    "run_id" => "performance-test",
+    "run_id" => "performance-run",
     "producer" => Dict{String, Any}(
       "kind" => "workflow",
       "component_id" => "numerical_validation_summary_assembler",
@@ -197,126 +198,96 @@ function performance_summary(dimension)
     "method" => "ed",
     "implementation" => Dict{String, Any}(
       "implementation_id" => "numerical_validation_summary_assembler",
-      "version" => "1",
-      "source_sha256" => PERFORMANCE_SOURCE_SHA256,
+      "version" => "1", "source_sha256" => SOURCE_SHA256,
       "registry_status" => "experimental",
     ),
     "environment" => Dict{String, Any}(
       "environment_id" => "diagnostics",
       "declaration_path" => "lattice_numerics/environments/diagnostics/Project.toml",
     ),
-    "model_snapshot_sha256" => PERFORMANCE_SNAPSHOT_SHA256,
-    "parent_artifacts" => Any[],
-    "numerical_controls" => Any[],
+    "model_snapshot_sha256" => SNAPSHOT_SHA256,
+    "parent_artifacts" => Any[], "numerical_controls" => Any[],
     "status" => "COMPLETED",
-    "limitations" => String[],
-    "payloads" => Any[],
-    "data" => data,
+    "limitations" => ["finite-size caveat $(index)" for index in 1:12],
+    "payloads" => Any[], "data" => data,
   )
 end
 
-function payload_writer(temporary_root, subdirectory)
-  payload_root = joinpath(temporary_root, subdirectory)
-  mkpath(payload_root)
-  return function (role, contents, digest)
-    filename = "$(role)-$(digest).json"
-    path = joinpath(payload_root, filename)
-    open(path, "w") do io
-      write(io, contents)
-    end
-    return joinpath(subdirectory, filename)
-  end
-end
-
 function elapsed_ns(f)
-  started_ns = time_ns()
+  started = time_ns()
   result = f()
-  return result, Int(time_ns() - started_ns)
+  return result, Int(time_ns() - started)
 end
 
 function write_canonical_json(path, value)
   bytes = RendererForPerformance.canonical_json(value) * "\n"
-  open(path, "w") do io
-    write(io, bytes)
-  end
+  write(path, bytes)
   return bytes
 end
 
-@testset "large numerical summary rendering performance and replay" begin
+occurrences(pattern, text) = length(collect(eachmatch(Regex(pattern), text)))
+headings(markdown) = [line for line in split(markdown, '\n') if startswith(line, "#")]
+function limitation_lines(markdown)
+  block = last(split(markdown, "## Limitations"))
+  return [line for line in split(block, '\n') if startswith(line, "- ")]
+end
+
+@testset "realistic eight-size compact-summary performance and replay" begin
   mktempdir() do temporary_root
-    budget = RendererTypesForPerformance.DEFAULT_RENDERING_BUDGET
+    summary = compact_performance_summary()
+    SummaryRendererForPerformance.render_numerical_summary(summary)
 
-    warmup_summary = performance_summary(8)
-    SummaryRendererForPerformance.render_numerical_summary(
-      warmup_summary;
-      budget = budget,
-      payload_writer = payload_writer(temporary_root, "warmup-payloads"),
-    )
-
-    summary = performance_summary(LARGE_MATRIX_DIMENSION)
-    summary_repository_directory =
-      "lattice_numerics/work/source.test/ed/performance-test/outputs/summary"
-    source_summary_repository_path =
-      "$(summary_repository_directory)/numerical_validation_summary.json"
-    output_markdown_repository_path =
-      "$(summary_repository_directory)/numerical_validation_summary.md"
-    summary_path = joinpath(temporary_root, source_summary_repository_path)
-    mkpath(dirname(summary_path))
+    summary_path = joinpath(temporary_root, "numerical_validation_summary.json")
     summary_bytes = write_canonical_json(summary_path, summary)
-    writer = payload_writer(temporary_root, "$(summary_repository_directory)/payloads")
-
     first_render, first_elapsed_ns = elapsed_ns() do
-      SummaryRendererForPerformance.render_numerical_summary(
-        summary; budget = budget, payload_writer = writer,
-      )
+      SummaryRendererForPerformance.render_numerical_summary(summary)
     end
     replay_render, replay_elapsed_ns = elapsed_ns() do
-      SummaryRendererForPerformance.render_numerical_summary(
-        summary; budget = budget, payload_writer = writer,
-      )
+      SummaryRendererForPerformance.render_numerical_summary(summary)
     end
+    markdown = first_render.markdown
 
     @test 0 <= first_elapsed_ns <= MAXIMUM_RENDER_ELAPSED_NS
     @test 0 <= replay_elapsed_ns <= MAXIMUM_RENDER_ELAPSED_NS
     @test first_render.markdown == replay_render.markdown
-    @test first_render.externalized_payloads == replay_render.externalized_payloads
     @test first_render.objective_language_lint == replay_render.objective_language_lint
     @test first_render.objective_language_lint["passed"]
-
-    @test length(first_render.externalized_payloads) == 2
-    roles = sort(String.(getindex.(first_render.externalized_payloads, "role")))
-    @test length(unique(roles)) == 2
-    @test startswith(roles[1], "s_size_128_branch_large_modular_s_performance_test_")
-    @test startswith(roles[2], "t_size_128_candidate_large_modular_t_performance_test_")
-    external_payload_bytes = 0
-    for payload in first_render.externalized_payloads
-      payload_path = joinpath(temporary_root, String(payload["path"]))
-      @test payload["shape"] == [LARGE_MATRIX_DIMENSION, LARGE_MATRIX_DIMENSION]
-      @test isfile(payload_path)
-      @test filesize(payload_path) == Int(payload["byte_count"])
-      @test bytes2hex(sha256(read(payload_path))) == payload["sha256"]
-      @test Int(payload["byte_count"]) > budget.maximum_inline_json_bytes
-      external_payload_bytes += Int(payload["byte_count"])
+    @test first_render.externalized_payloads == Any[]
+    @test first_render.markdown_bytes == ncodeunits(markdown)
+    @test first_render.markdown_bytes < MAXIMUM_MARKDOWN_BYTES
+    @test ncodeunits(summary_bytes) < MAXIMUM_SOURCE_SUMMARY_BYTES
+    @test headings(markdown) == [
+      "# Numerical Validation Summary",
+      "## 1. Ground-state degeneracy",
+      "## 2. Modular data",
+      "## Limitations",
+    ]
+    @test occurrences("Representative S for", markdown) == 1
+    @test occurrences("Representative T for", markdown) == 1
+    @test occurrences("Fusion class `stable-ring`", markdown) == 1
+    rows = only(summary["data"]["modular_data"]["size_dependence"]["shape_families"])["rows"]
+    @test length(rows) == 7
+    @test length(rows) <= length(summary["data"]["system_sizes"]) - 1
+    @test length(limitation_lines(markdown)) <= 8
+    for forbidden in (
+      "s_comparisons", "t_comparisons", "t_unresolved_pairs", "fusion_comparisons",
+      "degeneracy_sequence", "ratio_sequence", "rounded_fusion_table", "[[[",
+    )
+      @test !occursin(forbidden, markdown)
     end
-    @test external_payload_bytes <= MAXIMUM_EXTERNAL_PAYLOAD_BYTES
-    @test length(collect(eachmatch(r"External payload:", first_render.markdown))) == 2
-    @test !occursin("\"real\":", first_render.markdown)
-    @test first_render.markdown_bytes == ncodeunits(first_render.markdown)
-    @test first_render.markdown_bytes <= budget.maximum_markdown_bytes
-    @test ncodeunits(summary_bytes) <= MAXIMUM_SOURCE_SUMMARY_BYTES
 
-    markdown_path = joinpath(temporary_root, output_markdown_repository_path)
-    open(markdown_path, "w") do io
-      write(io, first_render.markdown)
-    end
-    source_summary_sha256 = bytes2hex(sha256(read(summary_path)))
+    markdown_path = joinpath(temporary_root, "numerical_validation_summary.md")
+    write(markdown_path, markdown)
+    source_sha256 = bytes2hex(sha256(read(summary_path)))
     receipt_data, receipt_elapsed_ns = elapsed_ns() do
       SummaryRendererForPerformance.numerical_summary_rendering_receipt_data(
         first_render;
         source_summary_artifact_id = summary["artifact_id"],
-        source_summary_path = source_summary_repository_path,
-        source_summary_sha256 = source_summary_sha256,
-        output_markdown_path = output_markdown_repository_path,
+        source_summary_path =
+          "lattice_numerics/work/source.test/ed/performance-run/outputs/summary/numerical_validation_summary.json",
+        source_summary_sha256 = source_sha256,
+        output_markdown_path =
+          "lattice_numerics/work/source.test/ed/performance-run/outputs/summary/numerical_validation_summary.md",
       )
     end
     receipt = SummaryRendererForPerformance.numerical_summary_rendering_receipt_envelope(
@@ -326,9 +297,9 @@ end
       SummaryRendererForPerformance.numerical_summary_rendering_receipt_data(
         replay_render;
         source_summary_artifact_id = summary["artifact_id"],
-        source_summary_path = source_summary_repository_path,
-        source_summary_sha256 = source_summary_sha256,
-        output_markdown_path = output_markdown_repository_path,
+        source_summary_path = receipt_data["source_summary_path"],
+        source_summary_sha256 = source_sha256,
+        output_markdown_path = receipt_data["output_markdown_path"],
       )
     replay_receipt =
       SummaryRendererForPerformance.numerical_summary_rendering_receipt_envelope(
@@ -340,83 +311,37 @@ end
       RendererForPerformance.canonical_json(replay_receipt_data)
     @test RendererForPerformance.canonical_json(receipt) ==
       RendererForPerformance.canonical_json(replay_receipt)
-    @test receipt_data["source_summary_sha256"] == source_summary_sha256
-    @test receipt_data["output_markdown_sha256"] ==
-      bytes2hex(sha256(read(markdown_path)))
+    @test receipt_data["output_markdown_sha256"] == bytes2hex(sha256(read(markdown_path)))
     @test receipt_data["output_markdown_bytes"] == filesize(markdown_path)
-    @test receipt_data["externalized_payloads"] == first_render.externalized_payloads
-    @test receipt_data["renderer_source_sha256"] ==
-      SummaryRendererForPerformance.numerical_summary_renderer_source_sha256()
-    @test receipt_data["template_source_sha256"] ==
-      SummaryRendererForPerformance.numerical_summary_template_sha256()
-    @test receipt_data["deterministic_ordering"]["passed"]
+    @test receipt_data["externalized_payloads"] == Any[]
     @test receipt["artifact_type"] == "numerical-summary-rendering-receipt-v1"
     @test receipt["status"] == "COMPLETED"
-    @test only(receipt["parent_artifacts"])["sha256"] == source_summary_sha256
-
-    receipt_path = joinpath(temporary_root, "receipt.json")
-    receipt_bytes = write_canonical_json(receipt_path, receipt)
-    @test bytes2hex(sha256(read(receipt_path))) ==
-      bytes2hex(sha256(codeunits(receipt_bytes)))
-    for payload in receipt["payloads"]
-      path = joinpath(temporary_root, String(payload["path"]))
-      @test isfile(path)
-      @test bytes2hex(sha256(read(path))) == payload["sha256"]
-    end
 
     metrics = Dict{String, Any}(
       "schema_version" => "numerical-summary-performance-metrics-v1",
       "fixture" => Dict{String, Any}(
-        "matrix_dimension" => LARGE_MATRIX_DIMENSION,
-        "externalized_matrix_count" => length(first_render.externalized_payloads),
+        "system_size_count" => 8,
+        "reference_row_count" => length(rows),
+        "inline_s_matrix_count" => occurrences("Representative S for", markdown),
+        "inline_t_matrix_count" => occurrences("Representative T for", markdown),
+        "inline_fusion_class_count" => occurrences("Fusion class `stable-ring`", markdown),
       ),
       "measurements" => Any[
         Dict{String, Any}(
-          "metric_id" => "first_render_elapsed",
-          "unit" => "nanoseconds",
-          "value" => first_elapsed_ns,
-          "budget" => MAXIMUM_RENDER_ELAPSED_NS,
-          "assertion_policy" => "broad_operational_smoke_budget",
+          "metric_id" => "first_render_elapsed", "unit" => "nanoseconds",
+          "value" => first_elapsed_ns, "budget" => MAXIMUM_RENDER_ELAPSED_NS,
         ),
         Dict{String, Any}(
-          "metric_id" => "replay_render_elapsed",
-          "unit" => "nanoseconds",
-          "value" => replay_elapsed_ns,
-          "budget" => MAXIMUM_RENDER_ELAPSED_NS,
-          "assertion_policy" => "broad_operational_smoke_budget",
+          "metric_id" => "replay_render_elapsed", "unit" => "nanoseconds",
+          "value" => replay_elapsed_ns, "budget" => MAXIMUM_RENDER_ELAPSED_NS,
         ),
         Dict{String, Any}(
-          "metric_id" => "receipt_elapsed",
-          "unit" => "nanoseconds",
+          "metric_id" => "markdown_size", "unit" => "bytes",
+          "value" => first_render.markdown_bytes, "budget" => MAXIMUM_MARKDOWN_BYTES,
+        ),
+        Dict{String, Any}(
+          "metric_id" => "receipt_elapsed", "unit" => "nanoseconds",
           "value" => receipt_elapsed_ns,
-          "assertion_policy" => "measure_only",
-        ),
-        Dict{String, Any}(
-          "metric_id" => "source_summary_size",
-          "unit" => "bytes",
-          "value" => ncodeunits(summary_bytes),
-          "budget" => MAXIMUM_SOURCE_SUMMARY_BYTES,
-          "assertion_policy" => "fixture_safety_budget",
-        ),
-        Dict{String, Any}(
-          "metric_id" => "external_payload_total_size",
-          "unit" => "bytes",
-          "value" => external_payload_bytes,
-          "budget" => MAXIMUM_EXTERNAL_PAYLOAD_BYTES,
-          "assertion_policy" => "fixture_safety_budget",
-        ),
-        Dict{String, Any}(
-          "metric_id" => "markdown_size",
-          "unit" => "bytes",
-          "value" => first_render.markdown_bytes,
-          "budget" => budget.maximum_markdown_bytes,
-          "assertion_policy" => "registered_rendering_budget",
-        ),
-        Dict{String, Any}(
-          "metric_id" => "receipt_size",
-          "unit" => "bytes",
-          "value" => ncodeunits(receipt_bytes),
-          "assertion_policy" => "measure_only",
         ),
       ],
       "invariants" => Dict{String, Any}(
@@ -424,7 +349,6 @@ end
         "receipt_replay_identity" => RendererForPerformance.canonical_json(receipt) ==
           RendererForPerformance.canonical_json(replay_receipt),
         "markdown_sha256" => receipt_data["output_markdown_sha256"],
-        "receipt_sha256" => bytes2hex(sha256(codeunits(receipt_bytes))),
       ),
     )
     println(
@@ -434,4 +358,4 @@ end
   end
 end
 
-end
+end # module

@@ -1,60 +1,47 @@
 # Numerical Validation Summary Contract
 
-## Purpose and authority
+## Purpose
 
-The numerical-validation summary is an additive, source-bound projection of
-validated scientific artifacts. It is the concise result surfaced by default
-for a run or campaign whose required parent artifacts exist. It does not
-replace, weaken, or delete the complete diagnostic pipeline.
+The numerical-validation summary is the concise, source-bound projection
+surfaced for an ordinary lattice-numerics run. It reports two scientific
+subjects only:
 
-The summary has only two scientific subjects:
+1. ground-state degeneracy, splitting-to-gap ratios, and their size
+   dependence; and
+2. Modular S, Modular T, validated fusion rules, and their size dependence.
 
-1. ground-state degeneracy, internal multiplet splitting divided by the
-   excitation gap, and their size dependence; and
-2. Modular S, Modular T, fusion rules, and their size dependence.
+It does not identify a phase, select a theoretical anyon model, or replace a
+typed scientific parent. Candidate-topology documents and benchmark oracles
+are forbidden as summary parents and selection inputs.
 
-Compact run metadata and explicit availability or limitation records are
-permitted. A field, table, matrix, status, or prose sentence must not guess a
-phase, identify a topological order, select a theoretical anyon model, or turn
-missing evidence into a physical conclusion. Candidate-topology documents and
-benchmark oracles are forbidden as summary parents and selection inputs.
+## Default and optional outputs
 
-MES, alignment, quality, validation, and provenance artifacts may remain
-necessary parents even though they do not receive separate Markdown sections.
-Absence from the concise projection never authorizes omitting, rewriting, or
-deleting an internal scientific artifact.
-
-## Default output set
-
-The run-local output set is:
+The default result surface contains exactly:
 
 ```text
 lattice_numerics/work/<source-id>/<method>/<run-id>/outputs/summary/
 ├── numerical_validation_summary.json
-├── numerical_validation_summary.md
-├── numerical_validation_summary_rendering_receipt.json
-└── payloads/                         # only when an inline budget is exceeded
+└── numerical_validation_summary.md
 ```
 
-The normal workflow result returns or prints the JSON and Markdown paths. It
-may also return the rendering-receipt path. It must not copy unrelated
-diagnostics into `outputs/summary/`.
+An explicit audit invocation may additionally write
+`numerical_validation_summary_rendering_receipt.json`. The receipt is not a
+default workflow result. Complete matrices, dense fusion tensors, detailed
+fit inventories, and diagnostic ledgers remain in their typed parent
+artifacts.
 
-Complete diagnostics remain under `outputs/diagnostics/` and are surfaced or
-exported only after an explicit `full_diagnostics` or equivalent request. The
-existing `diagnostic_export_optional` stage continues to mean a full
-diagnostic export. The row-complete comprehensive v2 report, immutable v1
-report implementation and bytes, and locked v1 export schema retain their
-current contracts.
+The comprehensive diagnostic chain is optional. It starts only for an
+explicit `full_diagnostics` request and continues through report assembly,
+rendering, and optional export. The immutable diagnostic-v1 implementation,
+bytes, and schema locks are unchanged.
 
-## Artifact envelope and data shape
+## Compact artifact shape
 
-`numerical-validation-summary-v1` uses the normal artifact envelope. Its
-envelope `status = COMPLETED` means that summary assembly completed and passed
-its structural checks; it does not mean that every scientific quantity is
-available.
+`numerical-validation-summary-v1` uses the normal artifact envelope. Envelope
+`status = COMPLETED` means projection completed; it does not mean every
+scientific quantity is available.
 
-The `data` object contains at least:
+The data object has this compact shape:
 
 ```text
 summary_id
@@ -62,328 +49,183 @@ model_id
 run_or_campaign_ids
 system_sizes
 generation_status
+sources
 ground_state_degeneracy
   status
   per_size
   size_dependence
 modular_data
   status
+  joint_st_compatibility
+  representative_sizes
   per_size
   size_dependence
 source_selection_policy
-  policy_id = numerical_validation_summary_source_policy_v1
-  policy_version = 1
-  benchmark_oracle_used = false
 ```
 
-`generation_status` has these meanings:
+`sources` is a registry. Each source identity appears once and records only
+its artifact type, artifact ID, repository-relative path, and SHA-256. A
+projected record or value refers to it with:
+
+```json
+{"source_id": "ground-series.run", "source_locator": "/data/per_size_metrics/0"}
+```
+
+A per-size record needs only one reference when its displayed values come
+from one source record. Full source identities are not repeated for every
+scalar.
+
+Per-size records and rendered rows are ordered by shape family, physical size
+metric, site count, and size ID. Input reversal must not change canonical JSON
+or Markdown bytes. All displayed numbers must be finite; JSON must never
+contain `NaN`, `Inf`, or `-Inf`.
+
+## Availability states
+
+Use the following states without converting missing evidence into a physical
+conclusion:
 
 | Status | Meaning |
 | --- | --- |
-| `COMPLETE` | Every entry required by the available registered routes is supported, and requested size-dependence calculations have enough compatible data. |
-| `PARTIAL` | At least one requested entry is reported and at least one is missing, ambiguous, insufficient, or unresolved. |
-| `UNAVAILABLE` | No requested scientific entry can be reported. |
-
-A missing optional Modular parent does not make assembly fail. It changes the
-scientific availability state.
-
-## Availability vocabulary
-
-Every S and T slot is present even when one or both registered routes are not
-available. Fusion and size-dependence slots are likewise explicit. Use:
-
-| Status | Meaning |
-| --- | --- |
-| `REPORTED` | A validated descriptive ground-state value is present without an invented pass/fail threshold. |
-| `AVAILABLE` | Validated Modular, fusion, or size-series data satisfy the applicable source and quality rules. |
-| `AMBIGUOUS` | Multiple physically admissible branches, candidates, correspondences, or non-isomorphic fusion classes survive; all are retained. |
-| `INSUFFICIENT_DATA` | A required parent, excluded state, compatible size, or minimum number of sizes is absent. |
-| `UNRESOLVED` | Available evidence cannot select a valid representation, shared labeling, phase convention, or branch. |
-| `NOT_APPLICABLE` | Verified registered route or quantity facts make the entry genuinely inapplicable. |
+| `REPORTED` | A validated descriptive ground-state quantity is present. |
+| `AVAILABLE` | Validated Modular, fusion, or size-dependence data are available. |
+| `AMBIGUOUS` | Multiple admissible branches, candidates, or classes survive. |
+| `INSUFFICIENT_DATA` | A required parent, excluded state, or compatible size is absent. |
+| `UNRESOLVED` | Evidence cannot establish the required convention or comparison. |
+| `NOT_APPLICABLE` | A registered route or quantity is genuinely inapplicable. |
 | `UNAVAILABLE` | No valid primary value survives. |
-| `DIAGNOSTIC_ONLY` | A conditioned or otherwise non-primary value is retained only as a diagnostic reference. |
 
-Do not run an incompatible route merely to replace an unavailable status.
-Do not select a branch, candidate, vacuum, common phase, or fusion ring by
-proximity to a benchmark or theoretical target.
+Assembly may finish with `generation_status = PARTIAL` or `UNAVAILABLE`.
 
-## Source identity and deterministic ordering
+## Ground-state projection
 
-Every reported scalar, interval, sequence, matrix, and fusion table retains a
-typed field-level source reference containing the source artifact type and ID,
-repository-relative path, SHA-256, and JSON pointer or payload locator. Parent
-hashes in the envelope do not replace field-level identity when several
-same-type parents exist.
+Each ground-state per-size record contains finite-system identity, degeneracy,
+the splitting-to-gap ratio, an optional conservative upper bound, a status,
+and one source reference. Raw splitting and gap values stay in
+`ground-space-series-v1`.
 
-Reject non-finite numbers. JSON must never contain `NaN`, `Inf`, or `-Inf`.
-Per-size records are ordered by:
+The assembler and lightweight validator check a displayed ratio against
+`width_to_gap_ratio`. If that source field is absent, they may replay it from
+`multiplet_width / edge_excitation_gap` when the denominator is positive.
+The conservative bound is checked similarly from the corresponding upper and
+lower bounds.
 
-```text
-shape_family_id
-size_metric_value
-N_sites
-size_id
-```
+For `q = 1`, the concise ratio and optional upper bound are null and the
+status is `NOT_APPLICABLE`. A zero ratio must not be presented as evidence for
+a degenerate ground space. A missing or nonpositive gap yields a null ratio
+with `INSUFFICIENT_DATA` or `UNRESOLVED`.
 
-Branch, candidate, and fusion records use stable IDs and deterministic
-ordering. Input reversal must not change the canonical artifact or rendered
-bytes.
-
-## Ground-state degeneracy projection
-
-### Source mapping
-
-Prefer `ground-space-series-v1` and `finite-size-scaling-v1`:
-
-| Summary quantity | Primary source |
-| --- | --- |
-| Size ID, lattice dimensions, site count, size metric, and shape family | `ground-space-series-v1.data.size_points[]` |
-| Degeneracy `q` | `ground-space-series-v1.data.per_size_metrics[].candidate_dimension` |
-| Internal splitting `delta` | `ground-space-series-v1.data.per_size_metrics[].multiplet_width` |
-| Excitation gap `Delta` | `ground-space-series-v1.data.per_size_metrics[].edge_excitation_gap` |
-| `delta / Delta` | `ground-space-series-v1.data.per_size_metrics[].width_to_gap_ratio` |
-| Conservative ratio upper bound | `ground-space-series-v1.data.per_size_metrics[].width_to_gap_ratio_upper` |
-| Dimension consistency, outcome, and evidence grade | `ground-space-series-v1.data` |
-| Ratio, splitting, and gap trends | Matching quantities in `finite-size-scaling-v1.data.quantities[]` |
-
-When `Delta > 0`, the assembler independently replays
-`delta / Delta` and rejects a mismatch beyond its tight recorded
-floating-point tolerance. This is a validation guard; the bound source value
-remains authoritative.
-
-### Per-size records
-
-Each record contains at least:
-
-```text
-size_id
-L1
-L2
-N_sites
-size_metric
-size_metric_value
-shape_family_id
-degeneracy.value
-degeneracy.status
-splitting
-gap
-splitting_to_gap_ratio
-splitting_to_gap_ratio_upper
-ratio_status
-source_artifacts
-```
-
-Rules:
-
-- If `Delta` is missing, nonpositive, or unsupported because the first
-  excluded state is absent, the ratio value is null and the corresponding
-  non-positive-evidence availability status is explicit.
-- For `q = 1`, the internal-multiplet ratio is `NOT_APPLICABLE`. A displayed
-  zero must not be used as evidence for a degenerate ground space.
-- Preserve a conservative upper bound when one exists; do not substitute a
-  central value.
-- Do not include the complete energy list, all residuals, all quantum numbers,
-  or the complete spectrum criterion table in the concise artifact or
-  Markdown.
-
-### Ground-state size dependence
-
-Use `shortest_noncontractible_cycle` as the preferred physical size metric
-when present. Keep shape families separate unless the validated finite-size
-artifact explicitly records `JOINT_EXPLICIT_MODEL`.
-
-Report only the ordered `q` sequence, dimension consistency, ordered ratio
-sequence, trend or extrapolation status, and compact limitations. A selected
-fit, thermodynamic estimate, or confidence interval may be reported only when
-it is supplied by the validated finite-size parent. Never average degeneracy
-across sizes. Never invent a fit when the source says `INSUFFICIENT_DATA` or
-`TREND_ONLY`, or when the required residual degrees of freedom are absent.
+Ground size dependence stores only its status, physical size metric,
+shape-family handling, degeneracy consistency, ratio-trend status, optional
+validated fit or estimate, confidence interval, and compact limitations. The
+per-size arrays already contain the ordered numerical sequence, so the JSON
+does not duplicate it. Bootstrap records, leave-one-out results, model spread,
+and complete fit inventories stay in `finite-size-scaling-v1`.
 
 ## Modular projection
 
-The registered route may provide S only, T only, both through compatible
-parents, or neither. The summary records the resulting availability without
-forcing another route.
+S and T are reported independently. A missing joint S/T compatibility receipt
+does not suppress an independently validated matrix; it sets
+`joint_st_compatibility = UNRESOLVED` and disables only combined
+interpretation.
 
-Simultaneous S and T are accepted only when a passing `validation-report-v1`
-contains exactly one `modular_s_t_basis_compatibility_v1` check. Its observation
-must name the exact `modular-data-series-v1`, S parents, T parents, and each
-per-size S-record/T-candidate ledger, including every candidate's shared
-permutation, comparison mode, and alignment-receipt ID, under the
-`shared_anyon_labeling_and_single_global_t_phase_v1` contract. The assembler
-replays that ledger against the series. A missing, duplicated, unresolved, or
-mismatched check fails closed; matching local IDs alone never establish a
-shared anyon basis.
+For each size:
 
-### Modular S
+- unique validated S or T may retain one representative matrix;
+- ambiguous S retains all branch IDs and source references but no copied
+  candidate matrices;
+- ambiguous T retains all candidate IDs and source references but no copied
+  candidate matrices;
+- quality objects and alignment ledgers are reduced to status, quality status,
+  stable ID, and source reference; and
+- fusion is stored as sparse nonzero rules, one representative rule set per
+  surviving ring isomorphism class, with dense tables referenced in their
+  parents.
 
-Prefer `modular-s-v2`. For every valid branch pair, use
-`data.matrix_records.blind_convention_aligned.matrix` as the primary displayed
-S, and retain the branch-pair ID, matrix role, alignment receipt, quality
-evaluation, and quality status.
+Fusion may be displayed only from a `SURVIVES` branch evaluated on the
+`blind_convention_aligned` matrix role with passing recorded quality metrics.
+The concise assembler does not derive a new fusion tensor or choose a class by
+benchmark proximity.
 
-- Exactly one blind-valid surviving branch is `AVAILABLE`.
-- Multiple blind-valid surviving branches are all reported as `AMBIGUOUS`.
-- A Loewdin, polar, or other conditioned matrix must not silently replace the
-  raw or blind-aligned S. Such a matrix may be referenced only as
-  `DIAGNOSTIC_ONLY`.
-- If only `modular-s-v1` exists, retain its result matrix, gauge record, source
-  version, and quality status. Do not claim v2 branchwise fusion support.
-
-### Modular T
-
-Read every entry in `modular-t-v1.data.admissible_candidates[]`. Each summary
-candidate retains:
-
-```text
-candidate_id
-matrix
-vacuum_label_status
-common_phase_status
-source_artifact
-```
-
-Also retain the artifact outcome `UNIQUELY_IDENTIFIED`, `AMBIGUOUS`, or
-`UNRESOLVED`. An ambiguous outcome reports every admissible candidate. Do not
-choose the candidate nearest a known matrix, remove a common phase without a
-recorded convention, or claim a unique T while its common phase, vacuum, or
-shared anyon labels remain unresolved. Projective or relative information is
-identified as such.
-
-### Fusion rules
-
-Use `modular-s-v2.data.verlinde_branches[]`. A branch is primary fusion data
-only when:
-
-- `branch_status = SURVIVES`;
-- `evaluated_matrix_role = blind_convention_aligned`;
-- the vacuum denominator is safe;
-- recorded nearest-integer, imaginary-residual, and negative-leakage checks
-  satisfy their policies;
-- `identity_object` is present;
-- associativity and conjugation consistency are `PASS`; and
-- commutativity is `PASS` when required by the registered setting.
-
-Retain the branch ID, vacuum index, identity object, already validated rounded
-fusion table, conjugation map, canonical fusion-ring isomorphism class,
-finite-size quality grade, and validation metrics and thresholds. The summary
-assembler never rounds a fusion table itself.
-
-One surviving isomorphism class is `AVAILABLE`. If several branches share
-that class, retain all branch IDs and the common class. Several non-isomorphic
-surviving classes are `AMBIGUOUS` and all classes remain visible.
-Conditioned-only survivors are `DIAGNOSTIC_ONLY`. No valid survivor is
-`UNAVAILABLE` or `UNRESOLVED` with a machine-readable reason.
+For presentation, each shape family selects its largest validation-ready size
+using the existing physical ordering. This selector changes presentation only;
+it is not a new scientific size role.
 
 ## Modular size dependence
 
-`modular-data-series-v1` contains per-size records, S comparisons, T
-comparisons, fusion comparisons, size metric, shape-family handling, outcome,
-and limitations. One size is valid input but every cross-size comparison is
-`INSUFFICIENT_DATA`.
+`modular-data-series-v1` chooses the largest physical size in each shape
+family as its reference and emits at most `N-1` rows per observable. Each row
+records one other size, S and T distance when defined, fusion-class status,
+and aggregate status. It does not emit an all-pairs ledger.
 
-Formal repository closure requires exactly one direct
-`ground-space-series-v1` parent. Every record's size ID, shape family, site
-count, and size metric must exactly project that parent's size point. If any T
-evidence is present, closure also requires exactly one passing
-`validation-report-v1` parent with exactly one
-`modular_t_candidate_alignment_v1` check. That check binds the alignment
-contract, exact typed T-parent IDs, the complete per-size candidate ledger, the
-tie tolerance, and the exact comparison and unresolved-pair ledgers; every
-candidate's `alignment_receipt_id` must equal the report artifact ID. All
-direct parent schemas, paths, hashes, envelope snapshots, and nested series
-closures are validated before numerical replay. Changing the tolerance while
-shrinking the tied-candidate inventory therefore fails receipt replay even if
-the edited series remains internally self-consistent.
+A numerical S or T distance is computed only when both sizes have one unique,
+compatible result. Multiple S branches or T candidates remain `AMBIGUOUS`;
+the series retains their IDs without a Cartesian candidate search or
+minimum-distance selection.
 
-For S:
+T comparison records each size's own anyon permutation and their shared
+canonical label order. The two permutations may differ. Each is applied to
+its own matrix before comparison. Without a validated common canonical order,
+cross-size T is `UNRESOLVED` while the independent per-size T results remain
+available.
 
-- compare only equal-dimensional blind-aligned matrices;
-- retain every `(matrix_role, branch_id)` pair, including multiple valid
-  branches with the same role, and compare their full cross-size Cartesian
-  inventory;
-- use only recorded reversible anyon-label permutations and unit phases;
-- keep blind-aligned and conditioned comparisons separate;
-- record each gauge and pairwise normalized Frobenius distance; and
-- do not fit individual matrix entries to a thermodynamic limit.
+Direct T comparison removes no phase. Projective comparison may remove one
+common unit-modulus scalar and never independent row or column phases.
 
-For T:
+## Lightweight validation
 
-- apply the same validated anyon-label permutation shared by S and T;
-- bind each candidate permutation and mode to a nonempty alignment-receipt ID;
-- compare directly when the common phase is identified;
-- for an allowed projective comparison, remove at most one recorded common
-  unit-modulus scalar;
-- retain all tied candidate correspondences; and
-- return `UNRESOLVED` when no shared labeling or validated projective
-  convention exists.
+Schema validation is performed at the artifact boundary. The summary-specific
+validator then checks only:
 
-Independent row and column phases are forbidden for T comparison.
-Repository-aware validation loads the typed S/T parents, replays every matrix,
-gauge, phase, distance, and alignment record, enumerates the full compatible
-candidate-pair search, and requires the emitted comparison set to equal all
-best ties within the recorded tolerance. The series cannot introduce its own
-permutation, mode, receipt, physical-size metadata, or reduced tie inventory.
+- direct parent type, contained path, content hash, and model snapshot;
+- the benchmark and candidate-topology firewall;
+- source-registry references used by the projection;
+- finiteness and shape of displayed values and matrices;
+- ground-state ratio replay;
+- surviving, blind-aligned source status for displayed fusion rules;
+- the single-global-phase T constraint; and
+- membership of every referenced size in the declared campaign.
 
-Fusion data are compared by `fusion_ring_isomorphism_class`, never by raw
-table indices. Report the classes at each size, omitted sizes and reasons, and
-one of `STABLE`, `AMBIGUOUS`, `INCONSISTENT`, or `INSUFFICIENT_DATA`. Do not
-average fusion coefficients or reinterpret an ambiguous branch as stable.
+It does not recursively replay nested parent chains, require a full identity
+on every scalar, require every parent to be used by a locator, recompute all T
+ties, or reassemble and compare the entire summary.
 
-## Concise Markdown and rendering receipt
+## Markdown contract
 
-The Markdown scientific structure is exactly:
+The high-level Markdown structure is:
 
 ```markdown
 # Numerical Validation Summary
 
-## Run metadata
-
 ## 1. Ground-state degeneracy
-
-### Per-size results
-
-### Size dependence
 
 ## 2. Modular data
 
-### Per-size S and T
-
-### Fusion rules
-
-### Size dependence
-
-## Availability and limitations
+## Limitations
 ```
 
-The renderer must not add single-particle-band, local-indistinguishability,
-twist-flow, entropy, MES, TEE, criterion-table, claim-ledger,
-missing-data-ledger, artifact-ledger, benchmark, or phase-identification
-sections.
+Metadata appears on one compact line. The ground table has Size, Degeneracy q,
+Splitting / gap, and Status columns. Its size sequences are derived from the
+per-size records and are not serialized again as JSON.
 
-JSON retains full precision. Complex matrices render deterministically with
-their role, branch or candidate ID, and status adjacent. A matrix or other
-value over the inline budget is written under `outputs/summary/payloads/` with
-its shape and hash; it is never silently truncated.
+Default Markdown inlines at most one representative S matrix and one
+representative T matrix in total. Ambiguity is shown with stable IDs and a
+reference to the recorded sources. Fusion renders sparse equations and at most
+one rule set per distinct isomorphism class. Modular size dependence is a
+table of reference-relative rows, never a dumped comparison ledger.
 
-`numerical-summary-rendering-receipt-v1` binds the source summary artifact ID,
-path, and hash; renderer and template source hashes; output Markdown path,
-hash, and byte count; deterministic ordering policy; external payload paths
-and hashes; language; and objective-language lint result. It must not overload
-a comprehensive-report receipt with fabricated criterion IDs or row counts.
+Repeated limitations are aggregated, normal `NOT_APPLICABLE` route results
+are not warning text, and at most eight data-relevant limitations are shown.
+The hard Markdown limit is 64 KiB; the ordinary eight-size target is below
+16 KiB. Detailed values that exceed the inline budget remain in JSON or typed
+parents instead of making a scientifically valid run fail.
 
 ## Lifecycle and implementation boundary
 
-Summary assembly, rendering, validation, replay, and export never clear the
-workspace. Cleanup belongs only to the locked fresh top-level calculation
-boundary and occurs once before model snapshot and run creation. A user must
-copy or export desired output before a later fresh calculation replaces the
-disposable `lattice_numerics/work/` tree.
+Summary assembly, rendering, validation, and explicit receipt generation do
+not clear the workspace. Cleanup occurs exactly once at the locked fresh
+top-level calculation boundary, with exact-path, symlink, and lock checks.
 
-This contract describes projection and presentation after validated typed
-parents exist. It does not promote a scientific producer. The current ED
-eigensolver, state reconstruction, MES optimizer, raw Modular S and T
-producers, Modular route selector, and composite diagnosis remain
-`specification_only`. Callable summary, comparison, validation, and rendering
-helpers cannot make an end-to-end production calculation available or convert
-missing scientific evidence into reported data.
+These projection helpers do not promote an eigensolver, state reconstruction,
+MES optimizer, raw Modular producer, or route selector. Missing producer
+capability remains missing scientific evidence.

@@ -61,24 +61,24 @@ tree as:
 ```text
 lattice_numerics/work/<source-id>/<method>/<run-id>/outputs/summary/
 ├── numerical_validation_summary.json
-├── numerical_validation_summary.md
-├── numerical_validation_summary_rendering_receipt.json
-└── payloads/                         # only for values over the inline budget
+└── numerical_validation_summary.md
 ```
 
 The Markdown contains compact run metadata and exactly two scientific topics:
 
 1. ground-state degeneracy at every size, internal multiplet splitting divided
    by the excitation gap when applicable, and size dependence; and
-2. Modular S, every surviving admissible Modular T candidate, fusion rules
-   supported by validated branch checks, and Modular size dependence.
+2. Modular S and T availability, one presentation representative when unique,
+   sparse fusion rules supported by validated branch checks, and
+   reference-size Modular dependence.
 
 It ends with explicit availability and limitations. It does not contain a
 phase guess, a prose identification of topological order, complete criterion
 tables, claim or artifact ledgers, MES or entropy sections, or benchmark
-comparisons. Full-precision structured values remain in JSON; oversized
-matrices are hash-bound under `outputs/summary/payloads/` rather than silently
-truncated. The complete contract is
+comparisons. Ambiguous branch and candidate IDs remain in JSON while complete
+matrices and dense fusion tensors remain in their typed parents. An explicit
+audit invocation may write a rendering receipt, but it is not part of the
+default result. The complete contract is
 `lattice_numerics/library/common/diagnostics/numerical_summary_contract.md`.
 
 Availability is scientific data state, not process success. Validated values

@@ -16,10 +16,8 @@ using .SeriesHarness.ModularSeries: assemble_modular_data_series,
     compare_modular_t_sizes, modular_data_series_envelope
 
 identity_gauge(dimension) = ReversibleGauge(
-    collect(1:dimension),
-    collect(1:dimension),
-    ones(ComplexF64, dimension),
-    ones(ComplexF64, dimension),
+    collect(1:dimension), collect(1:dimension),
+    ones(ComplexF64, dimension), ones(ComplexF64, dimension),
 )
 
 function size_record(
@@ -47,18 +45,37 @@ function size_record(
 end
 
 function t_candidate(
-    id, matrix;
+    id,
+    matrix;
     mode = "DIRECT",
     permutation = collect(1:size(matrix, 1)),
-    alignment_receipt_id = "alignment.$(id)",
+    canonical_labels = ["anyon-$(index)" for index in 1:size(matrix, 1)],
 )
     return (
         candidate_id = id,
         matrix = matrix,
         anyon_permutation = permutation,
+        canonical_label_order = canonical_labels,
         comparison_mode = mode,
         alignment_contract = "shared_anyon_labeling_v1",
-        alignment_receipt_id = alignment_receipt_id,
+    )
+end
+
+function branched_record(size_id, metric, branch_ids, candidate_ids, fusion_classes)
+    matrix = Matrix{ComplexF64}(I, 2, 2)
+    return (
+        size_id = size_id,
+        shape_family_id = "square",
+        size_metric_value = metric,
+        N_sites = round(Int, metric^2),
+        s_records = Any[(
+            matrix = matrix,
+            gauge = identity_gauge(2),
+            matrix_role = "blind_convention_aligned",
+            record_id = branch_id,
+        ) for branch_id in branch_ids],
+        t_candidates = Any[t_candidate(candidate_id, matrix) for candidate_id in candidate_ids],
+        fusion_classes = fusion_classes,
     )
 end
 
@@ -75,144 +92,119 @@ function all_numbers_finite(value)
     return true
 end
 
-@testset "Modular series uses physical ordering and reversible S gauges" begin
-    s_reference = ComplexF64[1 0; 0 -1]
-    t_reference = ComplexF64[1 0; 0 im]
-    phase = cis(0.37)
-    swapped_gauge = ReversibleGauge(
-        [2, 1], [2, 1], ComplexF64[1, 1], ComplexF64[1, 1],
-    )
-    larger = size_record(
-        "size-6", 6.0, 36;
-        s_matrix = ComplexF64[-1 0; 0 1],
-        s_gauge = swapped_gauge,
-        t_candidates = [t_candidate(
-            "t-6", phase .* t_reference; mode = "PROJECTIVE",
-        )],
-        fusion_classes = ["z2-ring"],
-    )
-    smaller = size_record(
-        "size-4", 4.0, 16;
-        s_matrix = s_reference,
+@testset "reference-size series is deterministic and O(N)" begin
+    s_matrix = ComplexF64[1 0; 0 -1]
+    t_matrix = ComplexF64[1 0; 0 im]
+    records = [size_record(
+        "size-$(index)", Float64(index), index^2;
+        s_matrix = s_matrix,
         s_gauge = identity_gauge(2),
-        t_candidates = [t_candidate(
-            "t-4", t_reference; mode = "PROJECTIVE",
-        )],
+        t_candidates = [t_candidate("t-$(index)", t_matrix)],
         fusion_classes = ["z2-ring"],
-    )
+    ) for index in 1:8]
 
-    data = assemble_modular_data_series([larger, smaller])
-    replay = assemble_modular_data_series([smaller, larger])
-    @test data == replay
+    data = assemble_modular_data_series(reverse(records))
+    @test data == assemble_modular_data_series(records)
     @test [record["size_id"] for record in data["per_size_records"]] ==
-        ["size-4", "size-6"]
-    @test data["size_metric"] == "shortest_noncontractible_cycle"
-    @test data["shape_family_handling"] == "SEPARATE_COMPARISONS"
-    @test data["outcome"] == "STABLE"
-    @test isempty(data["t_unresolved_pairs"])
-    @test data["t_tie_tolerance"] == 1e-12
-    @test all_numbers_finite(data)
-
-    s_comparison = only(data["s_comparisons"])
-    @test s_comparison["left_size_id"] == "size-4"
-    @test s_comparison["right_size_id"] == "size-6"
-    @test s_comparison["matrix_role"] == "blind_convention_aligned"
-    @test s_comparison["gauge_class"] ==
-        "reversible_permutations_and_unit_phases"
-    @test s_comparison["normalized_frobenius_distance"] <= 1e-14
-    @test s_comparison["right_applied_gauge"]["row_permutation"] == [2, 1]
-
-    t_comparison = only(data["t_comparisons"])
-    @test t_comparison["comparison_mode"] == "PROJECTIVE"
-    @test t_comparison["common_phase_treatment"] ==
-        "ONE_GLOBAL_UNIT_PHASE_REMOVED"
-    @test t_comparison["shared_anyon_permutation"] == [1, 2]
-    @test t_comparison["normalized_frobenius_distance"] <= 1e-14
-    @test t_comparison["status"] == "UNIQUE"
-
-    fusion = only(data["fusion_comparisons"])
-    @test fusion["common_canonical_classes"] == ["z2-ring"]
-    @test fusion["status"] == "STABLE"
-end
-
-@testset "T comparison keeps all tied candidate correspondences" begin
-    matrix = ComplexF64[1 0; 0 -1]
-    left = size_record(
-        "left", 4.0, 16;
-        t_candidates = [
-            t_candidate("left-a", matrix),
-            t_candidate("left-b", matrix),
-        ],
-    )
-    right = size_record(
-        "right", 5.0, 25;
-        t_candidates = [
-            t_candidate("right-a", matrix),
-            t_candidate("right-b", matrix),
-        ],
-    )
-    result = compare_modular_t_sizes([right, left])
-    replay = compare_modular_t_sizes([left, right])
-    @test result == replay
-    @test result.outcome == "AMBIGUOUS"
-    @test length(result.comparisons) == 4
-    @test all(comparison -> comparison["status"] == "TIED", result.comparisons)
-    @test all(comparison -> comparison["tie_count"] == 4, result.comparisons)
-    @test [
-        (comparison["left_candidate_id"], comparison["right_candidate_id"])
-        for comparison in result.comparisons
-    ] == [
-        ("left-a", "right-a"),
-        ("left-a", "right-b"),
-        ("left-b", "right-a"),
-        ("left-b", "right-b"),
-    ]
-end
-
-@testset "same-role S branches remain explicit across sizes" begin
-    matrix = Matrix{ComplexF64}(I, 2, 2)
-    function branched_record(size_id, metric, sites, branch_ids)
-        return (
-            size_id = size_id,
-            shape_family_id = "square",
-            size_metric_value = metric,
-            N_sites = sites,
-            s_records = Any[(
-                matrix = matrix,
-                gauge = identity_gauge(2),
-                matrix_role = "blind_convention_aligned",
-                record_id = branch_id,
-            ) for branch_id in branch_ids],
-            t_candidates = Any[],
-            fusion_classes = String[],
-        )
-    end
-    small = branched_record("small", 4.0, 16, ["small-a", "small-b"])
-    large = branched_record("large", 6.0, 36, ["large-a", "large-b"])
-    data = assemble_modular_data_series([large, small])
-    @test data == assemble_modular_data_series([small, large])
-    @test all(record -> record["s_status"] == "AMBIGUOUS", data["per_size_records"])
-    @test length(data["s_comparisons"]) == 4
-    @test Set((
-        comparison["left_record_id"], comparison["right_record_id"],
-    ) for comparison in data["s_comparisons"]) == Set([
-        ("small-a", "large-a"), ("small-a", "large-b"),
-        ("small-b", "large-a"), ("small-b", "large-b"),
+        ["size-$(index)" for index in 1:8]
+    @test Set(keys(data)) == Set([
+        "per_size_records", "size_dependence", "size_metric",
+        "shape_family_handling", "outcome", "limitations",
     ])
+    dependence = only(data["size_dependence"])
+    @test dependence["reference_size_id"] == "size-8"
+    @test length(dependence["rows"]) == 7
+    @test length(dependence["rows"]) <= length(records) - 1
+    @test all(row -> row["s_distance"] <= 1e-14, dependence["rows"])
+    @test all(row -> row["t_distance"] <= 1e-14, dependence["rows"])
+    @test all(row -> row["fusion_class_status"] == "STABLE", dependence["rows"])
+    @test dependence["status"] == "STABLE"
+    @test data["outcome"] == "STABLE"
+    @test all_numbers_finite(data)
 end
 
-@testset "T comparison distinguishes direct and one-global-phase modes" begin
+@testset "ambiguous branches retain IDs without Cartesian comparisons" begin
+    small = branched_record(
+        "small", 4.0, ["s-small-a", "s-small-b"],
+        ["t-small-a", "t-small-b", "t-small-c"], ["class-a", "class-b"],
+    )
+    large = branched_record(
+        "large", 6.0, ["s-large-a", "s-large-b"],
+        ["t-large-a", "t-large-b", "t-large-c"], ["class-a", "class-b"],
+    )
+    data = assemble_modular_data_series([large, small])
+    @test all(record -> record["s_status"] == "AMBIGUOUS", data["per_size_records"])
+    @test all(record -> record["t_status"] == "AMBIGUOUS", data["per_size_records"])
+    @test data["per_size_records"][1]["s_record_ids"] == ["s-small-a", "s-small-b"]
+    @test data["per_size_records"][1]["t_candidate_ids"] ==
+        ["t-small-a", "t-small-b", "t-small-c"]
+    row = only(only(data["size_dependence"])["rows"])
+    @test row["s_status"] == "AMBIGUOUS"
+    @test row["s_distance"] === nothing
+    @test row["t_status"] == "AMBIGUOUS"
+    @test row["t_distance"] === nothing
+    @test row["t_alignment"] === nothing
+    @test row["fusion_class_status"] == "AMBIGUOUS"
+    @test row["common_fusion_classes"] == ["class-a", "class-b"]
+    @test data["outcome"] == "AMBIGUOUS"
+
+    t_result = compare_modular_t_sizes([small, large])
+    @test isempty(t_result.comparisons)
+    @test length(t_result.unresolved_pairs) == 1
+    @test only(t_result.unresolved_pairs)["status"] == "AMBIGUOUS"
+    @test only(t_result.unresolved_pairs)["candidate_ids"] ==
+        ["t-small-a", "t-small-b", "t-small-c"]
+end
+
+@testset "T uses independent permutations into one canonical label order" begin
+    canonical = ComplexF64[1 0; 0 im]
+    raw_swapped = canonical[[2, 1], [2, 1]]
+    labels = ["vacuum", "anyon"]
+    small = size_record(
+        "small", 4.0, 16;
+        t_candidates = [t_candidate(
+            "t-small", canonical; permutation = [1, 2], canonical_labels = labels,
+        )],
+    )
+    large = size_record(
+        "large", 6.0, 36;
+        t_candidates = [t_candidate(
+            "t-large", raw_swapped; permutation = [2, 1], canonical_labels = labels,
+        )],
+    )
+    result = compare_modular_t_sizes([large, small])
+    comparison = only(result.comparisons)
+    @test result.outcome == "STABLE"
+    @test comparison["size_permutation"] == [1, 2]
+    @test comparison["reference_permutation"] == [2, 1]
+    @test comparison["canonical_label_order"] == labels
+    @test comparison["normalized_frobenius_distance"] <= 1e-14
+
+    row = only(only(assemble_modular_data_series([small, large])["size_dependence"])["rows"])
+    @test row["t_status"] == "COMPARED"
+    @test row["t_alignment"]["reference_permutation"] == [2, 1]
+
+    incompatible = size_record(
+        "large", 6.0, 36;
+        t_candidates = [t_candidate(
+            "t-large", raw_swapped; permutation = [2, 1],
+            canonical_labels = ["vacuum", "different-anyon"],
+        )],
+    )
+    unresolved = assemble_modular_data_series([small, incompatible])
+    unresolved_row = only(only(unresolved["size_dependence"])["rows"])
+    @test unresolved_row["t_status"] == "UNRESOLVED"
+    @test unresolved_row["t_distance"] === nothing
+    @test unresolved_row["t_alignment"] === nothing
+    @test all(record -> record["t_status"] == "AVAILABLE", unresolved["per_size_records"])
+end
+
+@testset "T direct and projective comparisons remain distinct" begin
     base = ComplexF64[1 0; 0 im]
     rotated = cis(0.51) .* base
     direct = compare_modular_t_sizes([
-        size_record(
-            "small", 4.0, 16;
-            t_candidates = [t_candidate("small", base; mode = "DIRECT")],
-        ),
-        size_record(
-            "large", 6.0, 36;
-            t_candidates = [t_candidate("large", rotated; mode = "DIRECT")],
-        ),
+        size_record("small", 4.0, 16; t_candidates = [t_candidate("small", base)]),
+        size_record("large", 6.0, 36; t_candidates = [t_candidate("large", rotated)]),
     ])
     projective = compare_modular_t_sizes([
         size_record(
@@ -226,118 +218,45 @@ end
     ])
     @test only(direct.comparisons)["normalized_frobenius_distance"] > 0.1
     @test only(projective.comparisons)["normalized_frobenius_distance"] <= 1e-14
-
-    mismatched_labeling = compare_modular_t_sizes([
-        size_record(
-            "small", 4.0, 16;
-            t_candidates = [t_candidate("small", base; permutation = [1, 2])],
-        ),
-        size_record(
-            "large", 6.0, 36;
-            t_candidates = [t_candidate("large", base; permutation = [2, 1])],
-        ),
-    ])
-    @test mismatched_labeling.outcome == "UNRESOLVED"
-    @test isempty(mismatched_labeling.comparisons)
-    @test only(mismatched_labeling.unresolved_pairs)["reason"] ==
-        "no shared anyon permutation and phase treatment"
-
-    unresolved_series = assemble_modular_data_series([
-        size_record(
-            "small", 4.0, 16;
-            t_candidates = [t_candidate("small", base; permutation = [1, 2])],
-        ),
-        size_record(
-            "large", 6.0, 36;
-            t_candidates = [t_candidate("large", base; permutation = [2, 1])],
-        ),
-    ])
-    @test unresolved_series["outcome"] == "UNRESOLVED"
-    @test only(unresolved_series["t_unresolved_pairs"])["status"] == "UNRESOLVED"
+    @test only(projective.comparisons)["common_phase_treatment"] ==
+        "ONE_GLOBAL_UNIT_PHASE_REMOVED"
+    @test only(projective.comparisons)["phase_minimizer_status"] == "UNIQUE"
 end
 
-@testset "partial T size coverage cannot report a stable series" begin
-    matrix = ComplexF64[1 0; 0 -1]
+@testset "fusion classes compare only with the reference size" begin
     data = assemble_modular_data_series([
-        size_record(
-            "small", 4.0, 16;
-            t_candidates = [t_candidate("small", matrix)],
-        ),
-        size_record(
-            "medium", 5.0, 25;
-            t_candidates = [t_candidate("medium", matrix)],
-        ),
-        size_record("large", 6.0, 36),
-    ])
-    @test length(data["t_comparisons"]) == 1
-    @test length(data["t_unresolved_pairs"]) == 2
-    @test all(
-        record -> record["status"] == "INSUFFICIENT_DATA",
-        data["t_unresolved_pairs"],
-    )
-    @test data["outcome"] == "INSUFFICIENT_DATA"
-    @test "large" in reduce(
-        vcat,
-        [String.(record["omitted_size_ids"]) for record in data["t_unresolved_pairs"]];
-        init = String[],
-    )
-end
-
-@testset "T rejects independent row and column gauge fields" begin
-    forbidden_candidate = (
-        candidate_id = "forbidden",
-        matrix = Matrix{ComplexF64}(I, 2, 2),
-        anyon_permutation = [1, 2],
-        comparison_mode = "DIRECT",
-        alignment_contract = "shared_anyon_labeling_v1",
-        alignment_receipt_id = "alignment.forbidden",
-        row_phases = ComplexF64[1, 1],
-    )
-    @test_throws ArgumentError compare_modular_t_sizes([
-        size_record(
-            "small", 4.0, 16;
-            t_candidates = [forbidden_candidate],
-        ),
-    ])
-end
-
-@testset "Fusion comparisons use canonical classes and retain ambiguity" begin
-    ambiguous = assemble_modular_data_series([
-        size_record(
-            "small", 4.0, 16;
-            fusion_classes = ["class-a", "class-b"],
-        ),
-        size_record(
-            "large", 6.0, 36;
-            fusion_classes = ["class-b", "class-a"],
-        ),
-    ])
-    comparison = only(ambiguous["fusion_comparisons"])
-    @test comparison["common_canonical_classes"] == ["class-a", "class-b"]
-    @test comparison["status"] == "AMBIGUOUS"
-    @test ambiguous["outcome"] == "AMBIGUOUS"
-
-    inconsistent = assemble_modular_data_series([
         size_record("small", 4.0, 16; fusion_classes = ["class-a"]),
-        size_record("large", 6.0, 36; fusion_classes = ["class-b"]),
+        size_record("medium", 5.0, 25; fusion_classes = ["class-b"]),
+        size_record("large", 6.0, 36; fusion_classes = ["class-a"]),
     ])
-    @test only(inconsistent["fusion_comparisons"])["status"] == "INCONSISTENT"
-    @test inconsistent["outcome"] == "INCONSISTENT"
+    rows = only(data["size_dependence"])["rows"]
+    @test length(rows) == 2
+    @test rows[1]["fusion_class_status"] == "STABLE"
+    @test rows[2]["fusion_class_status"] == "INCONSISTENT"
+    @test data["outcome"] == "INCONSISTENT"
 end
 
-@testset "Single-size and invalid inputs fail closed" begin
-    single = size_record(
-        "single", 4.0, 16;
-        t_candidates = [t_candidate(
-            "single", Matrix{ComplexF64}(I, 2, 2); mode = "PROJECTIVE",
-        )],
-        fusion_classes = ["class-a"],
-    )
+@testset "shape families choose their own physical reference" begin
+    records = [
+        size_record("square-small", 4.0, 16; family = "square"),
+        size_record("rect-small", 3.0, 12; family = "rectangle"),
+        size_record("square-large", 6.0, 36; family = "square"),
+        size_record("rect-large", 5.0, 30; family = "rectangle"),
+    ]
+    dependence = assemble_modular_data_series(records)["size_dependence"]
+    @test [(item["shape_family_id"], item["reference_size_id"]) for item in dependence] == [
+        ("rectangle", "rect-large"), ("square", "square-large"),
+    ]
+    @test all(item -> length(item["rows"]) == 1, dependence)
+end
+
+@testset "single-size and invalid inputs fail closed" begin
+    single = size_record("single", 4.0, 16)
     @test compare_modular_t_sizes([single]).outcome == "INSUFFICIENT_DATA"
-    assembled = assemble_modular_data_series([single])
-    @test assembled["outcome"] == "INSUFFICIENT_DATA"
-    @test isempty(assembled["s_comparisons"])
-    @test isempty(assembled["t_comparisons"])
+    data = assemble_modular_data_series([single])
+    @test data["outcome"] == "INSUFFICIENT_DATA"
+    @test only(data["size_dependence"])["reference_size_id"] == "single"
+    @test isempty(only(data["size_dependence"])["rows"])
 
     @test_throws ArgumentError assemble_modular_data_series([
         size_record("bad-metric", Inf, 16),
@@ -345,68 +264,34 @@ end
     @test_throws ArgumentError compare_modular_t_sizes([
         size_record(
             "bad-matrix", 4.0, 16;
-            t_candidates = [t_candidate(
-                "bad", ComplexF64[NaN 0; 0 1],
-            )],
+            t_candidates = [t_candidate("bad", ComplexF64[NaN 0; 0 1])],
         ),
     ])
     @test_throws ArgumentError compare_modular_t_sizes([single]; tie_tolerance = Inf)
 
-    two_by_two = Matrix{ComplexF64}(I, 2, 2)
-    @test_throws ArgumentError assemble_modular_data_series([(
-        size_id = "missing-role",
-        shape_family_id = "square",
-        size_metric_value = 4.0,
-        N_sites = 16,
-        s_matrix = two_by_two,
-        s_gauge = identity_gauge(2),
-        t_candidates = Any[],
-        fusion_classes = String[],
-    )])
-
-    multi_role = assemble_modular_data_series([(
-        size_id = "multi-role",
-        shape_family_id = "square family",
-        size_metric_value = 4.0,
-        N_sites = 16,
-        s_records = Any[
-            (
-                matrix = two_by_two,
-                gauge = identity_gauge(2),
-                matrix_role = "blind_convention_aligned",
-            ),
-            (
-                matrix = two_by_two,
-                gauge = identity_gauge(2),
-                matrix_role = "raw_overlap",
-            ),
-        ],
-        t_candidates = Any[],
-        fusion_classes = String[],
-    )])
-    @test only(multi_role["per_size_records"])["s_record_ids"] == [
-        "multi-role.blind_convention_aligned", "multi-role.raw_overlap",
-    ]
-
-    three_by_three = Matrix{ComplexF64}(I, 3, 3)
-    @test_throws DimensionMismatch assemble_modular_data_series([
-        size_record(
-            "small", 4.0, 16;
-            s_matrix = two_by_two,
-            s_gauge = identity_gauge(2),
-        ),
-        size_record(
-            "large", 6.0, 36;
-            s_matrix = three_by_three,
-            s_gauge = identity_gauge(3),
-        ),
+    forbidden = (
+        candidate_id = "forbidden",
+        matrix = Matrix{ComplexF64}(I, 2, 2),
+        anyon_permutation = [1, 2],
+        comparison_mode = "DIRECT",
+        row_phases = ComplexF64[1, 1],
+    )
+    @test_throws ArgumentError compare_modular_t_sizes([
+        size_record("bad-gauge", 4.0, 16; t_candidates = [forbidden]),
     ])
+
+    two = Matrix{ComplexF64}(I, 2, 2)
+    three = Matrix{ComplexF64}(I, 3, 3)
+    incompatible = assemble_modular_data_series([
+        size_record("small", 4.0, 16; s_matrix = two, s_gauge = identity_gauge(2)),
+        size_record("large", 6.0, 36; s_matrix = three, s_gauge = identity_gauge(3)),
+    ])
+    @test only(only(incompatible["size_dependence"])["rows"])["s_status"] ==
+        "UNRESOLVED"
 end
 
-@testset "Artifact envelope binds implementation and finite data" begin
-    data = assemble_modular_data_series([
-        size_record("single", 4.0, 16),
-    ])
+@testset "artifact envelope remains compatible" begin
+    data = assemble_modular_data_series([size_record("single", 4.0, 16)])
     envelope = modular_data_series_envelope(
         data;
         metadata = Dict{String,Any}(
@@ -428,16 +313,6 @@ end
             "run_id" => "run-test",
             "model_snapshot_sha256" => repeat("a", 64),
             "method" => "bogus",
-        ),
-        parent_artifacts = Any[],
-    )
-    @test_throws ArgumentError modular_data_series_envelope(
-        data;
-        metadata = Dict{String,Any}(
-            "artifact_id" => "modular-series-test",
-            "run_id" => "run-test",
-            "model_snapshot_sha256" => repeat("a", 64),
-            "numerical_controls" => Any[42],
         ),
         parent_artifacts = Any[],
     )

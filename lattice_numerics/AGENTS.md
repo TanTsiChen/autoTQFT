@@ -165,15 +165,18 @@ filenames, benchmark proximity, or incomplete data. A report may state only
 claims produced by a registered mechanical decision rule, and benchmark
 criteria remain in a separate post-seal appendix.
 
-When validated scientific parents exist, the default surfaced result is the
-concise numerical-validation summary under `outputs/summary/`. It reports only
-per-size ground-state degeneracy, internal splitting-to-gap information,
-Modular S, all admissible Modular T candidates, fusion rules that pass their
-recorded gates, their size dependence, compact run metadata, and explicit
-availability or limitations. It must not guess a phase or identify a
-topological order in prose. Missing, ambiguous, inapplicable, insufficient, or
-unresolved S, T, fusion, and size-dependence data remain explicit rather than
-being filled by an incompatible route or benchmark choice.
+When validated scientific parents exist, the default surfaced result consists
+only of the concise numerical-validation JSON and Markdown under
+`outputs/summary/`. It reports per-size ground-state degeneracy and
+splitting-to-gap information, compact Modular S/T availability, at most one
+presentation representative of each matrix type, sparse fusion rules that
+pass their recorded gates, reference-size dependence, metadata, and
+limitations. Ambiguous branches and candidates retain all stable IDs and
+source references without copying every matrix. It must not guess a phase or
+identify a topological order in prose. Missing, ambiguous, inapplicable,
+insufficient, or unresolved S, T, fusion, and size-dependence data remain
+explicit rather than being filled by an incompatible route or benchmark
+choice. A rendering receipt is available only for an explicit audit request.
 
 The row-complete v2 comprehensive diagnostics and immutable v1 replay family
 remain unchanged and retain all scientific parents. They are internal by

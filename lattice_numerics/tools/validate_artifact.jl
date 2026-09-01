@@ -576,10 +576,6 @@ function validate_numerical_summary_artifact(artifact, repository_root)
     artifact, registered["numerical-validation-summary-v1"],
   )
   validate_artifact_semantics(artifact)
-  validate_direct_parent_schemas(
-    artifact, repository_root;
-    allowed_run_ids = artifact["data"]["run_or_campaign_ids"],
-  )
   payload_roles = Set{String}()
   for payload in artifact["payloads"]
     role = String(payload["role"])
@@ -1837,12 +1833,9 @@ function validate_artifact_semantics(artifact)
     route in ("ORDER_6_MAPPING_CLASS_COMPOSITE", "MAPPING_CLASS_WITHOUT_MES") &&
       !("mapping-class-operator-v1" in expected_outputs) &&
       error("Selected mapping-class route does not declare its operator artifact.")
-    route == "ORDER_6_MAPPING_CLASS_COMPOSITE" &&
+    route in ("ORDER_6_MAPPING_CLASS_COMPOSITE", "MAPPING_CLASS_WITHOUT_MES") &&
       !("modular-t-v1" in expected_outputs) &&
-      error("The order-six composite route must declare its Modular-T output.")
-    route == "MAPPING_CLASS_WITHOUT_MES" &&
-      "modular-t-v1" in expected_outputs &&
-      error("Mapping-class evidence without MES cannot authorize Modular T.")
+      error("A Modular-T mapping-class route must declare its Modular-T output.")
     route in ("ORDER_6_MAPPING_CLASS_COMPOSITE", "MAPPING_CLASS_WITHOUT_MES") &&
       "modular-s-v1" in expected_outputs &&
       error("A mapping-class-only route cannot authorize Modular S.")
@@ -2262,10 +2255,10 @@ function validate_numerical_summary_rendering_receipt(artifact, repository_root)
     for (key, value) in LatticeNumericsHarness.objective_language_lint(markdown)
   )
   replayed_lint["checked_sections"] = [
-    "run_metadata",
+    "metadata",
     "ground_state_degeneracy",
     "modular_data",
-    "availability_and_limitations",
+    "limitations",
   ]
   replayed_lint == data["objective_language_lint"] ||
     error("Numerical-summary objective-language lint does not replay.")

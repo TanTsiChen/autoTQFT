@@ -4,7 +4,8 @@ using SHA
 using ..HarnessTypes
 using ..Renderer: canonical_json, objective_language_lint, rendering_budget_record
 
-export render_numerical_summary,
+export DEFAULT_NUMERICAL_SUMMARY_BUDGET,
+  render_numerical_summary,
   numerical_summary_rendering_receipt_data,
   numerical_summary_rendering_receipt_envelope,
   numerical_summary_renderer_source_sha256,
@@ -13,33 +14,38 @@ export render_numerical_summary,
 const RENDERER_ID = "numerical_validation_summary_renderer"
 const RENDERER_VERSION = "1"
 const TEMPLATE_VERSION = "numerical-validation-summary-markdown-v1"
+const MAXIMUM_SUMMARY_MARKDOWN_BYTES = 64 * 1024
+const MAXIMUM_LIMITATIONS = 8
 const RUN_PAYLOAD_PATTERN = r"^lattice_numerics/work/[a-z0-9][a-z0-9._-]*/(?:ed|dmrg)/[a-z0-9][a-z0-9._-]*/(?:(?:inputs/model)|outputs)/[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*$"
 const TEMPLATE_CONTRACT = join([
   "# Numerical Validation Summary",
-  "## Run metadata",
   "## 1. Ground-state degeneracy",
-  "### Per-size results",
-  "### Size dependence",
   "## 2. Modular data",
-  "### Per-size S and T",
-  "### Fusion rules",
-  "### Size dependence",
-  "## Availability and limitations",
+  "## Limitations",
   "sort:shape_family_id,size_metric_value,N_sites,size_id",
-  "sort:branch_pair_id,candidate_id,branch_id",
+  "representative:largest-validation-ready-size-per-shape-family",
+  "inline-matrices:S<=1,T<=1",
   "newline:LF",
 ], "\n") * "\n"
 
+const DEFAULT_NUMERICAL_SUMMARY_BUDGET = HarnessTypes.RenderingBudget(
+  maximum_inline_scalar_count = 64,
+  maximum_inline_vector_length = 16,
+  maximum_inline_matrix_dimension = 6,
+  maximum_inline_table_rows = 64,
+  maximum_inline_json_bytes = 4096,
+  maximum_markdown_bytes = MAXIMUM_SUMMARY_MARKDOWN_BYTES,
+  maximum_comprehensive_json_bytes = 2 * 1024 * 1024,
+)
+
 numerical_summary_renderer_source_sha256() = bytes2hex(sha256(read(@__FILE__)))
 numerical_summary_template_sha256() = bytes2hex(sha256(codeunits(TEMPLATE_CONTRACT)))
-
 artifact_data(artifact) = haskey(artifact, "data") ? artifact["data"] : artifact
 string_dict(value) = Dict{String, Any}(String(key) => child for (key, child) in pairs(value))
 
 function budget_value(budget, field)
   if budget isa AbstractDict
-    key = String(field)
-    haskey(budget, key) && return Int(budget[key])
+    haskey(budget, String(field)) && return Int(budget[String(field)])
   elseif hasproperty(budget, field)
     return Int(getproperty(budget, field))
   end
@@ -47,15 +53,7 @@ function budget_value(budget, field)
 end
 
 function validate_summary_budget(budget)
-  for field in (
-    :maximum_inline_scalar_count,
-    :maximum_inline_vector_length,
-    :maximum_inline_matrix_dimension,
-    :maximum_inline_table_rows,
-    :maximum_inline_json_bytes,
-    :maximum_markdown_bytes,
-    :maximum_comprehensive_json_bytes,
-  )
+  for field in fieldnames(HarnessTypes.RenderingBudget)
     budget_value(budget, field) >= 0 || error(
       "Numerical-summary rendering budget $(field) must be nonnegative.",
     )
@@ -63,9 +61,18 @@ function validate_summary_budget(budget)
   return budget
 end
 
+function summary_rendering_budget_record(budget)
+  record = string_dict(rendering_budget_record(budget))
+  record["policy_id"] = "numerical_summary_rendering_budget_v1"
+  record["maximum_markdown_bytes"] = min(
+    Int(record["maximum_markdown_bytes"]), MAXIMUM_SUMMARY_MARKDOWN_BYTES,
+  )
+  return record
+end
+
 function markdown_escape(value)
   return replace(
-    String(value), '&' => "&amp;", '`' => "&#96;", '|' => "\\|",
+    string(value), '&' => "&amp;", '`' => "&#96;", '|' => "\\|",
     '\n' => "<br>", '\r' => "",
   )
 end
@@ -80,309 +87,315 @@ function limitation_markdown(value)
   )
 end
 
-function matrix_shape(matrix)
-  matrix isa AbstractDict || error("Complex matrix must be an object.")
-  haskey(matrix, "real") && haskey(matrix, "imag") ||
-    error("Complex matrix lacks real or imaginary data.")
-  real_rows = matrix["real"]
-  imag_rows = matrix["imag"]
-  real_rows isa AbstractVector && imag_rows isa AbstractVector ||
-    error("Complex matrix rows must be arrays.")
-  length(real_rows) == length(imag_rows) || error("Complex matrix row counts differ.")
-  !isempty(real_rows) || error("Complex matrix must be nonempty.")
-  width = length(first(real_rows))
-  length(real_rows) == width || error("Complex matrix must be square.")
-  for index in eachindex(real_rows)
-    length(real_rows[index]) == width && length(imag_rows[index]) == width ||
-      error("Complex matrix is ragged.")
-  end
-  return length(real_rows), width
+function sorted_per_size(records)
+  return sort!(collect(records); by = record -> (
+    String(get(record, "shape_family_id", "")),
+    Float64(get(record, "size_metric_value", 0)),
+    Int(get(record, "N_sites", 0)),
+    String(record["size_id"]),
+  ))
 end
 
 function numeric_text(value)
-  value isa Real || error("Matrix entry must be real-valued JSON data.")
-  isfinite(value) || error("Matrix entry must be finite.")
+  value isa Real && !(value isa Bool) || error("Displayed value must be real-valued.")
+  isfinite(value) || error("Displayed value must be finite.")
   return canonical_json(value)
 end
 
 function complex_text(real_value, imag_value)
-  real_value isa Real && imag_value isa Real || error("Complex matrix entry is not numeric.")
-  isfinite(real_value) && isfinite(imag_value) || error("Complex matrix entry is not finite.")
-  imag_value == 0 && return numeric_text(real_value)
-  real_value == 0 && return numeric_text(imag_value) * "im"
-  sign = imag_value < 0 ? "-" : "+"
-  return numeric_text(real_value) * sign * numeric_text(abs(imag_value)) * "im"
+  real = numeric_text(real_value)
+  imag_value == 0 && return real
+  imag = numeric_text(abs(imag_value))
+  real_value == 0 && return (imag_value < 0 ? "-" : "") * imag * "im"
+  return real * (imag_value < 0 ? "-" : "+") * imag * "im"
 end
 
-function sanitized_role(value)
-  role = lowercase(replace(String(value), r"[^A-Za-z0-9_]+" => "_"))
-  role = strip(role, '_')
-  isempty(role) && (role = "summary_value")
-  isletter(first(role)) || (role = "value_" * role)
-  return ncodeunits(role) <= 80 ? role : first(role, 63) * "_" *
-    bytes2hex(sha256(codeunits(role)))[1:16]
+function matrix_shape(matrix)
+  matrix isa AbstractDict && haskey(matrix, "real") && haskey(matrix, "imag") ||
+    error("Displayed complex matrix must contain real and imag arrays.")
+  real_rows, imag_rows = matrix["real"], matrix["imag"]
+  real_rows isa AbstractVector && imag_rows isa AbstractVector && !isempty(real_rows) ||
+    error("Displayed complex matrix must be a nonempty square array.")
+  length(real_rows) == length(imag_rows) || error("Complex matrix row counts differ.")
+  dimension = length(real_rows)
+  for index in eachindex(real_rows)
+    length(real_rows[index]) == dimension && length(imag_rows[index]) == dimension ||
+      error("Displayed complex matrix must be square and non-ragged.")
+    for column in 1:dimension
+      numeric_text(real_rows[index][column])
+      numeric_text(imag_rows[index][column])
+    end
+  end
+  return dimension
 end
 
-function externalize_value!(payloads, value, role, payload_writer; shape = Int[])
-  payload_writer === nothing && error("Oversized summary values require a payload writer.")
-  bytes = canonical_json(value) * "\n"
-  digest = bytes2hex(sha256(codeunits(bytes)))
-  normalized_role = sanitized_role(role)
-  any(payload -> String(payload["role"]) == normalized_role, payloads) &&
-    error("Numerical summary repeats external payload role $(normalized_role).")
-  path = payload_writer(normalized_role, bytes, digest)
-  record = Dict{String, Any}(
-    "role" => normalized_role,
-    "path" => String(path),
-    "media_type" => "application/json",
-    "sha256" => digest,
-    "byte_count" => ncodeunits(bytes),
-    "shape" => shape,
-  )
-  push!(payloads, record)
-  return "External payload: `$(record["path"])`; SHA-256: `$(digest)`; shape: `$(canonical_json(shape))`."
-end
-
-function source_role_token(source)
-  source isa AbstractDict || error("Externalized scientific values require a source reference.")
-  identity = join([
-    String(get(source, "artifact_type", "")),
-    String(get(source, "artifact_id", "")),
-    String(get(source, "path", "")),
-    String(get(source, "sha256", "")),
-    String(get(source, "source_locator", "")),
-  ], "\n")
-  isempty(replace(identity, "\n" => "")) && error("Source reference identity is empty.")
-  artifact_token = sanitized_role(get(source, "artifact_id", "source"))
-  return "$(artifact_token)_$(bytes2hex(sha256(codeunits(identity)))[1:16])"
-end
-
-function matrix_markdown!(payloads, matrix, role, payload_writer, budget)
-  rows, columns = matrix_shape(matrix)
-  json_bytes = ncodeunits(canonical_json(matrix))
-  scalar_count = 2rows * columns
-  external = max(rows, columns) > budget_value(budget, :maximum_inline_matrix_dimension) ||
-    scalar_count > budget_value(budget, :maximum_inline_scalar_count) ||
-    json_bytes > budget_value(budget, :maximum_inline_json_bytes)
-  external && return externalize_value!(
-    payloads, matrix, role, payload_writer; shape = [rows, columns],
-  )
-  lines = String[]
-  for row in 1:rows
-    entries = [
+function inline_matrix(matrix, budget)
+  dimension = matrix_shape(matrix)
+  scalar_count = 2dimension^2
+  dimension <= budget_value(budget, :maximum_inline_matrix_dimension) || return nothing
+  scalar_count <= budget_value(budget, :maximum_inline_scalar_count) || return nothing
+  ncodeunits(canonical_json(matrix)) <= budget_value(budget, :maximum_inline_json_bytes) ||
+    return nothing
+  return join([
+    "`[" * join([
       complex_text(matrix["real"][row][column], matrix["imag"][row][column])
-      for column in 1:columns
-    ]
-    push!(lines, "`[" * join(entries, ", ") * "]`")
-  end
-  return join(lines, "  \n")
+      for column in 1:dimension
+    ], ", ") * "]`" for row in 1:dimension
+  ], "  \n")
 end
 
-function structured_markdown!(payloads, value, role, payload_writer, budget; shape = Int[])
-  encoded = canonical_json(value)
-  scalar_count = function count_scalars(item)
-    item === nothing && return 0
-    item isa AbstractDict && return sum(count_scalars(child) for child in values(item); init = 0)
-    (item isa AbstractVector || item isa Tuple) &&
-      return sum(count_scalars(child) for child in item; init = 0)
-    return 1
-  end
-  if ncodeunits(encoded) > budget_value(budget, :maximum_inline_json_bytes) ||
-      count_scalars(value) > budget_value(budget, :maximum_inline_scalar_count)
-    return externalize_value!(payloads, value, role, payload_writer; shape = shape)
-  end
-  return "`$(markdown_escape(encoded))`"
-end
-
-function value_text(record)
-  record isa AbstractDict || return canonical_json(record)
-  value = get(record, "value", nothing)
-  return value === nothing ? "-" : canonical_json(value)
-end
-
-function render_run_metadata!(io, data)
-  println(io, "| Field | Value |")
-  println(io, "| --- | --- |")
-  println(io, "| Summary ID | `", markdown_escape(data["summary_id"]), "` |")
-  println(io, "| Model ID | `", markdown_escape(data["model_id"]), "` |")
-  println(io, "| Run or campaign IDs | `", markdown_escape(canonical_json(data["run_or_campaign_ids"])), "` |")
-  println(io, "| System sizes | `", markdown_escape(canonical_json(data["system_sizes"])), "` |")
-  println(io, "| Generation status | `", markdown_escape(data["generation_status"]), "` |")
-end
-
-function render_ground_table!(io, records)
-  println(io, "| Size | Degeneracy q | Splitting δ | Gap Δ | δ/Δ | Conservative upper bound | Status |")
-  println(io, "| --- | --- | --- | --- | --- | --- | --- |")
-  for record in records
-    println(
-      io,
-      "| `", markdown_escape(record["size_id"]), "` | ",
-      markdown_escape(value_text(record["degeneracy"])), " | ",
-      markdown_escape(value_text(record["splitting"])), " | ",
-      markdown_escape(value_text(record["gap"])), " | ",
-      markdown_escape(value_text(record["splitting_to_gap_ratio"])), " | ",
-      markdown_escape(value_text(record["splitting_to_gap_ratio_upper"])), " | `",
-      markdown_escape(record["ratio_status"]), "` |",
-    )
-  end
-end
-
-function render_ground_dependence!(io, dependence)
-  println(io, "- Status: `", dependence["status"], "`.")
-  println(io, "- Size metric: `", canonical_json(dependence["size_metric"]), "`.")
-  println(io, "- Shape-family handling: `", dependence["shape_family_handling"], "`.")
-  q_sequence = [
-    Dict(
-      "size_id" => item["size_id"],
-      "shape_family_id" => item["shape_family_id"],
-      "size_metric_value" => item["size_metric_value"],
-      "q" => item["degeneracy"]["value"],
-    ) for item in dependence["degeneracy_sequence"]
-  ]
-  ratio_sequence = [
-    Dict(
-      "size_id" => item["size_id"],
-      "shape_family_id" => item["shape_family_id"],
-      "size_metric_value" => item["size_metric_value"],
-      "ratio" => item["ratio"]["value"],
-      "ratio_status" => item["ratio"]["status"],
-      "upper_bound" => item["conservative_upper_bound"]["value"],
-    ) for item in dependence["ratio_sequence"]
-  ]
-  println(io, "- Ordered degeneracy sequence: `", markdown_escape(canonical_json(q_sequence)), "`.")
-  println(io, "- Dimension consistency: `", canonical_json(dependence["dimension_consistency"]), "`.")
-  println(io, "- Ordered ratio sequence: `", markdown_escape(canonical_json(ratio_sequence)), "`.")
-  trend = dependence["ratio_trend"]
-  trend_record = Dict{String, Any}(
-    "status" => trend["status"],
-    "selected_fit" => trend["selected_fit"],
-    "thermodynamic_estimate" => trend["thermodynamic_estimate"],
-    "confidence_interval" => trend["confidence_interval"],
-    "model_spread" => get(trend, "model_spread", nothing),
-    "bootstrap_or_resampling" => get(trend, "bootstrap_or_resampling", nothing),
-    "leave_one_out" => get(trend, "leave_one_out", nothing),
+function render_metadata!(io, data)
+  sizes = length(data["system_sizes"])
+  runs = join(markdown_escape.(String.(data["run_or_campaign_ids"])), ", ")
+  println(
+    io, "Model `", markdown_escape(data["model_id"]), "` · run/campaign `", runs,
+    "` · ", sizes, sizes == 1 ? " size" : " sizes", " · status `",
+    markdown_escape(data["generation_status"]), "`",
   )
-  println(io, "- Ratio trend and extrapolation: `", markdown_escape(canonical_json(trend_record)), "`.")
 end
 
-function render_s_and_t!(io, per_size, payloads, payload_writer, budget)
-  for record in per_size
-    size_id = String(record["size_id"])
-    s = record["s"]
-    t = record["t"]
-    println(io, "- Size `", markdown_escape(size_id), "`: S status `", s["status"],
-      "`; T status `", t["status"], "`; T outcome `", t["outcome"], "`.")
-    for branch in get(s, "branches", Any[])
-      println(io)
-      println(
-        io, "  S branch `", markdown_escape(branch["branch_pair_id"]), "`; role `",
-        branch["matrix_role"], "`; source `", branch["source_version"], "`; quality `",
-        branch["quality_status"], "`.",
-      )
-      println(io)
-      println(io, matrix_markdown!(
-        payloads, branch["matrix"],
-        "s_$(size_id)_$(branch["branch_pair_id"])_$(source_role_token(branch["source"]))",
-        payload_writer, budget,
-      ))
-    end
-    for candidate in get(t, "candidates", Any[])
-      println(io)
-      println(
-        io, "  T candidate `", markdown_escape(candidate["candidate_id"]),
-        "`; vacuum label `", candidate["vacuum_label_status"],
-        "`; common phase `", candidate["common_phase_status"], "`.",
-      )
-      println(io)
-      println(io, matrix_markdown!(
-        payloads, candidate["matrix"],
-        "t_$(size_id)_$(candidate["candidate_id"])_$(source_role_token(candidate["source"]))",
-        payload_writer, budget,
-      ))
-    end
-  end
+ratio_text(record) = record["splitting_to_gap_ratio"] === nothing ? "N/A" : begin
+  text = numeric_text(record["splitting_to_gap_ratio"])
+  upper = get(record, "splitting_to_gap_ratio_upper", nothing)
+  upper === nothing ? text : "$(text) (upper $(numeric_text(upper)))"
 end
 
-function render_fusion!(io, per_size, payloads, payload_writer, budget)
-  any_branch = false
-  for record in per_size
-    fusion = record["fusion"]
+function render_ground!(io, ground, row_limit)
+  records = sorted_per_size(ground["per_size"])
+  shown = first(records, min(length(records), row_limit))
+  println(io, "| Size | Degeneracy q | Splitting / gap | Status |")
+  println(io, "| --- | ---: | ---: | --- |")
+  for record in shown
     println(
-      io, "- Size `", markdown_escape(record["size_id"]), "`: status `",
-      fusion["status"], "`; isomorphism classes `",
-      markdown_escape(canonical_json(fusion["isomorphism_classes"])), "`.",
+      io, "| `", markdown_escape(record["size_id"]), "` | ",
+      numeric_text(record["degeneracy"]), " | ", ratio_text(record), " | `",
+      markdown_escape(record["status"]), "` |",
     )
-    for branch in get(fusion, "branches", Any[])
-      any_branch = true
-      println(
-        io, "  Branch `", markdown_escape(branch["branch_id"]), "`; vacuum index `",
-        branch["vacuum_index"], "`; identity object `", canonical_json(branch["identity_object"]),
-        "`; class `", markdown_escape(branch["fusion_ring_isomorphism_class"]), "`.",
-      )
-      table = branch["rounded_fusion_table"]
-      dimension = length(table)
-      println(io, "  Fusion table: ", structured_markdown!(
-        payloads, table,
-        "fusion_$(record["size_id"])_$(branch["branch_id"])_$(source_role_token(branch["source"]))",
-        payload_writer, budget; shape = [dimension, dimension, dimension],
-      ))
-      println(io, "  Validation: `", markdown_escape(canonical_json(branch["validation_metrics"])), "`.")
-    end
   end
-  isempty(per_size) && println(io, "No per-size Modular records are available.")
-  return any_branch
+  length(shown) < length(records) && println(
+    io, "\n", length(records) - length(shown),
+    " additional size records are available in the concise JSON.",
+  )
+
+  dependence = ground["size_dependence"]
+  families = sort!(unique(String(get(record, "shape_family_id", "")) for record in records))
+  for family in families
+    family_records = filter(record -> String(get(record, "shape_family_id", "")) == family, records)
+    q_values = join((numeric_text(record["degeneracy"]) for record in family_records), " → ")
+    ratios = join((record["splitting_to_gap_ratio"] === nothing ? "N/A" :
+      numeric_text(record["splitting_to_gap_ratio"]) for record in family_records), " → ")
+    prefix = length(families) == 1 ? "" : "$(markdown_escape(family)): "
+    println(io, "\n", prefix, "q: ", q_values)
+    println(io, prefix, "splitting/gap: ", ratios)
+  end
+  println(io, "trend: `", markdown_escape(dependence["ratio_trend_status"]),
+    "`; degeneracy: `", markdown_escape(dependence["degeneracy_consistency"]), "`")
 end
 
-function render_modular_dependence!(io, dependence, payloads, payload_writer, budget)
-  println(io, "- Status: `", dependence["status"], "`.")
-  println(io, "- Size metric: `", canonical_json(dependence["size_metric"]), "`.")
-  println(io, "- Shape-family handling: `", dependence["shape_family_handling"], "`.")
-  println(io, "- S comparisons: ", structured_markdown!(
-    payloads, dependence["s_comparisons"], "modular_s_size_comparisons",
-    payload_writer, budget; shape = [length(dependence["s_comparisons"])],
-  ))
-  println(io, "- T comparisons: ", structured_markdown!(
-    payloads, dependence["t_comparisons"], "modular_t_size_comparisons",
-    payload_writer, budget; shape = [length(dependence["t_comparisons"])],
-  ))
-  println(io, "- T unresolved or insufficient pairs: ", structured_markdown!(
-    payloads, dependence["t_unresolved_pairs"], "modular_t_unresolved_pairs",
-    payload_writer, budget; shape = [length(dependence["t_unresolved_pairs"])],
-  ))
-  println(io, "- T tie tolerance: `", canonical_json(dependence["t_tie_tolerance"]), "`.")
-  println(io, "- Fusion comparisons: ", structured_markdown!(
-    payloads, dependence["fusion_comparisons"], "fusion_size_comparisons",
-    payload_writer, budget; shape = [length(dependence["fusion_comparisons"])],
-  ))
+function status_text(section, id_key)
+  status = String(section["status"])
+  ids = String.(get(section, id_key, Any[]))
+  isempty(ids) && return status
+  return status * " (" * join(markdown_escape.(ids), ", ") * ")"
+end
+
+function representative_records(modular)
+  by_key = Dict(
+    (String(record["shape_family_id"]), String(record["size_id"])) => record
+    for record in modular["per_size"]
+  )
+  records = Any[]
+  for selection in sort!(collect(get(modular, "representative_sizes", Any[])); by = item ->
+      (String(item["shape_family_id"]), String(item["size_id"])))
+    key = (String(selection["shape_family_id"]), String(selection["size_id"]))
+    haskey(by_key, key) && push!(records, by_key[key])
+  end
+  return records
+end
+
+function render_matrix_representatives!(io, modular, budget)
+  representatives = representative_records(modular)
+  for (label, key) in (("S", "s"), ("T", "t"))
+    displayed = false
+    for record in representatives
+      section = record[key]
+      matrix = get(section, "representative_matrix", nothing)
+      matrix === nothing && continue
+      println(
+        io, "\nRepresentative ", label, " for `", markdown_escape(record["size_id"]),
+        "` (", markdown_escape(record["shape_family_id"]), "):",
+      )
+      rendered = inline_matrix(matrix, budget)
+      if rendered === nothing
+        println(io, "Matrix dimensions exceed the compact inline budget; use its recorded source reference.")
+      else
+        println(io, rendered)
+      end
+      displayed = true
+      break
+    end
+    displayed && continue
+    ambiguous_index = findfirst(
+      record -> String(record[key]["status"]) == "AMBIGUOUS", representatives,
+    )
+    ambiguous = ambiguous_index === nothing ? nothing : representatives[ambiguous_index]
+    if ambiguous !== nothing
+      id_key = key == "s" ? "branch_ids" : "candidate_ids"
+      ids = join(markdown_escape.(String.(ambiguous[key][id_key])), ", ")
+      println(
+        io, "\n", label, " is ambiguous at `", markdown_escape(ambiguous["size_id"]),
+        "`: ", key == "s" ? "branches " : "candidates ", ids,
+        ". Full matrices are available through the recorded source references.",
+      )
+    end
+  end
+end
+
+function rule_text(rule)
+  outputs = String[]
+  for output in rule["outputs"]
+    object = markdown_escape(output["object"])
+    multiplicity = Int(output["multiplicity"])
+    push!(outputs, multiplicity == 1 ? object : "$(multiplicity) $(object)")
+  end
+  result = isempty(outputs) ? "0" : join(outputs, " + ")
+  return "$(markdown_escape(rule["left_object"])) × " *
+    "$(markdown_escape(rule["right_object"])) = $(result)"
+end
+
+function render_fusion!(io, modular, rule_set_limit)
+  seen = Set{String}()
+  count = 0
+  for record in representative_records(modular)
+    for rule_set in get(record["fusion"], "nonzero_rule_sets", Any[])
+      class_id = String(rule_set["isomorphism_class"])
+      class_id in seen && continue
+      count >= rule_set_limit && return
+      push!(seen, class_id)
+      count += 1
+      println(
+        io, "\nFusion class `", markdown_escape(class_id), "` (status `",
+        markdown_escape(record["fusion"]["status"]), "`):",
+      )
+      for rule in rule_set["rules"]
+        println(io, "- ", rule_text(rule))
+      end
+    end
+  end
+end
+
+distance_text(value) = value === nothing ? "—" : numeric_text(value)
+
+function render_modular_dependence!(io, dependence, row_limit)
+  remaining = row_limit
+  for family in sort!(collect(get(dependence, "shape_families", Any[])); by = item ->
+      String(item["shape_family_id"]))
+    println(
+      io, "\nReference for `", markdown_escape(family["shape_family_id"]), "`: `",
+      markdown_escape(family["reference_size_id"]), "`.",
+    )
+    println(io, "\n| Size | S distance to reference | T distance to reference | Fusion class | Status |")
+    println(io, "| --- | ---: | ---: | --- | --- |")
+    rows = sort!(collect(family["rows"]); by = row -> String(row["size_id"]))
+    for row in first(rows, min(length(rows), remaining))
+      println(
+        io, "| `", markdown_escape(row["size_id"]), "` | ",
+        distance_text(row["s_distance"]), " | ", distance_text(row["t_distance"]),
+        " | `", markdown_escape(row["fusion_class_status"]), "` | `",
+        markdown_escape(row["status"]), "` |",
+      )
+      remaining -= 1
+    end
+    remaining == 0 && return
+  end
+end
+
+function render_modular!(io, modular, budget)
+  records = sorted_per_size(modular["per_size"])
+  shown = first(records, min(length(records), budget_value(budget, :maximum_inline_table_rows)))
+  println(io, "| Size | S | T | Fusion |")
+  println(io, "| --- | --- | --- | --- |")
+  for record in shown
+    println(
+      io, "| `", markdown_escape(record["size_id"]), "` | `",
+      status_text(record["s"], "branch_ids"), "` | `",
+      status_text(record["t"], "candidate_ids"), "` | `",
+      status_text(record["fusion"], "branch_ids"), "` |",
+    )
+  end
+  println(io, "\nJoint S/T compatibility: `", markdown_escape(modular["joint_st_compatibility"]), "`.")
+  render_matrix_representatives!(io, modular, budget)
+  render_fusion!(io, modular, budget_value(budget, :maximum_inline_table_rows))
+  render_modular_dependence!(
+    io, modular["size_dependence"], budget_value(budget, :maximum_inline_table_rows),
+  )
 end
 
 function collect_limitations(summary, data)
-  limitations = String.(get(summary, "limitations", Any[]))
-  ground = data["ground_state_degeneracy"]
-  modular = data["modular_data"]
-  append!(limitations, String.(get(ground["size_dependence"], "limitations", Any[])))
-  append!(limitations, String.(get(ground["size_dependence"]["ratio_trend"], "limitations", Any[])))
-  append!(limitations, String.(get(modular["size_dependence"], "limitations", Any[])))
-  ground["status"] == "COMPLETE" || push!(
-    limitations, "ground-state degeneracy section status: $(ground["status"])",
+  values = String.(get(summary, "limitations", Any[]))
+  append!(values, String.(get(data["ground_state_degeneracy"]["size_dependence"], "limitations", Any[])))
+  append!(values, String.(get(data["modular_data"]["size_dependence"], "limitations", Any[])))
+  forbidden = (
+    "never uses independent row or column phases",
+    "not extrapolated to the thermodynamic limit",
+    "compared only by canonical ring isomorphism class",
   )
-  modular["status"] == "COMPLETE" || push!(
-    limitations, "Modular data section status: $(modular["status"])",
+  filtered = sort!(unique(strip(value) for value in values
+    if !isempty(strip(value)) && !occursin("NOT_APPLICABLE", value) &&
+      !any(fragment -> occursin(fragment, value), forbidden)))
+  if length(filtered) > MAXIMUM_LIMITATIONS
+    filtered = vcat(
+      first(filtered, MAXIMUM_LIMITATIONS - 1),
+      ["Additional limitations are recorded in the concise JSON."],
+    )
+  end
+  return filtered
+end
+
+function summary_markdown(summary, data, budget, limitations)
+  io = IOBuffer()
+  println(io, "# Numerical Validation Summary\n")
+  render_metadata!(io, data)
+  println(io, "\n## 1. Ground-state degeneracy\n")
+  render_ground!(
+    io, data["ground_state_degeneracy"],
+    budget_value(budget, :maximum_inline_table_rows),
   )
-  for record in modular["per_size"]
-    for key in ("s", "t", "fusion")
-      status = String(record[key]["status"])
-      status == "AVAILABLE" || push!(
-        limitations, "$(uppercase(key)) at size $(record["size_id"]): $(status)",
-      )
+  println(io, "\n## 2. Modular data\n")
+  render_modular!(io, data["modular_data"], budget)
+  println(io, "\n## Limitations")
+  if isempty(limitations)
+    println(io, "\n- None recorded.")
+  else
+    for limitation in limitations
+      println(io, "\n- ", limitation_markdown(limitation))
     end
   end
-  return sort!(unique(filter(!isempty, strip.(limitations))))
+  return String(take!(io))
+end
+
+function fallback_markdown(data, limitations)
+  io = IOBuffer()
+  println(io, "# Numerical Validation Summary\n")
+  render_metadata!(io, data)
+  println(io, "\n## 1. Ground-state degeneracy\n")
+  println(io, "Compact per-size results are available in the accompanying JSON.")
+  println(io, "\n## 2. Modular data\n")
+  println(io, "Compact Modular results and source references are available in the accompanying JSON.")
+  println(io, "\n## Limitations")
+  if isempty(limitations)
+    println(io, "\n- None recorded.")
+  else
+    for limitation in limitations
+      println(io, "\n- ", limitation_markdown(limitation))
+    end
+  end
+  return String(take!(io))
 end
 
 function render_numerical_summary(
   summary;
-  budget = HarnessTypes.DEFAULT_RENDERING_BUDGET,
+  budget = DEFAULT_NUMERICAL_SUMMARY_BUDGET,
   payload_writer = nothing,
   language = "en",
 )
@@ -394,71 +407,29 @@ function render_numerical_summary(
   data = artifact_data(summary)
   Bool(data["source_selection_policy"]["benchmark_oracle_used"]) &&
     error("A numerical summary cannot use a benchmark oracle.")
-  payloads = Any[]
-  io = IOBuffer()
-  println(io, "# Numerical Validation Summary")
-  println(io)
-  println(io, "## Run metadata")
-  println(io)
-  render_run_metadata!(io, data)
-  println(io)
-  println(io, "## 1. Ground-state degeneracy")
-  println(io)
-  println(io, "### Per-size results")
-  println(io)
-  render_ground_table!(io, data["ground_state_degeneracy"]["per_size"])
-  println(io)
-  println(io, "### Size dependence")
-  println(io)
-  render_ground_dependence!(io, data["ground_state_degeneracy"]["size_dependence"])
-  println(io)
-  println(io, "## 2. Modular data")
-  println(io)
-  println(io, "### Per-size S and T")
-  println(io)
-  render_s_and_t!(
-    io, data["modular_data"]["per_size"], payloads, payload_writer, budget,
-  )
-  println(io)
-  println(io, "### Fusion rules")
-  println(io)
-  render_fusion!(io, data["modular_data"]["per_size"], payloads, payload_writer, budget)
-  println(io)
-  println(io, "### Size dependence")
-  println(io)
-  render_modular_dependence!(
-    io, data["modular_data"]["size_dependence"], payloads, payload_writer, budget,
-  )
-  println(io)
-  println(io, "## Availability and limitations")
   limitations = collect_limitations(summary, data)
-  if isempty(limitations)
-    println(io)
-    println(io, "- No recorded limitations.")
-  else
-    for limitation in limitations
-      println(io)
-      println(io, "- ", limitation_markdown(limitation))
-    end
+  markdown = summary_markdown(summary, data, budget, limitations)
+  maximum_bytes = min(
+    budget_value(budget, :maximum_markdown_bytes), MAXIMUM_SUMMARY_MARKDOWN_BYTES,
+  )
+  if ncodeunits(markdown) > maximum_bytes
+    markdown = fallback_markdown(data, limitations)
   end
-  markdown = String(take!(io))
-  ncodeunits(markdown) <= budget_value(budget, :maximum_markdown_bytes) ||
-    error("Numerical summary Markdown exceeds the registered rendering budget.")
+  ncodeunits(markdown) <= maximum_bytes || error(
+    "The configured Markdown budget is too small for the fixed summary headings.",
+  )
   lint = string_dict(objective_language_lint(markdown))
   lint["checked_sections"] = [
-    "run_metadata",
-    "ground_state_degeneracy",
-    "modular_data",
-    "availability_and_limitations",
+    "metadata", "ground_state_degeneracy", "modular_data", "limitations",
   ]
   Bool(lint["passed"]) || error("Objective-language lint rejected numerical summary Markdown.")
-  sort!(payloads; by = payload -> (String(payload["role"]), String(payload["path"])))
+  payload_writer
   return (
     markdown = markdown,
-    externalized_payloads = payloads,
+    externalized_payloads = Any[],
     objective_language_lint = lint,
     markdown_bytes = ncodeunits(markdown),
-    rendering_budget = rendering_budget_record(budget),
+    rendering_budget = summary_rendering_budget_record(budget),
   )
 end
 
@@ -523,23 +494,20 @@ function numerical_summary_rendering_receipt_envelope(
   source_id == String(source_summary["artifact_id"]) || error(
     "Rendering receipt source ID differs from the source summary.",
   )
-  output_payload = Dict{String, Any}(
+  payloads = Any[Dict{String, Any}(
     "role" => "rendered_markdown",
     "path" => String(data["output_markdown_path"]),
     "media_type" => "text/plain",
     "sha256" => String(data["output_markdown_sha256"]),
-  )
-  external_payloads = Any[
-    Dict{String, Any}(
-      "role" => String(payload["role"]),
-      "path" => String(payload["path"]),
-      "media_type" => String(payload["media_type"]),
-      "sha256" => String(payload["sha256"]),
-    ) for payload in data["externalized_payloads"]
-  ]
-  payloads = vcat([output_payload], external_payloads)
-  payload_roles = String[String(payload["role"]) for payload in payloads]
-  length(payload_roles) == length(unique(payload_roles)) || error(
+  )]
+  append!(payloads, Any[Dict{String, Any}(
+    "role" => String(payload["role"]),
+    "path" => String(payload["path"]),
+    "media_type" => String(payload["media_type"]),
+    "sha256" => String(payload["sha256"]),
+  ) for payload in data["externalized_payloads"]])
+  roles = String[String(payload["role"]) for payload in payloads]
+  length(roles) == length(unique(roles)) || error(
     "Rendering receipt payload roles must be unique.",
   )
   implementation = get(metadata, "implementation", Dict{String, Any}(
@@ -576,11 +544,8 @@ function numerical_summary_rendering_receipt_envelope(
       "physical_scope", "lossless_transform", "search_control", "operational_stop",
     ) || error("Rendering receipt numerical control has an invalid semantic role.")
   end
-  control_names = String[
-    String(control["name"]) for control in numerical_controls
-    if control isa AbstractDict && haskey(control, "name")
-  ]
-  length(control_names) == length(unique(control_names)) || error(
+  names = String[String(control["name"]) for control in numerical_controls]
+  length(names) == length(unique(names)) || error(
     "Rendering receipt numerical-control names must be unique.",
   )
   limitations = sort!(unique(String.(get(metadata, "limitations", Any[]))))

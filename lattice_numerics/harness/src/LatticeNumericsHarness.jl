@@ -60,7 +60,8 @@ using .Exporter: export_diagnostics, validate_export_allowlist, export_manifest_
 using .NumericalSummary: assemble_numerical_validation_summary,
   assemble_numerical_validation_summary_artifact, numerical_summary_envelope,
   validate_modular_data_series_semantics, validate_modular_data_series_closure
-using .NumericalSummaryRenderer: render_numerical_summary,
+using .NumericalSummaryRenderer: DEFAULT_NUMERICAL_SUMMARY_BUDGET,
+  render_numerical_summary,
   numerical_summary_rendering_receipt_data, numerical_summary_rendering_receipt_envelope,
   numerical_summary_renderer_source_sha256, numerical_summary_template_sha256
 using .WorkspaceLifecycle: WorkspaceBusyError, WorkspaceSafetyError,
@@ -115,7 +116,7 @@ export RenderingBudget, DEFAULT_RENDERING_BUDGET,
   assemble_numerical_validation_summary, assemble_numerical_validation_summary_artifact,
   numerical_summary_envelope, validate_modular_data_series_semantics,
   validate_modular_data_series_closure,
-  render_numerical_summary,
+  DEFAULT_NUMERICAL_SUMMARY_BUDGET, render_numerical_summary,
   numerical_summary_rendering_receipt_data, numerical_summary_rendering_receipt_envelope,
   numerical_summary_renderer_source_sha256, numerical_summary_template_sha256,
   WorkspaceBusyError, WorkspaceSafetyError, WORKSPACE_LIFECYCLE_SOURCE_SHA256,

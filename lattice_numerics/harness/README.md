@@ -27,9 +27,9 @@ matrices, or a physical phase diagnosis.
 - Harness stages consume typed, hashed parents and create child metadata,
   receipts, reports, Markdown, and exports. They never rewrite a scientific
   parent artifact.
-- The numerical-validation summary and its rendering receipt are an additive
-  family. They do not remove rows from the comprehensive v2 report or alter
-  the immutable v1 report and export families.
+- The numerical-validation summary and its optional audit receipt are an
+  additive family. They do not remove rows from the comprehensive v2 report
+  or alter the immutable v1 report and export families.
 - Blind diagnostics cannot bind benchmark or candidate-topology parents.
   Benchmark comparison remains a separately eligible post-seal stage.
 
@@ -62,7 +62,7 @@ implementation is split into:
   source/artifact closure, report replay, and role-specific benchmark
   eligibility.
 
-The concise field-level closure validator is
+The concise direct-parent and displayed-value validator is
 `lattice_numerics/harness/src/validation/NumericalSummaryValidation.jl`.
 
 ## Concise numerical-summary surface
@@ -72,15 +72,14 @@ For a run with validated scientific parents, the default surfaced files are:
 ```text
 lattice_numerics/work/<source-id>/<method>/<run-id>/outputs/summary/
 ├── numerical_validation_summary.json
-├── numerical_validation_summary.md
-├── numerical_validation_summary_rendering_receipt.json
-└── payloads/                         # created only when required by the budget
+└── numerical_validation_summary.md
 ```
 
-The structured artifact retains field-level source locators. Its Markdown has
+The structured artifact keeps each full source identity once in a top-level
+registry and uses compact source ID plus locator references. Its Markdown has
 only compact metadata, ground-state degeneracy and splitting-to-gap results,
-Modular S and T, validated fusion rules, their size dependence, and explicit
-availability and limitations. It never supplies a phase guess or a narrative
+Modular S and T, validated sparse fusion rules, reference-size dependence, and
+explicit limitations. It never supplies a phase guess or a narrative
 identification of topological order.
 
 S and T fields are always present even when a registered route supplies only
@@ -94,20 +93,16 @@ too few compatible sizes, unresolved shared labels, and genuinely
 inapplicable routes remain distinguishable as `INSUFFICIENT_DATA`,
 `UNRESOLVED`, and `NOT_APPLICABLE`.
 
-Size-series comparison keeps raw/blind-aligned S separate from conditioned
-diagnostics. Multiple same-role S branches retain their branch IDs and full
-cross-size comparison inventory. A standalone series must project its physical
-size metadata exactly from one typed ground-space-series parent. T binds the
-shared anyon-label permutation and comparison mode to one passing
-`modular_t_candidate_alignment_v1` validation receipt over the exact T parents
-and exact candidate, tie-tolerance, comparison, and unresolved-pair ledgers,
-and may remove at most one recorded common phase for a permitted projective
-comparison; it never uses independent row and column phases. Repository-aware
-artifact validation replays typed parent matrices and the complete set of best
-candidate ties.
-Fusion is compared by canonical ring isomorphism class. Fewer than two compatible sizes gives
-`INSUFFICIENT_DATA`; the harness does not invent a thermodynamic matrix-entry
-fit.
+Size-series comparison uses the largest physical size in each shape family as
+its reference and emits at most `N-1` rows. Multiple S branches or T candidates
+retain all stable IDs as `AMBIGUOUS`; they do not generate a Cartesian search
+or a minimum-distance selection. T applies each size's own permutation before
+comparison in a shared canonical label order and may remove at most one common
+unit phase for projective comparison. Without a shared order, cross-size T is
+`UNRESOLVED` while independent per-size T remains reportable. Fusion is
+compared by canonical ring isomorphism class. Fewer than two compatible sizes
+gives `INSUFFICIENT_DATA`; the harness does not invent a thermodynamic
+matrix-entry fit.
 
 The standalone summary entry points are:
 
@@ -117,9 +112,11 @@ julia --project=<ignored-diagnostics-environment> \
   summary-request.json numerical_validation_summary.json
 julia --project=<ignored-diagnostics-environment> \
   lattice_numerics/tools/render_numerical_validation_summary.jl \
-  render-request.json numerical_validation_summary.md \
-  numerical_validation_summary_rendering_receipt.json
+  render-request.json numerical_validation_summary.md
 ```
+
+Pass `numerical_validation_summary_rendering_receipt.json` as the optional
+third renderer argument only for an explicit audit receipt.
 
 The existing comprehensive v2 assembly, renderer, validator, and deterministic
 diagnostic exporter remain operational and row-complete. They are surfaced

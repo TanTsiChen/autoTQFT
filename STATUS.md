@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,411 executable sources:
-58 `live-core`, 1,353 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,409 executable sources:
+58 `live-core`, 1,351 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -671,6 +671,22 @@ terminal selected-scope partitioning. This removes a misleading alternate
 partition envelope, not category identity or equivalence capability.
 Lifecycle coverage is now 58 `live-core`, 1,353 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
+
+The thirty-first P1-R unit removes the unconsumed multiplicity-free complete-N-
+fibre-to-C7 handoff, its focused control, and its private schema: 896 lines.
+The handoff revalidated two complete scalar N/F/R coordinate universes and
+replayed an already-computed complete based-ring-isomorphism fibre only to
+record either an empty-fibre exclusion or that exact C7 was still required. It
+never executed C7, decided equivalence, persisted a result, or granted any
+authority, and its planned category-reference adapter was never implemented.
+Static caller, gate, task, result, external-work, path, digest, and process
+review finds no consumer. Its unchanged 75-callpoint and semantic control
+passes before removal. After removal the retained complete-N-fibre owner,
+candidate-centered exact scalar equivalence, proved-parent C7 executor, and
+complete finite-symmetry verification/identity/evidence vertical pass. This
+removes an authority-false routing envelope, not the based-ring-isomorphism,
+exact pair-equivalence, or SP2 capability. Lifecycle coverage is now 58
+`live-core`, 1,351 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

@@ -515,6 +515,23 @@ qualified equivalence proposition, not revive a byte-equality envelope as a
 second partition framework. Lifecycle coverage is now 58 `live-core`, 1,353
 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
+The thirty-first closed unit removes the unconsumed multiplicity-free
+complete-N-fibre-to-C7 handoff, its focused control, and its private schema:
+896 lines. The wrapper validated complete scalar N/F/R coordinate universes
+and replayed an already-computed complete based-ring-isomorphism fibre, but it
+did not execute C7 or decide equivalence; its only output said either that an
+empty fibre supplied a necessary exclusion or that the existing exact C7
+executor was still required. Its proposed category-reference adapter was never
+implemented, and no caller, gate, task, result, external-work root, source
+binding, or process selected it. The unchanged semantic and 75-callpoint
+control passes before removal. The retained complete-N-fibre primary and
+independent replay, candidate-centered exact equivalent/distinct/N-only
+controls, proved-parent C7 execution, and complete finite-symmetry vertical
+pass after removal. Future pair comparison uses those existing scientific
+owners directly rather than reminting an authority-false routing receipt.
+Lifecycle coverage is now 58 `live-core`, 1,351 `claim-scoped`, 0 `historical`,
+and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

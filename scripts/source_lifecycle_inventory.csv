@@ -897,8 +897,6 @@ prototype/mult_control.py,claim-scoped
 prototype/mult_control_a4_twisted.py,claim-scoped
 prototype/mult_control_a4_twisted_test.py,claim-scoped
 prototype/mult_control_test.py,claim-scoped
-prototype/multiplicity_free_fr_equivalence_handoff.py,claim-scoped
-prototype/multiplicity_free_fr_equivalence_handoff_test.py,claim-scoped
 prototype/negative_test.py,claim-scoped
 prototype/nocat_recert.py,claim-scoped
 prototype/nocat_recert_test.py,claim-scoped

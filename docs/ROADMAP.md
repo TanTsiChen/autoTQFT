@@ -468,6 +468,21 @@ C6/C7 records, verification, identity, and immutable evidence remain.
 Lifecycle coverage is now 58 `live-core`, 1,359 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
 
+The twenty-eighth closed unit removes the default-unrun real rank-five
+launcher and its callpoint-sealing control: two executables and 798 lines.
+Static caller, gate, task, result, external-work, digest, and process review
+finds no selected consumer, and no real rank-five output had been produced.
+The pre-removal no-run/control test passes. The retained rank-five runner test
+still closes the frozen 16-ring/620-nonzero-N cohort through complete synthetic
+search/freeze, one atomic occurrence-preserving SP2 batch, the rank-two
+scientific-projection differential, and all false-authority controls. The
+cohort, runner, exact verification, identity, and failure semantics remain.
+If a real rank-five experiment is selected later, it starts from that current
+owner in a frozen safe copy with the minimum reviewed execution boundary;
+this unused defensive launcher is not reinstated by default. Lifecycle
+coverage is now 58 `live-core`, 1,357 `claim-scoped`, 0 `historical`, and 0
+`retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

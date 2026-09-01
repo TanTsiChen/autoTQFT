@@ -625,6 +625,20 @@ verification, identity, and completed evidence remain. Lifecycle coverage is
 now 58 `live-core`, 1,359 `claim-scoped`, 0 `historical`, and 0 `retire`
 executables.
 
+The twenty-eighth P1-R unit removes the default-unrun real rank-five launcher
+and its callpoint-sealing control: two executable files totaling 798 lines.
+They had no caller, gate, task command, retained result, external work-root
+binding, source-digest binding, or running process, and the explicit real
+rank-five path had never produced an output. The pre-removal no-run/control
+test passes. The retained rank-five owner still passes its complete synthetic
+16-ring/620-nonzero-N search and freeze, atomic occurrence-preserving SP2
+batch, rank-two scientific-projection differential, and authority controls.
+The frozen cohort, runner, verifier, identity kernel, and failure semantics
+remain. A later selected real rank-five experiment must use that current owner
+from a frozen safe copy and add only the minimum execution boundary justified
+by the run. Lifecycle coverage is now 58 `live-core`, 1,357 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
+
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source
 contraction. Neither may create a parallel framework, and neither may block

@@ -257,6 +257,8 @@ prototype/autotqft/search/__init__.py,live-core
 prototype/autotqft/search/braided_ty_v4.py,live-core
 prototype/autotqft/search/braided_ty_v4_test.py,claim-scoped
 prototype/autotqft/search/candidate.py,live-core
+prototype/autotqft/search/cyclic_near_group_z14_slot.py,claim-scoped
+prototype/autotqft/search/cyclic_near_group_z14_slot_test.py,claim-scoped
 prototype/autotqft/search/cyclic_near_group_z14_trial.py,claim-scoped
 prototype/autotqft/search/cyclic_near_group_z14_trial_test.py,claim-scoped
 prototype/autotqft/search/finite_symmetry_campaign.py,claim-scoped
@@ -656,6 +658,7 @@ prototype/jl/cyclic_near_group_seed_survivor_compilation_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_survivor_compile.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_survivor_inventory.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_survivor_inventory_test.jl,claim-scoped
+prototype/jl/cyclic_near_group_z14_seed_slot_backend.jl,claim-scoped
 prototype/jl/development_push_scientific_kernel.jl,claim-scoped
 prototype/jl/enum_rings.jl,claim-scoped
 prototype/jl/exact_runtime_probe.jl,live-core

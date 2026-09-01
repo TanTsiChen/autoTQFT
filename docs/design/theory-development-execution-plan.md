@@ -217,10 +217,12 @@ The 2026-09-01 input boundary freezes a mechanical-only 144-slot plan, finite
 coarse/fine budgets, intended progress throttle, serial execution, one fresh
 slot, and at most four new slots per identical resume. Python rederives the
 exact plan/proposal; the Julia exact branch/seed kernels independently match
-all encoded directions, and fake resource-limit controls pass. No Python
-execution/checkpoint owner or real slot exists. Implement that owner through
-the shared backend adapter before the single-slot safe-copy preflight; the
-full denominator and LLM arm remain closed.
+all encoded directions, and fake resource-limit controls pass. The minimal
+Python single-slot execution/checkpoint owner now exists through the shared
+backend adapter, and focused failure/mutation plus real Julia deep-reopen
+interface controls pass. No numerical Z14 slot has run. Pass the exact commit
+through the frozen safe-copy gate before one visible-`tmux` slot; the full
+denominator and LLM arm remain closed.
 
 ## C1 — broader category-coordinate development
 

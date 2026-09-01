@@ -187,6 +187,15 @@ scrubbing, failure semantics, and evidence assembly. Julia remains where an
 exact algebraic kernel, measured threaded kernel, independent implementation,
 or historical compatibility boundary justifies it.
 
+The selected Z14 feasibility boundary follows this split without introducing
+a campaign framework. `autotqft.search.cyclic_near_group_z14_slot` owns one
+exact request, source-blind environment, process/progress failure semantics,
+and one complete-slot checkpoint. It reaches the current Julia numerical and
+exactification kernel only through `autotqft.backends.julia_process`; the
+claim-scoped Julia driver consumes the public validated seed-slot kernel seam
+and owns no scheduling, persistence, category verdict, or downstream
+completion/verification stage.
+
 Migration is proposition-scoped:
 
 1. freeze an exact workload and scientific projection;

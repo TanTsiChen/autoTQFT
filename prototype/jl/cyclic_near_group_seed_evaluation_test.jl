@@ -104,6 +104,19 @@ end
     @test body["exactification"]["exact_residual_count"] == 41
     @test body["exactification"]["exact_invariant_artifact"]["body"][
         "compiler_input_complete"] === true
+    custom_ansatz(_run, row) =
+        "test-custom:$(row.branch_key):slot-$(row.slot_ordinal)"
+    validated_inputs = Evaluation._validated_inputs(plan, target, proposal)
+    custom_checkpoint = evaluate_validated_seed_slot_checkpoint(
+        run, validated_inputs, 1; ansatz_key_builder=custom_ansatz)
+    @test custom_checkpoint["body"]["exactification"][
+        "exact_invariant_artifact"]["body"]["ansatz_key"] ==
+        custom_ansatz(run, validated_checkpoint.row)
+    @test validate_validated_seed_slot_body(
+        custom_checkpoint["body"], run, validated_inputs;
+        ansatz_key_builder=custom_ansatz).document == custom_checkpoint
+    @test_throws SeedEvaluationRejected validate_validated_seed_slot_body(
+        custom_checkpoint["body"], run, validated_inputs)
     @test body["partial_numerical_state_persisted"] === false
     @test body["complete_f_or_verified_category_used_as_resume_input"] ===
           false

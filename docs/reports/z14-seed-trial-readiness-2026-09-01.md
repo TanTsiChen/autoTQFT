@@ -1,4 +1,4 @@
-# Z14 seed-trial input freeze and remaining execution gate
+# Z14 seed-trial input freeze and executable single-slot boundary
 
 Date: 2026-09-01
 
@@ -7,10 +7,10 @@ Date: 2026-09-01
 The exact source-blind Z14 target, finite numerical plan, and mechanical seed
 proposal are frozen and rederived by the Python control owner. The existing
 Julia exact branch/seed kernels independently reproduce all 36-by-4 mechanical
-directions without owning the plan. No real Z14 seed slot has been opened. The
-Python execution/outcome/progress/resume owner required by ADR 0052 is not yet
-implemented, so even a one-slot formal
-preflight is not authorized by this input freeze. The selected trial remains a
+directions without owning the plan. The minimal Python execution/outcome/
+progress/resume owner required by ADR 0052 now exists, but no real Z14 seed
+slot has been opened. A clean frozen-safe-copy full gate still precedes the
+one-slot formal preflight. The selected trial remains a
 planned mechanical feasibility and observability experiment, not an LLM
 comparison, category result, negative result, exhaustive search, or novelty
 claim.
@@ -79,24 +79,31 @@ The persistent input controls prove:
 - an order-14 fake resource-limit return before any Jacobian is built; and
 - unchanged Z5 artifact bytes and focused Z5 execution behavior.
 
-## Remaining execution boundary
+## Executable boundary and remaining gate
 
 The frozen plan declares serial execution, at most one fresh slot, at most four
-new slots in an identical resumed invocation, and a five-minute throttle for
-periodic in-slot progress while retaining immediate start/return/failure
-events. These values are input policy, not proof that an execution owner now
-enforces them.
+new slots in an identical resumed invocation, and a five-minute first
+periodic in-slot report with intervals increasing to at most thirty minutes;
+start/return/failure events remain immediate. The Python owner now consumes
+the exact frozen bytes through the shared Julia-process adapter and binds the
+backend profile, source closure, project, manifest, executable, optional
+sysimage, and platform before the solver call. It atomically publishes only a
+complete slot checkpoint and requires identical request bytes plus current
+Julia deep validation before reuse. Partial numerical state, interrupted
+compilation, complete categories, and published databases remain outside this
+resume boundary. The legacy Julia Z5 campaign CLI is not a Z14 execution path.
 
-Before any formal slot opens, one Python owner must consume these exact bytes
-through the existing shared Julia-process adapter. Python must freeze the
-backend/profile/driver/code/runtime binding before the solver call, account
-for live structured progress and typed terminal outcomes, atomically persist
-only a complete slot checkpoint, and deeply reopen that checkpoint before it
-may be skipped. Partial numerical state, interrupted compilation, complete
-categories, and published databases remain outside this resume boundary. The
-legacy Julia Z5 campaign CLI is not a Z14 execution path.
+Focused controls cover fake process failure, launch failure, missing output,
+malformed progress, exact request mutation, rebound checkpoint mutation,
+source firewalling, and the complete 1--144 ordinal range. The shared
+seed-evaluation success path also proves that Z14-specific provenance is used
+by both generation and validation. A real Julia validate-mode control
+independently rederived all 36-by-4 directions and deeply reopened a synthetic
+complete coarse-miss outcome. That control did not execute a numerical slot
+and does not establish convergence or any scientific result.
 
-The next action is the smallest Python backend request/outcome owner and its
-fake-failure, mutation, progress, and whole-checkpoint controls. Only after a
-frozen-safe-copy full gate may that owner launch one slot in visible `tmux`.
-The full 144-slot denominator and any LLM proposal arm remain unopened.
+The next action is a frozen-safe-copy full gate at the exact implementation
+commit, followed by one fresh slot in visible `tmux`. Only its observed
+progress and complete checkpoint can justify adding up to four slots under an
+identical request. The full 144-slot denominator and any LLM proposal arm
+remain unopened.

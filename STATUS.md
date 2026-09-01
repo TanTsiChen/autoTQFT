@@ -191,10 +191,14 @@ directions each. Python independently reconstructs the canonical target/plan/
 proposal bytes, budgets, intended serial policy, and all-false authorities;
 the Julia exact branch/seed kernels independently reproduce all 36-by-4
 mechanical directions without owning the plan, and historical Z5 bytes remain
-unchanged. The intended one-slot fresh and four-slot resumed
-limits are not yet an executable resume implementation. ADR 0052 still
-requires the small Python backend request/outcome/progress/checkpoint owner
-before a formal one-slot safe-copy preflight. No real Z14 slot, LLM proposal,
+unchanged. The small ADR 0052 Python owner now binds one exact slot and Julia
+source/runtime closure, streams five-to-thirty-minute in-kernel progress,
+publishes only an atomic complete-slot checkpoint, and deeply revalidates that
+checkpoint before local reuse. Focused fake failure/mutation controls, the
+existing 42-test seed-evaluation kernel suite, and a real Julia deep-reopen
+interface control pass. The latter used a synthetic complete coarse-miss
+document and did not run a numerical slot. A frozen-safe-copy full gate still
+precedes the first one-slot preflight. No real Z14 slot, LLM proposal,
 category, negative result, or novelty result has been produced.
 
 External-source reproduction remains a parallel benchmark/evidence program.

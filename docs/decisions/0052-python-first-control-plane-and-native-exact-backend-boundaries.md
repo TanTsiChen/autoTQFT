@@ -191,6 +191,25 @@ live progress accounting, atomic whole-slot checkpoint, and deep resume reopen
 remain required before the first formal Z14 slot; no backend was executed by
 this increment.
 
+### 2026-09-01 single-slot execution implementation
+
+The next bounded increment adds one Python-owned request/outcome/progress and
+whole-slot checkpoint boundary over the shared Julia process adapter. It
+binds the exact target, plan, proposal, slot ordinal, Julia source closure,
+project, manifest, executable, optional sysimage, and platform; it removes
+registered theory and external-source controls from the child environment.
+Only a complete local seed-to-exact slot may be reused after the identical
+request bytes and the current Julia checker both reopen it. The Julia driver
+owns only exact branch/seed/numerical kernels and uses the existing common
+seed-evaluation core with an explicit Z14 provenance function; it does not
+own campaign scheduling or persistence.
+
+Focused process, progress, mutation, missing-output, and resume controls pass.
+A real Julia validate-mode control independently rederived all 36-by-4 frozen
+directions and deeply reopened a synthetic complete coarse-miss outcome; it
+did not run a numerical Z14 slot. The first numerical slot remains gated on a
+clean frozen-safe-copy full suite and a visible `tmux` launch.
+
 ## Accepted human decision
 
 The 2026-08-29 review explicitly accepted all of the following:

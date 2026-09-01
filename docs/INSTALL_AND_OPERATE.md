@@ -173,6 +173,26 @@ is written last; after it exists the campaign is terminal and `reopen()` is
 the module's read path, not another run or resume operation. The supported
 family keys are `pointed-quadratic-v4` and `braided-ty-v4`.
 
+The first bounded Z14 feasibility run is one mechanical slot, not the full
+144-slot denominator. Run it only from the reviewed frozen commit in a visible
+`tmux` session, with `JULIA_VERIFY_PROJECT` pointing to that safe copy and a
+fresh external output directory:
+
+```sh
+Z14_SLOT_OUTPUT="${AUTOTQFT_WORK}/z14-mechanical-slot-001"
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.cyclic_near_group_z14_slot \
+  start "$Z14_SLOT_OUTPUT" 1
+```
+
+After an interruption, the identical commit, Julia runtime binding, inputs,
+ordinal, and output directory may use `resume` in place of `start`. Only an
+already complete checkpoint is skipped, and only after current Julia deep
+validation; partial numerical state is recomputed. `REQUEST.json` and
+`progress.log` are operational state. `CHECKPOINT.json`, when present, is one
+complete seed-to-exact slot and is still neither a complete category nor a
+database result. Do not use this command to open the full denominator or an
+LLM arm.
+
 Run repository structure and policy checks with:
 
 ```sh

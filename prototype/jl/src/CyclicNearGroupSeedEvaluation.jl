@@ -30,9 +30,12 @@ export RUN_SCHEMA,
        SeedEvaluationRejected,
        build_repository_code_identity,
        build_seed_evaluation_run,
+       seed_evaluation_false_authorities,
        validate_seed_evaluation_run,
        evaluate_seed_slot_checkpoint,
+       evaluate_validated_seed_slot_checkpoint,
        validate_seed_slot_checkpoint,
+       validate_validated_seed_slot_body,
        exact_invariant_coordinate_key,
        guard_external_work_root,
        reopen_completed_seed_evaluation,
@@ -188,6 +191,9 @@ end
 
 _false_authorities() =
     Dict{String,Any}(field => false for field in _FALSE_AUTHORITIES)
+
+"""Return the shared all-false authority envelope for a seed-slot kernel."""
+seed_evaluation_false_authorities() = _false_authorities()
 
 function _sha256_text(value, label)
     selected = _plain_string(value, label; maximum=64)
@@ -584,7 +590,8 @@ function _throttled_slot_progress(progress, row; minimum_interval_seconds=300)
 end
 
 function _evaluate_seed_slot_checkpoint(
-        run, validated, global_ordinal; progress=nothing)
+        run, validated, global_ordinal; progress=nothing,
+        ansatz_key_builder=_ansatz_key)
     rows = _slot_rows(validated)
     ordinal = _machine_positive(global_ordinal, "global slot ordinal")
     ordinal <= length(rows) || reject("global slot ordinal is outside the plan")
@@ -657,7 +664,7 @@ function _evaluate_seed_slot_checkpoint(
     artifact = InvariantArtifact.build_exact_invariant_artifact(
         reconstruction.invariants;
         pairing_parameter=row.branch.pairing_parameter,
-        ansatz_key=_ansatz_key(run, row),
+        ansatz_key=ansatz_key_builder(run, row),
         producer_kind=producer["producer_kind"],
         producer_ruleset=producer["producer_ruleset"])
     _slot_checkpoint_document(
@@ -676,8 +683,18 @@ function evaluate_seed_slot_checkpoint(
         run, validated, global_ordinal; progress=progress)
 end
 
+"""Evaluate one slot after the caller has independently validated its inputs."""
+function evaluate_validated_seed_slot_checkpoint(
+        run, validated, global_ordinal; progress=nothing,
+        ansatz_key_builder=_ansatz_key)
+    _evaluate_seed_slot_checkpoint(
+        run, validated, global_ordinal;
+        progress=progress, ansatz_key_builder=ansatz_key_builder)
+end
+
 function _validate_exactification(
-        document, terminal_state, validated, run, row)
+        document, terminal_state, validated, run, row;
+        ansatz_key_builder=_ansatz_key)
     _fields(document, _EXACTIFICATION_FIELDS, "slot exactification")
     parameters = document["recognition_parameters"]
     parameters isa AbstractVector ||
@@ -715,7 +732,7 @@ function _validate_exactification(
             reject("exact invariant source branch changed")
         body["pairing_parameter"] == row.branch.pairing_parameter ||
             reject("exact invariant pairing branch changed")
-        body["ansatz_key"] == _ansatz_key(run, row) ||
+        body["ansatz_key"] == ansatz_key_builder(run, row) ||
             reject("exact invariant ansatz binding changed")
         body["proposal_origin"] ==
             validated.proposal["body"]["producer"] ||
@@ -743,7 +760,8 @@ function _validate_exactification(
     document
 end
 
-function _validate_seed_slot_checkpoint(document, run, validated)
+function _validate_seed_slot_checkpoint(
+        document, run, validated; ansatz_key_builder=_ansatz_key)
     _fields(document, _CHECKPOINT_TOP_FIELDS, "seed slot checkpoint")
     document["schema"] == CHECKPOINT_SCHEMA ||
         reject("slot checkpoint schema changed")
@@ -807,7 +825,8 @@ function _validate_seed_slot_checkpoint(document, run, validated)
         "slot total residual evaluations") == expected_evaluations ||
         reject("slot residual-evaluation accounting changed")
     _validate_exactification(
-        body["exactification"], terminal_state, validated, run, row)
+        body["exactification"], terminal_state, validated, run, row;
+        ansatz_key_builder=ansatz_key_builder)
     body["partial_numerical_state_persisted"] === false &&
         body["complete_f_or_verified_category_used_as_resume_input"] === false &&
         body["published_or_database_artifact_used_as_resume_input"] === false ||
@@ -818,6 +837,20 @@ function _validate_seed_slot_checkpoint(document, run, validated)
         CHECKPOINT_ID_PREFIX, _CHECKPOINT_DOMAIN, body) ||
         reject("slot checkpoint ID does not bind its body")
     (document=document, row=row)
+end
+
+"""Validate one checkpoint body under independently validated exact inputs."""
+function validate_validated_seed_slot_body(
+        body, run, validated; ansatz_key_builder=_ansatz_key)
+    body isa AbstractDict || reject("seed slot checkpoint body must be an object")
+    checkpoint = Dict{String,Any}(
+        "schema" => CHECKPOINT_SCHEMA,
+        "checkpoint_id" => _content_id(
+            CHECKPOINT_ID_PREFIX, _CHECKPOINT_DOMAIN, body),
+        "body" => body)
+    _validate_seed_slot_checkpoint(
+        checkpoint, run, validated;
+        ansatz_key_builder=ansatz_key_builder)
 end
 
 """Deeply reopen one local completed slot before it can be skipped."""

@@ -237,16 +237,17 @@ now freezes:
   and four-slot resumed cap; and
 - the only eligible recovery unit: one complete slot under exact bindings.
 
-No numerical slot has run, and the plan does not enforce itself. Next implement
-one Python owner for backend request binding, live structured progress, typed
-terminal outcomes, atomic whole-slot checkpoints, and deep resume reopen
-through the existing shared Julia-process adapter. The old Julia Z5 campaign
-CLI must remain Z5-only. After focused and frozen-safe-copy gates, execute only
-one fresh slot in visible `tmux`, inspect its progress/checkpoint, and then
-decide whether an identical invocation may add up to four slots. Do not start
-the 144-slot denominator unattended. The LLM arm remains outside this trial
-and still depends on the P1-A real-model calibration; neither arm receives a
-permanent share from this boundary.
+No numerical slot has run. The Python owner now enforces one exact request,
+live structured progress, typed process failures, atomic whole-slot
+checkpoints, and deep resume reopen through the shared Julia-process adapter.
+Its fake failure/mutation controls and real Julia reopen interface control
+pass; the latter did not execute a numerical slot. The old Julia Z5 campaign
+CLI remains Z5-only. Next commit this boundary and pass the frozen-safe-copy
+full gate, then execute only one fresh slot in visible `tmux`, inspect its
+progress/checkpoint, and decide whether an identical invocation may add up to
+four slots. Do not start the 144-slot denominator unattended. The LLM arm
+remains outside this trial and still depends on the P1-A real-model
+calibration; neither arm receives a permanent share from this boundary.
 
 Resume may reuse only independently closed attempt units such as a whole ring,
 level, or proposal member under identical scientific inputs and implementation

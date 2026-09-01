@@ -499,6 +499,22 @@ whole replaceable consumer and build the minimum common boundary rather than
 retain this unused alternate shape. Lifecycle coverage is now 58 `live-core`,
 1,355 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
+The thirtieth closed unit removes the bounded internal identity-partition
+experiment, its focused control, and its private candidate schema: 681 lines.
+The implementation merely grouped already-computed occurrences whose
+`equivalence_ruleset` and `semantic_subject` canonical bytes were identical;
+it explicitly assigned no inequivalence between distinct groups, performed no
+own-canon or external lookup, and persisted nothing. It had no caller, gate,
+task, result, source/data binding, or process. Its unchanged synthetic control
+passes before removal. The retained rank-three owner passes before and after
+the change with every ordered occurrence preserved through one atomic SP2
+batch, and the current finite-symmetry evidence owner retains verified exact
+identity plus terminal selected-scope partitioning. Future generic category
+work must consume that common identity/evidence boundary or a separately
+qualified equivalence proposition, not revive a byte-equality envelope as a
+second partition framework. Lifecycle coverage is now 58 `live-core`, 1,353
+`claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

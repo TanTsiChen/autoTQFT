@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,413 executable sources:
-58 `live-core`, 1,355 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,411 executable sources:
+58 `live-core`, 1,353 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -654,6 +654,22 @@ independent C6, internal identity partition, live complete-category vertical,
 and immutable evidence remain. A future generic category cutover must name a
 whole replaceable consumer cluster and build only its minimum common boundary.
 Lifecycle coverage is now 58 `live-core`, 1,355 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
+
+The thirtieth P1-R unit removes the unconsumed bounded internal byte-partition
+experiment, its synthetic control, and its private schema: 681 lines. It
+grouped only byte-identical `(equivalence_ruleset, semantic_subject)` values,
+explicitly did not decide equivalence between distinct groups, and emitted no
+persistent result or authority. No caller, gate, task, retained result,
+external work root, path/digest binding, or process selected it. Its unchanged
+synthetic five-occurrence and rank-three-topology control passes before
+removal. The retained rank-three runner still preserves every occurrence and
+passes its complete synthetic search/freeze, atomic SP2 batch, scientific-
+projection differential, and authority controls after removal; the live
+finite-symmetry owner remains responsible for verified SP2 identity and
+terminal selected-scope partitioning. This removes a misleading alternate
+partition envelope, not category identity or equivalence capability.
+Lifecycle coverage is now 58 `live-core`, 1,353 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid

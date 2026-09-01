@@ -121,6 +121,12 @@ yield per exact-completion and verification cost. Freeze its parameter space,
 proposal budgets, method mix, source firewall, and identity scope before
 opening it.
 
+While a real S1 provider is unavailable, a deterministic campaign over an
+already specified known-family denominator may calibrate complete-member cost,
+continuation, verifier/identity throughput, and duplicate structure through
+the same terminal path. That calibration is pre-S2 engineering evidence: it
+does not satisfy S1, open a source-blind target, or count as discovery.
+
 Extend constructors only when the compact parameter deterministically yields
 complete exact data. Reject cheap structural impossibilities before exact
 verification. Retain positives through the existing evidence path; do not add

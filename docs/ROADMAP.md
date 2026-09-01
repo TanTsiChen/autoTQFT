@@ -591,6 +591,21 @@ contracts; it has no generic scheduler dependency, and the unselected
 scheduler is retired. A real provider remains unconfigured, so a real-model
 yield claim and a source-blind new-category result are still open.
 
+Provider absence does not block deterministic development. The first bounded
+known-family calibration has run all 64 braided-TY V4 points through one
+family-neutral campaign owner and the unchanged retained-category bridge. All
+members are terminal and the selected cover has twenty exact SP2 classes;
+whole-member continuation and independent terminal reopen pass. This closes
+that pre-S2 calibration only, not a real-model comparison, source-blind
+search, novelty result, or family/global census.
+
+Next, use the measured 44/64 duplicate count and verifier/identity cost to
+evaluate a proved parameter-level automorphism quotient and shortlist the
+next symmetry stratum. Do not retroactively shrink the completed denominator
+or skip ordinary verification from a post-verification partition. Opening S2
+and choosing a method mix still follow the real S1 calibration; absent provider
+configuration remains that experiment's only blocker.
+
 The retained A1 level-14 A0 is an authority-free performance denominator, not
 an active search owner. Its dedicated real harness was unrun and is retired;
 if this stress point is selected after higher-priority calibration, it must use

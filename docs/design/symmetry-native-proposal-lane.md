@@ -88,6 +88,13 @@ These known examples qualify the common path. Real-model calibration state and
 the next selected stratum are owned by [status](../../STATUS.md) and the
 [roadmap](../ROADMAP.md).
 
+One claim-scoped finite-symmetry campaign owner may freeze and execute a whole
+supported constructor denominator. Each member remains an ordinary retained
+result; the campaign adds only a pre-run plan, same-plan reuse of a whole
+independently reopened member, and one root-last SP2 partition. Incomplete
+member staging, a changed code/input binding, a terminal campaign, and a
+completed database are never continuation inputs.
+
 ## Claim-scoped structured families
 
 The repository also contains claim-scoped A1/WZW, finite-group, and cyclic

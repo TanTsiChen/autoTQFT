@@ -135,6 +135,13 @@ scientific vertical. Its plan/accounting code compares proposal methods; each
 successful slot is independently retained and publicly reopened by the common
 bridge before the aggregate observation can exist.
 
+The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
+finite constructor denominator through that same public bridge. It adds one
+pre-run plan, conservative reuse of a whole independently reopened member
+inside the identical incomplete campaign, and one root-last terminal SP2
+partition. It does not own family formulas, completion, verification,
+identity, release, or a generic workflow framework.
+
 The model arm is a claim-scoped direct call owned by
 `autotqft.search.pointed_bicharacter_proposer`. It sends one fixed tool-free
 request, validates the existing four-slot response, and writes the existing

@@ -114,6 +114,7 @@ vertical can be checked with:
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_v4_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration_test
@@ -150,6 +151,27 @@ AGENT_RUN_JSON="${PROPOSER_OUTPUT}/agent-run.json"
 
 The output is complete only when root-level `OBSERVATION.json` exists. A
 partial root from a failed attempt is diagnostic output, not resume input.
+
+Run a fixed supported finite-symmetry denominator only from a clean frozen
+safe copy, with a fresh external output root. A small review boundary can be
+used before continuing the identical campaign:
+
+```sh
+CAMPAIGN_OUTPUT="${AUTOTQFT_WORK}/braided-ty-v4-terminal"
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign \
+  --run-real --family braided-ty-v4 --output "$CAMPAIGN_OUTPUT" \
+  --review-after-fresh-members 1
+
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign \
+  --run-real --family braided-ty-v4 --output "$CAMPAIGN_OUTPUT"
+```
+
+The second command may reuse only whole publicly reopened members under the
+unchanged plan, commit/tree, pinned dependency contract, and exact inputs.
+Partial member staging is orphaned and recomputed. Root-level `COMPLETE.json`
+is written last; after it exists the campaign is terminal and `reopen()` is
+the module's read path, not another run or resume operation. The supported
+family keys are `pointed-quadratic-v4` and `braided-ty-v4`.
 
 Run repository structure and policy checks with:
 

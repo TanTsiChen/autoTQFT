@@ -257,6 +257,8 @@ prototype/autotqft/search/__init__.py,live-core
 prototype/autotqft/search/braided_ty_v4.py,live-core
 prototype/autotqft/search/braided_ty_v4_test.py,claim-scoped
 prototype/autotqft/search/candidate.py,live-core
+prototype/autotqft/search/finite_symmetry_campaign.py,claim-scoped
+prototype/autotqft/search/finite_symmetry_campaign_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter.py,live-core
 prototype/autotqft/search/pointed_bicharacter_calibration.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_calibration_test.py,claim-scoped
@@ -265,8 +267,6 @@ prototype/autotqft/search/pointed_bicharacter_experiment_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_proposer.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_proposer_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_response.py,claim-scoped
-prototype/autotqft/search/finite_symmetry_campaign.py,claim-scoped
-prototype/autotqft/search/finite_symmetry_campaign_test.py,claim-scoped
 prototype/autotqft/search/pointed_quadratic_v4.py,live-core
 prototype/autotqft/search/pointed_quadratic_v4_test.py,claim-scoped
 prototype/autotqft/verification/__init__.py,live-core

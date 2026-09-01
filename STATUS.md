@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,409 executable sources:
-58 `live-core`, 1,351 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,403 executable sources:
+58 `live-core`, 1,345 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -42,6 +42,21 @@ materialize complete exact `N/F/R`, run the qualified exact verifier, compute
 SP2 identity, and retain a root-last result. Known pointed/braided V4 controls
 pass, including one production-path completion/verifier/identity/reopen
 vertical. This establishes executable search infrastructure, not discovery.
+
+The fixed-denominator campaign is now one family-neutral claim-scoped owner
+for the 32-point pointed-quadratic V4 and 64-point braided-TY V4 controls. At
+exact commit `ef03ebaa`, two deliberate review prefixes closed three and then
+one whole member; the terminal continuation reused all four after public
+reopen and computed the remaining sixty fresh members. All 64 complete
+28/106/19 presentations reached ordinary exact verification and SP2 identity;
+the four-reuse/sixty-fresh terminal continuation took 1,525 seconds. Root-last
+result
+`finite-symmetry-terminal-complete-sha256-5f4c01993aaf7329396991301fbca60fe4c27348578995c0ea2992126d91719b`
+independently reopens and partitions the selected labelled cover into twenty
+exact SP2 classes: four of size one, twelve of size three, and four of size
+six, hence 44 duplicate presentations. This is a known-family selected-cover
+calibration with no external comparison, real LLM response, source-blind
+search, novelty, family/global census, release, or product authority.
 
 The fixed four-plus-four calibration now delegates every successful slot to
 that same public retained-result bridge; the calibration layer no longer owns

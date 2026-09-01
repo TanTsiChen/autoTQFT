@@ -82,6 +82,12 @@ entry_point = ""
 smoke_gate = "Mapping-class parent and ambiguity retention replay"
 
 [[implementations]]
+capability_id = "mapping_class_projection"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Raw projected action and validation report retain unresolved MES interpretation"
+
+[[implementations]]
 capability_id = "tee_from_scaling"
 status = "specification_only"
 entry_point = ""
@@ -288,5 +294,37 @@ capability_id = "diagnostic_schema_compatibility_validator"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/validation/SchemaCompatibility.jl"
 entry_kind = "module"
-source_sha256 = "a0d2d686c761185262fe690c6ce421f109cceb24147b4c7598d25cecebed7c6e"
+source_sha256 = "0a9305584d79e192017e0d28de3db626d473358a765f5ab27516ec237fb8d192"
 smoke_gate = "Locked schema families and the immutable legacy renderer hash replay exactly"
+
+[[implementations]]
+capability_id = "modular_data_series"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/topology/ModularSeries.jl"
+entry_kind = "module"
+source_sha256 = "f591572d5881316fd457f7dbe6275ff56a856e7f49ce6bb7f713204de45bf083"
+smoke_gate = "Cross-size S branch gauges, receipt-bound T alignments, complete candidate ties, and fusion classes replay deterministically"
+
+[[implementations]]
+capability_id = "numerical_validation_summary_assembler"
+status = "experimental"
+entry_point = "lattice_numerics/tools/assemble_numerical_validation_summary.jl"
+entry_kind = "cli"
+source_sha256 = "200f1ddcc626f91de42937a25b0f1e87c15fe124b3da53d97f09cc33635482ca"
+smoke_gate = "Ground ratios replay, optional Modular evidence remains explicit, and benchmark sources fail closed"
+
+[[implementations]]
+capability_id = "numerical_validation_summary_renderer"
+status = "experimental"
+entry_point = "lattice_numerics/tools/render_numerical_validation_summary.jl"
+entry_kind = "cli"
+source_sha256 = "18b9605c1f39fc41455a716d47401e1e120a316dbe2d00987aea42a5fec1327d"
+smoke_gate = "Fixed concise headings, payload hashes, objective-language lint, and repeated bytes replay"
+
+[[implementations]]
+capability_id = "workspace_lifecycle"
+status = "experimental"
+entry_point = "lattice_numerics/harness/src/runtime/WorkspaceLifecycle.jl"
+entry_kind = "module"
+source_sha256 = "53fc43b85fde7c9e3ed33a1eb3a284beb5d8aeb53a777324a038bac3cb3111bc"
+smoke_gate = "Temporary repository fixtures prove one locked cleanup per fresh top-level calculation and exception-safe release"

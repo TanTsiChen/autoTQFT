@@ -245,6 +245,10 @@ const REQUIRED_DIAGNOSTIC_IMPLEMENTATION_CAPABILITIES = Set([
   "diagnostic_exporter",
   "benchmark_eligibility_evaluator",
   "diagnostic_schema_compatibility_validator",
+  "modular_data_series",
+  "numerical_validation_summary_assembler",
+  "numerical_validation_summary_renderer",
+  "workspace_lifecycle",
 ])
 
 const REQUIRED_DIAGNOSTIC_SCHEMA_LOCK_IDS = Set([
@@ -264,6 +268,9 @@ const REQUIRED_DIAGNOSTIC_SCHEMA_LOCK_IDS = Set([
   "modular-s-v2",
   "benchmark-eligibility-receipt-v1",
   "diagnostic-export-manifest-v1",
+  "modular-data-series-v1",
+  "numerical-validation-summary-v1",
+  "numerical-summary-rendering-receipt-v1",
 ])
 
 const REQUIRED_DIAGNOSTIC_SUITES = Set([
@@ -1308,7 +1315,7 @@ function validate_schema_locks!(
   schema_ids == REQUIRED_DIAGNOSTIC_SCHEMA_LOCK_IDS || add_error!(
     errors,
     lock_path,
-    "diagnostic schema lock set does not match the required immutable v1/v2 set",
+    "diagnostic schema lock set does not match the required locked contract set",
   )
 
   legacy_renderer = get(document, "legacy_renderer", Dict{String, Any}())

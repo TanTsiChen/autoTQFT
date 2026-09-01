@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/numerical-summary-rendering-receipt-v1.schema.json",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "numerical-summary-rendering-receipt-v1"},
+        "artifact_type": {"const": "numerical-summary-rendering-receipt-v1"},
+        "status": {"const": "COMPLETED"},
+        "parent_artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "allOf": [
+              {"$ref": "artifact-base-v1.schema.json#/$defs/parent"},
+              {
+                "properties": {
+                  "artifact_type": {"const": "numerical-validation-summary-v1"}
+                }
+              }
+            ]
+          }
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_summary_artifact_id",
+            "source_summary_path",
+            "source_summary_sha256",
+            "renderer_id",
+            "renderer_version",
+            "renderer_source_sha256",
+            "template_version",
+            "template_source_sha256",
+            "output_markdown_path",
+            "output_markdown_sha256",
+            "output_markdown_bytes",
+            "rendering_budget",
+            "deterministic_ordering",
+            "externalized_payloads",
+            "language",
+            "objective_language_lint"
+          ],
+          "properties": {
+            "source_summary_artifact_id": {"$ref": "#/$defs/identifier"},
+            "source_summary_path": {
+              "$ref": "artifact-base-v1.schema.json#/$defs/runPayloadPath"
+            },
+            "source_summary_sha256": {
+              "$ref": "artifact-base-v1.schema.json#/$defs/sha256"
+            },
+            "renderer_id": {"const": "numerical_validation_summary_renderer"},
+            "renderer_version": {"const": "1"},
+            "renderer_source_sha256": {
+              "$ref": "artifact-base-v1.schema.json#/$defs/sha256"
+            },
+            "template_version": {"const": "numerical-validation-summary-markdown-v1"},
+            "template_source_sha256": {
+              "$ref": "artifact-base-v1.schema.json#/$defs/sha256"
+            },
+            "output_markdown_path": {
+              "$ref": "artifact-base-v1.schema.json#/$defs/runPayloadPath"
+            },
+            "output_markdown_sha256": {
+              "$ref": "artifact-base-v1.schema.json#/$defs/sha256"
+            },
+            "output_markdown_bytes": {"type": "integer", "minimum": 1},
+            "rendering_budget": {
+              "$ref": "report-rendering-receipt-v2.schema.json#/$defs/renderingBudget"
+            },
+            "deterministic_ordering": {"$ref": "#/$defs/ordering"},
+            "externalized_payloads": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/externalPayload"}
+            },
+            "language": {"const": "en"},
+            "objective_language_lint": {"$ref": "#/$defs/lint"}
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+    },
+    "ordering": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "per_size_sort_keys",
+        "branch_sort_keys",
+        "payload_sort_keys",
+        "newline",
+        "stable_serialization",
+        "passed"
+      ],
+      "properties": {
+        "per_size_sort_keys": {
+          "const": ["shape_family_id", "size_metric_value", "N_sites", "size_id"]
+        },
+        "branch_sort_keys": {
+          "const": ["branch_pair_id", "candidate_id", "branch_id"]
+        },
+        "payload_sort_keys": {"const": ["role", "path"]},
+        "newline": {"const": "LF"},
+        "stable_serialization": {"const": true},
+        "passed": {"const": true}
+      }
+    },
+    "externalPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "path", "media_type", "sha256", "byte_count", "shape"],
+      "properties": {
+        "role": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "path": {"$ref": "artifact-base-v1.schema.json#/$defs/runPayloadPath"},
+        "media_type": {"const": "application/json"},
+        "sha256": {"$ref": "artifact-base-v1.schema.json#/$defs/sha256"},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "shape": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "lintMatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phrase_id",
+        "language",
+        "line_number",
+        "column_number",
+        "section"
+      ],
+      "properties": {
+        "phrase_id": {"type": "string", "minLength": 1},
+        "language": {"enum": ["en", "zh"]},
+        "line_number": {"type": "integer", "minimum": 1},
+        "column_number": {"type": "integer", "minimum": 1},
+        "section": {"type": "string", "minLength": 1}
+      }
+    },
+    "lint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version",
+        "passed",
+        "checked_sections",
+        "forbidden_phrase_count",
+        "matches"
+      ],
+      "properties": {
+        "policy_version": {"const": "objective-language-v1"},
+        "passed": {"const": true},
+        "checked_sections": {
+          "const": [
+            "run_metadata",
+            "ground_state_degeneracy",
+            "modular_data",
+            "availability_and_limitations"
+          ]
+        },
+        "forbidden_phrase_count": {"const": 0},
+        "matches": {
+          "type": "array",
+          "maxItems": 0,
+          "items": {"$ref": "#/$defs/lintMatch"}
+        }
+      }
+    }
+  }
+}

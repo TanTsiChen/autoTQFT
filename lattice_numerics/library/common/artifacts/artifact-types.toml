@@ -155,3 +155,15 @@ schema = "lattice_numerics/library/common/artifacts/schemas/benchmark-eligibilit
 [[artifacts]]
 type = "diagnostic-export-manifest-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/diagnostic-export-manifest-v1.schema.json"
+
+[[artifacts]]
+type = "modular-data-series-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/modular-data-series-v1.schema.json"
+
+[[artifacts]]
+type = "numerical-validation-summary-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/numerical-validation-summary-v1.schema.json"
+
+[[artifacts]]
+type = "numerical-summary-rendering-receipt-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/numerical-summary-rendering-receipt-v1.schema.json"

@@ -204,6 +204,365 @@ end
   invalid_hash = deepcopy(artifact)
   invalid_hash["model_snapshot_sha256"] = "not-a-hash"
   @test_throws ErrorException validate_registered_schema(invalid_hash, schema_path)
+
+  modular_data = LatticeNumericsHarness.assemble_modular_data_series([(
+    size_id = "size-1",
+    shape_family_id = "square family",
+    size_metric_value = 4.0,
+    N_sites = 16,
+    t_candidates = Any[(
+      candidate_id = "candidate 1",
+      matrix = Matrix{ComplexF64}(I, 1, 1),
+      anyon_permutation = [1],
+      comparison_mode = "DIRECT",
+      alignment_contract = "shared_anyon_labeling_v1",
+      alignment_receipt_id = "alignment.schema-smoke",
+    )],
+    fusion_classes = String[],
+  )])
+  modular_artifact = LatticeNumericsHarness.modular_data_series_envelope(
+    modular_data;
+    metadata = Dict{String, Any}(
+      "artifact_id" => "modular-series.schema-smoke",
+      "run_id" => "schema-smoke",
+      "model_snapshot_sha256" => ZERO_HASH,
+    ),
+    parent_artifacts = Any[Dict{String, Any}(
+      "artifact_type" => "modular-t-v1",
+      "artifact_id" => "modular-t.schema-smoke",
+      "path" => "lattice_numerics/work/schema-smoke/ed/schema-smoke/outputs/modular-t.json",
+      "sha256" => ZERO_HASH,
+    )],
+  )
+  @test isnothing(validate_registered_schema(
+    modular_artifact,
+    joinpath(SCHEMA_ROOT, "modular-data-series-v1.schema.json"),
+  ))
+  @test isnothing(validate_artifact_semantics(modular_artifact))
+  inconsistent_modular = deepcopy(modular_artifact)
+  inconsistent_modular["data"]["outcome"] = "STABLE"
+  @test_throws ErrorException validate_artifact_semantics(inconsistent_modular)
+end
+
+function modular_series_test_matrix(value = 1.0)
+  return Dict{String, Any}(
+    "real" => Any[Any[Float64(value), 0.0], Any[0.0, -Float64(value)]],
+    "imag" => Any[Any[0.0, 0.0], Any[0.0, 0.0]],
+  )
+end
+
+function modular_series_test_t_parent(
+  run_id, artifact_id, candidate_ids::AbstractVector;
+  value = 1.0, values = nothing,
+)
+  ids = String.(candidate_ids)
+  isempty(ids) && error("The Modular T test parent requires a candidate.")
+  candidate_values = values === nothing ? fill(Float64(value), length(ids)) : Float64.(values)
+  length(candidate_values) == length(ids) || error(
+    "The Modular T test parent candidate values are inconsistent.",
+  )
+  artifact = validation_report()
+  artifact["schema_version"] = "modular-t-v1"
+  artifact["artifact_type"] = "modular-t-v1"
+  artifact["artifact_id"] = artifact_id
+  artifact["run_id"] = run_id
+  artifact["method"] = "ed"
+  artifact["status"] = length(ids) == 1 ? "COMPLETED" : "AMBIGUOUS"
+  artifact["data"] = Dict{String, Any}(
+    "outcome" => length(ids) == 1 ? "UNIQUELY_IDENTIFIED" : "AMBIGUOUS",
+    "admissible_candidates" => Any[Dict{String, Any}(
+      "candidate_id" => candidate_id,
+      "matrix" => modular_series_test_matrix(candidate_value),
+      "vacuum_label_status" => "IDENTIFIED",
+    ) for (candidate_id, candidate_value) in zip(ids, candidate_values)],
+    "evidence" => Any["synthetic exact parent fixture"],
+    "missing_evidence" => Any[],
+    "common_phase_status" => "IDENTIFIED",
+  )
+  return artifact
+end
+
+function modular_series_test_t_parent(run_id, artifact_id, candidate_id; value = 1.0)
+  return modular_series_test_t_parent(
+    run_id, artifact_id, [String(candidate_id)]; value = value,
+  )
+end
+
+function modular_series_test_ground_parent(parent_specs)
+  artifact = validation_report()
+  artifact["schema_version"] = "ground-space-series-v1"
+  artifact["artifact_type"] = "ground-space-series-v1"
+  artifact["artifact_id"] = "ground-series.modular-series-test"
+  artifact["run_id"] = "ground-series-run"
+  artifact["method"] = "ed"
+  artifact["status"] = "COMPLETED"
+  artifact["parent_artifacts"] = Any[Dict{String, Any}(
+    "artifact_type" => "ed-size-campaign-v1",
+    "artifact_id" => "campaign.modular-series-test",
+    "path" => "lattice_numerics/work/test-model/ed/campaign-run/outputs/campaign.json",
+    "sha256" => ZERO_HASH,
+  )]
+  for spec in parent_specs
+    for (artifact_type, artifact_id) in (
+      ("low-energy-spectrum-v1", "spectrum.$(spec.size_id)"),
+      ("ground-space-v1", "ground.$(spec.size_id)"),
+      ("symmetry-fingerprint-v1", "symmetry.$(spec.size_id)"),
+    )
+      push!(artifact["parent_artifacts"], Dict{String, Any}(
+        "artifact_type" => artifact_type,
+        "artifact_id" => artifact_id,
+        "path" => "lattice_numerics/work/test-model/ed/$(spec.size_id)/outputs/$(artifact_id).json",
+        "sha256" => ZERO_HASH,
+      ))
+    end
+  end
+  artifact["data"] = Dict{String, Any}(
+    "size_points" => Any[Dict{String, Any}(
+      "size_id" => spec.size_id,
+      "low_energy_spectrum_artifact_id" => "spectrum.$(spec.size_id)",
+      "ground_space_artifact_id" => "ground.$(spec.size_id)",
+      "symmetry_fingerprint_artifact_id" => "symmetry.$(spec.size_id)",
+      "L1" => Int(round(spec.metric)), "L2" => Int(round(spec.metric)),
+      "N_sites" => spec.sites, "size_metric_value" => spec.metric,
+      "shape_family_id" => "square", "commensurability_class" => "default",
+    ) for spec in parent_specs],
+    "candidate_dimensions" => [1], "selected_dimension" => 1,
+    "dimension_consistency" => "EXACT_ACROSS_SIZES",
+    "commensurability_analysis" => Dict{String, Any}(
+      "status" => "NOT_APPLICABLE", "tested_variables" => String[],
+      "selected_period" => nothing, "supporting_size_ids" => String[],
+      "competing_periods" => Int[], "derivation" => "not required for fixture",
+    ),
+    "sector_correspondence" => Any[],
+    "per_size_metrics" => Any[Dict{String, Any}(
+      "size_id" => spec.size_id, "candidate_dimension" => 1,
+      "spectrum_state_count" => 2, "multiplet_width" => 0.0,
+      "edge_excitation_gap" => 1.0, "ground_to_excited_gap" => 1.0,
+      "width_to_gap_ratio" => 0.0, "multiplet_width_upper" => 0.0,
+      "edge_excitation_gap_lower" => 1.0,
+      "width_to_gap_ratio_upper" => 0.0,
+      "excluded_state_evidence" => true,
+      "sector_coverage_status" => "COMPLETE_FINITE_SPACE",
+    ) for spec in parent_specs],
+    "finite_size_scaling_artifact_id" => nothing,
+    "outcome" => "STABLE", "evidence_grade" => "WEAK",
+  )
+  return artifact
+end
+
+function modular_series_test_alignment_report(data, t_references)
+  artifact = validation_report()
+  artifact["artifact_id"] = "modular-t-alignment.test"
+  artifact["run_id"] = "alignment-run"
+  artifact["method"] = "ed"
+  artifact["status"] = "PASS"
+  artifact["parent_artifacts"] = deepcopy(t_references)
+  artifact["data"] = Dict{String, Any}(
+    "outcome" => "PASS",
+    "checks" => Any[Dict{String, Any}(
+      "check_id" => "modular_t_candidate_alignment_v1",
+      "status" => "PASS",
+      "observed" => Dict{String, Any}(
+        "alignment_contract" => "shared_anyon_labeling_v1",
+        "t_artifact_ids" => sort!(String[
+          String(parent["artifact_id"]) for parent in t_references
+        ]),
+        "per_size_records" => Any[Dict{String, Any}(
+          "size_id" => String(record["size_id"]),
+          "t_candidate_records" => deepcopy(record["t_candidate_records"]),
+        ) for record in data["per_size_records"] if
+          !isempty(record["t_candidate_records"])],
+        "t_tie_tolerance" => data["t_tie_tolerance"],
+        "t_comparisons" => deepcopy(data["t_comparisons"]),
+        "t_unresolved_pairs" => deepcopy(data["t_unresolved_pairs"]),
+      ),
+    )],
+    "cross_file_checks_passed" => true,
+  )
+  return artifact
+end
+
+function write_modular_series_test_artifact(repository_root, relative_path, artifact)
+  path = joinpath(repository_root, split(relative_path, '/')...)
+  mkpath(dirname(path))
+  open(path, "w") do io
+    JSON3.write(io, artifact)
+  end
+  return file_sha256(path)
+end
+
+function install_modular_series_test_registry(repository_root)
+  target_root = joinpath(
+    repository_root, "lattice_numerics", "library", "common", "artifacts",
+  )
+  mkpath(target_root)
+  artifact_registry = joinpath(target_root, "artifact-types.toml")
+  isfile(artifact_registry) || cp(
+    joinpath(dirname(SCHEMA_ROOT), "artifact-types.toml"), artifact_registry,
+  )
+  schema_target = joinpath(target_root, "schemas")
+  isdir(schema_target) || cp(SCHEMA_ROOT, schema_target)
+  return nothing
+end
+
+function modular_series_repository_fixture(repository_root; tied = false)
+  install_modular_series_test_registry(repository_root)
+  parent_specs = (
+    (
+      size_id = "size-a", run_id = "run-a", artifact_id = "modular-t-a",
+      candidate_ids = tied ? ["candidate-a-1", "candidate-a-2"] : ["candidate-a"],
+      candidate_values = tied ? [1.0, 1.0 + 2.0e-13] : [1.0],
+      metric = 4.0, sites = 16,
+    ),
+    (
+      size_id = "size-b", run_id = "run-b", artifact_id = "modular-t-b",
+      candidate_ids = tied ? ["candidate-b-1", "candidate-b-2"] : ["candidate-b"],
+      candidate_values = tied ? [1.0, 1.0 + 4.0e-13] : [1.0],
+      metric = 5.0, sites = 25,
+    ),
+  )
+  references = Any[]
+  records = Any[]
+  for spec in parent_specs
+    parent = modular_series_test_t_parent(
+      spec.run_id, spec.artifact_id, spec.candidate_ids;
+      values = spec.candidate_values,
+    )
+    relative_path =
+      "lattice_numerics/work/test-model/ed/$(spec.run_id)/outputs/modular-t/$(spec.artifact_id).json"
+    digest = write_modular_series_test_artifact(
+      repository_root, relative_path, parent,
+    )
+    push!(references, Dict{String, Any}(
+      "artifact_type" => "modular-t-v1",
+      "artifact_id" => spec.artifact_id,
+      "path" => relative_path,
+      "sha256" => digest,
+    ))
+    push!(records, (
+      size_id = spec.size_id,
+      shape_family_id = "square",
+      size_metric_value = spec.metric,
+      N_sites = spec.sites,
+      t_candidates = Any[(
+        candidate_id = candidate_id,
+        matrix = ComplexF64[candidate_value 0; 0 -candidate_value],
+        anyon_permutation = [1, 2],
+        comparison_mode = "DIRECT",
+        alignment_contract = "shared_anyon_labeling_v1",
+        alignment_receipt_id = "modular-t-alignment.test",
+      ) for (candidate_id, candidate_value) in
+        zip(spec.candidate_ids, spec.candidate_values)],
+      fusion_classes = String[],
+    ))
+  end
+  data = LatticeNumericsHarness.assemble_modular_data_series(records)
+  ground_path =
+    "lattice_numerics/work/test-model/ed/ground-series-run/outputs/ground-series.json"
+  ground = modular_series_test_ground_parent(parent_specs)
+  ground_digest = write_modular_series_test_artifact(
+    repository_root, ground_path, ground,
+  )
+  ground_reference = Dict{String, Any}(
+    "artifact_type" => "ground-space-series-v1",
+    "artifact_id" => ground["artifact_id"],
+    "path" => ground_path, "sha256" => ground_digest,
+  )
+  alignment_path =
+    "lattice_numerics/work/test-model/ed/alignment-run/outputs/alignment-report.json"
+  alignment = modular_series_test_alignment_report(data, references)
+  alignment_digest = write_modular_series_test_artifact(
+    repository_root, alignment_path, alignment,
+  )
+  alignment_reference = Dict{String, Any}(
+    "artifact_type" => "validation-report-v1",
+    "artifact_id" => alignment["artifact_id"],
+    "path" => alignment_path, "sha256" => alignment_digest,
+  )
+  return LatticeNumericsHarness.modular_data_series_envelope(
+    data;
+    metadata = Dict{String, Any}(
+      "artifact_id" => "modular-series-repository-closure",
+      "run_id" => "series-run",
+      "method" => "ed",
+      "model_snapshot_sha256" => ZERO_HASH,
+    ),
+    parent_artifacts = vcat(Any[ground_reference], references, Any[alignment_reference]),
+  )
+end
+
+@testset "repository-aware modular-data-series closure" begin
+  mktempdir() do repository_root
+    artifact = modular_series_repository_fixture(repository_root)
+    @test validate_repository_artifact_closure(artifact, repository_root)
+
+    tampered_distance = deepcopy(artifact)
+    only(tampered_distance["data"]["t_comparisons"])[
+      "normalized_frobenius_distance"
+    ] = 0.25
+    @test_throws ErrorException validate_repository_artifact_closure(
+      tampered_distance, repository_root,
+    )
+
+    broken_parent = deepcopy(artifact)
+    broken_parent["parent_artifacts"][1]["sha256"] = repeat("f", 64)
+    @test_throws ErrorException validate_repository_artifact_closure(
+      broken_parent, repository_root,
+    )
+
+    unbound_ground_metadata = deepcopy(artifact)
+    unbound_ground_metadata["data"]["per_size_records"][1]["size_metric_value"] = 4.25
+    @test_throws ErrorException validate_repository_artifact_closure(
+      unbound_ground_metadata, repository_root,
+    )
+
+    forged_permutation = deepcopy(artifact)
+    for record in forged_permutation["data"]["per_size_records"]
+      record["t_candidate_records"][1]["shared_anyon_permutation"] = [2, 1]
+    end
+    for comparison in forged_permutation["data"]["t_comparisons"]
+      comparison["shared_anyon_permutation"] = [2, 1]
+    end
+    @test_throws ErrorException validate_repository_artifact_closure(
+      forged_permutation, repository_root,
+    )
+
+    tied_artifact = modular_series_repository_fixture(repository_root; tied = true)
+    @test length(tied_artifact["data"]["t_comparisons"]) == 4
+    @test count(
+      comparison -> iszero(comparison["normalized_frobenius_distance"]),
+      tied_artifact["data"]["t_comparisons"],
+    ) == 1
+    omitted_ties = deepcopy(tied_artifact)
+    resize!(omitted_ties["data"]["t_comparisons"], 1)
+    only(omitted_ties["data"]["t_comparisons"])["status"] = "UNIQUE"
+    only(omitted_ties["data"]["t_comparisons"])["tie_count"] = 1
+    omitted_ties["data"]["outcome"] = "STABLE"
+    @test isnothing(validate_artifact_semantics(omitted_ties))
+    @test_throws ErrorException validate_repository_artifact_closure(
+      omitted_ties, repository_root,
+    )
+
+    shrunk_tolerance_and_ties = deepcopy(tied_artifact)
+    exact_comparison = only(filter(
+      comparison -> iszero(comparison["normalized_frobenius_distance"]),
+      shrunk_tolerance_and_ties["data"]["t_comparisons"],
+    ))
+    shrunk_tolerance_and_ties["data"]["t_tie_tolerance"] = 0.0
+    shrunk_tolerance_and_ties["data"]["t_comparisons"] = Any[exact_comparison]
+    exact_comparison["status"] = "UNIQUE"
+    exact_comparison["tie_count"] = 1
+    shrunk_tolerance_and_ties["data"]["outcome"] = "STABLE"
+    @test isnothing(validate_artifact_semantics(shrunk_tolerance_and_ties))
+    receipt_error = try
+      validate_repository_artifact_closure(shrunk_tolerance_and_ties, repository_root)
+      nothing
+    catch error
+      error
+    end
+    @test receipt_error isa ErrorException
+    @test occursin("tie tolerance", sprint(showerror, receipt_error))
+  end
 end
 
 @testset "model-source conditionals" begin
@@ -3662,6 +4021,7 @@ end
     "modular_s_two_basis",
     "modular_s_three_basis",
     "modular_t_mapping_class",
+    "mapping_class_projection",
     "tee_from_scaling",
     "tee_from_modular_s",
     "single_particle_band_geometry",
@@ -4702,7 +5062,7 @@ end
     "ORDER_4_MODULAR_S" => "modular-s-v1",
     "TWO_CUT_MODULAR_S" => "modular-s-v1",
     "THREE_CUT_MODULAR_S" => "modular-s-v1",
-    "MAPPING_CLASS_WITHOUT_MES" => "modular-t-v1",
+    "MAPPING_CLASS_WITHOUT_MES" => "mapping-class-operator-v1",
   )
   for branch in route_group["branches"]
     @test core_output_by_route[String(branch["route_value"])] in

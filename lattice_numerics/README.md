@@ -51,6 +51,54 @@ transformation. An adapter maps canonical model objects to a stage interface.
 An implementation is callable code whose registry status determines whether it
 may run automatically.
 
+## Default concise result
+
+When validated scientific parents are available and the summary stages run,
+the workflow-facing default is the additive numerical-validation summary, not
+the comprehensive diagnostic report. It is written below the run-local output
+tree as:
+
+```text
+lattice_numerics/work/<source-id>/<method>/<run-id>/outputs/summary/
+├── numerical_validation_summary.json
+├── numerical_validation_summary.md
+├── numerical_validation_summary_rendering_receipt.json
+└── payloads/                         # only for values over the inline budget
+```
+
+The Markdown contains compact run metadata and exactly two scientific topics:
+
+1. ground-state degeneracy at every size, internal multiplet splitting divided
+   by the excitation gap when applicable, and size dependence; and
+2. Modular S, every surviving admissible Modular T candidate, fusion rules
+   supported by validated branch checks, and Modular size dependence.
+
+It ends with explicit availability and limitations. It does not contain a
+phase guess, a prose identification of topological order, complete criterion
+tables, claim or artifact ledgers, MES or entropy sections, or benchmark
+comparisons. Full-precision structured values remain in JSON; oversized
+matrices are hash-bound under `outputs/summary/payloads/` rather than silently
+truncated. The complete contract is
+`lattice_numerics/library/common/diagnostics/numerical_summary_contract.md`.
+
+Availability is scientific data state, not process success. Validated values
+use `REPORTED` or `AVAILABLE`; surviving alternatives use `AMBIGUOUS`; absent
+required parents or too few compatible sizes use `INSUFFICIENT_DATA`;
+evidence that cannot select a valid representation uses `UNRESOLVED`; and
+`NOT_APPLICABLE` is reserved for a genuinely inapplicable registered route or
+quantity. In particular, a q=1 internal-multiplet ratio is
+`NOT_APPLICABLE`. Summary assembly may complete with envelope status
+`COMPLETED` while its scientific generation status is `PARTIAL` or
+`UNAVAILABLE`.
+
+The existing row-complete v2 comprehensive report remains under
+`outputs/diagnostics/` for replay, validation, debugging, and an explicitly
+requested `full_diagnostics` or equivalent export. The
+`diagnostic_export_optional` stage retains its full-diagnostic meaning. The
+comprehensive-report contracts, frozen v1 bytes, and locked v1 export schema
+are unchanged; the concise projection does not remove or weaken any internal
+scientific parent.
+
 ## Built-in models
 
 - `toric_code`: square-torus edge qubits with canonical `h[x,y]` and `v[x,y]`
@@ -164,6 +212,17 @@ operators.
   at implementation resolution as `UNRESOLVED` unless a run-local
   implementation passes every required property, artifact, and smoke gate.
 
+The concise summary assembler, renderer, workspace lifecycle, and Modular
+series comparison are post-processing or orchestration capabilities. They do
+not diagonalize a Hamiltonian, optimize MES states, construct raw Modular S or
+T parents, or promote the final diagnosis. The real ED eigensolver,
+state-reconstruction, MES optimization, raw Modular producers, route selector,
+and composite scientific workflow remain `specification_only` unless the
+implementation registries explicitly record a separately reviewed promotion.
+Thus the default-summary description is an output contract for runs with
+validated typed parents, not a claim that a fresh production calculation is
+currently executable end to end.
+
 Always consult the implementation registry rather than inferring availability
 from a file, old run, environment, model, or branch.
 
@@ -187,6 +246,28 @@ does not install packages. Each run performs a fresh ignored capability probe
 with `lattice_numerics/tools/probe_resources.jl`.
 Remote execution is opt-in and follows the same probe, submit, monitor,
 collect, and validate lifecycle.
+
+## Fresh calculations and disposable work
+
+A fresh top-level scientific calculation or multi-size campaign must:
+
+1. acquire the workspace lifecycle lock;
+2. clear and recreate the singular `lattice_numerics/work/` tree;
+3. snapshot the model;
+4. create the new run or campaign; and
+5. hold the lock until the top-level calculation finishes.
+
+Use the non-interactive wrapper for that boundary:
+
+```bash
+julia lattice_numerics/tools/run_in_fresh_workspace.jl -- <calculation-command> [arguments...]
+```
+
+Cleanup occurs once before the campaign, never between sizes or stages and
+never for resume, replay, validation, rendering, or export. A competing fresh
+calculation is refused before deletion. The entire `work/` tree is disposable;
+export or copy any result that must survive before starting the next fresh
+calculation.
 
 ## Run artifacts
 

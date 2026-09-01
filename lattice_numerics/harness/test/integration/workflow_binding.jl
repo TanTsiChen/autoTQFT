@@ -51,12 +51,15 @@ using TOML
     "claim-ledger-v2",
     "comprehensive-topology-report-v2",
     "report-rendering-receipt-v2",
+    "numerical-validation-summary-v1",
+    "numerical-summary-rendering-receipt-v1",
   ]), Set(String.(manifest["produces_artifacts"]["types"])))
   @test issubset(Set([
     "ed-size-campaign-v2",
     "boundary-twist-flow-v2",
     "mes-basis-v2",
     "modular-s-v2",
+    "modular-data-series-v1",
     "diagnostic-export-manifest-v1",
   ]), Set(String.(manifest["optional_produces_artifacts"]["types"])))
 
@@ -74,6 +77,9 @@ using TOML
     "modular_alignment_postprocessor",
     "modular_quality",
     "verlinde_branch_evaluator",
+    "modular_data_series",
+    "numerical_validation_summary_assembler",
+    "numerical_validation_summary_renderer",
     "observable_diagnostic_assembler",
     "claim_ledger_evaluator",
     "comprehensive_report_assembler",
@@ -118,6 +124,7 @@ using TOML
     "modular_s_two_basis",
     "modular_s_three_basis",
     "modular_t_mapping_class",
+    "mapping_class_projection",
     "topological_order_diagnosis",
   )
     @test common[capability_id]["status"] == "specification_only"
@@ -133,6 +140,69 @@ using TOML
   @test stages["mes_branch_enumeration_optional"]["component"] ==
     "mes_branch_enumerator"
   @test stages["modular_quality_optional"]["component"] == "modular_quality"
+  @test stages["modular_data_series_optional"]["component"] ==
+    "modular_data_series"
+  @test Bool(stages["modular_data_series_optional"]["optional"])
+  @test Set(String.(stages["modular_data_series_optional"]["depends_on"])) == Set([
+    "ground_space_series",
+    "modular_quality_optional",
+    "verlinde_branches_optional",
+  ])
+  @test stages["modular_data_series_optional"]["depends_on_route_groups"] ==
+    ["modular_calculation"]
+  activation = stages["modular_data_series_optional"]["activation_policy"]
+  @test activation["policy_id"] == "minimum_compatible_modular_records_v1"
+  @test Int(activation["minimum_compatible_records"]) == 2
+  @test Set(String.(activation["required_size_fields"])) == Set([
+    "size_id", "shape_family_id", "size_metric_value", "N_sites",
+  ])
+  @test Bool(activation["same_shape_family"])
+  @test Bool(activation["s_requires_equal_matrix_dimension"])
+  @test Bool(activation["s_requires_reversible_gauge"])
+  @test Bool(activation["t_requires_shared_anyon_permutation"])
+  @test activation["t_common_phase_modes"] ==
+    ["DIRECT", "PROJECTIVE_ONE_GLOBAL_PHASE"]
+  @test activation["fusion_comparison_key"] ==
+    "fusion_ring_isomorphism_class"
+
+  @test Set(String.(stages["evidence_validation"]["depends_on"])) == Set([
+    "ground_space_series",
+    "finite_size_scaling",
+    "local_indistinguishability_optional",
+    "twist_subspace_tracking_optional",
+    "modular_route",
+    "modular_quality_optional",
+    "verlinde_branches_optional",
+    "modular_data_series_optional",
+  ])
+  @test stages["evidence_validation"]["depends_on_route_groups"] ==
+    ["modular_calculation"]
+
+  @test stages["numerical_summary"]["component"] ==
+    "numerical_validation_summary_assembler"
+  @test !Bool(get(stages["numerical_summary"], "optional", false))
+  @test Set(String.(stages["numerical_summary"]["depends_on"])) == Set([
+    "ground_space_series",
+    "finite_size_scaling",
+    "evidence_validation",
+    "modular_route",
+    "modular_quality_optional",
+    "verlinde_branches_optional",
+    "modular_data_series_optional",
+  ])
+  @test !haskey(stages["numerical_summary"], "depends_on_route_groups")
+  @test stages["summary_rendering"]["component"] ==
+    "numerical_validation_summary_renderer"
+  @test !Bool(get(stages["summary_rendering"], "optional", false))
+  @test stages["summary_rendering"]["depends_on"] == ["numerical_summary"]
+  @test all(
+    dependency -> !occursin("benchmark", lowercase(String(dependency))),
+    vcat(
+      stages["numerical_summary"]["depends_on"],
+      stages["summary_rendering"]["depends_on"],
+    ),
+  )
+
   @test stages["diagnostic_assembly"]["component"] ==
     "observable_diagnostic_assembler"
   @test stages["claim_evaluation"]["component"] == "claim_ledger_evaluator"
@@ -141,4 +211,24 @@ using TOML
   @test stages["report_rendering"]["component"] ==
     "comprehensive_report_renderer"
   @test Bool(stages["diagnostic_export_optional"]["optional"])
+  @test stages["diagnostic_export_optional"]["depends_on"] ==
+    ["report_rendering"]
+
+  result_surface = manifest["result_surface"]
+  @test result_surface["default_surface"] == "concise_summary"
+  @test result_surface["default_files"] == [
+    "outputs/summary/numerical_validation_summary.json",
+    "outputs/summary/numerical_validation_summary.md",
+    "outputs/summary/numerical_validation_summary_rendering_receipt.json",
+  ]
+  @test Set(String.(result_surface["default_artifact_types"])) == Set([
+    "numerical-validation-summary-v1",
+    "numerical-summary-rendering-receipt-v1",
+  ])
+  @test Bool(result_surface["full_diagnostics_requires_explicit_request"])
+  @test result_surface["full_diagnostics_request_flag"] == "full_diagnostics"
+  @test result_surface["full_diagnostics_stage_id"] ==
+    "diagnostic_export_optional"
+  @test result_surface["full_diagnostics_artifact_type"] ==
+    "diagnostic-export-manifest-v1"
 end

@@ -18,6 +18,7 @@ workflow contract is not callable merely because its manifest exists.
 | `modular_s_three_basis` | None | `specification_only` | Three-basis consistency and orientation checks pass |
 | `modular_quality` | `lattice_numerics/harness/src/topology/ModularQuality.jl` | `experimental` | Raw and blind-aligned algebra checks replay on their declared matrix roles |
 | `modular_t_mapping_class` | None | `specification_only` | Mapping-class parent and ambiguity retention replay |
+| `mapping_class_projection` | None | `specification_only` | Raw projected action retained without MES or Modular-T interpretation |
 | `tee_from_scaling` | None | `specification_only` | Scaling or region-combination estimator passes synthetic controls |
 | `tee_from_modular_s` | None | `specification_only` | Vacuum-dependent inference preserves label ambiguity |
 | `single_particle_band_geometry` | None | `specification_only` | Real-space/Bloch, Hermiticity, gap, and Chern controls pass |
@@ -45,6 +46,10 @@ workflow contract is not callable merely because its manifest exists.
 | `diagnostic_exporter` | `lattice_numerics/tools/export_diagnostics.jl` | `experimental` | Allowlisted archives are link-safe, sealed-only, normalized, and byte-identical |
 | `benchmark_eligibility_evaluator` | `lattice_numerics/harness/src/validation/BenchmarkEligibility.jl` | `experimental` | Scientific-role requirements fail closed before any post-seal oracle comparison |
 | `diagnostic_schema_compatibility_validator` | `lattice_numerics/harness/src/validation/SchemaCompatibility.jl` | `experimental` | Locked schema families and the immutable legacy renderer hash replay exactly |
+| `modular_data_series` | `lattice_numerics/harness/src/topology/ModularSeries.jl` | `experimental` | Cross-size S gauges, shared-label T comparisons, candidate ties, and fusion classes replay deterministically |
+| `numerical_validation_summary_assembler` | `lattice_numerics/tools/assemble_numerical_validation_summary.jl` | `experimental` | Ground ratios replay, optional Modular evidence remains explicit, and benchmark sources fail closed |
+| `numerical_validation_summary_renderer` | `lattice_numerics/tools/render_numerical_validation_summary.jl` | `experimental` | Fixed concise headings, payload hashes, objective-language lint, and repeated bytes replay |
+| `workspace_lifecycle` | `lattice_numerics/harness/src/runtime/WorkspaceLifecycle.jl` | `experimental` | Temporary repository fixtures prove one locked cleanup per fresh top-level calculation and exception-safe release |
 
 Promotion requires a nonempty entry point, source identity, focused tests, and
 the listed smoke gate. No capability is currently promoted.
@@ -95,7 +100,11 @@ The campaign and scientific post-processing modules are:
 - `lattice_numerics/harness/src/topology/MESBranchEnumeration.jl`
 - `lattice_numerics/harness/src/topology/ModularAlignment.jl`
 - `lattice_numerics/harness/src/topology/ModularQuality.jl`
+- `lattice_numerics/harness/src/topology/ModularSeries.jl`
 - `lattice_numerics/harness/src/topology/VerlindeBranches.jl`
+- `lattice_numerics/harness/src/reporting/NumericalSummary.jl`
+- `lattice_numerics/harness/src/reporting/NumericalSummaryRenderer.jl`
+- `lattice_numerics/harness/src/runtime/WorkspaceLifecycle.jl`
 
 The validation boundary is implemented by:
 

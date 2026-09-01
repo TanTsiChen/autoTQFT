@@ -81,6 +81,21 @@ schema_id = "diagnostic-export-manifest-v1"
 path = "lattice_numerics/library/common/artifacts/schemas/diagnostic-export-manifest-v1.schema.json"
 sha256 = "ca9714b20b24d31017929a41528633624b093c02d928ce5a00b4f421b45ef41b"
 
+[[schemas]]
+schema_id = "modular-data-series-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/modular-data-series-v1.schema.json"
+sha256 = "ba5fc3f72fc12a15b6bc4b17ebe1b90f359e1981fc6519c1f39e38e2d04387e3"
+
+[[schemas]]
+schema_id = "numerical-validation-summary-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/numerical-validation-summary-v1.schema.json"
+sha256 = "c52015f5ddcf78c377a04058e522688f9a12158c7d61337064daf59a66e52732"
+
+[[schemas]]
+schema_id = "numerical-summary-rendering-receipt-v1"
+path = "lattice_numerics/library/common/artifacts/schemas/numerical-summary-rendering-receipt-v1.schema.json"
+sha256 = "d3d1d2620dbda6a7ecab39eaf47168f2958b1bca5e0110359c41e36539ae07f5"
+
 [legacy_renderer]
 template_version = "criterion-markdown-v1"
 source_path = "lattice_numerics/harness/src/legacy/validate_diagnostic_report_v1.jl"

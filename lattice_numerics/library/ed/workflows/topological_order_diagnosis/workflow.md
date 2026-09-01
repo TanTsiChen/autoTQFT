@@ -32,16 +32,35 @@ geometry-dependent multiplicities, and Hermiticity.
 
 Unconditional scientific outputs remain `ed-size-campaign-v1`,
 `finite-size-scaling-v1`, `ground-space-series-v1`, `modular-route-v1`,
-`topological-order-diagnosis-v1`, and `validation-report-v1`. The callable
-post-processing path additionally emits `observable-diagnostic-v2`,
-`claim-ledger-v2`, `comprehensive-topology-report-v2`, and
-`report-rendering-receipt-v2`. Selected optional paths may add v1 raw
+`topological-order-diagnosis-v1`, `validation-report-v1`,
+`numerical-validation-summary-v1`, and
+`numerical-summary-rendering-receipt-v1`. The callable post-processing path
+continues to emit the internal `observable-diagnostic-v2`, `claim-ledger-v2`,
+`comprehensive-topology-report-v2`, and `report-rendering-receipt-v2` artifacts.
+Selected optional paths may add v1 raw
 local-indistinguishability, twist-flow, cut, purity, MES, mapping-class,
 Modular-S, or Modular-T artifacts together with their applicable v2 campaign,
-twist, MES, Modular, benchmark-eligibility, and export artifacts. Per-size
-spectra, ground spaces, symmetry fingerprints, and large states remain bound
-through campaign entries and run-local payloads; the v2 harness never rewrites
-those parents.
+twist, MES, Modular, `modular-data-series-v1`, benchmark-eligibility, and export
+artifacts. Per-size spectra, ground spaces, symmetry fingerprints, and large
+states remain bound through campaign entries and run-local payloads; the v2
+harness never rewrites those parents.
+
+## Default result surface
+
+The default user-facing result contains only the concise summary files under
+the run-local `outputs/summary/` directory:
+
+- `numerical_validation_summary.json`;
+- `numerical_validation_summary.md`;
+- `numerical_validation_summary_rendering_receipt.json`.
+
+The summary assembly and rendering stages run unconditionally. Missing or
+inapplicable optional Modular parents are represented by explicit availability
+states rather than by skipping summary generation. The comprehensive diagnostic
+chain remains active for validation and replay, but it is not part of the
+default result surface. A caller must set the explicit `full_diagnostics`
+request flag to activate `diagnostic_export_optional`; its output remains
+`diagnostic-export-manifest-v1` and is not folded into the concise summary.
 
 ## Algorithm stages
 
@@ -81,16 +100,35 @@ those parents.
    branch, run the callable MES minima/branch, blind Modular-alignment,
    Modular-quality, and branchwise Verlinde post-processors wherever their
    typed parents exist. Every absent parent remains explicit; no oracle can
-   select a branch.
+   select a branch. Activate `modular_data_series_optional` only when at least
+   two per-size Modular records share a compatible shape family and satisfy the
+   registered S-dimension/reversible-gauge, T-label/common-phase, or fusion-ring
+   class comparison contract. Bind the series to exactly one typed ground-space
+   series for its physical size metadata. Whenever T evidence is present, also
+   bind exactly one passing validation report containing the versioned
+   `modular_t_candidate_alignment_v1` check over the exact T parents and
+   complete per-size candidate, tie-tolerance, comparison, and unresolved-pair
+   ledgers.
 10. Emit an ED validation report over every available raw artifact. Validate
     Modular matrices, fusion diagnostics, and every retained gauge, vacuum,
     chirality, or T/U branch, then synthesize the seven-level diagnosis without
-    benchmark input.
-11. Assemble the complete v2 criterion suites, quantify claims over their
+    benchmark input. If compatible S and T parents coexist, emit the versioned
+    `modular_s_t_basis_compatibility_v1` validation check with the exact series,
+    parent IDs, and per-size S-record/T-candidate ledger, including candidate
+    permutation, mode, and alignment-receipt ID; otherwise do not bind both
+    modalities into the concise summary.
+11. Unconditionally assemble `numerical-validation-summary-v1` from the ground
+    series, finite-size scaling, evidence validation, and every available
+    Modular parent, then deterministically render the concise Markdown and its
+    dedicated receipt. Missing optional evidence produces partial or unavailable
+    fields and never forces an incompatible Modular route. Neither stage depends
+    on benchmark execution.
+12. Assemble the complete v2 criterion suites, quantify claims over their
     selected scopes, assemble and deterministically render the comprehensive
-    report, and perform an optional sealed allowlist export. Post-seal benchmark
-    appendices enter only through role-specific eligibility receipts and never
-    become blind-claim parents.
+    report, and retain it for internal replay. Perform the sealed allowlist
+    diagnostic export only on an explicit `full_diagnostics` request. Post-seal
+    benchmark appendices enter only through role-specific eligibility receipts
+    and never become blind-claim or concise-summary parents.
 
 The conditional route table is:
 
@@ -100,7 +138,7 @@ The conditional route table is:
 | `ORDER_4_MODULAR_S` | `modular_s_two_basis` | S or inverse-orientation candidate, not an independent T |
 | `TWO_CUT_MODULAR_S` | `two_cut_torus_fci_topology` | Two-cut MES Modular-S and quality evidence |
 | `THREE_CUT_MODULAR_S` | `modular_s_three_basis` | Three-cut symmetry-independent Modular-S |
-| `MAPPING_CLASS_WITHOUT_MES` | `modular_t_mapping_class` | Projected action retained without forced MES interpretation |
+| `MAPPING_CLASS_WITHOUT_MES` | `mapping_class_projection` | Projected action retained without forced MES or Modular-T interpretation |
 | `UNRESOLVED` | none | Diagnosis records missing route evidence |
 
 ## Numerical controls
@@ -123,8 +161,12 @@ derivations and residuals; commensurability periods retain supporting sizes and
 competing periods; route branches are mutually exclusive and acyclic; branch
 outputs agree with both the selected route and component contract; no
 benchmark is a raw parent; diagnosis evidence is a direct-parent closure; and
-v2 diagnostic, rendering, and export receipts replay against registered source
-hashes and locked schemas.
+the Modular series activation receipt proves at least two compatible per-size
+records before cross-size comparison. Summary assembly remains runnable when
+that optional series is absent, concise rendering binds only the summary parent,
+and the default result surface contains exactly the summary JSON, Markdown, and
+dedicated receipt. The v2 diagnostic, rendering, and export receipts continue
+to replay against registered source hashes and locked schemas.
 
 ## Ambiguity and failure semantics
 
@@ -177,7 +219,7 @@ resolution and returns `UNRESOLVED` unless a run-local scientific producer is
 generated and passes every dense-reference, property, artifact, privacy, and
 smoke gate. Once typed raw parents exist, the registered campaign,
 correspondence, scaling, role-selection, twist-transport, MES-branch, Modular,
-diagnostic, rendering, validation, and export modules are callable
-`experimental` post-processors with independent smoke evidence. This split
-does not promote ED diagonalization, MES optimization, Modular raw-data
-production, routing, or the final diagnosis.
+Modular-series, concise-summary assembly/rendering, diagnostic, rendering,
+validation, and export modules are callable `experimental` post-processors with
+independent smoke evidence. This split does not promote ED diagonalization,
+MES optimization, Modular raw-data production, routing, or the final diagnosis.

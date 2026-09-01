@@ -13,9 +13,13 @@ include("diagnostics/MissingDataAssembler.jl")
 include("diagnostics/ReportAssembler.jl")
 include("diagnostics/Renderer.jl")
 include("diagnostics/Exporter.jl")
+include("reporting/NumericalSummary.jl")
+include("reporting/NumericalSummaryRenderer.jl")
+include("runtime/WorkspaceLifecycle.jl")
 
 include("validation/SchemaCompatibility.jl")
 include("validation/ArtifactClosure.jl")
+include("validation/NumericalSummaryValidation.jl")
 include("validation/ReportValidation.jl")
 
 include("campaign/SpectrumMetrics.jl")
@@ -32,6 +36,7 @@ include("topology/MESMinimaClustering.jl")
 include("topology/MESBranchEnumeration.jl")
 include("topology/ModularAlignment.jl")
 include("topology/ModularQuality.jl")
+include("topology/ModularSeries.jl")
 include("topology/VerlindeBranches.jl")
 
 include("validation/BenchmarkEligibility.jl")
@@ -52,8 +57,17 @@ using .ReportAssembler: assemble_comprehensive_report, assemble_comprehensive_re
 using .Renderer: render_bounded_markdown, summarize_for_rendering, objective_language_lint,
   rendering_budget_record, rendering_receipt_data, rendering_receipt_envelope
 using .Exporter: export_diagnostics, validate_export_allowlist, export_manifest_envelope
+using .NumericalSummary: assemble_numerical_validation_summary,
+  assemble_numerical_validation_summary_artifact, numerical_summary_envelope,
+  validate_modular_data_series_semantics, validate_modular_data_series_closure
+using .NumericalSummaryRenderer: render_numerical_summary,
+  numerical_summary_rendering_receipt_data, numerical_summary_rendering_receipt_envelope,
+  numerical_summary_renderer_source_sha256, numerical_summary_template_sha256
+using .WorkspaceLifecycle: WorkspaceBusyError, WorkspaceSafetyError,
+  WORKSPACE_LIFECYCLE_SOURCE_SHA256, with_fresh_workspace
 using .SchemaCompatibility: validate_schema_locks, schema_family
 using .ArtifactClosure: validate_source_receipt_closure
+using .NumericalSummaryValidation: validate_numerical_summary_closure
 using .ReportValidation: validate_v2_criterion!, validate_v2_report!
 using .SpectrumMetrics: analyze_spectrum, conservative_bounds, coverage_receipt,
   residual_role_summary
@@ -77,6 +91,8 @@ using .MESBranchEnumeration: MESCandidate, enumerate_mes_bases, pair_cross_cut_b
 using .ModularAlignment: blind_modular_alignment, replay_blind_alignment
 using .ModularQuality: ReversibleGauge, apply_reversible_gauge, evaluate_modular_quality,
   compare_modular_sizes
+using .ModularSeries: compare_modular_t_sizes, assemble_modular_data_series,
+  modular_data_series_envelope
 using .VerlindeBranches: evaluate_verlinde_branches
 using .BenchmarkEligibility: SCIENTIFIC_ROLES, ScientificCheck, profile_requirements,
   benchmark_eligibility
@@ -96,8 +112,17 @@ export RenderingBudget, DEFAULT_RENDERING_BUDGET,
   render_bounded_markdown, summarize_for_rendering, objective_language_lint,
   rendering_budget_record, rendering_receipt_data, rendering_receipt_envelope,
   export_diagnostics, validate_export_allowlist, export_manifest_envelope,
+  assemble_numerical_validation_summary, assemble_numerical_validation_summary_artifact,
+  numerical_summary_envelope, validate_modular_data_series_semantics,
+  validate_modular_data_series_closure,
+  render_numerical_summary,
+  numerical_summary_rendering_receipt_data, numerical_summary_rendering_receipt_envelope,
+  numerical_summary_renderer_source_sha256, numerical_summary_template_sha256,
+  WorkspaceBusyError, WorkspaceSafetyError, WORKSPACE_LIFECYCLE_SOURCE_SHA256,
+  with_fresh_workspace,
   validate_schema_locks, schema_family,
   validate_source_receipt_closure,
+  validate_numerical_summary_closure,
   validate_v2_criterion!, validate_v2_report!,
   analyze_spectrum, conservative_bounds, coverage_receipt, residual_role_summary,
   CampaignEntry, CampaignIndexData, build_campaign_index, campaign_entries,
@@ -117,6 +142,7 @@ export RenderingBudget, DEFAULT_RENDERING_BUDGET,
   MESCandidate, enumerate_mes_bases, pair_cross_cut_branches,
   blind_modular_alignment, replay_blind_alignment,
   ReversibleGauge, apply_reversible_gauge, evaluate_modular_quality, compare_modular_sizes,
+  compare_modular_t_sizes, assemble_modular_data_series, modular_data_series_envelope,
   evaluate_verlinde_branches,
   SCIENTIFIC_ROLES, ScientificCheck, profile_requirements, benchmark_eligibility
 

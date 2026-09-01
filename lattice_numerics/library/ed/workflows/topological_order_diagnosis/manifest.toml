@@ -12,6 +12,8 @@ observables = [
   "modular_s",
   "modular_t_candidates",
   "modular_quality",
+  "modular_data_size_dependence",
+  "numerical_validation_summary",
   "topological_order_diagnosis",
 ]
 
@@ -42,6 +44,8 @@ types = [
   "claim-ledger-v2",
   "comprehensive-topology-report-v2",
   "report-rendering-receipt-v2",
+  "numerical-validation-summary-v1",
+  "numerical-summary-rendering-receipt-v1",
 ]
 
 [optional_produces_artifacts]
@@ -58,9 +62,26 @@ types = [
   "boundary-twist-flow-v2",
   "mes-basis-v2",
   "modular-s-v2",
+  "modular-data-series-v1",
   "benchmark-eligibility-receipt-v1",
   "diagnostic-export-manifest-v1",
 ]
+
+[result_surface]
+default_surface = "concise_summary"
+default_files = [
+  "outputs/summary/numerical_validation_summary.json",
+  "outputs/summary/numerical_validation_summary.md",
+  "outputs/summary/numerical_validation_summary_rendering_receipt.json",
+]
+default_artifact_types = [
+  "numerical-validation-summary-v1",
+  "numerical-summary-rendering-receipt-v1",
+]
+full_diagnostics_requires_explicit_request = true
+full_diagnostics_request_flag = "full_diagnostics"
+full_diagnostics_stage_id = "diagnostic_export_optional"
+full_diagnostics_artifact_type = "diagnostic-export-manifest-v1"
 
 [[stages]]
 stage_id = "feasibility"
@@ -183,17 +204,64 @@ depends_on_route_groups = ["modular_calculation"]
 optional = true
 
 [[stages]]
+stage_id = "modular_data_series_optional"
+component = "modular_data_series"
+depends_on = [
+  "ground_space_series",
+  "modular_quality_optional",
+  "verlinde_branches_optional",
+]
+depends_on_route_groups = ["modular_calculation"]
+optional = true
+
+[stages.activation_policy]
+policy_id = "minimum_compatible_modular_records_v1"
+minimum_compatible_records = 2
+required_size_fields = [
+  "size_id",
+  "shape_family_id",
+  "size_metric_value",
+  "N_sites",
+]
+same_shape_family = true
+s_requires_equal_matrix_dimension = true
+s_requires_reversible_gauge = true
+t_requires_shared_anyon_permutation = true
+t_common_phase_modes = ["DIRECT", "PROJECTIVE_ONE_GLOBAL_PHASE"]
+fusion_comparison_key = "fusion_ring_isomorphism_class"
+
+[[stages]]
 stage_id = "evidence_validation"
 component = "ed_result_validation_v1"
 depends_on = [
   "ground_space_series",
+  "finite_size_scaling",
   "local_indistinguishability_optional",
   "twist_subspace_tracking_optional",
   "modular_route",
   "modular_quality_optional",
   "verlinde_branches_optional",
+  "modular_data_series_optional",
 ]
 depends_on_route_groups = ["modular_calculation"]
+
+[[stages]]
+stage_id = "numerical_summary"
+component = "numerical_validation_summary_assembler"
+depends_on = [
+  "ground_space_series",
+  "finite_size_scaling",
+  "evidence_validation",
+  "modular_route",
+  "modular_quality_optional",
+  "verlinde_branches_optional",
+  "modular_data_series_optional",
+]
+
+[[stages]]
+stage_id = "summary_rendering"
+component = "numerical_validation_summary_renderer"
+depends_on = ["numerical_summary"]
 
 [[stages]]
 stage_id = "diagnosis"
@@ -260,6 +328,6 @@ expected_artifacts = ["cut-spec-v1", "mes-basis-v1", "modular-s-v1", "validation
 
 [[route_groups.branches]]
 route_value = "MAPPING_CLASS_WITHOUT_MES"
-component = "modular_t_mapping_class"
+component = "mapping_class_projection"
 depends_on = ["modular_route"]
-expected_artifacts = ["mapping-class-operator-v1", "modular-t-v1", "validation-report-v1"]
+expected_artifacts = ["mapping-class-operator-v1", "validation-report-v1"]

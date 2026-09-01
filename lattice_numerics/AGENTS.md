@@ -95,6 +95,25 @@ lattice_numerics/work/<model-or-source-id>/<method>/<run_id>/
 └── scratch/
 ```
 
+For each fresh top-level scientific calculation or multi-size campaign, the
+workspace boundary is mandatory and ordered:
+
+1. acquire the exclusive workspace lifecycle lock outside `work/`;
+2. clear and recreate exactly `lattice_numerics/work/`;
+3. snapshot the normalized model dependency bundle;
+4. create the new run or campaign below the recreated workspace; and
+5. keep the lock until the top-level calculation finishes.
+
+Perform this cleanup exactly once per fresh top-level calculation, before any
+run directory or input snapshot is created. Do not repeat it for a system
+size, workflow stage, Modular or MES subprocess, validation, rendering,
+export, replay, or resume operation. A concurrent fresh calculation must fail
+without deleting the active workspace. The singular `work/` tree is
+intentionally disposable: the user must export or copy results that need to be
+retained before starting the next fresh calculation. Never test deletion
+against the real repository workspace; inject a temporary fake repository
+root.
+
 Create directories only when needed. Generated code, normalized inputs,
 checkpoints, logs, probes, and results remain ignored and are never promoted as
 tracked knowledge.
@@ -145,6 +164,22 @@ narrative conclusion. Do not infer a phase from candidate topology,
 filenames, benchmark proximity, or incomplete data. A report may state only
 claims produced by a registered mechanical decision rule, and benchmark
 criteria remain in a separate post-seal appendix.
+
+When validated scientific parents exist, the default surfaced result is the
+concise numerical-validation summary under `outputs/summary/`. It reports only
+per-size ground-state degeneracy, internal splitting-to-gap information,
+Modular S, all admissible Modular T candidates, fusion rules that pass their
+recorded gates, their size dependence, compact run metadata, and explicit
+availability or limitations. It must not guess a phase or identify a
+topological order in prose. Missing, ambiguous, inapplicable, insufficient, or
+unresolved S, T, fusion, and size-dependence data remain explicit rather than
+being filled by an incompatible route or benchmark choice.
+
+The row-complete v2 comprehensive diagnostics and immutable v1 replay family
+remain unchanged and retain all scientific parents. They are internal by
+default and are surfaced or exported only through an explicit full-diagnostics
+request such as `full_diagnostics` or `diagnostic_export_optional`; absence
+from concise Markdown never authorizes deleting an artifact.
 
 After an explicit calculation request, continue through the applicable steps:
 

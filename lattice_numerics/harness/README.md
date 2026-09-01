@@ -15,6 +15,10 @@ The harness uses Julia standard libraries plus JSON3 for CLI JSON I/O. It does
 not diagonalize Hamiltonians and does not change the implementation status of
 the ED solver.
 
+The concise numerical-summary modules are projections over validated typed
+parents. They do not produce spectra, ground states, MES optima, raw Modular
+matrices, or a physical phase diagnosis.
+
 ## Version and mutation boundary
 
 - V1 schemas and the byte-frozen v1 report implementation are immutable.
@@ -23,6 +27,9 @@ the ED solver.
 - Harness stages consume typed, hashed parents and create child metadata,
   receipts, reports, Markdown, and exports. They never rewrite a scientific
   parent artifact.
+- The numerical-validation summary and its rendering receipt are an additive
+  family. They do not remove rows from the comprehensive v2 report or alter
+  the immutable v1 report and export families.
 - Blind diagnostics cannot bind benchmark or candidate-topology parents.
   Benchmark comparison remains a separately eligible post-seal stage.
 
@@ -45,10 +52,97 @@ implementation is split into:
   commensurability, spectrum series, and finite-size analysis;
 - `lattice_numerics/harness/src/topology/` for projected local operators,
   twist-subspace transport, MES minima and branches, blind Modular alignment,
-  quality grading, and branchwise Verlinde replay; and
+  quality grading, branchwise Verlinde replay, and gauge-controlled S, T, and
+  fusion size-series comparison;
+- `lattice_numerics/harness/src/reporting/` for numerical-summary assembly and
+  deterministic concise Markdown rendering;
+- `lattice_numerics/harness/src/runtime/` for the locked fresh-workspace
+  boundary; and
 - `lattice_numerics/harness/src/validation/` for schema compatibility,
   source/artifact closure, report replay, and role-specific benchmark
   eligibility.
+
+The concise field-level closure validator is
+`lattice_numerics/harness/src/validation/NumericalSummaryValidation.jl`.
+
+## Concise numerical-summary surface
+
+For a run with validated scientific parents, the default surfaced files are:
+
+```text
+lattice_numerics/work/<source-id>/<method>/<run-id>/outputs/summary/
+├── numerical_validation_summary.json
+├── numerical_validation_summary.md
+├── numerical_validation_summary_rendering_receipt.json
+└── payloads/                         # created only when required by the budget
+```
+
+The structured artifact retains field-level source locators. Its Markdown has
+only compact metadata, ground-state degeneracy and splitting-to-gap results,
+Modular S and T, validated fusion rules, their size dependence, and explicit
+availability and limitations. It never supplies a phase guess or a narrative
+identification of topological order.
+
+S and T fields are always present even when a registered route supplies only
+one of them. One valid S branch is `AVAILABLE`; multiple blind-valid branches
+are retained as `AMBIGUOUS`. Every admissible T candidate is retained when the
+T outcome is ambiguous. Fusion becomes primary `AVAILABLE` data only from a
+surviving blind-aligned branch that passes its denominator, integer-residual,
+leakage, identity, associativity, conjugation, and applicable commutativity
+checks; conditioned-only fusion remains `DIAGNOSTIC_ONLY`. Missing parents,
+too few compatible sizes, unresolved shared labels, and genuinely
+inapplicable routes remain distinguishable as `INSUFFICIENT_DATA`,
+`UNRESOLVED`, and `NOT_APPLICABLE`.
+
+Size-series comparison keeps raw/blind-aligned S separate from conditioned
+diagnostics. Multiple same-role S branches retain their branch IDs and full
+cross-size comparison inventory. A standalone series must project its physical
+size metadata exactly from one typed ground-space-series parent. T binds the
+shared anyon-label permutation and comparison mode to one passing
+`modular_t_candidate_alignment_v1` validation receipt over the exact T parents
+and exact candidate, tie-tolerance, comparison, and unresolved-pair ledgers,
+and may remove at most one recorded common phase for a permitted projective
+comparison; it never uses independent row and column phases. Repository-aware
+artifact validation replays typed parent matrices and the complete set of best
+candidate ties.
+Fusion is compared by canonical ring isomorphism class. Fewer than two compatible sizes gives
+`INSUFFICIENT_DATA`; the harness does not invent a thermodynamic matrix-entry
+fit.
+
+The standalone summary entry points are:
+
+```bash
+julia --project=<ignored-diagnostics-environment> \
+  lattice_numerics/tools/assemble_numerical_validation_summary.jl \
+  summary-request.json numerical_validation_summary.json
+julia --project=<ignored-diagnostics-environment> \
+  lattice_numerics/tools/render_numerical_validation_summary.jl \
+  render-request.json numerical_validation_summary.md \
+  numerical_validation_summary_rendering_receipt.json
+```
+
+The existing comprehensive v2 assembly, renderer, validator, and deterministic
+diagnostic exporter remain operational and row-complete. They are surfaced
+only through an explicit full-diagnostics request; `diagnostic_export_optional`
+continues to mean the full diagnostic package. V1 source bytes, receipts, and
+locked schemas remain unchanged.
+
+## Fresh-workspace boundary
+
+Only a fresh top-level scientific calculation or campaign uses:
+
+```bash
+julia lattice_numerics/tools/run_in_fresh_workspace.jl -- \
+  <calculation-command> [arguments...]
+```
+
+The wrapper acquires the exclusive lock outside `work/`, validates and
+recreates exactly `lattice_numerics/work/`, runs the child while retaining the
+lock, propagates its exit code, and releases the lock in `finally`. It runs
+once before model snapshot and run creation. Do not wrap a size, workflow
+stage, Modular or MES subprocess, resume, replay, validator, renderer, or
+exporter. The workspace is disposable, so durable results must be copied or
+exported before the next fresh calculation.
 
 Independent command entry points are indexed in
 `lattice_numerics/library/common/implementations/INDEX.md`. Each accepts a JSON
@@ -68,6 +162,13 @@ matrices are externalized to declared payloads; rendering receipts record
 budgets, hashes, exceptions, and deterministic ordering. The exporter accepts
 only its sealed allowlist and writes a timestamp-normalized archive with a
 replayable manifest.
+
+These callable post-processors and orchestration helpers do not promote their
+scientific parents. The ED eigensolver, state reconstruction, MES optimizer,
+raw Modular S and T producers, Modular route selector, and composite diagnosis
+remain `specification_only` unless their own registry entries are explicitly
+promoted. A source file or successful summary fixture is not evidence of an
+end-to-end production solver.
 
 ## Tests
 
@@ -105,3 +206,14 @@ peak-RSS, output-size, and repeated-hash measurements are in
 `lattice_numerics/harness/test/performance/report_pipeline_performance.jl`.
 The stricter role, twist, MES, and Modular algebra controls are exercised in
 `lattice_numerics/harness/test/unit/science_gap_completion.jl`.
+
+Concise-output and workspace coverage is integrated through:
+
+- `lattice_numerics/harness/test/unit/modular_series.jl`;
+- `lattice_numerics/harness/test/unit/numerical_summary.jl`;
+- `lattice_numerics/harness/test/unit/numerical_summary_renderer.jl`;
+- `lattice_numerics/harness/test/unit/numerical_summary_validation.jl`;
+- `lattice_numerics/harness/test/unit/workspace_lifecycle.jl`;
+- `lattice_numerics/harness/test/integration/numerical_summary_cli.jl`;
+- `lattice_numerics/harness/test/integration/workspace_lifecycle_cli.jl`; and
+- `lattice_numerics/harness/test/performance/numerical_summary_performance.jl`.

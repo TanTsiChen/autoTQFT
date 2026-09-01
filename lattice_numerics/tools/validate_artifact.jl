@@ -346,6 +346,25 @@ function schema_errors(
         )
       end
     end
+    if haskey(schema, "contains")
+      matching_items = count(item -> isempty(schema_errors(
+        item,
+        schema["contains"],
+        context_path,
+        context_document,
+        cache,
+        instance_path;
+        seen = local_seen,
+      )), value)
+      minimum_matches = Int(get(schema, "minContains", 1))
+      maximum_matches = Int(get(schema, "maxContains", typemax(Int)))
+      matching_items < minimum_matches && push!(
+        errors, "$(instance_path): fewer items match contains than minContains",
+      )
+      matching_items > maximum_matches && push!(
+        errors, "$(instance_path): more items match contains than maxContains",
+      )
+    end
   elseif value isa AbstractDict
     haskey(schema, "minProperties") && length(value) < Int(schema["minProperties"]) &&
       push!(errors, "$(instance_path): object has fewer than minProperties")
@@ -430,6 +449,153 @@ function validate_registered_schema(artifact, schema_path)
     join(["- $(issue)" for issue in unique(errors)], "\n"),
   )
   return nothing
+end
+
+function registered_artifact_schema_paths(repository_root)
+  registry_path = joinpath(
+    repository_root,
+    "lattice_numerics",
+    "library",
+    "common",
+    "artifacts",
+    "artifact-types.toml",
+  )
+  isfile(registry_path) || error("Artifact registry is missing from the repository root.")
+  registry = TOML.parsefile(registry_path)
+  return Dict(
+    String(entry["type"]) => repository_path(repository_root, String(entry["schema"]))
+    for entry in get(registry, "artifacts", Any[])
+  )
+end
+
+function run_payload_identity(path, label)
+  normalized = replace(String(path), '\\' => '/')
+  matched = match(
+    r"^lattice_numerics/work/([^/]+)/(ed|dmrg)/([^/]+)/(?:inputs/model|outputs)/",
+    normalized,
+  )
+  matched === nothing && error("$(label) is outside a canonical run tree.")
+  return (
+    namespace = String(matched.captures[1]),
+    method = String(matched.captures[2]),
+    run_id = String(matched.captures[3]),
+  )
+end
+
+function validate_direct_parent_schemas(
+  artifact, repository_root; allowed_run_ids = nothing,
+)
+  registered = registered_artifact_schema_paths(repository_root)
+  parent_ids = Set{String}()
+  for parent in artifact["parent_artifacts"]
+    parent_type = String(parent["artifact_type"])
+    parent_id = String(parent["artifact_id"])
+    parent_id in parent_ids && error("Duplicate parent artifact ID: $(parent_id)")
+    push!(parent_ids, parent_id)
+    haskey(registered, parent_type) || error(
+      "Direct parent artifact type is not registered: $(parent_type)",
+    )
+    parent_path = require_contained_file(
+      repository_root, String(parent["path"]), "Direct parent artifact",
+    )
+    file_sha256(parent_path) == String(parent["sha256"]) || error(
+      "Direct parent artifact hash mismatch for $(parent_id).",
+    )
+    document = JSON3.read(read(parent_path, String), Dict{String, Any})
+    String(get(document, "artifact_type", "")) == parent_type &&
+      String(get(document, "artifact_id", "")) == parent_id || error(
+        "Direct parent artifact identity mismatch for $(parent_id).",
+      )
+    identity = run_payload_identity(parent["path"], "Direct parent path")
+    String(document["run_id"]) == identity.run_id || error(
+      "Direct parent run ID differs from its repository path for $(parent_id).",
+    )
+    String(document["method"]) == identity.method || error(
+      "Direct parent method differs from its repository path for $(parent_id).",
+    )
+    String(document["model_snapshot_sha256"]) ==
+      String(artifact["model_snapshot_sha256"]) || error(
+        "Direct parent model snapshot differs for $(parent_id).",
+      )
+    allowed_run_ids === nothing || identity.run_id in Set(String.(allowed_run_ids)) ||
+      error("Direct parent $(parent_id) belongs to an undeclared run.")
+    validate_registered_schema(document, registered[parent_type])
+    if parent_type == "modular-data-series-v1"
+      validate_modular_data_series_artifact(document, repository_root)
+    else
+      validate_artifact_semantics(document)
+    end
+  end
+  return true
+end
+
+function validate_modular_data_series_artifact(artifact, repository_root)
+  String(get(artifact, "artifact_type", "")) == "modular-data-series-v1" ||
+    error("Modular-data-series validation requires modular-data-series-v1.")
+  registered = registered_artifact_schema_paths(repository_root)
+  haskey(registered, "modular-data-series-v1") || error(
+    "The modular-data-series-v1 schema is not registered.",
+  )
+  validate_registered_schema(
+    artifact, registered["modular-data-series-v1"],
+  )
+  validate_artifact_semantics(artifact)
+  validate_direct_parent_schemas(artifact, repository_root)
+
+  parent_bindings = Any[]
+  for parent in artifact["parent_artifacts"]
+    relative_path = String(parent["path"])
+    parent_path = require_contained_file(
+      repository_root, relative_path, "Modular-data-series direct parent",
+    )
+    digest = String(parent["sha256"])
+    parent_bytes = read(parent_path)
+    bytes2hex(sha256(parent_bytes)) == digest || error(
+      "Modular-data-series direct parent hash mismatch for $(parent["artifact_id"]).",
+    )
+    push!(parent_bindings, Dict{String, Any}(
+      "artifact" => JSON3.read(String(parent_bytes), Dict{String, Any}),
+      "path" => relative_path,
+      "sha256" => digest,
+    ))
+  end
+  LatticeNumericsHarness.validate_modular_data_series_closure(
+    artifact, parent_bindings,
+  )
+  return true
+end
+
+function validate_numerical_summary_artifact(artifact, repository_root)
+  String(get(artifact, "artifact_type", "")) == "numerical-validation-summary-v1" ||
+    error("Numerical-summary validation requires numerical-validation-summary-v1.")
+  registered = registered_artifact_schema_paths(repository_root)
+  haskey(registered, "numerical-validation-summary-v1") || error(
+    "The numerical-validation-summary-v1 schema is not registered.",
+  )
+  validate_registered_schema(
+    artifact, registered["numerical-validation-summary-v1"],
+  )
+  validate_artifact_semantics(artifact)
+  validate_direct_parent_schemas(
+    artifact, repository_root;
+    allowed_run_ids = artifact["data"]["run_or_campaign_ids"],
+  )
+  payload_roles = Set{String}()
+  for payload in artifact["payloads"]
+    role = String(payload["role"])
+    role in payload_roles && error("Duplicate payload role: $(role)")
+    push!(payload_roles, role)
+    payload_path = require_contained_file(
+      repository_root, String(payload["path"]), "Numerical-summary payload",
+    )
+    file_sha256(payload_path) == String(payload["sha256"]) || error(
+      "Numerical-summary payload hash mismatch for role $(role).",
+    )
+  end
+  LatticeNumericsHarness.validate_numerical_summary_closure(
+    artifact; repository_root = repository_root,
+  )
+  return true
 end
 
 function approximately_equal(left, right; atol = 1.0e-10, rtol = 1.0e-10)
@@ -994,6 +1160,8 @@ function validate_artifact_semantics(artifact)
 
   if artifact_type == "model-snapshot-v1"
     validate_model_snapshot_bundle!(artifact)
+  elseif artifact_type == "modular-data-series-v1"
+    LatticeNumericsHarness.validate_modular_data_series_semantics(artifact)
   elseif artifact_type == "observable-diagnostic-v2"
     for criterion in data["criteria"]
       LatticeNumericsHarness.validate_v2_criterion!(
@@ -1663,9 +1831,21 @@ function validate_artifact_semantics(artifact)
     route in ("ORDER_4_MODULAR_S", "TWO_CUT_MODULAR_S", "THREE_CUT_MODULAR_S") &&
       !("modular-s-v1" in expected_outputs) &&
       error("Selected Modular-S route does not declare a Modular-S output.")
+    route in ("ORDER_4_MODULAR_S", "TWO_CUT_MODULAR_S", "THREE_CUT_MODULAR_S") &&
+      "modular-t-v1" in expected_outputs &&
+      error("A Modular-S route cannot authorize an independent Modular-T output.")
     route in ("ORDER_6_MAPPING_CLASS_COMPOSITE", "MAPPING_CLASS_WITHOUT_MES") &&
       !("mapping-class-operator-v1" in expected_outputs) &&
       error("Selected mapping-class route does not declare its operator artifact.")
+    route == "ORDER_6_MAPPING_CLASS_COMPOSITE" &&
+      !("modular-t-v1" in expected_outputs) &&
+      error("The order-six composite route must declare its Modular-T output.")
+    route == "MAPPING_CLASS_WITHOUT_MES" &&
+      "modular-t-v1" in expected_outputs &&
+      error("Mapping-class evidence without MES cannot authorize Modular T.")
+    route in ("ORDER_6_MAPPING_CLASS_COMPOSITE", "MAPPING_CLASS_WITHOUT_MES") &&
+      "modular-s-v1" in expected_outputs &&
+      error("A mapping-class-only route cannot authorize Modular S.")
   elseif artifact_type == "topological-order-diagnosis-v1"
     parent_ids = Set(String(parent["artifact_id"]) for parent in artifact["parent_artifacts"])
     parent_types = Set(String(parent["artifact_type"]) for parent in artifact["parent_artifacts"])
@@ -1934,6 +2114,200 @@ function compare_hdf5_json_values(dataset_name, dataset_value, json_value)
   compare_dimension(json_value, ())
 end
 
+function numerical_summary_receipt_budget(record)
+  return LatticeNumericsHarness.RenderingBudget(
+    maximum_inline_scalar_count = Int(record["maximum_inline_scalar_count"]),
+    maximum_inline_vector_length = Int(record["maximum_inline_vector_length"]),
+    maximum_inline_matrix_dimension = Int(record["maximum_inline_matrix_dimension"]),
+    maximum_inline_table_rows = Int(record["maximum_inline_table_rows"]),
+    maximum_inline_json_bytes = Int(record["maximum_inline_json_bytes"]),
+    maximum_markdown_bytes = Int(record["maximum_markdown_bytes"]),
+    maximum_comprehensive_json_bytes = Int(record["maximum_report_json_bytes"]),
+  )
+end
+
+function validate_numerical_summary_rendering_receipt(artifact, repository_root)
+  data = artifact["data"]
+  parents = artifact["parent_artifacts"]
+  length(parents) == 1 ||
+    error("A numerical-summary rendering receipt requires exactly one summary parent.")
+  parent = only(parents)
+  String(parent["artifact_type"]) == "numerical-validation-summary-v1" ||
+    error("A numerical-summary rendering receipt has the wrong parent type.")
+  for (data_field, parent_field) in (
+    ("source_summary_artifact_id", "artifact_id"),
+    ("source_summary_path", "path"),
+    ("source_summary_sha256", "sha256"),
+  )
+    String(data[data_field]) == String(parent[parent_field]) ||
+      error("Rendering receipt source summary differs from its direct parent at $(parent_field).")
+  end
+  String(data["renderer_source_sha256"]) ==
+    LatticeNumericsHarness.numerical_summary_renderer_source_sha256() ||
+    error("Numerical-summary renderer source hash is stale.")
+  String(data["template_source_sha256"]) ==
+    LatticeNumericsHarness.numerical_summary_template_sha256() ||
+    error("Numerical-summary template hash is stale.")
+
+  summary_path = require_contained_file(
+    repository_root, String(data["source_summary_path"]), "Source numerical summary",
+  )
+  summary_bytes = read(summary_path)
+  bytes2hex(sha256(summary_bytes)) == String(data["source_summary_sha256"]) ||
+    error("Source numerical-summary hash does not replay.")
+  summary = JSON3.read(String(summary_bytes), Dict{String, Any})
+  String(summary["artifact_type"]) == "numerical-validation-summary-v1" ||
+    error("Rendering receipt source has the wrong artifact type.")
+  String(summary["artifact_id"]) == String(data["source_summary_artifact_id"]) ||
+    error("Rendering receipt source artifact ID does not replay.")
+  String(summary["model_snapshot_sha256"]) == String(artifact["model_snapshot_sha256"]) ||
+    error("Rendering receipt and source summary use different model snapshots.")
+  source_identity = run_payload_identity(
+    data["source_summary_path"], "Rendering receipt source-summary path",
+  )
+  output_identity = run_payload_identity(
+    data["output_markdown_path"], "Rendering receipt Markdown path",
+  )
+  source_identity == output_identity || error(
+    "Rendering receipt source and output paths belong to different runs.",
+  )
+  source_identity.run_id == String(summary["run_id"]) || error(
+    "Source-summary path run differs from its envelope run ID.",
+  )
+  source_identity.method == String(summary["method"]) || error(
+    "Source-summary path method differs from its envelope method.",
+  )
+  String(artifact["run_id"]) == String(summary["run_id"]) || error(
+    "Rendering receipt run ID differs from the source summary.",
+  )
+  String(artifact["method"]) == String(summary["method"]) || error(
+    "Rendering receipt method differs from the source summary.",
+  )
+  for payload in data["externalized_payloads"]
+    run_payload_identity(payload["path"], "Externalized summary payload path") ==
+      source_identity || error(
+        "Externalized summary payload belongs to a different run tree.",
+      )
+  end
+  validate_numerical_summary_artifact(summary, repository_root)
+
+  expected_external = data["externalized_payloads"]
+  external_by_role = Dict{String, Any}()
+  for record in expected_external
+    role = String(record["role"])
+    haskey(external_by_role, role) &&
+      error("Rendering receipt repeats external payload role $(role).")
+    external_by_role[role] = record
+  end
+  replayed_payload_bytes = Dict{String, String}()
+  replay_writer = function (role, contents, digest)
+    role_text = String(role)
+    haskey(external_by_role, role_text) || error(
+      "Rerendering produced an unrecorded payload role $(role_text).",
+    )
+    haskey(replayed_payload_bytes, role_text) && error(
+      "Rerendering repeated payload role $(role_text).",
+    )
+    record = external_by_role[role_text]
+    String(record["sha256"]) == String(digest) ||
+      error("Rerendered payload $(role_text) has a different SHA-256.")
+    replayed_payload_bytes[role_text] = String(contents)
+    return String(record["path"])
+  end
+  replayed = LatticeNumericsHarness.render_numerical_summary(
+    summary;
+    budget = numerical_summary_receipt_budget(data["rendering_budget"]),
+    payload_writer = replay_writer,
+    language = String(data["language"]),
+  )
+  Set(keys(replayed_payload_bytes)) == Set(keys(external_by_role)) ||
+    error("Rerendered payload roles differ from the receipt.")
+  expected_data = LatticeNumericsHarness.numerical_summary_rendering_receipt_data(
+    replayed;
+    source_summary_artifact_id = data["source_summary_artifact_id"],
+    source_summary_path = data["source_summary_path"],
+    source_summary_sha256 = data["source_summary_sha256"],
+    output_markdown_path = data["output_markdown_path"],
+    language = data["language"],
+  )
+  LatticeNumericsHarness.Renderer.canonical_json(expected_data) ==
+    LatticeNumericsHarness.Renderer.canonical_json(data) ||
+    error("Numerical-summary rendering receipt does not replay deterministically.")
+
+  payload_by_role = Dict{String, Any}(
+    String(payload["role"]) => payload for payload in artifact["payloads"]
+  )
+  haskey(payload_by_role, "rendered_markdown") ||
+    error("Numerical-summary rendering receipt lacks its Markdown payload.")
+  markdown_payload = payload_by_role["rendered_markdown"]
+  for (data_field, payload_field) in (
+    ("output_markdown_path", "path"),
+    ("output_markdown_sha256", "sha256"),
+  )
+    String(data[data_field]) == String(markdown_payload[payload_field]) ||
+      error("Rendering receipt Markdown differs from its payload at $(payload_field).")
+  end
+  markdown_path = require_contained_file(
+    repository_root, String(data["output_markdown_path"]), "Rendered numerical summary",
+  )
+  markdown = read(markdown_path, String)
+  markdown == replayed.markdown ||
+    error("Rendered numerical-summary Markdown differs from deterministic replay.")
+  bytes2hex(sha256(codeunits(markdown))) == String(data["output_markdown_sha256"]) ||
+    error("Rendered numerical-summary Markdown hash does not replay.")
+  ncodeunits(markdown) == Int(data["output_markdown_bytes"]) ||
+    error("Rendered numerical-summary Markdown byte count does not replay.")
+  replayed_lint = Dict{String, Any}(
+    String(key) => value
+    for (key, value) in LatticeNumericsHarness.objective_language_lint(markdown)
+  )
+  replayed_lint["checked_sections"] = [
+    "run_metadata",
+    "ground_state_degeneracy",
+    "modular_data",
+    "availability_and_limitations",
+  ]
+  replayed_lint == data["objective_language_lint"] ||
+    error("Numerical-summary objective-language lint does not replay.")
+
+  external = expected_external
+  length(payload_by_role) == length(external) + 1 ||
+    error("Rendering receipt payload ledger differs from its externalized payload list.")
+  for record in external
+    role = String(record["role"])
+    role == "rendered_markdown" &&
+      error("An externalized summary payload cannot use the Markdown role.")
+    haskey(payload_by_role, role) ||
+      error("Externalized summary payload $(role) is absent from the envelope.")
+    payload = payload_by_role[role]
+    for field in ("path", "media_type", "sha256")
+      String(record[field]) == String(payload[field]) ||
+        error("Externalized summary payload $(role) differs at $(field).")
+    end
+    path = require_contained_file(
+      repository_root, String(record["path"]), "Externalized numerical-summary payload",
+    )
+    bytes = read(path)
+    length(bytes) == Int(record["byte_count"]) ||
+      error("Externalized summary payload $(role) byte count does not replay.")
+    bytes2hex(sha256(bytes)) == String(record["sha256"]) ||
+      error("Externalized summary payload $(role) hash does not replay.")
+    payload_text = String(bytes)
+    payload_text == replayed_payload_bytes[role] ||
+      error("Externalized summary payload $(role) differs from deterministic replay.")
+    parsed = JSON3.read(payload_text)
+    observed_shape = if parsed isa AbstractDict &&
+        haskey(parsed, "real") && haskey(parsed, "imag")
+      nested_array_shape(parsed["real"])
+    else
+      nested_array_shape(parsed)
+    end
+    observed_shape == Int.(record["shape"]) ||
+      error("Externalized summary payload $(role) shape does not replay.")
+  end
+  return true
+end
+
 function validate_hdf5_payload(payload_path, datasets, artifact)
   isdefined(@__MODULE__, :HDF5) || error(
     "HDF5.jl is required to validate an HDF5 payload in the selected environment.",
@@ -1971,6 +2345,20 @@ function validate_hdf5_payload(payload_path, datasets, artifact)
       end
     end
   end
+end
+
+function validate_repository_artifact_closure(artifact, repository_root)
+  artifact_type = String(artifact["artifact_type"])
+  if artifact_type == "diagnostic-export-manifest-v1"
+    validate_export_archive_closure(artifact, repository_root)
+  elseif artifact_type == "modular-data-series-v1"
+    validate_modular_data_series_artifact(artifact, repository_root)
+  elseif artifact_type == "numerical-validation-summary-v1"
+    validate_numerical_summary_artifact(artifact, repository_root)
+  elseif artifact_type == "numerical-summary-rendering-receipt-v1"
+    validate_numerical_summary_rendering_receipt(artifact, repository_root)
+  end
+  return true
 end
 
 function run_validator()
@@ -2083,8 +2471,7 @@ function run_validator()
     end
   end
 
-  artifact_type == "diagnostic-export-manifest-v1" &&
-    validate_export_archive_closure(artifact, repository_root)
+  validate_repository_artifact_closure(artifact, repository_root)
 
   println(
     "Artifact validation passed: $(artifact["artifact_id"]) " *

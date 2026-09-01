@@ -311,8 +311,6 @@ prototype/canonical_identity_migration_test.py,claim-scoped
 prototype/canonical_identity_test.py,claim-scoped
 prototype/capture_scalar_a1_release_current_downstream_occurrence_observation.py,claim-scoped
 prototype/capture_scalar_a1_release_current_downstream_occurrence_observation_test.py,claim-scoped
-prototype/capture_scalar_a1_release_direct_downstream_occurrence_observation.py,claim-scoped
-prototype/capture_scalar_a1_release_direct_route_occurrence_observation.py,claim-scoped
 prototype/categorify.py,claim-scoped
 prototype/category_l0_canon.py,claim-scoped
 prototype/category_l0_canon_test.py,claim-scoped

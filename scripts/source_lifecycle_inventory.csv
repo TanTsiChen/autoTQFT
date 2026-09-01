@@ -882,7 +882,6 @@ prototype/matrix_equivalence_test.py,claim-scoped
 prototype/matrix_fusion_scheme_artifact.py,claim-scoped
 prototype/matrix_fusion_scheme_artifact_test.py,claim-scoped
 prototype/matrix_pentagon_rhs_prefix_cache_test.py,claim-scoped
-prototype/merge_verdicts.py,claim-scoped
 prototype/metamorphic_test.py,claim-scoped
 prototype/migration_universe.py,claim-scoped
 prototype/migration_universe_test.py,claim-scoped

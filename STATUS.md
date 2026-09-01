@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,399 executable sources:
-58 `live-core`, 1,341 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,398 executable sources:
+58 `live-core`, 1,340 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -214,7 +214,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first thirty-eight bounded units physically
+flat claim-scoped corpus. The first thirty-nine bounded units physically
 removed whole unselected consumer clusters rather than hiding them behind
 wrappers or lifecycle labels. The retired surfaces included obsolete replay
 chains, speculative product/current-view layers, unused writers and launchers,
@@ -222,14 +222,13 @@ the generic AgentSystem, and proposal frameworks with no real consumer.
 Immutable scientific data, completed results, selected independent
 implementations, and protected computations were not rewritten or stopped.
 
-P1-R38 removes the obsolete `s2_harvest.py` one-shot writer. It could publish
-only a legacy, explicitly scientifically incomplete accounting checkpoint;
-the governed positive-strata owner already supersedes that checkpoint and
-validates the immutable predecessor target partition plus the complete
-23-target released result. The old and governed fixtures, campaign manifest,
-campaign runner, exact witness replays, and protected computations remain
-unchanged. No gate, current task, result, source/digest binding, or process
-selected the removed writer.
+P1-R39 removes the obsolete standalone `merge_verdicts.py` utility. The current
+`verify_parallel` owner already performs the same exact `verdicts@v1` union
+inside its disjoint exhaustive execution boundary and additionally refuses
+overlap and coverage holes. Its public consumer, schema validation, campaign
+artifacts, frozen snapshots, and protected computations remain unchanged. No
+gate, current task, result, source/digest binding, or process selected the
+removed predecessor.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

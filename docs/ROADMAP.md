@@ -85,7 +85,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-The first thirty-eight closed units removed whole unselected clusters rather
+The first thirty-nine closed units removed whole unselected clusters rather
 than preserving them as wrappers or moving them to a historical directory.
 They covered obsolete replay and handoff chains, speculative product/current-
 view layers, unused writers and launchers, the generic AgentSystem, and
@@ -94,15 +94,14 @@ pre/post controls, immutable-artifact boundaries, and producing revisions are
 recorded in `tasks/ledger.jsonl`, dated reports, and Git; they are not
 duplicated in this current execution-order document.
 
-P1-R38 removes the unconsumed legacy S2 harvest writer. Its output contract was
-explicitly a scientifically incomplete accounting checkpoint; the current
-governed positive-strata owner already validates both the immutable predecessor
-partition and its complete 23-target released successor. Historical and
-governed fixtures, exact witness replay, and the selected campaign runner remain;
-no replacement writer or compatibility path is introduced.
+P1-R39 removes the unconsumed standalone verdict-chunk merger. Its complete
+`verdicts@v1` projection is already owned by the selected `verify_parallel`
+execution boundary, which also enforces disjointness and complete input
+accounting. The current consumer and schema remain; no replacement wrapper or
+second merge path is introduced.
 
-After P1-R38 the lifecycle inventory contains 58 `live-core` and
-1,341 `claim-scoped` executable sources. This remains too large for the
+After P1-R39 the lifecycle inventory contains 58 `live-core` and
+1,340 `claim-scoped` executable sources. This remains too large for the
 desired repository usability. Classification is an audit boundary, not a
 retention result.
 

@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,452 executable sources:
-59 `live-core`, 1,393 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,441 executable sources:
+59 `live-core`, 1,382 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -543,6 +543,25 @@ active levels-5--13 evidence chain. A later selected level-14 stress run must
 start from that retained denominator through a minimum current execution
 boundary. Lifecycle coverage is now 59 `live-core`, 1,392 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
+
+The twenty-fourth P1-R unit separates the selected flat-current 33-profile
+CR-1 archive reader from the never-closed 88-profile release projection. A
+1,108-line Julia reader and 128-line focused control now depend directly on
+the fixed 30-profile independent base and add only the three reviewed
+flat-current provenance profiles. They replace both current-33 consumers.
+The retired 88 cluster comprised its 6,606-line combined reader plus twelve
+self-consuming Julia/Python drivers and controls: 8,930 lines removed,
+7,694 source lines and 362,915 bytes contracted net. The frozen current-33
+registry, provenance documents, Runtime, and all typed occurrences are exact
+between old and new readers; the selected-origin control remains 12/12 while
+its clean no-cache wall time falls from 97.48 to 28.88 seconds. The
+source-aligned full CR-1 producer currently still fails closed at its
+pre-existing stale Atlas callback binding before either independent reader.
+The Python 88-profile observation used by the selected G5 package, the
+completed 85-profile/G5 independent replay chain, and the frozen 85-profile
+receipt remain. No 88-profile closure receipt had existed. Lifecycle coverage
+is now 59 `live-core`, 1,382 `claim-scoped`, 0 `historical`, and 0
+`retire` executables.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

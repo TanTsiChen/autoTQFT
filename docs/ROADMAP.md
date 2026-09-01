@@ -398,6 +398,23 @@ a minimum current execution boundary, rather than reviving a parallel durable
 harness. Lifecycle coverage is now 59 `live-core`, 1,392 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
 
+The twenty-fourth closed unit removes the unclosed 88-profile independent
+release-replay implementation and its self-consuming orchestration after
+extracting the still-selected 33-profile CR-1 archive proposition. The new
+1,108-line reader plus 128-line control depend only on the fixed 30-profile
+base, validate the same three provenance registries and source-bound Runtime,
+and produce exact old/new registry, document, and typed-occurrence
+differentials on the frozen snapshot. Two current-33 consumers now use that
+owner. Thirteen old executables totaling 8,930 lines are removed; net source
+contraction is 7,694 lines and 362,915 bytes. The selected-origin control
+remains 12/12 and drops from 97.48 to 28.88 seconds because it no longer loads
+the cumulative release ladder. The source-aligned producer's known stale
+Atlas callback failure occurs before the reader and is unchanged. The current
+Python observation consumed by G5, the completed 85-profile/G5 independent
+replays, and the frozen 85-profile receipt remain; no current-88 closure
+receipt is claimed. Lifecycle coverage is now 59 `live-core`, 1,382
+`claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

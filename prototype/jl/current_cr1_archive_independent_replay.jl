@@ -9,10 +9,10 @@ or product authority.
 """
 
 include(joinpath(
-    @__DIR__, "src", "ScalarA1ReleaseIndependentCurrent88Replay.jl"))
-using .ScalarA1ReleaseIndependentCurrent88Replay
+    @__DIR__, "src", "ScalarA1ReleaseIndependentCurrentCR1Replay.jl"))
+using .ScalarA1ReleaseIndependentCurrentCR1Replay
 
-const CURRENT = ScalarA1ReleaseIndependentCurrent88Replay
+const CURRENT = ScalarA1ReleaseIndependentCurrentCR1Replay
 const IR = CURRENT.IR
 
 function main(arguments=ARGS)

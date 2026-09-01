@@ -739,14 +739,7 @@ prototype/jl/ring_runner_v2_contract_test.jl,claim-scoped
 prototype/jl/s2_certify.jl,claim-scoped
 prototype/jl/scalar_a1_fresh_current_milestone_independent_replay.jl,claim-scoped
 prototype/jl/scalar_a1_fresh_current_milestone_independent_replay_test.jl,claim-scoped
-prototype/jl/scalar_a1_release_current88_independent_profile_test.jl,claim-scoped
-prototype/jl/scalar_a1_release_current_inline_receipt_binding_test.jl,claim-scoped
-prototype/jl/scalar_a1_release_current_layer49_join_adapter_test.jl,claim-scoped
-prototype/jl/scalar_a1_release_current_layer58_join_adapter_test.jl,claim-scoped
-prototype/jl/scalar_a1_release_current_layer62_join_adapter_test.jl,claim-scoped
-prototype/jl/scalar_a1_release_current_layer66_join_adapter_test.jl,claim-scoped
-prototype/jl/scalar_a1_release_current_layer70_join_adapter_test.jl,claim-scoped
-prototype/jl/scalar_a1_release_current_terminal_independent_replay.jl,claim-scoped
+prototype/jl/scalar_a1_release_current_cr1_independent_profile_test.jl,claim-scoped
 prototype/jl/scalar_a1_release_independent_layer37_replay_test.jl,claim-scoped
 prototype/jl/scalar_a1_release_independent_layer49_replay_test.jl,claim-scoped
 prototype/jl/scalar_a1_release_independent_layer58_replay_test.jl,claim-scoped
@@ -837,7 +830,7 @@ prototype/jl/src/MatrixGaugeWitnessDualBasis.jl,claim-scoped
 prototype/jl/src/Presolve.jl,claim-scoped
 prototype/jl/src/RefinementArtifacts.jl,claim-scoped
 prototype/jl/src/RingRunnerV2Contract.jl,claim-scoped
-prototype/jl/src/ScalarA1ReleaseIndependentCurrent88Replay.jl,claim-scoped
+prototype/jl/src/ScalarA1ReleaseIndependentCurrentCR1Replay.jl,claim-scoped
 prototype/jl/src/ScalarA1ReleaseIndependentLayer37Replay.jl,claim-scoped
 prototype/jl/src/ScalarA1ReleaseIndependentLayer49Replay.jl,claim-scoped
 prototype/jl/src/ScalarA1ReleaseIndependentLayer58Replay.jl,claim-scoped
@@ -951,8 +944,6 @@ prototype/ring_pipeline_test.py,claim-scoped
 prototype/run_manifest.py,claim-scoped
 prototype/run_scalar_a1_fresh_current_milestone_independent_replay.py,claim-scoped
 prototype/run_scalar_a1_fresh_current_milestone_independent_replay_test.py,claim-scoped
-prototype/run_scalar_a1_release_current_terminal_independent_replay.py,claim-scoped
-prototype/run_scalar_a1_release_current_terminal_independent_replay_test.py,claim-scoped
 prototype/run_slice.py,claim-scoped
 prototype/run_solver_verifier_causal_family_release.py,claim-scoped
 prototype/rung0_differential.py,claim-scoped
@@ -985,8 +976,6 @@ prototype/scalar_a1_release_current_profile_registry.py,claim-scoped
 prototype/scalar_a1_release_current_profile_registry_snapshot.py,claim-scoped
 prototype/scalar_a1_release_current_profile_registry_test.py,claim-scoped
 prototype/scalar_a1_release_current_profile_snapshot_binding_test.py,claim-scoped
-prototype/scalar_a1_release_current_terminal_independent_replay.py,claim-scoped
-prototype/scalar_a1_release_current_terminal_independent_replay_test.py,claim-scoped
 prototype/scalar_a1_release_dependency_gap_audit.py,claim-scoped
 prototype/scalar_a1_release_dependency_gap_audit_test.py,claim-scoped
 prototype/scalar_a1_release_direct_downstream_occurrence_observation.py,claim-scoped

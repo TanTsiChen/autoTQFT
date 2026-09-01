@@ -12,10 +12,10 @@ module CategoryReleaseOriginProjection
 
 import SHA
 
-include(joinpath(@__DIR__, "ScalarA1ReleaseIndependentCurrent88Replay.jl"))
-using .ScalarA1ReleaseIndependentCurrent88Replay
+include(joinpath(@__DIR__, "ScalarA1ReleaseIndependentCurrentCR1Replay.jl"))
+using .ScalarA1ReleaseIndependentCurrentCR1Replay
 
-const CURRENT = ScalarA1ReleaseIndependentCurrent88Replay
+const CURRENT = ScalarA1ReleaseIndependentCurrentCR1Replay
 const IR = CURRENT.IR
 const CI = CURRENT.CI
 

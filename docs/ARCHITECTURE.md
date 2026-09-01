@@ -100,6 +100,16 @@ broad flat-current writer is selected: the current artifacts are read-only
 inputs, and a future selected role builds only its minimum successor rather
 than reminting the whole numbered graph.
 
+The retained flat-current CR-1 archive proposition has one narrow independent
+Julia reader,
+`ScalarA1ReleaseIndependentCurrentCR1Replay.jl`: it extends the fixed
+30-profile base only with the three reviewed provenance profiles. It does not
+load the later release/admission replay ladder. The unclosed 88-profile
+independent release-replay orchestration is not current code. Its Python
+manifest observation remains separately claim-scoped because the selected G5
+package consumes that exact topology; the completed 85-profile/G5 independent
+mathematics remains in its existing layer replay.
+
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by
 repository contraction.

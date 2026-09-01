@@ -173,7 +173,6 @@ prototype/atlas_successor_admission_v3.py,claim-scoped
 prototype/atlas_successor_assembly_v1.py,claim-scoped
 prototype/atlas_successor_claim_v1.py,claim-scoped
 prototype/atlas_successor_claim_v1_test.py,claim-scoped
-prototype/atlas_successor_runtime_candidate_test.py,claim-scoped
 prototype/atlas_successor_state_v1.py,claim-scoped
 prototype/atlas_support_admission_v2_test.py,claim-scoped
 prototype/atlas_support_record_v1.py,claim-scoped

@@ -85,7 +85,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-The first thirty-five closed units removed whole unselected clusters rather
+The first thirty-six closed units removed whole unselected clusters rather
 than preserving them as wrappers or moving them to a historical directory.
 They covered obsolete replay and handoff chains, speculative product/current-
 view layers, unused writers and launchers, the generic AgentSystem, and
@@ -94,14 +94,14 @@ pre/post controls, immutable-artifact boundaries, and producing revisions are
 recorded in `tasks/ledger.jsonl`, dated reports, and Git; they are not
 duplicated in this current execution-order document.
 
-P1-R35 removes the self-contained obsolete based-ring slice demonstration and
-its private proto claim/store route after an exact-current positive/replay
-baseline and a retained-checker positive/negative control. It retains the
-fixture, exact checker, shared digest helper, and current retained-evidence
-vertical rather than replacing the old entrypoint with a wrapper.
+P1-R36 removes the unconsumed ADR-0038 one-process successor-runtime milestone
+runner. The exact-current baseline passed its first three named controls and
+then reproduced the known numbered-Runtime fail-closure at the stale v12
+based-ring overlay; its six real controls remain independent entrypoints, and
+no compatibility suite replaces the historical aggregation.
 
-After P1-R35 the lifecycle inventory contains 58 `live-core` and
-1,345 `claim-scoped` executable sources. This remains too large for the
+After P1-R36 the lifecycle inventory contains 58 `live-core` and
+1,344 `claim-scoped` executable sources. This remains too large for the
 desired repository usability. Classification is an audit boundary, not a
 retention result.
 

@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,403 executable sources:
-58 `live-core`, 1,345 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,402 executable sources:
+58 `live-core`, 1,344 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -214,7 +214,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first thirty-five bounded units physically
+flat claim-scoped corpus. The first thirty-six bounded units physically
 removed whole unselected consumer clusters rather than hiding them behind
 wrappers or lifecycle labels. The retired surfaces included obsolete replay
 chains, speculative product/current-view layers, unused writers and launchers,
@@ -222,15 +222,15 @@ the generic AgentSystem, and proposal frameworks with no real consumer.
 Immutable scientific data, completed results, selected independent
 implementations, and protected computations were not rewritten or stopped.
 
-P1-R35 removes the obsolete `run_slice.py` demonstration as one complete
-consumer leaf. It was the sole owner of a private `.store` plus
-`ExecutionRunRecord@proto`/`ScientificClaim@proto` path and had no caller,
-gate, current task, retained result, source-bound external output, or running
-process. Its exact-current detached baseline returned `PROVED` and replayed
-the toric-code based-ring fixture; the retained exact checker independently
-keeps the same positive result and rejects a perturbed fusion tensor. The
-fixture, checker, shared digest helper, current retained-evidence vertical,
-immutable data, and protected computations remain unchanged.
+P1-R36 removes the obsolete ADR-0038 one-process successor-runtime milestone
+runner. It owned no implementation, fixture, artifact, result, or assertion;
+its six named controls remain independently runnable. On the exact current
+tree the runner passed its first three controls, then reproduced the known
+fail-closure of numbered Runtime v1 at the stale v12 based-ring overlay and
+never reached its final two controls. It had no caller, gate, current task,
+source-bound result, external-work consumer, or running process. All Runtime,
+registry, support/admission, candidate, and immutable evidence bytes remain
+unchanged.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

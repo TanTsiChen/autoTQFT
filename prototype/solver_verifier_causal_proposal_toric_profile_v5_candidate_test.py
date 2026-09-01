@@ -77,7 +77,7 @@ def main() -> None:
         assert reference["byte_count"] == len(raw)
         assert reference["sha256"] == hashlib.sha256(raw).hexdigest()
     assert PROFILE.profile_reference(PROFILE.ARM)["sha256"] == (
-        "e72dc2b839e6a4325e986a99790e394614857f1f6d82d20f0e948ea204b7f0f1")
+        "43bb096e31d49327ab190170f1b2cafeea228807956168a3032f07098e82340c")
 
     hostile = dict(os.environ)
     for key in PROFILE.SCRUB_KEYS:

@@ -132,9 +132,12 @@ mathematical result: v8 left the untrusted bounded-membership shortcut at the
 ambient `0` (no deadline), even though a miss is supposed to fall through to
 the complete localized-v7 exact route. The current v9 candidate changes only
 that control to a 900-second killable child-process budget. Timeout discards
-the entire partial Singular state and takes the unchanged exact fallback; v8
-canonical profile bytes remain unchanged. Profile, R4 routing/schema,
-hostile-environment, real
+the entire partial Singular state and takes the unchanged exact fallback. The
+frozen v8 run and its profile bytes remain unchanged. In the current source
+tree, later repository contraction changed only v8's repository-wide theory-
+boundary registry reference; its eighteen-key solver environment, environment
+digest, and all other profile bytes remain exact-equal. The strict current-
+profile hash sentinel, profile, R4 routing/schema, hostile-environment, real
 Julia startup, and rank-one completion controls pass. No v9 R4 run, speedup,
 terminal result, or strategy activation is claimed.
 

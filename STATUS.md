@@ -688,6 +688,25 @@ removes an authority-false routing envelope, not the based-ring-isomorphism,
 exact pair-equivalence, or SP2 capability. Lifecycle coverage is now 58
 `live-core`, 1,351 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
+The thirty-second P1-R unit removes the obsolete current-v2 own-canon
+persistence/aggregate layer as one whole consumer cluster: a reference-scope
+freezer/reopener, its bounded-rank-two pilot consumer, two controls, and two
+private schemas totaling 1,895 lines and 81,122 bytes. The layer froze an
+already-built exact index, then classified nine pilot identities only against
+that incomplete KB snapshot; it was neither the released product canon nor a
+three-database comparison. No caller, gate, current task command, retained
+result, external-work binding, implementation-digest consumer, or protected
+process selected it. A fresh exact-current safe-copy run reproduced all nine
+pilot identities and the 25F/35R index, returning three exact known matches
+and six pending rows with zero post-build C4/C5/Julia-SP2 replay and every
+higher authority false. After removal the retained exact index and scalar
+reference controls, released-v1 own-canon replay, candidate pair-equivalence
+control, and complete finite-symmetry verification/identity/evidence vertical
+pass. Historical observations remain in Git and the ledger. This removes an
+unselected persistence envelope, not internal identity or exact equivalence
+capability. Lifecycle coverage is now 58 `live-core`, 1,347 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
+
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source
 contraction. Neither may create a parallel framework, and neither may block

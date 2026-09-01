@@ -532,6 +532,25 @@ owners directly rather than reminting an authority-false routing receipt.
 Lifecycle coverage is now 58 `live-core`, 1,351 `claim-scoped`, 0 `historical`,
 and 0 `retire` executables.
 
+The thirty-second closed unit removes the obsolete current-v2 own-canon
+reference-scope persistence and bounded-rank-two aggregate consumer as one
+six-file cluster: two implementations, two controls, and two private schemas
+totaling 1,895 lines. The aggregate compared nine already-verified pilot
+identities only with one incomplete current-KB index; positive equality was a
+frozen-scope known match, while empty lookup stayed pending. It did not define
+the released product canon, read the three external databases, or grant
+novelty, admission, release, writer, or product authority. Static caller,
+gate, task, result, external-work, path/digest, and process review found no
+selected consumer or retained artifact. A fresh exact-current safe-copy run
+reproduced the complete pilot and 25F/35R index with three known matches and
+six pending identities before removal. The retained exact index, scalar
+reference proposition, released-v1 own-canon replay, candidate equivalence,
+and complete finite-symmetry vertical pass afterward. Future internal product
+deduplication or external comparison must consume the applicable current
+identity/evidence boundary directly; it must not revive this old mixed
+persistence envelope. Lifecycle coverage is now 58 `live-core`, 1,347
+`claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

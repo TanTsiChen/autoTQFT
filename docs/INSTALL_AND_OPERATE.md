@@ -133,7 +133,7 @@ PROPOSER_OUTPUT="${AUTOTQFT_WORK}/v4-s1-proposal"
 
 The command writes `response.json`, the exact raw model output, and
 `agent-run.json` last. It does not retry, construct category data, or enter
-AgentSystem. With a real accepted response and matching manifest, run the
+any generic scheduler. With a real accepted response and matching manifest, run the
 fixed calibration into another fresh output root outside the repository:
 
 ```sh

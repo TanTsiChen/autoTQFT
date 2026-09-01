@@ -26,10 +26,10 @@ def _write(path, value):
 def main():
     blind = GATE.build_disposition("blind_product_generation")
     GATE.validate_disposition(blind)
-    assert blind["registry"]["entry_count"] == 63
-    assert blind["registry"]["nonretired_entry_count"] == 56
-    assert len(blind["entries"]) == 56
-    assert len(blind["blockers"]) == 15
+    assert blind["registry"]["entry_count"] == 62
+    assert blind["registry"]["nonretired_entry_count"] == 55
+    assert len(blind["entries"]) == 55
+    assert len(blind["blockers"]) == 14
     assert "nocat_content_replay_and_remint_boundary" in blind["blockers"]
     assert (
         "legacy_kb_positive_authority_and_spine_routing_boundary" in
@@ -49,7 +49,7 @@ def main():
 
     genesis = GATE.build_disposition("genesis_release")
     GATE.validate_disposition(genesis)
-    assert len(genesis["blockers"]) == 17
+    assert len(genesis["blockers"]) == 16
     assert not genesis["ready"]
     _must_fail(lambda: GATE.validate_disposition(
         blind, require_ready=True))
@@ -57,7 +57,7 @@ def main():
     mutations = []
     for path, value in (
             (("registry", "file_sha256"), "0" * 64),
-            (("registry", "entry_count"), 63.0),
+            (("registry", "entry_count"), 62.0),
             (("ready",), True),
             (("blockers",), blind["blockers"][:-1]),
             (("entries", 0, "blocks_phase"),

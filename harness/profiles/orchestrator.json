@@ -1,6 +1,6 @@
 {
  "body": "orchestrator.md",
- "description": "Current constrained verb-execution role for campaigns and shipping; not the future strategic main-agent controller; never edits data content.",
+ "description": "Constrained verb-execution role for campaigns and shipping; never edits data content or schedules generic agent work.",
  "name": "orchestrator",
  "schema": "harness-profile@v1",
  "surface": "role",
@@ -12,8 +12,7 @@
   "ship",
   "audit",
   "query",
-  "conformance",
-  "agent"
+  "conformance"
  ],
  "writable": []
 }

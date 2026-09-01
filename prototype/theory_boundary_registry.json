@@ -2880,67 +2880,6 @@
       ]
     },
     {
-      "id": "agent_attempt_and_loop_stops",
-      "semantic_class": "operational_stop",
-      "status": "open_gap",
-      "summary": "The agent harness uses finite per-kind attempt budgets, a default 20-step loop, two consecutive backend-error stops, at most two blind diagnostic budget rungs, and a maximum delegation depth of one. Attempt or topology exhaustion moves control back to the main agent or a human gate but does not retire the scientific obligation.",
-      "current_scope": "max_attempts commonly 2 or 3; max_steps=20; max_diagnostic_rungs=2; maximum_delegation_depth=1",
-      "locations": [
-        "harness/system/agent_system.py",
-        "prototype/ops.py",
-        "prototype/main_agent_contracts.py",
-        "docs/design/agent-system.md"
-      ],
-      "source_tokens": [
-        {
-          "path": "harness/system/agent_system.py",
-          "token": "max_rungs = params.get(\"max_diagnostic_rungs\", 2)"
-        },
-        {
-          "path": "harness/system/agent_system.py",
-          "token": "def loop(self, backend=\"claude-cli\", max_steps=20)"
-        },
-        {
-          "path": "harness/system/agent_system.py",
-          "token": "HUMAN-GATE"
-        },
-        {
-          "path": "harness/system/agent_system.py",
-          "token": "\"maximum_delegation_depth\": 1"
-        },
-        {
-          "path": "prototype/ops.py",
-          "token": "--controller-budget"
-        },
-        {
-          "path": "prototype/ops.py",
-          "token": "--max-steps"
-        },
-        {
-          "path": "prototype/ops.py",
-          "token": "--poll"
-        },
-        {
-          "path": "prototype/main_agent_contracts.py",
-          "token": "nomination[\"delegation_depth\"] in (0, 1)"
-        },
-        {
-          "path": "docs/design/agent-system.md",
-          "token": "one-level registered-worker delegation"
-        }
-      ],
-      "controls": [],
-      "miss_semantics": "The ledger task is blocked/escalated, the current loop returns, or deeper delegation is refused; mathematical status stays open and deterministic scope coverage is unchanged.",
-      "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Make the release barrier require no blocked or residual scientific tasks. Add supervisory resume/escalation semantics rather than setting attempts or delegation depth to infinity; deterministic generators, verifiers, and coverage manifests, not agent nesting, own scientific completeness.",
-      "required_tests": [
-        "attempt exhaustion cannot mark a scientific task done",
-        "release gate rejects blocked obligations",
-        "loop restart sees the same open task",
-        "delegation-depth refusal returns the obligation to the main agent without changing scientific status"
-      ]
-    },
-    {
       "id": "candidate_local_resume_manifest_identity",
       "semantic_class": "representation_shape",
       "status": "active",

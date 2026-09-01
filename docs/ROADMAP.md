@@ -415,6 +415,26 @@ replays, and the frozen 85-profile receipt remain; no current-88 closure
 receipt is claimed. Lifecycle coverage is now 59 `live-core`, 1,382
 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
+The twenty-fifth closed unit retires the generic AgentSystem and its complete
+unselected execution surface. Current ledger folding produced zero eligible
+actions, pointed-V4 already uses one direct bounded request, and the retained
+causal proposal/replay owners have direct scientific controls. The removed
+cluster contains the scheduler, sandbox runtime/image, main-agent nomination
+contract and generated profile, four scheduler-only discovery integration
+tests, obsolete `ops.py agent` CLI, the autonomous machine-commit hook, and
+superseded current design/planning pages: 23 files, 14 executable owners, and
+8,564 physically deleted file lines. Historical proposal
+artifacts and their independent validators remain; current campaign
+status/launch/resume, repository ship/audit/conformance, ordinary guarded-data
+acknowledgement, append-only enforcement, direct search, completion,
+verification, and identity owners remain. This removes orchestration, not
+causal-discovery mathematics or scientific evidence. The real-runtime causal
+positive control retains a pre-existing complete-archive reopen-count failure
+at the same assertion on exact parent `ac45018d`; it remains a direct-owner
+qualification debt before any selected generic action, not a reason to retain
+the scheduler. Lifecycle coverage is now 58 `live-core`, 1,369 `claim-scoped`,
+0 `historical`, and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:
@@ -434,9 +454,9 @@ uses the ordinary retained-category bridge per slot and writes its aggregate
 observation only after all eight public reopens; it has no parallel
 verifier/identity runner and no partial-result resume. The real model arm uses
 one direct tool-free request and the existing strict response/manifest
-contracts; it no longer enters the general AgentSystem scheduler. A real
-provider remains unconfigured, so a real-model yield claim and a source-blind
-new-category result are still open.
+contracts; it has no generic scheduler dependency, and the unselected
+scheduler is retired. A real provider remains unconfigured, so a real-model
+yield claim and a source-blind new-category result are still open.
 
 The retained A1 level-14 A0 is an authority-free performance denominator, not
 an active search owner. Its dedicated real harness was unrun and is retired;

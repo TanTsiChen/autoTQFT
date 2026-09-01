@@ -5,7 +5,6 @@ import copy
 import inspect
 import json
 import os
-import sys
 
 import coverage_audit as CA
 import discover
@@ -20,18 +19,15 @@ import verify_parallel
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-sys.path.insert(0, os.path.join(ROOT, "harness", "system"))
-import agent_system  # noqa: E402
 
 
 def main():
-    # Every outer scientific/agent watchdog has an explicit off state.
+    # Every retained outer scientific watchdog has an explicit off state.
     for helper in (
             ring_pipeline._timeout_seconds,
             s2_campaign._timeout_seconds,
             singular_backend._timeout_seconds,
-            kac_backend._watchdog_seconds,
-            agent_system._timeout_seconds):
+            kac_backend._watchdog_seconds):
         assert helper(0) is None
         assert helper(17) == 17
     assert verify_parallel._watchdog_seconds(0, "test") is None

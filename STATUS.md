@@ -55,9 +55,10 @@ permanent proposal share, or method advantage has been established. A fixed
 real-model/deterministic calibration and a source-blind symmetry stratum remain
 open roadmap work. Its execution boundary is now one claim-scoped direct,
 tool-free request that validates the existing response contract and writes the
-existing portable manifest last; the V4 task no longer enters AgentSystem's
-scheduler. The focused fake transport and complete 4+4 downstream controls
-pass. The remaining calibration blocker is a real configured
+existing portable manifest last; the V4 task has no generic scheduler
+dependency, and the unselected scheduler is now retired. The focused
+fake transport and complete 4+4 downstream controls pass. The remaining
+calibration blocker is a real configured
 endpoint/model/credential, not a separate scientific execution path, and no
 real response or scientific authority has been produced.
 
@@ -134,8 +135,9 @@ owner or a rank-wide census.
 
 The consumer audit found no bounded cluster that the candidate could replace.
 The rank-two pilot is shared by later-rank and identity controls, while the old
-first-positive action is coupled to replay, AgentSystem, and factorized-fusion
-consumers. Publishing the new approximately 860-line module/test pair would
+first-positive execution was coupled to replay, the now-retired generic
+scheduler, and factorized-fusion consumers. Publishing the new approximately
+860-line module/test pair would
 therefore have created a second framework without retiring a predecessor. The
 unconsumed candidate source was removed before promotion; the smaller shared
 completion contract remains live through the finite-symmetry path. A future
@@ -563,6 +565,26 @@ receipt remain. No 88-profile closure receipt had existed. Lifecycle coverage
 is now 59 `live-core`, 1,382 `claim-scoped`, 0 `historical`, and 0
 `retire` executables.
 
+The twenty-fifth P1-R unit retires the generic AgentSystem as one whole
+unselected consumer cluster. The folded current ledger has no eligible
+AgentSystem action, the pointed-V4 proposal route already owns its single
+direct request, and the retained causal-discovery proposal/replay mathematics
+has direct focused controls independent of the scheduler. Removed are the
+scheduler, sandbox runtime/image, main-agent nomination contract/profile,
+four scheduler-only discovery integration tests, obsolete CLI surface,
+autonomous machine-commit path, and superseded design/planning documents: 23
+files and 14 executable owners. The operator CLI still owns status, launch,
+campaign, resume, ship, audit, conformance, and read-only query; ordinary Git
+hooks retain guarded-data acknowledgement and append-only enforcement.
+Frozen proposal artifacts and their mechanical validators remain inspectable.
+Fast direct causal-discovery controls, operations, resource semantics,
+boundary registry/gate, generated profiles, and the frozen full development
+gate pass. The real-runtime causal positive control still reaches the same
+archive-reopen assertion on this tree and exact parent `ac45018d`; it is a
+pre-existing generic-action fixture drift, not a passing result or a retirement
+regression. Lifecycle coverage is now 58 `live-core`, 1,369 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
+
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source
 contraction. Neither may create a parallel framework, and neither may block
@@ -573,6 +595,11 @@ the [roadmap](docs/ROADMAP.md).
 ## Nonclaims and known gaps
 
 - No current result establishes a new category.
+- The retained generic causal positive control reaches exact verification but
+  currently fails its expected complete-archive reopen count under the real
+  runtime. Exact parent `ac45018d` fails at the same assertion. A selected
+  generic discovery action must repair and requalify this direct owner; the
+  retired scheduler is neither a fix nor a scientific dependency.
 - No selected family census, global equivalence quotient, or external novelty
   claim is complete.
 - The LLM proposal method is not scientifically calibrated on a real endpoint.
@@ -589,11 +616,6 @@ the [roadmap](docs/ROADMAP.md).
   review must select the final implementation/evaluator binding and any
   claim-required independent C7 replay.
 - R4 toric inner progress remains insufficiently observable.
-- The full claim-scoped AgentSystem regression currently reaches its late DP1
-  discovery-adapter fixture and returns `RUNNER_ERROR`. The same assertion
-  fails on the frozen pre-cutover `c4a681c8` tree, so this is not a pointed-V4
-  cutover regression and the V4 request no longer depends on that scheduler;
-  the harness fixture failure itself remains open.
 - The old Atlas validator-component ladder is not a current reproducible
   writer path, and 33 of 47 descriptors in its flat current projection have
   stale live-source digests. Selected N-scope callback controls still pass;

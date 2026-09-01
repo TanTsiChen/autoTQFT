@@ -1,14 +1,6 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
 harness/gen_adapters.py,claim-scoped
-harness/sandbox/Dockerfile,claim-scoped
-harness/sandbox/build.sh,claim-scoped
-harness/sandbox/egress_proxy.py,claim-scoped
-harness/sandbox/trial_breakpoint.py,claim-scoped
-harness/system/agent_system.py,claim-scoped
-harness/system/agent_system_test.py,claim-scoped
-harness/system/sandbox.py,claim-scoped
-harness/system/sandbox_test.py,claim-scoped
 prototype/a4_neargroup_certificate.py,claim-scoped
 prototype/a4_neargroup_certificate_progress_test.py,claim-scoped
 prototype/a4_neargroup_certificate_test.py,claim-scoped
@@ -427,15 +419,11 @@ prototype/causal_discovery_bounded_rank5_runner_real_integration_test.py,claim-s
 prototype/causal_discovery_bounded_rank5_runner_test.py,claim-scoped
 prototype/causal_discovery_bounded_scientific_projection.py,claim-scoped
 prototype/causal_discovery_braided_identity.py,claim-scoped
-prototype/causal_discovery_braided_identity_agent_integration_test.py,claim-scoped
 prototype/causal_discovery_braided_identity_test.py,claim-scoped
 prototype/causal_discovery_braided_positive.py,claim-scoped
-prototype/causal_discovery_braided_positive_agent_integration_test.py,claim-scoped
 prototype/causal_discovery_braided_positive_test.py,claim-scoped
 prototype/causal_discovery_positive.py,claim-scoped
-prototype/causal_discovery_positive_agent_integration_test.py,claim-scoped
 prototype/causal_discovery_positive_replay.py,claim-scoped
-prototype/causal_discovery_positive_replay_agent_integration_test.py,claim-scoped
 prototype/causal_discovery_positive_replay_test.py,claim-scoped
 prototype/causal_discovery_positive_test.py,claim-scoped
 prototype/causal_discovery_rank4_r4_005_presolve_differential_v1_candidate.py,claim-scoped
@@ -903,7 +891,6 @@ prototype/lean/check_certs.sh,claim-scoped
 prototype/literature_proposal_context.py,claim-scoped
 prototype/literature_proposal_context_seed_test.py,claim-scoped
 prototype/literature_proposal_context_test.py,claim-scoped
-prototype/main_agent_contracts.py,claim-scoped
 prototype/matrix_equivalence_test.py,claim-scoped
 prototype/matrix_fusion_scheme_artifact.py,claim-scoped
 prototype/matrix_fusion_scheme_artifact_test.py,claim-scoped
@@ -1418,7 +1405,6 @@ scripts/githooks/pre-commit,live-core
 scripts/githooks/pre-push,live-core
 scripts/hooks/append_only_check.py,live-core
 scripts/hooks/guard_data_path.py,live-core
-scripts/hooks/machine_commit_check.py,live-core
 scripts/hooks/postedit_privacy.py,live-core
 scripts/hooks/prepush_gate.py,live-core
 scripts/hooks/prepush_gate_test.py,claim-scoped

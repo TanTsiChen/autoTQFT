@@ -8,8 +8,8 @@ implementation; this page is not numerical or product authority.
 **Relations:** [lattice-verifiables.md](lattice-verifiables.md) owns the data inventory
 and the modular-data-level bar; THIS document owns the verification architecture,
 measurement protocol, proposal pipeline and search engine. The lane/role frame is
-[agent-harness.md](agent-harness.md); the loop that runs it is
-[agent-system.md](agent-system.md).
+[agent-harness.md](agent-harness.md). No generic agent scheduler is a Track-R
+dependency.
 
 The Track-T [symmetry-coordinate proposal lane](symmetry-native-proposal-lane.md)
 may preserve typed realization seeds together with an exact construction

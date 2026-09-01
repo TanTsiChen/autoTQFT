@@ -13,8 +13,8 @@ is a result until the mechanical chain adjudicates it.
 
 Rules that bind you (owners in AGENTS.md + docs/design/agent-harness.md +
 docs/design/realization-protocol.md):
-- Before writing into the inbox, run the artifact kind's MECHANICAL validator — the same
-  adjudicator contract the agent loop uses (harness/contracts schemas via
+- Before writing into the inbox, run the artifact kind's MECHANICAL validator — the
+  registered contract boundary (harness/contracts schemas via
   `python3 prototype/lattice_contracts.py validate <file>` for lattice models,
   `python3 prototype/report_contracts.py validate <file>` for reports) — and write only
   on ACCEPT; an

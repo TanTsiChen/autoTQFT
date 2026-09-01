@@ -1,5 +1,5 @@
 """wall_digest: mechanical triage of a campaign's unresolved tail (the algorithm-evolution
-lane's demand queue; design owner docs/design/agent-system.md).
+lane's demand queue; current priority owner docs/ROADMAP.md).
 
 Reads a campaign run dir's quarantine.jsonl + per-ring debris and attributes every
 unresolved ring to its named wall class -- or says UNATTRIBUTED honestly.  Attribution

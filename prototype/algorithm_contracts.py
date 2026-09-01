@@ -3,7 +3,7 @@
 An algorithm-proposal@v1 may suggest how to attack an operational wall. It is
 not a scientific verdict, a proof, or permission to change a frozen verifier.
 The contract admits only the two insertion slots already authorized by the
-agent-system design: an accelerator whose output is independently replayed by
+scientific architecture: an accelerator whose output is independently replayed by
 the existing exact evidence path, or an untrusted proposer whose candidates
 are checked by the existing verifier.
 

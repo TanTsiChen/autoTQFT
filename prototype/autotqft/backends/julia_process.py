@@ -11,11 +11,20 @@ from __future__ import annotations
 from dataclasses import dataclass
 import os
 import subprocess
-from typing import Mapping
+from typing import Callable, Mapping
 
 
 class ExactBackendProcessConfigurationError(ValueError):
     """The configured Julia process boundary is incomplete."""
+
+
+@dataclass(frozen=True)
+class JuliaProcessExit:
+    """Operational process return with no scientific interpretation."""
+
+    returncode: int
+    stderr_line_count: int
+    observer_failure_count: int
 
 
 def _configured_string(
@@ -73,6 +82,18 @@ class JuliaProcessRuntime:
         return command
 
 
+@dataclass(frozen=True)
+class ResolvedJuliaProcess:
+    """One runtime/sysimage selection reused for binding and launch."""
+
+    runtime: JuliaProcessRuntime
+    sysimage: str | None
+
+    def command(
+            self, *arguments: os.PathLike[str] | str) -> list[str]:
+        return self.runtime.command(*arguments, sysimage=self.sysimage)
+
+
 def resolve_package_sysimage(
         environment: Mapping[str, str], runtime: JuliaProcessRuntime, *,
         repo: os.PathLike[str] | str) -> str | None:
@@ -127,6 +148,63 @@ def configured_julia_command(
         repo: os.PathLike[str] | str) -> list[str]:
     """Build the one configured Julia command used at process boundaries."""
 
+    resolved = resolve_configured_julia_process(environment, repo=repo)
+    return resolved.command(*arguments)
+
+
+def resolve_configured_julia_process(
+        environment: Mapping[str, str], *,
+        repo: os.PathLike[str] | str) -> ResolvedJuliaProcess:
+    """Resolve exactly one configured command prefix before a backend call."""
+
     runtime = JuliaProcessRuntime.from_environment(environment)
-    sysimage = resolve_package_sysimage(environment, runtime, repo=repo)
-    return runtime.command(*arguments, sysimage=sysimage)
+    return ResolvedJuliaProcess(
+        runtime=runtime,
+        sysimage=resolve_package_sysimage(environment, runtime, repo=repo))
+
+
+def stream_resolved_julia_process(
+        resolved: ResolvedJuliaProcess,
+        *arguments: os.PathLike[str] | str,
+        repo: os.PathLike[str] | str,
+        environment: Mapping[str, str],
+        observe_stderr_line: Callable[[bytes], None]) -> JuliaProcessExit:
+    """Run one resolved process and expose each raw stderr line live.
+
+    The adapter deliberately does not parse lines, infer an outcome, retain
+    stdout, or write state. Observer failures are counted and remain inert to
+    the child computation.
+    """
+
+    if not isinstance(resolved, ResolvedJuliaProcess):
+        raise ExactBackendProcessConfigurationError(
+            "resolved Julia process binding is required")
+    if not isinstance(environment, Mapping):
+        raise ExactBackendProcessConfigurationError(
+            "exact-backend environment must be a mapping")
+    if not callable(observe_stderr_line):
+        raise ExactBackendProcessConfigurationError(
+            "stderr observer must be callable")
+    line_count = 0
+    observer_failures = 0
+    with subprocess.Popen(
+            resolved.command(*arguments),
+            cwd=os.fspath(repo),
+            env=dict(environment),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE) as process:
+        if process.stderr is None:
+            raise ExactBackendProcessConfigurationError(
+                "Julia process stderr pipe is unavailable")
+        for line in process.stderr:
+            line_count += 1
+            try:
+                observe_stderr_line(line)
+            except Exception:
+                observer_failures += 1
+        returncode = process.wait()
+    return JuliaProcessExit(
+        returncode=returncode,
+        stderr_line_count=line_count,
+        observer_failure_count=observer_failures)

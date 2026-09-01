@@ -21,6 +21,29 @@ class _Completed:
         self.stdout = stdout
 
 
+class _Pipe:
+    def __init__(self, lines):
+        self._lines = lines
+
+    def __iter__(self):
+        return iter(self._lines)
+
+
+class _Process:
+    def __init__(self, command, keywords, calls):
+        calls.append((command, keywords))
+        self.stderr = _Pipe([b"first\n", b"second\n"])
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, _kind, _value, _traceback):
+        return False
+
+    def wait(self):
+        return 7
+
+
 def main():
     _must_reject(lambda: BACKEND.JuliaProcessRuntime.from_environment({}))
     _must_reject(lambda: BACKEND.JuliaProcessRuntime.from_environment({
@@ -90,9 +113,50 @@ def main():
             "--project=" + str(project), "driver.jl", "arg",
         ]
 
+        BACKEND.subprocess.run = agreeing_run
+        try:
+            resolved = BACKEND.resolve_configured_julia_process(
+                environment, repo=root)
+        finally:
+            BACKEND.subprocess.run = original_run
+        assert resolved.runtime == BACKEND.JuliaProcessRuntime(
+            executable="julia", project=str(project))
+        assert resolved.sysimage == str(image)
+
+        original_popen = BACKEND.subprocess.Popen
+        process_calls = []
+        observed = []
+
+        def fake_popen(command, **keywords):
+            return _Process(command, keywords, process_calls)
+
+        BACKEND.subprocess.Popen = fake_popen
+        try:
+            streamed = BACKEND.stream_resolved_julia_process(
+                resolved, "driver.jl", "request.json",
+                repo=root, environment=environment,
+                observe_stderr_line=lambda line: observed.append(line))
+            inert = BACKEND.stream_resolved_julia_process(
+                resolved, "driver.jl", repo=root, environment=environment,
+                observe_stderr_line=lambda _line: 1 / 0)
+        finally:
+            BACKEND.subprocess.Popen = original_popen
+        assert streamed == BACKEND.JuliaProcessExit(7, 2, 0)
+        assert inert == BACKEND.JuliaProcessExit(7, 2, 2)
+        assert observed == [b"first\n", b"second\n"]
+        assert process_calls[0][0] == [
+            "julia", "--startup-file=no", "--history-file=no",
+            "-J", str(image), "--project=" + str(project),
+            "driver.jl", "request.json"]
+        assert process_calls[0][1]["cwd"] == str(root)
+        assert process_calls[0][1]["stdin"] is BACKEND.subprocess.DEVNULL
+        assert process_calls[0][1]["stdout"] is BACKEND.subprocess.DEVNULL
+        assert process_calls[0][1]["stderr"] is BACKEND.subprocess.PIPE
+
     print(
         "backends.julia_process_test: configuration rejection, no-sysimage, "
-        "valid-sysimage, resolver-disagreement, and fixed command shape PASS")
+        "valid-sysimage, resolver-disagreement, fixed command shape, and "
+        "verdict-inert live stderr streaming PASS")
 
 
 if __name__ == "__main__":

@@ -453,6 +453,21 @@ the completed portable six-member package and immutable evidence are not
 rewritten. Lifecycle coverage is now 58 `live-core`, 1,363 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
 
+The twenty-seventh closed unit removes the now-orphaned category-coordinate
+C6 receipt normalizer and category-C7-to-common-member adapter with their two
+focused controls: four executables totaling 1,136 lines. The generic
+category/A1 admission wrapper removed in the prior unit was their only
+non-test consumer; no gate, task, retained result, external work root, digest
+binding, or process selects them. Their original controls pass at the
+producing revision. On the unchanged current tree, the adapter control proves
+only rejection and callpoint closure, while the normalizer fixture is already
+stopped by the known stale Atlas callback before reaching the normalizer. The
+retained category-v2 and common-member controls and the real six-member
+157/159/162/164-profile chain pass. Generic category attempts, independent
+C6/C7 records, verification, identity, and immutable evidence remain.
+Lifecycle coverage is now 58 `live-core`, 1,359 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,441 executable sources:
-59 `live-core`, 1,382 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,417 executable sources:
+58 `live-core`, 1,359 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -603,6 +603,23 @@ fresh-verification chain still consumes them. Those retained controls pass
 after deletion; the completed six-member package and immutable evidence are
 unchanged. Lifecycle coverage is now 58 `live-core`, 1,363 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
+
+The twenty-seventh P1-R unit removes the category-coordinate C6 receipt
+normalizer, the category-C7-to-common-member adapter, and their two focused
+controls: four executable files totaling 1,136 lines. Their only non-test
+consumer was the generic category/A1 admission wrapper removed in the prior
+unit. No current importer, launcher, gate, task, tracked or external result,
+source digest, or running process selects the residual chain. Both controls
+pass at their producing revision. On the unchanged current pre-deletion tree,
+the adapter's rejection-only contract control still passes, while the
+normalizer's fixture fails before entering the normalizer at the already
+documented stale Atlas callback closure. The retained category-v2 membership
+adapter and common-member controls pass, as does the complete real six-member
+157/159/162/164-profile admission, release-basis, qualification, and portable-
+package chain. Independent C6/C7 records, category attempts, exact
+verification, identity, and completed evidence remain. Lifecycle coverage is
+now 58 `live-core`, 1,359 `claim-scoped`, 0 `historical`, and 0 `retire`
+executables.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source

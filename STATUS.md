@@ -1,6 +1,6 @@
 # Project status
 
-Last structural review: 2026-08-31.
+Last structural review: 2026-09-01.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,417 executable sources:
-58 `live-core`, 1,359 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,413 executable sources:
+58 `live-core`, 1,355 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -637,6 +637,23 @@ The frozen cohort, runner, verifier, identity kernel, and failure semantics
 remain. A later selected real rank-five experiment must use that current owner
 from a frozen safe copy and add only the minimum execution boundary justified
 by the run. Lifecycle coverage is now 58 `live-core`, 1,357 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
+
+The twenty-ninth P1-R unit removes the unused bounded-attempt-to-CR-1 handoff
+and its synthetic control: two executable files totaling 569 lines. The
+process-local wrapper had no caller, gate, task command, retained result,
+external work-root or source-digest binding, or running process, and it never
+persisted evidence or computed identity. Its unchanged control passes at the
+producing revision. On the current tree, both that control and the retained
+CR-1 successor positive fixture stop before the handoff proposition at the
+already documented stale Atlas callback binding. The former downstream
+generic category/A1 wrappers were removed in P1-R26/P1-R27, so retaining this
+extra join would preserve a second future cutover shape without a consumer.
+The causal attempt/archive owner, CR-1 runtime and successor adapters,
+independent C6, internal identity partition, live complete-category vertical,
+and immutable evidence remain. A future generic category cutover must name a
+whole replaceable consumer cluster and build only its minimum common boundary.
+Lifecycle coverage is now 58 `live-core`, 1,355 `claim-scoped`, 0
 `historical`, and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid

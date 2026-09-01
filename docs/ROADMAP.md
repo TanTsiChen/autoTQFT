@@ -483,6 +483,22 @@ this unused defensive launcher is not reinstated by default. Lifecycle
 coverage is now 58 `live-core`, 1,357 `claim-scoped`, 0 `historical`, and 0
 `retire` executables.
 
+The twenty-ninth closed unit removes the unused process-local handoff from a
+completed bounded scalar F/R attempt pair into the historical CR-1 runtime,
+together with its synthetic control: two executables and 569 lines. It had no
+consumer outside its own control, no gate, task, result, external-work or
+source-digest binding, and no process. The unchanged control passes at its
+producing revision; on the current tree it and the retained CR-1 successor
+positive fixture both stop earlier at the known stale Atlas callback closure.
+It supplied no identity, persistence, or authority, and the generic
+category/A1 downstream wrappers that motivated this forward join were removed
+in P1-R26/P1-R27. The completed-attempt archive, CR-1 runtime/successor,
+independent C6, internal identity partition, and current complete-category
+owners remain. P2-B still requires a future generic cutover to identify one
+whole replaceable consumer and build the minimum common boundary rather than
+retain this unused alternate shape. Lifecycle coverage is now 58 `live-core`,
+1,355 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

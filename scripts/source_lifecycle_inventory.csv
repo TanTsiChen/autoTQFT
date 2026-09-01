@@ -919,7 +919,6 @@ prototype/ring_pipeline_test.py,claim-scoped
 prototype/run_manifest.py,claim-scoped
 prototype/run_scalar_a1_fresh_current_milestone_independent_replay.py,claim-scoped
 prototype/run_scalar_a1_fresh_current_milestone_independent_replay_test.py,claim-scoped
-prototype/run_slice.py,claim-scoped
 prototype/run_solver_verifier_causal_family_release.py,claim-scoped
 prototype/rung0_differential.py,claim-scoped
 prototype/s2_campaign.py,claim-scoped

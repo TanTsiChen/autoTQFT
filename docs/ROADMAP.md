@@ -85,7 +85,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-The first thirty-three closed units removed whole unselected clusters rather
+The first thirty-five closed units removed whole unselected clusters rather
 than preserving them as wrappers or moving them to a historical directory.
 They covered obsolete replay and handoff chains, speculative product/current-
 view layers, unused writers and launchers, the generic AgentSystem, and
@@ -94,17 +94,14 @@ pre/post controls, immutable-artifact boundaries, and producing revisions are
 recorded in `tasks/ledger.jsonl`, dated reports, and Git; they are not
 duplicated in this current execution-order document.
 
-P1-R34 closes the removal of four unconsumed one-shot publishers for
-identity-registry v17/v18/v19 and the direct qualification Runtime. It retains
-the immutable candidate JSON, implementation and validator modules, selected
-consumers, and false-authority boundaries. The three registry controls pass.
-The direct Runtime retains its identical pre-existing stale callback-source
-fail-closure on baseline and changed trees. The complete development gate
-passes from a frozen post-change tree; refreshing the old Atlas graph is not
-part of this unit.
+P1-R35 removes the self-contained obsolete based-ring slice demonstration and
+its private proto claim/store route after an exact-current positive/replay
+baseline and a retained-checker positive/negative control. It retains the
+fixture, exact checker, shared digest helper, and current retained-evidence
+vertical rather than replacing the old entrypoint with a wrapper.
 
-After P1-R34 the lifecycle inventory contains 58 `live-core` and
-1,341 `claim-scoped` executable sources. This remains too large for the
+After P1-R35 the lifecycle inventory contains 58 `live-core` and
+1,345 `claim-scoped` executable sources. This remains too large for the
 desired repository usability. Classification is an audit boundary, not a
 retention result.
 

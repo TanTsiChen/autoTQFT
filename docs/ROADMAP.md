@@ -156,11 +156,15 @@ whole-member continuation and independent terminal reopen pass. This closes
 that pre-S2 calibration only, not a real-model comparison, source-blind
 search, novelty result, or family/global census.
 
-Next, use the measured 44/64 duplicate count and verifier/identity cost to
-evaluate a proved parameter-level automorphism quotient and shortlist the
-next symmetry stratum. Do not retroactively shrink the completed denominator
-or skip ordinary verification from a post-verification partition. Opening S2
-and choosing a method mix still follow the real S1 calibration; absent provider
+The [parameter-level automorphism audit](reports/braided-ty-v4-automorphism-quotient-audit-2026-09-01.md)
+now proves all 384 `GL(2,2)` pullbacks and their complete `N/F/R` relabelling
+equalities. Its twenty orbits match the retained twenty SP2 classes exactly.
+Next, add the minimum coverage-preserving campaign input that verifies the
+twenty canonical representatives while retaining explicit mappings for all
+64 labelled points, then use the measured cost to shortlist the next symmetry
+stratum. Do not retroactively shrink the completed denominator or infer a
+generic family quotient from this fixed-cover result. Opening S2 and choosing
+a method mix still follow the real S1 calibration; absent provider
 configuration remains that experiment's only blocker.
 
 The retained A1 level-14 A0 is an authority-free performance denominator, not

@@ -58,6 +58,14 @@ six, hence 44 duplicate presentations. This is a known-family selected-cover
 calibration with no external comparison, real LLM response, source-blind
 search, novelty, family/global census, release, or product authority.
 
+The subsequent [exact automorphism audit](docs/reports/braided-ty-v4-automorphism-quotient-audit-2026-09-01.md)
+checks all 384 actions of `GL(2,2)` on the 64 parameters and proves complete
+`N/F/R` relabelling equality. Its twenty parameter orbits equal the retained
+twenty SP2 classes member for member. A future campaign may therefore verify
+twenty representatives while retaining an explicit cover map for all 64;
+the existing denominator is not retroactively reduced and this optimized
+campaign path is not yet activated.
+
 The fixed four-plus-four calibration now delegates every successful slot to
 that same public retained-result bridge; the calibration layer no longer owns
 a second verifier/identity runner. Each terminal slot is therefore a complete

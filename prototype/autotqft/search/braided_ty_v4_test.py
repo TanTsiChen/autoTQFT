@@ -2,6 +2,7 @@
 """Focused exact controls for the braided Tambara--Yamagami V4 family."""
 
 import copy
+from collections import Counter
 import os
 from pathlib import Path
 import tempfile
@@ -162,6 +163,132 @@ def _exercise_parameter_and_construction_contracts():
     bad_ruleset["ruleset_id"] = TY._content_id(
         TY._RULESET_PREFIX, "RULESET", bad_ruleset["body"])
     rejects(lambda: TY.validate_ruleset(bad_ruleset), "a mutated ruleset")
+    return parameters, constructions
+
+
+def _gl2_automorphisms():
+    automorphisms = []
+    for value in range(16):
+        bits = [int(bit) for bit in format(value, "04b")]
+        matrix = (tuple(bits[:2]), tuple(bits[2:]))
+        determinant = (
+            matrix[0][0] * matrix[1][1] -
+            matrix[0][1] * matrix[1][0]) % 2
+        if determinant == 1:
+            automorphisms.append(matrix)
+    assert len(automorphisms) == 6
+    return tuple(automorphisms)
+
+
+def _matrix_vector(matrix, vector):
+    return tuple(
+        sum(matrix[row][column] * vector[column] for column in range(2)) % 2
+        for row in range(2))
+
+
+def _bicharacter_bit(matrix, left, right):
+    return sum(
+        left[row] * matrix[row][column] * right[column]
+        for row in range(2) for column in range(2)) % 2
+
+
+def _quadratic_exponent(parameter, vector):
+    body = parameter["body"]
+    matrix = body["matrix"]
+    generator_exponents = [
+        2 * matrix[index][index] +
+        (4 if body["generator_delta_signs"][index] == -1 else 0)
+        for index in range(2)]
+    return (
+        sum(vector[index] * generator_exponents[index]
+            for index in range(2)) +
+        4 * vector[0] * vector[1] * matrix[0][1]) % 8
+
+
+def _pullback_parameter(parameter, automorphism):
+    """Independently pull chi and its quadratic refinement back along GL(2,2)."""
+    body = parameter["body"]
+    generators = ((1, 0), (0, 1))
+    images = tuple(
+        _matrix_vector(automorphism, generator)
+        for generator in generators)
+    matrix = [
+        [_bicharacter_bit(body["matrix"], images[row], images[column])
+         for column in range(2)]
+        for row in range(2)]
+    delta_signs = []
+    for index, image in enumerate(images):
+        residual = (
+            _quadratic_exponent(parameter, image) -
+            2 * matrix[index][index]) % 8
+        assert residual in (0, 4)
+        delta_signs.append(1 if residual == 0 else -1)
+    return TY.build_parameter(
+        matrix, body["tau_sign"], delta_signs, body["epsilon_sign"])
+
+
+def _exercise_parameter_automorphism_quotient(parameters, constructions):
+    """Prove the cheap parameter action before using it to skip verification."""
+    labels_by_bits = {
+        (0, 0): "0", (1, 0): "e1", (0, 1): "e2", (1, 1): "e12"}
+    bits_by_label = {label: bits for bits, label in labels_by_bits.items()}
+    ordinal_by_id = {
+        parameter["parameter_id"]: parameter["body"]["point_ordinal"]
+        for parameter in parameters}
+    automorphisms = _gl2_automorphisms()
+
+    images_by_ordinal = {}
+    for parameter, construction in zip(parameters, constructions):
+        ordinal = parameter["body"]["point_ordinal"]
+        old_spec = construction["body"]["spec"]
+        images = set()
+        for automorphism in automorphisms:
+            pulled = _pullback_parameter(parameter, automorphism)
+            pulled_ordinal = ordinal_by_id[pulled["parameter_id"]]
+            images.add(pulled_ordinal)
+            new_spec = constructions[pulled_ordinal - 1]["body"]["spec"]
+            relabel = {
+                label: labels_by_bits[_matrix_vector(
+                    automorphism, bits_by_label[label])]
+                for label in bits_by_label}
+            relabel["m"] = "m"
+            assert sorted(
+                tuple(relabel[label] for label in row[:3]) + (row[3],)
+                for row in new_spec["N"]) == sorted(
+                    tuple(row) for row in old_spec["N"])
+            for table in ("F", "R"):
+                assert {
+                    "|".join(relabel[label] for label in key.split("|")): value
+                    for key, value in new_spec[table].items()
+                } == old_spec[table]
+        images_by_ordinal[ordinal] = frozenset(images)
+
+    pending = set(range(1, 65))
+    orbits = []
+    while pending:
+        representative = min(pending)
+        orbit = images_by_ordinal[representative]
+        assert representative in orbit
+        assert all(images_by_ordinal[ordinal] == orbit for ordinal in orbit)
+        assert orbit <= pending
+        pending -= orbit
+        orbits.append(tuple(sorted(orbit)))
+    assert len(orbits) == 20
+    assert Counter(map(len, orbits)) == {1: 4, 3: 12, 6: 4}
+    assert orbits == [
+        (1,), (2,), (3, 5, 7), (4, 6, 8),
+        (9,), (10,), (11, 13, 15), (12, 14, 16),
+        (17, 33, 49), (18, 34, 50),
+        (19, 39, 53), (20, 40, 54),
+        (21, 23, 35, 37, 51, 55),
+        (22, 24, 36, 38, 52, 56),
+        (25, 41, 57), (26, 42, 58),
+        (27, 47, 61), (28, 48, 62),
+        (29, 31, 43, 45, 59, 63),
+        (30, 32, 44, 46, 60, 64),
+    ]
+    assert sorted(ordinal for orbit in orbits for ordinal in orbit) == list(
+        range(1, 65))
 
 
 def _exercise_adapter_contract():
@@ -270,14 +397,15 @@ def _exercise_real_verifier_gate():
 
 def main():
     _exercise_exact_root_contract()
-    _exercise_parameter_and_construction_contracts()
+    parameters, constructions = _exercise_parameter_and_construction_contracts()
+    _exercise_parameter_automorphism_quotient(parameters, constructions)
     _exercise_adapter_contract()
     exact_status = _exercise_real_verifier_gate()
     print(
         "autotqft.search.braided_ty_v4_test: exact 64-point "
         "normal-form denominator, complete 28/106/19 N/F/R materialization, "
-        "strict source/ruleset/parameter bindings, and " + exact_status +
-        " passed")
+        "strict source/ruleset/parameter bindings, exact 6-element GL(2,2) "
+        "pullback with 20 parameter orbits, and " + exact_status + " passed")
 
 
 if __name__ == "__main__":

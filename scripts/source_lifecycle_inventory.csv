@@ -920,7 +920,6 @@ prototype/run_solver_verifier_causal_family_release.py,claim-scoped
 prototype/rung0_differential.py,claim-scoped
 prototype/s2_campaign.py,claim-scoped
 prototype/s2_campaign_test.py,claim-scoped
-prototype/s2_harvest.py,claim-scoped
 prototype/scalar_a1_fresh_campaign_durable_checkpoint.py,claim-scoped
 prototype/scalar_a1_fresh_campaign_durable_checkpoint_test.py,claim-scoped
 prototype/scalar_a1_fresh_current_milestone_independent_replay.py,claim-scoped

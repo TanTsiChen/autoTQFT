@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,400 executable sources:
-58 `live-core`, 1,342 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,399 executable sources:
+58 `live-core`, 1,341 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -214,7 +214,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first thirty-seven bounded units physically
+flat claim-scoped corpus. The first thirty-eight bounded units physically
 removed whole unselected consumer clusters rather than hiding them behind
 wrappers or lifecycle labels. The retired surfaces included obsolete replay
 chains, speculative product/current-view layers, unused writers and launchers,
@@ -222,15 +222,14 @@ the generic AgentSystem, and proposal frameworks with no real consumer.
 Immutable scientific data, completed results, selected independent
 implementations, and protected computations were not rewritten or stopped.
 
-P1-R37 removes the two obsolete one-shot publishers for the direct-route and
-direct-downstream scalar/A1 occurrence observations. Their immutable 690/6,615
-and 1,015/6,639 artifact/occurrence manifests remain selected evidence. The
-exact route reader passes, and the independent layer-85 receipt replays the
-complete downstream graph; current-style predecessor readers retain their
-existing fail-closure on source/Runtime drift. No caller, gate, current task,
-source/digest binding, external-work result, or process selected either
-publisher. Readers, projectors, receipts, frozen observations, current capture,
-and protected computations remain unchanged.
+P1-R38 removes the obsolete `s2_harvest.py` one-shot writer. It could publish
+only a legacy, explicitly scientifically incomplete accounting checkpoint;
+the governed positive-strata owner already supersedes that checkpoint and
+validates the immutable predecessor target partition plus the complete
+23-target released result. The old and governed fixtures, campaign manifest,
+campaign runner, exact witness replays, and protected computations remain
+unchanged. No gate, current task, result, source/digest binding, or process
+selected the removed writer.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

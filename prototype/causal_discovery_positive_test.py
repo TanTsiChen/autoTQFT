@@ -141,7 +141,10 @@ def main():
         assert observations[0] == "supervise"
         assert observations[1:] == [("batch", len(
             result["body"]["attempt"]["proposal_ids"]))]
-        assert len(complete_archive_reopens) == 3
+        # Supervision returns one freshly reopened complete state.  The batch
+        # verifier consumes that process-local state once; persisted result
+        # validation performs the second independent physical reopen.
+        assert len(complete_archive_reopens) == 2
         assert result["body"]["outcome"] == "VERIFIED_POSITIVE"
         attempt = result["body"]["attempt"]
         assert attempt["proposal_ids"]
@@ -239,7 +242,7 @@ def main():
 
     print(
         "causal_discovery_positive_test: source-blind complete-batch archive "
-        "and one-process local verification with exactly three complete "
+        "and one-process local verification with exactly two complete "
         "archive reopens plus action-local/no-reopen "
         "checking PASS; independent replay, "
         "identity, novelty, admission, release, writer, and product authority "

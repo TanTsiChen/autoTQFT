@@ -579,11 +579,14 @@ hooks retain guarded-data acknowledgement and append-only enforcement.
 Frozen proposal artifacts and their mechanical validators remain inspectable.
 Fast direct causal-discovery controls, operations, resource semantics,
 boundary registry/gate, generated profiles, and the frozen full development
-gate pass. The real-runtime causal positive control still reaches the same
-archive-reopen assertion on this tree and exact parent `ac45018d`; it is a
-pre-existing generic-action fixture drift, not a passing result or a retirement
-regression. Lifecycle coverage is now 58 `live-core`, 1,369 `claim-scoped`, 0
-`historical`, and 0 `retire` executables.
+gate pass. A follow-up audit reproduced the real-runtime causal control's stale
+three-reopen assertion on exact parent `ac45018d`, then traced it to the
+intentional process-local state reuse introduced by `fa2b8141`. The control now
+correctly requires two independent physical reopens: supervision returns one
+fully reopened immutable state for the verifier to consume once, and persisted
+result validation performs the second reopen. The corrected real-runtime
+control passes. Lifecycle coverage is now 58 `live-core`, 1,369 `claim-scoped`,
+0 `historical`, and 0 `retire` executables.
 
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source
@@ -595,11 +598,6 @@ the [roadmap](docs/ROADMAP.md).
 ## Nonclaims and known gaps
 
 - No current result establishes a new category.
-- The retained generic causal positive control reaches exact verification but
-  currently fails its expected complete-archive reopen count under the real
-  runtime. Exact parent `ac45018d` fails at the same assertion. A selected
-  generic discovery action must repair and requalify this direct owner; the
-  retired scheduler is neither a fix nor a scientific dependency.
 - No selected family census, global equivalence quotient, or external novelty
   claim is complete.
 - The LLM proposal method is not scientifically calibrated on a real endpoint.

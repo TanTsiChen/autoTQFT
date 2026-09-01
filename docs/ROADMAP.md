@@ -428,12 +428,14 @@ artifacts and their independent validators remain; current campaign
 status/launch/resume, repository ship/audit/conformance, ordinary guarded-data
 acknowledgement, append-only enforcement, direct search, completion,
 verification, and identity owners remain. This removes orchestration, not
-causal-discovery mathematics or scientific evidence. The real-runtime causal
-positive control retains a pre-existing complete-archive reopen-count failure
-at the same assertion on exact parent `ac45018d`; it remains a direct-owner
-qualification debt before any selected generic action, not a reason to retain
-the scheduler. Lifecycle coverage is now 58 `live-core`, 1,369 `claim-scoped`,
-0 `historical`, and 0 `retire` executables.
+causal-discovery mathematics or scientific evidence. A follow-up audit
+reproduced the causal control's stale three-reopen assertion on exact parent
+`ac45018d`, traced it to the intentional process-local state reuse introduced
+by `fa2b8141`, and corrected the control to require two independent physical
+reopens. Supervision supplies one fully reopened immutable state to the
+verifier; persisted result validation independently reopens it again. The
+corrected real-runtime control passes. Lifecycle coverage is now 58
+`live-core`, 1,369 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
 ### P1-A — active rapid LLM-compatible symmetry search
 

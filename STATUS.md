@@ -79,7 +79,11 @@ exact relabellings has returned its initial standard-basis call with
 nonterminal relabelling observation, not a pair disposition. Positive-
 verifier-parent joins and the terminal selected partition remain open.
 Provisional dirty-worktree source/F and pair documents are not current
-evidence.
+evidence. The current read-only watcher recognizes the observed Singular
+`{n}[...]` prefix on an unterminated native line and treats `{n}` and `<n>` as
+opaque counters rather than leading-degree values. It can therefore expose
+native byte growth and parenthesized queue movement without inferring process
+liveness, a completion fraction, an ETA, or a scientific verdict.
 
 ### Rank-four category lane
 

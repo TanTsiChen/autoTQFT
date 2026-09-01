@@ -68,7 +68,7 @@ _STAGE = re.compile(
 _DETAIL = re.compile(r" ([A-Za-z][A-Za-z0-9_]*)=([^ ]+)")
 _PORTABLE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>\-]*\Z")
 _NATIVE_TOKEN = re.compile(
-    r"\[\d+:\d+\]|H\(\d+\)|\(S:\d+\)|\(\d+\)|"
+    r"\{\d+\}|<\d+>|\[\d+:\d+\]|H\(\d+\)|\(S:\d+\)|\(\d+\)|"
     r"M\[\d+,[be]*\d+\]|[s\-.hbe]|\d+")
 
 

@@ -45,8 +45,10 @@ DEFAULT_DISCOVERY_BASENAMES = (
 SINGULAR_STALE_AFTER_SECONDS = 75 * 60
 _PORTABLE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>\-]*\Z")
 _PORTABLE_UNIT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+>|\-]*\Z")
-_SINGULAR_COMPLETE_PROTOCOL_LINE = re.compile(r"^\[\d+:\d+\]")
-_SINGULAR_PARTIAL_PROTOCOL_LINE = re.compile(rb"^\[\d+:\d+\]")
+_SINGULAR_COMPLETE_PROTOCOL_LINE = re.compile(
+    r"^(?:\{\d+\})?\[\d+:\d+\]")
+_SINGULAR_PARTIAL_PROTOCOL_LINE = re.compile(
+    rb"^(?:\{\d+\})?\[\d+:\d+\]")
 _SINGULAR_PARTIAL_SCAN_BYTES = 128 * 1024
 _WORKER_RESPONSE_PENDING = re.compile(
     r"^worker process remains present; response pending after (?P<seconds>\d+) "

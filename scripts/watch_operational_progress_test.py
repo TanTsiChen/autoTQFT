@@ -95,6 +95,18 @@ def main() -> int:
     assert "latest_critical_pair_queue=1999" in native_rendered
     assert "raw_retained=true" in native_rendered
     assert "[65535:41]" not in native_rendered
+    prefixed_native = WATCH.parse_event(
+        _raw(
+            lane="category_persistent_proposer",
+            phase="producer_worker",
+            state="OBSERVED",
+            event_kind="WORKER_PROGRESS",
+            message="{1}[65535:41]1(2047)s-35-s(1999)<367>") + b"\n")
+    prefixed_rendered = WATCH.render_event(
+        prefixed_native, "prefixed-native-progress.jsonl")
+    assert "Singular native complete line characters=" in prefixed_rendered
+    assert "latest_leading_term_degree=35" in prefixed_rendered
+    assert "latest_critical_pair_queue=1999" in prefixed_rendered
     ordinary_bracket = WATCH.parse_event(
         _raw(message="[not-native] retained ordinary message") + b"\n")
     assert "[not-native] retained ordinary message" in WATCH.render_event(
@@ -168,6 +180,20 @@ def main() -> int:
         assert "protocol_chars=%d" % len(first_native) in first_pending
         assert "delta_since_report=%d" % len(first_native) in first_pending
         assert "latest_critical_pair_queue=99" in first_pending
+
+        prefixed_partial_path = os.path.join(
+            temporary, "singular-prefixed-native-partial.log")
+        prefixed_native = b"{1}[65535:36]2(1721)s-35-s(2878)<367>"
+        with open(prefixed_partial_path, "wb") as handle:
+            handle.write(prefixed_native)
+        prefixed_partial_tail = WATCH._Tail(prefixed_partial_path)
+        assert prefixed_partial_tail.read_complete_lines() == []
+        prefixed_snapshot = prefixed_partial_tail.pending_singular_snapshot()
+        assert prefixed_snapshot == {
+            "protocol_character_total": len(prefixed_native),
+            "latest_leading_term_degree": 35,
+            "latest_critical_pair_queue": 2878,
+        }
         assert "complete_line=false raw_retained=true" in first_pending
         assert "scientific_event=false" in first_pending
         assert "process_liveness_inferred=false" in first_pending

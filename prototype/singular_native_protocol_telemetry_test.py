@@ -63,6 +63,12 @@ def main() -> int:
     assert parsed["stage"]["iteration"] == 1
     assert parsed["stage"]["details"]["basis_engine"] == "std"
     assert parsed["stage"]["details"]["system"] == "pentagon"
+    prefixed_tail = TELEMETRY.scan_native_tail(
+        "{1}[65535:36]2(1721)s-35-s(2878)<367>")
+    assert prefixed_tail == {
+        "latest_leading_term_degree": 35,
+        "latest_critical_pair_queue": 2878,
+    }
     hexagon_stage = TELEMETRY.parse_stage_message(
         "hexagon: exact GB basis_start iteration=1 selected=12 "
         "basis=0 remaining=0 inputs=12 basis_engine=stdfglm")

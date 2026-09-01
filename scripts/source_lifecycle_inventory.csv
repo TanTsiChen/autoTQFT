@@ -257,6 +257,8 @@ prototype/autotqft/search/__init__.py,live-core
 prototype/autotqft/search/braided_ty_v4.py,live-core
 prototype/autotqft/search/braided_ty_v4_test.py,claim-scoped
 prototype/autotqft/search/candidate.py,live-core
+prototype/autotqft/search/cyclic_near_group_z14_trial.py,claim-scoped
+prototype/autotqft/search/cyclic_near_group_z14_trial_test.py,claim-scoped
 prototype/autotqft/search/finite_symmetry_campaign.py,claim-scoped
 prototype/autotqft/search/finite_symmetry_campaign_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter.py,live-core

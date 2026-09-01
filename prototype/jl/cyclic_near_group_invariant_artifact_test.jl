@@ -183,6 +183,14 @@ end
     rebind_target!(target_solution_injection)
     @test_throws Artifact.InvariantArtifactRejected validate_equation_target_artifact(target_solution_injection)
 
+    same_id_target_injection = deepcopy(target)
+    same_id_target_injection["body"]["branches"][1]["c"] =
+        deepcopy(target["body"]["delta"])
+    @test same_id_target_injection["artifact_id"] == target["artifact_id"]
+    @test_throws Artifact.InvariantArtifactRejected begin
+        validate_equation_target_artifact(same_id_target_injection)
+    end
+
     target_authority = deepcopy(target)
     target_authority["body"]["authorities"][
         "proposal_method_authority"] = true

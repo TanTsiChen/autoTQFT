@@ -213,6 +213,15 @@ No partial numerical iteration, compiler output, or symbolic state is a resume
 unit. Z14 begins in its own safe copy and visible `tmux` session without
 blocking main-worktree development.
 
+The 2026-09-01 input boundary freezes a mechanical-only 144-slot plan, finite
+coarse/fine budgets, intended progress throttle, serial execution, one fresh
+slot, and at most four new slots per identical resume. Python rederives the
+exact plan/proposal; the Julia exact branch/seed kernels independently match
+all encoded directions, and fake resource-limit controls pass. No Python
+execution/checkpoint owner or real slot exists. Implement that owner through
+the shared backend adapter before the single-slot safe-copy preflight; the
+full denominator and LLM arm remain closed.
+
 ## C1 — broader category-coordinate development
 
 Use observations from R4 and symmetry work to improve category proposals and

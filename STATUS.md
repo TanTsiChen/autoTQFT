@@ -184,9 +184,18 @@ identity, and census authority false.
 
 ### Z14 and external sources
 
-The source-blind Z14 target is bound and selected but unopened. Its first real
-run waits for a frozen proposal budget, progress phases, concurrency policy,
-backend profile, and coarse resume boundary.
+The source-blind Z14 target remains numerically unopened. Its bounded
+[input freeze](docs/reports/z14-seed-trial-readiness-2026-09-01.md) now binds
+one mechanical-only plan over 36 exact branches with four source-blind polar
+directions each. Python independently reconstructs the canonical target/plan/
+proposal bytes, budgets, intended serial policy, and all-false authorities;
+the Julia exact branch/seed kernels independently reproduce all 36-by-4
+mechanical directions without owning the plan, and historical Z5 bytes remain
+unchanged. The intended one-slot fresh and four-slot resumed
+limits are not yet an executable resume implementation. ADR 0052 still
+requires the small Python backend request/outcome/progress/checkpoint owner
+before a formal one-slot safe-copy preflight. No real Z14 slot, LLM proposal,
+category, negative result, or novelty result has been produced.
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live
@@ -224,12 +233,16 @@ proposition-sized non-weakening differential, and remove the obsolete cluster
 in the same increment. Static reachability or file count alone is
 insufficient.
 
-The largest unresolved structural area is the old Atlas composite
-Runtime/component ladder. Selected N-scope controls and the G5-independent
-mathematics remain, while the broad composite projection fails closed against
-stale source bindings. A semantic role-selection audit must precede either a
-minimum current successor or whole-ladder retirement; frozen candidates are
-not regenerated simply to make old tests pass.
+The [Atlas semantic-role audit](docs/reports/atlas-composite-runtime-semantic-role-selection-2026-09-01.md)
+separates fourteen source-closed registry/`N`/based-ring component
+implementations from thirty-three stale composite implementations. The base
+Runtime selects seven live based-ring scopes plus two stale scalar-context
+scopes; flat CR-1 and all seven later current-control profile projections are
+stale. No minimum replacement Runtime is selected: the retained roles already
+have a direct component/callback boundary, and the formal G5 entry uses its
+independent package replay. Physical retirement must now remove whole
+consumer clusters without refreshing frozen candidate bytes or touching
+protected computations.
 
 The active Python/Julia boundary is already narrow: Python owns control,
 contracts, filesystem publication, and evidence; Julia owns the currently

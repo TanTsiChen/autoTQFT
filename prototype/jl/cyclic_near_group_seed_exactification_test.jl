@@ -176,6 +176,32 @@ end
         z5_branch, zeros(4), fill(0, 4))
     @test_throws SeedExactificationRejected normalized_polar_b_seed(
         z5_branch, ones(4), fill(1, 4))
+
+    # Order-14 work must report a bounded terminal state before building even
+    # one finite-difference Jacobian.  This is an observability/control check,
+    # not evidence for or against any branch or category.
+    z14_branch = first(enumerate_cyclic_near_group_branches(14))
+    z14_seed = normalized_polar_b_seed(
+        z14_branch,
+        fill(1, 13),
+        [BigInt(index - 1) // BigInt(13) for index in 1:13];
+        precision_bits=256)
+    z14_progress = Any[]
+    z14_bounded = refine_b_seed(
+        z14_branch, z14_seed;
+        precision_bits=256,
+        target_bits=72,
+        maximum_iterations=1,
+        maximum_residual_evaluations=1,
+        progress=event -> push!(z14_progress, event))
+    @test z14_bounded.status == :EVALUATION_LIMIT
+    @test z14_bounded.iterations == 0
+    @test z14_bounded.residual_evaluations == 1
+    @test z14_bounded.jacobian_builds == 0
+    @test z14_bounded.accepted_steps == 0
+    @test first(z14_progress).state == "STARTED"
+    @test last(z14_progress).state == "RETURNED"
+    @test last(z14_progress).residual_evaluations == 1
 end
 
 println("cyclic_near_group_seed_exactification_test: PASS")

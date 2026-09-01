@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cyclic_near_group_z14_seed_trial_plan_v1_candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "plan_id", "body"],
+  "properties": {
+    "schema": {"const": "cyclic-near-group-z14-seed-trial-plan@v1-candidate"},
+    "plan_id": {"type": "string", "pattern": "^cyclic-near-group-z14-seed-trial-plan-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "experiment_key", "target", "arms",
+        "equal_seed_slots_per_branch", "total_seed_slots_per_arm",
+        "feedback_round_count", "seed_representation", "common_route",
+        "measurement_boundary", "interruption_recovery", "source_firewall",
+        "authorities", "trial_execution"
+      ],
+      "properties": {
+        "authority": {"const": "bounded_source_blind_mechanical_trial_plan_no_scientific_verdict"},
+        "experiment_key": {"const": "z14-cyclic-near-group-mechanical-trial-v1"},
+        "target": {
+          "const": {
+            "schema": "cyclic-near-group-equation-target@v1-candidate",
+            "artifact_id": "cyclic-near-group-equation-target-sha256-4a53ae33fa979b62cdc425f84df8ca9173c92a63460fabd51a8ce4c13883763e",
+            "canonical_sha256": "8ae2dc12c0bd954da897ed0c36be398dc02df24b909002a3f94da90ae69cc074",
+            "canonical_byte_count": 125205,
+            "target_role": "blind_discovery",
+            "target_key": "z14-plus-14-source-blind-discovery-v1",
+            "order": 14,
+            "base_branch_count": 36
+          }
+        },
+        "arms": {"const": ["mechanical_control"]},
+        "equal_seed_slots_per_branch": {"const": 4},
+        "total_seed_slots_per_arm": {"const": 144},
+        "feedback_round_count": {"const": 0},
+        "seed_representation": {
+          "const": {
+            "profile": "normalized-polar-direction@v1",
+            "proposer_controls": "relative_nonnegative_weights_and_rational_phase_turns",
+            "unknown_coordinate_scope": "b(1)_through_b(n-1)",
+            "b_zero_fixed_by_exact_equation": true,
+            "autocorrelation_x0_energy_normalized_by_common_boundary": true
+          }
+        },
+        "common_route": {
+          "const": {
+            "numerical_solver_ruleset": "deterministic-central-finite-difference-damped-least-squares@v1",
+            "initial_damping_decimal": "1e-6",
+            "coarse_precision_bits": 256,
+            "coarse_target_bits": 72,
+            "coarse_maximum_iterations": 80,
+            "coarse_maximum_residual_evaluations": 4500,
+            "fine_precision_bits": 2048,
+            "fine_target_bits": 480,
+            "fine_maximum_iterations": 30,
+            "fine_maximum_residual_evaluations": 1800,
+            "fine_stage_requires_coarse_convergence": true,
+            "recognition_enclosure_radius_power_of_two": -420,
+            "recognition_schedule": [[4, 32], [8, 64], [16, 64], [24, 96], [32, 128], [48, 128], [64, 128]],
+            "all_exact_b_residuals_must_be_literal_zero": true,
+            "complete_f_compilation_required": true,
+            "general_matrix_pentagon_verification_required": true,
+            "fusion_only_target_requires_r_coordinates": false
+          }
+        },
+        "measurement_boundary": {
+          "const": {
+            "complete_terminal_presentation": "exact_invariants_plus_complete_NF_plus_PROVED_matrix_pentagon",
+            "proposal_slots_reported_separately_from_solver_resources": true,
+            "residual_evaluations_reported_per_slot": true,
+            "exact_duplicate_presentations_reported": true,
+            "distinct_category_yield_requires_later_equivalence": true,
+            "stopped_or_unsuccessful_slot_has_negative_meaning": false,
+            "equal_slots_set_permanent_llm_share": false,
+            "clean_context_llm_response_required": false
+          }
+        },
+        "interruption_recovery": {
+          "const": {
+            "scope": "completed_seed_to_exact_slot_only",
+            "partial_numerical_state_reused": false,
+            "complete_f_or_verified_category_used_as_resume_input": false,
+            "published_or_database_artifact_used_as_resume_input": false,
+            "exact_plan_target_proposal_code_runtime_binding_required": true,
+            "changed_binding_action": "reject_resume_and_start_fresh",
+            "checkpoint_has_scientific_or_negative_authority": false
+          }
+        },
+        "source_firewall": {"$ref": "cyclic_near_group_seed_calibration_plan_v1_candidate.schema.json#/$defs/sourceFirewall"},
+        "authorities": {"$ref": "cyclic_near_group_seed_calibration_plan_v1_candidate.schema.json#/$defs/authorities"},
+        "trial_execution": {
+          "const": {
+            "maximum_concurrent_seed_slots": 1,
+            "fresh_invocation_maximum_new_slots": 1,
+            "resume_invocation_maximum_new_slots": 4,
+            "slot_progress_minimum_interval_seconds": 300
+          }
+        }
+      }
+    }
+  }
+}

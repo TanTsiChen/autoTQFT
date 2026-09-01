@@ -179,6 +179,18 @@ or maintenance evidence.  It is not measured by Python/Julia file ratios.
 - Any later removal of a direct boundary occurs only after all live consumers,
   tests, compatibility obligations, and historical replay needs are audited.
 
+### 2026-09-01 bounded Z14 input implementation
+
+The Python search owner now reopens the selected target and independently
+rederives the frozen 36-by-4 mechanical proposal, numerical budgets, intended
+serial limits, and all-false authorities. The Julia exact target/seed kernels
+independently reproduce the same branch denominator and proposal directions,
+but the Julia Z5 campaign/generator owner was not generalized. This closes the
+Python input-control portion of D4 only. The shared-adapter request/outcome,
+live progress accounting, atomic whole-slot checkpoint, and deep resume reopen
+remain required before the first formal Z14 slot; no backend was executed by
+this increment.
+
 ## Accepted human decision
 
 The 2026-08-29 review explicitly accepted all of the following:

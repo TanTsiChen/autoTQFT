@@ -112,8 +112,10 @@ Select later P1-R units in this order:
 
 1. prefer a whole self-consuming owner/backend/glue/test or one-shot-writer
    cluster whose retained proposition already has a named current owner;
-2. perform semantic role selection for the stale Atlas composite Runtime
-   before building a minimum successor or retiring a whole ladder;
+2. apply the completed Atlas semantic-role selection: retain the fourteen
+   source-closed registry/`N`/based-ring implementations through their direct
+   component boundary, build no compatibility Runtime, and remove stale
+   composite consumers only as whole proposition-sized clusters;
 3. preserve selected independent mathematics, immutable completed evidence,
    and protected computations even when their old orchestration is removed;
 4. make any Python/Julia cutover on one frozen exact workload and one named
@@ -139,15 +141,6 @@ After the M0 publication:
 5. use observations to improve proposal design, exact construction, logging,
    and verification efficiency together.
 
-The chain is code-complete for known-family controls. The four-plus-four owner
-uses the ordinary retained-category bridge per slot and writes its aggregate
-observation only after all eight public reopens; it has no parallel
-verifier/identity runner and no partial-result resume. The real model arm uses
-one direct tool-free request and the existing strict response/manifest
-contracts; it has no generic scheduler dependency, and the unselected
-scheduler is retired. A real provider remains unconfigured, so a real-model
-yield claim and a source-blind new-category result are still open.
-
 Provider absence does not block deterministic development. The first bounded
 known-family calibration has run all 64 braided-TY V4 points through one
 family-neutral campaign owner and the unchanged retained-category bridge. All
@@ -159,12 +152,12 @@ search, novelty result, or family/global census.
 The [parameter-level automorphism audit](reports/braided-ty-v4-automorphism-quotient-audit-2026-09-01.md)
 now proves all 384 `GL(2,2)` pullbacks and their complete `N/F/R` relabelling
 equalities. Its twenty orbits match the retained twenty SP2 classes exactly.
-Next, add the minimum coverage-preserving campaign input that verifies the
-twenty canonical representatives while retaining explicit mappings for all
-64 labelled points, then use the measured cost to shortlist the next symmetry
-stratum. Do not retroactively shrink the completed denominator or infer a
-generic family quotient from this fixed-cover result. Opening S2 and choosing
-a method mix still follow the real S1 calibration; absent provider
+Do not add a second campaign representation merely to rerun this completed
+known-family control. If a selected later pilot consumes the quotient, add the
+minimum coverage map from its canonical representatives to all 64 labelled
+points in that consumer. Do not retroactively shrink the completed denominator
+or infer a generic family quotient from this fixed-cover result. Opening S2
+and choosing a method mix still follow the real S1 calibration; absent provider
 configuration remains that experiment's only blocker.
 
 The retained A1 level-14 A0 is an authority-free performance denominator, not
@@ -233,15 +226,27 @@ target.
 
 ### P2-A — first source-blind Z14 trial
 
-Open Z14 only after the following are frozen:
+The [bounded input boundary](reports/z14-seed-trial-readiness-2026-09-01.md)
+now freezes:
 
-- exact target bytes and source firewall;
-- proposal portfolio and finite budget;
-- complete-output accounting;
-- internal progress phases and dynamic reporting cadence;
-- bounded concurrency and resource policy;
-- coarse, conservative resume units; and
-- the same verifier/identity/evidence boundary used by the rapid chain.
+- the exact target bytes and source firewall;
+- one mechanical-only 144-slot proposal denominator and finite coarse/fine
+  budgets;
+- complete-output accounting and exact completion requirements;
+- the intended internal progress throttle, serial policy, one-slot fresh cap,
+  and four-slot resumed cap; and
+- the only eligible recovery unit: one complete slot under exact bindings.
+
+No numerical slot has run, and the plan does not enforce itself. Next implement
+one Python owner for backend request binding, live structured progress, typed
+terminal outcomes, atomic whole-slot checkpoints, and deep resume reopen
+through the existing shared Julia-process adapter. The old Julia Z5 campaign
+CLI must remain Z5-only. After focused and frozen-safe-copy gates, execute only
+one fresh slot in visible `tmux`, inspect its progress/checkpoint, and then
+decide whether an identical invocation may add up to four slots. Do not start
+the 144-slot denominator unattended. The LLM arm remains outside this trial
+and still depends on the P1-A real-model calibration; neither arm receives a
+permanent share from this boundary.
 
 Resume may reuse only independently closed attempt units such as a whole ring,
 level, or proposal member under identical scientific inputs and implementation

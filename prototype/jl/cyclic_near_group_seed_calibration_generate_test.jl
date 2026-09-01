@@ -26,6 +26,12 @@ using Test
         mechanical_document = JSON.parsefile(mechanical)
         plan_raw = read(plan)
         mechanical_raw = read(mechanical)
+        @test plan_raw == read(joinpath(
+            @__DIR__, "..", "campaigns",
+            "cyclic_near_group_z5_seed_calibration_plan_v1.json"))
+        @test mechanical_raw == read(joinpath(
+            @__DIR__, "..", "campaigns",
+            "cyclic_near_group_z5_mechanical_seed_proposals_v1.json"))
         @test summary["plan_id"] == plan_document["plan_id"]
         @test summary["mechanical_proposal_id"] ==
               mechanical_document["proposal_id"]

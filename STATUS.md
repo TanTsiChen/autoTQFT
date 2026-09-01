@@ -588,6 +588,22 @@ result validation performs the second reopen. The corrected real-runtime
 control passes. Lifecycle coverage is now 58 `live-core`, 1,369 `claim-scoped`,
 0 `historical`, and 0 `retire` executables.
 
+The twenty-sixth P1-R unit removes three superseded five-member causal
+wrappers and their focused controls: the factorized-category/A1 admission,
+the generic category/A1 admission, and its release-basis adapter. These six
+executable files total 2,018 lines. Their exact pre-removal controls pass, but
+prove only synthetic process-local 149/143/145-profile closures with every
+scientific, admission, qualification, release, writer, and product authority
+false. Static importer, launcher, gate, task, tracked-result, and external-work
+review finds no current consumer. The later real six-member path bypasses all
+three wrappers and directly consumes the retained category-only admission, A1
+closure, and sibling evidence. Its shared builders and profile registries
+remain because the selected 157/159/162-profile admission, release-basis, and
+fresh-verification chain still consumes them. Those retained controls pass
+after deletion; the completed six-member package and immutable evidence are
+unchanged. Lifecycle coverage is now 58 `live-core`, 1,363 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
+
 The next active work therefore has two coupled axes: the rapid
 LLM-compatible symmetry search and whole-consumer-cluster physical source
 contraction. Neither may create a parallel framework, and neither may block

@@ -437,6 +437,22 @@ verifier; persisted result validation independently reopens it again. The
 corrected real-runtime control passes. Lifecycle coverage is now 58
 `live-core`, 1,369 `claim-scoped`, 0 `historical`, and 0 `retire` executables.
 
+The twenty-sixth closed unit removes the historical synthetic five-member
+causal packaging leaves: factorized-category/A1 admission, generic category/A1
+admission, its release-basis adapter, and their three focused controls. The six
+executables total 2,018 lines. Exact pre-removal tests reproduce only
+process-local 149/143/145-profile closures and explicitly leave every
+scientific, admission, qualification, release, writer, and product authority
+false. No current importer, launcher, gate, task, retained result, or external
+work consumer selects them. The real six-member route does not call them: it
+joins the retained category-only admission, A1 closure, and sibling evidence
+directly. General builders and the shared profile registries remain because
+the selected 157/159/162-profile six-member admission, release-basis, and fresh
+qualification still consume them. Their retained controls pass after removal;
+the completed portable six-member package and immutable evidence are not
+rewritten. Lifecycle coverage is now 58 `live-core`, 1,363 `claim-scoped`, 0
+`historical`, and 0 `retire` executables.
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 After the M0 publication:

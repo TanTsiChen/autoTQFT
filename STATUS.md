@@ -292,6 +292,19 @@ claim, novelty, or census follows. A positive artifact return must be deeply
 reopened before complete F compilation and ordinary exact verification; this
 work does not block the rapid symmetry lane.
 
+The current successor prepares that continuation without adding a Z14
+framework. The existing Cuntz generator now accepts either its two named Z3
+controls or one strict persisted cyclic exact-invariant artifact. That artifact
+crosses all source equations exactly once in the fresh compiler process before
+a private post-validation worker constructs complete N/F; serialization also
+has a counted coordinate denominator. A persisted `Z1+1` control passed this
+route and both the general replay kernel and qualified typed object executor.
+The generalized `Z3+3` control preserved its prior 20,520-byte canonical spec
+and digest, and the safe-copy full Cuntz regression remained positive. The
+order-fourteen continuation is known-heavy—57,738 emitted F coordinates and
+13,371,512 pentagon predicates—and has not been started or claimed by this
+development control.
+
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live
 LLM/symmetry chain.
@@ -471,7 +484,9 @@ resource and authority boundaries.
   239-residual validation and is running the independent persistence replay;
   it has not yet returned a deeply reopened artifact, complete F presentation,
   positive matrix-pentagon receipt, identity result, or retained category
-  root. The diagnostic is neither resume state nor database input.
+  root. The direct strict-artifact-to-complete-F consumer and qualified
+  verifier handoff are now covered by low-order controls, but no Z14 verdict
+  follows. The diagnostic is neither resume state nor database input.
 - Claim-scoped code volume remains large. Classification alone is not a
   maintenance or retention result: obsolete owner/backend/glue/test chains
   must be physically removed after proposition-scoped non-weakening and

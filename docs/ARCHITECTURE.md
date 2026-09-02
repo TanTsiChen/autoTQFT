@@ -221,9 +221,15 @@ must not introduce another campaign, checkpoint type, or verifier path.
 Algebraic recognition still proposes `QQBar` coordinates to the unchanged
 exact invariant validator. The public residual API can materialize the whole
 `1 + 3n + n^2` vector; the validator visits the same equations fail-fast, and
-the complete Cuntz compiler forwards that inner progress. An exact invariant
-remains compiler input rather than category evidence until complete F
-construction and ordinary matrix-pentagon verification return positively.
+the complete Cuntz compiler forwards that inner progress. The strict persisted
+artifact consumer performs that full replay once, then passes only the
+immediately returned exact tuple to a private post-validation construction
+worker. Ordinary compiler callers retain the public validating entry point;
+there is no general skip-validation option. This removes one redundant
+same-process replay at large order without weakening the persistence boundary.
+An exact invariant remains compiler input rather than category evidence until
+complete F construction and qualified matrix-pentagon verification return
+positively.
 
 Migration is proposition-scoped:
 

@@ -862,6 +862,23 @@ function construct_cyclic_near_group_category(
         () -> validate_cyclic_near_group_invariants(
             invariants; progress=progress), progress,
         "CUNTZ_INVARIANT_REPLAY", 1)
+    _construct_validated_cyclic_near_group_category(
+        invariants; ring=ring, category=category, progress=progress)
+end
+
+"""Internal construction worker for an invariant checked by the caller.
+
+Only strict artifact consumers should call this after
+`validate_cyclic_near_group_invariants` has returned in the same process.
+Ordinary callers must use `construct_cyclic_near_group_category`, which owns
+the exact source-equation replay.
+"""
+function _construct_validated_cyclic_near_group_category(
+        invariants;
+        ring=nothing,
+        category=nothing,
+        progress=nothing)
+    _require_invariant_fields(invariants)
     n = invariants.order
     context_checks = 9 * n^2 + 2 * n + 1
     context = _run_counted_progress_stage(

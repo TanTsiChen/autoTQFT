@@ -35,7 +35,10 @@ The current executable slice is:
    one-to-one observation; its artifact file is written and the independent
    persistence replay is in progress. If it returns deeply reopened, continue
    those same bytes into complete F compilation and the qualified
-   matrix-pentagon verifier rather than starting another solver arm;
+   matrix-pentagon verifier rather than starting another solver arm. The thin
+   persisted-artifact consumer is now positive on a `Z1+1` exact control, the
+   generalized named `Z3+3` path preserves its prior exact spec bytes, and both
+   the general replay kernel and typed object executor return positively;
 2. continue P1-A by running real S1 immediately when a provider is configured.
    The bounded `Z/2 x Z/4` automorphism/identity/cost audit is now closed and
    supports that domain as a practical held-out S2 candidate, but S2 budgets,
@@ -57,6 +60,13 @@ deliberately interleaved after each bounded scientific increment. The running
 Z14 item appears first only as an operational dependency on its own terminal
 bytes; it does not promote category search above the agreed rapid symmetry
 mainline.
+
+The next Z14 stages are themselves known-heavy. Their fixed structural
+denominators are 57,738 emitted nonunit F coordinates, 3,977 associator blocks,
+and 13,371,512 matrix-pentagon predicates. They therefore run only from a
+frozen safe copy in a visible persistent session, using the compiler and
+verifier's existing counted progress rather than another monitoring or resume
+framework.
 
 This is concurrency of isolated computations and one context-bearing
 development flow, not permission to create parallel scientific frameworks or

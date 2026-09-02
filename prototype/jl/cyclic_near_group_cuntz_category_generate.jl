@@ -1,58 +1,103 @@
 #!/usr/bin/env julia
-"""Generate one exact complete fusion-only `Z3+3` Cuntz presentation.
+"""Generate one exact complete fusion-only cyclic near-group presentation.
 
-The output is an untrusted `spec@v3` proposal until a separate general matrix
-verifier accepts it.  No braiding, equivalence, identity, novelty, admission,
-census, lifecycle, or product authority is claimed.
+The source is either a named `Z3+3` calibration control or one strict persisted
+exact-invariant artifact. The artifact path crosses its full source-equation
+checker exactly once before complete Cuntz/F construction. The output remains
+an untrusted `spec@v3` proposal until the qualified general matrix verifier
+accepts it. No braiding, equivalence, identity, novelty, admission, census,
+lifecycle, or product authority is claimed.
 """
 
 using SHA
 
 include(joinpath(@__DIR__, "src", "Solve.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
+include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantTarget.jl"))
+include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantArtifact.jl"))
 include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 
 using .Solve
 using .CyclicNearGroupCuntzCategory
+using .CyclicNearGroupInvariantArtifact
 using .ScientificExactVerifierProgress
 
 length(ARGS) == 2 || error(
-    "usage: cyclic_near_group_cuntz_category_generate.jl SYSTEM OUTPUT.json")
+    "usage: cyclic_near_group_cuntz_category_generate.jl " *
+    "(Z3+3-primary|Z3+3-conjugate|EXACT-INVARIANTS.json) OUTPUT.json")
 
-system_name = ARGS[1]
+source_argument = ARGS[1]
 output = abspath(ARGS[2])
-ispath(output) && error("cyclic near-group output must be fresh")
+(ispath(output) || islink(output)) &&
+    error("cyclic near-group output must be fresh")
 isdir(dirname(output)) || error("cyclic near-group output parent is absent")
 
-conjugate_system = if system_name == "Z3+3-primary"
-    false
-elseif system_name == "Z3+3-conjugate"
-    true
+named_control = source_argument in ("Z3+3-primary", "Z3+3-conjugate")
+progress = verifier_progress_callback(
+    "cyclic_near_group_cuntz_category",
+    named_control ? "EXACT_CUNTZ_CONTROL_TO_F" :
+        "EXACT_ARTIFACT_TO_COMPLETE_F",
+    named_control ? source_argument * "-compiler" :
+        "persisted-exact-invariant-compiler";
+    unit_kind="EXACT_CONSTRUCTION_CHECK")
+
+source_kind = named_control ? "named_calibration_control" :
+    "exact_invariant_artifact"
+source_artifact_id = nothing
+source_artifact_raw = nothing
+category = if named_control
+    conjugate_system = source_argument == "Z3+3-conjugate"
+    invariants = z3_plus_3_invariants(
+        conjugate_system=conjugate_system)
+    construct_z3_plus_3_category(
+        invariants;
+        category=conjugate_system ?
+            "Z3+3-Cuntz-exact-conjugate-gauge" :
+            "Z3+3-Cuntz-exact-gauge",
+        progress=progress)
 else
-    error("unsupported cyclic near-group system")
+    source_path = abspath(source_argument)
+    isfile(source_path) && !islink(source_path) ||
+        error("exact invariant source must be a regular file")
+    constructed = construct_category_from_exact_invariant_artifact(
+        source_path; progress=progress)
+    source_artifact_id = constructed.document["artifact_id"]
+    source_artifact_raw = Vector{UInt8}(
+        codeunits(Solve._cjson(constructed.document)))
+    constructed.category
 end
-invariants = z3_plus_3_invariants(conjugate_system=conjugate_system)
-category = construct_z3_plus_3_category(
-    invariants;
-    category=conjugate_system ?
-        "Z3+3-Cuntz-exact-conjugate-gauge" :
-        "Z3+3-Cuntz-exact-gauge",
-    progress=verifier_progress_callback(
-        "cyclic_near_group_cuntz_category",
-        "EXACT_CUNTZ_TO_F_COMPILATION",
-        system_name * "-compiler";
-        unit_kind="EXACT_CONSTRUCTION_CHECK"))
-Solve.emit_matrix_spec(
-    category.labels, category.unit, category.fusion,
-    category.F, output;
-    rblocks=category.R,
-    ring=category.ring,
-    cat=category.category)
+
+serialization_units =
+    sum(length(block) for block in values(category.F); init=0) +
+    sum(length(block) for block in values(category.R); init=0) + 1
+partial = output * ".partial-$(getpid())-$(time_ns())"
+CyclicNearGroupCuntzCategory._run_counted_progress_stage(
+        progress, "CUNTZ_SPEC_COORDINATE_SERIALIZATION",
+        serialization_units) do advance
+    Solve.emit_matrix_spec(
+        category.labels, category.unit, category.fusion,
+        category.F, partial;
+        rblocks=category.R,
+        ring=category.ring,
+        cat=category.category,
+        coordinate_advance=advance)
+end
+mv(partial, output; force=false)
 
 raw = read(output)
+order = length(category.labels) - 1
+system_name = named_control ? source_argument :
+    "Z$(order)+$(order)-exact-artifact"
 document = Dict{String,Any}(
-    "schema" => "cyclic-near-group-cuntz-generation@v1-candidate",
+    "schema" => "cyclic-near-group-cuntz-generation@v2-candidate",
     "system" => system_name,
+    "source_kind" => source_kind,
+    "exact_invariant_artifact_id" => source_artifact_id,
+    "exact_invariant_byte_count" =>
+        source_artifact_raw === nothing ? nothing : length(source_artifact_raw),
+    "exact_invariant_sha256" => source_artifact_raw === nothing ? nothing :
+        bytes2hex(SHA.sha256(source_artifact_raw)),
+    "persisted_exact_invariant_replayed" => !named_control,
     "categorical_profile" => category.categorical_profile,
     "source_branch" => category.source_branch,
     "fusion_nonzero_row_count" => length(category.fusion),
@@ -65,7 +110,8 @@ document = Dict{String,Any}(
     "complete_Cuntz_invariant_replay" => true,
     "complete_Cuntz_endomorphism_replay" => true,
     "complete_fusion_path_construction" => true,
-    "general_category_verifier_executed" => false,
+    "complete_F_coordinate_emission" => true,
+    "general_matrix_pentagon_verifier_executed" => false,
     "unknown_coordinates_selected" => false,
     "general_solver_invoked" => false,
     "braiding_constructed" => false,

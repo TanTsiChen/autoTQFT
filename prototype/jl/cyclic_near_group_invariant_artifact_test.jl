@@ -234,6 +234,24 @@ end
         @test load_exact_invariant_artifact(
             path; progress=event -> push!(load_progress, event)).invariants == n1
         @test count(event -> event.state == "STARTED", load_progress) == 1
+
+        construction_progress = Any[]
+        constructed = construct_category_from_exact_invariant_artifact(
+            path; progress=event -> push!(construction_progress, event))
+        @test constructed.document == first_artifact
+        @test constructed.invariants == n1
+        @test constructed.category.labels == ["g0", "rho"]
+        @test length(constructed.category.fusion) == 5
+        @test sum(length(block) for block in
+                  values(constructed.category.F); init=0) == 5
+        @test count(
+            event -> event.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
+                event.state == "STARTED",
+            construction_progress) == 1
+        @test count(
+            event -> event.phase == "CUNTZ_INVARIANT_REPLAY" &&
+                event.state == "RETURNED",
+            construction_progress) == 1
         @test_throws Artifact.InvariantArtifactRejected write_exact_invariant_artifact(path, first_artifact)
 
         newline_path = joinpath(directory, "newline.json")

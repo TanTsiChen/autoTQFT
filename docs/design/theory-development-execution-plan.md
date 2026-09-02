@@ -267,6 +267,15 @@ pentagon verifier. No ad hoc diagnostic output is a checkpoint or category.
 This isolated heavy computation may overlap S1/S2 development and one whole
 R0 contraction unit.
 
+The existing compiler now exposes one narrow persisted-artifact consumer. It
+performs the complete exact invariant replay once in the fresh compiler
+process, then gives only that returned tuple to the private construction
+worker; other callers cannot opt out of the public validation path. Its
+complete-F serialization and the unchanged matrix verifier both expose fixed
+denominators. At order fourteen these are 57,738 F coordinates and 13,371,512
+pentagon predicates, so the real continuation is a frozen safe-copy heavy
+test, not an inline main-worktree command.
+
 ## C1 — broader category-coordinate development
 
 Use observations from R4 and symmetry work to improve category proposals and

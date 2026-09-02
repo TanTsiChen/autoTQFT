@@ -1,5 +1,8 @@
 #!/usr/bin/env julia
-"""Fresh general matrix-pentagon replay for one generated `Z3+3` spec."""
+"""Fresh general matrix-pentagon replay for one generated cyclic spec.
+
+This is the exact Julia kernel control, not the qualified retained receipt.
+"""
 
 using JSON
 using SHA
@@ -10,13 +13,15 @@ include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .ScientificExactVerifierProgress
 
 length(ARGS) == 2 || error(
-    "usage: cyclic_near_group_cuntz_category_replay.jl SYSTEM SPEC.json")
+    "usage: cyclic_near_group_cuntz_category_replay.jl LABEL SPEC.json")
 
 system_name = ARGS[1]
-system_name in ("Z3+3-primary", "Z3+3-conjugate") ||
-    error("unsupported cyclic near-group system")
+!isempty(system_name) && ncodeunits(system_name) <= 200 &&
+    !occursin('\0', system_name) ||
+    error("cyclic near-group replay label is invalid")
 path = abspath(ARGS[2])
-isfile(path) || error("cyclic near-group replay input is unavailable")
+isfile(path) && !islink(path) ||
+    error("cyclic near-group replay input is unavailable")
 raw = read(path)
 
 verdict = Verify.verify_fusion_category_v2(
@@ -27,7 +32,7 @@ verdict = Verify.verify_fusion_category_v2(
 positive = verdict[1] == :PROVED
 
 document = Dict{String,Any}(
-    "schema" => "cyclic-near-group-cuntz-replay@v1-candidate",
+    "schema" => "cyclic-near-group-cuntz-replay@v2-candidate",
     "system" => system_name,
     "categorical_profile" => "fusion_category",
     "spec_byte_count" => length(raw),
@@ -37,7 +42,8 @@ document = Dict{String,Any}(
     "complete_positive_replay" => positive,
     "unknown_coordinates_selected" => false,
     "general_solver_invoked" => false,
-    "general_category_verifier_executed" => true,
+    "general_matrix_pentagon_verifier_executed" => true,
+    "qualified_verification_receipt_minted" => false,
     "braiding_verified" => false,
     "scientific_authority" => false,
     "execution_authority" => false,

@@ -27,6 +27,7 @@ export SCHEMA,
        validate_exact_invariant_artifact,
        write_exact_invariant_artifact,
        load_exact_invariant_artifact,
+       construct_category_from_exact_invariant_artifact,
        build_equation_target_artifact,
        validate_equation_target_artifact,
        write_equation_target_artifact,
@@ -599,6 +600,30 @@ end
 function load_exact_invariant_artifact(path; progress=nothing)
     validate_exact_invariant_artifact(
         _load_canonical_document(path); progress=progress)
+end
+
+"""Load one strict artifact and compile it without repeating its equations.
+
+The persisted bytes cross the complete exact invariant checker exactly once
+in this process.  Construction then uses only the immediately returned exact
+tuple; it does not turn the artifact or this bridge into a category verdict.
+The independent general matrix-pentagon verifier remains mandatory.
+"""
+function construct_category_from_exact_invariant_artifact(
+        path; ring=nothing, category=nothing, progress=nothing)
+    validated = CyclicNearGroupCuntzCategory._run_progress_stage(
+            progress, "CUNTZ_INVARIANT_REPLAY", 1) do
+        load_exact_invariant_artifact(path; progress=progress)
+    end
+    compiled = CyclicNearGroupCuntzCategory.
+        _construct_validated_cyclic_near_group_category(
+            validated.invariants;
+            ring=ring, category=category, progress=progress)
+    (
+        document=validated.document,
+        invariants=validated.invariants,
+        category=compiled,
+    )
 end
 
 """Write one canonical equation-target artifact to a fresh path."""

@@ -190,7 +190,7 @@ function compact_summary(; limitations = String[])
         "status" => "AVAILABLE",
         "size_metric" => "shortest_noncontractible_cycle",
         "shape_family_handling" => "SEPARATE",
-        "degeneracy_consistency" => "CONSISTENT",
+        "degeneracy_consistency" => "EXACT_ACROSS_SIZES",
         "ratio_trend_status" => "TREND_ONLY",
         "selected_fit" => nothing,
         "thermodynamic_estimate" => nothing,
@@ -272,6 +272,57 @@ function ambiguity_summary()
   return summary
 end
 
+function no_data_summary()
+  summary = compact_summary(limitations = [
+    "modular-data-series-v1 is unavailable",
+    "joint_st_compatibility = UNRESOLVED",
+  ])
+  summary["data"]["system_sizes"] = Any[]
+  summary["data"]["generation_status"] = "PARTIAL"
+  summary["data"]["ground_state_degeneracy"]["status"] = "UNAVAILABLE"
+  summary["data"]["ground_state_degeneracy"]["per_size"] = Any[]
+  summary["data"]["modular_data"]["status"] = "UNAVAILABLE"
+  summary["data"]["modular_data"]["per_size"] = Any[]
+  summary["data"]["modular_data"]["representative_sizes"] = Any[]
+  summary["data"]["modular_data"]["size_dependence"]["shape_families"] = Any[]
+  return summary
+end
+
+function null_size_summary()
+  summary = compact_summary()
+  summary["data"]["system_sizes"] = ["size-10", "size-2"]
+  ground = Any[ground_record(10), ground_record(2)]
+  modular = Any[modular_record(10; include_matrices = false), modular_record(2; include_matrices = false)]
+  for record in vcat(ground, modular)
+    record["shape_family_id"] = nothing
+    record["size_metric_value"] = nothing
+    record["N_sites"] = nothing
+  end
+  for record in modular
+    for key in ("s", "t", "fusion")
+      record[key]["status"] = "UNAVAILABLE"
+    end
+    record["fusion"]["nonzero_rule_sets"] = Any[]
+  end
+  summary["data"]["ground_state_degeneracy"]["per_size"] = ground
+  summary["data"]["modular_data"]["per_size"] = modular
+  summary["data"]["modular_data"]["representative_sizes"] = Any[]
+  summary["data"]["modular_data"]["joint_st_compatibility"] = "UNRESOLVED"
+  summary["data"]["modular_data"]["size_dependence"]["shape_families"] = Any[
+    Dict{String, Any}(
+      "shape_family_id" => nothing,
+      "reference_size_id" => "size-10",
+      "rows" => Any[
+        Dict{String, Any}(
+          "size_id" => size_id, "s_distance" => nothing, "t_distance" => nothing,
+          "fusion_class_status" => "INSUFFICIENT_DATA", "status" => "INSUFFICIENT_DATA",
+        ) for size_id in ("size-10", "size-2")
+      ],
+    ),
+  ]
+  return summary
+end
+
 headings(markdown) = [line for line in split(markdown, '\n') if startswith(line, "#")]
 occurrences(pattern, text) = length(collect(eachmatch(Regex(pattern), text)))
 function limitation_lines(markdown)
@@ -297,14 +348,17 @@ end
   @test first_render.markdown_bytes == ncodeunits(markdown)
   @test first_render.markdown_bytes < 64 * 1024
   @test headings(markdown) == [
-    "# Numerical Validation Summary",
+    "# Numerical Results Summary",
     "## 1. Ground-state degeneracy",
-    "## 2. Modular data",
+    "## 2. Modular S and T matrices",
     "## Limitations",
   ]
-  @test occurrences("Representative S for", markdown) == 1
-  @test occurrences("Representative T for", markdown) == 1
-  @test occurrences("Fusion class `z2-ring`", markdown) == 1
+  @test occurrences("S matrix at the largest completed size", markdown) == 1
+  @test occurrences("T matrix at the largest completed size", markdown) == 1
+  @test occurrences("Fusion rules found at the largest completed size", markdown) == 1
+  @test occursin("The ratio below is the energy spread", markdown)
+  @test occursin("| Size | Candidate ground states | Splitting ÷ gap | What this means |", markdown)
+  @test occursin("A value of 0 means the two matrices match after the allowed relabeling.", markdown)
   @test length(only(summary["data"]["modular_data"]["size_dependence"]["shape_families"])["rows"]) == 7
   @test length(limitation_lines(markdown)) <= 8
   for forbidden in (
@@ -314,6 +368,19 @@ end
   )
     @test !occursin(forbidden, markdown)
   end
+  for code in (
+    "COMPLETED", "COMPLETE", "PARTIAL", "REPORTED", "AVAILABLE", "AMBIGUOUS",
+    "INSUFFICIENT_DATA", "UNRESOLVED", "NOT_APPLICABLE", "UNAVAILABLE",
+    "DIAGNOSTIC_ONLY", "TREND_ONLY", "MODEL_DEPENDENT",
+  )
+    @test !occursin(Regex("\\b$(code)\\b"), markdown)
+  end
+  for term in (
+    "artifact", "payload", "receipt", "closure", "replay", "source locator",
+    "schema", "route group", "criterion instance", "source_sha256",
+  )
+    @test !occursin(term, lowercase(markdown))
+  end
   @test first_render.externalized_payloads == Any[]
   @test first_render.objective_language_lint["passed"]
   @test first_render.objective_language_lint["checked_sections"] == [
@@ -321,31 +388,123 @@ end
   ]
 end
 
-@testset "ambiguity retains all IDs without inlining candidate matrices" begin
-  rendered = SummaryRendererForTest.render_numerical_summary(ambiguity_summary())
+@testset "ambiguity counts alternatives without exposing technical IDs" begin
+  summary = ambiguity_summary()
+  rendered = SummaryRendererForTest.render_numerical_summary(summary)
   markdown = rendered.markdown
   for id in (
     "s.alpha", "s.beta", "t.one", "t.two", "t.three",
     "fusion.alpha", "fusion.beta",
   )
-    @test occursin(id, markdown)
+    @test occursin(id, SummaryRendererForTest.canonical_json(summary))
+    @test !occursin(id, markdown)
   end
-  @test !occursin("Representative S for", markdown)
-  @test !occursin("Representative T for", markdown)
+  @test !occursin("S matrix at the largest completed size", markdown)
+  @test !occursin("T matrix at the largest completed size", markdown)
   @test !occursin("`[", markdown)
-  @test occurrences("S is ambiguous", markdown) == 1
-  @test occurrences("T is ambiguous", markdown) == 1
-  @test occurrences("Fusion class `class-a`", markdown) == 1
-  @test occurrences("Fusion class `class-b`", markdown) == 1
+  @test occurrences(raw"Several possible S matrices remain \(2\)\.", markdown) == 1
+  @test occurrences(raw"Several possible T matrices remain \(3\)\.", markdown) == 1
+  @test occurrences(raw"More than one possible set of fusion rules remains \(2\)\.", markdown) == 1
+  @test occursin("| `size-2` | Several possible matrices remain | Several possible matrices remain | Several possible rule sets remain |", markdown)
+  @test !occursin("Several possible matrices remain (2)", markdown)
+  @test !occursin("Several possible rule sets remain (2)", markdown)
+  @test !occursin("isomorphism class", lowercase(markdown))
+
+  incomplete_enumeration = ambiguity_summary()
+  incomplete_fusion = incomplete_enumeration["data"]["modular_data"]["per_size"][1][
+    "fusion"
+  ]
+  incomplete_fusion["nonzero_rule_sets"] = Any[]
+  incomplete_markdown = SummaryRendererForTest.render_numerical_summary(
+    incomplete_enumeration,
+  ).markdown
+  @test occurrences(
+    raw"More than one possible set of fusion rules remains \(2\)\.",
+    incomplete_markdown,
+  ) == 1
+  @test !occursin("Fusion rules found at the largest completed size", incomplete_markdown)
+
+  defensive = ambiguity_summary()
+  defensive_s = defensive["data"]["modular_data"]["per_size"][1]["s"]
+  defensive_s["branch_ids"] = ["s.only"]
+  defensive_markdown = SummaryRendererForTest.render_numerical_summary(defensive).markdown
+  @test occursin("| `size-2` | Could not be determined |", defensive_markdown)
+  @test !occursin("Several possible S matrices remain (1).", defensive_markdown)
+
+  mixed = compact_summary()
+  mixed_records = mixed["data"]["modular_data"]["per_size"]
+  mixed_records[1]["s"]["status"] = "AMBIGUOUS"
+  mixed_records[1]["s"]["branch_ids"] = ["s.alpha", "s.shared"]
+  mixed_records[1]["s"]["representative_matrix"] = nothing
+  mixed_records[2]["s"]["status"] = "AMBIGUOUS"
+  mixed_records[2]["s"]["branch_ids"] = ["s.shared", "s.beta"]
+  mixed_records[2]["s"]["representative_matrix"] = nothing
+  mixed_markdown = SummaryRendererForTest.render_numerical_summary(mixed).markdown
+  @test occurrences("S matrix at the largest completed size", mixed_markdown) == 1
+  @test !occursin("Several possible S matrices remain", mixed_markdown)
+  @test !any(id -> occursin(id, mixed_markdown), ("s.alpha", "s.shared", "s.beta"))
+
+  per_size = compact_summary()
+  per_size_records = per_size["data"]["modular_data"]["per_size"][1:2]
+  per_size["data"]["modular_data"]["per_size"] = per_size_records
+  for (record, ids) in zip(per_size_records, (("s.alpha", "s.beta"), ("s.gamma", "s.delta")))
+    record["s"]["status"] = "AMBIGUOUS"
+    record["s"]["branch_ids"] = collect(ids)
+    record["s"]["representative_matrix"] = nothing
+  end
+  per_size_markdown = SummaryRendererForTest.render_numerical_summary(per_size).markdown
+  @test occurrences(raw"Several possible S matrices remain \(2\)\.", per_size_markdown) == 1
+  @test !occursin("Several possible S matrices remain (4).", per_size_markdown)
+
+  changing_fusion = compact_summary()
+  changing_records = changing_fusion["data"]["modular_data"]["per_size"]
+  changing_records[1]["fusion"]["nonzero_rule_sets"] = Any[
+    sparse_rule_set("class-a", "fusion.a"),
+  ]
+  largest_rule_set = sparse_rule_set("class-b", "fusion.b")
+  largest_rule_set["rules"][2]["outputs"][2]["object"] = 7
+  changing_records[end]["fusion"]["nonzero_rule_sets"] = Any[largest_rule_set]
+  changing_markdown = SummaryRendererForTest.render_numerical_summary(changing_fusion).markdown
+  @test occursin("Fusion rules found at the largest completed size", changing_markdown)
+  @test occursin("1 × 1 = 0 + 7", changing_markdown)
+  @test !occursin("possible set of fusion rules", lowercase(changing_markdown))
+end
+
+@testset "partial and unavailable data render safely with null size metadata" begin
+  empty_render = SummaryRendererForTest.render_numerical_summary(no_data_summary())
+  @test occursin("No ground-state result was available.", empty_render.markdown)
+  @test occursin("No Modular S or T matrix was available.", empty_render.markdown)
+  @test occursin("The JSON file records why each result is missing.", empty_render.markdown)
+  @test occursin("Overall result: Finished, but some requested results are missing", empty_render.markdown)
+  @test !occursin(r"\b(?:PARTIAL|UNAVAILABLE|UNRESOLVED)\b", empty_render.markdown)
+
+  null_render = SummaryRendererForTest.render_numerical_summary(null_size_summary())
+  @test occursin("No Modular S or T matrix was available.", null_render.markdown)
+  @test occursin("unspecified shape", null_render.markdown)
+  @test findfirst("`size-2`", null_render.markdown) < findfirst("`size-10`", null_render.markdown)
+
+  physical = null_size_summary()
+  physical_records = physical["data"]["modular_data"]["per_size"]
+  physical_records[1]["size_metric_value"] = 2.0
+  physical_records[1]["N_sites"] = 4
+  physical_records[2]["size_metric_value"] = 10.0
+  physical_records[2]["N_sites"] = 100
+  physical_markdown = SummaryRendererForTest.render_numerical_summary(physical).markdown
+  dependence_block = last(split(
+    physical_markdown,
+    "Largest completed unspecified shape system used for comparison";
+    limit = 2,
+  ))
+  @test findfirst("`size-10`", dependence_block) < findfirst("`size-2`", dependence_block)
 end
 
 @testset "limitations cannot inject headings and objective-language violations fail" begin
   injected = compact_summary(limitations = ["finite caveat\n## Hidden ledger"])
   rendered = SummaryRendererForTest.render_numerical_summary(injected)
   @test headings(rendered.markdown) == [
-    "# Numerical Validation Summary",
+    "# Numerical Results Summary",
     "## 1. Ground-state degeneracy",
-    "## 2. Modular data",
+    "## 2. Modular S and T matrices",
     "## Limitations",
   ]
   @test !occursin("\n## Hidden ledger", rendered.markdown)
@@ -354,6 +513,226 @@ end
     limitations = ["This probably indicates a selected physical interpretation."],
   )
   @test_throws ErrorException SummaryRendererForTest.render_numerical_summary(forbidden)
+
+  status_codes = [
+    "COMPLETED", "COMPLETE", "PARTIAL", "FAILED", "TIMEOUT", "RESOURCE_UNAVAILABLE",
+    "DEPENDENCY_MISSING", "OUTPUT_INVALID", "REPORTED", "AVAILABLE", "AMBIGUOUS",
+    "INSUFFICIENT_DATA", "UNRESOLVED", "NOT_APPLICABLE", "UNAVAILABLE",
+    "DIAGNOSTIC_ONLY", "PASS", "FAIL", "NOT_EVALUATED", "STABLE", "CONSISTENT",
+    "INCONSISTENT", "TREND_ONLY", "LOW_CONFIDENCE", "QUANTITATIVE", "MODEL_DEPENDENT",
+    "COMPARED", "CONFIRMED", "IDENTIFIED", "UNIQUE", "SURVIVES", "BLIND_VALID",
+    "SEPARATE_COMPARISONS", "COMPLETE_FINITE_SPACE",
+    "EXACT_ACROSS_SIZES", "VALIDATED_COMMENSURABILITY_PATTERN", "PARTIALLY_CONSISTENT",
+    "ESTABLISHED", "CONTRADICTED", "INSUFFICIENT_EVIDENCE",
+    "APPLICABLE", "EXECUTED", "NOT_EXECUTED", "ATTEMPTED", "SUFFICIENT",
+    "INSUFFICIENT", "NOT_REQUIRED", "EVALUATED", "NOT_REQUESTED",
+    "UNSTABLE", "VALIDATED", "INCOMPLETE", "INCONCLUSIVE", "ALIGNED",
+    "SELECTED", "UNIQUELY_IDENTIFIED", "LABEL_AMBIGUOUS", "UNIDENTIFIED",
+  ]
+  for start in 1:7:length(status_codes)
+    batch = status_codes[start:min(start + 6, end)]
+    summary = compact_summary(limitations = ["Result: $(code)" for code in batch])
+    markdown = SummaryRendererForTest.render_numerical_summary(summary).markdown
+    for code in status_codes
+      @test !occursin(Regex("\\b$(code)\\b"), markdown)
+    end
+  end
+
+  producer_limitations = compact_summary(limitations = [
+    "multiple surviving S branches are retained without selection",
+    "multiple surviving T candidates are retained without selection",
+    "a cross-size T comparison lacks a common canonical anyon labeling",
+    "cross-size comparison requires at least two sizes in one shape family",
+    "shape families are compared separately",
+    "leave-one-out status UNSTABLE",
+    "future internal status SOME_NEW_STATUS",
+    "validated width_to_gap_ratio finite-size analysis is unavailable",
+  ])
+  producer_markdown = SummaryRendererForTest.render_numerical_summary(
+    producer_limitations,
+  ).markdown
+  for sentence in (
+    "Several possible S matrices remain, so no single matrix was chosen.",
+    "Several possible T matrices remain, so no single matrix was chosen.",
+    "The state labels could not be matched across sizes, so the T matrices were not compared.",
+    "At least two systems with the same shape are needed to compare changes with size.",
+    "Systems with different shapes were compared separately.",
+    "The result changed when one size was omitted.",
+    "A validated splitting-to-gap trend was not available.",
+  )
+    @test occursin(sentence, producer_markdown)
+  end
+  @test !occursin("SOME_NEW_STATUS", producer_markdown)
+  @test occursin("Future internal status needs further review.", producer_markdown)
+
+  acronym_markdown = SummaryRendererForTest.render_numerical_summary(compact_summary(
+    limitations = ["FCI calculation results were included", "The DAG was recorded"],
+  )).markdown
+  @test occursin("FCI calculation results were included.", acronym_markdown)
+  @test occursin("The calculation steps were recorded.", acronym_markdown)
+
+  @test SummaryRendererForTest.status_to_text("COMPLETED") == "Finished"
+  @test SummaryRendererForTest.status_to_text("COMPLETE") ==
+    "All requested results are available"
+
+  pattern = compact_summary()
+  pattern["data"]["ground_state_degeneracy"]["size_dependence"][
+    "degeneracy_consistency"
+  ] = "VALIDATED_COMMENSURABILITY_PATTERN"
+  pattern_markdown = SummaryRendererForTest.render_numerical_summary(pattern).markdown
+  @test occursin(
+    "ground-state counts follow a confirmed repeating pattern.",
+    pattern_markdown,
+  )
+
+  partial = compact_summary()
+  partial["data"]["ground_state_degeneracy"]["size_dependence"][
+    "degeneracy_consistency"
+  ] = "PARTIALLY_CONSISTENT"
+  partial_markdown = SummaryRendererForTest.render_numerical_summary(partial).markdown
+  @test occursin(
+    "Some completed sizes have the same ground-state count, but not all sizes agree.",
+    partial_markdown,
+  )
+
+  separate = compact_summary()
+  separate_ground = separate["data"]["ground_state_degeneracy"]["per_size"]
+  for (index, metric) in enumerate((9.0, 10.0))
+    record = ground_record(8 + index)
+    record["size_id"] = "elongated-$(index)"
+    record["shape_family_id"] = "elongated"
+    record["size_metric_value"] = metric
+    record["degeneracy"] = 3
+    push!(separate_ground, record)
+  end
+  separate["data"]["ground_state_degeneracy"]["size_dependence"][
+    "degeneracy_consistency"
+  ] = "PARTIALLY_CONSISTENT"
+  separate_markdown = SummaryRendererForTest.render_numerical_summary(separate).markdown
+  @test occursin(
+    "The same ground-state count was found at all completed sizes for square systems: " *
+    "2 → 2 → 2 → 2 → 2 → 2 → 2 → 2.",
+    separate_markdown,
+  )
+  @test occursin(
+    "The same ground-state count was found at all completed sizes for elongated systems: 3 → 3.",
+    separate_markdown,
+  )
+  @test !occursin(
+    "Some completed sizes have the same ground-state count, but not all for",
+    separate_markdown,
+  )
+
+  single_family = compact_summary()
+  lone = ground_record(9)
+  lone["size_id"] = "elongated-1"
+  lone["shape_family_id"] = "elongated"
+  push!(single_family["data"]["ground_state_degeneracy"]["per_size"], lone)
+  single_markdown = SummaryRendererForTest.render_numerical_summary(single_family).markdown
+  @test occursin(
+    "The available data did not determine whether the ground-state count is stable for " *
+    "elongated systems. Candidate counts were: 2.",
+    single_markdown,
+  )
+
+  incomplete_ground = compact_summary()
+  incomplete_records = incomplete_ground["data"]["ground_state_degeneracy"]["per_size"]
+  incomplete_records[1]["status"] = "INSUFFICIENT_DATA"
+  incomplete_ground["data"]["ground_state_degeneracy"]["size_dependence"]["status"] =
+    "UNRESOLVED"
+  incomplete_ground["data"]["ground_state_degeneracy"]["size_dependence"][
+    "degeneracy_consistency"
+  ] = "UNRESOLVED"
+  incomplete_ground["data"]["ground_state_degeneracy"]["size_dependence"][
+    "ratio_trend_status"
+  ] = "UNRESOLVED"
+  incomplete_markdown = SummaryRendererForTest.render_numerical_summary(
+    incomplete_ground,
+  ).markdown
+  @test occursin(
+    "The available data did not determine whether the ground-state count is stable. " *
+    "Candidate counts were: 2 → 2 → 2 → 2 → 2 → 2 → 2 → 2.",
+    incomplete_markdown,
+  )
+  @test occursin(
+    "The available data did not support a reliable comparison across sizes.",
+    incomplete_markdown,
+  )
+  @test !occursin(
+    "The same ground-state count was found at all completed sizes",
+    incomplete_markdown,
+  )
+  unresolved_ground = deepcopy(incomplete_ground)
+  unresolved_ground["data"]["ground_state_degeneracy"]["per_size"][1]["status"] =
+    "UNRESOLVED"
+  unresolved_markdown = SummaryRendererForTest.render_numerical_summary(
+    unresolved_ground,
+  ).markdown
+  @test occursin(
+    "Could not be determined, so the ratio was not used",
+    unresolved_markdown,
+  )
+  @test !occursin("The gap was not positive", unresolved_markdown)
+
+  missing_labels = compact_summary()
+  missing_label_row = only(
+    missing_labels["data"]["modular_data"]["size_dependence"]["shape_families"]
+  )["rows"][1]
+  missing_label_row["t_status"] = "UNRESOLVED"
+  missing_label_row["t_distance"] = nothing
+  missing_label_row["status"] = "PARTIAL"
+  missing_label_markdown = SummaryRendererForTest.render_numerical_summary(
+    missing_labels,
+  ).markdown
+  @test occursin("Could not match the state labels", missing_label_markdown)
+  @test !occursin(
+    "Finished, but some requested results are missing",
+    last(split(missing_label_markdown, "Largest completed square system")),
+  )
+
+  multiplicity = compact_summary()
+  displayed_fusion = last(filter(
+    record -> !isempty(record["fusion"]["nonzero_rule_sets"]),
+    multiplicity["data"]["modular_data"]["per_size"],
+  ))
+  fusion_rules = only(displayed_fusion["fusion"]["nonzero_rule_sets"])["rules"]
+  fusion_rules[2]["outputs"][1]["multiplicity"] = 2
+  multiplicity_markdown = SummaryRendererForTest.render_numerical_summary(multiplicity).markdown
+  @test occursin("1 × 1 = 2·0 + 1", multiplicity_markdown)
+  @test !occursin("1 × 1 = 2 0 + 1", multiplicity_markdown)
+
+  internal_terms = [
+    "artifact", "parent artifact", "child artifact", "payload", "receipt", "closure",
+    "replay", "source locator", "schema", "schema version", "DAG", "route group",
+    "criterion instance", "claim ledger", "artifact ledger", "oracle", "post-seal",
+    "smoke gate", "specification_only", "source_sha256", "matrix role", "blind-aligned",
+    "conditioned matrix", "canonical label order",
+    "parent_artifact", "child_artifact", "source_locator", "schema_version", "route_group",
+    "criterion_instance", "claim_ledger", "artifact_ledger", "post_seal", "smoke_gate",
+    "matrix_role", "blind_aligned", "conditioned_matrix", "canonical_label_order",
+  ]
+  for start in 1:7:length(internal_terms)
+    batch = internal_terms[start:min(start + 6, end)]
+    summary = compact_summary(limitations = ["The $(term) was recorded" for term in batch])
+    markdown = lowercase(replace(
+      SummaryRendererForTest.render_numerical_summary(summary).markdown,
+      "&#95;" => "_",
+    ))
+    for term in internal_terms
+      @test !occursin(lowercase(term), markdown)
+    end
+  end
+
+  rewritten_internal = SummaryRendererForTest.render_numerical_summary(compact_summary(
+    limitations = [
+      "source_sha256 did not match",
+      "parent_artifact was missing",
+      "child_artifact could not be checked",
+    ],
+  )).markdown
+  @test occursin("Source identifier did not match.", rewritten_internal)
+  @test occursin("Source result file was missing.", rewritten_internal)
+  @test occursin("Derived result file could not be checked.", rewritten_internal)
 end
 
 @testset "rendering budgets reject negatives and fall back compactly" begin
@@ -374,9 +753,9 @@ end
   rendered = SummaryRendererForTest.render_numerical_summary(compact_summary(); budget = tiny)
   @test rendered.markdown_bytes <= 1024
   @test headings(rendered.markdown) == [
-    "# Numerical Validation Summary",
+    "# Numerical Results Summary",
     "## 1. Ground-state degeneracy",
-    "## 2. Modular data",
+    "## 2. Modular S and T matrices",
     "## Limitations",
   ]
 end

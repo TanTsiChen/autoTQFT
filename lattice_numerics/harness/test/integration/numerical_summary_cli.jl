@@ -244,7 +244,7 @@ function minimal_summary_request(fake_repository_root)
   )
 end
 
-function run_test_cli(tool, arguments)
+function run_cli_capture(tool, arguments; environment = Dict{String, String}())
   active_project = Base.active_project()
   project_arguments = active_project === nothing ? String[] :
     ["--project=$(dirname(active_project))"]
@@ -254,6 +254,12 @@ function run_test_cli(tool, arguments)
     ["--startup-file=no", tool],
     String.(arguments),
   ))
+  command_environment = Dict{String, String}(
+    String(key) => String(value) for (key, value) in ENV
+  )
+  command_environment["LATTICE_NUMERICS_DEBUG"] = "0"
+  merge!(command_environment, environment)
+  command = setenv(command, command_environment)
   stdout_buffer = IOBuffer()
   stderr_buffer = IOBuffer()
   process = run(pipeline(
@@ -261,13 +267,65 @@ function run_test_cli(tool, arguments)
     stdout = stdout_buffer,
     stderr = stderr_buffer,
   ))
-  if !success(process)
+  return (
+    exitcode = Int(process.exitcode),
+    stdout = String(take!(stdout_buffer)),
+    stderr = String(take!(stderr_buffer)),
+  )
+end
+
+function run_test_cli(tool, arguments)
+  result = run_cli_capture(tool, arguments)
+  if result.exitcode != 0
     error(
-      "CLI failed with exit $(process.exitcode): " *
-      String(take!(stderr_buffer)) * String(take!(stdout_buffer)),
+      "CLI failed with exit $(result.exitcode): " *
+      result.stderr * result.stdout,
     )
   end
-  return nothing
+  return result
+end
+
+@testset "summary CLI failures are plain and debug details are opt-in" begin
+  wrong_arity = run_cli_capture(SUMMARY_ASSEMBLER_CLI, String[])
+  @test wrong_arity.exitcode == 1
+  @test occursin("Could not create the numerical summary.", wrong_arity.stderr)
+  @test occursin("Reason: This command needs an input file", wrong_arity.stderr)
+  @test occursin(
+    "Next step: Provide the required arguments as shown in the example below.",
+    wrong_arity.stderr,
+  )
+  @test occursin("Example:", wrong_arity.stderr)
+  @test !occursin("Usage:", wrong_arity.stderr)
+  @test !occursin("Stacktrace", wrong_arity.stderr)
+
+  mktempdir() do directory
+    missing = joinpath(directory, "missing-request.json")
+    ordinary = run_cli_capture(SUMMARY_ASSEMBLER_CLI, [missing])
+    @test ordinary.exitcode == 1
+    @test occursin(
+      "Reason: A required input file could not be found.",
+      ordinary.stderr,
+    )
+    @test occursin(
+      "Next step: Check the input-file path and try again.",
+      ordinary.stderr,
+    )
+    @test !occursin("Technical details:", ordinary.stderr)
+    @test !occursin("JSON input does not exist", ordinary.stderr)
+    @test !occursin("sha-256", lowercase(ordinary.stderr))
+    @test !occursin("schema", lowercase(ordinary.stderr))
+    @test !occursin("Stacktrace", ordinary.stderr)
+
+    debug = run_cli_capture(
+      SUMMARY_ASSEMBLER_CLI,
+      [missing];
+      environment = Dict("LATTICE_NUMERICS_DEBUG" => "1"),
+    )
+    @test debug.exitcode == 1
+    @test occursin("Technical details: JSON input does not exist", debug.stderr)
+    @test occursin(missing, debug.stderr)
+    @test !occursin("Stacktrace", debug.stderr)
+  end
 end
 
 @testset "summary CLIs are byte-stable in the default fake run tree" begin
@@ -320,7 +378,12 @@ end
     markdown_path = joinpath(fake_repository_root, split(markdown_relative_path, '/')...)
     receipt_path = joinpath(fake_repository_root, split(receipt_relative_path, '/')...)
 
-    run_test_cli(SUMMARY_ASSEMBLER_CLI, [assembler_request_path, summary_path])
+    first_assembly = run_test_cli(
+      SUMMARY_ASSEMBLER_CLI,
+      [assembler_request_path, summary_path],
+    )
+    @test occursin("The numerical summary was created.", first_assembly.stderr)
+    @test occursin("JSON: $(summary_path)", first_assembly.stderr)
     first_summary_bytes = read(summary_path)
     first_summary_hash = bytes2hex(sha256(first_summary_bytes))
     @test read(sentinel, String) == "preserve"
@@ -363,7 +426,12 @@ end
     renderer_request_path = joinpath(request_directory, "render.json")
     write_json_fixture(renderer_request_path, renderer_request)
 
-    run_test_cli(SUMMARY_RENDERER_CLI, [renderer_request_path, markdown_path])
+    first_render = run_test_cli(
+      SUMMARY_RENDERER_CLI,
+      [renderer_request_path, markdown_path],
+    )
+    @test occursin("The readable numerical summary was created.", first_render.stderr)
+    @test occursin("Markdown: $(markdown_path)", first_render.stderr)
     first_markdown = read(markdown_path, String)
     @test !isfile(receipt_path)
     @test !isdir(joinpath(dirname(markdown_path), "payloads"))
@@ -372,11 +440,15 @@ end
       split(first_markdown, '\n'),
     )
     @test headings == [
-      "# Numerical Validation Summary",
+      "# Numerical Results Summary",
       "## 1. Ground-state degeneracy",
-      "## 2. Modular data",
+      "## 2. Modular S and T matrices",
       "## Limitations",
     ]
+    @test occursin(
+      "The available data did not determine whether the ground-state count is stable",
+      first_markdown,
+    )
     @test ncodeunits(first_markdown) <= 64 * 1024
     @test read(sentinel, String) == "preserve"
 

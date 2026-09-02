@@ -61,6 +61,16 @@ function t_candidate(
     )
 end
 
+function t_candidate_without_labels(id, matrix; mode = "DIRECT")
+    return (
+        candidate_id = id,
+        matrix = matrix,
+        anyon_permutation = collect(1:size(matrix, 1)),
+        comparison_mode = mode,
+        alignment_contract = "shared_anyon_labeling_v1",
+    )
+end
+
 function branched_record(size_id, metric, branch_ids, candidate_ids, fusion_classes)
     matrix = Matrix{ComplexF64}(I, 2, 2)
     return (
@@ -197,6 +207,75 @@ end
     @test unresolved_row["t_distance"] === nothing
     @test unresolved_row["t_alignment"] === nothing
     @test all(record -> record["t_status"] == "AVAILABLE", unresolved["per_size_records"])
+end
+
+@testset "missing canonical T labels disable only cross-size comparison" begin
+    matrix = ComplexF64[1 0; 0 im]
+    records = [
+        size_record(
+            "size-2", 2.0, 4;
+            t_candidates = [t_candidate_without_labels("t-2", matrix)],
+        ),
+        size_record(
+            "size-10", 10.0, 100;
+            t_candidates = [t_candidate_without_labels("t-10", matrix)],
+        ),
+    ]
+    data = assemble_modular_data_series(reverse(records))
+    @test [record["size_id"] for record in data["per_size_records"]] ==
+        ["size-2", "size-10"]
+    @test all(record -> record["t_status"] == "AVAILABLE", data["per_size_records"])
+    @test all(record ->
+        only(record["t_candidate_records"])["canonical_label_order"] === nothing,
+        data["per_size_records"],
+    )
+    dependence = only(data["size_dependence"])
+    @test dependence["reference_size_id"] == "size-10"
+    row = only(dependence["rows"])
+    @test row["size_id"] == "size-2"
+    @test row["t_status"] == "UNRESOLVED"
+    @test row["t_distance"] === nothing
+    @test row["t_alignment"] === nothing
+
+    comparison = compare_modular_t_sizes(records)
+    @test isempty(comparison.comparisons)
+    @test only(comparison.unresolved_pairs)["status"] == "UNRESOLVED"
+end
+
+@testset "concise S excludes diagnostic matrix roles" begin
+    matrix = Matrix{ComplexF64}(I, 2, 2)
+    entries = Any[
+        (
+            matrix = "diagnostic-only data is not parsed by the concise series",
+            matrix_role = "raw_overlap",
+            record_id = "s.raw",
+        ),
+        (
+            matrix = matrix,
+            gauge = identity_gauge(2),
+            matrix_role = "blind_convention_aligned",
+            record_id = "s.main",
+        ),
+    ]
+    record = (
+        size_id = "size-2",
+        shape_family_id = "square",
+        size_metric_value = 2.0,
+        N_sites = 4,
+        s_records = entries,
+        t_candidates = Any[],
+        fusion_classes = String[],
+    )
+    concise = only(assemble_modular_data_series([record])["per_size_records"])
+    @test concise["s_status"] == "AVAILABLE"
+    @test concise["s_matrix_roles"] == ["blind_convention_aligned"]
+    @test concise["s_record_ids"] == ["s.main"]
+
+    raw_only = merge(record, (s_records = entries[1:1],))
+    omitted = only(assemble_modular_data_series([raw_only])["per_size_records"])
+    @test omitted["s_status"] == "INSUFFICIENT_DATA"
+    @test isempty(omitted["s_matrix_roles"])
+    @test isempty(omitted["s_record_ids"])
 end
 
 @testset "T direct and projective comparisons remain distinct" begin

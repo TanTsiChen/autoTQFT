@@ -49,8 +49,15 @@ end
     ) == 23
     @test isempty(readdir(work))
     log_text = String(take!(log_io))
-    @test occursin("status=FAILED", log_text)
-    @test !occursin("status=SUCCESS", log_text)
+    @test endswith(
+      log_text,
+      "The calculation stopped with exit code 23.\n" *
+      "No incomplete result was marked as finished.\n",
+    )
+    @test !occursin("The calculation stopped because of an error.", log_text)
+    @test !occursin("status=", log_text)
+    @test !occursin("phase=", log_text)
+    @test !occursin("source_sha256=", log_text)
     @test !ispath(workspace_lifecycle_cli_lock_path(root))
   end
 
@@ -91,7 +98,12 @@ end
       log_io = log_io,
     ) == 64
     @test read(sentinel, String) == "preserve"
-    @test occursin("Usage:", String(take!(log_io)))
+    message = String(take!(log_io))
+    @test occursin("Could not start the calculation.", message)
+    @test occursin("Reason: This command needs a program to run.", message)
+    @test occursin("Next step:", message)
+    @test occursin("Example:", message)
+    @test !occursin("Usage:", message)
   end
 end
 

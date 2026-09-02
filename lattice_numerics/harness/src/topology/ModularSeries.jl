@@ -15,6 +15,7 @@ const _S_ROLES = Set([
     "blind_convention_aligned", "raw_overlap", "lowdin_conditioned",
     "polar_unitary",
 ])
+const _CONCISE_S_ROLES = Set(["blind_convention_aligned"])
 const _FORBIDDEN_T_GAUGE_FIELDS = (
     :gauge, :reversible_gauge, :row_phases, :column_phases, :row_phase,
     :column_phase, :row_permutation, :column_permutation,
@@ -152,6 +153,7 @@ function _normalize_s_entries(record)
     for (index, entry) in enumerate(entries)
         role = _identifier(_record_value(entry, :matrix_role), "s_records[$(index)].matrix_role")
         role in _S_ROLES || throw(ArgumentError("unsupported S matrix role: $(role)"))
+        role in _CONCISE_S_ROLES || continue
         gauge = _record_value(entry, :gauge)
         gauge isa ReversibleGauge ||
             throw(ArgumentError("S comparisons require a ReversibleGauge"))
@@ -229,10 +231,8 @@ function _normalize_t_candidates(record)
                 _record_value(candidate, :canonical_label_order), size(matrix, 1),
                 "t_candidates[$(index)].canonical_label_order",
             )
-        elseif contract === nothing
-            nothing
         else
-            string.(1:size(matrix, 1))
+            nothing
         end
         push!(result, (
             candidate_id = _identifier(

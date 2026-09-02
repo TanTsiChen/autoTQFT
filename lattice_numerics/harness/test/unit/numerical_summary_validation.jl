@@ -77,12 +77,16 @@ function ground_document()
           "multiplet_width" => 0.0, "edge_excitation_gap" => 2.0,
           "multiplet_width_upper" => 0.0, "edge_excitation_gap_lower" => 1.5,
           "width_to_gap_ratio" => 0.0, "width_to_gap_ratio_upper" => 0.0,
+          "excluded_state_evidence" => true,
+          "sector_coverage_status" => "COMPLETE_FINITE_SPACE",
         ),
         Dict{String, Any}(
           "size_id" => "size-2", "candidate_dimension" => 2,
           "multiplet_width" => 0.2, "edge_excitation_gap" => 2.0,
           "multiplet_width_upper" => 0.3, "edge_excitation_gap_lower" => 1.5,
           "width_to_gap_ratio" => 0.1, "width_to_gap_ratio_upper" => 0.2,
+          "excluded_state_evidence" => true,
+          "sector_coverage_status" => "COMPLETE_FINITE_SPACE",
         ),
       ],
     ),
@@ -511,6 +515,25 @@ end
     ] = 0.11
   end
 
+  expect_invalid() do _, summary, _
+    summary["data"]["ground_state_degeneracy"]["per_size"][2]["status"] =
+      "INSUFFICIENT_DATA"
+  end
+
+  with_fixture() do root, summary, _
+    projection = summary["data"]["ground_state_degeneracy"]
+    record = projection["per_size"][2]
+    record["splitting_to_gap_ratio"] = nothing
+    delete!(record, "splitting_to_gap_ratio_upper")
+    record["status"] = "INSUFFICIENT_DATA"
+    @test_throws ErrorException validate(summary, root)
+
+    projection["status"] = "PARTIAL"
+    projection["size_dependence"]["degeneracy_consistency"] = "UNRESOLVED"
+    projection["size_dependence"]["ratio_trend_status"] = "INSUFFICIENT_DATA"
+    @test validate(summary, root)
+  end
+
   with_fixture() do root, summary, documents
     ground = documents["ground-series.valid"]
     metric = ground["data"]["per_size_metrics"][2]
@@ -527,6 +550,56 @@ end
     summary["data"]["ground_state_degeneracy"]["per_size"][2][
       "splitting_to_gap_ratio"
     ] = NaN
+  end
+end
+
+@testset "ground sector coverage and excluded-state evidence replay" begin
+  with_fixture() do root, summary, documents
+    ground = documents["ground-series.valid"]
+    ground["data"]["per_size_metrics"][2]["sector_coverage_status"] =
+      "LOW_ENERGY_COVERED"
+    rewrite_parent!(root, summary, "ground-series.valid", ground)
+    @test validate(summary, root)
+  end
+
+  for (coverage, expected_status) in (
+    "INCOMPLETE" => "INSUFFICIENT_DATA", "UNRESOLVED" => "UNRESOLVED",
+  )
+    with_fixture() do root, summary, documents
+      ground = documents["ground-series.valid"]
+      ground["data"]["per_size_metrics"][2]["sector_coverage_status"] = coverage
+      projection = summary["data"]["ground_state_degeneracy"]
+      record = projection["per_size"][2]
+      record["status"] = expected_status
+      record["splitting_to_gap_ratio"] = nothing
+      delete!(record, "splitting_to_gap_ratio_upper")
+      projection["status"] = "PARTIAL"
+      projection["size_dependence"]["degeneracy_consistency"] = "UNRESOLVED"
+      projection["size_dependence"]["ratio_trend_status"] = "INSUFFICIENT_DATA"
+      rewrite_parent!(root, summary, "ground-series.valid", ground)
+      @test validate(summary, root)
+
+      record["status"] = coverage == "INCOMPLETE" ? "UNRESOLVED" : "INSUFFICIENT_DATA"
+      @test_throws ErrorException validate(summary, root)
+    end
+  end
+
+  with_fixture() do root, summary, documents
+    ground = documents["ground-series.valid"]
+    metric = ground["data"]["per_size_metrics"][1]
+    metric["sector_coverage_status"] = "LOW_ENERGY_COVERED"
+    metric["excluded_state_evidence"] = false
+    projection = summary["data"]["ground_state_degeneracy"]
+    q1 = projection["per_size"][1]
+    q1["status"] = "INSUFFICIENT_DATA"
+    projection["status"] = "PARTIAL"
+    projection["size_dependence"]["degeneracy_consistency"] = "UNRESOLVED"
+    projection["size_dependence"]["ratio_trend_status"] = "INSUFFICIENT_DATA"
+    rewrite_parent!(root, summary, "ground-series.valid", ground)
+    @test validate(summary, root)
+
+    q1["status"] = "NOT_APPLICABLE"
+    @test_throws ErrorException validate(summary, root)
   end
 end
 

@@ -283,6 +283,7 @@ end
   first_render = render_bounded_markdown(report, Any[diagnostic], Any[claim])
   second_render = render_bounded_markdown(report, Any[diagnostic], Any[claim])
   @test first_render.markdown == second_render.markdown
-  @test occursin("payload-required", first_render.markdown)
+  @test occursin("Saved data file: not written", first_render.markdown)
+  @test !occursin("payload-required", first_render.markdown)
   @test first_render.rendering_usage["externalized_value_count"] == 1
 end

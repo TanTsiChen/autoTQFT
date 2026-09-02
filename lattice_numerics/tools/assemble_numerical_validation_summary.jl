@@ -40,7 +40,9 @@ end
 function numerical_summary_main(args)
   require_arity(
     args, 1, 2,
-    "assemble_numerical_validation_summary.jl <request.json> [numerical_validation_summary.json|-]",
+    "assemble_numerical_validation_summary.jl request.json numerical_validation_summary.json";
+    reason = "This command needs an input file and may also be given an output file.",
+    example = "julia lattice_numerics/tools/assemble_numerical_validation_summary.jl request.json numerical_validation_summary.json",
   )
   request = read_json(args[1])
   haskey(request, "summary_metadata") || error("Request lacks summary_metadata.")
@@ -82,8 +84,15 @@ function numerical_summary_main(args)
     artifact, summary_repository_root(output; artifact = artifact),
   )
   write_json_atomic(output, artifact)
+  println(stderr, "The numerical summary was created.")
+  println(stderr, "JSON: $(output == "-" ? "standard output" : output)")
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
-  exit(run_cli(numerical_summary_main, ARGS))
+  exit(run_cli(
+    numerical_summary_main,
+    ARGS;
+    action = "create the numerical summary",
+    next_step = "Check that the input files come from one calculation, then try again.",
+  ))
 end

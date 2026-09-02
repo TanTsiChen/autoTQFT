@@ -228,7 +228,47 @@ operational stop. A miss under the latter two classes cannot support a
 scientific negative. Preserve diagnostic evidence before repair and resume
 from the earliest affected stage without weakening requirements.
 
-## 7. Generated code and artifacts
+## 7. User communication
+
+Human-facing messages use plain language even when the saved machine data keeps
+stable technical keys and status codes. Reply in the language used by the
+user, but keep tracked source code and documentation in English. Do not add
+hard-coded translations or an internationalization framework.
+
+Before a calculation, tell the user:
+
+1. what will be calculated;
+2. that `lattice_numerics/work/` will be cleared for the new calculation;
+3. which final JSON and Markdown files will be produced; and
+4. which requested result the selected method cannot calculate.
+
+Describe the physical choice, not an internal stage, component, route, file
+format, or status identifier. For example, say that a geometry supports an S
+matrix but not a T matrix through the selected method.
+
+During a calculation, give short updates at useful milestones: the model input
+passed its checks, a system size finished, another size started, or a matrix was
+obtained. Do not expose hashes, component IDs, internal state codes, or file
+graph operations in ordinary updates.
+
+After a calculation, report information in this order:
+
+1. the numerical results;
+2. what is missing and why;
+3. where the JSON and Markdown files were saved; and
+4. a useful next action, only when one exists.
+
+If runnable solver code is missing, say that the project describes the
+calculation but working solver code is not connected and that no numerical
+calculation was started. If evidence is insufficient, explain the concrete
+shortfall, such as only one completed system size, and what conclusion that
+does and does not support.
+
+Ask users about real choices such as numerical method, system sizes, or whether
+temporary results may be replaced. Never ask them to choose an internal route,
+component, file-format version, check suite, or computer-setup identifier.
+
+## 8. Generated code and artifacts
 
 - Import only dependencies used by the selected implementation.
 - Discover the repository root through Git; do not depend on launch directory.
@@ -247,7 +287,7 @@ from the earliest affected stage without weakening requirements.
   implementation and environment identity, numerical controls, limitations,
   and repository-relative payload paths.
 
-## 8. Benchmark firewall
+## 9. Benchmark firewall
 
 The order is mandatory:
 
@@ -267,7 +307,7 @@ Every allowed phase, permutation, conjugation, or convention transformation is
 reported. A benchmark failure is `OUTPUT_INVALID` for that comparison
 objective, not proof that a phase is absent.
 
-## 9. Resource and dependency behavior
+## 10. Resource and dependency behavior
 
 Local execution is the default. Static profiles configure access and
 environment mappings; they are not current availability evidence. Every run
@@ -280,7 +320,7 @@ the required authorization. ED remains `specification_only` until its registry
 contains a compatible promoted implementation with a passed smoke gate; a
 tracked environment declaration alone does not make it executable.
 
-## 10. Git and promotion
+## 11. Git and promotion
 
 - Calculations do not commit or push.
 - `lattice_numerics/work/` and `lattice_numerics/resources/local/` remain
@@ -291,7 +331,7 @@ tracked environment declaration alone does not make it executable.
 - Never promote a run copy, local profile, probe, manifest, diagnostic, log,
   checkpoint, or result.
 
-## 11. Acceptance after tracked changes
+## 12. Acceptance after tracked changes
 
 Run at least:
 

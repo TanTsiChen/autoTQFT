@@ -156,11 +156,32 @@ function _release_lock(lock_path)
 end
 
 function _log_lifecycle(io, phase, status)
-  println(
-    io,
-    "workspace_lifecycle phase=$(phase) target=$(_WORKSPACE_RELATIVE_PATH) " *
-    "source_sha256=$(WORKSPACE_LIFECYCLE_SOURCE_SHA256) status=$(status)",
-  )
+  if phase == "preflight" && status == "LOCK_ACQUIRED"
+    println(io, "Starting a new calculation.")
+    println(
+      io,
+      "Temporary results from the previous calculation in " *
+      "lattice_numerics/work/ will be removed.",
+    )
+  elseif phase == "preflight" && status == "LOCK_UNAVAILABLE"
+    println(io, "Another calculation is already using lattice_numerics/work/.")
+    println(io, "Nothing was deleted. Try again after that calculation finishes.")
+  elseif phase == "preflight" && status == "WORKSPACE_READY"
+    println(io, "The work folder is ready.")
+  elseif phase == "completion" && status == "SUCCESS"
+    println(io, "The calculation finished successfully.")
+  elseif phase == "completion" && status == "FAILED"
+    println(io, "The calculation stopped because of an error.")
+    println(io, "No incomplete result was marked as finished.")
+  end
+  if get(ENV, "LATTICE_NUMERICS_DEBUG", "") == "1"
+    println(
+      io,
+      "Technical details: workspace_lifecycle phase=$(phase) " *
+      "target=$(_WORKSPACE_RELATIVE_PATH) " *
+      "source_sha256=$(WORKSPACE_LIFECYCLE_SOURCE_SHA256) status=$(status)",
+    )
+  end
   flush(io)
   return nothing
 end
@@ -204,11 +225,12 @@ function with_fresh_workspace(
     mkdir(paths.workspace)
     isempty(readdir(paths.workspace)) ||
       throw(WorkspaceSafetyError("Fresh workspace is not empty."))
+    _log_lifecycle(log_io, "preflight", "WORKSPACE_READY")
 
     result = _invoke_workspace_callback(f, paths.workspace)
     completed = completion_success(result)
     completed isa Bool || throw(ArgumentError("completion_success must return Bool."))
-    _log_lifecycle(log_io, "completion", completed ? "SUCCESS" : "FAILED")
+    completed && _log_lifecycle(log_io, "completion", "SUCCESS")
     return result
   catch
     _log_lifecycle(log_io, "completion", "FAILED")

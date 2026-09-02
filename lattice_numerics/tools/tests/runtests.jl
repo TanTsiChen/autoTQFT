@@ -90,7 +90,7 @@ end
     "lattice_contract/lattices/honeycomb/lattice.md" => "",
   )
   @test any(
-    issue -> occursin("must cite exactly one lattice_contract lattice.md", issue),
+    issue -> occursin("exactly one lattice-definition file", issue),
     model_contract_issues(without_lattice, known_files),
   )
 
@@ -99,15 +99,18 @@ end
     "lattice_contract/local_hilbert_spaces/bosons/hardcore_boson.md" => "",
   )
   @test any(
-    issue -> occursin("must cite at least one concrete", issue),
+    issue -> occursin("at least one local-state definition file", issue),
     model_contract_issues(without_local_space, known_files),
   )
 
   nonexistent_reference =
     "lattice_" * "contract/lattices/not_registered/extra.md"
   nonexistent = valid_fixture * "\n" * nonexistent_reference
-  @test "missing contract reference: $(nonexistent_reference)" in
-    model_contract_issues(nonexistent, known_files)
+  @test any(
+    issue -> occursin(nonexistent_reference, issue) &&
+      occursin("does not exist", issue) && occursin("Check the path", issue),
+    model_contract_issues(nonexistent, known_files),
+  )
 
   old_headings = join((
     "## Model metadata",
@@ -123,7 +126,7 @@ end
     "lattice_contract/local_hilbert_spaces/bosons/hardcore_boson.md",
   ), "\n")
   old_issues = model_contract_issues(old_headings, known_files)
-  @test any(issue -> occursin("missing model heading", issue), old_issues)
+  @test any(issue -> occursin("Missing section:", issue), old_issues)
 
   reordered = replace(
     valid_fixture,
@@ -131,18 +134,21 @@ end
       "## Lattice Reference\n\n## Hamiltonian Metadata";
     count = 1,
   )
-  @test "model headings must appear exactly once in the required order" in
+  @test "The model sections are not in the required order. " *
+    "Reorder them to match MODEL_SPEC.md." in
     model_contract_issues(reordered, known_files)
 
   repeated = valid_fixture * "\n\n## Hamiltonian Metadata\n"
   @test any(
-    issue -> occursin("repeated model heading", issue),
+    issue -> occursin("appears more than once", issue),
     model_contract_issues(repeated, known_files),
   )
 
   unexpected = valid_fixture * "\n\n## Extra Model Section\n"
-  @test "unexpected model heading: ## Extra Model Section" in
-    model_contract_issues(unexpected, known_files)
+  @test any(
+    issue -> occursin("Unexpected section: Extra Model Section.", issue),
+    model_contract_issues(unexpected, known_files),
+  )
 
   for transform in (
     reference -> "../$(reference)",
@@ -165,11 +171,11 @@ end
     )
     false_issues = model_contract_issues(false_references, known_files)
     @test any(
-      issue -> occursin("must cite exactly one lattice_contract lattice.md", issue),
+      issue -> occursin("exactly one lattice-definition file", issue),
       false_issues,
     )
     @test any(
-      issue -> occursin("must cite at least one concrete", issue),
+      issue -> occursin("at least one local-state definition file", issue),
       false_issues,
     )
   end

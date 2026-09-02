@@ -75,11 +75,15 @@ end
     expected_hash = bytes2hex(sha256(read(WORKSPACE_LIFECYCLE_SOURCE)))
     @test WORKSPACE_LIFECYCLE_UNIT.source_sha256() == expected_hash
     log_text = String(take!(log_io))
-    @test length(findall("phase=preflight", log_text)) == 1
-    @test length(findall("phase=completion", log_text)) == 1
-    @test occursin("target=lattice_numerics/work", log_text)
-    @test occursin("source_sha256=$(expected_hash)", log_text)
-    @test occursin("status=SUCCESS", log_text)
+    @test split(chomp(log_text), '\n') == [
+      "Starting a new calculation.",
+      "Temporary results from the previous calculation in lattice_numerics/work/ will be removed.",
+      "The work folder is ready.",
+      "The calculation finished successfully.",
+    ]
+    @test !occursin("phase=", log_text)
+    @test !occursin("source_sha256=", log_text)
+    @test !occursin("LOCK_ACQUIRED", log_text)
     @test !occursin(root, log_text)
   end
 end
@@ -166,12 +170,17 @@ end
 
     take!(entered)
     @test isfile(joinpath(work, "active.txt"))
+    busy_log = IOBuffer()
     second = () -> WORKSPACE_LIFECYCLE_UNIT.with_fresh_workspace(
       _ -> write(joinpath(work, "second.txt"), "second");
       repository_root = root,
-      log_io = devnull,
+      log_io = busy_log,
     )
     @test_throws WORKSPACE_LIFECYCLE_UNIT.WorkspaceBusyError second()
+    @test split(chomp(String(take!(busy_log))), '\n') == [
+      "Another calculation is already using lattice_numerics/work/.",
+      "Nothing was deleted. Try again after that calculation finishes.",
+    ]
     @test isfile(joinpath(work, "active.txt"))
     @test !isfile(joinpath(work, "second.txt"))
 
@@ -198,7 +207,11 @@ end
     end
 
     @test observed === marker
-    @test occursin("status=FAILED", String(take!(failure_log)))
+    @test endswith(
+      String(take!(failure_log)),
+      "The calculation stopped because of an error.\n" *
+      "No incomplete result was marked as finished.\n",
+    )
     @test !ispath(workspace_lifecycle_lock_path(root))
 
     result = WORKSPACE_LIFECYCLE_UNIT.with_fresh_workspace(
@@ -208,5 +221,23 @@ end
     )
     @test result == :reacquired
     @test !ispath(workspace_lifecycle_lock_path(root))
+  end
+end
+
+@testset "workspace technical log is opt-in" begin
+  mktempdir() do temporary_parent
+    root = workspace_lifecycle_fake_repository(temporary_parent)
+    log_io = IOBuffer()
+    withenv("LATTICE_NUMERICS_DEBUG" => "1") do
+      WORKSPACE_LIFECYCLE_UNIT.with_fresh_workspace(
+        () -> :done;
+        repository_root = root,
+        log_io = log_io,
+      )
+    end
+    log_text = String(take!(log_io))
+    @test occursin("Technical details:", log_text)
+    @test occursin("phase=preflight", log_text)
+    @test occursin("source_sha256=", log_text)
   end
 end

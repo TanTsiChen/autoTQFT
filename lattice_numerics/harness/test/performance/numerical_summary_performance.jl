@@ -15,7 +15,7 @@ const SummaryRendererForPerformance =
 const RendererForPerformance = PerformanceRendererHarness.Renderer
 const MAXIMUM_RENDER_ELAPSED_NS = 120_000_000_000
 const MAXIMUM_MARKDOWN_BYTES = 64 * 1024
-const MAXIMUM_SOURCE_SUMMARY_BYTES = 2 * 1024 * 1024
+const MAXIMUM_SOURCE_SUMMARY_BYTES = 256 * 1024
 const SOURCE_SHA256 = repeat("a", 64)
 const SNAPSHOT_SHA256 = repeat("b", 64)
 
@@ -59,8 +59,9 @@ function sparse_rules(branch_id)
   )
 end
 
-function compact_performance_summary()
-  size_ids = ["size-$(index)" for index in 1:8]
+function compact_performance_summary(size_count = 8)
+  size_count >= 2 || throw(ArgumentError("performance fixture needs at least two sizes"))
+  size_ids = ["size-$(index)" for index in 1:size_count]
   ground = Any[Dict{String, Any}(
     "size_id" => size_id,
     "L1" => index + 3,
@@ -83,36 +84,37 @@ function compact_performance_summary()
     "s" => Dict{String, Any}(
       "status" => "AVAILABLE", "quality_status" => "PASS",
       "branch_ids" => ["s.$(index)"],
-      "representative_matrix" => identity_matrix(),
+      "representative_matrix" => index == length(size_ids) ? identity_matrix() : nothing,
       "matrix_refs" => Any[source_ref("modular-s", "/data/branches/$(index - 1)/matrix")],
     ),
     "t" => Dict{String, Any}(
       "status" => "AVAILABLE", "quality_status" => "PASS",
       "candidate_ids" => ["t.$(index)"],
-      "representative_matrix" => identity_matrix(),
+      "representative_matrix" => index == length(size_ids) ? identity_matrix() : nothing,
       "matrix_refs" => Any[source_ref("modular-t", "/data/candidates/$(index - 1)/matrix")],
     ),
     "fusion" => Dict{String, Any}(
       "status" => "AVAILABLE", "quality_status" => "PASS",
       "branch_ids" => ["fusion.$(index)"],
       "isomorphism_classes" => ["stable-ring"],
-      "nonzero_rule_sets" => Any[sparse_rules("fusion.$(index)")],
+      "nonzero_rule_sets" => index == length(size_ids) ?
+        Any[sparse_rules("fusion.$(index)")] : Any[],
       "table_refs" => Any[source_ref("modular-s", "/data/branches/$(index - 1)/fusion")],
     ),
   ) for (index, size_id) in enumerate(size_ids)]
   rows = Any[]
-  for index in 1:7
-    distance = 0.01 * (8 - index)
+  for index in 1:(size_count - 1)
+    distance = 0.01 * (size_count - index)
     push!(rows, Dict{String, Any}(
       "size_id" => "size-$(index)",
       "s_status" => "COMPARED", "s_distance" => distance,
       "t_status" => "COMPARED", "t_distance" => distance / 2,
       "t_alignment" => Dict{String, Any}(
         "shape_family_id" => "square",
-        "reference_size_id" => "size-8",
+        "reference_size_id" => "size-$(size_count)",
         "size_id" => "size-$(index)",
         "size_candidate_id" => "t.$(index)",
-        "reference_candidate_id" => "t.8",
+        "reference_candidate_id" => "t.$(size_count)",
         "size_permutation" => [1, 2, 3, 4],
         "reference_permutation" => [2, 1, 3, 4],
         "canonical_label_order" => ["vacuum", "a", "b", "c"],
@@ -159,7 +161,7 @@ function compact_performance_summary()
       "status" => "COMPLETE",
       "joint_st_compatibility" => "AVAILABLE",
       "representative_sizes" => Any[Dict{String, Any}(
-        "shape_family_id" => "square", "size_id" => "size-8",
+        "shape_family_id" => "square", "size_id" => "size-$(size_count)",
       )],
       "per_size" => modular,
       "size_dependence" => Dict{String, Any}(
@@ -167,7 +169,8 @@ function compact_performance_summary()
         "size_metric" => "shortest_noncontractible_cycle",
         "shape_family_handling" => "SEPARATE_COMPARISONS",
         "shape_families" => Any[Dict{String, Any}(
-          "shape_family_id" => "square", "reference_size_id" => "size-8",
+          "shape_family_id" => "square",
+          "reference_size_id" => "size-$(size_count)",
           "rows" => rows, "status" => "STABLE",
         )],
         "limitations" => String[],
@@ -255,16 +258,20 @@ end
     @test first_render.externalized_payloads == Any[]
     @test first_render.markdown_bytes == ncodeunits(markdown)
     @test first_render.markdown_bytes < MAXIMUM_MARKDOWN_BYTES
-    @test ncodeunits(summary_bytes) < MAXIMUM_SOURCE_SUMMARY_BYTES
+    @test ncodeunits(summary_bytes) <= MAXIMUM_SOURCE_SUMMARY_BYTES
+    per_size = summary["data"]["modular_data"]["per_size"]
+    @test count(record -> record["s"]["representative_matrix"] !== nothing, per_size) == 1
+    @test count(record -> record["t"]["representative_matrix"] !== nothing, per_size) == 1
+    @test count(record -> !isempty(record["fusion"]["nonzero_rule_sets"]), per_size) == 1
     @test headings(markdown) == [
-      "# Numerical Validation Summary",
+      "# Numerical Results Summary",
       "## 1. Ground-state degeneracy",
-      "## 2. Modular data",
+      "## 2. Modular S and T matrices",
       "## Limitations",
     ]
-    @test occurrences("Representative S for", markdown) == 1
-    @test occurrences("Representative T for", markdown) == 1
-    @test occurrences("Fusion class `stable-ring`", markdown) == 1
+    @test occurrences("S matrix at the largest completed size", markdown) == 1
+    @test occurrences("T matrix at the largest completed size", markdown) == 1
+    @test occurrences("Fusion rules found at the largest completed size", markdown) == 1
     rows = only(summary["data"]["modular_data"]["size_dependence"]["shape_families"])["rows"]
     @test length(rows) == 7
     @test length(rows) <= length(summary["data"]["system_sizes"]) - 1
@@ -322,11 +329,21 @@ end
       "fixture" => Dict{String, Any}(
         "system_size_count" => 8,
         "reference_row_count" => length(rows),
-        "inline_s_matrix_count" => occurrences("Representative S for", markdown),
-        "inline_t_matrix_count" => occurrences("Representative T for", markdown),
-        "inline_fusion_class_count" => occurrences("Fusion class `stable-ring`", markdown),
+        "inline_s_matrix_count" => occurrences(
+          "S matrix at the largest completed size", markdown,
+        ),
+        "inline_t_matrix_count" => occurrences(
+          "T matrix at the largest completed size", markdown,
+        ),
+        "inline_fusion_class_count" => occurrences(
+          "Fusion rules found at the largest completed size", markdown,
+        ),
       ),
       "measurements" => Any[
+        Dict{String, Any}(
+          "metric_id" => "source_summary_size", "unit" => "bytes",
+          "value" => ncodeunits(summary_bytes), "budget" => MAXIMUM_SOURCE_SUMMARY_BYTES,
+        ),
         Dict{String, Any}(
           "metric_id" => "first_render_elapsed", "unit" => "nanoseconds",
           "value" => first_elapsed_ns, "budget" => MAXIMUM_RENDER_ELAPSED_NS,
@@ -356,6 +373,20 @@ end
       RendererForPerformance.canonical_json(metrics),
     )
   end
+end
+
+@testset "32-size compact source summary stays within the JSON budget" begin
+  summary = compact_performance_summary(32)
+  summary_bytes = RendererForPerformance.canonical_json(summary) * "\n"
+  per_size = summary["data"]["modular_data"]["per_size"]
+  family = only(summary["data"]["modular_data"]["size_dependence"]["shape_families"])
+
+  @test length(summary["data"]["system_sizes"]) == 32
+  @test length(family["rows"]) == 31
+  @test ncodeunits(summary_bytes) <= MAXIMUM_SOURCE_SUMMARY_BYTES
+  @test count(record -> record["s"]["representative_matrix"] !== nothing, per_size) == 1
+  @test count(record -> record["t"]["representative_matrix"] !== nothing, per_size) == 1
+  @test count(record -> !isempty(record["fusion"]["nonzero_rule_sets"]), per_size) == 1
 end
 
 end # module

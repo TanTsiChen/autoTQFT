@@ -242,6 +242,12 @@ end
     for index in 1:30
   ]
   report, diagnostic, claims, _, _ = pipeline_report_artifact(restart_records)
+  diagnostic["data"]["criteria"][1]["source_artifacts"] = Any[Dict{String, Any}(
+    "artifact_type" => "ground-space-v1",
+    "artifact_id" => "ground.size-l24",
+    "path" => "$(TEST_RUN_PREFIX)/ground-size-l24.json",
+    "sha256" => TEST_SHA_A,
+  )]
   written = Dict{String, String}()
   writer = function (role, contents, digest)
     written[digest] = contents
@@ -267,6 +273,43 @@ end
   @test !occursin("\"coefficient\":[", rendered.markdown)
   @test rendered.inline_usage["within_budget"]
   @test rendered.objective_language_lint["passed"]
+  for heading in (
+    "# Detailed Numerical Check Report",
+    "## Calculation details",
+    "## Checks performed",
+    "## Checks that could not be completed",
+    "## Conclusions supported by the checks",
+    "## Optional comparison with known results",
+    "## Large saved result files",
+    "## Files used for this report",
+  )
+    @test occursin(heading, rendered.markdown)
+  end
+  @test occursin("| Check | System size or calculation part | Status | Measured value | Calculated value | Required limit | Why | Source file |", rendered.markdown)
+  @test occursin("| Conclusion | Status |", rendered.markdown)
+  @test occursin("MES restart summary (`mes.restart_summary`)", rendered.markdown)
+  @test occursin("Conclusion MES reproduced (`claim.mes_reproduced`)", rendered.markdown)
+  @test occursin("$(TEST_RUN_PREFIX)/ground-size-l24.json", rendered.markdown)
+  @test occursin("Ground size l24 [ground.size-l24]", rendered.markdown)
+  @test occursin("Numerical checks (`BLIND_DIAGNOSTIC`)", rendered.markdown)
+  @test occursin("Numerical checks file v2 (`observable-diagnostic-v2`)", rendered.markdown)
+  @test occursin("MES checks (`diagnostic.mes`)", rendered.markdown)
+  @test occursin("Saved data file:", rendered.markdown)
+  @test !occursin("Payload:", rendered.markdown)
+  @test !occursin("payload-required", rendered.markdown)
+  for forbidden in (
+    "Lattice Numerics Diagnostic Report", "Report metadata", "Criterion diagnostics",
+    "Missing-data ledger", "Claim ledger", "Post-seal benchmark appendix",
+    "External payloads", "Artifact ledger", "Selector", "Quantifier", "Decision rule",
+  )
+    @test !occursin(forbidden, rendered.markdown)
+  end
+  for code in (
+    "REPORTED", "INSUFFICIENT_DATA", "ESTABLISHED", "NOT_EVALUATED",
+    "NOT_APPLICABLE", "UNRESOLVED",
+  )
+    @test !occursin(Regex("\\b$(code)\\b"), rendered.markdown)
+  end
 
   report_hash = bytes2hex(sha256(codeunits(RendererForTest.canonical_json(report) * "\n")))
   receipt_data = RendererForTest.rendering_receipt_data(

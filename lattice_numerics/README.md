@@ -1,10 +1,43 @@
 # Lattice Numerics
 
-`lattice_numerics` is the numerical-realization knowledge base for finite
-lattice calculations. It separates physical model facts, reusable observable
-workflows, numerical-method stages, geometry and representation adapters,
-callable implementations, environments, compute resources, and ignored run
-artifacts.
+lattice_numerics reads a lattice Hamiltonian, runs the available numerical
+calculations, and writes a short report of the results.
+
+## Quick start
+
+Provide either a built-in model, a model description stored elsewhere in this
+repository, or an external `model.md` file. The model description states the
+Hamiltonian, boundary conditions, system sizes, and requested calculations.
+
+The project can report ground-state degeneracy, the excitation gap, Modular S
+and T matrices, fusion rules, and how those results change with system size
+when the selected method supplies the required data. The normal result is saved
+as two files:
+
+```text
+lattice_numerics/work/<source>/<method>/<run>/outputs/summary/
+├── numerical_validation_summary.json
+└── numerical_validation_summary.md
+```
+
+The JSON file keeps the precise numerical record. The Markdown file explains
+the same result in a short form intended for a person to read.
+
+Starting a new calculation clears the temporary
+`lattice_numerics/work/` folder. Copy any result that must be kept before
+starting another calculation. If required solver code, software, or computing
+resources are missing, the command stops without claiming a physical result
+and explains what is needed next.
+
+Computer setup is local by default. The setup command records existing
+software without installing packages:
+
+```bash
+julia lattice_numerics/tools/init_resources.jl --all-environments
+julia lattice_numerics/tools/probe_resources.jl
+```
+
+## Developer details
 
 Read `lattice_numerics/AGENTS.md` before agent-driven work. That file owns the
 global lifecycle and safety rules. Algorithmic details are loaded on demand

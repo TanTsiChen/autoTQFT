@@ -192,6 +192,7 @@ end
 
 function validate_ground(ground, declared_sizes, context)
   seen = Set{String}()
+  all_records_trusted = true
   for record in ground["per_size"]
     size_id = String(record["size_id"])
     size_id in declared_sizes || error("Ground record names an undeclared system size.")
@@ -208,9 +209,31 @@ function validate_ground(ground, declared_sizes, context)
     ratio = get(record, "splitting_to_gap_ratio", nothing)
     upper = get(record, "splitting_to_gap_ratio_upper", nothing)
     status = String(record["status"])
-    if q == 1
+    coverage = String(metric["sector_coverage_status"])
+    excluded = Bool(metric["excluded_state_evidence"])
+    if coverage == "INCOMPLETE"
+      all_records_trusted = false
+      ratio === nothing && upper === nothing && status == "INSUFFICIENT_DATA" || error(
+        "Incomplete sector coverage requires null ratios and INSUFFICIENT_DATA status.",
+      )
+      continue
+    elseif coverage == "UNRESOLVED"
+      all_records_trusted = false
+      ratio === nothing && upper === nothing && status == "UNRESOLVED" || error(
+        "Unresolved sector coverage requires null ratios and UNRESOLVED status.",
+      )
+      continue
+    elseif !(coverage in ("COMPLETE_FINITE_SPACE", "LOW_ENERGY_COVERED"))
+      error("Ground source has unsupported sector coverage status $(coverage).")
+    elseif !excluded
+      all_records_trusted = false
+      ratio === nothing && upper === nothing && status == "INSUFFICIENT_DATA" || error(
+        "Missing excluded-state evidence requires null ratios and INSUFFICIENT_DATA status.",
+      )
+      continue
+    elseif q == 1
       ratio === nothing && upper === nothing && status == "NOT_APPLICABLE" || error(
-        "q=1 requires null ratios and NOT_APPLICABLE status.",
+        "A covered q=1 result requires null ratios and NOT_APPLICABLE status.",
       )
       continue
     end
@@ -218,10 +241,14 @@ function validate_ground(ground, declared_sizes, context)
       metric, "width_to_gap_ratio", "multiplet_width", "edge_excitation_gap",
     )
     if ratio === nothing
+      all_records_trusted = false
       status in ("INSUFFICIENT_DATA", "UNRESOLVED") || error(
         "A null splitting-to-gap ratio requires an insufficient or unresolved status.",
       )
     else
+      status == "REPORTED" || error(
+        "A replayed splitting-to-gap ratio requires REPORTED status.",
+      )
       expected_ratio === nothing && error("Displayed ratio cannot be replayed from its source.")
       isapprox(
         finite_real(ratio, "splitting-to-gap ratio"), expected_ratio;
@@ -239,6 +266,18 @@ function validate_ground(ground, declared_sizes, context)
         rtol = RATIO_RTOL, atol = RATIO_ATOL,
       ) || error("Displayed ratio upper bound differs from its source.")
     end
+  end
+  if !all_records_trusted
+    String(ground["status"]) == "PARTIAL" || error(
+      "Untrusted ground records require a PARTIAL section.",
+    )
+    dependence = ground["size_dependence"]
+    String(dependence["degeneracy_consistency"]) == "UNRESOLVED" || error(
+      "Untrusted ground records cannot claim a global degeneracy conclusion.",
+    )
+    String(dependence["ratio_trend_status"]) == "INSUFFICIENT_DATA" || error(
+      "Untrusted ground records cannot claim a splitting-to-gap trend.",
+    )
   end
   for reference in get(ground["size_dependence"], "source_refs", Any[])
     resolve_reference(context, reference, "Ground size-dependence reference")

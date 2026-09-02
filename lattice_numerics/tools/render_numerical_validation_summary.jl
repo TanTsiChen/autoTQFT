@@ -172,7 +172,9 @@ end
 function numerical_summary_render_main(args)
   require_arity(
     args, 2, 3,
-    "render_numerical_validation_summary.jl <request.json> <numerical_validation_summary.md> [rendering_receipt.json|-]",
+    "render_numerical_validation_summary.jl request.json numerical_validation_summary.md";
+    reason = "This command needs an input file and an output file.",
+    example = "julia lattice_numerics/tools/render_numerical_validation_summary.jl request.json numerical_validation_summary.md",
   )
   args[2] == "-" && error("Numerical summary rendering requires a file-backed Markdown output.")
   request = read_json(args[1])
@@ -248,8 +250,18 @@ function numerical_summary_render_main(args)
   end
   write_files_transactionally(output_files)
   length(args) == 3 && args[3] == "-" && write_json("-", receipt)
+  println(stderr, "The readable numerical summary was created.")
+  println(stderr, "Markdown: $(args[2])")
+  if length(args) == 3 && args[3] != "-"
+    println(stderr, "Audit record: $(args[3])")
+  end
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
-  exit(run_cli(numerical_summary_render_main, ARGS))
+  exit(run_cli(
+    numerical_summary_render_main,
+    ARGS;
+    action = "create the readable numerical summary",
+    next_step = "Use the JSON summary and request file from one calculation, then try again.",
+  ))
 end

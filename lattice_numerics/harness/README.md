@@ -1,7 +1,21 @@
 # Lattice Numerics Diagnostic Harness
 
-This package contains the callable, source-blind post-processing used to
-resolve policies and sources, evaluate criterion and claim records, assemble
+This package reads already checked numerical result files and turns them into a
+short results summary or, when explicitly requested, a detailed check report.
+It also provides the shared validation, rendering, export, and temporary-work
+folder helpers used by the command-line tools. It does not solve a Hamiltonian
+or perform a new physical calculation.
+
+## Developer details
+
+In this document, *source-blind* means that a check does not use a known answer
+to choose among numerical results. A *typed result file* is JSON whose format
+and scientific role are registered by the project. A *parent* is an input
+result file, and a *child* is a result derived from it. These terms describe the
+internal data flow; normal user-facing reports use plain wording instead.
+
+The package contains callable source-blind post-processing used to resolve
+policies and sources, evaluate checks and supported conclusions, assemble
 campaign diagnostics, render bounded reports, and export deterministic
 diagnostic packages.
 

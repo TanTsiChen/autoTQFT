@@ -172,10 +172,10 @@ function copy_environment(
   source_path = repository_path(repository_root, source_relative_path)
   destination_path = repository_path(repository_root, destination_relative_path)
   if isfile(destination_path) && !force
-    return "Preserved", destination_relative_path
+    return :preserved, destination_relative_path
   end
 
-  action = isfile(destination_path) ? "Updated" : "Created"
+  action = isfile(destination_path) ? :updated : :created
   write_bytes_atomically(destination_path, read(source_path))
   return action, destination_relative_path
 end
@@ -200,8 +200,8 @@ function normalized_existing_profile(profile, profile_id, force)
   schema_version = get(profile, "schema_version", nothing)
   schema_version == "resource-profile-v2" && return profile
   force || error(
-    "Existing profile uses an older schema; rerun with --force to migrate its " *
-    "static fields.",
+    "The saved setup was created by an older project version. " *
+    "Run the setup command again with --force.",
   )
 
   migrated = new_local_profile(profile_id)
@@ -255,9 +255,19 @@ function write_profile_atomically(profile_path, profile)
   end
 end
 
-function run_initializer()
-  options = parse_options(ARGS)
-  repository_root = find_repository_root()
+function software_name(environment_id)
+  environment_id == "dmrg" && return "DMRG"
+  environment_id == "ed" && return "Exact-diagonalization"
+  environment_id == "diagnostics" && return "Result-processing"
+  return replace(String(environment_id), '_' => ' ')
+end
+
+function run_initializer(
+  arguments = ARGS;
+  repository_root = find_repository_root(),
+  output = stdout,
+)
+  options = parse_options(arguments)
   registry = load_environment_registry(repository_root)
   selected = selected_environment_ids(options, registry)
 
@@ -292,22 +302,63 @@ function run_initializer()
       options.force,
     )
     environment_map[environment_id] = destination_relative_path
-    println("$(action) environment $(environment_id): $(destination_relative_path)")
+    if action == :preserved
+      println(
+        output,
+        "The $(software_name(environment_id)) software settings were already " *
+        "present and were left unchanged.",
+      )
+    else
+      println(
+        output,
+        "The $(software_name(environment_id)) software settings were saved to " *
+        "$(destination_relative_path).",
+      )
+    end
   end
   profile["environments"] = environment_map
   write_profile_atomically(profile_path, profile)
-  println("Wrote static resource profile: $(profile_relative_path)")
-  println("No packages were installed and no dynamic capabilities were probed.")
+  setup_directory = replace(dirname(profile_relative_path), '\\' => '/') * "/"
+  println(output, "The computer setup was saved to $(setup_directory).")
+  println(output, "Setup finished.")
+  println(output, "No packages were installed.")
+  println(output, "This step did not test whether the software can run.")
+  return profile_relative_path
+end
+
+function initialization_error_reason(exception)
+  technical = lowercase(sprint(showerror, exception))
+  occursin("older project version", technical) &&
+    return "The saved setup was created by an older project version."
+  occursin("git is required", technical) &&
+    return "Git is required to find the project files."
+  occursin("unsupported option", technical) &&
+    return "A command option was not recognized."
+  occursin("unknown environment", technical) &&
+    return "The requested software setup is not available."
+  return "The computer setup could not be saved."
+end
+
+function print_initialization_error(io, exception)
+  println(io, "Could not save the computer setup.")
+  println(io, "Reason: $(initialization_error_reason(exception))")
+  technical = lowercase(sprint(showerror, exception))
+  if occursin("older project version", technical)
+    println(io, "Next step: Run the setup command again with --force.")
+  else
+    println(io, "Next step: Check the command options and try again.")
+  end
+  if get(ENV, "LATTICE_NUMERICS_DEBUG", "") == "1"
+    println(io, "Technical details: $(sprint(showerror, exception))")
+  end
+  return nothing
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
   try
     run_initializer()
   catch exception
-    message = exception isa ErrorException ?
-              sprint(showerror, exception) :
-              "Resource initialization failed."
-    println(stderr, "Error: $(message)")
+    print_initialization_error(stderr, exception)
     exit(1)
   end
 end

@@ -1,15 +1,27 @@
 module NumericalSummaryTests
 
+using SHA
 using Test
+import JSON3
 
 const HARNESS_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
+const REPOSITORY_ROOT = normpath(joinpath(HARNESS_ROOT, "..", ".."))
 
 module SummaryHarness
 const SUMMARY_HARNESS_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 include(joinpath(SUMMARY_HARNESS_ROOT, "src", "reporting", "NumericalSummary.jl"))
 end
 
+module ArtifactValidationHarness
+const ARTIFACT_VALIDATION_REPOSITORY_ROOT = normpath(joinpath(@__DIR__, "..", "..", "..", ".."))
+include(joinpath(
+  ARTIFACT_VALIDATION_REPOSITORY_ROOT,
+  "lattice_numerics", "tools", "validate_artifact.jl",
+))
+end
+
 const SummaryForTest = SummaryHarness.NumericalSummary
+const ArtifactValidationForTest = ArtifactValidationHarness
 const RAW_ASSEMBLE_SUMMARY = SummaryForTest.assemble_numerical_validation_summary
 const SUMMARY_SNAPSHOT_SHA = repeat("a", 64)
 const SUMMARY_SOURCE_SHA = repeat("b", 64)
@@ -60,6 +72,16 @@ function summary_binding(artifact; path = "$(SUMMARY_RUN_PREFIX)/$(artifact["art
   return result
 end
 
+function materialize_summary_binding!(binding, directory)
+  artifact_id = String(binding["artifact"]["artifact_id"])
+  path = joinpath(directory, "$(artifact_id).json")
+  bytes = JSON3.write(binding["artifact"]) * "\n"
+  write(path, bytes)
+  binding["path"] = replace(relpath(path, REPOSITORY_ROOT), '\\' => '/')
+  binding["sha256"] = bytes2hex(sha256(codeunits(bytes)))
+  return binding
+end
+
 function validation_binding(bindings; checks = Any[Dict{String, Any}(
   "check_id" => "scientific-parent-closure",
   "status" => "PASS",
@@ -104,6 +126,7 @@ function ground_spec(
   q = 2, splitting = q == 1 ? 0.0 : 0.2, gap = 2.0,
   splitting_upper = q == 1 ? 0.0 : 0.3, gap_lower = 1.5,
   ratio = :auto, ratio_upper = :auto, excluded = true,
+  coverage = "COMPLETE_FINITE_SPACE",
   ground_space_artifact_id = "ground.$(size_id)",
 )
   ratio_value = ratio === :auto ?
@@ -130,6 +153,7 @@ function ground_spec(
       "width_to_gap_ratio" => ratio_value,
       "width_to_gap_ratio_upper" => upper_value,
       "excluded_state_evidence" => excluded,
+      "sector_coverage_status" => coverage,
     ),
   )
 end
@@ -275,7 +299,9 @@ function fusion_branch(branch_id; ring_class = "z2-ring", survives = true)
     ],
     "conjugation_map" => [0, 1],
     "fusion_ring_isomorphism_class" => ring_class,
-    "finite_size_quality_grade" => Dict{String, Any}("evaluated_metrics" => metrics),
+    "finite_size_quality_grade" => Dict{String, Any}(
+      "grade" => "FINITE_SIZE_ACCEPTABLE", "evaluated_metrics" => metrics,
+    ),
     "denominator_minimum" => 0.5,
     "denominator_safety_threshold" => 1.0e-8,
     "nearest_integer_error" => error_value,
@@ -291,7 +317,7 @@ function modular_s_binding(
   artifact_id, branch_pair_id;
   size_id = "size-1", ground_id = "ground.size-1",
   shape_family_id = "square", size_metric_value = 4.0, N_sites = 16,
-  quality_status = "PASS", alignment_status = "UNIQUE",
+  quality_status = "PASS", alignment_status = "ALIGNED",
   matrix = complex_matrix([[1.0 + 0im, 0im], [0im, -1.0 + 0im]]),
   verlinde_branches = Any[],
 )
@@ -304,6 +330,7 @@ function modular_s_binding(
         "branch_pair_id" => branch_pair_id,
         "pairing_status" => "BLIND_VALID",
         "common_ground_space" => deepcopy(parent),
+        "conditioning" => Dict{String, Any}("status" => "ACCEPTABLE"),
       ),
       "matrix_records" => Dict{String, Any}(
         "blind_convention_aligned" => Dict{String, Any}(
@@ -319,10 +346,38 @@ function modular_s_binding(
         "matrix_role" => "blind_convention_aligned",
         "status" => "PASS",
       )],
+      "verlinde_enumeration_receipt" => Dict{String, Any}(
+        "status" => "COMPLETE",
+        "enumeration_complete" => true,
+      ),
       "quality_status" => quality_status,
       "verlinde_branches" => verlinde_branches,
     );
     parents = Any[parent],
+  )
+  return summary_binding(
+    artifact;
+    size_id = size_id,
+    shape_family_id = shape_family_id,
+    size_metric_value = size_metric_value,
+    N_sites = N_sites,
+    ground_space_artifact_id = ground_id,
+  )
+end
+
+function legacy_modular_s_binding(
+  artifact_id;
+  size_id = "size-1", ground_id = "ground.size-1",
+  shape_family_id = "square", size_metric_value = 4.0, N_sites = 16,
+)
+  artifact = summary_artifact(
+    "modular-s-v1",
+    artifact_id,
+    Dict{String, Any}(
+      "result_matrix" => complex_matrix([[1.0 + 0im, 0im], [0im, -1.0 + 0im]]),
+      "quality_status" => "PASS",
+    );
+    parents = Any[summary_parent("ground-space-v1", ground_id)],
   )
   return summary_binding(
     artifact;
@@ -386,11 +441,104 @@ end
   nonpositive = summary_binding(ground_series_from_specs([
     ground_spec("size-1", 4.0, 16; gap = 0.0, ratio = nothing, ratio_upper = nothing),
   ]))
-  nonpositive_record = only(validated_summary(
+  nonpositive_ground = validated_summary(
     summary_metadata(); ground_space_series = nonpositive,
-  )["ground_state_degeneracy"]["per_size"])
+  )["ground_state_degeneracy"]
+  nonpositive_record = only(nonpositive_ground["per_size"])
   @test nonpositive_record["splitting_to_gap_ratio"] === nothing
   @test nonpositive_record["status"] == "UNRESOLVED"
+  @test "some ground-state results lack enough evidence for a complete comparison" in
+    nonpositive_ground["size_dependence"]["limitations"]
+  @test all(
+    limitation -> !occursin("sector coverage is incomplete", limitation),
+    nonpositive_ground["size_dependence"]["limitations"],
+  )
+end
+
+@testset "ground projection respects sector coverage before candidate dimension" begin
+  low_energy = summary_binding(ground_series_from_specs([
+    ground_spec("size-1", 4.0, 16; coverage = "LOW_ENERGY_COVERED"),
+  ]))
+  low_energy_record = only(validated_summary(
+    summary_metadata(); ground_space_series = low_energy,
+  )["ground_state_degeneracy"]["per_size"])
+  @test low_energy_record["status"] == "REPORTED"
+  @test low_energy_record["splitting_to_gap_ratio"] == 0.1
+
+  incomplete = summary_binding(ground_series_from_specs([
+    ground_spec("size-1", 4.0, 16; coverage = "INCOMPLETE"),
+  ]))
+  incomplete_ground = validated_summary(
+    summary_metadata(); ground_space_series = incomplete,
+  )["ground_state_degeneracy"]
+  incomplete_record = only(incomplete_ground["per_size"])
+  @test incomplete_record["status"] == "INSUFFICIENT_DATA"
+  @test incomplete_record["splitting_to_gap_ratio"] === nothing
+  @test !haskey(incomplete_record, "splitting_to_gap_ratio_upper")
+  @test incomplete_ground["status"] == "PARTIAL"
+  @test incomplete_ground["size_dependence"]["degeneracy_consistency"] == "UNRESOLVED"
+
+  unresolved = summary_binding(ground_series_from_specs([
+    ground_spec("size-1", 4.0, 16; coverage = "UNRESOLVED"),
+  ]))
+  unresolved_ground = validated_summary(
+    summary_metadata(); ground_space_series = unresolved,
+  )["ground_state_degeneracy"]
+  @test only(unresolved_ground["per_size"])["status"] == "UNRESOLVED"
+  @test unresolved_ground["size_dependence"]["status"] == "UNRESOLVED"
+
+  mixed = summary_binding(ground_series_from_specs([
+    ground_spec("size-1", 4.0, 16),
+    ground_spec("size-2", 5.0, 25; coverage = "INCOMPLETE"),
+  ]))
+  mixed_ground = validated_summary(
+    summary_metadata(["size-1", "size-2"]); ground_space_series = mixed,
+  )["ground_state_degeneracy"]
+  @test mixed_ground["status"] == "PARTIAL"
+  @test mixed_ground["size_dependence"]["status"] == "INSUFFICIENT_DATA"
+  @test mixed_ground["size_dependence"]["degeneracy_consistency"] == "UNRESOLVED"
+
+  q1_unexcluded = summary_binding(ground_series_from_specs([
+    ground_spec(
+      "size-1", 4.0, 16; q = 1, excluded = false,
+      coverage = "LOW_ENERGY_COVERED",
+    ),
+  ]))
+  q1_ground = validated_summary(
+    summary_metadata(); ground_space_series = q1_unexcluded,
+  )["ground_state_degeneracy"]
+  q1_record = only(q1_ground["per_size"])
+  @test q1_record["status"] == "INSUFFICIENT_DATA"
+  @test q1_record["splitting_to_gap_ratio"] === nothing
+  @test "some ground-state results lack enough evidence for a complete comparison" in
+    q1_ground["size_dependence"]["limitations"]
+  @test all(
+    limitation -> !occursin("sector coverage is incomplete", limitation),
+    q1_ground["size_dependence"]["limitations"],
+  )
+
+  parent_output_root = joinpath(
+    REPOSITORY_ROOT,
+    "lattice_numerics", "work", "source-test", "ed", "test-run", "outputs",
+  )
+  mkpath(parent_output_root)
+  mktempdir(parent_output_root; prefix = "ground-coverage-closure-") do artifact_directory
+    materialize_summary_binding!(q1_unexcluded, artifact_directory)
+    validation = validation_binding([q1_unexcluded])
+    only(validation["artifact"]["parent_artifacts"])["sha256"] = q1_unexcluded["sha256"]
+    materialize_summary_binding!(validation, artifact_directory)
+    envelope = SummaryForTest.assemble_numerical_validation_summary_artifact(
+      summary_metadata();
+      ground_space_series = q1_unexcluded,
+      evidence_validation = validation,
+    )
+    @test ArtifactValidationForTest.validate_numerical_summary_artifact(
+      envelope, REPOSITORY_ROOT,
+    )
+    @test ArtifactValidationForTest.LatticeNumericsHarness.validate_numerical_summary_closure(
+      envelope; repository_root = REPOSITORY_ROOT,
+    )
+  end
 end
 
 @testset "ground ratios replay without duplicated sequences or fit diagnostics" begin
@@ -428,6 +576,22 @@ end
   )
 end
 
+@testset "physical metadata orders numeric-looking size IDs" begin
+  specs = [
+    ground_spec("size-10", 10.0, 100; L1 = 10, L2 = 10),
+    ground_spec("size-2", 2.0, 4; L1 = 2, L2 = 2),
+  ]
+  ground = summary_binding(ground_series_from_specs(reverse(specs)))
+  summary = validated_summary(
+    summary_metadata(["size-10", "size-2"]); ground_space_series = ground,
+  )
+  @test summary["system_sizes"] == ["size-2", "size-10"]
+  @test [record["size_id"] for record in summary["ground_state_degeneracy"]["per_size"]] ==
+    ["size-2", "size-10"]
+  @test [record["size_id"] for record in summary["modular_data"]["per_size"]] ==
+    ["size-2", "size-10"]
+end
+
 @testset "unique and ambiguous S retain IDs without matrix duplication" begin
   ground = summary_binding(ground_series_from_specs([ground_spec("size-1", 4.0, 16)]))
   unique_s = modular_s_binding("modular-s.one", "s.branch.1")
@@ -456,6 +620,107 @@ end
   @test ambiguous["branch_ids"] == ["s.branch.1", "s.branch.2"]
   @test ambiguous["representative_matrix"] === nothing
   @test length(ambiguous["matrix_refs"]) == 2
+
+  unresolved_cases = Any[
+    (
+      "alignment ambiguity",
+      modular_s_binding(
+        "modular-s.alignment-ambiguous", "s.alignment-ambiguous";
+        alignment_status = "AMBIGUOUS",
+      ),
+      "UNRESOLVED", "PASS",
+    ),
+    (
+      "quality ambiguity",
+      modular_s_binding(
+        "modular-s.quality-ambiguous", "s.quality-ambiguous";
+        quality_status = "AMBIGUOUS",
+      ),
+      "UNRESOLVED", "AMBIGUOUS",
+    ),
+    (
+      "diagnostic only",
+      modular_s_binding(
+        "modular-s.diagnostic", "s.diagnostic";
+        quality_status = "DIAGNOSTIC_ONLY",
+      ),
+      "DIAGNOSTIC_ONLY", "DIAGNOSTIC_ONLY",
+    ),
+    (
+      "invalid output",
+      modular_s_binding(
+        "modular-s.invalid", "s.invalid";
+        quality_status = "OUTPUT_INVALID",
+        matrix = "unvalidated matrix payload",
+      ),
+      "UNAVAILABLE", "OUTPUT_INVALID",
+    ),
+  ]
+  for (label, binding, expected_status, expected_quality) in unresolved_cases
+    case_summary = validated_summary(
+      summary_metadata(); ground_space_series = ground, modular_s = [binding],
+    )
+    projection = only(case_summary["modular_data"]["per_size"])["s"]
+    @test projection["status"] == expected_status
+    @test projection["quality_status"] == expected_quality
+    @test length(projection["branch_ids"]) == 1
+    @test length(projection["matrix_refs"]) == 1
+    @test projection["representative_matrix"] === nothing
+    @test projection["status"] != "AMBIGUOUS"
+  end
+
+  for (conditioning_status, expected_status) in (
+    "ILL_CONDITIONED" => "DIAGNOSTIC_ONLY",
+    "SINGULAR" => "UNAVAILABLE",
+    "UNRESOLVED" => "UNRESOLVED",
+  )
+    binding = modular_s_binding(
+      "modular-s.conditioning-$(lowercase(conditioning_status))",
+      "s.conditioning-$(lowercase(conditioning_status))";
+      matrix = "conditioning-rejected matrix",
+    )
+    binding["artifact"]["data"]["branch_pair"]["conditioning"]["status"] =
+      conditioning_status
+    case_summary = validated_summary(
+      summary_metadata(); ground_space_series = ground, modular_s = [binding],
+    )
+    projection = only(case_summary["modular_data"]["per_size"])["s"]
+    @test projection["status"] == expected_status
+    @test length(projection["branch_ids"]) == 1
+    @test length(projection["matrix_refs"]) == 1
+    @test projection["representative_matrix"] === nothing
+  end
+
+  invalid_sibling = modular_s_binding(
+    "modular-s.invalid-sibling", "s.invalid-sibling";
+    quality_status = "OUTPUT_INVALID", matrix = "unvalidated sibling matrix",
+  )
+  unresolved_sibling = modular_s_binding(
+    "modular-s.unresolved-sibling", "s.unresolved-sibling";
+    alignment_status = "UNRESOLVED",
+  )
+  for sibling in (invalid_sibling, unresolved_sibling)
+    mixed_summary = validated_summary(
+      summary_metadata(); ground_space_series = ground,
+      modular_s = [unique_s, sibling],
+    )
+    mixed = only(mixed_summary["modular_data"]["per_size"])["s"]
+    @test mixed["status"] == "AVAILABLE"
+    @test mixed["quality_status"] == "PASS"
+    @test mixed["branch_ids"] == ["s.branch.1"]
+    @test length(mixed["matrix_refs"]) == 1
+    @test mixed["representative_matrix"] !== nothing
+  end
+
+  legacy = legacy_modular_s_binding("modular-s.legacy")
+  legacy_summary = validated_summary(
+    summary_metadata(); ground_space_series = ground, modular_s = [legacy],
+  )
+  legacy_projection = only(legacy_summary["modular_data"]["per_size"])["s"]
+  @test legacy_projection["status"] == "AVAILABLE"
+  @test legacy_projection["branch_ids"] == ["modular-s.legacy"]
+  @test legacy_projection["representative_matrix"] !== nothing
+  @test only(legacy_projection["matrix_refs"])["source_locator"] == "/data/result_matrix"
 end
 
 @testset "T is independently reportable when joint S/T compatibility is unresolved" begin
@@ -479,6 +744,19 @@ end
   @test projection["candidate_ids"] == ["t.1", "t.2", "t.3"]
   @test projection["representative_matrix"] === nothing
   @test length(projection["matrix_refs"]) == 3
+
+  unidentified_t = deepcopy(t)
+  only(unidentified_t["artifact"]["data"]["admissible_candidates"])[
+    "vacuum_label_status"
+  ] = "UNRESOLVED"
+  unidentified_summary = validated_summary(
+    summary_metadata(); ground_space_series = ground, modular_t = [unidentified_t],
+  )
+  unidentified = only(unidentified_summary["modular_data"]["per_size"])["t"]
+  @test unidentified["status"] == "UNRESOLVED"
+  @test unidentified["candidate_ids"] == ["t.1"]
+  @test unidentified["representative_matrix"] === nothing
+  @test length(unidentified["matrix_refs"]) == 1
 end
 
 @testset "mapping-class-without-MES route authorizes independent T" begin
@@ -527,6 +805,182 @@ end
     "/data/verlinde_branches/0/rounded_fusion_table"
 end
 
+@testset "fusion keeps unresolved evidence without copying unvalidated rules" begin
+  ground = summary_binding(ground_series_from_specs([ground_spec("size-1", 4.0, 16)]))
+  single_branch = fusion_branch("fusion.single-ambiguous")
+  single_branch["branch_status"] = "AMBIGUOUS"
+  single_branch["rounded_fusion_table"] = "unvalidated fusion payload"
+  single = modular_s_binding(
+    "modular-s.single-ambiguous", "s.single-ambiguous";
+    verlinde_branches = Any[single_branch],
+  )
+  single["artifact"]["data"]["verlinde_enumeration_receipt"] = Dict{String, Any}(
+    "status" => "PARTIAL", "enumeration_complete" => false,
+  )
+  single_summary = validated_summary(
+    summary_metadata(); ground_space_series = ground, modular_s = [single],
+  )
+  single_projection = only(single_summary["modular_data"]["per_size"])["fusion"]
+  @test single_projection["status"] == "UNRESOLVED"
+  @test single_projection["branch_ids"] == ["fusion.single-ambiguous"]
+  @test isempty(single_projection["table_refs"])
+  @test isempty(single_projection["isomorphism_classes"])
+  @test isempty(single_projection["nonzero_rule_sets"])
+
+  branches = Any[]
+  for id in ("fusion.ambiguous-a", "fusion.ambiguous-b")
+    branch = fusion_branch(id)
+    branch["branch_status"] = "AMBIGUOUS"
+    push!(branches, branch)
+  end
+  multiple = modular_s_binding(
+    "modular-s.multiple-ambiguous", "s.multiple-ambiguous";
+    verlinde_branches = branches,
+  )
+  multiple_summary = validated_summary(
+    summary_metadata(); ground_space_series = ground, modular_s = [multiple],
+  )
+  multiple_projection = only(multiple_summary["modular_data"]["per_size"])["fusion"]
+  @test multiple_projection["status"] == "AMBIGUOUS"
+  @test multiple_projection["branch_ids"] == [
+    "fusion.ambiguous-a", "fusion.ambiguous-b",
+  ]
+  @test isempty(multiple_projection["table_refs"])
+  @test isempty(multiple_projection["nonzero_rule_sets"])
+
+  diagnostic_branch = fusion_branch("fusion.diagnostic-grade")
+  diagnostic_branch["finite_size_quality_grade"]["grade"] = "DIAGNOSTIC_ONLY"
+  diagnostic = modular_s_binding(
+    "modular-s.diagnostic-fusion", "s.diagnostic-fusion";
+    verlinde_branches = Any[diagnostic_branch],
+  )
+  diagnostic_summary = validated_summary(
+    summary_metadata(); ground_space_series = ground, modular_s = [diagnostic],
+  )
+  diagnostic_projection = only(diagnostic_summary["modular_data"]["per_size"])["fusion"]
+  @test diagnostic_projection["status"] == "DIAGNOSTIC_ONLY"
+  @test diagnostic_projection["branch_ids"] == ["fusion.diagnostic-grade"]
+  @test isempty(diagnostic_projection["table_refs"])
+  @test isempty(diagnostic_projection["nonzero_rule_sets"])
+
+  for (sibling_status, expected_status) in (
+    "AMBIGUOUS" => "AMBIGUOUS", "UNRESOLVED" => "UNRESOLVED",
+  )
+    good = fusion_branch("fusion.primary-with-sibling")
+    sibling = fusion_branch("fusion.$(lowercase(sibling_status))-sibling")
+    sibling["branch_status"] = sibling_status
+    binding = modular_s_binding(
+      "modular-s.primary-with-$(lowercase(sibling_status))", "s.with-sibling";
+      verlinde_branches = Any[good, sibling],
+    )
+    summary = validated_summary(
+      summary_metadata(); ground_space_series = ground, modular_s = [binding],
+    )
+    projection = only(summary["modular_data"]["per_size"])["fusion"]
+    @test projection["status"] == expected_status
+    @test projection["branch_ids"] == sort!([
+      "fusion.primary-with-sibling", "fusion.$(lowercase(sibling_status))-sibling",
+    ])
+    @test projection["isomorphism_classes"] == ["z2-ring"]
+    @test isempty(projection["table_refs"])
+    @test isempty(projection["nonzero_rule_sets"])
+  end
+
+  rejected = fusion_branch("fusion.rejected-status")
+  rejected["branch_status"] = "FAIL"
+  rejected["associativity_status"] = "UNRESOLVED"
+  rejected_only = modular_s_binding(
+    "modular-s.rejected-status", "s.rejected-status";
+    verlinde_branches = Any[rejected],
+  )
+  rejected_summary = validated_summary(
+    summary_metadata(); ground_space_series = ground, modular_s = [rejected_only],
+  )
+  rejected_projection = only(rejected_summary["modular_data"]["per_size"])["fusion"]
+  @test rejected_projection["status"] == "UNAVAILABLE"
+  @test rejected_projection["branch_ids"] == ["fusion.rejected-status"]
+  @test isempty(rejected_projection["table_refs"])
+
+  unresolved_sibling = fusion_branch("fusion.unresolved-sibling")
+  unresolved_sibling["branch_status"] = "UNRESOLVED"
+  mixed = modular_s_binding(
+    "modular-s.rejected-and-unresolved", "s.rejected-and-unresolved";
+    verlinde_branches = Any[rejected, unresolved_sibling],
+  )
+  mixed_summary = validated_summary(
+    summary_metadata(); ground_space_series = ground, modular_s = [mixed],
+  )
+  mixed_projection = only(mixed_summary["modular_data"]["per_size"])["fusion"]
+  @test mixed_projection["status"] == "UNRESOLVED"
+  @test mixed_projection["branch_ids"] == [
+    "fusion.rejected-status", "fusion.unresolved-sibling",
+  ]
+  @test isempty(mixed_projection["table_refs"])
+  @test isempty(mixed_projection["nonzero_rule_sets"])
+
+  receipt_only = modular_s_binding(
+    "modular-s.receipt-unresolved", "s.receipt-unresolved";
+    verlinde_branches = Any[],
+  )
+  receipt_only["artifact"]["data"]["verlinde_enumeration_receipt"] = Dict{String, Any}(
+    "status" => "UNRESOLVED", "enumeration_complete" => false,
+  )
+  receipt_summary = validated_summary(
+    summary_metadata(); ground_space_series = ground, modular_s = [receipt_only],
+  )
+  receipt_projection = only(receipt_summary["modular_data"]["per_size"])["fusion"]
+  @test receipt_projection["status"] == "UNRESOLVED"
+  @test isempty(receipt_projection["branch_ids"])
+  @test isempty(receipt_projection["table_refs"])
+  @test isempty(receipt_projection["nonzero_rule_sets"])
+end
+
+@testset "partial Verlinde enumeration cannot publish a final fusion rule set" begin
+  parent_output_root = joinpath(
+    REPOSITORY_ROOT,
+    "lattice_numerics", "work", "source-test", "ed", "test-run", "outputs",
+  )
+  mkpath(parent_output_root)
+  mktempdir(parent_output_root; prefix = "summary-closure-") do artifact_directory
+    ground = summary_binding(ground_series_from_specs([ground_spec("size-1", 4.0, 16)]))
+    partial_s = modular_s_binding(
+      "modular-s.partial-verlinde", "s.partial-verlinde";
+      verlinde_branches = Any[fusion_branch("fusion.known-good")],
+    )
+    partial_s["artifact"]["data"]["verlinde_enumeration_receipt"] = Dict{String, Any}(
+      "status" => "PARTIAL", "enumeration_complete" => false,
+    )
+    materialize_summary_binding!(ground, artifact_directory)
+    materialize_summary_binding!(partial_s, artifact_directory)
+    validation = validation_binding([ground, partial_s])
+    for (parent, binding) in zip(
+      validation["artifact"]["parent_artifacts"], (ground, partial_s),
+    )
+      parent["sha256"] = binding["sha256"]
+    end
+    materialize_summary_binding!(validation, artifact_directory)
+
+    envelope = SummaryForTest.assemble_numerical_validation_summary_artifact(
+      summary_metadata();
+      ground_space_series = ground,
+      modular_s = [partial_s],
+      evidence_validation = validation,
+    )
+    fusion = only(envelope["data"]["modular_data"]["per_size"])["fusion"]
+    @test fusion["status"] == "UNRESOLVED"
+    @test fusion["branch_ids"] == ["fusion.known-good"]
+    @test fusion["isomorphism_classes"] == ["z2-ring"]
+    @test isempty(fusion["table_refs"])
+    @test isempty(fusion["nonzero_rule_sets"])
+    @test ArtifactValidationForTest.validate_numerical_summary_artifact(
+      envelope, REPOSITORY_ROOT,
+    )
+    @test ArtifactValidationForTest.LatticeNumericsHarness.validate_numerical_summary_closure(
+      envelope; repository_root = REPOSITORY_ROOT,
+    )
+  end
+end
+
 @testset "largest validation-ready size is presentation representative" begin
   specs = [
     ground_spec("size-1", 4.0, 16),
@@ -534,26 +988,103 @@ end
     ground_spec("rect-1", 4.5, 20; family = "rectangle", L1 = 4, L2 = 5),
   ]
   ground = summary_binding(ground_series_from_specs(specs))
-  s1 = modular_s_binding("modular-s.small", "s.small")
+  s1 = modular_s_binding(
+    "modular-s.small", "s.small";
+    verlinde_branches = Any[fusion_branch("fusion.small")],
+  )
   s2 = modular_s_binding(
     "modular-s.large", "s.large";
     size_id = "size-2", ground_id = "ground.size-2", size_metric_value = 5.0, N_sites = 25,
+    verlinde_branches = Any[fusion_branch("fusion.large")],
   )
   sr = modular_s_binding(
     "modular-s.rect", "s.rect";
     size_id = "rect-1", ground_id = "ground.rect-1",
     shape_family_id = "rectangle", size_metric_value = 4.5, N_sites = 20,
   )
+  t1 = modular_t_binding("modular-t.small", ["t.small"])
+  t2 = modular_t_binding(
+    "modular-t.large", ["t.large"];
+    size_id = "size-2", ground_id = "ground.size-2", size_metric_value = 5.0,
+    N_sites = 25,
+  )
   summary = validated_summary(
     summary_metadata(["size-1", "size-2", "rect-1"]);
     ground_space_series = ground,
     modular_s = [s1, s2, sr],
+    modular_t = [t1, t2],
   )
   representatives = Dict(
     item["shape_family_id"] => item["size_id"]
     for item in summary["modular_data"]["representative_sizes"]
   )
+  @test length(representatives) ==
+    length(summary["modular_data"]["representative_sizes"])
   @test representatives == Dict("rectangle" => "rect-1", "square" => "size-2")
+  per_size = Dict(record["size_id"] => record for record in summary["modular_data"]["per_size"])
+  @test per_size["size-1"]["s"]["representative_matrix"] === nothing
+  @test per_size["size-1"]["t"]["representative_matrix"] === nothing
+  @test isempty(per_size["size-1"]["fusion"]["nonzero_rule_sets"])
+  @test per_size["size-2"]["s"]["representative_matrix"] !== nothing
+  @test per_size["size-2"]["t"]["representative_matrix"] !== nothing
+  @test length(per_size["size-2"]["fusion"]["nonzero_rule_sets"]) == 1
+  @test per_size["rect-1"]["s"]["representative_matrix"] !== nothing
+end
+
+@testset "S T and distinct fusion results choose display sizes independently" begin
+  specs = [
+    ground_spec("size-2", 2.0, 4; L1 = 2, L2 = 2),
+    ground_spec("size-4", 4.0, 16; L1 = 4, L2 = 4),
+    ground_spec("size-6", 6.0, 36; L1 = 6, L2 = 6),
+  ]
+  ground = summary_binding(ground_series_from_specs(specs))
+  small_s = modular_s_binding(
+    "modular-s.size-2", "s.size-2";
+    size_id = "size-2", ground_id = "ground.size-2", size_metric_value = 2.0,
+    N_sites = 4,
+    verlinde_branches = Any[
+      fusion_branch("fusion.a.small"; ring_class = "class-a"),
+      fusion_branch("fusion.b.small"; ring_class = "class-b"),
+    ],
+  )
+  larger_fusion_only = modular_s_binding(
+    "modular-s.size-4", "s.size-4";
+    size_id = "size-4", ground_id = "ground.size-4", size_metric_value = 4.0,
+    N_sites = 16, quality_status = "UNRESOLVED",
+    verlinde_branches = Any[
+      fusion_branch("fusion.a.large"; ring_class = "class-a"),
+    ],
+  )
+  large_t = modular_t_binding(
+    "modular-t.size-6", ["t.size-6"];
+    size_id = "size-6", ground_id = "ground.size-6", size_metric_value = 6.0,
+    N_sites = 36,
+  )
+  summary = validated_summary(
+    summary_metadata(["size-2", "size-4", "size-6"]);
+    ground_space_series = ground,
+    modular_s = [small_s, larger_fusion_only],
+    modular_t = [large_t],
+  )
+  per_size = Dict(record["size_id"] => record for record in summary["modular_data"]["per_size"])
+
+  @test per_size["size-2"]["s"]["representative_matrix"] !== nothing
+  @test per_size["size-4"]["s"]["representative_matrix"] === nothing
+  @test per_size["size-6"]["t"]["representative_matrix"] !== nothing
+  @test Set(
+    rule_set["isomorphism_class"]
+    for rule_set in per_size["size-2"]["fusion"]["nonzero_rule_sets"]
+  ) == Set(["class-b"])
+  @test Set(
+    rule_set["isomorphism_class"]
+    for rule_set in per_size["size-4"]["fusion"]["nonzero_rule_sets"]
+  ) == Set(["class-a"])
+  @test isempty(per_size["size-6"]["fusion"]["nonzero_rule_sets"])
+  representatives = summary["modular_data"]["representative_sizes"]
+  @test length(representatives) == 1
+  @test only(representatives) == Dict{String, Any}(
+    "shape_family_id" => "square", "size_id" => "size-6",
+  )
 end
 
 @testset "source firewall and non-finite values fail closed" begin
@@ -631,6 +1162,79 @@ function compact_series_data()
     "outcome" => "STABLE",
     "limitations" => String[],
   )
+end
+
+function summary_with_modular_series_outcome(outcome)
+  specs = [ground_spec("size-1", 4.0, 16), ground_spec("size-2", 5.0, 25)]
+  ground = summary_binding(ground_series_from_specs(specs))
+  modular_s = Any[
+    modular_s_binding(
+      "modular-s.series-small", "s.small";
+      verlinde_branches = Any[fusion_branch("fusion.small")],
+    ),
+    modular_s_binding(
+      "modular-s.series-large", "s.large";
+      size_id = "size-2", ground_id = "ground.size-2",
+      size_metric_value = 5.0, N_sites = 25,
+      verlinde_branches = Any[fusion_branch("fusion.large")],
+    ),
+  ]
+  modular_t = Any[
+    modular_t_binding("modular-t.series-small", ["t.small"]),
+    modular_t_binding(
+      "modular-t.series-large", ["t.large"];
+      size_id = "size-2", ground_id = "ground.size-2",
+      size_metric_value = 5.0, N_sites = 25,
+    ),
+  ]
+  data = compact_series_data()
+  data["outcome"] = outcome
+  only(data["size_dependence"])["status"] = outcome
+  only(only(data["size_dependence"])["rows"])["status"] = outcome
+  series_parents = Any[
+    summary_parent(
+      binding["artifact"]["artifact_type"], binding["artifact"]["artifact_id"];
+      path = binding["path"],
+    )
+    for binding in Any[ground, modular_s..., modular_t...]
+  ]
+  series = summary_binding(summary_artifact(
+    "modular-data-series-v1", "modular-series.$(lowercase(outcome))", data;
+    parents = series_parents,
+  ))
+  return validated_summary(
+    summary_metadata(["size-1", "size-2"]);
+    ground_space_series = ground,
+    modular_s = modular_s,
+    modular_t = modular_t,
+    modular_data_series = series,
+  )
+end
+
+@testset "Modular series availability preserves inconsistent and partial outcomes" begin
+  inconsistent = summary_with_modular_series_outcome("INCONSISTENT")
+  inconsistent_dependence = inconsistent["modular_data"]["size_dependence"]
+  @test inconsistent_dependence["status"] == "AVAILABLE"
+  @test inconsistent_dependence["outcome"] == "INCONSISTENT"
+  @test inconsistent["modular_data"]["status"] == "COMPLETE"
+
+  partial = summary_with_modular_series_outcome("PARTIAL")
+  partial_dependence = partial["modular_data"]["size_dependence"]
+  @test partial_dependence["status"] == "AVAILABLE"
+  @test partial_dependence["outcome"] == "PARTIAL"
+  @test partial["modular_data"]["status"] == "PARTIAL"
+
+  for (outcome, expected_status) in (
+    "AMBIGUOUS" => "AMBIGUOUS",
+    "INSUFFICIENT_DATA" => "INSUFFICIENT_DATA",
+    "UNRESOLVED" => "UNRESOLVED",
+  )
+    summary = summary_with_modular_series_outcome(outcome)
+    dependence = summary["modular_data"]["size_dependence"]
+    @test dependence["outcome"] == outcome
+    @test dependence["status"] == expected_status
+    @test summary["modular_data"]["status"] == "PARTIAL"
+  end
 end
 
 @testset "compact Modular series validation is O(N) and lightweight" begin

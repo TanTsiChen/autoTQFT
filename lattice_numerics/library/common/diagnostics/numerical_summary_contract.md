@@ -110,10 +110,14 @@ The assembler and lightweight validator check a displayed ratio against
 The conservative bound is checked similarly from the corresponding upper and
 lower bounds.
 
-For `q = 1`, the concise ratio and optional upper bound are null and the
-status is `NOT_APPLICABLE`. A zero ratio must not be presented as evidence for
-a degenerate ground space. A missing or nonpositive gap yields a null ratio
-with `INSUFFICIENT_DATA` or `UNRESOLVED`.
+Complete finite-space coverage and validated low-energy coverage may support a
+main per-size result. Incomplete or unresolved sector coverage is downgraded
+before the candidate dimension is interpreted. For `q = 1`, trusted coverage
+and excluded-state evidence give a null concise ratio and optional upper bound
+with `NOT_APPLICABLE`; without that evidence the record remains insufficient
+or unresolved. A zero ratio must not be presented as evidence for a degenerate
+ground space. A missing or nonpositive gap yields a null ratio with
+`INSUFFICIENT_DATA` or `UNRESOLVED`.
 
 Ground size dependence stores only its status, physical size metric,
 shape-family handling, degeneracy consistency, ratio-trend status, optional
@@ -121,6 +125,8 @@ validated fit or estimate, confidence interval, and compact limitations. The
 per-size arrays already contain the ordered numerical sequence, so the JSON
 does not duplicate it. Bootstrap records, leave-one-out results, model spread,
 and complete fit inventories stay in `finite-size-scaling-v1`.
+Global count and trend conclusions are suppressed whenever any participating
+per-size record lacks enough evidence for a complete comparison.
 
 ## Modular projection
 
@@ -131,7 +137,7 @@ interpretation.
 
 For each size:
 
-- unique validated S or T may retain one representative matrix;
+- unique validated S or T keeps its status, stable IDs, and source references;
 - ambiguous S retains all branch IDs and source references but no copied
   candidate matrices;
 - ambiguous T retains all candidate IDs and source references but no copied
@@ -142,10 +148,23 @@ For each size:
   surviving ring isomorphism class, with dense tables referenced in their
   parents.
 
+Within each shape family, S and T select their largest available display sizes
+independently. Each distinct fusion result likewise selects its own largest
+available size. Only those selected records keep copied matrices or sparse
+fusion rules; other sizes retain the machine-readable IDs, counts, statuses,
+and source references without duplicating display data. One T candidate whose
+vacuum or phase remains unresolved is `UNRESOLVED`; two or more candidates are
+`AMBIGUOUS`.
+
 Fusion may be displayed only from a `SURVIVES` branch evaluated on the
-`blind_convention_aligned` matrix role with passing recorded quality metrics.
-The concise assembler does not derive a new fusion tensor or choose a class by
-benchmark proximity.
+`blind_convention_aligned` matrix role with an accepted finite-size grade and
+passing recorded quality metrics. The enumeration must be complete, and no
+ambiguous or unresolved sibling branch may leave another result open. Otherwise
+the concise output retains only status and stable IDs, not copied rules or table
+references. A Modular S matrix is likewise copied only when pairing,
+conditioning, transformation replay, alignment replay, and quality checks all
+pass. The concise assembler does not derive a new fusion tensor or choose a
+class by benchmark proximity.
 
 For presentation, each shape family selects its largest validation-ready size
 using the existing physical ordering. This selector changes presentation only;
@@ -163,11 +182,16 @@ compatible result. Multiple S branches or T candidates remain `AMBIGUOUS`;
 the series retains their IDs without a Cartesian candidate search or
 minimum-distance selection.
 
+Only the main blind-convention-aligned S matrix, or the explicitly marked
+legacy main matrix, participates in concise comparison. Raw overlap,
+Lowdin-conditioned, and polar-unitary diagnostic matrices remain in the source
+result file.
+
 T comparison records each size's own anyon permutation and their shared
 canonical label order. The two permutations may differ. Each is applied to
 its own matrix before comparison. Without a validated common canonical order,
 cross-size T is `UNRESOLVED` while the independent per-size T results remain
-available.
+available. The series never invents labels when the shared order is missing.
 
 Direct T comparison removes no phase. Projective comparison may remove one
 common unit-modulus scalar and never independent row or column phases.
@@ -195,30 +219,34 @@ ties, or reassemble and compare the entire summary.
 The high-level Markdown structure is:
 
 ```markdown
-# Numerical Validation Summary
+# Numerical Results Summary
 
 ## 1. Ground-state degeneracy
 
-## 2. Modular data
+## 2. Modular S and T matrices
 
 ## Limitations
 ```
 
-Metadata appears on one compact line. The ground table has Size, Degeneracy q,
-Splitting / gap, and Status columns. Its size sequences are derived from the
-per-size records and are not serialized again as JSON.
+Metadata appears on three short lines. The ground table explains the
+splitting-to-gap ratio and uses Size, Candidate ground states, Splitting / gap,
+and What this means columns. Its size sequences are derived from the per-size
+records and are not serialized again as JSON.
 
-Default Markdown inlines at most one representative S matrix and one
-representative T matrix in total. Ambiguity is shown with stable IDs and a
-reference to the recorded sources. Fusion renders sparse equations and at most
-one rule set per distinct isomorphism class. Modular size dependence is a
-table of reference-relative rows, never a dumped comparison ledger.
+Default Markdown translates machine status codes into complete plain-language
+phrases. It does not expose internal IDs, file-graph terms, source locations,
+or raw status codes. It inlines at most one S matrix and one T matrix in total.
+Ambiguity is shown as a count while stable IDs remain in JSON. Fusion renders
+sparse equations and at most one rule set per distinct result. Modular size
+dependence explains comparison with the largest completed size and never dumps
+the comparison ledger.
 
 Repeated limitations are aggregated, normal `NOT_APPLICABLE` route results
 are not warning text, and at most eight data-relevant limitations are shown.
-The hard Markdown limit is 64 KiB; the ordinary eight-size target is below
-16 KiB. Detailed values that exceed the inline budget remain in JSON or typed
-parents instead of making a scientifically valid run fail.
+The hard Markdown limit is 64 KiB; the ordinary eight-size JSON target is 256
+KiB and the Markdown target is below 16 KiB. Detailed values that exceed the
+inline budget remain in source result files instead of making a scientifically
+valid run fail.
 
 ## Lifecycle and implementation boundary
 

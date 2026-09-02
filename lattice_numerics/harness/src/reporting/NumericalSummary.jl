@@ -299,13 +299,21 @@ function project_ground_space(ground_binding, scaling_binding)
     gap = finite_real(get(metric, "edge_excitation_gap", nothing), "edge excitation gap"; allow_nothing = true)
     excluded = Bool(get(metric, "excluded_state_evidence", false))
     source_ratio = get(metric, "width_to_gap_ratio", nothing)
+    coverage = String(get(metric, "sector_coverage_status", "UNRESOLVED"))
+    trusted_coverage = coverage in ("COMPLETE_FINITE_SPACE", "LOW_ENERGY_COVERED")
 
     ratio = nothing
     status = "INSUFFICIENT_DATA"
-    if q == 1
-      status = "NOT_APPLICABLE"
+    if coverage == "INCOMPLETE"
+      status = "INSUFFICIENT_DATA"
+    elseif coverage == "UNRESOLVED"
+      status = "UNRESOLVED"
+    elseif !trusted_coverage
+      error("Unsupported sector coverage status $(coverage) for $(size_id).")
     elseif !excluded
       status = "INSUFFICIENT_DATA"
+    elseif q == 1
+      status = "NOT_APPLICABLE"
     elseif gap === nothing
       status = "INSUFFICIENT_DATA"
     elseif gap <= 0
@@ -324,7 +332,7 @@ function project_ground_space(ground_binding, scaling_binding)
     source_upper = get(metric, "width_to_gap_ratio_upper", nothing)
     splitting_upper = get(metric, "multiplet_width_upper", nothing)
     gap_lower = get(metric, "edge_excitation_gap_lower", nothing)
-    if q > 1 && excluded && source_upper !== nothing &&
+    if trusted_coverage && q > 1 && excluded && source_upper !== nothing &&
         splitting_upper !== nothing && gap_lower !== nothing
       splitting_upper = finite_real(splitting_upper, "multiplet width upper bound")
       gap_lower = finite_real(gap_lower, "edge excitation gap lower bound")
@@ -358,7 +366,12 @@ function project_ground_space(ground_binding, scaling_binding)
   end
 
   ratio_quantity, _ = scaling_quantity(scaling_binding, "width_to_gap_ratio")
-  trend_status = ratio_quantity === nothing ? "INSUFFICIENT_DATA" :
+  trusted_records = [
+    record for record in records
+    if String(record["status"]) in ("REPORTED", "NOT_APPLICABLE")
+  ]
+  all_records_trusted = length(trusted_records) == length(records)
+  trend_status = ratio_quantity === nothing || !all_records_trusted ? "INSUFFICIENT_DATA" :
     String(ratio_quantity["extrapolation_status"])
   quantitative = trend_status in ("QUANTITATIVE", "LOW_CONFIDENCE", "MODEL_DEPENDENT")
   selected_fit = quantitative ? get(ratio_quantity, "selected_fit", nothing) : nothing
@@ -371,15 +384,20 @@ function project_ground_space(ground_binding, scaling_binding)
     sort!(unique(String.(get(ratio_quantity, "limitations", Any[]))))
 
   family_counts = Dict{String, Int}()
-  for record in records
+  for record in trusted_records
     family = String(record["shape_family_id"])
     family_counts[family] = get(family_counts, family, 0) + 1
   end
-  comparable = shape_family_handling == "JOINT_EXPLICIT_MODEL" ? length(records) >= 2 :
+  comparable = shape_family_handling == "JOINT_EXPLICIT_MODEL" ? length(trusted_records) >= 2 :
     any(count >= 2 for count in values(family_counts))
-  dependence_status = comparable ? "AVAILABLE" : "INSUFFICIENT_DATA"
+  dependence_status = comparable ? "AVAILABLE" :
+    any(record -> String(record["status"]) == "UNRESOLVED", records) ?
+      "UNRESOLVED" : "INSUFFICIENT_DATA"
   limitations = copy(trend_limitations)
   size_metric === nothing && push!(limitations, "size metric identity is unavailable")
+  all_records_trusted || push!(
+    limitations, "some ground-state results lack enough evidence for a complete comparison",
+  )
   comparable || push!(limitations, "cross-size dependence requires compatible system sizes")
   source_refs = Any[source_reference(ground_binding, "/data", "ground_space_series")]
   scaling_binding === nothing || push!(source_refs, source_reference(
@@ -395,7 +413,8 @@ function project_ground_space(ground_binding, scaling_binding)
       "status" => dependence_status,
       "size_metric" => size_metric,
       "shape_family_handling" => shape_family_handling,
-      "degeneracy_consistency" => String(get(data, "dimension_consistency", "UNRESOLVED")),
+      "degeneracy_consistency" => all_records_trusted ?
+        String(get(data, "dimension_consistency", "UNRESOLVED")) : "UNRESOLVED",
       "ratio_trend_status" => trend_status,
       "selected_fit" => selected_fit,
       "thermodynamic_estimate" => estimate,
@@ -491,7 +510,7 @@ function project_s_for_size(bindings; missing_status = "INSUFFICIENT_DATA")
     "status" => String(missing_status), "quality_status" => nothing,
     "branch_ids" => String[], "representative_matrix" => nothing, "matrix_refs" => Any[],
   )
-  selected = Any[]
+  evidence = Any[]
   has_v2 = any(binding -> String(binding["artifact"]["artifact_type"]) == "modular-s-v2", bindings)
   for (index, binding) in enumerate(bindings)
     artifact, _, _ = binding_parts(
@@ -503,44 +522,76 @@ function project_s_for_size(bindings; missing_status = "INSUFFICIENT_DATA")
       pair = data["branch_pair"]
       matrix_record = data["matrix_records"]["blind_convention_aligned"]
       evaluation = matching_quality_evaluation(data)
-      validate_complex_matrix(matrix_record["matrix"], "modular_s[$(index)] blind matrix")
-      valid = String(pair["pairing_status"]) == "BLIND_VALID" &&
-        String(matrix_record["transformation_replay_status"]) == "PASS" &&
-        String(data["blind_alignment_receipt"]["alignment_replay_status"]) == "PASS" &&
-        String(evaluation["status"]) == "PASS" &&
-        String(data["quality_status"]) in ("PASS", "AMBIGUOUS")
-      valid && push!(selected, Dict{String, Any}(
+      alignment = data["blind_alignment_receipt"]
+      pairing_status = String(pair["pairing_status"])
+      matrix_replay = String(matrix_record["transformation_replay_status"])
+      alignment_replay = String(alignment["alignment_replay_status"])
+      alignment_status = String(alignment["status"])
+      evaluation_status = String(evaluation["status"])
+      quality = String(data["quality_status"])
+      conditioning_status = String(pair["conditioning"]["status"])
+      state = if quality == "OUTPUT_INVALID" || matrix_replay == "FAIL" ||
+          alignment_replay == "FAIL" || evaluation_status == "FAIL" ||
+          conditioning_status == "SINGULAR"
+        "INVALID"
+      elseif pairing_status in ("AMBIGUOUS", "UNRESOLVED") ||
+          matrix_replay == "UNRESOLVED" || alignment_replay == "UNRESOLVED" ||
+          alignment_status in ("AMBIGUOUS", "UNRESOLVED") ||
+          evaluation_status == "UNRESOLVED" || quality in ("AMBIGUOUS", "UNRESOLVED") ||
+          conditioning_status == "UNRESOLVED"
+        "UNRESOLVED"
+      elseif evaluation_status == "DIAGNOSTIC_ONLY" || quality == "DIAGNOSTIC_ONLY" ||
+          conditioning_status == "ILL_CONDITIONED"
+        "DIAGNOSTIC_ONLY"
+      elseif pairing_status == "BLIND_VALID" && matrix_replay == "PASS" &&
+          alignment_replay == "PASS" && alignment_status == "ALIGNED" &&
+          evaluation_status == "PASS" && quality == "PASS" &&
+          conditioning_status == "ACCEPTABLE"
+        "USABLE"
+      else
+        "INVALID"
+      end
+      state == "USABLE" &&
+        validate_complex_matrix(matrix_record["matrix"], "modular_s[$(index)] blind matrix")
+      push!(evidence, Dict{String, Any}(
         "id" => String(pair["branch_pair_id"]),
-        "matrix" => matrix_record["matrix"],
-        "quality" => String(data["quality_status"]),
-        "ambiguous" => String(data["blind_alignment_receipt"]["status"]) == "AMBIGUOUS" ||
-          String(data["quality_status"]) == "AMBIGUOUS",
+        "matrix" => state == "USABLE" ? matrix_record["matrix"] : nothing,
+        "quality" => quality,
+        "state" => state,
         "ref" => source_reference(
           binding, "/data/matrix_records/blind_convention_aligned/matrix", "modular_s[$(index)]",
         ),
       ))
     else
-      validate_complex_matrix(data["result_matrix"], "modular_s[$(index)] result matrix")
       quality = String(data["quality_status"])
-      quality in ("PASS", "AMBIGUOUS") && push!(selected, Dict{String, Any}(
+      state = quality == "PASS" ? "USABLE" : quality in ("AMBIGUOUS", "UNRESOLVED") ?
+        "UNRESOLVED" : "INVALID"
+      state == "USABLE" &&
+        validate_complex_matrix(data["result_matrix"], "modular_s[$(index)] result matrix")
+      push!(evidence, Dict{String, Any}(
         "id" => String(artifact["artifact_id"]),
-        "matrix" => data["result_matrix"],
+        "matrix" => state == "USABLE" ? data["result_matrix"] : nothing,
         "quality" => quality,
-        "ambiguous" => quality == "AMBIGUOUS",
+        "state" => state,
         "ref" => source_reference(binding, "/data/result_matrix", "modular_s[$(index)]"),
       ))
     end
   end
-  sort!(selected; by = item -> (item["id"], source_ref_key(item["ref"])))
-  ambiguous = length(selected) > 1 || any(item -> Bool(item["ambiguous"]), selected)
-  status = isempty(selected) ? "DIAGNOSTIC_ONLY" : ambiguous ? "AMBIGUOUS" : "AVAILABLE"
-  qualities = sort!(unique(String(item["quality"]) for item in selected))
+  sort!(evidence; by = item -> (item["id"], source_ref_key(item["ref"])))
+  usable = [item for item in evidence if item["state"] == "USABLE"]
+  usable_ids = unique(String(item["id"]) for item in usable)
+  states = Set(String(item["state"]) for item in evidence)
+  status = length(usable_ids) > 1 ? "AMBIGUOUS" : !isempty(usable) ? "AVAILABLE" :
+    "UNRESOLVED" in states ? "UNRESOLVED" :
+    "DIAGNOSTIC_ONLY" in states ? "DIAGNOSTIC_ONLY" : "UNAVAILABLE"
+  retained = isempty(usable) ? evidence : usable
+  qualities = sort!(unique(String(item["quality"]) for item in retained))
   return Dict{String, Any}(
     "status" => status,
     "quality_status" => isempty(qualities) ? nothing : length(qualities) == 1 ? only(qualities) : "AMBIGUOUS",
-    "branch_ids" => sort!(unique(String(item["id"]) for item in selected)),
-    "representative_matrix" => status == "AVAILABLE" ? only(selected)["matrix"] : nothing,
-    "matrix_refs" => unique_source_refs([item["ref"] for item in selected]),
+    "branch_ids" => sort!(unique(String(item["id"]) for item in retained)),
+    "representative_matrix" => status == "AVAILABLE" ? first(usable)["matrix"] : nothing,
+    "matrix_refs" => unique_source_refs([item["ref"] for item in retained]),
   )
 end
 
@@ -574,7 +625,8 @@ function project_t_for_size(bindings; missing_status = "INSUFFICIENT_DATA")
   unique_result = length(bindings) == 1 && length(candidates) == 1 &&
     length(unique(outcomes)) == 1 && only(outcomes) == "UNIQUELY_IDENTIFIED" &&
     only(candidates)["vacuum"] == "IDENTIFIED" && only(candidates)["phase"] == "IDENTIFIED"
-  status = isempty(candidates) ? "UNRESOLVED" : unique_result ? "AVAILABLE" : "AMBIGUOUS"
+  status = isempty(candidates) ? "UNRESOLVED" : length(candidates) == 1 ?
+    (unique_result ? "AVAILABLE" : "UNRESOLVED") : "AMBIGUOUS"
   quality = isempty(outcomes) ? nothing : length(unique(outcomes)) == 1 ? only(outcomes) : "AMBIGUOUS"
   return Dict{String, Any}(
     "status" => status,
@@ -607,6 +659,9 @@ function fusion_branch_primary(branch)
     "associativity_status", "conjugation_consistency_status", "commutativity_status",
   )) || return false
   metrics = branch["finite_size_quality_grade"]["evaluated_metrics"]
+  String(branch["finite_size_quality_grade"]["grade"]) in (
+    "REFERENCE_GRADE", "FINITE_SIZE_ACCEPTABLE",
+  ) || return false
   !isempty(metrics) && all(metric_replays, metrics) || return false
   metrics_by_id = Dict(String(metric["metric_id"]) => metric for metric in metrics)
   for (metric_id, field) in (
@@ -651,6 +706,8 @@ end
 
 function project_fusion_for_size(bindings; missing_status = "INSUFFICIENT_DATA")
   primary = Any[]
+  evidence = Any[]
+  receipt_states = String[]
   has_v2 = false
   for (index, binding) in enumerate(bindings)
     artifact, _, _ = binding_parts(
@@ -658,17 +715,51 @@ function project_fusion_for_size(bindings; missing_status = "INSUFFICIENT_DATA")
     )
     String(artifact["artifact_type"]) == "modular-s-v2" || continue
     has_v2 = true
-    for (branch_index, branch) in enumerate(get(artifact_data(artifact), "verlinde_branches", Any[]))
-      fusion_branch_primary(branch) || continue
-      push!(primary, Dict{String, Any}(
+    data = artifact_data(artifact)
+    receipt = data["verlinde_enumeration_receipt"]
+    receipt_status = String(receipt["status"])
+    push!(receipt_states, receipt_status == "COMPLETE" && Bool(receipt["enumeration_complete"]) ?
+      "COMPLETE" : "UNRESOLVED")
+    for (branch_index, branch) in enumerate(get(data, "verlinde_branches", Any[]))
+      is_primary = fusion_branch_primary(branch)
+      branch_status = String(branch["branch_status"])
+      check_statuses = String[String(branch[field]) for field in (
+        "associativity_status", "conjugation_consistency_status", "commutativity_status",
+      )]
+      metric_statuses = String[
+        String(metric["status"])
+        for metric in branch["finite_size_quality_grade"]["evaluated_metrics"]
+      ]
+      state = if is_primary
+        "PRIMARY"
+      elseif branch_status == "FAIL"
+        "UNAVAILABLE"
+      elseif branch_status == "AMBIGUOUS" || "AMBIGUOUS" in check_statuses
+        "AMBIGUOUS"
+      elseif branch_status == "UNRESOLVED" || "UNRESOLVED" in check_statuses ||
+          "UNRESOLVED" in metric_statuses || branch["identity_object"] === nothing
+        "UNRESOLVED"
+      elseif String(branch["evaluated_matrix_role"]) != "blind_convention_aligned" ||
+          String(get(branch["finite_size_quality_grade"], "grade", "")) == "DIAGNOSTIC_ONLY"
+        "DIAGNOSTIC_ONLY"
+      else
+        "UNAVAILABLE"
+      end
+      ref = source_reference(
+        binding, "/data/verlinde_branches/$(branch_index - 1)/rounded_fusion_table",
+        "modular_s[$(index)]",
+      )
+      push!(evidence, Dict{String, Any}(
+        "branch_id" => String(branch["branch_id"]), "state" => state, "ref" => ref,
+      ))
+      is_primary || continue
+      entry = Dict{String, Any}(
         "branch_id" => String(branch["branch_id"]),
         "class" => String(branch["fusion_ring_isomorphism_class"]),
         "rules" => sparse_fusion_rules(branch["rounded_fusion_table"], "rounded fusion table"),
-        "ref" => source_reference(
-          binding, "/data/verlinde_branches/$(branch_index - 1)/rounded_fusion_table",
-          "modular_s[$(index)]",
-        ),
-      ))
+        "ref" => ref,
+      )
+      push!(primary, entry)
     end
   end
   sort!(primary; by = item -> (item["class"], item["branch_id"], source_ref_key(item["ref"])))
@@ -682,15 +773,40 @@ function project_fusion_for_size(bindings; missing_status = "INSUFFICIENT_DATA")
       "rules" => representative["rules"],
     ))
   end
-  status = isempty(primary) ? (has_v2 ? "UNAVAILABLE" : isempty(bindings) ? String(missing_status) : "NOT_APPLICABLE") :
-    length(classes) == 1 ? "AVAILABLE" : "AMBIGUOUS"
+  incomplete_enumeration = has_v2 && "UNRESOLVED" in receipt_states
+  evidence_ids = unique(String(item["branch_id"]) for item in evidence)
+  evidence_states = Set(String(item["state"]) for item in evidence)
+  ambiguous_competition = "AMBIGUOUS" in evidence_states && length(evidence_ids) > 1
+  unresolved_competition = "UNRESOLVED" in evidence_states
+  uncertain_sibling = !isempty(primary) && (ambiguous_competition || unresolved_competition)
+  if incomplete_enumeration || uncertain_sibling
+    status = length(classes) > 1 || ambiguous_competition ? "AMBIGUOUS" : "UNRESOLVED"
+    rule_sets = Any[]
+  elseif isempty(primary)
+    if !has_v2
+      status = isempty(bindings) ? String(missing_status) : "NOT_APPLICABLE"
+    else
+      states = Set(String(item["state"]) for item in evidence)
+      ambiguous_count = length(unique(
+        String(item["branch_id"]) for item in evidence if item["state"] == "AMBIGUOUS"
+      ))
+      status = ambiguous_count > 0 && length(evidence_ids) > 1 ? "AMBIGUOUS" :
+        "UNRESOLVED" in states || "AMBIGUOUS" in states || "UNRESOLVED" in receipt_states ?
+          "UNRESOLVED" : "DIAGNOSTIC_ONLY" in states ? "DIAGNOSTIC_ONLY" : "UNAVAILABLE"
+    end
+  else
+    status = length(classes) == 1 ? "AVAILABLE" : "AMBIGUOUS"
+  end
+  primary_reported = !isempty(primary) && !incomplete_enumeration && !uncertain_sibling
+  retained = primary_reported ? primary : evidence
   return Dict{String, Any}(
     "status" => status,
-    "quality_status" => isempty(primary) ? nothing : "PASS",
-    "branch_ids" => sort!(unique(String(item["branch_id"]) for item in primary)),
+    "quality_status" => !primary_reported ?
+      (status in ("AMBIGUOUS", "UNRESOLVED", "DIAGNOSTIC_ONLY") ? status : nothing) : "PASS",
+    "branch_ids" => sort!(unique(String(item["branch_id"]) for item in retained)),
     "isomorphism_classes" => classes,
     "nonzero_rule_sets" => rule_sets,
-    "table_refs" => unique_source_refs([item["ref"] for item in primary]),
+    "table_refs" => primary_reported ? unique_source_refs([item["ref"] for item in primary]) : Any[],
   )
 end
 
@@ -938,8 +1054,11 @@ function modular_series_projection(series_binding)
   data = artifact_data(artifact)
   validate_modular_data_series_semantics(data)
   outcome = String(data["outcome"])
-  status = outcome == "STABLE" ? "AVAILABLE" : outcome == "AMBIGUOUS" ? "AMBIGUOUS" :
-    outcome == "INSUFFICIENT_DATA" ? "INSUFFICIENT_DATA" : "UNRESOLVED"
+  status = outcome in ("STABLE", "INCONSISTENT", "PARTIAL") ? "AVAILABLE" :
+    outcome == "AMBIGUOUS" ? "AMBIGUOUS" :
+    outcome == "INSUFFICIENT_DATA" ? "INSUFFICIENT_DATA" :
+    outcome == "UNRESOLVED" ? "UNRESOLVED" :
+    error("Unsupported modular-data-series outcome $(outcome).")
   return Dict{String, Any}(
     "status" => status,
     "outcome" => outcome,
@@ -980,30 +1099,90 @@ function project_validation_gate(validation_binding, scientific_bindings)
   )
 end
 
-function representative_sizes(per_size)
+display_size_key(record) = (
+  Float64(record["size_metric_value"]), Int(record["N_sites"]), String(record["size_id"]),
+)
+
+function representative_display_selection(per_size)
   families = sort!(unique(
     String(record["shape_family_id"]) for record in per_size
     if record["shape_family_id"] !== nothing
   ))
-  result = Any[]
+  s_size_by_family = Dict{String, String}()
+  t_size_by_family = Dict{String, String}()
+  fusion_size_by_result = Dict{Tuple{String, String}, String}()
+  representatives = Any[]
   for family in families
+    family_records = [record for record in per_size if record["shape_family_id"] == family]
     ready = [
-      record for record in per_size
-      if record["shape_family_id"] == family && any(
+      record for record in family_records
+      if any(
         observable -> String(record[observable]["status"]) in ("AVAILABLE", "AMBIGUOUS"),
         ("s", "t", "fusion"),
       )
     ]
-    isempty(ready) && continue
-    selected = last(sort!(ready; by = record -> (
-      Float64(record["size_metric_value"]), Int(record["N_sites"]), String(record["size_id"]),
-    )))
-    push!(result, Dict{String, Any}(
-      "shape_family_id" => family,
-      "size_id" => String(selected["size_id"]),
-    ))
+    if !isempty(ready)
+      representative = last(sort(ready; by = display_size_key))
+      push!(representatives, Dict{String, Any}(
+        "shape_family_id" => family,
+        "size_id" => String(representative["size_id"]),
+      ))
+    end
+    for (observable, selected_by_family) in (
+      ("s", s_size_by_family), ("t", t_size_by_family),
+    )
+      ready = [
+        record for record in family_records
+        if record[observable]["representative_matrix"] !== nothing
+      ]
+      isempty(ready) && continue
+      selected = last(sort(ready; by = display_size_key))
+      size_id = String(selected["size_id"])
+      selected_by_family[family] = size_id
+    end
+    for record in family_records
+      for rule_set in record["fusion"]["nonzero_rule_sets"]
+        result_key = (family, String(rule_set["isomorphism_class"]))
+        if !haskey(fusion_size_by_result, result_key)
+          fusion_size_by_result[result_key] = String(record["size_id"])
+          continue
+        end
+        current_id = fusion_size_by_result[result_key]
+        current = only(item for item in family_records if String(item["size_id"]) == current_id)
+        display_size_key(record) > display_size_key(current) &&
+          (fusion_size_by_result[result_key] = String(record["size_id"]))
+      end
+    end
   end
-  return result
+  return (
+    representatives = representatives,
+    s_size_by_family = s_size_by_family,
+    t_size_by_family = t_size_by_family,
+    fusion_size_by_result = fusion_size_by_result,
+  )
+end
+
+function retain_representative_display_data!(per_size, selection)
+  for record in per_size
+    family = record["shape_family_id"]
+    family_id = family === nothing ? nothing : String(family)
+    size_id = String(record["size_id"])
+    if family_id === nothing || get(selection.s_size_by_family, family_id, nothing) != size_id
+      record["s"]["representative_matrix"] = nothing
+    end
+    if family_id === nothing || get(selection.t_size_by_family, family_id, nothing) != size_id
+      record["t"]["representative_matrix"] = nothing
+    end
+    record["fusion"]["nonzero_rule_sets"] = Any[
+      rule_set for rule_set in record["fusion"]["nonzero_rule_sets"]
+      if family_id !== nothing && get(
+        selection.fusion_size_by_result,
+        (family_id, String(rule_set["isomorphism_class"])),
+        nothing,
+      ) == size_id
+    ]
+  end
+  return per_size
 end
 
 function project_modular_data(
@@ -1059,6 +1238,9 @@ function project_modular_data(
       "fusion" => project_fusion_for_size(get(s_by_size, size_id, Any[]); missing_status = route.fusion_missing),
     ))
   end
+  display_selection = representative_display_selection(per_size)
+  retain_representative_display_data!(per_size, display_selection)
+  representatives = display_selection.representatives
   size_dependence = modular_series_projection(modular_series_binding)
   reported = any(record -> any(
     observable -> String(record[observable]["status"]) in ("AVAILABLE", "AMBIGUOUS"),
@@ -1067,13 +1249,14 @@ function project_modular_data(
   complete = !isempty(per_size) && all(record -> all(
     observable -> String(record[observable]["status"]) in ("AVAILABLE", "NOT_APPLICABLE"),
     ("s", "t", "fusion"),
-  ), per_size) && String(size_dependence["status"]) == "AVAILABLE"
+  ), per_size) && String(size_dependence["status"]) == "AVAILABLE" &&
+    String(size_dependence["outcome"]) in ("STABLE", "INCONSISTENT")
   return Dict{String, Any}(
     "status" => !reported ? "UNAVAILABLE" : complete ? "COMPLETE" : "PARTIAL",
     "joint_st_compatibility" => joint_st_compatibility(
       validation_binding, modular_s_bindings, modular_t_bindings,
     ),
-    "representative_sizes" => representative_sizes(per_size),
+    "representative_sizes" => representatives,
     "per_size" => per_size,
     "size_dependence" => size_dependence,
   )
@@ -1201,6 +1384,7 @@ function assemble_numerical_validation_summary(
   )
   Set(String(record["size_id"]) for record in modular["per_size"]) == declared_sizes ||
     error("Modular bindings contain a size absent from summary metadata.")
+  system_sizes = String[String(record["size_id"]) for record in modular["per_size"]]
   validation_gate = project_validation_gate(evidence_validation, scientific_bindings)
   generation_status = ground["status"] == "UNAVAILABLE" && modular["status"] == "UNAVAILABLE" ?
     "UNAVAILABLE" : ground["status"] == "COMPLETE" && modular["status"] == "COMPLETE" ?

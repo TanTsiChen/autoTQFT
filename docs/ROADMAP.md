@@ -85,7 +85,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-The first forty-one closed units removed whole unselected clusters rather
+The first forty-two closed units removed whole unselected clusters rather
 than preserving them as wrappers or moving them to a historical directory.
 They covered obsolete replay and handoff chains, speculative product/current-
 view layers, unused writers and launchers, the generic AgentSystem, and
@@ -107,8 +107,15 @@ and its sole synthetic control. The bundle had no real result or selected
 consumer after P1-R40; the existing source generators, complete 3,848-record
 reference scope, and rank-two action dossier remain their direct owners.
 
-After P1-R41 the lifecycle inventory contains 58 `live-core` and
-1,336 `claim-scoped` executable sources. This remains too large for the
+P1-R42 removes the only non-test leaf above the audited 278-module flat Atlas
+Runtime reverse closure: an unconsumed 336-line scalar/A1 composite CLI with
+old optional durable phase-checkpoint semantics. Its independently owned
+campaign, archive/checkpoint, downstream, exact kernels, candidate artifacts,
+and direct `N` component controls remain. This closes one consumer leaf, not
+the composite Runtime or numbered ladders.
+
+After P1-R42 the lifecycle inventory contains 58 `live-core` and
+1,335 `claim-scoped` executable sources. This remains too large for the
 desired repository usability. Classification is an audit boundary, not a
 retention result.
 

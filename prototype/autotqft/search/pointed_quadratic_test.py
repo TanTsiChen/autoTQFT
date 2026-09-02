@@ -4,12 +4,15 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import copy
 import hashlib
+from itertools import product
 import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 
 import canonical_identity as CI
 from autotqft.completion import finite_symmetry as COMPLETION
@@ -48,6 +51,85 @@ def _write_source(
     raw = CI.canonical_bytes(candidate)
     (root / candidate_file).write_bytes(raw)
     return raw
+
+
+def _z2_z4_parameter_orbit_audit(control_construction):
+    """Independently quotient the finite parameter cover by Aut(Z/2 x Z/4)."""
+    body = Z2_Z4.stratum_document()["body"]
+    coordinates = tuple(
+        tuple(row["coordinate"]) for row in body["label_coordinates"])
+    coordinate_index = {
+        coordinate: index for index, coordinate in enumerate(coordinates)}
+
+    def add(left, right):
+        return ((left[0] + right[0]) % 2, (left[1] + right[1]) % 4)
+
+    def scale(multiplier, value):
+        return ((multiplier * value[0]) % 2,
+                (multiplier * value[1]) % 4)
+
+    def apply(images, value):
+        return add(scale(value[0], images[0]),
+                   scale(value[1], images[1]))
+
+    automorphisms = []
+    for images in product(coordinates, repeat=2):
+        if scale(2, images[0]) != (0, 0):
+            continue
+        if scale(4, images[1]) != (0, 0):
+            continue
+        mapping = tuple(apply(images, value) for value in coordinates)
+        if len(set(mapping)) != len(coordinates):
+            continue
+        assert all(
+            apply(images, add(left, right)) ==
+            add(apply(images, left), apply(images, right))
+            for left in coordinates for right in coordinates)
+        automorphisms.append(mapping)
+    assert len(set(automorphisms)) == len(automorphisms) == 8
+
+    signatures = {}
+    for row in body["parameter_points"]:
+        p0, p1 = row["p_parameters"]
+        q01 = row["q01_parameter"]
+        signature = tuple(
+            (2 * p0 * x0 * x0 + p1 * x1 * x1 +
+             4 * q01 * x0 * x1) % 8
+            for x0, x1 in coordinates)
+        assert signature not in signatures
+        signatures[signature] = row["parameter_code"]
+    assert len(signatures) == 64
+    control_signature = next(
+        signature for signature, code in signatures.items()
+        if code == "p11-q1")
+    assert list(control_signature) == control_construction["body"][
+        "structural_checks"]["quadratic_trace_zeta8_exponents"]
+
+    action = {}
+    for signature, code in signatures.items():
+        action[code] = frozenset(
+            signatures[tuple(
+                signature[coordinate_index[image]] for image in mapping)]
+            for mapping in automorphisms)
+    assert all(action[mate] == orbit for orbit in action.values()
+               for mate in orbit)
+    orbits = {orbit for orbit in action.values()}
+    histogram = Counter(map(len, orbits))
+    assert len(orbits) == 30
+    assert histogram == Counter({1: 8, 2: 16, 4: 6})
+    control_orbit = action["p11-q1"]
+    assert control_orbit == frozenset({
+        "p11-q1", "p17-q0", "p31-q0", "p37-q1"})
+    return {
+        "automorphism_count": len(automorphisms),
+        "parameter_point_count": len(signatures),
+        "parameter_orbit_count": len(orbits),
+        "orbit_size_histogram": {
+            str(size): count for size, count in sorted(histogram.items())},
+        "control_parameter_code": "p11-q1",
+        "sample_mate_parameter_code": "p17-q0",
+        "control_orbit": sorted(control_orbit),
+    }
 
 
 def _local_controls():
@@ -319,12 +401,14 @@ def _julia_controls(constructions, z2_z4_control):
             "proved=33 disproved=2")
 
 
-def _real_z2_z4_control(output_directory):
+def _real_z2_z4_member(output_directory, p_parameters, q01_parameter):
+    started = time.monotonic_ns()
     with tempfile.TemporaryDirectory(
             prefix="autotqft-pointed-z2-z4-real-source-") as temporary:
         source = Path(temporary)
         _write_source(
-            source, Z2_Z4.build_parameter([1, 1], 1), Z2_Z4,
+            source,
+            Z2_Z4.build_parameter(p_parameters, q01_parameter), Z2_Z4,
             producer_kind="deterministic_constructor")
         summary = EVIDENCE.run_real(
             "candidate.json", source_root=os.fspath(source),
@@ -340,27 +424,74 @@ def _real_z2_z4_control(output_directory):
         "scientific_authority", "category_identity_authority",
         "external_comparison_authority", "novelty_authority",
         "release_authority", "product_authority"))
+    return summary, time.monotonic_ns() - started
+
+
+def _real_z2_z4_control(output_directory):
+    _real_z2_z4_member(output_directory, [1, 1], 1)
+
+
+def _real_z2_z4_orbit_audit(output_directory, parameter_audit):
+    root = Path(output_directory).absolute()
+    root.mkdir()
+    control, control_elapsed = _real_z2_z4_member(
+        root / "p11-q1", [1, 1], 1)
+    mate, mate_elapsed = _real_z2_z4_member(
+        root / "p17-q0", [1, 7], 0)
+    assert (control["braided_category_identity_id"] ==
+            mate["braided_category_identity_id"])
+    observation = {
+        "parameter_audit": parameter_audit,
+        "members": [
+            {
+                "parameter_code": "p11-q1",
+                "result_id": control["result_id"],
+                "braided_category_identity_id":
+                    control["braided_category_identity_id"],
+                "elapsed_nanoseconds": control_elapsed,
+            },
+            {
+                "parameter_code": "p17-q0",
+                "result_id": mate["result_id"],
+                "braided_category_identity_id":
+                    mate["braided_category_identity_id"],
+                "elapsed_nanoseconds": mate_elapsed,
+            },
+        ],
+        "sample_mate_identity_agreement": True,
+    }
+    print(
+        "z2_z4_parameter_orbit_real_audit " +
+        CI.canonical_bytes(observation).decode("utf-8"))
 
 
 def main():
     parser = argparse.ArgumentParser(
         description="check finite-abelian pointed quadratic constructors")
     parser.add_argument("--julia", action="store_true")
-    parser.add_argument("--real-z2-z4")
+    real = parser.add_mutually_exclusive_group()
+    real.add_argument("--real-z2-z4")
+    real.add_argument("--real-z2-z4-orbit-audit")
     options = parser.parse_args()
     constructions, z2_z4_control = _local_controls()
+    parameter_audit = _z2_z4_parameter_orbit_audit(z2_z4_control)
     if options.julia:
         _julia_controls(constructions, z2_z4_control)
     if options.real_z2_z4:
         _real_z2_z4_control(options.real_z2_z4)
+    if options.real_z2_z4_orbit_audit:
+        _real_z2_z4_orbit_audit(
+            options.real_z2_z4_orbit_audit, parameter_audit)
     print(
         "autotqft.search.pointed_quadratic_test: PASS v4_points=32 "
         "v4_spec_bytes_unchanged=true z2_z4_domain_points=64 "
+        "z2_z4_automorphisms=8 z2_z4_parameter_orbits=30 "
         "z2_z4_development_controls=1 complete_nfr=true adapter=true "
         "source_blind_search_opened=false julia=%s real_z2_z4=%s "
-        "authority=false" % (
+        "real_z2_z4_orbit_audit=%s authority=false" % (
             str(options.julia).lower(),
-            str(bool(options.real_z2_z4)).lower()))
+            str(bool(options.real_z2_z4)).lower(),
+            str(bool(options.real_z2_z4_orbit_audit)).lower()))
 
 
 if __name__ == "__main__":

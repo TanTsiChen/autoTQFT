@@ -85,7 +85,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-The first forty-three closed units removed whole unselected clusters rather
+The first forty-four closed units removed whole unselected clusters rather
 than preserving them as wrappers or moving them to a historical directory.
 They covered obsolete replay and handoff chains, speculative product/current-
 view layers, unused writers and launchers, the generic AgentSystem, and
@@ -120,8 +120,16 @@ frozen snapshot/binding, loaders, current compilers, downstream consumers, and
 selected direct `N` component boundary remain; do not refresh their stale
 digests merely to reopen the composite route.
 
-After P1-R43 the lifecycle inventory contains 58 `live-core` and
-1,332 `claim-scoped` executable sources. This remains too large for the
+P1-R44 removes the old complete-envelope A1 Python
+differential/capture/crosswalk owner and controls plus its private schema. Its
+historical source-bound result remains immutable and reproducible from its
+recorded revision; the current complete level-one `N/F/R`, orientation,
+verification, construction, and theorem joins remain under their direct
+owners. The shared Julia replay kernels and frozen Runtime source names remain
+untouched.
+
+After P1-R44 the lifecycle inventory contains 58 `live-core` and
+1,324 `claim-scoped` executable sources. This remains too large for the
 desired repository usability. Classification is an audit boundary, not a
 retention result.
 

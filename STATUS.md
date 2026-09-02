@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,390 executable sources:
-58 `live-core`, 1,332 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,382 executable sources:
+58 `live-core`, 1,324 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -222,7 +222,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first forty-three bounded units physically
+flat claim-scoped corpus. The first forty-four bounded units physically
 removed whole unselected consumer clusters rather than hiding them behind
 wrappers or lifecycle labels. The retired surfaces included obsolete replay
 chains, speculative product/current-view layers, unused writers and launchers,
@@ -260,6 +260,16 @@ and their sole control. The frozen 88-profile/176-callback binding already
 fails closed because its source bytes are stale; refreshing that unselected
 composite would be incorrect. The frozen bytes, loaders, compilers, downstream
 consumers, candidate artifacts, and selected direct `N` controls remain.
+
+P1-R44 removes the obsolete eight-file Python complete-envelope A1
+differential/capture/crosswalk cluster and its private schema. The historical
+capture already fails closed against later reviewed source generations, while
+its completed real differential and independent replay remain recorded in
+immutable candidates, reports, and Git. The retained direct `N` component and
+current exact A1 proposal/verifier/theorem controls preserve complete level-one
+`N/F/R`, `F=-1`, the positive-`i` braiding, and the stronger current joins.
+Shared Julia replay mathematics and every frozen Runtime/path binding remain
+unchanged; no historical digest is refreshed.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

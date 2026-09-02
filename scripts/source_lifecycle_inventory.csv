@@ -429,14 +429,6 @@ prototype/closed_artifact_archive.py,claim-scoped
 prototype/closed_artifact_archive_test.py,claim-scoped
 prototype/closed_artifact_closure.py,claim-scoped
 prototype/closed_artifact_closure_test.py,claim-scoped
-prototype/complete_envelope_a1_differential.py,claim-scoped
-prototype/complete_envelope_a1_differential_test.py,claim-scoped
-prototype/complete_envelope_a1_fresh_replay.py,claim-scoped
-prototype/complete_envelope_a1_fresh_replay_test.py,claim-scoped
-prototype/complete_envelope_a1_oracle_capture.py,claim-scoped
-prototype/complete_envelope_a1_oracle_capture_test.py,claim-scoped
-prototype/complete_envelope_a1_scientific_crosswalk.py,claim-scoped
-prototype/complete_envelope_a1_scientific_crosswalk_test.py,claim-scoped
 prototype/complete_envelope_cr1_bridge.py,claim-scoped
 prototype/complete_envelope_cr1_bridge_test.py,claim-scoped
 prototype/completeness.py,claim-scoped

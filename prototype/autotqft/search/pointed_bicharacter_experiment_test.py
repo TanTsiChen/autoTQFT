@@ -11,7 +11,6 @@ import canonical_identity as CI
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.search import candidate as CANDIDATE
 import db_schema as DBS
-import solver_verifier_scalar_spec_transport as TRANSPORT
 from . import pointed_bicharacter as CONSTRUCTOR
 from . import pointed_bicharacter_experiment as EXPERIMENT
 
@@ -105,7 +104,6 @@ def main():
         assert body["structural_checks"]["associativity_checks"] == 64
         assert body["structural_checks"]["symmetrized_rank_over_f2"] == 2
         assert not any(body["authorities"].values())
-        TRANSPORT.complete_scalar_logical_coordinates(spec)
     rejects(lambda: CONSTRUCTOR.build_parameter([[0, 0], [0, 0]]),
             "an off-stratum singular matrix")
     rejects(lambda: CONSTRUCTOR.build_parameter([[0, 0], [1, True]]),
@@ -287,7 +285,7 @@ def main():
     print(
         "theory_symmetry_pointed_bicharacter_method_experiment_test: PASS "
         "stratum=8 exact_nfr=8 matched_bridge=true method_neutral=true "
-        "logical_transport=true retained_execution_owned_by_public_bridge=true "
+        "retained_execution_owned_by_public_bridge=true "
         "denominator_retained=true "
         "distinct_identity_accounting=true source_firewall=true "
         "authority=false")

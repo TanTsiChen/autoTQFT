@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,311 executable sources:
-58 `live-core`, 1,253 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,310 executable sources:
+58 `live-core`, 1,252 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -346,7 +346,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R63, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R64, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
@@ -372,6 +372,14 @@ schema, environment, and import-time data paths; the exact 43-path set and
 import-time data observation are unchanged.  Registry-v17 therefore loses its
 only executable consumer and is retired, while its frozen candidate JSON and
 schema remain unchanged.
+
+P1-R64 retires the standalone scalar `spec@v3` to legacy Atlas logical-N/F/R
+transport after its only consumer proved to be one non-authoritative call in a
+V4 method-calibration test.  The test still validates every complete exact
+`16/27/9` N/F/R presentation and the public finite-symmetry vertical separately
+owns completion, qualified verification, SP2 identity, retention, and reopen.
+No artifact or source closure bound the removed side path; Git retains it for
+historical inspection.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

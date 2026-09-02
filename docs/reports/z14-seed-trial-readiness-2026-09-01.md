@@ -133,11 +133,34 @@ and does not establish convergence or any scientific result.
 
 The formal numerical phase finished before the first five-minute periodic
 interval, so its immediate start and terminal events were sufficient; this
-run does not yet exercise periodic or increasing-interval progress. The other
-143 mechanical slots remain unopened. The frozen plan's four-new-slot resumed
-limit is a maximum, but the current owner deliberately owns one exact ordinal
-and does not schedule a multi-slot continuation. Before expansion, decide
-whether another small mechanical sample is scientifically useful. If so, add
-only a minimal serial plan-level owner enforcing the frozen ceiling; do not
-generalize a campaign framework or start the full denominator unattended.
-The LLM proposal arm remains unopened.
+run did not exercise periodic or increasing-interval progress. At that
+preflight the other 143 mechanical slots remained unopened, and the owner
+deliberately handled one exact ordinal despite the plan's four-new-slot resumed
+maximum. Expansion therefore required a separate science decision and a
+minimal serial plan-level owner rather than a generic campaign framework or
+an unattended full denominator. The LLM proposal arm remained unopened.
+
+## Same-day fixed first-branch successor
+
+The one-slot miss did not distinguish a weakness of that seed direction from
+a broader weakness of the frozen numerical route. The selected next
+denominator is therefore exactly the four mechanical directions of the same
+first branch, global ordinals 1--4. It is a route-feasibility sample, not a
+branch-completeness, target-completeness, or method-comparison denominator.
+
+The existing Python slot owner now has a minimal serial consumer for this
+selection. `sample-start` creates only ordinal 1 under the frozen fresh cap.
+`sample-resume` requires a contiguous slot-directory prefix, deeply reopens
+each complete checkpoint with the current Julia checker, and evaluates the
+missing suffix through ordinal 4 under the frozen resumed cap. If a slot was
+interrupted before its atomic checkpoint, that whole slot is recomputed. No
+partial numerical state, aggregate checkpoint, new schema file, generic
+campaign, or concurrent scheduler was added.
+
+Focused fake-backend controls establish one-new fresh execution, one-reused
+plus three-new resumed execution, four-reused plus zero-new deep reopen,
+noncontiguous-prefix rejection, and stop-before-next-slot behavior on backend
+failure. All authorities remain false. These implementation controls are not
+the real numerical sample; the real run remains gated on a clean exact-tip
+frozen-safe-copy suite. The other 140 mechanical slots and every LLM slot
+remain closed.

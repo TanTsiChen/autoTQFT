@@ -291,15 +291,18 @@ the current Julia checker and evaluated zero new slots. This establishes the
 minimal execution/progress/whole-slot-resume mechanism, not a category or
 negative result.
 
-Keep the remaining 143 slots closed pending a science review. The plan's
-four-new-slot resumed bound is a ceiling, while the current owner deliberately
-owns one ordinal and cannot schedule a serial multi-slot continuation. If more
-mechanical evidence is justified, add only the smallest serial plan-level
-owner needed to enforce that existing bound; do not create a generic campaign
-framework or launch the full denominator unattended. The old Julia Z5
-campaign CLI remains Z5-only. The LLM arm remains outside this trial and still
-depends on the P1-A real-model calibration; neither arm receives a permanent
-share from this boundary.
+The science review selects all four mechanical directions of the same first
+exact branch as the minimum useful next denominator for distinguishing one bad
+seed from a broader route limitation. The existing owner now implements only
+that fixed serial continuation: `sample-start` creates ordinal 1 under the
+one-new-slot fresh cap, and `sample-resume` deeply reopens the contiguous
+complete prefix before filling the missing suffix through ordinal 4 under the
+four-new-slot resume cap. It creates no campaign schema, root result, generic
+scheduler, or partial numerical resume. Focused controls pass; the exact-tip
+frozen-safe-copy gate and real four-direction run remain next. Keep the other
+140 slots closed. The old Julia Z5 campaign CLI remains Z5-only. The LLM arm
+remains outside this trial and still depends on the P1-A real-model
+calibration; neither arm receives a permanent share from this boundary.
 
 Resume may reuse only independently closed attempt units such as a whole ring,
 level, or proposal member under identical scientific inputs and implementation

@@ -108,7 +108,7 @@ def main():
             BACKEND.JuliaProcessRuntime(
                 str(executable), str(SLOT._PROJECT)), None)
         seen_environments = []
-        expected_outcome = {}
+        expected_outcomes = {}
         behavior = {
             "fail_evaluate": False,
             "invalid_progress": False,
@@ -142,13 +142,13 @@ def main():
                 if behavior["fail_evaluate"]:
                     return BACKEND.JuliaProcessExit(9, 1, 0)
                 outcome = _outcome(request)
-                expected_outcome.clear()
-                expected_outcome.update(copy.deepcopy(outcome))
+                expected_outcomes[request["request_id"]] = copy.deepcopy(
+                    outcome)
                 Path(arguments[-1]).write_bytes(CI.canonical_bytes(outcome))
             else:
                 reopened = CI.loads_exact_json(
                     Path(arguments[-2]).read_text(encoding="utf-8"))
-                if reopened != expected_outcome:
+                if reopened != expected_outcomes.get(request["request_id"]):
                     return BACKEND.JuliaProcessExit(8, 1, 0)
                 receipt = {
                     "schema": SLOT.RECEIPT_SCHEMA,
@@ -175,6 +175,7 @@ def main():
             work = root / "work"
             fresh = SLOT.run_slot(
                 "start", work, 1, environment=environment)
+            expected_outcome = expected_outcomes[fresh["request_id"]]
             assert fresh["newly_evaluated_slot_count"] == 1
             assert fresh["completed_slot_reused_count"] == 0
             assert fresh["terminal_state"] == "COARSE_NUMERICAL_MISS"
@@ -246,6 +247,55 @@ def main():
             assert last.request["body"]["global_ordinal"] == 144
             _must_reject(lambda: SLOT.run_slot(
                 "resume", work, 2, environment=environment))
+
+            sample = root / "first-branch-sample"
+            sample_start = SLOT.run_first_branch_sample(
+                "start", sample, environment=environment)
+            assert sample_start["branch_key"] == "z14-plus-14-p1-q13-c1"
+            assert sample_start["global_ordinals"] == [1, 2, 3, 4]
+            assert sample_start["sample_complete"] is False
+            assert sample_start["newly_evaluated_slot_count"] == 1
+            assert sample_start["completed_slot_reused_count"] == 0
+            assert [row["global_ordinal"] for row in
+                    sample_start["slot_results"]] == [1]
+            assert {path.name for path in sample.iterdir()} == {"slot-001"}
+
+            sample_resume = SLOT.run_first_branch_sample(
+                "resume", sample, environment=environment)
+            assert sample_resume["sample_complete"] is True
+            assert sample_resume["newly_evaluated_slot_count"] == 3
+            assert sample_resume["completed_slot_reused_count"] == 1
+            assert [row["global_ordinal"] for row in
+                    sample_resume["slot_results"]] == [1, 2, 3, 4]
+            assert {path.name for path in sample.iterdir()} == {
+                "slot-001", "slot-002", "slot-003", "slot-004"}
+            assert sample_resume["partial_numerical_state_reused"] is False
+            assert all(sample_resume[field] is False
+                       for field in SLOT._FALSE_AUTHORITY_FIELDS)
+
+            sample_reopen = SLOT.run_first_branch_sample(
+                "resume", sample, environment=environment)
+            assert sample_reopen["sample_complete"] is True
+            assert sample_reopen["newly_evaluated_slot_count"] == 0
+            assert sample_reopen["completed_slot_reused_count"] == 4
+
+            noncontiguous = root / "noncontiguous-sample"
+            noncontiguous.mkdir()
+            (noncontiguous / "slot-002").mkdir()
+            _must_reject(lambda: SLOT.run_first_branch_sample(
+                "resume", noncontiguous, environment=environment))
+
+            failed_sample = root / "failed-sample"
+            behavior["fail_evaluate"] = True
+            failed_sample_result = SLOT.run_first_branch_sample(
+                "start", failed_sample, environment=environment)
+            assert failed_sample_result["sample_complete"] is False
+            assert failed_sample_result["newly_evaluated_slot_count"] == 0
+            assert [path.name for path in failed_sample.iterdir()] == [
+                "slot-001"]
+            assert not (failed_sample / "slot-001" /
+                        SLOT._CHECKPOINT_FILE).exists()
+            behavior["fail_evaluate"] = False
         finally:
             BACKEND.resolve_configured_julia_process = original_resolve
             BACKEND.stream_resolved_julia_process = original_stream
@@ -254,7 +304,8 @@ def main():
         "cyclic_near_group_z14_slot_test: exact request, source firewall, "
         "fresh whole-slot checkpoint, deep reopen, rebound mutation, process "
         "failure, missing receipt, launch failure, invalid progress, no partial "
-        "reuse, and 1..144 controls PASS")
+        "reuse, 1..144 controls, and serial first-branch fresh/resume ceilings "
+        "PASS")
 
 
 if __name__ == "__main__":

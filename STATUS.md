@@ -214,11 +214,17 @@ refinement, exactification, complete-F compilation, and the general verifier
 did not run. An identical subsequent invocation deeply reopened the complete
 checkpoint with the current Julia checker and performed no new numerical slot
 evaluation. This closes the one-slot execution and conservative whole-slot
-resume preflight only. The other 143 mechanical slots and every LLM slot
-remain unopened; the current owner is deliberately single-slot and does not
-yet implement the plan-level allowance of up to four new slots in a resumed
-invocation. No category, category-nonexistence, proposal-method comparison,
-novelty, or other scientific result follows from the coarse miss.
+resume preflight only. A subsequent science review selected the four
+mechanical directions of that same first exact branch as the minimum useful
+next denominator. The existing Python owner now has a minimal serial consumer
+for that fixed sample: a fresh invocation still evaluates only ordinal 1,
+while an identically bound resume may deeply reopen the complete prefix and
+evaluate the missing suffix through ordinal 4 under the frozen four-new-slot
+ceiling. Focused success, failure, noncontiguous-prefix, and zero-new-work
+reopen controls pass. The real four-direction run has not yet been performed,
+the other 140 mechanical slots and every LLM slot remain unopened, and no
+category, category-nonexistence, proposal-method comparison, novelty, or other
+scientific result follows from the first coarse miss or the implementation.
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live

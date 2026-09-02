@@ -190,8 +190,27 @@ already complete checkpoint is skipped, and only after current Julia deep
 validation; partial numerical state is recomputed. `REQUEST.json` and
 `progress.log` are operational state. `CHECKPOINT.json`, when present, is one
 complete seed-to-exact slot and is still neither a complete category nor a
-database result. Do not use this command to open the full denominator or an
-LLM arm.
+database result.
+
+The selected next feasibility denominator is only the four mechanical
+directions of the first exact branch. Use a new external root and two serial
+invocations from one reviewed frozen commit:
+
+```sh
+Z14_SAMPLE_OUTPUT="${AUTOTQFT_WORK}/z14-first-branch-sample"
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.cyclic_near_group_z14_slot \
+  sample-start "$Z14_SAMPLE_OUTPUT"
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.cyclic_near_group_z14_slot \
+  sample-resume "$Z14_SAMPLE_OUTPUT"
+```
+
+`sample-start` evaluates only ordinal 1. `sample-resume` deeply reopens every
+complete contiguous slot and may recompute an interrupted whole slot before
+filling the suffix through ordinal 4. A later identical `sample-resume` is a
+zero-new-work deep-reopen check. The sample root contains only its four slot
+directories; keep terminal transcripts outside it. This is not a campaign or
+a persistent aggregate result. Do not use either command to open the other
+140 mechanical slots or an LLM arm.
 
 Run repository structure and policy checks with:
 

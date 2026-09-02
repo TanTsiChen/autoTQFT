@@ -225,10 +225,17 @@ the frozen-safe-copy full gate before global ordinal 1 ran in visible `tmux`.
 It returned a complete `COARSE_NUMERICAL_MISS` checkpoint after 80 iterations
 and 4,241 residual evaluations, and an identical invocation deeply reopened
 that checkpoint without a new numerical evaluation. This closes only the
-single-slot execution/resume preflight. Keep the other 143 slots and the LLM
-arm closed until a science review justifies either returning directly to the
-rapid-search mainline or adding the smallest serial owner for the existing
-four-new-slot resumed ceiling; do not generalize a campaign framework.
+single-slot execution/resume preflight.
+
+The next science review selects the other three mechanical directions of the
+same first exact branch, together with ordinal 1, as the minimum useful route
+sample. The same owner now implements a fixed serial `sample-start` then
+`sample-resume` path: fresh remains capped at one new slot, resume remains
+capped at four, only a contiguous complete prefix may be reused, and there is
+no aggregate checkpoint or partial numerical reuse. Focused controls pass;
+the real four-direction run remains gated on the exact-tip frozen-safe-copy
+suite. Keep the other 140 slots and the LLM arm closed, and do not generalize
+a campaign framework.
 
 ## C1 — broader category-coordinate development
 

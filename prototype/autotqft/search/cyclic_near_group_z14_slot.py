@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Python-owned execution and local whole-slot resume for one Z14 seed."""
+"""Python-owned execution and local whole-slot resume for bounded Z14 seeds."""
 
 from __future__ import annotations
 
@@ -71,6 +71,9 @@ _FALSE_AUTHORITY_FIELDS = (
     "proposal_method_advantage_authority",
     "permanent_proposer_share_authority", "admission_authority",
     "release_authority", "writer_authority", "product_authority")
+FIRST_BRANCH_SAMPLE_ORDINALS = tuple(range(1, TRIAL.SLOTS_PER_BRANCH + 1))
+
+
 @dataclass(frozen=True)
 class PreparedSlot:
     request: dict[str, Any]
@@ -473,16 +476,110 @@ def run_slot(
         outcome=outcome, fresh=1)
 
 
+def _existing_sample_ordinals(output: Path) -> list[int]:
+    names = {f"slot-{ordinal:03d}": ordinal
+             for ordinal in FIRST_BRANCH_SAMPLE_ORDINALS}
+    observed: list[int] = []
+    for path in output.iterdir():
+        ordinal = names.get(path.name)
+        if ordinal is None or path.is_symlink() or not path.is_dir():
+            _reject("Z14 first-branch sample contains an unexpected entry")
+        observed.append(ordinal)
+    observed.sort()
+    if observed and observed != list(range(1, observed[-1] + 1)):
+        _reject("Z14 first-branch sample slots are not a contiguous prefix")
+    return observed
+
+
+def run_first_branch_sample(
+        mode: str, output_directory: Path | str, *,
+        environment: Mapping[str, str] | None = None) -> dict[str, Any]:
+    """Run the four mechanical directions of the first exact branch serially.
+
+    A fresh invocation evaluates only ordinal 1. A resumed invocation deeply
+    reopens the completed prefix and may evaluate the missing suffix, never
+    exceeding the plan's four-new-slot ceiling. Each reused unit remains one
+    complete slot under :func:`run_slot`; no partial numerical state is read.
+    """
+
+    if mode not in {"start", "resume"}:
+        _reject("Z14 first-branch sample mode must be start or resume")
+    trial = TRIAL.reopen_selected_z14_trial()
+    execution = trial.plan["body"]["trial_execution"]
+    if execution != {
+            "maximum_concurrent_seed_slots": 1,
+            "fresh_invocation_maximum_new_slots": 1,
+            "resume_invocation_maximum_new_slots": 4,
+            "slot_progress_minimum_interval_seconds": 300}:
+        _reject("Z14 first-branch sample execution boundary changed")
+
+    output = _work_root(output_directory, existing=(mode == "resume"))
+    if mode == "start":
+        output.mkdir(mode=0o700)
+    existing = _existing_sample_ordinals(output)
+    if mode == "start" and existing:
+        _reject("fresh Z14 first-branch sample is not empty")
+
+    invocation_limit = execution[
+        "fresh_invocation_maximum_new_slots" if mode == "start" else
+        "resume_invocation_maximum_new_slots"]
+    selected = (
+        FIRST_BRANCH_SAMPLE_ORDINALS[:1]
+        if mode == "start" else FIRST_BRANCH_SAMPLE_ORDINALS)
+    rows = []
+    fresh = 0
+    reused = 0
+    for ordinal in selected:
+        slot_directory = output / f"slot-{ordinal:03d}"
+        slot_mode = "resume" if ordinal in existing else "start"
+        result = run_slot(
+            slot_mode, slot_directory, ordinal, environment=environment)
+        fresh += result["newly_evaluated_slot_count"]
+        reused += result["completed_slot_reused_count"]
+        if fresh > invocation_limit:
+            _reject("Z14 first-branch sample exceeded its invocation ceiling")
+        rows.append({"global_ordinal": ordinal, "result": result})
+        if result["outcome_id"] is None:
+            break
+
+    complete = (
+        len(rows) == len(FIRST_BRANCH_SAMPLE_ORDINALS) and
+        all(row["result"]["outcome_id"] is not None for row in rows))
+    first_branch = trial.proposal["body"]["branch_seed_sets"][0]
+    return {
+        "scope": "first_exact_branch_four_mechanical_directions",
+        "branch_key": first_branch["branch_key"],
+        "global_ordinals": list(FIRST_BRANCH_SAMPLE_ORDINALS),
+        "sample_complete": complete,
+        "completed_slot_reused_count": reused,
+        "newly_evaluated_slot_count": fresh,
+        "slot_results": rows,
+        "partial_numerical_state_reused": False,
+        **_authorities(),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="run or locally resume one exact Z14 seed slot")
-    parser.add_argument("mode", choices=("start", "resume"))
+        description="run or locally resume bounded exact Z14 seed slots")
+    parser.add_argument(
+        "mode", choices=("start", "resume", "sample-start", "sample-resume"))
     parser.add_argument("output_directory")
-    parser.add_argument("global_ordinal", type=int)
+    parser.add_argument("global_ordinal", nargs="?", type=int)
     arguments = parser.parse_args(argv)
-    print(CI.canonical_json(run_slot(
-        arguments.mode, arguments.output_directory,
-        arguments.global_ordinal)))
+    if arguments.mode.startswith("sample-"):
+        if arguments.global_ordinal is not None:
+            parser.error("sample mode does not accept a global ordinal")
+        result = run_first_branch_sample(
+            arguments.mode.removeprefix("sample-"),
+            arguments.output_directory)
+    else:
+        if arguments.global_ordinal is None:
+            parser.error("single-slot mode requires a global ordinal")
+        result = run_slot(
+            arguments.mode, arguments.output_directory,
+            arguments.global_ordinal)
+    print(CI.canonical_json(result))
     return 0
 
 

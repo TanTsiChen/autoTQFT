@@ -223,11 +223,26 @@ checkpoint with the current Julia checker and evaluated no new slot. This
 confirms the D4 single-slot process and conservative complete-slot recovery
 boundary; it confers no category, negative, comparison, or novelty authority.
 
-The remaining 143 mechanical slots stay closed. The frozen plan permits at
-most four new slots in an identical resumed invocation, but the current owner
-deliberately owns only one ordinal. Any expansion therefore requires a
-separate decision that the evidence justifies a minimal serial plan-level
-owner; it does not authorize general campaign infrastructure.
+At this preflight the remaining 143 mechanical slots stayed closed. The
+frozen plan permitted at most four new slots in an identical resumed
+invocation, but the then-current owner deliberately owned only one ordinal.
+Any expansion therefore required a separate decision that the evidence
+justified a minimal serial plan-level owner; it did not authorize general
+campaign infrastructure.
+
+### 2026-09-01 fixed first-branch sample successor
+
+The science review selects the four mechanical directions of the same first
+exact branch as the smallest useful follow-up to the one-slot coarse miss.
+The Python owner now provides only this serial continuation. A fresh sample
+invocation evaluates ordinal 1; an identically bound resumed invocation deeply
+reopens the contiguous complete prefix and fills the missing suffix through
+ordinal 4 without exceeding the frozen four-new-slot cap. It reuses the
+existing request, backend, progress, complete-slot checkpoint, and current
+Julia validation boundary. It adds no aggregate artifact, general campaign
+owner, concurrent scheduler, or partial numerical resume. Focused controls
+pass; exact-tip frozen-safe-copy qualification and the real sample remain
+pending. The other 140 mechanical slots and the LLM arm remain closed.
 
 ## Accepted human decision
 

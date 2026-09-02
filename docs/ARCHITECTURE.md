@@ -100,10 +100,11 @@ broad flat-current writer is selected: the current artifacts are read-only
 inputs, and a future selected role builds only its minimum successor rather
 than reminting the whole numbered graph.
 
-The stale candidate-admission Runtime-v7/component-v20 and category-membership
-Runtime-v8/component-v21 loaders are likewise absent from the current
-architecture. Their frozen candidate bytes remain for the Layer-62/66 replays;
-direct admission, membership, and independent-C7 implementations own the
+The stale native-N/context Runtime-v6/component-v19, candidate-admission
+Runtime-v7/component-v20, and category-membership Runtime-v8/component-v21
+loaders are likewise absent from the current architecture. Their frozen
+candidate bytes remain for the Layer-58/62/66 replays; direct native-N/context,
+admission, membership, and independent-C7 implementations own the
 still-selected mathematics.
 
 Obsolete flat-current control Runtimes and their predecessor inventory

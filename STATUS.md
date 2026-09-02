@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,308 executable sources:
-58 `live-core`, 1,250 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,306 executable sources:
+58 `live-core`, 1,248 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -346,7 +346,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R66, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R67, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
@@ -394,6 +394,13 @@ runtime, artifact, source closure, or protected computation selected its
 the same exact five-member basis; the generic assurance/root validators and
 profiles remain, and the selected factorized six-member registry still
 consumes the shared assurance profile directly.
+
+P1-R67 removes the isolated old five-member category+A1+admission profile
+registry and its dedicated synthetic test.  No runtime, artifact, source
+closure, gate, or protected computation selected its 143-profile aggregate.
+The unchanged cross-lane join and admission profiles retain direct owner tests
+and remain consumed by the current factorized 149-profile registry; the active
+141-profile category+A1 base and all underlying validators remain unchanged.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

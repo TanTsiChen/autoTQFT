@@ -332,156 +332,21 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first fifty bounded units physically
-removed whole unselected consumer clusters rather than hiding them behind
-wrappers or lifecycle labels. The retired surfaces included obsolete replay
-chains, speculative product/current-view layers, unused writers and launchers,
-the generic AgentSystem, and proposal frameworks with no real consumer.
-Immutable scientific data, completed results, selected independent
-implementations, and protected computations were not rewritten or stopped.
+flat claim-scoped corpus. Through P1-R53, bounded whole-consumer cuts removed
+obsolete replay and handoff chains, speculative product/current-view layers,
+unused writers and launchers, the generic AgentSystem, and proposal frameworks
+without a real consumer. Exact per-unit propositions, controls, immutable-data
+boundaries, and producing revisions live in the append-only ledger, dated
+reports, and Git rather than this current-status document.
 
-P1-R40 removes the unconsumed rank-two three-database exact-positive overlay,
-its synthetic control, and its private schema. The cluster could replace two
-of 34,632 frozen candidate/source occurrence-pair dispositions for one
-candidate occurrence, but it executed no category algebra, retained no result,
-and served no current caller, gate, task command, source closure, or process.
-The exact A1 presentation theorem, complete three-database reference scope,
-rank-two action dossier, source-native comparison obligations, immutable
-evidence, and protected computations remain unchanged.
-
-P1-R41 removes the default-unrun three-database invariant-root bundle producer
-and its sole synthetic control. It was introduced only as a persistent input
-for the now-retired rank-two overlay, had no caller or real result, and was not
-bound by any gate, task command, source closure, path, digest, or protected
-process. The three source generators, complete reference scope, rank-two
-action dossier, immutable evidence, and protected computations remain.
-
-P1-R42 removes the unconsumed 336-line scalar/A1 fresh-source-blind direct
-vertical. It was the only non-test leaf above the audited flat Atlas Runtime
-reverse closure and combined historical transport, a fresh finite campaign,
-five-root retention, an optional durable phase checkpoint, and the old direct
-release downstream without a caller, gate, task, retained run, source-bound
-artifact, or process. Its campaign, archive/checkpoint, downstream, exact
-kernels, candidate artifacts, and direct source-closed `N` controls remain;
-Git retains the removed composite experiment.
-
-P1-R43 removes two unconsumed scalar/A1 current-profile snapshot remint writers
-and their sole control. The frozen 88-profile/176-callback binding already
-fails closed because its source bytes are stale; refreshing that unselected
-composite would be incorrect. The frozen bytes, loaders, direct
-fixed-prerequisite compiler, downstream consumers, candidate artifacts, and
-selected direct `N` controls remain.
-
-P1-R44 removes the obsolete eight-file Python complete-envelope A1
-differential/capture/crosswalk cluster and its private schema. The historical
-capture already fails closed against later reviewed source generations, while
-its completed real differential and independent replay remain recorded in
-immutable candidates, reports, and Git. The retained direct `N` component and
-current exact A1 proposal/verifier/theorem controls preserve complete level-one
-`N/F/R`, `F=-1`, the positive-`i` braiding, and the stronger current joins.
-Shared Julia replay mathematics and every frozen Runtime/path binding remain
-unchanged; no historical digest is refreshed.
-
-P1-R45 removes the five-file fixture-backed scalar/A1 direct-validation
-cluster, including the 4,375-line historical integrated test that its direct
-candidate imported as a backend, the optional capture owner, and both boundary
-controls. The recorded fixture run did not consume the fresh producer handoff,
-rerun the N-only producer, or grant scientific/release authority; it remains
-recoverable from reports, the ledger, and Git. Current lossless proposal to
-complete `N/F/R`, exact A1 verification/theorem/orientation/construction,
-identity, and G5 replay owners remain independently executable. No completed
-data, frozen digest, selected mathematics, or protected process is changed.
-
-P1-R46 removes the two-file CR-1/A1 construction-to-product-edge consumer and
-its private schema. It had no caller, gate, task command, retained result,
-external work result, process, or scientific/release/product authority. Its
-current-tree control already failed before the optional edge proposition at
-the documented stale flat-current callback closure. Direct A1 complete
-`N/F/R`, exact theorem/orientation/construction membership, and the live
-finite-symmetry completion/verifier/identity/evidence path pass independently;
-historical artifacts and selected independent mathematics remain unchanged.
-
-P1-R47 removes the generation-only flat-current profile compiler and its sole
-control, 465 executable lines. Its ten 40--88 profile stage identities were
-recomputed immediately before removal, and its 88-profile canonical document
-was exactly equal to the retained frozen snapshot. No current caller, gate,
-task command, external result, or process selected the pair; the current
-control explicitly forbids importing it, while the broader composite path
-already fails closed on stale source bindings. The immutable current88
-observation used by the selected G5 topology, snapshot and loader, direct
-fixed-prerequisite compiler, Git history, and active complete-category path
-remain unchanged.
-
-P1-R48 removes the authority-free six-member release-package projection, its
-sole synthetic control, and its private schema, 1,803 lines in total. The leaf
-had no current caller, gate, task command, dynamic path binding, or protected
-process; it recomputed no category algebra and only repackaged an already
-qualified six-member graph for a completed product/current-view mechanics
-trial. The direct qualification owner and its explicit real integration
-harness remain; their graph covers five fusion and six braided presentations,
-twelve supports, eleven exact verification receipts, and their source
-closures. Historical package identifiers, terminal evidence, dated reports,
-and producing Git revisions remain unchanged.
-
-P1-R49 removes the obsolete seven-stage flat-current control Runtime and its
-focused control together with the old CR-1 independent-C6 integration test,
-1,325 executable lines in total. Both controls already stopped before
-independent mathematics because the aggregate Runtime selected the documented
-stale callback closure; neither had another caller, gate, retained result,
-artifact binding, or protected process. The four direct source-closed
-validator callbacks, the independently owned causal-family C6 verifier, and
-the complete finite-symmetry `N/F/R`-verifier-SP2-root-last vertical pass after
-removal. The underlying successor, C6/C7, admission, membership, exact-kernel,
-and frozen Runtime artifacts remain unchanged; no compatibility Runtime
-replaces the deleted aggregate.
-
-P1-R50 removes two parallel, never-run rank-eight outcome launcher/control
-pairs, 663 executable lines in total. They only joined the already owned
-39-row and A1-extended 38-row exact candidate packages to the shared outcome
-campaign and projected authority-free summaries; neither supplied category
-algebra, a verifier, a persistence format, a retained result, or a current
-consumer. The two exact package controls still close the 6+39 and 7+38 input
-partitions, and the shared outcome engine still owns partial resume, terminal
-reopen, and positive/unresolved accounting. No rank-eight candidate package or
-scientific implementation was removed.
-
-P1-R51 removes the failed ADR-0042 predecessor consumer as one twenty-file
-executable/control boundary, 4,431 executable lines in total:
-Runtime-v11/v12, their v24/v25 registry/effective overlays, the three old
-release adapters, their
-aggregate and focused controls, and three direct differential controls whose
-only predecessor oracle was the removed source. A frozen pre-removal run
-reached the retained identity/release/profile/native-N controls and then
-failed closed on the already documented earlier based-ring source drift; the
-later direct Runtime controls likewise rejected stale callback bytes rather
-than producing a result. The selected direct execution projection is
-unchanged at 93 modules, 431 import edges, one unresolved dynamic site, and
-160 mechanically resolved paths, with zero removed predecessor modules or
-paths. Its conservative component-source list contracts from 228 to 225 by
-dropping the old scalar adapter and its two now-unreachable v17 data/schema
-dependencies; the v17 files and controls themselves remain.
-The six predecessor candidate JSON records and their schemas remain immutable
-historical evidence; the current 88-profile compiler, frozen current
-observation used by G5, direct successor implementations, and all independent
-mathematics remain unchanged. The retained compiler/observation controls still
-fail closed at their pre-existing callback/Runtime byte drift; they are a
-later whole-consumer review, not passing current owners. No compatibility
-Runtime or replacement differential was added.
-
-P1-R52 removes the earlier category-v2 inventory wrapper as one six-file,
-1,342-line executable/control boundary: component registry/effective v23,
-Runtime-v10, and their controls. On frozen baseline `2a989997`, the two v23
-controls failed closed in 0.83 and 0.87 seconds at the pre-existing based-ring
-component-source drift. Runtime-v10 spent 253.95 seconds rebuilding the
-Runtime-v1--v9 and component ladders before failing at that same prerequisite;
-it never reached category-v2 mathematics. The direct 81-profile compiler,
-category-v2 record semantics, matrix adapter, and matrix-equivalence controls
-all pass independently. The selected direct projection remains exactly 93
-modules, 431 import edges, 225 component sources, and 5,715,568 source bytes,
-and reached none of the removed implementations. The three frozen candidate
-JSON records, two schemas, direct category-v2 implementations, G5 replay, and
-all protected computations remain unchanged; no candidate bytes were reminted
-and no compatibility wrapper was added.
+P1-R53 removes the never-run bounded rank-five execution wrapper, its synthetic
+control, and its private result schema. No rank-five validity/result artifact,
+task command, gate, current importer, or process selected that wrapper. The
+complete frozen sixteen-record/620-row rank-five input manifest, shared
+multi-rank execution core, proposer/verifier kernels, exact data, and all
+protected computations remain unchanged. A future selected rank-five search
+must enter the current common completion/verifier/identity/evidence boundary
+instead of reviving this parallel persistence vertical.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

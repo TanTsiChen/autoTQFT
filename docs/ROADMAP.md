@@ -135,128 +135,19 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-The first fifty closed units removed whole unselected clusters rather
-than preserving them as wrappers or moving them to a historical directory.
-They covered obsolete replay and handoff chains, speculative product/current-
-view layers, unused writers and launchers, the generic AgentSystem, and
-proposal frameworks without a real consumer. The exact per-unit propositions,
+Through P1-R53, bounded units remove whole unselected clusters rather than
+preserving them as wrappers or moving them to a historical directory. The
+latest cut removes the never-run rank-five execution/persistence wrapper while
+retaining its exact sixteen-record input manifest and the shared execution,
+solver, verifier, identity, and evidence kernels. Exact per-unit propositions,
 pre/post controls, immutable-artifact boundaries, and producing revisions are
 recorded in `tasks/ledger.jsonl`, dated reports, and Git; they are not
-duplicated in this current execution-order document.
+duplicated in this execution-order document.
 
-P1-R40 removes the unconsumed rank-two three-database exact-positive overlay,
-its synthetic control, and its private schema. Its only exercised route
-changed two dispositions in one frozen 34,632-pair control without rerunning
-category algebra, persisting a result, or supplying scientific authority.
-The exact A1 theorem and the complete source-native three-database comparison
-surfaces remain; future comparison work must select their minimum current
-consumer rather than revive this overlay by default.
-
-P1-R41 removes the default-unrun three-database invariant-root bundle producer
-and its sole synthetic control. The bundle had no real result or selected
-consumer after P1-R40; the existing source generators, complete 3,848-record
-reference scope, and rank-two action dossier remain their direct owners.
-
-P1-R42 removes the only non-test leaf above the audited 278-module flat Atlas
-Runtime reverse closure: an unconsumed 336-line scalar/A1 composite CLI with
-old optional durable phase-checkpoint semantics. Its independently owned
-campaign, archive/checkpoint, downstream, exact kernels, candidate artifacts,
-and direct `N` component controls remain. This closes one consumer leaf, not
-the composite Runtime or numbered ladders.
-
-P1-R43 removes the two one-shot writers that could remint the unselected stale
-88-profile/176-callback scalar/A1 snapshot and their sole failing control. The
-frozen snapshot/binding, loaders, direct fixed-prerequisite compiler,
-downstream consumers, and selected direct `N` component boundary remain; do
-not refresh their stale digests merely to reopen the composite route.
-
-P1-R44 removes the old complete-envelope A1 Python
-differential/capture/crosswalk owner and controls plus its private schema. Its
-historical source-bound result remains immutable and reproducible from its
-recorded revision; the current complete level-one `N/F/R`, orientation,
-verification, construction, and theorem joins remain under their direct
-owners. The shared Julia replay kernels and frozen Runtime source names remain
-untouched.
-
-P1-R45 removes the five-file fixture-backed scalar/A1 direct-validation
-consumer cluster: the historical integrated test used as a backend, its
-direct candidate, capture owner, and two boundary controls. Its completed
-fixture observation remains in reports, the ledger, and Git, but it never
-consumed the fresh producer handoff and granted no scientific or release
-authority. Current complete proposal, level-one `N/F/R`, verification,
-orientation, construction, theorem, identity, and G5 replay owners remain.
-
-P1-R46 removes the obsolete CR-1/A1 construction-to-product-edge binding, its
-sole control, and its private schema. The binding had no current caller,
-gate, retained result, or authority, and its control already stopped at the
-known stale flat-current callback closure before reaching its optional edge
-proposition. The direct A1 complete-category, theorem/orientation/construction,
-and current finite-symmetry controls remain their independent owners.
-
-P1-R47 removes the generation-only flat-current 40--88 profile compiler and
-its sole control. Before removal it rebuilt all ten exact stage identities and
-the 88-profile canonical document equal to the retained frozen snapshot. No
-current caller imports it; the selected control stack explicitly excludes it,
-and the broader composite path already fails closed on stale source bindings.
-The frozen snapshot, current88 observation used by the selected G5 topology,
-direct compiler, Git provenance, and active scientific vertical remain.
-
-P1-R48 removes the leaf six-member release-package projector, its only focused
-control, and its private schema. It added no category algebra and served no
-current import, gate, task command, dynamic path binding, or process after its
-authority-free package-to-current-view mechanics trial. The direct six-member
-qualification and its explicit real integration harness remain; their graph
-covers five fusion and six braided presentations, twelve supports, eleven
-exact verification receipts, and their source closure. Immutable trial
-evidence, dated reports, and Git provenance remain available without keeping
-the obsolete projector in normal code search.
-
-P1-R49 removes the obsolete seven-stage flat-current control Runtime, its
-focused control, and the old CR-1 independent-C6 integration test. Both
-controls already failed before independent mathematics at the stale callback
-closure and had no other caller, gate, retained result, artifact binding, or
-process. Direct source-closed callbacks, the retained causal-family
-independent C6 verifier, and the complete finite-symmetry vertical pass after
-removal. The underlying scientific implementations and immutable Runtime
-artifacts remain; no compatibility aggregate replaces the deleted one.
-
-P1-R50 removes two never-run rank-eight outcome launcher/control pairs. Their
-only behavior was to join the retained 39-row and A1-extended 38-row candidate
-packages to the shared outcome-resume engine and restate an authority-free
-summary. The exact 6+39 and 7+38 package accounting and the generic partial-
-resume/terminal-reopen contract remain under their direct owners; no
-candidate, solver, verifier, or category evidence is removed.
-
-P1-R51 removes the failed ADR-0042 predecessor consumer boundary: the
-Runtime-v11/v12 and v24/v25 registry/effective implementations, three old
-release adapters, their controls, and the obsolete predecessor/direct
-differentials. The predecessor aggregate already failed closed before this
-increment on an earlier based-ring source drift, and the direct Runtime
-controls rejected the documented stale callback closure. The current direct
-execution projection retains its exact 93-module/431-edge/160-path surface
-with no removed module or mechanical path. Its conservative component-source
-list drops three predecessor-only rows while the underlying v17 data/schema
-files remain. Frozen predecessor JSON and schema evidence remain unchanged
-and reproducible from their producing
-revision; the current 88-profile compiler, G5 topology input, direct successor
-implementations, and independent category mathematics remain. Their existing
-callback/Runtime byte failures are not repaired or reclassified. No Runtime,
-wrapper, artifact refresh, or replacement control was introduced.
-
-P1-R52 removes the six-file Runtime-v10/v23 category-v2 inventory wrapper and
-its controls. All three predecessor controls now fail at an earlier stale
-based-ring source binding; Runtime-v10 spends 253.95 seconds rebuilding its
-chronological predecessor ladders before reaching that same failure. The
-direct 81-profile compiler and category-v2/matrix semantics pass without the
-wrapper, and the selected 93-module/431-edge/225-source projection reaches
-none of its implementations. Frozen candidate JSON/schema evidence remains
-unchanged; no direct category-v2 implementation, G5 replay, or protected
-computation is removed.
-
-After P1-R52, the lifecycle inventory contains 58 `live-core` and 1,281
-`claim-scoped` executable sources. This remains too
-large for the desired repository usability. Classification is an audit
-boundary, not a retention result.
+After P1-R53, the lifecycle inventory contains 58 `live-core` and 1,279
+`claim-scoped` executable sources. This remains too large for the desired
+repository usability. Classification is an audit boundary, not a retention
+result.
 
 Select later P1-R units in this order:
 

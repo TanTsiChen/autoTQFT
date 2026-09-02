@@ -100,30 +100,11 @@ broad flat-current writer is selected: the current artifacts are read-only
 inputs, and a future selected role builds only its minimum successor rather
 than reminting the whole numbered graph.
 
-The former seven-stage flat-current control Runtime was an authority-free
-aggregate over stale current projections, not a scientific owner. It and its
-self-consuming controls have been physically removed without a replacement
-wrapper. Current consumers use the direct source-closed component boundary or
-their independently owned replay path; the underlying exact validators and
-immutable Runtime artifacts remain available at those narrower boundaries.
-
-The later Runtime-v11/v12 ADR-0042 predecessor consumer is also no longer an
-executable architecture layer. Its v24/v25 component overlays, old adapters,
-and predecessor-dependent differential controls failed closed on historical
-source drift and have been removed as one consumer boundary. Their frozen
-candidate JSON and schemas remain unchanged evidence at the producing
-revision. The direct successor sources and the current 88-profile/G5 inputs
-do not import or mechanically reach that predecessor; the conservative source
-projection drops only three predecessor-only rows. No compatibility Runtime
-or reminted artifact replaces it.
-
-The earlier Runtime-v10 category-v2 inventory and its v23 registry/effective
-wrappers are likewise no longer executable architecture. They rebuilt the
-chronological Runtime/component ladders and now fail before category-v2
-mathematics at an inherited stale source binding. The direct 81-profile
-compiler, category-v2 record and matrix semantics, frozen v10/v23 candidate
-records and schemas, and the selected G5 replay remain under their existing
-owners. No current execution projection reaches the removed wrappers.
+Obsolete flat-current control Runtimes and their predecessor inventory
+wrappers are not architecture layers. Current consumers use direct
+source-closed components or named independent replay paths; immutable frozen
+records remain at their producing revisions. No compatibility Runtime or
+reminted artifact replaces a removed aggregate.
 
 The retained flat-current CR-1 archive proposition has one narrow independent
 Julia reader,
@@ -185,6 +166,12 @@ The frozen A1 level-14 A0 manifest remains a claim-scoped performance
 denominator. It has no dedicated execution architecture: a future selected
 stress run must cross the minimum current completion, verifier, and evidence
 boundaries instead of restoring the retired parallel persistence harness.
+
+The frozen released-L0 rank-five manifest likewise remains an exact input
+denominator, not an active search owner. Its never-run parallel
+execution/persistence wrapper is absent. A future selected rank-five
+experiment must use the minimum current completion, verifier, identity, and
+evidence boundaries.
 
 GAP is useful for group, cohomology, orbit, and representation computations.
 It is not assumed to replace a symbolic pentagon solver. Backend selection is

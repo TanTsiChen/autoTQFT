@@ -50,7 +50,7 @@
     },
     "seriesStatus": {
       "enum": [
-        "STABLE",
+        "COMPARED",
         "PARTIAL",
         "AMBIGUOUS",
         "INCONSISTENT",

@@ -541,4 +541,20 @@ end
   end
 end
 
+@testset "concise summary rendering has no unused payload writer path" begin
+  renderer_source = read(SUMMARY_RENDERER_CLI, String)
+  @test !occursin("buffered_payload_writer", renderer_source)
+  @test !occursin("payload_output_directory", renderer_source)
+  @test !occursin("payload_repository_prefix", renderer_source)
+
+  core_renderer_source = read(joinpath(
+    REPOSITORY_ROOT, "lattice_numerics", "harness", "src", "reporting",
+    "NumericalSummaryRenderer.jl",
+  ), String)
+  @test !occursin("payload_writer", core_renderer_source)
+
+  validator_source = read(joinpath(TOOLS_ROOT, "validate_artifact.jl"), String)
+  @test !occursin("replay_writer", validator_source)
+end
+
 end

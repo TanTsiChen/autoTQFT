@@ -2176,45 +2176,16 @@ function validate_numerical_summary_rendering_receipt(artifact, repository_root)
   String(artifact["method"]) == String(summary["method"]) || error(
     "Rendering receipt method differs from the source summary.",
   )
-  for payload in data["externalized_payloads"]
-    run_payload_identity(payload["path"], "Externalized summary payload path") ==
-      source_identity || error(
-        "Externalized summary payload belongs to a different run tree.",
-      )
-  end
   validate_numerical_summary_artifact(summary, repository_root)
 
-  expected_external = data["externalized_payloads"]
-  external_by_role = Dict{String, Any}()
-  for record in expected_external
-    role = String(record["role"])
-    haskey(external_by_role, role) &&
-      error("Rendering receipt repeats external payload role $(role).")
-    external_by_role[role] = record
-  end
-  replayed_payload_bytes = Dict{String, String}()
-  replay_writer = function (role, contents, digest)
-    role_text = String(role)
-    haskey(external_by_role, role_text) || error(
-      "Rerendering produced an unrecorded payload role $(role_text).",
-    )
-    haskey(replayed_payload_bytes, role_text) && error(
-      "Rerendering repeated payload role $(role_text).",
-    )
-    record = external_by_role[role_text]
-    String(record["sha256"]) == String(digest) ||
-      error("Rerendered payload $(role_text) has a different SHA-256.")
-    replayed_payload_bytes[role_text] = String(contents)
-    return String(record["path"])
-  end
+  isempty(data["externalized_payloads"]) || error(
+    "Numerical-summary rendering receipts cannot contain externalized payloads.",
+  )
   replayed = LatticeNumericsHarness.render_numerical_summary(
     summary;
     budget = numerical_summary_receipt_budget(data["rendering_budget"]),
-    payload_writer = replay_writer,
     language = String(data["language"]),
   )
-  Set(keys(replayed_payload_bytes)) == Set(keys(external_by_role)) ||
-    error("Rerendered payload roles differ from the receipt.")
   expected_data = LatticeNumericsHarness.numerical_summary_rendering_receipt_data(
     replayed;
     source_summary_artifact_id = data["source_summary_artifact_id"],
@@ -2227,12 +2198,12 @@ function validate_numerical_summary_rendering_receipt(artifact, repository_root)
     LatticeNumericsHarness.Renderer.canonical_json(data) ||
     error("Numerical-summary rendering receipt does not replay deterministically.")
 
-  payload_by_role = Dict{String, Any}(
-    String(payload["role"]) => payload for payload in artifact["payloads"]
+  length(artifact["payloads"]) == 1 || error(
+    "A numerical-summary rendering receipt must contain only its Markdown payload.",
   )
-  haskey(payload_by_role, "rendered_markdown") ||
+  markdown_payload = only(artifact["payloads"])
+  String(markdown_payload["role"]) == "rendered_markdown" ||
     error("Numerical-summary rendering receipt lacks its Markdown payload.")
-  markdown_payload = payload_by_role["rendered_markdown"]
   for (data_field, payload_field) in (
     ("output_markdown_path", "path"),
     ("output_markdown_sha256", "sha256"),
@@ -2263,41 +2234,6 @@ function validate_numerical_summary_rendering_receipt(artifact, repository_root)
   replayed_lint == data["objective_language_lint"] ||
     error("Numerical-summary objective-language lint does not replay.")
 
-  external = expected_external
-  length(payload_by_role) == length(external) + 1 ||
-    error("Rendering receipt payload ledger differs from its externalized payload list.")
-  for record in external
-    role = String(record["role"])
-    role == "rendered_markdown" &&
-      error("An externalized summary payload cannot use the Markdown role.")
-    haskey(payload_by_role, role) ||
-      error("Externalized summary payload $(role) is absent from the envelope.")
-    payload = payload_by_role[role]
-    for field in ("path", "media_type", "sha256")
-      String(record[field]) == String(payload[field]) ||
-        error("Externalized summary payload $(role) differs at $(field).")
-    end
-    path = require_contained_file(
-      repository_root, String(record["path"]), "Externalized numerical-summary payload",
-    )
-    bytes = read(path)
-    length(bytes) == Int(record["byte_count"]) ||
-      error("Externalized summary payload $(role) byte count does not replay.")
-    bytes2hex(sha256(bytes)) == String(record["sha256"]) ||
-      error("Externalized summary payload $(role) hash does not replay.")
-    payload_text = String(bytes)
-    payload_text == replayed_payload_bytes[role] ||
-      error("Externalized summary payload $(role) differs from deterministic replay.")
-    parsed = JSON3.read(payload_text)
-    observed_shape = if parsed isa AbstractDict &&
-        haskey(parsed, "real") && haskey(parsed, "imag")
-      nested_array_shape(parsed["real"])
-    else
-      nested_array_shape(parsed)
-    end
-    observed_shape == Int.(record["shape"]) ||
-      error("Externalized summary payload $(role) shape does not replay.")
-  end
   return true
 end
 

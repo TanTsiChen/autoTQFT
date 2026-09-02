@@ -128,8 +128,9 @@ end
     @test all(row -> row["s_distance"] <= 1e-14, dependence["rows"])
     @test all(row -> row["t_distance"] <= 1e-14, dependence["rows"])
     @test all(row -> row["fusion_class_status"] == "STABLE", dependence["rows"])
-    @test dependence["status"] == "STABLE"
-    @test data["outcome"] == "STABLE"
+    @test all(row -> row["status"] == "COMPARED", dependence["rows"])
+    @test dependence["status"] == "COMPARED"
+    @test data["outcome"] == "COMPARED"
     @test all_numbers_finite(data)
 end
 
@@ -184,7 +185,7 @@ end
     )
     result = compare_modular_t_sizes([large, small])
     comparison = only(result.comparisons)
-    @test result.outcome == "STABLE"
+    @test result.outcome == "COMPARED"
     @test comparison["size_permutation"] == [1, 2]
     @test comparison["reference_permutation"] == [2, 1]
     @test comparison["canonical_label_order"] == labels
@@ -296,10 +297,39 @@ end
         ),
     ])
     @test only(direct.comparisons)["normalized_frobenius_distance"] > 0.1
+    @test direct.outcome == "COMPARED"
     @test only(projective.comparisons)["normalized_frobenius_distance"] <= 1e-14
+    @test projective.outcome == "COMPARED"
     @test only(projective.comparisons)["common_phase_treatment"] ==
         "ONE_GLOBAL_UNIT_PHASE_REMOVED"
     @test only(projective.comparisons)["phase_minimizer_status"] == "UNIQUE"
+
+    nonzero_series = assemble_modular_data_series([
+        size_record(
+            "small", 4.0, 16;
+            s_matrix = base,
+            s_gauge = identity_gauge(2),
+            t_candidates = [t_candidate("small", base)],
+            fusion_classes = ["same-ring"],
+        ),
+        size_record(
+            "large", 6.0, 36;
+            s_matrix = ComplexF64[-1 0; 0 im],
+            s_gauge = identity_gauge(2),
+            t_candidates = [t_candidate("large", rotated)],
+            fusion_classes = ["same-ring"],
+        ),
+    ])
+    dependence = only(nonzero_series["size_dependence"])
+    row = only(dependence["rows"])
+    @test row["s_distance"] > 0.1
+    @test row["t_distance"] > 0.1
+    @test row["s_status"] == "COMPARED"
+    @test row["t_status"] == "COMPARED"
+    @test row["fusion_class_status"] == "STABLE"
+    @test row["status"] == "COMPARED"
+    @test dependence["status"] == "COMPARED"
+    @test nonzero_series["outcome"] == "COMPARED"
 end
 
 @testset "fusion classes compare only with the reference size" begin

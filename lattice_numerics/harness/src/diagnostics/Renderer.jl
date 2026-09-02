@@ -11,13 +11,12 @@ const RENDERER_ID = "comprehensive_report_renderer"
 const RENDERER_VERSION = "2"
 const TEMPLATE_VERSION = "criterion-report-template-v2"
 const TEMPLATE_CONTRACT = join([
-  "calculation_details",
-  "checks_performed:check,system_size_or_calculation_part,status,measured_value,calculated_value,required_limit,why,source_file",
+  "calculation_details:model,system_sizes,check_totals,conclusion_totals",
+  "checks_performed:check,system_size_or_calculation_part,result,measured_value,calculated_value,criterion,reason",
   "checks_not_completed:check,system_size_or_calculation_part,missing_input,found,needed,status,next_step",
   "supported_conclusions:conclusion,status",
-  "optional_known_result_comparison:artifact_id,criterion_instance_id",
-  "large_saved_result_files:path,sha256,role",
-  "files_used_for_report:role,artifact_type,artifact_id,path",
+  "optional_known_result_comparison:readable_check_rows",
+  "technical_details:identifiers,criterion_source_relationships,large_saved_result_files,files_used_for_report",
   "newline:LF",
 ], "\n") * "\n"
 
@@ -200,10 +199,7 @@ function mes_summary(value, count_value)
   value isa AbstractVector || return nothing
   all(item -> item isa AbstractDict, value) || return nothing
   converged = count(item -> Bool(get(item, "converged", false)), value)
-  selected = sort!(String[
-    String(get(item, "restart_id", get(item, "id", "unknown")))
-    for item in value if Bool(get(item, "selected", false))
-  ])
+  selected_count = count(item -> Bool(get(item, "selected", false)), value)
   histogram = Dict{String, Int}()
   for item in value
     reason = String(get(item, "termination_reason", "UNRECORDED"))
@@ -232,24 +228,43 @@ function mes_summary(value, count_value)
     ["gradient_norm", "selected_gradient_norm", "maximum_selected_gradient_norm"];
     selected_only = true,
   )
-  return "MES restart summary: restart_count=$(count_value), converged_count=$(converged), " *
-    "selected_restart_ids=$(canonical_json(selected)), " *
-    "maximum_reproduction_coefficient_error=$(canonical_json(coefficient_error)), " *
-    "maximum_reproduction_purity_error=$(canonical_json(purity_error)), " *
-    "maximum_selected_gradient_norm=$(canonical_json(gradient_norm)), " *
-    "termination_reason_histogram=$(canonical_json(histogram))"
+  attempt_word = count_value == 1 ? "attempt was" : "attempts were"
+  selected_word = selected_count == 1 ? "attempt was" : "attempts were"
+  parts = String[
+    "$(count_value) optimization $(attempt_word) recorded",
+    "$(converged) converged",
+    "$(selected_count) $(selected_word) selected for the reported result",
+  ]
+  coefficient_error === nothing || push!(
+    parts, "the largest reproduction coefficient error was $(coefficient_error)",
+  )
+  purity_error === nothing || push!(
+    parts, "the largest reproduction purity error was $(purity_error)",
+  )
+  gradient_norm === nothing || push!(
+    parts, "the largest gradient norm among the selected attempts was $(gradient_norm)",
+  )
+  if !isempty(histogram)
+    endings = join(
+      ("$(readable_label(reason)): $(count)" for (reason, count) in
+        sort!(collect(histogram); by = first)),
+      ", ",
+    )
+    push!(parts, "recorded endings were $(endings)")
+  end
+  return uppercasefirst(join(parts, "; ")) * "."
 end
 
 function rendered_payload_summary(value, role, metrics, count_value)
   if occursin("mes", role) || occursin("restart", role)
     summary = mes_summary(value, count_value)
     return summary === nothing ?
-      "Externalized MES evidence; record_count=$(count_value), json_bytes=$(metrics.maximum_json_bytes)." :
+      "A large set of optimization results was saved outside the main table." :
       summary
   end
-  count_label = count_value === nothing ? "structured" : string(count_value) * "-record"
-  return "Externalized $(count_label) value; shape=$(canonical_json(value_shape(value))), " *
-    "json_bytes=$(metrics.maximum_json_bytes)."
+  count_value === nothing && return "A large structured result was saved outside the main table."
+  record_word = count_value == 1 ? "record" : "records"
+  return "A large result containing $(count_value) $(record_word) was saved outside the main table."
 end
 
 function summarize_for_rendering(
@@ -366,6 +381,105 @@ function full_status_text(status)
   return readable_label(code)
 end
 
+function reason_text(reason)
+  code = String(reason)
+  known = Dict(
+    "APPLICABLE_AND_EVALUATED" =>
+      "The required data were available and the check was completed",
+    "APPLICABLE_CALCULATION_NOT_EXECUTED" =>
+      "The calculation needed for this check was not run",
+    "APPLICABLE_INPUT_MISSING" => "Required input data were missing",
+    "APPLICABLE_RAW_VALUE_AVAILABLE" => "The required numerical result was available",
+    "APPLICABLE_THRESHOLD_UNRESOLVED" =>
+      "No valid comparison criterion could be determined",
+    "VERIFIED_NOT_APPLICABLE" => "This check does not apply to this calculation",
+    "CALCULATION_OMITTED" => "The calculation needed for this check was not run",
+  )
+  return get(known, code, readable_label(code))
+end
+
+function is_technical_scalar(value)
+  text = strip(String(value))
+  occursin(r"^[0-9a-fA-F]{64}$", text) && return true
+  lowered = lowercase(text)
+  startswith(lowered, "repo://") && return true
+  startswith(lowered, "lattice_numerics/") && return true
+  occursin(r"/(?:inputs|outputs|payloads|summary)/", lowered) && return true
+  occursin('/', text) && occursin(r"\.(?:json|toml|jl|md|h5|hdf5)$", lowered) && return true
+  tryparse(Float64, text) === nothing || return false
+  occursin(r"^[A-Za-z][A-Za-z0-9_-]*(?:[.:@][A-Za-z0-9_.:@/-]+)+$", text) &&
+    return true
+  occursin(r"^[A-Za-z][A-Za-z0-9._-]*-v[0-9]+$"i, text) && return true
+  return false
+end
+
+function human_value_text(value)
+  value === nothing && return "-"
+  value isa Bool && return value ? "Yes" : "No"
+  if value isa AbstractString
+    is_technical_scalar(value) &&
+      return "Recorded; the exact technical value is available in the JSON report"
+    return occursin(r"^[A-Z][A-Z0-9_]+$", value) ? full_status_text(value) : String(value)
+  end
+  value isa AbstractMatrix && return canonical_json(value)
+  if value isa AbstractVector || value isa Tuple
+    items = collect(value)
+    isempty(items) && return "None"
+    all(item -> item isa Number || item isa Bool, items) && return canonical_json(items)
+    return join(human_value_text.(items), "; ")
+  end
+  if value isa AbstractDict
+    technical_key = function (key)
+      text = lowercase(String(key))
+      return text == "id" || endswith(text, "_id") || occursin("sha256", text) ||
+        text in ("path", "source_artifacts", "parent_artifacts")
+    end
+    entries = [
+      "$(readable_label(key)): $(human_value_text(child))"
+      for (key, child) in sort!(collect(pairs(value)); by = item -> String(first(item)))
+      if !technical_key(key)
+    ]
+    return isempty(entries) ?
+      "The structured result is available in the JSON report" : join(entries, "; ")
+  end
+  return canonical_json(value)
+end
+
+function missing_input_text(value)
+  text = strip(String(value))
+  text == "typed_source_operand" && return "A required numerical result"
+  text == "source_selection" && return "A unique source result"
+  occursin(r"^[A-Za-z0-9_.:@/-]+$", text) && return readable_label(text)
+  return replace(
+    text,
+    r"\bsource artifact\b"i => "numerical result",
+    r"\bartifact\b"i => "result file",
+    r"\bcriterion\b"i => "check",
+    r"\bscope\b"i => "system size or calculation part",
+  )
+end
+
+function next_step_text(value)
+  text = strip(String(value))
+  known = Dict(
+    "Produce the registered source artifact for this criterion scope." =>
+      "Run the calculation that provides the data needed for this check.",
+    "Produce a current typed artifact for this criterion." =>
+      "Run the current calculation that provides the data needed for this check.",
+    "Execute the registered criterion calculation." =>
+      "Run the calculation needed for this check.",
+  )
+  haskey(known, text) && return known[text]
+  occursin(r"^[A-Za-z0-9_.:@/-]+$", text) && return readable_label(text) * "."
+  return replace(
+    text,
+    r"\bsource artifact\b"i => "numerical result",
+    r"\bartifact\b"i => "result file",
+    r"\bcriterion\b"i => "check",
+    r"\bscope\b"i => "system size or calculation part",
+  )
+end
+
 function plain_count_summary(value)
   value isa AbstractDict || return value
   entries = sort!(collect(pairs(value)); by = item -> String(first(item)))
@@ -391,11 +505,15 @@ function render_cell(
     force_externalize = force_externalize,
   )
   if Bool(summary["inline"])
-    return markdown_escape(canonical_json(summary["value"])), summary
+    return markdown_escape(human_value_text(summary["value"])), summary
   end
-  location = summary["payload_path"] === nothing ? "not written" : String(summary["payload_path"])
-  label = String(summary["rendered_summary"]) *
-    " Saved data file: $(location); SHA-256: $(summary["payload_sha256"])."
+  label = if summary["payload_path"] === nothing
+    String(summary["rendered_summary"]) *
+      " No separate file was written; the complete value remains in the JSON report."
+  else
+    String(summary["rendered_summary"]) *
+      " See the saved result listed in Technical details."
+  end
   return markdown_escape(label), summary
 end
 
@@ -427,20 +545,9 @@ end
 
 report_data(report) = artifact_data(report)
 
-function source_text(criterion)
-  sources = get(criterion, "source_artifacts", Any[])
-  labels = String[]
-  for source in sources
-    path = String(get(source, "path", "unknown source file"))
-    id = String(get(source, "artifact_id", "unknown"))
-    push!(labels, "$(path) — $(readable_label(id)) [$(id)]")
-  end
-  return join(sort!(labels), ", ")
-end
-
 function render_criterion_table!(io, criteria, summaries, budget, payload_writer, namespace)
-  println(io, "| Check | System size or calculation part | Status | Measured value | Calculated value | Required limit | Why | Source file |")
-  println(io, "| --- | --- | --- | --- | --- | --- | --- | --- |")
+  println(io, "| Check | System size or calculation part | Result | Measured value | Calculated value | Criterion | Reason |")
+  println(io, "| --- | --- | --- | --- | --- | --- | --- |")
   ordered = sort!(collect(criteria); by = item -> (
     criterion_scope_id(item), String(item["criterion_id"]), criterion_instance_id(item),
   ))
@@ -475,11 +582,11 @@ function render_criterion_table!(io, criteria, summaries, budget, payload_writer
     )
     threshold_summary === nothing || push!(summaries, threshold_summary)
     println(
-      io, "| ", label_with_id(id), " | ", markdown_escape(criterion_scope_id(criterion)),
+      io, "| ", markdown_escape(readable_label(id)), " | ",
+      markdown_escape(readable_label(criterion_scope_id(criterion))),
       " | ", markdown_escape(full_status_text(criterion["status"])), " | ", raw_cell, " | ",
       derived_cell, " | ", threshold_cell, " | ",
-      markdown_escape(readable_label(get(criterion, "reason_code", "unrecorded"))),
-      " | ", markdown_escape(source_text(criterion)), " |",
+      markdown_escape(reason_text(get(criterion, "reason_code", "unrecorded"))), " |",
     )
   end
   return length(ordered)
@@ -487,18 +594,19 @@ end
 
 function render_metadata!(io, report)
   data = report_data(report)
+  sizes = get(data, "system_sizes", Any[])
+  size_text = sizes isa AbstractVector ?
+    join(readable_label.(String.(sizes)), ", ") : readable_label(sizes)
   rows = [
-    "Report" => get(data, "report_id", get(report, "artifact_id", "unknown")),
-    "Model" => get(data, "model_id", "unknown"),
-    "Calculations" => get(data, "run_or_campaign_ids", Any[]),
-    "System sizes" => get(data, "system_sizes", Any[]),
+    "Model" => readable_label(get(data, "model_id", "unknown")),
+    "System sizes included in this report" => isempty(size_text) ? "None recorded" : size_text,
     "Check totals" => plain_count_summary(get(data, "criterion_counts", Dict())),
     "Conclusion totals" => plain_count_summary(get(data, "claim_counts", Dict())),
   ]
   println(io, "| Field | Value |")
   println(io, "| --- | --- |")
   for (field, value) in rows
-    println(io, "| ", field, " | ", markdown_escape(canonical_json(value)), " |")
+    println(io, "| ", field, " | ", markdown_escape(value), " |")
   end
 end
 
@@ -514,12 +622,13 @@ function render_missing_data!(io, report)
     scope = get(entry, "scope", Dict("scope_id" => "campaign"))
     scope_id = scope isa AbstractDict ? get(scope, "scope_id", "campaign") : scope
     println(
-      io, "| ", label_with_id(entry["criterion_id"]), " | ", markdown_escape(scope_id),
-      " | ", markdown_escape(entry["missing_input"]), " | ",
-      markdown_escape(canonical_json(get(entry, "observed", nothing))), " | ",
-      markdown_escape(canonical_json(get(entry, "required", nothing))), " | ",
+      io, "| ", markdown_escape(readable_label(entry["criterion_id"])), " | ",
+      markdown_escape(readable_label(scope_id)), " | ",
+      markdown_escape(missing_input_text(entry["missing_input"])), " | ",
+      markdown_escape(human_value_text(get(entry, "observed", nothing))), " | ",
+      markdown_escape(human_value_text(get(entry, "required", nothing))), " | ",
       markdown_escape(full_status_text(entry["status"])), " | ",
-      markdown_escape(entry["next_executable_action"]), " |",
+      markdown_escape(next_step_text(entry["next_executable_action"])), " |",
     )
   end
   isempty(entries) && println(io, "| - | - | - | - | - | - | No missing inputs were recorded. |")
@@ -531,11 +640,69 @@ function render_claims!(io, claims)
   println(io, "| --- | --- |")
   for claim in ordered
     println(
-      io, "| ", label_with_id(claim["claim_id"]), " | `",
-      markdown_escape(full_status_text(claim["status"])), "` |",
+      io, "| ", markdown_escape(readable_label(claim["claim_id"])), " | ",
+      markdown_escape(full_status_text(claim["status"])), " |",
     )
   end
   return length(ordered)
+end
+
+function render_technical_metadata!(io, report)
+  data = report_data(report)
+  rows = Pair{String, Any}[
+    "Report ID" => get(data, "report_id", get(report, "artifact_id", "unknown")),
+    "Report file ID" => get(report, "artifact_id", "unknown"),
+    "Model ID" => get(data, "model_id", "unknown"),
+    "Calculation IDs" => get(data, "run_or_campaign_ids", Any[]),
+  ]
+  for (label, key) in (
+    "Resource profile ID" => "resource_profile_id",
+    "Resource check ID" => "resource_probe_id",
+    "Model snapshot SHA-256" => "model_snapshot_sha256",
+    "Implementation SHA-256 values" => "implementation_hashes",
+  )
+    haskey(data, key) && push!(rows, label => data[key])
+  end
+  println(io, "| Item | Technical value |")
+  println(io, "| --- | --- |")
+  for (label, value) in rows
+    println(io, "| ", label, " | ", markdown_escape(canonical_json(value)), " |")
+  end
+end
+
+function render_source_relationships!(io, diagnostics)
+  entries = Any[]
+  for diagnostic in diagnostics
+    data = artifact_data(diagnostic)
+    for criterion in get(data, "criteria", Any[])
+      for source in get(criterion, "source_artifacts", Any[])
+        push!(entries, Dict{String, Any}(
+          "criterion_id" => String(criterion["criterion_id"]),
+          "scope_id" => criterion_scope_id(criterion),
+          "artifact_type" => String(get(source, "artifact_type", "unknown")),
+          "artifact_id" => String(get(source, "artifact_id", "unknown")),
+          "path" => String(get(source, "path", "unknown")),
+          "sha256" => String(get(source, "sha256", "unknown")),
+        ))
+      end
+    end
+  end
+  sort!(entries; by = entry -> (
+    entry["criterion_id"], entry["scope_id"], entry["artifact_type"],
+    entry["artifact_id"], entry["path"], entry["sha256"],
+  ))
+  println(io, "| Check | Calculation part | Source file type | Source file ID | Path | SHA-256 |")
+  println(io, "| --- | --- | --- | --- | --- | --- |")
+  for entry in entries
+    println(
+      io, "| ", label_with_id(entry["criterion_id"]), " | ",
+      markdown_escape(entry["scope_id"]), " | ",
+      label_with_id(entry["artifact_type"]), " | ",
+      label_with_id(entry["artifact_id"]), " | ",
+      markdown_escape(entry["path"]), " | ", markdown_escape(entry["sha256"]), " |",
+    )
+  end
+  isempty(entries) && println(io, "| - | - | - | - | - | No source-file relationships were recorded. |")
 end
 
 function render_payloads!(io, report, externalized_payloads)
@@ -730,7 +897,7 @@ function render_bounded_markdown(
     scope = get(data, "scope", Dict("scope_id" => "campaign"))
     scope_id = scope isa AbstractDict ? get(scope, "scope_id", "campaign") : scope
     println(io)
-    println(io, "### ", readable_label(suite_id), " (`", suite_id, "`) at `", scope_id, "`")
+    println(io, "### ", readable_label(suite_id), " — ", readable_label(scope_id))
     println(io)
     criterion_row_count += render_criterion_table!(
       io, get(data, "criteria", Any[]), payload_summaries, budget, payload_writer,
@@ -754,7 +921,7 @@ function render_bounded_markdown(
   else
     for appendix in sort!(collect(post_seal_benchmark_appendices); by = item -> String(item["artifact_id"]))
       println(io)
-      println(io, "### ", label_with_id(appendix["artifact_id"]))
+      println(io, "### ", readable_label(appendix["artifact_id"]))
       println(io)
       criterion_row_count += render_criterion_table!(
         io, get(artifact_data(appendix), "criteria", Any[]), payload_summaries,
@@ -770,11 +937,25 @@ function render_bounded_markdown(
     String(item["source_criterion_instance_id"]), String(item["role"]), String(item["path"]),
   ))
   println(io)
-  println(io, "## Large saved result files")
+  println(io, "## Technical details")
+  println(io)
+  println(io, "Exact identifiers, hashes, file paths, and file relationships are collected here for reproducibility. They are also available in the JSON report.")
+  println(io)
+  println(io, "### Identifiers")
+  println(io)
+  render_technical_metadata!(io, report)
+  println(io)
+  println(io, "### Source files for individual checks")
+  println(io)
+  render_source_relationships!(
+    io, vcat(ordered_diagnostics, collect(post_seal_benchmark_appendices)),
+  )
+  println(io)
+  println(io, "### Large saved result files")
   println(io)
   render_payloads!(io, report, externalized_payloads)
   println(io)
-  println(io, "## Files used for this report")
+  println(io, "### Files used for this report")
   println(io)
   render_artifacts!(io, report)
   markdown = String(take!(io))

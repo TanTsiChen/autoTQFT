@@ -389,10 +389,10 @@ function _aggregate_status(statuses)
     isempty(statuses) && return "INSUFFICIENT_DATA"
     "INCONSISTENT" in statuses && return "INCONSISTENT"
     "AMBIGUOUS" in statuses && return "AMBIGUOUS"
-    all(==("STABLE"), statuses) && return "STABLE"
+    all(==("COMPARED"), statuses) && return "COMPARED"
     all(==("INSUFFICIENT_DATA"), statuses) && return "INSUFFICIENT_DATA"
     "PARTIAL" in statuses && return "PARTIAL"
-    any(status -> status in ("STABLE", "COMPARED"), statuses) && return "PARTIAL"
+    "COMPARED" in statuses && return "PARTIAL"
     "UNRESOLVED" in statuses && return "UNRESOLVED"
     return "INSUFFICIENT_DATA"
 end
@@ -421,7 +421,7 @@ function compare_modular_t_sizes(records::AbstractVector; tie_tolerance::Real = 
         end
     end
     statuses = vcat(
-        fill("STABLE", length(comparisons)),
+        fill("COMPARED", length(comparisons)),
         [String(item["status"]) for item in unresolved],
     )
     result = (
@@ -482,7 +482,7 @@ function _row_status(s_status, t_status, fusion_status)
     statuses = [s_status, t_status, fusion_status]
     "INCONSISTENT" in statuses && return "INCONSISTENT"
     "AMBIGUOUS" in statuses && return "AMBIGUOUS"
-    all(status -> status in ("COMPARED", "STABLE"), statuses) && return "STABLE"
+    all(status -> status in ("COMPARED", "STABLE"), statuses) && return "COMPARED"
     all(==("INSUFFICIENT_DATA"), statuses) && return "INSUFFICIENT_DATA"
     any(status -> status in ("COMPARED", "STABLE"), statuses) && return "PARTIAL"
     "UNRESOLVED" in statuses && return "UNRESOLVED"

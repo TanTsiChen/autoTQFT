@@ -270,6 +270,12 @@ end
     joinpath(SCHEMA_ROOT, "modular-data-series-v1.schema.json"),
   ))
   @test isnothing(validate_artifact_semantics(modular_artifact))
+  legacy_matrix_stability = deepcopy(modular_artifact)
+  legacy_matrix_stability["data"]["outcome"] = "STABLE"
+  @test_throws ErrorException validate_registered_schema(
+    legacy_matrix_stability,
+    joinpath(SCHEMA_ROOT, "modular-data-series-v1.schema.json"),
+  )
   legacy_ledger = deepcopy(modular_artifact)
   legacy_ledger["data"]["legacy_pairwise_ledger"] = Any[]
   @test_throws ErrorException validate_registered_schema(
@@ -281,6 +287,16 @@ end
     "t_distance"
   ] = 0.25
   @test_throws ErrorException validate_artifact_semantics(inconsistent_distance)
+
+  summary_schema = JSON3.read(
+    read(joinpath(SCHEMA_ROOT, "numerical-validation-summary-v1.schema.json"), String),
+    Dict{String, Any},
+  )
+  summary_modular_outcomes = summary_schema["\$defs"]["modularSizeDependence"][
+    "properties"
+  ]["outcome"]["enum"]
+  @test "COMPARED" in summary_modular_outcomes
+  @test !("STABLE" in summary_modular_outcomes)
 end
 
 @testset "model-source conditionals" begin

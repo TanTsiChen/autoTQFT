@@ -127,7 +127,7 @@ function compact_performance_summary(size_count = 8)
       ),
       "fusion_class_status" => "STABLE",
       "common_fusion_classes" => ["stable-ring"],
-      "status" => "STABLE",
+      "status" => "COMPARED",
     ))
   end
   data = Dict{String, Any}(
@@ -165,13 +165,13 @@ function compact_performance_summary(size_count = 8)
       )],
       "per_size" => modular,
       "size_dependence" => Dict{String, Any}(
-        "status" => "AVAILABLE", "outcome" => "STABLE",
+        "status" => "AVAILABLE", "outcome" => "COMPARED",
         "size_metric" => "shortest_noncontractible_cycle",
         "shape_family_handling" => "SEPARATE_COMPARISONS",
         "shape_families" => Any[Dict{String, Any}(
           "shape_family_id" => "square",
           "reference_size_id" => "size-$(size_count)",
-          "rows" => rows, "status" => "STABLE",
+          "rows" => rows, "status" => "COMPARED",
         )],
         "limitations" => String[],
         "source_ref" => source_ref("modular-s", "/data/size_dependence"),

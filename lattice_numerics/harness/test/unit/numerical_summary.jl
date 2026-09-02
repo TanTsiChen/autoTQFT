@@ -1159,7 +1159,7 @@ function compact_series_data()
     )],
     "size_metric" => "shortest_noncontractible_cycle",
     "shape_family_handling" => "SEPARATE_COMPARISONS",
-    "outcome" => "STABLE",
+    "outcome" => "PARTIAL",
     "limitations" => String[],
   )
 end
@@ -1188,9 +1188,52 @@ function summary_with_modular_series_outcome(outcome)
     ),
   ]
   data = compact_series_data()
+  family = only(data["size_dependence"])
+  row = only(family["rows"])
+  if outcome == "COMPARED"
+    row["t_status"] = "COMPARED"
+    row["t_distance"] = 0.02
+    row["t_alignment"] = Dict{String, Any}(
+      "shape_family_id" => "square",
+      "reference_size_id" => "size-2",
+      "size_id" => "size-1",
+      "size_candidate_id" => "t.small",
+      "reference_candidate_id" => "t.large",
+      "size_permutation" => [1, 2],
+      "reference_permutation" => [2, 1],
+      "canonical_label_order" => ["vacuum", "anyon"],
+      "comparison_mode" => "DIRECT",
+      "common_phase_treatment" => "IDENTIFIED_DIRECT",
+      "applied_global_phase" => Dict{String, Any}("real" => 1.0, "imag" => 0.0),
+      "phase_minimizer_status" => "NOT_APPLICABLE",
+      "normalized_frobenius_distance" => 0.02,
+      "status" => "COMPARED",
+    )
+  elseif outcome == "INCONSISTENT"
+    data["per_size_records"][2]["fusion_ring_isomorphism_classes"] = ["different-ring"]
+    row["fusion_class_status"] = "INCONSISTENT"
+    row["common_fusion_classes"] = String[]
+  elseif outcome == "AMBIGUOUS"
+    row["s_status"] = "AMBIGUOUS"
+    row["s_distance"] = nothing
+  elseif outcome in ("INSUFFICIENT_DATA", "UNRESOLVED")
+    for record in data["per_size_records"]
+      record["fusion_status"] = "INSUFFICIENT_DATA"
+      record["fusion_ring_isomorphism_classes"] = String[]
+    end
+    row["s_status"] = outcome
+    row["s_distance"] = nothing
+    row["t_status"] = outcome
+    row["t_distance"] = nothing
+    row["t_alignment"] = nothing
+    row["fusion_class_status"] = "INSUFFICIENT_DATA"
+    row["common_fusion_classes"] = String[]
+  elseif outcome != "PARTIAL"
+    error("Unsupported compact Modular series outcome fixture $(outcome).")
+  end
+  row["status"] = outcome
+  family["status"] = outcome
   data["outcome"] = outcome
-  only(data["size_dependence"])["status"] = outcome
-  only(only(data["size_dependence"])["rows"])["status"] = outcome
   series_parents = Any[
     summary_parent(
       binding["artifact"]["artifact_type"], binding["artifact"]["artifact_id"];
@@ -1211,7 +1254,13 @@ function summary_with_modular_series_outcome(outcome)
   )
 end
 
-@testset "Modular series availability preserves inconsistent and partial outcomes" begin
+@testset "Modular series availability preserves compared and incomplete outcomes" begin
+  compared = summary_with_modular_series_outcome("COMPARED")
+  compared_dependence = compared["modular_data"]["size_dependence"]
+  @test compared_dependence["status"] == "AVAILABLE"
+  @test compared_dependence["outcome"] == "COMPARED"
+  @test compared["modular_data"]["status"] == "COMPLETE"
+
   inconsistent = summary_with_modular_series_outcome("INCONSISTENT")
   inconsistent_dependence = inconsistent["modular_data"]["size_dependence"]
   @test inconsistent_dependence["status"] == "AVAILABLE"
@@ -1256,6 +1305,26 @@ end
   row["t_distance"] = 0.1
   @test_throws ErrorException SummaryForTest.validate_modular_data_series_semantics(missing_alignment)
 
+  missing_distance = deepcopy(data)
+  missing_distance["size_dependence"][1]["rows"][1]["s_distance"] = nothing
+  @test_throws ErrorException SummaryForTest.validate_modular_data_series_semantics(missing_distance)
+
+  false_fusion_stability = deepcopy(data)
+  false_fusion_stability["per_size_records"][2][
+    "fusion_ring_isomorphism_classes"
+  ] = ["different-ring"]
+  @test_throws ErrorException SummaryForTest.validate_modular_data_series_semantics(
+    false_fusion_stability,
+  )
+
+  legacy_matrix_stability = deepcopy(data)
+  legacy_matrix_stability["outcome"] = "STABLE"
+  legacy_matrix_stability["size_dependence"][1]["status"] = "STABLE"
+  legacy_matrix_stability["size_dependence"][1]["rows"][1]["status"] = "STABLE"
+  @test_throws ErrorException SummaryForTest.validate_modular_data_series_semantics(
+    legacy_matrix_stability,
+  )
+
   aligned = deepcopy(data)
   aligned_row = aligned["size_dependence"][1]["rows"][1]
   aligned_row["t_status"] = "COMPARED"
@@ -1276,6 +1345,9 @@ end
     "normalized_frobenius_distance" => 0.0,
     "status" => "COMPARED",
   )
+  aligned_row["status"] = "COMPARED"
+  aligned["size_dependence"][1]["status"] = "COMPARED"
+  aligned["outcome"] = "COMPARED"
   @test SummaryForTest.validate_modular_data_series_semantics(aligned)
 end
 

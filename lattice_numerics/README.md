@@ -7,7 +7,8 @@ calculations, and writes a short report of the results.
 
 Provide either a built-in model, a model description stored elsewhere in this
 repository, or an external `model.md` file. The model description states the
-Hamiltonian, boundary conditions, system sizes, and requested calculations.
+Hamiltonian and physical setup. The command or calculation request states which
+numerical results to compute.
 
 The project can report ground-state degeneracy, the excitation gap, Modular S
 and T matrices, fusion rules, and how those results change with system size

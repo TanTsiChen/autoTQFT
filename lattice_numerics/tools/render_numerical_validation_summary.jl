@@ -58,12 +58,6 @@ function validate_summary_output_paths(request, markdown_output, receipt_output)
   source.run_id == String(summary["run_id"]) || error(
     "Summary run ID differs from its repository path.",
   )
-  payload_prefix = replace(String(get(
-    request, "payload_repository_prefix", "$(output.directory)/payloads",
-  )), '\\' => '/')
-  payload_prefix == "$(output.directory)/payloads" || error(
-    "Summary payloads must use the run-local outputs/summary/payloads directory.",
-  )
   basename(abspath(markdown_output)) == "numerical_validation_summary.md" || error(
     "Physical Markdown output must use the canonical summary filename.",
   )
@@ -80,12 +74,6 @@ function validate_summary_output_paths(request, markdown_output, receipt_output)
     dirname(abspath(String(request["source_summary_file"]))) ==
       dirname(abspath(markdown_output)) || error(
         "Source summary JSON and Markdown must share one physical summary directory.",
-      )
-  end
-  if haskey(request, "payload_output_directory")
-    abspath(String(request["payload_output_directory"])) ==
-      joinpath(dirname(abspath(markdown_output)), "payloads") || error(
-        "Physical payload output must be the summary payloads directory.",
       )
   end
   return nothing
@@ -144,31 +132,6 @@ function summary_source_sha256(request, summary)
   return observed
 end
 
-function buffered_payload_writer(request, markdown_output, output_repository_path, buffered_files)
-  physical_directory = String(get(
-    request,
-    "payload_output_directory",
-    joinpath(dirname(abspath(markdown_output)), "payloads"),
-  ))
-  repository_prefix = String(get(
-    request,
-    "payload_repository_prefix",
-    replace(joinpath(dirname(output_repository_path), "payloads"), '\\' => '/'),
-  ))
-  return function (role, contents, digest)
-    filename = "$(role)-$(digest).json"
-    physical_path = abspath(joinpath(physical_directory, filename))
-    bytes = String(contents)
-    if haskey(buffered_files, physical_path)
-      buffered_files[physical_path] == bytes ||
-        error("A summary payload path received different bytes.")
-    else
-      buffered_files[physical_path] = bytes
-    end
-    return replace(joinpath(repository_prefix, filename), '\\' => '/')
-  end
-end
-
 function numerical_summary_render_main(args)
   require_arity(
     args, 2, 3,
@@ -197,13 +160,10 @@ function numerical_summary_render_main(args)
   )
   validate_numerical_summary_artifact(summary, repository_root)
   output_repository_path = String(request["output_markdown_path"])
-  buffered_files = Dict{String, String}()
-  writer = buffered_payload_writer(request, args[2], output_repository_path, buffered_files)
   language = String(get(request, "language", "en"))
   rendered = LatticeNumericsHarness.render_numerical_summary(
     summary;
     budget = summary_rendering_budget(request),
-    payload_writer = writer,
     language = language,
   )
   receipt = nothing
@@ -243,7 +203,6 @@ function numerical_summary_render_main(args)
   end
 
   output_files = Pair{String, Any}[abspath(args[2]) => rendered.markdown]
-  append!(output_files, [path => contents for (path, contents) in buffered_files])
   if length(args) == 3 && args[3] != "-"
     push!(output_files, abspath(args[3]) =>
       (LatticeNumericsHarness.Renderer.canonical_json(receipt) * "\n"))

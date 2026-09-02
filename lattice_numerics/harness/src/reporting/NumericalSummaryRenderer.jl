@@ -226,7 +226,7 @@ function render_metadata!(io, data)
   sizes = safe_string.(collect(get(data, "system_sizes", Any[])), "unknown size")
   sizes_text = isempty(sizes) ? "0" : join(markdown_escape.(sizes), ", ")
   println(io, "Model: ", markdown_escape(get(data, "model_id", "unknown")))
-  println(io, "Sizes calculated: ", sizes_text)
+  println(io, "System sizes included in this report: ", sizes_text)
   println(io, "Overall result: ", status_to_text(get(data, "generation_status", nothing)))
 end
 
@@ -244,7 +244,7 @@ function ground_meaning(record)
   return status_to_text(status; subject = :ground)
 end
 
-function render_ground!(io, ground, row_limit)
+function render_ground!(io, ground)
   records = sorted_per_size(get(ground, "per_size", Any[]))
   if isempty(records)
     println(io, "No ground-state result was available.")
@@ -256,21 +256,15 @@ function render_ground!(io, ground, row_limit)
     "The ratio below is the energy spread within the candidate ground states divided by " *
     "the gap to the next state.\n",
   )
-  shown = first(records, min(length(records), row_limit))
   println(io, "| Size | Candidate ground states | Splitting ÷ gap | What this means |")
   println(io, "| --- | ---: | ---: | --- |")
-  for record in shown
+  for record in records
     println(
       io, "| `", markdown_escape(record["size_id"]), "` | ",
       numeric_text(record["degeneracy"]), " | ", ratio_text(record), " | ",
       markdown_escape(ground_meaning(record)), " |",
     )
   end
-  length(shown) < length(records) && println(
-    io, "\n", length(records) - length(shown),
-    " additional size records are available in the concise JSON.",
-  )
-
   dependence = get(ground, "size_dependence", Dict{String, Any}())
   families = sort!(unique(safe_string(get(record, "shape_family_id", nothing), "unspecified shape")
     for record in records))
@@ -339,7 +333,7 @@ function largest_record(records, predicate)
   return last(matching)
 end
 
-function render_matrix_representatives!(io, modular, budget)
+function render_matrix_representatives!(io, modular, budget; include_matrix_contents = true)
   records = get(modular, "per_size", Any[])
   for (label, key) in (("S", "s"), ("T", "t"))
     id_key = key == "s" ? "branch_ids" : "candidate_ids"
@@ -356,7 +350,7 @@ function render_matrix_representatives!(io, modular, budget)
         io, "\nSeveral possible ", label, " matrices remain (", length(ambiguous_ids), ").\n",
         "The JSON file lists their IDs and source files.",
       )
-    elseif get(section, "representative_matrix", nothing) !== nothing
+    elseif include_matrix_contents && get(section, "representative_matrix", nothing) !== nothing
       matrix = section["representative_matrix"]
       println(
         io, "\n", label, " matrix at the largest completed size (`",
@@ -385,34 +379,78 @@ function rule_text(rule)
     "$(markdown_escape(rule["right_object"])) = $(result)"
 end
 
-function render_fusion!(io, modular, rule_set_limit)
-  record = largest_record(get(modular, "per_size", Any[]), item -> begin
-    fusion = get(item, "fusion", Dict{String, Any}())
-    !isempty(get(fusion, "nonzero_rule_sets", Any[])) ||
-      get(fusion, "status", "") == "AMBIGUOUS"
-  end)
-  record === nothing && return
-  fusion = record["fusion"]
-  unique_rule_sets = Dict{String, Any}()
-  for rule_set in get(fusion, "nonzero_rule_sets", Any[])
-    class_id = String(rule_set["isomorphism_class"])
-    unique_rule_sets[class_id] = rule_set
+function fusion_display_data(modular)
+  representatives = Dict{Tuple{String, String}, Any}()
+  ambiguities = Dict{String, Any}()
+  for record in sorted_per_size(get(modular, "per_size", Any[]))
+    fusion = get(record, "fusion", Dict{String, Any}())
+    family = safe_string(get(record, "shape_family_id", nothing), "unspecified shape")
+    class_ids = sort!(unique(String.(get(fusion, "isomorphism_classes", Any[]))))
+    if get(fusion, "status", "") == "AMBIGUOUS" && length(class_ids) > 1
+      ambiguities[family] = (record = record, count = length(class_ids))
+      continue
+    end
+    for rule_set in get(fusion, "nonzero_rule_sets", Any[])
+      class_id = String(rule_set["isomorphism_class"])
+      representatives[(family, class_id)] = (record = record, rule_set = rule_set)
+    end
   end
-  class_ids = sort!(unique(String.(get(fusion, "isomorphism_classes", Any[]))))
-  isempty(class_ids) && append!(class_ids, sort!(collect(keys(unique_rule_sets))))
-  if get(fusion, "status", "") == "AMBIGUOUS" && length(class_ids) > 1
-    println(io, "\nMore than one possible set of fusion rules remains (",
-      length(class_ids), ").")
+  ordered_representatives = sort!(collect(values(representatives)); by = item -> (
+    safe_string(get(item.record, "shape_family_id", nothing), "unspecified shape"),
+    String(item.rule_set["isomorphism_class"]),
+  ))
+  ordered_ambiguities = sort!(collect(values(ambiguities)); by = item ->
+    safe_string(get(item.record, "shape_family_id", nothing), "unspecified shape"))
+  return ordered_representatives, ordered_ambiguities
+end
+
+function fusion_rule_count(modular)
+  representatives, _ = fusion_display_data(modular)
+  return sum(length(item.rule_set["rules"]) for item in representatives; init = 0)
+end
+
+function render_fusion!(io, modular, rule_limit)
+  representatives, ambiguities = fusion_display_data(modular)
+  for item in ambiguities
+    family = safe_string(
+      get(item.record, "shape_family_id", nothing), "unspecified shape",
+    )
+    println(
+      io, "\nMore than one possible set of fusion rules remains for ",
+      markdown_escape(family), " systems (", item.count, ").",
+    )
     println(io, "The JSON file lists the alternatives.")
-    return
   end
-  isempty(unique_rule_sets) && return
-  println(io, "\nFusion rules found at the largest completed size:")
-  println(io, "The labels 0, 1, ... are the labels used by the calculation.")
-  selected_class = first(sort!(collect(keys(unique_rule_sets))))
-  for rule in unique_rule_sets[selected_class]["rules"][1:min(end, rule_set_limit)]
-    println(io, "- ", rule_text(rule))
+  isempty(representatives) && return
+
+  remaining = max(0, rule_limit)
+  displayed = 0
+  labels_explained = false
+  for item in representatives
+    remaining == 0 && break
+    rules = item.rule_set["rules"]
+    shown = first(rules, min(length(rules), remaining))
+    isempty(shown) && continue
+    record = item.record
+    family = safe_string(get(record, "shape_family_id", nothing), "unspecified shape")
+    println(
+      io, "\nFusion rules found at the largest completed size for ",
+      markdown_escape(family), " systems (`",
+      markdown_escape(get(record, "size_id", "unknown size")), "`):",
+    )
+    if !labels_explained
+      println(io, "The labels 0, 1, ... are the labels used by the calculation.")
+      labels_explained = true
+    end
+    for rule in shown
+      println(io, "- ", rule_text(rule))
+    end
+    displayed += length(shown)
+    remaining -= length(shown)
   end
+  displayed < fusion_rule_count(modular) && println(
+    io, "\nAdditional valid fusion rules are listed in the JSON file.",
+  )
 end
 
 distance_text(value) = value === nothing ? "—" : numeric_text(value)
@@ -427,7 +465,14 @@ function comparison_row_meaning(row)
     return "Could not match the state labels"
   get(row, "s_status", "INSUFFICIENT_DATA") == "UNRESOLVED" &&
     return "The S matrices could not be compared"
-  aggregate == "STABLE" && return "Consistent across sizes"
+  s_compared = get(row, "s_status", "INSUFFICIENT_DATA") == "COMPARED"
+  t_compared = get(row, "t_status", "INSUFFICIENT_DATA") == "COMPARED"
+  s_compared && t_compared && return "S and T were compared with the largest size"
+  s_compared && return "S was compared with the largest size"
+  t_compared && return "T was compared with the largest size"
+  get(row, "fusion_class_status", "INSUFFICIENT_DATA") == "STABLE" &&
+    return "Fusion rules were consistent across sizes"
+  aggregate in ("STABLE", "COMPARED") && return "Compared with the largest size"
   aggregate == "PARTIAL" && return "Only some cross-size comparisons were available"
   aggregate == "INSUFFICIENT_DATA" && return "Not enough data"
   aggregate == "UNRESOLVED" && return "Could not be determined"
@@ -445,9 +490,13 @@ function render_modular_dependence!(io, dependence, per_size, row_limit)
       natural_text_key(get(record, "size_id", nothing)),
     ) for record in per_size
   )
-  remaining = row_limit
-  for family in sort!(collect(get(dependence, "shape_families", Any[])); by = item ->
+  families = sort!(collect(get(dependence, "shape_families", Any[])); by = item ->
       safe_string(get(item, "shape_family_id", nothing), "unspecified shape"))
+  total_rows = sum(length(get(family, "rows", Any[])) for family in families; init = 0)
+  remaining = max(0, row_limit)
+  displayed = 0
+  for family in families
+    remaining == 0 && break
     family_id = safe_string(get(family, "shape_family_id", nothing), "unspecified shape")
     println(
       io, "\nLargest completed ",
@@ -473,12 +522,30 @@ function render_modular_dependence!(io, dependence, per_size, row_limit)
         " |",
       )
       remaining -= 1
+      displayed += 1
     end
-    remaining == 0 && return
   end
+  displayed < total_rows && println(
+    io, "\n", total_rows - displayed,
+    " additional size comparison rows are listed in the JSON file.",
+  )
 end
 
-function render_modular!(io, modular, budget)
+function modular_comparison_row_count(modular)
+  return sum(
+    length(get(family, "rows", Any[]))
+    for family in get(get(modular, "size_dependence", Dict{String, Any}()),
+      "shape_families", Any[]);
+    init = 0,
+  )
+end
+
+function render_modular!(
+  io, modular, budget;
+  include_matrix_contents = true,
+  fusion_rule_limit = budget_value(budget, :maximum_inline_table_rows),
+  comparison_row_limit = budget_value(budget, :maximum_inline_table_rows),
+)
   records = sorted_per_size(get(modular, "per_size", Any[]))
   if isempty(records)
     println(io, "No Modular S or T matrix was available.")
@@ -492,10 +559,9 @@ function render_modular!(io, modular, budget)
     println(io, "The JSON file records why each result is missing.\n")
   end
   println(io, "The table shows which matrices could be obtained at each system size.\n")
-  shown = first(records, min(length(records), budget_value(budget, :maximum_inline_table_rows)))
   println(io, "| Size | Modular S | Modular T | Fusion rules |")
   println(io, "| --- | --- | --- | --- |")
-  for record in shown
+  for record in records
     println(
       io, "| `", markdown_escape(get(record, "size_id", "unknown size")), "` | ",
       markdown_escape(section_status_text(record["s"], "branch_ids", :s_matrix)), " | ",
@@ -509,116 +575,65 @@ function render_modular!(io, modular, budget)
     "A shared S/T labeling was not needed for this calculation." :
     "S and T could not be matched to the same state labels."
   println(io, "\n", compatibility_text)
-  render_matrix_representatives!(io, modular, budget)
-  render_fusion!(io, modular, budget_value(budget, :maximum_inline_table_rows))
+  render_matrix_representatives!(
+    io, modular, budget; include_matrix_contents = include_matrix_contents,
+  )
+  render_fusion!(io, modular, fusion_rule_limit)
   render_modular_dependence!(
-    io, modular["size_dependence"], records,
-    budget_value(budget, :maximum_inline_table_rows),
+    io, modular["size_dependence"], records, comparison_row_limit,
   )
 end
+
+const GENERIC_LIMITATION_TEXT = "More technical details are available in the JSON file."
+const PLAIN_LIMITATION_MESSAGES = Dict{String, String}(
+  "ground-space-series-v1 is unavailable" =>
+    "No ground-state results were available.",
+  "modular-data-series-v1 is unavailable" =>
+    "A cross-size Modular comparison was not available.",
+  "size metric identity is unavailable" =>
+    "The physical size measure was not available, so changes with size could not be compared.",
+  "validated width_to_gap_ratio finite-size analysis is unavailable" =>
+    "A validated splitting-to-gap trend was not available.",
+  "cross-size dependence requires compatible system sizes" =>
+    "Compatible system sizes were not available, so changes with size could not be compared.",
+  "joint_st_compatibility = unresolved" =>
+    "S and T could not be matched to the same state labels.",
+  "multiple surviving s branches are retained without selection" =>
+    "Several possible S matrices remain, so no single matrix was chosen.",
+  "multiple surviving t candidates are retained without selection" =>
+    "Several possible T matrices remain, so no single matrix was chosen.",
+  "a cross-size t comparison lacks a common canonical anyon labeling" =>
+    "The state labels could not be matched across sizes, so the T matrices were not compared.",
+  "cross-size comparison requires at least two sizes in one shape family" =>
+    "At least two systems with the same shape are needed to compare changes with size.",
+  "leave-one-out status unstable" =>
+    "The result changed when one size was omitted.",
+)
+const FIXED_METHOD_NOTES = Set{String}([
+  "shape families are compared separately",
+  "t comparison never uses independent row or column phases",
+  "matrix entries are not extrapolated to the thermodynamic limit",
+  "fusion rules are compared only by canonical ring isomorphism class",
+])
 
 function plain_limitation(value)
   original = strip(join(split(replace(String(value), '\r' => ' ', '\n' => ' ', '\t' => ' ')), " "))
   isempty(original) && return ""
-  occursin("ground-space-series-v1 is unavailable", original) &&
-    return "No ground-state results were available."
-  occursin("modular-data-series-v1 is unavailable", original) &&
-    return "A cross-size Modular comparison was not available."
-  occursin("size metric identity is unavailable", original) &&
-    return "The physical size measure was not available, so changes with size could not be compared."
-  occursin("validated width_to_gap_ratio finite-size analysis is unavailable", original) &&
-    return "A validated splitting-to-gap trend was not available."
-  occursin("cross-size dependence requires compatible system sizes", original) &&
-    return "Compatible system sizes were not available, so changes with size could not be compared."
-  occursin("joint_st_compatibility", original) &&
-    return "S and T could not be matched to the same state labels."
-  occursin("multiple surviving S branches are retained without selection", original) &&
-    return "Several possible S matrices remain, so no single matrix was chosen."
-  occursin("multiple surviving T candidates are retained without selection", original) &&
-    return "Several possible T matrices remain, so no single matrix was chosen."
-  occursin("cross-size T comparison lacks a common canonical anyon labeling", original) &&
-    return "The state labels could not be matched across sizes, so the T matrices were not compared."
-  occursin("cross-size comparison requires at least two sizes in one shape family", original) &&
-    return "At least two systems with the same shape are needed to compare changes with size."
-  occursin("shape families are compared separately", original) &&
-    return "Systems with different shapes were compared separately."
-  occursin("leave-one-out", lowercase(original)) && occursin("UNSTABLE", original) &&
-    return "The result changed when one size was omitted."
-  occursin(r"\bDAG\b", original) &&
-    return "The calculation steps were recorded."
-  occursin(r"\bT\b.*\bNOT_APPLICABLE\b", original) &&
-    return "This calculation method does not produce a T matrix."
-  occursin(r"\bS\b.*\bNOT_APPLICABLE\b", original) &&
-    return "This calculation method does not produce an S matrix."
-  occursin("never uses independent row or column phases", original) &&
-    return "The matrix comparison removes only one shared phase."
-  occursin("not extrapolated to the thermodynamic limit", original) &&
-    return "Matrix values were not extrapolated to infinite system size."
-  occursin("compared only by canonical ring isomorphism class", original) &&
-    return "Fusion rules were compared only after allowed relabeling."
-  text = original
-  for code in (
-    "COMPLETED", "COMPLETE", "PARTIAL", "FAILED", "TIMEOUT", "RESOURCE_UNAVAILABLE",
-    "DEPENDENCY_MISSING", "OUTPUT_INVALID", "REPORTED", "AVAILABLE", "AMBIGUOUS",
-    "INSUFFICIENT_DATA", "UNRESOLVED", "NOT_APPLICABLE", "UNAVAILABLE",
-    "DIAGNOSTIC_ONLY", "PASS", "FAIL", "NOT_EVALUATED", "STABLE", "CONSISTENT",
-    "INCONSISTENT", "TREND_ONLY", "LOW_CONFIDENCE", "QUANTITATIVE", "MODEL_DEPENDENT",
-    "COMPARED", "CONFIRMED", "IDENTIFIED", "UNIQUE", "SURVIVES", "BLIND_VALID",
-    "SEPARATE_COMPARISONS", "COMPLETE_FINITE_SPACE",
-    "EXACT_ACROSS_SIZES", "VALIDATED_COMMENSURABILITY_PATTERN", "PARTIALLY_CONSISTENT",
-    "ESTABLISHED", "CONTRADICTED", "INSUFFICIENT_EVIDENCE",
-    "APPLICABLE", "EXECUTED", "NOT_EXECUTED", "ATTEMPTED", "SUFFICIENT",
-    "INSUFFICIENT", "NOT_REQUIRED", "EVALUATED", "NOT_REQUESTED",
-    "UNSTABLE", "VALIDATED", "INCOMPLETE", "INCONCLUSIVE", "ALIGNED",
-    "SELECTED", "UNIQUELY_IDENTIFIED", "LABEL_AMBIGUOUS", "UNIDENTIFIED",
-  )
-    text = replace(text, Regex("\\b$(code)\\b") => status_to_text(code))
-  end
-  replacements = (
-    r"\bparent(?:[ _-]+)artifact\b"i => "source result file",
-    r"\bchild(?:[ _-]+)artifact\b"i => "derived result file",
-    r"\bclaim(?:[ _-]+)ledger\b"i => "conclusions supported by the checks",
-    r"\bartifact(?:[ _-]+)ledger\b"i => "files used for the report",
-    r"\bcanonical(?:[ _-]+)label(?:[ _-]+)order\b"i =>
-      "shared ordering of the state labels",
-    r"\bconditioned(?:[ _-]+)matrix\b"i => "adjusted matrix used only for checking",
-    r"\bblind(?:[ _-]+)aligned\b"i => "aligned without using a known answer",
-    r"\bspecification(?:[ _-]+)only\b"i => "described by the project, but not connected to working code",
-    r"\bpost(?:[ _-]+)seal\b"i => "after the results were saved",
-    r"\bsmoke(?:[ _-]+)gate\b"i => "small test calculation",
-    r"\bmatrix(?:[ _-]+)role\b"i => "matrix purpose",
-    r"\boracle\b"i => "known result used for comparison",
-    r"\bDAG\b"i => "calculation steps",
-    r"\bartifact\b"i => "result file", r"\bpayload\b"i => "saved data file",
-    r"\breceipt\b"i => "audit record", r"\bclosure\b"i => "file consistency check",
-    r"\breplay\b"i => "source confirmation", r"\bsource(?:[ _-]+)locator\b"i => "saved location",
-    r"\bschema(?:[ _-]+version)?\b"i => "file format",
-    r"\broute(?:[ _-]+)group\b"i => "calculation method",
-    r"\bcriterion(?:[ _-]+)instance\b"i => "check",
-    r"\bsource(?:[ _-]+)sha256\b"i => "source identifier",
-  )
-  for (pattern, replacement) in replacements
-    text = replace(text, pattern => replacement)
-  end
-  text = replace(
-    text,
-    r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b" => "needs further review",
-  )
-  text = replace(text, '_' => ' ')
-  for (pattern, replacement) in replacements
-    text = replace(text, pattern => replacement)
-  end
-  text = uppercasefirst(text)
-  last(text) in ('.', '!', '?') || (text *= ".")
-  return text
+  key = lowercase(original)
+  key in FIXED_METHOD_NOTES && return ""
+  return get(PLAIN_LIMITATION_MESSAGES, key, GENERIC_LIMITATION_TEXT)
 end
 
 function collect_limitations(summary, data)
   values = String.(get(summary, "limitations", Any[]))
   append!(values, String.(get(data["ground_state_degeneracy"]["size_dependence"], "limitations", Any[])))
   append!(values, String.(get(data["modular_data"]["size_dependence"], "limitations", Any[])))
-  filtered = sort!(unique(plain_limitation(value) for value in values
-    if !isempty(plain_limitation(value))))
+  filtered = String[]
+  for value in values
+    rendered = plain_limitation(value)
+    isempty(rendered) || push!(filtered, rendered)
+  end
+  sort!(unique!(filtered))
   if length(filtered) > MAXIMUM_LIMITATIONS
     filtered = vcat(
       first(filtered, MAXIMUM_LIMITATIONS - 1),
@@ -628,17 +643,24 @@ function collect_limitations(summary, data)
   return filtered
 end
 
-function summary_markdown(summary, data, budget, limitations)
+function summary_markdown(
+  summary, data, budget, limitations;
+  include_matrix_contents = true,
+  fusion_rule_limit = budget_value(budget, :maximum_inline_table_rows),
+  comparison_row_limit = budget_value(budget, :maximum_inline_table_rows),
+)
   io = IOBuffer()
   println(io, "# Numerical Results Summary\n")
   render_metadata!(io, data)
   println(io, "\n## 1. Ground-state degeneracy\n")
-  render_ground!(
-    io, data["ground_state_degeneracy"],
-    budget_value(budget, :maximum_inline_table_rows),
-  )
+  render_ground!(io, data["ground_state_degeneracy"])
   println(io, "\n## 2. Modular S and T matrices\n")
-  render_modular!(io, data["modular_data"], budget)
+  render_modular!(
+    io, data["modular_data"], budget;
+    include_matrix_contents = include_matrix_contents,
+    fusion_rule_limit = fusion_rule_limit,
+    comparison_row_limit = comparison_row_limit,
+  )
   println(io, "\n## Limitations")
   if isempty(limitations)
     println(io, "\n- None recorded.")
@@ -650,29 +672,21 @@ function summary_markdown(summary, data, budget, limitations)
   return String(take!(io))
 end
 
-function fallback_markdown(data, limitations)
-  io = IOBuffer()
-  println(io, "# Numerical Results Summary\n")
-  render_metadata!(io, data)
-  println(io, "\n## 1. Ground-state degeneracy\n")
-  println(io, "The ground-state results are available in the accompanying JSON file.")
-  println(io, "\n## 2. Modular S and T matrices\n")
-  println(io, "The Modular results and their saved locations are available in the accompanying JSON file.")
-  println(io, "\n## Limitations")
-  if isempty(limitations)
-    println(io, "\n- None recorded.")
-  else
-    for limitation in limitations
-      println(io, "\n- ", limitation_markdown(limitation))
-    end
+function reduction_limits(maximum)
+  maximum <= 0 && return [0]
+  limits = Int[maximum]
+  current = maximum
+  while current > 1
+    current = max(1, current ÷ 2)
+    push!(limits, current)
   end
-  return String(take!(io))
+  push!(limits, 0)
+  return unique(limits)
 end
 
 function render_numerical_summary(
   summary;
   budget = DEFAULT_NUMERICAL_SUMMARY_BUDGET,
-  payload_writer = nothing,
   language = "en",
 )
   language == "en" || error("Numerical summary renderer supports language=en only.")
@@ -684,22 +698,57 @@ function render_numerical_summary(
   Bool(data["source_selection_policy"]["benchmark_oracle_used"]) &&
     error("A numerical summary cannot use a benchmark oracle.")
   limitations = collect_limitations(summary, data)
-  markdown = summary_markdown(summary, data, budget, limitations)
   maximum_bytes = min(
     budget_value(budget, :maximum_markdown_bytes), MAXIMUM_SUMMARY_MARKDOWN_BYTES,
   )
+  modular = data["modular_data"]
+  row_budget = budget_value(budget, :maximum_inline_table_rows)
+  fusion_limit = min(row_budget, fusion_rule_count(modular))
+  comparison_limit = min(row_budget, modular_comparison_row_count(modular))
+  markdown = summary_markdown(
+    summary, data, budget, limitations;
+    fusion_rule_limit = fusion_limit,
+    comparison_row_limit = comparison_limit,
+  )
   if ncodeunits(markdown) > maximum_bytes
-    markdown = fallback_markdown(data, limitations)
+    markdown = summary_markdown(
+      summary, data, budget, limitations;
+      include_matrix_contents = false,
+      fusion_rule_limit = fusion_limit,
+      comparison_row_limit = comparison_limit,
+    )
+  end
+  if ncodeunits(markdown) > maximum_bytes
+    for reduced_fusion_limit in Iterators.drop(reduction_limits(fusion_limit), 1)
+      markdown = summary_markdown(
+        summary, data, budget, limitations;
+        include_matrix_contents = false,
+        fusion_rule_limit = reduced_fusion_limit,
+        comparison_row_limit = comparison_limit,
+      )
+      ncodeunits(markdown) <= maximum_bytes && break
+    end
+  end
+  if ncodeunits(markdown) > maximum_bytes
+    for reduced_comparison_limit in Iterators.drop(reduction_limits(comparison_limit), 1)
+      markdown = summary_markdown(
+        summary, data, budget, limitations;
+        include_matrix_contents = false,
+        fusion_rule_limit = 0,
+        comparison_row_limit = reduced_comparison_limit,
+      )
+      ncodeunits(markdown) <= maximum_bytes && break
+    end
   end
   ncodeunits(markdown) <= maximum_bytes || error(
-    "The configured Markdown budget is too small for the fixed summary headings.",
+    "The configured Markdown budget is too small to show the required per-size " *
+    "ground-state and S/T results.",
   )
   lint = string_dict(objective_language_lint(markdown))
   lint["checked_sections"] = [
     "metadata", "ground_state_degeneracy", "modular_data", "limitations",
   ]
   Bool(lint["passed"]) || error("Objective-language lint rejected numerical summary Markdown.")
-  payload_writer
   return (
     markdown = markdown,
     externalized_payloads = Any[],

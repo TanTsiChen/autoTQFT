@@ -13,6 +13,16 @@ const AVAILABILITY_STATUSES = Set([
   "NOT_APPLICABLE", "UNAVAILABLE", "DIAGNOSTIC_ONLY",
 ])
 const SECTION_STATUSES = Set(["COMPLETE", "PARTIAL", "UNAVAILABLE"])
+const MODULAR_SERIES_STATUSES = Set([
+  "COMPARED", "PARTIAL", "AMBIGUOUS", "INCONSISTENT", "INSUFFICIENT_DATA",
+  "UNRESOLVED",
+])
+const MODULAR_MATRIX_COMPARISON_STATUSES = Set([
+  "COMPARED", "AMBIGUOUS", "INSUFFICIENT_DATA", "UNRESOLVED",
+])
+const MODULAR_FUSION_COMPARISON_STATUSES = Set([
+  "STABLE", "AMBIGUOUS", "INCONSISTENT", "INSUFFICIENT_DATA",
+])
 const RATIO_RTOL = 1.0e-12
 const RATIO_ATOL = 1.0e-14
 const IDENTIFIER_PATTERN = r"^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
@@ -884,6 +894,32 @@ function joint_st_compatibility(validation_binding, s_bindings, t_bindings)
     "AVAILABLE" : "UNRESOLVED"
 end
 
+function modular_series_aggregate_status(statuses)
+  isempty(statuses) && return "INSUFFICIENT_DATA"
+  "INCONSISTENT" in statuses && return "INCONSISTENT"
+  "AMBIGUOUS" in statuses && return "AMBIGUOUS"
+  all(==("COMPARED"), statuses) && return "COMPARED"
+  all(==("INSUFFICIENT_DATA"), statuses) && return "INSUFFICIENT_DATA"
+  "PARTIAL" in statuses && return "PARTIAL"
+  "COMPARED" in statuses && return "PARTIAL"
+  "UNRESOLVED" in statuses && return "UNRESOLVED"
+  return "INSUFFICIENT_DATA"
+end
+
+function modular_series_row_status(row)
+  statuses = String[
+    String(row["s_status"]), String(row["t_status"]),
+    String(row["fusion_class_status"]),
+  ]
+  "INCONSISTENT" in statuses && return "INCONSISTENT"
+  "AMBIGUOUS" in statuses && return "AMBIGUOUS"
+  all(status -> status in ("COMPARED", "STABLE"), statuses) && return "COMPARED"
+  all(==("INSUFFICIENT_DATA"), statuses) && return "INSUFFICIENT_DATA"
+  any(status -> status in ("COMPARED", "STABLE"), statuses) && return "PARTIAL"
+  "UNRESOLVED" in statuses && return "UNRESOLVED"
+  return "INSUFFICIENT_DATA"
+end
+
 function validate_modular_data_series_semantics(artifact_or_data)
   data = artifact_data(artifact_or_data)
   require_fields(data, [
@@ -891,11 +927,16 @@ function validate_modular_data_series_semantics(artifact_or_data)
     "outcome", "limitations",
   ], "modular-data-series-v1 data")
   validate_finite_tree(data, "modular-data-series-v1 data")
+  String(data["outcome"]) in MODULAR_SERIES_STATUSES ||
+    error("Modular series has an invalid outcome.")
   records = data["per_size_records"]
   records isa AbstractVector || error("Modular series per_size_records must be an array.")
   record_by_id = Dict{String, Any}()
   for record in records
-    require_fields(record, ["size_id", "shape_family_id", "size_metric_value", "N_sites"], "Modular series per-size record")
+    require_fields(record, [
+      "size_id", "shape_family_id", "size_metric_value", "N_sites",
+      "fusion_ring_isomorphism_classes",
+    ], "Modular series per-size record")
     size_id = String(record["size_id"])
     haskey(record_by_id, size_id) && error("Modular series repeats size $(size_id).")
     finite_real(record["size_metric_value"], "Modular series size metric") > 0 ||
@@ -908,6 +949,8 @@ function validate_modular_data_series_semantics(artifact_or_data)
   seen_families = Set{String}()
   for family in families
     require_fields(family, ["shape_family_id", "reference_size_id", "rows", "status"], "Modular size-dependence family")
+    String(family["status"]) in MODULAR_SERIES_STATUSES ||
+      error("Modular size-dependence family has an invalid status.")
     family_id = String(family["shape_family_id"])
     family_id in seen_families && error("Modular series repeats shape family $(family_id).")
     push!(seen_families, family_id)
@@ -925,6 +968,14 @@ function validate_modular_data_series_semantics(artifact_or_data)
         "size_id", "s_status", "s_distance", "t_status", "t_distance", "t_alignment",
         "fusion_class_status", "common_fusion_classes", "status",
       ], "Modular reference-size row")
+      String(row["status"]) in MODULAR_SERIES_STATUSES ||
+        error("Modular reference-size row has an invalid status.")
+      for status_field in ("s_status", "t_status")
+        String(row[status_field]) in MODULAR_MATRIX_COMPARISON_STATUSES ||
+          error("Modular reference-size row has an invalid $(status_field).")
+      end
+      String(row["fusion_class_status"]) in MODULAR_FUSION_COMPARISON_STATUSES ||
+        error("Modular reference-size row has an invalid fusion_class_status.")
       size_id = String(row["size_id"])
       size_id != reference_id || error("A Modular comparison row cannot repeat its reference size.")
       size_id in seen_sizes && error("Modular reference-size rows repeat size $(size_id).")
@@ -933,15 +984,18 @@ function validate_modular_data_series_semantics(artifact_or_data)
         error("Modular comparison row belongs to a different shape family.")
       for (field, status_field) in (("s_distance", "s_status"), ("t_distance", "t_status"))
         distance = row[field]
-        if distance !== nothing
+        if String(row[status_field]) == "COMPARED"
+          distance !== nothing || error("COMPARED Modular matrices require a numerical distance.")
           finite_real(distance, "Modular $(field)") >= 0 || error("Modular distances must be nonnegative.")
-          String(row[status_field]) == "COMPARED" ||
-            error("A numerical Modular distance requires COMPARED status.")
+        else
+          distance === nothing || error("A numerical Modular distance requires COMPARED status.")
         end
       end
       row["t_distance"] === nothing || row["t_alignment"] !== nothing ||
         error("A T distance requires an explicit canonical-label alignment.")
       if row["t_alignment"] !== nothing
+        String(row["t_status"]) == "COMPARED" ||
+          error("A T alignment requires COMPARED status.")
         alignment = row["t_alignment"]
         require_fields(alignment, [
           "shape_family_id", "reference_size_id", "size_id",
@@ -976,8 +1030,41 @@ function validate_modular_data_series_semantics(artifact_or_data)
           rtol = RATIO_RTOL, atol = RATIO_ATOL,
         ) || error("T alignment distance differs from its comparison row.")
       end
+      size_fusion_classes = sort!(unique(String.(
+        record_by_id[size_id]["fusion_ring_isomorphism_classes"],
+      )))
+      reference_fusion_classes = sort!(unique(String.(
+        record_by_id[reference_id]["fusion_ring_isomorphism_classes"],
+      )))
+      common_fusion_classes = sort!(collect(intersect(
+        Set(size_fusion_classes), Set(reference_fusion_classes),
+      )))
+      common_fusion_classes == sort!(unique(String.(row["common_fusion_classes"]))) ||
+        error("Modular fusion comparison reports incorrect common classes.")
+      expected_fusion_status = if isempty(size_fusion_classes) ||
+                                  isempty(reference_fusion_classes)
+        "INSUFFICIENT_DATA"
+      elseif isempty(common_fusion_classes)
+        "INCONSISTENT"
+      elseif length(size_fusion_classes) == length(reference_fusion_classes) ==
+             length(common_fusion_classes) == 1
+        "STABLE"
+      else
+        "AMBIGUOUS"
+      end
+      String(row["fusion_class_status"]) == expected_fusion_status || error(
+        "Modular fusion consistency requires the same unique rule class at both sizes.",
+      )
+      String(row["status"]) == modular_series_row_status(row) ||
+        error("Modular reference-size row has an inconsistent aggregate status.")
     end
+    String(family["status"]) == modular_series_aggregate_status(
+      String[String(row["status"]) for row in rows],
+    ) || error("Modular size-dependence family has an inconsistent aggregate status.")
   end
+  String(data["outcome"]) == modular_series_aggregate_status(
+    String[String(family["status"]) for family in families],
+  ) || error("Modular series outcome disagrees with its size-dependence families.")
   return true
 end
 
@@ -1054,7 +1141,7 @@ function modular_series_projection(series_binding)
   data = artifact_data(artifact)
   validate_modular_data_series_semantics(data)
   outcome = String(data["outcome"])
-  status = outcome in ("STABLE", "INCONSISTENT", "PARTIAL") ? "AVAILABLE" :
+  status = outcome in ("COMPARED", "INCONSISTENT", "PARTIAL") ? "AVAILABLE" :
     outcome == "AMBIGUOUS" ? "AMBIGUOUS" :
     outcome == "INSUFFICIENT_DATA" ? "INSUFFICIENT_DATA" :
     outcome == "UNRESOLVED" ? "UNRESOLVED" :
@@ -1250,7 +1337,7 @@ function project_modular_data(
     observable -> String(record[observable]["status"]) in ("AVAILABLE", "NOT_APPLICABLE"),
     ("s", "t", "fusion"),
   ), per_size) && String(size_dependence["status"]) == "AVAILABLE" &&
-    String(size_dependence["outcome"]) in ("STABLE", "INCONSISTENT")
+    String(size_dependence["outcome"]) in ("COMPARED", "INCONSISTENT")
   return Dict{String, Any}(
     "status" => !reported ? "UNAVAILABLE" : complete ? "COMPLETE" : "PARTIAL",
     "joint_st_compatibility" => joint_st_compatibility(

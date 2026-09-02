@@ -542,7 +542,7 @@
         "status": {"$ref": "#/$defs/availabilityStatus"},
         "outcome": {
           "enum": [
-            "STABLE", "PARTIAL", "AMBIGUOUS", "INCONSISTENT",
+            "COMPARED", "PARTIAL", "AMBIGUOUS", "INCONSISTENT",
             "INSUFFICIENT_DATA", "UNRESOLVED"
           ]
         },

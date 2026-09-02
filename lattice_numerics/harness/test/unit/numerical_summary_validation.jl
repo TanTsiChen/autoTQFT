@@ -150,7 +150,7 @@ function modular_series_document()
         "shape_family_id" => "square",
         "reference_size_id" => "size-2",
         "rows" => Any[],
-        "status" => "STABLE",
+        "status" => "INSUFFICIENT_DATA",
       )],
     ),
   )
@@ -325,7 +325,7 @@ function build_fixture(root)
     ],
     "size_dependence" => Dict{String, Any}(
       "status" => "AVAILABLE",
-      "outcome" => "STABLE",
+      "outcome" => "PARTIAL",
       "size_metric" => "shortest_noncontractible_cycle",
       "shape_family_handling" => "SEPARATE",
       "shape_families" => Any[Dict{String, Any}(

@@ -296,7 +296,7 @@ capability_id = "modular_data_series"
 status = "experimental"
 entry_point = "lattice_numerics/harness/src/topology/ModularSeries.jl"
 entry_kind = "module"
-source_sha256 = "0d478ae9ea4c73a840e13a6726fb91695166f4c1fef5027544b9976cfce74329"
+source_sha256 = "64ad19c260ae88044b1e722d3f787525b7da2c701b6f6fc68a5407fdd885b230"
 smoke_gate = "Only the main S result enters physical-size-ordered comparisons, and missing shared T labels fail closed without changing per-size availability"
 
 [[implementations]]
@@ -312,7 +312,7 @@ capability_id = "numerical_validation_summary_renderer"
 status = "experimental"
 entry_point = "lattice_numerics/tools/render_numerical_validation_summary.jl"
 entry_kind = "cli"
-source_sha256 = "71dd6d346480a68b1daab13817f24c52d6139000e4565533786cf73f2eb5ed68"
+source_sha256 = "d611f4f9d75f92f713a67ebb37c80aac2d8d557e0e33faa30f6dcd3a5eac9b49"
 smoke_gate = "Plain concise headings and statuses, bounded display matrices, objective-language lint, and repeated bytes replay"
 
 [[implementations]]

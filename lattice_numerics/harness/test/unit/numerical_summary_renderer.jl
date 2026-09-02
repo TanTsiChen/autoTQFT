@@ -133,7 +133,7 @@ function dependence_row(index)
     ),
     "fusion_class_status" => "STABLE",
     "common_fusion_classes" => ["z2-ring"],
-    "status" => "STABLE",
+    "status" => "COMPARED",
   )
 end
 
@@ -208,14 +208,14 @@ function compact_summary(; limitations = String[])
       "per_size" => modular,
       "size_dependence" => Dict{String, Any}(
         "status" => "AVAILABLE",
-        "outcome" => "STABLE",
+        "outcome" => "COMPARED",
         "size_metric" => "shortest_noncontractible_cycle",
         "shape_family_handling" => "SEPARATE_COMPARISONS",
         "shape_families" => Any[Dict{String, Any}(
           "shape_family_id" => "square",
           "reference_size_id" => "size-8",
           "rows" => Any[dependence_row(index) for index in 1:7],
-          "status" => "STABLE",
+          "status" => "COMPARED",
         )],
         "limitations" => String[],
         "source_ref" => source_ref("modular-s", "/data/size_dependence"),
@@ -356,9 +356,13 @@ end
   @test occurrences("S matrix at the largest completed size", markdown) == 1
   @test occurrences("T matrix at the largest completed size", markdown) == 1
   @test occurrences("Fusion rules found at the largest completed size", markdown) == 1
+  @test occursin("System sizes included in this report: size-1, size-2", markdown)
+  @test !occursin("Sizes calculated:", markdown)
   @test occursin("The ratio below is the energy spread", markdown)
   @test occursin("| Size | Candidate ground states | Splitting ÷ gap | What this means |", markdown)
   @test occursin("A value of 0 means the two matrices match after the allowed relabeling.", markdown)
+  @test occursin("S and T were compared with the largest size", markdown)
+  @test !occursin("Consistent across sizes", markdown)
   @test length(only(summary["data"]["modular_data"]["size_dependence"]["shape_families"])["rows"]) == 7
   @test length(limitation_lines(markdown)) <= 8
   for forbidden in (
@@ -401,10 +405,14 @@ end
   end
   @test !occursin("S matrix at the largest completed size", markdown)
   @test !occursin("T matrix at the largest completed size", markdown)
+  @test !occursin("Fusion rules found at the largest completed size", markdown)
   @test !occursin("`[", markdown)
   @test occurrences(raw"Several possible S matrices remain \(2\)\.", markdown) == 1
   @test occurrences(raw"Several possible T matrices remain \(3\)\.", markdown) == 1
-  @test occurrences(raw"More than one possible set of fusion rules remains \(2\)\.", markdown) == 1
+  @test occurrences(
+    raw"More than one possible set of fusion rules remains for square systems \(2\)\.",
+    markdown,
+  ) == 1
   @test occursin("| `size-2` | Several possible matrices remain | Several possible matrices remain | Several possible rule sets remain |", markdown)
   @test !occursin("Several possible matrices remain (2)", markdown)
   @test !occursin("Several possible rule sets remain (2)", markdown)
@@ -419,7 +427,7 @@ end
     incomplete_enumeration,
   ).markdown
   @test occurrences(
-    raw"More than one possible set of fusion rules remains \(2\)\.",
+    raw"More than one possible set of fusion rules remains for square systems \(2\)\.",
     incomplete_markdown,
   ) == 1
   @test !occursin("Fusion rules found at the largest completed size", incomplete_markdown)
@@ -470,6 +478,42 @@ end
   @test !occursin("possible set of fusion rules", lowercase(changing_markdown))
 end
 
+@testset "fusion rules cover every retained shape family without silent omission" begin
+  summary = compact_summary()
+  rectangle = modular_record(6; include_matrices = false)
+  rectangle["size_id"] = "rectangle-6"
+  rectangle["shape_family_id"] = "rectangle"
+  rectangle["size_metric_value"] = 6.0
+  rectangle["N_sites"] = 24
+  rectangle_rules = sparse_rule_set("rectangle-ring", "fusion.rectangle")
+  rectangle_rules["rules"][2]["outputs"][2]["object"] = 7
+  rectangle["fusion"]["branch_ids"] = ["fusion.rectangle"]
+  rectangle["fusion"]["isomorphism_classes"] = ["rectangle-ring"]
+  rectangle["fusion"]["nonzero_rule_sets"] = Any[rectangle_rules]
+  push!(summary["data"]["modular_data"]["per_size"], rectangle)
+
+  markdown = SummaryRendererForTest.render_numerical_summary(summary).markdown
+  @test occurrences(
+    "Fusion rules found at the largest completed size for square systems", markdown,
+  ) == 1
+  @test occurrences(
+    "Fusion rules found at the largest completed size for rectangle systems", markdown,
+  ) == 1
+  @test occurrences(raw"1 × 1 = 0 \+ 1", markdown) == 1
+  @test occurrences(raw"1 × 1 = 0 \+ 7", markdown) == 1
+  @test !occursin("Additional valid fusion rules", markdown)
+
+  one_rule_budget = RendererTypesForTest.RenderingBudget(
+    maximum_inline_table_rows = 1,
+  )
+  shortened = SummaryRendererForTest.render_numerical_summary(
+    summary; budget = one_rule_budget,
+  ).markdown
+  @test occursin(
+    "Additional valid fusion rules are listed in the JSON file.", shortened,
+  )
+end
+
 @testset "partial and unavailable data render safely with null size metadata" begin
   empty_render = SummaryRendererForTest.render_numerical_summary(no_data_summary())
   @test occursin("No ground-state result was available.", empty_render.markdown)
@@ -498,7 +542,27 @@ end
   @test findfirst("`size-10`", dependence_block) < findfirst("`size-2`", dependence_block)
 end
 
-@testset "limitations cannot inject headings and objective-language violations fail" begin
+@testset "nonzero matrix distances are reported without a stability verdict" begin
+  summary = compact_summary()
+  family = only(
+    summary["data"]["modular_data"]["size_dependence"]["shape_families"],
+  )
+  row = first(family["rows"])
+  row["s_distance"] = 0.25
+  row["t_distance"] = 0.125
+  row["s_status"] = "COMPARED"
+  row["t_status"] = "COMPARED"
+  row["status"] = "COMPARED"
+  family["status"] = "COMPARED"
+  summary["data"]["modular_data"]["size_dependence"]["outcome"] = "COMPARED"
+
+  markdown = SummaryRendererForTest.render_numerical_summary(summary).markdown
+  @test occursin("| `size-1` | 0.25 | 0.125 |", markdown)
+  @test occursin("S and T were compared with the largest size", markdown)
+  @test !occursin("Consistent across sizes", markdown)
+end
+
+@testset "limitations use explicit messages and send unknown details to JSON" begin
   injected = compact_summary(limitations = ["finite caveat\n## Hidden ledger"])
   rendered = SummaryRendererForTest.render_numerical_summary(injected)
   @test headings(rendered.markdown) == [
@@ -512,7 +576,11 @@ end
   forbidden = compact_summary(
     limitations = ["This probably indicates a selected physical interpretation."],
   )
-  @test_throws ErrorException SummaryRendererForTest.render_numerical_summary(forbidden)
+  forbidden_markdown = SummaryRendererForTest.render_numerical_summary(forbidden).markdown
+  @test occursin(
+    "More technical details are available in the JSON file.", forbidden_markdown,
+  )
+  @test !occursin("probably indicates", forbidden_markdown)
 
   status_codes = [
     "COMPLETED", "COMPLETE", "PARTIAL", "FAILED", "TIMEOUT", "RESOURCE_UNAVAILABLE",
@@ -556,20 +624,25 @@ end
     "Several possible T matrices remain, so no single matrix was chosen.",
     "The state labels could not be matched across sizes, so the T matrices were not compared.",
     "At least two systems with the same shape are needed to compare changes with size.",
-    "Systems with different shapes were compared separately.",
     "The result changed when one size was omitted.",
     "A validated splitting-to-gap trend was not available.",
   )
     @test occursin(sentence, producer_markdown)
   end
   @test !occursin("SOME_NEW_STATUS", producer_markdown)
-  @test occursin("Future internal status needs further review.", producer_markdown)
+  @test !occursin("Systems with different shapes were compared separately.", producer_markdown)
+  @test occurrences(
+    "More technical details are available in the JSON file", producer_markdown,
+  ) == 1
 
   acronym_markdown = SummaryRendererForTest.render_numerical_summary(compact_summary(
     limitations = ["FCI calculation results were included", "The DAG was recorded"],
   )).markdown
-  @test occursin("FCI calculation results were included.", acronym_markdown)
-  @test occursin("The calculation steps were recorded.", acronym_markdown)
+  @test !occursin("FCI calculation", acronym_markdown)
+  @test !occursin("DAG", acronym_markdown)
+  @test occurrences(
+    "More technical details are available in the JSON file", acronym_markdown,
+  ) == 1
 
   @test SummaryRendererForTest.status_to_text("COMPLETED") == "Finished"
   @test SummaryRendererForTest.status_to_text("COMPLETE") ==
@@ -730,12 +803,33 @@ end
       "child_artifact could not be checked",
     ],
   )).markdown
-  @test occursin("Source identifier did not match.", rewritten_internal)
-  @test occursin("Source result file was missing.", rewritten_internal)
-  @test occursin("Derived result file could not be checked.", rewritten_internal)
+  @test occurrences(
+    "More technical details are available in the JSON file", rewritten_internal,
+  ) == 1
+  @test !occursin("source_sha256", rewritten_internal)
+  @test !occursin("parent_artifact", rewritten_internal)
+  @test !occursin("child_artifact", rewritten_internal)
+
+  method_notes = SummaryRendererForTest.render_numerical_summary(compact_summary(
+    limitations = [
+      "shape families are compared separately",
+      "T comparison never uses independent row or column phases",
+      "matrix entries are not extrapolated to the thermodynamic limit",
+      "fusion rules are compared only by canonical ring isomorphism class",
+    ],
+  )).markdown
+  for note in (
+    "shape families are compared separately",
+    "independent row or column phases",
+    "not extrapolated to the thermodynamic limit",
+    "canonical ring isomorphism class",
+  )
+    @test !occursin(note, method_notes)
+  end
+  @test occursin("- None recorded.", method_notes)
 end
 
-@testset "rendering budgets reject negatives and fall back compactly" begin
+@testset "rendering budgets preserve core tables while reducing optional detail" begin
   fields = fieldnames(RendererTypesForTest.RenderingBudget)
   for bad_field in fields
     budget = Dict{String, Any}(String(field) => 1024 for field in fields)
@@ -744,20 +838,75 @@ end
       compact_summary(); budget = budget,
     )
   end
-  tiny = RendererTypesForTest.RenderingBudget(
-    maximum_inline_scalar_count = 1,
-    maximum_inline_matrix_dimension = 1,
-    maximum_inline_json_bytes = 16,
-    maximum_markdown_bytes = 1024,
+
+  summary = compact_summary()
+  data = summary["data"]
+  default_budget = SummaryRendererForTest.DEFAULT_NUMERICAL_SUMMARY_BUDGET
+  limitations = SummaryRendererForTest.collect_limitations(summary, data)
+  fusion_count = SummaryRendererForTest.fusion_rule_count(data["modular_data"])
+  comparison_count = SummaryRendererForTest.modular_comparison_row_count(
+    data["modular_data"],
   )
-  rendered = SummaryRendererForTest.render_numerical_summary(compact_summary(); budget = tiny)
-  @test rendered.markdown_bytes <= 1024
-  @test headings(rendered.markdown) == [
-    "# Numerical Results Summary",
-    "## 1. Ground-state degeneracy",
-    "## 2. Modular S and T matrices",
-    "## Limitations",
-  ]
+  full = SummaryRendererForTest.summary_markdown(
+    summary, data, default_budget, limitations;
+    fusion_rule_limit = fusion_count,
+    comparison_row_limit = comparison_count,
+  )
+  matrixless = SummaryRendererForTest.summary_markdown(
+    summary, data, default_budget, limitations;
+    include_matrix_contents = false,
+    fusion_rule_limit = fusion_count,
+    comparison_row_limit = comparison_count,
+  )
+  fusionless = SummaryRendererForTest.summary_markdown(
+    summary, data, default_budget, limitations;
+    include_matrix_contents = false,
+    fusion_rule_limit = 0,
+    comparison_row_limit = comparison_count,
+  )
+  core = SummaryRendererForTest.summary_markdown(
+    summary, data, default_budget, limitations;
+    include_matrix_contents = false,
+    fusion_rule_limit = 0,
+    comparison_row_limit = 0,
+  )
+  @test ncodeunits(full) > ncodeunits(matrixless) > ncodeunits(fusionless) >
+    ncodeunits(core)
+
+  matrix_stage = SummaryRendererForTest.render_numerical_summary(
+    summary; budget = RendererTypesForTest.RenderingBudget(
+      maximum_markdown_bytes = ncodeunits(matrixless),
+    ),
+  ).markdown
+  @test !occursin("S matrix at the largest completed size", matrix_stage)
+  @test !occursin("T matrix at the largest completed size", matrix_stage)
+  @test occursin("1 × 1 = 0 + 1", matrix_stage)
+  @test !occursin("additional size comparison rows", matrix_stage)
+
+  fusion_stage = SummaryRendererForTest.render_numerical_summary(
+    summary; budget = RendererTypesForTest.RenderingBudget(
+      maximum_markdown_bytes = ncodeunits(fusionless),
+    ),
+  ).markdown
+  @test occursin("Additional valid fusion rules are listed in the JSON file.", fusion_stage)
+  @test !occursin("- 0 × 1 = 1", fusion_stage)
+  @test !occursin("additional size comparison rows", fusion_stage)
+
+  comparison_stage = SummaryRendererForTest.render_numerical_summary(
+    summary; budget = RendererTypesForTest.RenderingBudget(
+      maximum_markdown_bytes = ncodeunits(core),
+    ),
+  ).markdown
+  @test occursin("Additional valid fusion rules are listed in the JSON file.", comparison_stage)
+  @test occursin("additional size comparison rows are listed in the JSON file.", comparison_stage)
+  for index in 1:8
+    @test occurrences("\\| `size-$(index)` \\|", comparison_stage) >= 2
+  end
+
+  tiny = RendererTypesForTest.RenderingBudget(maximum_markdown_bytes = 1024)
+  @test_throws ErrorException SummaryRendererForTest.render_numerical_summary(
+    summary; budget = tiny,
+  )
 end
 
 @testset "rendering receipt remains available only through explicit calls" begin

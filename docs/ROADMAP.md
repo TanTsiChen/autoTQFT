@@ -299,10 +299,18 @@ one-new-slot fresh cap, and `sample-resume` deeply reopens the contiguous
 complete prefix before filling the missing suffix through ordinal 4 under the
 four-new-slot resume cap. It creates no campaign schema, root result, generic
 scheduler, or partial numerical resume. Focused controls pass; the exact-tip
-frozen-safe-copy gate and real four-direction run remain next. Keep the other
-140 slots closed. The old Julia Z5 campaign CLI remains Z5-only. The LLM arm
-remains outside this trial and still depends on the P1-A real-model
-calibration; neither arm receives a permanent share from this boundary.
+frozen-safe-copy gate passed at exact commit `88a08b57`. The real serial run
+then produced four complete `COARSE_NUMERICAL_MISS` checkpoints, each at the
+80-iteration/4,241-residual-evaluation cap, and a final identical resume
+deeply reopened four while evaluating zero. Fine refinement and every exact
+downstream stage remained unentered. Do not spend the next increment widening
+this unchanged mechanical route: first use the fixed four-slot observation to
+review seed geometry and coarse refinement against a known-positive control,
+and require a matched fixed-workload comparison before changing the route.
+Keep the other 140 slots closed. The old Julia Z5 campaign CLI remains
+Z5-only. The LLM arm remains outside this trial and still depends on the P1-A
+real-model calibration; neither arm receives a permanent share from this
+boundary.
 
 Resume may reuse only independently closed attempt units such as a whole ring,
 level, or proposal member under identical scientific inputs and implementation

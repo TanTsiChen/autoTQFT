@@ -1,4 +1,4 @@
-# Z14 seed-trial input freeze and completed single-slot preflight
+# Z14 seed-trial input freeze and bounded feasibility observations
 
 Date: 2026-09-01
 
@@ -10,10 +10,13 @@ Julia exact branch/seed kernels independently reproduce all 36-by-4 mechanical
 directions without owning the plan. Exact implementation commit `0b0e0753`
 passed a clean frozen-safe-copy full gate, after which global ordinal 1
 completed in visible `tmux` and an identical invocation deeply reopened its
-complete checkpoint without a new numerical evaluation. This is a mechanical
-feasibility, observability, and conservative-resume result, not an LLM
-comparison, category result, negative result, exhaustive search, or novelty
-claim.
+complete checkpoint without a new numerical evaluation. Exact successor
+commit `88a08b57` then passed the same gate and completed all four mechanical
+directions of that first exact branch: all four reached the frozen coarse
+iteration limit, and a final invocation deeply reopened four complete slots
+while evaluating zero. These are mechanical feasibility, observability,
+conservative-resume, and route-diagnostic observations, not an LLM comparison,
+category result, negative result, exhaustive search, or novelty claim.
 
 The exact bindings are:
 
@@ -160,7 +163,43 @@ campaign, or concurrent scheduler was added.
 Focused fake-backend controls establish one-new fresh execution, one-reused
 plus three-new resumed execution, four-reused plus zero-new deep reopen,
 noncontiguous-prefix rejection, and stop-before-next-slot behavior on backend
-failure. All authorities remain false. These implementation controls are not
-the real numerical sample; the real run remains gated on a clean exact-tip
-frozen-safe-copy suite. The other 140 mechanical slots and every LLM slot
-remain closed.
+failure. All authorities remain false.
+
+Exact implementation commit `88a08b57` passed the clean frozen-safe-copy full
+gate before the real serial sample. The fresh invocation evaluated ordinal 1.
+The resumed invocation deeply reopened ordinal 1 and evaluated ordinals 2--4.
+The resulting complete-slot observations are:
+
+| Global ordinal | Mechanical seed | Numerical seconds | Maximum residual | Residual norm |
+| --- | --- | ---: | ---: | ---: |
+| 1 | `uniform-linear-grid` | 18.869 | 0.3794979892503669 | 0.6322022272575632 |
+| 2 | `uniform-cyclic-grid` | 19.113 | 0.3670824110058910 | 0.6159075114422893 |
+| 3 | `branch-linear-ramp` | 18.744 | 0.3670824110058910 | 0.6159075114422893 |
+| 4 | `branch-quadratic-alternating` | 18.897 | 0.3794979892511976 | 0.6322022272575632 |
+
+Every slot returned `COARSE_NUMERICAL_MISS` with status `ITERATION_LIMIT`
+after 80 accepted steps, 80 Jacobian builds, and 4,241 residual evaluations.
+The numerical phases totaled 75.623 seconds. Fine refinement is absent,
+exactification is `NOT_RUN`, no complete F-symbol presentation or verifier
+input exists, and every authority remains false. The content-bound request and
+outcome pairs are, in ordinal order:
+
+1. request `cyclic-near-group-z14-seed-slot-request-sha256-fb1cbb4231c3d2d55b4c4145814ce824cbb0697ca15d54056c411c62d383c36f`;
+   outcome `cyclic-near-group-z14-seed-slot-outcome-sha256-dcc071581c2d2e71865368233e2b4b1179904fe9d50d85a1d8942732256dc53c`;
+2. request `cyclic-near-group-z14-seed-slot-request-sha256-f5cef1a5193b3a08681ddcc556a4920c425a5df21e5ecc7fe0fd10017c37756e`;
+   outcome `cyclic-near-group-z14-seed-slot-outcome-sha256-f65aa32aeabc80f8ffae8684b28fa297cdc16fca58c4f70dc6af6fa66f78e4e5`;
+3. request `cyclic-near-group-z14-seed-slot-request-sha256-2a41f8ed159eae9fae34dea9b4a4c1a9cf31b15277e85d325ce76f0b45b8c037`;
+   outcome `cyclic-near-group-z14-seed-slot-outcome-sha256-de458de0b86d1f8bdd0e1d9bdc0e43563fe16729e0e0edd764beb414f46a2860`;
+4. request `cyclic-near-group-z14-seed-slot-request-sha256-e4acc50790c005f3436f0cc6493943eaa1e04c0d79fe6cd213d5e73f13a178b5`;
+   outcome `cyclic-near-group-z14-seed-slot-outcome-sha256-7f3745447e4605d1ee31fcd9fc3daaf30da3fd93c5c17329be55236beb12a464`.
+
+A final identical `sample-resume` deeply reopened all four checkpoints with
+the current Julia implementation, reused four complete slots, evaluated zero
+new slots, and emitted no numerical-refinement event. This closes the fixed
+four-direction mechanism and observation. It shows that all four selected
+starting directions did not reach the coarse target on this branch under the
+current route and frozen budget; it does not show that the branch has no
+solution, that Z14 is not categorifiable, or that the other 140 mechanical
+slots or an LLM proposal would fail. The next Z14 step is route analysis on
+this bounded evidence, not automatic denominator expansion. The other 140
+mechanical slots and every LLM slot remain closed.

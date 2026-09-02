@@ -241,8 +241,14 @@ ordinal 4 without exceeding the frozen four-new-slot cap. It reuses the
 existing request, backend, progress, complete-slot checkpoint, and current
 Julia validation boundary. It adds no aggregate artifact, general campaign
 owner, concurrent scheduler, or partial numerical resume. Focused controls
-pass; exact-tip frozen-safe-copy qualification and the real sample remain
-pending. The other 140 mechanical slots and the LLM arm remain closed.
+pass. Exact commit `88a08b57` then passed the frozen-safe-copy full gate and
+executed the real sample. Fresh evaluated ordinal 1; resume deeply reopened it
+and evaluated ordinals 2--4; a final resume deeply reopened all four and
+evaluated zero. Every slot returned a complete `COARSE_NUMERICAL_MISS` after
+80 iterations and 4,241 residual evaluations, without entering a downstream
+exact stage. This supports review of the selected seed/refinement route only,
+not a negative category claim or a broader backend decision. The other 140
+mechanical slots and the LLM arm remain closed.
 
 ## Accepted human decision
 

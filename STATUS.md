@@ -221,10 +221,20 @@ for that fixed sample: a fresh invocation still evaluates only ordinal 1,
 while an identically bound resume may deeply reopen the complete prefix and
 evaluate the missing suffix through ordinal 4 under the frozen four-new-slot
 ceiling. Focused success, failure, noncontiguous-prefix, and zero-new-work
-reopen controls pass. The real four-direction run has not yet been performed,
-the other 140 mechanical slots and every LLM slot remain unopened, and no
-category, category-nonexistence, proposal-method comparison, novelty, or other
-scientific result follows from the first coarse miss or the implementation.
+reopen controls pass. Exact commit `88a08b57` then passed the frozen-safe-copy
+full gate and ran the fixed sample. `sample-start` evaluated ordinal 1;
+`sample-resume` deeply reopened it and evaluated ordinals 2--4. All four slots
+ended `COARSE_NUMERICAL_MISS` after 80 iterations and 4,241 residual
+evaluations each, with maximum residuals between about `0.3671` and `0.3795`;
+fine refinement, exactification, complete-F compilation, and verification did
+not run. Their numerical phases totaled 75.623 seconds. A final identical
+resume deeply reopened all four complete checkpoints and evaluated zero new
+slots. This is evidence that these four deterministic directions did not make
+the current coarse route reach its target on this branch within the frozen
+budget; it is not evidence that the branch or Z14 target has no solution. The
+other 140 mechanical slots and every LLM slot remain unopened. No category,
+category-nonexistence, proposal-method comparison, novelty, or other
+scientific result follows.
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live

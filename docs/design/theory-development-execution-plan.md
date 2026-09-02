@@ -233,9 +233,14 @@ sample. The same owner now implements a fixed serial `sample-start` then
 `sample-resume` path: fresh remains capped at one new slot, resume remains
 capped at four, only a contiguous complete prefix may be reused, and there is
 no aggregate checkpoint or partial numerical reuse. Focused controls pass;
-the real four-direction run remains gated on the exact-tip frozen-safe-copy
-suite. Keep the other 140 slots and the LLM arm closed, and do not generalize
-a campaign framework.
+exact commit `88a08b57` passed the frozen-safe-copy suite and completed the
+real sample. All four directions stopped at the coarse 80-iteration and
+4,241-residual-evaluation limits; none entered fine refinement,
+exactification, compilation, or verification. A final identical resume deeply
+reopened all four checkpoints and evaluated zero new slots. Keep the other 140
+slots and the LLM arm closed. Review the fixed seed/refinement route on this
+bounded observation before any mechanical expansion, and do not generalize a
+campaign framework.
 
 ## C1 — broader category-coordinate development
 

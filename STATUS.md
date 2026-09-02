@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,326 executable sources:
-58 `live-core`, 1,268 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,323 executable sources:
+58 `live-core`, 1,265 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -346,20 +346,20 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R57, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R58, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
 boundaries, and producing revisions live in the append-only ledger, dated
 reports, and Git rather than this current-status document.
 
-P1-R57 removes the self-consuming standalone first-positive wrapper, its Julia
-runner/replay, two private schemas, and sole test. No current source or
-protected computation consumed that stack. The current causal category attempt
-retains complete normal-return proposal accounting and exact batch
-verification; the exact solver and ring runner remain. Historical evidence is
-reopened at its producing revision rather than keeping an unused parallel
-execution path alive.
+P1-R58 removes the stale category-membership Runtime-v8/component-v21 Python
+compiler cluster. No current source or protected computation consumed these
+loaders; the two component loaders already rejected the current source tree and
+a bounded Runtime diagnostic remained inside the obsolete predecessor chain.
+The direct membership implementation and current independent-C7 consumer
+remain, while the frozen candidate JSON, schemas, Layer-66 replay, and producing
+Git revision preserve the historical proposition without a live compiler.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

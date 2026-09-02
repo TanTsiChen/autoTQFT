@@ -141,16 +141,16 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R57, bounded units remove whole unselected clusters rather than
+Through P1-R58, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
-latest cut removes the unconsumed standalone first-positive Python/Julia
-wrapper, private schemas, and sole test while retaining the current causal
-category attempt, exact solver/ring runner, and historical proposition in Git.
+latest cut removes the stale category-membership Runtime-v8/component-v21
+compiler cluster while retaining the direct membership and independent-C7
+mathematics, frozen candidate bytes, and Layer-66 replay.
 Exact per-unit propositions, pre/post controls, immutable-artifact boundaries,
 and producing revisions are recorded in `tasks/ledger.jsonl`, dated reports,
 and Git; they are not duplicated in this execution-order document.
 
-After P1-R57, the lifecycle inventory contains 58 `live-core` and 1,268
+After P1-R58, the lifecycle inventory contains 58 `live-core` and 1,265
 `claim-scoped` executable sources. This remains too large for the desired
 repository usability. Classification is an audit boundary, not a retention
 result.

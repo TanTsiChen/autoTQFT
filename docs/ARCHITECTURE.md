@@ -100,6 +100,11 @@ broad flat-current writer is selected: the current artifacts are read-only
 inputs, and a future selected role builds only its minimum successor rather
 than reminting the whole numbered graph.
 
+The stale category-membership Runtime-v8/component-v21 loaders are likewise
+absent from the current architecture. Their frozen candidate bytes remain for
+the Layer-66 replay; direct membership and independent-C7 implementations own
+the still-selected mathematics.
+
 Obsolete flat-current control Runtimes and their predecessor inventory
 wrappers are not architecture layers. Current consumers use direct
 source-closed components or named independent replay paths; immutable frozen

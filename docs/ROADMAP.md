@@ -151,14 +151,13 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R71, bounded units remove whole unselected clusters rather than
+Through P1-R72, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
-latest source cut retires the whole residual authority-free five/six-member
+earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
-package/product consumers had already been retired. Direct category
-admission, A1 closure, sibling mathematics, cross-lane join, verifier,
-identity, and evidence owners remain; completed artifacts and reports remain
-immutable, and Git retains the complete producing revision. Earlier cuts
+package/product consumers had already been retired. At that checkpoint its
+direct category admission, A1 closure, sibling mathematics, cross-lane join,
+verifier, identity, and evidence owners remained. Earlier cuts
 retired isolated aggregate registries, a one-shot scalar/A1 semantic-seed
 writer, and a legacy logical-N/F/R transport, and made the independent-C7
 source-closure test derive its exact 43 paths without the old
@@ -178,12 +177,20 @@ P1-R71 removes the closed fifty-file rank-eight L0 Python development lineage
 and its twenty-four private schemas. Its known complete artifacts and fixture
 specs remain byte-identical, shared exact/independent mathematics remains, and
 the never-run 38/39-item plans are not represented as retained search ability.
+P1-R72 removes the obsolete flat causal-symmetry A1 execution lineage together
+with its complete reverse-consumer closure: 55 executable sources and six
+private schemas. The current finite-symmetry vertical and the independent
+rank-four A1 positive route pass unchanged. Underlying A1 and factorized
+mathematics, generic verification/identity code, reviewed external bridge
+decisions, and retained data remain; the removed external runtime match and
+old package-specific independent evidence are explicitly deferred rather than
+silently attributed to the live search loop.
 Exact per-unit propositions, pre/post controls, immutable-artifact boundaries,
 and producing revisions are recorded in `tasks/ledger.jsonl`, dated reports,
 and Git; they are not duplicated in this execution-order document.
 
-After P1-R71, the lifecycle inventory contains 58 `live-core` and 1,179
-`claim-scoped` executable sources: 1,237 files and 555,930 lines in total.
+After P1-R72, the lifecycle inventory contains 58 `live-core` and 1,124
+`claim-scoped` executable sources: 1,182 files and 527,367 lines in total.
 This remains far above the physical exit ceiling. Classification is an audit
 boundary, not a retention result.
 
@@ -204,7 +211,9 @@ Select later P1-R units in this order:
 
 P1-R remains coupled with P1-A rather than serializing it. A contraction unit
 must not delay a safe bounded search increment, and a search increment must not
-reintroduce a second framework or chronological wrapper stack.
+reintroduce a second framework or chronological wrapper stack. P1-R completion
+does not wait for R4, Z5, or Z14 to terminate; those frozen tasks constrain only
+the source and evidence they actually consume.
 
 ### P1-A — active rapid LLM-compatible symmetry search
 

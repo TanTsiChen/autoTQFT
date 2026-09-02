@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,237 executable sources
-and 555,930 lines: 58 `live-core`, 1,179 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 1,182 executable sources
+and 527,367 lines: 58 `live-core`, 1,124 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -55,6 +55,18 @@ fixture specs remain byte-identical, as do the shared verifier, identity,
 archive, and independent-replay implementations. Git retains the producing
 code. This is capability deferral and source contraction, not a rank-eight
 census, result deletion, or claim that the unrun 38/39-item plans completed.
+
+The obsolete flat causal-symmetry A1 execution lineage is also absent. Its
+primary/C6/C7/package/handoff chain and the closed lane-neutral, factorized,
+and external-theorem runtime consumers formed a second 55-source search and
+release framework outside the live vertical. The current complete
+finite-symmetry path and the independent rank-four A1 positive path both pass
+after the cut. The underlying A1 construction mathematics, generic exact
+verifier and SP2 identity code, reviewed external bridge decisions, shared
+factorized sibling mathematics, and retained campaign data remain. Retiring
+the old execution lineage defers its external runtime match and M3-style
+independent-evidence packaging; it does not retract a category result or
+weaken the validity requirement on future retained categories.
 
 ## Scientific state by lane
 
@@ -421,8 +433,8 @@ factorized six-member trial still consumed its shared assurance profile.
 P1-R67 removes the isolated old five-member category+A1+admission profile
 registry and its dedicated synthetic test.  No runtime, artifact, source
 closure, gate, or protected computation selected its 143-profile aggregate.
-The unchanged cross-lane join and admission profiles retain direct owner tests;
-at that checkpoint they also fed the factorized 149-profile trial registry.
+At that checkpoint the cross-lane join and admission profiles retained direct
+owner tests and also fed the factorized 149-profile trial registry.
 The active 141-profile category+A1 base and all underlying validators remain
 unchanged.
 
@@ -431,10 +443,10 @@ category+A1/factorized-siblings release-basis and qualification trial as one
 closed aggregate. Its downstream release-package and product-projection
 consumers had already been retired, and no current runtime, gate, source
 closure, product, or protected computation selected the residual chain.
-Direct category admission, A1 closure, sibling-source/member mathematics,
-cross-lane join, verifier, identity, and evidence owners remain with their
-tests. Completed artifacts and reports remain immutable, and Git retains the
-complete producing revision.
+At that checkpoint, direct category admission, A1 closure,
+sibling-source/member mathematics, cross-lane join, verifier, identity, and
+evidence owners remained with their tests. Completed artifacts and reports
+remain immutable, and Git retains the complete producing revision.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

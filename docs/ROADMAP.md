@@ -145,9 +145,9 @@ the composite Runtime or numbered ladders.
 
 P1-R43 removes the two one-shot writers that could remint the unselected stale
 88-profile/176-callback scalar/A1 snapshot and their sole failing control. The
-frozen snapshot/binding, loaders, current compilers, downstream consumers, and
-selected direct `N` component boundary remain; do not refresh their stale
-digests merely to reopen the composite route.
+frozen snapshot/binding, loaders, direct fixed-prerequisite compiler,
+downstream consumers, and selected direct `N` component boundary remain; do
+not refresh their stale digests merely to reopen the composite route.
 
 P1-R44 removes the old complete-envelope A1 Python
 differential/capture/crosswalk owner and controls plus its private schema. Its
@@ -172,8 +172,16 @@ known stale flat-current callback closure before reaching its optional edge
 proposition. The direct A1 complete-category, theorem/orientation/construction,
 and current finite-symmetry controls remain their independent owners.
 
-After the current constructor and Z14 seams, the lifecycle inventory contains
-58 `live-core` and 1,318 `claim-scoped` executable sources. This remains too
+P1-R47 removes the generation-only flat-current 40--88 profile compiler and
+its sole control. Before removal it rebuilt all ten exact stage identities and
+the 88-profile canonical document equal to the retained frozen snapshot. No
+current caller imports it; the selected control stack explicitly excludes it,
+and the broader composite path already fails closed on stale source bindings.
+The frozen snapshot, current88 observation used by the selected G5 topology,
+direct compiler, Git provenance, and active scientific vertical remain.
+
+After P1-R47, the lifecycle inventory contains 58 `live-core` and 1,316
+`claim-scoped` executable sources. This remains too
 large for the desired repository usability. Classification is an audit
 boundary, not a retention result.
 

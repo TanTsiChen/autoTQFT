@@ -23,7 +23,7 @@ The live theory implementation is:
 - no temporary-transition entry in ordinary G0/G1.
 
 The repository lifecycle inventory currently covers 1,376 executable sources:
-58 `live-core`, 1,318 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+58 `live-core`, 1,316 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -327,8 +327,9 @@ Git retains the removed composite experiment.
 P1-R43 removes two unconsumed scalar/A1 current-profile snapshot remint writers
 and their sole control. The frozen 88-profile/176-callback binding already
 fails closed because its source bytes are stale; refreshing that unselected
-composite would be incorrect. The frozen bytes, loaders, compilers, downstream
-consumers, candidate artifacts, and selected direct `N` controls remain.
+composite would be incorrect. The frozen bytes, loaders, direct
+fixed-prerequisite compiler, downstream consumers, candidate artifacts, and
+selected direct `N` controls remain.
 
 P1-R44 removes the obsolete eight-file Python complete-envelope A1
 differential/capture/crosswalk cluster and its private schema. The historical
@@ -358,6 +359,17 @@ the documented stale flat-current callback closure. Direct A1 complete
 `N/F/R`, exact theorem/orientation/construction membership, and the live
 finite-symmetry completion/verifier/identity/evidence path pass independently;
 historical artifacts and selected independent mathematics remain unchanged.
+
+P1-R47 removes the generation-only flat-current profile compiler and its sole
+control, 465 executable lines. Its ten 40--88 profile stage identities were
+recomputed immediately before removal, and its 88-profile canonical document
+was exactly equal to the retained frozen snapshot. No current caller, gate,
+task command, external result, or process selected the pair; the current
+control explicitly forbids importing it, while the broader composite path
+already fails closed on stale source bindings. The immutable current88
+observation used by the selected G5 topology, snapshot and loader, direct
+fixed-prerequisite compiler, Git history, and active complete-category path
+remain unchanged.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

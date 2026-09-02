@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,382 executable sources:
-58 `live-core`, 1,324 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,377 executable sources:
+58 `live-core`, 1,319 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -232,7 +232,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first forty-four bounded units physically
+flat claim-scoped corpus. The first forty-five bounded units physically
 removed whole unselected consumer clusters rather than hiding them behind
 wrappers or lifecycle labels. The retired surfaces included obsolete replay
 chains, speculative product/current-view layers, unused writers and launchers,
@@ -280,6 +280,16 @@ current exact A1 proposal/verifier/theorem controls preserve complete level-one
 `N/F/R`, `F=-1`, the positive-`i` braiding, and the stronger current joins.
 Shared Julia replay mathematics and every frozen Runtime/path binding remain
 unchanged; no historical digest is refreshed.
+
+P1-R45 removes the five-file fixture-backed scalar/A1 direct-validation
+cluster, including the 4,375-line historical integrated test that its direct
+candidate imported as a backend, the optional capture owner, and both boundary
+controls. The recorded fixture run did not consume the fresh producer handoff,
+rerun the N-only producer, or grant scientific/release authority; it remains
+recoverable from reports, the ledger, and Git. Current lossless proposal to
+complete `N/F/R`, exact A1 verification/theorem/orientation/construction,
+identity, and G5 replay owners remain independently executable. No completed
+data, frozen digest, selected mathematics, or protected process is changed.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review
@@ -334,7 +344,9 @@ resource and authority boundaries.
   claim-required independent C7 replay.
 - The stopped R4 toric-v8 observation has no terminal result, and its long
   2,048-generator standard-basis phase exposed no solver movement after the
-  last native criterion line. The bounded v9 successor remains real-unrun.
+  last native criterion line. The bounded v9 successor has crossed its
+  declared toric budget into the unchanged exact fallback but still has no
+  terminal proposal, result, verifier output, or controlled performance claim.
 - The old Atlas validator-component ladder is not a current reproducible
   writer path, and 33 of 47 descriptors in its flat current projection have
   stale live-source digests. Selected N-scope callback controls still pass;

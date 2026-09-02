@@ -41,8 +41,7 @@ def main():
             "prepush_suites.sh",
             "scalar_a1_release_direct_downstream_occurrence_observation_test.py",
             "scalar_a1_release_independent_layer37_replay_test.py",
-            "scalar_a1_release_independent_layer85_replay_test.jl",
-            "atlas_fr_receipt_backed_subject_test.py"):
+            "scalar_a1_release_independent_layer85_replay_test.jl"):
         assert stale_entrypoint not in source
 
     print(

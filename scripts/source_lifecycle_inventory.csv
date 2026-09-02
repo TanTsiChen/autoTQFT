@@ -98,8 +98,6 @@ prototype/atlas_fr_independent_c7_progress_test.py,claim-scoped
 prototype/atlas_fr_independent_c7_source_closure_test.py,claim-scoped
 prototype/atlas_fr_independent_c7_test.py,claim-scoped
 prototype/atlas_fr_receipt_backed_subject.py,claim-scoped
-prototype/atlas_fr_receipt_backed_subject_import_boundary_test.py,claim-scoped
-prototype/atlas_fr_receipt_backed_subject_test.py,claim-scoped
 prototype/atlas_legacy_state_assembly_differential_test.py,claim-scoped
 prototype/atlas_n_based_ring_independent.py,claim-scoped
 prototype/atlas_n_primary_artifact.py,claim-scoped
@@ -309,8 +307,6 @@ prototype/canonical_identity.py,claim-scoped
 prototype/canonical_identity_migration.py,claim-scoped
 prototype/canonical_identity_migration_test.py,claim-scoped
 prototype/canonical_identity_test.py,claim-scoped
-prototype/capture_scalar_a1_release_current_downstream_occurrence_observation.py,claim-scoped
-prototype/capture_scalar_a1_release_current_downstream_occurrence_observation_test.py,claim-scoped
 prototype/categorify.py,claim-scoped
 prototype/category_l0_canon.py,claim-scoped
 prototype/category_l0_canon_test.py,claim-scoped
@@ -941,7 +937,6 @@ prototype/scalar_a1_release_direct_profile_registry_test.py,claim-scoped
 prototype/scalar_a1_release_direct_profile_subregistries.py,claim-scoped
 prototype/scalar_a1_release_direct_profile_subregistries_test.py,claim-scoped
 prototype/scalar_a1_release_direct_release_profile_projection.py,claim-scoped
-prototype/scalar_a1_release_direct_validation_vertical_candidate.py,claim-scoped
 prototype/scalar_a1_release_independent_layer37_replay_test.py,claim-scoped
 prototype/scalar_a1_release_independent_layer49_replay_test.py,claim-scoped
 prototype/scalar_a1_release_independent_layer58_replay_test.py,claim-scoped

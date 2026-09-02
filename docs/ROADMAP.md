@@ -85,7 +85,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-The first forty-four closed units removed whole unselected clusters rather
+The first forty-five closed units removed whole unselected clusters rather
 than preserving them as wrappers or moving them to a historical directory.
 They covered obsolete replay and handoff chains, speculative product/current-
 view layers, unused writers and launchers, the generic AgentSystem, and
@@ -128,8 +128,16 @@ verification, construction, and theorem joins remain under their direct
 owners. The shared Julia replay kernels and frozen Runtime source names remain
 untouched.
 
-After P1-R44 the lifecycle inventory contains 58 `live-core` and
-1,324 `claim-scoped` executable sources. This remains too large for the
+P1-R45 removes the five-file fixture-backed scalar/A1 direct-validation
+consumer cluster: the historical integrated test used as a backend, its
+direct candidate, capture owner, and two boundary controls. Its completed
+fixture observation remains in reports, the ledger, and Git, but it never
+consumed the fresh producer handoff and granted no scientific or release
+authority. Current complete proposal, level-one `N/F/R`, verification,
+orientation, construction, theorem, identity, and G5 replay owners remain.
+
+After P1-R45 the lifecycle inventory contains 58 `live-core` and
+1,319 `claim-scoped` executable sources. This remains too large for the
 desired repository usability. Classification is an audit boundary, not a
 retention result.
 

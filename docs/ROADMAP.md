@@ -141,7 +141,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R69, bounded units remove whole unselected clusters rather than
+Through P1-R70, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 latest source cut retires the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -158,11 +158,17 @@ documents, environment digests, one-variable comparisons, scrub closure, and
 authority boundaries are unchanged, while nested public-function self-binding
 wrappers and their monkey-patch-only tests are removed. Frozen running workers
 continue to use their original checkouts and are outside this refactor.
+P1-R70 removes the superseded standalone R4_005 profiled-presolve diagnostic
+owner, its test, and its private schema after its only remaining consumer was
+shown to need just the repository, ring-input, and runtime-binding helpers.
+Those helpers now live directly in the retained differential; the exact
+649-byte ring document and 1,557-byte runtime binding retain their pre-cut
+hashes, while another non-scientific self-binding layer is gone.
 Exact per-unit propositions, pre/post controls, immutable-artifact boundaries,
 and producing revisions are recorded in `tasks/ledger.jsonl`, dated reports,
 and Git; they are not duplicated in this execution-order document.
 
-After P1-R69, the lifecycle inventory contains 58 `live-core` and 1,231
+After P1-R70, the lifecycle inventory contains 58 `live-core` and 1,229
 `claim-scoped` executable sources. This remains too large for the desired
 repository usability. Classification is an audit boundary, not a retention
 result.

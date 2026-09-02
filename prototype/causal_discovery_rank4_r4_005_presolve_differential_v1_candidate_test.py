@@ -658,51 +658,6 @@ def main():
                 indirect, "focused indirect directory"),
             "symlinked durable directory")
 
-    # Direct replacement of a bound scientific leaf is rejected pre-entry.
-    original = PROFILE.profile_document
-    entered = []
-
-    def forged(*args, **kwargs):
-        entered.append((args, kwargs))
-        return original(*args, **kwargs)
-
-    PROFILE.profile_document = forged
-    try:
-        rejects(D._require_callpoints, "profile function replacement")
-    finally:
-        PROFILE.profile_document = original
-    assert entered == []
-    D._require_callpoints()
-
-    original_toric = TORIC_PROFILE.profile_document
-    toric_entered = []
-
-    def forged_toric(*args, **kwargs):
-        toric_entered.append((args, kwargs))
-        return original_toric(*args, **kwargs)
-
-    TORIC_PROFILE.profile_document = forged_toric
-    try:
-        rejects(D._require_callpoints, "toric profile function replacement")
-    finally:
-        TORIC_PROFILE.profile_document = original_toric
-    assert toric_entered == []
-    D._require_callpoints()
-
-    original_exact = EXACT_PROFILE.profile_document
-    exact_entered = []
-
-    def forged_exact(*args, **kwargs):
-        exact_entered.append((args, kwargs))
-        return original_exact(*args, **kwargs)
-
-    EXACT_PROFILE.profile_document = forged_exact
-    try:
-        rejects(D._require_callpoints, "exact profile function replacement")
-    finally:
-        EXACT_PROFILE.profile_document = original_exact
-    assert exact_entered == []
-    D._require_callpoints()
     assert D._parser().parse_args([
         "--run-arm", "exact_gb_incremental_std_v1",
     ]).run_arm == "exact_gb_incremental_std_v1"

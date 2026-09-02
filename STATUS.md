@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,289 executable sources:
-58 `live-core`, 1,231 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,287 executable sources:
+58 `live-core`, 1,229 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -40,6 +40,10 @@ environment digests are byte-identical to the pre-refactor baseline; strict
 mutation, scrub-order, unique-experimental-variable, fallback, and
 authority-false controls remain. This is control-plane simplification, not a
 solver change or a reinterpretation of any frozen run.
+The current R4_005 differential also owns its three small repository/input/
+runtime helpers directly; the superseded standalone diagnostic owner and its
+private test/schema are absent. Its ring-specification and runtime-binding
+canonical bytes remain unchanged.
 
 ## Scientific state by lane
 

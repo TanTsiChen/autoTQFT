@@ -20,17 +20,23 @@ from __future__ import annotations
 import argparse
 import functools
 import hashlib
+import importlib.metadata
 import os
 from pathlib import Path
+import platform
 import re
+import shutil
+import subprocess
 import sys
+import tomllib
 from typing import Any
 
 import jsonschema
 
 import canonical_identity as CI
 import causal_discovery_bounded_rank4_manifest as RANK4_MANIFEST
-import causal_discovery_rank4_r4_005_profiled_presolve_experiment as DIAGNOSTIC
+import db_schema as DBS
+import production_specs as PRODUCTION
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_profiled_proposal_campaign_v2_candidate as SESSION
 import solver_verifier_causal_proposal_exact_gb_profile_v4_candidate as EXACT_PROFILE
@@ -61,8 +67,10 @@ SCHEMA_PATH = Path(__file__).resolve().parent / "schemas" / (
     "causal_discovery_rank4_r4_005_presolve_differential_v1_candidate."
     "schema.json")
 _HERE = Path(__file__).resolve().parent
+_REPO = _HERE.parent
 _COMMIT = re.compile(r"^[0-9a-f]{40}$")
 _OPAQUE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
+_THREAD_ITEMS = tuple(sorted(PRODUCTION.THREAD_ENVIRONMENT.items()))
 
 _AUTHORITY_FIELDS = (
     "scientific_authority",
@@ -100,7 +108,6 @@ _SOURCE_FILES = (
     "prototype/solver_verifier_causal_category_attempt.py",
     "prototype/schemas/scientific_causal_category_attempt_intent_v1_candidate.schema.json",
     "prototype/schemas/scientific_causal_category_attempt_terminal_v1_candidate.schema.json",
-    "prototype/causal_discovery_rank4_r4_005_profiled_presolve_experiment.py",
     "prototype/solver_verifier_causal_proposal_campaign.py",
     "prototype/solver_verifier_causal_proposal_profile_v2_candidate.py",
     "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
@@ -116,6 +123,7 @@ _SOURCE_FILES = (
     "prototype/closed_artifact_archive.py",
     "prototype/closed_artifact_closure.py",
     "prototype/canonical_identity.py",
+    "prototype/db_schema.py",
     "prototype/causal_discovery_bounded_rank4_manifest.py",
     "prototype/campaigns/causal_discovery_bounded_rank4_manifest_v1.json",
     "prototype/theory_boundary_registry.json",
@@ -355,6 +363,192 @@ def _file_row(repo: Path, relative: str) -> dict[str, Any]:
     return {"relative_path": relative, "byte_count": len(raw), "sha256": _sha256(raw)}
 
 
+def _runtime_file_row(repo: Path, relative: str) -> dict[str, Any]:
+    root = repo.resolve()
+    path = root.joinpath(*relative.split("/"))
+    try:
+        if (
+                path.is_symlink() or path.resolve() != path.absolute() or
+                not path.is_file()):
+            raise OSError(relative)
+        raw = path.read_bytes()
+    except OSError as exc:
+        raise PresolveDifferentialRejected(
+            "presolve differential runtime source is absent or indirect: " +
+            relative) from exc
+    return {
+        "logical_name": relative,
+        "byte_count": len(raw),
+        "sha256": _sha256(raw),
+    }
+
+
+def _git(repo: Path, *arguments: str) -> str:
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(repo), *arguments], stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    except OSError as exc:
+        raise PresolveDifferentialUnavailable(
+            "git is unavailable for exact differential binding") from exc
+    if completed.returncode != 0:
+        raise PresolveDifferentialRejected(
+            "presolve differential repository state is unavailable")
+    try:
+        return completed.stdout.decode("utf-8").strip()
+    except UnicodeDecodeError as exc:
+        raise PresolveDifferentialRejected(
+            "presolve differential repository state is not UTF-8") from exc
+
+
+def _require_repository(
+        repo: str | os.PathLike[str], expected_commit: str) -> Path:
+    root = Path(repo).resolve()
+    if root != _REPO.resolve() or not _COMMIT.fullmatch(expected_commit):
+        raise PresolveDifferentialRejected(
+            "presolve differential repository or expected commit is malformed")
+    if _git(root, "rev-parse", "HEAD") != expected_commit:
+        raise PresolveDifferentialRejected(
+            "presolve differential repository is not at the expected commit")
+    symbolic = subprocess.run(
+        ["git", "-C", str(root), "symbolic-ref", "-q", "HEAD"],
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL, check=False)
+    if symbolic.returncode == 0:
+        raise PresolveDifferentialRejected(
+            "presolve differential requires a detached checkout")
+    if _git(root, "status", "--porcelain=v1", "--untracked-files=all"):
+        raise PresolveDifferentialRejected(
+            "presolve differential requires an exact clean checkout")
+    return root
+
+
+def _ring_spec(ring_id: str, record: dict[str, Any]) -> dict[str, Any]:
+    rows = [
+        [str(left), str(right), str(output), int(multiplicity)]
+        for left, right, output, multiplicity in record["N"]
+    ]
+    labels = sorted({label for row in rows for label in row[:3]}, key=int)
+    document = {
+        "schema": "spec@v3",
+        "indexing": "scalar@v1",
+        "ring": ring_id,
+        "cat": "",
+        "labels": labels,
+        "unit": "1",
+        "N": rows,
+        "F": {},
+        "R": {},
+        "unrecognised": [],
+        "multiplicity_free": all(row[3] <= 1 for row in rows),
+    }
+    try:
+        DBS.validate_spec_v3(document)
+    except jsonschema.ValidationError as exc:
+        raise PresolveDifferentialRejected(
+            "R4_005 source record is not a scalar N-only spec") from exc
+    if labels != ["1", "2", "3", "4"] or document["multiplicity_free"] is not True:
+        raise PresolveDifferentialRejected(
+            "R4_005 source record changed rank or multiplicity scope")
+    return document
+
+
+def _runtime_binding(repo: Path, environment: dict[str, str]) -> dict[str, Any]:
+    try:
+        julia_token = environment["JULIA_BIN"].strip()
+        project = Path(environment["JULIA_VERIFY_PROJECT"]).resolve()
+        julia = shutil.which(julia_token, path=environment.get("PATH"))
+        depot_value = environment["JULIA_DEPOT_PATH"]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise PresolveDifferentialRejected(
+            "presolve differential Julia runtime controls are absent") from exc
+    expected_project = repo / "prototype" / "jl"
+    depots = depot_value.split(os.pathsep)
+    if (
+            not julia or not os.path.isabs(julia) or
+            Path(julia).is_symlink() or not os.access(julia, os.X_OK) or
+            project != expected_project.resolve() or
+            len(depots) != 1 or not depots[0] or
+            not Path(depots[0]).is_absolute() or
+            not Path(depots[0]).is_dir()):
+        raise PresolveDifferentialRejected(
+            "presolve differential Julia runtime is not one exact project/depot")
+    executable = Path(julia)
+    raw = executable.read_bytes()
+    requirements = repo / "requirements.txt"
+    requirement_names = []
+    for line in requirements.read_text(encoding="utf-8").splitlines():
+        value = line.strip()
+        if not value or value.startswith("#"):
+            continue
+        name, separator, expected_version = value.partition("==")
+        if not separator or not name or not expected_version:
+            raise PresolveDifferentialRejected(
+                "presolve differential Python requirement is not exactly pinned")
+        requirement_names.append((name, expected_version))
+    if (
+            len(requirement_names) != 9 or
+            len({row[0] for row in requirement_names}) != 9):
+        raise PresolveDifferentialRejected(
+            "presolve differential Python requirement denominator changed")
+    try:
+        packages = {
+            name: importlib.metadata.version(name)
+            for name, _version in requirement_names
+        }
+    except importlib.metadata.PackageNotFoundError as exc:
+        raise PresolveDifferentialUnavailable(
+            "presolve differential exact Python environment is incomplete") from exc
+    if any(packages[name] != version for name, version in requirement_names):
+        raise PresolveDifferentialRejected(
+            "presolve differential Python package versions differ from requirements")
+    python_executable = Path(sys.executable).resolve()
+    python_raw = python_executable.read_bytes()
+    try:
+        manifest = tomllib.loads(
+            (repo / "prototype" / "jl" / "Manifest.toml").read_text(
+                encoding="utf-8"))
+        dependencies = manifest["deps"]
+        manifest_packages = {
+            name: dependencies[name][0]["version"]
+            for name in ("Hecke", "Nemo", "Singular", "Singular_jll")
+        }
+    except (KeyError, OSError, TypeError, UnicodeError, ValueError,
+            tomllib.TOMLDecodeError) as exc:
+        raise PresolveDifferentialRejected(
+            "presolve differential Julia Manifest runtime pins changed") from exc
+    if "Oscar" in dependencies:
+        raise PresolveDifferentialRejected(
+            "presolve differential package-minimal Julia environment changed")
+    return {
+        "julia_executable": {
+            "logical_name": "configured-julia-executable",
+            "byte_count": len(raw),
+            "sha256": _sha256(raw),
+        },
+        "project_toml": _runtime_file_row(repo, "prototype/jl/Project.toml"),
+        "manifest_toml": _runtime_file_row(repo, "prototype/jl/Manifest.toml"),
+        "julia_manifest_environment": {
+            "julia_version": manifest["julia_version"],
+            "package_versions": manifest_packages,
+            "oscar_in_manifest": False,
+        },
+        "python_executable": {
+            "logical_name": "configured-python-executable",
+            "byte_count": len(python_raw),
+            "sha256": _sha256(python_raw),
+        },
+        "python_implementation": platform.python_implementation(),
+        "python_version": platform.python_version(),
+        "python_requirements": _runtime_file_row(repo, "requirements.txt"),
+        "python_packages": packages,
+        "depot_count": 1,
+        "thread_environment": dict(_THREAD_ITEMS),
+        "runtime_attestation_required_before_dispatch": True,
+        "physical_paths_persisted": False,
+    }
+
+
 def _source_rows(repo: Path) -> list[dict[str, Any]]:
     rows = [_file_row(repo, relative) for relative in _SOURCE_FILES]
     if [row["relative_path"] for row in rows] != list(_SOURCE_FILES):
@@ -379,7 +573,7 @@ def _input_context(repo: Path) -> dict[str, Any]:
     if selected["cohort_ordinal"] != 5 or selected["ring_id"] != "R4_005":
         raise PresolveDifferentialRejected(
             "rank-four differential selected another ring")
-    spec = DIAGNOSTIC._ring_spec("R4_005", selected["source_record"])
+    spec = _ring_spec("R4_005", selected["source_record"])
     raw = CI.canonical_bytes(spec)
     reference = CONTRACT.artifact_reference(
         "bounded-rank4-input-sha256-" + _sha256(raw),
@@ -816,9 +1010,9 @@ def _run_arm_core(
         raise PresolveDifferentialRejected("profiled R4_005 arm is unsupported")
     if environment is None:
         environment = dict(os.environ)
-    repo = DIAGNOSTIC._require_repository(repo_token, expected_commit)
+    repo = _require_repository(repo_token, expected_commit)
     input_context = _input_context(repo)
-    controller_runtime = DIAGNOSTIC._runtime_binding(repo, environment)
+    controller_runtime = _runtime_binding(repo, environment)
     plan = _arm_plan(
         expected_commit, arm, input_context, _source_rows(repo),
         controller_runtime)
@@ -909,7 +1103,7 @@ def _reopen_arm_core(
         root_token, repo: Path, expected_commit: str, *,
         environment: dict[str, str], require_complete: bool) -> dict[str, Any]:
     root = _direct_directory(root_token, "presolve arm root")
-    if DIAGNOSTIC._require_repository(repo, expected_commit) != repo:
+    if _require_repository(repo, expected_commit) != repo:
         raise PresolveDifferentialRejected("presolve arm repository changed")
     plan, plan_raw = _load_json(root / "plan.json", "presolve arm plan")
     result, result_raw = _load_json(root / "result.json", "presolve arm result")
@@ -921,7 +1115,7 @@ def _reopen_arm_core(
             plan["body"]["commit"] != expected_commit or
             plan["body"]["source_closure"] != _source_rows(repo) or
             plan["body"]["controller_runtime"] !=
-                DIAGNOSTIC._runtime_binding(repo, environment)):
+                _runtime_binding(repo, environment)):
         raise PresolveDifferentialRejected(
             "presolve arm plan/result/current-source join changed")
     input_context = _input_context(repo)
@@ -1142,7 +1336,7 @@ def _compare_core(
         environment: dict[str, str] | None) -> dict[str, Any]:
     if environment is None:
         environment = dict(os.environ)
-    repo = DIAGNOSTIC._require_repository(repo_token, expected_commit)
+    repo = _require_repository(repo_token, expected_commit)
     off = _reopen_arm_core(
         off_root, repo, expected_commit, environment=environment,
         require_complete=True)
@@ -1289,234 +1483,46 @@ def _main_core(argv, run_arm_public, compare_public) -> int:
     return 0
 
 
-def _make_guard():
-    local = (
-        _sha256, _copy_exact, _authorities, _profile_contract, _document_id,
-        _document_reference, _sync_directory, _write_new, _write_json,
-        _startup_failure_document, _persist_startup_failure,
-        _load_json, _schema_validator, _validate_schema, _file_row,
-        _source_rows, _input_context, _paths_overlap, _direct_directory,
-        _fresh_output,
-        _artifact_references, _reference_matches, _verification_document,
-        _validate_verification_document, _persist_verification,
-        _reopen_verification, _arm_plan, _validate_arm_plan, _arm_result,
-        _validate_arm_result, _arm_complete, _run_arm_core,
-        _reopen_arm_core, _differential_plan, _receipt_map,
-        _differential_result, _differential_complete, _compare_core,
-        _reopen_differential_core, _parser, _main_core,
-    )
-    def function_state(function):
-        inner = getattr(function, "__wrapped__", function)
-        return (
-            function.__name__, function, inner, inner.__code__,
-            inner.__defaults__, inner.__kwdefaults__)
-
-    def external_bindings():
-        profiled_type = SESSION.ProfiledCausalProposalCampaignSession
-        completed_type = ATTEMPT.CompletedCausalCategoryAttempt
-        verifier_type = LOCAL_CAMPAIGN.LocalVerificationCampaignSession
-        return (
-            CI.canonical_bytes, CI.canonical_json, CI.loads_exact_json,
-            hashlib.sha256,
-            RANK4_MANIFEST.load_cohort, DIAGNOSTIC._require_repository,
-            DIAGNOSTIC._ring_spec, DIAGNOSTIC._runtime_binding,
-            ATTEMPT.supervise_profiled_scalar_fusion,
-            ATTEMPT.load_completed_attempt,
-            ATTEMPT.reopen_completed_attempt_intent,
-            ATTEMPT.ArchiveQualifiedProposalVerification,
-            completed_type, completed_type.reopen_intent,
-            completed_type.verify_many,
-            profiled_type, profiled_type.__init__, profiled_type.execute,
-            profiled_type._startup_failure_observation,
-            profiled_type.close, profiled_type.session_id.fget,
-            profiled_type.snapshot_manifest.fget,
-            SESSION._profile_contract, SESSION.validate_snapshot_manifest,
-            PROFILE.profile_document, PROFILE.profile_reference,
-            PROFILE.validate_profile_document, PROFILE.validate_exact_pair,
-            PROFILE.build_profiled_environment,
-            PROFILE.validate_profiled_environment,
-            EXACT_PROFILE.profile_document, EXACT_PROFILE.profile_reference,
-            EXACT_PROFILE.validate_profile_document,
-            EXACT_PROFILE.validate_exact_pair,
-            EXACT_PROFILE.build_profiled_environment,
-            EXACT_PROFILE.validate_profiled_environment,
-            TORIC_PROFILE.profile_document, TORIC_PROFILE.profile_reference,
-            TORIC_PROFILE.validate_profile_document,
-            TORIC_PROFILE.validate_toric_successor,
-            TORIC_PROFILE.build_profiled_environment,
-            TORIC_PROFILE.validate_profiled_environment,
-            verifier_type, verifier_type.__init__,
-            verifier_type.execute_primary_batch, verifier_type.close,
-            BATCH_ARCHIVE.loads_selection_qualification,
-            CONTRACT.artifact_reference, CONTRACT.document_reference,
-            CONTRACT.validate_verification_receipt,
-            jsonschema.Draft202012Validator,
-            jsonschema.Draft202012Validator.check_schema.__func__,
-            jsonschema.Draft202012Validator.validate,
-            os.open, os.write, os.fsync, os.close, os.fspath,
-            os.path.abspath, os.path.realpath, os.path.commonpath,
-            Path.read_bytes, Path.mkdir, Path.iterdir, Path.resolve,
-            Path.is_absolute, Path.exists, Path.is_symlink, Path.is_file,
-            Path.is_dir,
-        )
-
-    local_state = tuple(function_state(function) for function in local)
-    external_state = external_bindings()
-    external_function_state = tuple(
-        function_state(function) for function in external_state
-        if hasattr(getattr(function, "__wrapped__", function), "__code__"))
-    constants = (
-        tuple(PROFILE.ARMS), tuple(EXACT_PROFILE.ARMS),
-        tuple(TORIC_PROFILE.ARMS),
-        tuple(_ARM_VALUES),
-        tuple(_SOURCE_FILES), tuple(_AUTHORITY_FIELDS),
-        ARM_PLAN_SCHEMA, ARM_RESULT_SCHEMA, ARM_COMPLETE_SCHEMA,
-        STARTUP_FAILURE_SCHEMA, STARTUP_STDERR_SCHEMA,
-        VERIFICATION_SCHEMA, DIFFERENTIAL_PLAN_SCHEMA,
-        DIFFERENTIAL_RESULT_SCHEMA, DIFFERENTIAL_COMPLETE_SCHEMA,
-        os.fspath(SCHEMA_PATH),
-    )
-
-    def guard() -> None:
-        if _require_callpoints is not guard:
-            raise PresolveDifferentialRejected(
-                "presolve differential guard binding changed")
-        for name, function, inner, code, defaults, kwdefaults in local_state:
-            current_inner = getattr(function, "__wrapped__", function)
-            if (
-                    globals().get(name) is not function or
-                    current_inner is not inner or
-                    current_inner.__code__ is not code or
-                    current_inner.__defaults__ != defaults or
-                    current_inner.__kwdefaults__ != kwdefaults):
-                raise PresolveDifferentialRejected(
-                    "presolve differential local callpoint changed: " + name)
-        for name, function, inner, code, defaults, kwdefaults in (
-                external_function_state):
-            current_inner = getattr(function, "__wrapped__", function)
-            if (
-                    current_inner is not inner or
-                    current_inner.__code__ is not code or
-                    current_inner.__defaults__ != defaults or
-                    current_inner.__kwdefaults__ != kwdefaults):
-                raise PresolveDifferentialRejected(
-                    "presolve differential external function changed: " +
-                    name)
-        current_external = external_bindings()
-        if current_external != external_state or constants != (
-                tuple(PROFILE.ARMS), tuple(EXACT_PROFILE.ARMS),
-                tuple(TORIC_PROFILE.ARMS),
-                tuple(_ARM_VALUES),
-                tuple(_SOURCE_FILES),
-                tuple(_AUTHORITY_FIELDS), ARM_PLAN_SCHEMA, ARM_RESULT_SCHEMA,
-                ARM_COMPLETE_SCHEMA, STARTUP_FAILURE_SCHEMA,
-                STARTUP_STDERR_SCHEMA, VERIFICATION_SCHEMA,
-                DIFFERENTIAL_PLAN_SCHEMA, DIFFERENTIAL_RESULT_SCHEMA,
-                DIFFERENTIAL_COMPLETE_SCHEMA, os.fspath(SCHEMA_PATH)):
-            raise PresolveDifferentialRejected(
-                "presolve differential external callpoint or constant changed")
-
-    return guard
+def run_arm(repo, expected_commit, output_dir, arm, *, environment=None):
+    return _run_arm_core(
+        repo, expected_commit, output_dir, arm, environment)
 
 
-_require_callpoints = _make_guard()
-del _make_guard
+def compare_arms(
+        repo, expected_commit, presolve_off_root, presolve_on_root,
+        output_dir, *, environment=None):
+    return _compare_core(
+        repo, expected_commit, presolve_off_root, presolve_on_root,
+        output_dir, environment)
 
 
-def _make_public(run_core, compare_core, reopen_arm_core,
-                 reopen_differential_core, guard):
-    public_state = None
-
-    def require_public_bindings():
-        for name, function, code, defaults, kwdefaults in public_state:
-            if (
-                    globals().get(name) is not function or
-                    function.__code__ is not code or
-                    function.__defaults__ != defaults or
-                    tuple(sorted((function.__kwdefaults__ or {}).items())) !=
-                        kwdefaults):
-                raise PresolveDifferentialRejected(
-                    "presolve differential public binding changed: " + name)
-
-    def run_arm(
-            repo, expected_commit, output_dir, arm, *, environment=None):
-        require_public_bindings()
-        guard()
-        return run_core(repo, expected_commit, output_dir, arm, environment)
-
-    def compare_arms(
-            repo, expected_commit, presolve_off_root, presolve_on_root,
-            output_dir, *, environment=None):
-        require_public_bindings()
-        guard()
-        return compare_core(
-            repo, expected_commit, presolve_off_root, presolve_on_root,
-            output_dir, environment)
-
-    def reopen_arm(root, *, repo, expected_commit, environment=None):
-        require_public_bindings()
-        guard()
-        if environment is None:
-            environment = dict(os.environ)
-        checked = DIAGNOSTIC._require_repository(repo, expected_commit)
-        return reopen_arm_core(
-            root, checked, expected_commit, environment=environment,
-            require_complete=True)
-
-    def reopen_differential(
-            root, *, presolve_off_root, presolve_on_root, repo,
-            expected_commit, environment=None):
-        require_public_bindings()
-        guard()
-        if environment is None:
-            environment = dict(os.environ)
-        checked = DIAGNOSTIC._require_repository(repo, expected_commit)
-        off = reopen_arm_core(
-            presolve_off_root, checked, expected_commit,
-            environment=environment, require_complete=True)
-        on = reopen_arm_core(
-            presolve_on_root, checked, expected_commit,
-            environment=environment, require_complete=True)
-        return reopen_differential_core(
-            root, checked, expected_commit, off, on,
-            require_complete=True)
-
-    public_state = tuple(
-        (
-            function.__name__, function, function.__code__,
-            function.__defaults__,
-            tuple(sorted((function.__kwdefaults__ or {}).items())),
-        )
-        for function in (
-            run_arm, compare_arms, reopen_arm, reopen_differential))
-    return run_arm, compare_arms, reopen_arm, reopen_differential
+def reopen_arm(root, *, repo, expected_commit, environment=None):
+    if environment is None:
+        environment = dict(os.environ)
+    checked = _require_repository(repo, expected_commit)
+    return _reopen_arm_core(
+        root, checked, expected_commit, environment=environment,
+        require_complete=True)
 
 
-(run_arm, compare_arms, reopen_arm, reopen_differential) = _make_public(
-    _run_arm_core, _compare_core, _reopen_arm_core,
-    _reopen_differential_core, _require_callpoints)
-del _make_public
+def reopen_differential(
+        root, *, presolve_off_root, presolve_on_root, repo,
+        expected_commit, environment=None):
+    if environment is None:
+        environment = dict(os.environ)
+    checked = _require_repository(repo, expected_commit)
+    off = _reopen_arm_core(
+        presolve_off_root, checked, expected_commit,
+        environment=environment, require_complete=True)
+    on = _reopen_arm_core(
+        presolve_on_root, checked, expected_commit,
+        environment=environment, require_complete=True)
+    return _reopen_differential_core(
+        root, checked, expected_commit, off, on, require_complete=True)
 
 
-def _make_main(main_core, run_public, compare_public, guard):
-    main_state = None
-
-    def main(argv=None) -> int:
-        if (
-                globals().get("main") is not main or
-                (main.__code__, main.__defaults__, main.__kwdefaults__) !=
-                    main_state):
-            raise PresolveDifferentialRejected(
-                "presolve differential main changed")
-        guard()
-        return main_core(
-            argv, run_public, compare_public)
-    main_state = (main.__code__, main.__defaults__, main.__kwdefaults__)
-    return main
-
-
-main = _make_main(_main_core, run_arm, compare_arms, _require_callpoints)
-del _make_main
+def main(argv=None) -> int:
+    return _main_core(argv, run_arm, compare_arms)
 
 
 if __name__ == "__main__":

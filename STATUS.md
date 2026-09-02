@@ -306,8 +306,18 @@ route and both the general replay kernel and qualified typed object executor.
 The generalized `Z3+3` control preserved its prior 20,520-byte canonical spec
 and digest, and the safe-copy full Cuntz regression remained positive. The
 real order-fourteen compilation is now running from frozen commit `6e008955`
-and has entered its fresh exact-invariant replay. It remains known-heavy—57,738
-emitted F coordinates followed, if compilation returns, by 13,371,512
+and has returned from its fresh 239/239 exact-invariant replay and invariant
+wrapper before entering the 1,793-check Cuntz endomorphism replay. In the rho
+orthogonality block, pair `1 x 16` alone took about 2,243 seconds; a frozen
+fixed-workload probe makes pairs `1 x 5` through `1 x 14` only about 34 seconds
+in total, isolating the adjacent 5,880-product pair `1 x 15` at about 2,309
+seconds. Process sampling places the long interval in FLINT `QQBar` binary
+operations and polynomial factorization, not in an idle outer loop. The
+current compiler therefore feeds every 64 completed coefficient products into
+the existing exponential wall-time backoff, exposing the active pair,
+operand sizes, operation, and completed inner work without changing the
+1,793-check denominator or flooding short controls. It remains known-heavy—
+57,738 emitted F coordinates followed, if compilation returns, by 13,371,512
 pentagon predicates—and no complete F or category is yet claimed.
 
 External-source reproduction remains a parallel benchmark/evidence program.

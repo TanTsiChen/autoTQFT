@@ -263,11 +263,15 @@ One adaptively selected survivor first passed all 239 exact invariant residuals
 in an unretained diagnostic. The clean `68c22497` execution has now atomically
 written and deeply reopened the same fixed-route exact invariant after its
 independent 239/239 persistence replay. Frozen commit `6e008955` is executing
-the fresh replay and complete Cuntz F compilation; a positive exact spec must
-still enter the existing qualified general matrix-pentagon verifier. No ad hoc
-diagnostic output or invariant artifact is a checkpoint or category. This
-isolated heavy computation may overlap S1/S2 development and one whole R0
-contraction unit.
+the complete Cuntz F compilation after its fresh replay returned. Its rho
+orthogonality measurements isolate consecutive 5,880-product exact
+multiplications at roughly 37--39 minutes each. Current development exposes
+completed coefficient batches through the existing dynamic progress throttle
+and evaluates representation/performance changes only on that frozen exact
+workload. A positive exact spec must still enter the existing qualified
+general matrix-pentagon verifier. No ad hoc diagnostic output, progress event,
+or invariant artifact is a checkpoint or category. This isolated heavy
+computation may overlap S1/S2 development and one whole R0 contraction unit.
 
 The existing compiler now exposes one narrow persisted-artifact consumer. It
 performs the complete exact invariant replay once in the fresh compiler

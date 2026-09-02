@@ -34,7 +34,13 @@ The current executable slice is:
 1. keep the exact Z14 continuation under one-to-one observation. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
    returned a deeply reopened exact-invariant artifact; frozen commit
-   `6e008955` is now replaying those same bytes before complete F compilation.
+   `6e008955` has replayed those same bytes and is now inside its 1,793-check
+   Cuntz endomorphism stage before complete F compilation. Two consecutive
+   rho orthogonality pairs each consumed about 37--39 minutes in exact `QQBar`
+   multiplication. The current main implementation adds dynamically backed-
+   off coefficient-product observations to that existing phase; performance
+   alternatives remain fixed-workload exact differentials, not replacements
+   selected from timing alone.
    If that compilation returns, continue its exact spec into the existing
    qualified matrix-pentagon verifier rather than starting another solver arm.
    The thin consumer is positive on a `Z1+1` exact control, the generalized

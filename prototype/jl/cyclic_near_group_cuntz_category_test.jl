@@ -53,6 +53,18 @@ Cuntz._iszero_element(Cuntz._subtract(
     second_prefix, Cuntz._rank_one((1,), (4, 3))),
     alphabet_size) || error("Cuntz left-prefix reduction changed")
 
+batch_source = Cuntz._sum_elements(
+    Cuntz._rank_one(word, ()) for word in Cuntz._words(2, 6))
+batch_observations = Int[]
+batch_replay = Cuntz._multiply(
+    batch_source, Cuntz._one_element();
+    matched_batch_advance=count -> push!(batch_observations, count))
+batch_observations == [64] ||
+    error("Cuntz matched-product observation batch changed")
+Cuntz._iszero_element(
+    Cuntz._subtract(batch_replay, batch_source), 2) ||
+    error("Cuntz matched-product observation changed exact multiplication")
+
 depth_two_identity = Cuntz._sum_elements(
     Cuntz._rank_one((left, right), (left, right))
     for left in 1:alphabet_size, right in 1:alphabet_size)
@@ -127,6 +139,37 @@ end
     ("PROGRESS", 1, 2, ("second-work-unit",)),
     ("RETURNED", 2, 2, nothing),
 ] || error("counted active-coordinate observation changed the denominator")
+
+periodic_clock_values = UInt64[0, 10, 60, 70, 80]
+periodic_clock_index = Ref(0)
+periodic_clock = function()
+    periodic_clock_index[] += 1
+    periodic_clock_values[periodic_clock_index[]]
+end
+periodic_progress = Any[]
+Cuntz._run_counted_progress_stage(
+        event -> push!(periodic_progress, event),
+        "COUNTED_PROGRESS_PERIODIC_CONTROL", 1;
+        minimum_interval_ns=60, maximum_interval_ns=240,
+        clock_ns=periodic_clock) do advance
+    advance(("inner", 0); observe_only=true, periodic_only=true)
+    advance(("inner", 64); observe_only=true, periodic_only=true)
+    advance((1,))
+end
+[(event.state, event.completed, event.elapsed_nanoseconds, event.coordinate)
+ for event in periodic_progress] == [
+    ("STARTED", 0, 0, nothing),
+    ("OBSERVED", 0, 60, ("inner", 64)),
+    ("RETURNED", 1, 80, nothing),
+] || error("counted periodic inner observation changed")
+rejected_with(
+    () -> Cuntz._run_counted_progress_stage(
+            _event -> nothing, "COUNTED_PROGRESS_PERIODIC_MISUSE", 1;
+            minimum_interval_ns=0) do advance
+        advance(("invalid",); periodic_only=true)
+    end,
+    "must be non-counting") ||
+    error("counted periodic observation was allowed to change the denominator")
 
 wall_clock_values = UInt64[
     0, 10, 20, 30, 40, 60, 180, 190, 200, 210, 220, 230]
@@ -216,7 +259,14 @@ primary_exact_blocks == [
 primary_active_endomorphism = [
     event.coordinate for event in primary_progress
     if event.phase == "CUNTZ_ENDOMORPHISM_REPLAY" &&
-        event.state == "PROGRESS"]
+        event.state == "PROGRESS" &&
+        event.coordinate isa Tuple &&
+        !isempty(event.coordinate) &&
+        event.coordinate[1] in (
+            "ACTIVE_UNITARY_RELATION_BLOCK",
+            "ACTIVE_RHO_IMAGE_CONSTRUCTION",
+            "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
+            "ACTIVE_RHO_RANGE_SUM")]
 primary_active_endomorphism == [
     ("ACTIVE_UNITARY_RELATION_BLOCK", "relation_checks", 15,
      "cached_unitary_adjoint_count", 3),
@@ -313,7 +363,14 @@ expected_f_count(n1_category) == 5 ||
 n1_active_endomorphism = [
     event.coordinate for event in n1_progress
     if event.phase == "CUNTZ_ENDOMORPHISM_REPLAY" &&
-        event.state == "PROGRESS"]
+        event.state == "PROGRESS" &&
+        event.coordinate isa Tuple &&
+        !isempty(event.coordinate) &&
+        event.coordinate[1] in (
+            "ACTIVE_UNITARY_RELATION_BLOCK",
+            "ACTIVE_RHO_IMAGE_CONSTRUCTION",
+            "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
+            "ACTIVE_RHO_RANGE_SUM")]
 n1_active_endomorphism == [
     ("ACTIVE_UNITARY_RELATION_BLOCK", "relation_checks", 3,
      "cached_unitary_adjoint_count", 1),

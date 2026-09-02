@@ -68,6 +68,8 @@ observations are capped by a task-relative stride and an exponentially
 backed-off wall interval, so short controls do not flood logs while long phases
 expose both exact progress and the current coordinate without reporting every
 minute indefinitely.
+An inner loop may additionally set `periodic_only=true`; its coordinate is
+then emitted only when that same wall interval is due and remains non-counting.
 Callback behavior is verdict-inert; the work-unit count assertion is not.
 """
 function _run_counted_progress_stage(
@@ -99,13 +101,38 @@ function _run_counted_progress_stage(
     _emit_progress(
         progress, phase, "STARTED", 0, total, started_ns;
         observed_ns=started_ns)
-    advance = function(coordinate; observe_only::Bool=false)
+    record_observation = function(now, coordinate)
+        _emit_progress(
+            progress, phase, "OBSERVED", completed[], total,
+            started_ns; coordinate=coordinate, observed_ns=now)
+        last_report_ns[] = now
+        next_report[] = min(total, completed[] + stride)
+        if current_interval_ns[] > 0
+            current_interval_ns[] = min(
+                maximum_interval_ns,
+                current_interval_ns[] <= div(maximum_interval_ns, 2) ?
+                    2 * current_interval_ns[] : maximum_interval_ns)
+        end
+        nothing
+    end
+    advance = function(
+            coordinate;
+            observe_only::Bool=false,
+            periodic_only::Bool=false)
+        periodic_only && !observe_only &&
+            reject("periodic progress observation must be non-counting")
         active_coordinate[] = coordinate
         if observe_only
             progress === nothing && return nothing
             now = clock_ns()
             now isa UInt64 || reject("progress clock must return UInt64")
             now >= last_report_ns[] || reject("progress clock moved backwards")
+            if periodic_only
+                now - last_report_ns[] >= current_interval_ns[] ||
+                    return nothing
+                record_observation(now, coordinate)
+                return nothing
+            end
             _emit_progress(
                 progress, phase, "PROGRESS", completed[], total,
                 started_ns; coordinate=coordinate, observed_ns=now)
@@ -124,17 +151,7 @@ function _run_counted_progress_stage(
         wall_fallback_due = minimum_interval_ns > 0 && interval_due
         if completed[] < total && interval_due &&
                 (stride_due || wall_fallback_due)
-            _emit_progress(
-                progress, phase, "OBSERVED", completed[], total,
-                started_ns; coordinate=coordinate, observed_ns=now)
-            last_report_ns[] = now
-            next_report[] = min(total, completed[] + stride)
-            if current_interval_ns[] > 0
-                current_interval_ns[] = min(
-                    maximum_interval_ns,
-                    current_interval_ns[] <= div(maximum_interval_ns, 2) ?
-                        2 * current_interval_ns[] : maximum_interval_ns)
-            end
+            record_observation(now, coordinate)
         end
         nothing
     end
@@ -233,8 +250,12 @@ function _matching_prefix(first::_Word, second::_Word)
     all(first[index] == second[index] for index in eachindex(first))
 end
 
-function _multiply(first::_CuntzElement, second::_CuntzElement)
+function _multiply(
+        first::_CuntzElement,
+        second::_CuntzElement;
+        matched_batch_advance=nothing)
     terms = Dict{_Monomial,Exact}()
+    matched_count = 0
     for ((u, v), left_value) in first.terms
         for ((x, y), right_value) in second.terms
             if _matching_prefix(v, x)
@@ -247,6 +268,14 @@ function _multiply(first::_CuntzElement, second::_CuntzElement)
                 continue
             end
             _insert!(terms, key, left_value * right_value)
+            if matched_batch_advance !== nothing
+                matched_count += 1
+                # This is only an observation batch: every coefficient
+                # product still executes and the scientific denominator is
+                # owned by the caller.
+                matched_count % 64 == 0 &&
+                    matched_batch_advance(matched_count)
+            end
         end
     end
     _CuntzElement(terms)
@@ -701,7 +730,7 @@ function _apply_images(element::_CuntzElement, images)
     _sum_elements(terms)
 end
 
-function _build_context(invariants, advance)
+function _build_context(invariants, advance, progress)
     n = invariants.order
     alphabet_size = 2 * n
     s_generators = [_generator(_token_s(n, g)) for g in 0:(n - 1)]
@@ -766,7 +795,26 @@ function _build_context(invariants, advance)
         "cached_unitary_adjoint_count", length(unitary_adjoints));
         observe_only=true)
     for left in 1:alphabet_size, right in 1:alphabet_size
-        product = _multiply(rho_adjoints[left], rho_images[right])
+        pair_profile = (
+            "ACTIVE_RHO_ORTHOGONALITY_PAIR", left, right,
+            "left_terms", length(rho_adjoints[left].terms),
+            "right_terms", length(rho_images[right].terms))
+        progress === nothing || advance((
+            pair_profile..., "EXACT_MULTIPLY",
+            "coefficient_products_completed", 0);
+            observe_only=true, periodic_only=true)
+        matched_batch_advance = progress === nothing ? nothing :
+            completed -> advance((
+                pair_profile..., "EXACT_MULTIPLY",
+                "coefficient_products_completed", completed);
+                observe_only=true, periodic_only=true)
+        product = _multiply(
+            rho_adjoints[left], rho_images[right];
+            matched_batch_advance=matched_batch_advance)
+        progress === nothing || advance((
+            pair_profile..., "SCALAR_REDUCTION",
+            "product_terms", length(product.terms));
+            observe_only=true, periodic_only=true)
         _scalar_value(product, alphabet_size) ==
             (left == right ? Q(1) : Q(0)) ||
             reject("rho images do not preserve Cuntz orthogonality")
@@ -882,7 +930,7 @@ function _construct_validated_cyclic_near_group_category(
     n = invariants.order
     context_checks = 9 * n^2 + 2 * n + 1
     context = _run_counted_progress_stage(
-        advance -> _build_context(invariants, advance), progress,
+        advance -> _build_context(invariants, advance, progress), progress,
         "CUNTZ_ENDOMORPHISM_REPLAY", context_checks)
     objects = collect(0:n)
     rho = n

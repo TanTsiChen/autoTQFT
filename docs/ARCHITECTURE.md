@@ -256,6 +256,14 @@ An exact invariant remains compiler input rather than category evidence until
 complete F construction and qualified matrix-pentagon verification return
 positively.
 
+The Cuntz endomorphism replay also keeps its existing outer scientific
+denominator while exposing long rho-orthogonality multiplication internally.
+Every 64 completed coefficient products updates a non-counting active
+coordinate through the same exponential wall-time throttle; short pairs emit
+no periodic noise, while a long pair reports its indices, operand term counts,
+operation, and completed inner work. These events have no verdict, execution,
+resume, or artifact authority and do not substitute for exact return.
+
 Migration is proposition-scoped:
 
 1. freeze an exact workload and scientific projection;

@@ -118,14 +118,18 @@ The generic search remains important for enumeration, algorithm choice,
 performance, and handover. At the last review:
 
 - batch8-mstd continued emitting native Singular basis/queue progress;
-- toric-v8fix remained CPU-active without a new protocol line; replay of its
-  earlier phase log and a read-only stack sample now locate it inside the
-  2,048-generator `Singular.std` call of the global toric membership
-  candidate, after prefixes through 1,024 returned in seconds; and
-- neither run had a terminal proposal or backend-comparison result.
+- after human review, toric-v8fix was normally interrupted after more than
+  seven days of total wall time. Its last confirmed native protocol remained
+  inside the 2,048-generator `Singular.std` call of the global toric
+  membership candidate, after prefixes through 1,024 returned in seconds;
+  later lines were watcher observations rather than solver movement; and
+- batch8-mstd still has no terminal proposal, while toric-v8fix ended without
+  a proposal, result, `COMPLETE` marker, verifier output, or backend comparison.
 
-These runs are evidence about selected algorithms. Nontermination or resource
-cost is not a category nonexistence proof.
+The stopped toric output and frozen checkout remain preserved as nonterminal
+operational evidence. Its partial Singular state is not a resume unit and will
+not be reused. These observations concern selected algorithms; interruption,
+nontermination, or resource cost is not a category nonexistence proof.
 
 The toric diagnosis exposed one operational defect rather than a new
 mathematical result: v8 left the untrusted bounded-membership shortcut at the
@@ -133,8 +137,9 @@ ambient `0` (no deadline), even though a miss is supposed to fall through to
 the complete localized-v7 exact route. The current v9 candidate changes only
 that control to a 900-second killable child-process budget. Timeout discards
 the entire partial Singular state and takes the unchanged exact fallback. The
-frozen v8 run and its profile bytes remain unchanged. In the current source
-tree, later repository contraction changed only v8's repository-wide theory-
+frozen v8 code, profile bytes, and preserved nonterminal output remain
+unchanged by current development. In the current source tree, later repository
+contraction changed only v8's repository-wide theory-
 boundary registry reference; its eighteen-key solver environment, environment
 digest, and all other profile bytes remain exact-equal. The strict current-
 profile hash sentinel, profile, R4 routing/schema, hostile-environment, real
@@ -149,7 +154,7 @@ and several bound source files in addition to the named route. Their current que
 criterion, memory, and wall-time observations therefore cannot be compared as
 a speedup or attributed to one algorithmic component. The source-bound
 terminal fusion verifiers passed the same fixed positive and negative controls
-with byte-identical outputs. Both live plans retain zero scientific authority,
+with byte-identical outputs. Both plans retain zero scientific authority,
 and an empty internal candidate still projects only to zero proposals, never a
 noncategorifiability verdict.
 
@@ -292,7 +297,9 @@ resource and authority boundaries.
   not an independent exact reevaluation of every invariant value. Release
   review must select the final implementation/evaluator binding and any
   claim-required independent C7 replay.
-- R4 toric inner progress remains insufficiently observable.
+- The stopped R4 toric-v8 observation has no terminal result, and its long
+  2,048-generator standard-basis phase exposed no solver movement after the
+  last native criterion line. The bounded v9 successor remains real-unrun.
 - The old Atlas validator-component ladder is not a current reproducible
   writer path, and 33 of 47 descriptors in its flat current projection have
   stale live-source digests. Selected N-scope callback controls still pass;

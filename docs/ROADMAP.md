@@ -200,19 +200,22 @@ closed because a complete verified A1-level-7 even subcategory supplies a
 witness. Generic enumeration and practical category-coordinate completion
 remain open. The latter is a high-priority algorithm and handover problem:
 
-1. continue observing the retained batch8 and toric runs without changing
-   their frozen code;
-2. classify terminal output, or persistent nontermination, as evidence about
-   the selected algorithms rather than about category nonexistence;
+1. continue observing the retained batch8 run without changing its frozen
+   code; preserve the human-stopped toric-v8 checkout and output as a
+   nonterminal algorithm observation, not a resume source;
+2. classify any batch8 terminal output and the reviewed toric interruption as
+   evidence about the selected algorithms rather than about category
+   nonexistence;
 3. treat the current pair as separate route observations, not a controlled
    speed comparison: they bind different commits, presolve closure, and
    localization paths despite sharing the same input and original equations;
-4. retain v8 unchanged, and cheap-qualify its v9 successor whose only solver
-   environment difference is a 900-second killable budget on the untrusted
-   toric membership shortcut. A timeout discards the partial Singular state
-   and continues through the unchanged complete exact fallback; do not launch
-   the real v9 arm until its frozen run boundary and current resource budget
-   are reviewed;
+4. retain the v8 code, profile, and preserved nonterminal output unchanged,
+   and cheap-qualify its v9 successor whose only solver-environment difference
+   is a 900-second killable budget on the untrusted toric membership shortcut.
+   A timeout discards the partial Singular state and continues through the
+   unchanged complete exact fallback; do not launch the real v9 arm until its
+   frozen run boundary, comparison proposition, and resource budget are
+   reviewed;
 5. make the next comparison on one frozen commit with the same exact input,
    runtime, equations, gauge, terminal projection, and verifier. An end-to-end
    route change supports only a route-level claim; attribution to presolve,

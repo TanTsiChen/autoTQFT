@@ -273,11 +273,17 @@ remain open. The latter is a high-priority algorithm and handover problem:
    frozen v9 arm has crossed the bounded branch into localized-v7 exact
    `basis_start`; keep observing it to a terminal boundary without treating
    the transition as a result or controlled speed comparison;
-5. make the next comparison on one frozen commit with the same exact input,
-   runtime, equations, gauge, terminal projection, and verifier. An end-to-end
-   route change supports only a route-level claim; attribution to presolve,
-   decomposition, normalization, incremental Gröbner, or an external CAS
-   requires varying that component alone;
+5. make the next comparison on frozen commit `7982dfc4` between fresh
+   `incremental_batch8_mstd_v5` and `incremental_batch4_mstd_v6` arms. The
+   exact input, runtime, equations, gauge, terminal projection, verifier, and
+   all fifteen profile controls remain identical; only
+   `AUTOTQFT_C4_EXACT_GB` changes. Run the pair under matched resource
+   conditions when measured memory headroom permits. Partial telemetry may
+   reject a performance hypothesis but cannot select a winner; selection
+   requires terminal exact accounting and canonical verification. More
+   generally, an end-to-end route change supports only a route-level claim;
+   attribution to presolve, decomposition, normalization, incremental
+   Groebner, or an external CAS requires varying that component alone;
 6. require exact transformation replay, complete terminal accounting, and
    canonical verification before any correctness or performance conclusion;
 7. use internal queue/basis/degree telemetry to decide algorithm changes; and

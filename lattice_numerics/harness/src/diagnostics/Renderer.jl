@@ -12,7 +12,7 @@ const RENDERER_VERSION = "2"
 const TEMPLATE_VERSION = "criterion-report-template-v2"
 const TEMPLATE_CONTRACT = join([
   "calculation_details:model,system_sizes,check_totals,conclusion_totals",
-  "checks_performed:check,system_size_or_calculation_part,result,measured_value,calculated_value,criterion,reason",
+  "checks_performed:check,system_size_or_calculation_part,result,measured_value,calculated_value,required_value_or_limit,reason",
   "checks_not_completed:check,system_size_or_calculation_part,missing_input,found,needed,status,next_step",
   "supported_conclusions:conclusion,status",
   "optional_known_result_comparison:readable_check_rows",
@@ -546,7 +546,7 @@ end
 report_data(report) = artifact_data(report)
 
 function render_criterion_table!(io, criteria, summaries, budget, payload_writer, namespace)
-  println(io, "| Check | System size or calculation part | Result | Measured value | Calculated value | Criterion | Reason |")
+  println(io, "| Check | System size or calculation part | Result | Measured value | Calculated value | Required value or limit | Reason |")
   println(io, "| --- | --- | --- | --- | --- | --- | --- |")
   ordered = sort!(collect(criteria); by = item -> (
     criterion_scope_id(item), String(item["criterion_id"]), criterion_instance_id(item),

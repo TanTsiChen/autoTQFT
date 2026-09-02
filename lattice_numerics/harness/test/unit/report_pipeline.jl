@@ -295,7 +295,7 @@ end
   )
     @test occursin(heading, rendered.markdown)
   end
-  @test occursin("| Check | System size or calculation part | Result | Measured value | Calculated value | Criterion | Reason |", rendered.markdown)
+  @test occursin("| Check | System size or calculation part | Result | Measured value | Calculated value | Required value or limit | Reason |", rendered.markdown)
   @test occursin("| Conclusion | Status |", rendered.markdown)
   main_report, technical_details = split(
     rendered.markdown, "\n## Technical details\n"; limit = 2,

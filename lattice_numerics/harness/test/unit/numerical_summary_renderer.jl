@@ -360,7 +360,10 @@ end
   @test !occursin("Sizes calculated:", markdown)
   @test occursin("The ratio below is the energy spread", markdown)
   @test occursin("| Size | Candidate ground states | Splitting ÷ gap | What this means |", markdown)
-  @test occursin("A value of 0 means the two matrices match after the allowed relabeling.", markdown)
+  @test occursin(
+    "A value of 0 means the two matrices agree after the allowed changes of state order and phase convention.",
+    markdown,
+  )
   @test occursin("S and T were compared with the largest size", markdown)
   @test !occursin("Consistent across sizes", markdown)
   @test length(only(summary["data"]["modular_data"]["size_dependence"]["shape_families"])["rows"]) == 7

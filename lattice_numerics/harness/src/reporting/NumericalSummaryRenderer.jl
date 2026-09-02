@@ -504,7 +504,7 @@ function render_modular_dependence!(io, dependence, per_size, row_limit)
       " system used for comparison: `",
       markdown_escape(get(family, "reference_size_id", "unknown size")), "`.",
     )
-    println(io, "A value of 0 means the two matrices match after the allowed relabeling.\n")
+    println(io, "A value of 0 means the two matrices agree after the allowed changes of state order and phase convention.\n")
     println(io, "| Size | Change in S from the largest size | Change in T from the largest size | Fusion rules across sizes | What this means |")
     println(io, "| --- | ---: | ---: | --- | --- |")
     rows = sort!(collect(get(family, "rows", Any[])); by = row -> begin

@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,312 executable sources:
-58 `live-core`, 1,254 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,311 executable sources:
+58 `live-core`, 1,253 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -346,7 +346,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R62, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R63, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
@@ -364,6 +364,14 @@ C6, C6-assurance, native-N/context, admission, membership, and independent-C7
 implementations remain, while the frozen candidate JSON, schemas,
 Layer-49/58/62/66 replays, and producing Git revision preserve the historical
 propositions without live composite compilers.
+
+P1-R63 removes the independent-C7 source-closure test's accidental dependency
+on the old component-registry version ladder.  The test now closes the same 18
+repository-local Python modules directly and joins the same 25 explicit Julia,
+schema, environment, and import-time data paths; the exact 43-path set and
+import-time data observation are unchanged.  Registry-v17 therefore loses its
+only executable consumer and is retired, while its frozen candidate JSON and
+schema remain unchanged.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

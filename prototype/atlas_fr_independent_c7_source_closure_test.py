@@ -1,14 +1,12 @@
 """Mechanical completeness check for the independent-C7 math closure."""
 
 import ast
-import importlib
 import json
 import os
 import subprocess
 import sys
 
 import atlas_validator_component_registry as ROOT
-import atlas_validator_component_registry_v17 as SCANNER
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +28,25 @@ REQUIRED_IMPORT_TIME_DATA = {
     "prototype/atlas_subject_artifact_current_candidate.json",
     "prototype/identity_domain_registry_current_candidate.json",
 }
+EXPLICIT_NON_PYTHON_AND_IMPORT_DATA = (
+    EXPLICIT_ENVIRONMENT | REQUIRED_IMPORT_TIME_DATA | {
+        "prototype/identity_domain_registry_proposal.json",
+        "prototype/jl/atlas_f_primary_artifact_driver.jl",
+        "prototype/jl/atlas_r_primary_artifact_driver.jl",
+        "prototype/jl/src/AtlasFIndependent.jl",
+        "prototype/jl/src/AtlasRIndependent.jl",
+        "prototype/jl/src/CanonicalIdentity.jl",
+        "prototype/jl/src/Verify.jl",
+        "prototype/schemas/atlas_f_coordinate_blob_v1_candidate.schema.json",
+        "prototype/schemas/atlas_n_coordinate_blob_v1_candidate.schema.json",
+        "prototype/schemas/atlas_r_coordinate_blob_v1_candidate.schema.json",
+        "prototype/schemas/exact_runtime_attestation_v1.schema.json",
+        "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
+        "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
+        "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
+        "prototype/schemas/spec_v3.schema.json",
+    }
+)
 PROHIBITED = (
     b'include(joinpath(@__DIR__, "src", "Spine.jl"))',
     b'include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))',
@@ -88,29 +105,39 @@ def _declared_paths():
     return set(rows)
 
 
-def _derived_paths():
-    modules = SCANNER._registered_module_closure(
-        REPO, "atlas_fr_independent_c7", set())
-    paths = set(modules.values())
-    extra_maps = [ROOT._MODULE_DATA_DEPENDENCIES]
-    for version in range(2, 23):
-        try:
-            module = importlib.import_module(
-                "atlas_validator_component_registry_v%d" % version)
-        except ModuleNotFoundError:
+def _static_module_paths():
+    pending = ["atlas_fr_independent_c7"]
+    modules = {}
+    while pending:
+        module = pending.pop()
+        if module in modules:
             continue
-        extra_maps.append(getattr(module, "_EXTRA_DATA_DEPENDENCIES", {}))
-    for module_name in modules:
-        for mapping in extra_maps:
-            paths.update(mapping.get(module_name, ()))
-    paths.update(EXPLICIT_ENVIRONMENT)
-    paths.update(REQUIRED_IMPORT_TIME_DATA)
-    return paths
+        relative = ROOT._local_module_path(REPO, module)
+        assert relative is not None
+        raw = open(os.path.join(REPO, relative), "rb").read()
+        candidates, dynamic_import, relative_import = (
+            ROOT._exact_import_syntax(relative, raw))
+        assert not dynamic_import
+        assert not relative_import
+        imports = {
+            candidate for candidate in candidates
+            if ROOT._local_module_path(REPO, candidate) is not None
+        }
+        modules[module] = relative
+        pending.extend(
+            imported for imported in imports if imported not in modules)
+    return set(modules.values())
+
+
+def _derived_paths():
+    return _static_module_paths() | EXPLICIT_NON_PYTHON_AND_IMPORT_DATA
 
 
 def main():
     declared = _declared_paths()
     derived = _derived_paths()
+    assert EXPLICIT_ENVIRONMENT <= EXPLICIT_NON_PYTHON_AND_IMPORT_DATA
+    assert REQUIRED_IMPORT_TIME_DATA <= EXPLICIT_NON_PYTHON_AND_IMPORT_DATA
     assert declared == derived
     assert _observed_import_time_data() == {
         "prototype/atlas_subject_artifact_current_candidate.json",

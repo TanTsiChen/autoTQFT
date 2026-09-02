@@ -141,17 +141,19 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R62, bounded units remove whole unselected clusters rather than
+Through P1-R63, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
-latest cut removes only the stale independent-C6 Runtime-v4/effective-v17
-compiler pair while retaining direct 47-profile independent-C6 mathematics,
-frozen candidate bytes, and registry-v17 because the current independent-C7
-closure test consumes its dynamic-import scanner.
+latest cut makes the independent-C7 source-closure test derive its 18 Python
+sources directly and join the same 25 explicit non-Python/data dependencies.
+That removes the test's accidental dependency on the old component-registry
+ladder and retires registry-v17 after its only executable consumer disappears;
+the exact 43-path closure, direct 47-profile independent-C6 mathematics, and
+frozen candidate bytes remain unchanged.
 Exact per-unit propositions, pre/post controls, immutable-artifact boundaries,
 and producing revisions are recorded in `tasks/ledger.jsonl`, dated reports,
 and Git; they are not duplicated in this execution-order document.
 
-After P1-R62, the lifecycle inventory contains 58 `live-core` and 1,254
+After P1-R63, the lifecycle inventory contains 58 `live-core` and 1,253
 `claim-scoped` executable sources. This remains too large for the desired
 repository usability. Classification is an audit boundary, not a retention
 result.

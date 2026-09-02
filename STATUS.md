@@ -346,7 +346,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R67, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R68, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
@@ -390,17 +390,27 @@ semantic seed and its downstream mechanical closures are unchanged.
 P1-R66 removes the unconsumed five-member lane-neutral release-basis profile
 registry.  Its only caller was the synthetic release-basis test, and no
 runtime, artifact, source closure, or protected computation selected its
-145-profile aggregate.  The test continues to construct, reopen, and attack
-the same exact five-member basis; the generic assurance/root validators and
-profiles remain, and the selected factorized six-member registry still
-consumes the shared assurance profile directly.
+145-profile aggregate. At that checkpoint, the synthetic test still
+constructed, reopened, and attacked the same exact five-member basis, and the
+factorized six-member trial still consumed its shared assurance profile.
 
 P1-R67 removes the isolated old five-member category+A1+admission profile
 registry and its dedicated synthetic test.  No runtime, artifact, source
 closure, gate, or protected computation selected its 143-profile aggregate.
-The unchanged cross-lane join and admission profiles retain direct owner tests
-and remain consumed by the current factorized 149-profile registry; the active
-141-profile category+A1 base and all underlying validators remain unchanged.
+The unchanged cross-lane join and admission profiles retain direct owner tests;
+at that checkpoint they also fed the factorized 149-profile trial registry.
+The active 141-profile category+A1 base and all underlying validators remain
+unchanged.
+
+P1-R68 removes the residual authority-free five/six-member
+category+A1/factorized-siblings release-basis and qualification trial as one
+closed aggregate. Its downstream release-package and product-projection
+consumers had already been retired, and no current runtime, gate, source
+closure, product, or protected computation selected the residual chain.
+Direct category admission, A1 closure, sibling-source/member mathematics,
+cross-lane join, verifier, identity, and evidence owners remain with their
+tests. Completed artifacts and reports remain immutable, and Git retains the
+complete producing revision.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

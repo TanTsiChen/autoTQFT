@@ -141,22 +141,23 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R67, bounded units remove whole unselected clusters rather than
+Through P1-R68, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
-latest cut retires an isolated old five-member category+A1+admission registry
-and its synthetic test while retaining direct profile-owner controls, the
-active 141-profile base, and the current factorized 149-profile consumer. The
-preceding cut retired an unconsumed five-member lane-neutral release-basis
-aggregate while retaining its exact validator and selected factorized
-consumer; earlier cuts retired a one-shot scalar/A1 semantic-seed writer and
-an isolated legacy logical-N/F/R transport, and made the independent-C7
+latest cut retires the whole residual authority-free five/six-member
+release-basis and factorized-siblings qualification trial after its downstream
+package/product consumers had already been retired. Direct category
+admission, A1 closure, sibling mathematics, cross-lane join, verifier,
+identity, and evidence owners remain; completed artifacts and reports remain
+immutable, and Git retains the complete producing revision. Earlier cuts
+retired isolated aggregate registries, a one-shot scalar/A1 semantic-seed
+writer, and a legacy logical-N/F/R transport, and made the independent-C7
 source-closure test derive its exact 43 paths without the old
 component-registry ladder.
 Exact per-unit propositions, pre/post controls, immutable-artifact boundaries,
 and producing revisions are recorded in `tasks/ledger.jsonl`, dated reports,
 and Git; they are not duplicated in this execution-order document.
 
-After P1-R67, the lifecycle inventory contains 58 `live-core` and 1,248
+After P1-R68, the lifecycle inventory contains 58 `live-core` and 1,231
 `claim-scoped` executable sources. This remains too large for the desired
 repository usability. Classification is an audit boundary, not a retention
 result.

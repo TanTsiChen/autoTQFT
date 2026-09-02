@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,323 executable sources:
-58 `live-core`, 1,265 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,320 executable sources:
+58 `live-core`, 1,262 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -346,20 +346,19 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R58, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R59, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
 boundaries, and producing revisions live in the append-only ledger, dated
 reports, and Git rather than this current-status document.
 
-P1-R58 removes the stale category-membership Runtime-v8/component-v21 Python
-compiler cluster. No current source or protected computation consumed these
-loaders; the two component loaders already rejected the current source tree and
-a bounded Runtime diagnostic remained inside the obsolete predecessor chain.
-The direct membership implementation and current independent-C7 consumer
-remain, while the frozen candidate JSON, schemas, Layer-66 replay, and producing
-Git revision preserve the historical proposition without a live compiler.
+P1-R58/R59 remove the stale category-membership Runtime-v8/component-v21 and
+candidate-admission Runtime-v7/component-v20 Python compiler clusters. No
+current source or protected computation consumed these loaders. Direct
+admission, membership, and independent-C7 implementations remain, while the
+frozen candidate JSON, schemas, Layer-62/66 replays, and producing Git revision
+preserve both historical propositions without live composite compilers.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

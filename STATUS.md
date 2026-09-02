@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,333 executable sources:
-58 `live-core`, 1,275 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,330 executable sources:
+58 `live-core`, 1,272 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -332,21 +332,20 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R54, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R56, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
 boundaries, and producing revisions live in the append-only ledger, dated
 reports, and Git rather than this current-status document.
 
-P1-R54 removes two unselected structured-ansatz batch-persistence layers. The
-base layer had no real output; the outcome layer had two non-authoritative
-two-candidate calibration roots, whose four independently closed outcomes and
-immutable historical bytes remain. The producing commit reopens both roots
-and each member directly. Current category work retains the exact candidate
-manifest and single-candidate completion/verifier/archive owner; a future
-selected batch composes those scientific units instead of reviving a generic
-batch persistence framework.
+P1-R56 removes the unselected Runtime-v9/component-v22 compiler cluster. Its
+three current loaders had no downstream source consumer; the component loaders
+already fail closed against later predecessor-source bytes, and Runtime-v9
+only traverses that obsolete composite chain. The three frozen candidate JSON
+records, their schemas, producing Git revision, layer-70 byte replay, and the
+direct independent-C7 mathematics remain. Historical evidence is reopened at
+its producing revision rather than keeping a stale current compiler alive.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

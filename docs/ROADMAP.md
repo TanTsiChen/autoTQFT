@@ -29,6 +29,32 @@ more cheaply.
 
 ## Priority order
 
+The current executable slice is:
+
+1. use the qualified constrained Z14 solver increment to rebuild its one fixed
+   exact survivor from a clean frozen commit and continue it toward complete F
+   verification in a visible isolated task;
+2. while that task runs, advance P1-A on the existing complete-category bridge:
+   prepare the next source-blind symmetry stratum and deterministic floor, and
+   run the real matched model arm when a provider is configured;
+3. keep the existing R4 and Z5 exact tasks under one-to-one dynamic monitoring
+   and classify only terminal outputs; do not start replacement heavy arms
+   merely because they are slow;
+4. interleave one whole P1-R consumer-cluster contraction after each bounded
+   scientific increment, beginning from the audited Atlas consumers, so code
+   quality does not become a deferred cleanup project; and
+5. keep external-database exhaustion and product activation outside this
+   critical path.
+
+P1-A remains the primary code-development lane. The Z14 item appears first
+only because launching its isolated known-long reconstruction lets that wall
+time overlap the subsequent P1-A work; it does not promote category search
+above the agreed rapid symmetry mainline.
+
+This is concurrency of isolated computations and one context-bearing
+development flow, not permission to create parallel scientific frameworks or
+delegate coupled repository development.
+
 ### M0 — active-mainline extraction publication boundary
 
 1. Keep one current owner for each active stage under `prototype/autotqft/`.
@@ -85,7 +111,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-The first forty-five closed units removed whole unselected clusters rather
+The first forty-six closed units removed whole unselected clusters rather
 than preserving them as wrappers or moving them to a historical directory.
 They covered obsolete replay and handoff chains, speculative product/current-
 view layers, unused writers and launchers, the generic AgentSystem, and
@@ -291,10 +317,11 @@ the current Julia checker and evaluated zero new slots. This establishes the
 minimal execution/progress/whole-slot-resume mechanism, not a category or
 negative result.
 
-The science review selects all four mechanical directions of the same first
-exact branch as the minimum useful next denominator for distinguishing one bad
-seed from a broader route limitation. The existing owner now implements only
-that fixed serial continuation: `sample-start` creates ordinal 1 under the
+The 2026-09-01 science review selected all four mechanical directions of the
+same first exact branch as the minimum useful next denominator for
+distinguishing one bad seed from a broader route limitation. The existing
+owner now implements only that fixed serial continuation: `sample-start`
+creates ordinal 1 under the
 one-new-slot fresh cap, and `sample-resume` deeply reopens the contiguous
 complete prefix before filling the missing suffix through ordinal 4 under the
 four-new-slot resume cap. It creates no campaign schema, root result, generic
@@ -303,14 +330,44 @@ frozen-safe-copy gate passed at exact commit `88a08b57`. The real serial run
 then produced four complete `COARSE_NUMERICAL_MISS` checkpoints, each at the
 80-iteration/4,241-residual-evaluation cap, and a final identical resume
 deeply reopened four while evaluating zero. Fine refinement and every exact
-downstream stage remained unentered. Do not spend the next increment widening
-this unchanged mechanical route: first use the fixed four-slot observation to
-review seed geometry and coarse refinement against a known-positive control,
-and require a matched fixed-workload comparison before changing the route.
-Keep the other 140 slots closed. The old Julia Z5 campaign CLI remains
-Z5-only. The LLM arm remains outside this trial and still depends on the P1-A
-real-model calibration; neither arm receives a permanent share from this
-boundary.
+downstream stage remained unentered. This closed sample required seed-geometry
+and refinement-route analysis plus a matched fixed-workload comparison before
+any route change. Keep the other 140 slots closed. The old Julia Z5 campaign
+CLI remains Z5-only. The LLM arm remains outside this trial and still depends
+on the P1-A real-model calibration; neither arm receives a permanent share
+from this boundary.
+
+That route review is now complete at code commit `c631226e`. Exact cyclic
+automorphisms partition the 36 labelled base branches into twelve
+three-member solver orbits; this is a coverage map and does not retroactively
+shrink the completed 144-slot denominator. A matched 12-representative
+diagnostic gave five phase-route numerical survivors versus three direct
+linear-first survivors. The latter used fewer evaluations but lost two phase
+survivors, so the next matched solver experiment is phase basin finding
+followed by equation-(3.3) linear-space precision refinement rather than a
+direct route replacement.
+
+One adaptively selected survivor was algebraically recognized and passed the
+unchanged complete 239-residual exact invariant checker. Because that run came
+from an interactive dirty worktree and retained no atomic artifact, it is not
+formal evidence or a category. Commit `c631226e` has passed the clean frozen-
+safe-copy complete G0/G1 development gate. Continue through these exact
+boundaries:
+
+1. use the minimum existing-owner seam to rebuild and atomically retain that
+   one exact invariant under the committed route, with no partial numerical
+   resume or new campaign abstraction;
+2. deeply reopen it, compile complete exact N/F with internal progress, and run
+   the qualified general matrix pentagon verifier on the same bytes;
+3. only after a positive complete presentation, run exact identity/equivalence
+   and retained-evidence assembly; and
+4. freeze a matched phase-versus-hybrid denominator before changing the old
+   plan or opening any of its remaining 140 mechanical slots.
+
+The detailed observations and nonclaims are in the
+[2026-09-02 constrained-route audit](reports/z14-constrained-seed-route-audit-2026-09-02.md).
+This follow-through is a high-value category-coordinate computation that runs
+beside, and never serializes, P1-A symmetry development.
 
 Resume may reuse only independently closed attempt units such as a whole ring,
 level, or proposal member under identical scientific inputs and implementation

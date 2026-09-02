@@ -227,9 +227,9 @@ and 4,241 residual evaluations, and an identical invocation deeply reopened
 that checkpoint without a new numerical evaluation. This closes only the
 single-slot execution/resume preflight.
 
-The next science review selects the other three mechanical directions of the
-same first exact branch, together with ordinal 1, as the minimum useful route
-sample. The same owner now implements a fixed serial `sample-start` then
+The 2026-09-01 science review selected the other three mechanical directions
+of the same first exact branch, together with ordinal 1, as the minimum useful
+route sample. The same owner now implements a fixed serial `sample-start` then
 `sample-resume` path: fresh remains capped at one new slot, resume remains
 capped at four, only a contiguous complete prefix may be reused, and there is
 no aggregate checkpoint or partial numerical reuse. Focused controls pass;
@@ -237,10 +237,27 @@ exact commit `88a08b57` passed the frozen-safe-copy suite and completed the
 real sample. All four directions stopped at the coarse 80-iteration and
 4,241-residual-evaluation limits; none entered fine refinement,
 exactification, compilation, or verification. A final identical resume deeply
-reopened all four checkpoints and evaluated zero new slots. Keep the other 140
-slots and the LLM arm closed. Review the fixed seed/refinement route on this
-bounded observation before any mechanical expansion, and do not generalize a
-campaign framework.
+reopened all four checkpoints and evaluated zero new slots. The other 140
+slots and the LLM arm remained closed pending fixed seed/refinement-route
+analysis; no campaign framework was generalized.
+
+The 2026-09-02 review completed that analysis without changing the frozen
+sample. Exact cyclic automorphisms reduce the 36 labelled base branches to
+twelve solver-coverage orbits. The existing Julia exactification owner now has
+two untrusted constrained routes: phase refinement preserves the known
+modulus/conjugation equations, while linear-first refinement derives the full
+numerical equation-(3.3) affine space. A matched representative control showed
+that direct linear-first refinement is cheaper but loses phase survivors;
+therefore the selected next hypothesis is a phase-to-linear hybrid, not
+replacement of the phase route and not expansion of the old denominator.
+
+One adaptively selected survivor passed all 239 exact invariant residuals in
+an unretained diagnostic. The next execution unit is exactly that fixed route
+under a clean committed binding: atomically write and reopen the exact
+invariant, then enter complete Cuntz F compilation and the general matrix
+pentagon verifier. No ad hoc diagnostic output is a checkpoint or category.
+This isolated heavy computation may overlap S1/S2 development and one whole
+R0 contraction unit.
 
 ## C1 — broader category-coordinate development
 

@@ -198,6 +198,25 @@ Julia numerical and exactification kernel only through
 public validated seed-slot kernel seam and owns no scheduling, persistence,
 category verdict, or downstream completion/verification stage.
 
+The claim-scoped cyclic near-group kernel now contains two additional solver
+routes inside its existing exactification owner, not a second framework.
+`cyclic_phase_b_seed` and `refine_cyclic_phase_seed` preserve the theorem-level
+modulus/conjugation constraints while optimizing the unchanged full residual
+target. `refine_linear_b_seed` derives the complete numerical affine space of
+the equation-(3.3) Fourier/conjugation system and optimizes the same target in
+that space. Exact cyclic-automorphism helpers in the existing invariant-target
+owner provide a labelled-branch coverage map. These routes have proposal
+authority only and are not yet activated in the frozen 144-slot Python plan.
+Any activation extends the existing slot/exact-artifact boundary minimally and
+must not introduce another campaign, checkpoint type, or verifier path.
+
+Algebraic recognition still proposes `QQBar` coordinates to the unchanged
+exact invariant validator. The public residual API can materialize the whole
+`1 + 3n + n^2` vector; the validator visits the same equations fail-fast, and
+the complete Cuntz compiler forwards that inner progress. An exact invariant
+remains compiler input rather than category evidence until complete F
+construction and ordinary matrix-pentagon verification return positively.
+
 Migration is proposition-scoped:
 
 1. freeze an exact workload and scientific projection;
@@ -223,6 +242,11 @@ Observability belongs inside the long phase:
   leading degree, or native protocol movement;
 - paired entry/return events around potentially long opaque calls; and
 - task-relative, exponentially backed-off reporting for multi-hour work.
+
+The cyclic near-group exact validator additionally exposes its finite residual
+denominator and announces each bounded `x` block before entering potentially
+long algebraic-number arithmetic. This local observation does not persist or
+resume partial residual, recognition, or compiler state.
 
 No percent or ETA is emitted without a defensible denominator/history.
 

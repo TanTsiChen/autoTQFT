@@ -212,6 +212,12 @@ directories; keep terminal transcripts outside it. This is not a campaign or
 a persistent aggregate result. Do not use either command to open the other
 140 mechanical slots or an LLM arm.
 
+The later constrained phase/linear-first Z14 survivor is currently a
+claim-scoped route diagnostic, not another supported command. Do not copy its
+interactive output into a checkpoint or database. Its first formal execution
+must use the minimum reviewed extension of the existing slot/exact-artifact
+owner from a clean committed safe copy; the roadmap owns that opening order.
+
 Run repository structure and policy checks with:
 
 ```sh

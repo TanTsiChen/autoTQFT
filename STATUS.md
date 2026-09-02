@@ -1,6 +1,6 @@
 # Project status
 
-Last structural review: 2026-09-01.
+Last structural review: 2026-09-02.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -236,6 +236,31 @@ other 140 mechanical slots and every LLM slot remain unopened. No category,
 category-nonexistence, proposal-method comparison, novelty, or other
 scientific result follows.
 
+The subsequent [constrained-route audit](docs/reports/z14-constrained-seed-route-audit-2026-09-02.md)
+uses exact cyclic automorphisms to partition the 36 labelled base branches
+into twelve three-member solver orbits, without changing the completed
+144-slot denominator. On one matched representative sample, a constrained
+phase route produced five of twelve numerical survivors; a direct
+equation-(3.3) linear-first route produced three of twelve with fewer residual
+evaluations but lost two phase survivors. The selected hypothesis is therefore
+phase basin finding followed by linear-space precision refinement, not direct
+replacement of the phase route. Both routes remain untrusted proposal methods
+and reuse the complete residual target.
+
+One adaptively selected survivor on branch `z14-plus-14-p1-q27-c1` was refined
+at high precision, all thirteen unknown coordinates were recognized in
+`QQBar`, and the unchanged exact checker returned all 239 source residuals as
+zero after about 3,780.5 seconds. This was an interactive dirty-worktree
+diagnostic, not an atomic retained run. The reviewed implementation at exact
+commit `c631226e` removes the redundant second residual replay, forwards inner
+exact progress through the Cuntz compiler, and passes the focused target,
+seed, compiler, equivalence, proposal/evaluation, and progress controls; its
+clean frozen-safe-copy complete G0/G1 development gate also passes. No
+complete F presentation, matrix-pentagon result, category identity, retained
+root, category claim, novelty, or census follows. The next formal Z14 boundary
+is a clean committed reconstruction followed by complete F compilation and
+ordinary exact verification; it must not block the rapid symmetry lane.
+
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live
 LLM/symmetry chain.
@@ -248,7 +273,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first forty-five bounded units physically
+flat claim-scoped corpus. The first forty-six bounded units physically
 removed whole unselected consumer clusters rather than hiding them behind
 wrappers or lifecycle labels. The retired surfaces included obsolete replay
 chains, speculative product/current-view layers, unused writers and launchers,
@@ -383,6 +408,10 @@ resource and authority boundaries.
   source was rejected rather than retained as a parallel framework. There is
   no current verifier cutover or rank-wide braided census; global low-rank
   fusion coverage for `R3_003` and `R3_004` remains open.
+- The exact Z14 source equations now have one unretained diagnostic survivor,
+  but there is no frozen exact-invariant artifact, complete F presentation,
+  positive matrix-pentagon receipt, identity result, or retained category
+  root. The diagnostic is neither resume state nor database input.
 - Claim-scoped code volume remains large. Classification alone is not a
   maintenance or retention result: obsolete owner/backend/glue/test chains
   must be physically removed after proposition-scoped non-weakening and

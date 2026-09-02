@@ -43,7 +43,10 @@ They are not an alternate current framework. In particular:
 
 - `src/Solve.jl`, `src/Presolve.jl`, `src/MSolveEngine.jl`, and related
   drivers are generic solver research surfaces;
-- the cyclic near-group sources implement the bounded Z5/Z14 research route;
+- the cyclic near-group sources implement the bounded Z5/Z14 research route,
+  including proposal-only phase/linear-first seed refinement, exact cyclic
+  branch-orbit coverage, full invariant replay, and complete Cuntz F
+  compilation;
 - frozen A1/release readers validate their own point-in-time propositions; and
 - independent replays must remain separate when that separation is part of
   the evidence.

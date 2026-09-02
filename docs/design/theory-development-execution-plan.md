@@ -127,6 +127,14 @@ continuation, verifier/identity throughput, and duplicate structure through
 the same terminal path. That calibration is pre-S2 engineering evidence: it
 does not satisfy S1, open a source-blind target, or count as discovery.
 
+The exact-`ebfc79d4` `Z/2 x Z/4` pointed profile is the current pre-S2
+constructor candidate. Its 64 compact parameters are enumerated, and one fixed
+development control has complete verifier-positive `N/F/R`, SP2, retention,
+and reopen evidence. It is not registered as a campaign. Before considering it an
+S2 target, run one frozen automorphism/identity and cost audit; do not execute
+the remaining 63 members or freeze proposal shares merely because the
+constructor exists.
+
 Extend constructors only when the compact parameter deterministically yields
 complete exact data. Reject cheap structural impossibilities before exact
 verification. Retain positives through the existing evidence path; do not add

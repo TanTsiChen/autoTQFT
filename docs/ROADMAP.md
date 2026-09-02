@@ -31,25 +31,28 @@ more cheaply.
 
 The current executable slice is:
 
-1. use the qualified constrained Z14 solver increment to rebuild its one fixed
-   exact survivor from a clean frozen commit and continue it toward complete F
-   verification in a visible isolated task;
-2. while that task runs, advance P1-A on the existing complete-category bridge:
-   prepare the next source-blind symmetry stratum and deterministic floor, and
-   run the real matched model arm when a provider is configured;
-3. keep the existing R4 and Z5 exact tasks under one-to-one dynamic monitoring
+1. keep the exact-`68c22497` constrained Z14 survivor rebuild under
+   one-to-one observation; if it returns a deeply reopened exact artifact,
+   continue those same bytes into complete F compilation and the qualified
+   matrix-pentagon verifier rather than starting another solver arm;
+2. now that one bounded P1-A constructor/control increment has closed,
+   contract the next whole audited P1-R consumer cluster with a
+   proposition-sized non-weakening control;
+3. then continue P1-A: run real S1 immediately when a provider is configured;
+   while it is unavailable, use the new `Z/2 x Z/4` constructor for one frozen
+   pre-S2 automorphism/identity and cost audit needed to judge target
+   suitability, without adding it to a campaign or freezing a method mix;
+4. keep the existing R4 and Z5 exact tasks under one-to-one dynamic monitoring
    and classify only terminal outputs; do not start replacement heavy arms
-   merely because they are slow;
-4. interleave one whole P1-R consumer-cluster contraction after each bounded
-   scientific increment, beginning from the audited Atlas consumers, so code
-   quality does not become a deferred cleanup project; and
+   merely because they are slow; and
 5. keep external-database exhaustion and product activation outside this
    critical path.
 
-P1-A remains the primary code-development lane. The Z14 item appears first
-only because launching its isolated known-long reconstruction lets that wall
-time overlap the subsequent P1-A work; it does not promote category search
-above the agreed rapid symmetry mainline.
+P1-A remains the primary scientific code-development lane. The single P1-R
+unit is next only because repository contraction is deliberately interleaved
+after each bounded scientific increment. The running Z14 item appears first
+only as an operational dependency on its own terminal bytes; it does not
+promote category search above the agreed rapid symmetry mainline.
 
 This is concurrency of isolated computations and one context-bearing
 development flow, not permission to create parallel scientific frameworks or
@@ -169,10 +172,10 @@ known stale flat-current callback closure before reaching its optional edge
 proposition. The direct A1 complete-category, theorem/orientation/construction,
 and current finite-symmetry controls remain their independent owners.
 
-After P1-R46 the lifecycle inventory contains 58 `live-core` and
-1,317 `claim-scoped` executable sources. This remains too large for the
-desired repository usability. Classification is an audit boundary, not a
-retention result.
+After the current constructor and Z14 seams, the lifecycle inventory contains
+58 `live-core` and 1,318 `claim-scoped` executable sources. This remains too
+large for the desired repository usability. Classification is an audit
+boundary, not a retention result.
 
 Select later P1-R units in this order:
 
@@ -225,6 +228,17 @@ points in that consumer. Do not retroactively shrink the completed denominator
 or infer a generic family quotient from this fixed-cover result. Opening S2
 and choosing a method mix still follow the real S1 calibration; absent provider
 configuration remains that experiment's only blocker.
+
+Exact commit `ebfc79d4` prepares a second pointed-quadratic constructor profile
+for the 64 compact parameters of `Z/2 x Z/4`. One fixed control reached
+complete `64/343/49` `N/F/R`, the qualified verifier, SP2 identity, root-last
+retention, and public reopen through the unchanged common bridge. The V4
+aggregate spec digest is unchanged. The
+[control report](reports/pointed-z2-z4-pre-s2-control-2026-09-02.md) records
+the exact IDs and predicates. This domain is intentionally absent from the
+campaign registry: the other 63 points, full identity quotient, source-blind
+manifest, proposal budgets, deterministic floor, and method mix remain
+unexecuted or unfrozen.
 
 The retained A1 level-14 A0 is an authority-free performance denominator, not
 an active search owner. Its dedicated real harness was unrun and is retired;
@@ -350,15 +364,17 @@ direct route replacement.
 One adaptively selected survivor was algebraically recognized and passed the
 unchanged complete 239-residual exact invariant checker. Because that run came
 from an interactive dirty worktree and retained no atomic artifact, it is not
-formal evidence or a category. Commit `c631226e` has passed the clean frozen-
-safe-copy complete G0/G1 development gate. Continue through these exact
-boundaries:
+formal evidence or a category. Commit `c631226e` passed the clean frozen-copy
+development gate, and exact commit `68c22497` adds the minimum fixed-survivor
+atomic build/deep-reopen seam. A clean isolated build is now nonterminal after
+returning from constrained refinement and entering the observable 239-row
+exact residual pass. Continue through these boundaries:
 
-1. use the minimum existing-owner seam to rebuild and atomically retain that
-   one exact invariant under the committed route, with no partial numerical
-   resume or new campaign abstraction;
-2. deeply reopen it, compile complete exact N/F with internal progress, and run
-   the qualified general matrix pentagon verifier on the same bytes;
+1. observe the immutable running build to terminal return or typed failure;
+   do not hot-patch or multiply it;
+2. after a positive returned artifact, perform a fresh-process deep reopen,
+   compile complete exact N/F with internal progress, and run the qualified
+   general matrix pentagon verifier on the same bytes;
 3. only after a positive complete presentation, run exact identity/equivalence
    and retained-evidence assembly; and
 4. freeze a matched phase-versus-hybrid denominator before changing the old

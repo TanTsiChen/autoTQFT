@@ -12,7 +12,7 @@ order.
 
 The live theory implementation is:
 
-- 26 Python live-core sources (about 6,000 lines) under
+- 26 Python live-core sources (about 6,200 lines) under
   `prototype/autotqft/`;
 - 11 Julia live-core sources (about 3,000 lines) in the selected exact-kernel
   closure;
@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,375 executable sources:
-58 `live-core`, 1,317 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,376 executable sources:
+58 `live-core`, 1,318 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -42,6 +42,18 @@ materialize complete exact `N/F/R`, run the qualified exact verifier, compute
 SP2 identity, and retain a root-last result. Known pointed/braided V4 controls
 pass, including one production-path completion/verifier/identity/reopen
 vertical. This establishes executable search infrastructure, not discovery.
+
+Exact commit `ebfc79d4` extends the same pointed-quadratic owner from V4 to a
+64-point `Z/2 x Z/4` compact-parameter domain without adding that domain to a
+campaign. One fixed deterministic development control materialized complete
+`64/343/49` `N/F/R`, passed 32,768 scalar pentagon and 8,192 scalar hexagon
+predicates in the qualified verifier, received SP2 identity, and published
+reopenable result
+`finite-symmetry-verified-category-sha256-0f86eed8be204165418e745dd4a17bfda81f6657b6ffa7571be771fc8138f13b`.
+The V4 aggregate spec digest remains unchanged. This
+[pre-S2 control](docs/reports/pointed-z2-z4-pre-s2-control-2026-09-02.md)
+does not run the other 63 points, open source-blind search, choose a proposal
+mix, compute a domain identity partition, or claim novelty.
 
 The fixed-denominator campaign is now one family-neutral claim-scoped owner
 for the 32-point pointed-quadratic V4 and 64-point braided-TY V4 controls. At
@@ -74,12 +86,13 @@ last only after all eight roots reopen. A failed partial calibration is not a
 resume source or a completed observation.
 
 The real LLM arm is still an experiment. No real-model yield comparison,
-permanent proposal share, or method advantage has been established. A fixed
-real-model/deterministic calibration and a source-blind symmetry stratum remain
-open roadmap work. Its execution boundary is now one claim-scoped direct,
-tool-free request that validates the existing response contract and writes the
-existing portable manifest last; the V4 task has no generic scheduler
-dependency, and the unselected scheduler is now retired. The focused
+permanent proposal share, or method advantage has been established. The fixed
+real-model/deterministic S1 calibration and the actual source-blind S2 manifest
+remain open roadmap work; the new `Z/2 x Z/4` domain is only a pre-S2
+constructor/control candidate. The S1 execution boundary is one claim-scoped
+direct, tool-free request that validates the existing response contract and
+writes the existing portable manifest last; the V4 task has no generic
+scheduler dependency, and the unselected scheduler is now retired. The focused
 fake transport and complete 4+4 downstream controls pass. The remaining
 calibration blocker is a real configured
 endpoint/model/credential, not a separate scientific execution path, and no
@@ -255,11 +268,16 @@ diagnostic, not an atomic retained run. The reviewed implementation at exact
 commit `c631226e` removes the redundant second residual replay, forwards inner
 exact progress through the Cuntz compiler, and passes the focused target,
 seed, compiler, equivalence, proposal/evaluation, and progress controls; its
-clean frozen-safe-copy complete G0/G1 development gate also passes. No
-complete F presentation, matrix-pentagon result, category identity, retained
-root, category claim, novelty, or census follows. The next formal Z14 boundary
-is a clean committed reconstruction followed by complete F compilation and
-ordinary exact verification; it must not block the rapid symmetry lane.
+clean frozen-safe-copy complete G0/G1 development gate also passes. Exact
+commit `68c22497` adds only the fixed survivor build/deep-reopen seam. Its
+clean isolated formal build is currently nonterminal: constrained refinement
+returned and the exact 239-residual checker is reporting internal equation
+blocks while rebuilding the artifact independently. No exact artifact has
+been published by that task yet, and no complete F presentation,
+matrix-pentagon result, category identity, retained category root, category
+claim, novelty, or census follows. A positive artifact return must be deeply
+reopened before complete F compilation and ordinary exact verification; this
+work does not block the rapid symmetry lane.
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live
@@ -380,6 +398,9 @@ resource and authority boundaries.
 - No selected family census, global equivalence quotient, or external novelty
   claim is complete.
 - The LLM proposal method is not scientifically calibrated on a real endpoint.
+- The `Z/2 x Z/4` pointed domain has one complete verifier-positive development
+  control, not a frozen S2 campaign, full-domain identity partition, proposal-
+  method comparison, or external novelty result.
 - The completed finite G5 package and independent receipt remain named by
   exact IDs and reports, but a current project-storage audit did not locate
   their 4,666-byte and 2,614-byte canonical files. Until that archive is
@@ -408,10 +429,11 @@ resource and authority boundaries.
   source was rejected rather than retained as a parallel framework. There is
   no current verifier cutover or rank-wide braided census; global low-rank
   fusion coverage for `R3_003` and `R3_004` remains open.
-- The exact Z14 source equations now have one unretained diagnostic survivor,
-  but there is no frozen exact-invariant artifact, complete F presentation,
-  positive matrix-pentagon receipt, identity result, or retained category
-  root. The diagnostic is neither resume state nor database input.
+- The exact Z14 source equations have one unretained diagnostic survivor and
+  one clean formal rebuild in progress, but no returned frozen exact-invariant
+  artifact, complete F presentation, positive matrix-pentagon receipt,
+  identity result, or retained category root. The diagnostic is neither
+  resume state nor database input.
 - Claim-scoped code volume remains large. Classification alone is not a
   maintenance or retention result: obsolete owner/backend/glue/test chains
   must be physically removed after proposition-scoped non-weakening and

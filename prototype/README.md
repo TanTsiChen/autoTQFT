@@ -38,6 +38,11 @@ result. A method-labelled candidate contributes only proposal provenance. The
 retained output is accepted only after complete exact `N/F/R`, qualified exact
 verification, identity computation, root-last publication, and public reopen.
 
+`autotqft.search.pointed_quadratic` shares one exact finite-abelian
+implementation between the frozen V4 controls and a 64-point `Z/2 x Z/4`
+pre-S2 constructor domain. Only one `Z/2 x Z/4` development control is
+qualified; that profile is not a supported campaign family.
+
 `autotqft.search.finite_symmetry_campaign` is the single claim-scoped owner for
 a fixed supported family denominator. It delegates every member to the public
 entrypoint above and adds only a frozen plan, conservative whole-member

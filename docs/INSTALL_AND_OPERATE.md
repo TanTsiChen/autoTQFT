@@ -173,6 +173,11 @@ is written last; after it exists the campaign is terminal and `reopen()` is
 the module's read path, not another run or resume operation. The supported
 family keys are `pointed-quadratic-v4` and `braided-ty-v4`.
 
+The `Z/2 x Z/4` pointed-quadratic constructor is currently a pre-S2
+development surface, not a campaign key. Its focused test may qualify one
+complete control, but operators must not infer permission to run the other 63
+parameters or label that activity source-blind search.
+
 The first bounded Z14 feasibility run is one mechanical slot, not the full
 144-slot denominator. Run it only from the reviewed frozen commit in a visible
 `tmux` session, with `JULIA_VERIFY_PROJECT` pointing to that safe copy and a

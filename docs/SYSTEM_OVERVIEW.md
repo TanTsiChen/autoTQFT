@@ -62,6 +62,10 @@ can expand into complete exact category data. Generic category-coordinate
 search uses based-ring enumeration and symbolic solving. Both eventually enter
 the same verification and identity boundary.
 
+Constructor availability and campaign activation are separate. In
+particular, the current pointed `Z/2 x Z/4` constructor has one complete
+development control but no opened source-blind campaign or frozen method mix.
+
 Operational queues and proposal archives preserve all attempts and failure
 classes. They are not scientific catalogs.
 

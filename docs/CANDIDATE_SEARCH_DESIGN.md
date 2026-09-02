@@ -76,6 +76,13 @@ and compares them with four deterministic slots. The response has no tools or
 feedback and may contain duplicates. This is instrument calibration on a known
 stratum, not discovery.
 
+A later constructor domain may be qualified before S1 without becoming S2.
+The current `Z/2 x Z/4` pointed-quadratic profile enumerates 64 compact source
+parameters and has one complete deterministic verifier/SP2/reopen control. It
+is deliberately absent from the campaign registry. The remaining members,
+identity quotient, source-blind manifest, budgets, deterministic floor, and
+method mix are not implied by constructor availability.
+
 See [LLM proposal experiments](design/agentic-theory-control-and-proposal-experiments.md).
 
 ## Allocation and scoring
@@ -192,6 +199,9 @@ The maintained vertical is under:
 
 Claim-scoped generic solvers and past campaigns remain in the flat prototype
 corpus. Do not add compatibility imports from the live package to those files.
+The shared pointed-quadratic owner currently contains the frozen V4 profile
+and the pre-S2 `Z/2 x Z/4` profile; it is one constructor implementation, not
+two scientific workflows.
 
 ## Deliberate nondecisions
 

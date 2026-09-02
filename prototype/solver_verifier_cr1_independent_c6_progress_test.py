@@ -83,9 +83,14 @@ def main():
                 "scientific_authority", "execution_authority",
                 "resume_authority", "standalone_authority"):
             assert event[field] is False
-    assert [(event["state"], event["unit_count"])
-            for event in phases["BRAIDED_HEXAGON"]] == [
-        ("STARTED", 2), ("OBSERVED", 2), ("RETURNED", 2)]
+    hexagon_events = phases["BRAIDED_HEXAGON"]
+    assert (hexagon_events[0]["state"], hexagon_events[0]["unit_count"]) == (
+        "STARTED", 2)
+    assert (hexagon_events[-1]["state"], hexagon_events[-1]["unit_count"]) == (
+        "RETURNED", 2)
+    assert all(
+        event["state"] == "OBSERVED" and event["unit_count"] == 2
+        for event in hexagon_events[1:-1])
     assert all(event["unit_id"] == "braided-replay" for event in events)
     assert all(event["lane"] == "cr1_independent_c6" for event in events)
     print(

@@ -31,14 +31,15 @@ more cheaply.
 
 The current executable slice is:
 
-1. keep the exact-`68c22497` constrained Z14 survivor rebuild under
-   one-to-one observation; its artifact file is written and the independent
-   persistence replay is in progress. If it returns deeply reopened, continue
-   those same bytes into complete F compilation and the qualified
-   matrix-pentagon verifier rather than starting another solver arm. The thin
-   persisted-artifact consumer is now positive on a `Z1+1` exact control, the
-   generalized named `Z3+3` path preserves its prior exact spec bytes, and both
-   the general replay kernel and typed object executor return positively;
+1. keep the exact Z14 continuation under one-to-one observation. The
+   `68c22497` formal rebuild and independent 239/239 persistence replay have
+   returned a deeply reopened exact-invariant artifact; frozen commit
+   `6e008955` is now replaying those same bytes before complete F compilation.
+   If that compilation returns, continue its exact spec into the existing
+   qualified matrix-pentagon verifier rather than starting another solver arm.
+   The thin consumer is positive on a `Z1+1` exact control, the generalized
+   named `Z3+3` path preserves its prior exact spec bytes, and both the general
+   replay kernel and typed object executor return positively;
 2. continue P1-A by running real S1 immediately when a provider is configured.
    The bounded `Z/2 x Z/4` automorphism/identity/cost audit is now closed and
    supports that domain as a practical held-out S2 candidate, but S2 budgets,
@@ -402,19 +403,20 @@ followed by equation-(3.3) linear-space precision refinement rather than a
 direct route replacement.
 
 One adaptively selected survivor was algebraically recognized and passed the
-unchanged complete 239-residual exact invariant checker. Because that run came
-from an interactive dirty worktree and retained no atomic artifact, it is not
-formal evidence or a category. Commit `c631226e` passed the clean frozen-copy
-development gate, and exact commit `68c22497` adds the minimum fixed-survivor
-atomic build/deep-reopen seam. A clean isolated build is now nonterminal after
-returning from constrained refinement and entering the observable 239-row
-exact residual pass. Continue through these boundaries:
+unchanged complete 239-residual exact invariant checker. Because that first
+run came from an interactive dirty worktree and retained no atomic artifact,
+it remains diagnostic rather than formal evidence or a category. Commit
+`c631226e` passed the clean frozen-copy development gate, and exact commit
+`68c22497` added the minimum fixed-survivor atomic build/deep-reopen seam. Its
+clean isolated execution has now returned a canonical deeply reopened exact
+artifact after an independent 239/239 persistence replay. Continue through
+these boundaries:
 
-1. observe the immutable running build to terminal return or typed failure;
-   do not hot-patch or multiply it;
-2. after a positive returned artifact, perform a fresh-process deep reopen,
-   compile complete exact N/F with internal progress, and run the qualified
-   general matrix pentagon verifier on the same bytes;
+1. observe the frozen `6e008955` fresh-process replay and complete exact N/F
+   compilation to terminal return or typed failure; do not hot-patch or
+   multiply it;
+2. after a positive complete spec, run the qualified general matrix pentagon
+   verifier on those same bytes and retain its typed receipt;
 3. only after a positive complete presentation, run exact identity/equivalence
    and retained-evidence assembly; and
 4. freeze a matched phase-versus-hybrid denominator before changing the old

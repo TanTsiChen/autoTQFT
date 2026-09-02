@@ -283,14 +283,18 @@ exact progress through the Cuntz compiler, and passes the focused target,
 seed, compiler, equivalence, proposal/evaluation, and progress controls; its
 clean frozen-safe-copy complete G0/G1 development gate also passes. Exact
 commit `68c22497` adds only the fixed survivor build/deep-reopen seam. Its
-clean isolated formal build is currently nonterminal: constrained refinement
-returned and the exact 239-residual checker is reporting internal equation
-blocks while rebuilding the artifact independently. No exact artifact has
-been published by that task yet, and no complete F presentation,
+clean isolated formal build has now returned with command status zero:
+constrained refinement converged in 36 iterations and 469 residual
+evaluations, and the independent persistence replay returned all 239 exact
+residuals as literal zero in about 3,835.9 seconds. The atomically written,
+deeply reopened 7,032-byte compiler input has artifact ID
+`cyclic-near-group-exact-invariants-sha256-393e14524d42427706511516bbeae6da4a69f3cb7a896da653dfce7becbf2721`
+and file SHA-256
+`6bf811bc00b201314a331b328d8f6081974ce66dbd6963e8cd97f5b721d300f0`.
+This remains an exact invariant rather than a complete F presentation,
 matrix-pentagon result, category identity, retained category root, category
-claim, novelty, or census follows. A positive artifact return must be deeply
-reopened before complete F compilation and ordinary exact verification; this
-work does not block the rapid symmetry lane.
+claim, novelty, or census. The continuation does not block the rapid symmetry
+lane.
 
 The current successor prepares that continuation without adding a Z14
 framework. The existing Cuntz generator now accepts either its two named Z3
@@ -301,9 +305,10 @@ has a counted coordinate denominator. A persisted `Z1+1` control passed this
 route and both the general replay kernel and qualified typed object executor.
 The generalized `Z3+3` control preserved its prior 20,520-byte canonical spec
 and digest, and the safe-copy full Cuntz regression remained positive. The
-order-fourteen continuation is known-heavy—57,738 emitted F coordinates and
-13,371,512 pentagon predicates—and has not been started or claimed by this
-development control.
+real order-fourteen compilation is now running from frozen commit `6e008955`
+and has entered its fresh exact-invariant replay. It remains known-heavy—57,738
+emitted F coordinates followed, if compilation returns, by 13,371,512
+pentagon predicates—and no complete F or category is yet claimed.
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live
@@ -479,14 +484,15 @@ resource and authority boundaries.
   source was rejected rather than retained as a parallel framework. There is
   no current verifier cutover or rank-wide braided census; global low-rank
   fusion coverage for `R3_003` and `R3_004` remains open.
-- The exact Z14 source equations have one unretained diagnostic survivor. The
-  clean formal rebuild has written its exact-invariant file after one complete
-  239-residual validation and is running the independent persistence replay;
-  it has not yet returned a deeply reopened artifact, complete F presentation,
+- The exact Z14 source equations have one earlier unretained diagnostic
+  survivor and now one clean formal exact-invariant artifact. The formal build
+  and its independent 239/239 persistence replay returned positively, but the
+  artifact is only compiler input and is neither resume state nor database
+  input. Frozen commit `6e008955` is presently replaying those bytes before
+  complete F construction; it has not returned a complete presentation,
   positive matrix-pentagon receipt, identity result, or retained category
-  root. The direct strict-artifact-to-complete-F consumer and qualified
-  verifier handoff are now covered by low-order controls, but no Z14 verdict
-  follows. The diagnostic is neither resume state nor database input.
+  root. The direct consumer and qualified verifier handoff are covered by
+  low-order controls, but no Z14 category verdict follows.
 - Claim-scoped code volume remains large. Classification alone is not a
   maintenance or retention result: obsolete owner/backend/glue/test chains
   must be physically removed after proposition-scoped non-weakening and

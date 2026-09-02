@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,330 executable sources:
-58 `live-core`, 1,272 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,326 executable sources:
+58 `live-core`, 1,268 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -204,15 +204,17 @@ distinct `R3_001` N/F/R presentations with 16/16 positive complete-object
 verdicts. These are retained experimental findings, not a current completion
 owner or a rank-wide census.
 
-The consumer audit found no bounded cluster that the candidate could replace.
-The rank-two pilot is shared by later-rank and identity controls, while the old
-first-positive execution was coupled to replay, the now-retired generic
-scheduler, and factorized-fusion consumers. Publishing the new approximately
-860-line module/test pair would
-therefore have created a second framework without retiring a predecessor. The
-unconsumed candidate source was removed before promotion; the smaller shared
-completion contract remains live through the finite-symmetry path. A future
-generic cutover starts only after naming one whole replaceable consumer
+The consumer audit found no bounded cluster that the Python-control experiment
+could replace. Publishing its approximately 860-line module/test pair would
+therefore have created a second framework without retiring a predecessor; the
+unconsumed source was removed before promotion. The earlier standalone
+`first_positive` owner, Julia runner/replay, private schemas, and sole test are
+now also retired as one self-consuming wrapper cluster. Its historical
+candidate proposition remains in Git and the ledger, while the retained causal
+category attempt owns complete normal-return proposal archiving and batch
+verification and the exact solver/ring runner remain available. The smaller
+shared completion contract remains live through the finite-symmetry path. A
+future generic cutover starts only after naming one whole replaceable consumer
 cluster and reruns the exact differential. Parent-F proof reuse and global
 `R3_003`/`R3_004` coverage remain open.
 
@@ -332,20 +334,20 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R56, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R57, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
 boundaries, and producing revisions live in the append-only ledger, dated
 reports, and Git rather than this current-status document.
 
-P1-R56 removes the unselected Runtime-v9/component-v22 compiler cluster. Its
-three current loaders had no downstream source consumer; the component loaders
-already fail closed against later predecessor-source bytes, and Runtime-v9
-only traverses that obsolete composite chain. The three frozen candidate JSON
-records, their schemas, producing Git revision, layer-70 byte replay, and the
-direct independent-C7 mathematics remain. Historical evidence is reopened at
-its producing revision rather than keeping a stale current compiler alive.
+P1-R57 removes the self-consuming standalone first-positive wrapper, its Julia
+runner/replay, two private schemas, and sole test. No current source or
+protected computation consumed that stack. The current causal category attempt
+retains complete normal-return proposal accounting and exact batch
+verification; the exact solver and ring runner remain. Historical evidence is
+reopened at its producing revision rather than keeping an unused parallel
+execution path alive.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

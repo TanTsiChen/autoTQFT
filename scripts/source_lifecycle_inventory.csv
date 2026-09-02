@@ -478,8 +478,6 @@ prototype/external_record_selected_native_adapter_stream_test.py,claim-scoped
 prototype/external_record_union_selector.py,claim-scoped
 prototype/external_record_union_selector_full_integration_test.py,claim-scoped
 prototype/external_record_union_selector_test.py,claim-scoped
-prototype/first_positive.py,claim-scoped
-prototype/first_positive_test.py,claim-scoped
 prototype/fixtures_from_logs.py,claim-scoped
 prototype/fusion_realization.py,claim-scoped
 prototype/fusion_realization_test.py,claim-scoped
@@ -626,8 +624,6 @@ prototype/jl/finite_group_matrix_rep_category_test.jl,claim-scoped
 prototype/jl/finite_group_scalar_rep_category_generate.jl,claim-scoped
 prototype/jl/finite_group_scalar_rep_category_replay.jl,claim-scoped
 prototype/jl/finite_group_scalar_rep_category_test.jl,claim-scoped
-prototype/jl/first_positive_replay.jl,claim-scoped
-prototype/jl/first_positive_runner.jl,claim-scoped
 prototype/jl/gate_test.jl,claim-scoped
 prototype/jl/hexagon_driver.jl,claim-scoped
 prototype/jl/identity_domain_registry_current_candidate_test.jl,claim-scoped

@@ -162,6 +162,12 @@ request, validates the existing four-slot response, and writes the existing
 portable run manifest last. It is not a scheduler, retry system, agent role,
 or alternate completion/verifier/evidence path.
 
+The standalone `first_positive` Python/Julia wrapper is not an architecture
+layer. Its self-contained candidate experiment remains recoverable from Git;
+current category-coordinate work uses the causal attempt boundary that archives
+every normal-return proposal before exact batch verification. The exact solver
+and ring runner are retained independently of either wrapper.
+
 The frozen A1 level-14 A0 manifest remains a claim-scoped performance
 denominator. It has no dedicated execution architecture: a future selected
 stress run must cross the minimum current completion, verifier, and evidence

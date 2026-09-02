@@ -2711,9 +2711,8 @@
       "semantic_class": "operational_stop",
       "status": "active",
       "summary": "Per-candidate, per-ring, per-spec, and per-chunk time budgets; memory envelopes; and worker/thread counts protect a host and schedule work. Zero or an absent optional value disables the corresponding scientific watchdog.",
-      "current_scope": "many development manifests use 1800 or 3600 seconds and an advisory 8 GiB envelope; the first-positive adapter defaults to no operational timeout; final validation is required to relax or disable installed stops",
+      "current_scope": "many development manifests use 1800 or 3600 seconds and an advisory 8 GiB envelope; zero or absent optional watchdog values disable their declared operational stops; final validation is required to relax or disable installed stops",
       "locations": [
-        "prototype/first_positive.py",
         "prototype/ring_pipeline.py",
         "prototype/s2_campaign.py",
         "prototype/nocat_recert.py",
@@ -2728,10 +2727,6 @@
         "prototype/jl/src/MSolveEngine.jl"
       ],
       "source_tokens": [
-        {
-          "path": "prototype/first_positive.py",
-          "token": "--operational-timeout-seconds"
-        },
         {
           "path": "prototype/s2_campaign.py",
           "token": "return None if budget == 0 else budget"
@@ -2839,7 +2834,6 @@
       "autonomous_db_action": "Use the 8 GiB theory profile only to expose poor complexity and waste. At final clean-room validation, relax/disable resource budgets, retain telemetry and host safety, and require zero resource exits.",
       "required_tests": [
         "zero sentinel disables the watchdog",
-        "an absent first-positive timeout disables that operational stop and a timeout remains unresolved",
         "resource exit cannot enter a definitive partition",
         "same-snapshot resume preserves completed work",
         "whole-set release refuses any current resource exit"

@@ -132,6 +132,16 @@ remains only when its scientific role is named. No bulk deletion follows from
 reachability or file count alone, and no deletion wave may rewrite completed
 databases or released evidence.
 
+At the current 58-file/14,628-line live-core baseline, the first physical
+maintainability exit ceiling is 300 executable sources and 120,000 physical
+source lines for the whole checkout. This deliberately leaves roughly five
+times the live file count and eight times its lines for focused tests, selected
+experiments, and named independent implementations. It is an engineering
+guardrail, not deletion authority: P1-R is incomplete above either ceiling,
+but a source may still be removed only through the whole-proposition review
+above. Schemas, fixtures, databases, and immutable evidence are audited in the
+later data/workspace wave rather than hidden inside this code metric.
+
 Python/Julia contraction occurs inside the same fixed-workload cutovers:
 Python owns control by default, while a Julia or native exact kernel remains
 only when the differential justifies it. No parallel replacement framework is
@@ -141,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R70, bounded units remove whole unselected clusters rather than
+Through P1-R71, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 latest source cut retires the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -164,14 +174,18 @@ shown to need just the repository, ring-input, and runtime-binding helpers.
 Those helpers now live directly in the retained differential; the exact
 649-byte ring document and 1,557-byte runtime binding retain their pre-cut
 hashes, while another non-scientific self-binding layer is gone.
+P1-R71 removes the closed fifty-file rank-eight L0 Python development lineage
+and its twenty-four private schemas. Its known complete artifacts and fixture
+specs remain byte-identical, shared exact/independent mathematics remains, and
+the never-run 38/39-item plans are not represented as retained search ability.
 Exact per-unit propositions, pre/post controls, immutable-artifact boundaries,
 and producing revisions are recorded in `tasks/ledger.jsonl`, dated reports,
 and Git; they are not duplicated in this execution-order document.
 
-After P1-R70, the lifecycle inventory contains 58 `live-core` and 1,229
-`claim-scoped` executable sources. This remains too large for the desired
-repository usability. Classification is an audit boundary, not a retention
-result.
+After P1-R71, the lifecycle inventory contains 58 `live-core` and 1,179
+`claim-scoped` executable sources: 1,237 files and 555,930 lines in total.
+This remains far above the physical exit ceiling. Classification is an audit
+boundary, not a retention result.
 
 Select later P1-R units in this order:
 

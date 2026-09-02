@@ -22,10 +22,12 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,287 executable sources:
-58 `live-core`, 1,229 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,237 executable sources
+and 555,930 lines: 58 `live-core`, 1,179 `claim-scoped`, 0 `historical`, and 0
+pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
-history; classification is not permission for bulk deletion.
+history; classification is not permission for bulk deletion. It still fails
+the P1-R physical exit ceiling of 300 executable sources and 120,000 lines.
 
 The Python/Julia boundary is now narrow for the active scalar vertical.
 Python owns control and evidence. Julia owns exact scalar materialization,
@@ -44,6 +46,15 @@ The current R4_005 differential also owns its three small repository/input/
 runtime helpers directly; the superseded standalone diagnostic owner and its
 private test/schema are absent. Its ring-specification and runtime-binding
 canonical bytes remain unchanged.
+
+The closed rank-eight L0 Python development lineage is no longer executable in
+the current checkout. Its fifty source/test files and twenty-four private
+schemas had no current importer, gate, protected computation, or selected
+search consumer. The two generated candidate artifacts and three complete
+fixture specs remain byte-identical, as do the shared verifier, identity,
+archive, and independent-replay implementations. Git retains the producing
+code. This is capability deferral and source contraction, not a rank-eight
+census, result deletion, or claim that the unrun 38/39-item plans completed.
 
 ## Scientific state by lane
 

@@ -234,9 +234,10 @@ remain open. The latter is a high-priority algorithm and handover problem:
    and cheap-qualify its v9 successor whose only solver-environment difference
    is a 900-second killable budget on the untrusted toric membership shortcut.
    A timeout discards the partial Singular state and continues through the
-   unchanged complete exact fallback; do not launch the real v9 arm until its
-   frozen run boundary, comparison proposition, and resource budget are
-   reviewed;
+   unchanged complete exact fallback. That review is complete and the first
+   frozen v9 arm has crossed the bounded branch into localized-v7 exact
+   `basis_start`; keep observing it to a terminal boundary without treating
+   the transition as a result or controlled speed comparison;
 5. make the next comparison on one frozen commit with the same exact input,
    runtime, equations, gauge, terminal projection, and verifier. An end-to-end
    route change supports only a route-level claim; attribution to presolve,

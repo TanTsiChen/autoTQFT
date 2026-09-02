@@ -125,6 +125,12 @@ performance, and handover. At the last review:
   later lines were watcher observations rather than solver movement; and
 - batch8-mstd still has no terminal proposal, while toric-v8fix ended without
   a proposal, result, `COMPLETE` marker, verifier output, or backend comparison.
+- the first frozen v9 observation at exact commit `866dec82` has crossed its
+  bounded 2,048-generator toric branch with `unproved branch; exact fallback`
+  after about 935 operational seconds. It then entered the unchanged
+  localized-v7 route at 122 variables and 5,458 generators and exposed
+  scan/selection/ideal/`basis_start` progress for its first 16-generator
+  batch; it remains nonterminal with no proposal or verifier output.
 
 The stopped toric output and frozen checkout remain preserved as nonterminal
 operational evidence. Its partial Singular state is not a resume unit and will
@@ -143,8 +149,12 @@ contraction changed only v8's repository-wide theory-
 boundary registry reference; its eighteen-key solver environment, environment
 digest, and all other profile bytes remain exact-equal. The strict current-
 profile hash sentinel, profile, R4 routing/schema, hostile-environment, real
-Julia startup, and rank-one completion controls pass. No v9 R4 run, speedup,
-terminal result, or strategy activation is claimed.
+Julia startup, and rank-one completion controls pass. The reviewed v9 launch
+runs from a frozen checkout with one visible read-only watcher. Its bounded
+child ended at the declared route boundary, the partial child state was not
+reused, and the parent took the exact fallback. Only plan and operational
+progress exist so far: no speedup, terminal result, strategy activation,
+backend comparison, or scientific authority is claimed.
 
 A frozen-contract audit confirms that both runs use the same exact `R4_005`
 input, original pentagon equations, initial gauge construction, pinned exact

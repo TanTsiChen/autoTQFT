@@ -322,7 +322,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first forty-nine bounded units physically
+flat claim-scoped corpus. The first fifty bounded units physically
 removed whole unselected consumer clusters rather than hiding them behind
 wrappers or lifecycle labels. The retired surfaces included obsolete replay
 chains, speculative product/current-view layers, unused writers and launchers,
@@ -424,6 +424,16 @@ the complete finite-symmetry `N/F/R`-verifier-SP2-root-last vertical pass after
 removal. The underlying successor, C6/C7, admission, membership, exact-kernel,
 and frozen Runtime artifacts remain unchanged; no compatibility Runtime
 replaces the deleted aggregate.
+
+P1-R50 removes two parallel, never-run rank-eight outcome launcher/control
+pairs, 663 executable lines in total. They only joined the already owned
+39-row and A1-extended 38-row exact candidate packages to the shared outcome
+campaign and projected authority-free summaries; neither supplied category
+algebra, a verifier, a persistence format, a retained result, or a current
+consumer. The two exact package controls still close the 6+39 and 7+38 input
+partitions, and the shared outcome engine still owns partial resume, terminal
+reopen, and positive/unresolved accounting. No rank-eight candidate package or
+scientific implementation was removed.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

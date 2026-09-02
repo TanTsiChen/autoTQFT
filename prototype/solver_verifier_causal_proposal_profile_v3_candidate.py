@@ -38,189 +38,139 @@ class CausalProposalProfileV3Rejected(ValueError):
     """A selected arm or exact profiled environment changed contract."""
 
 
-def _make_public_api():
-    """Capture every profile byte and callpoint outside module-global state."""
-    canonical_bytes = CI.canonical_bytes
-    canonical_loads = CI.loads_exact_json
-    sha256 = hashlib.sha256
-    arms = tuple(ARMS)
-    names = tuple(_PROFILE_NAME_ITEMS)
-    base_items = tuple(_BASE_ITEMS)
-    scrub_keys = tuple(SCRUB_KEYS)
-    schema = PROFILE_SCHEMA
-    tag = PROFILE_TAG
-    control = PRESOLVE_CONTROL
-    registry_digest = _REGISTRY_DIGEST
-    control_count = _CONTROL_COUNT
-
-    def name_impl(arm: str) -> str:
-        for candidate, name in names:
-            if arm == candidate and type(arm) is str:
-                return name
-        raise CausalProposalProfileV3Rejected(
-            "presolve differential arm is unsupported")
-
-    def items_impl(arm: str) -> tuple[tuple[str, str], ...]:
-        name_impl(arm)
-        environment = dict(base_items)
-        environment[control] = "0" if arm == "presolve_off" else "1"
-        return tuple(sorted(environment.items()))
-
-    def digest_impl(arm: str) -> str:
-        return sha256(canonical_bytes([
-            tag, arm, list(items_impl(arm)),
-        ])).hexdigest()
-
-    def document_impl(arm: str) -> dict[str, Any]:
-        items = items_impl(arm)
-        return {
-            "schema": schema,
-            "profile": name_impl(arm),
-            "arm": arm,
-            "experimental_control": control,
-            "experimental_value": dict(items)[control],
-            "solver_environment": dict(items),
-            "solver_environment_sha256": digest_impl(arm),
-            "theory_boundary_registry_sha256": registry_digest,
-            "theory_boundary_control_count": control_count,
-            "ambient_scrub_precedes_exact_profile_install": True,
-            "source_blind": True,
-            "solver_executed": False,
-            "verifier_executed": False,
-            "scientific_authority": False,
-            "execution_authority": False,
-            "categorifiability_authority": False,
-            "category_validity_authority": False,
-            "candidate_search_completeness_authority": False,
-            "category_equivalence_authority": False,
-            "admission_authority": False,
-            "release_authority": False,
-            "writer_authority": False,
-            "product_authority": False,
-            "standalone_authority": False,
-        }
-
-    expected = tuple(
-        (arm, canonical_bytes(document_impl(arm))) for arm in arms)
-
-    def expected_impl(arm: str) -> bytes:
-        name_impl(arm)
-        for candidate, raw in expected:
+def _profile_name(arm: str) -> str:
+    if type(arm) is str:
+        for candidate, name in _PROFILE_NAME_ITEMS:
             if arm == candidate:
-                return raw
+                return name
+    raise CausalProposalProfileV3Rejected(
+        "presolve differential arm is unsupported")
+
+
+def _profile_items(arm: str) -> tuple[tuple[str, str], ...]:
+    _profile_name(arm)
+    environment = dict(_BASE_ITEMS)
+    environment[PRESOLVE_CONTROL] = "0" if arm == "presolve_off" else "1"
+    return tuple(sorted(environment.items()))
+
+
+def _profile_document(arm: str) -> dict[str, Any]:
+    items = _profile_items(arm)
+    return {
+        "schema": PROFILE_SCHEMA,
+        "profile": _profile_name(arm),
+        "arm": arm,
+        "experimental_control": PRESOLVE_CONTROL,
+        "experimental_value": dict(items)[PRESOLVE_CONTROL],
+        "solver_environment": dict(items),
+        "solver_environment_sha256": hashlib.sha256(CI.canonical_bytes([
+            PROFILE_TAG, arm, list(items),
+        ])).hexdigest(),
+        "theory_boundary_registry_sha256": _REGISTRY_DIGEST,
+        "theory_boundary_control_count": _CONTROL_COUNT,
+        "ambient_scrub_precedes_exact_profile_install": True,
+        "source_blind": True,
+        "solver_executed": False,
+        "verifier_executed": False,
+        "scientific_authority": False,
+        "execution_authority": False,
+        "categorifiability_authority": False,
+        "category_validity_authority": False,
+        "candidate_search_completeness_authority": False,
+        "category_equivalence_authority": False,
+        "admission_authority": False,
+        "release_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+        "standalone_authority": False,
+    }
+
+
+_EXPECTED_PROFILE_BYTES = tuple(
+    (arm, CI.canonical_bytes(_profile_document(arm))) for arm in ARMS)
+
+
+def _expected_profile_bytes(arm: str) -> bytes:
+    _profile_name(arm)
+    for candidate, raw in _EXPECTED_PROFILE_BYTES:
+        if arm == candidate:
+            return raw
+    raise CausalProposalProfileV3Rejected(
+        "presolve differential arm is unsupported")
+
+
+def validate_profile_document(
+        document: dict[str, Any], arm: str) -> dict[str, Any]:
+    if (
+            type(document) is not dict or
+            CI.canonical_bytes(document) != _expected_profile_bytes(arm)):
         raise CausalProposalProfileV3Rejected(
-            "presolve differential arm is unsupported")
-
-    def validate_impl(document: dict[str, Any], arm: str) -> dict[str, Any]:
-        if (
-                type(document) is not dict or
-                canonical_bytes(document) != expected_impl(arm)):
-            raise CausalProposalProfileV3Rejected(
-                "presolve arm profile changed exact content")
-        return document
-
-    def validate_profile_public(
-            document: dict[str, Any], arm: str) -> dict[str, Any]:
-        if validate_profile_document is not validate_profile_public:
-            raise CausalProposalProfileV3Rejected(
-                "presolve profile validator binding changed")
-        return validate_impl(document, arm)
-
-    def profile_public(arm: str) -> dict[str, Any]:
-        if profile_document is not profile_public:
-            raise CausalProposalProfileV3Rejected(
-                "presolve profile document binding changed")
-        return validate_impl(document_impl(arm), arm)
-
-    def reference_public(arm: str) -> dict[str, Any]:
-        if profile_reference is not reference_public:
-            raise CausalProposalProfileV3Rejected(
-                "presolve profile reference binding changed")
-        raw = expected_impl(arm)
-        digest = sha256(raw).hexdigest()
-        return {
-            "schema": "scientific-artifact-reference@v1",
-            "artifact_id": "causal-proposal-solver-profile-sha256-" + digest,
-            "artifact_schema": schema,
-            "media_type": "application/json",
-            "byte_count": len(raw),
-            "sha256": digest,
-        }
-
-    def validate_environment_impl(
-            environment: dict[str, str], arm: str) -> dict[str, str]:
-        if (
-                type(environment) is not dict or
-                any(type(key) is not str or type(value) is not str
-                    for key, value in environment.items())):
-            raise CausalProposalProfileV3Rejected(
-                "profiled environment is not an exact string mapping")
-        profile = dict(items_impl(arm))
-        if any(environment.get(key) != value for key, value in profile.items()):
-            raise CausalProposalProfileV3Rejected(
-                "profiled environment differs from its exact arm")
-        forbidden = set(scrub_keys) - set(profile)
-        if any(key in environment for key in forbidden):
-            raise CausalProposalProfileV3Rejected(
-                "profiled environment retained a scrubbed ambient control")
-        return dict(environment)
-
-    def build_environment_public(
-            environment: dict[str, str], arm: str) -> dict[str, str]:
-        if build_profiled_environment is not build_environment_public:
-            raise CausalProposalProfileV3Rejected(
-                "profiled environment builder binding changed")
-        if (
-                type(environment) is not dict or
-                any(type(key) is not str or type(value) is not str
-                    for key, value in environment.items())):
-            raise CausalProposalProfileV3Rejected(
-                "presolve differential environment is not a string mapping")
-        clean = dict(environment)
-        for key in scrub_keys:
-            clean.pop(key, None)
-        clean.update(items_impl(arm))
-        return validate_environment_impl(clean, arm)
-
-    def validate_environment_public(
-            environment: dict[str, str], arm: str) -> dict[str, str]:
-        if validate_profiled_environment is not validate_environment_public:
-            raise CausalProposalProfileV3Rejected(
-                "profiled environment validator binding changed")
-        return validate_environment_impl(environment, arm)
-
-    def validate_pair_public() -> tuple[dict[str, Any], dict[str, Any]]:
-        if validate_exact_pair is not validate_pair_public:
-            raise CausalProposalProfileV3Rejected(
-                "presolve pair validator binding changed")
-        off = canonical_loads(expected_impl("presolve_off").decode("utf-8"))
-        on = canonical_loads(expected_impl("presolve_on").decode("utf-8"))
-        off_environment = off["solver_environment"]
-        on_environment = on["solver_environment"]
-        differences = {
-            key for key in set(off_environment) | set(on_environment)
-            if off_environment.get(key) != on_environment.get(key)}
-        if differences != {control}:
-            raise CausalProposalProfileV3Rejected(
-                "presolve arms differ outside the one reviewed control")
-        return off, on
-
-    return (
-        validate_profile_public, profile_public, reference_public,
-        build_environment_public, validate_environment_public,
-        validate_pair_public,
-    )
+            "presolve arm profile changed exact content")
+    return document
 
 
-(
-    validate_profile_document,
-    profile_document,
-    profile_reference,
-    build_profiled_environment,
-    validate_profiled_environment,
-    validate_exact_pair,
-) = _make_public_api()
+def profile_document(arm: str) -> dict[str, Any]:
+    """Return a fresh copy of one fixed authority-free profile."""
+    return CI.loads_exact_json(_expected_profile_bytes(arm).decode("utf-8"))
 
-del _make_public_api
+
+def profile_reference(arm: str) -> dict[str, Any]:
+    raw = _expected_profile_bytes(arm)
+    digest = hashlib.sha256(raw).hexdigest()
+    return {
+        "schema": "scientific-artifact-reference@v1",
+        "artifact_id": "causal-proposal-solver-profile-sha256-" + digest,
+        "artifact_schema": PROFILE_SCHEMA,
+        "media_type": "application/json",
+        "byte_count": len(raw),
+        "sha256": digest,
+    }
+
+
+def validate_profiled_environment(
+        environment: dict[str, str], arm: str) -> dict[str, str]:
+    if (
+            type(environment) is not dict or
+            any(type(key) is not str or type(value) is not str
+                for key, value in environment.items())):
+        raise CausalProposalProfileV3Rejected(
+            "profiled environment is not an exact string mapping")
+    profile = dict(_profile_items(arm))
+    if any(environment.get(key) != value for key, value in profile.items()):
+        raise CausalProposalProfileV3Rejected(
+            "profiled environment differs from its exact arm")
+    if any(key in environment for key in set(SCRUB_KEYS) - set(profile)):
+        raise CausalProposalProfileV3Rejected(
+            "profiled environment retained a scrubbed ambient control")
+    return dict(environment)
+
+
+def build_profiled_environment(
+        environment: dict[str, str], arm: str) -> dict[str, str]:
+    if (
+            type(environment) is not dict or
+            any(type(key) is not str or type(value) is not str
+                for key, value in environment.items())):
+        raise CausalProposalProfileV3Rejected(
+            "presolve differential environment is not a string mapping")
+    clean = dict(environment)
+    for key in SCRUB_KEYS:
+        clean.pop(key, None)
+    clean.update(_profile_items(arm))
+    return validate_profiled_environment(clean, arm)
+
+
+def validate_exact_pair() -> tuple[dict[str, Any], dict[str, Any]]:
+    off = profile_document("presolve_off")
+    on = profile_document("presolve_on")
+    off_environment = off["solver_environment"]
+    on_environment = on["solver_environment"]
+    differences = {
+        key for key in set(off_environment) | set(on_environment)
+        if off_environment.get(key) != on_environment.get(key)}
+    if differences != {PRESOLVE_CONTROL}:
+        raise CausalProposalProfileV3Rejected(
+            "presolve arms differ outside the one reviewed control")
+    return off, on
 
 validate_exact_pair()

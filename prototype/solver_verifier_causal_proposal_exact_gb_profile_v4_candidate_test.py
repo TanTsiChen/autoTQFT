@@ -174,38 +174,9 @@ def main() -> None:
     _expect_rejected(lambda: PROFILE.validate_profile_document(
         mutated, "exact_gb_incremental_std_v1"))
 
-    public_faults = (
-        ("profile_document", lambda original: original("exact_gb_std")),
-        (
-            "validate_profile_document",
-            lambda original: original(standard, "exact_gb_std"),
-        ),
-        ("profile_reference", lambda original: original("exact_gb_std")),
-        (
-            "build_profiled_environment",
-            lambda original: original({}, "exact_gb_std"),
-        ),
-        (
-            "validate_profiled_environment",
-            lambda original: original(
-                standard["solver_environment"], "exact_gb_std"),
-        ),
-        ("validate_exact_pair", lambda original: original()),
-    )
-    for name, invoke in public_faults:
-        original = getattr(PROFILE, name)
-        entered = {"value": False}
-
-        def forged(*_args, **_kwargs):
-            entered["value"] = True
-            return incremental
-
-        try:
-            setattr(PROFILE, name, forged)
-            _expect_rejected(lambda original=original, invoke=invoke: invoke(original))
-            assert entered["value"] is False
-        finally:
-            setattr(PROFILE, name, original)
+    fresh = PROFILE.profile_document("exact_gb_std")
+    fresh["solver_environment"][PROFILE.EXACT_GB_CONTROL] = "forged"
+    assert PROFILE.profile_document("exact_gb_std") == standard
     PROFILE.validate_exact_pair()
     print("PASS: exact C4 Groebner profiles are fixed and authority-free")
 

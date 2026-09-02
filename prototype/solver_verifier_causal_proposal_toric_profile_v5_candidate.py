@@ -79,257 +79,181 @@ class CausalProposalToricProfileV5Rejected(ValueError):
     """The fixed toric proposer profile changed exact contract."""
 
 
-def _make_public_api():
-    canonical_bytes = CI.canonical_bytes
-    canonical_loads = CI.loads_exact_json
-    sha256 = hashlib.sha256
-    arm = ARM
-    bounded_arm = BOUNDED_ARM
-    arms = tuple(ARMS)
-    profile_names = tuple(_PROFILE_NAME_ITEMS)
-    schema = PROFILE_SCHEMA
-    tag = PROFILE_TAG
-    base_items = tuple(_BASE_ITEMS)
-    toric_items = tuple(_TORIC_ITEMS)
-    bounded_items = tuple(_BOUNDED_ITEMS)
-    scrub_keys = tuple(SCRUB_KEYS)
-    presolve_control = PRESOLVE_CONTROL
-    exact_gb_control = EXACT_GB_CONTROL
-    fallback_arm = FALLBACK_ARM
-    fallback_strategy = FALLBACK_STRATEGY
-    full_control = FULL_DETERMINANT_CONTROL
-    branch_control = BRANCH_VARIABLE_CONTROL
-    exact_probe_control = EXACT_PROBE_CONTROL
-    bounded_stage_control = BOUNDED_STAGE_CONTROL
-    registry_digest = _REGISTRY_DIGEST
-    control_count = _CONTROL_COUNT
-    base_expected = canonical_bytes(_BASE_DOCUMENT)
+def _profile_name(selected: str) -> str:
+    if type(selected) is str:
+        for arm, name in _PROFILE_NAME_ITEMS:
+            if selected == arm:
+                return name
+    raise CausalProposalToricProfileV5Rejected(
+        "toric full-determinant arm is unsupported: profile")
 
-    def selected_value(items, selected: str, label: str) -> str:
-        if type(selected) is str:
-            for candidate, value in items:
-                if selected == candidate:
-                    return value
+
+def _toric_items(selected: str) -> tuple[tuple[str, str], ...]:
+    _profile_name(selected)
+    return _TORIC_ITEMS + (
+        _BOUNDED_ITEMS if selected == BOUNDED_ARM else ())
+
+
+def _profile_items(selected: str) -> tuple[tuple[str, str], ...]:
+    environment = dict(_BASE_ITEMS)
+    environment.update(dict(_toric_items(selected)))
+    return tuple(sorted(environment.items()))
+
+
+def _profile_document(selected: str) -> dict[str, Any]:
+    items = _profile_items(selected)
+    environment = dict(items)
+    document = {
+        "schema": PROFILE_SCHEMA,
+        "profile": _profile_name(selected),
+        "arm": selected,
+        "experimental_control": FULL_DETERMINANT_CONTROL,
+        "experimental_value": environment[FULL_DETERMINANT_CONTROL],
+        "fixed_presolve_control": PRESOLVE_CONTROL,
+        "fixed_presolve_value": environment[PRESOLVE_CONTROL],
+        "fixed_exact_gb_control": EXACT_GB_CONTROL,
+        "fixed_exact_gb_value": environment[EXACT_GB_CONTROL],
+        "fixed_toric_branch_control": BRANCH_VARIABLE_CONTROL,
+        "fixed_toric_branch_value": environment[BRANCH_VARIABLE_CONTROL],
+        "fixed_toric_exact_probe_control": EXACT_PROBE_CONTROL,
+        "fixed_toric_exact_probe_value": environment[EXACT_PROBE_CONTROL],
+        "fallback_profile_arm": FALLBACK_ARM,
+        "solver_environment": environment,
+        "solver_environment_sha256": hashlib.sha256(CI.canonical_bytes([
+            PROFILE_TAG, selected, list(items),
+        ])).hexdigest(),
+        "theory_boundary_registry_sha256": _REGISTRY_DIGEST,
+        "theory_boundary_control_count": _CONTROL_COUNT,
+        "ambient_scrub_precedes_exact_profile_install": True,
+        "source_blind": True,
+        "solver_executed": False,
+        "verifier_executed": False,
+        "scientific_authority": False,
+        "execution_authority": False,
+        "categorifiability_authority": False,
+        "category_validity_authority": False,
+        "candidate_search_completeness_authority": False,
+        "toric_certificate_qualification_authority": False,
+        "exact_backend_equivalence_authority": False,
+        "category_equivalence_authority": False,
+        "admission_authority": False,
+        "release_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+        "standalone_authority": False,
+    }
+    if selected == BOUNDED_ARM:
+        document["fixed_bounded_stage_control"] = BOUNDED_STAGE_CONTROL
+        document["fixed_bounded_stage_value"] = environment[
+            BOUNDED_STAGE_CONTROL]
+    return document
+
+
+_BASE_PROFILE_BYTES = CI.canonical_bytes(_BASE_DOCUMENT)
+_EXPECTED_PROFILE_BYTES = tuple(
+    (arm, CI.canonical_bytes(_profile_document(arm))) for arm in ARMS)
+
+
+def _expected_profile_bytes(selected: str) -> bytes:
+    _profile_name(selected)
+    for arm, raw in _EXPECTED_PROFILE_BYTES:
+        if selected == arm:
+            return raw
+    raise CausalProposalToricProfileV5Rejected(
+        "toric full-determinant arm is unsupported")
+
+
+def validate_profile_document(
+        document: dict[str, Any], selected: str) -> dict[str, Any]:
+    if (
+            type(document) is not dict or
+            CI.canonical_bytes(document) != _expected_profile_bytes(selected)):
         raise CausalProposalToricProfileV5Rejected(
-            "toric full-determinant arm is unsupported: " + label)
+            "toric full-determinant profile changed exact content")
+    return document
 
-    def require_arm(selected: str) -> None:
-        selected_value(profile_names, selected, "profile")
 
-    def toric_items_impl(selected: str) -> tuple[tuple[str, str], ...]:
-        require_arm(selected)
-        return toric_items + (bounded_items if selected == bounded_arm else ())
+def profile_document(selected: str) -> dict[str, Any]:
+    """Return a fresh copy of one fixed authority-free profile."""
+    return CI.loads_exact_json(
+        _expected_profile_bytes(selected).decode("utf-8"))
 
-    def items_impl(selected: str) -> tuple[tuple[str, str], ...]:
-        require_arm(selected)
-        environment = dict(base_items)
-        environment.update(dict(toric_items_impl(selected)))
-        return tuple(sorted(environment.items()))
 
-    def digest_impl(selected: str) -> str:
-        return sha256(canonical_bytes([
-            tag, selected, list(items_impl(selected)),
-        ])).hexdigest()
+def profile_reference(selected: str) -> dict[str, Any]:
+    raw = _expected_profile_bytes(selected)
+    digest = hashlib.sha256(raw).hexdigest()
+    return {
+        "schema": "scientific-artifact-reference@v1",
+        "artifact_id": (
+            "causal-proposal-toric-full-determinant-profile-sha256-" +
+            digest),
+        "artifact_schema": PROFILE_SCHEMA,
+        "media_type": "application/json",
+        "byte_count": len(raw),
+        "sha256": digest,
+    }
 
-    def document_impl(selected: str) -> dict[str, Any]:
-        items = items_impl(selected)
-        environment = dict(items)
-        document = {
-            "schema": schema,
-            "profile": selected_value(profile_names, selected, "profile"),
-            "arm": selected,
-            "experimental_control": full_control,
-            "experimental_value": environment[full_control],
-            "fixed_presolve_control": presolve_control,
-            "fixed_presolve_value": environment[presolve_control],
-            "fixed_exact_gb_control": exact_gb_control,
-            "fixed_exact_gb_value": environment[exact_gb_control],
-            "fixed_toric_branch_control": branch_control,
-            "fixed_toric_branch_value": environment[branch_control],
-            "fixed_toric_exact_probe_control": exact_probe_control,
-            "fixed_toric_exact_probe_value": environment[exact_probe_control],
-            "fallback_profile_arm": fallback_arm,
-            "solver_environment": environment,
-            "solver_environment_sha256": digest_impl(selected),
-            "theory_boundary_registry_sha256": registry_digest,
-            "theory_boundary_control_count": control_count,
-            "ambient_scrub_precedes_exact_profile_install": True,
-            "source_blind": True,
-            "solver_executed": False,
-            "verifier_executed": False,
-            "scientific_authority": False,
-            "execution_authority": False,
-            "categorifiability_authority": False,
-            "category_validity_authority": False,
-            "candidate_search_completeness_authority": False,
-            "toric_certificate_qualification_authority": False,
-            "exact_backend_equivalence_authority": False,
-            "category_equivalence_authority": False,
-            "admission_authority": False,
-            "release_authority": False,
-            "writer_authority": False,
-            "product_authority": False,
-            "standalone_authority": False,
-        }
-        if selected == bounded_arm:
-            document["fixed_bounded_stage_control"] = bounded_stage_control
-            document["fixed_bounded_stage_value"] = environment[
-                bounded_stage_control]
-        return document
 
-    expected = tuple(
-        (selected, canonical_bytes(document_impl(selected)))
-        for selected in arms)
-
-    def expected_impl(selected: str) -> bytes:
-        require_arm(selected)
-        for candidate, raw in expected:
-            if selected == candidate:
-                return raw
+def validate_profiled_environment(
+        environment: dict[str, str], selected: str) -> dict[str, str]:
+    if (
+            type(environment) is not dict or
+            any(type(key) is not str or type(value) is not str
+                for key, value in environment.items())):
         raise CausalProposalToricProfileV5Rejected(
-            "toric full-determinant arm is unsupported")
-
-    def validate_impl(document: dict[str, Any], selected: str) -> dict[str, Any]:
-        require_arm(selected)
-        if (
-                type(document) is not dict or
-                canonical_bytes(document) != expected_impl(selected)):
-            raise CausalProposalToricProfileV5Rejected(
-                "toric full-determinant profile changed exact content")
-        return document
-
-    def validate_profile_public(
-            document: dict[str, Any], selected: str) -> dict[str, Any]:
-        if validate_profile_document is not validate_profile_public:
-            raise CausalProposalToricProfileV5Rejected(
-                "toric profile validator binding changed")
-        return validate_impl(document, selected)
-
-    def profile_public(selected: str) -> dict[str, Any]:
-        if profile_document is not profile_public:
-            raise CausalProposalToricProfileV5Rejected(
-                "toric profile document binding changed")
-        require_arm(selected)
-        return validate_impl(
-            canonical_loads(expected_impl(selected).decode("utf-8")), selected)
-
-    def reference_public(selected: str) -> dict[str, Any]:
-        if profile_reference is not reference_public:
-            raise CausalProposalToricProfileV5Rejected(
-                "toric profile reference binding changed")
-        require_arm(selected)
-        raw = expected_impl(selected)
-        digest = sha256(raw).hexdigest()
-        return {
-            "schema": "scientific-artifact-reference@v1",
-            "artifact_id": (
-                "causal-proposal-toric-full-determinant-profile-sha256-" +
-                digest),
-            "artifact_schema": schema,
-            "media_type": "application/json",
-            "byte_count": len(raw),
-            "sha256": digest,
-        }
-
-    def validate_environment_impl(
-            environment: dict[str, str], selected: str) -> dict[str, str]:
-        if (
-                type(environment) is not dict or
-                any(type(key) is not str or type(value) is not str
-                    for key, value in environment.items())):
-            raise CausalProposalToricProfileV5Rejected(
-                "toric environment is not an exact string mapping")
-        profile = dict(items_impl(selected))
-        if any(environment.get(key) != value for key, value in profile.items()):
-            raise CausalProposalToricProfileV5Rejected(
-                "toric environment differs from the fixed arm")
-        forbidden = set(scrub_keys) - set(profile)
-        if any(key in environment for key in forbidden):
-            raise CausalProposalToricProfileV5Rejected(
-                "toric environment retained a scrubbed ambient control")
-        return dict(environment)
-
-    def build_environment_public(
-            environment: dict[str, str], selected: str) -> dict[str, str]:
-        if build_profiled_environment is not build_environment_public:
-            raise CausalProposalToricProfileV5Rejected(
-                "toric environment builder binding changed")
-        if (
-                type(environment) is not dict or
-                any(type(key) is not str or type(value) is not str
-                    for key, value in environment.items())):
-            raise CausalProposalToricProfileV5Rejected(
-                "toric ambient environment is not a string mapping")
-        clean = dict(environment)
-        for key in scrub_keys:
-            clean.pop(key, None)
-        clean.update(items_impl(selected))
-        return validate_environment_impl(clean, selected)
-
-    def validate_environment_public(
-            environment: dict[str, str], selected: str) -> dict[str, str]:
-        if validate_profiled_environment is not validate_environment_public:
-            raise CausalProposalToricProfileV5Rejected(
-                "toric environment validator binding changed")
-        return validate_environment_impl(environment, selected)
-
-    def validate_successor_public(
-            selected: str = arm) -> tuple[dict[str, Any], dict[str, Any]]:
-        if validate_toric_successor is not validate_successor_public:
-            raise CausalProposalToricProfileV5Rejected(
-                "toric successor validator binding changed")
-        base = canonical_loads(base_expected.decode("utf-8"))
-        successor = canonical_loads(expected_impl(selected).decode("utf-8"))
-        base_environment = base["solver_environment"]
-        successor_environment = successor["solver_environment"]
-        differences = {
-            key
-            for key in set(base_environment) | set(successor_environment)
-            if base_environment.get(key) != successor_environment.get(key)
-        }
-        if differences != {
-                key for key, _value in toric_items_impl(selected)}:
-            raise CausalProposalToricProfileV5Rejected(
-                "toric successor differs outside its exact controls")
-        if (
-                successor_environment[presolve_control] != "1" or
-                successor_environment[exact_gb_control] != fallback_strategy):
-            raise CausalProposalToricProfileV5Rejected(
-                "toric successor changed its complete exact fallback")
-        if selected == bounded_arm:
-            predecessor = canonical_loads(
-                expected_impl(arm).decode("utf-8"))
-            predecessor_environment = predecessor["solver_environment"]
-            bounded_differences = {
-                key
-                for key in (
-                    set(predecessor_environment) |
-                    set(successor_environment))
-                if predecessor_environment.get(key) !=
-                successor_environment.get(key)
-            }
-            if bounded_differences != {bounded_stage_control}:
-                raise CausalProposalToricProfileV5Rejected(
-                    "bounded toric successor changed more than its watchdog")
-        return base, successor
-
-    return (
-        validate_profile_public, profile_public, reference_public,
-        build_environment_public, validate_environment_public,
-        validate_successor_public,
-    )
+            "toric environment is not an exact string mapping")
+    profile = dict(_profile_items(selected))
+    if any(environment.get(key) != value for key, value in profile.items()):
+        raise CausalProposalToricProfileV5Rejected(
+            "toric environment differs from the fixed arm")
+    if any(key in environment for key in set(SCRUB_KEYS) - set(profile)):
+        raise CausalProposalToricProfileV5Rejected(
+            "toric environment retained a scrubbed ambient control")
+    return dict(environment)
 
 
-(
-    validate_profile_document,
-    profile_document,
-    profile_reference,
-    build_profiled_environment,
-    validate_profiled_environment,
-    validate_toric_successor,
-) = _make_public_api()
+def build_profiled_environment(
+        environment: dict[str, str], selected: str) -> dict[str, str]:
+    if (
+            type(environment) is not dict or
+            any(type(key) is not str or type(value) is not str
+                for key, value in environment.items())):
+        raise CausalProposalToricProfileV5Rejected(
+            "toric ambient environment is not a string mapping")
+    clean = dict(environment)
+    for key in SCRUB_KEYS:
+        clean.pop(key, None)
+    clean.update(_profile_items(selected))
+    return validate_profiled_environment(clean, selected)
 
-del _make_public_api
+
+def validate_toric_successor(
+        selected: str = ARM) -> tuple[dict[str, Any], dict[str, Any]]:
+    base = CI.loads_exact_json(_BASE_PROFILE_BYTES.decode("utf-8"))
+    successor = profile_document(selected)
+    base_environment = base["solver_environment"]
+    successor_environment = successor["solver_environment"]
+    differences = {
+        key for key in set(base_environment) | set(successor_environment)
+        if base_environment.get(key) != successor_environment.get(key)}
+    if differences != {key for key, _value in _toric_items(selected)}:
+        raise CausalProposalToricProfileV5Rejected(
+            "toric successor differs outside its exact controls")
+    if (
+            successor_environment[PRESOLVE_CONTROL] != "1" or
+            successor_environment[EXACT_GB_CONTROL] != FALLBACK_STRATEGY):
+        raise CausalProposalToricProfileV5Rejected(
+            "toric successor changed its complete exact fallback")
+    if selected == BOUNDED_ARM:
+        predecessor = profile_document(ARM)["solver_environment"]
+        bounded_differences = {
+            key for key in set(predecessor) | set(successor_environment)
+            if predecessor.get(key) != successor_environment.get(key)}
+        if bounded_differences != {BOUNDED_STAGE_CONTROL}:
+            raise CausalProposalToricProfileV5Rejected(
+                "bounded toric successor changed more than its watchdog")
+    return base, successor
+
 
 validate_toric_successor()
 validate_toric_successor(BOUNDED_ARM)

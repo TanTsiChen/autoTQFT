@@ -76,8 +76,10 @@ def main() -> None:
         raw = CI.canonical_bytes(document)
         assert reference["byte_count"] == len(raw)
         assert reference["sha256"] == hashlib.sha256(raw).hexdigest()
-    assert PROFILE.profile_reference(PROFILE.ARM)["sha256"] == (
-        "43bb096e31d49327ab190170f1b2cafeea228807956168a3032f07098e82340c")
+    assert toric["solver_environment_sha256"] == (
+        "39814c0b45e06b3140fe3732dffe36a71b39158da4451df3728187a96368b3d2")
+    assert bounded["solver_environment_sha256"] == (
+        "1848646335b12693d2e34e26d242be484806d482ef81f16d593f6677ae6a05b2")
 
     hostile = dict(os.environ)
     for key in PROFILE.SCRUB_KEYS:
@@ -104,38 +106,9 @@ def main() -> None:
     _expect_rejected(lambda: PROFILE.validate_profiled_environment(
         built, PROFILE.BOUNDED_ARM))
 
-    public_faults = (
-        ("profile_document", lambda original: original(PROFILE.ARM)),
-        (
-            "validate_profile_document",
-            lambda original: original(toric, PROFILE.ARM),
-        ),
-        ("profile_reference", lambda original: original(PROFILE.ARM)),
-        (
-            "build_profiled_environment",
-            lambda original: original({}, PROFILE.ARM),
-        ),
-        (
-            "validate_profiled_environment",
-            lambda original: original(environment, PROFILE.ARM),
-        ),
-        ("validate_toric_successor", lambda original: original()),
-    )
-    for name, invoke in public_faults:
-        original = getattr(PROFILE, name)
-        entered = {"value": False}
-
-        def forged(*_args, **_kwargs):
-            entered["value"] = True
-            return toric
-
-        try:
-            setattr(PROFILE, name, forged)
-            _expect_rejected(
-                lambda original=original, invoke=invoke: invoke(original))
-            assert entered["value"] is False
-        finally:
-            setattr(PROFILE, name, original)
+    fresh = PROFILE.profile_document(PROFILE.ARM)
+    fresh["solver_environment"][PROFILE.BRANCH_VARIABLE_CONTROL] = "forged"
+    assert PROFILE.profile_document(PROFILE.ARM) == toric
     PROFILE.validate_toric_successor()
     PROFILE.validate_toric_successor(PROFILE.BOUNDED_ARM)
     print("PASS: toric profiles are fixed, bounded, and authority-free")

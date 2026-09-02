@@ -33,6 +33,14 @@ coherence checks, and identity kernels where the exact implementation is
 currently justified. Legacy Julia solver code remains claim-scoped rather than
 part of the live vertical.
 
+The current R4 presolve, exact-GB, and toric profile modules now use direct
+pure functions and import-time canonical byte snapshots instead of nested
+self-binding closures. All twelve profile documents and computational
+environment digests are byte-identical to the pre-refactor baseline; strict
+mutation, scrub-order, unique-experimental-variable, fallback, and
+authority-false controls remain. This is control-plane simplification, not a
+solver change or a reinterpretation of any frozen run.
+
 ## Scientific state by lane
 
 ### Rapid LLM-compatible symmetry lane
@@ -173,8 +181,9 @@ frozen v8 code, profile bytes, and preserved nonterminal output remain
 unchanged by current development. In the current source tree, later repository
 contraction changed only v8's repository-wide theory-
 boundary registry reference; its eighteen-key solver environment, environment
-digest, and all other profile bytes remain exact-equal. The strict current-
-profile hash sentinel, profile, R4 routing/schema, hostile-environment, real
+digest, and all other profile bytes remain exact-equal. The strict solver-
+environment hash sentinel, current profile/reference consistency, R4
+routing/schema, hostile-environment, real
 Julia startup, and rank-one completion controls pass. The reviewed v9 launch
 runs from a frozen checkout with one visible read-only watcher. Its bounded
 child ended at the declared route boundary, the partial child state was not

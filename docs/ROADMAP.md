@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R72, bounded units remove whole unselected clusters rather than
+Through P1-R73, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -185,12 +185,22 @@ mathematics, generic verification/identity code, reviewed external bridge
 decisions, and retained data remain; the removed external runtime match and
 old package-specific independent evidence are explicitly deferred rather than
 silently attributed to the live search loop.
+P1-R73 removes the old proposal-only MC-4 claim/state/release/assembly and
+MC-5 edge registry/record/catalog stack after its claim/state/release/assembly
+and edge registry/record controls pass and its whole consumer review finds no
+current scientific consumer, gate, released
+validator, writer, or product authority. The complete A1 S1 scientific test
+remains, without its redundant edge projection. Exact-byte-bound DAG codec and
+successor assembly/session sources remain for the later composite-Runtime
+review rather than being partially removed. The pre-cut `3d2bd829` Runtime
+already failed closed at its two stale scalar-context callback digests; this
+cut does not refresh frozen bindings merely to preserve a nominal opener.
 Exact per-unit propositions, pre/post controls, immutable-artifact boundaries,
 and producing revisions are recorded in `tasks/ledger.jsonl`, dated reports,
 and Git; they are not duplicated in this execution-order document.
 
-After P1-R72, the lifecycle inventory contains 58 `live-core` and 1,124
-`claim-scoped` executable sources: 1,182 files and 527,367 lines in total.
+After P1-R73, the lifecycle inventory contains 58 `live-core` and 1,109
+`claim-scoped` executable sources: 1,167 files and 514,948 lines in total.
 This remains far above the physical exit ceiling. Classification is an audit
 boundary, not a retention result.
 

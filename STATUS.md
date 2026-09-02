@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,182 executable sources
-and 527,367 lines: 58 `live-core`, 1,124 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 1,167 executable sources
+and 514,948 lines: 58 `live-core`, 1,109 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -67,6 +67,19 @@ factorized sibling mathematics, and retained campaign data remain. Retiring
 the old execution lineage defers its external runtime match and M3-style
 independent-evidence packaging; it does not retract a category result or
 weaken the validity requirement on future retained categories.
+
+The old proposal-only MC-4 claim/state/release/assembly and MC-5 edge product
+stack is absent as one closed P1-R73 cluster. Its claim/state/release/assembly
+and edge registry/record controls passed before retirement, but it had no
+selected scientific consumer, ordinary-gate entry,
+released validator, writer, or product authority. The A1 S1 test still checks
+complete N/F/R, pentagon, both hexagons, family coverage, ordinary identity,
+persistence, and dual origin; only the redundant edge-product projection was
+removed. The physical DAG codec and successor assembly/session remain because
+the flat current Runtime and historical artifacts bind their exact bytes; that
+larger composite Runtime is a later whole-cluster review boundary. At the
+pre-cut `3d2bd829` tree, that Runtime already failed closed on both stale scalar
+context callback digests; P1-R73 neither caused nor refreshed that mismatch.
 
 ## Scientific state by lane
 

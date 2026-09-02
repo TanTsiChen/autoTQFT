@@ -147,73 +147,23 @@ reconstruct F/R coherence, v1 is no longer a current registry profile, and no
 wrapper has product authority. General primary-artifact value validators and
 matrix support remain open.
 <!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
-`prototype/atlas_claim_contract_registry.py`,
-`prototype/atlas_claim_record.py`, and their proposal schemas implement the
-next MC-4 mechanism slice: immutable CK/CL/AS/AT/ER/AB records, exact Atlas-entry
-binding, proposal-callback subject/dependency resolution, declared logical
-artifact locator plus parser/replayer role separation, same-child profile joins, and
-exclusive exact-value conflict detection. Each v2 CL/AS/AT record binds one
-validated proposal-only AB v1. Its single evidence reference names one
-self-contained complete proof-artifact package; the AB binds the exact
-assertion and outcome, freshly replays the package bytes, verifies the
-evidence/replay bijection, and checks layout-neutral support accounting.
-Independent proof paths remain independent compatible records. This does not
-establish expected-run output completeness, released validation, or admission.
-Replay results bind
-complete claim semantics while referring to premise proof records through
-exact semantic projections. This removes ER-local duplication. The proposal
-`atlas_claim_bundle.py` now stores the supplied complete-envelope graph as a
-canonical collision-safe, fully tagged exact-JSON DAG pack. It separately
-indexes declared roots and every reachable CL/AS/AT, checks a layout-neutral
-contained-item digest, and rejects noncanonical/unreachable physical nodes;
-hashes never decide equality and bundle-local ordinals never enter scientific
-IDs. This internal accounting cannot prove that the producer supplied every
-record expected from a run; the guarded writer must compare it with an
-independently replayed expected-item manifest/receipt.
-`atlas_claim_state.py` adds proposal-only exact validation-suite and
-admission-receipt identities, a dependency-closed admission manifest with
-monotone parent lineage, explicit predecessor-chained validity and lifecycle
-events, complete current-manifest dependency-impact proofs, and a deterministic
-state fold. It rejects no-op and sibling transitions, refuses removal of an
-inherited receipt, requires impact recomputation when new dependents enter the
-manifest, keeps lifecycle retraction from changing scientific validity, and
-does not let an operational record alone establish terminal validity.
-Transaction-local reuse compares complete canonical bytes and never persists a
-verdict cache.
-`atlas_release_gate.py` closes the next proposal mechanism boundary. An
-independently replayed expected-run manifest names both the exact producer
-roots and the complete logical CL/AS/AT closure; its receipt freshly unpacks a
-physical bundle and requires exact equality of both sets. Availability and
-current-policy coverage use separate exact, scope-specific predecessor chains.
-No event means `NOT_ESTABLISHED`; no-op and sibling heads reject; neither axis
-changes scientific validity. Availability covers all admitted historical
-claims and each claim's complete AB/primary-artifact/dependency resource
-closure. The current-policy manifest independently fixes a complete
-object-scoped required/optional claim-key partition. Every active effectively
-valid record is retained and must pass coverage, including records with
-unequal exclusive values; a policy fold cannot select one preferred proof path
-or resolve a scientific conflict. `atlas_assembly.py` performs that separate
-exact-value fold, retaining all equal-value proofs and emitting typed conflict
-groups for unequal values. Its assembled revision cross-checks every admitted
-CL and in-scope AS/AT key against policy scope, proves that policy current
-claims equal the complete ACTIVE/effectively-VALID state set, and binds the
-complete normalized-edge history, state/availability/policy folds, expected
-receipts, artifacts, and assembled supersession closure. A separately replayed
-exact spine-scope manifest prevents producer-selected subset release. The
-guarded-writer proposal requires exactly one active assembled head per expected
-spine and returns `NO_WRITE_PROPOSAL_ONLY`; it never writes the KB.
-`atlas_edge_profile_registry.py` and `atlas_edge_record.py` implement the MC-5
-proposal semantics and MC-4 adapters. Exact endpoint roles, equivalence scope,
-Deligne multiplicity, reverse-operation distinctions, construction witnesses,
-and external mapping isolation are registry-bound; failed candidates remain
-AT records. `atlas_edge_catalog.py` then binds one independently replayed
-selected-run key partition, requires an exact CL/AS/AT disposition for every
-selected edge key, reuses the complete MC-4 gates and global conflict report,
-and emits disjoint current product-edge, external-annex, and non-edge-support
-projections. Its immutable history requires one global active revision and
-replays each predecessor with that predecessor run's exact proposal context.
-The edge writer also returns `NO_WRITE_PROPOSAL_ONLY`; finite selected-run
-closure does not assert universal relation completeness.
+The retained `prototype/atlas_claim_contract_registry.py` is legacy
+contract data for the flat Runtime differential, not a current product owner.
+The physical DAG codec and successor assembly/session sources remain only
+because that Runtime and historical artifacts bind their exact bytes; they
+have no scientific, writer, or product authority and form a later source-closed
+P1-R review boundary.
+
+P1-R73 retired the separate proposal-only MC-4 claim-record/state/release/
+assembly and MC-5 edge-registry/record/catalog implementations as one closed
+consumer cluster. Claim/state/release/assembly and edge registry/record
+controls passed before retirement, but the cluster had no current scientific
+consumer, ordinary-gate entry, released validator,
+writer, or product authority. Git retains their executable history. The A1 S1
+complete N/F/R, pentagon/hexagon, family, ordinary-identity, persistence, and
+dual-origin controls remain; only their redundant projection into the retired
+edge vocabulary was removed. No canonical record, stored category, released
+evidence, or database was rewritten.
 
 The former proposal-only MC-6 migration/public-query implementation and its
 private policy registry were retired after a whole-consumer audit found only
@@ -225,22 +175,13 @@ human P3/M4 review selects public views or explicit-domain counts, their
 minimum implementation starts from the live retained-result boundary and the
 approved scope rather than reviving the retired proposal framework.
 
-The slice remains explicitly non-authoritative pending released content-bound
-subject/artifact/assurance/proposition/evidence/admission/state validators,
-released availability/policy/expected-run validators, a complete lossless
-mapping from all existing campaign operational
-statuses into AT/AS records and the released guarded product writer. The
-assembly/conflict/scope/writer-candidate code is proposal validation only;
-released content-bound implementations remain open. No-event is not a VALID baseline, and lifecycle,
-availability, policy coverage, and scientific validity remain orthogonal.
-
-The discovery claim
-registry now also encodes no-ingest external route qualification, both
-scientific-coordinate parents of blind genesis, exactly-once product identity,
-and the separation of native-profile reproduction from exact external
-mapping. Released edge profiles and witnesses, guarded writers, assembled
-views, real
-migration dispositions, and product activation remain open.
+Product activation remains explicitly unimplemented. A selected future scope
+must supply released content-bound validation, complete operational-outcome
+accounting, exact conflict/current-view semantics, real migration
+dispositions, and one guarded writer over live retained results. Scientific
+validity, lifecycle, availability, and policy coverage remain orthogonal; no
+event is not a `VALID` baseline. None of these requirements justify keeping or
+restoring a proposal-only parallel product framework.
 
 ## 3. Derived index (SQLite, uncommitted; rebuilt from canon)
 

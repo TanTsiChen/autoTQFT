@@ -322,7 +322,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first forty-eight bounded units physically
+flat claim-scoped corpus. The first forty-nine bounded units physically
 removed whole unselected consumer clusters rather than hiding them behind
 wrappers or lifecycle labels. The retired surfaces included obsolete replay
 chains, speculative product/current-view layers, unused writers and launchers,
@@ -413,6 +413,18 @@ twelve supports, eleven exact verification receipts, and their source
 closures. Historical package identifiers, terminal evidence, dated reports,
 and producing Git revisions remain unchanged.
 
+P1-R49 removes the obsolete seven-stage flat-current control Runtime and its
+focused control together with the old CR-1 independent-C6 integration test,
+1,325 executable lines in total. Both controls already stopped before
+independent mathematics because the aggregate Runtime selected the documented
+stale callback closure; neither had another caller, gate, retained result,
+artifact binding, or protected process. The four direct source-closed
+validator callbacks, the independently owned causal-family C6 verifier, and
+the complete finite-symmetry `N/F/R`-verifier-SP2-root-last vertical pass after
+removal. The underlying successor, C6/C7, admission, membership, exact-kernel,
+and frozen Runtime artifacts remain unchanged; no compatibility Runtime
+replaces the deleted aggregate.
+
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review
 source and artifact bindings, state the retained proposition, run a
@@ -425,10 +437,11 @@ separates fourteen source-closed registry/`N`/based-ring component
 implementations from thirty-three stale composite implementations. The base
 Runtime selects seven live based-ring scopes plus two stale scalar-context
 scopes; flat CR-1 and all seven later current-control profile projections are
-stale. No minimum replacement Runtime is selected: the retained roles already
-have a direct component/callback boundary, and the formal G5 entry uses its
-independent package replay. Physical retirement must now remove whole
-consumer clusters without refreshing frozen candidate bytes or touching
+stale. The unselected seven-stage current-control aggregate has now been
+removed, and no minimum replacement Runtime is selected: the retained roles
+already have a direct component/callback boundary, while the formal G5 entry
+uses its independent package replay. Further physical retirement must remove
+whole consumer clusters without refreshing frozen candidate bytes or touching
 protected computations.
 
 The active Python/Julia boundary is already narrow: Python owns control,
@@ -476,9 +489,10 @@ resource and authority boundaries.
 - The old Atlas validator-component ladder is not a current reproducible
   writer path, and 33 of 47 descriptors in its flat current projection have
   stale live-source digests. Selected N-scope callback controls still pass;
-  the composite Runtime fails closed, and deciding which broader
-  product/evidence roles remain scientifically selected precedes any refresh
-  or whole-ladder retirement.
+  the base and CR-1 composite Runtime candidates fail closed, and the obsolete
+  seven-stage current-control aggregate has been removed. Deciding which
+  broader product/evidence roles remain scientifically selected precedes any
+  refresh or whole-ladder retirement.
 - The generic category experiment has passing R2 predecessor/candidate and
   R3_001 source-blind exact-output observations, but its unconsumed cutover
   source was rejected rather than retained as a parallel framework. There is

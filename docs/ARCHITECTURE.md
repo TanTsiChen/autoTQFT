@@ -100,6 +100,13 @@ broad flat-current writer is selected: the current artifacts are read-only
 inputs, and a future selected role builds only its minimum successor rather
 than reminting the whole numbered graph.
 
+The former seven-stage flat-current control Runtime was an authority-free
+aggregate over stale current projections, not a scientific owner. It and its
+self-consuming controls have been physically removed without a replacement
+wrapper. Current consumers use the direct source-closed component boundary or
+their independently owned replay path; the underlying exact validators and
+immutable Runtime artifacts remain available at those narrower boundaries.
+
 The retained flat-current CR-1 archive proposition has one narrow independent
 Julia reader,
 `ScalarA1ReleaseIndependentCurrentCR1Replay.jl`: it extends the fixed

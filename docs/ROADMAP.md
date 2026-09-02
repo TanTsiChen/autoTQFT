@@ -129,7 +129,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-The first forty-eight closed units removed whole unselected clusters rather
+The first forty-nine closed units removed whole unselected clusters rather
 than preserving them as wrappers or moving them to a historical directory.
 They covered obsolete replay and handoff chains, speculative product/current-
 view layers, unused writers and launchers, the generic AgentSystem, and
@@ -205,7 +205,16 @@ exact verification receipts, and their source closure. Immutable trial
 evidence, dated reports, and Git provenance remain available without keeping
 the obsolete projector in normal code search.
 
-After P1-R48, the lifecycle inventory contains 58 `live-core` and 1,314
+P1-R49 removes the obsolete seven-stage flat-current control Runtime, its
+focused control, and the old CR-1 independent-C6 integration test. Both
+controls already failed before independent mathematics at the stale callback
+closure and had no other caller, gate, retained result, artifact binding, or
+process. Direct source-closed callbacks, the retained causal-family
+independent C6 verifier, and the complete finite-symmetry vertical pass after
+removal. The underlying scientific implementations and immutable Runtime
+artifacts remain; no compatibility aggregate replaces the deleted one.
+
+After P1-R49, the lifecycle inventory contains 58 `live-core` and 1,311
 `claim-scoped` executable sources. This remains too
 large for the desired repository usability. Classification is an audit
 boundary, not a retention result.

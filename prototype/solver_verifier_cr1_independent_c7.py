@@ -82,7 +82,6 @@ _MATH_COMPONENT_FILES = (
     "prototype/canonical_gauge_lattice_incremental_candidate.py",
     "prototype/canonical_identity.py",
     "prototype/db_schema.py",
-    "prototype/discovery_claims.py",
     "prototype/exact_runtime_attestation.py",
     "prototype/exact_runtime_attestation_v3.py",
     "prototype/identity_domain_registry.py",
@@ -113,7 +112,6 @@ _MATH_COMPONENT_FILES = (
     "prototype/schemas/spec_v3.schema.json",
     "prototype/solver_verifier_contract.py",
     "prototype/spine_origin.py",
-    "prototype/theory_candidate.py",
     "prototype/verify_based_ring.py",
     "requirements.txt",
 )

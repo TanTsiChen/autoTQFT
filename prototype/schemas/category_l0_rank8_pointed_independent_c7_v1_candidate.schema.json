@@ -17,7 +17,7 @@
         "source_identity": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"artifact_schema": {"const": "category-l0-rank8-pointed-category-identity@v1-candidate"}, "media_type": {"const": "application/json"}}}]},
         "independent_c7_implementation": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"artifact_schema": {"const": "scientific-cr1-independent-c7-implementation@v1-candidate"}, "media_type": {"const": "application/json"}}}]},
         "rows": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/row"}},
-        "artifact_index": {"type": "array", "minItems": 56, "maxItems": 56, "items": {"$ref": "#/$defs/reference"}},
+        "artifact_index": {"type": "array", "minItems": 54, "maxItems": 54, "items": {"$ref": "#/$defs/reference"}},
         "member_count": {"const": 3},
         "joint_replay_count": {"const": 3},
         "evaluator_launch_count": {"const": 3},

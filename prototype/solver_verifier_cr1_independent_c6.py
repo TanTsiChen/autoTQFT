@@ -435,6 +435,11 @@ def _run_math(
     if not julia or not project:
         return _implementation_failure(
             profile, "the pinned independent C6 runtime is unavailable")
+    if (
+            not isinstance(implementation_snapshot, dict) or
+            set(_JULIA_SNAPSHOT_FILES) - set(implementation_snapshot)):
+        return _implementation_failure(
+            profile, "the independent C6 source snapshot is incomplete")
     with tempfile.TemporaryDirectory(
             prefix="autotqft-cr1-independent-c6-") as temporary:
         transport_path = os.path.join(temporary, "transport.spec.json")

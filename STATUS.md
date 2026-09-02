@@ -307,20 +307,32 @@ has a counted coordinate denominator. A persisted `Z1+1` control passed this
 route and both the general replay kernel and qualified typed object executor.
 The generalized `Z3+3` control preserved its prior 20,520-byte canonical spec
 and digest, and the safe-copy full Cuntz regression remained positive. The
-real order-fourteen compilation is now running from frozen commit `6e008955`
-and has returned from its fresh 239/239 exact-invariant replay and invariant
-wrapper before entering the 1,793-check Cuntz endomorphism replay. In the rho
-orthogonality block, pair `1 x 16` alone took about 2,243 seconds; a frozen
-fixed-workload probe makes pairs `1 x 5` through `1 x 14` only about 34 seconds
-in total, isolating the adjacent 5,880-product pair `1 x 15` at about 2,309
-seconds. Process sampling places the long interval in FLINT `QQBar` binary
-operations and polynomial factorization, not in an idle outer loop. The
-current compiler therefore feeds every 64 completed coefficient products into
-the existing exponential wall-time backoff, exposing the active pair,
-operand sizes, operation, and completed inner work without changing the
-1,793-check denominator or flooding short controls. It remains known-heavy—
-57,738 emitted F coordinates followed, if compilation returns, by 13,371,512
-pentagon predicates—and no complete F or category is yet claimed.
+The original order-fourteen compilation remains running from frozen commit
+`6e008955` as an unchanged algorithmic control. It returned from its fresh
+239/239 exact-invariant replay and invariant wrapper before entering the
+1,793-check Cuntz endomorphism replay. In the rho-orthogonality block, pair
+`1 x 16` alone took about 2,243 seconds; a frozen fixed-workload probe makes
+pairs `1 x 5` through `1 x 14` only about 34 seconds in total, isolating the
+adjacent 5,880-product pair `1 x 15` at about 2,309 seconds. Process sampling
+places the long interval in FLINT `QQBar` binary operations and polynomial
+factorization, not in an idle outer loop.
+
+The current compiler keeps the same exact Cuntz reduction but, only inside
+rho orthogonality, groups identical exact operand pairs and coefficient
+signatures before evaluating them. A frozen `1 x 15` differential reduced the
+same 5,880 matched contributions to 28 unique exact products and returned the
+same literal zero in about 61 seconds rather than about 2,428 seconds. A
+six-pair matrix, including exact-zero and exact-one diagonal/off-diagonal
+cases, agreed with the ordinary implementation where both were evaluated and
+exposed dynamically backed-off progress within its largest grouped product
+and signature sets. The complete Z3 regression retained its prior canonical
+20,520/20,530-byte outputs, 5,346 pentagons per orientation, and mutation
+negatives. Frozen commit `4bd09738` is now replaying the exact Z14 artifact
+before attempting the full 1,793-check workload. These controls establish a
+promising exact optimization and an observable full candidate, not full
+784-pair equivalence or a returned complete F presentation. The continuation
+remains known-heavy—57,738 emitted F coordinates followed, if compilation
+returns, by 13,371,512 pentagon predicates—and no category is yet claimed.
 
 External-source reproduction remains a parallel benchmark/evidence program.
 It is not a prerequisite for trial search or for improving the live
@@ -426,11 +438,12 @@ resource and authority boundaries.
   survivor and now one clean formal exact-invariant artifact. The formal build
   and its independent 239/239 persistence replay returned positively, but the
   artifact is only compiler input and is neither resume state nor database
-  input. Frozen commit `6e008955` is presently replaying those bytes before
-  complete F construction; it has not returned a complete presentation,
-  positive matrix-pentagon receipt, identity result, or retained category
-  root. The direct consumer and qualified verifier handoff are covered by
-  low-order controls, but no Z14 category verdict follows.
+  input. Frozen commit `6e008955` remains the running ordinary-algorithm
+  control, while frozen `4bd09738` is the grouped-exact full candidate; neither
+  has returned a complete presentation, positive matrix-pentagon receipt,
+  identity result, or retained category root. The direct consumer and
+  qualified verifier handoff are covered by low-order controls, but no Z14
+  category verdict follows.
 - Claim-scoped code volume remains large. Classification alone is not a
   maintenance or retention result: obsolete owner/backend/glue/test chains
   must be physically removed after proposition-scoped non-weakening and

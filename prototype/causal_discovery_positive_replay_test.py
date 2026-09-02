@@ -101,6 +101,7 @@ def main():
             for row in body["implementation"]["body"]["components"]}
         assert "prototype/jl/src/AtlasFIndependent.jl" in component_names
         assert "prototype/jl/src/AtlasRIndependent.jl" in component_names
+        assert set(REPLAY.INDEPENDENT_C6._COMPONENT_FILES) <= component_names
         assert "prototype/jl/src/Verify.jl" not in component_names
         assert "prototype/jl/verify_local_batch.jl" not in component_names
         assert all(body[field] is False for field in REPLAY._FALSE_AUTHORITIES)
@@ -123,6 +124,15 @@ def main():
         CAMPAIGN.validate_campaign(campaign, root=root, repo=REPO)
         clean = CAMPAIGN.source_blind_environment(
             campaign, hostile, root=root, repo=REPO)
+        incomplete_sources = dict(sources)
+        del incomplete_sources[
+            "prototype/jl/scientific_exact_verifier_progress.jl"]
+        unavailable = REPLAY.INDEPENDENT_C6._run_math(
+            contradictory_raw, "fusion_category", body["runtime"],
+            implementation_snapshot=incomplete_sources, environment=clean)
+        assert unavailable["outcome"] == "IMPLEMENTATION_FAILURE"
+        assert unavailable["detail"] == (
+            "the independent C6 source snapshot is incomplete")
         contradicted = REPLAY.INDEPENDENT_C6._run_math(
             contradictory_raw, "fusion_category", body["runtime"],
             implementation_snapshot=sources, environment=clean)

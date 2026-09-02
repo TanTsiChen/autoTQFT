@@ -33,14 +33,20 @@ The current executable slice is:
 
 1. keep the exact Z14 continuation under one-to-one observation. The
    `68c22497` formal rebuild and independent 239/239 persistence replay have
-   returned a deeply reopened exact-invariant artifact; frozen commit
-   `6e008955` has replayed those same bytes and is now inside its 1,793-check
-   Cuntz endomorphism stage before complete F compilation. Two consecutive
-   rho orthogonality pairs each consumed about 37--39 minutes in exact `QQBar`
-   multiplication. The current main implementation adds dynamically backed-
-   off coefficient-product observations to that existing phase; performance
-   alternatives remain fixed-workload exact differentials, not replacements
-   selected from timing alone.
+   returned a deeply reopened exact-invariant artifact. Frozen commit
+   `6e008955` remains inside its 1,793-check Cuntz endomorphism stage as the
+   unchanged algorithmic control; two consecutive rho-orthogonality pairs
+   each consumed about 37--39 minutes in exact `QQBar` multiplication. The
+   current main implementation groups repeated exact operand pairs and
+   coefficient signatures only inside that block while preserving the same
+   Cuntz reductions and exact final comparison. A fixed `1 x 15` differential,
+   a six-pair zero/one matrix, and the complete Z3 regression are positive;
+   dynamically backed-off grouped-product/signature progress makes the inner
+   work observable. Frozen commit `4bd09738` is the running full-workload
+   candidate. It has not yet established full 784-pair equivalence or returned
+   complete F. Performance selection therefore remains conditional on exact
+   fixed-workload differentials and the terminal full result, never timing
+   alone.
    If that compilation returns, continue its exact spec into the existing
    qualified matrix-pentagon verifier rather than starting another solver arm.
    The thin consumer is positive on a `Z1+1` exact control, the generalized

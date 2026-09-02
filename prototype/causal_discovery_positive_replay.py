@@ -38,7 +38,7 @@ SCHEMA_PATH = os.path.join(
     _HERE, "schemas",
     "causal_discovery_positive_independent_replay_v1_candidate.schema.json")
 
-_COMPONENT_FILES = (
+_LOCAL_COMPONENT_FILES = (
     "prototype/causal_discovery_positive_replay.py",
     "prototype/causal_discovery_positive.py",
     "prototype/discovery_candidate_context.py",
@@ -50,18 +50,14 @@ _COMPONENT_FILES = (
     "prototype/db_schema.py",
     "prototype/discovery_campaign.py",
     "prototype/theory_candidate.py",
-    "prototype/jl/scientific_cr1_independent_c6_driver.jl",
-    "prototype/jl/exact_runtime_probe.jl",
-    "prototype/jl/src/Exact.jl",
-    "prototype/jl/src/AtlasFIndependent.jl",
-    "prototype/jl/src/AtlasRIndependent.jl",
-    "prototype/jl/Project.toml",
-    "prototype/jl/Manifest.toml",
     "prototype/schemas/spec_v3.schema.json",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/exact_runtime_attestation_v2.schema.json",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
 )
+_COMPONENT_FILES = _LOCAL_COMPONENT_FILES + tuple(
+    relative for relative in INDEPENDENT_C6._COMPONENT_FILES
+    if relative not in _LOCAL_COMPONENT_FILES)
 
 _FALSE_AUTHORITIES = (
     "solution_family_exhaustion_authority", "coverage_authority",

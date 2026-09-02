@@ -249,13 +249,22 @@ An exact invariant remains compiler input rather than category evidence until
 complete F construction and qualified matrix-pentagon verification return
 positively.
 
+Within complete-F construction, rho-orthogonality may group repeated exact
+operand pairs and repeated coefficient multisets before their literal-zero
+comparison. This is a local exact-arithmetic evaluation strategy: it preserves
+every matched Cuntz-word contribution and does not create a second compiler,
+verification route, checkpoint type, or authority boundary. Fixed-workload
+exact differentials select such an optimization; elapsed time alone does not.
+
 The Cuntz endomorphism replay also keeps its existing outer scientific
 denominator while exposing long rho-orthogonality multiplication internally.
-Every 64 completed coefficient products updates a non-counting active
-coordinate through the same exponential wall-time throttle; short pairs emit
-no periodic noise, while a long pair reports its indices, operand term counts,
-operation, and completed inner work. These events have no verdict, execution,
-resume, or artifact authority and do not substitute for exact return.
+Classification can update a non-counting active coordinate after each 64
+matched contributions; unique exact products and coefficient signatures then
+report their active/returned ordinals through the same exponential wall-time
+throttle. Short pairs emit no periodic noise, while a long pair exposes its
+indices, operand term counts, exact stage, and completed inner work. These
+events have no verdict, execution, resume, or artifact authority and do not
+substitute for exact return.
 
 Migration is proposition-scoped:
 

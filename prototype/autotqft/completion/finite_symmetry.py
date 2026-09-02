@@ -18,7 +18,7 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.search import braided_ty_v4 as BRAIDED_TY_V4
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
-from autotqft.search import pointed_quadratic_v4 as POINTED_QUADRATIC_V4
+from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.verification import scalar_spec as SPEC
 
 
@@ -206,9 +206,22 @@ def complete_pointed_quadratic_v4(
     """Compile one labelled V4 quadratic-form parameter into complete N/F/R."""
     return _complete_finite_symmetry_parameter_category(
         candidate_raw, root=root, source_mode=source_mode,
-        constructor=POINTED_QUADRATIC_V4,
+        constructor=POINTED_QUADRATIC.V4,
         label="pointed quadratic-form V4",
         origin_suffix=lambda parameter: parameter["body"]["parameter_code"],
         completion_detail=(
             "one frozen V4 quadratic-form parameter materialized one "
+            "complete unverified exact N/F/R presentation"))
+
+
+def complete_pointed_quadratic_z2_z4(
+        candidate_raw, *, root, source_mode="source_blind_discovery"):
+    """Compile one Z2 x Z4 quadratic-form parameter into complete N/F/R."""
+    return _complete_finite_symmetry_parameter_category(
+        candidate_raw, root=root, source_mode=source_mode,
+        constructor=POINTED_QUADRATIC.Z2_Z4,
+        label="pointed quadratic-form Z2 x Z4",
+        origin_suffix=lambda parameter: parameter["body"]["parameter_code"],
+        completion_detail=(
+            "one frozen Z2 x Z4 quadratic-form parameter materialized one "
             "complete unverified exact N/F/R presentation"))

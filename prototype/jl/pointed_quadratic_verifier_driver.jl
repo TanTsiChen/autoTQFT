@@ -1,5 +1,5 @@
 #!/usr/bin/env julia
-"""Replay a finite manifest of V4 quadratic-form specs in the canonical verifier.
+"""Replay a finite manifest of pointed quadratic specs in the canonical verifier.
 
 The manifest is test-only input with rows ``{"path": ..., "expected": ...}``.
 It supplies no parameter formula or answer to the verifier.  Every path is
@@ -12,21 +12,28 @@ import JSON
 
 function main()
     length(ARGS) == 1 || error(
-        "usage: pointed_quadratic_v4_verifier_driver.jl MANIFEST.json")
+        "usage: pointed_quadratic_verifier_driver.jl MANIFEST.json")
 
     manifest = JSON.parsefile(ARGS[1])
     manifest isa AbstractDict ||
-        error("pointed quadratic V4 manifest is not an object")
-    Set(keys(manifest)) == Set(["schema", "rows"]) ||
-        error("pointed quadratic V4 manifest fields changed")
+        error("pointed quadratic manifest is not an object")
+    Set(keys(manifest)) == Set(["schema", "expected_counts", "rows"]) ||
+        error("pointed quadratic manifest fields changed")
     manifest["schema"] ==
-        "pointed-quadratic-v4-verifier-manifest@test-v1" ||
-        error("pointed quadratic V4 manifest schema changed")
+        "pointed-quadratic-verifier-manifest@test-v1" ||
+        error("pointed quadratic manifest schema changed")
+    expected_counts = manifest["expected_counts"]
+    expected_counts isa AbstractDict ||
+        error("pointed quadratic expected counts changed")
+    Set(keys(expected_counts)) == Set(["PROVED", "DISPROVED"]) ||
+        error("pointed quadratic expected count fields changed")
+    all(value isa Integer && value >= 0 for value in values(expected_counts)) ||
+        error("pointed quadratic expected count values changed")
     rows = manifest["rows"]
     rows isa AbstractVector ||
-        error("pointed quadratic V4 manifest rows changed")
-    length(rows) == 33 ||
-        error("pointed quadratic V4 manifest denominator changed")
+        error("pointed quadratic manifest rows changed")
+    length(rows) == sum(values(expected_counts)) ||
+        error("pointed quadratic manifest denominator changed")
 
     proved = 0
     disproved = 0
@@ -49,10 +56,12 @@ function main()
             disproved += 1
         end
     end
-    proved == 32 || error("pointed quadratic V4 proved denominator changed")
-    disproved == 1 || error("pointed quadratic V4 negative control changed")
+    proved == expected_counts["PROVED"] ||
+        error("pointed quadratic proved denominator changed")
+    disproved == expected_counts["DISPROVED"] ||
+        error("pointed quadratic negative denominator changed")
     println(
-        "pointed_quadratic_v4_verifier_driver: PASS proved=", proved,
+        "pointed_quadratic_verifier_driver: PASS proved=", proved,
         " disproved=", disproved)
 end
 

@@ -268,8 +268,8 @@ prototype/autotqft/search/pointed_bicharacter_experiment_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_proposer.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_proposer_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_response.py,claim-scoped
-prototype/autotqft/search/pointed_quadratic_v4.py,live-core
-prototype/autotqft/search/pointed_quadratic_v4_test.py,claim-scoped
+prototype/autotqft/search/pointed_quadratic.py,live-core
+prototype/autotqft/search/pointed_quadratic_test.py,claim-scoped
 prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/closed_scalar.py,live-core
 prototype/autotqft/verification/environment.py,live-core
@@ -688,7 +688,7 @@ prototype/jl/matrix_hexagon_test.jl,claim-scoped
 prototype/jl/matrix_relative_coefficient_home_experiment.jl,claim-scoped
 prototype/jl/matrix_relative_coefficient_home_experiment_test.jl,claim-scoped
 prototype/jl/own_canon_scalar_reference_identity_batch_driver.jl,claim-scoped
-prototype/jl/pointed_quadratic_v4_verifier_driver.jl,claim-scoped
+prototype/jl/pointed_quadratic_verifier_driver.jl,claim-scoped
 prototype/jl/positive_completeness_test.jl,claim-scoped
 prototype/jl/r4_certify.jl,claim-scoped
 prototype/jl/refinement_artifact_replay.jl,claim-scoped

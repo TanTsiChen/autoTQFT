@@ -18,9 +18,13 @@ from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import braided_ty_v4 as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED
-from autotqft.search import pointed_quadratic_v4 as POINTED_QUADRATIC
+from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
 from autotqft.verification import finite_symmetry as VERIFICATION
 from autotqft.evidence import finite_symmetry as RESULT
+
+
+POINTED_QUADRATIC = POINTED_QUADRATIC_MODULE.V4
+POINTED_QUADRATIC_Z2_Z4 = POINTED_QUADRATIC_MODULE.Z2_Z4
 
 
 def _rejects(action, label):
@@ -155,6 +159,13 @@ def _run(candidate_file, source, output, operations):
 
 
 def main():
+    result_schema = CI.loads_exact_json(
+        RESULT._SCHEMA_PATH.read_text(encoding="utf-8"))
+    assert set(result_schema["properties"]["body"]["properties"]
+               ["parameter_schema"]["enum"]) == set(RESULT._FAMILIES)
+    assert {
+        family["route"] for family in RESULT._FAMILIES.values()
+    } == VERIFICATION.SUPPORTED_CONSTRUCTOR_ROUTES
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
         assert RESULT.main([]) == 0
@@ -285,7 +296,10 @@ def main():
                 ("ty", BRAIDED_TY.all_parameters()[0], BRAIDED_TY,
                  (28, 106, 19)),
                 ("quadratic", POINTED_QUADRATIC.build_parameter([1, 3], 1),
-                 POINTED_QUADRATIC, (16, 27, 9))):
+                 POINTED_QUADRATIC, (16, 27, 9)),
+                ("quadratic-z2-z4",
+                 POINTED_QUADRATIC_Z2_Z4.build_parameter([1, 1], 1),
+                 POINTED_QUADRATIC_Z2_Z4, (64, 343, 49))):
             candidate_file, _candidate = _write_source(
                 source, stem, parameter, constructor,
                 "deterministic_enumerator", stem + "-test@v1")
@@ -321,7 +335,7 @@ def main():
 
     print(
         "autotqft.evidence.finite_symmetry_test: PASS "
-        "families=3 complete=true qualified_verifier=true identity=true "
+        "families=4 complete=true qualified_verifier=true identity=true "
         "production_vertical=1 atomic=true resume=false authority=false")
 
 

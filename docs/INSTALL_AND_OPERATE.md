@@ -115,7 +115,7 @@ vertical can be checked with:
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_v4_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_experiment_test

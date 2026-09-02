@@ -14,7 +14,7 @@ from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import reference as REFERENCE
 from autotqft.search import braided_ty_v4 as BRAIDED_TY_V4
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
-from autotqft.search import pointed_quadratic_v4 as POINTED_QUADRATIC_V4
+from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.verification import closed_scalar as CLOSED
 from autotqft.verification import receipt as RECEIPT
 
@@ -23,6 +23,12 @@ ClosedObjectRejected = CLOSED.ClosedScalarRejected
 ClosedObjectUnavailable = CLOSED.ClosedScalarUnavailable
 KERNEL_SCHEMA = CLOSED.KERNEL_SCHEMA
 KERNEL_SCOPE = CLOSED.KERNEL_SCOPE
+SUPPORTED_CONSTRUCTOR_ROUTES = frozenset({
+    POINTED_BICHARACTER.CONSTRUCTOR_ROUTE,
+    BRAIDED_TY_V4.CONSTRUCTOR_ROUTE,
+    POINTED_QUADRATIC.V4.CONSTRUCTOR_ROUTE,
+    POINTED_QUADRATIC.Z2_Z4.CONSTRUCTOR_ROUTE,
+})
 
 
 class FiniteSymmetryVerificationRejected(ValueError):
@@ -134,11 +140,7 @@ def verify_complete_presentation(batch, proposal_id, *, environment=None):
     reference, raw = batch.proposal(proposal_id)
     body = request["body"]
     if (
-            body["solver_route_profile"] not in {
-                POINTED_BICHARACTER.CONSTRUCTOR_ROUTE,
-                BRAIDED_TY_V4.CONSTRUCTOR_ROUTE,
-                POINTED_QUADRATIC_V4.CONSTRUCTOR_ROUTE,
-            } or
+            body["solver_route_profile"] not in SUPPORTED_CONSTRUCTOR_ROUTES or
             body["target_profile"] !=
                 "braided-fusion-category-validity@v1" or
             body["presentation_profile"] !=

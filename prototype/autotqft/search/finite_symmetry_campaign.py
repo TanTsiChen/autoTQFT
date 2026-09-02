@@ -39,7 +39,7 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import spine as SPINE
 from autotqft.search import candidate as CANDIDATE
 from . import braided_ty_v4 as BRAIDED_TY
-from . import pointed_quadratic_v4 as POINTED_QUADRATIC
+from . import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.evidence import finite_symmetry as BRIDGE
 
 
@@ -93,7 +93,7 @@ def _braided_ty_key(parameter):
 
 _FAMILIES = MappingProxyType({
     "pointed-quadratic-v4": MappingProxyType({
-        "constructor": POINTED_QUADRATIC,
+        "constructor": POINTED_QUADRATIC.V4,
         "parameter_key": _pointed_quadratic_key,
         "producer_ruleset": "v4-quadratic-form-lexicographic@v1",
         "coordinate_counts": (16, 27, 9),

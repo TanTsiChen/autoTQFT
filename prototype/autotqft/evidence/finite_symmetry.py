@@ -37,7 +37,7 @@ from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import braided_ty_v4 as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED
-from autotqft.search import pointed_quadratic_v4 as POINTED_QUADRATIC
+from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.verification import finite_symmetry as VERIFICATION
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import scalar_spec as SPEC
@@ -104,10 +104,15 @@ _FAMILIES = MappingProxyType({
         "complete": COMPLETION.complete_braided_ty_v4,
         "route": BRAIDED_TY.CONSTRUCTOR_ROUTE,
     }),
-    POINTED_QUADRATIC.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": POINTED_QUADRATIC,
+    POINTED_QUADRATIC.V4.PARAMETER_SCHEMA: MappingProxyType({
+        "constructor": POINTED_QUADRATIC.V4,
         "complete": COMPLETION.complete_pointed_quadratic_v4,
-        "route": POINTED_QUADRATIC.CONSTRUCTOR_ROUTE,
+        "route": POINTED_QUADRATIC.V4.CONSTRUCTOR_ROUTE,
+    }),
+    POINTED_QUADRATIC.Z2_Z4.PARAMETER_SCHEMA: MappingProxyType({
+        "constructor": POINTED_QUADRATIC.Z2_Z4,
+        "complete": COMPLETION.complete_pointed_quadratic_z2_z4,
+        "route": POINTED_QUADRATIC.Z2_Z4.CONSTRUCTOR_ROUTE,
     }),
 })
 

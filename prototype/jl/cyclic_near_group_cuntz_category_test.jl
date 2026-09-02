@@ -65,6 +65,45 @@ Cuntz._iszero_element(
     Cuntz._subtract(batch_replay, batch_source), 2) ||
     error("Cuntz matched-product observation changed exact multiplication")
 
+grouped_batch_observations = Int[]
+grouped_batch_stages = Any[]
+grouped_batch_replay = Cuntz._multiply_grouped_exact(
+    batch_source, Cuntz._one_element();
+    matched_contribution_advance=
+        count -> push!(grouped_batch_observations, count),
+    grouped_stage_advance=
+        coordinate -> push!(grouped_batch_stages, coordinate))
+grouped_batch_observations == [64] ||
+    error("grouped Cuntz matched-contribution observation changed")
+Cuntz._iszero_element(
+    Cuntz._subtract(grouped_batch_replay, batch_source), 2) ||
+    error("grouped Cuntz multiplication changed exact output")
+last(grouped_batch_stages) == (
+    "GROUPED_EXACT_MULTIPLY_RETURNED",
+    "matched_contributions", 64,
+    "unique_operand_coefficients", 1,
+    "unique_operand_pairs", 1,
+    "unique_signatures", 1,
+    "output_keys", 64,
+    "retained_output_keys", 64) ||
+    error("grouped Cuntz multiplication accounting changed")
+
+sqrt_two = sqrt(Cuntz.Q(2))
+cancelling_left = Cuntz._sum_elements([
+    Cuntz._rank_one((1,), (2,), sqrt_two),
+    Cuntz._rank_one((1,), (4,), Cuntz.Q(1)),
+])
+cancelling_right = Cuntz._sum_elements([
+    Cuntz._rank_one((2,), (3,), Cuntz.Q(1)),
+    Cuntz._rank_one((4,), (3,), -sqrt_two),
+])
+cancelling_baseline = Cuntz._multiply(
+    cancelling_left, cancelling_right)
+cancelling_grouped = Cuntz._multiply_grouped_exact(
+    cancelling_left, cancelling_right)
+isempty(cancelling_baseline.terms) && isempty(cancelling_grouped.terms) ||
+    error("grouped Cuntz multiplication changed exact cancellation")
+
 depth_two_identity = Cuntz._sum_elements(
     Cuntz._rank_one((left, right), (left, right))
     for left in 1:alphabet_size, right in 1:alphabet_size)

@@ -281,6 +281,135 @@ function _multiply(
     _CuntzElement(terms)
 end
 
+const _CoefficientPair = Tuple{Int,Int}
+const _CoefficientSignature = Tuple{Vararg{NTuple{3,Int}}}
+
+"""Multiply after grouping exactly repeated coefficient sums.
+
+The ordinary Cuntz word reduction is unchanged.  Instead of normalizing one
+`QQBar` sum after every matched term pair, this path first records the exact
+coefficient-pair multiset for each output word.  Equal multisets are evaluated
+once and their exact `QQBar` result is reused.  `Dict{Exact,...}` uses exact
+algebraic-number equality, so the grouping is an optimization only; it cannot
+identify unequal coefficients or replace the final exact zero test.
+"""
+function _multiply_grouped_exact(
+        first::_CuntzElement,
+        second::_CuntzElement;
+        matched_contribution_advance=nothing,
+        grouped_stage_advance=nothing)
+    report(coordinate) = grouped_stage_advance === nothing ?
+        nothing : grouped_stage_advance(coordinate)
+    coefficient_ids = Dict{Exact,Int}()
+    coefficients = Exact[]
+    coefficient_id = function(value)
+        identifier = get(coefficient_ids, value, 0)
+        if identifier == 0
+            push!(coefficients, value)
+            identifier = length(coefficients)
+            coefficient_ids[value] = identifier
+        end
+        identifier
+    end
+    left_terms = [
+        (key, coefficient_id(value)) for (key, value) in first.terms]
+    right_terms = [
+        (key, coefficient_id(value)) for (key, value) in second.terms]
+
+    contributions = Dict{_Monomial,Dict{_CoefficientPair,Int}}()
+    matched_count = 0
+    for ((u, v), left_id) in left_terms
+        for ((x, y), right_id) in right_terms
+            if _matching_prefix(v, x)
+                tail = _suffix(x, length(v))
+                key = ((u..., tail...), y)
+            elseif _matching_prefix(x, v)
+                tail = _suffix(v, length(x))
+                key = (u, (y..., tail...))
+            else
+                continue
+            end
+            pair = (left_id, right_id)
+            counts = get!(contributions, key) do
+                Dict{_CoefficientPair,Int}()
+            end
+            counts[pair] = get(counts, pair, 0) + 1
+            matched_count += 1
+            if matched_contribution_advance !== nothing &&
+                    matched_count % 64 == 0
+                matched_contribution_advance(matched_count)
+            end
+        end
+    end
+
+    signatures = Dict{_CoefficientSignature,Vector{_Monomial}}()
+    product_pairs = Set{_CoefficientPair}()
+    for (key, counts) in contributions
+        signature = Tuple(sort!(NTuple{3,Int}[
+            (pair[1], pair[2], count) for (pair, count) in counts]))
+        push!(get!(signatures, signature) do
+            _Monomial[]
+        end, key)
+        union!(product_pairs, keys(counts))
+    end
+    report((
+        "GROUPED_EXACT_CLASSIFICATION_RETURNED",
+        "matched_contributions", matched_count,
+        "unique_operand_coefficients", length(coefficients),
+        "unique_operand_pairs", length(product_pairs),
+        "unique_signatures", length(signatures),
+        "output_keys", length(contributions)))
+
+    products = Dict{_CoefficientPair,Exact}()
+    ordered_pairs = sort!(collect(product_pairs))
+    for (ordinal, pair) in enumerate(ordered_pairs)
+        report((
+            "ACTIVE_UNIQUE_COEFFICIENT_PRODUCT", ordinal,
+            "product_count", length(ordered_pairs)))
+        products[pair] =
+            coefficients[pair[1]] * coefficients[pair[2]]
+        report((
+            "UNIQUE_COEFFICIENT_PRODUCT_RETURNED", ordinal,
+            "product_count", length(ordered_pairs)))
+    end
+
+    weighted_products = Dict{NTuple{3,Int},Exact}()
+    terms = Dict{_Monomial,Exact}()
+    ordered_signatures = sort!(collect(keys(signatures)))
+    for (ordinal, signature) in enumerate(ordered_signatures)
+        report((
+            "ACTIVE_UNIQUE_COEFFICIENT_SIGNATURE", ordinal,
+            "signature_count", length(ordered_signatures),
+            "signature_terms", length(signature)))
+        value = Q(0)
+        for entry in signature
+            left_id, right_id, multiplicity = entry
+            weighted = get!(weighted_products, entry) do
+                product = products[(left_id, right_id)]
+                multiplicity == 1 ? product : Q(multiplicity) * product
+            end
+            value += weighted
+        end
+        if !iszero(value)
+            for key in signatures[signature]
+                terms[key] = value
+            end
+        end
+        report((
+            "UNIQUE_COEFFICIENT_SIGNATURE_RETURNED", ordinal,
+            "signature_count", length(ordered_signatures)))
+    end
+    report((
+        "GROUPED_EXACT_MULTIPLY_RETURNED",
+        "matched_contributions", matched_count,
+        "unique_operand_coefficients", length(coefficients),
+        "unique_operand_pairs", length(ordered_pairs),
+        "unique_signatures", length(ordered_signatures),
+        "output_keys", length(contributions),
+        "retained_output_keys", length(terms)))
+    _CuntzElement(terms)
+end
+
 function _sum_elements(elements)
     terms = Dict{_Monomial,Exact}()
     for element in elements
@@ -800,17 +929,21 @@ function _build_context(invariants, advance, progress)
             "left_terms", length(rho_adjoints[left].terms),
             "right_terms", length(rho_images[right].terms))
         progress === nothing || advance((
-            pair_profile..., "EXACT_MULTIPLY",
-            "coefficient_products_completed", 0);
+            pair_profile..., "GROUPED_EXACT_MULTIPLY",
+            "matched_contributions_classified", 0);
             observe_only=true, periodic_only=true)
-        matched_batch_advance = progress === nothing ? nothing :
+        matched_contribution_advance = progress === nothing ? nothing :
             completed -> advance((
-                pair_profile..., "EXACT_MULTIPLY",
-                "coefficient_products_completed", completed);
+                pair_profile..., "GROUPED_EXACT_MULTIPLY",
+                "matched_contributions_classified", completed);
                 observe_only=true, periodic_only=true)
-        product = _multiply(
+        grouped_stage_advance = progress === nothing ? nothing :
+            coordinate -> advance((pair_profile..., coordinate...);
+                observe_only=true, periodic_only=true)
+        product = _multiply_grouped_exact(
             rho_adjoints[left], rho_images[right];
-            matched_batch_advance=matched_batch_advance)
+            matched_contribution_advance=matched_contribution_advance,
+            grouped_stage_advance=grouped_stage_advance)
         progress === nothing || advance((
             pair_profile..., "SCALAR_REDUCTION",
             "product_terms", length(product.terms));

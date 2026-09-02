@@ -236,7 +236,7 @@ function _decode_exact_vector(value, order, label)
         for (index, entry) in enumerate(value)]
 end
 
-function _derived_invariants(body)
+function _derived_invariants(body; progress=nothing)
     order = _machine_positive_integer(body["order"], "order")
     multiplicity = _machine_positive_integer(
         body["multiplicity"], "multiplicity")
@@ -268,7 +268,7 @@ function _derived_invariants(body)
     )
     try
         CyclicNearGroupCuntzCategory.validate_cyclic_near_group_invariants(
-            invariants)
+            invariants; progress=progress)
     catch error
         if error isa ErrorException && startswith(
                 error.msg, "cyclic near-group Cuntz construction:")
@@ -280,7 +280,7 @@ function _derived_invariants(body)
 end
 
 """Validate one parsed artifact and return its exact compiler input."""
-function validate_exact_invariant_artifact(document)
+function validate_exact_invariant_artifact(document; progress=nothing)
     _fields(document, _TOP_FIELDS, "artifact")
     document["schema"] == SCHEMA || _reject("schema changed")
     document["artifact_id"] isa String || _reject("artifact ID is not a string")
@@ -311,22 +311,19 @@ function validate_exact_invariant_artifact(document)
     _fields(authorities, Set(_FALSE_AUTHORITIES), "authority boundaries")
     all(authorities[field] === false for field in _FALSE_AUTHORITIES) ||
         _reject("artifact gained authority")
-    invariants = _derived_invariants(body)
+    invariants = _derived_invariants(body; progress=progress)
     document["artifact_id"] == _artifact_id(body) ||
         _reject("artifact ID does not bind the exact body")
 
     (document = document, invariants = invariants)
 end
 
-"""Build one authority-free exact invariant artifact from validated values."""
-function build_exact_invariant_artifact(
+function _exact_invariant_document(
         invariants;
         pairing_parameter,
         ansatz_key,
         producer_kind,
         producer_ruleset)
-    CyclicNearGroupCuntzCategory.validate_cyclic_near_group_invariants(
-        invariants)
     order = invariants.order
     parameter = _canonical_pairing_parameter(pairing_parameter, order)
     root = root_of_unity(CyclicNearGroupCuntzCategory.Q, order)
@@ -371,12 +368,54 @@ function build_exact_invariant_artifact(
         "authorities" => Dict{String,Any}(
             field => false for field in _FALSE_AUTHORITIES),
     )
-    document = Dict{String,Any}(
+    Dict{String,Any}(
         "schema" => SCHEMA,
         "artifact_id" => _artifact_id(body),
         "body" => body,
     )
-    validate_exact_invariant_artifact(document).document
+end
+
+"""Build one authority-free exact invariant artifact from exact values.
+
+The source equations are checked once before serialization.  Re-validating the
+freshly serialized body here would run the same expensive exact checker a
+second time without crossing a persistence or implementation boundary.
+"""
+function build_exact_invariant_artifact(
+        invariants;
+        pairing_parameter,
+        ansatz_key,
+        producer_kind,
+        producer_ruleset,
+        progress=nothing)
+    CyclicNearGroupCuntzCategory.validate_cyclic_near_group_invariants(
+        invariants; progress=progress)
+    _exact_invariant_document(
+        invariants;
+        pairing_parameter=pairing_parameter,
+        ansatz_key=ansatz_key,
+        producer_kind=producer_kind,
+        producer_ruleset=producer_ruleset)
+end
+
+"""Serialize invariants proved by the immediately preceding exactification.
+
+This private seam exists only so one in-process exact reconstruction is not
+proved repeatedly before its first atomic write.  Persisted bytes still cross
+`load_exact_invariant_artifact`, which performs a fresh full exact replay.
+"""
+function _build_exact_invariant_artifact_from_current_validation(
+        invariants;
+        pairing_parameter,
+        ansatz_key,
+        producer_kind,
+        producer_ruleset)
+    _exact_invariant_document(
+        invariants;
+        pairing_parameter=pairing_parameter,
+        ansatz_key=ansatz_key,
+        producer_kind=producer_kind,
+        producer_ruleset=producer_ruleset)
 end
 
 function _encoded_pairing(branch)
@@ -550,14 +589,16 @@ function _load_canonical_document(path)
 end
 
 """Write one canonical exact-invariant artifact to a fresh path."""
-function write_exact_invariant_artifact(path, document)
-    validated = validate_exact_invariant_artifact(document).document
+function write_exact_invariant_artifact(path, document; progress=nothing)
+    validated = validate_exact_invariant_artifact(
+        document; progress=progress).document
     _write_canonical_document(path, validated)
 end
 
 """Load canonical exact-invariant bytes with duplicate-key rejection."""
-function load_exact_invariant_artifact(path)
-    validate_exact_invariant_artifact(_load_canonical_document(path))
+function load_exact_invariant_artifact(path; progress=nothing)
+    validate_exact_invariant_artifact(
+        _load_canonical_document(path); progress=progress)
 end
 
 """Write one canonical equation-target artifact to a fresh path."""

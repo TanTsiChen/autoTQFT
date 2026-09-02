@@ -47,12 +47,22 @@ end
 
 @testset "exact cyclic near-group invariant artifact" begin
     n1 = n1_invariants()
+    build_progress = Any[]
     first_artifact = build_exact_invariant_artifact(
         n1;
         pairing_parameter=0,
         ansatz_key="z1-plus-1-generic-control",
         producer_kind="deterministic_constructor",
-        producer_ruleset="cyclic-near-group-artifact-control@v1")
+        producer_ruleset="cyclic-near-group-artifact-control@v1",
+        progress=event -> push!(build_progress, event))
+    @test count(
+        event -> event.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
+            event.state == "STARTED",
+        build_progress) == 1
+    @test count(
+        event -> event.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
+            event.state == "RETURNED",
+        build_progress) == 1
     second = build_exact_invariant_artifact(
         n1;
         pairing_parameter=0,
@@ -60,6 +70,13 @@ end
         producer_kind="deterministic_constructor",
         producer_ruleset="cyclic-near-group-artifact-control@v1")
     @test first_artifact == second
+    @test Artifact._build_exact_invariant_artifact_from_current_validation(
+        n1;
+        pairing_parameter=0,
+        ansatz_key="z1-plus-1-generic-control",
+        producer_kind="deterministic_constructor",
+        producer_ruleset="cyclic-near-group-artifact-control@v1") ==
+        first_artifact
     validated = validate_exact_invariant_artifact(first_artifact)
     @test validated.invariants == n1
     @test startswith(first_artifact["artifact_id"], Artifact.ID_PREFIX)
@@ -207,9 +224,16 @@ end
 
     mktempdir() do directory
         path = joinpath(directory, "invariants.json")
-        raw = write_exact_invariant_artifact(path, first_artifact)
+        write_progress = Any[]
+        raw = write_exact_invariant_artifact(
+            path, first_artifact;
+            progress=event -> push!(write_progress, event))
+        @test count(event -> event.state == "STARTED", write_progress) == 1
         @test read(path) == raw
-        @test load_exact_invariant_artifact(path).invariants == n1
+        load_progress = Any[]
+        @test load_exact_invariant_artifact(
+            path; progress=event -> push!(load_progress, event)).invariants == n1
+        @test count(event -> event.state == "STARTED", load_progress) == 1
         @test_throws Artifact.InvariantArtifactRejected write_exact_invariant_artifact(path, first_artifact)
 
         newline_path = joinpath(directory, "newline.json")

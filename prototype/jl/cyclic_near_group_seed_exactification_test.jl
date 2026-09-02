@@ -357,6 +357,16 @@ end
     z14_linear_seed = cyclic_phase_b_seed(
         z14_linear_branch, z14_turns;
         self_inverse_sign=1, precision_bits=256)
+    z14_fixed_phase = refine_cyclic_phase_seed(
+        z14_linear_branch, z14_turns;
+        self_inverse_sign=1,
+        precision_bits=256,
+        target_bits=72,
+        maximum_iterations=80,
+        maximum_residual_evaluations=4_500)
+    @test z14_fixed_phase.status == :CONVERGED
+    @test z14_fixed_phase.maximum_residual <= ldexp(big"1.0", -72)
+    @test z14_fixed_phase.residual_evaluations < 250
     z14_linear_progress = Any[]
     z14_linear = refine_linear_b_seed(
         z14_linear_branch, z14_linear_seed;

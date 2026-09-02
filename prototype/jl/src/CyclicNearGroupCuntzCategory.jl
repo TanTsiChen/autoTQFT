@@ -47,6 +47,7 @@ function _emit_progress(
             elapsed_nanoseconds = Int(now_ns - started_ns),
             scientific_authority = false,
             execution_authority = false,
+            category_authority = false,
             resume_authority = false,
             standalone_authority = false,
         ))
@@ -90,6 +91,7 @@ function _run_counted_progress_stage(
     started_ns = clock_ns()
     started_ns isa UInt64 || reject("progress clock must return UInt64")
     completed = Ref(0)
+    active_coordinate = Ref{Any}(nothing)
     stride = max(1, cld(max(total, 1), target_reports))
     next_report = Ref(stride)
     last_report_ns = Ref(started_ns)
@@ -98,6 +100,7 @@ function _run_counted_progress_stage(
         progress, phase, "STARTED", 0, total, started_ns;
         observed_ns=started_ns)
     advance = function(coordinate; observe_only::Bool=false)
+        active_coordinate[] = coordinate
         if observe_only
             progress === nothing && return nothing
             now = clock_ns()
@@ -155,6 +158,7 @@ function _run_counted_progress_stage(
         failed_ns >= started_ns || reject("progress clock moved backwards")
         _emit_progress(
             progress, phase, "FAILED", completed[], total, started_ns;
+            coordinate=active_coordinate[],
             observed_ns=failed_ns)
         rethrow(error)
     end
@@ -402,6 +406,66 @@ function validate_cyclic_near_group_base(
     nothing
 end
 
+function _visit_cyclic_near_group_b_equations(
+        visit, n, multiplicity, delta, pairing, a, b, c;
+        progress=nothing)
+    validate_cyclic_near_group_base(
+        n, multiplicity, delta, pairing, a, c)
+    length(b) == n || reject("b invariant vector shape changed")
+    for value in b
+        _require_exact(value, "b entry")
+    end
+
+    total = 1 + 3 * n + n^2
+    phase = "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS"
+    _run_counted_progress_stage(progress, phase, total) do advance
+        record = function(row)
+            coordinate = (row.equation, row.x, row.y)
+            advance(coordinate)
+            visit(row)
+        end
+        record((
+            equation = "B_ZERO", x = 0, y = -1,
+            residual = b[1] + inv(delta)))
+        for x in 0:(n - 1)
+            # Exact QQBar arithmetic can spend a long time inside one native
+            # operation.  Announce the bounded x-block before entering it so
+            # that a blocked residual is not mistaken for an unknown phase.
+            advance((
+                "X_EQUATION_BLOCK", x, "equation_count", n + 3);
+                observe_only=true)
+            record((
+                equation = "FOURIER", x = x, y = -1,
+                residual = _sum_exact(
+                    conj(pairing[x + 1, y + 1]) * b[y + 1]
+                    for y in 0:(n - 1)) -
+                    sqrt(Q(n)) * c * conj(b[x + 1])))
+            record((
+                equation = "CONJUGATION", x = x, y = -1,
+                residual = a[x + 1] * b[mod(-x, n) + 1] -
+                    conj(b[x + 1])))
+            record((
+                equation = "AUTOCORRELATION", x = x, y = -1,
+                residual = _sum_exact(
+                    b[mod(t + x, n) + 1] * conj(b[t + 1])
+                    for t in 0:(n - 1)) -
+                    (x == 0 ? Q(1) : Q(0)) + inv(delta)))
+            for y in 0:(n - 1)
+                record((
+                    equation = "CUBIC", x = x, y = y,
+                    residual = _sum_exact(
+                        b[mod(t + x, n) + 1] *
+                        b[mod(t + y, n) + 1] * conj(b[t + 1])
+                        for t in 0:(n - 1)) -
+                        conj(pairing[x + 1, y + 1]) *
+                        b[x + 1] * b[y + 1] +
+                        c / (delta * sqrt(Q(n)))))
+            end
+        end
+    end
+    nothing
+end
+
 """Return every exact residual in the remaining `b` equation system.
 
 The stable denominator is `1 + 3n + n^2`: one fixed `b(0)` equation, `n`
@@ -411,58 +475,22 @@ solver methods share exactly the same target while the full validator remains
 the only consumer that accepts a zero-residual solution.
 """
 function cyclic_near_group_b_equation_residuals(
-        n, multiplicity, delta, pairing, a, b, c)
-    validate_cyclic_near_group_base(
-        n, multiplicity, delta, pairing, a, c)
-    length(b) == n || reject("b invariant vector shape changed")
-    for value in b
-        _require_exact(value, "b entry")
-    end
-
+        n, multiplicity, delta, pairing, a, b, c; progress=nothing)
     residuals = NamedTuple{
         (:equation, :x, :y, :residual),
         Tuple{String,Int,Int,Exact}}[]
-    push!(residuals, (
-        equation = "B_ZERO", x = 0, y = -1,
-        residual = b[1] + inv(delta)))
-    for x in 0:(n - 1)
-        push!(residuals, (
-            equation = "FOURIER", x = x, y = -1,
-            residual = _sum_exact(
-                conj(pairing[x + 1, y + 1]) * b[y + 1]
-                for y in 0:(n - 1)) -
-                sqrt(Q(n)) * c * conj(b[x + 1])))
-        push!(residuals, (
-            equation = "CONJUGATION", x = x, y = -1,
-            residual = a[x + 1] * b[mod(-x, n) + 1] -
-                conj(b[x + 1])))
-        push!(residuals, (
-            equation = "AUTOCORRELATION", x = x, y = -1,
-            residual = _sum_exact(
-                b[mod(t + x, n) + 1] * conj(b[t + 1])
-                for t in 0:(n - 1)) -
-                (x == 0 ? Q(1) : Q(0)) + inv(delta)))
-        for y in 0:(n - 1)
-            push!(residuals, (
-                equation = "CUBIC", x = x, y = y,
-                residual = _sum_exact(
-                    b[mod(t + x, n) + 1] *
-                    b[mod(t + y, n) + 1] * conj(b[t + 1])
-                    for t in 0:(n - 1)) -
-                    conj(pairing[x + 1, y + 1]) *
-                    b[x + 1] * b[y + 1] +
-                    c / (delta * sqrt(Q(n)))))
-        end
-    end
-    length(residuals) == 1 + 3 * n + n^2 ||
-        reject("b equation denominator changed")
+    _visit_cyclic_near_group_b_equations(
+        row -> push!(residuals, row),
+        n, multiplicity, delta, pairing, a, b, c;
+        progress=progress)
     residuals
 end
 
-cyclic_near_group_b_equation_residuals(invariants) =
+cyclic_near_group_b_equation_residuals(invariants; progress=nothing) =
     cyclic_near_group_b_equation_residuals(
         invariants.order, invariants.multiplicity, invariants.delta,
-        invariants.pairing, invariants.a, invariants.b, invariants.c)
+        invariants.pairing, invariants.a, invariants.b, invariants.c;
+        progress=progress)
 
 """Check the exact Evans--Gannon `n'=n` cyclic near-group invariants.
 
@@ -470,7 +498,7 @@ This proves only that the supplied low-dimensional invariant tuple satisfies
 the compiler's exact source equations.  It does not prove the emitted F data;
 that remains the job of the general matrix pentagon verifier.
 """
-function validate_cyclic_near_group_invariants(invariants)
+function validate_cyclic_near_group_invariants(invariants; progress=nothing)
     _require_invariant_fields(invariants)
     n = invariants.order
     delta = invariants.delta
@@ -488,8 +516,9 @@ function validate_cyclic_near_group_invariants(invariants)
         "AUTOCORRELATION" => "equation 3.4 autocorrelation failed",
         "CUBIC" => "equation 3.4 cubic relation failed",
     )
-    for equation in cyclic_near_group_b_equation_residuals(
-            n, invariants.multiplicity, delta, pairing, a, b, c)
+    _visit_cyclic_near_group_b_equations(
+            n, invariants.multiplicity, delta, pairing, a, b, c;
+            progress=progress) do equation
         iszero(equation.residual) ||
             reject(equation_errors[equation.equation])
     end
@@ -830,7 +859,8 @@ function construct_cyclic_near_group_category(
         category=nothing,
         progress=nothing)
     _run_progress_stage(
-        () -> validate_cyclic_near_group_invariants(invariants), progress,
+        () -> validate_cyclic_near_group_invariants(
+            invariants; progress=progress), progress,
         "CUNTZ_INVARIANT_REPLAY", 1)
     n = invariants.order
     context_checks = 9 * n^2 + 2 * n + 1

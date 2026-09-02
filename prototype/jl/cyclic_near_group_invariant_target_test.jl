@@ -81,6 +81,25 @@ end
         for parameter in (1, 3, 5, 9, 11, 13))
     @test length(unique(branch_key.(n14))) == length(n14)
 
+    @test cyclic_automorphism_multipliers(14) == [1, 3, 5, 9, 11, 13]
+    @test cyclic_automorphism_indices(5, 2) == [0, 2, 4, 1, 3]
+    @test_throws ErrorException cyclic_automorphism_indices(14, 2)
+    n14_orbits = cyclic_branch_automorphism_orbits(n14)
+    @test length(n14_orbits) == 12
+    @test all(length(orbit) == 3 for orbit in n14_orbits)
+    @test sort(branch_key.(vcat(n14_orbits...))) ==
+          sort(branch_key.(n14))
+    for orbit in n14_orbits
+        representative = first(orbit)
+        @test all(
+            branch_automorphism_multiplier(representative, member) in
+                cyclic_automorphism_multipliers(14)
+            for member in orbit)
+    end
+    @test branch_automorphism_multiplier(n14[1], n14[2]) === nothing
+    @test_throws ErrorException cyclic_branch_automorphism_orbits(
+        CyclicNearGroupBranch[])
+
     repeated_n5 = enumerate_cyclic_near_group_branches(5)
     @test branch_signature.(repeated_n5) == branch_signature.(n5)
     for branch in vcat(n1, n3, n5, n14)
@@ -117,7 +136,15 @@ end
         @test any(
             row -> !iszero(row.residual),
             b_equation_residuals(branch, mutated))
-        @test_throws ErrorException complete_invariants(branch, mutated)
+        rejection_progress = Any[]
+        @test_throws ErrorException complete_invariants(
+            branch, mutated;
+            progress=event -> push!(rejection_progress, event))
+        failed = only(event for event in rejection_progress
+            if event.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
+               event.state == "FAILED")
+        @test failed.completed == 1
+        @test failed.coordinate == ("B_ZERO", 0, -1)
     end
 end
 

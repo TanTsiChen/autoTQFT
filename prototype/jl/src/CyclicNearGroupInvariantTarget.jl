@@ -22,6 +22,10 @@ using ..CyclicNearGroupCuntzCategory
 export CyclicNearGroupBranch,
        branch_key,
        b_equation_denominator,
+       cyclic_automorphism_multipliers,
+       cyclic_automorphism_indices,
+       branch_automorphism_multiplier,
+       cyclic_branch_automorphism_orbits,
        enumerate_cyclic_near_group_branches,
        b_equation_residuals,
        complete_invariants
@@ -54,6 +58,81 @@ function b_equation_denominator(order)
     order isa Int && !(order isa Bool) && order >= 1 ||
         reject("order must be a positive Int")
     1 + 3 * order + order^2
+end
+
+"""Return every automorphism multiplier of the cyclic group of given order."""
+function cyclic_automorphism_multipliers(order)
+    order isa Int && !(order isa Bool) && order >= 1 ||
+        reject("cyclic order must be a positive Int")
+    order == 1 && return [0]
+    [multiplier for multiplier in 1:(order - 1)
+     if gcd(multiplier, order) == 1]
+end
+
+"""Return the object-index image of one cyclic-group automorphism."""
+function cyclic_automorphism_indices(order, multiplier)
+    multipliers = cyclic_automorphism_multipliers(order)
+    multiplier isa Int && !(multiplier isa Bool) &&
+        multiplier in multipliers ||
+        reject("multiplier is not a cyclic-group automorphism")
+    [Int(mod(BigInt(multiplier) * value, order))
+     for value in 0:(order - 1)]
+end
+
+"""Return an exact automorphism carrying one base branch to another.
+
+This compares only the already exact `(pairing,a,c)` data.  A witness proves
+that solution search may use one representative for this branch orbit because
+pullback carries every full `b` solution bijectively to the other branch.  It
+does not assert that either branch has a solution or identify two categories.
+"""
+function branch_automorphism_multiplier(
+        left::CyclicNearGroupBranch, right::CyclicNearGroupBranch)
+    left.order == right.order &&
+        left.multiplicity == right.multiplicity &&
+        left.delta == right.delta && left.c == right.c || return nothing
+    order = left.order
+    for multiplier in cyclic_automorphism_multipliers(order)
+        image = cyclic_automorphism_indices(order, multiplier)
+        pairing_equal = all(
+            right.pairing[g + 1, h + 1] ==
+                left.pairing[image[g + 1] + 1, image[h + 1] + 1]
+            for g in 0:(order - 1), h in 0:(order - 1))
+        pairing_equal || continue
+        all(right.a[x + 1] == left.a[image[x + 1] + 1]
+            for x in 0:(order - 1)) && return multiplier
+    end
+    nothing
+end
+
+"""Partition one exact same-order branch denominator into automorphism orbits."""
+function cyclic_branch_automorphism_orbits(
+        branches::AbstractVector{<:CyclicNearGroupBranch})
+    isempty(branches) && reject("branch denominator must be nonempty")
+    order = first(branches).order
+    all(branch -> branch.order == order, branches) ||
+        reject("branch orbit input must have one cyclic order")
+    keys = branch_key.(branches)
+    length(unique(keys)) == length(keys) ||
+        reject("branch orbit input contains duplicate branches")
+
+    remaining = trues(length(branches))
+    orbits = Vector{Vector{CyclicNearGroupBranch}}()
+    for representative in eachindex(branches)
+        remaining[representative] || continue
+        orbit = CyclicNearGroupBranch[]
+        for candidate in eachindex(branches)
+            remaining[candidate] || continue
+            branch_automorphism_multiplier(
+                branches[representative], branches[candidate]) === nothing &&
+                continue
+            push!(orbit, branches[candidate])
+            remaining[candidate] = false
+        end
+        push!(orbits, orbit)
+    end
+    all(!, remaining) || reject("branch orbit partition is incomplete")
+    orbits
 end
 
 function _pairing_parameters(order, selected)
@@ -187,11 +266,12 @@ function enumerate_cyclic_near_group_branches(
 end
 
 """Evaluate the common exact residual target for one proposed `b` vector."""
-function b_equation_residuals(branch::CyclicNearGroupBranch, b)
+function b_equation_residuals(
+        branch::CyclicNearGroupBranch, b; progress=nothing)
     residuals =
         CyclicNearGroupCuntzCategory.cyclic_near_group_b_equation_residuals(
             branch.order, branch.multiplicity, branch.delta,
-            branch.pairing, branch.a, b, branch.c)
+            branch.pairing, branch.a, b, branch.c; progress=progress)
     length(residuals) == b_equation_denominator(branch.order) ||
         reject("exact residual denominator changed")
     residuals
@@ -204,7 +284,7 @@ complete N/F presentation and pass the independent matrix verifier.
 """
 function complete_invariants(
         branch::CyclicNearGroupBranch, b;
-        source_branch=branch_key(branch))
+        source_branch=branch_key(branch), progress=nothing)
     source_branch isa AbstractString && !isempty(source_branch) ||
         reject("source branch must be a nonempty string")
     invariants = (
@@ -218,7 +298,7 @@ function complete_invariants(
         source_branch = String(source_branch),
     )
     CyclicNearGroupCuntzCategory.validate_cyclic_near_group_invariants(
-        invariants)
+        invariants; progress=progress)
     invariants
 end
 

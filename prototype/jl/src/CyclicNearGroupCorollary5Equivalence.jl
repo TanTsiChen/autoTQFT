@@ -20,6 +20,7 @@ module CyclicNearGroupCorollary5Equivalence
 using SHA
 
 using ..CyclicNearGroupInvariantArtifact
+using ..CyclicNearGroupInvariantTarget
 using ..Solve
 
 export SCHEMA,
@@ -52,6 +53,7 @@ const _FALSE_AUTHORITIES = (
     "writer_authority",
     "product_authority",
 )
+const Target = CyclicNearGroupInvariantTarget
 
 struct Corollary5EquivalenceRejected <: Exception
     message::String
@@ -70,18 +72,6 @@ end
 _false_authorities() =
     Dict{String,Any}(field => false for field in _FALSE_AUTHORITIES)
 
-function _automorphism_multipliers(order::Int)
-    order >= 1 || reject("cyclic order must be positive")
-    order == 1 && return [0]
-    [multiplier for multiplier in 1:(order - 1)
-     if gcd(multiplier, order) == 1]
-end
-
-function _mapped_indices(order::Int, multiplier::Int)
-    [Int(mod(BigInt(multiplier) * value, order))
-     for value in 0:(order - 1)]
-end
-
 function _pairing_parameter_matches(left_body, right_body, multiplier, order)
     order == 1 && return
         left_body["pairing_parameter"] == 0 &&
@@ -93,7 +83,7 @@ end
 
 function _automorphism_row(
         left, right, left_body, right_body, multiplier, order, c_equal)
-    object_map = _mapped_indices(order, multiplier)
+    object_map = Target.cyclic_automorphism_indices(order, multiplier)
     pairing_equal = all(
         right.pairing[g + 1, h + 1] ==
             left.pairing[object_map[g + 1] + 1,
@@ -155,7 +145,7 @@ function _decision_body(first_document, second_document)
     left_body = left.document["body"]
     right_body = right.document["body"]
     order = left.invariants.order
-    multipliers = _automorphism_multipliers(order)
+    multipliers = Target.cyclic_automorphism_multipliers(order)
     c_equal = left.invariants.c == right.invariants.c
     rows = [
         _automorphism_row(

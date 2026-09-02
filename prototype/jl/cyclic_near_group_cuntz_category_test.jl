@@ -163,7 +163,8 @@ rejected_with(
     "work denominator was not completed") ||
     error("incomplete counted progress denominator was accepted")
 last(counted_failure_progress).state == "FAILED" &&
-    last(counted_failure_progress).completed == 1 ||
+    last(counted_failure_progress).completed == 1 &&
+    last(counted_failure_progress).coordinate == (1,) ||
     error("counted progress failure location changed")
 
 primary_progress = Any[]
@@ -189,6 +190,8 @@ expected_f_count(primary) == expected_f_count(conjugate_category) == 263 ||
 [(event.phase, event.state, event.completed, event.total)
  for event in primary_progress if event.state in ("STARTED", "RETURNED")] == [
     ("CUNTZ_INVARIANT_REPLAY", "STARTED", 0, 1),
+    ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "STARTED", 0, 19),
+    ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "RETURNED", 19, 19),
     ("CUNTZ_INVARIANT_REPLAY", "RETURNED", 1, 1),
     ("CUNTZ_ENDOMORPHISM_REPLAY", "STARTED", 0, 88),
     ("CUNTZ_ENDOMORPHISM_REPLAY", "RETURNED", 88, 88),
@@ -201,6 +204,15 @@ expected_f_count(primary) == expected_f_count(conjugate_category) == 263 ||
     ("CUNTZ_F_EXACT_OPERATIONS", "RETURNED", 340, 340),
     ("CUNTZ_F_COMPILER", "RETURNED", 108, 108),
 ] || error("Z3+3 compiler progress boundary changed")
+primary_exact_blocks = [
+    event.coordinate for event in primary_progress
+    if event.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
+        event.state == "PROGRESS"]
+primary_exact_blocks == [
+    ("X_EQUATION_BLOCK", 0, "equation_count", 6),
+    ("X_EQUATION_BLOCK", 1, "equation_count", 6),
+    ("X_EQUATION_BLOCK", 2, "equation_count", 6),
+] || error("Z3+3 exact residual active-block observations changed")
 primary_active_endomorphism = [
     event.coordinate for event in primary_progress
     if event.phase == "CUNTZ_ENDOMORPHISM_REPLAY" &&
@@ -284,6 +296,8 @@ expected_f_count(n1_category) == 5 ||
 [(event.phase, event.state, event.completed, event.total)
  for event in n1_progress if event.state in ("STARTED", "RETURNED")] == [
     ("CUNTZ_INVARIANT_REPLAY", "STARTED", 0, 1),
+    ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "STARTED", 0, 5),
+    ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "RETURNED", 5, 5),
     ("CUNTZ_INVARIANT_REPLAY", "RETURNED", 1, 1),
     ("CUNTZ_ENDOMORPHISM_REPLAY", "STARTED", 0, 12),
     ("CUNTZ_ENDOMORPHISM_REPLAY", "RETURNED", 12, 12),
@@ -359,8 +373,13 @@ end
 invalid_rejected[] || error("invalid Z3+3 invariants were accepted")
 [(event.phase, event.state) for event in invalid_progress] == [
     ("CUNTZ_INVARIANT_REPLAY", "STARTED"),
+    ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "STARTED"),
+    ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "FAILED"),
     ("CUNTZ_INVARIANT_REPLAY", "FAILED"),
 ] || error("invalid Z3+3 progress did not fail at the invariant boundary")
+invalid_progress[3].completed == 1 &&
+    invalid_progress[3].coordinate == ("B_ZERO", 0, -1) ||
+    error("invalid Z3+3 exact failure coordinate changed")
 
 for (base, block) in primary.F
     conjugate_block = get(conjugate_category.F, base, nothing)

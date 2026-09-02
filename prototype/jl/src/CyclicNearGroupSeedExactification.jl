@@ -26,8 +26,11 @@ export BSeedRefinement,
        ExactBReconstruction,
        SeedExactificationRejected,
        normalized_polar_b_seed,
+       cyclic_phase_b_seed,
        numeric_b_equation_residuals,
        refine_b_seed,
+       refine_cyclic_phase_seed,
+       refine_linear_b_seed,
        exactify_b_approximation
 
 const Cuntz = CyclicNearGroupCuntzCategory
@@ -81,7 +84,9 @@ function _emit_progress(
         coordinate=nothing, iteration=nothing, residual_norm=nothing,
         maximum_residual=nothing, damping=nothing,
         residual_evaluations=nothing, jacobian_builds=nothing,
-        accepted_steps=nothing)
+        accepted_steps=nothing, last_step_norm=nothing,
+        residual_decrease=nothing, optimizer_variable_count=nothing,
+        finite_difference_bits=nothing)
     progress === nothing && return nothing
     try
         progress((
@@ -97,6 +102,10 @@ function _emit_progress(
             residual_evaluations = residual_evaluations,
             jacobian_builds = jacobian_builds,
             accepted_steps = accepted_steps,
+            last_step_norm = last_step_norm,
+            residual_decrease = residual_decrease,
+            optimizer_variable_count = optimizer_variable_count,
+            finite_difference_bits = finite_difference_bits,
             elapsed_nanoseconds = Int(time_ns() - started_ns),
             scientific_authority = false,
             execution_authority = false,
@@ -202,21 +211,36 @@ function normalized_polar_b_seed(
     end
 end
 
+function _fourier_residual(parameters, b, n, x, square_root_order)
+    sum(conj(parameters.pairing[x + 1, y + 1]) * b[y + 1]
+        for y in 0:(n - 1)) -
+        square_root_order * parameters.c * conj(b[x + 1])
+end
+
+_conjugation_residual(parameters, b, n, x) =
+    parameters.a[x + 1] * b[mod(-x, n) + 1] - conj(b[x + 1])
+
+function _real_components(values)
+    result = Vector{BigFloat}(undef, 2 * length(values))
+    for (index, value) in enumerate(values)
+        result[2index - 1] = real(value)
+        result[2index] = imag(value)
+    end
+    result
+end
+
 function _complex_residuals(parameters, b, n)
     delta = parameters.delta
     pairing = parameters.pairing
-    a = parameters.a
     c = parameters.c
     residuals = Complex{BigFloat}[]
     push!(residuals, b[1] + inv(delta))
     square_root_order = sqrt(BigFloat(n))
     for x in 0:(n - 1)
         push!(residuals,
-            sum(conj(pairing[x + 1, y + 1]) * b[y + 1]
-                for y in 0:(n - 1)) -
-            square_root_order * c * conj(b[x + 1]))
+            _fourier_residual(parameters, b, n, x, square_root_order))
         push!(residuals,
-            a[x + 1] * b[mod(-x, n) + 1] - conj(b[x + 1]))
+            _conjugation_residual(parameters, b, n, x))
         push!(residuals,
             sum(b[mod(t + x, n) + 1] * conj(b[t + 1])
                 for t in 0:(n - 1)) -
@@ -233,6 +257,18 @@ function _complex_residuals(parameters, b, n)
     length(residuals) == Target.b_equation_denominator(n) ||
         reject("numerical residual denominator changed")
     residuals
+end
+
+function _linear_real_residuals(parameters, b, n)
+    square_root_order = sqrt(BigFloat(n))
+    residuals = Complex{BigFloat}[]
+    for x in 0:(n - 1)
+        push!(residuals,
+            _fourier_residual(parameters, b, n, x, square_root_order))
+        push!(residuals,
+            _conjugation_residual(parameters, b, n, x))
+    end
+    _real_components(residuals)
 end
 
 """Evaluate the heuristic numerical image of the exact `b` equations.
@@ -271,15 +307,13 @@ function _pack_variables(b)
     variables
 end
 
+function _real_residual_vector(parameters, b, n)
+    _real_components(_complex_residuals(parameters, b, n))
+end
+
 function _real_residual_vector(parameters, variables, b_zero, n)
-    complex_values = _complex_residuals(
+    _real_residual_vector(
         parameters, _unpack_variables(variables, b_zero, n), n)
-    result = Vector{BigFloat}(undef, 2 * length(complex_values))
-    for (index, value) in enumerate(complex_values)
-        result[2index - 1] = real(value)
-        result[2index] = imag(value)
-    end
-    result
 end
 
 _maximum_absolute(values) =
@@ -302,6 +336,341 @@ function _finite_difference_jacobian(
     jacobian
 end
 
+function _require_refinement_options(
+        precision_bits, target_bits, maximum_iterations,
+        maximum_residual_evaluations, initial_damping)
+    _require_precision(precision_bits)
+    target_bits isa Int && !(target_bits isa Bool) &&
+        32 <= target_bits < precision_bits ||
+        reject("target_bits must be an Int in [32, precision_bits)")
+    maximum_iterations isa Int && !(maximum_iterations isa Bool) &&
+        maximum_iterations >= 1 ||
+        reject("maximum_iterations must be a positive Int")
+    maximum_residual_evaluations isa Int &&
+        !(maximum_residual_evaluations isa Bool) &&
+        maximum_residual_evaluations >= 1 ||
+        reject("maximum_residual_evaluations must be a positive Int")
+    initial_damping > 0 || reject("initial_damping must be positive")
+    nothing
+end
+
+_constrained_difference_bits(precision_bits, target_bits) = min(
+    div(precision_bits, 3),
+    max(min(96, max(48, div(precision_bits, 4))),
+        div(target_bits, 2) + 16))
+
+function _phase_seed_inputs(branch, phase_turns, self_inverse_sign)
+    branch.order >= 3 ||
+        reject("cyclic phase seeds require order at least three")
+    phase_turns isa AbstractVector ||
+        reject("cyclic phase turns must be a vector")
+    pair_count = div(branch.order - 1, 2)
+    length(phase_turns) == pair_count ||
+        reject("cyclic phase-turn shape changed")
+    selected_turns = BigFloat[]
+    for value in phase_turns
+        value isa Real && !(value isa Bool) ||
+            reject("cyclic phase turns must be real numbers")
+        selected = BigFloat(value)
+        isfinite(selected) && 0 <= selected < one(BigFloat) ||
+            reject("cyclic phase turns must lie in [0,1)")
+        push!(selected_turns, selected)
+    end
+    self_inverse_sign isa Int && !(self_inverse_sign isa Bool) &&
+        self_inverse_sign in (0, 1) ||
+        reject("self-inverse phase sign must be zero or one")
+    isodd(branch.order) && self_inverse_sign != 0 &&
+        reject("odd cyclic order has no self-inverse phase sign")
+    selected_turns, self_inverse_sign
+end
+
+function _rref_affine_space(matrix, right_hand_side, tolerance)
+    row_count, variable_count = size(matrix)
+    length(right_hand_side) == row_count ||
+        reject("internal linear-system shape changed")
+    work = hcat(copy(matrix), copy(right_hand_side))
+    pivot_columns = Int[]
+    pivot_row = 1
+    for column in 1:variable_count
+        pivot_row > row_count && break
+        selected_row = pivot_row
+        selected_value = abs(work[pivot_row, column])
+        for candidate_row in (pivot_row + 1):row_count
+            candidate_value = abs(work[candidate_row, column])
+            if candidate_value > selected_value
+                selected_row = candidate_row
+                selected_value = candidate_value
+            end
+        end
+        selected_value > tolerance || continue
+        if selected_row != pivot_row
+            saved = copy(work[pivot_row, :])
+            work[pivot_row, :] = work[selected_row, :]
+            work[selected_row, :] = saved
+        end
+        work[pivot_row, :] ./= work[pivot_row, column]
+        for row in 1:row_count
+            row == pivot_row && continue
+            factor = work[row, column]
+            abs(factor) > tolerance || continue
+            work[row, :] .-= factor .* work[pivot_row, :]
+        end
+        push!(pivot_columns, column)
+        pivot_row += 1
+    end
+
+    for row in pivot_row:row_count
+        maximum(abs, view(work, row, 1:variable_count)) <= tolerance &&
+            abs(work[row, end]) > tolerance &&
+            reject("linear source equations are numerically inconsistent")
+    end
+    free_columns = setdiff(collect(1:variable_count), pivot_columns)
+    particular = zeros(BigFloat, variable_count)
+    for (row, column) in enumerate(pivot_columns)
+        particular[column] = work[row, end]
+    end
+    basis = zeros(BigFloat, variable_count, length(free_columns))
+    for (basis_column, free_column) in enumerate(free_columns)
+        basis[free_column, basis_column] = one(BigFloat)
+        for (row, pivot_column) in enumerate(pivot_columns)
+            basis[pivot_column, basis_column] = -work[row, free_column]
+        end
+    end
+    particular, basis
+end
+
+function _orthonormalize_columns(basis, tolerance)
+    result = similar(basis)
+    for column in axes(basis, 2)
+        candidate = copy(basis[:, column])
+        for prior in 1:(column - 1)
+            candidate .-= dot(result[:, prior], candidate) .* result[:, prior]
+        end
+        magnitude = norm(candidate)
+        magnitude > tolerance ||
+            reject("linear source-equation basis lost rank")
+        result[:, column] = candidate ./ magnitude
+    end
+    result
+end
+
+function _linear_b_parameterization(branch, parameters, seed, precision_bits)
+    order = branch.order
+    b_zero = -inv(parameters.delta)
+    zero_variables = zeros(BigFloat, 2 * (order - 1))
+    base = _linear_real_residuals(
+        parameters, _unpack_variables(zero_variables, b_zero, order), order)
+    matrix = Matrix{BigFloat}(undef, length(base), length(zero_variables))
+    for column in eachindex(zero_variables)
+        unit_variables = copy(zero_variables)
+        unit_variables[column] = one(BigFloat)
+        matrix[:, column] = _linear_real_residuals(
+            parameters,
+            _unpack_variables(unit_variables, b_zero, order), order) - base
+    end
+    pivot_tolerance = ldexp(one(BigFloat), -div(precision_bits, 2))
+    particular, raw_basis = _rref_affine_space(
+        matrix, -base, pivot_tolerance)
+    basis = _orthonormalize_columns(raw_basis, pivot_tolerance)
+    seed_variables = _pack_variables(seed)
+    initial_parameters = transpose(basis) * (seed_variables - particular)
+    unpacker = candidate -> _unpack_variables(
+        particular + basis * candidate, b_zero, order)
+    linear_error = _maximum_absolute(
+        _linear_real_residuals(parameters, unpacker(initial_parameters), order))
+    linear_error <= ldexp(one(BigFloat), -div(precision_bits, 3)) ||
+        reject("linear source-equation parameterization lost precision")
+    initial_parameters, unpacker
+end
+
+function _cyclic_phase_b(parameters, phase_radians, order, self_inverse_sign)
+    pair_count = div(order - 1, 2)
+    length(phase_radians) == pair_count ||
+        reject("internal cyclic phase shape changed")
+    radius = inv(sqrt(BigFloat(order)))
+    b = fill(Complex{BigFloat}(0), order)
+    b[1] = -inv(parameters.delta)
+    for g in 1:pair_count
+        b[g + 1] = radius * cis(phase_radians[g])
+        b[mod(-g, order) + 1] =
+            conj(parameters.a[g + 1]) * conj(b[g + 1])
+    end
+    if iseven(order)
+        self_inverse = div(order, 2)
+        base_phase = -angle(parameters.a[self_inverse + 1]) / 2
+        b[self_inverse + 1] = radius * cis(
+            base_phase + BigFloat(self_inverse_sign) * big(pi))
+    end
+    b
+end
+
+"""Materialize a theorem-constrained cyclic seed from independent phases.
+
+For orders at least three, every nonzero coordinate has modulus `1/sqrt(n)`;
+the equation-3.3 conjugation relation fills the negative coordinate, and the
+order-two coordinate for even `n` has one explicit binary choice. The seed
+does not claim the Fourier, autocorrelation, or cubic equations, convergence,
+or a category.
+"""
+function cyclic_phase_b_seed(
+        branch::Target.CyclicNearGroupBranch, phase_turns;
+        self_inverse_sign=0, precision_bits=256)
+    _require_precision(precision_bits)
+    setprecision(BigFloat, precision_bits) do
+        selected_turns, selected_sign = _phase_seed_inputs(
+            branch, phase_turns, self_inverse_sign)
+        parameters = _numeric_branch(branch, precision_bits)
+        _cyclic_phase_b(
+            parameters, 2big(pi) .* selected_turns,
+            branch.order, selected_sign)
+    end
+end
+
+function _refine_parameterized_seed(
+        branch, parameters, initial_variables, unpacker;
+        precision_bits, target_bits, maximum_iterations,
+        maximum_residual_evaluations, initial_damping, progress,
+        phase, stop_at_parameter_resolution, finite_difference_bits)
+    variables = copy(initial_variables)
+    approximation = unpacker(variables)
+    residual_evaluations = Ref(0)
+    evaluator = function(candidate)
+        residual_evaluations[] += 1
+        _real_residual_vector(parameters, unpacker(candidate), branch.order)
+    end
+    residuals = evaluator(variables)
+    residual_norm = norm(residuals)
+    maximum_residual = _maximum_absolute(residuals)
+    target = ldexp(one(BigFloat), -target_bits)
+    damping = BigFloat(initial_damping)
+    finite_difference_bits isa Int &&
+        1 <= finite_difference_bits < precision_bits ||
+        reject("finite-difference bits must lie below working precision")
+    difference_scale = ldexp(one(BigFloat), -finite_difference_bits)
+    last_step_norm = BigFloat(Inf)
+    residual_decrease = zero(BigFloat)
+    jacobian_builds = 0
+    accepted_steps = 0
+    started_ns = time_ns()
+
+    function finish(status, iterations)
+        _emit_progress(
+            progress, phase, "RETURNED", iterations, maximum_iterations,
+            started_ns; iteration=iterations, residual_norm=residual_norm,
+            maximum_residual=maximum_residual, damping=damping,
+            residual_evaluations=residual_evaluations[],
+            jacobian_builds=jacobian_builds,
+            accepted_steps=accepted_steps, last_step_norm=last_step_norm,
+            residual_decrease=residual_decrease,
+            optimizer_variable_count=length(variables),
+            finite_difference_bits=finite_difference_bits)
+        BSeedRefinement(
+            status, approximation, iterations, residual_norm,
+            maximum_residual, last_step_norm, precision_bits,
+            residual_evaluations[], jacobian_builds, accepted_steps)
+    end
+
+    _emit_progress(
+        progress, phase, "STARTED", 0, maximum_iterations, started_ns;
+        iteration=0, residual_norm=residual_norm,
+        maximum_residual=maximum_residual, damping=damping,
+        residual_evaluations=residual_evaluations[],
+        jacobian_builds=jacobian_builds, accepted_steps=accepted_steps,
+        last_step_norm=last_step_norm,
+        residual_decrease=residual_decrease,
+        optimizer_variable_count=length(variables),
+        finite_difference_bits=finite_difference_bits)
+
+    if maximum_residual <= target
+        last_step_norm = zero(BigFloat)
+        return finish(:CONVERGED, 0)
+    end
+
+    for iteration in 1:maximum_iterations
+        jacobian_cost = 2 * length(variables)
+        residual_evaluations[] + jacobian_cost <=
+            maximum_residual_evaluations ||
+            return finish(:EVALUATION_LIMIT, iteration - 1)
+        jacobian = _finite_difference_jacobian(
+            evaluator, variables, residuals, difference_scale)
+        jacobian_builds += 1
+        normal = transpose(jacobian) * jacobian
+        gradient = transpose(jacobian) * residuals
+        accepted = false
+        evaluation_limit = false
+        stagnated = false
+        residual_decrease = zero(BigFloat)
+        for _attempt in 1:16
+            regularized = copy(normal)
+            for diagonal in axes(regularized, 1)
+                regularized[diagonal, diagonal] += damping *
+                    (one(BigFloat) + abs(normal[diagonal, diagonal]))
+            end
+            candidate_step = try
+                -(regularized \ gradient)
+            catch error
+                error isa InterruptException && rethrow()
+                BigFloat[]
+            end
+            if length(candidate_step) != length(variables) ||
+                    any(value -> !isfinite(value), candidate_step)
+                damping *= 16
+                continue
+            end
+            if residual_evaluations[] >= maximum_residual_evaluations
+                evaluation_limit = true
+                break
+            end
+            candidate_variables = variables + candidate_step
+            candidate_residuals = evaluator(candidate_variables)
+            candidate_norm = norm(candidate_residuals)
+            if isfinite(candidate_norm) && candidate_norm < residual_norm
+                candidate_approximation = unpacker(candidate_variables)
+                last_step_norm = norm(
+                    _pack_variables(candidate_approximation) -
+                    _pack_variables(approximation))
+                residual_decrease = residual_norm - candidate_norm
+                variables = candidate_variables
+                approximation = candidate_approximation
+                residuals = candidate_residuals
+                residual_norm = candidate_norm
+                maximum_residual = _maximum_absolute(residuals)
+                damping = max(damping / 4, eps(BigFloat))
+                accepted = true
+                accepted_steps += 1
+                # A central difference resolves derivatives to order h^2.
+                # The target-squared decrease guard stops a nonzero local
+                # minimum without truncating a survivor above target accuracy.
+                stagnated = stop_at_parameter_resolution &&
+                    (norm(candidate_step) <= difference_scale^2 *
+                        max(one(BigFloat), norm(variables)) ||
+                     residual_decrease <= target^2 *
+                        max(one(BigFloat), residual_norm))
+                break
+            end
+            damping *= 8
+        end
+
+        state = !accepted || stagnated ? "STALLED" : "OBSERVED"
+        _emit_progress(
+            progress, phase, state, iteration, maximum_iterations,
+            started_ns; iteration=iteration, residual_norm=residual_norm,
+            maximum_residual=maximum_residual, damping=damping,
+            residual_evaluations=residual_evaluations[],
+            jacobian_builds=jacobian_builds,
+            accepted_steps=accepted_steps, last_step_norm=last_step_norm,
+            residual_decrease=residual_decrease,
+            optimizer_variable_count=length(variables),
+            finite_difference_bits=finite_difference_bits)
+
+        evaluation_limit && return finish(:EVALUATION_LIMIT, iteration)
+        maximum_residual <= target && return finish(:CONVERGED, iteration)
+        (!accepted || stagnated) &&
+            return finish(:STALLED, iteration)
+    end
+    finish(:ITERATION_LIMIT, maximum_iterations)
+end
+
 """Refine one untrusted complex seed with a deterministic damped least-squares step.
 
 `b(0)=-1/delta` is substituted exactly in the numerical image, leaving
@@ -316,18 +685,9 @@ function refine_b_seed(
         maximum_iterations=80, maximum_residual_evaluations=10_000,
         initial_damping=BigFloat("1e-6"),
         progress=nothing)
-    _require_precision(precision_bits)
-    target_bits isa Int && !(target_bits isa Bool) &&
-        32 <= target_bits < precision_bits ||
-        reject("target_bits must be an Int in [32, precision_bits)")
-    maximum_iterations isa Int && !(maximum_iterations isa Bool) &&
-        maximum_iterations >= 1 ||
-        reject("maximum_iterations must be a positive Int")
-    maximum_residual_evaluations isa Int &&
-        !(maximum_residual_evaluations isa Bool) &&
-        maximum_residual_evaluations >= 1 ||
-        reject("maximum_residual_evaluations must be a positive Int")
-    initial_damping > 0 || reject("initial_damping must be positive")
+    _require_refinement_options(
+        precision_bits, target_bits, maximum_iterations,
+        maximum_residual_evaluations, initial_damping)
 
     setprecision(BigFloat, precision_bits) do
         values = _require_seed(branch, seed)
@@ -335,189 +695,92 @@ function refine_b_seed(
         b_zero = -inv(parameters.delta)
         values[1] = b_zero
         variables = _pack_variables(values)
-        residual_evaluations = Ref(0)
-        evaluator = function(candidate)
-            residual_evaluations[] += 1
-            _real_residual_vector(
-                parameters, candidate, b_zero, branch.order)
-        end
-        residuals = evaluator(variables)
-        residual_norm = norm(residuals)
-        maximum_residual = _maximum_absolute(residuals)
-        target = ldexp(one(BigFloat), -target_bits)
-        damping = BigFloat(initial_damping)
-        difference_scale = ldexp(
-            one(BigFloat), -min(96, max(48, div(precision_bits, 4))))
-        last_step_norm = BigFloat(Inf)
-        jacobian_builds = 0
-        accepted_steps = 0
-        started_ns = time_ns()
-        phase = "CYCLIC_NEAR_GROUP_NUMERICAL_SEED_REFINEMENT"
-        _emit_progress(
-            progress, phase, "STARTED", 0, maximum_iterations, started_ns;
-            iteration=0, residual_norm=residual_norm,
-            maximum_residual=maximum_residual, damping=damping,
-            residual_evaluations=residual_evaluations[],
-            jacobian_builds=jacobian_builds,
-            accepted_steps=accepted_steps)
+        unpacker = candidate ->
+            _unpack_variables(candidate, b_zero, branch.order)
+        _refine_parameterized_seed(
+            branch, parameters, variables, unpacker;
+            precision_bits=precision_bits, target_bits=target_bits,
+            maximum_iterations=maximum_iterations,
+            maximum_residual_evaluations=maximum_residual_evaluations,
+            initial_damping=initial_damping, progress=progress,
+            phase="CYCLIC_NEAR_GROUP_NUMERICAL_SEED_REFINEMENT",
+            stop_at_parameter_resolution=false,
+            finite_difference_bits=
+                min(96, max(48, div(precision_bits, 4))))
+    end
+end
 
-        if maximum_residual <= target
-            approximation = _unpack_variables(
-                variables, b_zero, branch.order)
-            _emit_progress(
-                progress, phase, "RETURNED", 0, maximum_iterations,
-                started_ns; iteration=0, residual_norm=residual_norm,
-                maximum_residual=maximum_residual, damping=damping,
-                residual_evaluations=residual_evaluations[],
-                jacobian_builds=jacobian_builds,
-                accepted_steps=accepted_steps)
-            return BSeedRefinement(
-                :CONVERGED, approximation, 0, residual_norm,
-                maximum_residual, zero(BigFloat), precision_bits,
-                residual_evaluations[], jacobian_builds, accepted_steps)
-        end
+"""Refine independent cyclic phases while preserving known source constraints.
 
-        for iteration in 1:maximum_iterations
-            jacobian_cost = 2 * length(variables)
-            if residual_evaluations[] + jacobian_cost >
-                    maximum_residual_evaluations
-                approximation = _unpack_variables(
-                    variables, b_zero, branch.order)
-                _emit_progress(
-                    progress, phase, "RETURNED", iteration - 1,
-                    maximum_iterations, started_ns; iteration=iteration - 1,
-                    residual_norm=residual_norm,
-                    maximum_residual=maximum_residual, damping=damping,
-                    residual_evaluations=residual_evaluations[],
-                    jacobian_builds=jacobian_builds,
-                    accepted_steps=accepted_steps)
-                return BSeedRefinement(
-                    :EVALUATION_LIMIT, approximation, iteration - 1,
-                    residual_norm, maximum_residual, last_step_norm,
-                    precision_bits, residual_evaluations[], jacobian_builds,
-                    accepted_steps)
-            end
-            jacobian = _finite_difference_jacobian(
-                evaluator, variables, residuals, difference_scale)
-            jacobian_builds += 1
-            normal = transpose(jacobian) * jacobian
-            gradient = transpose(jacobian) * residuals
-            accepted = false
-            candidate_step = BigFloat[]
-            evaluation_limit = false
-            for _attempt in 1:16
-                regularized = copy(normal)
-                for diagonal in axes(regularized, 1)
-                    regularized[diagonal, diagonal] += damping *
-                        (one(BigFloat) + abs(normal[diagonal, diagonal]))
-                end
-                candidate_step = try
-                    -(regularized \ gradient)
-                catch error
-                    error isa InterruptException && rethrow()
-                    BigFloat[]
-                end
-                if length(candidate_step) != length(variables) ||
-                        any(value -> !isfinite(value), candidate_step)
-                    damping *= 16
-                    continue
-                end
-                if residual_evaluations[] >= maximum_residual_evaluations
-                    evaluation_limit = true
-                    break
-                end
-                candidate_variables = variables + candidate_step
-                candidate_residuals = evaluator(candidate_variables)
-                candidate_norm = norm(candidate_residuals)
-                if isfinite(candidate_norm) && candidate_norm < residual_norm
-                    variables = candidate_variables
-                    residuals = candidate_residuals
-                    residual_norm = candidate_norm
-                    maximum_residual = _maximum_absolute(residuals)
-                    last_step_norm = norm(candidate_step)
-                    damping = max(damping / 4, eps(BigFloat))
-                    accepted = true
-                    accepted_steps += 1
-                    break
-                end
-                damping *= 8
-            end
+This route keeps `b(0)`, every nonzero modulus, equation-3.3 conjugation, and
+the even-order self-inverse sign fixed at every numerical iterate. All full
+source residuals remain in the objective. A `STALLED` return at the central-
+difference resolution is only a local numerical observation and has no
+negative or category authority.
+"""
+function refine_cyclic_phase_seed(
+        branch::Target.CyclicNearGroupBranch, phase_turns;
+        self_inverse_sign=0, precision_bits=512,
+        target_bits=min(128, div(precision_bits, 3)),
+        maximum_iterations=80, maximum_residual_evaluations=10_000,
+        initial_damping=BigFloat("1e-6"), progress=nothing)
+    _require_refinement_options(
+        precision_bits, target_bits, maximum_iterations,
+        maximum_residual_evaluations, initial_damping)
+    setprecision(BigFloat, precision_bits) do
+        selected_turns, selected_sign = _phase_seed_inputs(
+            branch, phase_turns, self_inverse_sign)
+        parameters = _numeric_branch(branch, precision_bits)
+        variables = 2big(pi) .* selected_turns
+        unpacker = candidate -> _cyclic_phase_b(
+            parameters, candidate, branch.order, selected_sign)
+        finite_difference_bits = _constrained_difference_bits(
+            precision_bits, target_bits)
+        _refine_parameterized_seed(
+            branch, parameters, variables, unpacker;
+            precision_bits=precision_bits, target_bits=target_bits,
+            maximum_iterations=maximum_iterations,
+            maximum_residual_evaluations=maximum_residual_evaluations,
+            initial_damping=initial_damping, progress=progress,
+            phase="CYCLIC_NEAR_GROUP_PHASE_SEED_REFINEMENT",
+            stop_at_parameter_resolution=true,
+            finite_difference_bits=finite_difference_bits)
+    end
+end
 
-            _emit_progress(
-                progress, phase, accepted ? "OBSERVED" : "STALLED",
-                iteration, maximum_iterations, started_ns;
-                iteration=iteration, residual_norm=residual_norm,
-                maximum_residual=maximum_residual, damping=damping,
-                residual_evaluations=residual_evaluations[],
-                jacobian_builds=jacobian_builds,
-                accepted_steps=accepted_steps)
+"""Refine one seed inside the real-linear equation-(3.3) solution space.
 
-            if evaluation_limit
-                approximation = _unpack_variables(
-                    variables, b_zero, branch.order)
-                _emit_progress(
-                    progress, phase, "RETURNED", iteration,
-                    maximum_iterations, started_ns; iteration=iteration,
-                    residual_norm=residual_norm,
-                    maximum_residual=maximum_residual, damping=damping,
-                    residual_evaluations=residual_evaluations[],
-                    jacobian_builds=jacobian_builds,
-                    accepted_steps=accepted_steps)
-                return BSeedRefinement(
-                    :EVALUATION_LIMIT, approximation, iteration,
-                    residual_norm, maximum_residual, last_step_norm,
-                    precision_bits, residual_evaluations[], jacobian_builds,
-                    accepted_steps)
-            end
-
-            if maximum_residual <= target
-                approximation = _unpack_variables(
-                    variables, b_zero, branch.order)
-                _emit_progress(
-                    progress, phase, "RETURNED", iteration,
-                    maximum_iterations, started_ns; iteration=iteration,
-                    residual_norm=residual_norm,
-                    maximum_residual=maximum_residual, damping=damping,
-                    residual_evaluations=residual_evaluations[],
-                    jacobian_builds=jacobian_builds,
-                    accepted_steps=accepted_steps)
-                return BSeedRefinement(
-                    :CONVERGED, approximation, iteration, residual_norm,
-                    maximum_residual, last_step_norm, precision_bits,
-                    residual_evaluations[], jacobian_builds, accepted_steps)
-            end
-            if !accepted
-                approximation = _unpack_variables(
-                    variables, b_zero, branch.order)
-                _emit_progress(
-                    progress, phase, "RETURNED", iteration,
-                    maximum_iterations, started_ns; iteration=iteration,
-                    residual_norm=residual_norm,
-                    maximum_residual=maximum_residual, damping=damping,
-                    residual_evaluations=residual_evaluations[],
-                    jacobian_builds=jacobian_builds,
-                    accepted_steps=accepted_steps)
-                return BSeedRefinement(
-                    :STALLED, approximation, iteration, residual_norm,
-                    maximum_residual, last_step_norm, precision_bits,
-                    residual_evaluations[], jacobian_builds, accepted_steps)
-            end
-        end
-
-        approximation = _unpack_variables(
-            variables, b_zero, branch.order)
-        _emit_progress(
-            progress, phase, "RETURNED", maximum_iterations,
-            maximum_iterations, started_ns; iteration=maximum_iterations,
-            residual_norm=residual_norm,
-            maximum_residual=maximum_residual, damping=damping,
-            residual_evaluations=residual_evaluations[],
-            jacobian_builds=jacobian_builds,
-            accepted_steps=accepted_steps)
-        BSeedRefinement(
-            :ITERATION_LIMIT, approximation, maximum_iterations,
-            residual_norm, maximum_residual, last_step_norm, precision_bits,
-            residual_evaluations[], jacobian_builds, accepted_steps)
+The seed supplies only an initial direction. It is projected onto the complete
+numerical affine solution space of the Fourier and conjugation equations with
+`b(0)` fixed, following the source paper's linear-first route. The unchanged
+full residual vector remains the optimization objective, and only subsequent
+exactification can accept the result.
+"""
+function refine_linear_b_seed(
+        branch::Target.CyclicNearGroupBranch, seed;
+        precision_bits=512, target_bits=min(128, div(precision_bits, 3)),
+        maximum_iterations=80, maximum_residual_evaluations=10_000,
+        initial_damping=BigFloat("1e-6"), progress=nothing)
+    _require_refinement_options(
+        precision_bits, target_bits, maximum_iterations,
+        maximum_residual_evaluations, initial_damping)
+    setprecision(BigFloat, precision_bits) do
+        values = _require_seed(branch, seed)
+        parameters = _numeric_branch(branch, precision_bits)
+        values[1] = -inv(parameters.delta)
+        variables, unpacker = _linear_b_parameterization(
+            branch, parameters, values, precision_bits)
+        finite_difference_bits = _constrained_difference_bits(
+            precision_bits, target_bits)
+        _refine_parameterized_seed(
+            branch, parameters, variables, unpacker;
+            precision_bits=precision_bits, target_bits=target_bits,
+            maximum_iterations=maximum_iterations,
+            maximum_residual_evaluations=maximum_residual_evaluations,
+            initial_damping=initial_damping, progress=progress,
+            phase="CYCLIC_NEAR_GROUP_LINEAR_SEED_REFINEMENT",
+            stop_at_parameter_resolution=true,
+            finite_difference_bits=finite_difference_bits)
     end
 end
 
@@ -618,15 +881,20 @@ function exactify_b_approximation(
                 coordinate=coordinate - 1)
         end
 
-        residuals = Target.b_equation_residuals(branch, exact_b)
-        all(row -> iszero(row.residual), residuals) || begin
+        invariants = try
+            Target.complete_invariants(
+                branch, exact_b; source_branch=source_branch,
+                progress=progress)
+        catch error
+            error isa InterruptException && rethrow(error)
+            error isa ErrorException && startswith(
+                error.msg, "cyclic near-group Cuntz construction:") ||
+                rethrow(error)
             _emit_progress(
                 progress, phase, "FAILED", unknown_coordinate_count,
                 unknown_coordinate_count, started_ns)
             reject("recognized coordinates failed the exact b equations")
         end
-        invariants = Target.complete_invariants(
-            branch, exact_b; source_branch=source_branch)
         _emit_progress(
             progress, phase, "RETURNED", unknown_coordinate_count,
             unknown_coordinate_count, started_ns)

@@ -2,8 +2,39 @@
 
 import copy
 
-import gen_scalar_a1_release_semantic_seed_manifest as GENERATOR
 import scalar_a1_release_semantic_seed_manifest as SEED
+import solver_verifier_category_v2_release_candidate as RELEASE
+
+
+def _assert_scientific_constant_differential(document):
+    body = document["body"]
+    if [row["route"] for row in body["accepted_routes"]] != sorted(
+            RELEASE.SUPPORTED_ROUTES):
+        raise RuntimeError(
+            "semantic seed routes differ from the release implementation")
+    profiles = {row["category_level"]: row
+                for row in body["accepted_identity_profiles"]}
+    for level, descriptor_name in (("F", "math_f"), ("R", "math_r")):
+        descriptor = RELEASE._PROFILE_DESCRIPTORS[descriptor_name]
+        if (
+                profiles[level]["categorical_profile"] !=
+                    RELEASE._CATEGORICAL_PROFILES[level] or
+                profiles[level]["identity_profile"] !=
+                    descriptor["identity_profile"] or
+                profiles[level]["equivalence_ruleset"] !=
+                    RELEASE._MATHEMATICAL_RULESETS[level]):
+            raise RuntimeError(
+                "semantic seed identity profile differs from release code")
+    seeded_roles = {
+        row["category_level"]: row["roles"]
+        for row in body["release_role_requirements"]}
+    for level in ("F", "R"):
+        implementation_roles = [{
+            key: value for key, value in row.items() if key != "schema"
+        } for row in RELEASE._role_schema(level)]
+        if seeded_roles[level] != implementation_roles:
+            raise RuntimeError(
+                "semantic seed route roles differ from release code")
 
 
 def _expect_rejected(function, label):
@@ -16,7 +47,7 @@ def _expect_rejected(function, label):
 
 def main():
     document, _raw = SEED.load_manifest()
-    GENERATOR._assert_scientific_constant_differential(document)
+    _assert_scientific_constant_differential(document)
     body = document["body"]
     assert body["accepted_decision_handles"] == ["CAT-V2-2", "SCA1-RU-A"]
     assert [row["route"] for row in body["accepted_routes"]] == [

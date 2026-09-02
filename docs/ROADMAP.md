@@ -141,19 +141,19 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R64, bounded units remove whole unselected clusters rather than
+Through P1-R65, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
-latest cut retires an isolated scalar-spec-to-legacy-Atlas logical-N/F/R
-transport whose only consumer was one non-authoritative V4 calibration-test
-call. The same test retains exact complete coordinate checks, while the current
-public vertical owns completion, qualified verification, SP2 identity,
-retention, and reopen. The preceding cut made the independent-C7 source-closure
-test derive its exact 43 paths without the old component-registry ladder.
+latest cut retires a one-shot scalar/A1 semantic-seed writer while retaining
+the byte-identical frozen manifest, its strict derivation/validator, and the
+release-constant differential in the existing adversarial test. The preceding
+cuts removed an isolated legacy logical-N/F/R transport and made the
+independent-C7 source-closure test derive its exact 43 paths without the old
+component-registry ladder.
 Exact per-unit propositions, pre/post controls, immutable-artifact boundaries,
 and producing revisions are recorded in `tasks/ledger.jsonl`, dated reports,
 and Git; they are not duplicated in this execution-order document.
 
-After P1-R64, the lifecycle inventory contains 58 `live-core` and 1,252
+After P1-R65, the lifecycle inventory contains 58 `live-core` and 1,251
 `claim-scoped` executable sources. This remains too large for the desired
 repository usability. Classification is an audit boundary, not a retention
 result.

@@ -476,7 +476,6 @@ prototype/gen_kac_query_manifest_v2.py,claim-scoped
 prototype/gen_kac_query_manifest_v2_test.py,claim-scoped
 prototype/gen_kac_reference.py,claim-scoped
 prototype/gen_lean_cert.py,claim-scoped
-prototype/gen_scalar_a1_release_semantic_seed_manifest.py,claim-scoped
 prototype/gen_sources_manifest.py,claim-scoped
 prototype/gen_verifier_report.py,claim-scoped
 prototype/gh_s_level.py,claim-scoped

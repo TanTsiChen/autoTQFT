@@ -136,8 +136,15 @@ consumed the fresh producer handoff and granted no scientific or release
 authority. Current complete proposal, level-one `N/F/R`, verification,
 orientation, construction, theorem, identity, and G5 replay owners remain.
 
-After P1-R45 the lifecycle inventory contains 58 `live-core` and
-1,319 `claim-scoped` executable sources. This remains too large for the
+P1-R46 removes the obsolete CR-1/A1 construction-to-product-edge binding, its
+sole control, and its private schema. The binding had no current caller,
+gate, retained result, or authority, and its control already stopped at the
+known stale flat-current callback closure before reaching its optional edge
+proposition. The direct A1 complete-category, theorem/orientation/construction,
+and current finite-symmetry controls remain their independent owners.
+
+After P1-R46 the lifecycle inventory contains 58 `live-core` and
+1,317 `claim-scoped` executable sources. This remains too large for the
 desired repository usability. Classification is an audit boundary, not a
 retention result.
 

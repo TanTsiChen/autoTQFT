@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,377 executable sources:
-58 `live-core`, 1,319 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,375 executable sources:
+58 `live-core`, 1,317 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -290,6 +290,15 @@ recoverable from reports, the ledger, and Git. Current lossless proposal to
 complete `N/F/R`, exact A1 verification/theorem/orientation/construction,
 identity, and G5 replay owners remain independently executable. No completed
 data, frozen digest, selected mathematics, or protected process is changed.
+
+P1-R46 removes the two-file CR-1/A1 construction-to-product-edge consumer and
+its private schema. It had no caller, gate, task command, retained result,
+external work result, process, or scientific/release/product authority. Its
+current-tree control already failed before the optional edge proposition at
+the documented stale flat-current callback closure. Direct A1 complete
+`N/F/R`, exact theorem/orientation/construction membership, and the live
+finite-symmetry completion/verifier/identity/evidence path pass independently;
+historical artifacts and selected independent mathematics remain unchanged.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

@@ -2,9 +2,9 @@
 
 **Status:** accepted human release-unit architecture decision, 2026-08-08;
 authority-free successor implementation authorized; post-freeze provenance
-wording amended 2026-08-13; immutable rule release, out-of-package trust
-selection, current-view, writer, product, external-union, and genesis authority
-deferred
+wording amended 2026-08-13; executable-retention wording reconciled with
+ADR 0053 on 2026-09-02; immutable rule release, out-of-package trust selection,
+current-view, writer, product, external-union, and genesis authority deferred
 
 **Decision handle:** `SCA1-RU-A`
 
@@ -108,6 +108,14 @@ changed in place.
 The new projection receives new content-derived identities in dependency
 order. Candidate receipts may be referenced as historical evidence but may
 not be relabelled as released replay.
+
+The later repository-contraction decision in ADR 0053 narrows “retained” here
+to evidence preservation, not permanent executable retention. P1-R51 removes
+the now-unsupported Runtime-v11/v12, v24/v25 registry/effective, and old-adapter
+consumer source only after establishing that the direct execution projection
+does not reach it. The six frozen predecessor candidate records, their schemas,
+and Git provenance remain unchanged; no record is refreshed, reinterpreted, or
+promoted. This amendment changes no authority or scientific proposition.
 
 ### D6 — Denial is enforced at every authority-bearing acceptance boundary
 

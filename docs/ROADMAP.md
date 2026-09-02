@@ -221,7 +221,23 @@ summary. The exact 6+39 and 7+38 package accounting and the generic partial-
 resume/terminal-reopen contract remain under their direct owners; no
 candidate, solver, verifier, or category evidence is removed.
 
-After P1-R50, the lifecycle inventory contains 58 `live-core` and 1,307
+P1-R51 removes the failed ADR-0042 predecessor consumer boundary: the
+Runtime-v11/v12 and v24/v25 registry/effective implementations, three old
+release adapters, their controls, and the obsolete predecessor/direct
+differentials. The predecessor aggregate already failed closed before this
+increment on an earlier based-ring source drift, and the direct Runtime
+controls rejected the documented stale callback closure. The current direct
+execution projection retains its exact 93-module/431-edge/160-path surface
+with no removed module or mechanical path. Its conservative component-source
+list drops three predecessor-only rows while the underlying v17 data/schema
+files remain. Frozen predecessor JSON and schema evidence remain unchanged
+and reproducible from their producing
+revision; the current 88-profile compiler, G5 topology input, direct successor
+implementations, and independent category mathematics remain. Their existing
+callback/Runtime byte failures are not repaired or reclassified. No Runtime,
+wrapper, artifact refresh, or replacement control was introduced.
+
+After P1-R51, the lifecycle inventory contains 58 `live-core` and 1,287
 `claim-scoped` executable sources. This remains too
 large for the desired repository usability. Classification is an audit
 boundary, not a retention result.

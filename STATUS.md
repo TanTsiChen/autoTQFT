@@ -435,6 +435,29 @@ partitions, and the shared outcome engine still owns partial resume, terminal
 reopen, and positive/unresolved accounting. No rank-eight candidate package or
 scientific implementation was removed.
 
+P1-R51 removes the failed ADR-0042 predecessor consumer as one twenty-file
+executable/control boundary, 4,431 executable lines in total:
+Runtime-v11/v12, their v24/v25 registry/effective overlays, the three old
+release adapters, their
+aggregate and focused controls, and three direct differential controls whose
+only predecessor oracle was the removed source. A frozen pre-removal run
+reached the retained identity/release/profile/native-N controls and then
+failed closed on the already documented earlier based-ring source drift; the
+later direct Runtime controls likewise rejected stale callback bytes rather
+than producing a result. The selected direct execution projection is
+unchanged at 93 modules, 431 import edges, one unresolved dynamic site, and
+160 mechanically resolved paths, with zero removed predecessor modules or
+paths. Its conservative component-source list contracts from 228 to 225 by
+dropping the old scalar adapter and its two now-unreachable v17 data/schema
+dependencies; the v17 files and controls themselves remain.
+The six predecessor candidate JSON records and their schemas remain immutable
+historical evidence; the current 88-profile compiler, frozen current
+observation used by G5, direct successor implementations, and all independent
+mathematics remain unchanged. The retained compiler/observation controls still
+fail closed at their pre-existing callback/Runtime byte drift; they are a
+later whole-consumer review, not passing current owners. No compatibility
+Runtime or replacement differential was added.
+
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review
 source and artifact bindings, state the retained proposition, run a

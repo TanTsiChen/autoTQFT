@@ -107,6 +107,16 @@ wrapper. Current consumers use the direct source-closed component boundary or
 their independently owned replay path; the underlying exact validators and
 immutable Runtime artifacts remain available at those narrower boundaries.
 
+The later Runtime-v11/v12 ADR-0042 predecessor consumer is also no longer an
+executable architecture layer. Its v24/v25 component overlays, old adapters,
+and predecessor-dependent differential controls failed closed on historical
+source drift and have been removed as one consumer boundary. Their frozen
+candidate JSON and schemas remain unchanged evidence at the producing
+revision. The direct successor sources and the current 88-profile/G5 inputs
+do not import or mechanically reach that predecessor; the conservative source
+projection drops only three predecessor-only rows. No compatibility Runtime
+or reminted artifact replaces it.
+
 The retained flat-current CR-1 archive proposition has one narrow independent
 Julia reader,
 `ScalarA1ReleaseIndependentCurrentCR1Replay.jl`: it extends the fixed

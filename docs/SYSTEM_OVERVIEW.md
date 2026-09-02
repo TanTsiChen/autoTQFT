@@ -64,7 +64,9 @@ the same verification and identity boundary.
 
 Constructor availability and campaign activation are separate. In
 particular, the current pointed `Z/2 x Z/4` constructor has one complete
-development control but no opened source-blind campaign or frozen method mix.
+development control, one verified orbit-mate sample, and a 30-orbit parameter
+audit, but no full SP2 partition, opened source-blind campaign, or frozen
+method mix.
 
 Operational queues and proposal archives preserve all attempts and failure
 classes. They are not scientific catalogs.

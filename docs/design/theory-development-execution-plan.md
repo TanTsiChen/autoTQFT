@@ -128,12 +128,12 @@ the same terminal path. That calibration is pre-S2 engineering evidence: it
 does not satisfy S1, open a source-blind target, or count as discovery.
 
 The exact-`ebfc79d4` `Z/2 x Z/4` pointed profile is the current pre-S2
-constructor candidate. Its 64 compact parameters are enumerated, and one fixed
-development control has complete verifier-positive `N/F/R`, SP2, retention,
-and reopen evidence. It is not registered as a campaign. Before considering it an
-S2 target, run one frozen automorphism/identity and cost audit; do not execute
-the remaining 63 members or freeze proposal shares merely because the
-constructor exists.
+constructor candidate. Its 64 compact parameters are enumerated; the frozen
+follow-up audit finds 30 exact automorphism orbits and verifies one nontrivial
+mate of the designated control through complete `N/F/R`, SP2, retention, and
+reopen at about 34 seconds per member. It is not registered as a campaign.
+This supports held-out-target feasibility but does not freeze an S2 manifest,
+the full SP2 partition, or proposal shares before real S1.
 
 Extend constructors only when the compact parameter deterministically yields
 complete exact data. Reject cheap structural impossibilities before exact

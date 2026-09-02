@@ -78,10 +78,12 @@ stratum, not discovery.
 
 A later constructor domain may be qualified before S1 without becoming S2.
 The current `Z/2 x Z/4` pointed-quadratic profile enumerates 64 compact source
-parameters and has one complete deterministic verifier/SP2/reopen control. It
-is deliberately absent from the campaign registry. The remaining members,
-identity quotient, source-blind manifest, budgets, deterministic floor, and
-method mix are not implied by constructor availability.
+parameters. Its exact finite audit computes 30 automorphism orbits, and one
+nontrivial mate of the designated control shares its SP2 identity after both
+traverse the complete verifier/retention path. It is deliberately absent from
+the campaign registry. The full SP2 partition, source-blind manifest, budgets,
+deterministic floor, and method mix are not implied by constructor
+availability.
 
 See [LLM proposal experiments](design/agentic-theory-control-and-proposal-experiments.md).
 

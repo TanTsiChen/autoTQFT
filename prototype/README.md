@@ -40,8 +40,10 @@ verification, identity computation, root-last publication, and public reopen.
 
 `autotqft.search.pointed_quadratic` shares one exact finite-abelian
 implementation between the frozen V4 controls and a 64-point `Z/2 x Z/4`
-pre-S2 constructor domain. Only one `Z/2 x Z/4` development control is
-qualified; that profile is not a supported campaign family.
+pre-S2 constructor domain. One designated `Z/2 x Z/4` development control and
+one nontrivial automorphism-orbit mate are qualified through the common
+vertical; the exact parameter audit finds 30 orbits, but the profile is not a
+supported campaign family and no full SP2 partition has run.
 
 `autotqft.search.finite_symmetry_campaign` is the single claim-scoped owner for
 a fixed supported family denominator. It delegates every member to the public

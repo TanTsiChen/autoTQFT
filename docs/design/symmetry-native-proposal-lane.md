@@ -89,11 +89,12 @@ These known examples qualify the common path. Real-model calibration state and
 the next selected stratum are owned by [status](../../STATUS.md) and the
 [roadmap](../ROADMAP.md).
 
-The `Z/2 x Z/4` profile enumerates its 64 compact source parameters, but only
-one deterministic development control has traversed the complete retained
-path. It is not a campaign or a source-blind experiment. Constructor-domain
-coverage, verifier-positive member coverage, SP2 partition coverage, and
-external novelty remain separate denominators.
+The `Z/2 x Z/4` profile enumerates its 64 compact source parameters and exactly
+partitions their quadratic traces into 30 automorphism orbits. One designated
+control and one nontrivial mate have traversed the complete retained path and
+share an SP2 identity. It is not a campaign or a source-blind experiment.
+Constructor-domain coverage, verifier-positive member coverage, full SP2
+partition coverage, and external novelty remain separate denominators.
 
 One claim-scoped finite-symmetry campaign owner may freeze and execute a whole
 supported constructor denominator. Each member remains an ordinary retained

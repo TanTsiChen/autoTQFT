@@ -137,10 +137,11 @@ bridge before the aggregate observation can exist.
 
 The live `search.pointed_quadratic` owner has two immutable profiles over the
 same exact finite-abelian construction: the established V4 calibration and a
-64-point `Z/2 x Z/4` pre-S2 domain. The latter has one complete development
-control through the common bridge but is intentionally absent from
-`finite_symmetry_campaign`. Supporting a constructor route does not open a
-campaign, freeze a source-blind denominator, or grant proposer allocation.
+64-point `Z/2 x Z/4` pre-S2 domain. The latter has one designated control and
+one selected orbit mate through the common bridge, plus an exact 30-orbit
+parameter audit, but is intentionally absent from `finite_symmetry_campaign`.
+Supporting a constructor route does not open a campaign, freeze a source-blind
+denominator, or grant proposer allocation.
 
 The claim-scoped `autotqft.search.finite_symmetry_campaign` owner runs a fixed
 finite constructor denominator through that same public bridge. It adds one

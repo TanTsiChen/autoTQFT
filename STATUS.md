@@ -22,7 +22,7 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,376 executable sources:
+The repository lifecycle inventory currently covers 1,374 executable sources:
 58 `live-core`, 1,316 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
@@ -52,8 +52,21 @@ reopenable result
 `finite-symmetry-verified-category-sha256-0f86eed8be204165418e745dd4a17bfda81f6657b6ffa7571be771fc8138f13b`.
 The V4 aggregate spec digest remains unchanged. This
 [pre-S2 control](docs/reports/pointed-z2-z4-pre-s2-control-2026-09-02.md)
-does not run the other 63 points, open source-blind search, choose a proposal
-mix, compute a domain identity partition, or claim novelty.
+is the fixed constructor baseline for the follow-up audit below.
+
+The [pre-S2 orbit audit](docs/reports/pointed-z2-z4-pre-s2-orbit-audit-2026-09-02.md)
+at exact commit `8f485ac2` adds no campaign or production owner. Its
+independent finite control finds all eight `Aut(Z/2 x Z/4)` maps, 64 distinct
+quadratic traces, and thirty parameter orbits with size histogram
+`8x1, 16x2, 6x4`.
+The nontrivial mate `p17-q0` and control `p11-q1` each completed the common
+verifier/identity/retention path in about 34 seconds and received the same SP2
+identity. Fresh-process reopen passes, and the current control's complete spec
+and identity kernel equal the earlier retained bytes. This closes the bounded
+target-feasibility audit, not the other 29 orbit representatives, a full SP2
+partition, S2, method calibration, or novelty. Together the two executions
+leave 62 source points unrun and do not open a campaign or choose a proposal
+mix.
 
 The fixed-denominator campaign is now one family-neutral claim-scoped owner
 for the 32-point pointed-quadratic V4 and 64-point braided-TY V4 controls. At
@@ -410,9 +423,10 @@ resource and authority boundaries.
 - No selected family census, global equivalence quotient, or external novelty
   claim is complete.
 - The LLM proposal method is not scientifically calibrated on a real endpoint.
-- The `Z/2 x Z/4` pointed domain has one complete verifier-positive development
-  control, not a frozen S2 campaign, full-domain identity partition, proposal-
-  method comparison, or external novelty result.
+- The `Z/2 x Z/4` pointed domain has one designated verifier-positive
+  development control and one verified orbit-mate sample, not a frozen S2
+  campaign, full-domain SP2 partition, proposal-method comparison, or external
+  novelty result.
 - The completed finite G5 package and independent receipt remain named by
   exact IDs and reports, but a current project-storage audit did not locate
   their 4,666-byte and 2,614-byte canonical files. Until that archive is
@@ -441,11 +455,12 @@ resource and authority boundaries.
   source was rejected rather than retained as a parallel framework. There is
   no current verifier cutover or rank-wide braided census; global low-rank
   fusion coverage for `R3_003` and `R3_004` remains open.
-- The exact Z14 source equations have one unretained diagnostic survivor and
-  one clean formal rebuild in progress, but no returned frozen exact-invariant
-  artifact, complete F presentation, positive matrix-pentagon receipt,
-  identity result, or retained category root. The diagnostic is neither
-  resume state nor database input.
+- The exact Z14 source equations have one unretained diagnostic survivor. The
+  clean formal rebuild has written its exact-invariant file after one complete
+  239-residual validation and is running the independent persistence replay;
+  it has not yet returned a deeply reopened artifact, complete F presentation,
+  positive matrix-pentagon receipt, identity result, or retained category
+  root. The diagnostic is neither resume state nor database input.
 - Claim-scoped code volume remains large. Classification alone is not a
   maintenance or retention result: obsolete owner/backend/glue/test chains
   must be physically removed after proposition-scoped non-weakening and

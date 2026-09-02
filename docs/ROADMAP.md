@@ -32,27 +32,31 @@ more cheaply.
 The current executable slice is:
 
 1. keep the exact-`68c22497` constrained Z14 survivor rebuild under
-   one-to-one observation; if it returns a deeply reopened exact artifact,
-   continue those same bytes into complete F compilation and the qualified
+   one-to-one observation; its artifact file is written and the independent
+   persistence replay is in progress. If it returns deeply reopened, continue
+   those same bytes into complete F compilation and the qualified
    matrix-pentagon verifier rather than starting another solver arm;
-2. now that one bounded P1-A constructor/control increment has closed,
-   contract the next whole audited P1-R consumer cluster with a
-   proposition-sized non-weakening control;
-3. then continue P1-A: run real S1 immediately when a provider is configured;
-   while it is unavailable, use the new `Z/2 x Z/4` constructor for one frozen
-   pre-S2 automorphism/identity and cost audit needed to judge target
-   suitability, without adding it to a campaign or freezing a method mix;
+2. continue P1-A by running real S1 immediately when a provider is configured.
+   The bounded `Z/2 x Z/4` automorphism/identity/cost audit is now closed and
+   supports that domain as a practical held-out S2 candidate, but S2 budgets,
+   deterministic floor, and method mix remain unfrozen until S1 supplies the
+   missing observation;
+3. while the provider decision is externally blocked, contract the next whole
+   audited P1-R consumer cluster with a proposition-sized non-weakening
+   control; do not manufacture another search framework or an unselected
+   representative campaign merely to occupy resources;
 4. keep the existing R4 and Z5 exact tasks under one-to-one dynamic monitoring
    and classify only terminal outputs; do not start replacement heavy arms
    merely because they are slow; and
 5. keep external-database exhaustion and product activation outside this
    critical path.
 
-P1-A remains the primary scientific code-development lane. The single P1-R
-unit is next only because repository contraction is deliberately interleaved
-after each bounded scientific increment. The running Z14 item appears first
-only as an operational dependency on its own terminal bytes; it does not
-promote category search above the agreed rapid symmetry mainline.
+P1-A remains the primary scientific code-development lane. P1-R is next while
+real S1 lacks its external provider because repository contraction is
+deliberately interleaved after each bounded scientific increment. The running
+Z14 item appears first only as an operational dependency on its own terminal
+bytes; it does not promote category search above the agreed rapid symmetry
+mainline.
 
 This is concurrency of isolated computations and one context-bearing
 development flow, not permission to create parallel scientific frameworks or
@@ -243,10 +247,18 @@ complete `64/343/49` `N/F/R`, the qualified verifier, SP2 identity, root-last
 retention, and public reopen through the unchanged common bridge. The V4
 aggregate spec digest is unchanged. The
 [control report](reports/pointed-z2-z4-pre-s2-control-2026-09-02.md) records
-the exact IDs and predicates. This domain is intentionally absent from the
-campaign registry: the other 63 points, full identity quotient, source-blind
-manifest, proposal budgets, deterministic floor, and method mix remain
-unexecuted or unfrozen.
+the exact IDs and predicates. The subsequent
+[orbit audit](reports/pointed-z2-z4-pre-s2-orbit-audit-2026-09-02.md) at exact
+commit `8f485ac2` computes the eight
+group automorphisms and all 30 quadratic-trace parameter orbits, and verifies
+one nontrivial mate of the designated control through the complete common
+path. Both selected members receive the same SP2 identity at about 34 seconds
+per member. This supports target feasibility but does not compute the other 29
+orbit representatives or a full SP2 partition. The domain remains absent from
+the campaign registry: the remaining 62 points, source-blind manifest,
+proposal budgets, deterministic floor, and method mix are unexecuted or
+unfrozen. If S2 selects this target, add only an explicit 30-representative to
+64-source-point coverage map in the consuming campaign.
 
 The retained A1 level-14 A0 is an authority-free performance denominator, not
 an active search owner. Its dedicated real harness was unrun and is retired;

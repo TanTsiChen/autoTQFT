@@ -135,16 +135,16 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R53, bounded units remove whole unselected clusters rather than
+Through P1-R54, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
-latest cut removes the never-run rank-five execution/persistence wrapper while
-retaining its exact sixteen-record input manifest and the shared execution,
-solver, verifier, identity, and evidence kernels. Exact per-unit propositions,
+latest cut removes two unselected structured-ansatz batch-persistence layers
+while retaining the exact candidate manifest, independently closed candidate
+outcomes, and the single-candidate completion/verifier/evidence owner. Exact per-unit propositions,
 pre/post controls, immutable-artifact boundaries, and producing revisions are
 recorded in `tasks/ledger.jsonl`, dated reports, and Git; they are not
 duplicated in this execution-order document.
 
-After P1-R53, the lifecycle inventory contains 58 `live-core` and 1,279
+After P1-R54, the lifecycle inventory contains 58 `live-core` and 1,275
 `claim-scoped` executable sources. This remains too large for the desired
 repository usability. Classification is an audit boundary, not a retention
 result.

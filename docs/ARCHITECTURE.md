@@ -291,6 +291,12 @@ resume inputs. A completed database is outside attempt-resume policy.
 `tmux` supplies process durability; the repository does not maintain a second
 generic durable-supervisor framework.
 
+Structured-ansatz category work closes and reopens one complete candidate
+outcome at a time. No generic batch-persistence owner is retained; a selected
+future campaign may account for those independently closed units without
+turning its aggregate result, partial solver state, or a completed database
+into a resume source.
+
 ## 8. Evidence and publication
 
 Artifacts are immutable exact bytes with content references. A retained result

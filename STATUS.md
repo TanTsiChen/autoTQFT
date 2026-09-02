@@ -332,21 +332,21 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R53, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R54, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
 boundaries, and producing revisions live in the append-only ledger, dated
 reports, and Git rather than this current-status document.
 
-P1-R53 removes the never-run bounded rank-five execution wrapper, its synthetic
-control, and its private result schema. No rank-five validity/result artifact,
-task command, gate, current importer, or process selected that wrapper. The
-complete frozen sixteen-record/620-row rank-five input manifest, shared
-multi-rank execution core, proposer/verifier kernels, exact data, and all
-protected computations remain unchanged. A future selected rank-five search
-must enter the current common completion/verifier/identity/evidence boundary
-instead of reviving this parallel persistence vertical.
+P1-R54 removes two unselected structured-ansatz batch-persistence layers. The
+base layer had no real output; the outcome layer had two non-authoritative
+two-candidate calibration roots, whose four independently closed outcomes and
+immutable historical bytes remain. The producing commit reopens both roots
+and each member directly. Current category work retains the exact candidate
+manifest and single-candidate completion/verifier/archive owner; a future
+selected batch composes those scientific units instead of reviving a generic
+batch persistence framework.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

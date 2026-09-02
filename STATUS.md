@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,393 executable sources:
-58 `live-core`, 1,335 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,390 executable sources:
+58 `live-core`, 1,332 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -222,7 +222,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first forty-two bounded units physically
+flat claim-scoped corpus. The first forty-three bounded units physically
 removed whole unselected consumer clusters rather than hiding them behind
 wrappers or lifecycle labels. The retired surfaces included obsolete replay
 chains, speculative product/current-view layers, unused writers and launchers,
@@ -254,6 +254,12 @@ release downstream without a caller, gate, task, retained run, source-bound
 artifact, or process. Its campaign, archive/checkpoint, downstream, exact
 kernels, candidate artifacts, and direct source-closed `N` controls remain;
 Git retains the removed composite experiment.
+
+P1-R43 removes two unconsumed scalar/A1 current-profile snapshot remint writers
+and their sole control. The frozen 88-profile/176-callback binding already
+fails closed because its source bytes are stale; refreshing that unselected
+composite would be incorrect. The frozen bytes, loaders, compilers, downstream
+consumers, candidate artifacts, and selected direct `N` controls remain.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

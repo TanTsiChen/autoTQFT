@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,121 executable sources
-and 498,014 lines: 58 `live-core`, 1,063 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 1,096 executable sources
+and 489,858 lines: 58 `live-core`, 1,038 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -62,11 +62,12 @@ and external-theorem runtime consumers formed a second 55-source search and
 release framework outside the live vertical. The current complete
 finite-symmetry path and the independent rank-four A1 positive path both pass
 after the cut. The underlying A1 construction mathematics, generic exact
-verifier and SP2 identity code, reviewed external bridge decisions, shared
-factorized sibling mathematics, and retained campaign data remain. Retiring
-the old execution lineage defers its external runtime match and M3-style
-independent-evidence packaging; it does not retract a category result or
-weaken the validity requirement on future retained categories.
+verifier and SP2 identity code, reviewed external bridge decisions, and
+retained campaign data remain. The single-sample factorized sibling adapters
+stayed available through P1-R74 and were reviewed separately in P1-R75.
+Retiring the old execution lineage defers its external runtime match and
+M3-style independent-evidence packaging; it does not retract a category result
+or weaken the validity requirement on future retained categories.
 
 The old proposal-only MC-4 claim/state/release/assembly and MC-5 edge product
 stack is absent as one closed P1-R73 cluster. Its claim/state/release/assembly
@@ -95,6 +96,21 @@ G5 read path no longer import the retired release graph. That graph's frozen
 JSON, schemas, layer replays, and completed evidence remain byte-identical. The
 total executable tree contracts by 46 files and 16,934 net lines in this
 increment.
+
+P1-R75 removes the remaining single-sample `theory_factorized_*` experiment as
+one closed 25-source unit, together with its four private schemas. Its cheap
+exactification, discovery, source-reopen, local C4/C5, independent C6/C7, and
+sibling controls all passed before removal, but no ordinary gate, live owner,
+protected computation, tracked result, or source closure selected the unit.
+The retained structured-ansatz boundary still checks exact based-ring axioms
+and emits complete exact `N`; the rank-four A1 control still reconstructs
+complete `N/F/R` and proves all 16,886 pentagons and 1,968 hexagons; and the
+live finite-symmetry path still completes, verifies, identifies, publishes,
+and reopens a whole braided category. The historical factorized result and
+its producing revision remain unchanged. Removing this orchestration is an
+explicit deferral of that one sample's executable replay and sibling adapter,
+not a retraction of its result or a claim that generic category search is
+complete.
 
 ## Scientific state by lane
 
@@ -410,7 +426,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R74, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R75, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
@@ -476,6 +492,15 @@ At that checkpoint, direct category admission, A1 closure,
 sibling-source/member mathematics, cross-lane join, verifier, identity, and
 evidence owners remained with their tests. Completed artifacts and reports
 remain immutable, and Git retains the complete producing revision.
+
+P1-R75 separately removes the now self-contained 25-source
+`theory_factorized_*` replay/orchestration tree and four private schemas. Its
+only external executable reference was a Z3 test fixture, which now comes from
+the retained based-ring exactifier control. Current structured-ansatz,
+rank-four complete-category, and finite-symmetry complete-category controls
+pass after the cut. The generic exactifier, verifier, identity, C6/C7 kernels,
+R4 path, immutable historical artifacts, and producing revision remain; the
+single historical sample's current replay and sibling capability are deferred.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

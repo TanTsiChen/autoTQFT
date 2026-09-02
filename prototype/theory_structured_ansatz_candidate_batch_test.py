@@ -9,7 +9,7 @@ import tempfile
 
 import canonical_identity as CI
 import theory_candidate as CANDIDATE
-import theory_factorized_fusion_discovery_test as FIXTURE
+import theory_based_ring_ansatz_exactifier_test as FIXTURE
 import theory_structured_ansatz_candidate_batch as BATCH
 
 

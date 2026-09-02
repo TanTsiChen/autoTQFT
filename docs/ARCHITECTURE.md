@@ -104,11 +104,12 @@ build only its minimum successor from read-only inputs.
 The stale independent-C6 through category-membership composite Runtime
 loaders and registry-v17 scanner are absent from the current architecture. The
 exact 43-file independent-C7 source declaration now belongs directly to
-`category_l0_exact_independent_c7_archive_core_candidate`; selected R4 and
-factorized consumers bind that core rather than the retired CR-1 wrapper. The
-shared independent-C6 archive core likewise consumes the retained causal
-family kernel directly. Frozen candidate bytes and Layer-49/58/62/66 replays
-remain historical evidence, not current orchestration.
+`category_l0_exact_independent_c7_archive_core_candidate`; selected R4
+consumers bind that core rather than the retired CR-1 wrapper. The separate
+single-sample factorized replay tree is absent after P1-R75. The shared
+independent-C6 archive core likewise consumes the retained causal-family kernel
+directly. Frozen candidate bytes and Layer-49/58/62/66 replays remain
+historical evidence, not current orchestration.
 
 Obsolete flat-current control Runtimes and their predecessor inventory
 wrappers are not architecture layers. Current consumers use direct

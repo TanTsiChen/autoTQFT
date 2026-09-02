@@ -151,7 +151,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-Through P1-R74, bounded units remove whole unselected clusters rather than
+Through P1-R75, bounded units remove whole unselected clusters rather than
 preserving them as wrappers or moving them to a historical directory. The
 earlier release-basis cut retired the whole residual authority-free five/six-member
 release-basis and factorized-siblings qualification trial after its downstream
@@ -182,9 +182,10 @@ with its complete reverse-consumer closure: 55 executable sources and six
 private schemas. The current finite-symmetry vertical and the independent
 rank-four A1 positive route pass unchanged. Underlying A1 and factorized
 mathematics, generic verification/identity code, reviewed external bridge
-decisions, and retained data remain; the removed external runtime match and
-old package-specific independent evidence are explicitly deferred rather than
-silently attributed to the live search loop.
+decisions, and retained data remained at that checkpoint; the removed external
+runtime match and old package-specific independent evidence were explicitly
+deferred rather than silently attributed to the live search loop. P1-R75 below
+then reviews the factorized branch on its own boundary.
 P1-R73 removes the old proposal-only MC-4 claim/state/release/assembly and
 MC-5 edge registry/record/catalog stack after its claim/state/release/assembly
 and edge registry/record controls pass and its whole consumer review finds no
@@ -205,12 +206,21 @@ use the direct exact C6/C7 archive cores, pure category-v2 claim and
 qualification semantics, the narrow G5 package reader, and the same frozen
 evidence bytes; no compatibility wrapper or reminted Runtime replaces the
 deleted graph.
+P1-R75 removes the separate 25-source single-sample `theory_factorized_*`
+experiment and its four private schemas after all ten cheap controls pass and
+the whole-tree audit finds only one external test-fixture import. The retained
+structured-ansatz exactifier/batch tests, complete rank-four A1 category
+control, and live finite-symmetry `N/F/R`-verifier-SP2-retention vertical pass
+after removal. Generic completion, verification, identity, and independent
+C6/C7 kernels remain. The old factorized result remains immutable at its
+producing revision, while its current replay/sibling adapter is explicitly
+deferred rather than kept as a second orchestration framework.
 Exact per-unit propositions, pre/post controls, immutable-artifact boundaries,
 and producing revisions are recorded in `tasks/ledger.jsonl`, dated reports,
 and Git; they are not duplicated in this execution-order document.
 
-After P1-R74, the lifecycle inventory contains 58 `live-core` and 1,063
-`claim-scoped` executable sources: 1,121 files and 498,014 lines in total.
+After P1-R75, the lifecycle inventory contains 58 `live-core` and 1,038
+`claim-scoped` executable sources: 1,096 files and 489,858 lines in total.
 This remains far above the physical exit ceiling. Classification is an audit
 boundary, not a retention result.
 
@@ -222,9 +232,9 @@ Select later P1-R units in this order:
    source-closed registry/`N`/based-ring implementations through their direct
    component boundary, build no compatibility Runtime, and remove stale
    composite consumers only as whole proposition-sized clusters;
-3. audit the remaining legacy CR-1, source-blind postfreeze, own-canon, and
-   factorized branches separately; sharing one old adapter is not permission
-   to delete a branch whose retained proposition has not been replaced;
+3. audit the remaining legacy CR-1, source-blind postfreeze, and own-canon
+   branches separately; sharing one old adapter is not permission to delete a
+   branch whose retained proposition has not been replaced;
 4. preserve selected independent mathematics, immutable completed evidence,
    and protected computations even when their old orchestration is removed;
 5. make any Python/Julia cutover on one frozen exact workload and one named

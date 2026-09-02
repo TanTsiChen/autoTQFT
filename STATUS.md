@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,374 executable sources:
-58 `live-core`, 1,316 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,372 executable sources:
+58 `live-core`, 1,314 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -304,7 +304,7 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. The first forty-six bounded units physically
+flat claim-scoped corpus. The first forty-eight bounded units physically
 removed whole unselected consumer clusters rather than hiding them behind
 wrappers or lifecycle labels. The retired surfaces included obsolete replay
 chains, speculative product/current-view layers, unused writers and launchers,
@@ -383,6 +383,17 @@ already fails closed on stale source bindings. The immutable current88
 observation used by the selected G5 topology, snapshot and loader, direct
 fixed-prerequisite compiler, Git history, and active complete-category path
 remain unchanged.
+
+P1-R48 removes the authority-free six-member release-package projection, its
+sole synthetic control, and its private schema, 1,803 lines in total. The leaf
+had no current caller, gate, task command, dynamic path binding, or protected
+process; it recomputed no category algebra and only repackaged an already
+qualified six-member graph for a completed product/current-view mechanics
+trial. The direct qualification owner and its explicit real integration
+harness remain; their graph covers five fusion and six braided presentations,
+twelve supports, eleven exact verification receipts, and their source
+closures. Historical package identifiers, terminal evidence, dated reports,
+and producing Git revisions remain unchanged.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

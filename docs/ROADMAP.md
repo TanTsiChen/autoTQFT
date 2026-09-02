@@ -118,7 +118,7 @@ in the [2026-08-30 capability-preservation audit](reports/scientific-capability-
 
 #### Current P1-R checkpoint
 
-The first forty-six closed units removed whole unselected clusters rather
+The first forty-eight closed units removed whole unselected clusters rather
 than preserving them as wrappers or moving them to a historical directory.
 They covered obsolete replay and handoff chains, speculative product/current-
 view layers, unused writers and launchers, the generic AgentSystem, and
@@ -184,7 +184,17 @@ and the broader composite path already fails closed on stale source bindings.
 The frozen snapshot, current88 observation used by the selected G5 topology,
 direct compiler, Git provenance, and active scientific vertical remain.
 
-After P1-R47, the lifecycle inventory contains 58 `live-core` and 1,316
+P1-R48 removes the leaf six-member release-package projector, its only focused
+control, and its private schema. It added no category algebra and served no
+current import, gate, task command, dynamic path binding, or process after its
+authority-free package-to-current-view mechanics trial. The direct six-member
+qualification and its explicit real integration harness remain; their graph
+covers five fusion and six braided presentations, twelve supports, eleven
+exact verification receipts, and their source closure. Immutable trial
+evidence, dated reports, and Git provenance remain available without keeping
+the obsolete projector in normal code search.
+
+After P1-R48, the lifecycle inventory contains 58 `live-core` and 1,314
 `claim-scoped` executable sources. This remains too
 large for the desired repository usability. Classification is an audit
 boundary, not a retention result.

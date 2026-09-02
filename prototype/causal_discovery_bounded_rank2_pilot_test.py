@@ -593,14 +593,15 @@ def main():
         original_identity_validator = (
             PILOT._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT)
         lattice = PILOT.SURVIVOR.R_SUBJECT.GAUGE_LATTICE
-        original_lattice = lattice.canonical_saturated_left_kernel
+        original_lattice_validator = (
+            lattice.validate_canonical_saturated_left_kernel)
         original_singleton_sp2 = PILOT.SURVIVOR._run_kernel
         original_batch_sp2 = PILOT.SURVIVOR._run_kernel_batch
         original_c4 = PILOT.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation
         original_c5 = (
             PILOT.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation)
         deep_identity_validation_calls = []
-        python_identity_algebra_calls = []
+        python_identity_lattice_validation_calls = []
         forbidden_post_freeze_execution_calls = []
 
         def focused_validity_without_archive_io(
@@ -615,9 +616,10 @@ def main():
             deep_identity_validation_calls.append(document["result_id"])
             return original_identity_validator(document)
 
-        def counted_identity_algebra(matrix):
-            python_identity_algebra_calls.append(copy.deepcopy(matrix))
-            return original_lattice(matrix)
+        def counted_identity_lattice_validation(matrix, basis):
+            python_identity_lattice_validation_calls.append(
+                (copy.deepcopy(matrix), copy.deepcopy(basis)))
+            return original_lattice_validator(matrix, basis)
 
         def forbidden_post_freeze_execution(*_arguments, **_keywords):
             forbidden_post_freeze_execution_calls.append(True)
@@ -628,7 +630,8 @@ def main():
             focused_validity_without_archive_io)
         PILOT._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = (
             counted_identity_validation)
-        lattice.canonical_saturated_left_kernel = counted_identity_algebra
+        lattice.validate_canonical_saturated_left_kernel = (
+            counted_identity_lattice_validation)
         PILOT.SURVIVOR._run_kernel = forbidden_post_freeze_execution
         PILOT.SURVIVOR._run_kernel_batch = forbidden_post_freeze_execution
         PILOT.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = (
@@ -643,7 +646,8 @@ def main():
                 original_freeze_validator)
             PILOT._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = (
                 original_identity_validator)
-            lattice.canonical_saturated_left_kernel = original_lattice
+            lattice.validate_canonical_saturated_left_kernel = (
+                original_lattice_validator)
             PILOT.SURVIVOR._run_kernel = original_singleton_sp2
             PILOT.SURVIVOR._run_kernel_batch = original_batch_sp2
             PILOT.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = original_c4
@@ -653,7 +657,8 @@ def main():
         # Each deep survivor validation replays both the F and joint F/R
         # saturated-character-lattice checks.  This is deliberately honest
         # Python identity-validation replay, not a second Julia SP2 execution.
-        assert len(python_identity_algebra_calls) == 2 * len(exact_identities)
+        assert len(python_identity_lattice_validation_calls) == (
+            2 * len(exact_identities))
         assert forbidden_post_freeze_execution_calls == []
 
         missing = copy.deepcopy(validity)

@@ -37,7 +37,7 @@
           "required": ["implementation_id", "source_bindings", "complete_transitive_source_closure_claimed"],
           "properties": {
             "implementation_id": {"type": "string", "pattern": "^theory-factorized-braided-independent-c7-implementation-sha256-[0-9a-f]{64}$"},
-            "source_bindings": {"type": "array", "minItems": 14, "maxItems": 14, "items": {"$ref": "#/$defs/binding"}},
+            "source_bindings": {"type": "array", "minItems": 13, "maxItems": 13, "items": {"$ref": "#/$defs/binding"}},
             "complete_transitive_source_closure_claimed": {"const": false}
           }
         },

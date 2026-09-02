@@ -183,13 +183,15 @@ authority.
 <!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
 
 The retained `prototype/atlas_claim_contract_registry.py` is a legacy
-contract datum used by the still source-bound flat Runtime differential; it is
+contract datum used by the still source-bound upstream CR-1 differential; it is
 not the current claim, release, or product path.
 
-The physical DAG codec remains because the flat current Runtime and historical
-artifacts bind its exact source and schema bytes. It has no scientific, writer,
-or product authority and will be considered only with that larger source-closed
-Runtime cluster.
+The physical DAG codec remains because upstream flat CR-1 candidate records
+and historical artifacts bind its exact source and schema bytes. It has no
+scientific, writer, or product authority and will be considered only with that
+larger source-closed CR-1 cluster. The obsolete downstream scalar/A1 release
+Runtime and its projection/audit graph were removed in P1-R74 rather than
+refreshed.
 
 P1-R73 retired the separate proposal-only MC-4 claim-record/state layer after
 its claim, admission, validity, dependency-impact, and assembly controls

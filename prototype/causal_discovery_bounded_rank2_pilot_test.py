@@ -259,7 +259,7 @@ def _remint_validity(document):
 
 def _rank_one_exact_identity(locator, cohort, ring_runs):
     """Build a cheap, mathematically valid identity for persisted replay."""
-    coordinates = PILOT.SURVIVOR.COORDINATES._logical_coordinates(
+    coordinates = PILOT.SURVIVOR._logical_coordinates(
         cohort["rings"][0]["input_spec"], include_r=True)
     n_payload = coordinates["N"]["payload"]
     sparse_n = PILOT.SURVIVOR._sparse_n(n_payload)

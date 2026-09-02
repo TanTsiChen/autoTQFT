@@ -4,16 +4,57 @@
 from __future__ import annotations
 
 import copy
+from pathlib import Path
 
 import canonical_identity as CI
 import category_l0_exact_independent_c6_archive_core_candidate as CORE
-import solver_verifier_causal_family_independent_c6_test as FIXTURE
 import solver_verifier_contract as CONTRACT
+
+
+_FIXTURE = (
+    Path(__file__).resolve().parent.parent / "symmetry" /
+    "a1_s1_category_crosspath_level_1_release_v1" / "evidence" /
+    "category" / "R2_001")
 
 
 def _reference(identity, schema, raw=b"fixture\n", media_type="application/json"):
     return CONTRACT.artifact_reference(
         identity, schema, raw, media_type=media_type)
+
+
+def _load(name):
+    return CI.loads_exact_json((_FIXTURE / name).read_text())
+
+
+def _family():
+    fusion = []
+    for index, name in enumerate((
+            "atlas_R2_001_1.json", "atlas_R2_001_2.json"), 1):
+        spec = _load(name)
+        raw = CI.canonical_bytes(spec)
+        fusion.append({
+            "presentation": _reference(
+                "core-c6-fixture-f-%04d" % index,
+                CORE.PAIR_SUBJECT_SCHEMAS["F"], raw),
+            "spec": spec,
+        })
+    braided = []
+    for index, (name, parent_index) in enumerate((
+            ("solved_R2_001_1_R1.json", 0),
+            ("solved_R2_001_1_R2.json", 0),
+            ("solved_R2_001_2_R1.json", 1),
+            ("solved_R2_001_2_R2.json", 1)), 1):
+        spec = _load(name)
+        raw = CI.canonical_bytes(spec)
+        braided.append({
+            "presentation": _reference(
+                "core-c6-fixture-r-%04d" % index,
+                CORE.PAIR_SUBJECT_SCHEMAS["R"], raw),
+            "parent_fusion_presentation": copy.deepcopy(
+                fusion[parent_index]["presentation"]),
+            "spec": spec,
+        })
+    return fusion, braided
 
 
 def _plan(level):
@@ -47,7 +88,7 @@ def _trace(plan, evidence):
 
 
 def _pair():
-    fusion, braided = FIXTURE._family()
+    fusion, braided = _family()
     fusion = fusion[0]
     braided = next(
         row for row in braided

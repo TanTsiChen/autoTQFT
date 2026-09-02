@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,167 executable sources
-and 514,948 lines: 58 `live-core`, 1,109 `claim-scoped`, 0 `historical`, and 0
+The repository lifecycle inventory currently covers 1,121 executable sources
+and 498,014 lines: 58 `live-core`, 1,063 `claim-scoped`, 0 `historical`, and 0
 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion. It still fails
@@ -76,10 +76,25 @@ released validator, writer, or product authority. The A1 S1 test still checks
 complete N/F/R, pentagon, both hexagons, family coverage, ordinary identity,
 persistence, and dual origin; only the redundant edge-product projection was
 removed. The physical DAG codec and successor assembly/session remain because
-the flat current Runtime and historical artifacts bind their exact bytes; that
-larger composite Runtime is a later whole-cluster review boundary. At the
-pre-cut `3d2bd829` tree, that Runtime already failed closed on both stale scalar
-context callback digests; P1-R73 neither caused nor refreshed that mismatch.
+upstream flat CR-1 candidate records and historical artifacts still bind their
+exact bytes; that separate composite boundary is a later whole-cluster review.
+At the pre-cut `3d2bd829` tree, the downstream scalar/A1 release Runtime
+already failed closed on both stale scalar-context callback digests; P1-R73
+neither caused nor refreshed that mismatch.
+
+P1-R74 removes that obsolete downstream release surface as one reviewed
+cluster: 46 Python owners, registries, adapters, source/callback projections,
+Runtime readers, audit helpers, and focused controls containing 17,400 source
+lines. The old 81-profile category-v2, 80-profile release, and 83-profile
+qualification registries passed their pure pre-cut controls, while the
+origin-support/current path still stopped before its own proposition at the
+pre-existing stale callback binding. The retained category-v2 claim and
+qualification semantics now build only their test-local profile fixtures;
+current C6/C7 archive cores, R4 identity/C7, Z5 equivalence/partition, and the
+G5 read path no longer import the retired release graph. That graph's frozen
+JSON, schemas, layer replays, and completed evidence remain byte-identical. The
+total executable tree contracts by 46 files and 16,934 net lines in this
+increment.
 
 ## Scientific state by lane
 
@@ -395,24 +410,25 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R68, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R74, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
 boundaries, and producing revisions live in the append-only ledger, dated
 reports, and Git rather than this current-status document.
 
-P1-R58--R62 remove the stale category-membership Runtime-v8/component-v21,
+P1-R58--R62 removed the stale category-membership Runtime-v8/component-v21,
 candidate-admission Runtime-v7/component-v20, native-N/context
 Runtime-v6/component-v19, and C6-assurance Runtime-v5/component-v18 Python
 compiler clusters, followed by the obsolete independent-C6 Runtime-v4 and
 effective-v17 compiler pair. No current source or protected computation
-consumed these loaders. Registry-v17 remains because the current independent-
-C7 closure test uses its registered dynamic-import scanner. Direct independent
-C6, C6-assurance, native-N/context, admission, membership, and independent-C7
-implementations remain, while the frozen candidate JSON, schemas,
-Layer-49/58/62/66 replays, and producing Git revision preserve the historical
-propositions without live composite compilers.
+consumed these loaders. P1-R63 then removed registry-v17 after the exact
+43-file C7 source declaration moved to its direct owner. P1-R74 removes the
+remaining release-oriented admission/membership/independent-C7 and direct
+Runtime orchestration after selected consumers moved to the current C6/C7
+archive cores and pure category-v2 semantics. Frozen candidate JSON, schemas,
+Layer-49/58/62/66 replays, and producing Git revisions preserve the historical
+propositions without restoring composite compilers.
 
 P1-R63 removes the independent-C7 source-closure test's accidental dependency
 on the old component-registry version ladder.  The test now closes the same 18
@@ -474,11 +490,12 @@ implementations from thirty-three stale composite implementations. The base
 Runtime selects seven live based-ring scopes plus two stale scalar-context
 scopes; flat CR-1 and all seven later current-control profile projections are
 stale. The unselected seven-stage current-control aggregate has now been
-removed, and no minimum replacement Runtime is selected: the retained roles
-already have a direct component/callback boundary, while the formal G5 entry
-uses its independent package replay. Further physical retirement must remove
-whole consumer clusters without refreshing frozen candidate bytes or touching
-protected computations.
+removed, followed by its obsolete downstream scalar/A1 release Runtime,
+profile, origin-support, and audit graph. No replacement Runtime is selected:
+the retained roles already have direct component/callback boundaries, while
+the formal G5 entry uses its narrow independent package replay. Further
+physical retirement must remove whole consumer clusters without refreshing
+frozen candidate bytes or touching protected computations.
 
 The active Python/Julia boundary is already narrow: Python owns control,
 contracts, filesystem publication, and evidence; Julia owns the currently
@@ -525,10 +542,11 @@ resource and authority boundaries.
 - The old Atlas validator-component ladder is not a current reproducible
   writer path, and 33 of 47 descriptors in its flat current projection have
   stale live-source digests. Selected N-scope callback controls still pass;
-  the base and CR-1 composite Runtime candidates fail closed, and the obsolete
-  seven-stage current-control aggregate has been removed. Deciding which
-  broader product/evidence roles remain scientifically selected precedes any
-  refresh or whole-ladder retirement.
+  the base and CR-1 composite Runtime candidates fail closed, and both the
+  obsolete seven-stage current-control aggregate and its downstream scalar/A1
+  release Runtime graph are absent. Deciding which broader product/evidence
+  roles remain scientifically selected precedes any refresh or whole-ladder
+  retirement.
 - The generic category experiment has passing R2 predecessor/candidate and
   R3_001 source-blind exact-output observations, but its unconsumed cutover
   source was rejected rather than retained as a parallel framework. There is

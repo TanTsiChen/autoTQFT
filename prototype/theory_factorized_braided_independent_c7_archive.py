@@ -53,7 +53,6 @@ _SOURCE_PATHS = (
     "prototype/causal_discovery_braided_identity.py",
     "prototype/solver_verifier_causal_survivor_identity.py",
     "prototype/atlas_fr_independent_c7.py",
-    "prototype/solver_verifier_cr1_independent_c7.py",
     "prototype/closed_artifact_archive.py",
     "prototype/closed_artifact_closure.py",
     "prototype/canonical_identity.py",
@@ -192,7 +191,7 @@ def _canonical_loader(raw):
 
 def _implementation_loader(raw):
     try:
-        return CORE.C7_RECORD.loads_implementation(raw)
+        return CORE.loads_implementation(raw)
     except (KeyError, TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise FactorizedBraidedIndependentC7ArchiveRejected(
             "independent C7 implementation is invalid") from exc
@@ -228,7 +227,7 @@ def _profile_registry():
               "json-schema-source@v1", "julia-source@v1",
               "python-source@v1"}
     for schema, media_type in sorted(child_profiles.items()):
-        if schema == CORE.C7_RECORD.IMPLEMENTATION_SCHEMA:
+        if schema == CORE.IMPLEMENTATION_SCHEMA:
             loader = _implementation_loader
         elif schema in opaque or media_type != "application/json":
             loader = _opaque_loader

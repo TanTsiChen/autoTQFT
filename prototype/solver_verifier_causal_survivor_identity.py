@@ -20,13 +20,15 @@ import subprocess
 import sys
 import tempfile
 
+import atlas_f_primary_artifact as F_ARTIFACT
+import atlas_n_primary_artifact as N_ARTIFACT
+import atlas_r_primary_artifact as R_ARTIFACT
 import atlas_r_scalar_subject as R_SUBJECT
 import canonical_identity as CI
 import db_schema as DBS
 import kb_identity_v2 as K2
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_contract as CONTRACT
-import solver_verifier_cr1_successor_adapter as COORDINATES
 
 
 RESULT_SCHEMA = "causal-survivor-scalar-identity@v1-candidate"
@@ -50,7 +52,9 @@ JULIA_DRIVER = os.path.join(
     _HERE, "jl", "causal_survivor_scalar_identity_driver.jl")
 _IMPLEMENTATION_FILES = (
     "prototype/solver_verifier_causal_survivor_identity.py",
-    "prototype/solver_verifier_cr1_successor_adapter.py",
+    "prototype/atlas_f_primary_artifact.py",
+    "prototype/atlas_n_primary_artifact.py",
+    "prototype/atlas_r_primary_artifact.py",
     "prototype/atlas_r_scalar_subject.py",
     "prototype/kb_identity_v2.py",
     "prototype/jl/causal_survivor_scalar_identity_driver.jl",
@@ -241,6 +245,75 @@ def _load_spec(raw, label):
     return document
 
 
+def _dual_labels(spec):
+    coefficients = {}
+    for row in spec["N"]:
+        key = tuple(row[:3])
+        if key in coefficients:
+            raise CausalSurvivorIdentityRejected(
+                "survivor fusion tensor repeats one coordinate")
+        coefficients[key] = row[3]
+    duals = []
+    for left in spec["labels"]:
+        candidates = [
+            right for right in spec["labels"]
+            if coefficients.get((left, right, spec["unit"]), 0) == 1]
+        if len(candidates) != 1:
+            raise CausalSurvivorIdentityRejected(
+                "survivor fusion tensor lacks a unique exact unit pairing")
+        duals.append(candidates[0])
+    return duals
+
+
+def _logical_coordinates(spec, *, include_r):
+    """Losslessly transport one complete scalar spec to logical N/F/R."""
+    try:
+        DBS.validate_spec_v3(spec)
+        if (
+                spec["indexing"] != "scalar@v1" or
+                spec["multiplicity_free"] is not True or
+                spec["unrecognised"] != []):
+            raise ValueError("unsupported or incomplete scalar subject")
+        positions = {
+            label: index for index, label in enumerate(spec["labels"])}
+        rows = [
+            {"a": a, "b": b, "c": c, "n": value}
+            for a, b, c, value in spec["N"] if value > 0]
+        rows.sort(key=lambda row: (
+            positions[row["a"]], positions[row["b"]],
+            positions[row["c"]]))
+        n_blob = {
+            "schema": N_ARTIFACT.BLOB_SCHEMA,
+            "encoding_profile": N_ARTIFACT.SPARSE_ENCODING,
+            "basis_labels": list(spec["labels"]),
+            "unit_label": spec["unit"],
+            "dual_labels": _dual_labels(spec),
+            "coordinate_order": N_ARTIFACT.COORDINATE_ORDER,
+            "fusion_convention": N_ARTIFACT.FUSION_CONVENTION,
+            "value_language": N_ARTIFACT.VALUE_LANGUAGE,
+            "omitted_coordinate_semantics": (
+                N_ARTIFACT.SPARSE_OMISSION_SEMANTICS),
+            "fusion_coefficients": rows,
+        }
+        logical_n = N_ARTIFACT.decode_n_blob(
+            CI.canonical_bytes(n_blob))["logical_presentation"]
+        f_blob = F_ARTIFACT.blob_document_from_spec_v3(spec, logical_n)
+        logical_f = F_ARTIFACT.decode_f_blob(
+            CI.canonical_bytes(f_blob))["logical_presentation"]
+        logical_r = None
+        if include_r:
+            r_blob = R_ARTIFACT.blob_document_from_spec_v3(spec, logical_f)
+            logical_r = R_ARTIFACT.decode_r_blob(
+                CI.canonical_bytes(r_blob))["logical_presentation"]
+    except CausalSurvivorIdentityRejected:
+        raise
+    except Exception as exc:
+        raise CausalSurvivorIdentityRejected(
+            "survivor spec does not transport to complete logical N/F/R") \
+            from exc
+    return {"N": logical_n, "F": logical_f, "R": logical_r}
+
+
 def _validate_receipt(receipt, level):
     try:
         CONTRACT.validate_verification_receipt(receipt)
@@ -336,9 +409,9 @@ def _reopen_pair(fusion_verification, braided_verification):
         raise CausalSurvivorIdentityRejected(
             "fusion survivor unexpectedly contains R coordinates")
     try:
-        fusion_coordinates = COORDINATES._logical_coordinates(
+        fusion_coordinates = _logical_coordinates(
             fusion_spec, include_r=False)
-        braided_coordinates = COORDINATES._logical_coordinates(
+        braided_coordinates = _logical_coordinates(
             braided_spec, include_r=True)
     except (TypeError, ValueError) as exc:
         raise CausalSurvivorIdentityRejected(

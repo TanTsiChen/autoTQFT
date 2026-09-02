@@ -94,7 +94,7 @@
       "required": ["implementation_id", "source_bindings", "complete_transitive_source_closure_claimed"],
       "properties": {
         "implementation_id": {"type": "string", "pattern": "^category-l0-rank4-a1-level7-even-category-identity-implementation-sha256-[0-9a-f]{64}$"},
-        "source_bindings": {"type": "array", "minItems": 17, "maxItems": 17, "items": {"$ref": "#/$defs/binding"}},
+        "source_bindings": {"type": "array", "minItems": 19, "maxItems": 19, "items": {"$ref": "#/$defs/binding"}},
         "complete_transitive_source_closure_claimed": {"const": false}
       }
     },
@@ -112,7 +112,7 @@
       "required": ["profile", "files", "complete_transitive_component_closure_claimed"],
       "properties": {
         "profile": {"const": "causal-survivor-scalar-orbit-identity@candidate-v1"},
-        "files": {"type": "array", "minItems": 9, "maxItems": 9, "items": {"$ref": "#/$defs/identityFile"}},
+        "files": {"type": "array", "minItems": 11, "maxItems": 11, "items": {"$ref": "#/$defs/identityFile"}},
         "complete_transitive_component_closure_claimed": {"const": false}
       }
     },

@@ -29,13 +29,14 @@ import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import cyclic_near_group_seed_survivor_equivalence as EQUIVALENCE
 import cyclic_near_group_seed_survivor_verification as SURVIVOR
+import exact_runtime_attestation as RUNTIME
 import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_category_v2_matrix_pair_adapter as MATRIX_PAIR
-import solver_verifier_category_v2_profile_registry as CATEGORY_V2_REGISTRY
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_matrix_equivalence_executor as MATRIX_EXECUTOR
+import solver_verifier_object_executor as OBJECT
 
 
 class SurvivorCategoryV2HandoffRejected(ValueError):
@@ -77,131 +78,301 @@ def _proved_parent_pair_occurrences(document):
 
 Z5_CATEGORY_V2_PROFILE_REGISTRY_ID = (
     "closed-artifact-profile-registry-sha256-"
-    "70fe61c69ac49b82401b1c0982214247dd5c994f4e098306dcb7ae8377e220a6")
+    "0427fdc42808b0e8a120bd5edb77be9e63068787f3c0f51ecfb9dfbd8f6a995d")
+
+_SOURCE_MEDIA = {
+    "implementation-source@v1": "text/plain",
+    "json-document-source@v1": "application/json",
+    "json-schema-source@v1": "application/json",
+    "julia-source@v1": "text/plain",
+    "python-source@v1": "text/plain",
+}
+
+
+def _profile(
+        schema, rules, validator, extractor, identity_profile, *,
+        media_type="application/json", canonical_json=True):
+    return CLOSURE.ArtifactProfile(
+        artifact_schema=schema,
+        media_type=media_type,
+        byte_validation_profile=(
+            "autotqft-exact-json@v1" if canonical_json else
+            "duplicate-key-rejecting-json-bytes@v1"),
+        identity_validation_profile=identity_profile,
+        dependency_extraction_profile=(
+            "fixed-z5-survivor-occurrences@candidate-v1" if rules else
+            "no-dependencies@v1"),
+        dependency_rules=rules,
+        validator=validator,
+        dependency_extractor=extractor)
+
+
+def _source_profile(schema, media_type):
+    def validate(raw):
+        if not isinstance(raw, bytes):
+            _reject("Z5 closure source is not exact bytes")
+        return raw
+
+    return _profile(
+        schema, (), validate, lambda _raw: (),
+        "z5-existing-opaque-artifact-identity-" + schema + "@v1",
+        media_type=media_type, canonical_json=False)
+
+
+def _loads_recorded_runtime(raw):
+    document = CLOSURE.parse_canonical_exact_json(raw)
+    RUNTIME.validate_recorded(document)
+    return document
+
+
+def _loads_closed_object_kernel(raw):
+    document = CLOSURE.parse_canonical_exact_json(raw)
+    OBJECT.validate_closed_object_kernel(
+        document, document.get("categorical_profile"))
+    return document
+
+
+def _loads_closed_object_implementation(raw):
+    document = CLOSURE.parse_canonical_exact_json(raw)
+    if (
+            not isinstance(document, dict) or
+            set(document) != {
+                "schema", "canonicalizer", "digest_algorithm",
+                "implementation_id", "body"} or
+            document.get("schema") != OBJECT.IMPLEMENTATION_SCHEMA or
+            document.get("canonicalizer") != CONTRACT.CANONICALIZER or
+            document.get("digest_algorithm") != CONTRACT.DIGEST_ALGORITHM or
+            not isinstance(document.get("body"), dict)):
+        _reject("Z5 closed-object implementation contract changed")
+    body = document["body"]
+    false_fields = (
+        "unknown_coordinates_selected", "solver_invoked",
+        "solution_family_exhaustion_authority", "equivalence_authority",
+        "global_quotient_authority", "category_identity_authority",
+        "admission_authority", "writer_authority", "product_authority",
+    )
+    if (
+            set(body) != {
+                "authority", "implementation_profile", "components",
+                *false_fields} or
+            body["authority"] != OBJECT.IMPLEMENTATION_AUTHORITY or
+            body["implementation_profile"] !=
+                "exact-spec-v3-scalar-or-multiplicity-closed-object@v1" or
+            any(body[field] is not False for field in false_fields) or
+            not isinstance(body["components"], list)):
+        _reject("Z5 closed-object implementation crossed its authority")
+    logical_names = []
+    artifact_ids = []
+    for row in body["components"]:
+        if (
+                not isinstance(row, dict) or
+                set(row) != {"logical_name", "artifact"} or
+                not isinstance(row["logical_name"], str) or
+                not row["logical_name"]):
+            _reject("Z5 closed-object implementation component is malformed")
+        logical_name = row["logical_name"]
+        reference = row["artifact"]
+        CONTRACT._validate_artifact_reference(reference)
+        suffix = logical_name.rsplit(".", 1)[-1]
+        expected_schema = (
+            "julia-source@v1" if suffix == "jl" else
+            "json-schema-source@v1" if (
+                suffix == "json" and (
+                    "/schemas/" in logical_name or
+                    logical_name.endswith(".schema.json"))) else
+            "json-document-source@v1" if suffix == "json" else
+            "python-source@v1" if suffix == "py" else
+            "implementation-source@v1")
+        expected_media = _SOURCE_MEDIA[expected_schema]
+        expected_id = "closed-object-component-sha256-" + hashlib.sha256(
+            CI.canonical_bytes([
+                "autotqft-closed-object-component@v1", logical_name,
+                reference["sha256"]])).hexdigest()
+        if (
+                reference["artifact_schema"] != expected_schema or
+                reference["media_type"] != expected_media or
+                reference["artifact_id"] != expected_id):
+            _reject("Z5 closed-object implementation binding changed")
+        logical_names.append(logical_name)
+        artifact_ids.append(reference["artifact_id"])
+    if (
+            tuple(logical_names) != tuple(sorted(OBJECT._COMPONENT_FILES)) or
+            len(artifact_ids) != len(set(artifact_ids))):
+        _reject("Z5 closed-object implementation closure changed")
+    expected_id = "closed-object-implementation-sha256-" + hashlib.sha256(
+        CI.canonical_bytes([
+            "autotqft-closed-object-implementation@v1", body])).hexdigest()
+    if document["implementation_id"] != expected_id:
+        _reject("Z5 closed-object implementation identity changed")
+    return document
+
+
+def _implementation_occurrences(document):
+    return tuple(
+        _occurrence(
+            "validator_component", "component-%08d" % index,
+            row["artifact"])
+        for index, row in enumerate(document["body"]["components"]))
+
+
+def _loads_positive_parent_receipt(raw):
+    document = CONTRACT.loads_exact_document(raw)
+    body = document["body"]
+    if (
+            body["verifier_role"] != "primary_exact" or
+            body["verification_scope"] != "one_closed_presentation" or
+            body["subject"]["artifact_schema"] != SURVIVOR.SUBJECT_SCHEMA or
+            body["proposition_profile"] != "fusion-category-validity@v1" or
+            body["verification_route_profile"] !=
+                "exact-matrix-closed-object@v1" or
+            body["runtime_contract"]["artifact_schema"] != RUNTIME.SCHEMA or
+            body["implementation"]["artifact_schema"] !=
+                OBJECT.IMPLEMENTATION_SCHEMA or
+            any(reference["artifact_schema"] not in _SOURCE_MEDIA
+                for reference in body["component_closure"]) or
+            any(reference["artifact_schema"] != OBJECT.KERNEL_SCHEMA
+                for trace in body["execution_trace"]
+                for reference in trace["evidence_artifacts"]) or
+            body["outcome"] != "PROVED" or
+            body["parent_receipt_ids"] or
+            body["parent_implementation_ids"] or
+            body["fresh_process"] is not False or
+            body["independent_from_parent"] is not False):
+        _reject("Z5 local-validity receipt is not a proved primary parent")
+    return document
+
+
+def _receipt_occurrences(document):
+    body = document["body"]
+    rows = [
+        _occurrence("verified_subject", "subject", body["subject"]),
+        _occurrence("runtime_contract", "runtime", body["runtime_contract"]),
+        _occurrence(
+            "verifier_implementation", "implementation",
+            body["implementation"]),
+    ]
+    rows.extend(
+        _occurrence(
+            "validator_component", "component-%08d" % index, reference)
+        for index, reference in enumerate(body["component_closure"]))
+    rows.extend(
+        _occurrence(
+            "predicate_evidence", "trace-%08d-evidence-%08d" % (
+                trace_index, evidence_index), reference)
+        for trace_index, trace in enumerate(body["execution_trace"])
+        for evidence_index, reference in enumerate(trace["evidence_artifacts"]))
+    return tuple(rows)
 
 
 @lru_cache(maxsize=1)
 def _compile_z5_category_v2_profile_registry_unchecked():
-    """Add the proved-parent replay and narrow matrix subject/pair profiles."""
-    base = (
-        CATEGORY_V2_REGISTRY.compile_category_v2_profile_registry_candidate())
-    subject_schema = SURVIVOR.SUBJECT_SCHEMA
-    subject_original = base._profiles[subject_schema]
-    if subject_original.dependency_rules:
-        _reject("Z5 matrix subject profile unexpectedly gained dependencies")
-    subject_replacement = CLOSURE.ArtifactProfile(
-        artifact_schema=subject_schema,
-        media_type="application/json",
-        byte_validation_profile="duplicate-key-rejecting-json-bytes@v1",
-        identity_validation_profile=(
-            "z5-matrix-complete-nf-exact-byte-content-address@candidate-v1"),
-        dependency_extraction_profile="no-dependencies@v1",
-        dependency_rules=(),
-        validator=lambda raw: MATRIX_PAIR.loads_matrix_presentation_artifact(
-            raw, CATEGORY_V2_REGISTRY.MATRIX_SPEC_V3_SCHEMA),
-        dependency_extractor=lambda _document: (),
-    )
-
-    pair_schema = CATEGORY_V2.PAIR_SCHEMA
-    pair_original = base._profiles[pair_schema]
-    pair_rules = []
-    terminal_rule_count = 0
-    for role, schemas in pair_original.dependency_rules:
-        if role == "pair_terminal_evidence":
-            schemas = tuple(sorted(set(schemas) | {
-                MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
-                PAIR.PAIR_SCHEMA,
-            }))
-            terminal_rule_count += 1
-        pair_rules.append((role, schemas))
-    if terminal_rule_count != 1:
-        _reject("Z5 matrix pair profile lost its terminal-evidence role")
-    pair_replacement = CLOSURE.ArtifactProfile(
-        artifact_schema=pair_original.artifact_schema,
-        media_type=pair_original.media_type,
-        byte_validation_profile=pair_original.byte_validation_profile,
-        identity_validation_profile=(
-            "z5-proved-parent-category-v2-pair-content-address@candidate-v1"),
-        dependency_extraction_profile=(
-            pair_original.dependency_extraction_profile),
-        dependency_rules=tuple(pair_rules),
-        validator=pair_original.validator,
-        dependency_extractor=pair_original.dependency_extractor,
-    )
-    replay_profile = CLOSURE.ArtifactProfile(
-        artifact_schema=MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
-        media_type="application/json",
-        byte_validation_profile="duplicate-key-rejecting-json-bytes@v1",
-        identity_validation_profile=(
+    """Compile only the 17 artifact types in the fixed Z5 proposition."""
+    no_dependencies = lambda _document: ()
+    profiles = (
+        _profile(
+            SURVIVOR.SUBJECT_SCHEMA, (),
+            lambda raw: MATRIX_PAIR.loads_matrix_presentation_artifact(
+                raw, "spec@v3"),
+            no_dependencies,
+            "z5-matrix-complete-nf-exact-byte-content-address@candidate-v1",
+            canonical_json=False),
+        _profile(
+            RUNTIME.SCHEMA, (), _loads_recorded_runtime, no_dependencies,
+            "z5-recorded-exact-runtime-content-address@candidate-v1"),
+        *tuple(_source_profile(schema, media_type)
+               for schema, media_type in sorted(_SOURCE_MEDIA.items())),
+        _profile(
+            MATRIX_PAIR.PAIR_RESULT_SCHEMA, (),
+            MATRIX_PAIR.loads_pair_result_artifact, no_dependencies,
+            "matrix-pair-result-exact-byte-content-address@candidate-v1",
+            canonical_json=False),
+        _profile(
+            MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA, (),
+            MATRIX_PAIR.loads_proved_parent_replay_receipt_artifact,
+            no_dependencies,
             "matrix-proved-parent-pair-replay-exact-byte-content-address@"
-            "candidate-v1"),
-        dependency_extraction_profile="no-dependencies@v1",
-        dependency_rules=(),
-        validator=MATRIX_PAIR.loads_proved_parent_replay_receipt_artifact,
-        dependency_extractor=lambda _document: (),
-    )
-    family_profile = CLOSURE.ArtifactProfile(
-        artifact_schema=FAMILY.SCHEMA,
-        media_type="application/json",
-        byte_validation_profile="autotqft-exact-json@v1",
-        identity_validation_profile=(
-            "z5-frozen-proved-parent-family-content-address@candidate-v1"),
-        dependency_extraction_profile=(
-            "z5-proved-parent-family-occurrences@candidate-v1"),
-        dependency_rules=(
-            ("proved_parent_subject", (SURVIVOR.SUBJECT_SCHEMA,)),
-            ("proved_parent_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
-        ),
-        validator=FAMILY.loads_exact_frozen_parent_family,
-        dependency_extractor=_proved_parent_family_occurrences,
-    )
-    proved_pair_profile = CLOSURE.ArtifactProfile(
-        artifact_schema=PAIR.PAIR_SCHEMA,
-        media_type="application/json",
-        byte_validation_profile="autotqft-exact-json@v1",
-        identity_validation_profile=(
-            "z5-exact-proved-parent-pair-content-address@candidate-v1"),
-        dependency_extraction_profile=(
-            "z5-exact-proved-parent-pair-occurrences@candidate-v1"),
-        dependency_rules=(
-            ("proved_parent_family", (FAMILY.SCHEMA,)),
-            ("proved_parent_subject", (SURVIVOR.SUBJECT_SCHEMA,)),
-            ("proved_parent_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
-        ),
-        validator=PAIR.loads_exact_presentation_pair,
-        dependency_extractor=_proved_parent_pair_occurrences,
-    )
-    replacements = {
-        subject_schema: subject_replacement,
-        pair_schema: pair_replacement,
-    }
-    profiles = tuple(
-        replacements.get(schema, base._profiles[schema])
-        for schema in sorted(base._profiles)) + (
-            replay_profile, family_profile, proved_pair_profile)
-    registry = CLOSURE.compile_candidate_profile_registry(profiles)
-    base_rows = {
-        row["artifact_schema"]: row
-        for row in base.document["body"]["profiles"]}
-    rows = {
-        row["artifact_schema"]: row
-        for row in registry.document["body"]["profiles"]}
-    changed = {
-        schema for schema in rows
-        if rows[schema] != base_rows.get(schema)}
-    if (
-            len(rows) != CATEGORY_V2_REGISTRY.COMBINED_PROFILE_COUNT + 3 or
-            set(rows) != set(base_rows) |
-                {
+            "candidate-v1",
+            canonical_json=False),
+        _profile(
+            CATEGORY_V2.PAIR_SCHEMA, (
+                ("pair_subject_local_validity", (CONTRACT.RECEIPT_SCHEMA,)),
+                ("pair_subject_presentation", (SURVIVOR.SUBJECT_SCHEMA,)),
+                ("pair_terminal_evidence", tuple(sorted((
+                    MATRIX_PAIR.PAIR_RESULT_SCHEMA,
                     MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
-                    FAMILY.SCHEMA,
                     PAIR.PAIR_SCHEMA,
-                } or
-            changed != {
-                subject_schema, pair_schema,
-                MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
-                FAMILY.SCHEMA, PAIR.PAIR_SCHEMA}):
-        _reject("Z5 matrix handoff enlarged its profile-registry scope")
+                )))),
+            ), CATEGORY_V2.loads_pair_disposition,
+            CATEGORY_V2.artifact_occurrences,
+            "z5-proved-parent-category-v2-pair-content-address@candidate-v1"),
+        _profile(
+            OBJECT.IMPLEMENTATION_SCHEMA, (
+                ("validator_component", tuple(sorted(_SOURCE_MEDIA))),
+            ), _loads_closed_object_implementation,
+            _implementation_occurrences,
+            "z5-closed-object-implementation-content-address@candidate-v1"),
+        _profile(
+            OBJECT.KERNEL_SCHEMA, (), _loads_closed_object_kernel,
+            no_dependencies,
+            "z5-closed-object-kernel-content-address@candidate-v1"),
+        _profile(
+            PAIR.PAIR_SCHEMA, (
+                ("proved_parent_family", (FAMILY.SCHEMA,)),
+                ("proved_parent_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
+                ("proved_parent_subject", (SURVIVOR.SUBJECT_SCHEMA,)),
+            ), PAIR.loads_exact_presentation_pair,
+            _proved_parent_pair_occurrences,
+            "z5-exact-proved-parent-pair-content-address@candidate-v1"),
+        _profile(
+            FAMILY.SCHEMA, (
+                ("proved_parent_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
+                ("proved_parent_subject", (SURVIVOR.SUBJECT_SCHEMA,)),
+            ), FAMILY.loads_exact_frozen_parent_family,
+            _proved_parent_family_occurrences,
+            "z5-frozen-proved-parent-family-content-address@candidate-v1"),
+        _profile(
+            CATEGORY_V2.SCOPE_SCHEMA, (
+                ("scope_member_local_validity", (CONTRACT.RECEIPT_SCHEMA,)),
+                ("scope_member_presentation", (SURVIVOR.SUBJECT_SCHEMA,)),
+            ), CATEGORY_V2.loads_selected_scope,
+            CATEGORY_V2.artifact_occurrences,
+            "category-v2-selected-scope-content-address@v1"),
+        _profile(
+            CATEGORY_V2.PARTITION_SCHEMA, (
+                ("pair_disposition", (CATEGORY_V2.PAIR_SCHEMA,)),
+                ("selected_scope", (CATEGORY_V2.SCOPE_SCHEMA,)),
+            ), CATEGORY_V2.loads_partition, CATEGORY_V2.artifact_occurrences,
+            "category-v2-selected-partition-content-address@v1"),
+        _profile(
+            CONTRACT.RECEIPT_SCHEMA, (
+                ("predicate_evidence", (OBJECT.KERNEL_SCHEMA,)),
+                ("runtime_contract", (RUNTIME.SCHEMA,)),
+                ("validator_component", tuple(sorted(_SOURCE_MEDIA))),
+                ("verified_subject", (SURVIVOR.SUBJECT_SCHEMA,)),
+                ("verifier_implementation", (
+                    OBJECT.IMPLEMENTATION_SCHEMA,)),
+            ), _loads_positive_parent_receipt, _receipt_occurrences,
+            "z5-positive-primary-receipt-content-address@candidate-v1"),
+    )
+    registry = CLOSURE.compile_candidate_profile_registry(profiles)
+    schemas = tuple(row["artifact_schema"]
+                    for row in registry.document["body"]["profiles"])
+    if len(schemas) != 17 or schemas != tuple(sorted({
+            SURVIVOR.SUBJECT_SCHEMA,
+            RUNTIME.SCHEMA,
+            *_SOURCE_MEDIA,
+            MATRIX_PAIR.PAIR_RESULT_SCHEMA,
+            MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
+            CATEGORY_V2.PAIR_SCHEMA,
+            OBJECT.IMPLEMENTATION_SCHEMA,
+            OBJECT.KERNEL_SCHEMA,
+            PAIR.PAIR_SCHEMA,
+            FAMILY.SCHEMA,
+            CATEGORY_V2.SCOPE_SCHEMA,
+            CATEGORY_V2.PARTITION_SCHEMA,
+            CONTRACT.RECEIPT_SCHEMA,
+    })):
+        _reject("Z5 closure profile universe changed")
     return registry
 
 

@@ -46,12 +46,12 @@ def _fixture():
     identity = _reference(
         ASSURE.IDENTITY_ROOT.ID_PREFIX + "1" * 64,
         ASSURE.IDENTITY_ROOT.SCHEMA, 1)
-    implementation = CORE.C7_RECORD.implementation_reference(
-        CORE.C7_RECORD.implementation_document())
+    implementation = CORE.implementation_reference(
+        CORE.implementation_document())
     artifacts = [identity]
     artifacts.extend(
         reference for reference, _raw in
-        CORE.C7_RECORD.implementation_assignments())
+        CORE.implementation_assignments())
     subject = _reference("subject", CORE.SUBJECT_SCHEMA, 100)
     kernel = _reference("kernel", CORE.SP2.KERNEL_SCHEMA, 101)
     math = _reference(
@@ -107,7 +107,7 @@ def main():
         ASSURE.IDENTITY_ROOT.PRIMARY._coordinates())
     assert len(body["artifact_index"]) == 48
     assert all(body[field] is False for field in ASSURE._FALSE_AUTHORITIES)
-    assert len(body["implementation"]["source_bindings"]) == 11
+    assert len(body["implementation"]["source_bindings"]) == 10
     for binding in body["implementation"]["source_bindings"]:
         raw = (ASSURE._ROOT / binding["path"]).read_bytes()
         assert binding == {

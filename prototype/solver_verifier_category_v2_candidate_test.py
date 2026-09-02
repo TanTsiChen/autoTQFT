@@ -7,7 +7,6 @@ import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
 import kb_identity_v2 as K2
 import solver_verifier_category_v2_candidate as V2
-import solver_verifier_category_v2_scalar_a1_adapter as SCALAR_A1
 import solver_verifier_category_v2_sp2_pair_adapter as SP2_PAIR
 import solver_verifier_contract as CONTRACT
 
@@ -279,10 +278,6 @@ def main():
 
     try:
         V2.RECORD_ENGINE.same_identity = force_equal_address_collision
-        raises_identity_collision(
-            lambda: SCALAR_A1._same_identity(
-                f_identity, f_identity, "scalar/A1 exact join"),
-            "scalar/A1 membership adapter join")
         raises_identity_collision(
             lambda: V2.validate_membership_with_dependencies(
                 r_membership, evidence_r, fusion_parent=membership_a),

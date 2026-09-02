@@ -9,7 +9,6 @@ from types import SimpleNamespace
 import atlas_f_primary_artifact as F
 import atlas_r_primary_artifact as R
 import canonical_identity as CI
-import solver_verifier_cr1_independent_c7 as C7
 
 
 PREFIX = b"AUTOTQFT_PROGRESS "
@@ -187,7 +186,6 @@ def _assert_real_driver(name, module, document, expected_contexts):
 
 
 def _assert_source_closure():
-    assert SHARED_PROGRESS in C7._MATH_COMPONENT_FILES
     layer70 = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "jl", "src",
         "ScalarA1ReleaseIndependentLayer70Replay.jl")

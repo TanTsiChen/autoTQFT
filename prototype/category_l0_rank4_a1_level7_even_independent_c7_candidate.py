@@ -44,7 +44,6 @@ _SOURCE_PATHS = (
     "prototype/schemas/category_l0_rank4_a1_level7_even_independent_c7_v1_candidate.schema.json",
     "prototype/category_l0_exact_independent_c7_archive_core_candidate.py",
     "prototype/category_l0_rank4_a1_level7_even_category_identity_candidate.py",
-    "prototype/solver_verifier_cr1_independent_c7.py",
     "prototype/atlas_fr_independent_c7.py",
     "prototype/closed_artifact_archive.py",
     "prototype/closed_artifact_closure.py",
@@ -178,7 +177,7 @@ def _root_occurrences(document):
 
 def _implementation_loader(raw):
     try:
-        return CORE.C7_RECORD.loads_implementation(raw)
+        return CORE.loads_implementation(raw)
     except (KeyError, TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise Rank4A1Level7EvenIndependentC7Rejected(
             "R4_005 C7 implementation is invalid") from exc
@@ -218,7 +217,7 @@ def _profile_registry():
     for schema, media_type in sorted(child_profiles.items()):
         if schema == IDENTITY_ROOT.SCHEMA:
             loader = IDENTITY_ROOT._root_loader
-        elif schema == CORE.C7_RECORD.IMPLEMENTATION_SCHEMA:
+        elif schema == CORE.IMPLEMENTATION_SCHEMA:
             loader = _implementation_loader
         elif schema in opaque or media_type != "application/json":
             loader = _opaque_loader

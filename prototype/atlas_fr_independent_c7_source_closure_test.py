@@ -11,7 +11,8 @@ import atlas_validator_component_registry as ROOT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-WRAPPER = os.path.join(HERE, "solver_verifier_cr1_independent_c7.py")
+WRAPPER = os.path.join(
+    HERE, "category_l0_exact_independent_c7_archive_core_candidate.py")
 
 EXPLICIT_ENVIRONMENT = {
     "requirements.txt",

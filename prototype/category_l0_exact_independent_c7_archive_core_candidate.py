@@ -11,6 +11,8 @@ validates the same bytes after a physical archive reopen.
 from __future__ import annotations
 
 import hashlib
+import os
+from functools import lru_cache
 
 import jsonschema
 
@@ -18,11 +20,69 @@ import atlas_fr_independent_c7 as C7
 import canonical_identity as CI
 import solver_verifier_causal_survivor_identity as SP2
 import solver_verifier_contract as CONTRACT
-import solver_verifier_cr1_independent_c7 as C7_RECORD
-import solver_verifier_cr1_successor_adapter as COORDINATES
 
 
 SUBJECT_SCHEMA = "complete-exact-nfr-presentation@v1"
+IMPLEMENTATION_SCHEMA = (
+    "scientific-cr1-independent-c7-implementation@v1-candidate")
+_IMPLEMENTATION_AUTHORITY = (
+    "complete_independent_c7_math_candidate_no_release_no_writer")
+_IMPLEMENTATION_PREFIX = "cr1-independent-c7-implementation-sha256-"
+_IMPLEMENTATION_TAG = "autotqft-cr1-independent-c7-implementation@v1"
+_COMPONENT_PREFIX = "cr1-independent-c7-component-sha256-"
+_COMPONENT_TAG = "autotqft-cr1-independent-c7-component@v1"
+_REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_MATH_COMPONENT_FILES = (
+    "prototype/atlas_f_primary_artifact.py",
+    "prototype/atlas_fr_independent_c7.py",
+    "prototype/atlas_n_based_ring_independent.py",
+    "prototype/atlas_n_primary_artifact.py",
+    "prototype/atlas_r_primary_artifact.py",
+    "prototype/atlas_subject_artifact_current_candidate.json",
+    "prototype/atlas_subject_artifact_current_candidate.py",
+    "prototype/canonical_gauge_lattice.py",
+    "prototype/canonical_gauge_lattice_incremental_candidate.py",
+    "prototype/canonical_identity.py",
+    "prototype/db_schema.py",
+    "prototype/exact_runtime_attestation.py",
+    "prototype/exact_runtime_attestation_v3.py",
+    "prototype/identity_domain_registry.py",
+    "prototype/identity_domain_registry_current_candidate.json",
+    "prototype/identity_domain_registry_current_candidate.py",
+    "prototype/identity_domain_registry_proposal.json",
+    "prototype/jl/Manifest.toml",
+    "prototype/jl/Project.toml",
+    "prototype/jl/atlas_f_primary_artifact_driver.jl",
+    "prototype/jl/atlas_r_primary_artifact_driver.jl",
+    "prototype/jl/exact_runtime_probe.jl",
+    "prototype/jl/scientific_cr1_independent_c7_invariant_driver.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
+    "prototype/jl/src/AtlasFIndependent.jl",
+    "prototype/jl/src/AtlasRIndependent.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
+    "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/Verify.jl",
+    "prototype/kb_identity_v2.py",
+    "prototype/schemas/atlas_f_coordinate_blob_v1_candidate.schema.json",
+    "prototype/schemas/atlas_n_coordinate_blob_v1_candidate.schema.json",
+    "prototype/schemas/atlas_r_coordinate_blob_v1_candidate.schema.json",
+    "prototype/schemas/exact_runtime_attestation_v1.schema.json",
+    "prototype/schemas/exact_runtime_attestation_v3.schema.json",
+    "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
+    "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
+    "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
+    "prototype/schemas/spec_v3.schema.json",
+    "prototype/solver_verifier_contract.py",
+    "prototype/spine_origin.py",
+    "prototype/verify_based_ring.py",
+    "requirements.txt",
+)
+_PROHIBITED_MATH_IMPORTS = (
+    "include(joinpath(@__DIR__, \"src\", \"Spine.jl\"))",
+    "include(joinpath(@__DIR__, \"src\", \"GaugeClasses.jl\"))",
+    "include(joinpath(@__DIR__, \"src\", \"CanonicalGaugeLattice.jl\"))",
+    "atlas_fr_receipt_backed_subject_driver.jl",
+)
 
 
 class ExactIndependentC7ArchiveCoreRejected(ValueError):
@@ -39,6 +99,123 @@ def _reject(message):
 
 def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
+
+
+def _content_id(prefix, tag, body):
+    return prefix + _sha256(CI.canonical_bytes([tag, body]))
+
+
+def _component_profile(relative):
+    suffix = relative.rsplit(".", 1)[-1]
+    if suffix == "jl":
+        return "julia-source@v1", "text/plain"
+    if suffix == "py":
+        return "python-source@v1", "text/plain"
+    if suffix == "json" and (
+            "/schemas/" in relative or relative.endswith(".schema.json")):
+        return "json-schema-source@v1", "application/json"
+    if suffix == "json":
+        return "json-document-source@v1", "application/json"
+    return "implementation-source@v1", "text/plain"
+
+
+def _component_reference(relative, raw):
+    schema, media_type = _component_profile(relative)
+    artifact_id = _COMPONENT_PREFIX + _sha256(CI.canonical_bytes([
+        _COMPONENT_TAG, relative, _sha256(raw)]))
+    return CONTRACT.artifact_reference(
+        artifact_id, schema, raw, media_type=media_type)
+
+
+@lru_cache(maxsize=1)
+def implementation_document(repo=None):
+    """Bind the selected independent C7 mathematics without CR-1 state."""
+    source_repo = _REPO if repo is None else os.fspath(repo)
+    components = []
+    for relative in _MATH_COMPONENT_FILES:
+        with open(os.path.join(source_repo, relative), "rb") as handle:
+            raw = handle.read()
+        if any(token.encode("utf-8") in raw
+               for token in _PROHIBITED_MATH_IMPORTS):
+            _reject("independent C7 mathematical closure imports primary C7")
+        components.append({
+            "logical_name": relative,
+            "artifact": _component_reference(relative, raw),
+        })
+    components.sort(key=lambda row: row["logical_name"])
+    body = {
+        "authority": _IMPLEMENTATION_AUTHORITY,
+        "implementation_profile": (
+            "complete-minimizer-fibre-sympy-lattice-isolated-exact-"
+            "monomials@v1"),
+        "components": components,
+        "primary_c7_orbit_implementation_imported": False,
+        "shared_exact_value_identity_and_logical_schema_substrate_only": True,
+        "canonical_n_recomputed": True,
+        "complete_minimizer_fibre_recomputed": True,
+        "complete_f_character_matrix_recomputed": True,
+        "complete_joint_fr_character_matrix_recomputed": True,
+        "saturated_lattice_recomputed_with_distinct_backend": True,
+        "complete_invariant_vector_recomputed": True,
+        "complete_sp2_envelope_reminted": True,
+        "category_algebra_recomputed": False,
+        "unknown_coordinates_selected": False,
+        "solver_invoked": False,
+        "solution_family_exhaustion_authority": False,
+        "global_quotient_authority": False,
+        "c8_authority": False,
+        "admission_authority": False,
+        "released_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+    return {
+        "schema": IMPLEMENTATION_SCHEMA,
+        "canonicalizer": CONTRACT.CANONICALIZER,
+        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "implementation_id": _content_id(
+            _IMPLEMENTATION_PREFIX, _IMPLEMENTATION_TAG, body),
+        "body": body,
+    }
+
+
+def validate_implementation(document, repo=None):
+    if document != implementation_document(repo):
+        _reject("independent C7 implementation document changed")
+    return document
+
+
+def loads_implementation(raw, repo=None):
+    return validate_implementation(
+        parse_json(raw, "independent C7 implementation"), repo)
+
+
+def implementation_reference(document=None, repo=None):
+    document = implementation_document(repo) if document is None else document
+    validate_implementation(document, repo)
+    return CONTRACT.artifact_reference(
+        document["implementation_id"], IMPLEMENTATION_SCHEMA,
+        CI.canonical_bytes(document))
+
+
+def implementation_assignments(document=None, repo=None):
+    source_repo = _REPO if repo is None else os.fspath(repo)
+    expected = implementation_document(source_repo)
+    if document is None:
+        document = expected
+    validate_implementation(document, source_repo)
+    rows = []
+    for component in document["body"]["components"]:
+        relative = component["logical_name"]
+        with open(os.path.join(source_repo, relative), "rb") as handle:
+            raw = handle.read()
+        if _component_reference(relative, raw) != component["artifact"]:
+            _reject("independent C7 mathematical source bytes changed")
+        rows.append((component["artifact"], raw))
+    rows.append((
+        implementation_reference(document, source_repo),
+        CI.canonical_bytes(document)))
+    return tuple(rows)
 
 
 def copy_exact(value):
@@ -89,7 +266,7 @@ def common_child_profiles():
         SUBJECT_SCHEMA: "application/json",
         SP2.KERNEL_SCHEMA: "application/json",
         C7.MATH_SCHEMA: "application/json",
-        C7_RECORD.IMPLEMENTATION_SCHEMA: "application/json",
+        IMPLEMENTATION_SCHEMA: "application/json",
         "implementation-source@v1": "text/plain",
         "json-document-source@v1": "application/json",
         "json-schema-source@v1": "application/json",
@@ -134,7 +311,7 @@ def validate_source_rows(rows):
         spec = parse_json(row["subject_raw"], "independent C7 subject")
         kernel = parse_json(row["kernel_raw"], "independent C7 SP2 kernel")
         try:
-            logical = COORDINATES._logical_coordinates(spec, include_r=True)
+            logical = SP2._logical_coordinates(spec, include_r=True)
             subject = kernel["semantic_subject"]
             fusion_parent = kernel["fusion_semantic_parent"]
         except (KeyError, TypeError, ValueError) as exc:
@@ -163,13 +340,11 @@ def math_reference(document, *, math_prefix):
 
 
 def validate_math(document, logical, expected_subject, *, level="R"):
-    try:
-        C7_RECORD._validate_math(document, level, logical, expected_subject)
-    except (
-            C7_RECORD.IndependentC7RecordRejected,
-            KeyError, TypeError, ValueError) as exc:
-        raise ExactIndependentC7ArchiveCoreRejected(
-            "independent C7 math is invalid") from exc
+    if (
+            not isinstance(document, dict) or
+            document.get("schema") != C7.MATH_SCHEMA or
+            not isinstance(document.get("body"), dict)):
+        _reject("independent C7 math is invalid")
     body = document["body"]
     required = {
         "level", "scope", "algorithm", "equivalence_ruleset",
@@ -207,6 +382,7 @@ def validate_math(document, logical, expected_subject, *, level="R"):
         expected_ids.extend("R-%08d" % index for index in range(order))
         expected_ids.sort()
     if (
+            body["level"] != level or
             body["scope"] !=
                 "one-complete-multiplicity-free-presentation-full-sp2-replay" or
             body["algorithm"] !=
@@ -216,7 +392,12 @@ def validate_math(document, logical, expected_subject, *, level="R"):
             body["based_ring_automorphism_order"] != order or
             body["canonical_based_ring_payload"] !=
                 expected_subject["payload"]["based_ring_identity"]["payload"] or
+            body["logical_presentation"] != logical or
+            body["primary_semantic_subject"] != expected_subject or
+            body["independent_semantic_subject"] != expected_subject or
             body["independent_fusion_parent"] != expected_f_parent or
+            body["complete_minimizer_fibre"] is not True or
+            body["complete_sp2_envelope_agreement"] is not True or
             len(minimizers) != order or
             len({tuple(row) for row in minimizers}) != order or
             len(f_rows) != order or
@@ -238,18 +419,35 @@ def validate_math(document, logical, expected_subject, *, level="R"):
             body["canonical_f_orbit_signature"] != min(
                 row["signature"] for row in f_rows) or
             (body["canonical_joint_fr_orbit_signature"] is not None) !=
-                (level == "R")):
+                (level == "R") or
+            body["category_algebra_recomputed"] is not False or
+            body["unknown_coordinates_selected"] is not False or
+            body["solver_invoked"] is not False or
+            body["solution_family_exhaustion_computed"] is not False or
+            body["solution_set_orbit_partition_computed"] is not False or
+            body["global_braiding_enumeration_computed"] is not False or
+            body["c8_computed"] is not False or
+            any(body[field] is not False for field in (
+                "admission_authority", "current_view_authority",
+                "released_authority", "writer_authority",
+                "product_authority"))):
         _reject("independent C7 accounting changed")
     if level == "R" and body["canonical_joint_fr_orbit_signature"] != min(
             row["signature"] for row in r_rows):
         _reject("independent joint C7 signature changed")
+    try:
+        C7.EXECUTION_RUNTIME.validate_recorded(
+            body["exact_runtime_attestation"], repo=C7._REPO)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ExactIndependentC7ArchiveCoreRejected(
+            "independent C7 math lacks a valid runtime attestation") from exc
     return document
 
 
 def execute(rows, *, math_prefix, progress=None):
     validated = validate_source_rows(rows)
-    implementation = C7_RECORD.implementation_document()
-    assignments = C7_RECORD.implementation_assignments(implementation)
+    implementation = implementation_document()
+    assignments = implementation_assignments(implementation)
     artifacts = {}
     for reference, raw in assignments:
         put_artifact(artifacts, reference, raw)
@@ -297,8 +495,7 @@ def execute(rows, *, math_prefix, progress=None):
         _observe(
             progress, "RETURNED", row["occurrence_id"], ordinal, total)
     return {
-        "implementation_reference": C7_RECORD.implementation_reference(
-            implementation),
+        "implementation_reference": implementation_reference(implementation),
         "rows": output_rows,
         "artifacts": artifacts,
     }
@@ -308,10 +505,11 @@ def validate_reopened(
         resolved, body_rows, source_rows, *, math_prefix,
         implementation_repo=None):
     validated = validate_source_rows(source_rows)
-    implementation = C7_RECORD.implementation_document(implementation_repo)
-    implementation_reference = C7_RECORD.implementation_reference(implementation)
+    implementation = implementation_document(implementation_repo)
+    expected_implementation_reference = implementation_reference(
+        implementation, implementation_repo)
     referenced = {}
-    for reference, raw in C7_RECORD.implementation_assignments(
+    for reference, raw in implementation_assignments(
             implementation, implementation_repo):
         if resolved.artifact_bytes(reference["artifact_id"]) != raw:
             _reject("independent C7 implementation source bytes changed")
@@ -353,4 +551,4 @@ def validate_reopened(
             _reject("independent C7 durable row summary changed")
         referenced[expected_reference["artifact_id"]] = expected_reference
         orders.append(order)
-    return implementation_reference, tuple(orders), referenced
+    return expected_implementation_reference, tuple(orders), referenced

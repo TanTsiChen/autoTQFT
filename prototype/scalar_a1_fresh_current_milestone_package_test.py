@@ -1,20 +1,22 @@
 """Cheap adversarial controls for the fresh/current package record."""
 
 import copy
+import hashlib
 
 import canonical_identity as CI
-import closed_artifact_closure as CLOSURE
-import scalar_a1_fresh_campaign_durable_checkpoint as CHECKPOINT
 import scalar_a1_fresh_current_milestone_package as PACKAGE
-import scalar_a1_release_current_downstream_occurrence_observation \
-    as OBSERVATION
-import solver_verifier_contract as CONTRACT
-import solver_verifier_cr1_adapter as CR1
 
 
 def _reference(artifact_id, schema):
     raw = CI.canonical_bytes({"artifact_id": artifact_id, "schema": schema})
-    return CONTRACT.artifact_reference(artifact_id, schema, raw)
+    return {
+        "schema": PACKAGE.REFERENCE_SCHEMA,
+        "artifact_id": artifact_id,
+        "artifact_schema": schema,
+        "media_type": "application/json",
+        "byte_count": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+    }
 
 
 def _document():
@@ -23,32 +25,33 @@ def _document():
         "authority": PACKAGE.AUTHORITY,
         "archive_layout": PACKAGE.ARCHIVE_LAYOUT,
         "fresh_checkpoint": _reference(
-            CHECKPOINT.CHECKPOINT_PREFIX + "1" * 64, CHECKPOINT.SCHEMA),
+            PACKAGE.CHECKPOINT_PREFIX + "1" * 64,
+            PACKAGE.CHECKPOINT_SCHEMA),
         "fresh_campaign_manifest": _reference(
             "closed-artifact-closure-manifest-sha256-" + "2" * 64,
-            CLOSURE.MANIFEST_SCHEMA),
+            PACKAGE.MANIFEST_SCHEMA),
         "selected_scalar_manifest": _reference(
             "closed-artifact-closure-manifest-sha256-" + "3" * 64,
-            CLOSURE.MANIFEST_SCHEMA),
+            PACKAGE.MANIFEST_SCHEMA),
         "selected_a1_manifest": _reference(
             "closed-artifact-closure-manifest-sha256-" + "4" * 64,
-            CLOSURE.MANIFEST_SCHEMA),
+            PACKAGE.MANIFEST_SCHEMA),
         "current_terminal_manifest": _reference(
             "closed-artifact-closure-manifest-sha256-" + "5" * 64,
-            CLOSURE.MANIFEST_SCHEMA),
+            PACKAGE.MANIFEST_SCHEMA),
         "selected_scalar_assembly": _reference(
             "closed-artifact-receipt-assembly-sha256-" + "6" * 64,
-            CR1.RECEIPT_ASSEMBLY_SCHEMA),
+            PACKAGE.RECEIPT_ASSEMBLY_SCHEMA),
         "selected_a1_assembly": _reference(
             "closed-artifact-receipt-assembly-sha256-" + "7" * 64,
-            CR1.RECEIPT_ASSEMBLY_SCHEMA),
+            PACKAGE.RECEIPT_ASSEMBLY_SCHEMA),
         "current_terminal_root": _reference(
             "ROQ2-sha256-" + "8" * 64,
-            OBSERVATION.PARTITION_ORIGIN_SUPPORT_SCHEMA),
+            PACKAGE.TERMINAL_ROOT_SCHEMA),
         "fresh_profile_registry_id":
-            CR1.FIXED_SCALAR_A1_PROFILE_REGISTRY_ID,
+            PACKAGE.FIXED_PROFILE_REGISTRY_ID,
         "current_terminal_profile_registry_id":
-            OBSERVATION.CURRENT_PROFILE_REGISTRY_ID,
+            PACKAGE.TERMINAL_PROFILE_REGISTRY_ID,
         "fresh_root_count": 5,
         "current_terminal_artifact_count": 1015,
         "current_terminal_typed_occurrence_count": 6639,

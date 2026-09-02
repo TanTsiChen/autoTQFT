@@ -7,9 +7,163 @@ import closed_artifact_closure as CLOSURE
 import kb_identity_v2 as K2
 import solver_verifier_category_v2_release_candidate as RELEASE
 import solver_verifier_category_v2_release_candidate_test as FIXTURE
-import solver_verifier_category_v2_release_profile_registry as BASE_PROFILES
 import solver_verifier_category_v2_release_qualification_candidate as QUAL
-import solver_verifier_category_v2_release_qualification_profile_registry as PROFILES
+
+
+_RELEASE_SCHEMAS = (
+    RELEASE.ROUTE_SCHEMA,
+    RELEASE.ASSURANCE_SCHEMA,
+    RELEASE.MEMBERSHIP_SCHEMA,
+    RELEASE.PAIR_SCHEMA,
+    RELEASE.SCOPE_SCHEMA,
+    RELEASE.PARTITION_SCHEMA,
+)
+
+
+def _occurrence(role, occurrence, reference):
+    return CLOSURE.DependencyOccurrence(
+        role=role, occurrence=occurrence, reference=reference)
+
+
+def _manifest_occurrences(document):
+    body = document["body"]
+    return (
+        _occurrence(
+            "embedded_profile_registry", "profile-registry",
+            body["profile_registry"]),
+        *tuple(
+            _occurrence(
+                "embedded_closure_artifact", "artifact-%08d" % index,
+                reference)
+            for index, reference in enumerate(body["artifact_index"])),
+    )
+
+
+def _dependent_profile(
+        schema, rules, validator, extractor, identity_profile):
+    return CLOSURE.ArtifactProfile(
+        artifact_schema=schema,
+        media_type="application/json",
+        byte_validation_profile="autotqft-exact-json@v1",
+        identity_validation_profile=identity_profile,
+        dependency_extraction_profile=(
+            "qualification-test-fixed-occurrences@v1" if rules else
+            "no-dependencies@v1"),
+        dependency_rules=rules,
+        validator=validator,
+        dependency_extractor=extractor)
+
+
+def _release_profiles(base_schemas):
+    """Profiles used by this fixture, independent of retired registries."""
+    all_schemas = tuple(sorted(set(base_schemas) | {
+        CLOSURE.PROFILE_REGISTRY_SCHEMA,
+        CLOSURE.MANIFEST_SCHEMA,
+        "spec@v3",
+        *_RELEASE_SCHEMAS,
+    }))
+    presentation_schemas = (
+        "atlas-f-logical-coordinate-presentation@v1",
+        "atlas-r-logical-coordinate-presentation@v1",
+    )
+    profiles = (
+        _dependent_profile(
+            CLOSURE.PROFILE_REGISTRY_SCHEMA, (),
+            CLOSURE.loads_exact_profile_registry, lambda _document: (),
+            "qualification-test-profile-registry-content-address@v1"),
+        _dependent_profile(
+            CLOSURE.MANIFEST_SCHEMA, (
+                ("embedded_closure_artifact", all_schemas),
+                ("embedded_profile_registry", (
+                    CLOSURE.PROFILE_REGISTRY_SCHEMA,)),
+            ), CLOSURE.loads_exact_closure_manifest, _manifest_occurrences,
+            "qualification-test-manifest-content-address@v1"),
+        _dependent_profile(
+            "spec@v3", (), RELEASE._parse_canonical_spec_v3,
+            lambda _document: (),
+            "qualification-test-production-spec-content-address@v1"),
+        _dependent_profile(
+            RELEASE.ROUTE_SCHEMA, (
+                ("additional_release_artifact", all_schemas),
+                ("route_role_artifact", all_schemas),
+                ("source_closure_artifact", all_schemas),
+                ("source_closure_manifest", (CLOSURE.MANIFEST_SCHEMA,)),
+                ("source_profile_registry", (
+                    CLOSURE.PROFILE_REGISTRY_SCHEMA,)),
+            ), RELEASE.loads_route_manifest, RELEASE.artifact_occurrences,
+            "qualification-test-release-route-content-address@v1"),
+        _dependent_profile(
+            RELEASE.ASSURANCE_SCHEMA, (
+                ("assured_presentation", presentation_schemas),
+                ("candidate_membership_receipt", (
+                    "scientific-cr1-category-membership-receipt@v1-candidate",)),
+                ("fusion_parent_assurance", (RELEASE.ASSURANCE_SCHEMA,)),
+                ("independent_c7_replay", (
+                    "scientific-cr1-independent-c7-replay@v1-candidate",)),
+                ("membership_claim", (RELEASE.MEMBERSHIP_SCHEMA,)),
+                ("production_spec_v3", ("spec@v3",)),
+                ("release_route_manifest", (RELEASE.ROUTE_SCHEMA,)),
+            ), RELEASE.loads_assurance, RELEASE.artifact_occurrences,
+            "qualification-test-release-assurance-content-address@v1"),
+        _dependent_profile(
+            RELEASE.MEMBERSHIP_SCHEMA, (
+                ("fusion_parent_membership", (RELEASE.MEMBERSHIP_SCHEMA,)),
+                ("membership_presentation", presentation_schemas),
+            ), RELEASE.loads_membership, RELEASE.artifact_occurrences,
+            "qualification-test-release-membership-content-address@v2"),
+        _dependent_profile(
+            RELEASE.PAIR_SCHEMA, (
+                ("pair_subject_membership", (RELEASE.MEMBERSHIP_SCHEMA,)),
+                ("pair_subject_presentation", presentation_schemas),
+            ), RELEASE.loads_pair_disposition, RELEASE.artifact_occurrences,
+            "qualification-test-release-pair-content-address@v2"),
+        _dependent_profile(
+            RELEASE.SCOPE_SCHEMA, (
+                ("scope_member_membership", (RELEASE.MEMBERSHIP_SCHEMA,)),
+                ("scope_member_presentation", presentation_schemas),
+            ), RELEASE.loads_selected_scope, RELEASE.artifact_occurrences,
+            "qualification-test-release-scope-content-address@v2"),
+        _dependent_profile(
+            RELEASE.PARTITION_SCHEMA, (
+                ("pair_disposition", (RELEASE.PAIR_SCHEMA,)),
+                ("selected_scope", (RELEASE.SCOPE_SCHEMA,)),
+            ), RELEASE.loads_partition, RELEASE.artifact_occurrences,
+            "qualification-test-release-partition-content-address@v2"),
+    )
+    return tuple(
+        profile for profile in profiles
+        if profile.artifact_schema not in set(base_schemas))
+
+
+def _qualification_profiles(base_schemas):
+    profiles = (
+        _dependent_profile(
+            QUAL.PAIR_QUALIFICATION_SCHEMA, (
+                ("qualified_pair_claim", (RELEASE.PAIR_SCHEMA,)),
+                ("qualification_runtime_root", (
+                    QUAL.QUALIFICATION_RUNTIME_SCHEMA,)),
+                ("qualified_membership", (RELEASE.MEMBERSHIP_SCHEMA,)),
+                ("matching_release_assurance", (RELEASE.ASSURANCE_SCHEMA,)),
+            ), QUAL.loads_pair_qualification, QUAL.artifact_occurrences,
+            "qualification-test-pair-support-content-address@v1"),
+        _dependent_profile(
+            QUAL.PARTITION_QUALIFICATION_SCHEMA, (
+                ("qualified_partition_claim", (RELEASE.PARTITION_SCHEMA,)),
+                ("qualified_selected_scope", (RELEASE.SCOPE_SCHEMA,)),
+                ("qualification_runtime_root", (
+                    QUAL.QUALIFICATION_RUNTIME_SCHEMA,)),
+                ("qualified_membership", (RELEASE.MEMBERSHIP_SCHEMA,)),
+                ("matching_release_assurance", (RELEASE.ASSURANCE_SCHEMA,)),
+                ("qualified_pair_disposition", (RELEASE.PAIR_SCHEMA,)),
+                ("pair_assurance_qualification", (
+                    QUAL.PAIR_QUALIFICATION_SCHEMA,)),
+            ), QUAL.loads_partition_qualification,
+            QUAL.artifact_occurrences,
+            "qualification-test-partition-support-content-address@v1"),
+    )
+    return tuple(
+        profile for profile in profiles
+        if profile.artifact_schema not in set(base_schemas))
 
 
 def rejects(action, label):
@@ -53,10 +207,7 @@ def _fixture_release_registry():
     }
     source_profiles = tuple(
         FIXTURE._profile(schema) for schema in sorted(source_schemas))
-    overlay = tuple(
-        profile for profile in BASE_PROFILES._overlay_artifact_profiles(
-            tuple(sorted(source_schemas)))
-        if profile.artifact_schema not in source_schemas)
+    overlay = _release_profiles(tuple(sorted(source_schemas)))
     return CLOSURE.compile_candidate_profile_registry(
         (*source_profiles, *overlay))
 
@@ -64,9 +215,7 @@ def _fixture_release_registry():
 def _fixture_qualification_registry(base):
     base_profiles = tuple(
         base._profiles[schema] for schema in sorted(base._profiles))
-    overlay = tuple(
-        profile for profile in PROFILES._overlay_artifact_profiles()
-        if profile.artifact_schema not in base._profiles)
+    overlay = _qualification_profiles(tuple(sorted(base._profiles)))
     return CLOSURE.compile_candidate_profile_registry((
         *base_profiles, *overlay))
 

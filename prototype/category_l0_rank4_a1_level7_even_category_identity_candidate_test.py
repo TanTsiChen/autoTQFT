@@ -110,7 +110,7 @@ def main():
         "braided_category_identity_id"]
     assert len(body["artifact_index"]) == 7
     assert all(body[name] is False for name in IDENTITY._FALSE_AUTHORITIES)
-    assert len(body["implementation"]["source_bindings"]) == 17
+    assert len(body["implementation"]["source_bindings"]) == 19
     assert {
         row["artifact_schema"]
         for row in IDENTITY._profile_registry().document["body"]["profiles"]

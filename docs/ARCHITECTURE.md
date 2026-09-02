@@ -92,23 +92,23 @@ wrapper or merely moved to another historical directory.
 
 The flat-current Atlas candidate graph is not a live owner. Its frozen
 artifacts and selected mathematical validators remain claim-scoped, but its
-composite Runtime currently fails closed because part of the recorded source
-closure is stale. Failed predecessor-to-current differential leaves are not
-kept as architecture: a later selected Atlas role must establish a new
-passing proposition-sized differential against immutable frozen bytes. No
-broad flat-current writer is selected: the current artifacts are read-only
-inputs, and a future selected role builds only its minimum successor rather
-than reminting the whole numbered graph.
+composite Runtime fails closed because part of the recorded source closure is
+stale. The downstream scalar/A1 release profile, origin-support, Runtime,
+callback/source projection, and repository-envelope audit graph is now absent;
+it is neither refreshed nor preserved behind compatibility wrappers. Pure
+category-v2 claim and assurance-qualification semantics remain independently
+testable without that aggregate. No broad flat-current writer is selected: a
+future Atlas role must establish a new proposition-sized differential and
+build only its minimum successor from read-only inputs.
 
-The stale independent-C6 Runtime-v4/effective-v17 pair, C6-assurance
-Runtime-v5/component-v18, native-N/context Runtime-v6/component-v19,
-candidate-admission Runtime-v7/component-v20, and category-membership
-Runtime-v8/component-v21 loaders are likewise absent from the current
-architecture. Registry-v17 remains solely as the current independent-C7
-registered dynamic-import closure scanner. Frozen candidate bytes remain for
-the Layer-49/58/62/66 replays; direct independent C6, C6-assurance,
-native-N/context, admission, membership, and independent-C7 implementations
-own the still-selected mathematics.
+The stale independent-C6 through category-membership composite Runtime
+loaders and registry-v17 scanner are absent from the current architecture. The
+exact 43-file independent-C7 source declaration now belongs directly to
+`category_l0_exact_independent_c7_archive_core_candidate`; selected R4 and
+factorized consumers bind that core rather than the retired CR-1 wrapper. The
+shared independent-C6 archive core likewise consumes the retained causal
+family kernel directly. Frozen candidate bytes and Layer-49/58/62/66 replays
+remain historical evidence, not current orchestration.
 
 Obsolete flat-current control Runtimes and their predecessor inventory
 wrappers are not architecture layers. Current consumers use direct
@@ -121,10 +121,11 @@ Julia reader,
 `ScalarA1ReleaseIndependentCurrentCR1Replay.jl`: it extends the fixed
 30-profile base only with the three reviewed provenance profiles. It does not
 load the later release/admission replay ladder. The unclosed 88-profile
-independent release-replay orchestration is not current code. Its Python
-manifest observation remains separately claim-scoped because the selected G5
-package consumes that exact topology; the completed 85-profile/G5 independent
-mathematics remains in its existing layer replay.
+independent release-replay orchestration is not current code. Its frozen
+manifest bytes remain a read-only input to the narrow selected G5 package;
+there is no retained Python observation producer or composite Runtime. The
+completed 85-profile/G5 independent mathematics remains in its existing layer
+replay.
 
 Schemas, fixtures, `kb/`, and generated scientific data are data/evidence, not
 executable owners. Released or completed database bytes are never rewritten by

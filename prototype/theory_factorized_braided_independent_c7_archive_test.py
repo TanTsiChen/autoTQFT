@@ -48,11 +48,11 @@ def _fixture():
         ARCHIVE_C7.MATH_PREFIX + ARCHIVE_C7._sha256(math_raw),
         ARCHIVE_C7.CORE.C7.MATH_SCHEMA, math_raw)
 
-    implementation = ARCHIVE_C7.CORE.C7_RECORD.implementation_document()
+    implementation = ARCHIVE_C7.CORE.implementation_document()
     implementation_reference = (
-        ARCHIVE_C7.CORE.C7_RECORD.implementation_reference(implementation))
+        ARCHIVE_C7.CORE.implementation_reference(implementation))
     implementation_assignments = list(
-        ARCHIVE_C7.CORE.C7_RECORD.implementation_assignments(implementation))
+        ARCHIVE_C7.CORE.implementation_assignments(implementation))
     row = {
         "coordinates": {
             "campaign_id": "campaign-fixture",
@@ -138,9 +138,9 @@ def main():
     with tempfile.TemporaryDirectory(
             prefix="autotqft-factorized-c7-source-bound-") as parent:
         historical_repo = Path(parent) / "historical"
-        source_repo = Path(ARCHIVE_C7.CORE.C7_RECORD._REPO)
+        source_repo = Path(ARCHIVE_C7.CORE._REPO)
         source_paths = (
-            set(ARCHIVE_C7.CORE.C7_RECORD._MATH_COMPONENT_FILES) |
+            set(ARCHIVE_C7.CORE._MATH_COMPONENT_FILES) |
             set(ARCHIVE_C7._SOURCE_PATHS))
         for relative in sorted(source_paths):
             source_path = source_repo / relative
@@ -154,23 +154,23 @@ def main():
         wrapper_path.write_bytes(
             wrapper_path.read_bytes() + b"# focused historical wrapper\n")
         historical_implementation = (
-            ARCHIVE_C7.CORE.C7_RECORD.implementation_document(
+            ARCHIVE_C7.CORE.implementation_document(
                 str(historical_repo)))
         assert historical_implementation != (
-            ARCHIVE_C7.CORE.C7_RECORD.implementation_document())
-        ARCHIVE_C7.CORE.C7_RECORD.implementation_assignments(
+            ARCHIVE_C7.CORE.implementation_document())
+        ARCHIVE_C7.CORE.implementation_assignments(
             historical_implementation, str(historical_repo))
         try:
-            ARCHIVE_C7.CORE.C7_RECORD.implementation_assignments(
+            ARCHIVE_C7.CORE.implementation_assignments(
                 historical_implementation, str(source_repo))
-        except ARCHIVE_C7.CORE.C7_RECORD.IndependentC7RecordRejected:
+        except ARCHIVE_C7.CORE.ExactIndependentC7ArchiveCoreRejected:
             pass
         else:
             raise AssertionError(
                 "historical C7 implementation accepted current source bytes")
         assert ARCHIVE_C7._implementation_reference(
             historical_repo) != ARCHIVE_C7._implementation_reference()
-    ARCHIVE_C7.CORE.C7_RECORD.implementation_document.cache_clear()
+    ARCHIVE_C7.CORE.implementation_document.cache_clear()
 
     forged = CI.loads_exact_json(CI.canonical_json(document))
     forged["body"]["scientific_authority"] = True

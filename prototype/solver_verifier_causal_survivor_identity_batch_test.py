@@ -18,7 +18,6 @@ import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_proposal_campaign as PROPOSER
 import solver_verifier_causal_survivor_identity as IDENTITY
 import solver_verifier_contract as CONTRACT
-import solver_verifier_cr1_successor_adapter as COORDINATES
 import solver_verifier_local_verification_campaign as VERIFIER
 import solver_verifier_object_executor as OBJECT
 
@@ -46,7 +45,7 @@ def _raw_and_coordinates(name):
         raw = handle.read()
     spec = IDENTITY._load_spec(raw, "Vec(Z2) batch differential")
     assert CI.canonical_bytes(spec) == raw
-    coordinates = COORDINATES._logical_coordinates(spec, include_r=True)
+    coordinates = IDENTITY._logical_coordinates(spec, include_r=True)
     return raw, coordinates
 
 

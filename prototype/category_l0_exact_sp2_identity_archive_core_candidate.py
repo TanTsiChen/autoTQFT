@@ -17,7 +17,6 @@ import canonical_identity as CI
 import exact_runtime_attestation_v3 as RUNTIME
 import solver_verifier_causal_survivor_identity as IDENTITY
 import solver_verifier_contract as CONTRACT
-import solver_verifier_cr1_successor_adapter as COORDINATES
 
 
 class ExactSP2IdentityArchiveCoreRejected(ValueError):
@@ -125,7 +124,7 @@ def validate_source_rows(rows):
             "complete-exact-nfr-presentation@v1", "SP2 subject")
         spec = parse_json(row["subject_raw"], "SP2 subject")
         try:
-            logical = COORDINATES._logical_coordinates(
+            logical = IDENTITY._logical_coordinates(
                 spec, include_r=True)
         except (KeyError, TypeError, ValueError) as exc:
             raise ExactSP2IdentityArchiveCoreRejected(

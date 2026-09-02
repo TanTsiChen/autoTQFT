@@ -148,11 +148,14 @@ wrapper has product authority. General primary-artifact value validators and
 matrix support remain open.
 <!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
 The retained `prototype/atlas_claim_contract_registry.py` is legacy
-contract data for the flat Runtime differential, not a current product owner.
+contract data for the upstream flat CR-1 differential, not a current product
+owner.
 The physical DAG codec and successor assembly/session sources remain only
-because that Runtime and historical artifacts bind their exact bytes; they
-have no scientific, writer, or product authority and form a later source-closed
-P1-R review boundary.
+because upstream CR-1 candidate records and historical artifacts bind their
+exact bytes; they have no scientific, writer, or product authority and form a
+later source-closed P1-R review boundary. The obsolete downstream scalar/A1
+release Runtime and its projection/audit graph were removed in P1-R74 rather
+than refreshed.
 
 P1-R73 retired the separate proposal-only MC-4 claim-record/state/release/
 assembly and MC-5 edge-registry/record/catalog implementations as one closed

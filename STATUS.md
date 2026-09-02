@@ -22,8 +22,8 @@ The live theory implementation is:
 - no live cross-stage private call or live-package `sys.path` mutation; and
 - no temporary-transition entry in ordinary G0/G1.
 
-The repository lifecycle inventory currently covers 1,314 executable sources:
-58 `live-core`, 1,256 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
+The repository lifecycle inventory currently covers 1,312 executable sources:
+58 `live-core`, 1,254 `claim-scoped`, 0 `historical`, and 0 pending `retire`.
 The large claim-scoped corpus remains visible technical debt and scientific
 history; classification is not permission for bulk deletion.
 
@@ -346,21 +346,24 @@ the ordinary gate, and reconciled current documentation. It was an extraction
 and qualification boundary, not completion of repository contraction.
 
 P1-R remains active because normal navigation is still dominated by a large
-flat claim-scoped corpus. Through P1-R61, bounded whole-consumer cuts removed
+flat claim-scoped corpus. Through P1-R62, bounded whole-consumer cuts removed
 obsolete replay and handoff chains, speculative product/current-view layers,
 unused writers and launchers, the generic AgentSystem, and proposal frameworks
 without a real consumer. Exact per-unit propositions, controls, immutable-data
 boundaries, and producing revisions live in the append-only ledger, dated
 reports, and Git rather than this current-status document.
 
-P1-R58--R61 remove the stale category-membership Runtime-v8/component-v21,
+P1-R58--R62 remove the stale category-membership Runtime-v8/component-v21,
 candidate-admission Runtime-v7/component-v20, native-N/context
 Runtime-v6/component-v19, and C6-assurance Runtime-v5/component-v18 Python
-compiler clusters. No current source or protected computation consumed these
-loaders. Direct C6-assurance, native-N/context, admission, membership, and
-independent-C7 implementations remain, while the frozen candidate JSON,
-schemas, Layer-49/58/62/66 replays, and producing Git revision preserve all
-four historical propositions without live composite compilers.
+compiler clusters, followed by the obsolete independent-C6 Runtime-v4 and
+effective-v17 compiler pair. No current source or protected computation
+consumed these loaders. Registry-v17 remains because the current independent-
+C7 closure test uses its registered dynamic-import scanner. Direct independent
+C6, C6-assurance, native-N/context, admission, membership, and independent-C7
+implementations remain, while the frozen candidate JSON, schemas,
+Layer-49/58/62/66 replays, and producing Git revision preserve the historical
+propositions without live composite compilers.
 
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review

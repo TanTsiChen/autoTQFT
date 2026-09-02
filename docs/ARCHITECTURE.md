@@ -100,13 +100,15 @@ broad flat-current writer is selected: the current artifacts are read-only
 inputs, and a future selected role builds only its minimum successor rather
 than reminting the whole numbered graph.
 
-The stale C6-assurance Runtime-v5/component-v18, native-N/context
-Runtime-v6/component-v19, candidate-admission Runtime-v7/component-v20, and
-category-membership Runtime-v8/component-v21 loaders are likewise absent from
-the current architecture. Their frozen candidate bytes remain for the
-Layer-49/58/62/66 replays; direct C6-assurance, native-N/context, admission,
-membership, and independent-C7 implementations own the still-selected
-mathematics.
+The stale independent-C6 Runtime-v4/effective-v17 pair, C6-assurance
+Runtime-v5/component-v18, native-N/context Runtime-v6/component-v19,
+candidate-admission Runtime-v7/component-v20, and category-membership
+Runtime-v8/component-v21 loaders are likewise absent from the current
+architecture. Registry-v17 remains solely as the current independent-C7
+registered dynamic-import closure scanner. Frozen candidate bytes remain for
+the Layer-49/58/62/66 replays; direct independent C6, C6-assurance,
+native-N/context, admission, membership, and independent-C7 implementations
+own the still-selected mathematics.
 
 Obsolete flat-current control Runtimes and their predecessor inventory
 wrappers are not architecture layers. Current consumers use direct

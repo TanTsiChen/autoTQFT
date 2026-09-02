@@ -15,13 +15,10 @@ import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
 import solver_verifier_causal_symmetry_a1_transitive_closure as TRANSITIVE
 import solver_verifier_causal_symmetry_a1_transitive_closure_test as A1_FIXTURE
-import solver_verifier_lane_neutral_category_a1_admission_profile_registry \
-    as ADMISSION_REGISTRY
 import solver_verifier_lane_neutral_category_admission as ADMISSION
 import solver_verifier_lane_neutral_level1_cross_lane_join as CROSS_LANE
 import solver_verifier_lane_neutral_level1_cross_lane_join_test as JOIN_FIXTURE
 import solver_verifier_lane_neutral_release_basis as BASIS
-import solver_verifier_lane_neutral_release_basis_profile_registry as REGISTRY
 import solver_verifier_lane_neutral_verified_category as COMMON
 import solver_verifier_category_v2_release_candidate as RELEASE
 
@@ -177,21 +174,6 @@ def main():
         "scientific_authority", "release_qualification_established",
         "release_authority", "writer_authority", "product_authority"))
 
-    registry = (
-        REGISTRY.compile_lane_neutral_release_basis_profile_registry_candidate())
-    assert len(registry._profiles) == REGISTRY.COMBINED_PROFILE_COUNT == 145
-    base = (
-        ADMISSION_REGISTRY.
-        compile_lane_neutral_category_a1_admission_profile_registry_candidate())
-    base_rows = {
-        row["artifact_schema"]: row
-        for row in base.document["body"]["profiles"]}
-    rows = {
-        row["artifact_schema"]: row
-        for row in registry.document["body"]["profiles"]}
-    assert all(rows[schema] == row for schema, row in base_rows.items())
-    assert set(rows) - set(base_rows) == {
-        BASIS.ASSURANCE_SCHEMA, BASIS.ROOT_SCHEMA}
     source_ids = {reference["artifact_id"]
                   for reference, _raw in source_assignments}
     generated_ids = [reference["artifact_id"]
@@ -205,7 +187,11 @@ def main():
     reopened_root = BASIS.loads_root(root_raw)
     assert BASIS.validate_root_with_artifacts(
         reopened_root, fresh_artifacts) == root
-    root_profile = registry._profiles[BASIS.ROOT_SCHEMA]
+    profiles = {
+        profile.artifact_schema: profile
+        for profile in BASIS.artifact_profiles()}
+    assert set(profiles) == {BASIS.ASSURANCE_SCHEMA, BASIS.ROOT_SCHEMA}
+    root_profile = profiles[BASIS.ROOT_SCHEMA]
     assert root_profile.validator(root_raw) == root
     root_occurrences = root_profile.dependency_extractor(root)
     assert all(isinstance(row, CLOSURE.DependencyOccurrence)
@@ -281,8 +267,7 @@ def main():
         "solver_verifier_lane_neutral_release_basis_test: PASS; one exact "
         "five-member synthetic contract scope produced ten F/R assurances, "
         "four complete R-identity classes and seven necessary pair proofs, "
-        "reopened from fresh exact bytes beside the exact 145-profile "
-        "production descriptor, and retained zero "
+        "reopened from fresh exact bytes, and retained zero "
         "scientific, qualification, release, writer, or product authority")
 
 

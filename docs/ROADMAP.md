@@ -237,7 +237,17 @@ implementations, and independent category mathematics remain. Their existing
 callback/Runtime byte failures are not repaired or reclassified. No Runtime,
 wrapper, artifact refresh, or replacement control was introduced.
 
-After P1-R51, the lifecycle inventory contains 58 `live-core` and 1,287
+P1-R52 removes the six-file Runtime-v10/v23 category-v2 inventory wrapper and
+its controls. All three predecessor controls now fail at an earlier stale
+based-ring source binding; Runtime-v10 spends 253.95 seconds rebuilding its
+chronological predecessor ladders before reaching that same failure. The
+direct 81-profile compiler and category-v2/matrix semantics pass without the
+wrapper, and the selected 93-module/431-edge/225-source projection reaches
+none of its implementations. Frozen candidate JSON/schema evidence remains
+unchanged; no direct category-v2 implementation, G5 replay, or protected
+computation is removed.
+
+After P1-R52, the lifecycle inventory contains 58 `live-core` and 1,281
 `claim-scoped` executable sources. This remains too
 large for the desired repository usability. Classification is an audit
 boundary, not a retention result.

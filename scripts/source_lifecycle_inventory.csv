@@ -127,8 +127,6 @@ prototype/atlas_release_gate_test.py,claim-scoped
 prototype/atlas_runtime_contract_current_candidate.py,claim-scoped
 prototype/atlas_runtime_contract_current_candidate_test.py,claim-scoped
 prototype/atlas_runtime_contract_v1.py,claim-scoped
-prototype/atlas_runtime_contract_v10.py,claim-scoped
-prototype/atlas_runtime_contract_v10_test.py,claim-scoped
 prototype/atlas_runtime_contract_v1_test.py,claim-scoped
 prototype/atlas_runtime_contract_v2.py,claim-scoped
 prototype/atlas_runtime_contract_v2_test.py,claim-scoped
@@ -190,8 +188,6 @@ prototype/atlas_validator_component_effective_v19.py,claim-scoped
 prototype/atlas_validator_component_effective_v20.py,claim-scoped
 prototype/atlas_validator_component_effective_v21.py,claim-scoped
 prototype/atlas_validator_component_effective_v22.py,claim-scoped
-prototype/atlas_validator_component_effective_v23.py,claim-scoped
-prototype/atlas_validator_component_effective_v23_test.py,claim-scoped
 prototype/atlas_validator_component_registry.py,claim-scoped
 prototype/atlas_validator_component_registry_test.py,claim-scoped
 prototype/atlas_validator_component_registry_v10.py,claim-scoped
@@ -212,8 +208,6 @@ prototype/atlas_validator_component_registry_v2.py,claim-scoped
 prototype/atlas_validator_component_registry_v20.py,claim-scoped
 prototype/atlas_validator_component_registry_v21.py,claim-scoped
 prototype/atlas_validator_component_registry_v22.py,claim-scoped
-prototype/atlas_validator_component_registry_v23.py,claim-scoped
-prototype/atlas_validator_component_registry_v23_test.py,claim-scoped
 prototype/atlas_validator_component_registry_v3.py,claim-scoped
 prototype/atlas_validator_component_registry_v4.py,claim-scoped
 prototype/atlas_validator_component_registry_v5.py,claim-scoped

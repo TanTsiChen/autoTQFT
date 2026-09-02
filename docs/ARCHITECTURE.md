@@ -117,6 +117,14 @@ do not import or mechanically reach that predecessor; the conservative source
 projection drops only three predecessor-only rows. No compatibility Runtime
 or reminted artifact replaces it.
 
+The earlier Runtime-v10 category-v2 inventory and its v23 registry/effective
+wrappers are likewise no longer executable architecture. They rebuilt the
+chronological Runtime/component ladders and now fail before category-v2
+mathematics at an inherited stale source binding. The direct 81-profile
+compiler, category-v2 record and matrix semantics, frozen v10/v23 candidate
+records and schemas, and the selected G5 replay remain under their existing
+owners. No current execution projection reaches the removed wrappers.
+
 The retained flat-current CR-1 archive proposition has one narrow independent
 Julia reader,
 `ScalarA1ReleaseIndependentCurrentCR1Replay.jl`: it extends the fixed

@@ -117,6 +117,12 @@ does not reach it. The six frozen predecessor candidate records, their schemas,
 and Git provenance remain unchanged; no record is refreshed, reinterpreted, or
 promoted. This amendment changes no authority or scientific proposition.
 
+P1-R52 applies the same boundary to the Runtime-v10/v23 category-v2 inventory
+wrapper after confirming that the direct 81-profile/category-v2/matrix owners
+retain its mathematical propositions and the selected execution projection
+does not reach it. The frozen v10/v23 records and schemas remain immutable;
+no candidate identity, blocker, or authority field is changed.
+
 ### D6 — Denial is enforced at every authority-bearing acceptance boundary
 
 Every unselected component, profile, Runtime root, schema, and result is denied

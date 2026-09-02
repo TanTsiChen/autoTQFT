@@ -4,7 +4,8 @@
 release-candidate implementation authorized; D6 common-membership wording and
 the scalar/A1 release basis are superseded by ADR 0042; immutable rule release,
 general matrix category identity, current-view activation, writer activation,
-and genesis use deferred
+and genesis use deferred; executable v23/Runtime-v10 retention reconciled with
+ADR 0053 on 2026-09-02
 
 **Decision handle:** `CAT-V2-1`
 
@@ -266,3 +267,11 @@ release, and a matrix presentation requires a stable general identity before
 it can enter product membership or a product partition. An unsupported matrix
 route fails closed locally; it does not reduce scalar/A1 authority or weaken
 the matrix proposition.
+
+ADR 0053 later separates preservation of this frozen candidate evidence from
+permanent retention of its chronological executable wrapper. P1-R52 removes
+the v23 registry/effective and Runtime-v10 implementations and controls only
+after the current direct execution projection excludes them and the direct
+81-profile, category-v2, and matrix controls pass independently. Their frozen
+candidate JSON and schemas remain unchanged at the producing revision. This
+changes neither the layered propositions above nor any authority decision.

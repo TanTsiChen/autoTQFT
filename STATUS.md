@@ -458,6 +458,21 @@ fail closed at their pre-existing callback/Runtime byte drift; they are a
 later whole-consumer review, not passing current owners. No compatibility
 Runtime or replacement differential was added.
 
+P1-R52 removes the earlier category-v2 inventory wrapper as one six-file,
+1,342-line executable/control boundary: component registry/effective v23,
+Runtime-v10, and their controls. On frozen baseline `2a989997`, the two v23
+controls failed closed in 0.83 and 0.87 seconds at the pre-existing based-ring
+component-source drift. Runtime-v10 spent 253.95 seconds rebuilding the
+Runtime-v1--v9 and component ladders before failing at that same prerequisite;
+it never reached category-v2 mathematics. The direct 81-profile compiler,
+category-v2 record semantics, matrix adapter, and matrix-equivalence controls
+all pass independently. The selected direct projection remains exactly 93
+modules, 431 import edges, 225 component sources, and 5,715,568 source bytes,
+and reached none of the removed implementations. The three frozen candidate
+JSON records, two schemas, direct category-v2 implementations, G5 replay, and
+all protected computations remain unchanged; no candidate bytes were reminted
+and no compatibility wrapper was added.
+
 The remaining corpus is not retained merely because it is classified. Each
 next unit must still identify a whole owner/backend/glue/test cluster, review
 source and artifact bindings, state the retained proposition, run a
